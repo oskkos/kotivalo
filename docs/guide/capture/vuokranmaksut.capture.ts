@@ -29,6 +29,9 @@ test('Rent payments', async ({ page }) => {
 
   await page.goto(`/properties/${id}/rent/${tenancy}/${thisMonth()}`)
   await waitForHydration(page)
+  // The demo data leaves this month unpaid; a payment here is left over
+  // from an interrupted `pnpm screenshots:generate` (manifest.screens.ts).
+  await expect(page.getByText(/^Maksettu /)).toHaveCount(0)
   await shot(page, 'rent-month-unpaid', { fullPage: true })
   await page.getByRole('button', { name: 'Lisää maksu' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()

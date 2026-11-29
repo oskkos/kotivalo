@@ -38,5 +38,10 @@
     "spec": "user-guide",
     "name": "Screenshots in the guide",
     "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
+  },
+  {
+    "spec": "installable-app",
+    "name": "Screenshots and a description for the install dialog",
+    "reason": "The browser shows the pictures and the description in its install dialog and the user does nothing with them; the guide's install steps don't change."
   }
 ]

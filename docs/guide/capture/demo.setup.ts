@@ -36,10 +36,11 @@ import {
   LAST_YEAR,
   paidMonths,
   satamakatu,
+  THIS_MONTH,
   THIS_YEAR,
   typed,
 } from './demo.ts'
-import { ACCOUNTS, ANNIKA, AUTH_DIR, JUSSI } from './paths.ts'
+import { ACCOUNTS, ANNIKA, AUTH_DIR, FILLED, JUSSI } from './paths.ts'
 
 async function switchToFinnish(page: Page): Promise<void> {
   await page.goto('/account')
@@ -79,20 +80,64 @@ async function savedStatesWork(browser: Browser): Promise<boolean> {
   return works
 }
 
+/** The month each demo address's data was filled in, `YYYY-MM`. */
+function filledMonths(): Partial<Record<string, string>> {
+  return existsSync(FILLED)
+    ? (JSON.parse(readFileSync(FILLED, 'utf8')) as Record<string, string>)
+    : {}
+}
+
+function recordFilled(month: string): void {
+  writeFileSync(
+    FILLED,
+    JSON.stringify({ ...filledMonths(), [ANNIKA_EMAIL]: month }, null, 2),
+  )
+}
+
+/**
+ * The demo data's dates follow the month it was filled in (the rent is paid
+ * up to the month before), so data from another month is stale. A local
+ * database keeps the old accounts, so fresh data needs new addresses. When
+ * no month is recorded, the first run that finds the data has already signed
+ * in (if the saved sessions didn't work); it records the month as unknown,
+ * so later runs fail before signing in and using up the codes' hourly limit.
+ */
+function staleData(month: string | undefined): Error {
+  if (month === undefined) {
+    recordFilled('unknown')
+  }
+  const when =
+    month === undefined || month === 'unknown' ? 'an unknown month' : month
+  return new Error(
+    `The demo data of ${ANNIKA_EMAIL} is from ${when}, not ${THIS_MONTH}. ` +
+      `Rerun with fresh demo accounts: GUIDE_DEMO_TAG=${THIS_MONTH.replace('-', '')}`,
+  )
+}
+
 test('The demo accounts and their data', async ({ page, browser }) => {
   test.setTimeout(600_000)
   mkdirSync(AUTH_DIR, { recursive: true })
+  const filled = filledMonths()[ANNIKA_EMAIL]
+  if (filled !== undefined && filled !== THIS_MONTH) {
+    throw staleData(filled)
+  }
   if (await savedStatesWork(browser)) {
+    if (filled === undefined) {
+      throw staleData(filled)
+    }
     return
   }
 
   // Both accounts are signed in first. A rerun on a local database that has
-  // the demo data signs in to the same accounts and adds nothing.
+  // this month's demo data signs in to the same accounts and adds nothing.
   await signIn(page, ANNIKA_EMAIL, 'Annika Kotivalo')
   const jussi = await browser.newPage({ locale: 'en-US' })
   await signIn(jussi, JUSSI_EMAIL, 'Jussi Laine')
   if ((await card(page, koivukatu.streetAddress).count()) === 0) {
     await fillInDemoData(page, jussi)
+    recordFilled(THIS_MONTH)
+  } else if (filled === undefined) {
+    throw staleData(filled)
   }
 
   // Both accounts in Finnish, and their states saved.

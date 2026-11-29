@@ -56,3 +56,40 @@ test.describe('Installable app', () => {
     await expect(page).toHaveURL(/\/sign-in$/)
   })
 })
+
+test.describe('Screenshots and a description for the install dialog', () => {
+  interface Manifest {
+    description: string
+    lang: string
+    screenshots: { src: string; form_factor: string; label: string }[]
+  }
+
+  test('The manifest describes the app', async ({ request }) => {
+    const response = await request.get('/manifest.webmanifest')
+    expect(response.ok()).toBe(true)
+    const manifest = (await response.json()) as Manifest
+
+    expect(manifest.description).not.toBe('')
+    expect(manifest.lang).toBe('fi')
+    for (const formFactor of ['narrow', 'wide']) {
+      expect(
+        manifest.screenshots.filter((s) => s.form_factor === formFactor).length,
+        formFactor,
+      ).toBeGreaterThan(0)
+    }
+    for (const { label } of manifest.screenshots) {
+      expect(label).not.toBe('')
+    }
+  })
+
+  test('The screenshots load', async ({ request }) => {
+    const manifest = (await (
+      await request.get('/manifest.webmanifest')
+    ).json()) as Manifest
+    for (const { src } of manifest.screenshots) {
+      const response = await request.get(src)
+      expect(response.status(), src).toBe(200)
+      expect(response.headers()['content-type'], src).toBe('image/png')
+    }
+  })
+})

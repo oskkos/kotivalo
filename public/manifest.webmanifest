@@ -2,6 +2,8 @@
   "id": "/",
   "name": "Kotivalo",
   "short_name": "Kotivalo",
+  "description": "Valoa vuokranantajan arkeen. Kotivalo kokoaa vuokra-asuntojen vuokrat, vuokralaiset, kulut ja kuitit yhteen ja laskee jokaisen omistajan veroilmoituksen lomakkeen 7H luvut.",
+  "lang": "fi",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -25,6 +27,43 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/flats-list.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Asuntolista ja tämän kuun vuokrat"
+    },
+    {
+      "src": "/screenshots/flat-details.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Asunnon tiedot, vuokra ja vastikkeet"
+    },
+    {
+      "src": "/screenshots/tenancy.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Vuokrasuhde: vuokralainen, asukasmäärä ja vuokra"
+    },
+    {
+      "src": "/screenshots/year-summary.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Vuosiyhteenveto ja lomakkeen 7H luvut"
+    },
+    {
+      "src": "/screenshots/desktop-flats-list.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Asuntolista ja tämän kuun vuokrat tietokoneella"
     }
   ]
 }
