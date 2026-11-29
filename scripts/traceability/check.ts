@@ -22,7 +22,7 @@ export interface Problem {
 const SEP = ' > '
 
 /** describe(requirement) at any level, with a describe or test inside it. */
-function underRequirement(test: TestCase, requirement: string) {
+export function underRequirement(test: TestCase, requirement: string) {
   const path = test.titlePath.join(SEP)
   return (
     path.startsWith(requirement + SEP) || path.includes(SEP + requirement + SEP)
@@ -30,7 +30,7 @@ function underRequirement(test: TestCase, requirement: string) {
 }
 
 /** test(scenario) somewhere inside describe(requirement). */
-function covers(test: TestCase, requirement: string, scenario: string) {
+export function covers(test: TestCase, requirement: string, scenario: string) {
   return (
     test.titlePath.join(SEP).endsWith(SEP + scenario) &&
     underRequirement(test, requirement)
