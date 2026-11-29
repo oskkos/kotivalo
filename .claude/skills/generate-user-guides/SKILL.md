@@ -11,7 +11,7 @@ The machinery is described in `openspec/specs/user-guide/spec.md` (or, while the
 
 - `pnpm guide:check` (`--json` for a machine summary): the pages' requirement hashes against the specs, and the requirements no page covers. Fails on stale, unknown, uncovered, contradictory and reason-less entries; reports requirements added by active changes as pending.
 - `pnpm guide:hash [spec]`: the frontmatter entries (`spec`, `name`, `hash`) for a spec's requirements, as the check computes them (active changes' texts included).
-- `pnpm guide:capture`: builds the app and walks the capture scripts, saving `docs/guide/src/assets/shots/fi/<id>.png` (gitignored). Run it to look at the screens you write about; `pnpm guide:capture --project=fi` skips nothing, because the demo project runs first. Read a PNG with the Read tool.
+- `pnpm guide:capture`: builds the app and walks the capture scripts, saving `docs/guide/src/assets/shots/fi/<id>.png` (gitignored). Run it to look at the screens you write about; `pnpm guide:capture --project=fi` skips nothing, because the demo project runs first. Read a PNG with the Read tool. If the demo setup can't sign in (5 codes an hour per address), rerun with `GUIDE_DEMO_TAG=<n>` for fresh demo accounts, and keep the same tag for later runs.
 - `GUIDE_STRICT=1 pnpm guide:build`: the site as CI builds it. A missing screenshot, an unknown `<Ui key>` or a malformed `requirements` list fails it. `pnpm guide:dev` serves it.
 
 ## Arguments
