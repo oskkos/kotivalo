@@ -1,0 +1,42 @@
+[
+  {
+    "spec": "authentication",
+    "name": "Test inbox for end-to-end tests",
+    "reason": "Test infrastructure; closed outside the capture transport, so no user ever reaches it."
+  },
+  {
+    "spec": "recurring-amounts",
+    "name": "Existing financing charges become unnamed charges",
+    "reason": "A one-time data migration done at deploy; the result is described on Vastikkeet (an unnamed charge shows as Rahoitusvastike)."
+  },
+  {
+    "spec": "tenancies",
+    "name": "Existing rents move to their tenancies",
+    "reason": "A one-time data migration done at deploy; a user has nothing to do."
+  },
+  {
+    "spec": "tenancies",
+    "name": "Existing tenancies get one occupant",
+    "reason": "A one-time data migration done at deploy; correcting the occupants is described on Vuokralainen."
+  },
+  {
+    "spec": "user-guide",
+    "name": "Guide pages cite their requirements",
+    "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
+  },
+  {
+    "spec": "user-guide",
+    "name": "User-facing requirements covered by the guide",
+    "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
+  },
+  {
+    "spec": "user-guide",
+    "name": "UI names in the guide come from the messages",
+    "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
+  },
+  {
+    "spec": "user-guide",
+    "name": "Screenshots in the guide",
+    "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
+  }
+]

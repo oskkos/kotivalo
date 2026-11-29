@@ -38,8 +38,8 @@ export const koivukatu = {
   rooms: '2 rooms',
   floorArea: '48,5',
   housingCompanyName: 'As Oy Koivukatu 8',
-  // A valid check digit, fictional; checked not to be a company's
-  // (tasks.md, 10.3).
+  // A valid check digit, and no company has it: PRH's open data API
+  // (avoindata.prh.fi, YTJ) found none on 29.11.2026 (tasks.md, 10.3).
   businessId: '1234567-1',
   apartmentNumber: 'A 14',
 }

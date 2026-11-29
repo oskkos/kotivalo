@@ -52,6 +52,21 @@ requirements:
   - spec: support
     name: 'The support address in every email'
     hash: 10dcb418d268
+  - spec: authentication
+    name: 'Limiting code requests'
+    hash: a7537053aac3
+  - spec: authentication
+    name: 'Telling the user when the code email cannot be sent'
+    hash: 5278da5372ff
+  - spec: error-reporting
+    name: 'Showing a reference with an unexpected error'
+    hash: b1bc5dd1d34d
+  - spec: error-reporting
+    name: 'Telling the user when the connection fails'
+    hash: 4aac1c66767e
+  - spec: error-reporting
+    name: 'Showing that a page was not found'
+    hash: 93a6f685f475
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -77,6 +92,8 @@ Koodi on voimassa 10 minuuttia ja toimii vain yhden kirjautumisen. Jos kirjoitat
 ### Uusi koodi
 
 Valitse <Ui key="sign_in_resend" />, jos koodi ei tullut tai se vanheni. Uuden koodin voi pyytää 30 sekunnin kuluttua edellisestä, ja painike näyttää jäljellä olevan ajan. Kun koodi on vanhentunut tai yritykset on käytetty, painike on käytössä heti. Uusi koodi korvaa edellisen. Voit myös vaihtaa osoitteen valitsemalla <Ui key="sign_in_change_email" />.
+
+Koodeja voi pyytää enintään kolme minuutissa samasta verkosta ja viisi tunnissa samalle osoitteelle, koska jokainen pyyntö lähettää sähköpostin. Jos koodia ei voida lähettää, pysyt sähköpostivaiheessa ja näet syyn: päivän tai kuukauden sähköpostikiintiö on käytetty, lähetys on hetken ruuhkainen tai lähetys epäonnistui muusta syystä.
 
 Jos koodi ei tule, tarkista roskaposti. Koodisivulla on myös tukiosoite, johon voit kirjoittaa. Tukiosoite on suomeksi tuki@kotivalo.app sekä ruotsiksi ja englanniksi support@kotivalo.app. Se näkyy aina sähköpostiosoitteena, jonka voi kopioida, ja jokaisen Kotivalon lähettämän sähköpostin lopussa.
 
@@ -120,3 +137,9 @@ Osiosta <Ui key="account_support_title" /> löydät linkin <Ui key="account_guid
 ### Kirjaudu ulos
 
 Valitse tilisivulla <Ui key="sign_out" />. Uloskirjautuminen päättää istunnon myös palvelimella, joten vanha istuntoevästekään ei enää toimi. Ilman uloskirjautumista pysyt kirjautuneena 30 päivää viimeisestä käyttökerrasta: kun käytät sovellusta, aika alkaa alusta.
+
+## Kun jotain menee vikaan
+
+- **Ei yhteyttä:** jos pyyntö ei pääse perille, esimerkiksi kun verkko katkeaa, Kotivalo kertoo, ettei yhteyttä ole. Tarkista yhteys ja yritä uudelleen.
+- **Odottamaton virhe:** Kotivalo kertoo, että jokin meni vikaan, ja näyttää virhetunnuksen, esimerkiksi _Virhetunnus: 4bf92f35_. Kun kirjoitat tukeen, liitä tunnus mukaan: sen avulla virhe löytyy.
+- **Sivua ei löydy:** osoite, jolla ei ole sivua, kertoo, ettei sivua löytynyt, ja tarjoaa linkin etusivulle.

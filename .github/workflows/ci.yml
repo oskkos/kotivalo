@@ -67,6 +67,8 @@ jobs:
       - uses: ./.github/actions/setup
       # Lists tests without running them, so no browsers are needed.
       - run: pnpm check:traceability
+      # The user guide's pages against the specs (docs/guide); files only.
+      - run: pnpm guide:check
 
   e2e:
     runs-on: ubuntu-latest

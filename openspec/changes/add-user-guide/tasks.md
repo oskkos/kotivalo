@@ -78,9 +78,9 @@
 
 ## 10. Turning the check on
 
-- [ ] 10.1 `docs/guide/not-in-guide.json`: every main-spec requirement no page cites, each with its reason (limits, the test inbox, logging and error reporting, migrations, server-side access checks).
-- [ ] 10.2 `pnpm guide:check` in CI's `traceability` job, after `pnpm check:traceability`. It passes with no uncovered requirement.
-- [ ] 10.3 The demo Business ID checked in YTJ not to belong to a company (an agent looks it up; the user confirms if the lookup fails).
+- [x] 10.1 `docs/guide/not-in-guide.json`: every main-spec requirement no page cites, each with its reason (limits, the test inbox, logging and error reporting, migrations, server-side access checks).
+- [x] 10.2 `pnpm guide:check` in CI's `traceability` job, after `pnpm check:traceability`. It passes with no uncovered requirement.
+- [x] 10.3 The demo Business ID checked in YTJ not to belong to a company (an agent looks it up; the user confirms if the lookup fails).
 
 ## 11. Verification, review and archive
 
