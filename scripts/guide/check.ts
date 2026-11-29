@@ -142,7 +142,9 @@ export function checkGuide(input: GuideInput): GuideReport {
 
   for (const r of input.main) {
     const id = key(r.capability, r.name)
-    if (!cited.has(id) && !excluded.has(id)) {
+    // One that an active change removes or renames is checked as the change
+    // leaves it, so the archive commit changes nothing.
+    if (changed.has(id) && !cited.has(id) && !excluded.has(id)) {
       problems.push({
         kind: 'uncovered',
         spec: r.capability,

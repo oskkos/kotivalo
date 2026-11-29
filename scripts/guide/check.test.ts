@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import { checkGuide, type GuideInput, type GuidePage } from './check.ts'
 import { requirementHash } from './hash.ts'
-import { parseSpec, type Requirement } from '../traceability/spec.ts'
+import {
+  applyDelta,
+  parseDelta,
+  parseSpec,
+  type Requirement,
+} from '../traceability/spec.ts'
 
 const SPEC = `## Requirements
 ### Requirement: Sign in with an emailed code
@@ -198,5 +203,47 @@ It SHALL show statistics.
     expect(report.pending.map((p) => p.name)).toEqual([
       'Statistics of the year',
     ])
+  })
+
+  test('A requirement renamed by an active change', () => {
+    const renamed = applyDelta(
+      main,
+      parseDelta(
+        `## RENAMED Requirements
+- FROM: \`### Requirement: Limiting code requests\`
+- TO: \`### Requirement: Limiting sign-in codes\`
+`,
+        'authentication',
+      ),
+    )
+    const cites = page(renamed)
+    expect(
+      kinds(input({ main, withChanges: renamed, pages: [cites] })),
+    ).toEqual([])
+    // After the archive, the main spec has the change's text.
+    const archived = requirements(
+      main[0].block +
+        '\n\n' +
+        limit.block.replace('Limiting code requests', 'Limiting sign-in codes'),
+    )
+    expect(kinds(input({ main: archived, pages: [cites] }))).toEqual([])
+  })
+
+  test('A requirement removed by an active change', () => {
+    const removed = applyDelta(
+      main,
+      parseDelta(
+        `## REMOVED Requirements
+### Requirement: Limiting code requests
+**Reason**: gone
+`,
+        'authentication',
+      ),
+    )
+    const report = checkGuide(
+      input({ main, withChanges: removed, pages: [page([signIn])] }),
+    )
+    expect(report.problems).toEqual([])
+    expect(report.pending).toEqual([])
   })
 })
