@@ -9,7 +9,7 @@ The machinery is described in `openspec/specs/user-guide/spec.md` (or, while the
 
 ## Commands
 
-- `pnpm guide:check` (`--json` for a machine summary): the pages' requirement hashes against the specs, and the requirements no page covers. Fails on stale, unknown, unquoted or malformed hashes, uncovered, contradictory and reason-less entries; reports requirements added by active changes as pending.
+- `pnpm guide:check` (`--json` for a machine summary): the pages' requirement hashes against the specs, and the requirements no page covers. Fails on stale, unknown, unquoted or malformed hashes, uncovered, contradictory and reason-less entries, and on a `<Ui key>` that `messages/fi.json` doesn't have as one fixed text; reports as pending what an active change leaves to do.
 - `pnpm guide:hash [spec]`: the frontmatter entries (`spec`, `name`, `hash`) for a spec's requirements, as the check computes them (active changes' texts included).
 - `pnpm guide:capture`: builds the app and walks the capture scripts, saving `docs/guide/src/assets/shots/fi/<id>.png` (gitignored). Run it to look at the screens you write about; `pnpm guide:capture --project=fi` skips nothing, because the demo project runs first. Read a PNG with the Read tool. If the demo setup can't sign in (5 codes an hour per address), rerun with `GUIDE_DEMO_TAG=<n>` for fresh demo accounts, and keep the same tag for later runs.
 - `GUIDE_STRICT=1 pnpm guide:build`: the site as CI builds it. A missing screenshot, an unknown `<Ui key>` or a malformed `requirements` list fails it. `pnpm guide:dev` serves it.
@@ -26,7 +26,7 @@ The machinery is described in `openspec/specs/user-guide/spec.md` (or, while the
 1. **Find the work.** Run `pnpm guide:check --json`.
    - `stale`: a cited requirement changed. Reread the requirement, then rewrite what the page says about it.
    - `uncovered`: no page cites it and `docs/guide/not-in-guide.json` doesn't list it. Add it to a page, or list it with a reason if a user can't act on it (a limit, an access check, logging, a migration).
-   - `pending`: an active change adds it. Document it in the change's own commits, before the archive.
+   - `pending`: an active change adds a requirement no page covers, or renames, removes or modifies one a page cites (the report names the hash to cite). Update the pages in the change's own commits: the archive commit fails if any is left.
    - **A clean delta is not "done".** It only covers requirements a page already cites; a new feature is `uncovered` or `pending`. Say which you triaged.
 2. **Write the page and its capture script together.**
    - Page: `docs/guide/src/content/docs/<slug>.mdx`, from `templates/page.mdx`. Finnish, task-oriented, one page per task (see the table in design.md, decision 9).
