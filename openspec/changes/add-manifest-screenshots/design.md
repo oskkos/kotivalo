@@ -33,7 +33,7 @@ The PNGs are in `public/screenshots/` and committed, like the icons from `pnpm i
 ### 2. A Playwright config of its own, sharing the guide's demo setup
 
 - **The shared part:** `docs/guide/capture/base-config.ts` holds what the guide's config and the new one share: the `webServer`, the phone `use` options and the `demo` setup project. `docs/guide/playwright.config.ts` is rewritten on top of it with no change in behaviour.
-- **The new config:** `docs/guide/playwright.manifest.config.ts` has the `demo` project and a project `manifest`, which runs `capture/manifest.screens.ts` with Annika's saved session and `locale: 'fi-FI'`.
+- **The new config:** `docs/guide/playwright.manifest.config.ts` has the `demo` project and a project `manifest`, which runs `capture/manifest.screens.ts` with Annika's saved session (Jussi's for the year summary) and `locale: 'fi-FI'`.
 - **Kept apart from the guide:**
   - The new file isn't a `*.capture.ts`, so the guide's `fi` project and its screenshot id scan don't see it.
   - The new config has no global setup, so running it doesn't empty the guide's shots folder.
@@ -46,13 +46,14 @@ The PNGs are in `public/screenshots/` and committed, like the icons from `pnpm i
 | `flats-list.png` | narrow | 390 × 844 × 2 | 780 × 1688 | the flats list with this month's rent |
 | `flat-details.png` | narrow | 390 × 844 × 2 | 780 × 1688 | Koivukatu's details page |
 | `tenancy.png` | narrow | 390 × 844 × 2 | 780 × 1688 | Koivukatu's Tenancy page |
-| `year-summary.png` | narrow | 390 × 844 × 2 | 780 × 1688 | the year summary of last year |
+| `year-summary.png` | narrow | 390 × 844 × 2 | 780 × 1688 | Jussi's year summary of last year |
 | `desktop-flats-list.png` | wide | 1280 × 800 × 1 | 1280 × 800 | the flats list |
 
 - **The screen:** each is the top of the screen as on the phone, not a full-page image: the dialog shows it like a phone screen.
 - **Chrome's limits:** each side between 320 and 3840 px, and the long side at most 2.3 times the short one. 1688 / 780 is 2.16.
 - **PNG:** as Playwright writes it. Five files of a few hundred kilobytes each; they are loaded only by the install dialog, and the service worker doesn't cache them.
-- **The year summary:** opened with `?year=<last year>`, so it shows a full year of figures.
+- **This month's rent:** the demo data pays the rent up to the month before, for the guide. Before the shots, `manifest.screens.ts` records Koivukatu's rent for this month unless it is already paid, so the first pictures a new user sees don't lead with overdue rent. The guide's demo data stays as it is.
+- **The year summary:** opened with `?year=<last year>`, so it shows a full year of figures. It is Jussi's, the co-owner of Koivukatu only: Annika's leads with Satamakatu's unrecorded rent and missing housing company details, which the guide's deposit page needs.
 
 ### 4. The manifest's text
 
