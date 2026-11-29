@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { parse } from 'yaml'
 import { checkGuide, type GuideInput, type GuidePage } from './check.ts'
 import { requirementHash } from './hash.ts'
 import {
@@ -99,6 +100,21 @@ describe('Guide pages cite their requirements', () => {
 
   test('A hash is 12 hex digits', () => {
     expect(hashOf(main[0])).toMatch(/^[0-9a-f]{12}$/)
+  })
+
+  test('A hash read as a number', () => {
+    const { requirements: cited } = parse(
+      `requirements:\n  - spec: authentication\n    name: '${main[0].name}'\n    hash: 123456789012\n`,
+    ) as { requirements: GuidePage['requirements'] }
+    const report = checkGuide(
+      input({
+        main,
+        pages: [{ page: 'kirjautuminen.mdx', requirements: cited, shots: [] }],
+      }),
+    )
+    expect(report.problems.map((p) => [p.kind, p.page])).toEqual([
+      ['bad_hash', 'kirjautuminen.mdx'],
+    ])
   })
 
   test('A screenshot that no capture script saves', () => {

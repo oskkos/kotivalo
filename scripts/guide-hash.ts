@@ -1,5 +1,6 @@
 // Prints the hash of each requirement in the main specs, in the frontmatter's
-// format, for the guide pages: pnpm guide:hash [spec]
+// format, for the guide pages: pnpm guide:hash [spec]. The hash is quoted, or
+// YAML reads one made of digits as a number.
 import { activeChanges, readSpecs, withChanges } from './traceability/files.ts'
 import { requirementHash } from './guide/hash.ts'
 
@@ -9,7 +10,7 @@ const main = readSpecs()
 for (const r of withChanges(main, activeChanges())) {
   if (only === undefined || r.capability === only) {
     console.log(
-      `- spec: ${r.capability}\n  name: ${JSON.stringify(r.name)}\n  hash: ${requirementHash(r.block)}`,
+      `- spec: ${r.capability}\n  name: ${JSON.stringify(r.name)}\n  hash: '${requirementHash(r.block)}'`,
     )
   }
 }

@@ -6,7 +6,8 @@ import type { Requirement } from '../traceability/spec.ts'
 export interface Citation {
   spec: string
   name: string
-  hash: string
+  /** As the frontmatter's YAML gives it: an unquoted hash may be a number. */
+  hash: unknown
 }
 
 export interface GuidePage {
@@ -26,6 +27,7 @@ export interface Exclusion {
 export type ProblemKind =
   | 'stale'
   | 'unknown'
+  | 'bad_hash'
   | 'uncovered'
   | 'no_reason'
   | 'contradiction'
@@ -57,6 +59,8 @@ export interface GuideReport {
   pending: Problem[]
 }
 
+const HASH = /^[0-9a-f]{12}$/
+
 const key = (spec: string, name: string) => `${spec}\u0000${name}`
 
 function index(requirements: Requirement[]): Map<string, Requirement> {
@@ -74,6 +78,16 @@ export function checkGuide(input: GuideInput): GuideReport {
     for (const c of page.requirements) {
       const id = key(c.spec, c.name)
       cited.add(id)
+      if (typeof c.hash !== 'string' || !HASH.test(c.hash)) {
+        problems.push({
+          kind: 'bad_hash',
+          spec: c.spec,
+          name: c.name,
+          page: page.page,
+          message: `${page.page} cites ${c.spec} "${c.name}" with the hash ${String(c.hash)}, not 12 hex digits in quotes`,
+        })
+        continue
+      }
       const hashes = [main.get(id), changed.get(id)]
         .filter((r): r is Requirement => r !== undefined)
         .map((r) => requirementHash(r.block))
