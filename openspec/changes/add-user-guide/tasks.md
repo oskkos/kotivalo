@@ -63,11 +63,11 @@
 
 ## 8. Guide pages: rent payments and the year summary
 
-- [ ] 8.1 `vuokranmaksut.mdx` with its capture script.
-- [ ] 8.2 `vuosiyhteenveto.mdx`: the cards, the estimate, whose figures, a former owner. With its capture script.
-- [ ] 8.3 `lomake-7h.mdx`: the form 7H page, copying to MyTax, the PDF. With its capture script.
-- [ ] 8.4 `index.mdx` completed: what Kotivalo does, installing it on a phone, and links to every page.
-- [ ] 8.5 `pnpm guide:check`, the capture and the strict build pass locally.
+- [x] 8.1 `vuokranmaksut.mdx` with its capture script.
+- [x] 8.2 `vuosiyhteenveto.mdx`: the cards, the estimate, whose figures, a former owner. With its capture script.
+- [x] 8.3 `lomake-7h.mdx`: the form 7H page, copying to MyTax, the PDF. With its capture script.
+- [x] 8.4 `index.mdx` completed: what Kotivalo does, installing it on a phone, and links to every page.
+- [x] 8.5 `pnpm guide:check`, the capture and the strict build pass locally.
 
 ## 9. The guide link on the account page
 

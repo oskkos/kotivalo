@@ -1,0 +1,102 @@
+---
+title: Vuosiyhteenveto
+description: Vuoden vuokratulot ja kulut asunnoittain, kenen luvut ja veroarvio.
+sidebar:
+  order: 14
+requirements:
+  - spec: year-summary
+    name: 'The year summary page'
+    hash: 3b3002e500b4
+  - spec: year-summary
+    name: 'The year the summary opens on'
+    hash: 446c38a962ce
+  - spec: year-summary
+    name: 'Flats in the year summary'
+    hash: 9df10192edfe
+  - spec: year-summary
+    name: 'Shares on the cash basis'
+    hash: 0353783f532a
+  - spec: year-summary
+    name: 'Checks in the year summary'
+    hash: 24ec35f94590
+  - spec: year-summary
+    name: 'Choosing whose figures'
+    hash: adcd9e4b555f
+  - spec: year-summary
+    name: "Another owner's figures"
+    hash: ad7681189cbf
+  - spec: year-summary
+    name: 'The whole flats'
+    hash: a99ef39be29f
+  - spec: year-summary
+    name: "A former owner's year summary"
+    hash: dd4f78f9da31
+  - spec: year-summary
+    name: 'Rental income after costs'
+    hash: f188d3169d8c
+  - spec: year-summary
+    name: 'The capital income tax estimate'
+    hash: 09d69ba6fe1b
+  - spec: year-summary
+    name: 'A rental loss in the estimate'
+    hash: 74343b07cd3e
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Vuosiyhteenveto kokoaa veroilmoituksen lomakkeen 7H luvut asunnoittain. Kotivalo laskee ne vuokranmaksuista, kirjauksista, vastikkeista, käyttömaksuista ja omistusosuuksista, eikä niitä tallenneta: korjattu kirjaus näkyy heti yhteenvedossa.
+
+## Avaa vuosiyhteenveto
+
+Valitse alapalkista <Ui key="nav_taxes" />. Yhteenveto näyttää vuoden kerrallaan, ja vuotta vaihdetaan nuolilla. Ilman valintaa se avautuu tammi–kesäkuussa edellisestä vuodesta ja heinä–joulukuussa kuluvasta vuodesta. Vuodet alkavat ensimmäisestä vuodesta, jona sinulla oli osuus jossakin asunnossa.
+
+<Shot id="year-summary" alt="Vuosiyhteenveto omalla osuudella" />
+
+Jokaisesta asunnosta, jossa sinulla oli vuoden aikana yli 0 %:n osuus, on kortti. Arkistoidut asunnot ovat mukana. Kortti näyttää osoitteen, taloyhtiön, osuutesi, vuokratulot (rivi 2.1) ja kulut (rivit 2.2–2.5) sekä tarkistettavat asiat. Kortti avaa asunnon [lomakkeen 7H sivun](/lomake-7h/). Asunnot, joissa sinulla ei ollut osuutta, mainitaan alhaalla.
+
+## Miten luvut lasketaan
+
+- Vuokranmaksu lasketaan maksupäivän osuudellasi, kirjaus kirjauksen päivän osuudella ja vastike tai käyttömaksu kuukauden ensimmäisen päivän osuudella. Päivinä, joina sinulla ei ollut osuutta, summa on sinulle 0.
+- Kukin osa pyöristetään kerran senttiin.
+- Kuluvalta vuodelta lasketaan kuukaudet tähän päivään asti.
+
+Kun osuutesi muuttuu kesken vuoden, esimerkiksi kanssaomistajan tullessa mukaan, luvut menevät siis oikein ilman jakamista käsin.
+
+## Tarkistettavaa
+
+Yhteenveto ei muuta lukuja, mutta se kertoo, mikä kannattaa tarkistaa. Kortissa ne ovat merkkeinä, ja lomakkeen 7H sivulla selityksineen:
+
+- **Maksamatta jääneet kuukaudet:** myöhässä tai osittain maksetut kuukaudet. Avaa vuokranmaksut ja kirjaa puuttuvat maksut, jos vuokra tuli.
+- **Tyhjillään:** kokonaiset kuukaudet ilman vuokrasuhdetta, joilla oli vastikkeita tai käyttömaksuja. Niiden kulut ovat vähennyskelpoisia vain, jos asuntoa yritettiin vuokrata.
+- **Taloyhtiön tiedot puuttuvat:** lomake 7H kysyy taloyhtiön nimeä, Y-tunnusta ja huoneiston numeroa.
+- **Rahoitusvastikkeen käsittely puuttuu:** näiden kuukausien rahoitusvastikkeet jäävät pois riviltä 2.3 ja rahastoiduista.
+- **Osuus muuttui:** päivä sekä osuus ennen ja jälkeen.
+
+## Vuokratulot kulujen jälkeen ja veroarvio
+
+Asuntokorttien alla on kortti <Ui key="year_summary_estimate_title" />: vuokratulot (rivi 2.1) yhteensä, kulut (rivit 2.2–2.5) yhteensä ja niiden erotus. Erotus ei ole lomakkeen 7H luku, eikä sitä kopioida.
+
+Omalle osuudelle kortti näyttää myös <Ui key="year_summary_estimate_tax_label" />: 30 % positiivisesta tuloksesta täysiin euroihin pyöristettynä. Arvio koskee vain Kotivalon asuntoja: lainan korkoja, muita pääomatuloja ja niiden kuluja ei ole mukana. Yli 30 000 €:n pääomatulosta vero on 34 %, kuolinpesiä ei vielä tueta, ja lopullisen veron laskee Verohallinto.
+
+Jos tulos on tappiollinen, kortti näyttää tappion ilman veroa. Tappio vähennetään muista pääomatuloista, ja alijäämä voi pienentää ansiotulon veroa Verohallinnon laskemana.
+
+## Kenen luvut
+
+Kun asunnoissa on muitakin omistajia, vuoden alla on valinta <Ui key="year_summary_holder_label" />. Se avaa listan:
+
+- <Ui key="year_summary_holder_own" />, oletus, ja asuntojen määrä
+- jokainen muu henkilö, jolla oli vuoden aikana osuus jossakin näkemässäsi asunnossa, ja hänen asuntojensa määrä
+- <Ui key="year_summary_holder_whole" />
+
+<Shot id="holder-sheet" alt="Kenen luvut -valinta" />
+
+Toisen omistajan luvut lasketaan samoin kuin omasi, hänen osuudellaan, mutta vain asunnoista, joihin sinulla on pääsy. Hänellä voi olla muitakin vuokra-asuntoja, joten veroarviota ei lasketa. Valinta säilyy, kun vaihdat vuotta tai avaat asunnon.
+
+Koko asunnot näyttävät jokaisen asunnon kaikkien omistajien osuudet yhteenlaskettuina tarkistamista varten. Lukuja ei ilmoiteta sellaisinaan, koska jokainen omistaja ilmoittaa oman osuutensa, eikä veroarviota lasketa.
+
+<Shot id="year-summary-whole" alt="Vuosiyhteenveto koko asunnoille" />
+
+## Entinen omistaja
+
+Jos olet omistanut asunnon mutta pääsysi on poistettu, asunto säilyy vuosiyhteenvedossasi niiltä vuosilta, joina sinulla oli osuus, omilla luvuillasi. Sen lomakkeen 7H sivu ja PDF avautuvat yhteenvedosta, kopiointipainikkeineen. Sivu kertoo, ettet enää omista asuntoa ja näet vain oman omistusjaksosi. Muualla asunto ei näy: ei asuntolistalla, kirjauksissa eikä muiden henkilöiden luvuissa. Asunto häviää yhteenvedosta vasta, jos se poistetaan.

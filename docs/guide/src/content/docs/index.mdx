@@ -1,13 +1,49 @@
 ---
 title: Kotivalon käyttöohje
-description: Ohje yksityisen vuokranantajan arkeen.
+description: 'Valoa vuokranantajan arkeen: ohje Kotivalon käyttöön.'
+sidebar:
+  order: 1
 requirements:
-  - spec: support
-    name: 'The support address follows the language'
-    hash: 19e325f4fe45
+  - spec: navigation
+    name: 'The bottom navigation bar'
+    hash: b1ba062f7e5e
 ---
 
 import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
 
-Tämä ohje kertoo, miten Kotivaloa käytetään. Sovelluksessa löydät tilin
-asetukset kohdasta <Ui key="account_title" />.
+Kotivalo on yksityiselle vuokranantajalle, jolla on yhdestä kymmeneen vuokra-asuntoa, usein yhdessä jonkun kanssa omistettuina. Sovellukseen kirjataan asunnot, vuokralaiset, vuokranmaksut, vastikkeet, tulot ja menot kuitteineen, ja se laskee vuoden lopussa jokaisen omistajan veroilmoituksen lomakkeen 7H luvut.
+
+## Kotivalo puhelimeen
+
+Kotivalo toimii selaimessa osoitteessa kotivalo.app, ja sen voi asentaa puhelimen aloitusnäytölle kuten sovelluksen: valitse selaimen valikosta aloitusnäytölle lisääminen tai asentaminen. Sovellus tarvitsee verkkoyhteyden.
+
+## Alapalkki
+
+Asuntolistalla, vuosiyhteenvedossa ja tilisivulla on alapalkki:
+
+- <Ui key="properties_title" />: asuntolista
+- keskellä uusi kirjaus
+- <Ui key="nav_taxes" />: vuosiyhteenveto
+- <Ui key="account_title" />: tilisivu
+
+Lomakkeilla ja asunnon omilla sivuilla alapalkkia ei ole: niiltä palataan yläkulman takaisin-painikkeella.
+
+## Ohjeen sivut
+
+1. [Aloitus](/aloitus/): kirjautuminen, nimi, kieli ja tili
+2. [Asunnot](/asunnot/): asunnon lisääminen, tiedot, arkistointi ja poistaminen
+3. [Asunnon jakaminen](/jakaminen/): kutsut ja pääsy
+4. [Omistusosuudet](/omistusosuudet/): osuudet ja niiden muutokset
+5. [Vastikkeet](/vastikkeet/): hoito- ja rahoitusvastikkeet
+6. [Käyttömaksut](/kayttomaksut/): vesi, autopaikka, sauna ja muut
+7. [Tulot ja menot](/tulot-ja-menot/): kirjaukset ja kuitit
+8. [Vuokralainen](/vuokralainen/): vuokrasuhde, vuokra, asukkaat ja maksut
+9. [Vuokrasuhteen päättyminen](/vuokrasuhteen-paattyminen/): irtisanominen ja korjaukset
+10. [Vakuus](/vakuus/): vakuuden palautus
+11. [Vuokranmaksut](/vuokranmaksut/): maksujen kirjaaminen ja seuranta
+12. [Dokumentit](/dokumentit/): sopimukset ja muut paperit
+13. [Vuosiyhteenveto](/vuosiyhteenveto/): vuoden luvut ja veroarvio
+14. [Lomake 7H](/lomake-7h/): luvut OmaVeroon ja PDF
+
+Kysymykset ja ongelmat voi lähettää osoitteeseen tuki@kotivalo.app.

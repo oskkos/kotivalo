@@ -1,0 +1,100 @@
+---
+title: Vuokranmaksut
+description: Vuokranmaksujen kirjaaminen, kuukauden tila ja vuoden vuokrat.
+sidebar:
+  order: 12
+requirements:
+  - spec: rent-payments
+    name: 'Recording a rent payment'
+    hash: 60d0d960c22a
+  - spec: rent-payments
+    name: 'Deleting a rent payment'
+    hash: a8b0dad9f76d
+  - spec: rent-payments
+    name: 'Expected rent of a month'
+    hash: f587403f0a50
+  - spec: rent-payments
+    name: 'The rent status of a month'
+    hash: 31eb932575a5
+  - spec: rent-payments
+    name: 'Months not fully paid'
+    hash: 757aab9c2f1d
+  - spec: rent-payments
+    name: "The month's rent payments page"
+    hash: e8ee951e70b2
+  - spec: rent-payments
+    name: 'The rent payments page'
+    hash: bf993616f332
+  - spec: rent-payments
+    name: 'Payments stay inside their tenancy'
+    hash: ab3bf92b85e9
+  - spec: rent-payments
+    name: 'The rent summary on the flats list'
+    hash: 9d91544da71d
+  - spec: rent-payments
+    name: "The rent status on a flat's card"
+    hash: 39aebbc7c35c
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Vuokranmaksut kirjataan vuokrasuhteelle kuukausittain: summa ja maksupäivä. Kotivalo vertaa maksuja kuukauden odotettuun vuokraan ja näyttää, onko vuokra maksettu, osittain maksettu vai myöhässä.
+
+## Tämän kuun vuokrat asuntolistalla
+
+Asuntolistan alussa on tämän kuun vuokrayhteenveto kaikista asunnoista, joita et ole arkistoinut: saadut vuokrat odotetuista ja montako asuntoa on myöhässä. Jokainen asunto lasketaan koko vuokrallaan omistusosuudesta riippumatta. Jokaisen asunnon kortissa on kuukauden vuokran tila: maksettu, osittain maksettu, myöhässä, erääntyy, vuokraa ei asetettu tai ei maksettavaa. Vapaassa asunnossa ja asunnossa, jonka vuokrasuhde alkaa myöhemmin, tilaa ei näytetä.
+
+<Shot id="rent-summary" alt="Tämän kuun vuokrayhteenveto asuntolistalla" />
+
+## Kuukauden odotettu vuokra ja tila
+
+Kuukauden odotettu vuokra on vuokrasuhteen vuokra ja sen maksut vuokran lisäksi. Kuukaudelta, jonka vuokrasuhde kestää vain osan, ne lasketaan päivien suhteessa erikseen ja pyöristetään senttiin.
+
+Kuukauden tila lasketaan maksuista ja eräpäivästä, eikä sitä tallenneta:
+
+- **maksettu**, kun maksuja on vähintään odotetun vuokran verran
+- **osittain maksettu**, kun maksuja on vähemmän, puuttuva summa mukana
+- **myöhässä**, kun maksuja ei ole ja eräpäivä on mennyt, päivät eräpäivästä mukana
+- **erääntyy**, kun maksuja ei ole eikä eräpäivä ole vielä mennyt
+- **ei maksettavaa**, kun odotettu vuokra on 0 €
+- **vuokraa ei asetettu**, kun vuokraa ei tiedetä
+
+Eräpäivä on vuokrasuhteen eräpäivä kyseisessä kuussa, lyhyemmässä kuussa kuun viimeinen päivä, ei kuitenkaan ennen vuokrasuhteen alkua.
+
+## Kirjaa maksu
+
+Vain omistaja voi kirjata maksuja.
+
+1. Valitse asunnon tietojen vuokrakortista <Ui key="flat_details_record" />, tai avaa kuukauden maksut ja valitse <Ui key="rent_payment_add" />.
+2. Tarkista <Ui key="rent_payment_amount" />. Ehdotus on kuukaudelta vielä puuttuva summa.
+3. Tarkista <Ui key="rent_payment_date" />. Maksupäivä ratkaisee, minkä vuoden vuokratuloa maksu on.
+4. Valitse <Ui key="rent_payment_save" />.
+
+<Shot id="rent-payment-dialog" alt="Vuokranmaksun kirjaaminen" />
+
+Vuokra ja maksut vuokran lisäksi kirjataan yhtenä maksuna. Kuukaudelle voi kirjata useita maksuja, esimerkiksi kun vuokra tulee osissa.
+
+## Kuukauden maksut
+
+Kuukauden sivu avautuu asunnon tietojen vuokrakortista tai vuokranmaksujen sivulta. Se näyttää kuukauden, vuokralaisen, eräpäivän, tilan, odotetun vuokran, maksetun ja puuttuvan summan sekä maksut summineen, päivineen ja kirjaajineen. Kun kuukaudella on maksuja vuokran lisäksi, sivu erittelee vuokran ja maksut.
+
+<Shot id="rent-month-unpaid" alt="Tämän kuun vuokra ilman maksuja" />
+
+<Shot id="rent-month-paid" alt="Maksettu kuukausi" />
+
+Maksuja ei muokata. Jos maksu kirjattiin väärin, poista se kuukauden sivulta painikkeella <Ui key="rent_payment_delete" /> ja kirjaa uudelleen. Vakuudesta pidätettyä vuokraa (<Ui key="rent_month_from_deposit" />) ei voi poistaa erikseen: se muuttuu vakuuden palautuksen mukana.
+
+## Vuokranmaksut-sivu
+
+Asunnon tietojen kohta <Ui key="rent_payments_title" /> näyttää vuoden kerrallaan, tämä vuosi ensin. Vuodeksi voi valita tämän vuoden ja aiemmat vuodet, joina asunnolla oli vuokrasuhde tai vuokraa maksettiin. Vuoden saadut vuokrat lasketaan maksupäivän mukaan, koska vuokratulo verotetaan sinä vuonna, jona se maksetaan. Kuukaudet näkyvät tiloineen, ja kukin avaa kuukauden maksut.
+
+<Shot id="rent-payments-year" alt="Vuokranmaksut-sivu" />
+
+### Maksamatta jääneet kuukaudet
+
+Asunnon tiedot varoittavat, jos kuluvan tai edellisen vuoden kuukausia on myöhässä tai osittain maksettuna. Varoitus nimeää kuukauden tai kertoo niiden määrän ja avaa vuokranmaksujen sivun. Erääntyvät kuukaudet eivät ole mukana.
+
+### Maksut pysyvät vuokrasuhteen sisällä
+
+Maksut kuuluvat vuokrasuhteen kuukausille. Jos vuokrasuhteen korjaus tai päättäminen jättäisi maksullisen kuukauden vuokrasuhteen ulkopuolelle, se estetään, eikä vuokrasuhdetta, jolla on maksuja, voi poistaa. Poista ensin maksut.
