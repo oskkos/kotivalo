@@ -2,16 +2,18 @@
 // language and signing out (openspec: account).
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useId, useState, type ReactNode } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { SupportLink } from '#/components/SupportLink'
 import { clientLog } from '#/lib/client-log'
+import { guideUrl } from '#/lib/guide'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { locales, type Locale } from '#/paraglide/runtime.js'
+import { getLocale, locales, type Locale } from '#/paraglide/runtime.js'
 import { colors, radii } from '#/theme/tokens'
 import { AccountAvatar } from './AccountAvatar'
 import { setAccountLanguage } from './functions'
@@ -143,6 +145,16 @@ function SupportCard() {
     >
       <Typography id={headingId} variant="h3" component="h2">
         {m.account_support_title()}
+      </Typography>
+      <Typography>
+        <Link
+          href={guideUrl(getLocale())}
+          target="_blank"
+          rel="noopener"
+          sx={{ fontWeight: 800 }}
+        >
+          {m.account_guide_link()}
+        </Link>
       </Typography>
       <Typography variant="body2" color="text.secondary">
         {m.account_support_text()}

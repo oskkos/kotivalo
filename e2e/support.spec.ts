@@ -65,6 +65,34 @@ test.describe('Help and support on the account page', () => {
       .boundingBox()
     expect(cardBox?.y).toBeLessThan(signOutBox?.y ?? 0)
   })
+
+  test('The link to the user guide', async ({ page }) => {
+    await signIn(page, uniqueEmail('opas'), 'Annika')
+    await page.goto('/account')
+    await waitForHydration(page)
+
+    const link = page
+      .getByRole('region', { name: 'Ohje ja tuki' })
+      .getByRole('link', { name: 'Käyttöohje' })
+    await expect(link).toHaveAttribute('href', 'https://ohje.kotivalo.app/')
+    await expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  test('The user guide in Swedish', async ({ page }) => {
+    await signIn(page, uniqueEmail('opas-sv'), 'Jussi')
+    await page.goto('/account')
+    await waitForHydration(page)
+    await page
+      .getByRole('group', { name: 'Kieli' })
+      .getByRole('button', { name: 'Svenska' })
+      .click()
+
+    await expect(
+      page
+        .getByRole('region', { name: 'Hjälp och support' })
+        .getByRole('link', { name: 'Bruksanvisning' }),
+    ).toHaveAttribute('href', 'https://ohje.kotivalo.app/sv/')
+  })
 })
 
 test.describe('The support address follows the language', () => {
