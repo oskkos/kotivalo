@@ -8,5 +8,5 @@ openspec/
 test-results/
 playwright-report/
 blob-report/
-coverage/
+/coverage/
 .claude/skills/generate-user-guides/templates/
