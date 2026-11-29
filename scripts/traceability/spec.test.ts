@@ -124,6 +124,21 @@ describe('applyDelta', () => {
       ['Archive a property', ['Archived flat is hidden']],
     ])
   })
+
+  test('a renamed requirement gets the new name in its heading', () => {
+    const base = [
+      {
+        capability: 'property',
+        name: 'Old name',
+        scenarios: ['Kept'],
+        block: '### Requirement: Old name\nText.\n\n#### Scenario: Kept',
+      },
+    ]
+    const [renamed] = applyDelta(base, parseDelta(DELTA, 'property'))
+    expect(renamed.block).toBe(
+      '### Requirement: New name\nText.\n\n#### Scenario: Kept',
+    )
+  })
 })
 
 describe('requirement blocks', () => {

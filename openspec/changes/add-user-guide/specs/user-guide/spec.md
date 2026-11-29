@@ -34,7 +34,7 @@ Every requirement in the main specs (`openspec/specs/`) SHALL either be cited by
 - a listed requirement that no longer exists
 - a requirement that is both cited and listed
 
-A requirement that an active change adds SHALL be reported as pending and SHALL NOT fail the check until the change is archived.
+A requirement that an active change adds SHALL be reported as pending and SHALL NOT fail the check until the change is archived. A requirement that an active change removes SHALL NOT be reported as uncovered, and one that it renames SHALL be checked under its new name with its heading rewritten as the archive writes it, so a page that cites the change's text passes both before and after the archive.
 
 **No Playwright test:** the check reads committed files in Node and runs no app; its scenarios are covered by Vitest on the check's functions.
 
@@ -61,6 +61,14 @@ A requirement that an active change adds SHALL be reported as pending and SHALL 
 #### Scenario: A requirement added by an active change
 - **WHEN** an active change adds the requirement "Statistics of the year", and no page cites it
 - **THEN** `pnpm guide:check` reports it as pending and exits successfully
+
+#### Scenario: A requirement renamed by an active change
+- **WHEN** an active change renames `authentication` "Limiting code requests" to "Limiting sign-in codes", and a page cites the new name with the hash `pnpm guide:hash` prints for it
+- **THEN** `pnpm guide:check` reports nothing for the old name and exits successfully, and still does after the change is archived
+
+#### Scenario: A requirement removed by an active change
+- **WHEN** an active change removes `authentication` "Limiting code requests", and no page cites it
+- **THEN** `pnpm guide:check` does not report it as uncovered
 
 ### Requirement: UI names in the guide come from the messages
 A guide page SHALL name the app's buttons, fields, headings and menus with `<Ui key="…" />`, which the site's build SHALL render as the message `key` from `messages/<language>.json` in the page's language, marked as a UI name. The build SHALL fail when:

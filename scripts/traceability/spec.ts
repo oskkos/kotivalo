@@ -141,7 +141,13 @@ export function applyDelta(
 ): Requirement[] {
   let result = requirements.map((r) => {
     const rename = delta.renamed.find((n) => n.from === r.name)
-    return rename ? { ...r, name: rename.to } : r
+    if (!rename) {
+      return r
+    }
+    // The archive rewrites the heading, so the block's hash follows the name.
+    const [, ...rest] = r.block.split('\n')
+    const block = [`### Requirement: ${rename.to}`, ...rest].join('\n')
+    return { ...r, name: rename.to, block }
   })
   result = result.filter((r) => !delta.removed.includes(r.name))
   result = result.map((r) => delta.modified.find((m) => m.name === r.name) ?? r)
