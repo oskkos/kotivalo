@@ -4,8 +4,8 @@ import starlight from '@astrojs/starlight'
 import mermaid from 'astro-mermaid'
 
 // The developer reference (#147): pages generated from the code by
-// `pnpm docs:generate` (scripts/docs/) into src/content/docs/reference/,
-// which is gitignored. English only. The colours and logo are the user
+// `pnpm docs:generate` (scripts/docs/) into src/content/docs/reference/ and
+// specs/, which are gitignored. English only. The colours and logo are the user
 // guide's, so both sites look like Kotivalo.
 export default defineConfig({
   site: 'https://dev.kotivalo.app',
@@ -36,6 +36,10 @@ export default defineConfig({
         {
           label: 'Reference',
           items: [{ autogenerate: { directory: 'reference' } }],
+        },
+        {
+          label: 'Specs and tests',
+          items: [{ autogenerate: { directory: 'specs' } }],
         },
       ],
     }),
