@@ -1,0 +1,25 @@
+// Vakuus: the deposit return reminder and the return form. Nothing is saved.
+import { expect, test } from '@playwright/test'
+import { waitForHydration } from '../../../e2e/support/sign-in'
+import { satamakatu } from './demo'
+import { demoFlatId } from './fi'
+import { ANNIKA } from './paths'
+import { shot } from './shot'
+
+test.use({ storageState: ANNIKA })
+
+test('The deposit return', async ({ page }) => {
+  const id = await demoFlatId(page, satamakatu.streetAddress)
+  await page.goto(`/properties/${id}/tenancy`)
+  await waitForHydration(page)
+  await expect(page.getByText('Vakuus palauttamatta').first()).toBeVisible()
+  await shot(page, 'deposit-reminder', { fullPage: true })
+
+  await page.getByRole('link', { name: 'Kirjaa palautus' }).click()
+  await waitForHydration(page)
+  await shot(page, 'deposit-return-full', { fullPage: true })
+
+  await page.getByRole('button', { name: 'Vähennyksin' }).click()
+  await page.getByRole('textbox', { name: 'Vahingot ja siivous €' }).fill('120')
+  await shot(page, 'deposit-return-deductions', { fullPage: true })
+})

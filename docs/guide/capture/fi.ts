@@ -97,3 +97,21 @@ export async function demoFlatId(
   await waitForHydration(page)
   return flatIdFi(page, streetAddress)
 }
+
+/** The current tenancy's id, from the Tenancy page's edit link. */
+export async function currentTenancyIdFi(
+  page: Page,
+  flatId: string,
+): Promise<string> {
+  await page.goto(`/properties/${flatId}/tenancy`)
+  await waitForHydration(page)
+  const href = await page
+    .getByRole('link', { name: 'Muokkaa vuokrasuhdetta' })
+    .first()
+    .getAttribute('href')
+  const id = /\/tenancy\/([^/]+)\/edit/.exec(href ?? '')?.[1]
+  if (id === undefined) {
+    throw new Error('No current tenancy')
+  }
+  return id
+}

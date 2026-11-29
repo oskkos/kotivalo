@@ -1,0 +1,81 @@
+---
+title: Vakuus
+description: Vuokrasuhteen vakuus, sen palautus ja muistutus.
+sidebar:
+  order: 11
+requirements:
+  - spec: deposits
+    name: "A tenancy's deposit"
+    hash: d96781e61766
+  - spec: deposits
+    name: 'The deposit on the tenancy page'
+    hash: af275f04f642
+  - spec: deposits
+    name: 'Recording a deposit return'
+    hash: 63187a7b9040
+  - spec: deposits
+    name: 'Rent kept from the deposit'
+    hash: c3d3aed150df
+  - spec: deposits
+    name: 'Correcting and deleting a deposit return'
+    hash: ef606d5902cd
+  - spec: deposits
+    name: 'The deposit return reminder'
+    hash: 34d04d510c95
+  - spec: deposits
+    name: 'The deposit when ending a tenancy'
+    hash: ddc69ee719ea
+  - spec: deposits
+    name: 'A deposit return stays inside its tenancy'
+    hash: f55584a80785
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Vakuus on vuokralaisen rahaa, jonka vuokranantaja pitää vuokrasuhteen ajan. Se ei ole tuloa. Kotivalo muistaa vakuuden, muistuttaa sen palauttamisesta ja kirjaa palautuksen.
+
+## Vakuuden kirjaaminen
+
+Vakuus annetaan uuden vuokralaisen lomakkeessa tai vuokrasuhteen muokkauslomakkeessa kenttään <Ui key="tenancy_form_deposit" />. Tyhjä kenttä tarkoittaa, ettei vakuutta ole. Vakuus on yli 0 ja enintään 100 000 €.
+
+Jos vakuus on yli kolmen kuukauden vuokra, lomake kertoo kentän alla, että laki sallii enintään kolmen kuukauden vuokran, ja sen summan. Tallentaminen onnistuu silti, koska vakuus on joka tapauksessa vuokralaisen rahaa.
+
+Vuokrasuhteen sivun kortti <Ui key="deposit_card_title" /> näyttää vakuuden ja kertoo, että se palautetaan vuokrasuhteen päätyttyä ja lopputarkastuksen jälkeen. Omistaja voi muuttaa vakuutta kortin painikkeesta. Muiden vuokrasuhteiden riveillä näkyy, onko vakuutta, onko se palautettu ja paljonko palautettiin ja pidätettiin.
+
+## Muistutus
+
+Kun vakuudellisen vuokrasuhteen viimeinen vuokrapäivä on mennyt eikä palautusta ole kirjattu, vuokrasuhteen sivun alussa on kortti <Ui key="deposit_pending_title" />. Se näkyy, vaikka asunto olisi vapaa tai uusi vuokrasuhde olisi alkanut, ja häviää, kun palautus on kirjattu.
+
+<Shot
+  id="deposit-reminder"
+  alt="Vakuus palauttamatta -muistutus vuokrasuhteen sivulla"
+/>
+
+Kortti näyttää vuokralaisen, vakuuden ja viimeisen vuokrapäivän sekä tavanomaisen määräajan: vakuus palautetaan tai sen pidättämisestä ilmoitetaan perusteineen kirjallisesti yleensä 14 päivän kuluessa vuokrasuhteen päättymisestä tai asunnon luovutuksesta. Tarkista määräaika sopimuksesta. Vihjeet eivät ole oikeudellista neuvontaa.
+
+## Kirjaa palautus
+
+1. Valitse muistutuksesta <Ui key="deposit_pending_action" />, tai avaa palautus päättyneen vuokrasuhteen muokkauslomakkeesta.
+2. Valitse <Ui key="deposit_return_how" />: <Ui key="deposit_return_full" /> tai <Ui key="deposit_return_deductions" />.
+3. Tarkista <Ui key="deposit_return_date" />. Se on oletuksena tämä päivä, eikä se voi olla ennen viimeistä vuokrapäivää eikä tulevaisuudessa.
+4. Vähennyksin palautettaessa anna pidätetyt summat: <Ui key="deposit_return_rent_kept" /> ja <Ui key="deposit_return_damage_kept" />, sekä halutessasi huomautus (enintään 200 merkkiä). Ainakin toisen summan on oltava yli 0, eivätkä ne yhdessä saa olla vakuutta suuremmat.
+5. Valitse <Ui key="deposit_return_save" />.
+
+<Shot id="deposit-return-full" alt="Vakuuden palautus kokonaan" />
+
+<Shot id="deposit-return-deductions" alt="Vakuuden palautus vähennyksin" />
+
+Vuokralaiselle palautettava summa lasketaan vakuudesta pidätettyjen summien jälkeen, eikä sitä kirjoiteta. Vuokrasuhteella voi olla yksi palautus. Vain omistaja voi kirjata palautuksen.
+
+### Pidätetty vuokra
+
+Maksamattoman vuokran kohdalla lomake näyttää, paljonko vuokrasuhteen kuukausilta puuttuu. Pidätetty vuokra kirjataan vuokrasuhteen vuokranmaksuiksi palautuspäivälle, vanhimmista vajaista kuukausista alkaen, ja ne näkyvät merkinnällä _Vakuudesta_. Ne lasketaan kuten muutkin maksut kuukauden tilaan ja vuosiyhteenvetoon. Pidätetty vuokra ei voi olla suurempi kuin puuttuva vuokra.
+
+Vahinkoihin ja siivoukseen pidätetty summa vähentää vuosiyhteenvedossa vuosikorjauksia, enintään niiden määrän. Ylimenevä osa näkyy kohdassa, joka ei mene lomakkeelle 7H.
+
+## Korjaa tai poista palautus
+
+Päättyneen vuokrasuhteen muokkauslomake näyttää palautuksen ja avaa sen sivun. Siellä omistaja voi korjata palautuksen samoin tarkistuksin tai poistaa sen vahvistuksen jälkeen. Palautuksen kirjaamat vuokranmaksut korvataan tai poistetaan sen mukana, eikä niitä voi poistaa erikseen.
+
+Kun palautus on kirjattu, vuokrasuhteen päättymistä ei voi perua, eikä viimeistä vuokrapäivää voi korjata palautuspäivän jälkeen. Poista palautus ensin.

@@ -56,10 +56,10 @@
 
 ## 7. Guide pages: tenancies and deposits
 
-- [ ] 7.1 `vuokralainen.mdx`: the new tenant, rent and its changes, occupants, fees and the lease. With its capture script.
-- [ ] 7.2 `vuokrasuhteen-paattyminen.mdx`: notice periods, ending, cancelling, correcting and removing. With its capture script.
-- [ ] 7.3 `vakuus.mdx`: the deposit, its return and the reminder. With its capture script.
-- [ ] 7.4 `pnpm guide:check`, the capture and the strict build pass locally.
+- [x] 7.1 `vuokralainen.mdx`: the new tenant, rent and its changes, occupants, fees and the lease. With its capture script.
+- [x] 7.2 `vuokrasuhteen-paattyminen.mdx`: notice periods, ending, cancelling, correcting and removing. With its capture script.
+- [x] 7.3 `vakuus.mdx`: the deposit, its return and the reminder. With its capture script.
+- [x] 7.4 `pnpm guide:check`, the capture and the strict build pass locally.
 
 ## 8. Guide pages: rent payments and the year summary
 
