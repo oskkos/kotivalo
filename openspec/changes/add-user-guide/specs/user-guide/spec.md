@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Guide pages cite their requirements
-Every page of the user guide (`docs/guide/src/content/docs/**/*.mdx`) SHALL list in its frontmatter, under `requirements`, the spec requirements it describes, each with its capability, its name and a hash of its text. The hash SHALL be the first 12 hexadecimal digits of the SHA-256 of the requirement's block (its heading line through its last scenario) with every run of whitespace turned into one space and the ends trimmed. `pnpm guide:check` SHALL report each cited requirement whose hash differs from the current one as stale, and each cited requirement that no longer exists as unknown, and SHALL exit with a failure when it reports either.
+Every page of the user guide (`docs/guide/src/content/docs/**/*.mdx`) SHALL list in its frontmatter, under `requirements`, the spec requirements it describes, each with its capability, its name and a hash of its text. The hash SHALL be the first 12 hexadecimal digits of the SHA-256 of the requirement's block (its heading line through its last scenario) with every run of whitespace turned into one space and the ends trimmed. `pnpm guide:check` SHALL report each cited requirement whose hash differs from the current one as stale, and each cited requirement that no longer exists as unknown, and each cited hash that is not a quoted string of 12 hexadecimal digits as a bad hash, because YAML reads an unquoted hash made of digits as a number, and SHALL exit with a failure when it reports any of these.
 
 A cited hash SHALL also count as current when it matches the requirement as an active change (`openspec/changes/<change>/`, not archived) adds or modifies it, so a change can update its guide pages before it is archived. The hashes SHALL be computed by the same code that `pnpm guide:check` and the `generate-user-guides` skill use.
 
@@ -14,6 +14,10 @@ A cited hash SHALL also count as current when it matches the requirement as an a
 #### Scenario: A changed requirement
 - **WHEN** the scenario "The code step shows the support address" of `support` "Help when the sign-in code does not arrive" is reworded in the main spec, and `kirjautuminen.mdx` still cites the old hash
 - **THEN** `pnpm guide:check` reports `kirjautuminen.mdx` as stale for that requirement and fails
+
+#### Scenario: A hash read as a number
+- **WHEN** `kirjautuminen.mdx` cites a requirement with the hash `123456789012` without quotes
+- **THEN** `pnpm guide:check` reports it as a bad hash and fails
 
 #### Scenario: Whitespace alone is not a change
 - **WHEN** a requirement's text is rewrapped onto more lines, with the same words
