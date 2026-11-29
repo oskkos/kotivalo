@@ -18,7 +18,7 @@
 
 ## 4. Verification and archive
 
-- [ ] 4.1 The full `pnpm test`, `pnpm test:e2e` and `pnpm check:traceability`.
+- [x] 4.1 The full `pnpm test`, `pnpm test:e2e` and `pnpm check:traceability`.
 - [ ] 4.2 The `pr-review` skill, and its findings handled.
 - [ ] 4.3 `openspec archive add-manifest-screenshots` as the PR's last commit.
 - [ ] 4.4 After the merge: the user checks Chrome's install dialog on a phone and on a computer, and DevTools' Application → Manifest shows no screenshot warning.
