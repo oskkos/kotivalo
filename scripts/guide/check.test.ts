@@ -27,6 +27,7 @@ const page = (
   cited: Requirement[],
   hashes: string[] = cited.map(hashOf),
   shots: string[] = [],
+  uiKeys: string[] = [],
 ): GuidePage => ({
   page: 'kirjautuminen.mdx',
   requirements: cited.map((r, i) => ({
@@ -35,6 +36,7 @@ const page = (
     hash: hashes[i],
   })),
   shots,
+  uiKeys,
 })
 
 const input = (over: Partial<GuideInput>): GuideInput => ({
@@ -43,6 +45,7 @@ const input = (over: Partial<GuideInput>): GuideInput => ({
   pages: [],
   exclusions: [],
   savedShots: [],
+  messages: {},
   ...over,
 })
 
@@ -50,6 +53,42 @@ const kinds = (i: GuideInput) => checkGuide(i).problems.map((p) => p.kind)
 
 describe('Guide pages cite their requirements', () => {
   const main = requirements(SPEC)
+
+  test('A citation an active change makes obsolete', () => {
+    const modified = requirements(
+      SPEC.replace('it is emailed', 'it is emailed at once'),
+    )
+    const whenModified = checkGuide(
+      input({ main, withChanges: modified, pages: [page(main)] }),
+    )
+    expect(whenModified.problems).toEqual([])
+    expect(whenModified.pending.map((p) => [p.kind, p.page])).toEqual([
+      ['stale', 'kirjautuminen.mdx'],
+    ])
+    expect(whenModified.pending[0]?.message).toContain(hashOf(modified[0]))
+
+    const whenRemoved = checkGuide(
+      input({ main, withChanges: [], pages: [page(main)] }),
+    )
+    expect(whenRemoved.problems).toEqual([])
+    expect(whenRemoved.pending.map((p) => p.message)).toEqual([
+      expect.stringContaining('removes or renames'),
+    ])
+  })
+
+  test('A stale citation names the hash to cite', () => {
+    const modified = requirements(
+      SPEC.replace('it is emailed', 'it is emailed at once'),
+    )
+    const report = checkGuide(
+      input({
+        main,
+        withChanges: modified,
+        pages: [page(main, ['000000000000'])],
+      }),
+    )
+    expect(report.problems[0]?.message).toContain(hashOf(modified[0]))
+  })
 
   test('A page with current hashes', () => {
     expect(kinds(input({ main, pages: [page(main)] }))).toEqual([])
@@ -109,7 +148,14 @@ describe('Guide pages cite their requirements', () => {
     const report = checkGuide(
       input({
         main,
-        pages: [{ page: 'kirjautuminen.mdx', requirements: cited, shots: [] }],
+        pages: [
+          {
+            page: 'kirjautuminen.mdx',
+            requirements: cited,
+            shots: [],
+            uiKeys: [],
+          },
+        ],
       }),
     )
     expect(report.problems.map((p) => [p.kind, p.page])).toEqual([
@@ -170,6 +216,17 @@ Requests SHALL be limited.
           exclusions: [left(limit, '  ')],
         }),
       ),
+    ).toEqual(['no_reason'])
+  })
+
+  test('A left-out requirement without a reason key', () => {
+    const noKey = { spec: limit.capability, name: limit.name } as {
+      spec: string
+      name: string
+      reason: string
+    }
+    expect(
+      kinds(input({ main, pages: [page([signIn])], exclusions: [noKey] })),
     ).toEqual(['no_reason'])
   })
 
@@ -261,5 +318,21 @@ It SHALL show statistics.
     )
     expect(report.problems).toEqual([])
     expect(report.pending).toEqual([])
+  })
+})
+
+describe('UI names in the guide come from the messages', () => {
+  test('An unknown key in the drift check', () => {
+    const report = checkGuide(
+      input({
+        pages: [page([], [], [], ['account_title', 'account_titel', 'year'])],
+        messages: { account_title: 'Tili', year: 'Vuosi {year}' },
+      }),
+    )
+    expect(report.problems.map((p) => [p.kind, p.name])).toEqual([
+      ['ui_name', 'account_titel'],
+      ['ui_name', 'year'],
+    ])
+    expect(report.problems[0]?.message).toContain('kirjautuminen.mdx')
   })
 })

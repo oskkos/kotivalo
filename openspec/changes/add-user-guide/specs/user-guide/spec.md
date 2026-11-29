@@ -3,7 +3,7 @@
 ### Requirement: Guide pages cite their requirements
 Every page of the user guide (`docs/guide/src/content/docs/**/*.mdx`) SHALL list in its frontmatter, under `requirements`, the spec requirements it describes, each with its capability, its name and a hash of its text. The hash SHALL be the first 12 hexadecimal digits of the SHA-256 of the requirement's block (its heading line through its last scenario) with every run of whitespace turned into one space and the ends trimmed. `pnpm guide:check` SHALL report each cited requirement whose hash differs from the current one as stale, and each cited requirement that no longer exists as unknown, and each cited hash that is not a quoted string of 12 hexadecimal digits as a bad hash, because YAML reads an unquoted hash made of digits as a number, and SHALL exit with a failure when it reports any of these.
 
-A cited hash SHALL also count as current when it matches the requirement as an active change (`openspec/changes/<change>/`, not archived) adds or modifies it, so a change can update its guide pages before it is archived. The hashes SHALL be computed by the same code that `pnpm guide:check` and the `generate-user-guides` skill use.
+A cited hash SHALL also count as current when it matches the requirement as an active change (`openspec/changes/<change>/`, not archived) adds or modifies it, so a change can update its guide pages before it is archived. A citation of the main text of a requirement that an active change renames, removes or modifies SHALL be reported as pending, naming the text to cite, and SHALL NOT fail the check until the change is archived. A stale citation's report SHALL name the hash to cite, the active change's when there is one. The hashes SHALL be computed by the same code that `pnpm guide:check` and the `generate-user-guides` skill use.
 
 **No Playwright test:** the check reads committed files in Node and runs no app; its scenarios are covered by Vitest on the check's functions.
 
@@ -18,6 +18,14 @@ A cited hash SHALL also count as current when it matches the requirement as an a
 #### Scenario: A hash read as a number
 - **WHEN** `kirjautuminen.mdx` cites a requirement with the hash `123456789012` without quotes
 - **THEN** `pnpm guide:check` reports it as a bad hash and fails
+
+#### Scenario: A citation an active change makes obsolete
+- **WHEN** an active change modifies `support` "Help and support on the account page", and `aloitus.mdx` still cites the hash of the main spec's text
+- **THEN** `pnpm guide:check` reports the citation as pending with the changed text's hash and exits successfully; once the change is archived, the citation is stale and the check fails
+
+#### Scenario: A stale citation names the hash to cite
+- **WHEN** a page cites a hash that matches neither the main spec's text nor an active change's text of a requirement
+- **THEN** the stale report names the active change's hash, or the main spec's hash when no change modifies the requirement
 
 #### Scenario: Whitespace alone is not a change
 - **WHEN** a requirement's text is rewrapped onto more lines, with the same words
@@ -79,6 +87,8 @@ A guide page SHALL name the app's buttons, fields, headings and menus with `<Ui 
 - the key is not in the messages
 - the message has variables or plural forms, because a UI name in the guide is one fixed text
 
+`pnpm guide:check` SHALL report the same failures from the pages' text against the Finnish messages, without a build, so a renamed or removed message key fails the required checks.
+
 **No Playwright test:** the name is resolved at the site's build time; the resolver is a pure function covered by Vitest.
 
 #### Scenario: A button name in Finnish
@@ -92,6 +102,10 @@ A guide page SHALL name the app's buttons, fields, headings and menus with `<Ui 
 #### Scenario: A message with a variable
 - **WHEN** a page has `<Ui key="year_summary_empty_title" />`, whose Finnish text is `Ei omistusosuutta vuonna {year}`
 - **THEN** the site's build fails and names the key and its variable
+
+#### Scenario: An unknown key in the drift check
+- **WHEN** a page has `<Ui key="account_titel" />`, a key that `messages/fi.json` doesn't have
+- **THEN** `pnpm guide:check` reports the page and the key and fails, without building the site
 
 ### Requirement: Screenshots in the guide
 A guide page SHALL show a screenshot with `<Shot id="…" alt="…" />`, which the site's build SHALL render as the image `<language>/<id>.png` that the capture scripts saved for the page's language, with the given alternative text. Screenshots SHALL be captured from the built app at 390 × 844 with the demo data, and SHALL NOT be committed. A screenshot id SHALL be saved by one capture step only: the capture SHALL fail when two steps save the same id. In a strict build (`GUIDE_STRICT=1`, as in CI) a missing screenshot SHALL fail the build. In a local build it SHALL be shown as a placeholder with its id.

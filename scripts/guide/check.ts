@@ -1,5 +1,6 @@
 // The guide's drift check: pure functions over parsed input. The shell that
 // reads the files is check-guide.ts.
+import { uiText, type Messages } from '../../docs/guide/lib/ui-text.ts'
 import { requirementHash } from './hash.ts'
 import type { Requirement } from '../traceability/spec.ts'
 
@@ -16,6 +17,8 @@ export interface GuidePage {
   requirements: Citation[]
   /** The ids of its `<Shot>` tags. */
   shots: string[]
+  /** The keys of its `<Ui>` tags. */
+  uiKeys: string[]
 }
 
 export interface Exclusion {
@@ -32,6 +35,7 @@ export type ProblemKind =
   | 'no_reason'
   | 'contradiction'
   | 'missing_shot'
+  | 'ui_name'
 
 export interface Problem {
   kind: ProblemKind
@@ -50,12 +54,19 @@ export interface GuideInput {
   exclusions: Exclusion[]
   /** The ids the capture scripts save. */
   savedShots: string[]
+  /** The Finnish messages, which the pages' `<Ui>` names come from. */
+  messages: Messages
 }
 
 export interface GuideReport {
   /** Failures. */
   problems: Problem[]
-  /** Added by an active change and not covered yet: reported, not failing. */
+  /**
+   * What an active change leaves to do before its archive: requirements it
+   * adds that no page covers, and citations of the text it renames, removes
+   * or modifies. Reported, not failing, so the change's proposal commit
+   * passes; the archive commit fails if they are still there.
+   */
   pending: Problem[]
 }
 
@@ -88,10 +99,11 @@ export function checkGuide(input: GuideInput): GuideReport {
         })
         continue
       }
-      const hashes = [main.get(id), changed.get(id)]
-        .filter((r): r is Requirement => r !== undefined)
-        .map((r) => requirementHash(r.block))
-      if (hashes.length === 0) {
+      const before = main.get(id)
+      const after = changed.get(id)
+      const mainHash = before && requirementHash(before.block)
+      const changedHash = after && requirementHash(after.block)
+      if (mainHash === undefined && changedHash === undefined) {
         problems.push({
           kind: 'unknown',
           spec: c.spec,
@@ -99,13 +111,42 @@ export function checkGuide(input: GuideInput): GuideReport {
           page: page.page,
           message: `${page.page} cites ${c.spec} "${c.name}", which no spec has`,
         })
-      } else if (!hashes.includes(c.hash)) {
+      } else if (c.hash !== mainHash && c.hash !== changedHash) {
         problems.push({
           kind: 'stale',
           spec: c.spec,
           name: c.name,
           page: page.page,
-          message: `${page.page} cites an old text of ${c.spec} "${c.name}" (now ${hashes[0]})`,
+          message: `${page.page} cites an old text of ${c.spec} "${c.name}" (now ${changedHash ?? mainHash ?? ''})`,
+        })
+      } else if (changedHash === undefined) {
+        pending.push({
+          kind: 'stale',
+          spec: c.spec,
+          name: c.name,
+          page: page.page,
+          message: `${page.page} cites ${c.spec} "${c.name}", which an active change removes or renames: update the page before the archive`,
+        })
+      } else if (c.hash !== changedHash) {
+        pending.push({
+          kind: 'stale',
+          spec: c.spec,
+          name: c.name,
+          page: page.page,
+          message: `${page.page} cites the main text of ${c.spec} "${c.name}", which an active change modifies: cite ${changedHash} before the archive`,
+        })
+      }
+    }
+    for (const uiKey of page.uiKeys) {
+      try {
+        uiText(input.messages, uiKey)
+      } catch (error) {
+        problems.push({
+          kind: 'ui_name',
+          spec: '',
+          name: uiKey,
+          page: page.page,
+          message: `${page.page}: ${error instanceof Error ? error.message : String(error)}`,
         })
       }
     }
@@ -136,7 +177,8 @@ export function checkGuide(input: GuideInput): GuideReport {
       })
       continue
     }
-    if (e.reason.trim() === '') {
+    // A hand-written entry may leave the key out.
+    if (((e.reason as string | undefined) ?? '').trim() === '') {
       problems.push({
         kind: 'no_reason',
         spec: e.spec,
@@ -157,7 +199,8 @@ export function checkGuide(input: GuideInput): GuideReport {
   for (const r of input.main) {
     const id = key(r.capability, r.name)
     // One that an active change removes or renames is checked as the change
-    // leaves it, so the archive commit changes nothing.
+    // leaves it: its pages are reported as pending above, and once they cite
+    // the change's text the archive commit passes too.
     if (changed.has(id) && !cited.has(id) && !excluded.has(id)) {
       problems.push({
         kind: 'uncovered',

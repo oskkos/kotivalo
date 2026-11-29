@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { parse } from 'yaml'
 import { shotIdsSaved, shotIdsShown } from '../docs/guide/lib/shots.ts'
+import type { Messages } from '../docs/guide/lib/ui-text.ts'
 import {
   activeChanges,
   readSpecs,
@@ -35,6 +36,7 @@ function filesUnder(dir: string, suffix: string): string[] {
 }
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/
+const UI_TAG = /<Ui\b[^>]*?\bkey=["']([^"']+)["']/g
 
 function readPage(file: string): GuidePage {
   const source = readFileSync(file, 'utf8')
@@ -46,6 +48,7 @@ function readPage(file: string): GuidePage {
     page: relative(PAGES, file),
     requirements: data?.requirements ?? [],
     shots: shotIdsShown(source),
+    uiKeys: [...source.matchAll(UI_TAG)].map((m) => m[1]),
   }
 }
 
@@ -62,6 +65,9 @@ const report = checkGuide({
   withChanges: withChanges(main, activeChanges()),
   pages: filesUnder(PAGES, '.mdx').map(readPage),
   exclusions: readExclusions(),
+  messages: JSON.parse(
+    readFileSync(join(ROOT, 'messages/fi.json'), 'utf8'),
+  ) as Messages,
   savedShots: filesUnder(CAPTURE, '.capture.ts').flatMap((f) =>
     shotIdsSaved(readFileSync(f, 'utf8')),
   ),
