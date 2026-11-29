@@ -1,0 +1,33 @@
+---
+title: Developer reference
+description: Reference pages generated from Kotivalo's code on every push to develop.
+---
+
+Kotivalo is a mobile-first app for Finnish private landlords with 1–10 rental
+flats. These pages are generated from the code by `pnpm docs:generate`, so
+they describe the code as it is on `develop`. Nothing here is written by
+hand except this page.
+
+| Page                                              | Generated from                                          |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| [Database schema](/reference/schema/)             | `src/server/db/schema.ts`                               |
+| [Specs and tests](/reference/specs/)              | `openspec/specs/`, the Vitest and Playwright test lists |
+| [Log events](/reference/log-events/)              | the `log.*` and `clientLog.*` calls in `src/`           |
+| [Routes and server functions](/reference/routes/) | `src/routes/`, the `createServerFn` calls               |
+| [Reason codes](/reference/reasons/)               | `src/lib/reasons.ts`, `messages/*.json`                 |
+| [Test coverage](/reference/coverage/)             | `pnpm test:coverage`                                    |
+
+## Where the rest is
+
+The architecture, the rules and the product are written by hand, in the
+repository:
+
+- [`CLAUDE.md`](https://github.com/oskkos/kotivalo/blob/develop/CLAUDE.md):
+  the stack, the code structure, the conventions and the commands
+- [`CONCEPT.md`](https://github.com/oskkos/kotivalo/blob/develop/CONCEPT.md):
+  the product, the domain rules and the data model
+- [`openspec/specs/`](https://github.com/oskkos/kotivalo/tree/develop/openspec/specs):
+  the requirements, one spec per capability
+- [`i18n/terms.json`](https://github.com/oskkos/kotivalo/blob/develop/i18n/terms.json):
+  the term bank, the glossary of domain words in Finnish, Swedish and English
+- The user guide for landlords, in Finnish: [ohje.kotivalo.app](https://ohje.kotivalo.app)
