@@ -1,4 +1,4 @@
-// The user guide's Worker (openspec/changes/add-user-guide, design.md,
+// The user guide's Worker (openspec/changes/archive/2026-11-29-add-user-guide, design.md,
 // decision 7): static files only, served from Cloudflare's assets, so it runs
 // no script and its requests are free. `wrangler deploy` is run from the
 // `guide` workflow after `pnpm guide:build`.
