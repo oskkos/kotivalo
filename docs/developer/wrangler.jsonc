@@ -1,0 +1,17 @@
+// The developer reference's Worker (#147): static files only, served from
+// Cloudflare's assets, like the user guide's (docs/guide/wrangler.jsonc), so
+// it runs no script and its requests are free. `wrangler deploy` is run from
+// the `developer-docs` workflow after `pnpm docs:build`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kotivalo-developer",
+  "compatibility_date": "2026-11-13",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  // Wrangler creates the custom domain on the first deploy when the zone is
+  // in the same account and the API token may edit Workers routes.
+  "routes": [{ "pattern": "dev.kotivalo.app", "custom_domain": true }],
+  "observability": { "enabled": false },
+}

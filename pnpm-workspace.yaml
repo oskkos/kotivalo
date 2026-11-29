@@ -1,6 +1,7 @@
 packages:
   - .
   - docs/guide
+  - docs/developer
 
 allowBuilds:
   esbuild: true

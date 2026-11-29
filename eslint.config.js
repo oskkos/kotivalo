@@ -93,6 +93,8 @@ export default defineConfig([
     'docs/guide/.astro/',
     'docs/guide/src/',
     'docs/guide/astro.config.mjs',
+    // The developer reference's site, likewise (the developer-docs workflow).
+    'docs/developer/',
   ]),
 
   {
