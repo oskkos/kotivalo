@@ -1,0 +1,86 @@
+---
+title: Vuokrasuhteen päättyminen
+description: Irtisanominen, irtisanomisajat, päättymisen peruminen, korjaaminen ja poistaminen.
+sidebar:
+  order: 10
+requirements:
+  - spec: tenancies
+    name: 'Tenancy dates and details'
+    hash: 8d2fac425f55
+  - spec: tenancies
+    name: 'Notice periods'
+    hash: a16a4ce41e5c
+  - spec: tenancies
+    name: 'Ending a tenancy'
+    hash: 22c6fa75ba6d
+  - spec: tenancies
+    name: 'Ending a fixed-term tenancy early'
+    hash: 15aefb5a61e9
+  - spec: tenancies
+    name: 'Cancelling an ending'
+    hash: d497b913bd21
+  - spec: tenancies
+    name: 'Correcting a tenancy'
+    hash: ed2ac76aa379
+  - spec: tenancies
+    name: "Removing a tenancy that hasn't started"
+    hash: f5cda29c08e2
+  - spec: tenancies
+    name: 'Rent changes stay inside their tenancy'
+    hash: 626363803cb9
+  - spec: tenancies
+    name: 'Occupants and fees stay inside their tenancy'
+    hash: 6f6888a01f10
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Vuokrasuhteen päättäminen ja uuden vuokralaisen lisääminen ovat eri toimintoja. Ensin kirjataan, että vuokrasuhde päättyy, ja uusi vuokralainen lisätään sen jälkeen.
+
+## Päätä toistaiseksi voimassa oleva vuokrasuhde
+
+1. Valitse vuokrasuhteen sivulta tai asunnon valikosta <Ui key="tenancy_end_title" />.
+2. Valitse, miten vuokrasuhde päättyy: vuokralaisen irtisanominen, vuokranantajan irtisanominen, sovittu päättyminen tai muu peruste, kuten purku tai kuolinpesän irtisanominen.
+3. Anna päivä, jona irtisanominen saatiin. Se ei voi olla tulevaisuudessa eikä ennen vuokrasuhteen alkua.
+4. Tarkista <Ui key="tenancy_last_day" />. Lomake ehdottaa aikaisinta mahdollista päivää ja selittää irtisanomisajan.
+5. Valitse <Ui key="tenancy_end_save" />.
+
+<Shot id="end-form" alt="Vuokrasuhteen päättämisen lomake" />
+
+Asunto näkyy irtisanottuna viimeiseen vuokrapäivään asti. Jos vuokrasuhteella on vakuus, lomake muistuttaa, että vakuus palautetaan lopputarkastuksen jälkeen ja palautus kirjataan vuokrasuhteen sivulta. Lue [Vakuus](/vakuus/).
+
+## Irtisanomisajat
+
+Irtisanomisaika lasketaan sen kuukauden viimeisestä päivästä, jona irtisanominen tehtiin. Viimeinen vuokrapäivä on sen kuukauden viimeinen päivä, jona aika päättyy.
+
+- **Vuokralainen:** 1 kuukausi.
+- **Vuokranantaja, sopimus tehty ennen 1.10.2026:** 6 kuukautta, jos vuokrasuhde on irtisanomispäivänä kestänyt vähintään vuoden, muuten 3 kuukautta.
+- **Vuokranantaja, sopimus tehty 1.10.2026 tai myöhemmin:** 4 kuukautta, jos vuokrasuhde on kestänyt vähintään kaksi vuotta, muuten 3 kuukautta.
+- **Sovittu päättyminen, tuomioistuimen lupa tai muu peruste:** ei irtisanomisaikaa.
+
+Vuokranantajan irtisanomisessa aikaisinta päivää aiempi viimeinen vuokrapäivä hylätään. Muissa tapauksissa mikä tahansa päivä irtisanomispäivästä alkaen hyväksytään, koska sopimus voi lyhentää vuokralaisen irtisanomisaikaa, eikä Kotivalo tarkista muita perusteita.
+
+## Määräaikainen vuokrasuhde
+
+Määräaikainen vuokrasuhde päättyy itsestään päättymispäivänään, eikä mitään tarvitse tehdä. Sitä ei voi irtisanoa tavallisella irtisanomisella. Ennen määräajan loppua sen voi päättää sopimalla, tuomioistuimen luvalla tai muulla perusteella: anna sopimis- tai päätöspäivä ja viimeinen vuokrapäivä, joka on sen jälkeen ja ennen määräajan loppua.
+
+## Peru päättyminen
+
+Jos päättyminen kirjattiin väärin tai vuokrasuhde jatkuukin, valitse vuokrasuhteen sivulta <Ui key="tenancy_cancel" /> ja vahvista. Toistaiseksi voimassa oleva vuokrasuhde jatkuu taas ilman loppua, ja määräaikainen päättyy alkuperäisenä päivänään. Perumista ei voi tehdä viimeisen vuokrapäivän jälkeen, eikä silloin, kun asunnon myöhempi vuokrasuhde menisi päällekkäin.
+
+## Korjaa vuokrasuhteen tietoja
+
+Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata nimen, puhelimen, sähköpostin, sopimustyypin, sopimuspäivän, alkupäivän, määräajan päättymisen ja eräpäivän. Muut vuokrasuhteet avautuvat korjattaviksi niiden riveiltä.
+
+<Shot id="tenancy-edit" alt="Vuokrasuhteen muokkauslomake" />
+
+Korjaus muuttaa tiedot paikallaan ilman historiaa. Samat tarkistukset pätevät kuin lisätessä. Jos päättyminen on kirjattu, korjatun vuokrasuhteen pitää sopia siihen. Vuokraa ei muuteta tässä lomakkeessa: <Ui key="tenancy_form_change_rent" /> avaa vuokralomakkeen, joten minkä tahansa vuokrasuhteen vuokran voi muuttaa. Korjattu alkupäivä siirtää ensimmäisen vuokran alkua mukanaan.
+
+Vuokra, asukasmäärä ja maksut pysyvät vuokrasuhteen sisällä. Jos päättäisit vuokrasuhteen tai korjaisit sen loppua niin, että viimeinen päivä olisi ennen viimeisimmän vuokran, asukasmäärän tai maksun muutosta, Kotivalo estää sen. Peru silloin ensin se muutos. Maksun päättävä 0 €:n jakso viimeisen päivän jälkeen ei estä päättämistä.
+
+## Poista vuokrasuhde, joka ei ole alkanut
+
+Jos vuokralainen perääntyy ennen muuttoa, vuokrasuhteen voi poistaa sen muokkauslomakkeesta valinnalla <Ui key="tenancy_remove" /> ennen alkupäivää. Sen vuokrat poistuvat samalla. Alkupäivästä lähtien poistoa ei tarjota.
+
+Vain omistajat voivat päättää, perua, korjata ja poistaa vuokrasuhteita.

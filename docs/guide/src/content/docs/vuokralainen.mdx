@@ -1,0 +1,133 @@
+---
+title: Vuokralainen
+description: Uusi vuokralainen, vuokra ja sen muutokset, asukkaat ja maksut vuokran lisäksi.
+sidebar:
+  order: 9
+requirements:
+  - spec: tenancies
+    name: 'Adding a tenant'
+    hash: dc3faf386eda
+  - spec: tenancies
+    name: 'The rent of a new tenancy'
+    hash: dbbc7dcf5067
+  - spec: tenancies
+    name: 'The tenancy page'
+    hash: b9a88389f41f
+  - spec: tenancies
+    name: 'The rent of a tenancy'
+    hash: 5bf6adbad6b5
+  - spec: tenancies
+    name: "Changing a tenancy's rent"
+    hash: 928a6d21553d
+  - spec: tenancies
+    name: "Undoing a tenancy's rent change"
+    hash: d07d61f057f9
+  - spec: tenancies
+    name: 'Occupants of a tenancy'
+    hash: 0f0854bb2c1a
+  - spec: tenancies
+    name: 'Changing the occupants'
+    hash: 2b3e9933ede8
+  - spec: tenancies
+    name: 'Tenant fees are recorded as periods'
+    hash: dfe23615e91a
+  - spec: tenancies
+    name: 'Adding a tenant fee'
+    hash: 4c78eae86039
+  - spec: tenancies
+    name: 'Changing a tenant fee'
+    hash: 0ef8f2e46eb3
+  - spec: tenancies
+    name: 'Undoing a tenant fee change'
+    hash: 86fbf5c364b6
+  - spec: tenancies
+    name: 'Occupants and fees of a new tenancy'
+    hash: d461f55d2a92
+  - spec: tenancies
+    name: 'Tenancy statuses'
+    hash: fe7e4e04760c
+  - spec: documents
+    name: 'The lease on the tenancy page'
+    hash: f833b602bca7
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Vuokrasuhde kertoo, kuka asunnossa asuu, mistä lähtien ja millä vuokralla. Vuokrasuhteella on oma vuokransa, asukasmääränsä ja maksunsa vuokran lisäksi. Kaikki ne kirjataan jaksoina, joten muutos ei pyyhi vanhaa tietoa.
+
+## Vuokrasuhteen sivu
+
+Avaa asunnon tiedoista vuokrasuhteen kortti. Sivu näyttää nykyisen vuokrasuhteen (tänään voimassa olevan tai seuraavaksi alkavan):
+
+- vuokralaisen nimen, tilan sekä soitto- ja sähköpostilinkit, sopimustyypin, sopimuspäivän, alkupäivän, päättymis- tai viimeisen vuokrapäivän ja eräpäivän. Irtisanotusta vuokrasuhteesta näkyy myös, kuka irtisanoi ja milloin
+- asukasmäärän
+- vuokrakortin: tämänhetkisen vuokran, tulevan muutoksen ja vuokrajaksot uusimmasta alkaen
+- kortin <Ui key="tenancy_fees_title" /> ja summan, jonka vuokralainen maksaa kuukaudessa yhteensä
+- vakuuden (katso [Vakuus](/vakuus/)) ja vuokrasopimuksen
+- asunnon muut vuokrasuhteet uusimmasta alkaen päivineen, tiloineen ja viimeisine vuokrineen
+
+<Shot id="tenancy-page" alt="Vuokrasuhteen sivu" />
+
+Vuokrasuhteen tila on ennen alkua _alkaa_, määräaikaisella _päättyy_, irtisanomisesta viimeiseen vuokrapäivään asti _irtisanottu_ ja muuten _voimassa_. Viimeisen päivän jälkeen vuokrasuhde on _päättynyt_. Asuntolistalla asunto on vuokrattu, irtisanottu tai vapaa, ja vapaasta asunnosta näkyy, milloin seuraava vuokrasuhde alkaa.
+
+Jos asunnolla ei ole nykyistä vuokrasuhdetta, sivu kertoo asunnon olevan vapaa ja milloin edellinen vuokrasuhde päättyi. Vain omistajat näkevät lisäys-, muokkaus- ja päätöspainikkeet.
+
+## Lisää vuokralainen
+
+1. Valitse <Ui key="tenancy_add" /> tai <Ui key="tenancy_add_next" />.
+2. Anna vuokralaisen <Ui key="tenancy_form_name" /> sekä halutessasi <Ui key="tenancy_form_phone" /> ja <Ui key="tenancy_form_email" />.
+3. Valitse sopimustyyppi: <Ui key="tenancy_contract_open_ended" /> tai <Ui key="tenancy_contract_fixed_term" />. Määräaikaiselle annetaan myös päättymispäivä.
+4. Anna alkupäivä ja <Ui key="tenancy_contract_made" />. Sopimuspäivä on oletuksena alkupäivä, ja se ratkaisee vuokranantajan irtisanomisajan.
+5. Anna <Ui key="tenancy_form_rent" /> ja <Ui key="tenancy_due_day" />.
+6. Anna <Ui key="tenancy_form_occupants" /> (oletus 1) ja halutessasi <Ui key="tenancy_form_deposit" />.
+7. Valitse <Ui key="tenancy_form_save_new" />.
+
+<Shot id="tenant-form" alt="Uuden vuokralaisen lomake" />
+
+Vuokra kysytään aina. Kenttä ehdottaa edellisen vuokrasuhteen viimeisintä vuokraa. Jos edellisellä vuokrasuhteella oli maksuja vuokran lisäksi, lomake listaa ne valitsemattomina: valitse ne, jotka jatkuvat uudella vuokralaisella. Valitsematon maksu sisältyy vuokraan.
+
+Vuokrasuhde voi alkaa mikä päivä tahansa, mutta ei ennen asunnon omistuksen alkua, eivätkä saman asunnon vuokrasuhteet saa olla päällekkäin. Toistaiseksi voimassa oleva vuokrasuhde jatkuu, kunnes se päätetään. Siksi uuden vuokralaisen voi lisätä vasta, kun edellinen vuokrasuhde on päätetty.
+
+### Aiempi vuokrasuhde
+
+Historian voi kirjata jälkikäteen valinnalla <Ui key="tenancy_add_earlier" />. Kun alkupäivä on menneisyydessä, saman lomakkeen voi käyttää myös vuokrasuhteen päättymisen kirjaamiseen. Säännöt ovat samat kuin [vuokrasuhteen päättämisessä](/vuokrasuhteen-paattyminen/).
+
+## Vuokra ja sen muutokset
+
+Ensimmäinen vuokra on voimassa vuokrasuhteen alkupäivästä, ja myöhemmät muutokset kuukauden ensimmäisestä päivästä. Kuukauden vuokra on se, joka on voimassa kuukauden ensimmäisenä päivänä tai alkukuussa vuokrasuhteen alkupäivänä.
+
+1. Valitse vuokrakortista <Ui key="amounts_change" />.
+2. Anna uusi summa ja päivä, josta se on voimassa. Päivä on kuukauden ensimmäinen tai vuokrasuhteen alkupäivä, eikä se voi olla vuokrasuhteen ulkopuolella eikä ennen viimeisimmän vuokran alkua. Se voi olla tulevaisuudessa.
+3. Tallenna.
+
+<Shot id="rent-change-form" alt="Vuokran muutoslomake" />
+
+Lomake näyttää nykyisen vuokran ja muutoksen euroina ja prosentteina. Jos annat jonkin vuokrajakson oman alkupäivän, sen jakson summa korjataan. Näin ensimmäinen vuokra korjataan antamalla päiväksi vuokrasuhteen alkupäivä.
+
+Vuokrakortin <Ui key="amounts_undo" /> poistaa viimeisimmän muutoksen vahvistuksen jälkeen. Ensimmäistä vuokraa ei voi perua, koska vuokrasuhteella on aina vuokra.
+
+## Asukasmäärä
+
+Asukasmäärä ratkaisee asukaskohtaiset käyttömaksut ja maksut vuokran lisäksi. Valitse asukasmäärän kohdalta <Ui key="amounts_change" />, anna uusi määrä ja päivä (kuukauden ensimmäinen tai vuokrasuhteen alkupäivä) ja tallenna. Kuukauden asukkaat ovat ne, jotka ovat voimassa kuukauden ensimmäisenä päivänä.
+
+<Shot id="occupants-dialog" alt="Asukasmäärän muutos" />
+
+## Maksut vuokran lisäksi
+
+Maksut vuokran lisäksi ovat sitä, mitä vuokralainen maksaa vuokranantajalle vuokran päälle, esimerkiksi vesi, autopaikka tai sauna. Vuokraan sisältyvää maksua ei kirjata. Maksut eivät ole sidoksissa taloyhtiön käyttömaksuihin.
+
+1. Valitse <Ui key="tenancy_fee_add" />.
+2. Valitse, mistä maksu on, ja muulle maksulle selite.
+3. Valitse peruste: kiinteä tai asukaskohtainen. Vesimaksun oletus on asukaskohtainen, muiden kiinteä. Laji ja peruste eivät muutu myöhemmin.
+4. Anna kuukausisumma ja alkupäivä ja tallenna.
+
+<Shot id="fee-form" alt="Maksun lisäys vuokran lisäksi" />
+
+Lomake näyttää, paljonko vuokralainen maksaa kuukaudessa yhteensä uuden maksun kanssa. Vesimaksun kohdalla se kertoo myös, montako kategorian vesimaksut vuokralaiselta kirjausta on alkupäivästä alkaen, ettei samaa tuloa lasketa kahdesti.
+
+Maksun <Ui key="amounts_change" /> antaa sille uuden summan tai päättää sen (0 € valitusta päivästä). Muutoslomakkeesta voi perua viimeisimmän muutoksen. Jos summa oli maksun ainoa, maksu poistuu. Päättyneet maksut näkyvät kohdassa <Ui key="tenancy_fees_ended_title" />.
+
+## Vuokrasopimus
+
+Vuokrasuhteen sivun kortti <Ui key="lease_card_title" /> listaa vuokrasuhteeseen liitetyt vuokrasopimukset uusimmasta alkaen. Omistaja voi lisätä sopimuksen painikkeella <Ui key="lease_card_add" />, jolloin dokumentin laji ja vuokrasuhde on valittu valmiiksi. Katso [Dokumentit](/dokumentit/).
