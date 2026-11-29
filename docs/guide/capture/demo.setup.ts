@@ -97,9 +97,10 @@ function recordFilled(month: string): void {
 /**
  * The demo data's dates follow the month it was filled in (the rent is paid
  * up to the month before), so data from another month is stale. A local
- * database keeps the old accounts, so fresh data needs new addresses. The
- * month is recorded as unknown, so a rerun fails here again without signing
- * in and using up the codes' hourly limit.
+ * database keeps the old accounts, so fresh data needs new addresses. When
+ * no month is recorded, the first run that finds the data has already signed
+ * in (if the saved sessions didn't work); it records the month as unknown,
+ * so later runs fail before signing in and using up the codes' hourly limit.
  */
 function staleData(month: string | undefined): Error {
   if (month === undefined) {
