@@ -11,6 +11,8 @@ export function typed(year: number, month: number, day: number): string {
 const now = new Date()
 export const THIS_YEAR = now.getFullYear()
 export const LAST_YEAR = THIS_YEAR - 1
+/** This month as `YYYY-MM`: the demo data is only right in its own month. */
+export const THIS_MONTH = `${String(THIS_YEAR)}-${String(now.getMonth() + 1).padStart(2, '0')}`
 
 /** The months with a rent payment on the demo flat, as `YYYY-MM`. */
 export function paidMonths(): { month: string; paidOn: string }[] {
@@ -70,7 +72,8 @@ export function newAddress(name: string): string {
 }
 
 // GUIDE_DEMO_TAG gives a local rerun fresh accounts when the codes' hourly
-// limit for these addresses is used up (CI starts from an empty database).
+// limit for these addresses is used up, or when their data was filled in
+// another month (CI starts from an empty database).
 const TAG = process.env.GUIDE_DEMO_TAG ?? ''
 export const ANNIKA_EMAIL = `annika.kotivalo${TAG}@example.com`
 export const JUSSI_EMAIL = `jussi.laine${TAG}@example.com`
