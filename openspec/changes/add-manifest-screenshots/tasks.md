@@ -7,9 +7,9 @@
 
 ## 2. The manifest
 
-- [ ] 2.1 `public/manifest.webmanifest`: `description`, `lang` and the five screenshots with `sizes`, `type`, `form_factor` and `label` (decision 4).
-- [ ] 2.2 Vitest in `src/manifest.test.ts`: describe "Screenshots and a description for the install dialog": "A screenshot's size matches the manifest", and the form factors, labels and Chrome's limits.
-- [ ] 2.3 Playwright in `e2e/install.spec.ts`: the same describe: "The manifest describes the app" and "The screenshots load".
+- [x] 2.1 `public/manifest.webmanifest`: `description`, `lang` and the five screenshots with `sizes`, `type`, `form_factor` and `label` (decision 4).
+- [x] 2.2 Vitest in `src/manifest.test.ts`: describe "Screenshots and a description for the install dialog": "A screenshot's size matches the manifest", and the form factors, labels and Chrome's limits.
+- [x] 2.3 Playwright in `e2e/install.spec.ts`: the same describe: "The manifest describes the app" and "The screenshots load".
 
 ## 3. Left out of the user guide
 
