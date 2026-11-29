@@ -13,8 +13,8 @@
 
 ## 3. Left out of the user guide
 
-- [ ] 3.1 `docs/guide/not-in-guide.json`: `installable-app` "Screenshots and a description for the install dialog", with the reason that the browser shows them and the user does nothing with them; the guide's install steps don't change.
-- [ ] 3.2 `pnpm guide:check` passes.
+- [x] 3.1 `docs/guide/not-in-guide.json`: `installable-app` "Screenshots and a description for the install dialog", with the reason that the browser shows them and the user does nothing with them; the guide's install steps don't change.
+- [x] 3.2 `pnpm guide:check` passes.
 
 ## 4. Verification and archive
 
