@@ -1,0 +1,83 @@
+name: Developer docs
+
+# The developer reference (docs/developer, #147): pages generated from the
+# code by `pnpm docs:generate`, with the coverage report, built and, on
+# develop, deployed to its own Worker at dev.kotivalo.app. Runs only when
+# something the pages show can have changed. Not a required check: a
+# path-filtered workflow that doesn't run would block merges as a required
+# one. A failing generator still fails here.
+on:
+  pull_request:
+    branches: [develop]
+    paths: &paths
+      - 'src/**'
+      - 'e2e/**'
+      - 'messages/**'
+      - 'openspec/specs/**'
+      - 'scripts/**'
+      - 'docs/developer/**'
+      # The site uses the guide's theme and logo.
+      - 'docs/guide/src/styles/**'
+      - 'docs/guide/src/assets/logo.svg'
+      - 'vitest.config.ts'
+      - 'playwright.config.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/developer-docs.yml'
+  push:
+    branches: [develop]
+    paths: *paths
+  workflow_dispatch:
+
+concurrency:
+  group: developer-docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The coverage page's input. A failing test fails CI's test job; here
+      # it only leaves the page without a report, so the docs still deploy.
+      - run: pnpm test:coverage
+        continue-on-error: true
+      # Lists the tests without running them, so no browsers are needed.
+      - run: pnpm docs:generate
+      - run: pnpm --filter kotivalo-developer check
+      - run: pnpm docs:build
+      # On a PR, to look at; on develop, for the deploy job.
+      - name: Upload the site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: developer-docs-site
+          path: docs/developer/dist/
+          retention-days: 14
+
+  # After every push to develop that touched the pages' inputs.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [docs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    # One deploy at a time; a running deploy is never cancelled.
+    concurrency:
+      group: deploy-developer-docs
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: developer-docs-site
+          path: docs/developer/dist/
+      - run: pnpm exec wrangler deploy --config docs/developer/wrangler.jsonc

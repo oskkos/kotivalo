@@ -42,6 +42,19 @@ pnpm guide:check     # each page's requirement hashes against the specs
 
 The `guide` workflow captures, builds and, after every push to `develop` that touches what the guide shows, deploys the site to its own Worker `kotivalo-guide`. Pages are written with the `generate-user-guides` skill.
 
+## Developer reference
+
+Technical reference pages generated from the code, in English, published at https://dev.kotivalo.app: the database schema with its ER diagrams and cascades, every spec requirement and scenario with the tests that cover it, the log events, the routes and server functions, the reason codes with their messages, and the test coverage. Nothing on them is written by hand; the architecture and the rules stay in [CLAUDE.md](CLAUDE.md) and [CONCEPT.md](CONCEPT.md).
+
+```sh
+pnpm test:coverage   # optional: the coverage page's input
+pnpm docs:generate   # writes the pages from the code (scripts/docs/)
+pnpm docs:dev        # preview the site (docs/developer/)
+pnpm docs:build
+```
+
+The `developer-docs` workflow generates, builds and, after every push to `develop` that touches the pages' inputs, deploys the site to its own Worker `kotivalo-developer`. A [list of all log events](https://dev.kotivalo.app/reference/log-events/) helps when reading production logs.
+
 ## Production logs and errors
 
 The Worker writes structured JSON log lines (`src/server/log/log.ts`), and the browser's errors and logs reach the same logs (`POST /api/log`). Every line of a request carries `traceId`, `versionId`, `commit` and, once signed in, `userId`. Lines carry no email addresses or other personal data.
