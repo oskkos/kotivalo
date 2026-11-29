@@ -10,3 +10,6 @@ export const ANNIKA = join(AUTH_DIR, 'annika.json')
 export const JUSSI = join(AUTH_DIR, 'jussi.json')
 /** The address the saved states belong to (GUIDE_DEMO_TAG may change it). */
 export const ACCOUNTS = join(AUTH_DIR, 'accounts.txt')
+
+/** The repository root. */
+export const ROOT_DIR = join(GUIDE, '../..')

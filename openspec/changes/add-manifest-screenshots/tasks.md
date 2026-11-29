@@ -1,9 +1,9 @@
 ## 1. Taking the screenshots
 
-- [ ] 1.1 `docs/guide/capture/base-config.ts`: the `webServer`, the phone `use` options and the `demo` project, shared. `docs/guide/playwright.config.ts` rebuilt on it; `pnpm guide:capture` behaves as before.
-- [ ] 1.2 `docs/guide/playwright.manifest.config.ts` with the `demo` and `manifest` projects, no global setup (design.md, decision 2).
-- [ ] 1.3 `docs/guide/capture/manifest.screens.ts`: the five screenshots of decision 3 into `public/screenshots/`.
-- [ ] 1.4 Root script `screenshots:generate`. Run it and commit the PNGs. CLAUDE.md: the command, when to run it, and the installable app bullet.
+- [x] 1.1 `docs/guide/capture/base-config.ts`: the `webServer`, the phone `use` options and the `demo` project, shared. `docs/guide/playwright.config.ts` rebuilt on it; `pnpm guide:capture` behaves as before.
+- [x] 1.2 `docs/guide/playwright.manifest.config.ts` with the `demo` and `manifest` projects, no global setup (design.md, decision 2).
+- [x] 1.3 `docs/guide/capture/manifest.screens.ts`: the five screenshots of decision 3 into `public/screenshots/`.
+- [x] 1.4 Root script `screenshots:generate`. Run it and commit the PNGs. CLAUDE.md: the command, when to run it, and the installable app bullet.
 
 ## 2. The manifest
 
