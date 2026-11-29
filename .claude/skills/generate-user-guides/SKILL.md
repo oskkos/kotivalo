@@ -5,7 +5,7 @@ description: Write or update Kotivalo's Finnish user guide (docs/guide) from the
 
 Kotivalo's user guide is **a script**: MDX pages in Finnish and Playwright capture scripts. CI turns it into the site (`ohje.kotivalo.app`) and takes the screenshots from the real app, so this skill never takes or commits screenshots. The specs are the source of truth: a page never claims what no requirement says.
 
-The machinery is described in `openspec/specs/user-guide/spec.md` (or, while the change is active, `openspec/changes/add-user-guide/design.md`).
+The machinery is described in `openspec/specs/user-guide/spec.md` and its design in `openspec/changes/archive/2026-11-29-add-user-guide/design.md`.
 
 ## Commands
 

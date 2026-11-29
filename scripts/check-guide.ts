@@ -1,4 +1,4 @@
-// The guide's drift check (openspec/changes/add-user-guide, design.md,
+// The guide's drift check (openspec/changes/archive/2026-11-29-add-user-guide, design.md,
 // decision 3): the pages' requirement hashes against the specs, and the
 // requirements no page covers. Reads files only; no build.
 //

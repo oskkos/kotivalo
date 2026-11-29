@@ -85,6 +85,6 @@
 ## 11. Verification, review and archive
 
 - [x] 11.1 The full `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability`, `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
-- [ ] 11.2 The `pr-review` skill, and its findings handled.
-- [ ] 11.3 `openspec archive add-user-guide` as the PR's last commit. The archived `support` requirement's new hash is already on `aloitus.mdx` (decision 3), so `guide:check` passes on the archive commit.
+- [x] 11.2 The `pr-review` skill, and its findings handled.
+- [x] 11.3 `openspec archive add-user-guide` as the PR's last commit. The archived `support` requirement's new hash is already on `aloitus.mdx` (decision 3), so `guide:check` passes on the archive commit.
 - [ ] 11.4 After the merge: the user checks that `ohje.kotivalo.app` is up, adds the custom domain in the dashboard if the first deploy couldn't, and reads the Finnish guide on a phone.

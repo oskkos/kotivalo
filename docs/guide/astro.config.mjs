@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 
-// The guide's site (openspec/changes/add-user-guide, design.md, decisions 1
+// The guide's site (openspec/changes/archive/2026-11-29-add-user-guide, design.md, decisions 1
 // and 7). Finnish is the root language; Swedish and English are ready for
 // their own pages.
 export default defineConfig({
