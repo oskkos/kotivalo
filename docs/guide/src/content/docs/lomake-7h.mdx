@@ -1,0 +1,116 @@
+---
+title: Lomake 7H
+description: Asunnon lomakkeen 7H luvut, niiden kopiointi OmaVeroon ja PDF.
+sidebar:
+  order: 15
+requirements:
+  - spec: year-summary
+    name: 'Form 7H rows of the own share'
+    hash: 60aec4a4b756
+  - spec: year-summary
+    name: 'The form 7H page of a flat'
+    hash: 62ddb4961d18
+  - spec: year-summary
+    name: 'Flat details for form 7H'
+    hash: d7ddb73367bc
+  - spec: year-summary
+    name: 'The Not on form 7H card'
+    hash: d0efbec8f568
+  - spec: year-summary
+    name: 'Copying form 7H values'
+    hash: 00dbdb4862e5
+  - spec: year-summary
+    name: "The whole flat's page"
+    hash: 35022b2e4d1e
+  - spec: year-summary
+    name: 'Downloading the year summary as a PDF'
+    hash: e0a5bd59ba85
+  - spec: year-summary
+    name: "The PDF's cover page"
+    hash: d28a23d70587
+  - spec: year-summary
+    name: "A flat's page in the PDF"
+    hash: 5a802af621ef
+  - spec: year-summary
+    name: "The whole flats' PDF"
+    hash: 9afb158308a7
+  - spec: year-summary
+    name: "Text the PDF font can't show"
+    hash: d8bcb71166c6
+  - spec: year-summary
+    name: "Tenants in a former owner's period"
+    hash: ccada64804e3
+  - spec: year-summary
+    name: 'Finnish originals of tax terms'
+    hash: 5a7a1e61065b
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Lomake 7H täytetään OmaVerossa asunnoittain. Kotivalon lomakkeen 7H sivu näyttää yhden asunnon luvut siinä järjestyksessä, jossa lomake ne kysyy, ja jokaisella luvulla on oma kopiointipainikkeensa.
+
+## Avaa asunnon sivu
+
+Valitse vuosiyhteenvedosta asunnon kortti. Sivu näyttää:
+
+- asunnon osoitteen, vuoden ja kenen osuus on kyseessä
+- tarkistettavat asiat selityksineen
+- asunnon tiedot, jotka lomake kysyy
+- rivit 2.1–2.5 osineen
+- vuokratulot kulujen jälkeen rivin 2.5 alla. Se ei ole lomakkeen luku
+- kortin summista, jotka eivät mene lomakkeelle 7H
+
+<Shot id="form-7h" alt="Asunnon lomakkeen 7H sivu" />
+
+Luvut lasketaan maksupäivän mukaan ja kunkin päivän osuudella. Tarkista ne ennen veroilmoitusta.
+
+## Asunnon tiedot
+
+- Taloyhtiön nimi, Y-tunnus ja huoneiston numero asunnon tiedoista. Puuttuvan tiedon kohdalla on painike, joka avaa asunnon muokkauksen.
+- Vuokralainen, jonka vuokrasuhde oli voimassa vuoden aikana. Jos vuokrasuhteita oli useita, kohdassa lukee "Useita".
+- Vuokralaisen henkilötunnusta ei tallenneta Kotivaloon: täytä se OmaVerossa.
+- Vuokra-aika vuoden sisällä, tai koko vuosi, kun vuokrasuhteita oli useita.
+- Omistusosuutesi vuoden viimeisenä omistuspäivänäsi.
+
+Entiselle omistajalle vuokralaiset ja vuokra-aika rajataan niihin päiviin, joina hänellä oli osuus.
+
+## Rivit 2.1–2.5
+
+- **2.1 Bruttovuokratulot:** vuokranmaksut maksupäivän mukaan, myös maksut vuokran lisäksi ja vakuudesta pidätetty vuokra, sekä tulokirjaukset.
+- **2.2 Hoitovastikkeet ja vesimaksut:** vuoden kuukausien hoitovastikkeet, vesimaksut käyttömaksuina ja kirjauksina.
+- **2.3 Tuloutetut pääomavastikkeet:** rahoitusvastikkeet kuukausilta, joiden käsittely oli tuloutettu. Rivin alla on huomautus, ettei näiden vähentämistä ole oikeuskäytännössä aina hyväksytty.
+- **2.4 Vuosikorjaukset:** vuosikorjauskirjaukset, joista vähennetään vakuudesta korvatut vahingot. Rivi ei mene alle nollan.
+- **2.5 Muut kulut:** vakuutukset, muut menot sekä autopaikka-, sauna- ja muut käyttömaksut.
+
+Kotivalo ei laske vuokratuloa vuokrasummista, vaan kirjatuista maksuista.
+
+### Ei lomakkeelle 7H
+
+Kortti näyttää osuutesi vuoden summista, jotka eivät mene lomakkeelle: rahastoidut rahoitusvastikkeet (lisätään hankintamenoon), perusparannukset (ei vielä vähennetty) ja vakuudesta korvatut vahingot siltä osin kuin ne ylittävät vuoden vuosikorjaukset (verovapaata vahingonkorvausta). Nollasummat jätetään pois.
+
+## Kopioi luvut OmaVeroon
+
+Jokaisen luvun vieressä on kopiointipainike. Se kopioi luvun leikepöydälle ja näyttää ilmoituksen "Kopioitu". Summat kopioidaan numeroina desimaalipilkulla ja kahdella desimaalilla, ilman välilyöntejä ja €-merkkiä, joten ne voi liittää OmaVeron kenttään sellaisenaan. Osuus kopioidaan prosenttilukuna ilman merkkiä.
+
+<Shot id="form-7h-copied" alt="Kopioitu luku ja ilmoitus" />
+
+## Toisen omistajan ja koko asunnon sivu
+
+Toisen omistajan sivu näyttää hänen lukunsa samoin kuin omasi, kopiointipainikkeineen. Koko asunnon sivu on tarkistamista varten: se näyttää rivit 100 %:lla, omistajat osuuksineen ja heidän rivinsä 2.1 sekä tarkistukset ilman osuuden muutosta. Sivulla ei ole asunnon tietoja eikä kopiointipainikkeita, koska jokainen omistaja ilmoittaa oman osuutensa.
+
+## Lataa PDF
+
+Valitse vuosiyhteenvedosta <Ui key="pdf_button" />. PDF tehdään puhelimessa näytetylle vuodelle ja valitulle henkilölle tai koko asunnoille, ja se latautuu tiedostona, esimerkiksi `kotivalo-vuosiyhteenveto-2025.pdf`. Painike ei ole käytössä sen tekemisen ajan.
+
+<Shot id="pdf-downloaded" alt="Vuosiyhteenveto PDF:n latauksen jälkeen" />
+
+PDF:n luvut ovat samat kuin sivuilla:
+
+- **Kansi:** päivä, kenen luvut, ajanjakso, taulukko asunnoista (osoite, taloyhtiö, tarkistusten määrä, osuus, rivi 2.1, rivit 2.2–2.5 ja sivunumero), vuokratulot kulujen jälkeen ja omalle osuudelle veroarvio, mitä luvuista puuttuu, ja muistutus, ettei yhteenveto ole veroilmoitus.
+- **Asunnon sivu:** asunnon tiedot, kaikki vuoden vuokrasuhteet, osuus, rivit osineen, tarkistukset ja summat, jotka eivät mene lomakkeelle. Pitkä sivu jatkuu seuraavalle arkille.
+- **Koko asunnot:** jokaisella sivulla on maininta, että luvut ovat tarkistamista varten, ja taulukossa on omistajat osuuksineen.
+
+PDF käyttää vakiofonttia. Merkit, joita fontti ei osaa näyttää, korvataan: nuoli viivalla ja harvinaisempi tarkkeellinen kirjain kirjaimella ilman tarketta. Suomen, ruotsin ja englannin kirjaimet säilyvät.
+
+Ruotsiksi ja englanniksi sivu ja PDF näyttävät verotermien suomenkielisen alkuperäisen sanan sulkeissa, jotta luvut löytyvät suomenkielisestä lomakkeesta.

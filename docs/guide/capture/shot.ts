@@ -24,6 +24,11 @@ export async function shot(
   await page.screenshot({
     path: join(dir, `${id}.png`),
     fullPage: options.fullPage ?? false,
+    // The sticky bottom bar would land mid-page in a full-page image; static,
+    // it ends the page as on the phone when scrolled to the bottom.
+    style: options.fullPage
+      ? 'nav { position: static !important; }'
+      : undefined,
     animations: 'disabled',
     caret: 'hide',
   })

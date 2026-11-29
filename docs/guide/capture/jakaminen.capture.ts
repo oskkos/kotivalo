@@ -48,4 +48,16 @@ test('Inviting and accepting', async ({ page, browser }) => {
   await page.goto(`/properties/${id}/sharing`)
   await waitForHydration(page)
   await shot(page, 'sharing-members', { fullPage: true })
+
+  // The flat goes, so it doesn't show on the other pages (the year summary's
+  // note of flats not included, for one).
+  await page.goto(`/properties/${id}`)
+  await waitForHydration(page)
+  await page.getByRole('button', { name: 'Muut toiminnot' }).click()
+  await page.getByRole('menuitem', { name: 'Poista asunto' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Poista', exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/$/)
 })
