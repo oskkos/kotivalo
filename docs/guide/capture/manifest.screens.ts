@@ -5,8 +5,10 @@
 //
 // The demo data pays the rent up to the month before, for the guide; here
 // this month's rent is paid first, so the first pictures a new user sees
-// don't lead with overdue rent. The year summary is Jussi's, the co-owner of
-// Koivukatu only: Annika's would show Satamakatu's unrecorded rent.
+// don't lead with overdue rent, and deleted again afterwards, because the
+// guide's capture shares the local database and shows this month unpaid.
+// The year summary is Jussi's, the co-owner of Koivukatu only: Annika's would
+// show Satamakatu's unrecorded rent.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
@@ -19,16 +21,21 @@ const DIR = join(ROOT_DIR, 'public/screenshots')
 
 test.use({ storageState: ANNIKA })
 
+/** Koivukatu's payments page for this month, as Annika. */
+async function openThisMonth(page: Page): Promise<void> {
+  const id = await demoFlatId(page, koivukatu.streetAddress)
+  const tenancy = await currentTenancyIdFi(page, id)
+  await page.goto(`/properties/${id}/rent/${tenancy}/${THIS_MONTH}`)
+  await waitForHydration(page)
+}
+
 /** Records Koivukatu's rent for this month, unless a rerun already did. */
 test.beforeAll(async ({ browser }, testInfo) => {
   const page = await browser.newPage({
     storageState: ANNIKA,
     baseURL: testInfo.project.use.baseURL,
   })
-  const id = await demoFlatId(page, koivukatu.streetAddress)
-  const tenancy = await currentTenancyIdFi(page, id)
-  await page.goto(`/properties/${id}/rent/${tenancy}/${THIS_MONTH}`)
-  await waitForHydration(page)
+  await openThisMonth(page)
   const paid = page.getByText(/^Maksettu /).first()
   if ((await paid.count()) === 0) {
     await page.getByRole('button', { name: 'Lisää maksu' }).click()
@@ -37,6 +44,30 @@ test.beforeAll(async ({ browser }, testInfo) => {
     await expect(dialog).toBeHidden()
   }
   await expect(paid).toBeVisible()
+  await page.close()
+})
+
+/**
+ * Deletes this month's payments again, also after a failed run: the demo
+ * data never pays this month, so each one is from a manifest run, and one
+ * left over by an interrupted run goes here too.
+ */
+test.afterAll(async ({ browser }, testInfo) => {
+  const page = await browser.newPage({
+    storageState: ANNIKA,
+    baseURL: testInfo.project.use.baseURL,
+  })
+  await openThisMonth(page)
+  const remove = page.getByRole('button', { name: /^Poista maksu / })
+  while ((await remove.count()) > 0) {
+    const left = await remove.count()
+    await remove.first().click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Poista' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(remove).toHaveCount(left - 1)
+  }
+  await expect(page.getByText(/^Maksettu /)).toHaveCount(0)
   await page.close()
 })
 
