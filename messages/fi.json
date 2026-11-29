@@ -2,6 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "account_cancel": "Peru",
   "account_change_name": "Muuta nimeä",
+  "account_guide_link": "Käyttöohje",
   "account_language": "Kieli",
   "account_language_help": "Sovellus ja Kotivalon sähköpostit tulevat tällä kielellä. Valinta tallentuu heti.",
   "account_name_help": "Nimi näkyy niille, joiden kanssa jaat asuntoja.",

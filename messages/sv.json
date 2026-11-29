@@ -2,6 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "account_cancel": "Avbryt",
   "account_change_name": "Ändra namn",
+  "account_guide_link": "Bruksanvisning",
   "account_language": "Språk",
   "account_language_help": "Appen och e-posten från Kotivalo är på det här språket. Valet sparas direkt.",
   "account_name_help": "Namnet syns för dem du delar bostäder med.",

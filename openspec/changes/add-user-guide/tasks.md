@@ -71,10 +71,10 @@
 
 ## 9. The guide link on the account page
 
-- [ ] 9.1 `src/lib/guide.ts`: `guideUrl(locale)`, with a unit test.
-- [ ] 9.2 `AccountPage.tsx`: the *Käyttöohje* link in *Ohje ja tuki*. The message `account_guide_link` in fi, sv and en (translate skill).
-- [ ] 9.3 Playwright in `e2e/account.spec.ts` (or the support spec's file): describe "Help and support on the account page": "The link to the user guide" and "The user guide in Swedish". The existing scenario keeps passing.
-- [ ] 9.4 `aloitus.mdx` cites the modified requirement's new hash.
+- [x] 9.1 `src/lib/guide.ts`: `guideUrl(locale)`, with a unit test.
+- [x] 9.2 `AccountPage.tsx`: the *Käyttöohje* link in *Ohje ja tuki*. The message `account_guide_link` in fi, sv and en (translate skill).
+- [x] 9.3 Playwright in `e2e/account.spec.ts` (or the support spec's file): describe "Help and support on the account page": "The link to the user guide" and "The user guide in Swedish". The existing scenario keeps passing.
+- [x] 9.4 `aloitus.mdx` cites the modified requirement's new hash.
 
 ## 10. Turning the check on
 
