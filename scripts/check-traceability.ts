@@ -10,21 +10,21 @@
 // whose tasks are all done but that is not archived blocks too.
 //
 // Usage: pnpm check:traceability
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join, relative } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { allTasksDone } from './traceability/changes.ts'
 import {
   blockingProblems,
   check,
   pendingProblems,
-  type TestCase,
 } from './traceability/check.ts'
-import { activeChanges, readSpecs, withChanges } from './traceability/files.ts'
-
-const ROOT = join(import.meta.dirname, '..')
-const CHANGES = join(ROOT, 'openspec/changes')
+import {
+  activeChanges,
+  CHANGES,
+  readSpecs,
+  withChanges,
+} from './traceability/files.ts'
+import { listTests } from './traceability/tests.ts'
 
 /** Changes whose tasks are all checked: they should have been archived. */
 function unarchivedDoneChanges(changes: string[]): string[] {
@@ -34,79 +34,10 @@ function unarchivedDoneChanges(changes: string[]): string[] {
   })
 }
 
-function run(command: string, args: string[]): string {
-  return execFileSync(command, args, {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'inherit'],
-  })
-}
-
-interface VitestListed {
-  name: string
-  file: string
-}
-
-function vitestTests(): TestCase[] {
-  const dir = mkdtempSync(join(tmpdir(), 'traceability-'))
-  try {
-    const out = join(dir, 'vitest.json')
-    run('pnpm', ['exec', 'vitest', 'list', `--json=${out}`])
-    const listed = JSON.parse(readFileSync(out, 'utf8')) as VitestListed[]
-    return listed.map((t) => ({
-      runner: 'vitest',
-      titlePath: t.name.split(' > '),
-      file: relative(ROOT, t.file),
-    }))
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-  }
-}
-
-interface PlaywrightSuite {
-  title: string
-  file: string
-  specs?: {
-    title: string
-    file: string
-    tests: { expectedStatus: string }[]
-  }[]
-  suites?: PlaywrightSuite[]
-}
-
-function playwrightTests(): TestCase[] {
-  const report = JSON.parse(
-    run('pnpm', ['exec', 'playwright', 'test', '--list', '--reporter=json']),
-  ) as { suites: PlaywrightSuite[] }
-  const tests: TestCase[] = []
-  // The top-level suites are files; their titles are not describe blocks.
-  const walk = (suite: PlaywrightSuite, path: string[]) => {
-    for (const spec of suite.specs ?? []) {
-      // test.skip() and test.fixme() are listed with expectedStatus "skipped".
-      if (spec.tests.every((t) => t.expectedStatus === 'skipped')) {
-        continue
-      }
-      tests.push({
-        runner: 'playwright',
-        titlePath: [...path, spec.title],
-        file: join('e2e', spec.file),
-      })
-    }
-    for (const child of suite.suites ?? []) {
-      walk(child, [...path, child.title])
-    }
-  }
-  for (const file of report.suites) {
-    walk(file, [])
-  }
-  return tests
-}
-
 const mainSpecs = readSpecs()
 const changes = activeChanges()
 const requirements = [...mainSpecs.values()].flat()
-const tests = [...vitestTests(), ...playwrightTests()]
+const tests = listTests()
 const mainProblems = check(requirements, tests)
 const changedProblems = check(withChanges(mainSpecs, changes), tests)
 const problems = blockingProblems(mainProblems, changedProblems)
