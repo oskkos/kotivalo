@@ -1,0 +1,113 @@
+---
+title: Vastikkeet
+description: Hoitovastike, rahoitusvastikkeet, niiden käsittely ja vastikkeet kuukausittain.
+sidebar:
+  order: 6
+requirements:
+  - spec: recurring-amounts
+    name: 'The financing charge treatment'
+    hash: 1845731ea0d7
+  - spec: recurring-amounts
+    name: 'Accumulated capitalised financing charges'
+    hash: e3793cdb50b2
+  - spec: recurring-amounts
+    name: 'Undoing the latest treatment change'
+    hash: 69cdcc4986e0
+  - spec: recurring-amounts
+    name: 'Charges of a month'
+    hash: 472c0fa8ba69
+  - spec: recurring-amounts
+    name: 'The charges page'
+    hash: d8582bd9b801
+  - spec: recurring-amounts
+    name: 'Adding a financing charge'
+    hash: 96b22b4e604e
+  - spec: recurring-amounts
+    name: 'Renaming a financing charge'
+    hash: ac74bd5e4cb7
+  - spec: recurring-amounts
+    name: 'Ending a financing charge'
+    hash: 425d2c729429
+  - spec: recurring-amounts
+    name: 'Charges are recorded as monthly periods'
+    hash: 1cd9000e029a
+  - spec: recurring-amounts
+    name: 'The charge amounts page'
+    hash: 23cbc62d7d4f
+  - spec: recurring-amounts
+    name: 'Setting a charge'
+    hash: ea40aa32553a
+  - spec: recurring-amounts
+    name: 'Undoing the latest charge change'
+    hash: 3fc7c7ac4492
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Taloyhtiö perii asunnosta kuukausittain hoitovastikkeen ja usein yhden tai useamman rahoitusvastikkeen. Kotivaloon ei kirjata jokaista vastikemaksua erikseen: annat kuukausisumman ja päivän, josta se on voimassa, ja Kotivalo laskee jokaisen kuukauden vastikkeet itse. Vuokra ei ole vastike: se kuuluu vuokrasuhteeseen (katso [Vuokralainen](/vuokralainen/)).
+
+## Vastikkeet-sivu
+
+Avaa asunnon tiedoista kortti <Ui key="amounts_title" /> tai valitse se valikosta. Sivu näyttää hoitovastikkeen tämänhetkisen summan ja alkupäivän (tai että sitä ei ole asetettu), rahoitusvastikkeet nimineen ja summineen, tulevat muutokset sekä rahoitusvastikkeiden käsittelyn.
+
+<Shot
+  id="amounts-page"
+  alt="Vastikkeet-sivu, jossa hoitovastike, rahoitusvastike ja käsittely"
+/>
+
+Jos rahoitusvastikkeita on rahastoitu, sivu näyttää, paljonko niitä on tähän mennessä lisätty asunnon hankintamenoon. Summaan lasketaan jokainen kuukausi, jonka alussa käsittely oli rahastoitu. Summa otetaan huomioon, kun asunto myydään.
+
+Vain omistajat voivat muuttaa summia. Jäsen näkee sivun mutta ei muutospainikkeita.
+
+## Aseta tai muuta vastike
+
+1. Valitse vastikkeen kohdalta <Ui key="amounts_set" /> tai <Ui key="amounts_change" />.
+2. Kirjoita uusi kuukausisumma.
+3. Valitse <Ui key="amounts_form_from" />. Päivä on aina kuukauden ensimmäinen päivä. Se voi olla tulevaisuudessa, mutta ei ennen asunnon omistuksen alkukuukautta eikä ennen viimeisimmän summan alkua.
+4. Tallenna.
+
+<Shot id="amount-form" alt="Hoitovastikkeen muutoslomake muutoshistorioineen" />
+
+Lomake näyttää muutoshistorian uusimmasta alkaen ja, kun summa on jo asetettu, nykyisen summan, muutoksen kuukaudessa ja sen vaikutuksen vuoteen.
+
+Jokainen summa on voimassa alkupäivästään seuraavaan muutokseen asti. Uusi summa päättää edellisen sitä edeltävän kuun viimeiseen päivään, eikä vanhoja summia kirjoiteta yli. Jos annat päiväksi viimeisimmän summan oman alkupäivän, summa korjataan uuden jakson aloittamisen sijaan.
+
+### Peru viimeisin muutos
+
+Lomakkeen <Ui key="amounts_undo" /> poistaa viimeisimmän summan, ja edellinen on taas voimassa. Vahvistus kertoo, mikä summa jää voimaan. Jos poistettava summa oli hoitovastikkeen ainoa, hoitovastiketta ei enää ole asetettu ja voit asettaa sen uudelleen oikeasta päivästä. Jos se oli rahoitusvastikkeen ainoa, koko rahoitusvastike poistuu. Näin vahingossa lisätyn vastikkeen saa pois.
+
+## Rahoitusvastikkeet
+
+Taloyhtiö voi periä useita rahoitusvastikkeita yhtä aikaa, esimerkiksi putki- ja julkisivuremontista.
+
+1. Valitse <Ui key="amounts_financing_add" />.
+2. Anna nimi (1–60 merkkiä, eri kuin asunnon muilla rahoitusvastikkeilla), kuukausisumma ja alkupäivä.
+3. Valitse <Ui key="amounts_charge_form_save" />.
+
+<Shot id="financing-form" alt="Rahoitusvastikkeen lisäyslomake" />
+
+Rahoitusvastikkeen muutoslomakkeessa voit vaihtaa nimen tai valita <Ui key="amounts_charge_change_amount" /> tai <Ui key="amounts_charge_end" />. Päättyminen asettaa summaksi 0 € valitusta kuukaudesta alkaen. Päättynyt vastike siirtyy kohtaan <Ui key="amounts_charge_ended_title" />, ja sen lomakkeen voi edelleen avata nimen vaihtamista ja peruutusta varten. Nimetön rahoitusvastike näkyy nimellä <Ui key="amounts_financing_charge" />.
+
+## Rahoitusvastikkeen käsittely
+
+Taloyhtiö joko tulouttaa rahoitusvastikkeet tai rahastoi ne. Tieto ratkaisee verotuksen:
+
+- **<Ui key="amounts_treatment_income_recognised" />:** vastike vähennetään vuokratulosta.
+- **<Ui key="amounts_treatment_capitalised" />:** vastiketta ei vähennetä, vaan se lisätään asunnon hankintamenoon.
+
+Isännöitsijä tietää, kumpaa taloyhtiö käyttää. Käsittely on asunnon yhteinen, ja se koskee kaikkia rahoitusvastikkeita, myös myöhemmin lisättäviä. Valitse käsittelyn kohdalta <Ui key="amounts_change" />, valitse käsittely ja päivä, josta se on voimassa, ja tallenna. Käsittely kirjataan jaksoina kuten summat, ja lomake näyttää historian. Viimeisimmän käsittelymuutoksen voi perua samalla tavalla kuin summan. Jos käsittelyä ei ole asetettu, vuosiyhteenveto huomauttaa siitä.
+
+<Shot id="treatment-form" alt="Rahoitusvastikkeen käsittelyn lomake" />
+
+## Vastikkeet kuukausittain
+
+Asunnon tietojen kohta <Ui key="charges_title" /> näyttää vastikkeet vuosi kerrallaan, tämä vuosi ensin. Vuoden voi vaihtaa ylhäältä. Sivu näyttää:
+
+- vuoden vastikkeet yhteensä, hoitovastikkeen summan ja jokaisen rahoitusvastikkeen summan nimineen ja käsittelyineen
+- kuluvalle vuodelle, mitkä kuukaudet on laskettu, ja arvion koko vuodesta nykyisillä summilla, myös jo tiedossa olevat muutokset mukaan lukien
+- vuoden kuukaudet uusimmasta alkaen vastikkeineen. Kuukausi, jossa summa muuttui, näyttää myös edellisen summan, ja rahoitusvastike merkitään alkaneeksi kuukautena, jona se alkoi.
+
+<Shot id="charges-year" alt="Vastikkeet kuukausittain -sivu" />
+
+Summat lasketaan asetetuista kuukausisummista, eivät toteutuneista maksuista. Kuluvalta vuodelta lasketaan kuukaudet tähän kuuhun asti ja aiemmilta vuosilta kaikki kaksitoista. Kuukaudet, joille ei ole asetettu vastiketta, jätetään pois.

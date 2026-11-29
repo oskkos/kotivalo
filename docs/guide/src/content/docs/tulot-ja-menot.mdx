@@ -1,0 +1,97 @@
+---
+title: Tulot ja menot
+description: Kirjaukset, kategoriat ja kuitit.
+sidebar:
+  order: 8
+requirements:
+  - spec: transactions
+    name: 'Logging an entry'
+    hash: 1fcd076de864
+  - spec: transactions
+    name: 'Entry categories'
+    hash: 40e94f83faaa
+  - spec: transactions
+    name: 'The entries page'
+    hash: 739c701d5b82
+  - spec: transactions
+    name: 'Entry details'
+    hash: 7c160596ea69
+  - spec: transactions
+    name: 'Attaching a receipt'
+    hash: 9e5e63f0dc6c
+  - spec: transactions
+    name: 'Viewing and downloading a receipt'
+    hash: cec33a7152b4
+  - spec: transactions
+    name: 'Editing an entry'
+    hash: 5cb4a05e6cfc
+  - spec: transactions
+    name: 'Deleting an entry'
+    hash: dfa1419af28b
+  - spec: transactions
+    name: 'Storage quota for receipts'
+    hash: 6e50706e06de
+  - spec: transactions
+    name: 'New entry from the bottom bar'
+    hash: bfb7e45605d2
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Vuokra ja vastikkeet lasketaan niille asetetuista summista. Kaikki muut tulot ja menot kirjataan: esimerkiksi korjaukset, vakuutukset, vuokralaisen maksamat vesimaksut tai vuokrailmoitus. Kirjaukseen voi liittää kuitin.
+
+## Uusi kirjaus
+
+Vain omistaja voi kirjata. Voit aloittaa kahdesta paikasta:
+
+- alapalkin keskeltä, jolloin valitset asunnon. Listalla ovat omistamasi asunnot, joita et ole arkistoinut. Jos sinulla on yksi asunto, se on valittu valmiiksi. Muuten valittuna on tällä laitteella viimeksi käytetty asunto tai ensimmäinen osoitteen mukaan
+- asunnon kirjauksista, jolloin asunto on jo valittu
+
+1. Valitse <Ui key="transactions_income_title" /> tai <Ui key="transactions_expense_title" />.
+2. Kirjoita <Ui key="transactions_amount" /> (0,01–99 999,99 €).
+3. Valitse <Ui key="transactions_category" />. Lomake kertoo, onko kategoria veronalaista tuloa vai vähennyskelpoinen meno ja mille lomakkeen 7H riville se menee.
+4. Tarkista <Ui key="transactions_date" />. Se ei voi olla tulevaisuudessa eikä ennen asunnon omistuksen alkua.
+5. Kirjoita halutessasi <Ui key="transactions_note" /> (enintään 200 merkkiä) ja liitä kuitti.
+6. Tallenna.
+
+<Shot id="entry-form-empty" alt="Uuden kirjauksen lomake" />
+
+<Shot
+  id="entry-form-filled"
+  alt="Täytetty menon kirjaus kategorian ohjeineen"
+/>
+
+Jos et omista yhtään asuntoa, lomakkeen tilalla on selitys: ilman asuntoja toiminto asunnon lisäämiseen, pelkästään jaettujen asuntojen kanssa tieto, että kirjaukset tekevät omistajat, ja kun kaikki omistamasi asunnot on arkistoitu, tieto siitä.
+
+## Kategoriat
+
+Jokaisella kirjauksella on yksi kategoria, joka ratkaisee sen rivin lomakkeella 7H. Tuloja ovat <Ui key="transactions_category_tenant_water_charge" /> ja <Ui key="transactions_category_other_income" />. Menoja ovat <Ui key="transactions_category_annual_repair" />, <Ui key="transactions_category_improvement" />, <Ui key="transactions_category_water_charge" />, <Ui key="transactions_category_insurance" /> ja <Ui key="transactions_category_other_expense" />.
+
+Perusparannusta ei vähennetä kerralla: taloyhtiön asunnossa se vähennetään kymmenesosina kymmenen vuoden aikana maksuvuodesta alkaen tai kun asunto myydään. Siksi se ei mene millekään riville sellaisenaan.
+
+## Kirjaukset-sivu
+
+Kaikki asunnon käyttäjät voivat avata kirjaukset asunnon tietojen viimeisimmistä kirjauksista tai valikosta. Sivu näyttää vuoden kerrallaan, tämä vuosi ensin. Vuodeksi voi valita tämän vuoden ja ne vuodet, joilla on kirjauksia. Ylhäällä ovat vuoden tulot ja menot yhteensä, sen alla kirjaukset kuukausittain uusimmasta alkaen: kategoria, päivä, selite, summa ja onko kuitti liitetty.
+
+<Shot id="entries-page" alt="Kirjaukset-sivu" />
+
+## Kirjauksen tiedot
+
+Kirjaus avautuu valitsemalla se. Tiedoissa ovat summa, selite, kategoria, onko kyse veronalaisesta tulosta vai vähennyskelpoisesta menosta, asunto, päivä, vuosi ja lomakkeen 7H rivi, kuka kirjasi ja milloin sekä kuitti.
+
+<Shot id="entry-details" alt="Kirjauksen tiedot ja kuitti" />
+
+## Kuitit
+
+Kirjauksella voi olla yksi kuitti: kuva (JPEG, PNG tai WebP) tai PDF, enintään 10 Mt. Painike <Ui key="transactions_attach" /> avaa kameran tai tiedostot. Kuva pienennetään puhelimessa ennen lähetystä, ja PDF lähetetään sellaisenaan. Kuitti tallennetaan kirjauksen kanssa. Muun tyyppinen tai liian suuri tiedosto hylätään, eikä mitään tallenneta.
+
+Kaikki asunnon käyttäjät voivat avata ja ladata kuitit. Kuva avautuu koko näytölle, ja PDF avautuu selaimen omaan katseluohjelmaan. Kuitit näytetään vain käyttäjille, joilla on pääsy asuntoon.
+
+Jokaisella käyttäjällä on yhteensä 500 Mt ja 1 000 tiedostoa tilaa kuiteille ja dokumenteille, laskettuna hänen lataamistaan tiedostoista. Jos kuitti ei mahdu, se hylätään, ja kirjauksen voi tallentaa ilman kuittia.
+
+## Muokkaa ja poista
+
+Omistaja voi muokata mitä tahansa asunnon kirjausta, myös toisen omistajan kirjaamaa: valitse kirjauksen tiedoista <Ui key="transactions_edit" />. Samat säännöt pätevät kuin kirjatessa. Kuitin voi poistaa tai vaihtaa, ja vanha tiedosto poistetaan.
+
+Muokkauslomakkeen <Ui key="transactions_delete" /> poistaa kirjauksen ja sen kuitin pysyvästi vahvistuksen jälkeen. Jäsen ei voi muokata eikä poistaa.

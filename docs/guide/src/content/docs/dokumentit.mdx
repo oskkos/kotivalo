@@ -1,0 +1,85 @@
+---
+title: Dokumentit
+description: Vuokrasopimukset, tilinpäätökset, vastikeilmoitukset ja muut asunnon paperit.
+sidebar:
+  order: 13
+requirements:
+  - spec: documents
+    name: 'Adding a document'
+    hash: ffa3dc1bc479
+  - spec: documents
+    name: 'Document files'
+    hash: 1240dcd9fe7a
+  - spec: documents
+    name: "A lease's tenancy"
+    hash: 6143d3f6a5ff
+  - spec: documents
+    name: 'The documents page'
+    hash: 9d674c61ce38
+  - spec: documents
+    name: 'Document details'
+    hash: f304c33a6db2
+  - spec: documents
+    name: 'Viewing and downloading a document'
+    hash: 7a38aeefaa13
+  - spec: documents
+    name: 'Editing a document'
+    hash: cd806e384ecb
+  - spec: documents
+    name: 'Deleting a document'
+    hash: e85f2e8b5402
+  - spec: documents
+    name: 'Storage quota for documents'
+    hash: b52b1ad17b19
+  - spec: documents
+    name: 'The lease on the tenancy page'
+    hash: f833b602bca7
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Asunnon paperit, kuten vuokrasopimuksen, taloyhtiön tilinpäätöksen, vastikeilmoituksen ja pöytäkirjat, voi tallentaa Kotivaloon asunnon dokumenteiksi. Kaikki asunnon käyttäjät näkevät ne ja voivat ladata ne.
+
+## Dokumentit-sivu
+
+Avaa asunnon tietojen osio <Ui key="documents_title" /> ja valitse <Ui key="documents_all" />, tai valitse dokumentit valikosta. Sivu ryhmittelee dokumentit lajin mukaan: <Ui key="documents_heading_lease" />, <Ui key="documents_heading_financial_statement" />, <Ui key="documents_heading_charge_notice" />, <Ui key="documents_heading_minutes" /> ja <Ui key="documents_heading_other" />. Lajin sisällä uusin on ensin. Jokaisesta näkyvät nimi, laji, päivä ja tiedoston koko. Ylhäällä olevilla painikkeilla voi näyttää vain yhden lajin.
+
+<Shot id="documents-page" alt="Dokumentit-sivu" />
+
+Asunnon tietojen osio näyttää kolme uusinta dokumenttia.
+
+## Lisää dokumentti
+
+Vain omistaja voi lisätä dokumentteja.
+
+1. Valitse <Ui key="documents_new" />.
+2. Valitse tiedosto painikkeella <Ui key="documents_attach" />. Se voi olla kuva (JPEG, PNG tai WebP) tai PDF, enintään 10 Mt.
+3. Valitse <Ui key="documents_kind" />. Oletus on <Ui key="documents_kind_other" />.
+4. Tarkista <Ui key="documents_name" /> (enintään 100 merkkiä). Se täytetään tiedoston nimestä.
+5. Tarkista <Ui key="documents_date" />. Oletus on tämä päivä.
+6. Valitse <Ui key="documents_save" />.
+
+<Shot id="document-form" alt="Dokumentin lisäyslomake tilinpäätökselle" />
+
+Tallennuksen jälkeen avautuvat dokumentin tiedot. Kuva pienennetään puhelimessa ennen lähetystä, ja PDF lähetetään sellaisenaan. Muun tyyppinen tai liian suuri tiedosto hylätään. Dokumentit ja kuitit jakavat saman tilan: 500 Mt ja 1 000 tiedostoa käyttäjää kohden. Jos tiedosto ei mahdu, mitään ei tallenneta.
+
+### Vuokrasopimus ja vuokrasuhde
+
+Lajille <Ui key="documents_kind_lease" /> lomake kysyy myös vuokrasuhteen. Nykyinen vuokrasuhde on valittu valmiiksi, ja muut ovat uusimmasta alkaen. Voit valita myös <Ui key="documents_no_tenancy" />. Vuokrasuhteen sivulla on vuokrasopimuksen kortti, joka listaa vuokrasuhteen sopimukset. Sieltä omistaja voi lisätä sopimuksen suoraan, jolloin laji ja vuokrasuhde on valittu valmiiksi. Katso [Vuokralainen](/vuokralainen/).
+
+Jos vuokrasopimuksen vuokrasuhde poistetaan, sopimus jää asunnolle ilman vuokrasuhdetta.
+
+## Dokumentin tiedot
+
+Dokumentti avautuu valitsemalla se. Tiedoissa ovat esikatselu, nimi, laji ja päivä, tiedoston nimi ja koko, kuka sen lisäsi ja milloin sekä vuokrasopimukselle sen vuokrasuhde. Kaikki voivat ladata tiedoston painikkeella <Ui key="documents_download" />. Kuva avautuu koko näytölle, ja PDF avautuu selaimen omaan katseluohjelmaan. Tiedostot näytetään vain käyttäjille, joilla on pääsy asuntoon.
+
+<Shot id="document-details" alt="Dokumentin tiedot" />
+
+## Muokkaa ja poista
+
+Omistaja voi muokata dokumentin lajia, nimeä, päivää ja vuokrasopimuksen vuokrasuhdetta painikkeella <Ui key="documents_edit" />. Tiedostoa ei voi vaihtaa: väärä tiedosto poistetaan ja lisätään uudelleen. Jos vuokrasopimuksen laji vaihdetaan, sen vuokrasuhde poistuu.
+
+<Ui key="documents_delete" /> poistaa dokumentin ja sen tiedoston kaikilta
+asunnon käyttäjiltä vahvistuksen jälkeen, eikä poistoa voi perua. Sen jälkeen
+palaat dokumenttisivulle.

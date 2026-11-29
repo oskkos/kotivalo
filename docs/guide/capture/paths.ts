@@ -8,3 +8,5 @@ export const SHOTS_DIR = join(GUIDE, 'src/assets/shots')
 export const AUTH_DIR = join(GUIDE, '.auth')
 export const ANNIKA = join(AUTH_DIR, 'annika.json')
 export const JUSSI = join(AUTH_DIR, 'jussi.json')
+/** The address the saved states belong to (GUIDE_DEMO_TAG may change it). */
+export const ACCOUNTS = join(AUTH_DIR, 'accounts.txt')

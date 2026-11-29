@@ -48,11 +48,11 @@
 
 ## 6. Guide pages: charges, entries, documents
 
-- [ ] 6.1 `vastikkeet.mdx` (amounts, financing charges, treatment, the charges by month) with its capture script.
-- [ ] 6.2 `kayttomaksut.mdx` with its capture script.
-- [ ] 6.3 `tulot-ja-menot.mdx` (entries, categories, receipts) with its capture script.
-- [ ] 6.4 `dokumentit.mdx` with its capture script.
-- [ ] 6.5 `pnpm guide:check`, the capture and the strict build pass locally.
+- [x] 6.1 `vastikkeet.mdx` (amounts, financing charges, treatment, the charges by month) with its capture script.
+- [x] 6.2 `kayttomaksut.mdx` with its capture script.
+- [x] 6.3 `tulot-ja-menot.mdx` (entries, categories, receipts) with its capture script.
+- [x] 6.4 `dokumentit.mdx` with its capture script.
+- [x] 6.5 `pnpm guide:check`, the capture and the strict build pass locally.
 
 ## 7. Guide pages: tenancies and deposits
 

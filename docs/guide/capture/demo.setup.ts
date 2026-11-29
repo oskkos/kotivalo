@@ -3,7 +3,7 @@
 // filled in through the app's own forms with the e2e helpers (English, the
 // helpers' language) and then switched to Finnish. Their signed-in states are
 // saved for the capture scripts (design.md, decision 5).
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { pdfFile, addDocument } from '../../../e2e/support/documents'
 import { addFlat, card, flatId } from '../../../e2e/support/flats'
@@ -25,7 +25,7 @@ import {
 } from '../../../e2e/support/sharing'
 import { signIn, waitForHydration } from '../../../e2e/support/sign-in'
 import { addFee, addTenant, changeRent } from '../../../e2e/support/tenancies'
-import { logEntry } from '../../../e2e/support/transactions'
+import { jpegPhoto, logEntry } from '../../../e2e/support/transactions'
 import { addUsageCharge } from '../../../e2e/support/usage-charges'
 import {
   aino,
@@ -39,7 +39,7 @@ import {
   THIS_YEAR,
   typed,
 } from './demo.ts'
-import { ANNIKA, AUTH_DIR, JUSSI } from './paths.ts'
+import { ACCOUNTS, ANNIKA, AUTH_DIR, JUSSI } from './paths.ts'
 
 async function switchToFinnish(page: Page): Promise<void> {
   await page.goto('/account')
@@ -59,7 +59,12 @@ async function switchToFinnish(page: Page): Promise<void> {
  * rerun reuses the sessions rather than signing in again.
  */
 async function savedStatesWork(browser: Browser): Promise<boolean> {
-  if (!existsSync(ANNIKA) || !existsSync(JUSSI)) {
+  if (
+    !existsSync(ANNIKA) ||
+    !existsSync(JUSSI) ||
+    !existsSync(ACCOUNTS) ||
+    readFileSync(ACCOUNTS, 'utf8') !== ANNIKA_EMAIL
+  ) {
     return false
   }
   const context = await browser.newContext({ storageState: ANNIKA })
@@ -95,6 +100,7 @@ test('The demo accounts and their data', async ({ page, browser }) => {
   await page.context().storageState({ path: ANNIKA })
   await switchToFinnish(jussi)
   await jussi.context().storageState({ path: JUSSI })
+  writeFileSync(ACCOUNTS, ANNIKA_EMAIL)
   await jussi.close()
 })
 
@@ -169,6 +175,14 @@ async function fillInDemoData(page: Page, jussi: Page): Promise<void> {
     amount: '420',
     date: typed(LAST_YEAR, 5, 12),
     note: 'Keittiön hana ja hanan asennus',
+  })
+  // This year's entry, with a receipt (1 January is never in the future).
+  await logEntry(page, id, {
+    category: 'Other expense',
+    amount: '39',
+    date: typed(THIS_YEAR, 1, 1),
+    note: 'Vuokrailmoitus',
+    receipt: await jpegPhoto(page, 600, 900),
   })
   await addDocument(page, id, {
     file: pdfFile('vuokrasopimus.pdf'),
