@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
+import { starlightSidebar } from './lib/sidebar.ts'
 
 // The guide's site (openspec/changes/archive/2026-11-29-add-user-guide, design.md, decisions 1
 // and 7). Finnish is the root language; Swedish and English are ready for
@@ -22,9 +23,7 @@ export default defineConfig({
         '@fontsource-variable/nunito/index.css',
         './src/styles/theme.css',
       ],
-      sidebar: [
-        { label: 'Käyttöohje', items: [{ autogenerate: { directory: '.' } }] },
-      ],
+      sidebar: starlightSidebar(),
     }),
   ],
 })

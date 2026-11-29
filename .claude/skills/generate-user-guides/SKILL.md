@@ -29,7 +29,7 @@ The machinery is described in `openspec/specs/user-guide/spec.md` and its design
    - `pending`: an active change adds a requirement no page covers, or renames, removes or modifies one a page cites (the report names the hash to cite). Update the pages in the change's own commits: the archive commit fails if any is left.
    - **A clean delta is not "done".** It only covers requirements a page already cites; a new feature is `uncovered` or `pending`. Say which you triaged.
 2. **Write the page and its capture script together.**
-   - Page: `docs/guide/src/content/docs/<slug>.mdx`, from `templates/page.mdx`. Finnish, task-oriented, one page per task (see the table in design.md, decision 9).
+   - Page: `docs/guide/src/content/docs/<slug>.mdx`, from `templates/page.mdx`. Finnish, task-oriented, one page per task (see the table in design.md, decision 9). A new page also goes in the sidebar, `docs/guide/lib/sidebar.ts`, under its topic, and in the front page's list (`index.mdx`); a unit test fails while the sidebar and the pages differ.
    - Script: `docs/guide/capture/<slug>.capture.ts`, one file per page. It starts from the demo accounts (`ANNIKA`, `JUSSI` in `capture/paths.ts`, with `test.use({ storageState })`), walks the page's steps with the helpers in `e2e/support/` or its own locators in Finnish, and saves each screenshot once with `await shot(page, '<id>')`. An id is unique across all scripts.
    - A page that deletes, ends or archives something does it to data of its own (a flat or tenancy the script adds), never to the demo data other pages show.
 3. **Cite the requirements.** Put each in the page's frontmatter `requirements` with the hash from `pnpm guide:hash <spec>`. Never write a hash by hand.
