@@ -25,6 +25,7 @@ Package manager is **pnpm** (pinned in `package.json` via `packageManager`; enab
   - one file: `pnpm test src/router.test.ts`
   - one test by name: `pnpm test -t "registers the home route"`
   - one project: `pnpm test --project unit` (or `component`, `workers`)
+- `pnpm test:coverage`: all Vitest projects with an Istanbul coverage report in `coverage/` (gitignored; `coverage/index.html`), the three projects in one report over `src/`, generated code and tests left out. Istanbul, not V8, because the Workers project runs in workerd, which has no `node:inspector`. No threshold yet. CI's `test` job runs it, writes a table per area to the job summary (`scripts/coverage-summary.ts`) and uploads the HTML report as the `coverage-report` artifact
 - `pnpm test:e2e`: Playwright tests in `e2e/` (builds the app and serves it with `vite preview` on port 4173, or reuses a server already running there); `pnpm test:e2e:ui` for the UI mode
   - one file: `pnpm test:e2e e2e/home.spec.ts`
   - one test by name: `pnpm test:e2e -g "shows the app name"`
@@ -271,7 +272,7 @@ The term bank `i18n/terms.json` is the glossary: one entry per domain term, with
   - `pre-commit`: ESLint `--fix` and Prettier on staged files only (about 3 s, mostly typed ESLint startup)
   - `pre-push`: `pnpm typecheck` and the Vitest `unit` project
   - `--no-verify` skips them; CI stays the authority. Under WSL, hooks run only with the Linux-side Git and Node: a Windows-side Git client (Git for Windows, an IDE using it) can't run them and either skips or fails.
-- CI (`.github/workflows/ci.yml`) runs on every PR to `develop` and on pushes to it. Jobs: `commitlint` (every commit in the PR; PRs only), `lint` (ESLint and Prettier), `typecheck`, `test` (all Vitest projects), `traceability` (spec-to-test check) and `e2e` (Playwright). All six are required status checks, and the branch must be up to date with `develop` before merging. Renaming a job means updating the ruleset.
+- CI (`.github/workflows/ci.yml`) runs on every PR to `develop` and on pushes to it. Jobs: `commitlint` (every commit in the PR; PRs only), `lint` (ESLint and Prettier), `typecheck`, `test` (all Vitest projects, with coverage), `traceability` (spec-to-test check) and `e2e` (Playwright). All six are required status checks, and the branch must be up to date with `develop` before merging. Renaming a job means updating the ruleset.
 - Shared job setup (pnpm, Node, install) is in `.github/actions/setup`. Actions are pinned to commit SHAs with the version in a comment.
 - When e2e fails, the Playwright report and traces are uploaded as the `playwright-report` artifact.
 - **Deploy**: the `deploy` job runs after every push to `develop` once all checks pass: `pnpm db:migrate:production`, then `pnpm run deploy`. One deploy runs at a time. It uses the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the GitHub environment `production`.
