@@ -21,6 +21,20 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [paraglideVitePlugin({ project: './project.inlang' })],
   test: {
+    // `pnpm test:coverage`: one report over all three projects. Istanbul, not
+    // V8: the Workers project runs in workerd, which has no `node:inspector`.
+    coverage: {
+      provider: 'istanbul',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/paraglide/**',
+        'src/routeTree.gen.ts',
+      ],
+      reporter: ['text-summary', 'html', 'json-summary'],
+      reportsDirectory: './coverage',
+    },
     projects: [
       {
         extends: true,

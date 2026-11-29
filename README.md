@@ -14,6 +14,7 @@ pnpm dev        # http://localhost:3000
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm test:coverage   # Vitest with a coverage report in coverage/ (open coverage/index.html)
 pnpm test:e2e   # Playwright; first run: pnpm exec playwright install chromium
 pnpm db:migrate:local   # apply database migrations to the local D1
 pnpm build
