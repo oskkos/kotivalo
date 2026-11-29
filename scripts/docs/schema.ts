@@ -3,6 +3,7 @@
 // show as they are written rather than as the SQL types they become.
 import ts from 'typescript'
 import { cell, code, page, slug, sourceLink, table } from './markdown.ts'
+import { calleeName, chain } from './source.ts'
 
 export interface Column {
   /** The TypeScript property, e.g. `propertyId`. */
@@ -88,27 +89,6 @@ function stringArrays(source: ts.SourceFile): Map<string, string[]> {
     }
   }
   return arrays
-}
-
-/** The calls of a builder chain, from the base call outwards. */
-function chain(expression: ts.Expression): ts.CallExpression[] {
-  const calls: ts.CallExpression[] = []
-  let node: ts.Expression = expression
-  while (ts.isCallExpression(node)) {
-    calls.unshift(node)
-    node = ts.isPropertyAccessExpression(node.expression)
-      ? node.expression.expression
-      : node.expression
-  }
-  return calls
-}
-
-function calleeName(call: ts.CallExpression): string {
-  const callee = call.expression
-  if (ts.isIdentifier(callee)) {
-    return callee.text
-  }
-  return ts.isPropertyAccessExpression(callee) ? callee.name.text : ''
 }
 
 /** `() => properties.id` as the variable and property. */
