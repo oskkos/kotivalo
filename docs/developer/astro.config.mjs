@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
+import mermaid from 'astro-mermaid'
 
 // The developer reference (#147): pages generated from the code by
 // `pnpm docs:generate` (scripts/docs/) into src/content/docs/reference/,
@@ -9,6 +10,12 @@ import starlight from '@astrojs/starlight'
 export default defineConfig({
   site: 'https://dev.kotivalo.app',
   integrations: [
+    // Mermaid diagrams (the schema's ER diagram) are drawn in the browser;
+    // it must come before Starlight.
+    mermaid({
+      autoTheme: true,
+      enableLog: false,
+    }),
     starlight({
       title: 'Kotivalo – Developer reference',
       logo: { src: '../guide/src/assets/logo.svg', alt: 'Kotivalo' },
