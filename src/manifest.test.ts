@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import fi from '../messages/fi.json'
 import { colors } from './theme/tokens'
 
 interface Manifest {
@@ -83,6 +84,8 @@ describe('Screenshots and a description for the install dialog', () => {
 
   test('describes each screenshot, in Finnish, for screen readers', () => {
     expect(manifest.lang).toBe('fi')
+    // Finnish: it opens with the app's Finnish tagline.
+    expect(manifest.description.startsWith(`${fi.app_tagline}.`)).toBe(true)
     expect(manifest.description).toMatch(/Kotivalo/)
     for (const shot of manifest.screenshots) {
       expect(shot.label.length).toBeGreaterThan(0)
