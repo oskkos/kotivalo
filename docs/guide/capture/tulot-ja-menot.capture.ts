@@ -1,0 +1,34 @@
+// Tulot ja menot: the entries page, the new entry form, an entry's details.
+// The form is filled in but not saved.
+import { expect, test } from '@playwright/test'
+import { waitForHydration } from '../../../e2e/support/sign-in'
+import { koivukatu } from './demo'
+import { demoFlatId } from './fi'
+import { ANNIKA } from './paths'
+import { shot } from './shot'
+
+test.use({ storageState: ANNIKA })
+
+test('The entries, the form and an entry', async ({ page }) => {
+  const id = await demoFlatId(page, koivukatu.streetAddress)
+  await page.goto(`/properties/${id}/transactions`)
+  await waitForHydration(page)
+  await shot(page, 'entries-page', { fullPage: true })
+
+  await page.goto('/transactions/new')
+  await waitForHydration(page)
+  await shot(page, 'entry-form-empty', { fullPage: true })
+
+  await page.getByRole('button', { name: 'Vuosikorjaus', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Summa' }).fill('85')
+  await page.getByRole('textbox', { name: 'Selite' }).fill('Lukon vaihto')
+  await shot(page, 'entry-form-filled', { fullPage: true })
+
+  await page.goto(`/properties/${id}/transactions`)
+  await waitForHydration(page)
+  await page.getByText('Vuokrailmoitus').first().click()
+  await expect(page).toHaveURL(/\/transactions\/[^/]+$/)
+  await waitForHydration(page)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await shot(page, 'entry-details', { fullPage: true })
+})

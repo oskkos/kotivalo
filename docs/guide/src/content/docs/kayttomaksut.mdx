@@ -1,0 +1,82 @@
+---
+title: Käyttömaksut
+description: Taloyhtiön vesi-, autopaikka-, sauna- ja muut käyttömaksut.
+sidebar:
+  order: 7
+requirements:
+  - spec: usage-charges
+    name: 'Usage charges are recorded as monthly periods'
+    hash: 03277558ad9b
+  - spec: usage-charges
+    name: 'Usage charges of a month'
+    hash: 8a1cbd074427
+  - spec: usage-charges
+    name: 'The usage charges page'
+    hash: 0665589b7272
+  - spec: usage-charges
+    name: 'Adding a usage charge'
+    hash: bf4cafe97195
+  - spec: usage-charges
+    name: 'Changing a usage charge'
+    hash: db43bdc209bf
+  - spec: usage-charges
+    name: 'Undoing the latest usage charge change'
+    hash: eca8d97c7677
+  - spec: usage-charges
+    name: 'The usage charges by month page'
+    hash: 5bb5dae15284
+  - spec: usage-charges
+    name: 'Water charge entries are warned about'
+    hash: 340b5f4ca775
+  - spec: usage-charges
+    name: 'Usage charge rows on form 7H'
+    hash: f20c629cae19
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Käyttömaksut ovat taloyhtiön kuukausittain perimiä maksuja vastikkeiden lisäksi: vesi, autopaikka, sauna tai muu. Ne kirjataan kuten vastikkeet: kuukausisumma ja päivä, josta se on voimassa.
+
+## Käyttömaksut-sivu
+
+Avaa asunnon tietojen kortti <Ui key="usage_charges_title" />. Sivu näyttää jokaisen voimassa olevan käyttömaksun nimen, tämänhetkisen kuukausisumman, perusteen, alkupäivän ja seuraavan muutoksen. Asukaskohtaisesta maksusta näkyvät myös summa asukasta kohden ja tämän kuun asukkaat. Päättyneet maksut ovat omassa osiossaan <Ui key="usage_charges_ended_title" />.
+
+<Shot
+  id="usage-charges-page"
+  alt="Käyttömaksut-sivu, jossa asukaskohtainen vesimaksu"
+/>
+
+## Lisää käyttömaksu
+
+Vain omistaja voi lisätä ja muuttaa käyttömaksuja.
+
+1. Valitse <Ui key="usage_charges_add" />.
+2. Valitse, mistä maksu on: vesi, autopaikka, sauna tai muu. Muulle tarvitaan kuvaus.
+3. Valitse peruste: kiinteä (summa kuukaudessa) tai asukaskohtainen (summa asukasta kohden kuukaudessa). Vesimaksun oletus on asukaskohtainen, muiden kiinteä. Laji ja peruste eivät muutu myöhemmin.
+4. Anna kuukausisumma ja alkupäivä. Päivä on kuukauden ensimmäinen, ei ennen asunnon omistuksen alkukuukautta. Se voi olla tulevaisuudessa.
+5. Tallenna.
+
+<Shot id="usage-charge-form" alt="Käyttömaksun lisäyslomake vesimaksulle" />
+
+Asukaskohtaisessa maksussa lomake näyttää kuukausisumman tämän kuun asukasmäärällä. Lomake näyttää myös, mille lomakkeen 7H riville maksu menee: vesimaksut riville 2.2 (hoitovastikkeet ja vesimaksut) ja autopaikka, sauna ja muu riville 2.5 (muut kulut).
+
+Jos lisäät vesimaksun tai muutat sitä ja asunnolla on alkupäivästä alkaen kirjauksia kategoriassa vesimaksut taloyhtiölle, lomake kertoo niiden määrän ja summan. Ne lasketaan käyttömaksun lisäksi, joten poista ne, jos ne ovat samoja kuukausimaksuja. Varoitus ei estä tallentamista, eikä se muuta kirjauksia.
+
+## Muuta käyttömaksua
+
+Valitse käyttömaksun kohdalta <Ui key="amounts_change" /> ja sitten <Ui key="amounts_charge_change_amount" /> tai päättyminen. Päättyminen asettaa summaksi 0 € valitusta kuukaudesta alkaen. Päivälle pätevät samat säännöt kuin lisätessä, eikä se voi olla ennen viimeisimmän summan alkua. Jos annat viimeisimmän summan alkupäivän, summa korjataan. Lomake näyttää maksun summat uusimmasta alkaen.
+
+<Shot id="usage-charge-change" alt="Käyttömaksun muutoslomake" />
+
+Lomakkeesta voi myös perua viimeisimmän muutoksen. Vahvistus kertoo, mikä summa jää voimaan. Jos summa oli maksun ainoa, koko käyttömaksu poistuu.
+
+## Miten kuukauden summa lasketaan
+
+Kiinteän maksun kuukausisumma on sen summa. Asukaskohtaisen maksun kuukausisumma on summa kerrottuna kuukauden asukkailla: niillä, jotka asunnon vuokrasuhteessa asuvat kuukauden ensimmäisenä päivänä, tai yhdellä, kun vuokrasuhdetta ei ole. Summia ei jaeta päivien mukaan.
+
+## Käyttömaksut kuukausittain
+
+Asunnon tietojen kohta <Ui key="usage_charges_months_title" /> näyttää käyttömaksut vuosi kerrallaan, tämä vuosi ensin: vuoden summan ja jokaisen maksun summan sekä kuukaudet uusimmasta alkaen. Asukaskohtaisesta maksusta näkyvät asukkaat ja summa asukasta kohden. Muuttuneen maksun kohdalla näkyy edellinen summa.
+
+<Shot id="usage-charges-months" alt="Käyttömaksut kuukausittain -sivu" />
