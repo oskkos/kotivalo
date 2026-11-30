@@ -18,7 +18,9 @@ export type CsvCell = string | CsvNumber | null
 const BYTE_ORDER_MARK = '﻿'
 const LINE_END = '\r\n'
 
-const FORMULA_START = /^[=+\-@]/
+// Also a tab or carriage return, and a formula character after spaces, which
+// spreadsheet programs may skip over.
+const FORMULA_START = /^[\t\r]|^\s*[=+\-@]/
 
 function separator(locale: CsvLocale): string {
   return locale === 'en' ? ',' : ';'
