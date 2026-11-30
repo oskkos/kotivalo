@@ -134,6 +134,18 @@ test.describe('The content column on wide screens', () => {
   })
 
   // Not a scenario: the dialogs' column cap leaves the image viewer full screen.
+  test('A page that is not found in a laptop window', async ({ page }) => {
+    await signIn(page, uniqueEmail('eiloydy'))
+    await page.goto('/properties/00000000-0000-0000-0000-000000000000')
+    await waitForHydration(page)
+
+    const main = await box(page.getByRole('main'))
+    const { left, right } = await space(page)
+    expect(main.width).toBe(560)
+    expectCentred(main, left, right)
+    await noSideScroll(page)
+  })
+
   test('The image viewer fills a laptop window', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await logEntry(page, id, {
