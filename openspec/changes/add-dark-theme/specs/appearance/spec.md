@@ -16,7 +16,7 @@ Kotivalo SHALL have a light and a dark colour scheme. When the appearance is `sy
 - **THEN** the page background is `#1A1024`
 
 ### Requirement: Choosing the appearance
-The account page SHALL offer the appearance _Ulkoasu_ with three options: Järjestelmän mukaan (`system`), Vaalea (`light`) and Tumma (`dark`), with the current one selected. Choosing an option SHALL:
+The account page SHALL offer the appearance _Ulkoasu_ with three options: Laitteen mukaan (`system`), Vaalea (`light`) and Tumma (`dark`), with the current one selected. Choosing an option SHALL:
 - store it on the account at once
 - set the `kotivalo_color_scheme` cookie to it
 - apply it to the open page without a reload
@@ -36,7 +36,7 @@ The account page SHALL offer the appearance _Ulkoasu_ with three options: Järje
 - **THEN** the app is dark after sign-in and the `kotivalo_color_scheme` cookie is `dark`
 
 #### Scenario: Back to the device's choice
-- **WHEN** the user whose appearance is `dark` chooses Järjestelmän mukaan on a device in light mode
+- **WHEN** the user whose appearance is `dark` chooses Laitteen mukaan on a device in light mode
 - **THEN** the page turns light, and the account's appearance is `system`
 
 #### Scenario: Only the three appearances are stored
@@ -78,7 +78,7 @@ Every pair of a text colour and a surface it is used on SHALL have a contrast ra
 - **THEN** each is still at least 4.5:1
 
 ### Requirement: Colours come from the colour scheme
-Components SHALL take their colours from the theme's palette, which has a light and a dark value for each role (text, surfaces, the header card, tints, lines, errors), not from the brand colours in `src/theme/tokens.ts`. Only the theme, the email layout, the year summary PDF and the offline page MAY read the tokens directly. ESLint SHALL refuse an import of `#/theme/tokens` anywhere else.
+Components SHALL take their colours from the theme's palette, which has a light and a dark value for each role (text, surfaces, the header card, tints, lines, errors), not from the brand colours in `src/theme/tokens.ts`. Only the theme, the email layout, the year summary PDF and the offline page MAY read the brand colours (`colors` and `darkColors` in the tokens) directly. ESLint SHALL refuse an import of the brand colours anywhere else; sizes in the tokens, such as the corner radii, MAY be imported anywhere.
 
 **No Playwright test:** a rule about where colours come from in the code; ESLint enforces it, and the rendered colours are covered by "Following the device's dark mode".
 

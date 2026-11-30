@@ -14,7 +14,7 @@ Kotivalo is light only. On a phone in dark mode it is the one bright screen, oft
   - the light scheme's form field border (1.4:1 today) is #87's to fix, and this change doesn't touch it
 - **Colours by role, not by brand name.** The theme gets palette roles (header card, tints, lines) with a light and a dark value, through MUI's colour schemes and CSS variables. Components use these roles instead of importing `colors` from `tokens.ts`, and ESLint keeps it that way. Then "plum" as text, "plum" as a header card and "plum" as a button can each get their own dark value.
 - **Follows the device's dark mode** (`prefers-color-scheme`) by default. The server renders one page and the browser picks the scheme before the first paint, so there is no flash of the wrong colours.
-- **A choice on the account page:** _Ulkoasu_ with Järjestelmän mukaan · Vaalea · Tumma (Utseende / Appearance in Swedish and English):
+- **A choice on the account page:** _Ulkoasu_ with Laitteen mukaan · Vaalea · Tumma (Utseende / Appearance in Swedish and English):
   - It is stored on the account, as the language is, and also in the cookie `kotivalo_color_scheme`, so the server renders the chosen scheme.
   - It follows the user to their other devices, and the change applies at once, without a reload.
 - **Pages with their own colours get dark values:**
@@ -54,7 +54,7 @@ Kotivalo is light only. On a phone in dark mode it is the one bright screen, oft
   - `features/account/` (the choice and its server function)
   - sign-in and the signed-in layout (the cookie follows the account, as `kotivalo_locale` does)
   - `server/pwa/offline-page.server.ts`
-  - `eslint.config.js` (no `#/theme/tokens` in components)
+  - `eslint.config.js` (no brand colours from `#/theme/tokens` in components)
   - `docs/guide/src/styles/theme.css` and its test
 - **Messages:** _Ulkoasu_ and the three options in fi / sv / en.
 - **No new dependencies:** MUI's colour schemes are part of `@mui/material`.
