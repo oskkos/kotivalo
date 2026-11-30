@@ -16,6 +16,20 @@ const content: EmailContent = {
   },
 }
 
+describe('Emails and the year summary PDF stay light', () => {
+  // The email has no appearance: it is built from the light tokens whoever
+  // it is sent to, because email clients handle dark mode in their own way.
+  test('A sign-in code email to a user with the dark appearance', () => {
+    const { html } = renderEmail({
+      ...content,
+      paragraphs: ['Koodisi on:', { code: '123456' }],
+    })
+    expect(html).toContain('background:#FFF7EA;color:#2B1B3D')
+    expect(html).toContain('background:#FFFFFF')
+    expect(html).not.toContain('#1A1024')
+  })
+})
+
 describe('renderEmail', () => {
   test('starts with the logo and the tagline', () => {
     const { html, text } = renderEmail(content)

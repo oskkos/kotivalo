@@ -9,7 +9,7 @@ import { ErrorView } from '#/components/ErrorView'
 import { NotFoundView } from '#/components/NotFoundView'
 import { installClientLogging } from '#/lib/client-log'
 import { registerServiceWorker } from '#/lib/service-worker'
-import { colors } from '#/theme/tokens'
+import { THEME_COLOR } from '#/theme/theme-color'
 import { themeFor } from '#/theme/theme'
 
 export const Route = createRootRoute({
@@ -20,7 +20,7 @@ export const Route = createRootRoute({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
-      { name: 'theme-color', content: colors.cream },
+      { name: 'theme-color', content: THEME_COLOR.light },
       // The name under the icon on an iPhone's home screen.
       { name: 'apple-mobile-web-app-title', content: 'Kotivalo' },
       { title: 'Kotivalo' },
