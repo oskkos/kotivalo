@@ -22,27 +22,27 @@
 
 ## 3. Components on the palette roles: shared components, flats, account, sign-in, sharing, ownership
 
-- [ ] 3.1 Move `src/components/` (`BottomNav`, `ImageViewer`, `form/*`), `features/properties/`, `features/account/`, `features/authentication/`, `features/sharing/` and `features/ownership/` from `colors.*` to the roles (design.md's table): header cards to `hero.*` instead of `primary.main`, tints to `tint.*`, borders to `line.*`.
-- [ ] 3.2 Run the Playwright specs of these pages; the light look is unchanged.
+- [x] 3.1 Move `src/components/` (`BottomNav`, `ImageViewer`, `form/*`), `features/properties/`, `features/account/`, `features/authentication/`, `features/sharing/` and `features/ownership/` from `colors.*` to the roles (design.md's table): header cards to `hero.*` instead of `primary.main`, tints to `tint.*`, borders to `line.*`.
+- [x] 3.2 Run the Playwright specs of these pages; the light look is unchanged.
 
 ## 4. Components on the palette roles: entries, documents, charges, usage charges
 
-- [ ] 4.1 Move `features/transactions/`, `features/documents/`, `features/recurring-amounts/`, `features/usage-charges/` and `routes/_authed/transactions/new.tsx` to the roles.
-- [ ] 4.2 Run the Playwright specs of these pages.
+- [x] 4.1 Move `features/transactions/`, `features/documents/`, `features/recurring-amounts/`, `features/usage-charges/` and `routes/_authed/transactions/new.tsx` to the roles.
+- [x] 4.2 Run the Playwright specs of these pages.
 
 ## 5. Components on the palette roles: tenancies, rent payments, deposits, year summary
 
-- [ ] 5.1 Move `features/tenancies/`, `features/rent-payments/`, `features/deposits/` and `features/year-summary/` (not `pdf-render.ts`) to the roles.
-- [ ] 5.2 Run the Playwright specs of these pages.
+- [x] 5.1 Move `features/tenancies/`, `features/rent-payments/`, `features/deposits/` and `features/year-summary/` (not `pdf-render.ts`) to the roles.
+- [x] 5.2 Run the Playwright specs of these pages.
 
 ## 6. Keeping the tokens out of components
 
-- [ ] 6.1 `Logo.tsx`: the roof from `text.primary` through `style` (design.md, "Outside MUI"); `PropertyList`'s large mark keeps lavender.
-- [ ] 6.2 `eslint.config.js`: `no-restricted-imports` of `#/theme/tokens` outside `src/theme/`, `server/email/`, `features/year-summary/pdf-render.ts`, `server/pwa/offline-page.server.ts` and tests, with a message naming the palette roles. Add a lint fixture test (`scripts/` or `eslint.config.test.ts`): describe "Colours come from the colour scheme", test "A component importing the tokens is refused".
-- [ ] 6.3 Vitest, describe "Emails and the year summary PDF stay light":
+- [x] 6.1 `Logo.tsx`: the roof from `text.primary` through `style` (design.md, "Outside MUI"); `PropertyList`'s large mark keeps lavender.
+- [x] 6.2 `eslint.config.js`: `no-restricted-imports` of `#/theme/tokens` outside `src/theme/`, `server/email/`, `features/year-summary/pdf-render.ts`, `server/pwa/offline-page.server.ts` and tests, with a message naming the palette roles. Add a lint fixture test (`scripts/` or `eslint.config.test.ts`): describe "Colours come from the colour scheme", test "A component importing the tokens is refused".
+- [x] 6.3 Vitest, describe "Emails and the year summary PDF stay light":
   - "A sign-in code email to a user with the dark appearance", in the email layout test
   - "The year summary PDF of a user with the dark appearance", in the `pdf-document` / `pdf-render` test
-- [ ] 6.4 CLAUDE.md: the lint rule under "UI and theme".
+- [x] 6.4 CLAUDE.md: the lint rule under "UI and theme".
 
 ## 7. The appearance cookie and the server function
 

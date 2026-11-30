@@ -190,3 +190,21 @@ describe('Rendering the PDF', () => {
     )
   })
 })
+
+describe('Emails and the year summary PDF stay light', () => {
+  // The PDF is drawn from the light tokens; the user's appearance never
+  // reaches it, because a PDF is printed and kept.
+  test('The year summary PDF of a user with the dark appearance', async () => {
+    const written = await readable(
+      await renderYearSummaryPdf(view(false), now, {
+        loadLogo: noLogo,
+        compress: false,
+      }),
+    )
+    // Plum text (#2B1B3D) as a fill colour in PDF's 0–1 RGB, on unpainted
+    // (white) pages.
+    expect(written).toContain('0.169 0.106 0.239 rg')
+    // Nothing painted in the dark page colour (#1A1024).
+    expect(written).not.toContain('0.102 0.063 0.141 rg')
+  })
+})

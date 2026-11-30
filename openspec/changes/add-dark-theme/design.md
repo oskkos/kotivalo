@@ -61,9 +61,9 @@ The palette gets roles, each with a light and a dark value. The tokens keep the 
 | `error.main` / `light` / `border` | as today | `#FF9B8C` / `#45202A` / `#8A4048` | errors |
 
 - **Why lavender buttons:** a plum button would vanish on a plum background in the dark scheme. Lavender keeps plum text at 9:1, and yellow stays the accent (the bottom bar's New entry button, selected options).
-- **How components use the roles:** through `sx` palette paths (`bgcolor: 'tint.yellow'`, `borderColor: 'line.card'`) or `theme.vars.palette.*` inside template strings (`` `1px solid ${theme.vars.palette.line.card}` ``). Either way they resolve to the CSS variable of the scheme in use.
+- **How components use the roles:** through `sx` palette paths (`bgcolor: 'tint.yellow'`, `borderColor: 'line.card'`), or, where a colour sits inside a string or an object value, through `roles` from `src/theme/roles.ts` (`` `1px solid ${roles.line.card}` ``), the same CSS variables as constants (`theme.vars.palette.*` inside the theme's own component overrides). Either way they resolve to the variable of the scheme in use, and `roles.test.ts` checks them against the theme.
 - **Rejected: a CSS variable per brand colour.** Swapping each brand colour for a CSS variable of the same name (`colors.plum` → `var(--plum)`) can't work, because the same brand colour needs a different dark value in each role.
-- **ESLint keeps components on the roles:** `no-restricted-imports` forbids `#/theme/tokens` outside `src/theme/`, `server/email/`, `pdf-render.ts`, `offline-page.server.ts` and their tests.
+- **ESLint keeps components on the roles:** `@typescript-eslint/no-restricted-imports` (its own rule id, so it adds to the import boundaries) forbids importing `colors` and `darkColors` from `#/theme/tokens` (sizes such as `radii` stay allowed) outside `src/theme/`, `server/email/`, `pdf-render.ts`, `offline-page.server.ts` and their tests.
 
 ### The appearance is stored like the language
 

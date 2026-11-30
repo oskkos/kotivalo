@@ -189,6 +189,35 @@ export default defineConfig([
     },
   },
 
+  // "Colours come from the colour scheme": components use the palette roles
+  // (the theme, `#/theme/roles` or a palette path in sx), not the brand
+  // colours. A separate rule id, so it adds to the import boundaries above.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/theme/**',
+      'src/server/email/**',
+      'src/features/year-summary/pdf-render.ts',
+      'src/server/pwa/offline-page.server.ts',
+      ...TESTS,
+    ],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '#/theme/tokens',
+              importNames: ['colors', 'darkColors'],
+              message:
+                "Colours come from the colour scheme: use a palette role ('text.primary', 'hero.main', 'tint.yellow', 'line.card', …) in sx, or roles from '#/theme/roles' inside a string. Only the theme, emails, the PDF and the offline page read the brand colours.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Schema tests may reach the test database directly, like other tests.
   {
     files: ['src/server/db/**/*.test.ts'],
