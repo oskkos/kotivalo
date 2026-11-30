@@ -78,6 +78,40 @@ In the Cloudflare dashboard, open **Workers & Pages → kotivalo**:
 
 Refused requests (`authentication.limit_reached`) are `warn` lines: look for them in the logs when abuse is suspected. Resend's own dashboard shows each email, tagged with `trace_id`.
 
+## Backups and restore
+
+Two layers protect production data:
+
+- **D1 Time Travel** (Cloudflare's own): restores the database in place to any minute of the last 7 days on the free plan (30 on Workers Paid). Use it for a bad migration or a bug noticed within a week.
+- **The backup Worker** `kotivalo-backup` (`src/server/platform/backup/`, `wrangler.backup.jsonc`, deployed by CI after the app). It's a Worker of its own, so the API token that exports the database is never in the app. It writes into the bucket `kotivalo-backups` (EU jurisdiction):
+  - `d1/<YYYY-MM-DD>.sql`: a dump of the database, every day at 01:00 UTC, through the D1 export API. The database serves no queries while the export runs (a few seconds at the current size).
+  - `files/<key>`: a copy of every receipt and document, under the same key as in `kotivalo-files`. New files are copied every hour, at most 40 storage operations a run (`FILE_OPS_PER_RUN`), because the free plan allows 50 subrequests a run. A backlog drains over the following hours (`pending` in the log line).
+  - `deleted/<key>`: an empty marker, written when a file has left `kotivalo-files`.
+  - **Kept 30 days** (`BACKUP_RETENTION_DAYS`): a dump from its day, a deleted file from its marker. So a deletion, including one a user asks for, reaches the backups within 30 days. There are no older backups.
+
+The Worker logs `backup.database_exported` and `backup.files_backed_up`, and `backup.database_failed` or `backup.files_failed` at `error`, which become Issues under **Workers & Pages → kotivalo-backup**: set up a notification for new issues there too. A Cron Trigger that stops running raises nothing, so look at the bucket's newest dump now and then.
+
+### Setting it up (once)
+
+1. The bucket: `pnpm exec wrangler r2 bucket create kotivalo-backups --jurisdiction eu`
+2. An API token for the export (**My Profile → API Tokens → Create token → Custom**): permission _Account · D1 · Edit_, for the Kotivalo account only. Store it as the Worker's secret: `pnpm exec wrangler secret put D1_EXPORT_TOKEN -c wrangler.backup.jsonc --env production`
+3. CI deploys the Worker (`pnpm backup:deploy --var ACCOUNT_ID:<account id>`). Check the first night's `backup.database_exported` line and the dump in the bucket.
+
+### Restoring the database
+
+Within 7 days, prefer Time Travel: `pnpm exec wrangler d1 time-travel restore kotivalo --env production --timestamp <ISO time>`. Otherwise, from a dump:
+
+1. Download it: `pnpm exec wrangler r2 object get kotivalo-backups/d1/<day>.sql --jurisdiction eu --remote --file dump.sql`
+2. Reorder it: `pnpm backup:order-dump dump.sql ordered.sql`. D1 writes the tables in the order the database keeps them, and a table that a migration rebuilt (`user`) comes after the tables that refer to it, so the dump as is fails with `no such table: main.user`. The script puts every `CREATE TABLE` first.
+3. Try it locally in an empty database and compare row counts with what you expect: `pnpm exec wrangler d1 execute DB --local --persist-to .wrangler/restore --file ordered.sql --yes`, then `pnpm exec wrangler d1 execute DB --local --persist-to .wrangler/restore --command "select count(*) from properties"`
+4. Restore into a new database, not over the running one: `pnpm exec wrangler d1 create kotivalo-restored --jurisdiction eu`, then `pnpm exec wrangler d1 execute kotivalo-restored --remote --file ordered.sql`. Put its `database_id` in `wrangler.jsonc` (`env.production`) and `wrangler.backup.jsonc`, and merge that as a PR, so the deploy switches the app over. The dump holds `d1_migrations`, so later migrations apply as usual.
+
+Tried on 30 November 2026 against a local dump: the dump as is failed as described in step 2, and the reordered one restored every table with the same row counts.
+
+### Restoring files
+
+A file keeps its key: `pnpm exec wrangler r2 object get kotivalo-backups/files/<key> --jurisdiction eu --remote --file file`, then `pnpm exec wrangler r2 object put kotivalo-files/<key> --jurisdiction eu --remote --file file --content-type <type>`. The key and type are in the database (`receipts`, `property_documents`). A whole bucket is faster with an S3 tool such as rclone and an R2 API token.
+
 ## License
 
 [MIT](LICENSE)
