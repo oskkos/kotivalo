@@ -46,54 +46,65 @@ export function RentSummary(props: Props) {
       >
         {rentSummaryTitle(props.month)}
       </Typography>
-      <Typography
+      {/* In a row from 900 px: the amount, the bar and the late count. */}
+      <Box
         sx={{
           display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'baseline',
-          columnGap: 1,
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: { md: 'center' },
+          gap: { xs: 1, md: 3 },
         }}
       >
-        <Box
-          component="span"
-          sx={{ fontSize: 28, fontWeight: 900, lineHeight: 1.1 }}
-        >
-          {formatMoney(props.received)}
-        </Box>{' '}
-        <Box
-          component="span"
-          sx={{ fontSize: 15, fontWeight: 800, color: roles.hero.muted }}
-        >
-          {m.rent_summary_of_expected({
-            expected: formatMoney(props.expected),
-          })}
-        </Box>
-      </Typography>
-      <Box
-        aria-hidden="true"
-        sx={{
-          height: 8,
-          borderRadius: 4,
-          bgcolor: roles.hero.tint,
-          overflow: 'hidden',
-        }}
-      >
-        <Box
+        <Typography
           sx={{
-            width: `${String(Math.round(share * 100))}%`,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            columnGap: 1,
+          }}
+        >
+          <Box
+            component="span"
+            sx={{ fontSize: 28, fontWeight: 900, lineHeight: 1.1 }}
+          >
+            {formatMoney(props.received)}
+          </Box>{' '}
+          <Box
+            component="span"
+            sx={{ fontSize: 15, fontWeight: 800, color: roles.hero.muted }}
+          >
+            {m.rent_summary_of_expected({
+              expected: formatMoney(props.expected),
+            })}
+          </Box>
+        </Typography>
+        <Box
+          aria-hidden="true"
+          sx={{
+            flex: { md: 1 },
             height: 8,
             borderRadius: 4,
-            bgcolor: 'accent.main',
+            bgcolor: roles.hero.tint,
+            overflow: 'hidden',
           }}
-        />
-      </Box>
-      {props.late > 0 ? (
-        <Typography
-          sx={{ fontSize: 13, fontWeight: 700, color: roles.hero.muted }}
         >
-          {m.rent_summary_late({ count: props.late })}
-        </Typography>
-      ) : null}
+          <Box
+            sx={{
+              width: `${String(Math.round(share * 100))}%`,
+              height: 8,
+              borderRadius: 4,
+              bgcolor: 'accent.main',
+            }}
+          />
+        </Box>
+        {props.late > 0 ? (
+          <Typography
+            sx={{ fontSize: 13, fontWeight: 700, color: roles.hero.muted }}
+          >
+            {m.rent_summary_late({ count: props.late })}
+          </Typography>
+        ) : null}
+      </Box>
     </Stack>
   )
 }

@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
+import { addFlat, card, kuusikuja } from './support/flats'
 import { ownerWithFlat } from './support/sharing'
-import { waitForHydration } from './support/sign-in'
+import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
 // Wide screens run in the `desktop` project (1280 × 800); a describe sets
 // another viewport for a tablet. The browser's language is English.
@@ -90,5 +91,51 @@ test.describe('The content column on wide screens', () => {
     await expect(dialog).toBeVisible()
     expect((await box(dialog)).width).toBeLessThanOrEqual(560)
     await checkAccessibility(page, testInfo, 'archive dialog, laptop')
+  })
+})
+
+const FOUR_FLATS = [
+  'Hallilantie 12 B 8',
+  'Koivupolku 7 A 4',
+  'Kuusikuja 3 B 12',
+  'Rantatie 15 C 21',
+]
+
+/** Signs in with the four flats and returns their cards' boxes, in order. */
+async function fourFlatCards(page: Page) {
+  await signIn(page, uniqueEmail('ruudukko'))
+  for (const streetAddress of FOUR_FLATS) {
+    await addFlat(page, { ...kuusikuja, streetAddress })
+  }
+  await waitForHydration(page)
+  return Promise.all(FOUR_FLATS.map((address) => box(card(page, address))))
+}
+
+test.describe('The flats grid on wide screens', () => {
+  test('Three columns on a laptop', async ({ page }, testInfo) => {
+    const [a, b, c, d] = await fourFlatCards(page)
+
+    expect(b.y).toBe(a.y)
+    expect(c.y).toBe(a.y)
+    expect(a.x).toBeLessThan(b.x)
+    expect(b.x).toBeLessThan(c.x)
+    expect(d.y).toBeGreaterThan(a.y)
+    expect(d.x).toBe(a.x)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'flats list, laptop')
+  })
+
+  test.describe('on a tablet', () => {
+    test.use({ viewport: { width: 820, height: 1180 } })
+
+    test('Two columns on a tablet', async ({ page }) => {
+      const [a, b, c] = await fourFlatCards(page)
+
+      expect(b.y).toBe(a.y)
+      expect(a.x).toBeLessThan(b.x)
+      expect(c.y).toBeGreaterThan(a.y)
+      expect(c.x).toBe(a.x)
+      await noSideScroll(page)
+    })
   })
 })
