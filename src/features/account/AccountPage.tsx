@@ -21,6 +21,7 @@ import { AccountAvatar } from './AccountAvatar'
 import { setAccountColorScheme, setAccountLanguage } from './functions'
 import { NameDialog } from './NameDialog'
 import { Page } from '#/components/Page'
+import { DownloadButton } from '#/features/data-export/DownloadButton'
 
 interface Props {
   name: string
@@ -213,6 +214,22 @@ function AppearanceChoice(props: {
   )
 }
 
+// Downloading one's data (openspec: data-export).
+function DataSection() {
+  const headingId = useId()
+  return (
+    <Stack component="section" aria-labelledby={headingId} sx={{ gap: 1 }}>
+      <Typography id={headingId} variant="h3" component="h2">
+        {m.data_export_title()}
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        {m.data_export_help()}
+      </Typography>
+      <DownloadButton />
+    </Stack>
+  )
+}
+
 function SupportCard() {
   const headingId = useId()
   return (
@@ -322,6 +339,7 @@ export function AccountPage(props: Props) {
           current={props.colorScheme}
           onChanged={props.onColorSchemeChanged}
         />
+        <DataSection />
         <SupportCard />
         <Button
           variant="text"

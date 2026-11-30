@@ -1,0 +1,109 @@
+// Builds the data export's ZIP in the browser (openspec: data-export): the
+// spreadsheets and the text file, and every receipt and document fetched
+// from the same access-checked routes as when they are opened in the app.
+// The Worker never zips: a ZIP needs a CRC-32 over every byte, which doesn't
+// fit the Free plan's CPU time. fflate is loaded here, on the click, so it
+// stays out of the account page's bundle.
+import { documentUrl } from '#/features/documents/kinds'
+import { receiptUrl } from '#/features/transactions/labels'
+import type { ExportData } from './export-data'
+import { exportFiles, exportPaths, readMe, readMeName } from './export-files'
+import type { CsvLocale } from './csv'
+
+/** Files fetched at a time. */
+export const FETCH_CONCURRENCY = 4
+
+/** What a fetch gives back; `fetch` of the browser fits. */
+export interface FileResponse {
+  status: number
+  arrayBuffer(): Promise<ArrayBuffer>
+}
+
+export type FetchFile = (url: string) => Promise<FileResponse>
+
+interface Wanted {
+  path: string
+  url: string
+}
+
+/** The files to fetch, in the order of the paths. */
+function wantedFiles(data: ExportData, locale: CsvLocale): Wanted[] {
+  const paths = exportPaths(data, locale)
+  return [
+    ...data.entries.flatMap((entry) =>
+      entry.receipt
+        ? [
+            {
+              path: paths.receipts[entry.receipt.id],
+              url: receiptUrl(entry.receipt.id),
+            },
+          ]
+        : [],
+    ),
+    ...data.documents.map((document) => ({
+      path: paths.documents[document.id],
+      url: documentUrl(document.id),
+    })),
+  ]
+}
+
+/** The number of files that will be fetched, for the progress. */
+export function fileCount(data: ExportData): number {
+  return data.documents.length + data.entries.filter((e) => e.receipt).length
+}
+
+/**
+ * The export as a ZIP. A response that isn't 200 (the file was deleted
+ * meanwhile) leaves the file out and names it in the text file; a request
+ * that fails (the connection is lost) rejects, so nothing is saved: half an
+ * export would look complete.
+ */
+export async function buildExport(
+  data: ExportData,
+  locale: CsvLocale,
+  fetchFile: FetchFile,
+  onProgress: (done: number, total: number) => void,
+  now: Date = new Date(),
+): Promise<Blob> {
+  const wanted = wantedFiles(data, locale)
+  const fetched = new Map<string, Uint8Array>()
+  const missing: string[] = []
+  let done = 0
+  onProgress(done, wanted.length)
+
+  const queue = [...wanted]
+  async function worker(): Promise<void> {
+    for (let file = queue.shift(); file; file = queue.shift()) {
+      const response = await fetchFile(file.url)
+      if (response.status === 200) {
+        fetched.set(file.path, new Uint8Array(await response.arrayBuffer()))
+      } else {
+        missing.push(file.path)
+      }
+      done += 1
+      onProgress(done, wanted.length)
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(FETCH_CONCURRENCY, wanted.length) }, worker),
+  )
+
+  const { strToU8, zipSync } = await import('fflate')
+  const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = {}
+  for (const sheet of exportFiles(data, locale)) {
+    entries[sheet.name] = [strToU8(sheet.text), { level: 6 }]
+  }
+  entries[readMeName(locale)] = [
+    strToU8(readMe(data, missing.sort(), locale, now)),
+    { level: 6 },
+  ]
+  // Receipts and documents are compressed already: stored as they are.
+  for (const file of wanted) {
+    const bytes = fetched.get(file.path)
+    if (bytes) {
+      entries[file.path] = [bytes, { level: 0 }]
+    }
+  }
+  const zipped = zipSync(entries)
+  return new Blob([zipped], { type: 'application/zip' })
+}
