@@ -5,7 +5,7 @@ import Dialog from '@mui/material/Dialog'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { colors } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 interface Props {
   /** Where the image is, and where it is downloaded from. */
@@ -31,7 +31,7 @@ export function ImageViewer(props: Props) {
       slotProps={{
         paper: {
           'aria-label': props.title,
-          sx: { bgcolor: colors.plum, color: colors.cream },
+          sx: { bgcolor: roles.hero.main, color: roles.hero.contrastText },
         },
       }}
     >
@@ -109,7 +109,7 @@ export function ImageViewer(props: Props) {
             maxWidth: '100%',
             maxHeight: '100%',
             objectFit: 'contain',
-            bgcolor: colors.white,
+            bgcolor: 'common.white', // a photo with transparency
           }}
         />
       </Box>

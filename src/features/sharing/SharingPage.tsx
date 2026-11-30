@@ -25,7 +25,8 @@ import { formatDay } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import {
   cancelInvitation,
   inviteToProperty,
@@ -94,7 +95,7 @@ function MailIcon() {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -113,7 +114,7 @@ function Row(props: {
         alignItems: 'center',
         gap: 1.5,
         minHeight: 64,
-        '& + &': { borderTop: `1px solid ${colors.divider}` },
+        '& + &': { borderTop: `1px solid ${roles.line.divider}` },
       }}
     >
       {props.icon}
@@ -147,7 +148,8 @@ function Initial({ name, you }: { name: string; you: boolean }) {
         alignItems: 'center',
         justifyContent: 'center',
         fontWeight: 900,
-        bgcolor: you ? colors.yellow : colors.lavenderTint,
+        bgcolor: you ? roles.accent.main : roles.tint.lavender,
+        color: you ? roles.accent.contrastText : 'text.primary',
       }}
     >
       {name.slice(0, 1).toUpperCase()}
@@ -340,7 +342,7 @@ export function SharingPage({
                         height: 38,
                         flexShrink: 0,
                         borderRadius: '50%',
-                        border: `1.5px dashed ${colors.dashed}`,
+                        border: `1.5px dashed ${roles.line.dashed}`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -398,8 +400,8 @@ export function SharingPage({
               setConfirm({ kind: 'leave' })
             }}
             sx={{
-              color: colors.error,
-              borderColor: colors.errorBorder,
+              color: roles.error.main,
+              borderColor: roles.error.border,
               bgcolor: 'background.paper',
             }}
           >

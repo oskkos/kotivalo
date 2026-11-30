@@ -14,7 +14,8 @@ import { formatDay } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { acceptInvitation, declineInvitation } from './functions'
 import type { ReceivedInvitation } from './sharing.repository.server'
 
@@ -74,8 +75,8 @@ export function InvitationCards({ invitations, onAnswered }: Props) {
               sx={{
                 gap: 1.5,
                 p: 1.75,
-                bgcolor: colors.yellowTint,
-                border: `1.5px solid ${colors.yellowBorder}`,
+                bgcolor: roles.tint.yellow,
+                border: `1.5px solid ${roles.line.yellow}`,
                 borderRadius: `${String(radii.card)}px`,
               }}
             >

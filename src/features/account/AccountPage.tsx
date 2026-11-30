@@ -14,7 +14,8 @@ import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { getLocale, locales, type Locale } from '#/paraglide/runtime.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { AccountAvatar } from './AccountAvatar'
 import { setAccountLanguage } from './functions'
 import { NameDialog } from './NameDialog'
@@ -112,7 +113,7 @@ function LanguageChoice({
                     }
                   : {
                       bgcolor: 'background.paper',
-                      '&:hover': { bgcolor: colors.sand },
+                      '&:hover': { bgcolor: roles.tint.sand },
                     }),
               }}
             >
@@ -138,7 +139,7 @@ function SupportCard() {
       sx={{
         gap: 0.5,
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         p: 2,
       }}
@@ -199,7 +200,7 @@ export function AccountPage(props: Props) {
             alignItems: 'center',
             gap: 1.75,
             bgcolor: 'background.paper',
-            border: `1px solid ${colors.cardBorder}`,
+            border: `1px solid ${roles.line.card}`,
             borderRadius: `${String(radii.card)}px`,
             py: 1.75,
             pl: 2,

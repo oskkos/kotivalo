@@ -15,7 +15,7 @@ import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { ROOM_COUNTS } from './property'
 import { roomCountLabel } from './room-count'
 import { newPropertyInput, type NewPropertyInput } from './schemas'
@@ -284,7 +284,7 @@ export function PropertyForm({
           pt: 1.5,
           pb: 'calc(28px + env(safe-area-inset-bottom))',
           bgcolor: 'background.default',
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <form.Subscribe selector={(s) => s.isSubmitting}>

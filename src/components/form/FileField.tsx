@@ -13,7 +13,8 @@ import { useId, useRef } from 'react'
 import { formatFileSize } from '#/lib/format'
 import { reasonText, type FieldReason } from '#/lib/reasons'
 import { UPLOAD_ACCEPT } from '#/lib/resize-image'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 const CLOSE = 'M6 6 L18 18 M18 6 L6 18'
 const CAMERA =
@@ -70,7 +71,7 @@ export function FileField(props: Props) {
     alignItems: 'center',
     gap: 1.5,
     bgcolor: 'background.paper',
-    border: `1px solid ${colors.cardBorder}`,
+    border: `1px solid ${roles.line.card}`,
     borderRadius: `${String(radii.tile)}px`,
     py: 1.25,
     pl: 1.75,
@@ -153,7 +154,7 @@ export function FileField(props: Props) {
             flexDirection: 'column',
             gap: 0.25,
             minHeight: 64,
-            border: `1.5px dashed ${reason ? colors.error : colors.dashed}`,
+            border: `1.5px dashed ${reason ? roles.error.main : roles.line.dashed}`,
             borderRadius: `${String(radii.tile)}px`,
             fontFamily: 'inherit',
           }}

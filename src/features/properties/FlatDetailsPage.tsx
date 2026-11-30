@@ -43,7 +43,8 @@ import {
 } from '#/features/usage-charges/months'
 import { chargeName } from '#/lib/charge-labels'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii, shadows } from '#/theme/tokens'
+import { radii, shadows } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { ArchiveDialog } from './ArchiveDialog'
 import { DeleteFlatDialog } from './DeleteFlatDialog'
 import type { FlatDetails } from './details.server'
@@ -60,7 +61,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -256,7 +257,7 @@ function ArchivedBand(props: {
       sx={{
         gap: 1,
         p: 1.75,
-        bgcolor: colors.yellowTint,
+        bgcolor: roles.tint.yellow,
         borderRadius: `${String(radii.card)}px`,
       }}
     >
@@ -287,15 +288,17 @@ function Hero(props: { view: FlatDetails }) {
       component="section"
       aria-labelledby="flat-address"
       sx={{
-        bgcolor: 'primary.main',
-        color: 'primary.contrastText',
+        bgcolor: 'hero.main',
+        color: 'hero.contrastText',
         borderRadius: `${String(radii.hero)}px`,
         px: 2.75,
         py: 2.25,
         gap: 0.5,
       }}
     >
-      <Typography sx={{ fontSize: 14, fontWeight: 800, color: colors.yellow }}>
+      <Typography
+        sx={{ fontSize: 14, fontWeight: 800, color: roles.accent.main }}
+      >
         {`${roomCountLabel(property.roomCount)} · ${formatArea(property.floorArea)}`}
       </Typography>
       <Typography
@@ -306,13 +309,13 @@ function Hero(props: { view: FlatDetails }) {
         {property.streetAddress}
       </Typography>
       <Typography
-        sx={{ fontSize: 15, fontWeight: 700, color: colors.onPlumMuted }}
+        sx={{ fontSize: 15, fontWeight: 700, color: roles.hero.muted }}
       >
         {`${property.postcode} ${property.city}`}
       </Typography>
       {housingLine === '' ? null : (
         <Typography
-          sx={{ fontSize: 15, fontWeight: 700, color: colors.onPlumMuted }}
+          sx={{ fontSize: 15, fontWeight: 700, color: roles.hero.muted }}
         >
           {housingLine}
         </Typography>
@@ -331,8 +334,8 @@ function Hero(props: { view: FlatDetails }) {
             minHeight: 36,
             px: 1.5,
             borderRadius: 999,
-            bgcolor: colors.onPlumTint,
-            color: 'primary.contrastText',
+            bgcolor: roles.hero.tint,
+            color: 'hero.contrastText',
             fontSize: 13,
             fontWeight: 800,
           }}
@@ -368,7 +371,7 @@ function RentCard(props: {
       sx={{
         ...card,
         borderRadius: '22px',
-        border: late ? `2px solid ${colors.lateBorder}` : card.border,
+        border: late ? `2px solid ${roles.line.late}` : card.border,
         px: 2,
         py: 1.75,
         gap: 1.25,
@@ -455,7 +458,7 @@ function Vacant(props: { view: FlatDetails; since: string | null }) {
       aria-labelledby="vacant-title"
       sx={{
         ...card,
-        border: `1.5px dashed ${colors.dashed}`,
+        border: `1.5px dashed ${roles.line.dashed}`,
         alignItems: 'center',
         textAlign: 'center',
         gap: 1.25,
@@ -504,7 +507,7 @@ function Unpaid(props: { propertyId: string; rows: RentMonth[] }) {
         alignItems: 'center',
         gap: 1.25,
         minHeight: 48,
-        bgcolor: colors.yellowTint,
+        bgcolor: roles.tint.yellow,
         borderRadius: `${String(radii.tile)}px`,
         px: 1.75,
         py: 1,
@@ -642,7 +645,7 @@ function Amounts(props: { view: FlatDetails }) {
                 gap: 1.5,
                 minHeight: 48,
                 py: 0.5,
-                borderTop: i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                borderTop: i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
               }}
             >
               <Typography
@@ -684,7 +687,7 @@ function Amounts(props: { view: FlatDetails }) {
             pl: 2,
             pr: 1.5,
             py: 1,
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
             color: 'text.primary',
           }}
         >
@@ -710,7 +713,7 @@ function Amounts(props: { view: FlatDetails }) {
       {view.capitalised > 0 ? (
         <Typography
           sx={{
-            bgcolor: colors.lavenderTint,
+            bgcolor: roles.tint.lavender,
             borderRadius: `${String(radii.tile)}px`,
             px: 1.75,
             py: 1.5,
@@ -795,7 +798,8 @@ function UsageCharges(props: { view: FlatDetails }) {
                   gap: 1.5,
                   minHeight: 48,
                   py: 0.5,
-                  borderTop: i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                  borderTop:
+                    i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
                 }}
               >
                 <Typography
@@ -841,7 +845,7 @@ function UsageCharges(props: { view: FlatDetails }) {
             pl: 2,
             pr: 1.5,
             py: 1,
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
             color: 'text.primary',
           }}
         >

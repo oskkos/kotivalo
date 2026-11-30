@@ -7,7 +7,8 @@ import FormHelperText from '@mui/material/FormHelperText'
 import Typography from '@mui/material/Typography'
 import { useSelector, type AnyFieldApi } from '@tanstack/react-form'
 import { reasonText, type Reason } from '#/lib/reasons'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { firstReason } from './reason'
 
 export interface Choice<T> {
@@ -103,7 +104,7 @@ export function ChoiceField<T extends string | number>({
                       color: 'primary.contrastText',
                       '&:hover': { bgcolor: 'primary.main' },
                     }
-                  : { '&:hover': { bgcolor: colors.sand } }),
+                  : { '&:hover': { bgcolor: roles.tint.sand } }),
               }}
             >
               {choice.label}

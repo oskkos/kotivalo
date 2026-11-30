@@ -7,7 +7,7 @@ import { useId, useState } from 'react'
 import { reasonText, type FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { SIGN_IN_CODE } from '#/server/auth/auth'
-import { colors } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 interface Props {
   value: string
@@ -59,10 +59,10 @@ export function CodeField({
               bgcolor: 'background.paper',
               border: '2px solid',
               borderColor: invalid
-                ? colors.error
+                ? roles.error.main
                 : i === active
-                  ? colors.plum
-                  : colors.inputBorder,
+                  ? roles.text.primary
+                  : roles.line.input,
               boxShadow:
                 i === active && !invalid
                   ? '0 0 0 4px rgba(255,176,32,0.35)'
