@@ -1,8 +1,8 @@
 ## 1. Breakpoints, widths and the page column
 
-- [ ] 1.1 `src/theme/theme.ts`: explicit breakpoints (`sm` 600, `md` 900, `lg` 1200) and a typed `layout` key (`column: { form: 560, page: 720, list: 1040 }`, `sideNav: 104`) with module augmentation of `Theme` and `ThemeOptions`; `MuiDialog` paper `maxWidth: layout.column.form`. Verify: `src/theme/theme.test.ts` checks the widths and breakpoints, `pnpm typecheck`
-- [ ] 1.2 `src/components/Page.tsx`: `<Page width="form" | "page" | "list">`, the `Stack` with `minHeight: 100dvh`, `width: 100%`, `maxWidth` from the theme and `mx: auto`. Verify: `Page.test.tsx` renders children and applies each width
-- [ ] 1.3 CLAUDE.md, "UI and theme": the breakpoints, the column widths and `Page` as every page's root
+- [x] 1.1 `src/theme/theme.ts`: explicit breakpoints (`sm` 600, `md` 900, `lg` 1200) and a typed `layout` key (`column: { form: 560, page: 720, list: 1040 }`, `sideNav: 104`) with module augmentation of `Theme` and `ThemeOptions`; `MuiDialog` paper `maxWidth: layout.column.form`. Verify: `src/theme/theme.test.ts` checks the widths and breakpoints, `pnpm typecheck`
+- [x] 1.2 `src/components/Page.tsx`: `<Page width="form" | "page" | "list">`, the `Stack` with `minHeight: 100dvh`, `width: 100%`, `maxWidth` from the theme and `mx: auto`. Verify: `Page.test.tsx` renders children and applies each width
+- [x] 1.3 CLAUDE.md, "UI and theme": the breakpoints, the column widths and `Page` as every page's root
 
 ## 2. Pages in the column and the desktop project
 

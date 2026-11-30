@@ -283,3 +283,21 @@ describe('Contrast in both colour schemes', () => {
     expect(below(textPairs, 4.5)).toEqual([])
   })
 })
+
+describe('Theme layout', () => {
+  test('states the breakpoints and the column widths', () => {
+    const theme = themeFor('en')
+    expect(theme.breakpoints.values).toMatchObject({
+      sm: 600,
+      md: 900,
+      lg: 1200,
+    })
+    expect(theme.layout.column).toEqual({ form: 560, page: 720, list: 1040 })
+    expect(theme.layout.sideNav).toBe(104)
+  })
+
+  test('limits a dialog to the form width', () => {
+    const paper = themeFor('en').components?.MuiDialog?.styleOverrides?.paper
+    expect(paper).toEqual({ maxWidth: 560 })
+  })
+})
