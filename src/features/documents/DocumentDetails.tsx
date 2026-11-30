@@ -14,7 +14,8 @@ import type { Property } from '#/features/properties/property'
 import { formatDate, formatDay, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { PropertyRole } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { DeleteDocumentDialog } from './DeleteDocumentDialog'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { Icon } from './DocumentsPage'
@@ -35,7 +36,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -51,7 +52,7 @@ function Row(props: { label: string; value: string; first?: boolean }) {
         alignItems: 'center',
         gap: 2,
         minHeight: 46,
-        borderTop: props.first ? 'none' : `1px solid ${colors.divider}`,
+        borderTop: props.first ? 'none' : `1px solid ${roles.line.divider}`,
       }}
     >
       <Typography
@@ -121,7 +122,7 @@ export function DocumentDetails(props: Props) {
               height: 120,
               borderRadius: `${String(radii.card)}px`,
               flexDirection: 'column',
-              bgcolor: colors.sand,
+              bgcolor: roles.tint.sand,
             }}
           >
             <Typography variant="body2">{m.documents_open_pdf()}</Typography>
@@ -135,7 +136,7 @@ export function DocumentDetails(props: Props) {
             sx={{
               height: 214,
               borderRadius: `${String(radii.card)}px`,
-              bgcolor: colors.sand,
+              bgcolor: roles.tint.sand,
               overflow: 'hidden',
             }}
           >

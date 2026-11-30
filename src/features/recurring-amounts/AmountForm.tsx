@@ -30,7 +30,8 @@ import { failureReason } from '#/lib/network-error'
 import { reasonText, type AlertReason, type FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import type { RecurringAmountKind } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import {
   renameFinancingCharge,
   setRecurringAmount,
@@ -172,7 +173,7 @@ function History(props: {
           m: 0,
           px: 2,
           bgcolor: 'background.paper',
-          border: `1px solid ${colors.cardBorder}`,
+          border: `1px solid ${roles.line.card}`,
           borderRadius: `${String(radii.card)}px`,
         }}
       >
@@ -185,7 +186,7 @@ function History(props: {
               alignItems: 'center',
               justifyContent: 'space-between',
               minHeight: 52,
-              '& + &': { borderTop: `1px solid ${colors.divider}` },
+              '& + &': { borderTop: `1px solid ${roles.line.divider}` },
             }}
           >
             <Typography component="span" sx={{ fontWeight: 800 }}>
@@ -410,7 +411,7 @@ export function AmountForm(props: Props) {
               <Box
                 sx={{
                   bgcolor: 'background.paper',
-                  border: `1px solid ${colors.cardBorder}`,
+                  border: `1px solid ${roles.line.card}`,
                   borderRadius: `${String(radii.input)}px`,
                   px: 1.75,
                   py: 1.5,
@@ -459,7 +460,7 @@ export function AmountForm(props: Props) {
             {ending ? (
               <Box
                 sx={{
-                  bgcolor: colors.yellowTint,
+                  bgcolor: roles.tint.yellow,
                   borderRadius: `${String(radii.input)}px`,
                   px: 1.75,
                   py: 1.5,
@@ -496,7 +497,7 @@ export function AmountForm(props: Props) {
                   <Box
                     role="status"
                     sx={{
-                      bgcolor: colors.yellowTint,
+                      bgcolor: roles.tint.yellow,
                       borderRadius: `${String(radii.input)}px`,
                       px: 1.75,
                       py: 1.5,
@@ -563,7 +564,7 @@ export function AmountForm(props: Props) {
             px: 2.5,
             pt: 1.5,
             pb: 3.5,
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
           }}
         >
           <form.Subscribe selector={(s) => s.isSubmitting}>

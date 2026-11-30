@@ -27,7 +27,8 @@ import { ImageProblem, prepareUpload } from '#/lib/resize-image'
 import { reasonText, type AlertReason, type FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import type { TransactionCategory } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { CATEGORIES, categoriesOf } from './categories'
 import { DeleteDialog } from './DeleteDialog'
 import { createTransaction, updateTransaction } from './functions'
@@ -144,7 +145,7 @@ function FlatPicker(props: {
           gap: 1.5,
           minHeight: 52,
           px: 2,
-          borderBottom: `1px solid ${colors.divider}`,
+          borderBottom: `1px solid ${roles.line.divider}`,
           width: '100%',
           fontFamily: 'inherit',
         }}
@@ -203,7 +204,7 @@ function FlatPicker(props: {
                     width: 22,
                     height: 22,
                     borderRadius: '11px',
-                    border: `2px solid ${colors.plum}`,
+                    border: `2px solid ${roles.text.primary}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -216,7 +217,7 @@ function FlatPicker(props: {
                         width: 10,
                         height: 10,
                         borderRadius: '5px',
-                        bgcolor: colors.plum,
+                        bgcolor: roles.text.primary,
                       }}
                     />
                   ) : null}
@@ -387,7 +388,7 @@ export function TransactionForm(props: Props) {
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 gap: 0.5,
-                bgcolor: colors.sand,
+                bgcolor: roles.tint.sand,
                 borderRadius: 999,
                 p: 0.5,
               }}
@@ -413,10 +414,12 @@ export function TransactionForm(props: Props) {
                       borderRadius: 999,
                       fontSize: 15,
                       fontWeight: 900,
-                      color: 'text.primary',
-                      bgcolor: pressed ? colors.yellow : 'transparent',
+                      color: pressed
+                        ? roles.accent.contrastText
+                        : 'text.primary',
+                      bgcolor: pressed ? roles.accent.main : 'transparent',
                       '&:hover': {
-                        bgcolor: pressed ? colors.yellow : colors.cardBorder,
+                        bgcolor: pressed ? roles.accent.main : roles.line.card,
                       },
                     }}
                   >
@@ -520,7 +523,7 @@ export function TransactionForm(props: Props) {
           role="status"
           sx={{
             gap: 0.75,
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
             borderRadius: `${String(radii.tile)}px`,
             px: 1.75,
             py: 1.5,
@@ -543,7 +546,7 @@ export function TransactionForm(props: Props) {
         <Stack
           sx={{
             bgcolor: 'background.paper',
-            border: `1px solid ${colors.cardBorder}`,
+            border: `1px solid ${roles.line.card}`,
             borderRadius: `${String(radii.card)}px`,
             overflow: 'hidden',
           }}
@@ -641,7 +644,7 @@ export function TransactionForm(props: Props) {
           px: 2.5,
           pt: 1.5,
           pb: 3.5,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <Button

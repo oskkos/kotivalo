@@ -13,7 +13,8 @@ import { formatDate, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { DocumentKind } from '#/server/db/schema'
 import { STORAGE_QUOTA } from '#/server/files/quota'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import type { DocumentRow } from './document.repository.server'
 import type { DocumentsView } from './documents.server'
 import { groupByKind, kindHeading, kindLabel } from './kinds'
@@ -25,7 +26,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -65,7 +66,9 @@ export function DocumentRowItem(props: {
   return (
     <Box
       component="li"
-      sx={{ borderTop: props.first ? 'none' : `1px solid ${colors.divider}` }}
+      sx={{
+        borderTop: props.first ? 'none' : `1px solid ${roles.line.divider}`,
+      }}
     >
       <RowLink
         to="/properties/$propertyId/documents/$documentId"
@@ -90,7 +93,7 @@ export function DocumentRowItem(props: {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            bgcolor: colors.lavenderTint,
+            bgcolor: roles.tint.lavender,
           }}
         >
           <Icon path={FILE} size={18} />
@@ -254,7 +257,7 @@ export function DocumentsPage(props: Props) {
             pt: 1.5,
             pb: 3.5,
             bgcolor: 'background.default',
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
           }}
         >
           <ButtonLink
