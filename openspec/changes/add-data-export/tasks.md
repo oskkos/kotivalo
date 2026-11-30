@@ -1,10 +1,10 @@
 ## 1. Reads by a list of flats
 
-- [ ] 1.1 `transaction.repository.server.ts`: `forProperties(propertyIds)`, every year, oldest first, each row with its receipt (id, file name, content type, size) from one left join on `receipts`; filtered by property ids only.
-- [ ] 1.2 `deposit-return.repository.server.ts`: `forProperties(propertyIds)`, every year, with the tenancy id.
-- [ ] 1.3 `document.repository.server.ts`: `forProperties(propertyIds)`, with the tenancy id, file name, content type and size.
-- [ ] 1.4 Workers tests for the three reads: two flats and a third that isn't asked for, an entry with and one without a receipt, entries in 2024 and 2026, an empty id list.
-- [ ] 1.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the three repository test files.
+- [x] 1.1 `transaction.repository.server.ts`: `forProperties(propertyIds)`, every year, oldest first, each row with its receipt (id, file name, content type, size) from one left join on `receipts`; filtered by property ids only.
+- [x] 1.2 `deposit-return.repository.server.ts`: `forProperties(propertyIds)`, every year, with the tenancy id.
+- [x] 1.3 `document.repository.server.ts`: `forProperties(propertyIds)`, with the tenancy id, file name, content type and size.
+- [x] 1.4 Workers tests for the three reads: two flats and a third that isn't asked for, an entry with and one without a receipt, entries in 2024 and 2026, an empty id list.
+- [x] 1.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the three repository test files.
 
 ## 2. The spreadsheet format
 
