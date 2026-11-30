@@ -119,6 +119,10 @@ const twoOccupants = {
 const renderPage = (view: FlatDetails) =>
   render(<FlatDetailsPage view={view} onChanged={() => Promise.resolve()} />)
 
+// jsdom's window is 1024 px wide, where the menu's items are a panel beside
+// the page and CSS hides the menu button; the menu tests open it anyway.
+const menuButton = () => screen.getByLabelText('More actions')
+
 describe('The flat details page', () => {
   test('The usage charges apart from the charges', () => {
     renderPage(
@@ -408,7 +412,7 @@ describe('Months not fully paid', () => {
 
 describe('Archiving on the flat details page', () => {
   const openMenu = () => {
-    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.click(menuButton())
     return screen.getByRole('menu')
   }
 
@@ -468,13 +472,13 @@ describe('Archiving on the flat details page', () => {
 describe('Deleting on the flat details page', () => {
   test('an owner has Delete flat at the end of the menu, a member not', () => {
     const { unmount } = renderPage(details())
-    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.click(menuButton())
     const items = within(screen.getByRole('menu')).getAllByRole('menuitem')
     expect(items.at(-1)).toHaveTextContent('Delete flat')
     unmount()
 
     renderPage(details({ role: 'member' }))
-    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.click(menuButton())
     expect(
       within(screen.getByRole('menu')).queryByRole('menuitem', {
         name: 'Delete flat',
@@ -489,11 +493,70 @@ describe('Deleting on the flat details page', () => {
 
   test('Delete flat opens the dialog, which loads what is removed', () => {
     renderPage(details())
-    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.click(menuButton())
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete flat' }))
 
     expect(
       screen.getByRole('progressbar', { name: "Loading the flat's data" }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('The actions panel on the flat details page', () => {
+  const group = (name: string) => screen.getByRole('region', { name })
+
+  test('shows the pages and the actions in two groups', () => {
+    renderPage(details())
+
+    expect(
+      within(group('Flat pages'))
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
+      'Charges',
+      'Rent payments',
+      'Entries',
+      'Documents',
+      'Ownership and sharing',
+    ])
+    const actions = group('Actions')
+    expect(
+      within(actions)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Edit flat', 'End tenancy', 'Add tenant'])
+    expect(
+      within(actions)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Archive flat', 'Delete flat'])
+  })
+
+  test("a member's panel has no owner actions", () => {
+    renderPage(details({ role: 'member' }))
+
+    const actions = group('Actions')
+    expect(
+      within(actions)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Edit flat'])
+    expect(
+      within(actions)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Archive flat'])
+  })
+
+  test('Archive flat in the panel opens the archive dialog', () => {
+    renderPage(details())
+
+    fireEvent.click(
+      within(group('Actions')).getByRole('button', { name: 'Archive flat' }),
+    )
+
+    expect(
+      screen.getByRole('dialog', { name: 'Archive the flat?' }),
+    ).toHaveTextContent('Kuusikuja 3 B 12')
   })
 })

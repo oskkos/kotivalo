@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, kuusikuja } from './support/flats'
-import { ownerWithFlat } from './support/sharing'
+import { accepted, ownerWithFlat } from './support/sharing'
+import { addTenant, aino } from './support/tenancies'
 import {
   enterCode,
   signIn,
@@ -55,6 +56,12 @@ async function expectSideNav(page: Page) {
   expect(nav.height).toBe(page.viewportSize()?.height)
 }
 
+/** A group of the details page's actions panel. */
+const panel = (page: Page, name: 'Flat pages' | 'Actions') =>
+  page.getByRole('region', { name })
+
+const names = (locator: Locator) => locator.allTextContents()
+
 const currentItem = (page: Page) =>
   sideNav(page).getByRole('link').and(page.locator('[aria-current="page"]'))
 
@@ -102,8 +109,9 @@ test.describe('The content column on wide screens', () => {
     const id = await ownerWithFlat(page)
     await page.goto(`/properties/${id}`)
     await waitForHydration(page)
-    await page.getByRole('button', { name: 'More actions' }).click()
-    await page.getByRole('menuitem', { name: 'Archive flat' }).click()
+    await panel(page, 'Actions')
+      .getByRole('button', { name: 'Archive flat' })
+      .click()
 
     const dialog = page.getByRole('dialog', { name: 'Archive the flat?' })
     await expect(dialog).toBeVisible()
@@ -242,5 +250,89 @@ test.describe('The bottom navigation bar', () => {
     // One navigation in the accessibility tree: the side one, at the left.
     await expect(sideNav(page)).toHaveCount(1)
     await expectSideNav(page)
+  })
+})
+
+test.describe("The flat's actions beside its details on wide screens", () => {
+  test('An owner sees the actions beside the page', async ({
+    page,
+  }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+
+    expect(
+      await names(panel(page, 'Flat pages').getByRole('listitem')),
+    ).toEqual([
+      'Charges',
+      'Rent payments',
+      'Entries',
+      'Documents',
+      'Ownership and sharing',
+    ])
+    expect(await names(panel(page, 'Actions').getByRole('listitem'))).toEqual([
+      'Edit flat',
+      'End tenancy',
+      'Add tenant',
+      'Archive flat',
+      'Delete flat',
+    ])
+    await expect(
+      page.getByRole('button', { name: 'More actions' }),
+    ).toHaveCount(0)
+    // The panel is beside the page's main column, not below it.
+    const main = await box(page.getByRole('main'))
+    const side = await box(panel(page, 'Flat pages'))
+    expect(side.x).toBeGreaterThanOrEqual(main.x + main.width)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'flat details with panel, laptop')
+  })
+
+  test("A member's panel", async ({ page, browser }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await jussi.setViewportSize({ width: 1280, height: 800 })
+    await jussi.goto(`/properties/${id}`)
+    await waitForHydration(jussi)
+
+    expect(await names(panel(jussi, 'Actions').getByRole('listitem'))).toEqual([
+      'Edit flat',
+      'Archive flat',
+    ])
+  })
+
+  test('Archiving from the panel', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+
+    await panel(page, 'Actions')
+      .getByRole('button', { name: 'Archive flat' })
+      .click()
+    await page
+      .getByRole('dialog', { name: 'Archive the flat?' })
+      .getByRole('button', { name: 'Archive' })
+      .click()
+
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('status')).toHaveText(
+      'Kuusikuja 3 B 12 archived',
+    )
+  })
+
+  test.describe('on a tablet', () => {
+    test.use({ viewport: { width: 820, height: 1180 } })
+
+    test('A tablet window keeps the menu', async ({ page }) => {
+      const id = await ownerWithFlat(page)
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+
+      await expect(
+        page.getByRole('button', { name: 'More actions' }),
+      ).toBeVisible()
+      await expect(panel(page, 'Actions')).toHaveCount(0)
+      await expect(panel(page, 'Flat pages')).toHaveCount(0)
+    })
   })
 })
