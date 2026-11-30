@@ -9,17 +9,17 @@
 
 ## 2. The axe helper and what fails the check
 
-- [ ] 2.1 Add `@axe-core/playwright` as a dev dependency (`pnpm add -D -w`).
-- [ ] 2.2 `e2e/support/axe.ts`:
+- [x] 2.1 Add `@axe-core/playwright` as a dev dependency (`pnpm add -D -w`).
+- [x] 2.2 `e2e/support/axe.ts`:
   - `byImpact(violations)` returns `{ blocking, reported }`, with serious and critical in `blocking`
   - `analyzeAccessibility(page)` runs `AxeBuilder` with the default rules and returns `byImpact` of the result
   - `checkAccessibility(page, testInfo, label)` attaches `reported` as JSON (`axe <label>`) and asserts `blocking` empty with `expect.soft`; the message names each rule, its help text and up to three targets
-- [ ] 2.3 `e2e/accessibility.spec.ts`, describe "Which axe findings fail the check", on pages made with `page.setContent()`:
+- [x] 2.3 `e2e/accessibility.spec.ts`, describe "Which axe findings fail the check", on pages made with `page.setContent()`:
   - "An unnamed button fails the check": `analyzeAccessibility` gives a blocking `button-name`
   - "A skipped heading level is only reported": `checkAccessibility` passes, and the test's attachments include one that names `heading-order`
-- [ ] 2.4 CLAUDE.md: add `axe.ts` (`checkAccessibility`) to the list of e2e helpers.
-- [ ] 2.5 `docs/guide/not-in-guide.json`: add both `accessibility` requirements, with the reason "A check of the app's own pages in CI; nothing for a user to do". Run `pnpm guide:check`; if it refuses entries for requirements not yet in the main specs, move this task to the archive group.
-- [ ] 2.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test:e2e e2e/accessibility.spec.ts` and `pnpm check:traceability`.
+- [x] 2.4 CLAUDE.md: add `axe.ts` (`checkAccessibility`) to the list of e2e helpers.
+- [x] 2.5 `docs/guide/not-in-guide.json`: add both `accessibility` requirements, with the reason "A check of the app's own pages in CI; nothing for a user to do". Run `pnpm guide:check`; if it refuses entries for requirements not yet in the main specs, move this task to the archive group.
+- [x] 2.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test:e2e e2e/accessibility.spec.ts` and `pnpm check:traceability`.
 
 ## 3. axe scans of the pages in both schemes
 

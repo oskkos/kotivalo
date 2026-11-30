@@ -63,5 +63,15 @@
     "spec": "appearance",
     "name": "The documentation sites' dark mode",
     "reason": "This guide's own look, which follows the reader's device; a user has nothing to do."
+  },
+  {
+    "spec": "accessibility",
+    "name": "Automated accessibility check of the pages",
+    "reason": "A check of the app's own pages in CI; nothing for a user to do."
+  },
+  {
+    "spec": "accessibility",
+    "name": "Which axe findings fail the check",
+    "reason": "A check of the app's own pages in CI; nothing for a user to do."
   }
 ]
