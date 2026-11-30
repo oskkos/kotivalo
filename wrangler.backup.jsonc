@@ -1,0 +1,61 @@
+/**
+ * The backup Worker (src/server/platform/backup/worker.ts): a daily dump of
+ * the production D1 database and a copy of the R2 files, into a bucket of its
+ * own in the EU jurisdiction, kept 30 days. README, "Backups and restore".
+ *
+ * Deployed by CI after the app (job "deploy"), with ACCOUNT_ID passed as
+ * --var. Secret: wrangler secret put D1_EXPORT_TOKEN -c wrangler.backup.jsonc --env production
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kotivalo-backup",
+  "compatibility_date": "2026-11-13",
+  // AsyncLocalStorage, for the shared logger.
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/server/platform/backup/worker.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  // The top level is for trying the Worker locally:
+  // pnpm exec wrangler dev -c wrangler.backup.jsonc --test-scheduled
+  // (the database export needs ACCOUNT_ID and D1_EXPORT_TOKEN, which only
+  // production has; the files run works locally).
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "kotivalo-files" },
+    { "binding": "BACKUPS", "bucket_name": "kotivalo-backups" },
+  ],
+  "vars": {
+    "DATABASE_ID": "local",
+    "FILE_OPS_PER_RUN": "40",
+    "LOG_LEVEL": "debug",
+  },
+  "triggers": { "crons": [] },
+  "observability": { "enabled": true },
+  "env": {
+    "production": {
+      "name": "kotivalo-backup",
+      "workers_dev": false,
+      "preview_urls": false,
+      // The database once a day at 01:00 UTC (DATABASE_CRON in worker.ts),
+      // files every hour, a budget of storage operations at a time: the
+      // Free plan allows 50 subrequests a run.
+      "triggers": { "crons": ["0 1 * * *", "30 * * * *"] },
+      "r2_buckets": [
+        {
+          "binding": "FILES",
+          "bucket_name": "kotivalo-files",
+          "jurisdiction": "eu",
+        },
+        {
+          "binding": "BACKUPS",
+          "bucket_name": "kotivalo-backups",
+          "jurisdiction": "eu",
+        },
+      ],
+      "vars": {
+        "DATABASE_ID": "faa0904b-5be1-4c57-af77-d37c06e52c7c",
+        "FILE_OPS_PER_RUN": "40",
+        "LOG_LEVEL": "info",
+      },
+    },
+  },
+}
