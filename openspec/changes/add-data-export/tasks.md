@@ -14,14 +14,14 @@
 
 ## 3. The export's files and their columns
 
-- [ ] 3.1 `features/data-export/export-data.ts`: the types of `ExportData`, the JSON the server function returns (account, flats with role, archived and former flags, and the rows per table with ids, and display names of owners).
-- [ ] 3.2 `features/data-export/export-files.ts`, pure:
+- [x] 3.1 `features/data-export/export-data.ts`: the types of `ExportData`, the JSON the server function returns (account, flats with role, archived and former flags, and the rows per table with ids, and display names of owners).
+- [x] 3.2 `features/data-export/export-files.ts`, pure:
   - `exportFiles(data, locale)` returns each spreadsheet's file name and text, in the order of the spec. Codes are written with the app's own message functions (categories, kinds, contract types, roles, treatment).
   - `exportPaths(data, locale)` returns each receipt's and document's path in the ZIP, with sanitised flat names and ` (2)` for clashes.
   - `readMe(data, missing, locale, now)` returns the text file.
-- [ ] 3.3 Messages in fi, sv and en: the file names (`tili.csv`, `asunnot.csv`, …), each column heading, the folder names, the text file and the role texts _Omistaja_, _Jäsen_, _Entinen omistaja_. Write them with the `translate` skill, so the term bank is followed, and have the `term-critic` agent review any term bank change.
-- [ ] 3.4 `export-files.test.ts`: the files are present for a user without flats with headings only, an archived flat is marked, a former flat has only the user's periods, the same names on the same day get ` (2)`, a street address with `/` is made safe, the entry row names its receipt's path, and `readMe` lists missing files.
-- [ ] 3.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export src/messages.test.ts scripts/terms`.
+- [x] 3.3 Messages in fi, sv and en: the file names (`tili.csv`, `asunnot.csv`, …), each column heading, the folder names, the text file and the role texts _Omistaja_, _Jäsen_, _Entinen omistaja_. Write them with the `translate` skill, so the term bank is followed, and have the `term-critic` agent review any term bank change.
+- [x] 3.4 `export-files.test.ts`: the files are present for a user without flats with headings only, an archived flat is marked, a former flat has only the user's periods, the same names on the same day get ` (2)`, a street address with `/` is made safe, the entry row names its receipt's path, and `readMe` lists missing files.
+- [x] 3.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export src/messages.test.ts scripts/terms`.
 
 ## 4. The server function
 

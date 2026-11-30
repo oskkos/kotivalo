@@ -1,0 +1,185 @@
+// What the data export holds, as the server function returns it (openspec:
+// data-export). Plain JSON: ids where the files need them (`receipt.id`,
+// `document.id`) and the people shown by display name, never by email
+// address. Every table is a flat list of rows; `export-files.ts` turns them
+// into the spreadsheets in the browser.
+import type { IsoDate } from '#/lib/dates'
+import type {
+  ChargeBasis,
+  ChargeKind,
+  ContractType,
+  DocumentKind,
+  FinancingTreatment,
+  NoticeGiver,
+  OwnershipReason,
+  TransactionCategory,
+  TransactionType,
+} from '#/server/db/schema'
+
+/** How the user is tied to a flat in the export. */
+export type ExportRole = 'owner' | 'member' | 'former'
+
+export interface ExportAccount {
+  name: string
+  email: string
+  /** 'fi', 'sv' or 'en'. */
+  locale: string
+  /** 'system', 'light' or 'dark'. */
+  colorScheme: string
+  /** An instant, ISO 8601. */
+  createdAt: string
+}
+
+export interface ExportFlat {
+  id: string
+  streetAddress: string
+  postcode: string
+  city: string
+  roomCount: number
+  /** Tenths of m². */
+  floorArea: number
+  housingCompanyName: string | null
+  businessId: string | null
+  apartmentNumber: string | null
+  role: ExportRole
+  /** Archived by the user for themselves. */
+  archived: boolean
+}
+
+export interface ExportOwnership {
+  propertyId: string
+  owner: string
+  /** Basis points. */
+  share: number
+  validFrom: IsoDate
+  validTo: IsoDate | null
+  reason: OwnershipReason | null
+}
+
+export interface ExportTenancy {
+  id: string
+  propertyId: string
+  tenantName: string
+  tenantPhone: string | null
+  tenantEmail: string | null
+  contractType: ContractType
+  contractMade: IsoDate
+  validFrom: IsoDate
+  termEnd: IsoDate | null
+  dueDay: number
+  /** Cents. */
+  deposit: number | null
+  /** The last day; null while the tenancy runs. */
+  validTo: IsoDate | null
+  noticeGivenBy: NoticeGiver | null
+  noticeDate: IsoDate | null
+}
+
+/** One period of a value inside a tenancy: its rent, or its occupants. */
+export interface ExportTenancyPeriod {
+  tenancyId: string
+  validFrom: IsoDate
+  validTo: IsoDate | null
+  /** Cents for a rent, a head count for occupants. */
+  value: number
+}
+
+export interface ExportTenantFee extends ExportTenancyPeriod {
+  kind: ChargeKind
+  basis: ChargeBasis
+  description: string | null
+}
+
+export interface ExportRentPayment {
+  propertyId: string
+  tenancyId: string
+  /** `YYYY-MM`. */
+  month: string
+  /** Cents. */
+  amount: number
+  paidOn: IsoDate
+}
+
+export interface ExportDepositReturn {
+  propertyId: string
+  tenancyId: string
+  returnedOn: IsoDate
+  rentKept: number
+  damageKept: number
+  note: string | null
+}
+
+export interface ExportEntry {
+  propertyId: string
+  type: TransactionType
+  category: TransactionCategory
+  /** Cents. */
+  amount: number
+  date: IsoDate
+  note: string | null
+  receipt: {
+    id: string
+    filename: string
+    contentType: string
+    size: number
+  } | null
+}
+
+/** One period of a flat's maintenance or financing charge. */
+export interface ExportCharge {
+  propertyId: string
+  /** `maintenance` or the name of a financing charge (null if unnamed). */
+  kind: 'maintenance' | 'financing'
+  name: string | null
+  validFrom: IsoDate
+  validTo: IsoDate | null
+  /** Cents per month. */
+  amount: number
+}
+
+export interface ExportTreatment {
+  propertyId: string
+  validFrom: IsoDate
+  validTo: IsoDate | null
+  treatment: FinancingTreatment
+}
+
+export interface ExportUsageCharge {
+  propertyId: string
+  kind: ChargeKind
+  basis: ChargeBasis
+  description: string | null
+  validFrom: IsoDate
+  validTo: IsoDate | null
+  /** Cents per month, or per occupant per month. */
+  amount: number
+}
+
+export interface ExportDocument {
+  id: string
+  propertyId: string
+  tenancyId: string | null
+  kind: DocumentKind
+  name: string
+  date: IsoDate
+  filename: string
+}
+
+export interface ExportData {
+  /** When the data was read: an instant, ISO 8601. */
+  exportedAt: string
+  account: ExportAccount
+  flats: ExportFlat[]
+  ownership: ExportOwnership[]
+  tenancies: ExportTenancy[]
+  rents: ExportTenancyPeriod[]
+  occupants: ExportTenancyPeriod[]
+  tenantFees: ExportTenantFee[]
+  rentPayments: ExportRentPayment[]
+  depositReturns: ExportDepositReturn[]
+  entries: ExportEntry[]
+  charges: ExportCharge[]
+  treatments: ExportTreatment[]
+  usageCharges: ExportUsageCharge[]
+  documents: ExportDocument[]
+}

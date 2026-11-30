@@ -31,8 +31,11 @@ describe("The data export's spreadsheet format", () => {
   test('A note that looks like a formula', () => {
     const text = csvTable(['Note'], [['=HYPERLINK("x")']], 'fi')
     expect(text).toContain(`'=HYPERLINK`)
-    for (const start of ['+1', '-1', '@x']) {
+    for (const start of ['+1', '-1', '@x', '  =1+1', '\t=1', '\r=1']) {
       expect(csvTable(['Note'], [[start]], 'fi')).toContain(`'${start}`)
+    }
+    for (const safe of ['a=b', 'Lasku -5', '2026-01-01']) {
+      expect(csvTable(['Note'], [[safe]], 'fi')).not.toContain(`'${safe}`)
     }
   })
 

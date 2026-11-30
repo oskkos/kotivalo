@@ -1,0 +1,259 @@
+import { describe, expect, test } from 'vitest'
+import type { ExportData } from './export-data'
+import {
+  exportFileName,
+  exportFiles,
+  exportPaths,
+  readMe,
+  safeName,
+} from './export-files'
+
+const empty: ExportData = {
+  exportedAt: '2026-11-30T21:30:00.000Z',
+  account: {
+    name: 'Annika',
+    email: 'annika@example.com',
+    locale: 'fi',
+    colorScheme: 'system',
+    createdAt: '2025-01-15T10:00:00.000Z',
+  },
+  flats: [],
+  ownership: [],
+  tenancies: [],
+  rents: [],
+  occupants: [],
+  tenantFees: [],
+  rentPayments: [],
+  depositReturns: [],
+  entries: [],
+  charges: [],
+  treatments: [],
+  usageCharges: [],
+  documents: [],
+}
+
+const flat = {
+  id: 'kuusikuja',
+  streetAddress: 'Kuusikuja 3 B 12',
+  postcode: '33100',
+  city: 'Tampere',
+  roomCount: 2,
+  floorArea: 485,
+  housingCompanyName: null,
+  businessId: null,
+  apartmentNumber: null,
+  role: 'owner' as const,
+  archived: false,
+}
+
+const entry = (
+  receipt: { id: string; filename: string } | null,
+  date = '2026-02-01',
+) => ({
+  propertyId: 'kuusikuja',
+  type: 'expense' as const,
+  category: 'insurance' as const,
+  amount: 18600,
+  date,
+  note: null,
+  receipt: receipt && { ...receipt, contentType: 'application/pdf', size: 10 },
+})
+
+const names = (data: ExportData, locale: 'fi' | 'sv' | 'en' = 'fi') =>
+  exportFiles(data, locale).map((sheet) => sheet.name)
+
+describe('The export files', () => {
+  test('all the spreadsheets are there for a user without flats, with headings only', () => {
+    const sheets = exportFiles(empty, 'fi')
+    expect(sheets.map((s) => s.name)).toEqual([
+      'tili.csv',
+      'asunnot.csv',
+      'omistus.csv',
+      'vuokrasuhteet.csv',
+      'vuokrat.csv',
+      'asukkaat.csv',
+      'maksut-vuokran-lisaksi.csv',
+      'vuokranmaksut.csv',
+      'vakuuksien-palautukset.csv',
+      'kirjaukset.csv',
+      'vastikkeet.csv',
+      'rahoitusvastikkeen-kasittely.csv',
+      'kayttomaksut.csv',
+      'dokumentit.csv',
+    ])
+    const account = sheets[0]?.text ?? ''
+    expect(account).toContain('Annika;annika@example.com;fi;')
+    expect(account).toContain('2025-01-15')
+    for (const sheet of sheets.slice(1)) {
+      expect(sheet.text.split('\r\n').filter(Boolean)).toHaveLength(1)
+    }
+  })
+
+  test('the names follow the language', () => {
+    expect(names(empty, 'en')[0]).toBe('account.csv')
+    expect(names(empty, 'sv')[0]).toBe('konto.csv')
+  })
+
+  test('the zip is named by the day in Finland', () => {
+    expect(exportFileName(empty)).toBe('kotivalo-2026-11-30.zip')
+    expect(
+      exportFileName({ ...empty, exportedAt: '2026-11-30T22:30:00.000Z' }),
+    ).toBe('kotivalo-2026-12-01.zip')
+  })
+
+  test('an entry row has the flat, date, category, amount and receipt path', () => {
+    const data = {
+      ...empty,
+      flats: [flat],
+      entries: [entry({ id: 'r1', filename: 'vakuutus.pdf' })],
+    }
+    const entries = exportFiles(data, 'fi').find(
+      (s) => s.name === 'kirjaukset.csv',
+    )
+    expect(entries?.text).toContain(
+      'Kuusikuja 3 B 12;2026-02-01;Meno;Vakuutus;186,00;;kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf',
+    )
+  })
+
+  test('an archived flat and a former one are marked, and the owners are named', () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [
+        { ...flat, archived: true },
+        { ...flat, id: 'm', streetAddress: 'Mäntytie 2 C 31', role: 'former' },
+      ],
+      ownership: [
+        {
+          propertyId: 'm',
+          owner: 'Annika',
+          share: 10000,
+          validFrom: '2024-01-01',
+          validTo: '2025-06-30',
+          reason: null,
+        },
+      ],
+    }
+    const sheets = exportFiles(data, 'fi')
+    const flats = sheets.find((s) => s.name === 'asunnot.csv')?.text ?? ''
+    expect(flats).toContain('Omistaja;Kyllä')
+    expect(flats).toContain('Mäntytie 2 C 31')
+    expect(flats).toContain('Entinen omistaja;Ei')
+    const ownership = sheets.find((s) => s.name === 'omistus.csv')?.text ?? ''
+    expect(ownership).toContain(
+      'Mäntytie 2 C 31;Annika;100;2024-01-01;2025-06-30',
+    )
+  })
+
+  test('a share of a third is written with two decimals', () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [flat],
+      ownership: [
+        {
+          propertyId: 'kuusikuja',
+          owner: 'Jussi',
+          share: 3333,
+          validFrom: '2025-03-01',
+          validTo: null,
+          reason: 'gift',
+        },
+      ],
+    }
+    const text =
+      exportFiles(data, 'fi').find((s) => s.name === 'omistus.csv')?.text ?? ''
+    expect(text).toContain('Jussi;33,33;2025-03-01;;Lahja')
+  })
+})
+
+describe('The paths of the files in the zip', () => {
+  test('a receipt and a document have a folder per flat', () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [flat],
+      entries: [entry({ id: 'r1', filename: 'vakuutus.pdf' })],
+      documents: [
+        {
+          id: 'd1',
+          propertyId: 'kuusikuja',
+          tenancyId: null,
+          kind: 'financial_statement',
+          name: 'Tilinpäätös 2025',
+          date: '2026-04-28',
+          filename: 'tilinpaatos.pdf',
+        },
+      ],
+    }
+    expect(exportPaths(data, 'fi')).toEqual({
+      receipts: { r1: 'kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf' },
+      documents: {
+        d1: 'dokumentit/Kuusikuja 3 B 12/2026-04-28 tilinpaatos.pdf',
+      },
+    })
+    expect(Object.keys(exportPaths(data, 'en').receipts)).toEqual(['r1'])
+    expect(exportPaths(data, 'en').receipts.r1).toMatch(/^receipts\//)
+    expect(exportPaths(data, 'sv').documents.d1).toMatch(/^dokument\//)
+  })
+
+  test('the same names on the same day get (2) and (3)', () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [flat],
+      entries: [
+        entry({ id: 'a', filename: 'kuitti.jpg' }),
+        entry({ id: 'b', filename: 'kuitti.jpg' }),
+        entry({ id: 'c', filename: 'Kuitti.jpg' }),
+      ],
+    }
+    const { receipts } = exportPaths(data, 'fi')
+    expect(receipts.a).toBe('kuitit/Kuusikuja 3 B 12/2026-02-01 kuitti.jpg')
+    expect(receipts.b).toBe('kuitit/Kuusikuja 3 B 12/2026-02-01 kuitti (2).jpg')
+    expect(receipts.c).toBe('kuitit/Kuusikuja 3 B 12/2026-02-01 Kuitti (3).jpg')
+  })
+
+  test('a street address with a slash is made safe', () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [{ ...flat, streetAddress: 'Kuusikuja 3 B/12' }],
+      entries: [entry({ id: 'r1', filename: '../../x.pdf' })],
+    }
+    const path = exportPaths(data, 'fi').receipts.r1
+    expect(path).toBe('kuitit/Kuusikuja 3 B-12/2026-02-01 -..-x.pdf')
+    expect(path.split('/')).toHaveLength(3)
+  })
+
+  test('safeName leaves no structure behind', () => {
+    expect(safeName('a/b\\c:d')).toBe('a-b-c-d')
+    expect(safeName('..')).toBe('-')
+    expect(safeName('  ')).toBe('-')
+    expect(safeName('tab\there')).toBe('tab-here')
+  })
+})
+
+describe('The text file about the export', () => {
+  const now = new Date('2026-11-30T21:30:00.000Z')
+
+  test('it names the time, the account and every spreadsheet', () => {
+    const text = readMe(empty, [], 'fi', now)
+    expect(text).toContain('2026-11-30 23:30')
+    expect(text).toContain('Annika, annika@example.com')
+    expect(text).toContain('- tili.csv:')
+    expect(text).toContain('- dokumentit.csv:')
+    expect(text).not.toContain('eivät mahtuneet')
+  })
+
+  test('it lists the files that could not be included', () => {
+    const text = readMe(
+      empty,
+      ['kuitit/Kuusikuja 3 B 12/2026-02-01 a.pdf'],
+      'fi',
+      now,
+    )
+    expect(text).toContain('eivät mahtuneet')
+    expect(text).toContain('- kuitit/Kuusikuja 3 B 12/2026-02-01 a.pdf')
+  })
+
+  test('it follows the language', () => {
+    expect(readMe(empty, [], 'en', now)).toContain('Data downloaded')
+    expect(readMe(empty, [], 'sv', now)).toContain('Uppgifterna laddades ned')
+  })
+})
