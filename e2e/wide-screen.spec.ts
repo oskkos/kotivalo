@@ -353,6 +353,30 @@ test.describe("The flat's actions beside its details on wide screens", () => {
       ).toBeVisible()
       await expect(panel(page, 'Actions')).toHaveCount(0)
       await expect(panel(page, 'Flat pages')).toHaveCount(0)
+      const main = await box(page.getByRole('main'))
+      expect(main.width).toBe(720)
+      expectCentred(main, 0, 820)
+    })
+  })
+
+  test.describe('in a window too narrow for the panel beside the page', () => {
+    test.use({ viewport: { width: 910, height: 800 } })
+
+    // Not a scenario: the panel wraps below the page, in the page's column.
+    test('The panel lines up with the page below it', async ({ page }) => {
+      const id = await ownerWithFlat(page)
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+
+      const main = await box(page.getByRole('main'))
+      const side = await box(panel(page, 'Flat pages'))
+      const { left, right } = await space(page)
+      expectCentred(main, left, right)
+      expect(side.y).toBeGreaterThanOrEqual(main.y + main.height)
+      // The groups keep the page's own 20 px margin, as the cards above do.
+      expectCentred(side, left, right)
+      expect(side.x).toBe(main.x + 20)
+      await noSideScroll(page)
     })
   })
 })
