@@ -118,6 +118,7 @@ The palette gets roles, each with a light and a dark value. The tokens keep the 
 - **[Moving 55 files can change the light look]** → The light values of the roles are exactly today's tokens. Each group runs the Playwright specs of the pages it touches. `pnpm screenshots:generate` and the guide capture show any drift.
 - **[The dark palette is untested by eye on a real phone]** → The canvas row _Tumma tila (#154)_ is reviewed first. After the theme groups, the user also reviews the main pages in dark mode before the account choice lands. Values can change then without touching the specs, apart from the hex values the scenarios name, which change with them.
 - **[A `system` user with JavaScript off gets the light scheme]** → Accepted. The app needs JavaScript anyway.
+- **[After a change of appearance on another device, the first page load paints once in the old scheme]** → Accepted. `getSignedInUser()` puts the cookie back, but the shell of that request was already rendered from the old cookie, so the page flips when the signed-in layout applies the account's appearance after hydration. It happens once per change, and later loads render the new scheme from the server. Reloading, as for the language, would cost a second full load instead.
 - **[CSS variables make the theme's colour values strings like `var(--mui-palette-…)`]** → Code that computes with colours (alpha, contrast) uses `theme.palette` hex values or the tokens in tests, not `theme.vars`.
 
 ## Migration Plan
