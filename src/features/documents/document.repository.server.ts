@@ -3,8 +3,9 @@
 // lost or a tenancy removed between the read and the write changes nothing.
 // The caller stores and deletes the files; this module returns the key it
 // removed.
-import { and, count, desc, eq, exists, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, exists, inArray, sql } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
+import { inChunks } from '#/server/db/chunks'
 import {
   properties,
   propertyAccess,
@@ -49,6 +50,13 @@ export interface DocumentDetails extends DocumentRow {
   filename: string
   uploadedBy: { id: string; name: string }
   createdAt: Date
+}
+
+/** A document of the data export. */
+export interface ExportDocument extends DocumentRow {
+  propertyId: string
+  tenancyId: string | null
+  filename: string
 }
 
 /** What the file route needs to decide and serve. */
@@ -106,6 +114,27 @@ export function documentRepository(db: Db) {
     fields.kind === 'lease' ? fields.tenancyId : null
 
   return {
+    /** Every document of the flats, oldest first, for the data export. */
+    async forProperties(propertyIds: string[]): Promise<ExportDocument[]> {
+      const rows = await inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            ...rowColumns,
+            propertyId: propertyDocuments.propertyId,
+            tenancyId: propertyDocuments.tenancyId,
+            filename: propertyDocuments.filename,
+          })
+          .from(propertyDocuments)
+          .where(inArray(propertyDocuments.propertyId, chunk))
+          .orderBy(
+            asc(propertyDocuments.date),
+            asc(propertyDocuments.createdAt),
+          ),
+      )
+      // Each chunk is in order; the sort is stable, so ties keep it.
+      return rows.sort((a, b) => a.date.localeCompare(b.date))
+    },
+
     /**
      * Adds a document to a flat the actor owns. Null when they aren't an
      * owner, the tenancy isn't the flat's or the file doesn't fit their

@@ -254,6 +254,13 @@ describe('The deposit return repository', () => {
       [flat, '2026-06-10'],
     ])
     expect(await repo.forPropertiesYear([flat, other], 2025)).toEqual([])
+    const all = await repo.forProperties([flat, other])
+    expect(all.map((r) => [r.propertyId, r.tenancyId, r.returnedOn])).toEqual([
+      [other, otherTenancy, '2026-02-01'],
+      [flat, tenancy, '2026-06-10'],
+    ])
+    expect(await repo.forProperties([other])).toHaveLength(1)
+    expect(await repo.forProperties([])).toEqual([])
     expect(await repo.forPropertiesYear([], 2026)).toEqual([])
     expect(await repo.forTenancies([tenancy, otherTenancy])).toHaveLength(2)
   })

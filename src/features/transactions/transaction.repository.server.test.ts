@@ -112,6 +112,36 @@ describe('The transaction repository', () => {
     expect(await repo.years(flat)).toEqual([2026, 2025])
   })
 
+  test('forProperties gives every year of the asked flats, oldest first, with receipts', async () => {
+    const third = (
+      await propertyRepository(db).create('annika', details, now, '2025-03-01')
+    ).id
+    await repo.create('annika', flat, entry('2026-01-01', 200), null, now)
+    await repo.create(
+      'annika',
+      flat,
+      entry('2024-12-31', 100),
+      receipt('receipts/x', 500),
+      now,
+    )
+    await repo.create('annika', other, entry('2025-06-01', 300), null, now)
+    await repo.create('annika', third, entry('2025-07-01', 400), null, now)
+    const rows = await repo.forProperties([flat, other])
+    expect(rows.map((row) => [row.propertyId, row.date, row.amount])).toEqual([
+      [flat, '2024-12-31', 100],
+      [other, '2025-06-01', 300],
+      [flat, '2026-01-01', 200],
+    ])
+    expect(rows[0]?.receipt).toMatchObject({
+      filename: 'kuitti_hana.jpg',
+      contentType: 'image/jpeg',
+      size: 500,
+    })
+    expect(rows[0]?.receipt?.id).toEqual(expect.any(String))
+    expect(rows[1]?.receipt).toBeNull()
+    expect(await repo.forProperties([])).toEqual([])
+  })
+
   test('an update keeps, replaces or removes the receipt', async () => {
     const id =
       (await repo.create('annika', flat, repair, receipt('receipts/a'), now)) ??

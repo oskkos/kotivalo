@@ -4,6 +4,7 @@
 // and deletes the receipt files; this module returns the keys it removed.
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -15,6 +16,7 @@ import {
   sum,
 } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
+import { inChunks } from '#/server/db/chunks'
 import {
   properties,
   propertyAccess,
@@ -52,6 +54,16 @@ export interface TransactionRow extends TransactionFields {
 export interface FlatTransaction extends TransactionFields {
   id: string
   propertyId: string
+}
+
+/** An entry of the data export, with its receipt's details if it has one. */
+export interface ExportTransaction extends FlatTransaction {
+  receipt: {
+    id: string
+    filename: string
+    contentType: string
+    size: number
+  } | null
 }
 
 export interface Receipt {
@@ -188,6 +200,57 @@ export function transactionRepository(db: Db) {
           ),
         )
         .orderBy(desc(transactions.date), desc(transactions.createdAt))
+    },
+
+    /**
+     * Every entry of the flats, all years, oldest first, each with its
+     * receipt's details (an entry without a receipt is kept), for the data
+     * export.
+     */
+    async forProperties(propertyIds: string[]): Promise<ExportTransaction[]> {
+      const rows = await inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            id: transactions.id,
+            propertyId: transactions.propertyId,
+            type: transactions.type,
+            category: transactions.category,
+            amount: transactions.amount,
+            date: transactions.date,
+            note: transactions.note,
+            receiptId: receipts.id,
+            receiptFilename: receipts.filename,
+            receiptContentType: receipts.contentType,
+            receiptSize: receipts.size,
+          })
+          .from(transactions)
+          .leftJoin(receipts, eq(receipts.transactionId, transactions.id))
+          .where(inArray(transactions.propertyId, chunk))
+          .orderBy(asc(transactions.date), asc(transactions.createdAt)),
+      )
+      // Each chunk is in order; the sort is stable, so ties keep it.
+      return rows
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(
+          ({
+            receiptId,
+            receiptFilename,
+            receiptContentType,
+            receiptSize,
+            ...entry
+          }) => ({
+            ...entry,
+            receipt:
+              receiptId === null
+                ? null
+                : {
+                    id: receiptId,
+                    filename: receiptFilename ?? '',
+                    contentType: receiptContentType ?? '',
+                    size: receiptSize ?? 0,
+                  },
+          }),
+        )
     },
 
     /** The flat's latest entries by date, newest first. */

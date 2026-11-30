@@ -144,6 +144,18 @@ export function depositReturnRepository(db: Db) {
       return row
     },
 
+    /** Every return of the flats' tenancies, all years, oldest first. */
+    async forProperties(propertyIds: string[]): Promise<FlatDepositReturn[]> {
+      const rows = await inChunks(propertyIds, (chunk) =>
+        db
+          .select({ ...columns, propertyId: tenancies.propertyId })
+          .from(depositReturns)
+          .innerJoin(tenancies, eq(tenancies.id, depositReturns.tenancyId))
+          .where(inArray(tenancies.propertyId, chunk)),
+      )
+      return rows.sort((a, b) => a.returnedOn.localeCompare(b.returnedOn))
+    },
+
     /** The returns of the flats' tenancies dated in `year`, oldest first. */
     async forPropertiesYear(
       propertyIds: string[],

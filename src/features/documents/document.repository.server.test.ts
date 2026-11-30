@@ -309,4 +309,43 @@ describe('documentRepository', () => {
     })
     expect(await repository.findForAccess('missing')).toBeNull()
   })
+
+  test('forProperties gives the asked flats documents with their tenancy and file', async () => {
+    await addFlat('third')
+    await setAccess('third', 'annika', 'owner')
+    const stored = file()
+    await repository.add(
+      'annika',
+      'kuusikuja',
+      { ...statement, date: '2026-04-28' },
+      stored,
+      now,
+    )
+    await repository.add(
+      'annika',
+      'kuusikuja',
+      {
+        kind: 'lease',
+        name: 'Vuokrasopimus',
+        date: '2025-03-01',
+        tenancyId: 'aino',
+      },
+      file(),
+      now,
+    )
+    await repository.add('annika', 'koivupolku', statement, file(), now)
+    await repository.add('annika', 'third', statement, file(), now)
+    const rows = await repository.forProperties(['kuusikuja', 'koivupolku'])
+    expect(rows.map((r) => [r.propertyId, r.date, r.tenancyId])).toEqual([
+      ['kuusikuja', '2025-03-01', 'aino'],
+      ['koivupolku', '2026-04-28', null],
+      ['kuusikuja', '2026-04-28', null],
+    ])
+    expect(rows[2]).toMatchObject({
+      filename: 'tilinpaatos_2025.pdf',
+      contentType: 'application/pdf',
+      size: 1000,
+    })
+    expect(await repository.forProperties([])).toEqual([])
+  })
 })
