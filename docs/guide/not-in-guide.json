@@ -43,5 +43,25 @@
     "spec": "installable-app",
     "name": "Screenshots and a description for the install dialog",
     "reason": "The browser shows the pictures and the description in its install dialog and the user does nothing with them; the guide's install steps don't change."
+  },
+  {
+    "spec": "appearance",
+    "name": "No flash of the wrong colour scheme",
+    "reason": "How the page is rendered, not something a user does; the result (the page opens in the right colours) is part of the appearance described on Aloitus."
+  },
+  {
+    "spec": "appearance",
+    "name": "Contrast in both colour schemes",
+    "reason": "A design rule checked in the code; a user has nothing to do."
+  },
+  {
+    "spec": "appearance",
+    "name": "Colours come from the colour scheme",
+    "reason": "A rule about the code, enforced by ESLint; a user has nothing to do."
+  },
+  {
+    "spec": "appearance",
+    "name": "The documentation sites' dark mode",
+    "reason": "This guide's own look, which follows the reader's device; a user has nothing to do."
   }
 ]
