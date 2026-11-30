@@ -104,4 +104,4 @@
 
 ## 13. Archive
 
-- [ ] 13.1 `openspec archive add-dark-theme` as the PR's last commit (`docs(openspec): archive add-dark-theme`).
+- [x] 13.1 `openspec archive add-dark-theme` as the PR's last commit (`docs(openspec): archive add-dark-theme`).
