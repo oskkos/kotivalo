@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import CssBaseline from '@mui/material/CssBaseline'
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript'
@@ -50,7 +50,11 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const locale = getLocale()
-  const scheme = renderedColorScheme()
+  // Read once: after hydration MUI owns the attribute and the browser bar's
+  // tags. A later render from a changed cookie would take the attribute away
+  // from `system` on a dark device, and MUI sets it only when its resolved
+  // scheme changes.
+  const [scheme] = useState(renderedColorScheme)
   useEffect(() => {
     installClientLogging()
     registerServiceWorker()
