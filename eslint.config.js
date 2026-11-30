@@ -62,6 +62,9 @@ const cloudflareOnlyInPlatformExceptTests = {
   ...cloudflareOnlyInPlatform,
   group: ['cloudflare:*', '!cloudflare:test', '!cloudflare:workers'],
 }
+// The brand colours stay in the theme ("Colours come from the colour scheme").
+const TOKEN_COLOURS_MESSAGE =
+  "Colours come from the colour scheme: use a palette role ('text.primary', 'hero.main', 'tint.yellow', 'line.card', …) in sx, or roles from '#/theme/roles' inside a string. Only the theme, emails, the PDF and the offline page read the brand colours."
 // JavaScript and TypeScript; JSON files get their own block below.
 const CODE = ['**/*.{js,mjs,cjs,ts,mts,tsx}']
 const PLATFORM = ['src/server/platform/**']
@@ -209,8 +212,15 @@ export default defineConfig([
             {
               name: '#/theme/tokens',
               importNames: ['colors', 'darkColors'],
-              message:
-                "Colours come from the colour scheme: use a palette role ('text.primary', 'hero.main', 'tint.yellow', 'line.card', …) in sx, or roles from '#/theme/roles' inside a string. Only the theme, emails, the PDF and the offline page read the brand colours.",
+              message: TOKEN_COLOURS_MESSAGE,
+            },
+          ],
+          // The same file through a relative path.
+          patterns: [
+            {
+              group: ['**/theme/tokens'],
+              importNames: ['colors', 'darkColors'],
+              message: TOKEN_COLOURS_MESSAGE,
             },
           ],
         },

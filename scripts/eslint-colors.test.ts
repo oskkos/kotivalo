@@ -21,6 +21,18 @@ describe('Colours come from the colour scheme', () => {
     expect(refused?.message).toContain('palette role')
   }, 60_000)
 
+  test('A relative import of the tokens is refused too', async () => {
+    const messages = await messagesFor(
+      'src/features/account/AccountPage.tsx',
+      "import { colors } from '../../theme/tokens'\nexport const card = colors.plum\n",
+    )
+    const refused = messages.find(
+      (message) =>
+        message.ruleId === '@typescript-eslint/no-restricted-imports',
+    )
+    expect(refused?.message).toContain('palette role')
+  }, 60_000)
+
   test('The theme and the email layout may read the tokens', async () => {
     for (const filePath of [
       'src/theme/theme.ts',
