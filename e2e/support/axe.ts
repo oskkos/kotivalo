@@ -67,6 +67,19 @@ export async function checkAccessibility(
   label: string,
 ): Promise<void> {
   await waitForHydration(page)
+  // A dialog that is still fading in has colours halfway between the page's
+  // and its own (a cancelled one rejects, and is over too), and axe would report contrast that no one sees.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().iterations !== Infinity,
+        )
+        .map((animation) => animation.finished),
+    ),
+  )
   const { blocking, reported } = await analyzeAccessibility(page)
   if (reported.length > 0) {
     await testInfo.attach(`axe ${label}`, {
