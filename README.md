@@ -31,6 +31,13 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 Dependency updates arrive as weekly Renovate PRs (`.github/renovate.json5`); they are merged by hand once CI passes.
 
+## Accessibility
+
+- **Contrast:** `src/theme/theme.test.ts` checks every text colour on its surfaces (4.5:1) and the icons, form field boundaries and the switch's off track (3:1), in the light and the dark scheme.
+- **axe:** `pnpm test:e2e e2e/accessibility.spec.ts` scans the main pages, forms and dialogs in both schemes with axe's default rules. A serious or critical finding fails the test; moderate and minor ones are attached to the report (`axe <page>`).
+- **What axe can't find:** about a third to a half of the WCAG issues. It doesn't check non-text contrast, focus order, or how a screen reader reads a page.
+- **By hand:** when a milestone closes, open an issue from the _Accessibility check_ template (`.github/ISSUE_TEMPLATE/accessibility-check.md`) and walk the main flows with the keyboard, TalkBack and VoiceOver.
+
 ## User guide
 
 The guide for landlords is in `docs/guide/` (Finnish, [Starlight](https://starlight.astro.build)), published at https://ohje.kotivalo.app. It is a script: MDX pages and Playwright capture scripts, and the screenshots are taken from the real app in CI, never committed.

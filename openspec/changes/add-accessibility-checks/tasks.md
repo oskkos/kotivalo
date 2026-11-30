@@ -34,9 +34,9 @@
 
 ## 4. The manual check once per milestone
 
-- [ ] 4.1 `.github/ISSUE_TEMPLATE/accessibility-check.md`: the flows from design.md, each with the keyboard only, TalkBack (Android Chrome) and VoiceOver (iOS Safari), with checkboxes for focus order, a visible focus, names read aloud, focus inside dialogs and back after them, and errors announced. Add the label `accessibility`.
-- [ ] 4.2 README: a short "Accessibility" section that names the contrast tests, the axe check (`pnpm test:e2e e2e/accessibility.spec.ts`), what axe can't find, and the template to open when a milestone closes.
-- [ ] 4.3 Open an issue for the segmented choice's selected state (colour alone, 1.5:1 yellow on sand), labelled `accessibility`, and link it from the PR.
+- [x] 4.1 `.github/ISSUE_TEMPLATE/accessibility-check.md`: the flows from design.md, each with the keyboard only, TalkBack (Android Chrome) and VoiceOver (iOS Safari), with checkboxes for focus order, a visible focus, names read aloud, focus inside dialogs and back after them, and errors announced. Add the label `accessibility`.
+- [x] 4.2 README: a short "Accessibility" section that names the contrast tests, the axe check (`pnpm test:e2e e2e/accessibility.spec.ts`), what axe can't find, and the template to open when a milestone closes.
+- [x] 4.3 Open an issue for the segmented choice's selected state (colour alone, 1.5:1 yellow on sand), labelled `accessibility`, and link it from the PR.
 
 ## 5. Full checks, review and archive
 
