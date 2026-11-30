@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
+import { cardGridColumns } from '#/components/card-grid'
 import { Logo, LogoMark } from '#/components/Logo'
 import { formatArea, formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -80,7 +81,10 @@ export function PropertyCard({
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          // In the grid every card of a row is as tall as the tallest, with
+          // its content at the top.
+          height: '100%',
+          alignItems: { xs: 'center', sm: 'flex-start' },
           gap: 1.75,
           p: 1.75,
           bgcolor: 'background.paper',
@@ -154,16 +158,10 @@ export function PropertyCard({
   )
 }
 
-/**
- * The flat cards: one column on a phone, and from 600 px as many columns of
- * at least 300 px as fit (spec: layout, "The flats grid on wide screens").
- */
+/** The flat cards in a grid (spec: layout, "The flats grid on wide screens"). */
 const cardGrid = {
   display: 'grid',
-  gridTemplateColumns: {
-    xs: 'minmax(0, 1fr)',
-    sm: 'repeat(auto-fill, minmax(300px, 1fr))',
-  },
+  gridTemplateColumns: cardGridColumns,
   gap: 1.25,
   m: 0,
   p: 0,

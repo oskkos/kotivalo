@@ -1,10 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
-import { addFlat, card, kuusikuja } from './support/flats'
+import { addFlat, card, flatId, kuusikuja } from './support/flats'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import { jpegPhoto, logEntry } from './support/transactions'
-import { holderButton } from './support/year-summary'
+import {
+  holderButton,
+  openYearSummary,
+  summaryCard,
+} from './support/year-summary'
 import {
   enterCode,
   signIn,
@@ -213,6 +217,53 @@ test.describe('The flats grid on wide screens', () => {
       expect(c.x).toBe(a.x)
       await noSideScroll(page)
     })
+  })
+
+  test('The cards of a row are equally tall', async ({ page }) => {
+    await fourFlatCards(page)
+    const id = await flatId(page, 'Koivupolku 7 A 4')
+    // The flats are owned from today, so the tenancy starts today.
+    const today = new Date()
+    const start = [today.getDate(), today.getMonth() + 1]
+      .map((n) => String(n).padStart(2, '0'))
+      .concat(String(today.getFullYear()))
+      .join('/')
+    await addTenant(page, id, { ...aino, contractMade: start, start })
+    await page.goto('/')
+    await waitForHydration(page)
+    const row = FOUR_FLATS.slice(0, 3)
+    const cards = await Promise.all(
+      row.map((address) => box(card(page, address).getByRole('link'))),
+    )
+    const titles = await Promise.all(
+      row.map((address) => box(card(page, address).getByText(address))),
+    )
+
+    expect(new Set(cards.map((b) => b.height)).size).toBe(1)
+    expect(new Set(titles.map((b) => b.y)).size).toBe(1)
+  })
+
+  test("The year summary's flats on a laptop", async ({ page }, testInfo) => {
+    await fourFlatCards(page)
+    await openYearSummary(page, new Date().getFullYear())
+    const [a, b, c, d] = await Promise.all(
+      FOUR_FLATS.map((address) => box(summaryCard(page, address))),
+    )
+
+    expect(b.y).toBe(a.y)
+    expect(c.y).toBe(a.y)
+    expect(a.x).toBeLessThan(b.x)
+    expect(b.x).toBeLessThan(c.x)
+    expect(d.y).toBeGreaterThan(a.y)
+    expect(d.x).toBe(a.x)
+    const estimate = await box(
+      page.getByRole('region', { name: 'Rental income after costs' }),
+    )
+    expect(estimate.y).toBeGreaterThan(d.y + d.height)
+    expect(estimate.x).toBe(a.x)
+    expect(estimate.x + estimate.width).toBeCloseTo(c.x + c.width, 0)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'year summary grid, laptop')
   })
 })
 
@@ -423,5 +474,27 @@ test.describe("The flat's actions beside its details on wide screens", () => {
       expect(side.x).toBe(main.x + 20)
       await noSideScroll(page)
     })
+  })
+})
+
+test.describe('The form 7H page on wide screens', () => {
+  test('The details and the rows side by side on a laptop', async ({
+    page,
+  }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/year-summary/${id}`)
+    await waitForHydration(page)
+    const details = await box(
+      page.getByRole('region', { name: 'Flat details' }),
+    )
+    const rows = await box(
+      page.getByRole('region', { name: 'Rental income and costs' }),
+    )
+
+    expect(details.y).toBe(rows.y)
+    expect(details.x + details.width).toBeLessThan(rows.x)
+    expect(details.width).toBeCloseTo(rows.width, 0)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'form 7H page, laptop')
   })
 })

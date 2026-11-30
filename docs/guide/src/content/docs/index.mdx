@@ -15,10 +15,13 @@ requirements:
     hash: '89cd19b3d2d6'
   - spec: layout
     name: 'The content column on wide screens'
-    hash: 'db8072d95d1b'
+    hash: '09314d2a2020'
   - spec: layout
     name: 'The flats grid on wide screens'
-    hash: 'fffb458f6ad8'
+    hash: '01ef96c082c9'
+  - spec: layout
+    name: 'The form 7H page on wide screens'
+    hash: '27bc82613949'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -43,7 +46,7 @@ Lomakkeilla ja asunnon omilla sivuilla alapalkkia ei ole: niiltä palataan yläk
 
 ## Kotivalo tietokoneella
 
-Puhelimessa sivut täyttävät näytön leveyden. Kotivaloa voi käyttää myös tietokoneen tai tabletin selaimessa: siellä sivut asettuvat ikkunan keskelle, lomakkeet ja ikkunat kapeina ja asuntolista leveimpänä, ja asuntolistalla asunnot ovat rinnakkain, tabletilla kaksi ja tietokoneella kolme vierekkäin.
+Puhelimessa sivut täyttävät näytön leveyden. Kotivaloa voi käyttää myös tietokoneen tai tabletin selaimessa: siellä sivut asettuvat ikkunan keskelle, lomakkeet ja ikkunat kapeina ja asuntolista ja vuosiyhteenveto leveimpinä, ja niillä asunnot ovat rinnakkain, tabletilla kaksi ja tietokoneella kolme vierekkäin. Tietokoneella asunnon lomake 7H -sivulla <Ui key="flat_tax_details" /> ja <Ui key="flat_tax_rows" /> ovat vierekkäin.
 
 Leveässä ikkunassa, kuten kannettavalla tietokoneella, alapalkin paikalla on sivupalkki ikkunan vasemmassa reunassa. Siinä ovat ylhäältä alas logo, uusi kirjaus, <Ui key="properties_title" />, <Ui key="nav_taxes" /> ja <Ui key="account_title" />. Sivupalkki näkyy kaikilla sivuilla, myös lomakkeilla ja asunnon omilla sivuilla, ja siinä on korostettuna se osio, jossa olet. Lomakkeet ja asunnon sivut suljetaan edelleen yläkulman painikkeella.
 
