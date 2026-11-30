@@ -29,6 +29,8 @@ Emails are not sent locally: they are printed in the dev server's log, so a sign
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), checked by commitlint in a `commit-msg` hook and in CI.
 
+Dependency updates arrive as weekly Renovate PRs (`.github/renovate.json5`); they are merged by hand once CI passes.
+
 ## User guide
 
 The guide for landlords is in `docs/guide/` (Finnish, [Starlight](https://starlight.astro.build)), published at https://ohje.kotivalo.app. It is a script: MDX pages and Playwright capture scripts, and the screenshots are taken from the real app in CI, never committed.
