@@ -1,16 +1,66 @@
 // The MUI theme: Kotivalo's brand (CONCEPT.md §2) and the component styles of
 // the design canvas, with MUI's own component text in the user's language.
-import { createTheme, type Theme } from '@mui/material/styles'
+import {
+  createTheme,
+  type Theme,
+  type ThemeOptions,
+} from '@mui/material/styles'
 import { enUS, fiFI, svSE } from '@mui/material/locale'
 import type { Locale } from '#/paraglide/runtime.js'
-import { colors, fontFamily, radii, shadows } from './tokens'
+import { colors, darkColors, fontFamily, radii, shadows } from './tokens'
+
+// The palette roles, each with a light and a dark value (spec: "Colours come
+// from the colour scheme"). Components use these, not the brand colours.
+export interface HeroColors {
+  /** The header card's background (plum in the light scheme). */
+  main: string
+  /** Text on it. */
+  contrastText: string
+  /** Secondary text on it. */
+  muted: string
+  /** Chips on it. */
+  tint: string
+}
+export interface TintColors {
+  yellow: string
+  lavender: string
+  green: string
+  late: string
+  sand: string
+}
+export interface LineColors {
+  card: string
+  input: string
+  divider: string
+  dashed: string
+  late: string
+  yellow: string
+  switchTrack: string
+}
 
 declare module '@mui/material/styles' {
   interface Palette {
     accent: Palette['primary']
+    hero: HeroColors
+    tint: TintColors
+    line: LineColors
   }
   interface PaletteOptions {
     accent?: PaletteOptions['primary']
+    hero?: HeroColors
+    tint?: TintColors
+    line?: LineColors
+  }
+  interface TypeText {
+    /** Inactive navigation. */
+    subtle: string
+  }
+  interface PaletteColor {
+    /** The border of an alert in this colour. */
+    border?: string
+  }
+  interface SimplePaletteColorOptions {
+    border?: string
   }
 }
 declare module '@mui/material/Button' {
@@ -36,20 +86,19 @@ export const TOUCH_TARGET = 44
 // derived here so components that use them (Fab, Button) get every shade.
 const { augmentColor } = createTheme().palette
 
-const base = createTheme({
-  palette: {
-    mode: 'light',
-    primary: { main: colors.plum, contrastText: colors.cream },
-    secondary: { main: colors.lavender, contrastText: colors.plum },
-    accent: augmentColor({
-      color: {
-        main: colors.yellow,
-        light: colors.yellowTint,
-        contrastText: colors.plum,
-      },
-      name: 'accent',
-    }),
-    error: augmentColor({
+const lightPalette = {
+  primary: { main: colors.plum, contrastText: colors.cream },
+  secondary: { main: colors.lavender, contrastText: colors.plum },
+  accent: augmentColor({
+    color: {
+      main: colors.yellow,
+      light: colors.yellowTint,
+      contrastText: colors.plum,
+    },
+    name: 'accent',
+  }),
+  error: {
+    ...augmentColor({
       color: {
         main: colors.error,
         light: colors.errorSurface,
@@ -57,13 +106,101 @@ const base = createTheme({
       },
       name: 'error',
     }),
-    text: {
-      primary: colors.plum,
-      secondary: colors.plumMuted,
-      disabled: colors.placeholder,
-    },
-    background: { default: colors.cream, paper: colors.white },
+    border: colors.errorBorder,
+  },
+  text: {
+    primary: colors.plum,
+    secondary: colors.plumMuted,
+    subtle: colors.plumSubtle,
+    disabled: colors.placeholder,
+  },
+  background: { default: colors.cream, paper: colors.white },
+  divider: colors.divider,
+  hero: {
+    main: colors.plum,
+    contrastText: colors.cream,
+    muted: colors.onPlumMuted,
+    tint: colors.onPlumTint,
+  },
+  tint: {
+    yellow: colors.yellowTint,
+    lavender: colors.lavenderTint,
+    green: colors.greenTint,
+    late: colors.lateTint,
+    sand: colors.sand,
+  },
+  line: {
+    card: colors.cardBorder,
+    input: colors.inputBorder,
     divider: colors.divider,
+    dashed: colors.dashed,
+    late: colors.lateBorder,
+    yellow: colors.yellowBorder,
+    switchTrack: colors.switchTrack,
+  },
+} satisfies ThemeOptions['palette']
+
+const darkPalette = {
+  primary: { main: darkColors.primary, contrastText: darkColors.onPrimary },
+  secondary: { main: colors.lavender, contrastText: colors.plum },
+  accent: augmentColor({
+    color: {
+      main: colors.yellow,
+      light: darkColors.yellowTint,
+      contrastText: colors.plum,
+    },
+    name: 'accent',
+  }),
+  error: {
+    ...augmentColor({
+      color: {
+        main: darkColors.error,
+        light: darkColors.errorSurface,
+        contrastText: darkColors.background,
+      },
+      name: 'error',
+    }),
+    border: darkColors.errorBorder,
+  },
+  text: {
+    primary: darkColors.text,
+    secondary: darkColors.textMuted,
+    subtle: darkColors.textSubtle,
+    disabled: darkColors.placeholder,
+  },
+  background: { default: darkColors.background, paper: darkColors.paper },
+  divider: darkColors.divider,
+  hero: {
+    main: darkColors.hero,
+    contrastText: darkColors.onHero,
+    muted: darkColors.onHeroMuted,
+    tint: darkColors.onHeroTint,
+  },
+  tint: {
+    yellow: darkColors.yellowTint,
+    lavender: darkColors.lavenderTint,
+    green: darkColors.greenTint,
+    late: darkColors.lateTint,
+    sand: darkColors.sand,
+  },
+  line: {
+    card: darkColors.cardBorder,
+    input: darkColors.inputBorder,
+    divider: darkColors.divider,
+    dashed: darkColors.dashed,
+    late: darkColors.lateBorder,
+    yellow: darkColors.yellowBorder,
+    switchTrack: darkColors.switchTrack,
+  },
+} satisfies ThemeOptions['palette']
+
+const options: ThemeOptions = {
+  // One server-rendered page serves both schemes: the colours are CSS
+  // variables, and the attribute on <html> picks the set.
+  cssVariables: { colorSchemeSelector: 'data-color-scheme' },
+  colorSchemes: {
+    light: { palette: lightPalette },
+    dark: { palette: darkPalette },
   },
 
   // Weights: 700 for body text, 800 for labels and buttons, 900 for headings
@@ -125,21 +262,21 @@ const base = createTheme({
           paddingInline: 20,
         },
         sizeLarge: { minHeight: 56, fontSize: 17 },
-        outlined: {
+        outlined: ({ theme }) => ({
           borderWidth: 1.5,
-          borderColor: colors.inputBorder,
-          backgroundColor: colors.white,
-          color: colors.plum,
-        },
+          borderColor: theme.vars.palette.line.input,
+          backgroundColor: theme.vars.palette.background.paper,
+          color: theme.vars.palette.text.primary,
+        }),
       },
     },
     MuiIconButton: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           minWidth: TOUCH_TARGET,
           minHeight: TOUCH_TARGET,
-          color: colors.plum,
-        },
+          color: theme.vars.palette.text.primary,
+        }),
       },
     },
     MuiFab: {
@@ -153,7 +290,9 @@ const base = createTheme({
     },
     MuiCard: {
       defaultProps: { variant: 'outlined' },
-      styleOverrides: { root: { borderColor: colors.cardBorder } },
+      styleOverrides: {
+        root: ({ theme }) => ({ borderColor: theme.vars.palette.line.card }),
+      },
     },
     MuiCardContent: {
       styleOverrides: {
@@ -165,16 +304,19 @@ const base = createTheme({
       styleOverrides: {
         root: { borderRadius: radii.pill, fontSize: 12, fontWeight: 800 },
         clickable: { minHeight: TOUCH_TARGET, fontSize: 14, paddingInline: 6 },
-        outlined: {
+        outlined: ({ theme }) => ({
           borderWidth: 1.5,
-          borderColor: colors.inputBorder,
-          backgroundColor: colors.white,
-        },
+          borderColor: theme.vars.palette.line.input,
+          backgroundColor: theme.vars.palette.background.paper,
+        }),
       },
       variants: [
         {
           props: { color: 'accent' },
-          style: { backgroundColor: colors.yellowTint, color: colors.plum },
+          style: ({ theme }) => ({
+            backgroundColor: theme.vars.palette.tint.yellow,
+            color: theme.vars.palette.text.primary,
+          }),
         },
       ],
     },
@@ -182,12 +324,12 @@ const base = createTheme({
     // Segmented control: a sand track with the selected option in yellow.
     MuiToggleButtonGroup: {
       styleOverrides: {
-        root: {
-          backgroundColor: colors.sand,
+        root: ({ theme }) => ({
+          backgroundColor: theme.vars.palette.tint.sand,
           borderRadius: radii.pill,
           padding: 4,
           gap: 4,
-        },
+        }),
         grouped: {
           border: 'none',
           borderRadius: `${String(radii.pill)}px !important`,
@@ -197,41 +339,47 @@ const base = createTheme({
     },
     MuiToggleButton: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           flex: 1,
           minHeight: TOUCH_TARGET,
           border: 'none',
-          color: colors.plum,
+          color: theme.vars.palette.text.primary,
           fontSize: 15,
           fontWeight: 900,
+          // Yellow takes plum text in both schemes.
           '&.Mui-selected, &.Mui-selected:hover': {
-            backgroundColor: colors.yellow,
-            color: colors.plum,
+            backgroundColor: theme.vars.palette.accent.main,
+            color: theme.vars.palette.accent.contrastText,
           },
-        },
+        }),
       },
     },
 
     MuiOutlinedInput: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           minHeight: 48,
           borderRadius: radii.input,
-          backgroundColor: colors.white,
+          backgroundColor: theme.vars.palette.background.paper,
           fontSize: 16, // 16 px keeps iOS Safari from zooming in on focus
           fontWeight: 800,
           '& .MuiOutlinedInput-notchedOutline': {
             borderWidth: 1.5,
-            borderColor: colors.inputBorder,
+            borderColor: theme.vars.palette.line.input,
           },
-        },
+        }),
       },
     },
     MuiInputBase: {
       styleOverrides: {
         // Full opacity: MUI's default 0.42 would drop below 4.5:1. MUI still
         // hides the placeholder (opacity 0 !important) under a resting label.
-        input: { '&::placeholder': { color: colors.placeholder, opacity: 1 } },
+        input: ({ theme }) => ({
+          '&::placeholder': {
+            color: theme.vars.palette.text.disabled,
+            opacity: 1,
+          },
+        }),
       },
     },
     // Field errors under the field (bold, error red); service errors as an
@@ -241,7 +389,7 @@ const base = createTheme({
     },
     MuiAlert: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           borderRadius: radii.input,
           fontSize: 13,
           fontWeight: 700,
@@ -249,14 +397,14 @@ const base = createTheme({
             {
               props: { severity: 'error', variant: 'standard' },
               style: {
-                backgroundColor: colors.errorSurface,
-                border: `1.5px solid ${colors.errorBorder}`,
-                color: colors.plum,
-                '& .MuiAlert-icon': { color: colors.error },
+                backgroundColor: theme.vars.palette.error.light,
+                border: `1.5px solid ${theme.vars.palette.error.border ?? ''}`,
+                color: theme.vars.palette.text.primary,
+                '& .MuiAlert-icon': { color: theme.vars.palette.error.main },
               },
             },
           ],
-        },
+        }),
       },
     },
     MuiAlertTitle: {
@@ -265,39 +413,44 @@ const base = createTheme({
       },
     },
     MuiInputLabel: {
-      styleOverrides: { root: { fontWeight: 700, color: colors.plumMuted } },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          fontWeight: 700,
+          color: theme.vars.palette.text.secondary,
+        }),
+      },
     },
 
     MuiSwitch: {
       styleOverrides: {
         root: { width: 52, height: 32, padding: 0 },
-        switchBase: {
+        switchBase: ({ theme }) => ({
           padding: 3,
           '&.Mui-checked': {
             transform: 'translateX(20px)',
-            color: colors.white,
+            color: theme.vars.palette.background.paper,
             '& + .MuiSwitch-track': {
-              backgroundColor: colors.plum,
+              backgroundColor: theme.vars.palette.primary.main,
               opacity: 1,
             },
           },
-        },
+        }),
         thumb: { width: 26, height: 26, boxShadow: shadows.knob },
-        track: {
+        track: ({ theme }) => ({
           borderRadius: 16,
-          backgroundColor: colors.switchTrack,
+          backgroundColor: theme.vars.palette.line.switchTrack,
           opacity: 1,
-        },
+        }),
       },
     },
 
     MuiMenu: {
       styleOverrides: {
-        paper: {
+        paper: ({ theme }) => ({
           borderRadius: radii.menu,
-          border: `1px solid ${colors.cardBorder}`,
+          border: `1px solid ${theme.vars.palette.line.card}`,
           boxShadow: shadows.menu,
-        },
+        }),
         list: { padding: 6 },
       },
     },
@@ -327,23 +480,23 @@ const base = createTheme({
 
     MuiBottomNavigation: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           height: 'auto',
-          backgroundColor: colors.white,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          backgroundColor: theme.vars.palette.background.paper,
+          borderTop: `1px solid ${theme.vars.palette.line.card}`,
           // Room for the iPhone home indicator (the canvas draws it as 26 px).
           padding: '8px 8px calc(8px + env(safe-area-inset-bottom))',
-        },
+        }),
       },
     },
     MuiBottomNavigationAction: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           minHeight: 52,
           minWidth: 0,
-          color: colors.plumSubtle,
-          '&.Mui-selected': { color: colors.plum },
-        },
+          color: theme.vars.palette.text.subtle,
+          '&.Mui-selected': { color: theme.vars.palette.text.primary },
+        }),
         label: {
           fontSize: 12,
           fontWeight: 800,
@@ -352,7 +505,7 @@ const base = createTheme({
       },
     },
   },
-})
+}
 
 // MUI's own component text (pagination, autocomplete, …) per language.
 const MUI_LOCALES = { fi: fiFI, sv: svSE, en: enUS } satisfies Record<
@@ -363,7 +516,7 @@ const MUI_LOCALES = { fi: fiFI, sv: svSE, en: enUS } satisfies Record<
 const themes = Object.fromEntries(
   Object.entries(MUI_LOCALES).map(([locale, muiLocale]) => [
     locale,
-    createTheme(base, muiLocale),
+    createTheme(options, muiLocale),
   ]),
 ) as Record<Locale, Theme>
 

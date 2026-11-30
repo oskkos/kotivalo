@@ -1,6 +1,6 @@
 import { getContrastRatio } from '@mui/material/styles'
 import { describe, expect, test } from 'vitest'
-import { colors } from './tokens'
+import { colors, darkColors } from './tokens'
 import { TOUCH_TARGET, themeFor } from './theme'
 
 // Text and the surfaces it sits on in the design canvas. WCAG 2.2 AA asks
@@ -32,7 +32,7 @@ const textPairs: [string, string, string][] = [
   ['white on error', colors.white, colors.error],
 ]
 
-describe('Theme colors', () => {
+describe('The light scheme keeps its checks', () => {
   test.each(textPairs)('%s is at least 4.5:1', (_name, text, surface) => {
     expect(getContrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5)
   })
@@ -53,7 +53,12 @@ describe('Theme touch targets', () => {
     expect(components?.MuiButton?.styleOverrides?.root).toMatchObject({
       minHeight: TOUCH_TARGET,
     })
-    expect(components?.MuiIconButton?.styleOverrides?.root).toMatchObject({
+    const iconButton = components?.MuiIconButton?.styleOverrides?.root
+    expect(
+      typeof iconButton === 'function'
+        ? iconButton({ theme: themeFor('fi') } as never)
+        : iconButton,
+    ).toMatchObject({
       minHeight: TOUCH_TARGET,
       minWidth: TOUCH_TARGET,
     })
@@ -78,5 +83,139 @@ describe('Theme localisation', () => {
     expect(themeFor('en').typography.fontFamily).toBe(
       themeFor('fi').typography.fontFamily,
     )
+  })
+})
+
+// The dark scheme: text colours on the surfaces they sit on.
+const darkSurfaces = {
+  background: darkColors.background,
+  paper: darkColors.paper,
+  hero: darkColors.hero,
+}
+const darkTextPairs: [string, string, string][] = [
+  ...Object.entries(darkSurfaces).flatMap(([surface, hex]) =>
+    [
+      ['text', darkColors.text],
+      ['secondary text', darkColors.textMuted],
+      ['inactive navigation', darkColors.textSubtle],
+      ['placeholder', darkColors.placeholder],
+    ].map(([role, text]): [string, string, string] => [
+      `${role} on ${surface}`,
+      text,
+      hex,
+    ]),
+  ),
+  ...(
+    [
+      ['yellow tint', darkColors.yellowTint],
+      ['lavender tint', darkColors.lavenderTint],
+      ['green tint', darkColors.greenTint],
+      ['late tint', darkColors.lateTint],
+      ['sand', darkColors.sand],
+    ] as const
+  ).flatMap(([name, tint]): [string, string, string][] => [
+    [`text on ${name}`, darkColors.text, tint],
+    [`secondary text on ${name}`, darkColors.textMuted, tint],
+  ]),
+  ['text on the hero card', darkColors.onHero, darkColors.hero],
+  ['muted text on the hero card', darkColors.onHeroMuted, darkColors.hero],
+  ['text on a chip on the hero card', darkColors.onHero, darkColors.onHeroTint],
+  ['plum on a primary button', darkColors.onPrimary, darkColors.primary],
+  ['plum on yellow (accent buttons)', colors.plum, colors.yellow],
+  ['yellow on the dark page', colors.yellow, darkColors.background],
+  ['error text on paper', darkColors.error, darkColors.paper],
+  ['error text on the page', darkColors.error, darkColors.background],
+  ['text on the error alert', darkColors.text, darkColors.errorSurface],
+  ['error icon on the error alert', darkColors.error, darkColors.errorSurface],
+  ['page on error (error button)', darkColors.background, darkColors.error],
+]
+
+describe('Dark text on every dark surface reaches 4.5:1', () => {
+  test.each(darkTextPairs)('%s is at least 4.5:1', (_name, text, surface) => {
+    expect(getContrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe('Dark form field boundaries reach 3:1', () => {
+  test.each([
+    ['the card', darkColors.paper],
+    ['the page', darkColors.background],
+  ])('the input border on %s', (_name, surface) => {
+    expect(
+      getContrastRatio(darkColors.inputBorder, surface),
+    ).toBeGreaterThanOrEqual(3)
+  })
+
+  test('the primary button stands out from the page', () => {
+    expect(
+      getContrastRatio(darkColors.primary, darkColors.background),
+    ).toBeGreaterThanOrEqual(3)
+  })
+})
+
+// MUI keeps both schemes' palettes on the theme but doesn't type them.
+interface SchemePalette {
+  background: { default: string; paper: string }
+  primary: { main: string }
+}
+function schemes() {
+  return (
+    themeFor('fi') as unknown as {
+      colorSchemes: Record<'light' | 'dark', { palette: SchemePalette }>
+    }
+  ).colorSchemes
+}
+
+describe('Every palette role has both values', () => {
+  const colorSchemes = schemes()
+
+  // Flattens a palette to its dotted paths, e.g. `line.card`.
+  function paths(value: unknown, prefix = ''): string[] {
+    if (typeof value !== 'object' || value === null) {
+      return [prefix]
+    }
+    return Object.entries(value).flatMap(([key, child]) =>
+      paths(child, prefix === '' ? key : `${prefix}.${key}`),
+    )
+  }
+
+  // MUI derives some shades of its own (text.icon, …) that differ by scheme;
+  // the roles are the ones Kotivalo defines.
+  const isRole = (path: string) =>
+    /^(hero|tint|line)\./.test(path) ||
+    ['text.subtle', 'error.border', 'background.default'].includes(path)
+
+  test('the light and dark schemes have the same roles', () => {
+    const light = paths(colorSchemes.light.palette).filter(isRole).sort()
+    const dark = paths(colorSchemes.dark.palette).filter(isRole).sort()
+    expect(light.length).toBeGreaterThan(10)
+    expect(dark).toEqual(light)
+  })
+
+  test('the roles of the design are there', () => {
+    const roles = paths(colorSchemes.dark.palette)
+    for (const role of [
+      'hero.main',
+      'hero.contrastText',
+      'hero.muted',
+      'hero.tint',
+      'tint.yellow',
+      'tint.late',
+      'line.card',
+      'line.input',
+      'text.subtle',
+      'error.border',
+    ]) {
+      expect(roles).toContain(role)
+    }
+  })
+})
+
+describe('The dark palette', () => {
+  test('uses the dark tokens', () => {
+    const { palette } = schemes().dark
+    expect(palette.background.default).toBe(darkColors.background)
+    expect(palette.background.paper).toBe(darkColors.paper)
+    expect(palette.primary.main).toBe(darkColors.primary)
   })
 })

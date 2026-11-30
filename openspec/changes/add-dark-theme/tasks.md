@@ -6,19 +6,19 @@
 
 ## 2. Colour schemes and palette roles in the theme
 
-- [ ] 2.1 Check the installed MUI's API for `colorSchemes`, `cssVariables.colorSchemeSelector`, `InitColorSchemeScript`, `useColorScheme` and `ThemeProvider`'s `storageManager` / `defaultMode`. If it differs from design.md, update design.md in this commit.
-- [ ] 2.2 `src/theme/tokens.ts`: `darkColors` with the dark values from design.md's table.
-- [ ] 2.3 `src/theme/theme.ts`:
+- [x] 2.1 Check the installed MUI's API for `colorSchemes`, `cssVariables.colorSchemeSelector`, `InitColorSchemeScript`, `useColorScheme` and `ThemeProvider`'s `storageManager` / `defaultMode`. If it differs from design.md, update design.md in this commit.
+- [x] 2.2 `src/theme/tokens.ts`: `darkColors` with the dark values from design.md's table.
+- [x] 2.3 `src/theme/theme.ts`:
   - `cssVariables` with the `data-color-scheme` selector
   - `colorSchemes.light` and `.dark` with the roles (`hero`, `tint`, `line`, `text.subtle`, `error.border`) and their palette augmentation
   - the component overrides move to `theme.vars` and the roles
   - `themeFor(locale)` unchanged
-- [ ] 2.4 `__root.tsx`: `ThemeProvider` with `storageManager={null}` and `defaultMode="light"`, so the app stays light until group 8 turns the dark scheme on.
-- [ ] 2.5 `theme.test.ts`:
+- [x] 2.4 `__root.tsx`: `ThemeProvider` with `storageManager={null}` and `defaultMode="light"`, so the app stays light until group 8 turns the dark scheme on.
+- [x] 2.5 `theme.test.ts`:
   - describe "Contrast in both colour schemes": "Dark text on every dark surface reaches 4.5:1", "Dark form field boundaries reach 3:1" and "The light scheme keeps its checks"
   - describe "Colours come from the colour scheme": "Every palette role has both values"
   - the existing tests read the light scheme
-- [ ] 2.6 CLAUDE.md "UI and theme": colour schemes, palette roles, and adding a new pair in both schemes.
+- [x] 2.6 CLAUDE.md "UI and theme": colour schemes, palette roles, and adding a new pair in both schemes.
 
 ## 3. Components on the palette roles: shared components, flats, account, sign-in, sharing, ownership
 
