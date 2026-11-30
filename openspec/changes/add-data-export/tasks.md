@@ -67,8 +67,8 @@
 
 ## 6. The user guide
 
-- [ ] 6.1 With the `generate-user-guides` skill, add the download to the account page of the guide, citing "Downloading one's data", "What the data export contains", "Receipts and documents in the data export" and "A failed data export", and update the citation of "The account page". List "The data export's spreadsheet format" in `docs/guide/not-in-guide.json` only if the page doesn't describe the format.
-- [ ] 6.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 6.1 With the `generate-user-guides` skill, add the download to the account page of the guide, citing "Downloading one's data", "What the data export contains", "Receipts and documents in the data export" and "A failed data export", and update the citation of "The account page". List "The data export's spreadsheet format" in `docs/guide/not-in-guide.json` only if the page doesn't describe the format.
+- [x] 6.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 7. Full checks, review and archive
 

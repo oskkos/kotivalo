@@ -33,7 +33,7 @@ requirements:
     hash: '68f3f0e0f6ab'
   - spec: account
     name: 'The account page'
-    hash: 'f20cc5596ccf'
+    hash: '7e1620a8cff5'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
@@ -70,6 +70,21 @@ requirements:
   - spec: authentication
     name: 'Telling the user when the code email cannot be sent'
     hash: '5278da5372ff'
+  - spec: data-export
+    name: "Downloading one's data"
+    hash: '1db0198b213d'
+  - spec: data-export
+    name: 'What the data export contains'
+    hash: 'e3f1ddf434c7'
+  - spec: data-export
+    name: 'Receipts and documents in the data export'
+    hash: '8e2df280e169'
+  - spec: data-export
+    name: "The data export's spreadsheet format"
+    hash: '0c60c0ba33da'
+  - spec: data-export
+    name: 'A failed data export'
+    hash: 'b7d336995772'
   - spec: error-reporting
     name: 'Showing a reference with an unexpected error'
     hash: 'b1bc5dd1d34d'
@@ -132,7 +147,7 @@ Kun olet kirjautunut, kielen voi vaihtaa tilisivulta. Valinta tallentuu heti, ja
 
 ## Tili
 
-Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kielen valinnan, ulkoasun valinnan, osion <Ui key="account_support_title" /> ja painikkeen <Ui key="sign_out" />.
+Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kielen valinnan, ulkoasun valinnan, osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" /> ja painikkeen <Ui key="sign_out" />.
 
 <Shot id="account" alt="Tilisivu" />
 
@@ -154,6 +169,24 @@ Valitse tilisivun kohdasta <Ui key="account_appearance" /> jokin vaihtoehdoista:
 - <Ui key="account_appearance_dark" />: aina tumma
 
 Valinta tallentuu tilille heti, ja sivu vaihtaa ulkoasua latautumatta uudelleen. Koska valinta on tilillä, se seuraa sinua myös muille laitteille, kun kirjaudut niillä. Kotivalon sähköpostit ja vuosiyhteenvedon PDF ovat aina vaaleita.
+
+### Tietojen lataaminen
+
+Osiossa <Ui key="data_export_title" /> valitse <Ui key="data_export_button" />. Kotivalo tallentaa yhden ZIP-tiedoston, jonka nimi on `kotivalo-<päivämäärä>.zip`. Päivämäärä on Suomen aikaa. Omistajat ja jäsenet voivat ladata tietonsa. Latauksen aikana painike on poissa käytöstä ja näyttää, montako tiedostoa on haettu.
+
+<Shot id="account-data" alt="Tilisivun osio Omat tiedot" />
+
+ZIP-tiedostossa on:
+
+- taulukkotiedosto jokaisesta tietolajista: tili, asunnot, omistus, vuokrasuhteet, vuokrat, asukkaat, maksut vuokran lisäksi, vuokranmaksut, vakuuksien palautukset, kirjaukset, vastikkeet, rahoitusvastikkeen käsittely, käyttömaksut ja dokumentit
+- kansio kuiteille ja kansio dokumenteille, joissa on asuntokohtaiset kansiot: `kuitit/<katuosoite>/<päivä> <tiedoston nimi>`. Kirjaukset- ja dokumentit-taulukossa on jokaisen rivin tiedoston polku, joten kirjauksen löytää kuittinsa. Jos kaksi tiedostoa saisi saman polun, jälkimmäisen perään tulee (2), (3) ja niin edelleen
+- tekstitiedosto `lue-minut.txt`, joka kertoo latausajan ja mitä taulukot sisältävät
+
+Mukana ovat kaikki asunnot, joihin sinulla on pääsy, myös arkistoidut, kaikkine tietoineen. Omistajat näkyvät nimellä, ei sähköpostiosoitteella. Asunnosta, jonka olet omistanut mutta johon sinulla ei enää ole pääsyä, mukana ovat vain osoite ja omat omistusjaksosi. Muiden asunnot, istunnot, kirjautumiskoodit ja kutsut eivät ole mukana, eikä laskettuja lukuja, kuten vuosiyhteenvetoa. Sen saat PDF-tiedostona vuosiyhteenvedosta.
+
+Taulukot avautuvat Excelissä. Ne ovat sivun kielellä: suomeksi ja ruotsiksi sarakkeita erottaa puolipiste ja desimaalimerkki on pilkku, englanniksi pilkku ja piste. Summat ovat euroina kahdella desimaalilla, päivät muodossa `2026-02-01` ja osuudet prosentteina. Jos sarakkeet näkyvät Excelissä yhdessä sarakkeessa, tekstitiedosto kertoo, miten tiedosto avataan.
+
+Jos palvelin ei enää löydä jotain tiedostoa, esimerkiksi koska se poistettiin latauksen aikana, lataus valmistuu ilman sitä ja `lue-minut.txt` luettelee puuttuvat tiedostot. Jos verkkoyhteys katkeaa, mitään ei tallenneta: sivu kertoo, että yhteys katkesi, ja <Ui key="data_export_button" /> on taas valittavissa. Tarkista yhteys ja yritä uudelleen.
 
 ### Ohje ja tuki
 
