@@ -1,0 +1,460 @@
+import { env } from 'cloudflare:workers'
+import { beforeEach, describe, expect, test } from 'vitest'
+import { userRepository } from '#/features/authentication/user.repository.server'
+import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import { documentRepository } from '#/features/documents/document.repository.server'
+import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { propertyRepository } from '#/features/properties/property.repository.server'
+import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
+import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
+import {
+  tenancyRepository,
+  type TenancyFields,
+} from '#/features/tenancies/tenancy.repository.server'
+import { transactionRepository } from '#/features/transactions/transaction.repository.server'
+import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
+import { createDb } from '#/server/platform/db.server'
+import { addTestUser, emptyTables } from '#/test/users.server'
+import { loadExportData, type ExportDeps } from './export.server'
+
+const db = createDb(env.DB)
+// 30 November 2026 at noon in Finland.
+const now = new Date(Date.UTC(2026, 10, 30, 10, 0, 0))
+
+function deps(userId = 'annika', database = db): ExportDeps {
+  return {
+    userId,
+    users: userRepository(database),
+    properties: propertyRepository(database),
+    ownership: ownershipRepository(database),
+    tenancies: tenancyRepository(database),
+    payments: rentPaymentRepository(database),
+    depositReturns: depositReturnRepository(database),
+    transactions: transactionRepository(database),
+    amounts: recurringAmountRepository(database),
+    usageCharges: usageChargeRepository(database),
+    documents: documentRepository(database),
+    now: () => now,
+  }
+}
+
+/** The database with every statement prepared or batched counted. */
+function countingDb() {
+  const counter = { queries: 0 }
+  const d1 = Object.assign(Object.create(env.DB) as D1Database, {
+    prepare: (query: string) => {
+      counter.queries += 1
+      return env.DB.prepare(query)
+    },
+    batch: <T>(statements: D1PreparedStatement[]) => {
+      counter.queries += 1
+      return env.DB.batch<T>(statements)
+    },
+  })
+  return { db: createDb(d1), counter }
+}
+
+const details = (streetAddress: string) => ({
+  streetAddress,
+  postcode: '33100',
+  city: 'Tampere',
+  roomCount: 2 as const,
+  floorArea: 485,
+})
+
+const aino: TenancyFields = {
+  tenantName: 'Aino Koski',
+  tenantPhone: null,
+  tenantEmail: null,
+  contractType: 'fixed_term',
+  contractMade: '2025-03-15',
+  validFrom: '2025-03-15',
+  termEnd: '2026-12-14',
+  dueDay: 5,
+}
+
+const insurance = (date: string) => ({
+  type: 'expense' as const,
+  category: 'insurance' as const,
+  amount: 18600,
+  date,
+  note: null,
+})
+
+const pdf = (name: string) => ({
+  key: `receipts/${name}`,
+  contentType: 'application/pdf',
+  size: 100,
+  filename: name,
+})
+
+const addAccess = (propertyId: string, userId: string, role = 'member') =>
+  env.DB.prepare(
+    'INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, ?, ?, ?)',
+  )
+    .bind(propertyId, userId, role, now.getTime())
+    .run()
+
+let kuusikuja = ''
+let koivupolku = ''
+let mantytie = ''
+let rantatie = ''
+
+beforeEach(async () => {
+  await emptyTables(
+    'property_documents',
+    'deposit_returns',
+    'usage_charge_amounts',
+    'usage_charges',
+    'rent_payments',
+    'tenant_fee_amounts',
+    'tenant_fees',
+    'tenancy_occupants',
+    'tenancy_rents',
+    'tenancies',
+    'receipts',
+    'transactions',
+    'recurring_amounts',
+    'financing_charges',
+    'financing_treatments',
+    'ownership_periods',
+    'property_invitations',
+    'property_access',
+    'properties',
+    'user',
+  )
+  for (const id of ['annika', 'jussi', 'pekka', 'solo']) {
+    await addTestUser(id)
+  }
+  for (const [id, name] of [
+    ['annika', 'Annika'],
+    ['jussi', 'Jussi'],
+    ['pekka', 'Pekka'],
+  ]) {
+    await env.DB.prepare('UPDATE user SET name = ? WHERE id = ?')
+      .bind(name, id)
+      .run()
+  }
+  const properties = propertyRepository(db)
+  kuusikuja = (
+    await properties.create(
+      'annika',
+      details('Kuusikuja 3 B 12'),
+      now,
+      '2025-03-01',
+    )
+  ).id
+  await addAccess(kuusikuja, 'jussi')
+  await ownershipRepository(db).change({
+    propertyId: kuusikuja,
+    actorId: 'annika',
+    currentStart: '2025-03-01',
+    from: '2025-03-01',
+    reason: 'sale',
+    split: [
+      { userId: 'annika', share: 5000 },
+      { userId: 'jussi', share: 5000 },
+    ],
+    removeAccess: [],
+  })
+  koivupolku = (
+    await properties.create(
+      'annika',
+      details('Koivupolku 7 A 4'),
+      now,
+      '2025-03-01',
+    )
+  ).id
+  await properties.setArchived('annika', koivupolku, now)
+  rantatie = (
+    await properties.create(
+      'pekka',
+      details('Rantatie 15 C 21'),
+      now,
+      '2025-03-01',
+    )
+  ).id
+  // Mäntytie: Annika's until 2025-06-30, then Jussi's, with Annika's access gone.
+  mantytie = (
+    await properties.create(
+      'annika',
+      details('Mäntytie 2 C 31'),
+      now,
+      '2024-01-01',
+    )
+  ).id
+  await ownershipRepository(db).change({
+    propertyId: mantytie,
+    actorId: 'annika',
+    currentStart: '2024-01-01',
+    from: '2025-07-01',
+    reason: 'sale',
+    split: [
+      { userId: 'annika', share: 0 },
+      { userId: 'jussi', share: 10000 },
+    ],
+    removeAccess: ['annika'],
+  })
+})
+
+describe('What the data export contains', () => {
+  test('An archived flat is included', async () => {
+    const data = await loadExportData(deps())
+    const flat = data.flats.find((f) => f.id === koivupolku)
+    expect(flat).toMatchObject({
+      streetAddress: 'Koivupolku 7 A 4',
+      role: 'owner',
+      archived: true,
+    })
+    expect(data.flats.find((f) => f.id === kuusikuja)).toMatchObject({
+      role: 'owner',
+      archived: false,
+    })
+  })
+
+  test('A member has the flat with the role member', async () => {
+    await addAccess(kuusikuja, 'pekka')
+    const data = await loadExportData(deps('pekka'))
+    expect(data.flats.find((f) => f.id === kuusikuja)?.role).toBe('member')
+  })
+
+  test("Another user's flat is not included", async () => {
+    const data = await loadExportData(deps())
+    expect(JSON.stringify(data)).not.toContain('Rantatie')
+    expect(data.flats.map((f) => f.id)).not.toContain(rantatie)
+  })
+
+  test('Co-owners appear by name only', async () => {
+    const data = await loadExportData(deps())
+    expect(
+      data.ownership
+        .filter((o) => o.propertyId === kuusikuja)
+        .map((o) => [o.owner, o.share, o.validFrom]),
+    ).toEqual([
+      ['Annika', 5000, '2025-03-01'],
+      ['Jussi', 5000, '2025-03-01'],
+    ])
+    const emails = JSON.stringify(data).match(/[\w.-]+@[\w.-]+/g)
+    expect(emails).toEqual(['annika@example.com'])
+  })
+
+  test("A former owner's flat gives only their own periods", async () => {
+    const data = await loadExportData(deps())
+    const flat = data.flats.find((f) => f.id === mantytie)
+    expect(flat).toMatchObject({
+      streetAddress: 'Mäntytie 2 C 31',
+      role: 'former',
+    })
+    expect(data.ownership.filter((o) => o.propertyId === mantytie)).toEqual([
+      expect.objectContaining({
+        owner: 'Annika',
+        share: 10000,
+        validFrom: '2024-01-01',
+        validTo: '2025-06-30',
+      }),
+    ])
+  })
+
+  test('A former flat has nothing else in the export', async () => {
+    await seedMantytieData()
+    const data = await loadExportData(deps())
+    const rows = [
+      data.tenancies,
+      data.entries,
+      data.documents,
+      data.rentPayments,
+      data.charges,
+    ]
+    for (const list of rows) {
+      expect(
+        list.some((row) => 'propertyId' in row && row.propertyId === mantytie),
+      ).toBe(false)
+    }
+  })
+
+  test('All years of entries', async () => {
+    const entries = transactionRepository(db)
+    await entries.create(
+      'annika',
+      kuusikuja,
+      insurance('2026-01-01'),
+      pdf('b.pdf'),
+      now,
+    )
+    await entries.create(
+      'annika',
+      kuusikuja,
+      insurance('2024-12-31'),
+      null,
+      now,
+    )
+    const data = await loadExportData(deps())
+    expect(
+      data.entries.map((e) => [e.date, e.receipt?.filename ?? null]),
+    ).toEqual([
+      ['2024-12-31', null],
+      ['2026-01-01', 'b.pdf'],
+    ])
+  })
+
+  test('Every table of a flat is read', async () => {
+    const created = await tenancyRepository(db).createWithRent(
+      'annika',
+      kuusikuja,
+      aino,
+      89000,
+      now,
+    )
+    const tenancy = created.outcome === 'created' ? created.id : ''
+    await recurringAmountRepository(db).setAmount({
+      propertyId: kuusikuja,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      amount: 20000,
+      from: '2025-03-01',
+      latestStart: null,
+    })
+    await usageChargeRepository(db).add({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      kind: 'water',
+      basis: 'fixed',
+      description: null,
+      amount: 2000,
+      from: '2025-03-01',
+    })
+    await rentPaymentRepository(db).record(
+      'annika',
+      kuusikuja,
+      {
+        tenancyId: tenancy,
+        month: '2025-04',
+        amount: 89000,
+        paidOn: '2025-04-04',
+      },
+      now,
+    )
+    await documentRepository(db).add(
+      'annika',
+      kuusikuja,
+      {
+        kind: 'lease',
+        name: 'Vuokrasopimus',
+        date: '2025-03-15',
+        tenancyId: tenancy,
+      },
+      {
+        key: 'attachments/1',
+        contentType: 'application/pdf',
+        size: 10,
+        filename: 'sopimus.pdf',
+      },
+      now,
+    )
+    const data = await loadExportData(deps())
+    expect(data.tenancies).toHaveLength(1)
+    expect(data.tenancies[0]).toMatchObject({
+      tenantName: 'Aino Koski',
+      propertyId: kuusikuja,
+    })
+    expect(data.rents).toEqual([
+      expect.objectContaining({
+        tenancyId: tenancy,
+        validFrom: '2025-03-15',
+        value: 89000,
+      }),
+    ])
+    expect(data.occupants).toEqual([
+      expect.objectContaining({ tenancyId: tenancy, value: 1 }),
+    ])
+    expect(data.rentPayments).toEqual([
+      expect.objectContaining({ month: '2025-04', amount: 89000 }),
+    ])
+    expect(data.charges).toEqual([
+      expect.objectContaining({
+        kind: 'maintenance',
+        amount: 20000,
+        validFrom: '2025-03-01',
+      }),
+    ])
+    expect(data.usageCharges).toEqual([
+      expect.objectContaining({ kind: 'water', amount: 2000 }),
+    ])
+    expect(data.documents).toEqual([
+      expect.objectContaining({
+        kind: 'lease',
+        tenancyId: tenancy,
+        filename: 'sopimus.pdf',
+      }),
+    ])
+  })
+
+  test('A user without flats', async () => {
+    const data = await loadExportData(deps('solo'))
+    expect(data.flats).toEqual([])
+    expect(data.account).toMatchObject({
+      email: 'solo@example.com',
+      locale: 'fi',
+    })
+    for (const key of [
+      'ownership',
+      'tenancies',
+      'entries',
+      'documents',
+      'charges',
+    ] as const) {
+      expect(data[key]).toEqual([])
+    }
+  })
+
+  test('The account holds the details and the day it was created', async () => {
+    const data = await loadExportData(deps())
+    expect(data.account).toEqual({
+      name: 'Annika',
+      email: 'annika@example.com',
+      locale: 'fi',
+      colorScheme: 'system',
+      createdAt: '2026-11-19T00:00:00.000Z',
+    })
+    expect(data.exportedAt).toBe(now.toISOString())
+  })
+
+  test('the number of queries does not grow with the flats', async () => {
+    const properties = propertyRepository(db)
+    await properties.create('solo', details('Kuusikuja 1'), now, '2025-01-01')
+    for (const address of ['Kuusikuja 2', 'Kuusikuja 4', 'Kuusikuja 6']) {
+      await properties.create('jussi', details(address), now, '2025-01-01')
+    }
+    const one = countingDb()
+    const many = countingDb()
+    const soloData = await loadExportData(deps('solo', one.db))
+    const jussiData = await loadExportData(deps('jussi', many.db))
+    expect(soloData.flats).toHaveLength(1)
+    expect(jussiData.flats.length).toBeGreaterThan(3)
+    expect(many.counter.queries).toBe(one.counter.queries)
+  })
+})
+
+/** Data on the former flat that must stay out of Annika's export. */
+async function seedMantytieData() {
+  await tenancyRepository(db).create('jussi', mantytie, aino, now)
+  await transactionRepository(db).create(
+    'jussi',
+    mantytie,
+    insurance('2025-08-01'),
+    null,
+    now,
+  )
+  await documentRepository(db).add(
+    'jussi',
+    mantytie,
+    { kind: 'other', name: 'Muu', date: '2025-08-01', tenancyId: null },
+    {
+      key: 'attachments/2',
+      contentType: 'application/pdf',
+      size: 10,
+      filename: 'x.pdf',
+    },
+    now,
+  )
+}

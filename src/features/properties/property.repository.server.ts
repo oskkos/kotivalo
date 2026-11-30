@@ -236,6 +236,18 @@ export function propertyRepository(db: Db) {
       return rows.map(toProperty)
     },
 
+    /** The user's role in each flat they have access to, by flat id. */
+    async rolesForUser(userId: string): Promise<Record<string, PropertyRole>> {
+      const rows = await db
+        .select({
+          propertyId: propertyAccess.propertyId,
+          role: propertyAccess.role,
+        })
+        .from(propertyAccess)
+        .where(eq(propertyAccess.userId, userId))
+      return Object.fromEntries(rows.map((row) => [row.propertyId, row.role]))
+    },
+
     /** The flats the user has archived, with when. Unsorted. */
     async listArchivedForUser(userId: string): Promise<UserProperty[]> {
       const rows = await db
