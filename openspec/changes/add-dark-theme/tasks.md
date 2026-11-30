@@ -67,20 +67,20 @@
   - describe "Following the device's dark mode": all three scenarios
   - describe "No flash of the wrong colour scheme": both scenarios (JavaScript off with the cookie `dark`, and `/assets/*.js` blocked)
   - describe "The offline page and the browser bar follow the scheme": all four scenarios
-- [ ] 8.4 Open the main pages in dark mode (flats list, flat details, Tenancy page, entry form, year summary, form 7H page, account page) and fix what the roles missed. Then ask the user to review the dark palette before group 9.
+- [x] 8.4 Open the main pages in dark mode (flats list, flat details, Tenancy page, entry form, year summary, form 7H page, account page) and fix what the roles missed. Then ask the user to review the dark palette before group 9.
 
 ## 9. The appearance choice on the account page
 
-- [ ] 9.1 `AccountPage.tsx`: the _Ulkoasu_ choice (`ChoiceField`-style toggle buttons, as the language choice). On choice, `setAccountColorScheme`, then `setMode()` from `useColorScheme()` and the `theme-color` meta updated; no reload.
-- [ ] 9.2 `_authed.tsx`: apply the account's scheme with `setMode` when `getSignedInUser()` reports a drift.
-- [ ] 9.3 Messages: `account_appearance`, `account_appearance_system`, `account_appearance_light` and `account_appearance_dark`. Finnish first (Ulkoasu · Järjestelmän mukaan · Vaalea · Tumma), Swedish and English with the translate skill.
-- [ ] 9.4 Component test in `AccountPage.test.tsx`: the current scheme selected.
-- [ ] 9.5 Playwright in `e2e/appearance.spec.ts`, describe "Choosing the appearance":
+- [x] 9.1 `AccountPage.tsx`: the _Ulkoasu_ choice (`ChoiceField`-style toggle buttons, as the language choice). On choice, `setAccountColorScheme`, then `setMode()` from `useColorScheme()` and the `theme-color` meta updated; no reload.
+- [x] 9.2 `_authed.tsx`: apply the account's scheme with `setMode` when `getSignedInUser()` reports a drift.
+- [x] 9.3 Messages: `account_appearance`, `account_appearance_system`, `account_appearance_light` and `account_appearance_dark`. Finnish first (Ulkoasu · Järjestelmän mukaan · Vaalea · Tumma), Swedish and English with the translate skill.
+- [x] 9.4 Component test in `AccountPage.test.tsx`: the current scheme selected.
+- [x] 9.5 Playwright in `e2e/appearance.spec.ts`, describe "Choosing the appearance":
   - "Choosing dark on a light device"
   - "Choosing light on a dark device"
   - "The appearance follows the user to another device" (a second browser context)
   - "Back to the device's choice"
-- [ ] 9.6 Playwright in `e2e/account.spec.ts`: "Opening the account page from the flats list" also checks the appearance choice with Järjestelmän mukaan selected.
+- [x] 9.6 Playwright in `e2e/account.spec.ts`: "Opening the account page from the flats list" also checks the appearance choice with Järjestelmän mukaan selected.
 
 ## 10. The documentation sites' dark mode
 

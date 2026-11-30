@@ -1,5 +1,9 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "account_appearance": "Utseende",
+  "account_appearance_dark": "Mörkt",
+  "account_appearance_light": "Ljust",
+  "account_appearance_system": "Enligt systemet",
   "account_cancel": "Avbryt",
   "account_change_name": "Ändra namn",
   "account_guide_link": "Bruksanvisning",

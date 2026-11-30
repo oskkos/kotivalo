@@ -3,6 +3,7 @@ import { BottomNav } from '#/components/BottomNav'
 import { AccountPage } from '#/features/account/AccountPage'
 import { signOut } from '#/features/authentication/functions'
 import { m } from '#/paraglide/messages.js'
+import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
 export const Route = createFileRoute('/_authed/account')({
   head: () => ({ meta: [{ title: m.account_page_title() }] }),
@@ -12,11 +13,13 @@ export const Route = createFileRoute('/_authed/account')({
 function AccountRoute() {
   const { user } = Route.useRouteContext()
   const router = useRouter()
+  const applyColorScheme = useApplyColorScheme()
   return (
     <AccountPage
       name={user.name}
       email={user.email}
       locale={user.locale}
+      colorScheme={user.colorScheme}
       bottomNav={<BottomNav current="account" />}
       onSignOut={() => {
         void signOut().then(() => {
@@ -29,6 +32,12 @@ function AccountRoute() {
       onNameSaved={() => router.invalidate()}
       onLanguageChanged={() => {
         window.location.reload()
+      }}
+      // Stored and in the cookie already: switch the open page, then reload
+      // the signed-in user so the layout keeps the new appearance.
+      onColorSchemeChanged={(scheme) => {
+        applyColorScheme(scheme)
+        void router.invalidate()
       }}
     />
   )

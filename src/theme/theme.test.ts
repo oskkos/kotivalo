@@ -32,7 +32,7 @@ const textPairs: [string, string, string][] = [
   ['white on error', colors.white, colors.error],
 ]
 
-describe('The light scheme keeps its checks', () => {
+describe('Light text pairs', () => {
   test.each(textPairs)('%s is at least 4.5:1', (_name, text, surface) => {
     expect(getContrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5)
   })
@@ -130,13 +130,13 @@ const darkTextPairs: [string, string, string][] = [
   ['page on error (error button)', darkColors.background, darkColors.error],
 ]
 
-describe('Dark text on every dark surface reaches 4.5:1', () => {
+describe('Dark text pairs', () => {
   test.each(darkTextPairs)('%s is at least 4.5:1', (_name, text, surface) => {
     expect(getContrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5)
   })
 })
 
-describe('Dark form field boundaries reach 3:1', () => {
+describe('Dark boundaries', () => {
   test.each([
     ['the card', darkColors.paper],
     ['the page', darkColors.background],
@@ -166,7 +166,7 @@ function schemes() {
   ).colorSchemes
 }
 
-describe('Every palette role has both values', () => {
+describe('Colours come from the colour scheme', () => {
   const colorSchemes = schemes()
 
   // Flattens a palette to its dotted paths, e.g. `line.card`.
@@ -185,7 +185,7 @@ describe('Every palette role has both values', () => {
     /^(hero|tint|line)\./.test(path) ||
     ['text.subtle', 'error.border', 'background.default'].includes(path)
 
-  test('the light and dark schemes have the same roles', () => {
+  test('Every palette role has both values', () => {
     const light = paths(colorSchemes.light.palette).filter(isRole).sort()
     const dark = paths(colorSchemes.dark.palette).filter(isRole).sort()
     expect(light.length).toBeGreaterThan(10)
@@ -217,5 +217,42 @@ describe('The dark palette', () => {
     expect(palette.background.default).toBe(darkColors.background)
     expect(palette.background.paper).toBe(darkColors.paper)
     expect(palette.primary.main).toBe(darkColors.primary)
+  })
+})
+
+// The spec's scenarios, each over all of its pairs (the describes above list
+// the pairs one by one).
+describe('Contrast in both colour schemes', () => {
+  const below = (pairs: [string, string, string][], ratio: number) =>
+    pairs
+      .filter(([, text, surface]) => getContrastRatio(text, surface) < ratio)
+      .map(([name]) => name)
+
+  test('Dark text on every dark surface reaches 4.5:1', () => {
+    expect(below(darkTextPairs, 4.5)).toEqual([])
+  })
+
+  test('Dark form field boundaries reach 3:1', () => {
+    expect(
+      below(
+        [
+          [
+            'input border on the card',
+            darkColors.inputBorder,
+            darkColors.paper,
+          ],
+          [
+            'input border on the page',
+            darkColors.inputBorder,
+            darkColors.background,
+          ],
+        ],
+        3,
+      ),
+    ).toEqual([])
+  })
+
+  test('The light scheme keeps its checks', () => {
+    expect(below(textPairs, 4.5)).toEqual([])
   })
 })
