@@ -31,7 +31,8 @@ import {
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { amountReturned, type MissingMonth } from './deposit'
 import type { DepositReturn } from './deposit-return.repository.server'
 import {
@@ -89,7 +90,7 @@ function CloseIcon() {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -294,7 +295,7 @@ export function DepositReturnForm(props: Props) {
                 gap: 1.5,
                 minHeight: 44,
                 alignItems: 'center',
-                borderTop: i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                borderTop: i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
               }}
             >
               <Typography
@@ -450,7 +451,7 @@ export function DepositReturnForm(props: Props) {
           px: 2.5,
           pt: 1.5,
           pb: 3.5,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <form.Subscribe selector={(s) => s.isSubmitting}>

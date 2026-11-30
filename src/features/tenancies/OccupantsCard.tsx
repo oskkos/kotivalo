@@ -10,7 +10,8 @@ import { periodOn, type Period } from '#/features/recurring-amounts/periods'
 import { UndoButton } from '#/features/recurring-amounts/UndoDialog'
 import { formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 interface Props {
   tenancy: { validFrom: string }
@@ -38,7 +39,7 @@ export function OccupantsCard(props: Props) {
       aria-labelledby="occupants-title"
       sx={{
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         px: 2,
         py: 1.5,
@@ -78,7 +79,7 @@ export function OccupantsCard(props: Props) {
       {upcoming ? (
         <Box
           sx={{
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
             borderRadius: `${String(radii.input)}px`,
             px: 1.5,
             py: 1,

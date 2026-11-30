@@ -14,7 +14,8 @@ import {
 } from '#/features/recurring-amounts/periods'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { feeInMonth, type FeeOfTenancy } from './fees'
 import { contractShortLabel } from './labels'
 import { initials } from './TenancyPage'
@@ -75,7 +76,7 @@ export function TenancyCard(props: {
         alignItems: 'center',
         gap: 1.5,
         bgcolor: 'background.paper',
-        border: `2px solid ${colors.yellow}`,
+        border: `2px solid ${roles.accent.main}`,
         borderRadius: `${String(radii.card)}px`,
         px: 2,
         py: 1.75,
@@ -87,7 +88,7 @@ export function TenancyCard(props: {
           width: 44,
           height: 44,
           borderRadius: '50%',
-          bgcolor: colors.lavenderTint,
+          bgcolor: roles.tint.lavender,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

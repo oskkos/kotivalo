@@ -21,7 +21,8 @@ import {
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { HolderChoice } from './HolderChoice'
 import {
   CAPITAL_INCOME_LIMIT_CENTS,
@@ -133,8 +134,8 @@ function CheckChip({ check }: { check: Check }) {
         fontSize: 12,
         fontWeight: 800,
         ...(dashed
-          ? { border: `1.5px dashed ${colors.dashed}` }
-          : { bgcolor: colors.plum, color: colors.cream }),
+          ? { border: `1.5px dashed ${roles.line.dashed}` }
+          : { bgcolor: roles.hero.main, color: roles.hero.contrastText }),
       }}
     >
       {dashed ? null : (
@@ -213,7 +214,7 @@ function EstimateBox(props: { estimate: YearEstimate }) {
     <Stack
       role="note"
       sx={{
-        bgcolor: colors.lavenderTint,
+        bgcolor: roles.tint.lavender,
         borderRadius: `${String(radii.tile)}px`,
         px: 1.75,
         py: 1.5,
@@ -251,7 +252,7 @@ function EstimateBox(props: { estimate: YearEstimate }) {
       return (
         <Stack
           sx={{
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
             borderRadius: `${String(radii.tile)}px`,
             px: 1.75,
             py: 1.5,
@@ -296,7 +297,7 @@ function EstimateCard(props: {
       aria-labelledby="estimate-title"
       sx={{
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         px: 2,
         py: 1.75,
@@ -362,7 +363,7 @@ function Card(props: {
         textAlign: 'left',
         gap: 1.25,
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         px: 2,
         py: 1.75,
@@ -534,7 +535,7 @@ export function YearSummaryPage(props: Props) {
             aria-labelledby="year-summary-empty-title"
             sx={{
               bgcolor: 'background.paper',
-              border: `1px solid ${colors.cardBorder}`,
+              border: `1px solid ${roles.line.card}`,
               borderRadius: '24px',
               px: 2.75,
               py: 3.5,
@@ -568,8 +569,8 @@ export function YearSummaryPage(props: Props) {
             <Stack
               component="section"
               sx={{
-                bgcolor: colors.plum,
-                color: colors.cream,
+                bgcolor: roles.hero.main,
+                color: roles.hero.contrastText,
                 borderRadius: '24px',
                 px: 2.5,
                 py: 2,
@@ -581,7 +582,7 @@ export function YearSummaryPage(props: Props) {
                 sx={{
                   fontSize: 13,
                   fontWeight: 800,
-                  color: colors.onPlumMuted,
+                  color: roles.hero.muted,
                 }}
               >
                 {introTitle(view.holder, flats.length)}
@@ -603,7 +604,7 @@ export function YearSummaryPage(props: Props) {
                 component="section"
                 role="note"
                 sx={{
-                  bgcolor: colors.lavenderTint,
+                  bgcolor: roles.tint.lavender,
                   borderRadius: `${String(radii.tile)}px`,
                   px: 1.75,
                   py: 1.5,
@@ -645,7 +646,7 @@ export function YearSummaryPage(props: Props) {
               sx={{
                 gap: 1.25,
                 alignItems: 'flex-start',
-                bgcolor: colors.lavenderTint,
+                bgcolor: roles.tint.lavender,
                 borderRadius: `${String(radii.tile)}px`,
                 px: 1.75,
                 py: 1.5,

@@ -12,7 +12,8 @@ import { formatDate } from '#/lib/format'
 import type { FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import type { ContractType, NoticeGiver } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import {
   earliestLastDay,
   noticePeriodMonths,
@@ -149,7 +150,7 @@ export function EndingHint(props: { text: string }) {
     <Box
       role="status"
       sx={{
-        bgcolor: colors.yellowTint,
+        bgcolor: roles.tint.yellow,
         borderRadius: `${String(radii.input)}px`,
         px: 1.75,
         py: 1.5,
