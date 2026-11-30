@@ -8,7 +8,8 @@ import Typography from '@mui/material/Typography'
 import { useId } from 'react'
 import { formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { rentSummaryTitle } from './labels'
 
 interface Props {
@@ -30,8 +31,8 @@ export function RentSummary(props: Props) {
       component="section"
       aria-labelledby={titleId}
       sx={{
-        bgcolor: 'primary.main',
-        color: 'primary.contrastText',
+        bgcolor: 'hero.main',
+        color: 'hero.contrastText',
         borderRadius: `${String(radii.hero)}px`,
         px: 2.25,
         py: 2,
@@ -41,7 +42,7 @@ export function RentSummary(props: Props) {
       <Typography
         id={titleId}
         component="h2"
-        sx={{ fontSize: 13, fontWeight: 800, color: colors.onPlumMuted }}
+        sx={{ fontSize: 13, fontWeight: 800, color: roles.hero.muted }}
       >
         {rentSummaryTitle(props.month)}
       </Typography>
@@ -61,7 +62,7 @@ export function RentSummary(props: Props) {
         </Box>{' '}
         <Box
           component="span"
-          sx={{ fontSize: 15, fontWeight: 800, color: colors.onPlumMuted }}
+          sx={{ fontSize: 15, fontWeight: 800, color: roles.hero.muted }}
         >
           {m.rent_summary_of_expected({
             expected: formatMoney(props.expected),
@@ -73,7 +74,7 @@ export function RentSummary(props: Props) {
         sx={{
           height: 8,
           borderRadius: 4,
-          bgcolor: colors.onPlumTint,
+          bgcolor: roles.hero.tint,
           overflow: 'hidden',
         }}
       >
@@ -88,7 +89,7 @@ export function RentSummary(props: Props) {
       </Box>
       {props.late > 0 ? (
         <Typography
-          sx={{ fontSize: 13, fontWeight: 700, color: colors.onPlumMuted }}
+          sx={{ fontSize: 13, fontWeight: 700, color: roles.hero.muted }}
         >
           {m.rent_summary_late({ count: props.late })}
         </Typography>

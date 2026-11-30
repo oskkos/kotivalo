@@ -21,7 +21,8 @@ import {
   formatShare,
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { amountForCopy, shareForCopy } from './copy'
 import { checkText } from './check-text'
 import { personParam } from './holder'
@@ -47,7 +48,7 @@ const IconLink = createLink(IconButton)
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -79,7 +80,7 @@ function CopyButton(props: { label: string; onCopy: () => void }) {
         flexShrink: 0,
         width: 44,
         height: 44,
-        border: `1.5px solid ${colors.inputBorder}`,
+        border: `1.5px solid ${roles.line.input}`,
         bgcolor: 'background.paper',
       }}
     >
@@ -170,7 +171,7 @@ function DetailRow(props: {
         gap: 1,
         minHeight: 52,
         py: 0.5,
-        borderTop: `1px solid ${colors.divider}`,
+        borderTop: `1px solid ${roles.line.divider}`,
       }}
     >
       <Stack sx={{ flex: 1, minWidth: 0 }}>
@@ -244,7 +245,7 @@ function OutsideRow(props: {
         gap: 1.5,
         minHeight: 48,
         py: 0.5,
-        borderTop: `1px solid ${colors.divider}`,
+        borderTop: `1px solid ${roles.line.divider}`,
       }}
     >
       <Stack>
@@ -342,7 +343,7 @@ function OwnersCard(props: { view: Ok }) {
                 py: 0.75,
                 textAlign: 'left',
                 fontFamily: 'inherit',
-                borderTop: `1px solid ${colors.divider}`,
+                borderTop: `1px solid ${roles.line.divider}`,
               }}
             >
               <Stack sx={{ flex: 1, minWidth: 0 }}>
@@ -501,7 +502,7 @@ export function FlatTaxPage(props: Props) {
                 component="section"
                 role="note"
                 sx={{
-                  bgcolor: colors.lavenderTint,
+                  bgcolor: roles.tint.lavender,
                   borderRadius: `${String(radii.tile)}px`,
                   px: 1.75,
                   py: 1.5,
@@ -527,7 +528,7 @@ export function FlatTaxPage(props: Props) {
                 component="section"
                 role="note"
                 sx={{
-                  bgcolor: colors.lavenderTint,
+                  bgcolor: roles.tint.lavender,
                   borderRadius: `${String(radii.tile)}px`,
                   px: 1.75,
                   py: 1.5,
@@ -557,7 +558,7 @@ export function FlatTaxPage(props: Props) {
                 component="section"
                 aria-labelledby="flat-tax-checks"
                 sx={{
-                  bgcolor: colors.yellowTint,
+                  bgcolor: roles.tint.yellow,
                   borderRadius: `${String(radii.menu)}px`,
                   px: 1.75,
                   py: 1.5,
@@ -655,7 +656,7 @@ export function FlatTaxPage(props: Props) {
                     gap: 1,
                     minHeight: 52,
                     py: 0.5,
-                    borderTop: `1px solid ${colors.divider}`,
+                    borderTop: `1px solid ${roles.line.divider}`,
                   }}
                 >
                   <Stack sx={{ flex: 1 }}>
@@ -709,7 +710,7 @@ export function FlatTaxPage(props: Props) {
                 <Typography
                   component="span"
                   sx={{
-                    bgcolor: colors.yellowTint,
+                    bgcolor: roles.tint.yellow,
                     borderRadius: 999,
                     px: 1.25,
                     py: 0.375,
@@ -735,7 +736,7 @@ export function FlatTaxPage(props: Props) {
                       gap: 1,
                       minHeight: 56,
                       py: 0.75,
-                      borderTop: `1px solid ${colors.divider}`,
+                      borderTop: `1px solid ${roles.line.divider}`,
                     }}
                   >
                     <Typography
@@ -778,7 +779,7 @@ export function FlatTaxPage(props: Props) {
                             fontSize: 12,
                             fontWeight: 700,
                             lineHeight: 1.35,
-                            bgcolor: colors.lavenderTint,
+                            bgcolor: roles.tint.lavender,
                             borderRadius: '10px',
                             px: 1,
                             py: 0.75,
@@ -818,7 +819,7 @@ export function FlatTaxPage(props: Props) {
                     gap: 1,
                     minHeight: 56,
                     py: 0.75,
-                    borderTop: `2px solid ${colors.divider}`,
+                    borderTop: `2px solid ${roles.line.divider}`,
                   }}
                 >
                   <Stack sx={{ flex: 1, minWidth: 0, gap: 0.125 }}>

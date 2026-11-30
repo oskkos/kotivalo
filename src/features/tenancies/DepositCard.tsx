@@ -6,7 +6,8 @@ import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
 import { formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 interface Props {
   /** Cents; null or 0 when no deposit is set. */
@@ -23,7 +24,7 @@ export function DepositCard(props: Props) {
       aria-labelledby="deposit-title"
       sx={{
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         gap: 0.75,
         px: 2,

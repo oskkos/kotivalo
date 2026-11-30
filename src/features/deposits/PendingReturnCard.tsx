@@ -7,7 +7,8 @@ import type { ReactNode } from 'react'
 import type { IsoDate } from '#/lib/dates'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { returnDeadline } from './deposit'
 
 interface Props {
@@ -26,7 +27,7 @@ export function PendingReturnCard(props: Props) {
       component="section"
       aria-labelledby={id}
       sx={{
-        bgcolor: colors.yellowTint,
+        bgcolor: roles.tint.yellow,
         borderRadius: `${String(radii.card)}px`,
         gap: 0.75,
         px: 2,

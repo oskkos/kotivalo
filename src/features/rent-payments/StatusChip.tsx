@@ -1,7 +1,7 @@
 // A month's rent status as a chip: an icon and text, never colour alone
 // (Design canvas: Kuukauden vuokran tilat).
 import Box from '@mui/material/Box'
-import { colors } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { statusText, statusTone, type StatusTone } from './labels'
 import type { RentStatus } from './status'
 
@@ -11,10 +11,10 @@ const ALERT = 'M12 3 L22 20 H2 Z M12 10 V14 M12 17 V17.01'
 const HALF = 'M12 3 a9 9 0 1 0 0.01 0 M12 3 V21'
 
 const tones: Record<StatusTone, { bg: string; icon: string }> = {
-  green: { bg: colors.greenTint, icon: CHECK },
-  yellow: { bg: colors.yellowTint, icon: HALF },
-  late: { bg: colors.lateTint, icon: ALERT },
-  lavender: { bg: colors.lavenderTint, icon: CLOCK },
+  green: { bg: roles.tint.green, icon: CHECK },
+  yellow: { bg: roles.tint.yellow, icon: HALF },
+  late: { bg: roles.tint.late, icon: ALERT },
+  lavender: { bg: roles.tint.lavender, icon: CLOCK },
 }
 
 export function StatusChip(props: {

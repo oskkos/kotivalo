@@ -30,7 +30,8 @@ import {
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { setTenancyRent } from './functions'
 import type { Tenancy } from './tenancy.repository.server'
 
@@ -168,7 +169,7 @@ export function TenancyRentForm(props: Props) {
           <Box
             sx={{
               bgcolor: 'background.paper',
-              border: `1px solid ${colors.cardBorder}`,
+              border: `1px solid ${roles.line.card}`,
               borderRadius: `${String(radii.input)}px`,
               px: 1.75,
               py: 1.5,
@@ -208,7 +209,7 @@ export function TenancyRentForm(props: Props) {
           <Box
             role="status"
             sx={{
-              bgcolor: colors.yellowTint,
+              bgcolor: roles.tint.yellow,
               borderRadius: `${String(radii.input)}px`,
               px: 1.75,
               py: 1.5,
@@ -256,7 +257,7 @@ export function TenancyRentForm(props: Props) {
           px: 2.5,
           pt: 1.5,
           pb: 3.5,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <form.Subscribe selector={(s) => s.isSubmitting}>

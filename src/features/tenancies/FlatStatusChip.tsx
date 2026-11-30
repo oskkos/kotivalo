@@ -6,21 +6,21 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { formatDayMonth } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import type { CardTenancyStatus } from './tenancies.server'
 
 export function FlatStatusChip(props: { status: CardTenancyStatus }) {
   const { status } = props
   const [bg, text] =
     status.kind === 'let'
-      ? [colors.greenTint, m.tenancy_card_let()]
+      ? [roles.tint.green, m.tenancy_card_let()]
       : status.kind === 'notice_given'
         ? [
-            colors.yellowTint,
+            roles.tint.yellow,
             m.tenancy_status_notice_given({ date: formatDayMonth(status.on) }),
           ]
         : [
-            colors.lavenderTint,
+            roles.tint.lavender,
             status.nextStart === null
               ? m.tenancy_card_vacant()
               : m.tenancy_card_starts({

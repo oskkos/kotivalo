@@ -13,7 +13,8 @@ import type { DocumentRow } from '#/features/documents/document.repository.serve
 import type { Period } from '#/features/recurring-amounts/periods'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { contractLabel, datesLabel, endingLabel, statusLabel } from './labels'
 import { depositStatus, pendingReturns } from '#/features/deposits/deposit'
 import { PendingReturnCard } from '#/features/deposits/PendingReturnCard'
@@ -81,7 +82,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -122,7 +123,7 @@ function Avatar(props: { name: string; size?: number }) {
         width: size,
         height: size,
         borderRadius: '50%',
-        bgcolor: colors.lavenderTint,
+        bgcolor: roles.tint.lavender,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -138,9 +139,9 @@ function Avatar(props: { name: string; size?: number }) {
 
 function Chip(props: { tone: 'green' | 'yellow' | 'lavender'; text: string }) {
   const bg = {
-    green: colors.greenTint,
-    yellow: colors.yellowTint,
-    lavender: colors.lavenderTint,
+    green: roles.tint.green,
+    yellow: roles.tint.yellow,
+    lavender: roles.tint.lavender,
   }[props.tone]
   return (
     <Box
@@ -172,7 +173,7 @@ function Rows(props: { rows: [string, string][] }) {
             alignItems: 'center',
             gap: 1.5,
             minHeight: 44,
-            borderTop: i === 0 ? 'none' : `1px solid ${colors.divider}`,
+            borderTop: i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
           }}
         >
           <Typography
@@ -302,7 +303,7 @@ function Vacant(props: { since: string | null; action?: ReactNode }) {
       aria-labelledby="vacant-title"
       sx={{
         ...card,
-        border: `1.5px dashed ${colors.dashed}`,
+        border: `1.5px dashed ${roles.line.dashed}`,
         alignItems: 'center',
         textAlign: 'center',
         gap: 1.25,
@@ -538,7 +539,7 @@ export function TenancyPage(props: Props) {
                     component="li"
                     sx={{
                       borderTop:
-                        i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                        i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
                     }}
                   >
                     {owner && props.otherRow

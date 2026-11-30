@@ -16,7 +16,8 @@ import {
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { feeInMonth, occupantsInMonth, type FeeOfTenancy } from './fees'
 import { rentInMonth } from './rent'
 
@@ -61,7 +62,7 @@ export function FeesCard(props: Props) {
       aria-labelledby="fees-title"
       sx={{
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         overflow: 'hidden',
       }}
@@ -106,7 +107,7 @@ export function FeesCard(props: Props) {
                 key={fee.id}
                 sx={{
                   py: 1,
-                  '& + &': { borderTop: `1px solid ${colors.divider}` },
+                  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
                 }}
               >
                 <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5 }}>
@@ -137,7 +138,7 @@ export function FeesCard(props: Props) {
                   <Box
                     sx={{
                       mt: 0.75,
-                      bgcolor: colors.yellowTint,
+                      bgcolor: roles.tint.yellow,
                       borderRadius: `${String(radii.input)}px`,
                       px: 1.5,
                       py: 0.75,
@@ -161,7 +162,7 @@ export function FeesCard(props: Props) {
       {ended.length > 0 ? (
         <Box
           sx={{
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
             bgcolor: 'background.default',
             px: 2,
             py: 1,
@@ -214,7 +215,7 @@ export function FeesCard(props: Props) {
             gap: 1.5,
             px: 2,
             py: 1.25,
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
           }}
         >
           <Typography variant="body2" sx={{ fontWeight: 800 }}>

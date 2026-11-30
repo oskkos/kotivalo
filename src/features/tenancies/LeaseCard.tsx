@@ -9,7 +9,8 @@ import type { ReactNode } from 'react'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
 import { formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 interface Props {
   leases: readonly DocumentRow[]
@@ -26,7 +27,7 @@ export function LeaseCard(props: Props) {
       aria-labelledby="lease-title"
       sx={{
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         gap: 0.75,
         px: 2,
@@ -51,7 +52,7 @@ export function LeaseCard(props: Props) {
               key={lease.id}
               component="li"
               sx={{
-                borderTop: i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                borderTop: i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
               }}
             >
               {props.link(

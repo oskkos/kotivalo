@@ -14,7 +14,8 @@ import { valueInTenancyMonth } from '#/features/tenancies/rent'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { DeletePaymentDialog } from './DeletePaymentDialog'
 import { dueText, rentMonthTitle } from './labels'
 import { RecordPaymentDialog } from './RecordPaymentDialog'
@@ -52,7 +53,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -89,7 +90,7 @@ export function PaidBar(props: { paid: number; expected: number }) {
       sx={{
         height: 8,
         borderRadius: 4,
-        bgcolor: colors.divider,
+        bgcolor: roles.line.divider,
         overflow: 'hidden',
       }}
     >
@@ -235,7 +236,7 @@ export function RentMonthPage(props: Props) {
                 listStyle: 'none',
                 m: 0,
                 p: 0,
-                borderTop: `1px solid ${colors.divider}`,
+                borderTop: `1px solid ${roles.line.divider}`,
               }}
             >
               {row.parts.map((part) => (
@@ -325,7 +326,8 @@ export function RentMonthPage(props: Props) {
                     pl: 1.75,
                     pr: owner ? 0.75 : 1.75,
                     py: 0.75,
-                    borderTop: i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                    borderTop:
+                      i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
                   }}
                 >
                   <Box
@@ -337,7 +339,7 @@ export function RentMonthPage(props: Props) {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      bgcolor: colors.greenTint,
+                      bgcolor: roles.tint.green,
                     }}
                   >
                     <Icon path={CHECK} size={18} />
@@ -355,7 +357,7 @@ export function RentMonthPage(props: Props) {
                     {payment.depositReturnId === null ? null : (
                       <Typography
                         variant="body2"
-                        sx={{ fontWeight: 900, color: 'primary.main' }}
+                        sx={{ fontWeight: 900, color: 'text.primary' }}
                       >
                         {m.rent_month_from_deposit()}
                       </Typography>
@@ -390,7 +392,7 @@ export function RentMonthPage(props: Props) {
             px: 2.5,
             pt: 1.5,
             pb: 3.5,
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
           }}
         >
           <Button

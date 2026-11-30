@@ -18,7 +18,8 @@ import {
   formatMonthName,
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { statusText } from './labels'
 import type { RentPayment } from './rent-payment.repository.server'
 import {
@@ -54,7 +55,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -267,7 +268,7 @@ export function RentPaymentsPage(props: Props) {
                 sx={{
                   gap: 1.25,
                   alignItems: 'flex-start',
-                  bgcolor: colors.yellowTint,
+                  bgcolor: roles.tint.yellow,
                   borderRadius: `${String(radii.tile)}px`,
                   px: 1.75,
                   py: 1.5,
@@ -302,7 +303,7 @@ export function RentPaymentsPage(props: Props) {
                     component="li"
                     sx={{
                       borderTop:
-                        i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                        i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
                     }}
                   >
                     <RowLink

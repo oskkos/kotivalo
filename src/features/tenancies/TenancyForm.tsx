@@ -28,7 +28,8 @@ import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import type { NoticeGiver } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { createTenancy, updateTenancy } from './functions'
 import {
   EndingHint,
@@ -405,7 +406,7 @@ export function TenancyForm(props: Props) {
           <Box
             sx={{
               bgcolor: 'background.paper',
-              border: `1.5px dashed ${colors.dashed}`,
+              border: `1.5px dashed ${roles.line.dashed}`,
               borderRadius: `${String(radii.card)}px`,
               px: 2,
               py: 1.5,
@@ -782,7 +783,7 @@ export function TenancyForm(props: Props) {
           px: 2.5,
           pt: 1.5,
           pb: 3.5,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <form.Subscribe selector={(s) => s.isSubmitting}>

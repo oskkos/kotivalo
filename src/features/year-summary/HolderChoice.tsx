@@ -12,7 +12,8 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { personParam } from './holder'
 import type { YearSummaryView } from './view'
 
@@ -67,7 +68,7 @@ export function HolderChoice(props: Props) {
           width: '100%',
           minHeight: 48,
           bgcolor: 'background.paper',
-          border: `1px solid ${colors.cardBorder}`,
+          border: `1px solid ${roles.line.card}`,
           borderRadius: `${String(radii.tile)}px`,
           px: 2,
           py: 1,

@@ -11,7 +11,8 @@ import { periodOn, type Period } from '#/features/recurring-amounts/periods'
 import { UndoButton } from '#/features/recurring-amounts/UndoDialog'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import type { Tenancy } from './tenancy.repository.server'
 
 interface Props {
@@ -40,7 +41,7 @@ export function RentCard(props: Props) {
       aria-labelledby="rent-title"
       sx={{
         bgcolor: 'background.paper',
-        border: `1px solid ${colors.cardBorder}`,
+        border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         overflow: 'hidden',
       }}
@@ -76,7 +77,7 @@ export function RentCard(props: Props) {
           sx={{
             mx: 2,
             mb: 1.25,
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
             borderRadius: `${String(radii.input)}px`,
             px: 1.5,
             py: 1,
@@ -95,7 +96,7 @@ export function RentCard(props: Props) {
       {rents.length > 0 ? (
         <Box
           sx={{
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
             bgcolor: 'background.default',
             px: 2,
             pb: props.onUndo && rents.length > 1 ? 0.5 : 0,
@@ -115,7 +116,7 @@ export function RentCard(props: Props) {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   minHeight: 44,
-                  '& + &': { borderTop: `1px solid ${colors.divider}` },
+                  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
                 }}
               >
                 <Typography component="span" sx={{ fontWeight: 800 }}>

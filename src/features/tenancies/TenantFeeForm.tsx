@@ -36,7 +36,8 @@ import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { CHARGE_BASES, CHARGE_KINDS } from '#/server/db/schema'
 import type { ChargeKind } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { addTenantFee, setTenantFee } from './functions'
 import { feeInMonth, occupantsInMonth, type FeeOfTenancy } from './fees'
 import { rentInMonth } from './rent'
@@ -383,7 +384,7 @@ export function TenantFeeForm(props: Props) {
           <Box
             role="status"
             sx={{
-              bgcolor: colors.yellowTint,
+              bgcolor: roles.tint.yellow,
               borderRadius: `${String(radii.input)}px`,
               px: 1.75,
               py: 1.5,
@@ -400,7 +401,7 @@ export function TenantFeeForm(props: Props) {
           <Box
             role="status"
             sx={{
-              bgcolor: colors.yellowTint,
+              bgcolor: roles.tint.yellow,
               borderRadius: `${String(radii.input)}px`,
               px: 1.75,
               py: 1.5,
@@ -430,7 +431,7 @@ export function TenantFeeForm(props: Props) {
               listStyle: 'none',
               m: 0,
               p: 0,
-              borderTop: `1px solid ${colors.cardBorder}`,
+              borderTop: `1px solid ${roles.line.card}`,
             }}
           >
             {history.map((period) => (
@@ -442,7 +443,7 @@ export function TenantFeeForm(props: Props) {
                   justifyContent: 'space-between',
                   minHeight: 44,
                   alignItems: 'center',
-                  '& + &': { borderTop: `1px solid ${colors.divider}` },
+                  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
                 }}
               >
                 <Typography component="span" sx={{ fontWeight: 800 }}>
@@ -463,7 +464,7 @@ export function TenantFeeForm(props: Props) {
           px: 2.5,
           pt: 1.5,
           pb: 3.5,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <form.Subscribe selector={(s) => s.isSubmitting}>
