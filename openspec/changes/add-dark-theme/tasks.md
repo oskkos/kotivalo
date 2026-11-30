@@ -53,17 +53,17 @@
 
 ## 8. Turning the dark scheme on
 
-- [ ] 8.1 `__root.tsx`:
+- [x] 8.1 `__root.tsx`:
   - the scheme from the cookie through a `createIsomorphicFn`
   - `data-color-scheme` on `<html>` for `light` / `dark`
   - `InitColorSchemeScript` (`defaultMode="system"`) for `system`
   - `defaultMode` from the cookie
   - `theme-color` per design.md (two metas for `system`, one otherwise)
-- [ ] 8.2 `offline-page.server.ts`:
+- [x] 8.2 `offline-page.server.ts`:
   - dark CSS under `[data-color-scheme='dark']` and `@media (prefers-color-scheme: dark)`
   - the inline script reads `kotivalo_color_scheme`
   - its unit test checks both blocks
-- [ ] 8.3 `e2e/appearance.spec.ts`:
+- [x] 8.3 `e2e/appearance.spec.ts`:
   - describe "Following the device's dark mode": all three scenarios
   - describe "No flash of the wrong colour scheme": both scenarios (JavaScript off with the cookie `dark`, and `/assets/*.js` blocked)
   - describe "The offline page and the browser bar follow the scheme": all four scenarios

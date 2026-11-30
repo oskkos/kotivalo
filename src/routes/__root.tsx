@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import CssBaseline from '@mui/material/CssBaseline'
+import InitColorSchemeScript from '@mui/material/InitColorSchemeScript'
 import { ThemeProvider } from '@mui/material/styles'
 import nunitoCss from '@fontsource-variable/nunito/wght.css?url'
 import { m } from '#/paraglide/messages.js'
@@ -9,7 +10,8 @@ import { ErrorView } from '#/components/ErrorView'
 import { NotFoundView } from '#/components/NotFoundView'
 import { installClientLogging } from '#/lib/client-log'
 import { registerServiceWorker } from '#/lib/service-worker'
-import { THEME_COLOR } from '#/theme/theme-color'
+import { renderedColorScheme } from '#/lib/rendered-color-scheme'
+import { themeColorMeta } from '#/theme/theme-color'
 import { themeFor } from '#/theme/theme'
 
 export const Route = createRootRoute({
@@ -20,7 +22,6 @@ export const Route = createRootRoute({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
-      { name: 'theme-color', content: THEME_COLOR.light },
       // The name under the icon on an iPhone's home screen.
       { name: 'apple-mobile-web-app-title', content: 'Kotivalo' },
       { title: 'Kotivalo' },
@@ -49,23 +50,40 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const locale = getLocale()
+  const scheme = renderedColorScheme()
   useEffect(() => {
     installClientLogging()
     registerServiceWorker()
   }, [])
   return (
-    <html lang={locale}>
+    // A chosen scheme is rendered by the server; for `system` the script
+    // below sets the attribute before the body paints, which React can't know.
+    <html
+      lang={locale}
+      data-color-scheme={scheme === 'system' ? undefined : scheme}
+      suppressHydrationWarning
+    >
       <head>
+        {/* Not in head(): the router keeps one meta tag for each name, and
+            the device's two colours differ only by their media query. */}
+        {themeColorMeta(scheme).map((meta) => (
+          <meta key={meta.media ?? 'chosen'} {...meta} />
+        ))}
         <HeadContent />
       </head>
       <body>
+        {scheme === 'system' ? (
+          <InitColorSchemeScript
+            attribute="data-color-scheme"
+            defaultMode="system"
+          />
+        ) : null}
         {/* The cookie is the only per-device record of the appearance, so MUI
-            keeps nothing in localStorage. Light until the dark scheme is turned
-            on (spec: "Following the device's dark mode"). */}
+            keeps nothing in localStorage. */}
         <ThemeProvider
           theme={themeFor(locale)}
           storageManager={null}
-          defaultMode="light"
+          defaultMode={scheme}
         >
           <CssBaseline />
           {children}

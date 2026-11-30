@@ -11,7 +11,9 @@ import {
   type Locale,
 } from '#/paraglide/runtime.js'
 import { escapeHtml } from '#/server/email/layout'
-import { colors, fontFamily, radii } from '#/theme/tokens'
+import { COLOR_SCHEME_COOKIE } from '#/lib/color-scheme'
+import { THEME_COLOR } from '#/theme/theme-color'
+import { colors, darkColors, fontFamily, radii } from '#/theme/tokens'
 
 export const OFFLINE_PATH = '/offline'
 
@@ -38,6 +40,19 @@ const script = `(() => {
     [cookie, ...preferred].find((tag) => locales.includes(tag)) ??
     ${JSON.stringify(baseLocale)}
   document.documentElement.lang = locale
+  // The appearance chosen on the account page; otherwise the device decides
+  // in the stylesheet.
+  const scheme = document.cookie
+    .split('; ')
+    .find((entry) => entry.startsWith(${JSON.stringify(`${COLOR_SCHEME_COOKIE}=`)}))
+    ?.split('=')[1]
+  if (scheme === 'light' || scheme === 'dark') {
+    document.documentElement.setAttribute('data-color-scheme', scheme)
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.media = ''
+      meta.content = scheme === 'dark' ? ${JSON.stringify(THEME_COLOR.dark)} : ${JSON.stringify(THEME_COLOR.light)}
+    }
+  }
   for (const section of document.querySelectorAll('[data-locale]')) {
     section.hidden = section.dataset.locale !== locale
   }
@@ -46,12 +61,21 @@ const script = `(() => {
   }
 })()`
 
+// The colours are variables: light by default, dark when the account chose it
+// (data-color-scheme on <html>, set by the script) or, with no choice, when
+// the device asks for it.
+const lightVars = `--bg:${colors.cream};--fg:${colors.plum};--muted:${colors.plumMuted};--button:${colors.plum};--on-button:${colors.cream}`
+const darkVars = `--bg:${darkColors.background};--fg:${darkColors.text};--muted:${darkColors.textMuted};--button:${darkColors.primary};--on-button:${darkColors.onPrimary}`
 const style = `
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:${colors.cream};color:${colors.plum};font-family:${fontFamily};font-weight:700}
+:root{${lightVars}}
+:root[data-color-scheme='dark']{${darkVars}}
+@media (prefers-color-scheme: dark){:root:not([data-color-scheme]){${darkVars}}}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font-family:${fontFamily};font-weight:700}
 main{max-width:340px;padding:24px;text-align:center}
 h1{margin:16px 0 8px;font-size:26px;font-weight:900}
-p{margin:0 0 24px;font-size:16px;line-height:1.5;color:${colors.plumMuted}}
-button{min-height:48px;padding:0 28px;border:0;border-radius:${String(radii.pill)}px;background:${colors.plum};color:${colors.cream};font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+p{margin:0 0 24px;font-size:16px;line-height:1.5;color:var(--muted)}
+button{min-height:48px;padding:0 28px;border:0;border-radius:${String(radii.pill)}px;background:var(--button);color:var(--on-button);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.roof{stroke:var(--fg)}
 [hidden]{display:none}`
 
 export function offlinePage(): string {
@@ -59,13 +83,14 @@ export function offlinePage(): string {
     `<!doctype html><html lang="${baseLocale}"><head>` +
     `<meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` +
-    `<meta name="theme-color" content="${colors.cream}">` +
+    `<meta name="theme-color" content="${THEME_COLOR.light}" media="(prefers-color-scheme: light)">` +
+    `<meta name="theme-color" content="${THEME_COLOR.dark}" media="(prefers-color-scheme: dark)">` +
     `<title>Kotivalo</title>` +
     `<style>${style}</style>` +
     `</head><body><main>` +
     `<svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">` +
     `<circle cx="32" cy="38" r="20" fill="${colors.yellow}"/>` +
-    `<path d="M11 31 L32 12 L53 31" fill="none" stroke="${colors.plum}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path class="roof" d="M11 31 L32 12 L53 31" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` +
     `</svg>` +
     locales.map(section).join('') +
     `</main><script>${script}</script></body></html>`

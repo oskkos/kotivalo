@@ -20,6 +20,26 @@ describe('offlinePage', () => {
     expect(html).toContain('"kotivalo_locale="')
   })
 
+  test('is light by default and has a dark block for the device and the account', () => {
+    expect(html).toContain(':root{--bg:#FFF7EA;--fg:#2B1B3D')
+    expect(html).toContain(
+      ":root[data-color-scheme='dark']{--bg:#1A1024;--fg:#FFF7EA",
+    )
+    expect(html).toContain(
+      '@media (prefers-color-scheme: dark){:root:not([data-color-scheme]){--bg:#1A1024',
+    )
+  })
+
+  test('picks the appearance from its cookie and gives theme-color for both schemes', () => {
+    expect(html).toContain('"kotivalo_color_scheme="')
+    expect(html).toContain(
+      '<meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">',
+    )
+    expect(html).toContain(
+      '<meta name="theme-color" content="#1A1024" media="(prefers-color-scheme: dark)">',
+    )
+  })
+
   test('loads nothing from elsewhere', () => {
     expect(html).not.toMatch(/<(link|img)\b|\bsrc=/)
   })

@@ -16,6 +16,17 @@ export function isColorScheme(value: unknown): value is ColorScheme {
   return COLOR_SCHEMES.some((scheme) => scheme === value)
 }
 
+/** The appearance in a `Cookie` header or `document.cookie` string. */
+export function colorSchemeFromCookies(cookies: string): ColorScheme {
+  for (const part of cookies.split(';')) {
+    const [key, ...rest] = part.trim().split('=')
+    if (key === COLOR_SCHEME_COOKIE) {
+      return toColorScheme(rest.join('='))
+    }
+  }
+  return DEFAULT_COLOR_SCHEME
+}
+
 /** Anything that isn't one of the three appearances reads as `system`. */
 export function toColorScheme(value: unknown): ColorScheme {
   return isColorScheme(value) ? value : DEFAULT_COLOR_SCHEME
