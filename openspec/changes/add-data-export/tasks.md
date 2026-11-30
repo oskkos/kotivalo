@@ -25,11 +25,11 @@
 
 ## 4. The server function
 
-- [ ] 4.1 `features/data-export/export.server.ts`: `loadExportData(deps)` with the repositories as dependencies.
+- [x] 4.1 `features/data-export/export.server.ts`: `loadExportData(deps)` with the repositories as dependencies.
   - The flats come from `listForUser`, `listArchivedForUser` and `listFormerlyOwnedForUser`, then the year summary's reads and group 1's reads for the accessible flats, and `ownership.rowsFor` for the former ones, keeping only the user's own periods.
   - It uses a fixed number of queries, whatever the number of flats.
-- [ ] 4.2 `features/data-export/functions.ts`: `getExportData` (GET), which checks the session and returns `loadExportData` for the signed-in user.
-- [ ] 4.3 `export.server.test.ts` (Workers), describe "What the data export contains", one test per scenario:
+- [x] 4.2 `features/data-export/functions.ts`: `getExportData` (GET), which checks the session and returns `loadExportData` for the signed-in user.
+- [x] 4.3 `export.server.test.ts` (Workers), describe "What the data export contains", one test per scenario:
   - the archived flat
   - another user's flat
   - co-owners by name, and no email address anywhere in the JSON
@@ -37,7 +37,7 @@
   - all years
   - a user without flats
   - the session check
-- [ ] 4.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export`.
+- [x] 4.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export`.
 
 ## 5. The download on the account page
 
