@@ -52,9 +52,9 @@
 
 ## 6. Checks before the review
 
-- [ ] 6.1 Full suites once: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` (both projects), `pnpm check:traceability` and `pnpm guide:check`, all passing
-- [ ] 6.2 Check by hand in both colour schemes at 900 px and 1000 px that the details page panel wraps below the page and nothing scrolls sideways; fix if it does
-- [ ] 6.3 Review with the `pr-review` skill, then fix and re-review as it runs
+- [x] 6.1 Full suites once: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` (both projects), `pnpm check:traceability` and `pnpm guide:check`, all passing
+- [x] 6.2 Check by hand in both colour schemes at 900 px and 1000 px that the details page panel wraps below the page and nothing scrolls sideways; fix if it does
+- [x] 6.3 Review with the `pr-review` skill, then fix and re-review as it runs
 
 ## Workflow follow-up
 

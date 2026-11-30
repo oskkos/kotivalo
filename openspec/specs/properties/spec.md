@@ -2,7 +2,9 @@
 
 ## Purpose
 The user's flats: adding, editing and listing them, the first-run empty state, per-flat access (a user sees and changes only flats they have access to) and the limit of 100 flats per user. Ownership (openspec: ownership) records the first owner, and the cards show the current owners. The flat details page is each flat's main page: the flats list card opens it, and it shows the rent status, tenancy, rent and charges and latest entries, opening each of their pages.
+
 ## Requirements
+
 ### Requirement: Adding a flat
 A signed-in user SHALL be able to add a flat with its street address, postcode, city, room count, floor area and the date they have owned it since ("Owned since", default today), and optionally its housing company details ("Housing company details of a flat"). The room count SHALL be one of 1, 2, 3 or 4 and more ("Yksiö", "Kaksio", "Kolmio", "4h+"). The floor area SHALL be between 1 and 10 000 m² with at most one decimal, written with a comma or a point. The postcode SHALL be five digits. Every field except the housing company details SHALL be required. The user who adds a flat SHALL get access to it as an owner and own 100 % of it from the "Owned since" date (see "The first ownership period"). After saving, the user SHALL land on the flats list, which shows the new flat. Invalid details SHALL show an error under the field and SHALL NOT be saved.
 
@@ -351,3 +353,21 @@ A flat SHALL have three optional details for the tax return's form 7H: the housi
 - **WHEN** user B has accepted A's invitation to `Kuusikuja 3 B 12` and sets its housing company to `As Oy Kuusikuja 3`
 - **THEN** the change is saved, and A sees `As Oy Kuusikuja 3` on the flat's details page
 
+### Requirement: The flat's actions beside its details on wide screens
+In a window 900 px or wider, the flat details page SHALL show the items of its menu ("The flat details page") in a panel beside the page instead of behind the menu button, which SHALL NOT be shown. The panel SHALL have two groups: *Asunnon sivut* with Charges, Rent payments, Entries, Documents and Ownership and sharing, and *Toiminnot* with Edit flat, End tenancy and Add tenant, and below them, apart from the others, *Arkistoi asunto* or *Palauta listalle* and *Poista asunto*. The panel SHALL follow the menu's rules on who sees which item, and each item SHALL do what it does in the menu. In a narrower window the menu SHALL stay as it is. When the window is narrower than the page column and the panel side by side, the panel SHALL move below the page.
+
+#### Scenario: An owner sees the actions beside the page
+- **WHEN** Annika, an owner of `Kuusikuja 3 B 12` with `Aino Koski`'s tenancy running from `2025-03-01` without an ending, opens its details page in a window of 1280 × 800 px
+- **THEN** the panel shows *Asunnon sivut* with Charges, Rent payments, Entries, Documents and Ownership and sharing, and *Toiminnot* with Edit flat, End tenancy, Add tenant, *Arkistoi asunto* and *Poista asunto*, and the page has no menu button
+
+#### Scenario: A member's panel
+- **WHEN** Jussi, a member of `Kuusikuja 3 B 12`, opens its details page in a window of 1280 × 800 px
+- **THEN** the panel shows Edit flat and *Arkistoi asunto*, and no End tenancy, Add tenant or *Poista asunto*
+
+#### Scenario: Archiving from the panel
+- **WHEN** Annika selects *Arkistoi asunto* in the panel and confirms
+- **THEN** she lands on `/` with a notice naming `Kuusikuja 3 B 12`, as when archiving from the menu
+
+#### Scenario: A tablet window keeps the menu
+- **WHEN** Annika opens the details page of `Kuusikuja 3 B 12` in a window of 820 × 1180 px
+- **THEN** the page shows the menu button and no actions panel

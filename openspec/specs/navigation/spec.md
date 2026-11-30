@@ -2,9 +2,11 @@
 
 ## Purpose
 The bottom navigation bar on the main pages: Flats, New entry, Taxes and Account; Statistics joins it when its page exists.
+
 ## Requirements
+
 ### Requirement: The bottom navigation bar
-The flats list `/`, the year summary page `/year-summary` and the account page `/account` SHALL show a bottom navigation bar with four items: Flats (`/`), New entry (an icon button labelled for screen readers, opening `/transactions/new`), Taxes (`/year-summary`) and Account (`/account`). The item of the current page SHALL be marked as current (`aria-current="page"`). Other pages (forms, a flat's subpages, a flat's form 7H page, sign-in and the welcome page) SHALL NOT show the bar; they keep their close or back button. Statistics SHALL be added to the bar only when its page exists.
+In a window narrower than 900 px, the flats list `/`, the year summary page `/year-summary` and the account page `/account` SHALL show a bottom navigation bar with four items: Flats (`/`), New entry (an icon button labelled for screen readers, opening `/transactions/new`), Taxes (`/year-summary`) and Account (`/account`). The item of the current page SHALL be marked as current (`aria-current="page"`). Other pages (forms, a flat's subpages, a flat's form 7H page, sign-in and the welcome page) SHALL NOT show the bar; they keep their close or back button. From 600 px the bar's items SHALL be centred within the form column width ("The content column on wide screens"). In a window 900 px or wider the bar SHALL NOT be shown; the side navigation takes its place ("The side navigation on wide screens"). Statistics SHALL be added to the bar only when its page exists.
 
 #### Scenario: Moving between the flats list and the account page
 - **WHEN** a signed-in user on `/` selects Account in the bottom bar, and then Flats
@@ -22,3 +24,33 @@ The flats list `/`, the year summary page `/year-summary` and the account page `
 - **WHEN** a signed-in user opens the new flat form `/properties/new`
 - **THEN** the page has no bottom navigation bar
 
+#### Scenario: A laptop window has no bottom bar
+- **WHEN** a signed-in user opens `/` in a window of 1280 × 800 px
+- **THEN** the page has no bottom navigation bar, and the side navigation is shown
+
+### Requirement: The side navigation on wide screens
+In a window 900 px or wider, every signed-in page except the welcome page SHALL show a navigation column at the left edge, from top to bottom: the logo (opening `/`), New entry (an icon button labelled for screen readers, opening `/transactions/new`), Flats (`/`), Taxes (`/year-summary`) and Account (`/account`). It SHALL be shown on forms and a flat's subpages too, which keep their close or back button. The current section SHALL be marked as current (`aria-current="page"`): New entry on `/transactions/new`, Taxes on `/year-summary` and a flat's form 7H page, Account on `/account`, and Flats on every other page. Statistics SHALL be added between Taxes and Account only when its page exists.
+
+#### Scenario: The side navigation on the flats list
+- **WHEN** a signed-in user opens `/` in a window of 1280 × 800 px and selects Account in the side navigation
+- **THEN** `/account` opens with Account marked as current in the side navigation
+
+#### Scenario: The side navigation on a form
+- **WHEN** a signed-in user opens the new flat form `/properties/new` in a window of 1280 × 800 px
+- **THEN** the side navigation is shown with Flats marked as current, and the form keeps its close button
+
+#### Scenario: The side navigation opens a new entry
+- **WHEN** a signed-in user on the details page of `Kuusikuja 3 B 12` selects New entry in the side navigation in a window of 1280 × 800 px
+- **THEN** `/transactions/new` opens with New entry marked as current
+
+#### Scenario: A flat's form 7H page is under Taxes
+- **WHEN** a signed-in user with a share in `Kuusikuja 3 B 12` opens its form 7H page `/year-summary/<id>` in a window of 1280 × 800 px
+- **THEN** the side navigation is shown with Taxes marked as current, and the page keeps its back button
+
+#### Scenario: A tablet window has no side navigation
+- **WHEN** a signed-in user opens `/` in a window of 820 × 1180 px
+- **THEN** the page shows the bottom navigation bar and no side navigation
+
+#### Scenario: The welcome page has no side navigation
+- **WHEN** a newly signed-in user without a display name lands on the welcome page in a window of 1280 × 800 px
+- **THEN** the page has no side navigation
