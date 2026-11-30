@@ -39,7 +39,27 @@ export interface LineColors {
   switchTrack: string
 }
 
+/** The widths of the page column and of the side navigation, in px. */
+export interface LayoutSizes {
+  column: {
+    /** Forms, dialogs, the account page, sign-in and the welcome page. */
+    form: number
+    /** A flat's pages, the year summary and a flat's form 7H page. */
+    page: number
+    /** The flats list, and the details page with its actions panel. */
+    list: number
+  }
+  /** The side navigation rail on wide screens. */
+  sideNav: number
+}
+
 declare module '@mui/material/styles' {
+  interface Theme {
+    layout: LayoutSizes
+  }
+  interface ThemeOptions {
+    layout?: LayoutSizes
+  }
   interface Palette {
     accent: Palette['primary']
     hero: HeroColors
@@ -197,7 +217,16 @@ const darkPalette = {
   },
 } satisfies ThemeOptions['palette']
 
+const layout: LayoutSizes = {
+  column: { form: 560, page: 720, list: 1040 },
+  sideNav: 104,
+}
+
 const options: ThemeOptions = {
+  // MUI's defaults, stated where the widths are: `sm` is where the content
+  // column starts, `md` where the side navigation replaces the bottom bar.
+  breakpoints: { values: { xs: 0, sm: 600, md: 900, lg: 1200, xl: 1536 } },
+  layout,
   // One server-rendered page serves both schemes: the colours are CSS
   // variables, and the attribute on <html> picks the set.
   cssVariables: { colorSchemeSelector: 'data-color-scheme' },
@@ -467,6 +496,11 @@ const options: ThemeOptions = {
           gap: 12,
         },
       },
+    },
+
+    // Dialogs are at most as wide as a form column.
+    MuiDialog: {
+      styleOverrides: { paper: { maxWidth: layout.column.form } },
     },
 
     // Bottom sheets.
