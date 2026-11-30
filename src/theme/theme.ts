@@ -502,7 +502,11 @@ const options: ThemeOptions = {
 
     // Dialogs are at most as wide as a form column.
     MuiDialog: {
-      styleOverrides: { paper: { maxWidth: layout.column.form } },
+      styleOverrides: {
+        // A full-screen dialog (the image viewer) keeps the whole window.
+        paper: ({ ownerState }) =>
+          ownerState.fullScreen ? {} : { maxWidth: layout.column.form },
+      },
     },
 
     // Bottom sheets.
