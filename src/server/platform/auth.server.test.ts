@@ -36,8 +36,10 @@ describe('Better Auth on D1', () => {
         email: 'uusi@example.com',
         name: '',
         locale: 'sv',
+        colorScheme: 'system',
       },
     })
+    expect(row?.colorScheme).toBe('system')
   })
 
   test('an existing account keeps its language', async () => {

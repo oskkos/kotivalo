@@ -34,6 +34,8 @@ export const user = sqliteTable('user', {
   image: text('image'),
   /** The user's language: 'fi', 'sv' or 'en'. */
   locale: text('locale').notNull(),
+  /** The user's appearance: 'system', 'light' or 'dark'. */
+  colorScheme: text('color_scheme').notNull().default('system'),
   createdAt: instant('created_at').notNull(),
   updatedAt: instant('updated_at').notNull(),
 })
