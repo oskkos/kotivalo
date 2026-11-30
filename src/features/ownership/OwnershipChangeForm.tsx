@@ -20,7 +20,8 @@ import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { OWNERSHIP_REASONS, type OwnershipReason } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { changeOwnership } from './functions'
 import { displayName, reasonLabel, splitText } from './labels'
 import { equalSplit, parsePercent, WHOLE, type Share } from './periods'
@@ -162,7 +163,7 @@ export function OwnershipChangeForm({
         gap: 1.5,
         p: 2,
         bgcolor: 'background.paper',
-        border: `2px solid ${colors.plum}`,
+        border: `2px solid ${roles.text.primary}`,
         borderRadius: `${String(radii.card)}px`,
       }}
     >
@@ -262,7 +263,7 @@ export function OwnershipChangeForm({
         <Typography
           variant="body2"
           role="status"
-          sx={{ color: colors.error, fontWeight: 800 }}
+          sx={{ color: roles.error.main, fontWeight: 800 }}
         >
           {totalReason === 'ownership_no_owner'
             ? m.reason_ownership_no_owner()
@@ -351,7 +352,7 @@ export function OwnershipChangeForm({
             gap: 0.25,
             px: 1.75,
             py: 1.25,
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
             borderRadius: `${String(radii.input)}px`,
           }}
         >

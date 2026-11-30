@@ -13,7 +13,7 @@ import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { chosenLocale } from '#/lib/chosen-locale'
 import { requestSignInCode } from './functions'
 import { emailSchema, requestCodeInput } from './schemas'
@@ -60,7 +60,7 @@ export function EmailStep({ defaultEmail, onSent }: Props) {
           pointerEvents: 'none',
         }}
       >
-        <LogoMark size={320} roof={colors.lavender} />
+        <LogoMark size={320} roof={roles.secondary.main} />
       </Box>
       <Stack
         component="header"

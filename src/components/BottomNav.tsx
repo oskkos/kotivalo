@@ -7,7 +7,7 @@ import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'
 import { Link } from '@tanstack/react-router'
 import { m } from '#/paraglide/messages.js'
-import { colors } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 export type NavPage = 'flats' | 'year-summary' | 'account'
 
@@ -46,7 +46,7 @@ function Tab(props: {
         gap: 0.25,
         minHeight: 52,
         borderRadius: '14px',
-        color: props.current ? colors.plum : colors.plumSubtle,
+        color: props.current ? roles.text.primary : roles.text.subtle,
         fontFamily: 'inherit',
       }}
     >
@@ -74,7 +74,7 @@ export function BottomNav({ current }: { current: NavPage }) {
         gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
         alignItems: 'center',
         bgcolor: 'background.paper',
-        borderTop: `1px solid ${colors.cardBorder}`,
+        borderTop: `1px solid ${roles.line.card}`,
         px: 3,
         pt: 1,
         pb: 3.25,
@@ -100,8 +100,8 @@ export function BottomNav({ current }: { current: NavPage }) {
           width: 56,
           height: 56,
           borderRadius: '28px',
-          bgcolor: colors.yellow,
-          color: colors.plum,
+          bgcolor: roles.accent.main,
+          color: roles.accent.contrastText,
           boxShadow: '0 4px 12px rgba(43,27,61,0.18)',
         }}
       >

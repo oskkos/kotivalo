@@ -12,7 +12,8 @@ import { useState, type ReactNode } from 'react'
 import { Logo, LogoMark } from '#/components/Logo'
 import { formatArea, formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import type { ArchivedProperty, Property } from './property'
 import { ownershipLine, type CardOwner } from './ownership-line'
 import { roomCountLabel } from './room-count'
@@ -82,7 +83,7 @@ export function PropertyCard({
           gap: 1.75,
           p: 1.75,
           bgcolor: 'background.paper',
-          border: `1px solid ${colors.cardBorder}`,
+          border: `1px solid ${roles.line.card}`,
           borderRadius: `${String(radii.card)}px`,
         }}
       >
@@ -95,7 +96,7 @@ export function PropertyCard({
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: '18px',
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
           }}
         >
           <LogoMark size={34} />
@@ -212,11 +213,11 @@ function EmptyState() {
         px: 3,
         py: 4,
         textAlign: 'center',
-        border: `1.5px dashed ${colors.dashed}`,
+        border: `1.5px dashed ${roles.line.dashed}`,
         borderRadius: `${String(radii.card)}px`,
       }}
     >
-      <LogoMark size={72} roof={colors.plum} />
+      <LogoMark size={72} />
       <Typography variant="h3" component="h2" sx={{ mt: 1 }}>
         {m.properties_empty_title()}
       </Typography>
@@ -257,7 +258,7 @@ function Header(): ReactNode {
           to="/properties/new"
           aria-label={m.property_add()}
           sx={{
-            border: `1.5px solid ${colors.inputBorder}`,
+            border: `1.5px solid ${roles.line.input}`,
             bgcolor: 'background.paper',
           }}
         >

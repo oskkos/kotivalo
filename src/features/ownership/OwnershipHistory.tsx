@@ -19,7 +19,8 @@ import { formatDate, formatShare } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, Reason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { correctFirstOwnershipDate, undoOwnershipChange } from './functions'
 import { displayName, reasonLabel, splitText } from './labels'
 import type { Period } from './periods'
@@ -27,7 +28,7 @@ import { typedDate } from './schemas'
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
   listStyle: 'none',
   m: 0,
@@ -38,7 +39,7 @@ const row = {
   display: 'flex',
   alignItems: 'center',
   gap: 1.5,
-  '& + &': { borderTop: `1px solid ${colors.divider}` },
+  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
 } as const
 
 function Initial({ name, you }: { name: string; you: boolean }) {
@@ -54,7 +55,8 @@ function Initial({ name, you }: { name: string; you: boolean }) {
         alignItems: 'center',
         justifyContent: 'center',
         fontWeight: 900,
-        bgcolor: you ? colors.yellow : colors.lavenderTint,
+        bgcolor: you ? roles.accent.main : roles.tint.lavender,
+        color: you ? roles.accent.contrastText : 'text.primary',
       }}
     >
       {name.slice(0, 1).toUpperCase()}
@@ -183,8 +185,9 @@ export function OwnershipHistory({
                   mt: 0.75,
                   flexShrink: 0,
                   borderRadius: '50%',
-                  border: `2px solid ${colors.plum}`,
-                  bgcolor: i === 0 ? colors.plum : colors.white,
+                  border: `2px solid ${roles.text.primary}`,
+                  bgcolor:
+                    i === 0 ? roles.text.primary : roles.background.paper,
                 }}
               />
               <Stack sx={{ flex: 1, minWidth: 0 }}>
