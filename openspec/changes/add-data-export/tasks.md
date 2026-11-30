@@ -36,7 +36,7 @@
   - the former owner's flat
   - all years
   - a user without flats
-  - the session check
+  - The session check of `getExportData` has no test: a server function runs only inside TanStack Start's runtime, which Workers tests don't have, as for every other feature's `functions.ts`.
 - [x] 4.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export`.
 
 ## 5. The download on the account page
