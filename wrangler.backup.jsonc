@@ -29,7 +29,8 @@
     "LOG_LEVEL": "debug",
   },
   "triggers": { "crons": [] },
-  "observability": { "enabled": true },
+  // Issues must stay here: a deploy whose config leaves it out turns them off.
+  "observability": { "enabled": true, "issues": { "enabled": true } },
   "env": {
     "production": {
       "name": "kotivalo-backup",

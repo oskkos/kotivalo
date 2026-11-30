@@ -2,18 +2,22 @@ import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { describe, expect, test } from 'vitest'
 
-interface WranglerConfig {
-  env: { production: { vars: Record<string, string> } }
+interface Observability {
+  issues?: { enabled?: boolean }
 }
 
-/** wrangler.jsonc, read with TypeScript's JSON-with-comments parser. */
-function wranglerConfig(): WranglerConfig {
-  const text = readFileSync(
-    new URL('../wrangler.jsonc', import.meta.url),
-    'utf8',
-  )
+interface WranglerConfig {
+  observability?: Observability
+  env: {
+    production: { vars: Record<string, string>; observability?: Observability }
+  }
+}
+
+/** A Wrangler config, read with TypeScript's JSON-with-comments parser. */
+function wranglerConfig(file = 'wrangler.jsonc'): WranglerConfig {
+  const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
   const parsed: { config?: unknown; error?: ts.Diagnostic } =
-    ts.parseConfigFileTextToJson('wrangler.jsonc', text)
+    ts.parseConfigFileTextToJson(file, text)
   if (parsed.error) {
     throw new Error(
       ts.flattenDiagnosticMessageText(parsed.error.messageText, '\n'),
@@ -27,4 +31,18 @@ describe('Test inbox for end-to-end tests', () => {
   test('Production does not capture emails', () => {
     expect(wranglerConfig().env.production.vars.EMAIL_TRANSPORT).toBe('resend')
   })
+})
+
+describe('Workers Issues', () => {
+  // A deploy whose config leaves Issues out turns them off, also when they
+  // were turned on in the dashboard.
+  test.each(['wrangler.jsonc', 'wrangler.backup.jsonc'])(
+    '%s keeps Issues on in production',
+    (file) => {
+      const config = wranglerConfig(file)
+      const observability =
+        config.env.production.observability ?? config.observability
+      expect(observability?.issues?.enabled).toBe(true)
+    },
+  )
 })
