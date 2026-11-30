@@ -1,15 +1,17 @@
 /*
- * Starlight's colours from Kotivalo's tokens (src/theme/tokens.ts); the test
- * lib/theme.test.ts checks every colour here against the tokens.
+ * Starlight's colours from Kotivalo's tokens (src/theme/tokens.ts): the light
+ * theme from `colors`, the dark theme from `darkColors`. The test
+ * lib/theme.test.ts checks every colour here against the token its comment
+ * names, and the contrast of the text and accent colours in each theme.
  */
 :root {
   --sl-font: 'Nunito Variable', 'Segoe UI', system-ui, sans-serif;
-  --sl-color-accent-low: #cdbedd; /* lavender */
-  --sl-color-accent: #5a4a6b; /* plumMuted */
-  --sl-color-accent-high: #2b1b3d; /* plum */
 }
 
 :root[data-theme='light'] {
+  --sl-color-accent-low: #cdbedd; /* lavender */
+  --sl-color-accent: #5a4a6b; /* plumMuted */
+  --sl-color-accent-high: #2b1b3d; /* plum */
   --sl-color-white: #2b1b3d; /* plum: text */
   --sl-color-gray-1: #2b1b3d; /* plum */
   --sl-color-gray-2: #5a4a6b; /* plumMuted */
@@ -20,4 +22,21 @@
   --sl-color-gray-7: #fff0cc; /* yellowTint */
   --sl-color-black: #fff7ea; /* cream: background */
   --sl-color-text-accent: #2b1b3d; /* plum */
+}
+
+/* Links and the current page in the sidebar are accent-high and text-accent
+   on the page; the current page's text is accent-low. */
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #3d2a55; /* darkColors.hero */
+  --sl-color-accent: #cdbedd; /* darkColors.primary */
+  --sl-color-accent-high: #e9ddf2; /* darkColors.onHeroMuted */
+  --sl-color-white: #fff7ea; /* darkColors.text */
+  --sl-color-gray-1: #fff7ea; /* darkColors.text */
+  --sl-color-gray-2: #d4c6e2; /* darkColors.textMuted */
+  --sl-color-gray-3: #b7a7c9; /* darkColors.textSubtle */
+  --sl-color-gray-4: #a898ba; /* darkColors.placeholder */
+  --sl-color-gray-5: #45335c; /* darkColors.cardBorder */
+  --sl-color-gray-6: #2b1b3d; /* darkColors.paper */
+  --sl-color-black: #1a1024; /* darkColors.background */
+  --sl-color-text-accent: #e9ddf2; /* darkColors.onHeroMuted */
 }
