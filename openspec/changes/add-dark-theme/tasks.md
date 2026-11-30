@@ -46,10 +46,10 @@
 
 ## 7. The appearance cookie and the server function
 
-- [ ] 7.1 `features/account/color-scheme-cookie.server.ts`: `setColorSchemeCookie(scheme)` (`kotivalo_color_scheme`, path `/`, a year, `SameSite=Lax`) and `readColorSchemeCookie()`.
-- [ ] 7.2 Sign-in sets the cookie from the account (beside `setLocaleCookie`). `getSignedInUser()` puts it back when it differs and returns the account's scheme.
-- [ ] 7.3 `features/account/functions.ts`: `setAccountColorScheme` with `z.enum(['system','light','dark'])` in `schemas.ts`. It stores the scheme in `account.server.ts`, sets the cookie and logs `account.color_scheme_changed` (`userId`). The same scheme changes nothing.
-- [ ] 7.4 Workers tests, describe "Choosing the appearance": "Only the three appearances are stored", "A change of appearance is logged", and the cookie set at sign-in and after a drift.
+- [x] 7.1 `features/account/color-scheme-cookie.server.ts`: `setColorSchemeCookie(scheme)` (`kotivalo_color_scheme`, path `/`, a year, `SameSite=Lax`) and `readColorSchemeCookie()`.
+- [x] 7.2 Sign-in sets the cookie from the account (beside `setLocaleCookie`). `getSignedInUser()` puts it back when it differs and returns the account's scheme.
+- [x] 7.3 `features/account/functions.ts`: `setAccountColorScheme` with `z.enum(['system','light','dark'])` in `schemas.ts`. It stores the scheme in `account.server.ts`, sets the cookie and logs `account.color_scheme_changed` (`userId`). The same scheme changes nothing.
+- [x] 7.4 Workers tests, describe "Choosing the appearance": "Only the three appearances are stored", "A change of appearance is logged", and the cookie set at sign-in and after a drift.
 
 ## 8. Turning the dark scheme on
 

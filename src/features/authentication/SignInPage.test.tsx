@@ -37,7 +37,11 @@ const resendButton = () =>
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   requestCode.mockResolvedValue({ ok: true })
-  verifyCode.mockResolvedValue({ ok: true, locale: 'en' })
+  verifyCode.mockResolvedValue({
+    ok: true,
+    locale: 'en',
+    colorScheme: 'system',
+  })
 })
 
 afterEach(() => {

@@ -24,6 +24,21 @@ export function getRequest(): Request {
   return current
 }
 
+export function getCookie(name: string): string | undefined {
+  const set = cookies.get(name)
+  if (set !== undefined) {
+    return set
+  }
+  const header = current?.headers.get('cookie') ?? ''
+  for (const part of header.split(';')) {
+    const [key, ...rest] = part.trim().split('=')
+    if (key === name) {
+      return rest.join('=')
+    }
+  }
+  return undefined
+}
+
 export function setCookie(name: string, value: string): void {
   cookies.set(name, value)
 }

@@ -3,6 +3,10 @@
 // input with the shared schemas and wire in the request context.
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
+import {
+  setColorSchemeCookie,
+  syncColorSchemeCookie,
+} from '#/features/account/color-scheme-cookie.server'
 import { getLocale } from '#/paraglide/runtime.js'
 import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
@@ -42,6 +46,8 @@ export const verifySignInCode = createServerFn({ method: 'POST' })
     )
     if (result.ok) {
       setLocaleCookie(result.locale)
+      // The appearance follows the user to this device.
+      setColorSchemeCookie(result.colorScheme)
     }
     return result
   })
@@ -50,7 +56,9 @@ export const verifySignInCode = createServerFn({ method: 'POST' })
  * The signed-in user, or null. Also puts the language cookie back in step
  * with the account's language if it was changed or removed; `localeReset`
  * then tells the layout to reload, because this request already resolved
- * its language from the old cookie.
+ * its language from the old cookie. The appearance cookie is put back the
+ * same way, but the page applies the account's appearance itself instead of
+ * reloading (`colorSchemeReset`): the theme can change in the browser.
  */
 export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -58,12 +66,13 @@ export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
     if (!session) {
       return null
     }
-    const { email, name, locale } = session.user
+    const { email, name, locale, colorScheme } = session.user
     const localeReset = getLocale() !== locale
     if (localeReset) {
       setLocaleCookie(locale)
     }
-    return { email, name, locale, localeReset }
+    const colorSchemeReset = syncColorSchemeCookie(colorScheme)
+    return { email, name, locale, localeReset, colorScheme, colorSchemeReset }
   },
 )
 
