@@ -1,8 +1,8 @@
 ## 1. The appearance on the account
 
-- [ ] 1.1 `src/server/db/schema.ts`: `user.color_scheme`, text, not null, default `system`. Run `pnpm db:generate` and commit the migration (it only adds a column).
-- [ ] 1.2 `platform/auth.server.ts`: `colorScheme` as an additional field (`input: false`, default `system`), read into the session's user as `'system' | 'light' | 'dark'` (unknown values read as `system`). Add the type and a `toColorScheme()` in `src/lib/color-scheme.ts`, with unit tests.
-- [ ] 1.3 Workers test: a new account's appearance is `system`.
+- [x] 1.1 `src/server/db/schema.ts`: `user.color_scheme`, text, not null, default `system`. Run `pnpm db:generate` and commit the migration (it only adds a column).
+- [x] 1.2 `platform/auth.server.ts`: `colorScheme` as an additional field (`input: false`, default `system`), read into the session's user as `'system' | 'light' | 'dark'` (unknown values read as `system`). Add the type and a `toColorScheme()` in `src/lib/color-scheme.ts`, with unit tests.
+- [x] 1.3 Workers test: a new account's appearance is `system`.
 
 ## 2. Colour schemes and palette roles in the theme
 

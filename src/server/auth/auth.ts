@@ -1,6 +1,7 @@
 // Signing in, independent of the auth library (CLAUDE.md, "Cloudflare stays
 // inside src/server/platform/"). Server code gets an `Auth` from the request
 // context; Better Auth behind it lives in src/server/platform/auth.server.ts.
+import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
 
 /** Sign-in code rules (spec: "Rejecting wrong and expired codes"). */
@@ -17,6 +18,8 @@ export interface AuthUser {
   name: string
   /** The language stored on the account. */
   locale: Locale
+  /** The appearance stored on the account. */
+  colorScheme: ColorScheme
 }
 
 export interface AuthSession {

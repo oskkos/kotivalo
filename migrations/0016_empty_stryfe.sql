@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `color_scheme` text DEFAULT 'system' NOT NULL;
