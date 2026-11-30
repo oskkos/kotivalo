@@ -84,13 +84,13 @@
 
 ## 10. The documentation sites' dark mode
 
-- [ ] 10.1 `docs/guide/src/styles/theme.css`: the accent colours into `:root[data-theme='light']`, and a `:root[data-theme='dark']` block from `darkColors` (comments name `darkColors.<token>`).
-- [ ] 10.2 `docs/guide/lib/theme.test.ts`, describe "The documentation sites' dark mode":
+- [x] 10.1 `docs/guide/src/styles/theme.css`: the accent colours into `:root[data-theme='light']`, and a `:root[data-theme='dark']` block from `darkColors` (comments name `darkColors.<token>`).
+- [x] 10.2 `docs/guide/lib/theme.test.ts`, describe "The documentation sites' dark mode":
   - "Links in the guide's dark theme are readable"
   - "The accent colours apply to the light theme only"
   - every colour checked against its scheme's token
   - text and accent at 4.5:1 against each theme's background
-- [ ] 10.3 `pnpm guide:build` and `pnpm docs:build` pass.
+- [x] 10.3 `pnpm guide:build` and `pnpm docs:build` pass.
 
 ## 11. The user guide
 
