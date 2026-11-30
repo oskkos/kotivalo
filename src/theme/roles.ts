@@ -40,7 +40,8 @@ export const roles = {
   },
   line: {
     card: variable('line-card'),
-    input: variable('line-input'),
+    field: variable('line-field'),
+    control: variable('line-control'),
     divider: variable('line-divider'),
     dashed: variable('line-dashed'),
     late: variable('line-late'),

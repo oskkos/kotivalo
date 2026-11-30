@@ -35,10 +35,11 @@ export const colors = {
 
   // Lines
   cardBorder: '#EFE3CF',
-  inputBorder: '#E6D8C2',
+  controlBorder: '#E6D8C2', // outlined buttons and chips, icon buttons: their text or icon identifies them
+  fieldBorder: '#998872', // form fields: 3:1 on white and cream
   divider: '#F3EADB',
   dashed: '#B9A9C9', // empty states, "attach receipt"
-  switchTrack: '#D9CCE3',
+  switchTrack: '#9484A3', // 3:1 on white and cream
 } as const
 
 // The dark scheme (spec: "Following the device's dark mode"), by role rather
@@ -72,12 +73,13 @@ export const darkColors = {
   sand: '#3A2950',
 
   cardBorder: '#45335C',
-  inputBorder: '#8E7BA6', // 3:1 on the cards and the page
+  fieldBorder: '#8E7BA6', // form fields: 3:1 on the cards and the page
+  controlBorder: '#8E7BA6',
   divider: '#3A2950',
   dashed: '#7E6A96',
   lateBorder: '#A8584A',
   yellowBorder: '#8A6A2A',
-  switchTrack: '#55406F',
+  switchTrack: '#7E6A96', // 3:1 on the card and the page
 
   error: '#FF9B8C',
   errorSurface: '#45202A',
