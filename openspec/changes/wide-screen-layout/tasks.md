@@ -19,8 +19,8 @@
 
 ## 3. The flats grid
 
-- [ ] 3.1 `PropertyList.tsx`: the cards' `ul` (and the archived section's cards) as a grid, one column below `sm` and `repeat(auto-fill, minmax(300px, 1fr))` from `sm`; the rent summary card in a row from `md`. Verify: `PropertyList.test.tsx` still passes
-- [ ] 3.2 Playwright tests for "The flats grid on wide screens" in `wide-screen.spec.ts`: three per row at 1280 and two at 820 (`test.use` viewport), comparing the cards' `y` and `x`. Verify: `pnpm test:e2e e2e/wide-screen.spec.ts`
+- [x] 3.1 `PropertyList.tsx`: the cards' `ul` (and the archived section's cards) as a grid, one column below `sm` and `repeat(auto-fill, minmax(300px, 1fr))` from `sm`; the rent summary card in a row from `md`. Verify: `PropertyList.test.tsx` still passes
+- [x] 3.2 Playwright tests for "The flats grid on wide screens" in `wide-screen.spec.ts`: three per row at 1280 and two at 820 (`test.use` viewport), comparing the cards' `y` and `x`. Verify: `pnpm test:e2e e2e/wide-screen.spec.ts`
 
 ## 4. The side navigation
 

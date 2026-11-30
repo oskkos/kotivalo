@@ -154,6 +154,23 @@ export function PropertyCard({
   )
 }
 
+/**
+ * The flat cards: one column on a phone, and from 600 px as many columns of
+ * at least 300 px as fit (spec: layout, "The flats grid on wide screens").
+ */
+const cardGrid = {
+  display: 'grid',
+  gridTemplateColumns: {
+    xs: 'minmax(0, 1fr)',
+    sm: 'repeat(auto-fill, minmax(300px, 1fr))',
+  },
+  gap: 1.25,
+  m: 0,
+  p: 0,
+  listStyle: 'none',
+  '& > li > *': { height: '100%' },
+} as const
+
 /** The archived flats, closed at first (spec: "Archived flats on the flats list"). */
 function ArchivedSection(props: { flats: readonly ArchivedProperty[] }) {
   const [open, setOpen] = useState(false)
@@ -188,11 +205,7 @@ function ArchivedSection(props: { flats: readonly ArchivedProperty[] }) {
         {m.properties_archived({ count: props.flats.length })}
       </Button>
       {open ? (
-        <Stack
-          id="archived-flats"
-          component="ul"
-          sx={{ gap: 1.25, m: 0, p: 0, listStyle: 'none' }}
-        >
+        <Stack id="archived-flats" component="ul" sx={cardGrid}>
           {props.flats.map((flat) => (
             <li key={flat.id}>
               <PropertyCard property={flat} archivedOn={flat.archivedOn} />
@@ -300,10 +313,7 @@ export function PropertyList({
         {properties.length === 0 ? (
           <EmptyState />
         ) : (
-          <Stack
-            component="ul"
-            sx={{ gap: 1.25, m: 0, p: 0, listStyle: 'none' }}
-          >
+          <Stack component="ul" sx={cardGrid}>
             {properties.map((property) => (
               <li key={property.id}>
                 <PropertyCard
