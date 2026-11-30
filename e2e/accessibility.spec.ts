@@ -1,4 +1,21 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { addEndedTenancy, endedTenancyId } from './support/deposits'
+import { addDocument, pdfFile } from './support/documents'
+import { addFlat, flatId, kuusikuja } from './support/flats'
+import { currentTenancyId } from './support/rent-payments'
+import { coOwned, ownerWithFlat } from './support/sharing'
+import {
+  enterCode,
+  requestCode,
+  signIn,
+  uniqueEmail,
+  useOwnClientIp,
+  waitForHydration,
+} from './support/sign-in'
+import { addTenant } from './support/tenancies'
+import { logEntry } from './support/transactions'
+import { addUsageCharge } from './support/usage-charges'
+import { setAmount } from './support/amounts'
 import { analyzeAccessibility, checkAccessibility } from './support/axe'
 
 // Pages made in the test: no app and no sign-in, so these test the helper's
@@ -22,5 +39,172 @@ test.describe('Which axe findings fail the check', () => {
       item.name.startsWith('axe '),
     )
     expect(attachment?.body?.toString()).toContain('heading-order')
+  })
+})
+
+type Scan = (label: string, path?: string) => Promise<void>
+
+/**
+ * Runs a walk once with the device in the light scheme and once in the dark
+ * one (the appearance stays "same as the device"). `scan` goes to a path when
+ * it has one and then checks the page as it is.
+ */
+async function inBothSchemes(
+  page: Page,
+  testInfo: TestInfo,
+  walk: (scan: Scan) => Promise<void>,
+) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    await walk(async (label, path) => {
+      if (path !== undefined) {
+        await page.goto(path)
+      }
+      await expect(page.getByRole('heading').first()).toBeVisible()
+      await checkAccessibility(page, testInfo, `${label}, ${colorScheme}`)
+    })
+  }
+}
+
+const year = new Date().getFullYear()
+
+const statement = pdfFile('statement.pdf')
+
+test.describe('Automated accessibility check of the pages', () => {
+  test('The signed-out pages pass axe', async ({ page }, testInfo) => {
+    await useOwnClientIp(page)
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await page.context().clearCookies()
+      await page.goto('/sign-in')
+      await scan('sign-in, email step')
+      await requestCode(page, uniqueEmail('axe'))
+      await scan('sign-in, code step')
+      await scan('offline', '/offline')
+      // A first sign-in ends on the name step.
+      await enterCode(page, uniqueEmail('axe-new'))
+      await expect(page).toHaveURL(/\/welcome/)
+      await scan('welcome')
+    })
+  })
+
+  test('The flats pages pass axe', async ({ page }, testInfo) => {
+    await signIn(page, uniqueEmail('axe-flats'), 'Annika')
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await scan('empty flats list', '/')
+    })
+    await addFlat(page, { ...kuusikuja, ownedSince: '12/06/2022' })
+    const id = await flatId(page, kuusikuja.streetAddress)
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await scan('flats list', '/')
+      await scan('new flat form', '/properties/new')
+      await scan('flat details', `/properties/${id}`)
+      await scan('edit flat form', `/properties/${id}/edit`)
+      await scan('sharing', `/properties/${id}/sharing`)
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+      await page.getByRole('button', { name: 'More actions' }).click()
+      await page.getByRole('menuitem', { name: 'Archive flat' }).click()
+      await expect(
+        page.getByRole('dialog', { name: 'Archive the flat?' }),
+      ).toBeVisible()
+      await scan('archive dialog')
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+    })
+  })
+
+  test('The tenancy pages pass axe', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addEndedTenancy(page, id)
+    const ended = await endedTenancyId(page, id)
+    await addTenant(page, id, {
+      name: 'Matti Virtanen',
+      start: '01/01/2026',
+      rent: '890',
+    })
+    const tenancy = await currentTenancyId(page, id)
+    const base = `/properties/${id}/tenancy`
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await scan('tenancy', base)
+      await scan('new tenant form', `${base}/new`)
+      await scan('end tenancy form', `${base}/${tenancy}/end`)
+      await scan('new fee form', `${base}/${tenancy}/fees/new`)
+      await scan('rent change form', `${base}/${tenancy}/rent`)
+      await scan('deposit return form', `${base}/${ended}/deposit`)
+      await page.goto(`/properties/${id}/rent/${tenancy}/2026-01`)
+      await waitForHydration(page)
+      await page.getByRole('button', { name: 'Add payment' }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await scan('record payment dialog')
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+    })
+  })
+
+  test('The money pages pass axe', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      name: 'Matti Virtanen',
+      start: '01/01/2026',
+      rent: '890',
+    })
+    const tenancy = await currentTenancyId(page, id)
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '186',
+      date: `01/01/${String(year)}`,
+    })
+    await page
+      .getByRole('link', { name: /Insurance/ })
+      .first()
+      .click()
+    await expect(page).toHaveURL(/\/transactions\/[0-9a-f-]{36}$/)
+    const entry = new URL(page.url()).pathname
+    await page.goto(`/properties/${id}/amounts`)
+    await setAmount(page, 'Maintenance charge', '200', '01/01/2026')
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: '01/01/2026',
+    })
+    await addDocument(page, id, { file: statement })
+    const flat = `/properties/${id}`
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await scan('entries', `${flat}/transactions`)
+      await scan('new entry form', `/transactions/new?propertyId=${id}`)
+      await scan('entry details', entry)
+      await scan('rent payments', `${flat}/rent`)
+      await scan('month payments', `${flat}/rent/${tenancy}/2026-01`)
+      await scan('charge amounts', `${flat}/amounts`)
+      await scan('charges by month', `${flat}/charges`)
+      await scan('usage charges', `${flat}/usage-charges`)
+      await scan('new usage charge form', `${flat}/usage-charges/new`)
+      await scan('documents', `${flat}/documents`)
+      await scan('new document form', `${flat}/documents/new`)
+    })
+  })
+
+  test('The tax and account pages pass axe', async ({
+    page,
+    browser,
+  }, testInfo) => {
+    // Two owners, or the sheet for choosing whose figures isn't offered.
+    const { id, jussi } = await coOwned(page, browser)
+    await jussi.close()
+    await addTenant(page, id, {
+      name: 'Matti Virtanen',
+      start: '01/01/2026',
+      rent: '890',
+    })
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await scan('year summary', `/year-summary?year=${String(year)}`)
+      await page.getByRole('button', { name: /^Whose figures/ }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await scan('whose figures sheet')
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+      await scan('form 7H', `/year-summary/${id}?year=${String(year)}`)
+      await scan('account', '/account')
+    })
   })
 })

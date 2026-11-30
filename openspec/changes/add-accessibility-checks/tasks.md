@@ -23,14 +23,14 @@
 
 ## 3. axe scans of the pages in both schemes
 
-- [ ] 3.1 `e2e/accessibility.spec.ts`, describe "Automated accessibility check of the pages". Each test runs its walk once with `emulateMedia({ colorScheme: 'light' })` and once with `'dark'`, signs in its own account and builds its data with the e2e helpers:
+- [x] 3.1 `e2e/accessibility.spec.ts`, describe "Automated accessibility check of the pages". Each test runs its walk once with `emulateMedia({ colorScheme: 'light' })` and once with `'dark'`, signs in its own account and builds its data with the e2e helpers:
   - "The signed-out pages pass axe": sign-in (email step, code step), `/welcome` for a new account, `/offline`
   - "The flats pages pass axe": empty list, list with a flat, new flat form, details, edit form, sharing page, archive dialog open
   - "The tenancy pages pass axe": Tenancy page with a running tenancy, new tenant form, end form, a fee form, the rent change form, an ended tenancy's deposit return form, the record payment dialog open
   - "The money pages pass axe": entries list with an expense, new entry form, entry details, rent payments page, a month's payments, charge amounts, charges by month, usage charges page, new usage charge form, documents page, new document form
   - "The tax and account pages pass axe": year summary, the _Kenen luvut_ sheet open, form 7H page, account page
-- [ ] 3.2 Fix any serious or critical finding in the components, each with the fix in this commit. If a fix is more than a few lines, or it changes what a user sees, stop and ask before going on.
-- [ ] 3.3 Run `pnpm lint`, `pnpm typecheck`, `pnpm test:e2e e2e/accessibility.spec.ts` (note its run time in the PR description) and `pnpm check:traceability`.
+- [x] 3.2 Fix any serious or critical finding in the components, each with the fix in this commit. If a fix is more than a few lines, or it changes what a user sees, stop and ask before going on.
+- [x] 3.3 Run `pnpm lint`, `pnpm typecheck`, `pnpm test:e2e e2e/accessibility.spec.ts` (note its run time in the PR description) and `pnpm check:traceability`.
 
 ## 4. The manual check once per milestone
 
