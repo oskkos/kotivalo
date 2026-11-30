@@ -131,9 +131,13 @@ test.describe('The content column on wide screens', () => {
     const sheet = await box(page.getByRole('dialog'))
     expect(sheet.width).toBeLessThanOrEqual(560)
     expectCentred(sheet, 0, 1280)
+    // A sheet has rounded top corners (radii.hero).
+    await expect(page.getByRole('dialog')).toHaveCSS(
+      'border-top-left-radius',
+      '28px',
+    )
   })
 
-  // Not a scenario: the dialogs' column cap leaves the image viewer full screen.
   test('A page that is not found in a laptop window', async ({ page }) => {
     await signIn(page, uniqueEmail('eiloydy'))
     await page.goto('/properties/00000000-0000-0000-0000-000000000000')
@@ -146,6 +150,7 @@ test.describe('The content column on wide screens', () => {
     await noSideScroll(page)
   })
 
+  // Not a scenario: the dialogs' column cap leaves the image viewer full screen.
   test('The image viewer fills a laptop window', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await logEntry(page, id, {

@@ -307,4 +307,21 @@ describe('Theme layout', () => {
     expect(style(false)).toEqual({ maxWidth: 560 })
     expect(style(true)).toEqual({})
   })
+
+  test('caps a bottom sheet at the form width with rounded top corners', () => {
+    const theme = themeFor('en')
+    const paper = theme.components?.MuiDrawer?.styleOverrides?.paper
+    if (typeof paper !== 'function') {
+      throw new Error('The drawer paper override is not a function')
+    }
+    const style = (anchor: 'bottom' | 'left') =>
+      paper({ ownerState: { anchor }, theme })
+    expect(style('bottom')).toEqual({
+      maxWidth: 560,
+      marginInline: 'auto',
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+    })
+    expect(style('left')).toEqual({})
+  })
 })
