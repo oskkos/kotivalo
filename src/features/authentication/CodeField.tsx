@@ -62,7 +62,7 @@ export function CodeField({
                 ? roles.error.main
                 : i === active
                   ? roles.text.primary
-                  : roles.line.input,
+                  : roles.line.field,
               boxShadow:
                 i === active && !invalid
                   ? '0 0 0 4px rgba(255,176,32,0.35)'

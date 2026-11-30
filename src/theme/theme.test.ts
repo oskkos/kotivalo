@@ -142,7 +142,7 @@ describe('Dark boundaries', () => {
     ['the page', darkColors.background],
   ])('the input border on %s', (_name, surface) => {
     expect(
-      getContrastRatio(darkColors.inputBorder, surface),
+      getContrastRatio(darkColors.fieldBorder, surface),
     ).toBeGreaterThanOrEqual(3)
   })
 
@@ -202,7 +202,8 @@ describe('Colours come from the colour scheme', () => {
       'tint.yellow',
       'tint.late',
       'line.card',
-      'line.input',
+      'line.field',
+      'line.control',
       'text.subtle',
       'error.border',
     ]) {
@@ -238,14 +239,40 @@ describe('Contrast in both colour schemes', () => {
         [
           [
             'input border on the card',
-            darkColors.inputBorder,
+            darkColors.fieldBorder,
             darkColors.paper,
           ],
           [
             'input border on the page',
-            darkColors.inputBorder,
+            darkColors.fieldBorder,
             darkColors.background,
           ],
+        ],
+        3,
+      ),
+    ).toEqual([])
+  })
+
+  test('Light form field boundaries reach 3:1', () => {
+    expect(
+      below(
+        [
+          ['field border on the card', colors.fieldBorder, colors.white],
+          ['field border on the page', colors.fieldBorder, colors.cream],
+        ],
+        3,
+      ),
+    ).toEqual([])
+  })
+
+  test("The switch's off track reaches 3:1 in both schemes", () => {
+    expect(
+      below(
+        [
+          ['light on the card', colors.switchTrack, colors.white],
+          ['light on the page', colors.switchTrack, colors.cream],
+          ['dark on the card', darkColors.switchTrack, darkColors.paper],
+          ['dark on the page', darkColors.switchTrack, darkColors.background],
         ],
         3,
       ),

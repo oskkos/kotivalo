@@ -79,7 +79,7 @@ export function renderEmail(content: EmailContent): EmailMessage {
   const block = (value: EmailBlock) =>
     typeof value === 'string'
       ? paragraph(value)
-      : `<p style="margin:0 0 16px;padding:16px 0;background:${colors.cream};border:2px solid ${colors.inputBorder};border-radius:${String(radii.tile)}px;text-align:center;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:40px;font-weight:700;letter-spacing:8px">${escapeHtml(value.code)}</p>`
+      : `<p style="margin:0 0 16px;padding:16px 0;background:${colors.cream};border:2px solid ${colors.controlBorder};border-radius:${String(radii.tile)}px;text-align:center;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:40px;font-weight:700;letter-spacing:8px">${escapeHtml(value.code)}</p>`
   const button = action
     ? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="display:inline-block;padding:14px 24px;border-radius:${String(radii.pill)}px;background:${colors.plum};color:${colors.cream};font-weight:800;text-decoration:none">${escapeHtml(action.label)}</a></p>` +
       paragraph(m.email_action_fallback({}, { locale })) +
@@ -103,7 +103,7 @@ export function renderEmail(content: EmailContent): EmailMessage {
 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2">${escapeHtml(content.heading)}</h1>
 ${content.paragraphs.map(block).join('\n')}
 ${button}
-<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${colors.inputBorder};font-size:13px;line-height:1.5;color:${colors.plumMuted}">${supportHtml}</p>
+<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${colors.controlBorder};font-size:13px;line-height:1.5;color:${colors.plumMuted}">${supportHtml}</p>
 </div>
 </body>
 </html>`

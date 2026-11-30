@@ -80,7 +80,7 @@ function CopyButton(props: { label: string; onCopy: () => void }) {
         flexShrink: 0,
         width: 44,
         height: 44,
-        border: `1.5px solid ${roles.line.input}`,
+        border: `1.5px solid ${roles.line.control}`,
         bgcolor: 'background.paper',
       }}
     >

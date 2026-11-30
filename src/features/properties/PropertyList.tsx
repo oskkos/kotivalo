@@ -258,7 +258,7 @@ function Header(): ReactNode {
           to="/properties/new"
           aria-label={m.property_add()}
           sx={{
-            border: `1.5px solid ${roles.line.input}`,
+            border: `1.5px solid ${roles.line.control}`,
             bgcolor: 'background.paper',
           }}
         >

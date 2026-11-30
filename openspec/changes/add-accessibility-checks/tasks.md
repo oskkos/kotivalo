@@ -1,11 +1,11 @@
 ## 1. Form field boundaries at 3:1 in both schemes
 
-- [ ] 1.1 `src/theme/tokens.ts`: rename `colors.inputBorder` to `controlBorder` (`#E6D8C2`), add `colors.fieldBorder` (`#998872`), set `colors.switchTrack` to `#9484A3`. In `darkColors`, replace `inputBorder` with `fieldBorder` and `controlBorder` (both `#8E7BA6`), and set `switchTrack` to `#7E6A96`. Update the comments.
-- [ ] 1.2 `src/theme/theme.ts` and `roles.ts`: the palette role `line.input` becomes `line.control`, plus a new `line.field` in both schemes. `MuiOutlinedInput` uses `line.field`; `MuiButton.outlined` and `MuiChip.outlined` use `line.control`. Update the palette augmentation and `roles.test.ts`.
-- [ ] 1.3 Components: `CodeField.tsx` uses `roles.line.field`; `PropertyList.tsx` and `FlatTaxPage.tsx` use `roles.line.control`; `server/email/layout.ts` uses `colors.controlBorder`.
-- [ ] 1.4 `theme.test.ts`, describe "Contrast in both colour schemes": add "Light form field boundaries reach 3:1" and "The switch's off track reaches 3:1 in both schemes"; the dark boundary tests read `darkColors.fieldBorder`.
-- [ ] 1.5 CLAUDE.md "UI and theme": the role list gets `line.field` / `control` instead of `input`, and form field boundaries are 3:1 in both schemes. CONCEPT.md §6: tick the input border question and say what was chosen.
-- [ ] 1.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/theme src/server/email src/features/authentication`, and `pnpm test:e2e e2e/appearance.spec.ts e2e/sign-in.spec.ts`. Look at a light form (the new flat form) and the sign-in code step in the browser: the field borders are visibly darker, and buttons and chips are unchanged.
+- [x] 1.1 `src/theme/tokens.ts`: rename `colors.inputBorder` to `controlBorder` (`#E6D8C2`), add `colors.fieldBorder` (`#998872`), set `colors.switchTrack` to `#9484A3`. In `darkColors`, replace `inputBorder` with `fieldBorder` and `controlBorder` (both `#8E7BA6`), and set `switchTrack` to `#7E6A96`. Update the comments.
+- [x] 1.2 `src/theme/theme.ts` and `roles.ts`: the palette role `line.input` becomes `line.control`, plus a new `line.field` in both schemes. `MuiOutlinedInput` uses `line.field`; `MuiButton.outlined` and `MuiChip.outlined` use `line.control`. Update the palette augmentation and `roles.test.ts`.
+- [x] 1.3 Components: `CodeField.tsx` uses `roles.line.field`; `PropertyList.tsx` and `FlatTaxPage.tsx` use `roles.line.control`; `server/email/layout.ts` uses `colors.controlBorder`.
+- [x] 1.4 `theme.test.ts`, describe "Contrast in both colour schemes": add "Light form field boundaries reach 3:1" and "The switch's off track reaches 3:1 in both schemes"; the dark boundary tests read `darkColors.fieldBorder`.
+- [x] 1.5 CLAUDE.md "UI and theme": the role list gets `line.field` / `control` instead of `input`, and form field boundaries are 3:1 in both schemes. CONCEPT.md §6: tick the input border question and say what was chosen.
+- [x] 1.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/theme src/server/email src/features/authentication`, and `pnpm test:e2e e2e/appearance.spec.ts e2e/sign-in.spec.ts`. Look at a light form (the new flat form) and the sign-in code step in the browser: the field borders are visibly darker, and buttons and chips are unchanged.
 
 ## 2. The axe helper and what fails the check
 

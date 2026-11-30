@@ -30,7 +30,8 @@ export interface TintColors {
 }
 export interface LineColors {
   card: string
-  input: string
+  field: string
+  control: string
   divider: string
   dashed: string
   late: string
@@ -131,7 +132,8 @@ const lightPalette = {
   },
   line: {
     card: colors.cardBorder,
-    input: colors.inputBorder,
+    field: colors.fieldBorder,
+    control: colors.controlBorder,
     divider: colors.divider,
     dashed: colors.dashed,
     late: colors.lateBorder,
@@ -185,7 +187,8 @@ const darkPalette = {
   },
   line: {
     card: darkColors.cardBorder,
-    input: darkColors.inputBorder,
+    field: darkColors.fieldBorder,
+    control: darkColors.controlBorder,
     divider: darkColors.divider,
     dashed: darkColors.dashed,
     late: darkColors.lateBorder,
@@ -264,7 +267,7 @@ const options: ThemeOptions = {
         sizeLarge: { minHeight: 56, fontSize: 17 },
         outlined: ({ theme }) => ({
           borderWidth: 1.5,
-          borderColor: theme.vars.palette.line.input,
+          borderColor: theme.vars.palette.line.control,
           backgroundColor: theme.vars.palette.background.paper,
           color: theme.vars.palette.text.primary,
         }),
@@ -306,7 +309,7 @@ const options: ThemeOptions = {
         clickable: { minHeight: TOUCH_TARGET, fontSize: 14, paddingInline: 6 },
         outlined: ({ theme }) => ({
           borderWidth: 1.5,
-          borderColor: theme.vars.palette.line.input,
+          borderColor: theme.vars.palette.line.control,
           backgroundColor: theme.vars.palette.background.paper,
         }),
       },
@@ -365,7 +368,7 @@ const options: ThemeOptions = {
           fontWeight: 800,
           '& .MuiOutlinedInput-notchedOutline': {
             borderWidth: 1.5,
-            borderColor: theme.vars.palette.line.input,
+            borderColor: theme.vars.palette.line.field,
           },
         }),
       },
