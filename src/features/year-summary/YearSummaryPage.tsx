@@ -9,6 +9,7 @@ import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
+import { cardGridColumns } from '#/components/card-grid'
 import { sortByStreetAddress } from '#/features/properties/property'
 import {
   formatDayMonth,
@@ -361,6 +362,9 @@ function Card(props: {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
+        // ButtonBase centres its content; in a grid row of taller cards the
+        // content starts at the top.
+        justifyContent: 'flex-start',
         textAlign: 'left',
         gap: 1.25,
         bgcolor: 'background.paper',
@@ -464,7 +468,7 @@ export function YearSummaryPage(props: Props) {
   const months = monthsSoFar(view.year, view.today)
 
   return (
-    <Page width="page">
+    <Page width="list">
       <Box
         component="header"
         sx={{
@@ -629,7 +633,11 @@ export function YearSummaryPage(props: Props) {
             <Stack
               component="section"
               aria-label={m.properties_title()}
-              sx={{ gap: 1.25 }}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: cardGridColumns,
+                gap: 1.25,
+              }}
             >
               {flats.map((card) => (
                 <Card
