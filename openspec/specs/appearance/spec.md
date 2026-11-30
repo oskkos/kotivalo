@@ -64,7 +64,7 @@ The page the server sends SHALL already carry the colours of the scheme in use, 
 - **THEN** the `html` element marks the dark scheme in the page's first rendered frame, before the app's JavaScript bundle has run
 
 ### Requirement: Contrast in both colour schemes
-Every pair of a text colour and a surface it is used on SHALL have a contrast ratio of at least 4.5:1 in both schemes. In the dark scheme, icons and the boundaries of form fields SHALL be at least 3:1 against their surface. A new text colour or surface SHALL get its pairs in both schemes.
+Every pair of a text colour and a surface it is used on SHALL have a contrast ratio of at least 4.5:1 in both schemes. In both schemes, icons, the boundaries of form fields (the outlined text input and the sign-in code boxes) and the switch's off track SHALL be at least 3:1 against the surfaces they sit on: the page and the card. A new text colour, surface or form field boundary SHALL get its pairs in both schemes. Outlined buttons, outlined chips and icon buttons, which their text or icon identifies, MAY keep a softer outline.
 
 **No Playwright test:** the ratios are computed from the colour values; a browser would only measure the same values. The pages' rendering in the dark scheme is covered by the Playwright tests of "Following the device's dark mode".
 
@@ -74,6 +74,14 @@ Every pair of a text colour and a surface it is used on SHALL have a contrast ra
 
 #### Scenario: Dark form field boundaries reach 3:1
 - **WHEN** the dark input border `#8E7BA6` is checked against the dark card `#2B1B3D` and the dark background `#1A1024`
+- **THEN** each is at least 3:1
+
+#### Scenario: Light form field boundaries reach 3:1
+- **WHEN** the light form field border `#998872` is checked against the white card `#FFFFFF` and the cream background `#FFF7EA`
+- **THEN** each is at least 3:1
+
+#### Scenario: The switch's off track reaches 3:1 in both schemes
+- **WHEN** the light off track `#9484A3` is checked against `#FFFFFF` and `#FFF7EA`, and the dark off track `#7E6A96` against `#2B1B3D` and `#1A1024`
 - **THEN** each is at least 3:1
 
 #### Scenario: The light scheme keeps its checks
