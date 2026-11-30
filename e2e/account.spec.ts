@@ -38,6 +38,9 @@ test.describe('The account page', () => {
         .getByRole('group', { name: 'Ulkoasu' })
         .getByRole('button', { name: 'Laitteen mukaan' }),
     ).toHaveAttribute('aria-pressed', 'true')
+    await expect(
+      page.getByRole('button', { name: 'Lataa tiedot' }),
+    ).toBeVisible()
     await nav.getByRole('link', { name: 'Asunnot' }).click()
     await expect(page).toHaveURL('/')
   })

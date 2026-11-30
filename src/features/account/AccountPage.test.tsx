@@ -7,6 +7,7 @@ import { setAccountColorScheme, setAccountLanguage } from './functions'
 
 // jsdom's browser language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
+vi.mock('#/features/data-export/functions', () => ({ getExportData: vi.fn() }))
 vi.mock('./functions', () => ({
   setAccountLanguage: vi.fn(),
   setAccountColorScheme: vi.fn(),
@@ -59,6 +60,15 @@ describe('Account page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(onSignOut).toHaveBeenCalledOnce()
+  })
+
+  test("has the download of one's data", () => {
+    setup()
+
+    expect(screen.getByRole('heading', { name: 'Your data' })).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: 'Download your data' }),
+    ).toBeEnabled()
   })
 
   test('marks the current language and names each in itself', () => {

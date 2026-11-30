@@ -41,29 +41,29 @@
 
 ## 5. The download on the account page
 
-- [ ] 5.1 Add `fflate` (`pnpm add fflate`).
-- [ ] 5.2 `features/data-export/zip.ts`: `buildExport(data, locale, fetchFile, onProgress)`.
+- [x] 5.1 Add `fflate` (`pnpm add fflate`).
+- [x] 5.2 `features/data-export/zip.ts`: `buildExport(data, locale, fetchFile, onProgress)`.
   - It fetches the files four at a time through `/api/receipts/<id>` and `/api/documents/<id>`.
   - A non-200 response goes on the missing list. A network error rejects.
   - It zips with fflate: the spreadsheets deflated, the files stored.
   - It returns a `Blob`.
   - fflate is imported dynamically.
-- [ ] 5.3 `features/data-export/DownloadButton.tsx`:
+- [x] 5.3 `features/data-export/DownloadButton.tsx`:
   - the button with the progress (_Ladataan… 3/12_)
   - saving through an object URL
   - the error alert with `failureReason`
   - `clientLog` `data_export.failed` with counts only
   - Component test for the disabled state and the progress text.
-- [ ] 5.4 `AccountPage.tsx`: the section _Omat tiedot_ with its line and `DownloadButton`, under the appearance choice. Add its messages in fi, sv and en.
-- [ ] 5.5 `e2e/support/data-export.ts`: `downloadExport(page)`. It selects _Lataa tiedot_, waits for the download and returns its file name and its entries unzipped with fflate.
-- [ ] 5.6 `e2e/data-export.spec.ts`:
+- [x] 5.4 `AccountPage.tsx`: the section _Omat tiedot_ with its line and `DownloadButton`, under the appearance choice. Add its messages in fi, sv and en.
+- [x] 5.5 `e2e/support/data-export.ts`: `downloadExport(page)`. It selects _Lataa tiedot_, waits for the download and returns its file name and its entries unzipped with fflate.
+- [x] 5.6 `e2e/data-export.spec.ts`:
   - describe "Downloading one's data" with its three scenarios
   - describe "Receipts and documents in the data export" with its four scenarios (the 404 case through `page.route`)
   - describe "A failed data export" with `page.route(...).abort('internetdisconnected')`
   - update the account page test for "Opening the account page from the flats list" (_Lataa tiedot_ is shown)
   - Add an axe scan of the account page with the section to `e2e/accessibility.spec.ts` if the walk doesn't already cover it.
-- [ ] 5.7 CLAUDE.md: the export in "Current state", `data-export.ts` in the e2e helpers.
-- [ ] 5.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export src/features/account`, `pnpm test:e2e e2e/data-export.spec.ts e2e/account.spec.ts e2e/accessibility.spec.ts` and `pnpm check:traceability`.
+- [x] 5.7 CLAUDE.md: the export in "Current state", `data-export.ts` in the e2e helpers.
+- [x] 5.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export src/features/account`, `pnpm test:e2e e2e/data-export.spec.ts e2e/account.spec.ts e2e/accessibility.spec.ts` and `pnpm check:traceability`.
 
 ## 6. The user guide
 
