@@ -45,7 +45,10 @@ import { chargeName } from '#/lib/charge-labels'
 import { m } from '#/paraglide/messages.js'
 import { radii, shadows } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { layout } from '#/theme/theme'
 import { ArchiveDialog } from './ArchiveDialog'
+import { FlatActionsPanel } from './FlatActionsPanel'
+import { flatActions, type FlatAction, type FlatCommand } from './flat-actions'
 import { DeleteFlatDialog } from './DeleteFlatDialog'
 import type { FlatDetails } from './details.server'
 import { restoreProperty } from './functions'
@@ -110,13 +113,10 @@ function MenuIcon() {
 
 function Header(props: {
   propertyId: string
-  owner: boolean
-  canEnd: Tenancy | null
-  archived: boolean
-  onArchive: () => void
-  onRestore: () => void
-  onDelete: () => void
+  actions: FlatAction[]
+  onAction: (action: FlatCommand) => void
 }) {
+  const { actions } = props
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const params = { propertyId: props.propertyId }
   const close = () => {
@@ -154,6 +154,7 @@ function Header(props: {
       </IconLink>
       <IconButton
         aria-label={m.flat_details_menu()}
+        sx={{ display: { md: 'none' } }}
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
         onClick={(e) => {
@@ -176,68 +177,32 @@ function Header(props: {
           },
         }}
       >
-        <MenuLink to="/properties/$propertyId/edit" params={params}>
-          {m.property_edit_title()}
-        </MenuLink>
-        {props.owner && props.canEnd ? (
-          <MenuLink
-            to="/properties/$propertyId/tenancy/$tenancyId/end"
-            params={{ ...params, tenancyId: props.canEnd.id }}
-          >
-            {m.tenancy_end_title()}
-          </MenuLink>
-        ) : null}
-        {props.owner ? (
-          <MenuLink to="/properties/$propertyId/tenancy/new" params={params}>
-            {m.tenancy_add()}
-          </MenuLink>
-        ) : null}
-        <MenuLink to="/properties/$propertyId/amounts" params={params}>
-          {m.amounts_title()}
-        </MenuLink>
-        <MenuLink to="/properties/$propertyId/rent" params={params}>
-          {m.rent_payments_title()}
-        </MenuLink>
-        <MenuLink to="/properties/$propertyId/transactions" params={params}>
-          {m.transactions_title()}
-        </MenuLink>
-        <MenuLink to="/properties/$propertyId/documents" params={params}>
-          {m.documents_title()}
-        </MenuLink>
-        <MenuLink to="/properties/$propertyId/sharing" params={params}>
-          {m.ownership_title()}
-        </MenuLink>
-        <Divider />
-        {props.archived ? (
-          <MenuItem
-            onClick={() => {
-              close()
-              props.onRestore()
-            }}
-          >
-            {m.property_restore()}
-          </MenuItem>
-        ) : (
-          <MenuItem
-            onClick={() => {
-              close()
-              props.onArchive()
-            }}
-          >
-            {m.property_archive()}
-          </MenuItem>
-        )}
-        {props.owner ? (
-          <MenuItem
-            sx={{ color: 'error.main' }}
-            onClick={() => {
-              close()
-              props.onDelete()
-            }}
-          >
-            {m.property_delete()}
-          </MenuItem>
-        ) : null}
+        {actions.map((item, index) => {
+          const divider =
+            item.group === 'danger' && actions[index - 1]?.group !== 'danger'
+          if (item.kind === 'link') {
+            return (
+              <MenuLink key={item.id} to={item.to} params={item.params}>
+                {item.label}
+              </MenuLink>
+            )
+          }
+          return [
+            divider ? <Divider key={`${item.id}-divider`} /> : null,
+            <MenuItem
+              key={item.id}
+              sx={
+                item.action === 'delete' ? { color: 'error.main' } : undefined
+              }
+              onClick={() => {
+                close()
+                props.onAction(item.action)
+              }}
+            >
+              {item.label}
+            </MenuItem>,
+          ]
+        })}
       </Menu>
     </Box>
   )
@@ -1052,72 +1017,100 @@ export function FlatDetailsPage(props: Props) {
     }
   }
 
+  const actions = flatActions({
+    propertyId: view.property.id,
+    owner,
+    canEndTenancyId: canEnd?.id ?? null,
+    archived: view.archivedOn !== null,
+  })
+  function onAction(action: FlatCommand) {
+    if (action === 'archive') {
+      setArchiving(true)
+    } else if (action === 'restore') {
+      void restore()
+    } else {
+      setDeleting(true)
+    }
+  }
+
+  // From 900 px the menu's items are a panel beside the page (spec: "The
+  // flat's actions beside its details on wide screens"); the row wraps and
+  // the panel moves below the page when they don't fit side by side.
   return (
-    <Page width="page">
-      <Header
-        propertyId={view.property.id}
-        owner={owner}
-        canEnd={canEnd}
-        archived={view.archivedOn !== null}
-        onArchive={() => {
-          setArchiving(true)
+    <Page width="list">
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+          flex: 1,
         }}
-        onRestore={() => {
-          void restore()
-        }}
-        onDelete={() => {
-          setDeleting(true)
-        }}
-      />
-      <Stack
-        component="main"
-        sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1, pb: 3 }}
       >
-        {view.archivedOn === null ? null : (
-          <ArchivedBand
-            archivedOn={view.archivedOn}
-            busy={restoring}
-            alert={restoreAlert}
-            onRestore={() => {
-              void restore()
-            }}
-          />
-        )}
-        <Hero view={view} />
-        {current ? (
-          <RentCard
-            view={view}
-            tenancy={current}
-            row={row}
-            onRecord={() => {
-              setRecording(true)
-            }}
-          />
-        ) : (
-          <Vacant
-            view={view}
-            since={status.kind === 'vacant' ? status.since : null}
-          />
-        )}
-        {unpaid.length > 0 ? (
-          <Unpaid propertyId={view.property.id} rows={unpaid} />
-        ) : null}
-        {current ? (
-          <TenancyCard
+        <Stack
+          sx={{
+            flex: '999 1 560px',
+            minWidth: 0,
+            maxWidth: layout.column.page,
+            alignSelf: 'stretch',
+          }}
+        >
+          <Header
             propertyId={view.property.id}
-            tenancy={current}
-            rents={view.tenancyRents[current.id] ?? []}
-            occupants={view.tenancyOccupants[current.id] ?? []}
-            fees={view.tenancyFees[current.id] ?? []}
-            today={view.today}
-            showDueDay
+            actions={actions}
+            onAction={onAction}
           />
-        ) : null}
-        <Amounts view={view} />
-        <UsageCharges view={view} />
-        <Latest view={view} />
-        <Documents view={view} />
-      </Stack>
+          <Stack
+            component="main"
+            sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1, pb: 3 }}
+          >
+            {view.archivedOn === null ? null : (
+              <ArchivedBand
+                archivedOn={view.archivedOn}
+                busy={restoring}
+                alert={restoreAlert}
+                onRestore={() => {
+                  void restore()
+                }}
+              />
+            )}
+            <Hero view={view} />
+            {current ? (
+              <RentCard
+                view={view}
+                tenancy={current}
+                row={row}
+                onRecord={() => {
+                  setRecording(true)
+                }}
+              />
+            ) : (
+              <Vacant
+                view={view}
+                since={status.kind === 'vacant' ? status.since : null}
+              />
+            )}
+            {unpaid.length > 0 ? (
+              <Unpaid propertyId={view.property.id} rows={unpaid} />
+            ) : null}
+            {current ? (
+              <TenancyCard
+                propertyId={view.property.id}
+                tenancy={current}
+                rents={view.tenancyRents[current.id] ?? []}
+                occupants={view.tenancyOccupants[current.id] ?? []}
+                fees={view.tenancyFees[current.id] ?? []}
+                today={view.today}
+                showDueDay
+              />
+            ) : null}
+            <Amounts view={view} />
+            <UsageCharges view={view} />
+            <Latest view={view} />
+            <Documents view={view} />
+          </Stack>
+        </Stack>
+        <FlatActionsPanel actions={actions} onAction={onAction} />
+      </Box>
       {deleting ? (
         <DeleteFlatDialog
           property={view.property}

@@ -43,6 +43,9 @@ requirements:
   - spec: properties
     name: 'Limiting the number of flats'
     hash: '81e2753da8ce'
+  - spec: properties
+    name: "The flat's actions beside its details on wide screens"
+    hash: 'bfb1730f4287'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -102,6 +105,8 @@ Jos asunnossa ei ole vuokralaista, vuokrakortin tilalla on tieto, että asunto o
 Muut toiminnot ovat sivun yläreunan valikossa <Ui key="flat_details_menu" />.
 
 <Shot id="flat-menu" alt="Asunnon tietojen valikko" />
+
+Leveässä ikkunassa, kuten tietokoneella, valikkoa ei ole: samat toiminnot ovat sivun vieressä kahdessa ryhmässä. <Ui key="flat_details_pages" /> avaa asunnon vastikkeet, vuokranmaksut, kirjaukset, dokumentit sekä omistuksen ja jakamisen, ja <Ui key="flat_details_actions" /> sisältää asunnon muokkaamisen, vuokrasuhteen päättämisen ja vuokralaisen lisäämisen sekä erillään niiden alla arkistoinnin tai listalle palauttamisen ja asunnon poistamisen. Jos ikkuna ei ole tarpeeksi leveä sivulle ja ryhmille rinnakkain, ryhmät ovat sivun alla.
 
 Kaikki asunnon käyttäjät voivat avata sivun ja nähdä tiedot. Omistajalla on lisäksi toimintoja, joita jäsenellä (käyttäjällä, jolla ei ole omistusosuutta) ei ole: vuokran kirjaaminen maksetuksi, vuokrasuhteen päättäminen, vuokralaisen lisääminen, dokumentin lisääminen ja asunnon poistaminen.
 
