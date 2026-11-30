@@ -1,9 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, kuusikuja } from './support/flats'
-import { accepted, ownerWithFlat } from './support/sharing'
+import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import { jpegPhoto, logEntry } from './support/transactions'
+import { holderButton } from './support/year-summary'
 import {
   enterCode,
   signIn,
@@ -118,6 +119,18 @@ test.describe('The content column on wide screens', () => {
     await expect(dialog).toBeVisible()
     expect((await box(dialog)).width).toBeLessThanOrEqual(560)
     await checkAccessibility(page, testInfo, 'archive dialog, laptop')
+  })
+
+  // Not a scenario: a bottom sheet is a dialog too, at most the form width.
+  test('The holder sheet in a laptop window', async ({ page, browser }) => {
+    await coOwned(page, browser)
+    await page.goto('/year-summary')
+    await waitForHydration(page)
+    await holderButton(page).click()
+
+    const sheet = await box(page.getByRole('dialog'))
+    expect(sheet.width).toBeLessThanOrEqual(560)
+    expectCentred(sheet, 0, 1280)
   })
 
   // Not a scenario: the dialogs' column cap leaves the image viewer full screen.
