@@ -59,7 +59,14 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <ThemeProvider theme={themeFor(locale)}>
+        {/* The cookie is the only per-device record of the appearance, so MUI
+            keeps nothing in localStorage. Light until the dark scheme is turned
+            on (spec: "Following the device's dark mode"). */}
+        <ThemeProvider
+          theme={themeFor(locale)}
+          storageManager={null}
+          defaultMode="light"
+        >
           <CssBaseline />
           {children}
         </ThemeProvider>

@@ -41,6 +41,49 @@ export const colors = {
   switchTrack: '#D9CCE3',
 } as const
 
+// The dark scheme (spec: "Following the device's dark mode"), by role rather
+// than by brand colour: plum is the text, the header card and the button in
+// the light scheme, and each of them needs its own dark value. The theme maps
+// these onto the palette roles; components use the roles, not these tokens.
+export const darkColors = {
+  background: '#1A1024', // the page: deep plum
+  paper: '#2B1B3D', // cards, sheets, the bottom bar
+  text: '#FFF7EA', // cream
+  textMuted: '#D4C6E2', // secondary text
+  textSubtle: '#B7A7C9', // inactive navigation
+  placeholder: '#A898BA',
+
+  // Primary buttons: lavender with plum text, because a plum button would
+  // vanish on a plum page.
+  primary: colors.lavender,
+  onPrimary: colors.plum,
+
+  // The header cards that are plum in the light scheme, a step lighter than
+  // the cards.
+  hero: '#3D2A55',
+  onHero: colors.cream,
+  onHeroMuted: '#E9DDF2',
+  onHeroTint: '#55406F',
+
+  yellowTint: '#4A3A1C',
+  lavenderTint: '#3A2950',
+  greenTint: '#1E3A2B',
+  lateTint: '#5A2A26',
+  sand: '#3A2950',
+
+  cardBorder: '#45335C',
+  inputBorder: '#8E7BA6', // 3:1 on the cards and the page
+  divider: '#3A2950',
+  dashed: '#7E6A96',
+  lateBorder: '#A8584A',
+  yellowBorder: '#8A6A2A',
+  switchTrack: '#55406F',
+
+  error: '#FF9B8C',
+  errorSurface: '#45202A',
+  errorBorder: '#8A4048',
+} as const
+
 export const shadows = {
   menu: '0 12px 32px rgba(43,27,61,0.18)',
   knob: '0 1px 3px rgba(43,27,61,0.3)',
