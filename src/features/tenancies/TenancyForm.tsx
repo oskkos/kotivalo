@@ -54,6 +54,7 @@ import {
   typedTenantPhone,
 } from './schemas'
 import type { Tenancy } from './tenancy.repository.server'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -360,7 +361,8 @@ export function TenancyForm(props: Props) {
   }
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="tenancy-form-title"
@@ -368,7 +370,6 @@ export function TenancyForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -800,6 +801,6 @@ export function TenancyForm(props: Props) {
           )}
         </form.Subscribe>
       </Box>
-    </Stack>
+    </Page>
   )
 }

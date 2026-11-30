@@ -52,6 +52,7 @@ import { restoreProperty } from './functions'
 import { housingCompanyLine } from './housing-company-line'
 import { ownershipLine } from './ownership-line'
 import { roomCountLabel } from './room-count'
+import { Page } from '#/components/Page'
 
 interface Props {
   view: FlatDetails
@@ -1052,7 +1053,7 @@ export function FlatDetailsPage(props: Props) {
   }
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Header
         propertyId={view.property.id}
         owner={owner}
@@ -1157,6 +1158,6 @@ export function FlatDetailsPage(props: Props) {
           }}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }

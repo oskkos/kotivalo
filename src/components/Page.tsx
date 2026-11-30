@@ -4,7 +4,8 @@
 // phone layout is unchanged. Each page keeps its own padding inside it.
 import type { Theme } from '@mui/material/styles'
 import Stack, { type StackProps } from '@mui/material/Stack'
-import type { LayoutSizes } from '#/theme/theme'
+import type { ElementType } from 'react'
+import { layout, type LayoutSizes } from '#/theme/theme'
 
 type SxObject = Exclude<
   NonNullable<StackProps['sx']>,
@@ -13,21 +14,25 @@ type SxObject = Exclude<
 
 export type PageWidth = keyof LayoutSizes['column']
 
-export function Page({
+/** `component="form"` makes the page a form, as on Stack. */
+export function Page<C extends ElementType = 'div'>({
   width,
   sx,
   ...rest
-}: { width: PageWidth; sx?: SxObject } & Omit<StackProps, 'width' | 'sx'>) {
+}: { width: PageWidth; sx?: SxObject; component?: C } & Omit<
+  StackProps<C>,
+  'width' | 'sx' | 'component'
+>) {
   return (
     <Stack
       {...rest}
       sx={[
-        (theme) => ({
+        {
           minHeight: '100dvh',
           width: '100%',
-          maxWidth: theme.layout.column[width],
+          maxWidth: layout.column[width],
           mx: 'auto',
-        }),
+        },
         sx ?? {},
       ]}
     />

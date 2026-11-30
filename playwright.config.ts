@@ -25,6 +25,21 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
+      testIgnore: /wide-screen\.spec\.ts/,
+    },
+    {
+      // Wide screens: a laptop window (1280 × 800). Only the wide-screen
+      // tests run here; the rest of the suite has the same behaviour at any
+      // width. Tablet scenarios set their own viewport.
+      name: 'desktop',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 1,
+        isMobile: false,
+        hasTouch: false,
+      },
+      testMatch: /wide-screen\.spec\.ts/,
     },
   ],
   // Migrations first: the local D1 database (.wrangler/state) starts empty in

@@ -18,6 +18,7 @@ import { roles } from '#/theme/roles'
 import type { DocumentRow } from './document.repository.server'
 import type { DocumentsView } from './documents.server'
 import { groupByKind, kindHeading, kindLabel } from './kinds'
+import { Page } from '#/components/Page'
 
 interface Props {
   view: DocumentsView
@@ -124,7 +125,7 @@ export function DocumentsPage(props: Props) {
     ? groups.filter((group) => group.kind === filter)
     : groups
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -272,6 +273,6 @@ export function DocumentsPage(props: Props) {
           </ButtonLink>
         </Box>
       ) : null}
-    </Stack>
+    </Page>
   )
 }

@@ -20,6 +20,7 @@ import { CATEGORIES } from './categories'
 import { categoryLabel, receiptUrl, summaryRowLabel } from './labels'
 import type { TransactionDetails as Entry } from './transaction.repository.server'
 import { signedAmount } from './TransactionsPage'
+import { Page } from '#/components/Page'
 
 interface Props {
   entry: Entry
@@ -95,7 +96,7 @@ export function TransactionDetails(props: Props) {
   const isPdf = receipt?.contentType === 'application/pdf'
   const author = props.loggedByYou ? m.sharing_you() : entry.createdBy.name
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -335,6 +336,6 @@ export function TransactionDetails(props: Props) {
           }}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }

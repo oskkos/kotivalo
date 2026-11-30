@@ -15,6 +15,7 @@ import { SIGN_IN_CODE } from '#/server/auth/auth'
 import { chosenLocale, forgetChosenLocale } from '#/lib/chosen-locale'
 import { CodeField } from './CodeField'
 import { requestSignInCode, verifySignInCode } from './functions'
+import { Page } from '#/components/Page'
 
 /** Seconds after a send before another code can be requested. */
 export const RESEND_AFTER_SECONDS = 30
@@ -150,7 +151,7 @@ export function CodeStep(props: Props) {
   const seconds = String(wait % 60).padStart(2, '0')
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="form">
       <Stack component="header" sx={{ px: 2.5, pt: 7 }}>
         <Logo size={28} />
       </Stack>
@@ -245,6 +246,6 @@ export function CodeStep(props: Props) {
           </Typography>
         </Stack>
       </Stack>
-    </Stack>
+    </Page>
   )
 }

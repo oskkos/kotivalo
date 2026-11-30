@@ -34,6 +34,7 @@ import {
   waysFor,
 } from './ending'
 import type { Tenancy } from './tenancy.repository.server'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -122,7 +123,8 @@ export function EndTenancyForm(props: Props) {
   }
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="end-form-title"
@@ -130,7 +132,6 @@ export function EndTenancyForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -272,6 +273,6 @@ export function EndTenancyForm(props: Props) {
           )}
         </form.Subscribe>
       </Box>
-    </Stack>
+    </Page>
   )
 }

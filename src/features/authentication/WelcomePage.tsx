@@ -14,6 +14,7 @@ import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { setDisplayName } from './functions'
 import { displayNameInput, displayNameSchema } from './schemas'
+import { Page } from '#/components/Page'
 
 interface Props {
   onSaved: () => void
@@ -39,7 +40,7 @@ export function WelcomePage({ onSaved }: Props) {
   })
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="form">
       <Stack component="header" sx={{ gap: 0.25, px: 2.5, pt: 7 }}>
         <Logo />
         <Typography variant="body2" color="text.secondary">
@@ -89,6 +90,6 @@ export function WelcomePage({ onSaved }: Props) {
           </form.Subscribe>
         </Stack>
       </Stack>
-    </Stack>
+    </Page>
   )
 }

@@ -6,16 +6,16 @@
 
 ## 2. Pages in the column and the desktop project
 
-- [ ] 2.1 Replace each page's root `<Stack sx={{ minHeight: '100dvh' }}>` (and `EmailStep`'s `Box`) with `Page`:
+- [x] 2.1 Replace each page's root `<Stack sx={{ minHeight: '100dvh' }}>` (and `EmailStep`'s `Box`) with `Page`:
   - `form`: the forms (`DepositReturnForm` included), `AccountPage`, `EmailStep`, `CodeStep`, `WelcomePage`, `transactions/new.tsx`
   - `page`: the flat's subpages, `YearSummaryPage`, `FlatTaxPage`
   - `list`: `PropertyList` and, for now, `FlatDetailsPage`
 
   Verify: no `minHeight: '100dvh'` left outside `Page.tsx` (grep); the touched component tests still pass
-- [ ] 2.2 `BottomNav.tsx`: the items' grid centred with `maxWidth: layout.column.form`. Verify: `BottomNav.test.tsx` still passes
-- [ ] 2.3 `playwright.config.ts`: the `desktop` project (Chromium, 1280 × 800, `deviceScaleFactor` 1, `testMatch` `wide-screen.spec.ts`), and `testIgnore` of that file in `mobile`; CLAUDE.md, "Commands" and "Tests": the project and how to run it (`pnpm test:e2e --project desktop`)
-- [ ] 2.4 `e2e/wide-screen.spec.ts` with a `noSideScroll(page)` helper and `boundingBox()` widths. Tests for "The content column on wide screens" (the new flat form, the details page column, sign-in, and the archive dialog opened from the menu), each with `checkAccessibility(page, testInfo, label)`. Verify: `pnpm test:e2e e2e/wide-screen.spec.ts`
-- [ ] 2.5 A mobile Playwright test for "The phone layout below 600 px" (one-column cards, the bottom bar, no sideways scroll) in `e2e/properties.spec.ts`. Verify: `pnpm test:e2e e2e/properties.spec.ts`; `pnpm check:traceability`
+- [x] 2.2 `BottomNav.tsx`: the items' grid centred with `maxWidth: layout.column.form`. Verify: `BottomNav.test.tsx` still passes
+- [x] 2.3 `playwright.config.ts`: the `desktop` project (Chromium, 1280 × 800, `deviceScaleFactor` 1, `testMatch` `wide-screen.spec.ts`), and `testIgnore` of that file in `mobile`; CLAUDE.md, "Commands" and "Tests": the project and how to run it (`pnpm test:e2e --project desktop`)
+- [x] 2.4 `e2e/wide-screen.spec.ts` with a `noSideScroll(page)` helper and `boundingBox()` widths. Tests for "The content column on wide screens" (the new flat form, the details page column, sign-in, and the archive dialog opened from the menu), each with `checkAccessibility(page, testInfo, label)`. Verify: `pnpm test:e2e e2e/wide-screen.spec.ts`
+- [x] 2.5 A mobile Playwright test for "The phone layout below 600 px" (one-column cards, the bottom bar, no sideways scroll) in `e2e/properties.spec.ts`. Verify: `pnpm test:e2e e2e/properties.spec.ts`; `pnpm check:traceability`
 
 ## 3. The flats grid
 

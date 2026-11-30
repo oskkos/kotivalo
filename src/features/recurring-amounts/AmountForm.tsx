@@ -43,6 +43,7 @@ import type { FinancingCharge } from './recurring-amount.repository.server'
 import type { RecurringAmountsView } from './recurring-amounts.server'
 import { financingChargeName, monthStartDate, typedAmount } from './schemas'
 import { UndoButton, UndoDialog } from './UndoDialog'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -352,7 +353,8 @@ export function AmountForm(props: Props) {
   const target = from === undefined ? undefined : targetOf(kind, view, from)
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="amount-form-title"
@@ -360,7 +362,6 @@ export function AmountForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -612,6 +613,6 @@ export function AmountForm(props: Props) {
           onDone={props.onDone}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }

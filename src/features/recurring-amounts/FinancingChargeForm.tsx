@@ -22,6 +22,7 @@ import { treatmentLabel } from './labels'
 import { periodOn } from './periods'
 import type { RecurringAmountsView } from './recurring-amounts.server'
 import { financingChargeName, monthStartDate, typedAmount } from './schemas'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -110,7 +111,8 @@ export function FinancingChargeForm(props: Props) {
   })
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="charge-form-title"
@@ -118,7 +120,6 @@ export function FinancingChargeForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -260,6 +261,6 @@ export function FinancingChargeForm(props: Props) {
           )}
         </form.Subscribe>
       </Box>
-    </Stack>
+    </Page>
   )
 }

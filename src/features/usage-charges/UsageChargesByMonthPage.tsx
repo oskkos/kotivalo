@@ -24,6 +24,7 @@ import {
   type OccupiedTenancy,
   type UsageChargePeriods,
 } from './months'
+import { Page } from '#/components/Page'
 
 const TextLink = createLink(Link)
 const ButtonLink = createLink(Button)
@@ -74,7 +75,7 @@ export function UsageChargesByMonthPage(props: Props) {
     view.today,
   )
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -269,6 +270,6 @@ export function UsageChargesByMonthPage(props: Props) {
           </>
         )}
       </Stack>
-    </Stack>
+    </Page>
   )
 }

@@ -24,6 +24,7 @@ import {
 } from './labels'
 import { currentAndUpcoming, isEnded, periodOn } from './periods'
 import type { RecurringAmountsView } from './recurring-amounts.server'
+import { Page } from '#/components/Page'
 
 interface Props {
   view: RecurringAmountsView
@@ -485,7 +486,7 @@ export function RecurringAmountsPage(props: Props) {
   const { view } = props
   const canEdit = view.role === 'owner'
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -561,6 +562,6 @@ export function RecurringAmountsPage(props: Props) {
           {m.amounts_rent_note()}
         </Typography>
       </Stack>
-    </Stack>
+    </Page>
   )
 }

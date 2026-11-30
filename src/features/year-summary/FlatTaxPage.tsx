@@ -33,6 +33,7 @@ import { outsideTitleOriginal, partsText, rowOriginal } from './row-text'
 import type { Check } from './summary'
 import { ROW_NUMBERS } from './summary'
 import type { FlatYearView } from './view'
+import { Page } from '#/components/Page'
 
 type Ok = Extract<FlatYearView, { ok: true }>
 
@@ -445,7 +446,7 @@ export function FlatTaxPage(props: Props) {
     : null
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Stack
         component="header"
         direction="row"
@@ -912,6 +913,6 @@ export function FlatTaxPage(props: Props) {
           },
         }}
       />
-    </Stack>
+    </Page>
   )
 }

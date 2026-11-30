@@ -27,6 +27,7 @@ import {
   type RentsByTenancy,
 } from './status'
 import { StatusChip } from './StatusChip'
+import { Page } from '#/components/Page'
 
 export interface RentMonthView {
   role: 'owner' | 'member'
@@ -139,7 +140,7 @@ export function RentMonthPage(props: Props) {
   ]
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -438,6 +439,6 @@ export function RentMonthPage(props: Props) {
           }}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }
