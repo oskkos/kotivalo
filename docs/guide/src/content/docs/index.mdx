@@ -6,7 +6,19 @@ sidebar:
 requirements:
   - spec: navigation
     name: 'The bottom navigation bar'
-    hash: 'b1ba062f7e5e'
+    hash: 'f08be08bb2f7'
+  - spec: navigation
+    name: 'The side navigation on wide screens'
+    hash: '0b93a091ba42'
+  - spec: layout
+    name: 'The phone layout below 600 px'
+    hash: '89cd19b3d2d6'
+  - spec: layout
+    name: 'The content column on wide screens'
+    hash: 'db8072d95d1b'
+  - spec: layout
+    name: 'The flats grid on wide screens'
+    hash: 'fffb458f6ad8'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -28,6 +40,14 @@ Asuntolistalla, vuosiyhteenvedossa ja tilisivulla on alapalkki:
 - <Ui key="account_title" />: tilisivu
 
 Lomakkeilla ja asunnon omilla sivuilla alapalkkia ei ole: niiltä palataan yläkulman takaisin-painikkeella.
+
+## Kotivalo tietokoneella
+
+Puhelimessa sivut täyttävät näytön leveyden. Kotivaloa voi käyttää myös tietokoneen tai tabletin selaimessa: siellä sivut asettuvat ikkunan keskelle, lomakkeet ja ikkunat kapeina ja asuntolista leveimpänä, ja asuntolistalla asunnot ovat rinnakkain, tabletilla kaksi ja tietokoneella kolme vierekkäin.
+
+Leveässä ikkunassa, kuten kannettavalla tietokoneella, alapalkin paikalla on sivupalkki ikkunan vasemmassa reunassa. Siinä ovat ylhäältä alas logo, uusi kirjaus, <Ui key="properties_title" />, <Ui key="nav_taxes" /> ja <Ui key="account_title" />. Sivupalkki näkyy kaikilla sivuilla, myös lomakkeilla ja asunnon omilla sivuilla, ja siinä on korostettuna se osio, jossa olet. Lomakkeet ja asunnon sivut suljetaan edelleen yläkulman painikkeella.
+
+Kapeammassa ikkunassa, kuten tabletilla pystyasennossa, on alapalkki kuten puhelimessa.
 
 ## Ohjeen sivut
 

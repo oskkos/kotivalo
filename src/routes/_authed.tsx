@@ -1,7 +1,14 @@
 // Every page under this pathless layout needs a signed-in user (spec: "Pages
 // for signed-in users only"); others are sent to /sign-in.
-import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
+import Box from '@mui/material/Box'
+import {
+  Outlet,
+  createFileRoute,
+  redirect,
+  useLocation,
+} from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { SideNav } from '#/components/SideNav'
 import { getSignedInUser } from '#/features/authentication/functions'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
@@ -30,11 +37,24 @@ export const Route = createFileRoute('/_authed')({
 // The account's appearance wins over this device's (spec: "Choosing the
 // appearance"): after a sign-in here, or a choice made on another device,
 // the cookie was put back by getSignedInUser(), and the page follows it.
+// From 900 px the side navigation sits beside every page but the welcome
+// page (spec: "The side navigation on wide screens"); CSS hides it below.
 function AuthedLayout() {
+  const pathname = useLocation({ select: (location) => location.pathname })
   const { user } = Route.useRouteContext()
   const applyColorScheme = useApplyColorScheme()
   useEffect(() => {
     applyColorScheme(user.colorScheme)
   }, [applyColorScheme, user.colorScheme])
-  return <Outlet />
+  if (pathname === '/welcome') {
+    return <Outlet />
+  }
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+      <SideNav pathname={pathname} />
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Outlet />
+      </Box>
+    </Box>
+  )
 }

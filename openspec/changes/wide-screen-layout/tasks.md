@@ -24,21 +24,21 @@
 
 ## 4. The side navigation
 
-- [ ] 4.1 Move `BottomNav`'s `Icon`, the flats, taxes, account and entry icon paths and the New entry button style into a shared module in `components/`, and use it in `BottomNav`. Verify: `BottomNav.test.tsx` still passes
-- [ ] 4.2 `components/SideNav.tsx`:
+- [x] 4.1 Move `BottomNav`'s `Icon`, the flats, taxes, account and entry icon paths and the New entry button style into a shared module in `components/`, and use it in `BottomNav`. Verify: `BottomNav.test.tsx` still passes
+- [x] 4.2 `components/SideNav.tsx`:
   - a `nav` labelled `m.nav_label()`, `display: { xs: 'none', md: 'flex' }`, sticky, full height, `layout.sideNav` wide
   - the logo (to `/`), New entry, Flats, Taxes and Account, coloured with palette roles only
   - the current section from the path (`/transactions/new`, `/year-summary…`, `/account`, otherwise Flats) as `aria-current="page"`
 
   `BottomNav` gets `display: { md: 'none' }`. Verify: `SideNav.test.tsx` checks the current item for `/`, `/properties/x/transactions`, `/transactions/new`, `/year-summary/x` and `/account`
-- [ ] 4.3 `routes/_authed.tsx`: `AuthedLayout` (a flex row of `SideNav` and `<Outlet />`), no `SideNav` on `/welcome`. Verify: the existing mobile e2e suites for navigation, welcome and account still pass
-- [ ] 4.4 Playwright tests in `wide-screen.spec.ts`:
+- [x] 4.3 `routes/_authed.tsx`: `AuthedLayout` (a flex row of `SideNav` and `<Outlet />`), no `SideNav` on `/welcome`. Verify: the existing mobile e2e suites for navigation, welcome and account still pass
+- [x] 4.4 Playwright tests in `wide-screen.spec.ts`:
   - "The side navigation on wide screens": the flats list to the account page, a form with its close button, New entry from the details page, a flat's form 7H page under Taxes, the tablet without it, the welcome page without it; `checkAccessibility` on the year summary
   - "A laptop window has no bottom bar" under "The bottom navigation bar"
 
   Verify: `pnpm test:e2e e2e/wide-screen.spec.ts e2e/navigation.spec.ts`; `pnpm check:traceability`
-- [ ] 4.5 The user guide: the pages citing "The bottom navigation bar" (`asunnot.mdx`, `index.mdx`, whichever `pnpm guide:check` names) updated with the `generate-user-guides` skill, mentioning the side navigation on a laptop. Verify: `pnpm guide:check`
-- [ ] 4.6 CLAUDE.md, "Current state" and "Signed-in pages": the side navigation in the signed-in layout
+- [x] 4.5 The user guide: the pages citing "The bottom navigation bar" (`asunnot.mdx`, `index.mdx`, whichever `pnpm guide:check` names) updated with the `generate-user-guides` skill, mentioning the side navigation on a laptop. Verify: `pnpm guide:check`
+- [x] 4.6 CLAUDE.md, "Current state" and "Signed-in pages": the side navigation in the signed-in layout
 
 ## 5. The details page's actions panel
 
