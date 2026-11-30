@@ -33,6 +33,11 @@ test.describe('The account page', () => {
     ).toBeVisible()
     await expect(page.getByText('Annika', { exact: true })).toBeVisible()
     await expect(page.getByText(email)).toBeVisible()
+    await expect(
+      page
+        .getByRole('group', { name: 'Ulkoasu' })
+        .getByRole('button', { name: 'Järjestelmän mukaan' }),
+    ).toHaveAttribute('aria-pressed', 'true')
     await nav.getByRole('link', { name: 'Asunnot' }).click()
     await expect(page).toHaveURL('/')
   })

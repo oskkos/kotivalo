@@ -3,16 +3,20 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { setDisplayName } from '#/features/authentication/functions'
 import { AccountPage } from './AccountPage'
-import { setAccountLanguage } from './functions'
+import { setAccountColorScheme, setAccountLanguage } from './functions'
 
 // jsdom's browser language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
-vi.mock('./functions', () => ({ setAccountLanguage: vi.fn() }))
+vi.mock('./functions', () => ({
+  setAccountLanguage: vi.fn(),
+  setAccountColorScheme: vi.fn(),
+}))
 vi.mock('#/features/authentication/functions', () => ({
   setDisplayName: vi.fn(),
 }))
 const saveLanguage = vi.mocked(setAccountLanguage)
 const saveName = vi.mocked(setDisplayName)
+const saveColorScheme = vi.mocked(setAccountColorScheme)
 
 function setup() {
   const user = userEvent.setup()
@@ -20,12 +24,14 @@ function setup() {
     onSignOut: vi.fn(),
     onNameSaved: vi.fn(() => Promise.resolve()),
     onLanguageChanged: vi.fn(),
+    onColorSchemeChanged: vi.fn(),
   }
   render(
     <AccountPage
       name="Annika"
       email="annika@example.com"
       locale="en"
+      colorScheme="system"
       {...props}
     />,
   )
@@ -170,5 +176,46 @@ describe('Help and support on the account page', () => {
     expect(
       card.compareDocumentPosition(signOut) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
+  })
+})
+
+const appearanceButton = (name: string) =>
+  within(screen.getByRole('group', { name: 'Appearance' })).getByRole(
+    'button',
+    { name },
+  )
+
+describe('Choosing the appearance', () => {
+  test('the current scheme is selected', () => {
+    setup()
+
+    expect(appearanceButton('Same as device')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(appearanceButton('Light')).toHaveAttribute('aria-pressed', 'false')
+    expect(appearanceButton('Dark')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('a choice is stored, then applied to the page', async () => {
+    saveColorScheme.mockResolvedValue({ ok: true, changed: true })
+    const { user, onColorSchemeChanged } = setup()
+
+    await user.click(appearanceButton('Dark'))
+
+    expect(saveColorScheme).toHaveBeenCalledWith({
+      data: { colorScheme: 'dark' },
+    })
+    expect(onColorSchemeChanged).toHaveBeenCalledWith('dark')
+    expect(appearanceButton('Dark')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('the current scheme changes nothing', async () => {
+    const { user, onColorSchemeChanged } = setup()
+
+    await user.click(appearanceButton('Same as device'))
+
+    expect(saveColorScheme).not.toHaveBeenCalled()
+    expect(onColorSchemeChanged).not.toHaveBeenCalled()
   })
 })

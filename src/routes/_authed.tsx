@@ -1,7 +1,9 @@
 // Every page under this pathless layout needs a signed-in user (spec: "Pages
 // for signed-in users only"); others are sent to /sign-in.
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { getSignedInUser } from '#/features/authentication/functions'
+import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
 export const Route = createFileRoute('/_authed')({
   beforeLoad: async ({ location }) => {
@@ -22,5 +24,17 @@ export const Route = createFileRoute('/_authed')({
     }
     return { user }
   },
-  component: Outlet,
+  component: AuthedLayout,
 })
+
+// The account's appearance wins over this device's (spec: "Choosing the
+// appearance"): after a sign-in here, or a choice made on another device,
+// the cookie was put back by getSignedInUser(), and the page follows it.
+function AuthedLayout() {
+  const { user } = Route.useRouteContext()
+  const applyColorScheme = useApplyColorScheme()
+  useEffect(() => {
+    applyColorScheme(user.colorScheme)
+  }, [applyColorScheme, user.colorScheme])
+  return <Outlet />
+}

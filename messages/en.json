@@ -1,5 +1,9 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "account_appearance": "Appearance",
+  "account_appearance_dark": "Dark",
+  "account_appearance_light": "Light",
+  "account_appearance_system": "Same as device",
   "account_cancel": "Cancel",
   "account_change_name": "Change name",
   "account_guide_link": "User guide",

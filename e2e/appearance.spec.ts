@@ -1,4 +1,10 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test'
 import { addFlat, card } from './support/flats'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
@@ -31,6 +37,24 @@ const cardBackground = (item: Locator) =>
     .getByRole('link')
     .locator(':scope > div')
     .evaluate((element) => getComputedStyle(element).backgroundColor)
+
+/** Chooses an appearance on the account page (in Finnish). */
+async function chooseAppearance(
+  page: Page,
+  name: 'Järjestelmän mukaan' | 'Vaalea' | 'Tumma',
+) {
+  await page.goto('/account')
+  await waitForHydration(page)
+  const button = page
+    .getByRole('group', { name: 'Ulkoasu' })
+    .getByRole('button', { name })
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+}
+
+const schemeCookie = async (context: BrowserContext) =>
+  (await context.cookies()).find((c) => c.name === 'kotivalo_color_scheme')
+    ?.value
 
 const pageBackground = (page: Page) => colorOf(page, 'body', 'background-color')
 
@@ -71,25 +95,31 @@ test.describe("Following the device's dark mode", () => {
 })
 
 test.describe('No flash of the wrong colour scheme', () => {
-  test.describe('with JavaScript turned off', () => {
-    test.use({ javaScriptEnabled: false, locale: 'fi-FI' })
+  test.describe('in Finnish', () => {
+    test.use({ locale: 'fi-FI' })
 
     test('A chosen dark scheme is rendered by the server', async ({
       page,
       context,
-      baseURL,
+      browser,
     }) => {
-      // The cookie is what the server reads; it is rendered with no script.
-      await context.addCookies([
-        { name: 'kotivalo_color_scheme', value: 'dark', url: baseURL ?? '' },
-      ])
-      await page.goto('/sign-in')
+      await signIn(page, uniqueEmail('palvelin'), 'Annika')
+      await chooseAppearance(page, 'Tumma')
 
-      await expect(page.locator('html')).toHaveAttribute(
+      // The same session with JavaScript turned off: only the server's HTML.
+      const noScript = await browser.newContext({
+        storageState: await context.storageState(),
+        javaScriptEnabled: false,
+      })
+      const plain = await noScript.newPage()
+      await plain.goto('/')
+
+      await expect(plain.locator('html')).toHaveAttribute(
         'data-color-scheme',
         'dark',
       )
-      expect(await pageBackground(page)).toBe(DARK_PAGE)
+      expect(await pageBackground(plain)).toBe(DARK_PAGE)
+      await noScript.close()
     })
   })
 
@@ -160,19 +190,109 @@ test.describe('The offline page and the browser bar follow the scheme', () => {
       ])
     })
 
-    test('theme-color of a chosen scheme', async ({
-      page,
-      context,
-      baseURL,
-    }) => {
-      await context.addCookies([
-        { name: 'kotivalo_color_scheme', value: 'dark', url: baseURL ?? '' },
-      ])
-      await page.goto('/sign-in')
+    test('theme-color of a chosen scheme', async ({ page }) => {
+      await signIn(page, uniqueEmail('teemavalinta'), 'Annika')
+      await chooseAppearance(page, 'Tumma')
+
+      await page.goto('/')
 
       expect(await themeColors(page)).toEqual([
         { content: '#1A1024', media: null },
       ])
+    })
+  })
+})
+
+test.describe('Choosing the appearance', () => {
+  test.describe('on a device in light mode', () => {
+    test.use({ colorScheme: 'light', locale: 'fi-FI' })
+
+    test('Choosing dark on a light device', async ({ page, context }) => {
+      await signIn(page, uniqueEmail('tummaksi'), 'Annika')
+      await page.goto('/account')
+      await waitForHydration(page)
+      // Gone if the page reloads.
+      await page.evaluate(() => {
+        Object.assign(window, { stillThisPage: true })
+      })
+
+      await page
+        .getByRole('group', { name: 'Ulkoasu' })
+        .getByRole('button', { name: 'Tumma' })
+        .click()
+
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-color-scheme',
+        'dark',
+      )
+      await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
+      expect(await page.evaluate(() => 'stillThisPage' in window)).toBe(true)
+      expect(await schemeCookie(context)).toBe('dark')
+
+      // Stored on the account: a fresh load shows it chosen.
+      await page.reload()
+      await expect(
+        page
+          .getByRole('group', { name: 'Ulkoasu' })
+          .getByRole('button', { name: 'Tumma' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('The appearance follows the user to another device', async ({
+      page,
+      browser,
+    }) => {
+      const email = uniqueEmail('toinen')
+      await signIn(page, email, 'Annika')
+      await chooseAppearance(page, 'Tumma')
+
+      // Another device in light mode, signed in afresh.
+      const other = await browser.newContext({
+        colorScheme: 'light',
+        locale: 'fi-FI',
+      })
+      const otherPage = await other.newPage()
+      await signIn(otherPage, email)
+
+      await expect(otherPage.locator('html')).toHaveAttribute(
+        'data-color-scheme',
+        'dark',
+      )
+      await expect.poll(() => pageBackground(otherPage)).toBe(DARK_PAGE)
+      expect(await schemeCookie(other)).toBe('dark')
+      await other.close()
+    })
+
+    test("Back to the device's choice", async ({ page }) => {
+      await signIn(page, uniqueEmail('takaisin'), 'Annika')
+      await chooseAppearance(page, 'Tumma')
+      await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
+
+      await page
+        .getByRole('group', { name: 'Ulkoasu' })
+        .getByRole('button', { name: 'Järjestelmän mukaan' })
+        .click()
+
+      await expect.poll(() => pageBackground(page)).toBe(CREAM)
+      await page.reload()
+      await expect(
+        page
+          .getByRole('group', { name: 'Ulkoasu' })
+          .getByRole('button', { name: 'Järjestelmän mukaan' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+  })
+
+  test.describe('on a device in dark mode', () => {
+    test.use({ colorScheme: 'dark', locale: 'fi-FI' })
+
+    test('Choosing light on a dark device', async ({ page }) => {
+      await signIn(page, uniqueEmail('vaaleaksi'), 'Annika')
+      await chooseAppearance(page, 'Vaalea')
+
+      await expect.poll(() => pageBackground(page)).toBe(CREAM)
+      await page.goto('/')
+      expect(await pageBackground(page)).toBe(CREAM)
     })
   })
 })
