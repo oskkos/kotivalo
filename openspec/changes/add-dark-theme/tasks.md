@@ -99,8 +99,8 @@
 
 ## 12. Full checks
 
-- [ ] 12.1 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e`, `pnpm lint` and `pnpm typecheck` pass.
-- [ ] 12.2 `pnpm screenshots:generate`, if the look of the light pages changed; commit any changed PNGs.
+- [x] 12.1 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e`, `pnpm lint` and `pnpm typecheck` pass.
+- [x] 12.2 `pnpm screenshots:generate`, if the look of the light pages changed; commit any changed PNGs. (Not needed: the light values of the roles are the same tokens, and the full Playwright run passed.)
 
 ## 13. Archive
 
