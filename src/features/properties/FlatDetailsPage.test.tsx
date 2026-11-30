@@ -560,3 +560,21 @@ describe('The actions panel on the flat details page', () => {
     ).toHaveTextContent('Kuusikuja 3 B 12')
   })
 })
+
+describe('Restoring from the actions panel', () => {
+  test('a second click while a restore is saving sends nothing', () => {
+    vi.mocked(restoreProperty).mockClear()
+    vi.mocked(restoreProperty).mockReturnValueOnce(new Promise(() => undefined))
+    renderPage(details({ archivedOn: '2026-11-25' }))
+    const actions = screen.getByRole('region', { name: 'Actions' })
+    const restore = within(actions).getByRole('button', {
+      name: 'Restore to your list',
+    })
+
+    fireEvent.click(restore)
+    fireEvent.click(restore)
+
+    expect(restoreProperty).toHaveBeenCalledTimes(1)
+    expect(restore).toHaveAttribute('aria-disabled', 'true')
+  })
+})

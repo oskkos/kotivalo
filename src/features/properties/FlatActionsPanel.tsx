@@ -27,6 +27,7 @@ const itemSx = {
 
 function Item(props: {
   item: FlatAction
+  busy: boolean
   onAction: (action: FlatCommand) => void
 }) {
   const { item } = props
@@ -42,6 +43,7 @@ function Item(props: {
   return (
     <li>
       <ListItemButton
+        disabled={props.busy && item.action === 'restore'}
         sx={[itemSx, item.action === 'delete' ? { color: 'error.main' } : {}]}
         onClick={() => {
           props.onAction(item.action)
@@ -57,6 +59,7 @@ function Group(props: {
   title: string
   items: FlatAction[]
   after?: FlatAction[]
+  busy: boolean
   onAction: (action: FlatCommand) => void
 }) {
   const titleId = useId()
@@ -81,7 +84,12 @@ function Group(props: {
       </Typography>
       <List disablePadding>
         {props.items.map((item) => (
-          <Item key={item.id} item={item} onAction={props.onAction} />
+          <Item
+            key={item.id}
+            item={item}
+            busy={props.busy}
+            onAction={props.onAction}
+          />
         ))}
       </List>
       {props.after && props.after.length > 0 ? (
@@ -89,7 +97,12 @@ function Group(props: {
           <Divider sx={{ my: 0.75 }} />
           <List disablePadding>
             {props.after.map((item) => (
-              <Item key={item.id} item={item} onAction={props.onAction} />
+              <Item
+                key={item.id}
+                item={item}
+                busy={props.busy}
+                onAction={props.onAction}
+              />
             ))}
           </List>
         </>
@@ -100,6 +113,8 @@ function Group(props: {
 
 export function FlatActionsPanel(props: {
   actions: FlatAction[]
+  /** A restore is being saved: its item can't be selected again. */
+  restoring: boolean
   onAction: (action: FlatCommand) => void
 }) {
   const inGroup = (group: FlatAction['group']) =>
@@ -121,12 +136,14 @@ export function FlatActionsPanel(props: {
       <Group
         title={m.flat_details_pages()}
         items={inGroup('pages')}
+        busy={props.restoring}
         onAction={props.onAction}
       />
       <Group
         title={m.flat_details_actions()}
         items={inGroup('actions')}
         after={inGroup('danger')}
+        busy={props.restoring}
         onAction={props.onAction}
       />
     </Box>
