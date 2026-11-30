@@ -57,8 +57,9 @@ export const verifySignInCode = createServerFn({ method: 'POST' })
  * with the account's language if it was changed or removed; `localeReset`
  * then tells the layout to reload, because this request already resolved
  * its language from the old cookie. The appearance cookie is put back the
- * same way, but the page applies the account's appearance itself instead of
- * reloading (`colorSchemeReset`): the theme can change in the browser.
+ * same way without a reload: the signed-in layout applies the account's
+ * `colorScheme` in the browser, after the page has painted once in the
+ * cookie's old scheme.
  */
 export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -71,8 +72,8 @@ export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
     if (localeReset) {
       setLocaleCookie(locale)
     }
-    const colorSchemeReset = syncColorSchemeCookie(colorScheme)
-    return { email, name, locale, localeReset, colorScheme, colorSchemeReset }
+    syncColorSchemeCookie(colorScheme)
+    return { email, name, locale, localeReset, colorScheme }
   },
 )
 
