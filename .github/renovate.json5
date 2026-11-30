@@ -1,0 +1,49 @@
+// Renovate (https://docs.renovatebot.com): dependency update PRs for pnpm
+// and GitHub Actions. How they are reviewed and merged: CLAUDE.md, "Git and CI".
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // Actions stay pinned to commit SHAs with the version in a comment.
+    'helpers:pinGitHubActionDigests',
+    // Every commit is checked by commitlint: chore(deps): update …
+    ':semanticCommits',
+    ':semanticCommitTypeAll(chore)',
+  ],
+  timezone: 'Europe/Helsinki',
+  // One weekly batch. Security updates ignore the schedule (below).
+  schedule: ['before 6am on monday'],
+  labels: ['dependencies'],
+  // Keep package.json in step with the lockfile.
+  rangeStrategy: 'bump',
+  // Wait a few days after a release: a compromised or broken release is
+  // usually pulled within that time.
+  minimumReleaseAge: '3 days',
+  // Security advisories from OSV, so they don't depend on GitHub's alerts.
+  osvVulnerabilityAlerts: true,
+  vulnerabilityAlerts: {
+    labels: ['dependencies', 'security'],
+    schedule: ['at any time'],
+    minimumReleaseAge: null,
+  },
+  // Transitive dependencies too, in the same weekly window.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 6am on monday'],
+  },
+  // Never merged automatically: every merge to develop deploys to production.
+  automerge: false,
+  packageRules: [
+    {
+      description: 'Minor and patch updates in one PR a week; majors each in their own',
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pin', 'pinDigest'],
+      groupName: 'non-major dependencies',
+      groupSlug: 'all-minor-patch',
+    },
+    {
+      description: 'Node stays on 24 until we choose to move (package.json engines, CI); its types follow it',
+      matchDepNames: ['node', '@types/node'],
+      allowedVersions: '<25',
+    },
+  ],
+}
