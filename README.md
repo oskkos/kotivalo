@@ -73,7 +73,7 @@ In the Cloudflare dashboard, open **Workers & Pages → kotivalo**:
 - **Observability → Logs / Traces:** search by field, e.g. `traceId`, `event` (`authentication.code_email_failed`) or `userId`.
   - When a user reports an error, they see a reference such as `Virhetunnus: 4bf92f35`, the first 8 characters of the trace id. Search for lines whose `traceId` starts with it.
   - `source: client` marks lines from the browser.
-- **Issues:** uncaught exceptions, 5xx responses and every `error`-level line, grouped. Set up a notification for new issues there (email or webhook). It covers unexpected errors and email failures (`authentication.code_email_failed`, including the Resend quota).
+- **Issues:** uncaught exceptions, 5xx responses and every `error`-level line, grouped. Turned on in `wrangler.jsonc` (`observability.issues`), because a deploy whose config leaves it out turns Issues off. No notification is set up: Issues automations send to a webhook, a chat or an incident tool, not to email, so look at the Issues page now and then. It covers unexpected errors and email failures (`authentication.code_email_failed`, including the Resend quota).
 - **Limits on the free plan:** 200,000 log and trace events a day, kept for 3 days. From 1 December 2026 Cloudflare's Observability pricing applies; check the free allowance then.
 
 Refused requests (`authentication.limit_reached`) are `warn` lines: look for them in the logs when abuse is suspected. Resend's own dashboard shows each email, tagged with `trace_id`.
@@ -89,7 +89,7 @@ Two layers protect production data:
   - `deleted/<key>`: an empty marker, written when a file has left `kotivalo-files`.
   - **Kept 30 days** (`BACKUP_RETENTION_DAYS`): a dump from its day, a deleted file from its marker. So a deletion, including one a user asks for, reaches the backups within 30 days. There are no older backups.
 
-The Worker logs `backup.database_exported` and `backup.files_backed_up`, and `backup.database_failed` or `backup.files_failed` at `error`, which become Issues under **Workers & Pages → kotivalo-backup**: set up a notification for new issues there too. A Cron Trigger that stops running raises nothing, so look at the bucket's newest dump now and then.
+The Worker logs `backup.database_exported` and `backup.files_backed_up`, and `backup.database_failed` or `backup.files_failed` at `error`, which become Issues under **Workers & Pages → kotivalo-backup** (on in `wrangler.backup.jsonc`; no notification, as above). A Cron Trigger that stops running raises nothing, so look at the bucket's newest dump now and then.
 
 ### Setting it up (once)
 
