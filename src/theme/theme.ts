@@ -512,16 +512,17 @@ const options: ThemeOptions = {
     // Bottom sheets.
     MuiDrawer: {
       styleOverrides: {
-        anchorBottom: {
-          '& .MuiDrawer-paper': {
-            borderTopLeftRadius: radii.hero,
-            borderTopRightRadius: radii.hero,
-          },
-        },
-        // A bottom sheet is a dialog: at most a form column, centred.
+        // A bottom sheet is a dialog: at most a form column, centred, with
+        // rounded top corners. MUI 9 reads no `anchorBottom` key for the
+        // paper, so the anchor is checked here.
         paper: ({ ownerState }) =>
           ownerState.anchor === 'bottom'
-            ? { maxWidth: layout.column.form, marginInline: 'auto' }
+            ? {
+                maxWidth: layout.column.form,
+                marginInline: 'auto',
+                borderTopLeftRadius: radii.hero,
+                borderTopRightRadius: radii.hero,
+              }
             : {},
       },
     },
