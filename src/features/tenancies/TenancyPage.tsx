@@ -26,6 +26,7 @@ import { OccupantsCard } from './OccupantsCard'
 import { RentCard } from './RentCard'
 import { currentTenancy, flatStatus, tenancyStatus } from './status'
 import type { Tenancy } from './tenancy.repository.server'
+import { Page } from '#/components/Page'
 
 export interface TenancyPageView {
   role: 'owner' | 'member'
@@ -368,7 +369,7 @@ export function TenancyPage(props: Props) {
     }
   }
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -558,6 +559,6 @@ export function TenancyPage(props: Props) {
           </Typography>
         )}
       </Stack>
-    </Stack>
+    </Page>
   )
 }

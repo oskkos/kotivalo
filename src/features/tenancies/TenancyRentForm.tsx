@@ -34,6 +34,7 @@ import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { setTenancyRent } from './functions'
 import type { Tenancy } from './tenancy.repository.server'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -123,7 +124,8 @@ export function TenancyRentForm(props: Props) {
       : undefined
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="rent-form-title"
@@ -131,7 +133,6 @@ export function TenancyRentForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -278,6 +279,6 @@ export function TenancyRentForm(props: Props) {
           )}
         </form.Subscribe>
       </Box>
-    </Stack>
+    </Page>
   )
 }

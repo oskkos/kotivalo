@@ -20,6 +20,7 @@ import { roles } from '#/theme/roles'
 import { AccountAvatar } from './AccountAvatar'
 import { setAccountColorScheme, setAccountLanguage } from './functions'
 import { NameDialog } from './NameDialog'
+import { Page } from '#/components/Page'
 
 interface Props {
   name: string
@@ -253,7 +254,7 @@ export function AccountPage(props: Props) {
   const [naming, setNaming] = useState(false)
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="form">
       <Box
         component="header"
         sx={{
@@ -340,6 +341,6 @@ export function AccountPage(props: Props) {
         />
       ) : null}
       {props.bottomNav}
-    </Stack>
+    </Page>
   )
 }

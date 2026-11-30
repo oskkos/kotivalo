@@ -19,6 +19,7 @@ import { roles } from '#/theme/roles'
 import { ROOM_COUNTS } from './property'
 import { roomCountLabel } from './room-count'
 import { newPropertyInput, type NewPropertyInput } from './schemas'
+import { Page } from '#/components/Page'
 
 export const EMPTY_PROPERTY: NewPropertyInput = {
   streetAddress: '',
@@ -106,14 +107,14 @@ export function PropertyForm({
   })
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -302,6 +303,6 @@ export function PropertyForm({
           )}
         </form.Subscribe>
       </Box>
-    </Stack>
+    </Page>
   )
 }

@@ -20,6 +20,7 @@ import { roles } from '#/theme/roles'
 import { categoryLabel } from './labels'
 import type { TransactionRow } from './transaction.repository.server'
 import type { TransactionsView } from './transactions.server'
+import { Page } from '#/components/Page'
 
 interface Props {
   view: TransactionsView
@@ -187,7 +188,7 @@ export function TransactionsPage(props: Props) {
   const isOwner = view.role === 'owner'
   const months = byMonth(view.entries)
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -366,6 +367,6 @@ export function TransactionsPage(props: Props) {
           </ButtonLink>
         </Box>
       ) : null}
-    </Stack>
+    </Page>
   )
 }

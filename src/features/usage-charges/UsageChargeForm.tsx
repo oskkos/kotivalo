@@ -42,6 +42,7 @@ import { roles } from '#/theme/roles'
 import { addUsageCharge, setUsageCharge } from './functions'
 import type { UsageChargePeriods } from './months'
 import { USAGE_CHARGE_ROWS } from './rows'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -174,7 +175,8 @@ export function UsageChargeForm(props: Props) {
   }
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="usage-charge-form-title"
@@ -182,7 +184,6 @@ export function UsageChargeForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -445,6 +446,6 @@ export function UsageChargeForm(props: Props) {
           )}
         </form.Subscribe>
       </Box>
-    </Stack>
+    </Page>
   )
 }

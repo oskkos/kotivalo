@@ -35,6 +35,7 @@ import { createTransaction, updateTransaction } from './functions'
 import { categoryLabel } from './labels'
 import type { TransactionDetails } from './transaction.repository.server'
 import { typedNote, typedTransactionAmount } from './schemas'
+import { Page } from '#/components/Page'
 
 interface Props {
   /** The flats the entry can be for; one means it's fixed. */
@@ -335,7 +336,8 @@ export function TransactionForm(props: Props) {
   const income = type === 'income'
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="transaction-form-title"
@@ -343,7 +345,6 @@ export function TransactionForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -670,6 +671,6 @@ export function TransactionForm(props: Props) {
           onDeleted={props.onDeleted ?? (() => Promise.resolve())}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }

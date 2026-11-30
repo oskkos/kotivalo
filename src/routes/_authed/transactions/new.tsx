@@ -14,6 +14,7 @@ import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { Page } from '#/components/Page'
 
 /** The flat last used for an entry on this device: a convenience only. */
 const LAST_FLAT_KEY = 'kotivalo_last_entry_property'
@@ -48,7 +49,7 @@ export const Route = createFileRoute('/_authed/transactions/new')({
 
 function Explanation(props: { title: string; text: string; noFlats: boolean }) {
   return (
-    <Stack sx={{ minHeight: '100dvh', px: 2.5, pt: 6, gap: 2 }}>
+    <Page width="form" sx={{ px: 2.5, pt: 6, gap: 2 }}>
       <Stack
         component="main"
         sx={{
@@ -86,7 +87,7 @@ function Explanation(props: { title: string; text: string; noFlats: boolean }) {
           {m.property_back_to_list()}
         </Button>
       )}
-    </Stack>
+    </Page>
   )
 }
 

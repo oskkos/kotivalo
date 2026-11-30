@@ -41,6 +41,7 @@ import {
   updateDepositReturn,
 } from './functions'
 import { typedKept } from './schemas'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -239,7 +240,8 @@ export function DepositReturnForm(props: Props) {
       : amountReturned(props.deposit, { rentKept, damageKept })
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="deposit-return-title"
@@ -247,7 +249,6 @@ export function DepositReturnForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -481,6 +482,6 @@ export function DepositReturnForm(props: Props) {
           }}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }

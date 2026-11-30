@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import { Link } from '@tanstack/react-router'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
+import { layout } from '#/theme/theme'
 
 export type NavPage = 'flats' | 'year-summary' | 'account'
 
@@ -72,6 +73,10 @@ export function BottomNav({ current }: { current: NavPage }) {
         mt: 'auto',
         display: 'grid',
         gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+        // On a tablet the four items stay together in the middle.
+        maxWidth: layout.column.form,
+        mx: 'auto',
+        width: '100%',
         alignItems: 'center',
         bgcolor: 'background.paper',
         borderTop: `1px solid ${roles.line.card}`,

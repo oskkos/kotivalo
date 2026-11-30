@@ -32,6 +32,7 @@ import {
   type RentsByTenancy,
 } from './status'
 import { StatusChip } from './StatusChip'
+import { Page } from '#/components/Page'
 
 export interface RentPaymentsPageView {
   today: string
@@ -193,7 +194,7 @@ export function RentPaymentsPage(props: Props) {
   const showTenant = new Set(rows.map((row) => row.tenancy.id)).size > 1
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -346,6 +347,6 @@ export function RentPaymentsPage(props: Props) {
           </>
         )}
       </Stack>
-    </Stack>
+    </Page>
   )
 }

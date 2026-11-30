@@ -40,6 +40,7 @@ import {
   OwnershipHistory,
 } from '#/features/ownership/OwnershipHistory'
 import type { OwnershipView } from '#/features/ownership/ownership.server'
+import { Page } from '#/components/Page'
 
 interface Props {
   view: SharingView
@@ -211,7 +212,7 @@ export function SharingPage({
   }
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -492,7 +493,7 @@ export function SharingPage({
           },
         }}
       />
-    </Stack>
+    </Page>
   )
 }
 

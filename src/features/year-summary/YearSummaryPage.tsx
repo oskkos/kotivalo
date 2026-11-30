@@ -37,6 +37,7 @@ import { PdfButton } from './PdfButton'
 import { estimateTitleOriginal } from './row-text'
 import type { Check } from './summary'
 import type { FlatCard, YearSummaryView } from './view'
+import { Page } from '#/components/Page'
 
 interface Props {
   view: YearSummaryView
@@ -463,7 +464,7 @@ export function YearSummaryPage(props: Props) {
   const months = monthsSoFar(view.year, view.today)
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -689,6 +690,6 @@ export function YearSummaryPage(props: Props) {
         )}
       </Stack>
       {props.bottomNav}
-    </Stack>
+    </Page>
   )
 }

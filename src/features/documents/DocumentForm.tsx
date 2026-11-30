@@ -26,6 +26,7 @@ import type { TenancyChoice } from './documents.server'
 import { addDocument, updateDocument } from './functions'
 import { DOCUMENT_KINDS, kindLabel } from './kinds'
 import { documentFields } from './schemas'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -168,7 +169,8 @@ export function DocumentForm(props: Props) {
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="document-form-title"
@@ -176,7 +178,6 @@ export function DocumentForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -338,6 +339,6 @@ export function DocumentForm(props: Props) {
           {submitting ? m.documents_saving() : m.documents_save()}
         </Button>
       </Stack>
-    </Stack>
+    </Page>
   )
 }

@@ -16,6 +16,7 @@ import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { occupantsOn, type UsageChargePeriods } from './months'
 import type { UsageChargesView } from './usage-charges.server'
+import { Page } from '#/components/Page'
 
 interface Props {
   view: Pick<UsageChargesView, 'role' | 'today' | 'charges' | 'tenancies'>
@@ -65,7 +66,7 @@ export function UsageChargesPage(props: Props) {
   const active = view.charges.filter((c) => !isEnded(c.periods, view.today))
   const ended = view.charges.filter((c) => isEnded(c.periods, view.today))
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -233,6 +234,6 @@ export function UsageChargesPage(props: Props) {
         </Typography>
         {owner ? props.add : null}
       </Stack>
-    </Stack>
+    </Page>
   )
 }

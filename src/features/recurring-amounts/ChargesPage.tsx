@@ -27,6 +27,7 @@ import {
 } from './charges'
 import { chargeLabel, kindLabel, treatmentLabel } from './labels'
 import type { Period } from './periods'
+import { Page } from '#/components/Page'
 
 export interface ChargesPageView {
   role: PropertyRole
@@ -180,7 +181,7 @@ export function ChargesPage(props: Props) {
   const charges = chargesOfYear(view.amounts, view.treatments, year, view.today)
 
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -363,6 +364,6 @@ export function ChargesPage(props: Props) {
           </>
         )}
       </Stack>
-    </Stack>
+    </Page>
   )
 }

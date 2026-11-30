@@ -17,6 +17,7 @@ import { roles } from '#/theme/roles'
 import { chosenLocale } from '#/lib/chosen-locale'
 import { requestSignInCode } from './functions'
 import { emailSchema, requestCodeInput } from './schemas'
+import { Page } from '#/components/Page'
 
 interface Props {
   defaultEmail: string
@@ -49,7 +50,7 @@ export function EmailStep({ defaultEmail, onSent }: Props) {
   })
 
   return (
-    <Box sx={{ position: 'relative', minHeight: '100dvh', overflow: 'hidden' }}>
+    <Page width="form" sx={{ position: 'relative', overflow: 'hidden' }}>
       <Box
         aria-hidden="true"
         sx={{
@@ -129,6 +130,6 @@ export function EmailStep({ defaultEmail, onSent }: Props) {
           </form.Subscribe>
         </Stack>
       </Stack>
-    </Box>
+    </Page>
   )
 }

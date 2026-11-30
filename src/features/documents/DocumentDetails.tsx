@@ -20,6 +20,7 @@ import { DeleteDocumentDialog } from './DeleteDocumentDialog'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { Icon } from './DocumentsPage'
 import { documentUrl, kindLabel } from './kinds'
+import { Page } from '#/components/Page'
 
 interface Props {
   document: Details
@@ -84,7 +85,7 @@ export function DocumentDetails(props: Props) {
   const owner = props.role === 'owner'
   const adder = props.addedByYou ? m.sharing_you() : document.uploadedBy.name
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="page">
       <Box
         component="header"
         sx={{
@@ -228,6 +229,6 @@ export function DocumentDetails(props: Props) {
           onDeleted={props.onDeleted}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }

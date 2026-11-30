@@ -17,6 +17,7 @@ import { roles } from '#/theme/roles'
 import type { ArchivedProperty, Property } from './property'
 import { ownershipLine, type CardOwner } from './ownership-line'
 import { roomCountLabel } from './room-count'
+import { Page } from '#/components/Page'
 
 interface Props {
   properties: readonly Property[]
@@ -280,7 +281,7 @@ export function PropertyList({
   archived = [],
 }: Props) {
   return (
-    <Stack sx={{ minHeight: '100dvh' }}>
+    <Page width="list">
       <Header />
       <Stack
         component="main"
@@ -318,6 +319,6 @@ export function PropertyList({
         {archived.length === 0 ? null : <ArchivedSection flats={archived} />}
       </Stack>
       {bottomNav}
-    </Stack>
+    </Page>
   )
 }

@@ -29,6 +29,7 @@ import { treatmentLabel } from './labels'
 import type { RecurringAmountsView } from './recurring-amounts.server'
 import { monthStartDate } from './schemas'
 import { UndoButton, UndoDialog } from './UndoDialog'
+import { Page } from '#/components/Page'
 
 interface Props {
   propertyId: string
@@ -114,7 +115,8 @@ export function TreatmentForm(props: Props) {
   const chosen = useSelector(form.store, (s) => s.values.treatment)
 
   return (
-    <Stack
+    <Page
+      width="form"
       component="form"
       noValidate
       aria-labelledby="treatment-form-title"
@@ -122,7 +124,6 @@ export function TreatmentForm(props: Props) {
         e.preventDefault()
         void form.handleSubmit()
       }}
-      sx={{ minHeight: '100dvh' }}
     >
       <Box
         component="header"
@@ -300,6 +301,6 @@ export function TreatmentForm(props: Props) {
           onDone={props.onDone}
         />
       ) : null}
-    </Stack>
+    </Page>
   )
 }

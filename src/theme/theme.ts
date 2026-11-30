@@ -217,7 +217,9 @@ const darkPalette = {
   },
 } satisfies ThemeOptions['palette']
 
-const layout: LayoutSizes = {
+/** The widths, also on the theme as `theme.layout`. Components that are
+ * rendered without a ThemeProvider in tests import them from here. */
+export const layout: LayoutSizes = {
   column: { form: 560, page: 720, list: 1040 },
   sideNav: 104,
 }

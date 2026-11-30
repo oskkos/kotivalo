@@ -208,3 +208,45 @@ test.describe('The first ownership period', () => {
     await expect(page).toHaveURL('/properties/new')
   })
 })
+
+test.describe('The phone layout below 600 px', () => {
+  test('A phone-sized window keeps the phone layout', async ({ page }) => {
+    await signIn(page, uniqueEmail('puhelin'))
+    for (const streetAddress of [
+      'Hallilantie 12 B 8',
+      'Koivupolku 7 A 4',
+      'Kuusikuja 3 B 12',
+    ]) {
+      await addFlat(page, { ...kuusikuja, streetAddress })
+    }
+    await waitForHydration(page)
+
+    const boxes = await Promise.all(
+      ['Hallilantie 12 B 8', 'Koivupolku 7 A 4', 'Kuusikuja 3 B 12'].map(
+        async (address) => card(page, address).boundingBox(),
+      ),
+    )
+    const [first, second, third] = boxes.map((b) => {
+      if (b === null) {
+        throw new Error('A card is not visible')
+      }
+      return b
+    })
+    // One column: the same left edge and width, one under the other.
+    expect(second.x).toBe(first.x)
+    expect(third.x).toBe(first.x)
+    expect(second.width).toBe(first.width)
+    expect(second.y).toBeGreaterThan(first.y + first.height - 1)
+    expect(third.y).toBeGreaterThan(second.y + second.height - 1)
+    // As wide as the content: the window less the page's margins.
+    expect(first.width).toBeGreaterThan(390 - 2 * 24)
+
+    await expect(
+      page.getByRole('navigation', { name: 'Main navigation' }),
+    ).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+})
