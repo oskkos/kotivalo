@@ -19,6 +19,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "backup:deploy": "wrangler deploy -c wrangler.backup.jsonc --env production",
+    "backup:order-dump": "node scripts/order-dump.ts",
     "check:traceability": "node scripts/check-traceability.ts",
     "docs:generate": "node scripts/generate-docs.ts",
     "docs:dev": "pnpm --filter kotivalo-developer dev",
