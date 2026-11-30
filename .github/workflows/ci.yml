@@ -137,3 +137,6 @@ jobs:
       - run: pnpm db:migrate:production
       # The commit as the version tag: log lines carry it (CF_VERSION_METADATA).
       - run: pnpm run deploy --tag "${{ github.sha }}"
+      # The backup Worker (README, "Backups and restore"). Its own secret,
+      # D1_EXPORT_TOKEN, is set once by hand.
+      - run: pnpm backup:deploy --tag "${{ github.sha }}" --var "ACCOUNT_ID:${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
