@@ -238,7 +238,7 @@ describe('The text file about the export', () => {
     expect(text).toContain('Annika, annika@example.com')
     expect(text).toContain('- tili.csv:')
     expect(text).toContain('- dokumentit.csv:')
-    expect(text).not.toContain('eivät mahtuneet')
+    expect(text).not.toContain('ei voitu ottaa mukaan')
   })
 
   test('it lists the files that could not be included', () => {
@@ -248,7 +248,7 @@ describe('The text file about the export', () => {
       'fi',
       now,
     )
-    expect(text).toContain('eivät mahtuneet')
+    expect(text).toContain('ei voitu ottaa mukaan')
     expect(text).toContain('- kuitit/Kuusikuja 3 B 12/2026-02-01 a.pdf')
   })
 
