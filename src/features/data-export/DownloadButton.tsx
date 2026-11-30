@@ -47,7 +47,7 @@ async function buildZip(
   const blob = await buildExport(
     data,
     getLocale(),
-    (url) => fetch(url, { credentials: 'same-origin' }),
+    (url, signal) => fetch(url, { credentials: 'same-origin', signal }),
     onProgress,
   )
   return { blob, fileName: exportFileName(data) }

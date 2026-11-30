@@ -95,8 +95,14 @@ describe('Receipts and documents in the data export', () => {
     ]).toEqual([9, 8])
     expect(Object.keys(files)).toContain('kirjaukset.csv')
     expect(Object.keys(files)).toContain('lue-minut.txt')
-    expect(fetchFile).toHaveBeenCalledWith('/api/receipts/r1')
-    expect(fetchFile).toHaveBeenCalledWith('/api/documents/d1')
+    expect(fetchFile).toHaveBeenCalledWith(
+      '/api/receipts/r1',
+      expect.any(AbortSignal),
+    )
+    expect(fetchFile).toHaveBeenCalledWith(
+      '/api/documents/d1',
+      expect.any(AbortSignal),
+    )
     expect(progress.mock.calls.at(-1)).toEqual([2, 2])
     expect(blob.type).toBe('application/zip')
   })
@@ -129,6 +135,35 @@ describe('Receipts and documents in the data export', () => {
     await expect(buildExport(data, 'fi', fetchFile, vi.fn())).rejects.toThrow(
       'Failed to fetch',
     )
+  })
+
+  test('A lost connection stops the other fetches', async () => {
+    const many: ExportData = {
+      ...data,
+      entries: [],
+      documents: Array.from({ length: 10 }, (_, i) => ({
+        ...data.documents[0],
+        id: `d${String(i)}`,
+        filename: `f${String(i)}.pdf`,
+      })),
+    }
+    const signals: AbortSignal[] = []
+    const fetchFile = vi.fn(async (url: string, signal: AbortSignal) => {
+      signals.push(signal)
+      if (url === '/api/documents/d0') {
+        throw new TypeError('Failed to fetch')
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2))
+      return ok(bytes(1))
+    })
+    const progress = vi.fn()
+    await expect(buildExport(many, 'fi', fetchFile, progress)).rejects.toThrow(
+      'Failed to fetch',
+    )
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(fetchFile).toHaveBeenCalledTimes(FETCH_CONCURRENCY)
+    expect(progress.mock.calls).toEqual([[0, 10]])
+    expect(signals.every((signal) => signal.aborted)).toBe(true)
   })
 
   test('The files are fetched four at a time', async () => {

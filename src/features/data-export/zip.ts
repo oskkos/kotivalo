@@ -19,7 +19,11 @@ export interface FileResponse {
   arrayBuffer(): Promise<ArrayBuffer>
 }
 
-export type FetchFile = (url: string) => Promise<FileResponse>
+/** Fetches a file; `signal` is aborted once another fetch has failed. */
+export type FetchFile = (
+  url: string,
+  signal: AbortSignal,
+) => Promise<FileResponse>
 
 interface Wanted {
   path: string
@@ -56,7 +60,8 @@ export function fileCount(data: ExportData): number {
  * The export as a ZIP. A response that isn't 200 (the file was deleted
  * meanwhile) leaves the file out and names it in the text file; a request
  * that fails (the connection is lost) rejects, so nothing is saved: half an
- * export would look complete.
+ * export would look complete. The first such failure aborts the other
+ * fetches and stops the rest from starting.
  */
 export async function buildExport(
   data: ExportData,
@@ -72,16 +77,35 @@ export async function buildExport(
   onProgress(done, wanted.length)
 
   const queue = [...wanted]
+  const stop = new AbortController()
+  // A function, so the check after each await isn't narrowed away.
+  const stopped = () => stop.signal.aborted
   async function worker(): Promise<void> {
-    for (let file = queue.shift(); file; file = queue.shift()) {
-      const response = await fetchFile(file.url)
-      if (response.status === 200) {
-        fetched.set(file.path, new Uint8Array(await response.arrayBuffer()))
-      } else {
-        missing.push(file.path)
+    try {
+      while (!stopped()) {
+        const file = queue.shift()
+        if (!file) {
+          return
+        }
+        const response = await fetchFile(file.url, stop.signal)
+        const content =
+          response.status === 200
+            ? new Uint8Array(await response.arrayBuffer())
+            : undefined
+        if (stopped()) {
+          return
+        }
+        if (content) {
+          fetched.set(file.path, content)
+        } else {
+          missing.push(file.path)
+        }
+        done += 1
+        onProgress(done, wanted.length)
       }
-      done += 1
-      onProgress(done, wanted.length)
+    } catch (error) {
+      stop.abort()
+      throw error
     }
   }
   await Promise.all(
