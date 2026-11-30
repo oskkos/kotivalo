@@ -1,6 +1,6 @@
 ---
 title: Aloitus
-description: Kirjautuminen, nimi, kieli ja tili.
+description: Kirjautuminen, nimi, kieli, ulkoasu ja tili.
 sidebar:
   order: 2
 requirements:
@@ -33,13 +33,25 @@ requirements:
     hash: '68f3f0e0f6ab'
   - spec: account
     name: 'The account page'
-    hash: '1ad9ae84662a'
+    hash: '3e8f59dd1d19'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
   - spec: account
     name: 'Choosing the language on the account page'
     hash: '5dba2248bb23'
+  - spec: appearance
+    name: 'Choosing the appearance'
+    hash: '5fe5b077ff73'
+  - spec: appearance
+    name: "Following the device's dark mode"
+    hash: 'c76ecd305746'
+  - spec: appearance
+    name: 'The offline page and the browser bar follow the scheme'
+    hash: 'a755640485b4'
+  - spec: appearance
+    name: 'Emails and the year summary PDF stay light'
+    hash: 'c4ed34bdac09'
   - spec: support
     name: 'The support address follows the language'
     hash: '19e325f4fe45'
@@ -120,7 +132,7 @@ Kun olet kirjautunut, kielen voi vaihtaa tilisivulta. Valinta tallentuu heti, ja
 
 ## Tili
 
-Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kielen valinnan, osion <Ui key="account_support_title" /> ja painikkeen <Ui key="sign_out" />.
+Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kielen valinnan, ulkoasun valinnan, osion <Ui key="account_support_title" /> ja painikkeen <Ui key="sign_out" />.
 
 <Shot id="account" alt="Tilisivu" />
 
@@ -129,6 +141,18 @@ Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää ni
 Valitse <Ui key="account_change_name" />, kirjoita uusi nimi ja valitse <Ui key="account_save" />. Nimeen pätevät samat säännöt kuin ensimmäisellä kerralla. Jos nimi ei kelpaa, syyn näet kentän alla eikä nimeä tallenneta. Valinta <Ui key="account_cancel" /> jättää vanhan nimen.
 
 <Shot id="account-change-name" alt="Nimen vaihtaminen ikkunassa" />
+
+### Ulkoasu
+
+Kotivalossa on vaalea ja tumma ulkoasu. Aluksi ulkoasu on <Ui key="account_appearance_system" />: Kotivalo on tumma, kun puhelimesi tai tietokoneesi on tummassa tilassa, ja muuten vaalea. Myös sivu, jonka näet ilman verkkoyhteyttä, ja selaimen yläpalkin väri seuraavat ulkoasua.
+
+Valitse tilisivun kohdasta <Ui key="account_appearance" /> jokin vaihtoehdoista:
+
+- <Ui key="account_appearance_system" />: laitteesi asetuksen mukaan
+- <Ui key="account_appearance_light" />: aina vaalea
+- <Ui key="account_appearance_dark" />: aina tumma
+
+Valinta tallentuu tilille heti, ja sivu vaihtaa ulkoasua latautumatta uudelleen. Koska valinta on tilillä, se seuraa sinua myös muille laitteille, kun kirjaudut niillä. Kotivalon sähköpostit ja vuosiyhteenvedon PDF ovat aina vaaleita.
 
 ### Ohje ja tuki
 

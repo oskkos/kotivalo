@@ -94,8 +94,8 @@
 
 ## 11. The user guide
 
-- [ ] 11.1 With the `generate-user-guides` skill: the account page's guide page describes _Ulkoasu_ and cites "Choosing the appearance" and the modified "The account page" (`pnpm guide:hash`). The other appearance requirements go in `docs/guide/not-in-guide.json` with a reason, unless the skill puts them on a page.
-- [ ] 11.2 `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass. The screenshots stay light.
+- [x] 11.1 With the `generate-user-guides` skill: the account page's guide page describes _Ulkoasu_ and cites "Choosing the appearance" and the modified "The account page" (`pnpm guide:hash`). The other appearance requirements go in `docs/guide/not-in-guide.json` with a reason, unless the skill puts them on a page.
+- [x] 11.2 `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass. The screenshots stay light.
 
 ## 12. Full checks
 
