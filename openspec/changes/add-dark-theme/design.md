@@ -72,7 +72,7 @@ The palette gets roles, each with a light and a dark value. The tokens keep the 
   - Sign-in sets it from the account.
   - `_authed.tsx` puts it back when it differs from the account. Unlike the language, this doesn't redirect: the theme can change in the browser, so the page only applies the account's scheme with `setMode`.
 - **No localStorage:** MUI's `ThemeProvider` gets `storageManager={null}`, so MUI never writes `localStorage` and the cookie is the only per-device record. With MUI's default `localStorage` storage, the device would keep an old choice that differs from the account, and the server couldn't read it.
-- **The server function:** `setAccountColorScheme` validates with `z.enum(['system','light','dark'])` (a refused value answers `{ ok: false, reason }`), stores the choice, sets the cookie and logs `account.color_scheme_changed` with the user id.
+- **The server function:** `setAccountColorScheme` validates with `z.enum(['system','light','dark'])` (a refused value is thrown by the validator, as with `setAccountLanguage`: the page never sends one), stores the choice, sets the cookie and logs `account.color_scheme_changed` with the user id.
   - The account page then calls `setMode(choice)` from `useColorScheme()` and updates the `theme-color` meta, so the page changes without a reload.
 
 ### Rendering the right scheme first
@@ -105,7 +105,7 @@ The palette gets roles, each with a light and a dark value. The tokens keep the 
   - `theme.test.ts`: the pairs of both schemes, the 3:1 dark boundaries, and every role present in both schemes
   - the docs theme test
   - the email and PDF light assertions
-  - the account server function in Workers: stored, cookie, log line, refused value
+  - the account server function in Workers: stored, cookie, log line; the refused value in Playwright, through the real endpoint
 - **Playwright** (`e2e/appearance.spec.ts`):
   - `test.use({ colorScheme: 'dark' | 'light' })`, reading `getComputedStyle(document.body).backgroundColor`
   - a context with `javaScriptEnabled: false` and the cookie `dark` for the server-rendered scheme
