@@ -2,7 +2,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, kuusikuja } from './support/flats'
 import { ownerWithFlat } from './support/sharing'
-import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
+import {
+  enterCode,
+  signIn,
+  uniqueEmail,
+  waitForHydration,
+} from './support/sign-in'
 
 // Wide screens run in the `desktop` project (1280 × 800); a describe sets
 // another viewport for a tablet. The browser's language is English.
@@ -34,11 +39,24 @@ function expectCentred(
   )
 }
 
+const sideNav = (page: Page) =>
+  page.getByRole('navigation', { name: 'Main navigation' })
+
 /** The space beside the side navigation, as `left` and `right`. */
-function space(page: Page) {
-  const width = page.viewportSize()?.width ?? 0
-  return { left: 0, right: width }
+async function space(page: Page) {
+  const nav = await box(sideNav(page))
+  return { left: nav.x + nav.width, right: page.viewportSize()?.width ?? 0 }
 }
+
+/** The side navigation is a column at the left edge, the full height. */
+async function expectSideNav(page: Page) {
+  const nav = await box(sideNav(page))
+  expect(nav.x).toBe(0)
+  expect(nav.height).toBe(page.viewportSize()?.height)
+}
+
+const currentItem = (page: Page) =>
+  sideNav(page).getByRole('link').and(page.locator('[aria-current="page"]'))
 
 test.describe('The content column on wide screens', () => {
   test('A form in a laptop window', async ({ page }, testInfo) => {
@@ -47,7 +65,7 @@ test.describe('The content column on wide screens', () => {
     await waitForHydration(page)
 
     const column = await box(page.locator('form'))
-    const { left, right } = space(page)
+    const { left, right } = await space(page)
     expect(column.width).toBe(560)
     expectCentred(column, left, right)
     const save = await box(page.getByRole('button', { name: 'Save flat' }))
@@ -137,5 +155,92 @@ test.describe('The flats grid on wide screens', () => {
       expect(c.x).toBe(a.x)
       await noSideScroll(page)
     })
+  })
+})
+
+test.describe('The side navigation on wide screens', () => {
+  test('The side navigation on the flats list', async ({ page }, testInfo) => {
+    await signIn(page, uniqueEmail('sivupalkki'))
+    await waitForHydration(page)
+    await expectSideNav(page)
+    await expect(currentItem(page)).toHaveAccessibleName('Flats')
+
+    await sideNav(page).getByRole('link', { name: 'Account' }).click()
+
+    await expect(page).toHaveURL(/\/account$/)
+    await expect(currentItem(page)).toHaveAccessibleName('Account')
+    await checkAccessibility(page, testInfo, 'account page, laptop')
+  })
+
+  test('The side navigation on a form', async ({ page }) => {
+    await signIn(page, uniqueEmail('sivupalkki'))
+    await page.goto('/properties/new')
+    await waitForHydration(page)
+
+    await expectSideNav(page)
+    await expect(currentItem(page)).toHaveAccessibleName('Flats')
+    await expect(page.getByRole('button', { name: 'Close' })).toBeVisible()
+  })
+
+  test('The side navigation opens a new entry', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+
+    await sideNav(page).getByRole('link', { name: 'New entry' }).click()
+
+    await expect(page).toHaveURL(/\/transactions\/new$/)
+    await expect(currentItem(page)).toHaveAccessibleName('New entry')
+  })
+
+  test("A flat's form 7H page is under Taxes", async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await page.goto('/year-summary')
+    await waitForHydration(page)
+    await expect(currentItem(page)).toHaveAccessibleName('Taxes')
+    await checkAccessibility(page, testInfo, 'year summary, laptop')
+
+    await page.goto(`/year-summary/${id}`)
+    await waitForHydration(page)
+
+    await expectSideNav(page)
+    await expect(currentItem(page)).toHaveAccessibleName('Taxes')
+    await expect(
+      page.getByRole('link', { name: 'Back to the year summary' }),
+    ).toBeVisible()
+  })
+
+  test.describe('on a tablet', () => {
+    test.use({ viewport: { width: 820, height: 1180 } })
+
+    test('A tablet window has no side navigation', async ({ page }) => {
+      await signIn(page, uniqueEmail('tabletti'))
+      await waitForHydration(page)
+
+      // The one navigation left is the bottom bar along the bottom edge.
+      await expect(sideNav(page)).toHaveCount(1)
+      const bar = await box(sideNav(page))
+      expect(bar.y + bar.height).toBe(1180)
+      await noSideScroll(page)
+    })
+  })
+
+  test('The welcome page has no side navigation', async ({ page }) => {
+    await enterCode(page, uniqueEmail('tervetuloa'))
+    await expect(page).toHaveURL(/\/welcome/)
+    await waitForHydration(page)
+
+    await expect(sideNav(page)).toHaveCount(0)
+  })
+})
+
+test.describe('The bottom navigation bar', () => {
+  test('A laptop window has no bottom bar', async ({ page }) => {
+    await signIn(page, uniqueEmail('alapalkki'))
+    await waitForHydration(page)
+
+    // One navigation in the accessibility tree: the side one, at the left.
+    await expect(sideNav(page)).toHaveCount(1)
+    await expectSideNav(page)
   })
 })

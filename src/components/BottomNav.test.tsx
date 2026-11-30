@@ -13,32 +13,35 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
+// jsdom's window is 1024 px wide, where CSS hides the bar (the side
+// navigation takes its place), so the queries include hidden elements.
 describe('bottom navigation', () => {
   test('marks the current page and links the four items', () => {
     render(<BottomNav current="account" />)
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-    const links = within(nav).getAllByRole('link')
+    const nav = screen.getByLabelText('Main navigation')
+    expect(nav.tagName).toBe('NAV')
+    const links = within(nav).getAllByRole('link', { hidden: true })
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/',
       '/transactions/new',
       '/year-summary',
       '/account',
     ])
-    expect(within(nav).getByRole('link', { name: 'Account' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
     expect(
-      within(nav).getByRole('link', { name: 'Flats' }),
+      within(nav).getByRole('link', { name: 'Account', hidden: true }),
+    ).toHaveAttribute('aria-current', 'page')
+    expect(
+      within(nav).getByRole('link', { name: 'Flats', hidden: true }),
     ).not.toHaveAttribute('aria-current')
-    expect(within(nav).getByRole('link', { name: 'New entry' })).toBeVisible()
+    expect(
+      within(nav).getByRole('link', { name: 'New entry', hidden: true }),
+    ).toBeInTheDocument()
   })
 
   test('marks Taxes on the year summary', () => {
     render(<BottomNav current="year-summary" />)
-    expect(screen.getByRole('link', { name: 'Taxes' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    expect(
+      screen.getByRole('link', { name: 'Taxes', hidden: true }),
+    ).toHaveAttribute('aria-current', 'page')
   })
 })
