@@ -35,21 +35,36 @@ export function themeColorMeta(
 
 /**
  * Updates the page's `theme-color` tags in place after the appearance was
- * changed without a reload. The tags stay where React rendered them: with a
- * chosen scheme both carry its colour, with `system` each its own scheme's.
+ * changed without a reload. The tags React rendered stay where they are and
+ * are only rewritten: with a chosen scheme every tag carries its colour, with
+ * `system` each its own scheme's. A page first rendered with a chosen scheme
+ * has a single tag, so `system` adds the dark one after it; that tag is ours,
+ * not React's, and is the only one ever removed again.
  */
 export function applyThemeColor(scheme: ColorScheme, doc: Document): void {
-  const metas = doc.querySelectorAll<HTMLMetaElement>(
-    'meta[name="theme-color"]',
-  )
+  const metas = [
+    ...doc.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
+  ]
   const wanted = themeColorMeta(scheme)
+  const last = metas.at(-1)
+  if (last && metas.length < wanted.length) {
+    const added = doc.createElement('meta')
+    added.name = 'theme-color'
+    added.dataset.added = ''
+    last.parentNode?.insertBefore(added, last.nextSibling)
+    metas.push(added)
+  }
   metas.forEach((meta, i) => {
+    if (i >= wanted.length && meta.dataset.added !== undefined) {
+      meta.remove()
+      return
+    }
     const tag = wanted[Math.min(i, wanted.length - 1)]
     meta.content = tag.content
     if (tag.media === undefined) {
       meta.removeAttribute('media')
     } else {
-      meta.media = tag.media
+      meta.setAttribute('media', tag.media)
     }
   })
 }

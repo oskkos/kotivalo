@@ -59,6 +59,14 @@ const schemeCookie = async (context: BrowserContext) =>
 
 const pageBackground = (page: Page) => colorOf(page, 'body', 'background-color')
 
+const themeColors = (page: Page) =>
+  page.locator('meta[name="theme-color"]').evaluateAll((metas) =>
+    metas.map((meta) => ({
+      content: meta.getAttribute('content'),
+      media: meta.getAttribute('media'),
+    })),
+  )
+
 test.describe("Following the device's dark mode", () => {
   test.describe('on a device in dark mode', () => {
     test.use({ colorScheme: 'dark' })
@@ -172,14 +180,6 @@ test.describe('The offline page and the browser bar follow the scheme', () => {
 
   test.describe('in the app', () => {
     test.use({ locale: 'fi-FI' })
-
-    const themeColors = (page: Page) =>
-      page.locator('meta[name="theme-color"]').evaluateAll((metas) =>
-        metas.map((meta) => ({
-          content: meta.getAttribute('content'),
-          media: meta.getAttribute('media'),
-        })),
-      )
 
     test('theme-color for both schemes', async ({ page }) => {
       await signIn(page, uniqueEmail('teemavari'), 'Annika')
@@ -392,6 +392,12 @@ test.describe('Choosing the appearance', () => {
         .click()
       await expect(page).toHaveURL(/\/$/)
       await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
+      await expect
+        .poll(() => themeColors(page))
+        .toEqual([
+          { content: '#FFF7EA', media: '(prefers-color-scheme: light)' },
+          { content: '#1A1024', media: '(prefers-color-scheme: dark)' },
+        ])
     })
   })
 })
