@@ -13,6 +13,7 @@ import { useId } from 'react'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { layout } from '#/theme/theme'
 import type { FlatAction, FlatCommand } from './flat-actions'
 
 const ListItemLink = createLink(ListItemButton)
@@ -110,6 +111,8 @@ export function FlatActionsPanel(props: {
         flexDirection: 'column',
         gap: 1.75,
         flex: '1 1 260px',
+        // Moved below the page, it lines up with the page's column.
+        maxWidth: layout.column.page,
         px: 2.5,
         pt: 2,
         pb: 3,

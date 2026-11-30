@@ -1035,13 +1035,15 @@ export function FlatDetailsPage(props: Props) {
 
   // From 900 px the menu's items are a panel beside the page (spec: "The
   // flat's actions beside its details on wide screens"); the row wraps and
-  // the panel moves below the page when they don't fit side by side.
+  // the panel moves below the page when they don't fit side by side. Centred,
+  // so the page alone (below 900 px) and a wrapped panel sit mid-column.
   return (
     <Page width="list">
       <Box
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
+          justifyContent: 'center',
           alignItems: 'flex-start',
           flex: 1,
         }}
