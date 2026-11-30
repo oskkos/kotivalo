@@ -294,5 +294,47 @@ test.describe('Choosing the appearance', () => {
       await page.goto('/')
       expect(await pageBackground(page)).toBe(CREAM)
     })
+
+    test("Back to the device's choice on a dark device", async ({ page }) => {
+      await signIn(page, uniqueEmail('takaisintumma'), 'Annika')
+      await chooseAppearance(page, 'Vaalea')
+      await expect.poll(() => pageBackground(page)).toBe(CREAM)
+
+      await page
+        .getByRole('group', { name: 'Ulkoasu' })
+        .getByRole('button', { name: 'Järjestelmän mukaan' })
+        .click()
+
+      await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
+      // Still dark after a client navigation through the bottom bar.
+      await page
+        .getByRole('navigation', { name: 'Päänavigaatio' })
+        .getByRole('link', { name: 'Asunnot' })
+        .click()
+      await expect(page).toHaveURL(/\/$/)
+      await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
+    })
+
+    test("Back to the device's choice after a reload on a dark device", async ({
+      page,
+    }) => {
+      await signIn(page, uniqueEmail('takaisinlataus'), 'Annika')
+      await chooseAppearance(page, 'Tumma')
+      await page.reload()
+      await waitForHydration(page)
+
+      await page
+        .getByRole('group', { name: 'Ulkoasu' })
+        .getByRole('button', { name: 'Järjestelmän mukaan' })
+        .click()
+
+      await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
+      await page
+        .getByRole('navigation', { name: 'Päänavigaatio' })
+        .getByRole('link', { name: 'Asunnot' })
+        .click()
+      await expect(page).toHaveURL(/\/$/)
+      await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
+    })
   })
 })
