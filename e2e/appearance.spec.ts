@@ -4,6 +4,7 @@ import {
   type BrowserContext,
   type Locator,
   type Page,
+  type Request,
 } from '@playwright/test'
 import { addFlat, card } from './support/flats'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
@@ -280,6 +281,62 @@ test.describe('Choosing the appearance', () => {
           .getByRole('group', { name: 'Ulkoasu' })
           .getByRole('button', { name: 'Järjestelmän mukaan' }),
       ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('Only the three appearances are stored', async ({ page, context }) => {
+      await signIn(page, uniqueEmail('seepia'), 'Annika')
+      await page.goto('/account')
+      await waitForHydration(page)
+      const before = await schemeCookie(context)
+      // The page's own call is held back and sent again with another value.
+      let hold: (request: Request) => void = () => undefined
+      const call = new Promise<Request>((resolve) => {
+        hold = resolve
+      })
+      let held = false
+      await page.route('**/_serverFn/**', async (route) => {
+        if (!held && route.request().method() === 'POST') {
+          held = true
+          hold(route.request())
+          await route.abort()
+          return
+        }
+        await route.continue()
+      })
+      await page
+        .getByRole('group', { name: 'Ulkoasu' })
+        .getByRole('button', { name: 'Tumma' })
+        .click()
+      const request = await call
+      const body = request.postData() ?? ''
+      expect(body).toContain('"dark"')
+      const send = async (data: string) =>
+        page.request.post(request.url(), {
+          headers: {
+            'content-type':
+              (await request.allHeaders())['content-type'] ??
+              'application/json',
+            'sec-fetch-site': 'same-origin',
+          },
+          data,
+        })
+
+      // A server function answers 200 with the thrown error serialised.
+      const refused = await send(body.replace('"dark"', '"sepia"'))
+      expect(await refused.text()).toContain('invalid_value')
+      expect(await schemeCookie(context)).toBe(before)
+      await page.unroute('**/_serverFn/**')
+      await page.reload()
+      await expect(
+        page
+          .getByRole('group', { name: 'Ulkoasu' })
+          .getByRole('button', { name: 'Järjestelmän mukaan' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+
+      // The same call with a real appearance goes through.
+      const accepted = await send(body)
+      expect(await accepted.text()).not.toContain('$TSR/Error')
+      expect(await schemeCookie(context)).toBe('dark')
     })
   })
 

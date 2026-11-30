@@ -81,8 +81,9 @@ describe('Choosing the appearance', () => {
     expect(await schemeOf('anna')).toBe('system')
   })
 
-  test('Only the three appearances are stored', async () => {
-    // The server function validates with this schema before anything runs.
+  // The scenario itself, through the server function, is in
+  // e2e/appearance.spec.ts: the function needs the Start runtime.
+  test('the input schema takes the three appearances only', () => {
     expect(colorSchemeInput.safeParse({ colorScheme: 'sepia' }).success).toBe(
       false,
     )
@@ -91,9 +92,6 @@ describe('Choosing the appearance', () => {
         true,
       )
     }
-    // Nothing was stored or set.
-    expect(await schemeOf('anna')).toBe('system')
-    expect(testCookies().size).toBe(0)
   })
 
   test('A change of appearance is logged', async () => {
