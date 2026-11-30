@@ -61,13 +61,7 @@ export function BottomNav({ current }: { current: NavPage }) {
         position: 'sticky',
         bottom: 0,
         mt: 'auto',
-        display: { xs: 'grid', md: 'none' },
-        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-        // On a tablet the four items stay together in the middle.
-        maxWidth: layout.column.form,
-        mx: 'auto',
-        width: '100%',
-        alignItems: 'center',
+        display: { xs: 'block', md: 'none' },
         bgcolor: 'background.paper',
         borderTop: `1px solid ${roles.line.card}`,
         px: 3,
@@ -75,32 +69,44 @@ export function BottomNav({ current }: { current: NavPage }) {
         pb: 3.25,
       }}
     >
-      <Tab
-        to="/"
-        current={current === 'flats'}
-        label={m.properties_title()}
-        icon={<FlatsIcon />}
-      />
-      <ButtonBase
-        component={Link}
-        to="/transactions/new"
-        aria-label={m.transactions_new()}
-        sx={newEntryButtonSx}
+      {/* The bar is as wide as the page; on a tablet its four items stay
+          together in the middle, within the form column's width. */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+          alignItems: 'center',
+          maxWidth: layout.column.form,
+          mx: 'auto',
+        }}
       >
-        <EntryIcon />
-      </ButtonBase>
-      <Tab
-        to="/year-summary"
-        current={current === 'year-summary'}
-        label={m.nav_taxes()}
-        icon={<TaxesIcon />}
-      />
-      <Tab
-        to="/account"
-        current={current === 'account'}
-        label={m.account_title()}
-        icon={<AccountIcon />}
-      />
+        <Tab
+          to="/"
+          current={current === 'flats'}
+          label={m.properties_title()}
+          icon={<FlatsIcon />}
+        />
+        <ButtonBase
+          component={Link}
+          to="/transactions/new"
+          aria-label={m.transactions_new()}
+          sx={newEntryButtonSx}
+        >
+          <EntryIcon />
+        </ButtonBase>
+        <Tab
+          to="/year-summary"
+          current={current === 'year-summary'}
+          label={m.nav_taxes()}
+          icon={<TaxesIcon />}
+        />
+        <Tab
+          to="/account"
+          current={current === 'account'}
+          label={m.account_title()}
+          icon={<AccountIcon />}
+        />
+      </Box>
     </Box>
   )
 }
