@@ -42,7 +42,7 @@ const cardBackground = (item: Locator) =>
 /** Chooses an appearance on the account page (in Finnish). */
 async function chooseAppearance(
   page: Page,
-  name: 'Järjestelmän mukaan' | 'Vaalea' | 'Tumma',
+  name: 'Laitteen mukaan' | 'Vaalea' | 'Tumma',
 ) {
   await page.goto('/account')
   await waitForHydration(page)
@@ -271,7 +271,7 @@ test.describe('Choosing the appearance', () => {
 
       await page
         .getByRole('group', { name: 'Ulkoasu' })
-        .getByRole('button', { name: 'Järjestelmän mukaan' })
+        .getByRole('button', { name: 'Laitteen mukaan' })
         .click()
 
       await expect.poll(() => pageBackground(page)).toBe(CREAM)
@@ -279,7 +279,7 @@ test.describe('Choosing the appearance', () => {
       await expect(
         page
           .getByRole('group', { name: 'Ulkoasu' })
-          .getByRole('button', { name: 'Järjestelmän mukaan' }),
+          .getByRole('button', { name: 'Laitteen mukaan' }),
       ).toHaveAttribute('aria-pressed', 'true')
     })
 
@@ -330,7 +330,7 @@ test.describe('Choosing the appearance', () => {
       await expect(
         page
           .getByRole('group', { name: 'Ulkoasu' })
-          .getByRole('button', { name: 'Järjestelmän mukaan' }),
+          .getByRole('button', { name: 'Laitteen mukaan' }),
       ).toHaveAttribute('aria-pressed', 'true')
 
       // The same call with a real appearance goes through.
@@ -359,7 +359,7 @@ test.describe('Choosing the appearance', () => {
 
       await page
         .getByRole('group', { name: 'Ulkoasu' })
-        .getByRole('button', { name: 'Järjestelmän mukaan' })
+        .getByRole('button', { name: 'Laitteen mukaan' })
         .click()
 
       await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)
@@ -382,7 +382,7 @@ test.describe('Choosing the appearance', () => {
 
       await page
         .getByRole('group', { name: 'Ulkoasu' })
-        .getByRole('button', { name: 'Järjestelmän mukaan' })
+        .getByRole('button', { name: 'Laitteen mukaan' })
         .click()
 
       await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE)

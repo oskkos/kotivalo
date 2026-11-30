@@ -5,7 +5,7 @@ A signed-in user SHALL have an account page at `/account` that shows their displ
 
 #### Scenario: Opening the account page from the flats list
 - **WHEN** the signed-in user named `Annika` with the address `annika@example.com` selects Account in the bottom bar on `/`
-- **THEN** `/account` shows `Annika`, `annika@example.com` and the appearance choice with Järjestelmän mukaan selected, and Flats in the bottom bar returns to `/`
+- **THEN** `/account` shows `Annika`, `annika@example.com` and the appearance choice with Laitteen mukaan selected, and Flats in the bottom bar returns to `/`
 
 #### Scenario: The account page needs a signed-in user
 - **WHEN** a visitor who is not signed in opens `/account`
