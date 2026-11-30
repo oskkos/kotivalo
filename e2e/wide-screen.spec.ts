@@ -3,6 +3,7 @@ import { checkAccessibility } from './support/axe'
 import { addFlat, card, kuusikuja } from './support/flats'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
+import { jpegPhoto, logEntry } from './support/transactions'
 import {
   enterCode,
   signIn,
@@ -117,6 +118,25 @@ test.describe('The content column on wide screens', () => {
     await expect(dialog).toBeVisible()
     expect((await box(dialog)).width).toBeLessThanOrEqual(560)
     await checkAccessibility(page, testInfo, 'archive dialog, laptop')
+  })
+
+  // Not a scenario: the dialogs' column cap leaves the image viewer full screen.
+  test('The image viewer fills a laptop window', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await logEntry(page, id, {
+      category: 'Annual repair',
+      amount: '145,50',
+      date: '12/11/2025',
+      receipt: await jpegPhoto(page, 800, 600),
+    })
+    await page.getByRole('listitem').getByRole('link').click()
+    await page
+      .getByRole('button', { name: 'Open the receipt full screen' })
+      .click()
+
+    const viewer = await box(page.getByRole('dialog', { name: 'Receipt' }))
+    expect(viewer.width).toBe(1280)
+    expect(viewer.height).toBe(800)
   })
 })
 

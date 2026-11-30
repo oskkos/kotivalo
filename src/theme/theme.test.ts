@@ -296,8 +296,15 @@ describe('Theme layout', () => {
     expect(theme.layout.sideNav).toBe(104)
   })
 
-  test('limits a dialog to the form width', () => {
-    const paper = themeFor('en').components?.MuiDialog?.styleOverrides?.paper
-    expect(paper).toEqual({ maxWidth: 560 })
+  test('limits a dialog to the form width, not a full-screen one', () => {
+    const theme = themeFor('en')
+    const paper = theme.components?.MuiDialog?.styleOverrides?.paper
+    if (typeof paper !== 'function') {
+      throw new Error('The dialog paper override is not a function')
+    }
+    const style = (fullScreen: boolean) =>
+      paper({ open: true, ownerState: { open: true, fullScreen }, theme })
+    expect(style(false)).toEqual({ maxWidth: 560 })
+    expect(style(true)).toEqual({})
   })
 })
