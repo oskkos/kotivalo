@@ -45,6 +45,10 @@ test.describe('The account page', () => {
     await page.goto('/account')
     await waitForHydration(page)
     await shot(page, 'account')
+    await page
+      .getByRole('heading', { name: 'Omat tiedot' })
+      .scrollIntoViewIfNeeded()
+    await shot(page, 'account-data')
 
     await page.getByRole('button', { name: 'Muuta nimeä' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
