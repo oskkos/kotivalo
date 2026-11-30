@@ -40,6 +40,6 @@
 
 ## 5. Full checks, review and archive
 
-- [ ] 5.1 Run `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability` and `pnpm guide:check`; all pass.
+- [x] 5.1 Run `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability` and `pnpm guide:check`; all pass.
 - [ ] 5.2 Run the `pr-review` skill and fix its findings.
 - [ ] 5.3 `openspec archive add-accessibility-checks` as the PR's last commit (`docs(openspec): archive add-accessibility-checks`).
