@@ -1027,7 +1027,10 @@ export function FlatDetailsPage(props: Props) {
     if (action === 'archive') {
       setArchiving(true)
     } else if (action === 'restore') {
-      void restore()
+      // One restore at a time: the band's button is disabled meanwhile too.
+      if (!restoring) {
+        void restore()
+      }
     } else {
       setDeleting(true)
     }
@@ -1111,7 +1114,11 @@ export function FlatDetailsPage(props: Props) {
             <Documents view={view} />
           </Stack>
         </Stack>
-        <FlatActionsPanel actions={actions} onAction={onAction} />
+        <FlatActionsPanel
+          actions={actions}
+          restoring={restoring}
+          onAction={onAction}
+        />
       </Box>
       {deleting ? (
         <DeleteFlatDialog
