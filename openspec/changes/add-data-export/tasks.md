@@ -8,9 +8,9 @@
 
 ## 2. The spreadsheet format
 
-- [ ] 2.1 `features/data-export/csv.ts`, pure: `csvTable(columns, rows, locale)` returns the file's text. It covers the separator and the decimal by language, quoting, the formula guard, the BOM and CRLF. Field helpers: `euros(cents, locale)`, `percent(basisPoints, locale)`, ISO dates as they are.
-- [ ] 2.2 `csv.test.ts`, describe "The data export's spreadsheet format", one test per scenario, plus a test each for an empty field, a negative amount and a share of 33,33 %.
-- [ ] 2.3 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export`.
+- [x] 2.1 `features/data-export/csv.ts`, pure: `csvTable(columns, rows, locale)` returns the file's text. It covers the separator and the decimal by language, quoting, the formula guard, the BOM and CRLF. Field helpers: `euros(cents, locale)`, `percent(basisPoints, locale)`, ISO dates as they are.
+- [x] 2.2 `csv.test.ts`, describe "The data export's spreadsheet format", one test per scenario, plus a test each for an empty field, a negative amount and a share of 33,33 %.
+- [x] 2.3 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export`.
 
 ## 3. The export's files and their columns
 
