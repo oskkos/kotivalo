@@ -1,6 +1,7 @@
 // Signing in with an emailed code: the logic behind the server functions in
 // functions.ts, with its dependencies passed in so Workers tests can drive it
 // (spec: openspec/changes/add-email-sign-in/specs/authentication/spec.md).
+import type { ColorScheme } from '#/lib/color-scheme'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { Locale } from '#/paraglide/runtime.js'
 import type { Auth } from '#/server/auth/auth'
@@ -35,7 +36,7 @@ export type RequestCodeResult =
   { ok: true } | { ok: false; reason: AlertReason }
 
 export type VerifyCodeResult =
-  | { ok: true; locale: Locale }
+  | { ok: true; locale: Locale; colorScheme: ColorScheme }
   | { ok: false; reason: FieldReason | AlertReason }
 
 const EMAIL_REASONS = {
@@ -123,14 +124,14 @@ export async function verifyCode(
   }
   // The user id is on the line through the log context.
   deps.log.info('authentication.signed_in')
-  const { id, locale } = result.user
+  const { id, locale, colorScheme } = result.user
   if (chosenLocale === undefined || chosenLocale === locale) {
-    return { ok: true, locale }
+    return { ok: true, locale, colorScheme }
   }
   await deps.users.setLocale(id, chosenLocale, deps.now())
   deps.log.info('authentication.locale_changed', {
     locale: chosenLocale,
     source: 'sign_in',
   })
-  return { ok: true, locale: chosenLocale }
+  return { ok: true, locale: chosenLocale, colorScheme }
 }

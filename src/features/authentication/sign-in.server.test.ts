@@ -89,6 +89,7 @@ describe('Sign in with an emailed code', () => {
     expect(await signIn(browser, 'uusi@example.com')).toEqual({
       ok: true,
       locale: 'fi',
+      colorScheme: 'system',
     })
     expect((await browser.auth.getSession())?.user.email).toBe(
       'uusi@example.com',
@@ -230,6 +231,7 @@ describe('Rejecting wrong and expired codes', () => {
     expect(await verifyCode(d, 'uusi@example.com', second)).toEqual({
       ok: true,
       locale: 'fi',
+      colorScheme: 'system',
     })
   })
 })
@@ -395,7 +397,7 @@ describe("The user's language is stored on the account", () => {
     // Another browser, in Finnish: sign-in returns the stored language for
     // the language cookie.
     expect(await signIn(testBrowser(db), 'omistaja@example.com', 'fi')).toEqual(
-      { ok: true, locale: 'sv' },
+      { ok: true, locale: 'sv', colorScheme: 'system' },
     )
   })
 })
@@ -422,6 +424,7 @@ describe('Choosing the language before sign-in', () => {
     expect(await signInChoosing('omistaja@example.com', 'fi', 'fi')).toEqual({
       ok: true,
       locale: 'fi',
+      colorScheme: 'system',
     })
 
     expect(capturedEmails.last()?.subject).toMatch(
@@ -444,7 +447,7 @@ describe('Choosing the language before sign-in', () => {
     // The request resolves to Finnish from the cookie, but nothing was chosen.
     expect(
       await signInChoosing('omistaja@example.com', undefined, 'fi'),
-    ).toEqual({ ok: true, locale: 'en' })
+    ).toEqual({ ok: true, locale: 'en', colorScheme: 'system' })
 
     expect(capturedEmails.last()?.subject).toMatch(/is your Kotivalo/)
     expect(await storedLocale('omistaja@example.com')).toBe('en')
@@ -459,6 +462,7 @@ describe('Choosing the language before sign-in', () => {
     expect(await signInChoosing('omistaja@example.com', 'sv', 'fi')).toEqual({
       ok: true,
       locale: 'sv',
+      colorScheme: 'system',
     })
     expect(logLines.map((l) => l.event)).not.toContain(
       'authentication.locale_changed',
