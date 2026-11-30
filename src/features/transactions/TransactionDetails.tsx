@@ -14,7 +14,8 @@ import type { Property } from '#/features/properties/property'
 import { formatDate, formatDay, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { PropertyRole } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { CATEGORIES } from './categories'
 import { categoryLabel, receiptUrl, summaryRowLabel } from './labels'
 import type { TransactionDetails as Entry } from './transaction.repository.server'
@@ -33,7 +34,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -46,7 +47,7 @@ function Row(props: { label: string; value: string; first?: boolean }) {
         alignItems: 'center',
         gap: 2,
         minHeight: 46,
-        borderTop: props.first ? 'none' : `1px solid ${colors.divider}`,
+        borderTop: props.first ? 'none' : `1px solid ${roles.line.divider}`,
       }}
     >
       <Typography
@@ -164,8 +165,8 @@ export function TransactionDetails(props: Props) {
           >
             <Box
               sx={{
-                bgcolor: colors.plum,
-                color: colors.cream,
+                bgcolor: roles.hero.main,
+                color: roles.hero.contrastText,
                 borderRadius: 999,
                 px: 1.5,
                 py: 0.5,
@@ -177,7 +178,7 @@ export function TransactionDetails(props: Props) {
             </Box>
             <Box
               sx={{
-                bgcolor: colors.yellowTint,
+                bgcolor: roles.tint.yellow,
                 borderRadius: 999,
                 px: 1.5,
                 py: 0.5,
@@ -280,7 +281,7 @@ export function TransactionDetails(props: Props) {
               sx={{
                 height: 214,
                 borderRadius: `${String(radii.card)}px`,
-                bgcolor: colors.sand,
+                bgcolor: roles.tint.sand,
                 overflow: 'hidden',
               }}
             >

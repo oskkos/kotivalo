@@ -12,7 +12,8 @@ import { isEnded, periodOn } from '#/features/recurring-amounts/periods'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { occupantsOn, type UsageChargePeriods } from './months'
 import type { UsageChargesView } from './usage-charges.server'
 
@@ -28,7 +29,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -125,7 +126,7 @@ export function UsageChargesPage(props: Props) {
                   key={charge.id}
                   sx={{
                     py: 1.25,
-                    '& + &': { borderTop: `1px solid ${colors.divider}` },
+                    '& + &': { borderTop: `1px solid ${roles.line.divider}` },
                   }}
                 >
                   <Stack
@@ -162,7 +163,7 @@ export function UsageChargesPage(props: Props) {
                     <Box
                       sx={{
                         mt: 0.75,
-                        bgcolor: colors.yellowTint,
+                        bgcolor: roles.tint.yellow,
                         borderRadius: `${String(radii.input)}px`,
                         px: 1.5,
                         py: 0.75,

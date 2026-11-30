@@ -12,7 +12,8 @@ import { getNewTransactionOptions } from '#/features/transactions/functions'
 import { TransactionForm } from '#/features/transactions/TransactionForm'
 import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 
 /** The flat last used for an entry on this device: a convenience only. */
 const LAST_FLAT_KEY = 'kotivalo_last_entry_property'
@@ -52,7 +53,7 @@ function Explanation(props: { title: string; text: string; noFlats: boolean }) {
         component="main"
         sx={{
           bgcolor: 'background.paper',
-          border: `1px solid ${colors.cardBorder}`,
+          border: `1px solid ${roles.line.card}`,
           borderRadius: `${String(radii.card)}px`,
           px: 2.5,
           py: 3,

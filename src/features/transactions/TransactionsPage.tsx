@@ -15,7 +15,8 @@ import {
   formatMonth,
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { categoryLabel } from './labels'
 import type { TransactionRow } from './transaction.repository.server'
 import type { TransactionsView } from './transactions.server'
@@ -28,7 +29,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -126,7 +127,9 @@ export function EntryRow(props: {
   return (
     <Box
       component="li"
-      sx={{ borderTop: props.first ? 'none' : `1px solid ${colors.divider}` }}
+      sx={{
+        borderTop: props.first ? 'none' : `1px solid ${roles.line.divider}`,
+      }}
     >
       <RowLink
         to="/properties/$propertyId/transactions/$transactionId"
@@ -151,7 +154,7 @@ export function EntryRow(props: {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            bgcolor: income ? colors.lavenderTint : colors.yellowTint,
+            bgcolor: income ? roles.tint.lavender : roles.tint.yellow,
           }}
         >
           <Icon path={income ? DOWN : UP} size={18} />
@@ -255,7 +258,7 @@ export function TransactionsPage(props: Props) {
         </Box>
         <Box
           sx={{
-            bgcolor: colors.lavenderTint,
+            bgcolor: roles.tint.lavender,
             borderRadius: `${String(radii.tile)}px`,
             px: 1.75,
             py: 1.5,
@@ -348,7 +351,7 @@ export function TransactionsPage(props: Props) {
             pt: 1.5,
             pb: 3.5,
             bgcolor: 'background.default',
-            borderTop: `1px solid ${colors.cardBorder}`,
+            borderTop: `1px solid ${roles.line.card}`,
           }}
         >
           <ButtonLink

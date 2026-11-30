@@ -13,7 +13,8 @@ import { dayBefore } from '#/lib/dates'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { FinancingCharge } from './recurring-amount.repository.server'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import {
   KINDS,
   chargeLabel,
@@ -55,7 +56,7 @@ function BackIcon() {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -134,7 +135,7 @@ function AmountCard(props: {
       {upcoming ? (
         <Box
           sx={{
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
             borderRadius: `${String(radii.input)}px`,
             px: 1.5,
             py: 1,
@@ -170,7 +171,7 @@ function Treatment(props: {
       sx={{
         alignItems: 'center',
         gap: 1.5,
-        borderTop: `1px solid ${colors.divider}`,
+        borderTop: `1px solid ${roles.line.divider}`,
         pt: 1.25,
       }}
     >
@@ -229,7 +230,7 @@ function ChargeRow(props: {
       sx={{
         gap: 1,
         py: 1.25,
-        '& + &': { borderTop: `1px solid ${colors.divider}` },
+        '& + &': { borderTop: `1px solid ${roles.line.divider}` },
       }}
     >
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5 }}>
@@ -255,7 +256,7 @@ function ChargeRow(props: {
       {next ? (
         <Box
           sx={{
-            bgcolor: colors.yellowTint,
+            bgcolor: roles.tint.yellow,
             borderRadius: `${String(radii.input)}px`,
             px: 1.5,
             py: 1,
@@ -541,7 +542,7 @@ export function RecurringAmountsPage(props: Props) {
         {view.capitalised > 0 ? (
           <Box
             sx={{
-              bgcolor: colors.lavenderTint,
+              bgcolor: roles.tint.lavender,
               borderRadius: `${String(radii.input)}px`,
               px: 1.75,
               py: 1.5,

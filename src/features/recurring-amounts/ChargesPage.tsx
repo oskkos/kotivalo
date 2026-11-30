@@ -14,7 +14,8 @@ import { YearChoice } from '#/components/YearChoice'
 import { formatMoney, formatMonthName } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { FinancingTreatment, PropertyRole } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import {
   chargesOfYear,
   chargeYears,
@@ -46,7 +47,7 @@ interface Props {
 
 const card = {
   bgcolor: 'background.paper',
-  border: `1px solid ${colors.cardBorder}`,
+  border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
 
@@ -144,7 +145,7 @@ function SummaryRow(props: { label: string; note?: string; amount: number }) {
         gap: 1.5,
         minHeight: 44,
         py: 0.5,
-        borderTop: `1px solid ${colors.divider}`,
+        borderTop: `1px solid ${roles.line.divider}`,
       }}
     >
       <Typography
@@ -308,7 +309,7 @@ export function ChargesPage(props: Props) {
                       px: 2,
                       py: 1,
                       borderTop:
-                        i === 0 ? 'none' : `1px solid ${colors.divider}`,
+                        i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
                     }}
                   >
                     <Stack
@@ -327,7 +328,7 @@ export function ChargesPage(props: Props) {
                             mt: 0.375,
                             px: 1,
                             borderRadius: 999,
-                            bgcolor: colors.lavenderTint,
+                            bgcolor: roles.tint.lavender,
                             fontSize: 12,
                             fontWeight: 800,
                           }}

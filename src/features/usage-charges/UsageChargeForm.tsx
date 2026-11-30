@@ -37,7 +37,8 @@ import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { CHARGE_BASES, CHARGE_KINDS, type ChargeKind } from '#/server/db/schema'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { addUsageCharge, setUsageCharge } from './functions'
 import type { UsageChargePeriods } from './months'
 import { USAGE_CHARGE_ROWS } from './rows'
@@ -328,7 +329,7 @@ export function UsageChargeForm(props: Props) {
           <Box
             role="status"
             sx={{
-              bgcolor: colors.yellowTint,
+              bgcolor: roles.tint.yellow,
               borderRadius: `${String(radii.input)}px`,
               px: 1.75,
               py: 1.5,
@@ -365,7 +366,7 @@ export function UsageChargeForm(props: Props) {
           <Box
             role="status"
             sx={{
-              bgcolor: colors.yellowTint,
+              bgcolor: roles.tint.yellow,
               borderRadius: `${String(radii.input)}px`,
               px: 1.75,
               py: 1.5,
@@ -395,7 +396,7 @@ export function UsageChargeForm(props: Props) {
               listStyle: 'none',
               m: 0,
               p: 0,
-              borderTop: `1px solid ${colors.cardBorder}`,
+              borderTop: `1px solid ${roles.line.card}`,
             }}
           >
             {history.map((period) => (
@@ -407,7 +408,7 @@ export function UsageChargeForm(props: Props) {
                   justifyContent: 'space-between',
                   minHeight: 44,
                   alignItems: 'center',
-                  '& + &': { borderTop: `1px solid ${colors.divider}` },
+                  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
                 }}
               >
                 <Typography component="span" sx={{ fontWeight: 800 }}>
@@ -428,7 +429,7 @@ export function UsageChargeForm(props: Props) {
           px: 2.5,
           pt: 1.5,
           pb: 3.5,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <form.Subscribe selector={(s) => s.isSubmitting}>

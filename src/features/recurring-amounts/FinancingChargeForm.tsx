@@ -15,7 +15,8 @@ import { formatDate } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { colors, radii } from '#/theme/tokens'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { addFinancingCharge } from './functions'
 import { treatmentLabel } from './labels'
 import { periodOn } from './periods'
@@ -216,7 +217,7 @@ export function FinancingChargeForm(props: Props) {
         </Typography>
         <Box
           sx={{
-            bgcolor: colors.lavenderTint,
+            bgcolor: roles.tint.lavender,
             borderRadius: `${String(radii.input)}px`,
             px: 1.75,
             py: 1.5,
@@ -240,7 +241,7 @@ export function FinancingChargeForm(props: Props) {
           px: 2.5,
           pt: 1.5,
           pb: 3.5,
-          borderTop: `1px solid ${colors.cardBorder}`,
+          borderTop: `1px solid ${roles.line.card}`,
         }}
       >
         <form.Subscribe selector={(s) => s.isSubmitting}>
