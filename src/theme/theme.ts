@@ -518,6 +518,11 @@ const options: ThemeOptions = {
             borderTopRightRadius: radii.hero,
           },
         },
+        // A bottom sheet is a dialog: at most a form column, centred.
+        paper: ({ ownerState }) =>
+          ownerState.anchor === 'bottom'
+            ? { maxWidth: layout.column.form, marginInline: 'auto' }
+            : {},
       },
     },
 
