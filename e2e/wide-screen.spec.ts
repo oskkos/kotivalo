@@ -274,6 +274,21 @@ test.describe('The side navigation on wide screens', () => {
       await expect(sideNav(page)).toHaveCount(1)
       const bar = await box(sideNav(page))
       expect(bar.y + bar.height).toBe(1180)
+      // As wide as the flats list's column (the whole 820 px window), with
+      // the four items together within the form width in the middle.
+      expect(bar.width).toBe(820)
+      const flats = await box(
+        sideNav(page).getByRole('link', { name: 'Flats' }),
+      )
+      const account = await box(
+        sideNav(page).getByRole('link', { name: 'Account' }),
+      )
+      const items = {
+        x: flats.x,
+        width: account.x + account.width - flats.x,
+      }
+      expect(items.width).toBeLessThanOrEqual(560)
+      expectCentred(items, 0, 820)
       await noSideScroll(page)
     })
   })
