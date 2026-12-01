@@ -37,6 +37,7 @@ describe('Better Auth on D1', () => {
         name: '',
         locale: 'sv',
         colorScheme: 'system',
+        termsVersion: null,
       },
     })
     expect(row?.colorScheme).toBe('system')

@@ -2,21 +2,21 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 1. Storing the acceptance
 
-- [ ] 1.1 `schema.ts`: add to `user`, both nullable:
+- [x] 1.1 `schema.ts`: add to `user`, both nullable:
   - `termsVersion = integer('terms_version')`
   - `termsAcceptedAt = instant('terms_accepted_at')`
 
   Run `pnpm db:generate` and commit the migration.
-- [ ] 1.2 `features/privacy/version.ts`: `TERMS_VERSION = 1`, `TERMS_DATE` and `PRIVACY_DATE`, both ISO dates.
-- [ ] 1.3 `platform/auth.server.ts`: add `termsVersion` to `additionalFields`: a number, not required, `input: false`. `server/auth/auth.ts`: `termsVersion: number | null` on the session's user.
-- [ ] 1.4 `user.repository.server.ts`:
+- [x] 1.2 `features/privacy/version.ts`: `TERMS_VERSION = 1`, `TERMS_DATE` and `PRIVACY_DATE`, both ISO dates.
+- [x] 1.3 `platform/auth.server.ts`: add `termsVersion` to `additionalFields`: a number, not required, `input: false`. `server/auth/auth.ts`: `termsVersion: number | null` on the session's user.
+- [x] 1.4 `user.repository.server.ts`:
   - `setName(userId, name, now)` also sets `terms_version = TERMS_VERSION` and `terms_accepted_at = now`, in the same `UPDATE`.
   - Add `acceptTerms(userId, version, now)`.
-- [ ] 1.5 Workers tests in `user.repository.server.test.ts`:
+- [x] 1.5 Workers tests in `user.repository.server.test.ts`:
   - `setName` stores the version and time
   - `acceptTerms` overwrites an older version
   - a new user has both null
-- [ ] 1.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/authentication src/server/platform`.
+- [x] 1.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/authentication src/server/platform`.
 
 ## 2. The server functions
 

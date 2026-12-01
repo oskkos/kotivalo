@@ -127,6 +127,13 @@
       "when": 1796121086395,
       "tag": "0017_salty_genesis",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796159954967,
+      "tag": "0018_hot_fabian_cortez",
+      "breakpoints": true
     }
   ]
 }

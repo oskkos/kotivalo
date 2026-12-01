@@ -41,6 +41,12 @@ export const user = sqliteTable('user', {
    * other people's records refer to it; null for a live account.
    */
   deletedAt: instant('deleted_at'),
+  /**
+   * The version of the terms of use the user accepted and when
+   * (openspec: privacy); null until they have accepted one.
+   */
+  termsVersion: integer('terms_version'),
+  termsAcceptedAt: instant('terms_accepted_at'),
   createdAt: instant('created_at').notNull(),
   updatedAt: instant('updated_at').notNull(),
 })

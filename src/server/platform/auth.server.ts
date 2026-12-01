@@ -109,6 +109,11 @@ export function createAuth(options: AuthOptions): Auth {
           input: false,
           defaultValue: DEFAULT_COLOR_SCHEME,
         },
+        termsVersion: {
+          type: 'number',
+          required: false,
+          input: false,
+        },
       },
     },
     databaseHooks: {
@@ -167,12 +172,14 @@ export function createAuth(options: AuthOptions): Auth {
     name: string
     locale?: unknown
     colorScheme?: unknown
+    termsVersion?: unknown
   }): AuthUser => ({
     id: u.id,
     email: u.email,
     name: u.name,
     locale: toLocale(u.locale),
     colorScheme: toColorScheme(u.colorScheme),
+    termsVersion: typeof u.termsVersion === 'number' ? u.termsVersion : null,
   })
 
   return {
