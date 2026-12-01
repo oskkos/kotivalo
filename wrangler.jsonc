@@ -50,7 +50,7 @@
     "LOG_LEVEL": "debug",
   },
   // Workers Logs and automatic tracing (D1, fetch). Free plan: 200,000
-  // events a day, kept 3 days; every request is traced while that suffices.
+  // events a day, kept 7 days; every request is traced while that suffices.
   "observability": {
     "enabled": true,
     "traces": { "enabled": true, "head_sampling_rate": 1 },

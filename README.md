@@ -74,7 +74,7 @@ In the Cloudflare dashboard, open **Workers & Pages → kotivalo**:
   - When a user reports an error, they see a reference such as `Virhetunnus: 4bf92f35`, the first 8 characters of the trace id. Search for lines whose `traceId` starts with it.
   - `source: client` marks lines from the browser.
 - **Issues:** uncaught exceptions, 5xx responses and every `error`-level line, grouped. Turned on in `wrangler.jsonc` (`observability.issues`), because a deploy whose config leaves it out turns Issues off. No notification is set up: Issues automations send to a webhook, a chat or an incident tool, not to email, so look at the Issues page now and then. It covers unexpected errors and email failures (`authentication.code_email_failed`, including the Resend quota).
-- **Limits on the free plan:** 200,000 log and trace events a day, kept for 3 days. From 1 December 2026 Cloudflare's Observability pricing applies; check the free allowance then.
+- **Limits on the free plan:** 200,000 log and trace events a day, kept for 7 days. From 1 December 2026 Cloudflare's Observability pricing applies; check the free allowance then.
 
 Refused requests (`authentication.limit_reached`) are `warn` lines: look for them in the logs when abuse is suspected. Resend's own dashboard shows each email, tagged with `trace_id`.
 
@@ -106,7 +106,7 @@ Within 7 days, prefer Time Travel: `pnpm exec wrangler d1 time-travel restore ko
 3. Try it locally in an empty database and compare row counts with what you expect: `pnpm exec wrangler d1 execute DB --local --persist-to .wrangler/restore --file ordered.sql --yes`, then `pnpm exec wrangler d1 execute DB --local --persist-to .wrangler/restore --command "select count(*) from properties"`
 4. Restore into a new database, not over the running one: `pnpm exec wrangler d1 create kotivalo-restored --jurisdiction eu`, then `pnpm exec wrangler d1 execute kotivalo-restored --remote --file ordered.sql`. Put its `database_id` in `wrangler.jsonc` (`env.production`) and `wrangler.backup.jsonc`, and merge that as a PR, so the deploy switches the app over. The dump holds `d1_migrations`, so later migrations apply as usual.
 
-5. **Erase again the accounts deleted since the dump.** A restore brings back what the dump held, including an account a user has deleted since (account deletion keeps the row, anonymised, and removes its sessions, codes, access and invitations). For each such account run the same writes as the deletion (`anonymiseStatements` in `features/authentication/user.repository.server.ts`, and the flats nobody else has owned): look at the `account.deleted` log lines (Workers Logs keep 3 days; the user id is on each line) for the ids deleted after the dump's day, and anonymise them before the app is switched over.
+5. **Erase again the accounts deleted since the dump.** A restore brings back what the dump held, including an account a user has deleted since (account deletion keeps the row, anonymised, and removes its sessions, codes, access and invitations). For each such account run the same writes as the deletion (`anonymiseStatements` in `features/authentication/user.repository.server.ts`, and the flats nobody else has owned): look at the `account.deleted` log lines (Workers Logs keep 7 days; the user id is on each line) for the ids deleted after the dump's day, and anonymise them before the app is switched over.
 
 Tried on 30 November 2026 against a local dump: the dump as is failed as described in step 2, and the reordered one restored every table with the same row counts.
 
