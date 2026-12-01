@@ -33,7 +33,7 @@ requirements:
     hash: '68f3f0e0f6ab'
   - spec: account
     name: 'The account page'
-    hash: '7e1620a8cff5'
+    hash: 'c48e1ffb5009'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
@@ -85,6 +85,21 @@ requirements:
   - spec: data-export
     name: 'A failed data export'
     hash: '19f8c1b8da40'
+  - spec: account-deletion
+    name: "Deleting one's account"
+    hash: '841e12a0bfa0'
+  - spec: account-deletion
+    name: 'Confirming the account deletion with an emailed code'
+    hash: '2398d4ec3e3c'
+  - spec: account-deletion
+    name: 'Flats nobody else has owned go with the account'
+    hash: 'e08554b80d17'
+  - spec: account-deletion
+    name: 'The deleted account is anonymised'
+    hash: 'd321abd50392'
+  - spec: account-deletion
+    name: 'A deleted user appears as Poistettu käyttäjä'
+    hash: 'd57d5c1d1534'
   - spec: error-reporting
     name: 'Showing a reference with an unexpected error'
     hash: 'b1bc5dd1d34d'
@@ -147,7 +162,7 @@ Kun olet kirjautunut, kielen voi vaihtaa tilisivulta. Valinta tallentuu heti, ja
 
 ## Tili
 
-Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kielen valinnan, ulkoasun valinnan, osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" /> ja painikkeen <Ui key="sign_out" />.
+Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kielen valinnan, ulkoasun valinnan, osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" />, osion <Ui key="account_delete_title" /> ja painikkeen <Ui key="sign_out" />.
 
 <Shot id="account" alt="Tilisivu" />
 
@@ -195,6 +210,28 @@ Osiosta <Ui key="account_support_title" /> löydät linkin <Ui key="account_guid
 ### Kirjaudu ulos
 
 Valitse tilisivulla <Ui key="sign_out" />. Uloskirjautuminen päättää istunnon myös palvelimella, joten vanha istuntoevästekään ei enää toimi. Ilman uloskirjautumista pysyt kirjautuneena 30 päivää viimeisestä käyttökerrasta: kun käytät sovellusta, aika alkaa alusta.
+
+### Tilin poistaminen
+
+Osion <Ui key="account_delete_title" /> painike avaa sivun, jolla tilin voi poistaa. Poistoa ei voi perua, ja sen jälkeen sinut kirjataan ulos kaikilla laitteilla. Jos haluat säilyttää tietosi, lataa ne ensin osiosta <Ui key="data_export_title" />: sivulla on linkki sinne.
+
+<Shot id="account-delete" alt="Tilin poistamisen sivu" />
+
+Sivu kertoo ennen poistoa kaksi asiaa katuosoitteittain, myös arkistoitujen asuntojen osalta. Lista jätetään pois, jos siinä ei ole asuntoja.
+
+- **Asunnot, jotka poistetaan.** Asunto poistetaan, jos kukaan muu ei ole koskaan omistanut siitä osuutta: omistat sen yksin nyt ja olet aina omistanut. Se poistetaan kaikkine tietoineen ja tiedostoineen, ja asunnon jäsenet menettävät pääsyn siihen. Asunto, jolla on nyt tai on joskus ollut toinen omistaja, ei poistu.
+- **Asunnot, jotka jäävät muille.** Pääsysi niihin päättyy, mutta omistusjaksosi ja kaikki, mitä olet niihin kirjannut, säilyvät. Muut näkevät sinut niissä nimellä _Poistettu käyttäjä_ (ruotsiksi _Raderad användare_, englanniksi _Deleted user_) omalla kielellään: omistushistoriassa, kirjauksen, dokumentin ja vuokranmaksun tekijänä, vuosiyhteenvedon henkilövalinnassa ja omistajien luettelossa sekä vuosiyhteenvedon PDF:ssä ja tietojen latauksessa. Toinen omistaja voi tallentaa uuden omistusjaon ilman sinua.
+
+Sivu kertoo myös, että varmuuskopiot säilyttävät poistetut tiedot vielä 30 päivää.
+
+Poisto vahvistetaan sähköpostilla:
+
+1. Valitse <Ui key="account_delete_send_code" />. Koodi lähetetään tilisi osoitteeseen tilisi kielellä.
+2. Kirjoita 6-numeroinen koodi kenttään <Ui key="account_delete_code_label" /> ja valitse <Ui key="account_delete_confirm" />.
+
+Poistokoodi on eri koodi kuin kirjautumiskoodi: kirjautumiskoodilla ei voi poistaa tiliä, eikä poistokoodilla voi kirjautua. Se on voimassa 10 minuuttia, ja viiden väärän yrityksen jälkeen se lakkaa toimimasta. Väärä, vanhentunut tai käytetty koodi ei poista mitään, ja syyn näet sivulla. Uusi koodi korvaa edellisen, ja koodeja voi pyytää enintään kolme tunnissa. Jos koodia ei voida lähettää, näet syyn kuten kirjautuessa. Valinta <Ui key="account_cancel" /> palauttaa tilisivulle ilman muutoksia.
+
+Kun tili on poistettu, päädyt kirjautumissivulle ja saat ilmoituksen poistosta. Poistettu tili ei voi kirjautua. Jos kirjaudut myöhemmin samalla osoitteella, saat uuden, tyhjän tilin, jolla ei ole vanhan tilin asuntoja eikä tietoja: Kotivalo ei yhdistä sitä poistettuun tiliin. Poistettuun tiliin liittyvät kutsut poistuvat: lähettämäsi kutsut ja osoitteeseesi lähetetyt.
 
 ## Kun jotain menee vikaan
 

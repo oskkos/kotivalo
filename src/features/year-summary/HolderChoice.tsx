@@ -11,6 +11,7 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
@@ -35,7 +36,7 @@ export function HolderChoice(props: Props) {
       ? m.year_summary_holder_own()
       : props.holder.kind === 'whole'
         ? m.year_summary_holder_whole()
-        : props.holder.name
+        : personName(props.holder.name)
   const options = [
     {
       value: OWN,
@@ -44,7 +45,7 @@ export function HolderChoice(props: Props) {
     },
     ...props.people.map((person) => ({
       value: person.userId,
-      label: person.name,
+      label: personName(person.name),
       flats: person.flats,
     })),
     {

@@ -3,6 +3,7 @@
 // and document in the ZIP, and the text file. Words come from the app's own
 // messages, rendered with the user's language.
 import { isoDateInFinland } from '#/lib/dates'
+import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import {
   csvTable,
@@ -358,7 +359,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
       ),
       data.ownership.map((o) => [
         flat(o.propertyId),
-        o.owner,
+        personName(o.owner, { locale }),
         percent(o.share, locale),
         o.validFrom,
         o.validTo,

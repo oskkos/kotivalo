@@ -79,7 +79,7 @@ async function loadInputs(
 ): Promise<{
   year: number
   inputs: FlatYearInput[]
-  names: Record<string, string>
+  names: Record<string, string | null>
 }> {
   const ids = flats.map((flat) => flat.id)
   const [ownership, names, tenancies, payments, amounts, usage] =
@@ -193,7 +193,7 @@ function yearsOf(
 function holderView(
   deps: YearSummaryDeps,
   holder: Holder,
-  names: Record<string, string>,
+  names: Record<string, string | null>,
 ): HolderView {
   if (holder.kind === 'whole') {
     return { kind: 'whole' }
@@ -203,7 +203,7 @@ function holderView(
     : {
         kind: 'person',
         userId: holder.userId,
-        name: names[holder.userId] ?? '',
+        name: names[holder.userId] ?? null,
       }
 }
 
@@ -213,20 +213,21 @@ const isYou = (deps: YearSummaryDeps, userId: string) => userId === deps.userId
 function cardOwners(
   deps: YearSummaryDeps,
   input: FlatYearInput,
-  names: Record<string, string>,
+  names: Record<string, string | null>,
   year: number,
   day: IsoDate,
 ): CardOwner[] {
   return ownersInYear(input.ownership, year, day)
     .map((userId) => ({
       userId,
-      name: names[userId] ?? '',
+      name: names[userId] ?? null,
       share: shareAtEnd(input.ownership, { kind: 'owner', userId }, year, day),
       isYou: isYou(deps, userId),
     }))
     .sort(
       (a, b) =>
-        Number(b.isYou) - Number(a.isYou) || a.name.localeCompare(b.name),
+        Number(b.isYou) - Number(a.isYou) ||
+        (a.name ?? '').localeCompare(b.name ?? ''),
     )
     .map(({ name, share, isYou: you }) => ({ name, share, isYou: you }))
 }
@@ -334,10 +335,10 @@ async function summarise(
     .filter((userId) => userId !== deps.userId)
     .map((userId) => ({
       userId,
-      name: loaded.names[userId] ?? '',
+      name: loaded.names[userId] ?? null,
       flats: count({ kind: 'owner', userId }),
     }))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
 
   const view: YearSummaryView = {
     today: day,
@@ -356,7 +357,7 @@ async function summarise(
 function flatOwners(
   deps: YearSummaryDeps,
   input: FlatYearInput,
-  names: Record<string, string>,
+  names: Record<string, string | null>,
   year: number,
   day: IsoDate,
 ): FlatOwner[] {
@@ -365,7 +366,7 @@ function flatOwners(
       const own = flatYear(input, { kind: 'owner', userId }, year, day)
       return {
         userId,
-        name: names[userId] ?? '',
+        name: names[userId] ?? null,
         share: own.details.share,
         income: own.rows['2.1'].cents,
         isYou: isYou(deps, userId),
@@ -373,7 +374,8 @@ function flatOwners(
     })
     .sort(
       (a, b) =>
-        Number(b.isYou) - Number(a.isYou) || a.name.localeCompare(b.name),
+        Number(b.isYou) - Number(a.isYou) ||
+        (a.name ?? '').localeCompare(b.name ?? ''),
     )
 }
 
@@ -419,7 +421,7 @@ export async function loadYearSummaryPdf(
   return {
     holder: view.holder,
     holderName:
-      holder.kind === 'whole' ? '' : (loaded.names[holder.userId] ?? ''),
+      holder.kind === 'whole' ? '' : (loaded.names[holder.userId] ?? null),
     today: view.today,
     year: view.year,
     cards: view.flats,
@@ -453,7 +455,7 @@ export async function loadFlatYear(
   // Another owner is known from all the user's flats, as in the summary, so
   // an owner of another flat gets this flat's no-share state with their name.
   let holder = holderOf(deps, [], isFormer ? undefined : person)
-  let names: Record<string, string> = {}
+  let names: Record<string, string | null> = {}
   if (!isFormer && holder.kind === 'owner' && person !== undefined) {
     const ids = accessible.map((f) => f.id)
     const [ownership, allNames] = await Promise.all([

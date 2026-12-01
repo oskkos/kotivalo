@@ -41,6 +41,9 @@ test.describe('The account page', () => {
     await expect(
       page.getByRole('button', { name: 'Lataa tiedot' }),
     ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Poista tili' }),
+    ).toBeVisible()
     await nav.getByRole('link', { name: 'Asunnot' }).click()
     await expect(page).toHaveURL('/')
   })

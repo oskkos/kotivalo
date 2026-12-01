@@ -2,6 +2,7 @@
 // kuittia", "Kirjauksen tiedot · jäsen"): the signed amount, category,
 // deductibility, flat, date, the year summary row, who logged it and the
 // receipt (openspec: transactions, "Entry details").
+import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
@@ -94,7 +95,9 @@ export function TransactionDetails(props: Props) {
       : m.transactions_not_deducted()
   const receipt = entry.receipt
   const isPdf = receipt?.contentType === 'application/pdf'
-  const author = props.loggedByYou ? m.sharing_you() : entry.createdBy.name
+  const author = props.loggedByYou
+    ? m.sharing_you()
+    : personName(entry.createdBy.name)
   return (
     <Page width="page">
       <Box

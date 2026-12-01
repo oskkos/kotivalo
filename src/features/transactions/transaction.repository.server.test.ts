@@ -256,3 +256,19 @@ describe('Water charge entries are warned about', () => {
     ).toEqual({ count: 0, total: 0 })
   })
 })
+
+describe("A deleted account's name in the transaction reads", () => {
+  test('the author of an entry is null once the account is deleted', async () => {
+    const id = await repo.create('annika', flat, repair, null, now)
+    await env.DB.prepare(
+      "UPDATE user SET name = '', deleted_at = ? WHERE id = 'annika'",
+    )
+      .bind(now.getTime())
+      .run()
+
+    expect((await repo.get(id ?? ''))?.createdBy).toEqual({
+      id: 'annika',
+      name: null,
+    })
+  })
+})

@@ -21,3 +21,21 @@ export function atomically<
 >(db: Db, statements: T) {
   return db.batch(statements)
 }
+
+/** One write for `atomically()`. */
+export type Statement = BatchItem<'sqlite'>
+
+/**
+ * `atomically()` for statements collected in a list, e.g. one delete per
+ * flat followed by other writes. An empty list does nothing.
+ */
+export async function atomicallyAll(
+  db: Db,
+  statements: readonly Statement[],
+): Promise<void> {
+  if (statements.length === 0) {
+    return
+  }
+  const [first, ...rest] = statements
+  await db.batch([first, ...rest])
+}

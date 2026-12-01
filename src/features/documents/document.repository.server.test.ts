@@ -349,3 +349,25 @@ describe('documentRepository', () => {
     expect(await repository.forProperties([])).toEqual([])
   })
 })
+
+describe("A deleted account's name in the document reads", () => {
+  test('the uploader of a document is null once the account is deleted', async () => {
+    const id = await repository.add(
+      'annika',
+      'kuusikuja',
+      statement,
+      file(3400),
+      now,
+    )
+    await env.DB.prepare(
+      "UPDATE user SET name = 'Annika', deleted_at = ? WHERE id = 'annika'",
+    )
+      .bind(now.getTime())
+      .run()
+
+    expect((await repository.findDetails(id ?? ''))?.uploadedBy).toEqual({
+      id: 'annika',
+      name: null,
+    })
+  })
+})

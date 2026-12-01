@@ -21,6 +21,7 @@ import { ReasonAlert } from '#/components/ReasonAlert'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
+import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import { addressMatches } from './address-match'
 import { deleteProperty, getPropertyDeletion } from './functions'
@@ -126,7 +127,9 @@ export function DeleteFlatDialog(props: {
               deletion.otherOwners.length > 0 ? (
                 <DialogContentText>
                   {m.property_delete_other_owners_names({
-                    names: deletion.otherOwners.join(', '),
+                    names: deletion.otherOwners
+                      .map((name) => personName(name))
+                      .join(', '),
                   })}
                 </DialogContentText>
               ) : null}

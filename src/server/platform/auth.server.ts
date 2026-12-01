@@ -49,6 +49,22 @@ const FAILURES: Record<string, SignInFailure> = {
   TOO_MANY_ATTEMPTS: 'code_attempts_used',
 }
 
+/** How Better Auth stores a code: `<type>-otp-<email>` in `verification`. */
+const CODE_TYPES = {
+  signIn: 'sign-in',
+  deletion: 'email-verification',
+} as const
+
+/** The `verification` identifiers of an address's sign-in and deletion codes. */
+export function codeIdentifiers(email: string): string[] {
+  const address = email.toLowerCase()
+  return Object.values(CODE_TYPES).map((type) => `${type}-otp-${address}`)
+}
+
+function failureOf(error: unknown): SignInFailure | undefined {
+  return isAPIError(error) ? FAILURES[String(error.body?.code)] : undefined
+}
+
 function toLocale(value: unknown): Locale {
   return typeof value === 'string' && isLocale(value) ? value : baseLocale
 }
@@ -96,6 +112,20 @@ export function createAuth(options: AuthOptions): Auth {
       },
     },
     databaseHooks: {
+      // A deleted account gets no session. Its address can't receive mail, so
+      // nobody should have a code for it; this makes sure in one place.
+      session: {
+        create: {
+          before: async (created) => {
+            const row = await options.db
+              .select({ deletedAt: user.deletedAt })
+              .from(user)
+              .where(eq(user.id, created.userId))
+              .get()
+            return row?.deletedAt ? false : { data: created }
+          },
+        },
+      },
       user: {
         create: {
           before: (newUser) =>
@@ -148,8 +178,34 @@ export function createAuth(options: AuthOptions): Auth {
   return {
     createSignInCode: (email) =>
       auth.api.createVerificationOTP({
-        body: { email: email.toLowerCase(), type: 'sign-in' },
+        body: { email: email.toLowerCase(), type: CODE_TYPES.signIn },
       }),
+
+    createDeletionCode: (email) =>
+      auth.api.createVerificationOTP({
+        body: { email: email.toLowerCase(), type: CODE_TYPES.deletion },
+      }),
+
+    async checkDeletionCode(email, code) {
+      try {
+        await auth.api.checkVerificationOTP({
+          body: {
+            email: email.toLowerCase(),
+            type: CODE_TYPES.deletion,
+            otp: code,
+          },
+        })
+        return { ok: true }
+      } catch (error) {
+        const failure = failureOf(error)
+        if (failure === undefined) {
+          throw error
+        }
+        return { ok: false, failure }
+      }
+    },
+
+    codeIdentifiers,
 
     async signInWithCode(email, code, locale): Promise<SignInResult> {
       newUserLocale = locale
@@ -163,9 +219,7 @@ export function createAuth(options: AuthOptions): Auth {
         addLogContext({ userId: response.user.id })
         return { ok: true, user: toUser(response.user) }
       } catch (error) {
-        const failure = isAPIError(error)
-          ? FAILURES[String(error.body?.code)]
-          : undefined
+        const failure = failureOf(error)
         if (failure === undefined) {
           throw error
         }

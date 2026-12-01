@@ -125,3 +125,119 @@ describe('Better Auth on D1', () => {
     expect(await browser().auth.findLocale('ei@example.com')).toBeNull()
   })
 })
+
+describe('The account deletion code', () => {
+  const wrongOf = (code: string) => (code === '000000' ? '111111' : '000000')
+
+  /** An account with the address, signed in once. */
+  async function account(email: string) {
+    const { auth } = browser()
+    await auth.signInWithCode(email, await auth.createSignInCode(email), 'fi')
+    return auth
+  }
+
+  test('the code it sent checks', async () => {
+    const auth = await account('annika@example.com')
+    const code = await auth.createDeletionCode('Annika@example.com')
+    expect(code).toMatch(/^\d{6}$/)
+
+    expect(await auth.checkDeletionCode('annika@example.com', code)).toEqual({
+      ok: true,
+    })
+  })
+
+  test('a wrong code is refused', async () => {
+    const auth = await account('annika@example.com')
+    const code = await auth.createDeletionCode('annika@example.com')
+
+    expect(
+      await auth.checkDeletionCode('annika@example.com', wrongOf(code)),
+    ).toEqual({ ok: false, failure: 'code_wrong' })
+  })
+
+  test('an expired code is refused', async () => {
+    const auth = await account('annika@example.com')
+    const code = await auth.createDeletionCode('annika@example.com')
+    await db
+      .update(verification)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+
+    expect(await auth.checkDeletionCode('annika@example.com', code)).toEqual({
+      ok: false,
+      failure: 'code_expired',
+    })
+  })
+
+  test('the sixth try is refused, even with the right code', async () => {
+    const auth = await account('annika@example.com')
+    const code = await auth.createDeletionCode('annika@example.com')
+    for (let i = 0; i < 5; i++) {
+      expect(
+        await auth.checkDeletionCode('annika@example.com', wrongOf(code)),
+      ).toEqual({ ok: false, failure: 'code_wrong' })
+    }
+
+    expect(await auth.checkDeletionCode('annika@example.com', code)).toEqual({
+      ok: false,
+      failure: 'code_attempts_used',
+    })
+  })
+
+  test('a sign-in code is code_wrong as a deletion code', async () => {
+    const auth = await account('annika@example.com')
+    const signInCode = await auth.createSignInCode('annika@example.com')
+
+    expect(
+      await auth.checkDeletionCode('annika@example.com', signInCode),
+    ).toEqual({ ok: false, failure: 'code_wrong' })
+  })
+
+  test('a deletion code is code_wrong when signing in', async () => {
+    const auth = await account('annika@example.com')
+    const deletionCode = await auth.createDeletionCode('annika@example.com')
+
+    expect(
+      await browser().auth.signInWithCode(
+        'annika@example.com',
+        deletionCode,
+        'fi',
+      ),
+    ).toEqual({ ok: false, failure: 'code_wrong' })
+  })
+
+  test('both codes are under the identifiers codeIdentifiers gives', async () => {
+    const auth = await account('annika@example.com')
+    await auth.createSignInCode('annika@example.com')
+    await auth.createDeletionCode('annika@example.com')
+
+    const stored = (await db.select().from(verification)).map(
+      (row) => row.identifier,
+    )
+    expect(stored.sort()).toEqual(
+      auth.codeIdentifiers('Annika@example.com').sort(),
+    )
+  })
+})
+
+describe('A deleted account gets no session', () => {
+  test("a deleted user's sign-in is refused", async () => {
+    const { auth } = browser()
+    await auth.signInWithCode(
+      'annika@example.com',
+      await auth.createSignInCode('annika@example.com'),
+      'fi',
+    )
+    await db.delete(session)
+    await db.update(user).set({ deletedAt: new Date() })
+
+    const again = browser().auth
+    await expect(
+      again.signInWithCode(
+        'annika@example.com',
+        await again.createSignInCode('annika@example.com'),
+        'fi',
+      ),
+    ).rejects.toThrow()
+    expect(await db.select().from(session)).toHaveLength(0)
+  })
+})

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
-import { createDb } from '#/server/platform/db.server'
+import { atomically, createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import type { PropertyDetails } from './property'
 import { propertyRepository } from './property.repository.server'
@@ -44,7 +44,7 @@ async function setHistory(
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
-        `period-${String(index)}`,
+        `${propertyId}-period-${String(index)}`,
         propertyId,
         period.userId,
         period.share,
@@ -665,5 +665,113 @@ describe('propertyRepository', () => {
 
       expect(await repository.listFormerlyOwnedForUser('cecilia')).toEqual([])
     })
+  })
+})
+
+describe("A deleted account's name in the deletion check", () => {
+  test('a deleted other owner is null', async () => {
+    const flat = await repository.create('anna', kuusikuja, now, '2022-06-12')
+    await setHistory(flat.id, [
+      { userId: 'anna', share: 5000, from: '2022-06-12', to: null },
+      { userId: 'bertta', share: 5000, from: '2022-06-12', to: null },
+    ])
+    await env.DB.prepare(
+      "UPDATE user SET name = '', deleted_at = ? WHERE id = 'bertta'",
+    )
+      .bind(now.getTime())
+      .run()
+
+    expect(
+      (await repository.deletionCheck('anna', flat.id)).otherOwners,
+    ).toEqual([null])
+  })
+})
+
+describe('Flats nobody else has owned', () => {
+  test('soleOwnedIds lists only the flats owned alone, archived ones included', async () => {
+    const alone = await repository.create('anna', kuusikuja, now, '2022-06-12')
+    const archived = await repository.create(
+      'anna',
+      kuusikuja,
+      now,
+      '2022-06-12',
+    )
+    await env.DB.prepare(
+      'UPDATE property_access SET archived_at = ? WHERE property_id = ?',
+    )
+      .bind(now.getTime(), archived.id)
+      .run()
+    const coOwned = await repository.create(
+      'anna',
+      kuusikuja,
+      now,
+      '2022-06-12',
+    )
+    await setHistory(coOwned.id, [
+      { userId: 'anna', share: 5000, from: '2022-06-12', to: null },
+      { userId: 'bertta', share: 5000, from: '2022-06-12', to: null },
+    ])
+    const soldBefore = await repository.create(
+      'anna',
+      kuusikuja,
+      now,
+      '2022-06-12',
+    )
+    await setHistory(soldBefore.id, [
+      { userId: 'bertta', share: 10000, from: '2022-06-12', to: '2024-12-31' },
+      { userId: 'anna', share: 10000, from: '2025-01-01', to: null },
+    ])
+    const member = await repository.create(
+      'bertta',
+      kuusikuja,
+      now,
+      '2022-06-12',
+    )
+    await env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'anna', 'member', 0)",
+    )
+      .bind(member.id)
+      .run()
+    const visibleOnly = await repository.create(
+      'anna',
+      kuusikuja,
+      now,
+      '2022-06-12',
+    )
+    await setHistory(visibleOnly.id, [
+      { userId: 'anna', share: 10000, from: '2022-06-12', to: null },
+      { userId: 'bertta', share: 0, from: '2022-06-12', to: null },
+    ])
+
+    expect((await repository.soleOwnedIds('anna')).sort()).toEqual(
+      [alone.id, archived.id, visibleOnly.id].sort(),
+    )
+    expect(await repository.soleOwnedIds('bertta')).toEqual([member.id])
+  })
+
+  test('guardedDeleteStatement deletes only when it runs, and only a flat owned alone', async () => {
+    const alone = await repository.create('anna', kuusikuja, now, '2022-06-12')
+    const coOwned = await repository.create(
+      'anna',
+      kuusikuja,
+      now,
+      '2022-06-12',
+    )
+    await setHistory(coOwned.id, [
+      { userId: 'anna', share: 5000, from: '2022-06-12', to: null },
+      { userId: 'bertta', share: 5000, from: '2022-06-12', to: null },
+    ])
+    const statements = [
+      repository.guardedDeleteStatement('anna', alone.id),
+      repository.guardedDeleteStatement('anna', coOwned.id),
+    ] as const
+    expect(await repository.existing([alone.id, coOwned.id])).toHaveLength(2)
+
+    await atomically(createDb(env.DB), statements)
+
+    expect(await repository.existing([alone.id, coOwned.id])).toEqual([
+      coOwned.id,
+    ])
+    expect(await repository.existing([])).toEqual([])
   })
 })

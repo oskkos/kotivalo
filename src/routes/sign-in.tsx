@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { NavigationNotice } from '#/components/NavigationNotice'
 import { getSignedInUser } from '#/features/authentication/functions'
 import { SignInPage } from '#/features/authentication/SignInPage'
 import { m } from '#/paraglide/messages.js'
@@ -11,5 +12,11 @@ export const Route = createFileRoute('/sign-in')({
     }
   },
   head: () => ({ meta: [{ title: m.sign_in_page_title() }] }),
-  component: () => <SignInPage />,
+  // After deleting one's account the notice says it is gone.
+  component: () => (
+    <>
+      <SignInPage />
+      <NavigationNotice />
+    </>
+  ),
 })

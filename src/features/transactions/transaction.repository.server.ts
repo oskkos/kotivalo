@@ -27,6 +27,7 @@ import {
   type TransactionType,
 } from '#/server/db/schema'
 import { fitsStorageQuota, storageUsage } from '#/server/db/storage-usage'
+import { personName } from '#/server/db/person-name'
 import { atomically, type Db } from '#/server/platform/db.server'
 
 export interface TransactionFields {
@@ -77,7 +78,7 @@ export interface Receipt {
 export interface TransactionDetails extends TransactionFields {
   id: string
   propertyId: string
-  createdBy: { id: string; name: string }
+  createdBy: { id: string; name: string | null }
   createdAt: Date
   receipt: Receipt | null
 }
@@ -314,7 +315,7 @@ export function transactionRepository(db: Db) {
       const row = await db
         .select({
           entry: transactions,
-          authorName: user.name,
+          authorName: personName(),
           receipt: receipts,
         })
         .from(transactions)

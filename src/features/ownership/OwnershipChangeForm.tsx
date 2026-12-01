@@ -31,7 +31,7 @@ interface Props {
   propertyId: string
   /** Everyone with access, who can be in the split. */
   people: readonly Person[]
-  names: Readonly<Record<string, string>>
+  names: Readonly<Record<string, string | null>>
   you: string
   /** The current split, to start from. */
   current: readonly Share[]

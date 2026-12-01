@@ -23,6 +23,7 @@ import {
   tenancies,
   user,
 } from '#/server/db/schema'
+import { personName } from '#/server/db/person-name'
 import { atomically, type Db } from '#/server/platform/db.server'
 
 export interface RentPayment {
@@ -36,7 +37,7 @@ export interface RentPayment {
   /** Set when the rent was kept from a deposit (openspec: deposits). */
   depositReturnId: string | null
   /** The display name of the user who recorded it. */
-  recordedBy: string
+  recordedBy: string | null
 }
 
 /** A payment of one of several flats, for this month's rent on the list. */
@@ -83,7 +84,7 @@ export function rentPaymentRepository(db: Db) {
           amount: rentPayments.amount,
           paidOn: rentPayments.paidOn,
           depositReturnId: rentPayments.depositReturnId,
-          recordedBy: user.name,
+          recordedBy: personName(),
         })
         .from(rentPayments)
         .innerJoin(tenancies, eq(tenancies.id, rentPayments.tenancyId))

@@ -2,6 +2,7 @@
 // name, kind and date, the file, who added it and, for a lease, its tenancy;
 // Download for everyone, Edit and Delete for owners (openspec: documents,
 // "Document details", "Viewing and downloading a document").
+import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
@@ -83,7 +84,9 @@ export function DocumentDetails(props: Props) {
   const [deleting, setDeleting] = useState(false)
   const isPdf = document.contentType === 'application/pdf'
   const owner = props.role === 'owner'
-  const adder = props.addedByYou ? m.sharing_you() : document.uploadedBy.name
+  const adder = props.addedByYou
+    ? m.sharing_you()
+    : personName(document.uploadedBy.name)
   return (
     <Page width="page">
       <Box

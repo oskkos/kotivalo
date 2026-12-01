@@ -16,6 +16,7 @@ import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
 import { Route as AuthedWelcomeRouteImport } from './routes/_authed/welcome'
 import { Route as ApiLogRouteImport } from './routes/api/log'
+import { Route as AuthedAccountDeleteRouteImport } from './routes/_authed/account_.delete'
 import { Route as AuthedPropertiesNewRouteImport } from './routes/_authed/properties/new'
 import { Route as AuthedTransactionsNewRouteImport } from './routes/_authed/transactions/new'
 import { Route as AuthedYearSummaryIndexRouteImport } from './routes/_authed/year-summary/index'
@@ -87,6 +88,11 @@ const ApiLogRoute = ApiLogRouteImport.update({
   id: '/api/log',
   path: '/api/log',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedAccountDeleteRoute = AuthedAccountDeleteRouteImport.update({
+  id: '/account_/delete',
+  path: '/account/delete',
+  getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedPropertiesNewRoute = AuthedPropertiesNewRouteImport.update({
   id: '/properties/new',
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthedAccountRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
+  '/account/delete': typeof AuthedAccountDeleteRoute
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/': typeof AuthedIndexRoute
+  '/account/delete': typeof AuthedAccountDeleteRoute
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -404,6 +412,7 @@ export interface FileRoutesById {
   '/_authed/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/account_/delete': typeof AuthedAccountDeleteRoute
   '/_authed/properties/new': typeof AuthedPropertiesNewRoute
   '/_authed/transactions/new': typeof AuthedTransactionsNewRoute
   '/_authed/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -451,6 +460,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/welcome'
     | '/api/log'
+    | '/account/delete'
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/api/log'
     | '/'
+    | '/account/delete'
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
@@ -542,6 +553,7 @@ export interface FileRouteTypes {
     | '/_authed/welcome'
     | '/api/log'
     | '/_authed/'
+    | '/_authed/account_/delete'
     | '/_authed/properties/new'
     | '/_authed/transactions/new'
     | '/_authed/year-summary/$propertyId'
@@ -641,6 +653,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/log'
       preLoaderRoute: typeof ApiLogRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authed/account_/delete': {
+      id: '/_authed/account_/delete'
+      path: '/account/delete'
+      fullPath: '/account/delete'
+      preLoaderRoute: typeof AuthedAccountDeleteRouteImport
+      parentRoute: typeof AuthedRoute
     }
     '/_authed/properties/new': {
       id: '/_authed/properties/new'
@@ -908,6 +927,7 @@ interface AuthedRouteChildren {
   AuthedAccountRoute: typeof AuthedAccountRoute
   AuthedWelcomeRoute: typeof AuthedWelcomeRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
+  AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
   AuthedPropertiesNewRoute: typeof AuthedPropertiesNewRoute
   AuthedTransactionsNewRoute: typeof AuthedTransactionsNewRoute
   AuthedYearSummaryPropertyIdRoute: typeof AuthedYearSummaryPropertyIdRoute
@@ -948,6 +968,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAccountRoute: AuthedAccountRoute,
   AuthedWelcomeRoute: AuthedWelcomeRoute,
   AuthedIndexRoute: AuthedIndexRoute,
+  AuthedAccountDeleteRoute: AuthedAccountDeleteRoute,
   AuthedPropertiesNewRoute: AuthedPropertiesNewRoute,
   AuthedTransactionsNewRoute: AuthedTransactionsNewRoute,
   AuthedYearSummaryPropertyIdRoute: AuthedYearSummaryPropertyIdRoute,
