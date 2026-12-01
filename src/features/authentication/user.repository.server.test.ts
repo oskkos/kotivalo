@@ -46,14 +46,36 @@ describe('userRepository terms of use', () => {
     })
   })
 
-  test('setName stores the current version and the time', async () => {
-    await users.setName('anna', 'Anna', now)
+  test('setFirstName stores the current version and the time', async () => {
+    expect(await users.setFirstName('anna', 'Anna', now)).toBe(true)
 
     expect(await termsOf('anna')).toEqual({
       terms_version: TERMS_VERSION,
       terms_accepted_at: now.getTime(),
     })
     expect((await termsOf('bertta'))?.terms_version).toBeNull()
+  })
+
+  test('setFirstName writes nothing once there is a name', async () => {
+    await users.setName('anna', 'Anna', now)
+    const later = new Date(now.getTime() + 60_000)
+
+    expect(await users.setFirstName('anna', 'Anni', later)).toBe(false)
+
+    expect(await termsOf('anna')).toEqual({
+      terms_version: null,
+      terms_accepted_at: null,
+    })
+  })
+
+  test('setName leaves the terms as they were', async () => {
+    await users.acceptTerms('anna', 1, now)
+    await users.setName('anna', 'Anna', new Date(now.getTime() + 60_000))
+
+    expect(await termsOf('anna')).toEqual({
+      terms_version: 1,
+      terms_accepted_at: now.getTime(),
+    })
   })
 
   test('acceptTerms overwrites an older version', async () => {

@@ -103,13 +103,21 @@ It SHALL NOT delete anything that is still valid. It SHALL log `privacy.expired_
 - **THEN** none of them is deleted
 
 ### Requirement: Accepting the terms
-A new user SHALL accept the current terms on the welcome page, together with their display name ("Asking for a display name"). The page SHALL say under the name field that continuing accepts the terms of use, with links to the terms and the privacy notice. Saving the name SHALL store the current terms version and the time of acceptance on the account, in the same write as the name.
+A new user SHALL accept the current terms on the welcome page, together with their display name ("Asking for a display name"). The page SHALL say under the name field that continuing accepts the terms of use, with links to the terms and the privacy notice. Saving the name SHALL store the current terms version and the time of acceptance on the account, in the same write as the name. Only the first name accepts the terms: the server decides it from the stored name being empty, not from anything the browser sends. Changing the name later on the account page ("Changing the display name") SHALL NOT change the stored version or time, nor log `privacy.terms_accepted`.
 
 **No Playwright test:** the stored version and time aren't visible in the browser; the welcome page's Playwright test covers the line and its links.
 
 #### Scenario: Saving the name accepts the terms
 - **WHEN** the current terms version is 1, and a new user saves the name `Annika` on `/welcome` at `2027-01-15T10:00:00Z`
 - **THEN** the account stores the name `Annika`, the terms version 1 and the acceptance time `2027-01-15T10:00:00Z`, and `privacy.terms_accepted` is logged with the version 1
+
+#### Scenario: Changing the name accepts nothing
+- **WHEN** Annika, who has a name and no accepted version, changes her name to `Anni` on the account page
+- **THEN** the account stores the name `Anni` and still no terms version, and `privacy.terms_accepted` is not logged
+
+#### Scenario: Changing the name keeps the acceptance time
+- **WHEN** Annika accepted the terms at `2027-01-15T10:00:00Z` and changes her name a minute later
+- **THEN** the stored acceptance time is still `2027-01-15T10:00:00Z`
 
 #### Scenario: A refused name accepts nothing
 - **WHEN** a new user enters `anna@example.com` as their name and saves
@@ -135,6 +143,10 @@ Accepting SHALL store the current version and the time, and SHALL take the user 
 #### Scenario: An existing user accepts the terms
 - **WHEN** the current terms version is 1, and Annika, who has a name and no accepted version, opens `/properties/new`
 - **THEN** she lands on `/accept-terms`, and after selecting _Hyväksy käyttöehdot_ she lands on `/properties/new`, with the version 1 stored
+
+#### Scenario: Changing the name doesn't accept the terms
+- **WHEN** Annika, who has a name and no accepted version, changes her name to `Anni` on `/account` and then opens `/`
+- **THEN** she lands on `/accept-terms`
 
 #### Scenario: A new version asks again
 - **WHEN** Annika accepted version 1, and the current version is 2, and she opens `/`
