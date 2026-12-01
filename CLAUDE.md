@@ -291,3 +291,17 @@ The term bank `i18n/terms.json` is the glossary: one entry per domain term, with
 - **Deploy**: the `deploy` job runs after every push to `develop` once all checks pass: `pnpm db:migrate:production`, then `pnpm run deploy`, then `pnpm backup:deploy`. One deploy runs at a time. It uses the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the GitHub environment `production`.
 - **Environments** (`wrangler.jsonc`): the top level is local development and tests; `env.production` is the deployed Worker `kotivalo`, with its own D1 database and R2 bucket in the EU jurisdiction. An environment inherits no bindings or vars, so a new binding goes in both places. Production secrets are set with `wrangler secret put <NAME> --env production`.
 - **Migrations run before the new code is live**, so a migration must keep the previous version working: add columns and tables, and rename or drop only in a later deploy.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `oskkos/kotivalo`, used through `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context. The glossary is the term bank `i18n/terms.json` and decisions are in `CONCEPT.md` and OpenSpec; there is no `GLOSSARY.md` or `docs/adr/`. See `docs/agents/domain.md`.
