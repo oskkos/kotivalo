@@ -39,7 +39,7 @@ export type VerifyCodeResult =
   | { ok: true; locale: Locale; colorScheme: ColorScheme }
   | { ok: false; reason: FieldReason | AlertReason }
 
-const EMAIL_REASONS = {
+export const EMAIL_REASONS = {
   quota: 'email_quota',
   rate_limited: 'email_busy',
   rejected: 'email_failed',
