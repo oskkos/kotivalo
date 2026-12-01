@@ -15,12 +15,8 @@ import {
   type Month,
   type Period,
 } from '#/features/recurring-amounts/periods'
-import {
-  feeInMonth,
-  occupantsInMonth,
-  type FeeOfTenancy,
-} from '#/features/tenancies/fees'
-import { rentInMonth } from '#/features/tenancies/rent'
+import type { FeeOfTenancy } from '#/features/tenancies/fees'
+import { tenancyMonth, type TenancyPeriods } from '#/features/tenancies/month'
 import type { ChargeKind } from '#/server/db/schema'
 import {
   currentTenancy,
@@ -73,13 +69,6 @@ export type OccupantsByTenancy = RentsByTenancy
 /** Each tenancy's tenant fees by tenancy id. */
 export type FeesByTenancy = Partial<Record<string, readonly FeeOfTenancy[]>>
 
-/** What a tenancy's expected rent is made of. */
-export interface TenancyAmounts {
-  rent: readonly Period<number>[]
-  occupants: readonly Period<number>[]
-  fees: readonly FeeOfTenancy[]
-}
-
 /** One part of a month's expected rent, prorated by days. */
 export type RentPart =
   | { type: 'rent'; amount: number }
@@ -90,6 +79,8 @@ export type RentPart =
       description: string | null
       /** The month's occupants for a per-occupant fee, else null. */
       persons: number | null
+      /** Cents: the full amount per month or per occupant per month. */
+      perUnit: number
       amount: number
     }
 
@@ -112,7 +103,7 @@ export interface AmountsData {
 export function amountsOf(
   data: AmountsData,
   tenancyId: string,
-): TenancyAmounts {
+): TenancyPeriods {
   return {
     rent: data.rents[tenancyId] ?? [],
     occupants: data.occupants?.[tenancyId] ?? [],
@@ -135,20 +126,19 @@ function prorate(amount: number, days: number, all: number): number {
  * to the cent, halves up; null when the tenancy has no rent in the month.
  */
 export function expectedRent(
-  amounts: TenancyAmounts,
+  amounts: TenancyPeriods,
   tenancy: RentTenancy,
   month: Month,
 ): ExpectedRent | null {
-  const rent = rentInMonth(amounts.rent, tenancy, month)
+  const { rent, persons, fees } = tenancyMonth(tenancy, amounts, month)
   if (rent === undefined) {
     return null
   }
   const days = daysRun(tenancy, month)
   const all = daysInMonth(month)
   const parts: RentPart[] = [{ type: 'rent', amount: prorate(rent, days, all) }]
-  for (const fee of amounts.fees) {
-    const full = feeInMonth(fee, amounts.occupants, tenancy, month)
-    if (full === undefined || full === 0) {
+  for (const fee of fees) {
+    if (fee.amount === 0) {
       continue
     }
     parts.push({
@@ -156,11 +146,9 @@ export function expectedRent(
       feeId: fee.id,
       kind: fee.kind,
       description: fee.description,
-      persons:
-        fee.basis === 'per_occupant'
-          ? (occupantsInMonth(amounts.occupants, tenancy, month) ?? 1)
-          : null,
-      amount: prorate(full, days, all),
+      persons: fee.basis === 'per_occupant' ? persons : null,
+      perUnit: fee.perUnit,
+      amount: prorate(fee.amount, days, all),
     })
   }
   return {

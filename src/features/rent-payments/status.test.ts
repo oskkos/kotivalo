@@ -147,6 +147,7 @@ describe('with the tenant fees', () => {
           kind: 'water',
           description: null,
           persons: 2,
+          perUnit: 2200,
           amount: 4400,
         },
         {
@@ -155,6 +156,7 @@ describe('with the tenant fees', () => {
           kind: 'parking',
           description: null,
           persons: null,
+          perUnit: 1500,
           amount: 1500,
         },
       ])

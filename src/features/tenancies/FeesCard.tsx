@@ -18,8 +18,8 @@ import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
-import { feeInMonth, occupantsInMonth, type FeeOfTenancy } from './fees'
-import { rentInMonth } from './rent'
+import type { FeeOfTenancy } from './fees'
+import { tenancyMonth } from './month'
 
 interface Props {
   tenancy: { validFrom: string }
@@ -37,25 +37,21 @@ export function FeesCard(props: Props) {
   const { tenancy, fees, occupants, today } = props
   // A tenancy that starts later shows its first month.
   const day = today < tenancy.validFrom ? tenancy.validFrom : today
-  const month = monthOf(day)
-  const persons = occupantsInMonth(occupants, tenancy, month) ?? 1
+  const thisMonth = tenancyMonth(
+    tenancy,
+    { rent: props.rents, occupants, fees },
+    monthOf(day),
+  )
+  const persons = thisMonth.persons
   const active = fees.filter((fee) => !isEnded(fee.amounts, day))
   const ended = fees.filter((fee) => isEnded(fee.amounts, day))
-  const rent = rentInMonth(props.rents, tenancy, month)
   // The fees in effect this month, and the first amount of one that starts
   // later.
   const monthly = (fee: FeeOfTenancy) =>
-    feeInMonth(fee, occupants, tenancy, month) ??
+    thisMonth.fees.find((inMonth) => inMonth.id === fee.id)?.amount ??
     (fee.amounts.at(0)?.value ?? 0) *
       (fee.basis === 'per_occupant' ? persons : 1)
-  const total =
-    rent === undefined
-      ? undefined
-      : rent +
-        fees.reduce(
-          (sum, fee) => sum + (feeInMonth(fee, occupants, tenancy, month) ?? 0),
-          0,
-        )
+  const total = thisMonth.total
   return (
     <Stack
       component="section"

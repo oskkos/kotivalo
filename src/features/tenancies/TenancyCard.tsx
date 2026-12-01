@@ -7,17 +7,14 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import {
-  monthOf,
-  periodOn,
-  type Period,
-} from '#/features/recurring-amounts/periods'
+import { monthOf, type Period } from '#/features/recurring-amounts/periods'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
-import { feeInMonth, type FeeOfTenancy } from './fees'
+import type { FeeOfTenancy } from './fees'
 import { contractShortLabel } from './labels'
+import { tenancyMonth } from './month'
 import { initials } from './TenancyPage'
 import type { Tenancy } from './tenancy.repository.server'
 
@@ -46,25 +43,26 @@ export function TenancyCard(props: {
         ? tenancy.validFrom
         : today
       : undefined
-  const rent = rents && day !== undefined ? periodOn(rents, day) : undefined
+  const thisMonth =
+    tenancy && day !== undefined
+      ? tenancyMonth(
+          tenancy,
+          {
+            rent: rents ?? [],
+            occupants: props.occupants ?? [],
+            fees: props.fees ?? [],
+          },
+          monthOf(day),
+        )
+      : undefined
+  const rent = rents ? thisMonth?.rent : undefined
   const next =
     rents && day !== undefined
       ? rents.find((p) => p.validFrom > day)
       : undefined
-  const persons =
-    props.occupants && day !== undefined
-      ? periodOn(props.occupants, day)?.value
-      : undefined
+  const persons = props.occupants ? thisMonth?.persons : undefined
   const feesThisMonth =
-    tenancy && props.fees && day !== undefined
-      ? props.fees.reduce(
-          (sum, fee) =>
-            sum +
-            (feeInMonth(fee, props.occupants ?? [], tenancy, monthOf(day)) ??
-              0),
-          0,
-        )
-      : 0
+    thisMonth?.fees.reduce((sum, fee) => sum + fee.amount, 0) ?? 0
   return (
     <CardLink
       to="/properties/$propertyId/tenancy"
@@ -127,10 +125,10 @@ export function TenancyCard(props: {
           </Typography>
         ) : null}
       </Stack>
-      {rent ? (
+      {rent !== undefined ? (
         <Stack sx={{ alignItems: 'flex-end', flexShrink: 0 }}>
           <Typography sx={{ fontSize: 16, fontWeight: 900 }}>
-            {m.amounts_per_month({ amount: formatMoney(rent.value) })}
+            {m.amounts_per_month({ amount: formatMoney(rent) })}
           </Typography>
           {next ? (
             <Typography

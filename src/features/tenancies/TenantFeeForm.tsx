@@ -39,8 +39,8 @@ import type { ChargeKind } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { addTenantFee, setTenantFee } from './functions'
-import { feeInMonth, occupantsInMonth, type FeeOfTenancy } from './fees'
-import { rentInMonth } from './rent'
+import type { FeeOfTenancy } from './fees'
+import { tenancyMonth } from './month'
 import type { Tenancy } from './tenancy.repository.server'
 import { Page } from '#/components/Page'
 
@@ -156,32 +156,37 @@ export function TenantFeeForm(props: Props) {
   const from = parseFiDate(useSelector(form.store, (s) => s.values.from))
   const cents = parseDecimal(amountText, 2)
 
-  // The month's total the tenant pays from the chosen date, the new fee
-  // included (adding only).
+  // The month's total the tenant pays from the chosen date, with this fee as
+  // it would be saved: its amount in effect for the whole month, or 0 € when
+  // ending it.
   const month = from === undefined ? undefined : monthOf(from)
-  const rent =
-    month === undefined ? undefined : rentInMonth(props.rents, tenancy, month)
-  const others =
-    month === undefined
-      ? 0
-      : props.fees
-          .filter((other) => other.id !== fee?.id)
-          .reduce(
-            (sum, other) =>
-              sum + (feeInMonth(other, props.occupants, tenancy, month) ?? 0),
-            0,
-          )
-  const own =
+  const total =
     month === undefined || cents === undefined
       ? undefined
-      : ending
-        ? 0
-        : cents *
-          ((fee?.basis ?? basis) === 'per_occupant'
-            ? (occupantsInMonth(props.occupants, tenancy, month) ?? 1)
-            : 1)
-  const total =
-    rent === undefined || own === undefined ? undefined : rent + others + own
+      : tenancyMonth(
+          tenancy,
+          {
+            rent: props.rents,
+            occupants: props.occupants,
+            fees: [
+              ...props.fees.filter((other) => other.id !== fee?.id),
+              {
+                id: fee?.id ?? '',
+                kind: fee?.kind ?? kind,
+                description: null,
+                basis: fee?.basis ?? basis,
+                amounts: [
+                  {
+                    validFrom: `${month}-01`,
+                    validTo: null,
+                    value: ending ? 0 : cents,
+                  },
+                ],
+              },
+            ],
+          },
+          month,
+        ).total
 
   // Tenant water charge entries from the start date on (adding a water fee).
   const [found, setFound] = useState<{
