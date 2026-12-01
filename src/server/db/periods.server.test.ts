@@ -2,7 +2,7 @@
 // amounts of a usage charge (openspec: tenancies "Occupants of a tenancy",
 // usage-charges "Usage charges are recorded as monthly periods").
 import { env } from 'cloudflare:workers'
-import { sql } from 'drizzle-orm'
+import { sql, type SQL } from 'drizzle-orm'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
@@ -14,6 +14,7 @@ import {
   periodUndo,
   periodWrite,
   usageChargeSequence,
+  type PeriodSequence,
   type PeriodWrite,
 } from './periods'
 
@@ -75,11 +76,10 @@ beforeEach(async () => {
     .run()
 })
 
-type Sequence = typeof occupantsSequence
+type Sequence = (owned: SQL | undefined) => PeriodSequence
 
-const occupantsPeriods: Sequence = (_, owned) =>
-  occupantsSequence(tenancy, owned)
-const usageChargePeriods: Sequence = (_, owned) =>
+const occupantsPeriods: Sequence = (owned) => occupantsSequence(tenancy, owned)
+const usageChargePeriods: Sequence = (owned) =>
   usageChargeSequence(charge, owned)
 
 function write(
@@ -90,7 +90,7 @@ function write(
   const { owned = allowed, ...change } = fields
   return applyPeriodChange(
     db,
-    periodWrite(db, periods('', owned), { latestStart: null, ...change }),
+    periodWrite(db, periods(owned), { latestStart: null, ...change }),
   )
 }
 
@@ -103,7 +103,7 @@ function undo(
   },
 ): Promise<boolean> {
   const { owned = allowed, ...change } = fields
-  return applyPeriodChange(db, periodUndo(db, periods('', owned), change))
+  return applyPeriodChange(db, periodUndo(db, periods(owned), change))
 }
 
 async function rows(table: string): Promise<unknown[]> {
@@ -274,7 +274,7 @@ describe('The shared period statements', () => {
   })
 
   test('a sequence that allows it corrects an earlier period', async () => {
-    const anyPeriod: Sequence = (_, owned) => ({
+    const anyPeriod: Sequence = (owned) => ({
       ...occupantsSequence(tenancy, owned),
       correctsAnyPeriod: true,
     })
