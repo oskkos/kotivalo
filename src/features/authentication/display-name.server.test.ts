@@ -80,6 +80,42 @@ describe('Accepting the terms', () => {
     )
   })
 
+  test('Changing the name accepts nothing', async () => {
+    await setDisplayName(depsFor('anna').deps, 'Annika')
+    // An account from before the terms existed.
+    await env.DB.prepare(
+      'UPDATE user SET terms_version = NULL, terms_accepted_at = NULL WHERE id = ?',
+    )
+      .bind('anna')
+      .run()
+    const { log, lines } = createCaptureLogger()
+    const later = new Date(now.getTime() + 60_000)
+
+    await setDisplayName(
+      { userId: 'anna', users: userRepository(db), log, now: () => later },
+      'Anni',
+    )
+
+    expect((await nameOf('anna'))?.name).toBe('Anni')
+    expect(await termsOf('anna')).toEqual({
+      terms_version: null,
+      terms_accepted_at: null,
+    })
+    expect(lines.map((line) => line.event)).toEqual(['authentication.name_set'])
+  })
+
+  test('Changing the name keeps the acceptance time', async () => {
+    await setDisplayName(depsFor('anna').deps, 'Annika')
+    const later = new Date(now.getTime() + 60_000)
+
+    await setDisplayName({ ...depsFor('anna').deps, now: () => later }, 'Anni')
+
+    expect(await termsOf('anna')).toEqual({
+      terms_version: TERMS_VERSION,
+      terms_accepted_at: now.getTime(),
+    })
+  })
+
   test('A refused name accepts nothing', async () => {
     // The schema refuses the name before anything is written.
     expect(

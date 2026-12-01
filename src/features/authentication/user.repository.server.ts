@@ -1,6 +1,6 @@
 // The account's own details that the app changes itself; Better Auth owns
 // the rest of the user table (openspec: authentication).
-import { eq, inArray, or } from 'drizzle-orm'
+import { and, eq, inArray, or } from 'drizzle-orm'
 import { TERMS_VERSION } from '#/features/privacy/version'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
@@ -90,11 +90,17 @@ export function userRepository(db: Db) {
     },
 
     /**
-     * Saving the name on the welcome page is also accepting the current
-     * terms of use, so both are written in one `UPDATE`.
+     * The first name, saved on the welcome page, is also accepting the
+     * current terms of use, so both are written in one `UPDATE`. It writes
+     * only while the stored name is still empty; `false` when it wasn't,
+     * and nothing was written.
      */
-    async setName(userId: string, name: string, now: Date): Promise<void> {
-      await db
+    async setFirstName(
+      userId: string,
+      name: string,
+      now: Date,
+    ): Promise<boolean> {
+      const rows = await db
         .update(user)
         .set({
           name,
@@ -102,6 +108,16 @@ export function userRepository(db: Db) {
           termsAcceptedAt: now,
           updatedAt: now,
         })
+        .where(and(eq(user.id, userId), eq(user.name, '')))
+        .returning({ id: user.id })
+      return rows.length > 0
+    },
+
+    /** Changes a name; the terms stay as they were. */
+    async setName(userId: string, name: string, now: Date): Promise<void> {
+      await db
+        .update(user)
+        .set({ name, updatedAt: now })
         .where(eq(user.id, userId))
     },
 

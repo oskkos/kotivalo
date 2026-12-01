@@ -119,6 +119,25 @@ test.describe('Accepting a new version of the terms', () => {
     ).toBeVisible()
   })
 
+  test("Changing the name doesn't accept the terms", async ({
+    page,
+    request,
+  }) => {
+    const email = uniqueEmail('nimenvaihto')
+    await signIn(page, email, 'Annika')
+    await setAcceptedTermsVersion(request, email)
+    await page.goto('/account')
+
+    await page.getByRole('button', { name: 'Muuta nimeä' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Muuta nimeä' })
+    await dialog.getByRole('textbox', { name: 'Nimi' }).fill('Anni')
+    await dialog.getByRole('button', { name: 'Tallenna' }).click()
+    await expect(dialog).toBeHidden()
+    await page.goto('/')
+
+    await expect(page).toHaveURL(/\/accept-terms/)
+  })
+
   test('A new version asks again', async ({ page, request }) => {
     const email = uniqueEmail('uusiversio')
     await signIn(page, email, 'Annika')
