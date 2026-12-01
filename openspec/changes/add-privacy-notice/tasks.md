@@ -20,14 +20,14 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 2. The server functions
 
-- [ ] 2.1 `display-name.server.ts`: after `setName`, log `privacy.terms_accepted` with `{ version }`.
+- [x] 2.1 `display-name.server.ts`: after `setName`, log `privacy.terms_accepted` with `{ version }`.
   - A Workers test for "Saving the name accepts the terms": the stored version and time, and the log line.
   - A Workers test for "A refused name accepts nothing", under describe "Accepting the terms".
-- [ ] 2.2 `features/privacy/acceptance.server.ts`: `acceptCurrentTerms(deps)` stores `TERMS_VERSION` and logs `privacy.terms_accepted`.
+- [x] 2.2 `features/privacy/acceptance.server.ts`: `acceptCurrentTerms(deps)` stores `TERMS_VERSION` and logs `privacy.terms_accepted`.
   - `features/privacy/functions.ts`: the server function `acceptTerms`, which checks the session itself.
   - Workers tests: the version is stored; an unsigned call throws.
-- [ ] 2.3 `getSignedInUser()` returns `termsAccepted: session.user.termsVersion === TERMS_VERSION`. Nothing reads it yet.
-- [ ] 2.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the changed test files.
+- [x] 2.3 `getSignedInUser()` returns `termsAccepted: session.user.termsVersion === TERMS_VERSION`. Nothing reads it yet.
+- [x] 2.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the changed test files.
 
 ## 3. Sign-in data kept only as long as needed
 
