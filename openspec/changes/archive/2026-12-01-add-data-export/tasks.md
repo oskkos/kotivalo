@@ -72,6 +72,6 @@
 
 ## 7. Full checks, review and archive
 
-- [ ] 7.1 Run `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability` and `pnpm guide:check`; all pass.
-- [ ] 7.2 Run the `pr-review` skill and fix its findings.
-- [ ] 7.3 `openspec archive add-data-export` as the PR's last commit (`docs(openspec): archive add-data-export`).
+- [x] 7.1 Run `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability` and `pnpm guide:check`; all pass.
+- [x] 7.2 Run the `pr-review` skill and fix its findings.
+- [x] 7.3 `openspec archive add-data-export` as the PR's last commit (`docs(openspec): archive add-data-export`).
