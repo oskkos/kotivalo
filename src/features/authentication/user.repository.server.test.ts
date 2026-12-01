@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
-import { atomically, createDb } from '#/server/platform/db.server'
+import { atomicallyAll, createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { userRepository } from './user.repository.server'
 
@@ -81,7 +81,7 @@ describe('userRepository.anonymiseStatements', () => {
     )
     await fill()
 
-    await atomically(
+    await atomicallyAll(
       createDb(env.DB),
       users.anonymiseStatements('anna', 'Anna@example.com', now, [
         'sign-in-otp-anna@example.com',

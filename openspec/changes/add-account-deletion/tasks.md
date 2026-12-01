@@ -43,8 +43,8 @@
 
 ## 4. The server functions
 
-- [ ] 4.1 `features/account/deletion-email.ts`: `deletionCodeEmail({ to, code, locale, appUrl })` through `renderEmail()`, with its messages in fi, sv and en. A unit test checks the subject, the code and the ignore line in each language.
-- [ ] 4.2 `features/account/deletion.server.ts`, with the dependencies passed in:
+- [x] 4.1 `features/account/deletion-email.ts`: `deletionCodeEmail({ to, code, locale, appUrl })` through `renderEmail()`, with its messages in fi, sv and en. A unit test checks the subject, the code and the ignore line in each language.
+- [x] 4.2 `features/account/deletion.server.ts`, with the dependencies passed in:
   - `accountDeletion(deps)` returns `{ deleted, staying }` by street address.
   - `requestDeletionCode(deps)`:
     - checks the limit of 3 an hour per user (`account.deletion_limit_reached` at `warn`)
@@ -52,12 +52,12 @@
     - maps an `EmailError` to the sign-in reasons (`account.deletion_code_email_failed` at `error`)
     - logs `account.deletion_code_requested`
   - `deleteAccount(deps, code)` follows design decision 5: check the code (`account.deletion_refused`), `soleOwnedIds` and file keys, one `atomically()` batch, `existing()`, `deleteStoredFiles()` for the gone flats (`account.file_delete_failed`), and `account.deleted` with the flat ids.
-- [ ] 4.3 `features/account/functions.ts`: `getAccountDeletion` (GET), `requestAccountDeletionCode` and `deleteOwnAccount` (POST). Each checks the session. Add the `code` schema to `schemas.ts`.
-- [ ] 4.4 `deletion.server.test.ts` (Workers), one test per scenario of "Confirming the account deletion with an emailed code" (the server side), "Flats nobody else has owned go with the account" and "The deleted account is anonymised" ("The erased account keeps no name or address", "Invitations go with the account"):
+- [x] 4.3 `features/account/functions.ts`: `getAccountDeletion` (GET), `requestAccountDeletionCode` and `deleteOwnAccount` (POST). Each checks the session. Add the `code` schema to `schemas.ts`.
+- [x] 4.4 `deletion.server.test.ts` (Workers), one test per scenario of "Confirming the account deletion with an emailed code" (the server side), "Flats nobody else has owned go with the account" and "The deleted account is anonymised" ("The erased account keeps no name or address", "Invitations go with the account"):
   - the log lines
   - the R2 files of the deleted flat are gone and the shared flat's are kept
   - a flat that got another owner between the summary and the deletion stays
-- [ ] 4.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/account`.
+- [x] 4.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/account`.
 
 ## 5. The page and the account page section
 

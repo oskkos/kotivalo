@@ -1,7 +1,6 @@
 // The account's own details that the app changes itself; Better Auth owns
 // the rest of the user table (openspec: authentication).
 import { eq, inArray, or } from 'drizzle-orm'
-import type { BatchItem } from 'drizzle-orm/batch'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
 import {
@@ -12,10 +11,7 @@ import {
   user,
   verification,
 } from '#/server/db/schema'
-import type { Db } from '#/server/platform/db.server'
-
-/** One write for a batch (`atomically`). */
-type Statement = BatchItem<'sqlite'>
+import type { Db, Statement } from '#/server/platform/db.server'
 
 /** The account's own details, for the data export. */
 export interface AccountDetails {
@@ -58,7 +54,7 @@ export function userRepository(db: Db) {
       email: string,
       now: Date,
       codeIdentifiers: string[],
-    ): [Statement, ...Statement[]] {
+    ): Statement[] {
       return [
         db.delete(propertyAccess).where(eq(propertyAccess.userId, userId)),
         db
