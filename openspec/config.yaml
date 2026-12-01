@@ -29,6 +29,10 @@ context: |
     (property, tenancy, share, recurringAmount, transaction, …), in code and
     in all three languages' messages. Write Swedish and English messages
     with the translate skill (.claude/skills/translate/).
+  - A new kind of personal data updates the privacy notice
+    (features/privacy/content/) and docs/privacy/record-of-processing.md; a
+    change to what users agree to raises TERMS_VERSION. Say which in the
+    proposal.
 
   i18n: Finnish first, Swedish and English from day one. No hard-coded UI
   text, errors or emails; everything comes from Paraglide messages in the
