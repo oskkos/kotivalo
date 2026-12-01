@@ -42,7 +42,7 @@ The loader is `features/data-export/export.server.ts`. Like `year-summary.server
   - `transactions.forProperties(ids)`: all years, each with its receipt's id, file name, type and size, from one query joining `receipts` (a left join, so an entry without a receipt is kept).
   - `depositReturns.forProperties(ids)`: all years.
   - `documents.forProperties(ids)`: each with its tenancy's id.
-- **For former flats:** `ownership.rowsFor(formerIds)` keeps only the user's own periods. The flat's address comes from `listFormerlyOwnedForUser`. A former flat has nothing else in the export, as in "A former owner's year summary".
+- **For former flats:** `ownership.rowsFor(formerIds)` keeps only the user's own periods. The flat's address (street address, postcode, city) comes from `listFormerlyOwnedForUser`; its room count, floor area and housing company are left empty, because they are the current owners' values now. A former flat has nothing else in the export, as in "A former owner's year summary".
 - **Bound parameters:** every new read filters by property ids (at most a few dozen), never by a list of entry or tenancy ids, which could pass D1's limit of 100 parameters. The existing `rentsFor` and friends take tenancy ids; a user's flats have far fewer than 100 tenancies, and the existing year summary already relies on that.
 
 ### Spreadsheets in the browser, in the user's language
@@ -71,7 +71,8 @@ The files and their columns are listed in `export-files.ts` as data: one entry p
 - **Order:** the paths are computed before any file is fetched (`exportPaths(data)`, pure, tested).
 - **Fetching:** four files at a time, with `fetch` on the same origin (the session cookie goes along).
 - **Errors per file:**
-  - A response that isn't 200 (the file was deleted meanwhile, or access was removed) puts the path in the missing list of the text file, and the export goes on.
+  - A 404 or 403 (the file was deleted meanwhile, or access was removed) puts the path in the missing list of the text file, and the export goes on; the notice after saving says how many files are missing.
+  - Any other status (a 5xx, a 429) stops the export with the general error and saves nothing, for the same reason as a lost connection: a ZIP with files silently missing would look complete. An expired session is answered 404 by the file routes, so it counts as missing; a session lasts 30 days from the last use, so it isn't expected during an export.
   - A network error (`isNetworkError`) stops the export: an alert with `failureReason`, and nothing is saved. A half export would look complete.
 - **The text file** (`lue-minut.txt`, `läs-mig.txt`, `read-me.txt`): the export's date and time, the user's name and email, one line per spreadsheet saying what it holds, and the missing files, if any.
 

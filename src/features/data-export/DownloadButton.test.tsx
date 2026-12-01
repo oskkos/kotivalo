@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { flushClientLog } from '#/lib/client-log'
 import type { ExportData } from './export-data'
-import { DownloadButton } from './DownloadButton'
+import { DownloadButton, type Built } from './DownloadButton'
 
 vi.mock('./functions', () => ({ getExportData: vi.fn() }))
 
@@ -16,7 +16,7 @@ afterEach(() => {
 
 describe("Downloading one's data", () => {
   test('the button is disabled and shows the progress while it runs', async () => {
-    let finish: (value: { blob: Blob; fileName: string }) => void = () => {
+    let finish: (value: Built) => void = () => {
       /* set below */
     }
     let report: (done: number, total: number) => void = () => {
@@ -28,7 +28,7 @@ describe("Downloading one's data", () => {
         onProgress: (done: number, total: number) => void,
       ) => {
         report = onProgress
-        return new Promise<{ blob: Blob; fileName: string }>((resolve) => {
+        return new Promise<Built>((resolve) => {
           finish = resolve
         })
       },
@@ -50,7 +50,11 @@ describe("Downloading one's data", () => {
     expect(
       await screen.findByRole('button', { name: 'Downloading… 3/12' }),
     ).toBeDisabled()
-    finish({ blob: new Blob(['zip']), fileName: 'kotivalo-2026-11-30.zip' })
+    finish({
+      blob: new Blob(['zip']),
+      fileName: 'kotivalo-2026-11-30.zip',
+      missing: 0,
+    })
     expect(
       await screen.findByRole('button', { name: 'Download your data' }),
     ).toBeEnabled()
@@ -60,6 +64,29 @@ describe("Downloading one's data", () => {
     )
     expect(
       await screen.findByText('Downloaded: kotivalo-2026-11-30.zip'),
+    ).toBeVisible()
+  })
+
+  test('the notice says how many files are missing', async () => {
+    const user = userEvent.setup()
+    render(
+      <DownloadButton
+        load={() => Promise.resolve(data)}
+        build={() =>
+          Promise.resolve({
+            blob: new Blob(['zip']),
+            fileName: 'kotivalo-2026-11-30.zip',
+            missing: 2,
+          })
+        }
+        save={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Download your data' }))
+    expect(
+      await screen.findByText(
+        'Downloaded: kotivalo-2026-11-30.zip. Files missing: 2, see read-me.txt.',
+      ),
     ).toBeVisible()
   })
 

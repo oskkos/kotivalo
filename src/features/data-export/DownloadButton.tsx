@@ -22,6 +22,13 @@ export interface Progress {
   total: number
 }
 
+/** The ZIP, its name and how many files had to be left out. */
+export interface Built {
+  blob: Blob
+  fileName: string
+  missing: number
+}
+
 interface Props {
   /** Loads the rows; the server function by default. */
   load?: () => Promise<ExportData>
@@ -29,7 +36,7 @@ interface Props {
   build?: (
     data: ExportData,
     onProgress: (done: number, total: number) => void,
-  ) => Promise<{ blob: Blob; fileName: string }>
+  ) => Promise<Built>
   /** Hands the file to the browser. */
   save?: (blob: Blob, fileName: string) => void
 }
@@ -39,18 +46,18 @@ const loadRows = () => getExportData()
 async function buildZip(
   data: ExportData,
   onProgress: (done: number, total: number) => void,
-): Promise<{ blob: Blob; fileName: string }> {
+): Promise<Built> {
   const [{ buildExport }, { exportFileName }] = await Promise.all([
     import('./zip'),
     import('./export-files'),
   ])
-  const blob = await buildExport(
+  const { blob, missing } = await buildExport(
     data,
     getLocale(),
     (url, signal) => fetch(url, { credentials: 'same-origin', signal }),
     onProgress,
   )
-  return { blob, fileName: exportFileName(data) }
+  return { blob, fileName: exportFileName(data), missing }
 }
 
 /** Downloads through a link clicked from code, then lets the URL go. */
@@ -82,12 +89,19 @@ export function DownloadButton(props: Props) {
     let files = 0
     try {
       const data = await load()
-      const { blob, fileName } = await build(data, (done, total) => {
+      const { blob, fileName, missing } = await build(data, (done, total) => {
         files = total
         setProgress({ done, total })
       })
       save(blob, fileName)
-      setNotice(m.data_export_notice({ file: fileName }))
+      setNotice(
+        missing > 0
+          ? m.data_export_notice_missing({
+              file: fileName,
+              count: String(missing),
+            })
+          : m.data_export_notice({ file: fileName }),
+      )
     } catch (error) {
       clientLog.error('data_export.failed', { files }, error)
       setFailed(failureReason(error))

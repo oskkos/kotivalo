@@ -316,6 +316,7 @@
   "data_export_help": "Ladda ned alla dina uppgifter som en ZIP-fil: bostäder, hyresförhållanden, registreringar och dokument som tabeller samt kvitton och dokument som filer.",
   "data_export_no": "Nej",
   "data_export_notice": "Nedladdad: {file}",
+  "data_export_notice_missing": "Nedladdad: {file}. Filer som saknas: {count}, läs mer i filen läs-mig.txt.",
   "data_export_progress": "Laddar ned… {done}/{total}",
   "data_export_read_me_account": "Konto: {name}, {email}",
   "data_export_read_me_excel": "Om kolumnerna visas i en enda kolumn i Excel, öppna filen via Data > Från text/CSV och välj semikolon som avgränsare.",

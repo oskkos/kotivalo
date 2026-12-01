@@ -209,6 +209,11 @@ test.describe('Receipts and documents in the data export', () => {
     const path = 'kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf'
     expect(Object.keys(zip.files)).not.toContain(path)
     expect(zip.text('lue-minut.txt')).toContain(`- ${path}`)
+    await expect(
+      page.getByText(
+        `Ladattu: kotivalo-${todayInFinland()}.zip. Puuttuvia tiedostoja: 1, lue lisää tiedostosta lue-minut.txt.`,
+      ),
+    ).toBeVisible()
     expect(zip.fileName).toBe(`kotivalo-${todayInFinland()}.zip`)
   })
 })
@@ -234,6 +239,32 @@ test.describe('A failed data export', () => {
     const alert = page.getByRole('alert')
     await expect(alert).toContainText('Your data could not be downloaded.')
     await expect(alert).toContainText('Check your network connection')
+    await expect(
+      page.getByRole('button', { name: 'Download your data' }),
+    ).toBeEnabled()
+    expect(downloaded).toBe(false)
+  })
+
+  test('The server fails to give a file', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await logEntry(page, flat, {
+      ...insurance,
+      receipt: { ...pdfReceipt(), name: 'vakuutus.pdf' },
+    })
+    await openAccount(page)
+    await page.route('**/api/receipts/**', (route) =>
+      route.fulfill({ status: 500, body: '' }),
+    )
+    let downloaded = false
+    page.on('download', () => {
+      downloaded = true
+    })
+
+    await page.getByRole('button', { name: 'Download your data' }).click()
+
+    const alert = page.getByRole('alert')
+    await expect(alert).toContainText('Your data could not be downloaded.')
+    await expect(alert).not.toContainText('Check your network connection')
     await expect(
       page.getByRole('button', { name: 'Download your data' }),
     ).toBeEnabled()

@@ -316,6 +316,7 @@
   "data_export_help": "Lataa kaikki tietosi yhtenä ZIP-tiedostona: asunnot, vuokrasuhteet, kirjaukset ja dokumentit taulukkoina sekä kuitit ja dokumentit tiedostoina.",
   "data_export_no": "Ei",
   "data_export_notice": "Ladattu: {file}",
+  "data_export_notice_missing": "Ladattu: {file}. Puuttuvia tiedostoja: {count}, lue lisää tiedostosta lue-minut.txt.",
   "data_export_progress": "Ladataan… {done}/{total}",
   "data_export_read_me_account": "Tili: {name}, {email}",
   "data_export_read_me_excel": "Jos sarakkeet näkyvät Excelissä yhdessä sarakkeessa, avaa tiedosto kohdasta Tiedot > Tekstistä/CSV:stä ja valitse erottimeksi puolipiste.",
