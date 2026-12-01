@@ -40,6 +40,7 @@ import {
   type NoticeGiver,
 } from '#/server/db/schema'
 import type { Period } from '#/features/recurring-amounts/periods'
+import type { TenancyPeriods } from './month'
 import { atomically, type Db } from '#/server/platform/db.server'
 import {
   applyPeriodChange,
@@ -511,6 +512,20 @@ export function tenancyRepository(db: Db) {
         .from(tenancies)
         .where(inArray(tenancies.propertyId, propertyIds))
         .orderBy(desc(tenancies.validFrom))
+    },
+
+    /** A tenancy's rent, occupants and fees, each oldest first. */
+    async periodsOf(tenancyId: string): Promise<TenancyPeriods> {
+      const [rents, occupants, fees] = await Promise.all([
+        this.rentsFor([tenancyId]),
+        this.occupantsFor([tenancyId]),
+        this.feesFor([tenancyId]),
+      ])
+      return {
+        rent: rents[tenancyId] ?? [],
+        occupants: occupants[tenancyId] ?? [],
+        fees: fees[tenancyId] ?? [],
+      }
     },
 
     /**

@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
   fillsBeforeFirst,
-  firstPeriodMove,
-  firstRentMove,
-  feeChangesAfterEnd,
-  periodAfterEnd,
-  rentAfterEnd,
   suggestedRent,
   validateRentDate,
   validateTenancyPeriodDate,
@@ -113,68 +108,6 @@ describe('the suggested rent of a new tenancy', () => {
   })
 })
 
-describe('Rent changes stay inside their tenancy', () => {
-  test('Moving the start moves the first rent', () => {
-    expect(
-      firstRentMove(
-        [period('2025-03-01', null, 89000)],
-        '2025-03-01',
-        '2025-03-15',
-      ),
-    ).toEqual({ ok: true, move: { from: '2025-03-01', to: '2025-03-15' } })
-  })
-
-  test('Moving the start earlier moves the first rent', () => {
-    expect(
-      firstRentMove(
-        [period('2025-03-15', null, 89000)],
-        '2025-03-15',
-        '2025-02-15',
-      ),
-    ).toEqual({ ok: true, move: { from: '2025-03-15', to: '2025-02-15' } })
-  })
-
-  test('A start after a rent change is refused', () => {
-    expect(
-      firstRentMove(
-        [
-          period('2025-03-01', '2026-02-28', 89000),
-          period('2026-03-01', null, 92000),
-        ],
-        '2025-03-01',
-        '2026-04-01',
-      ),
-    ).toEqual({ ok: false, reason: 'tenancy_start_after_rent_change' })
-  })
-
-  test('a later first rent of a migrated tenancy stays unless passed', () => {
-    const rents = [period('2025-01-01', null, 89000)]
-    expect(firstRentMove(rents, '2024-06-01', '2024-07-01')).toEqual({
-      ok: true,
-      move: null,
-    })
-    expect(firstRentMove(rents, '2024-06-01', '2025-02-01')).toEqual({
-      ok: true,
-      move: { from: '2025-01-01', to: '2025-02-01' },
-    })
-    expect(firstRentMove([], '2024-06-01', '2025-02-01')).toEqual({
-      ok: true,
-      move: null,
-    })
-  })
-
-  test('a last day before the latest rent period leaves it outside', () => {
-    const rents = [
-      period('2026-03-01', '2027-02-28', 89000),
-      period('2027-03-01', null, 92000),
-    ]
-    expect(rentAfterEnd(rents, '2027-01-31')).toBe(true)
-    expect(rentAfterEnd(rents, '2027-03-01')).toBe(false)
-    expect(rentAfterEnd(rents, null)).toBe(false)
-    expect(rentAfterEnd([], '2027-01-31')).toBe(false)
-  })
-})
-
 describe('the date of a new occupants or fee period', () => {
   const tenancy = { validFrom: '2025-03-15', validTo: '2027-01-31' }
 
@@ -209,58 +142,5 @@ describe('the date of a new occupants or fee period', () => {
         latestStart: '2026-02-01',
       }),
     ).toBe('amount_date_too_early')
-  })
-})
-
-describe('Occupants and fees stay inside their tenancy', () => {
-  test('Moving the start moves the first occupants and fees', () => {
-    const water = [period('2025-03-01', null, 2200)]
-    const parking = [period('2026-02-01', null, 1500)]
-    expect(firstPeriodMove(water, '2025-03-01', '2025-03-15')).toEqual({
-      ok: true,
-      move: { from: '2025-03-01', to: '2025-03-15' },
-    })
-    expect(firstPeriodMove(parking, '2025-03-01', '2025-03-15')).toEqual({
-      ok: true,
-      move: null,
-    })
-  })
-
-  test('A start after an occupants change is refused', () => {
-    const occupants = [
-      period('2025-03-01', '2026-08-31', 1),
-      period('2026-09-01', null, 2),
-    ]
-    expect(firstPeriodMove(occupants, '2025-03-01', '2026-10-01')).toEqual({
-      ok: false,
-    })
-  })
-
-  test('Ending before an occupants change is refused', () => {
-    const occupants = [
-      period('2025-03-01', '2027-02-28', 1),
-      period('2027-03-01', null, 2),
-    ]
-    expect(periodAfterEnd(occupants, '2027-01-31')).toBe(true)
-    expect(periodAfterEnd(occupants, '2027-03-31')).toBe(false)
-    expect(periodAfterEnd(occupants, null)).toBe(false)
-  })
-
-  test("A fee ended after the last day doesn't block ending", () => {
-    const parking = [
-      period('2026-02-01', '2026-12-31', 1500),
-      period('2027-01-01', null, 0),
-    ]
-    expect(feeChangesAfterEnd(parking, '2026-12-31')).toBe(false)
-    expect(feeChangesAfterEnd(parking, '2026-01-31')).toBe(true)
-    expect(feeChangesAfterEnd(parking, null)).toBe(false)
-  })
-
-  test('Ending before a fee change is refused', () => {
-    const parking = [
-      period('2026-02-01', '2027-02-28', 1500),
-      period('2027-03-01', null, 2000),
-    ]
-    expect(periodAfterEnd(parking, '2027-01-31')).toBe(true)
   })
 })

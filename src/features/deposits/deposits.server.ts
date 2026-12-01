@@ -93,18 +93,16 @@ async function missingFor(
   if (tenancy.validTo === null) {
     return []
   }
-  const [rents, occupants, fees, payments] = await Promise.all([
-    deps.tenancies.rentsFor([tenancy.id]),
-    deps.tenancies.occupantsFor([tenancy.id]),
-    deps.tenancies.feesFor([tenancy.id]),
+  const [periods, payments] = await Promise.all([
+    deps.tenancies.periodsOf(tenancy.id),
     deps.payments.forProperty(propertyId),
   ])
   return missingRent(
     { ...tenancy, validTo: tenancy.validTo },
     {
-      rents,
-      occupants,
-      fees,
+      rents: { [tenancy.id]: periods.rent },
+      occupants: { [tenancy.id]: periods.occupants },
+      fees: { [tenancy.id]: periods.fees },
       payments: payments.filter(
         (p) =>
           p.tenancyId === tenancy.id &&

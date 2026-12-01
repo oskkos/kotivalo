@@ -22,13 +22,9 @@ import type { NoticeGiver, PropertyRole } from '#/server/db/schema'
 import type { Logger } from '#/server/log/log'
 import { validateEnding } from './notice'
 import { paymentsOutside, validateTenancyDates } from './rules'
+import { stayInside } from './inside'
 import {
   fillsBeforeFirst,
-  feeChangesAfterEnd,
-  firstPeriodMove,
-  firstRentMove,
-  periodAfterEnd,
-  rentAfterEnd,
   validateRentDate,
   validateTenancyPeriodDate,
 } from './rent'
@@ -438,44 +434,19 @@ export async function updateTenancy(
       return fail('tenancy_has_deposit_return')
     }
   }
-  const [months, rentsById, occupantsById, feesById] = await Promise.all([
+  const [paymentMonths, periods] = await Promise.all([
     deps.tenancies.paymentMonths(tenancyId),
-    deps.tenancies.rentsFor([tenancyId]),
-    deps.tenancies.occupantsFor([tenancyId]),
-    deps.tenancies.feesFor([tenancyId]),
+    deps.tenancies.periodsOf(tenancyId),
   ])
-  if (paymentsOutside(months, fields.validFrom, validTo)) {
-    return fail('tenancy_has_payments_outside')
-  }
-  // The rent, the occupants and the fees stay inside the tenancy: their first
-  // periods follow the start, and none starts after the last day.
-  const rents = rentsById[tenancyId] ?? []
-  const move = firstRentMove(rents, existing.validFrom, fields.validFrom)
-  if (!move.ok) {
-    return fail(move.reason)
-  }
-  if (rentAfterEnd(rents, validTo)) {
-    return fail('tenancy_has_rent_after_end')
-  }
-  const occupants = occupantsById[tenancyId] ?? []
-  const fees = feesById[tenancyId] ?? []
-  const occupantsMove = firstPeriodMove(
-    occupants,
-    existing.validFrom,
-    fields.validFrom,
+  // The payments, the rent, the occupants and the fees stay inside the
+  // tenancy: their first periods follow the start, and none starts after the
+  // last day.
+  const inside = stayInside(
+    { validFrom: existing.validFrom, paymentMonths, ...periods },
+    { validFrom: fields.validFrom, validTo },
   )
-  const feeMoves = fees.map((fee) => ({
-    fee,
-    move: firstPeriodMove(fee.amounts, existing.validFrom, fields.validFrom),
-  }))
-  if (!occupantsMove.ok || feeMoves.some(({ move }) => !move.ok)) {
-    return fail('tenancy_start_after_change')
-  }
-  if (
-    periodAfterEnd(occupants, validTo) ||
-    fees.some((fee) => feeChangesAfterEnd(fee.amounts, validTo))
-  ) {
-    return fail('tenancy_has_changes_after_end')
+  if (!inside.ok) {
+    return fail(inside.reason)
   }
   const updated = await deps.tenancies.update(
     deps.userId,
@@ -485,11 +456,9 @@ export async function updateTenancy(
     {
       validTo,
       expectedValidTo: existing.validTo,
-      firstRent: move.move,
-      firstOccupants: occupantsMove.move,
-      firstFees: feeMoves.flatMap(({ fee, move }) =>
-        move.ok && move.move ? [{ feeId: fee.id, ...move.move }] : [],
-      ),
+      firstRent: inside.moves.rent,
+      firstOccupants: inside.moves.occupants,
+      firstFees: inside.moves.fees,
     },
     deps.now(),
   )
@@ -529,25 +498,16 @@ export async function endTenancy(
   if (problem) {
     return fail(problem)
   }
-  const [months, rentsById, occupantsById, feesById] = await Promise.all([
+  const [paymentMonths, periods] = await Promise.all([
     deps.tenancies.paymentMonths(tenancyId),
-    deps.tenancies.rentsFor([tenancyId]),
-    deps.tenancies.occupantsFor([tenancyId]),
-    deps.tenancies.feesFor([tenancyId]),
+    deps.tenancies.periodsOf(tenancyId),
   ])
-  if (paymentsOutside(months, existing.validFrom, ending.lastDay)) {
-    return fail('tenancy_has_payments_outside')
-  }
-  if (rentAfterEnd(rentsById[tenancyId] ?? [], ending.lastDay)) {
-    return fail('tenancy_has_rent_after_end')
-  }
-  if (
-    periodAfterEnd(occupantsById[tenancyId] ?? [], ending.lastDay) ||
-    (feesById[tenancyId] ?? []).some((fee) =>
-      feeChangesAfterEnd(fee.amounts, ending.lastDay),
-    )
-  ) {
-    return fail('tenancy_has_changes_after_end')
+  const inside = stayInside(
+    { validFrom: existing.validFrom, paymentMonths, ...periods },
+    { validFrom: existing.validFrom, validTo: ending.lastDay },
+  )
+  if (!inside.ok) {
+    return fail(inside.reason)
   }
   const ended = await deps.tenancies.end(
     deps.userId,
