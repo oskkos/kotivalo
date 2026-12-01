@@ -87,10 +87,10 @@
 
 ## 6. The user guide
 
-- [ ] 6.1 With the `generate-user-guides` skill, add "Tilin poistaminen" to the account page of the guide.
+- [x] 6.1 With the `generate-user-guides` skill, add "Tilin poistaminen" to the account page of the guide.
   - Cite the five requirements and update the citation of "The account page".
   - The capture opens `/account/delete` for a demo account and takes a shot before the code is requested. It never deletes a demo account.
-- [ ] 6.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 6.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 7. Full checks, review and archive
 
