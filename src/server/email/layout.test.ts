@@ -97,8 +97,10 @@ describe('renderEmail', () => {
 
   test('renders without a button', () => {
     const { html, text } = renderEmail({ ...content, action: undefined })
-    expect(html).not.toContain('<a href="https')
-    expect(text).not.toContain('https://')
+    // Only the footer's links to the privacy notice and the terms remain.
+    expect(html.match(/<a href="https/g)).toHaveLength(2)
+    expect(html).not.toContain('display:inline-block')
+    expect(text.match(/https:\/\//g)).toHaveLength(2)
   })
 
   test.each(['javascript:alert(1)', 'data:text/html,hi', 'not a url'])(
@@ -182,6 +184,23 @@ describe('The support address in every email', () => {
   test.each(locales)('email_support holds {address} once in %s', (locale) => {
     const line = m.email_support({ address: '{address}' }, { locale })
     expect(line.split('{address}')).toHaveLength(2)
+  })
+
+  test('The footer links to the privacy notice and the terms', () => {
+    const { html, text } = renderEmail({
+      ...content,
+      locale: 'fi',
+      appUrl: 'https://kotivalo.app',
+    })
+
+    expect(html).toContain('href="https://kotivalo.app/privacy"')
+    expect(html).toContain('>Tietosuojaseloste</a>')
+    expect(html).toContain('href="https://kotivalo.app/terms"')
+    expect(html).toContain('>Käyttöehdot</a>')
+    expect(text).toContain('Tietosuojaseloste: https://kotivalo.app/privacy')
+    expect(text).toContain('Käyttöehdot: https://kotivalo.app/terms')
+    // The support line stays last.
+    expect(text.endsWith('tuki@kotivalo.app')).toBe(true)
   })
 
   test('sets no Reply-To', () => {

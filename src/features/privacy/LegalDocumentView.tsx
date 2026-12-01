@@ -9,10 +9,10 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Page } from '#/components/Page'
 import { formatDate } from '#/lib/format'
-import { safeRedirect } from '#/lib/redirect'
 import { supportAddress } from '#/lib/support'
 import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
+import { backTarget } from './back-target'
 import { legalDocument } from './content'
 import type { Block, LegalKind, Part } from './content/types'
 import { PRIVACY_DATE, TERMS_DATE, TERMS_VERSION } from './version'
@@ -100,8 +100,7 @@ interface Props {
 
 export function LegalDocumentView({ kind, from }: Props) {
   const doc = legalDocument(kind, getLocale())
-  // A reader who didn't come from a page of the app goes back to sign-in.
-  const back = from === undefined ? '/sign-in' : safeRedirect(from)
+  const back = backTarget(from)
   return (
     <Page width="page">
       <Box

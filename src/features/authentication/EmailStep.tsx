@@ -18,6 +18,7 @@ import { chosenLocale } from '#/lib/chosen-locale'
 import { requestSignInCode } from './functions'
 import { emailSchema, requestCodeInput } from './schemas'
 import { Page } from '#/components/Page'
+import { LegalLinks } from '#/features/privacy/LegalLinks'
 
 interface Props {
   defaultEmail: string
@@ -129,6 +130,7 @@ export function EmailStep({ defaultEmail, onSent }: Props) {
             )}
           </form.Subscribe>
         </Stack>
+        <LegalLinks from="/sign-in" centered />
       </Stack>
     </Page>
   )
