@@ -507,3 +507,38 @@ test.describe('The lease on the tenancy page', () => {
     )
   })
 })
+
+test.describe('A note on personal identity codes in documents', () => {
+  const visibility =
+    'Documents are visible to everyone with access to the flat. Store a document about a tenant only if you need it.'
+  const warning = /usually contains the tenant’s personal identity code/
+
+  test('The general note on the add form', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await openAddDocument(page, flat)
+    await page.getByRole('button', { name: 'Other', exact: true }).click()
+
+    await expect(page.getByText(visibility)).toBeVisible()
+    await expect(page.getByText(warning)).toBeHidden()
+  })
+
+  test('A lease warns about the personal identity code', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await openAddDocument(page, flat)
+    await fillDocument(page, {
+      file: pdfFile('vuokrasopimus.pdf'),
+      kind: 'Lease',
+      name: 'Vuokrasopimus',
+    })
+
+    await expect(
+      page.getByRole('alert').filter({ hasText: warning }),
+    ).toBeVisible()
+    await save(page).click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+
+    // The edit form warns the same way.
+    await page.goto(`${page.url()}/edit`)
+    await expect(page.getByText(warning)).toBeVisible()
+  })
+})

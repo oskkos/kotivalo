@@ -102,12 +102,12 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 8. The notes on the forms
 
-- [ ] 8.1 Tenancy forms: `helperText` on the phone and email fields of the new tenant and correction forms. The message is in fi, sv and en.
-- [ ] 8.2 `DocumentForm.tsx`: an info `Alert` with the visibility note, which becomes a warning `Alert` about the personal identity code when the kind is `lease`. The messages are in fi, sv and en.
-- [ ] 8.3 Playwright:
+- [x] 8.1 Tenancy forms: `helperText` on the phone and email fields of the new tenant and correction forms. The message is in fi, sv and en.
+- [x] 8.2 `DocumentForm.tsx`: an info `Alert` with the visibility note, which becomes a warning `Alert` about the personal identity code when the kind is `lease`. The messages are in fi, sv and en.
+- [x] 8.3 Playwright:
   - "A note on the tenant's contact details", in the tenancies e2e spec
   - "A note on personal identity codes in documents", in the documents e2e spec
-- [ ] 8.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/messages.test.ts scripts/terms`, and the two e2e specs.
+- [x] 8.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/messages.test.ts scripts/terms`, and the two e2e specs.
 
 ## 9. The data export
 

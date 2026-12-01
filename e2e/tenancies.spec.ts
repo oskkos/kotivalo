@@ -728,3 +728,28 @@ test.describe('Occupants and fees of a new tenancy', () => {
     ).toBeVisible()
   })
 })
+
+test.describe("A note on the tenant's contact details", () => {
+  const note = 'Phone and email are optional. Save them only if you use them.'
+
+  test('The new tenant form explains the contact fields', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/tenancy/new`)
+    await expect(page.getByText(note)).toBeVisible()
+
+    // Saving without a phone or email succeeds.
+    await addTenant(page, id, {
+      name: 'Aino Koski',
+      start: '01/03/2025',
+    })
+    await expect(page.getByText('Aino Koski').first()).toBeVisible()
+  })
+
+  test('The correction form explains the contact fields', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.getByRole('link', { name: 'Edit the tenancy' }).click()
+
+    await expect(page.getByText(note)).toBeVisible()
+  })
+})
