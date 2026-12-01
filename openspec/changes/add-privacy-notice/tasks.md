@@ -134,8 +134,8 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 11. The user guide
 
-- [ ] 11.1 Use the `generate-user-guides` skill: a short section on privacy and the terms, on the account guide page or a page of its own, citing the new `privacy` requirements. Add the tenancy and document note requirements to the pages that already cover those forms, or to `not-in-guide.json` with a reason.
-- [ ] 11.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 11.1 Use the `generate-user-guides` skill: a short section on privacy and the terms, on the account guide page or a page of its own, citing the new `privacy` requirements. Add the tenancy and document note requirements to the pages that already cover those forms, or to `not-in-guide.json` with a reason.
+- [x] 11.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 12. Review and archive
 

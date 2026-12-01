@@ -8,7 +8,7 @@ export interface SidebarGroup {
 }
 
 export const SIDEBAR: SidebarGroup[] = [
-  { label: 'Yleistä', items: ['index', 'aloitus'] },
+  { label: 'Yleistä', items: ['index', 'aloitus', 'tietosuoja'] },
   { label: 'Asunnot', items: ['asunnot', 'jakaminen', 'omistusosuudet'] },
   {
     label: 'Kulut ja paperit',
