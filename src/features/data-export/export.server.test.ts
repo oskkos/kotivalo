@@ -241,9 +241,18 @@ describe('What the data export contains', () => {
   test("A former owner's flat gives only their own periods", async () => {
     const data = await loadExportData(deps())
     const flat = data.flats.find((f) => f.id === mantytie)
-    expect(flat).toMatchObject({
+    expect(flat).toEqual({
+      id: mantytie,
       streetAddress: 'Mäntytie 2 C 31',
+      postcode: '33100',
+      city: 'Tampere',
+      roomCount: null,
+      floorArea: null,
+      housingCompanyName: null,
+      businessId: null,
+      apartmentNumber: null,
       role: 'former',
+      archived: false,
     })
     expect(data.ownership.filter((o) => o.propertyId === mantytie)).toEqual([
       expect.objectContaining({

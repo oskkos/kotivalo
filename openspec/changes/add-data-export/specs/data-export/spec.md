@@ -24,7 +24,7 @@ The export SHALL hold every flat the user has access to, archived ones included,
 - the charges, the financing charge treatment and the usage charges
 - the documents
 
-The flats the user formerly owned, without access now (as in "A former owner's year summary"), SHALL contribute only the flat's address and the user's own ownership periods. The export SHALL NOT hold flats the user never had access to or a share in, any other user's email address, sessions, sign-in codes, invitations, or logs. It SHALL NOT hold computed figures: rent statuses, the year summary or form 7H values. The account file SHALL hold the user's name, email address, language, appearance and the date the account was created.
+The flats the user formerly owned, without access now (as in "A former owner's year summary"), SHALL contribute only the flat's address (street address, postcode and city) and the user's own ownership periods. The export SHALL NOT hold flats the user never had access to or a share in, any other user's email address, sessions, sign-in codes, invitations, or logs. It SHALL NOT hold computed figures: rent statuses, the year summary or form 7H values. The account file SHALL hold the user's name, email address, language, appearance and the date the account was created.
 
 #### Scenario: An archived flat is included
 - **WHEN** `Annika` has archived `Koivupolku 7 A 4` and downloads her data
@@ -40,14 +40,14 @@ The flats the user formerly owned, without access now (as in "A former owner's y
 
 #### Scenario: A former owner's flat gives only their own periods
 - **WHEN** `Annika` owned `Mäntytie 2 C 31` with 100 % from 2024-01-01 to 2025-06-30, has no access to it now, and downloads her data
-- **THEN** `asunnot.csv` lists `Mäntytie 2 C 31` as formerly owned, `omistus.csv` has only her period, and no entry, tenancy or document of the flat is in the ZIP
+- **THEN** `asunnot.csv` lists `Mäntytie 2 C 31` as formerly owned with its address only, without its room count, floor area or housing company details, `omistus.csv` has only her period, and no entry, tenancy or document of the flat is in the ZIP
 
 #### Scenario: All years of entries
 - **WHEN** `Annika` has entries on 2024-12-31 and 2026-01-01 for `Kuusikuja 3 B 12` and downloads her data
 - **THEN** `kirjaukset.csv` has both entries
 
 ### Requirement: Receipts and documents in the data export
-Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves SHALL be left out and listed in the text file, and the export SHALL still be saved.
+Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.
 
 #### Scenario: A receipt is in the ZIP
 - **WHEN** `Annika`'s expense of 186,00 € on 2026-02-01 for `Kuusikuja 3 B 12` has the receipt `vakuutus.pdf` and she downloads her data
@@ -63,7 +63,7 @@ Each receipt and each document of the exported flats SHALL be in the ZIP as its 
 
 #### Scenario: A file the server no longer has
 - **WHEN** a receipt's file answers 404 during the export
-- **THEN** the ZIP is saved without it, and `lue-minut.txt` lists its path under the files that could not be included
+- **THEN** the ZIP is saved without it, `lue-minut.txt` lists its path under the files that could not be included, and the notice says that 1 file is missing
 
 ### Requirement: The data export's spreadsheet format
 The spreadsheets SHALL be in the user's language: the file names, the heading row and the texts of codes (categories, kinds, contract types, roles) as the app shows them. In Finnish and Swedish the columns SHALL be separated by `;` and amounts SHALL use a decimal comma; in English by `,` with a decimal point. Amounts SHALL be euros with two decimals and no thousands separator, dates SHALL be `YYYY-MM-DD`, and shares SHALL be percents. A field holding the separator, a double quote or a line break SHALL be quoted, with its quotes doubled. A text field starting with `=`, `+`, `-` or `@` SHALL get a leading `'`, so a spreadsheet program doesn't run it as a formula. The files SHALL be UTF-8 with a byte order mark, with CRLF line ends.
@@ -91,8 +91,12 @@ The spreadsheets SHALL be in the user's language: the file names, the heading ro
 - **THEN** it starts with the bytes `EF BB BF` and its lines end with CRLF
 
 ### Requirement: A failed data export
-If the connection is lost while the data or the files are being fetched, the export SHALL stop, save nothing, show an error that the connection was lost with the advice to try again, and enable _Lataa tiedot_ again. An unexpected failure SHALL show the general error.
+If the connection is lost while the data or the files are being fetched, the export SHALL stop, save nothing, show an error that the connection was lost with the advice to try again, and enable _Lataa tiedot_ again. An unexpected failure, including a file request that the server answers with another error, SHALL stop the export, save nothing and show the general error.
 
 #### Scenario: The connection is lost during the files
 - **WHEN** `Annika` selects _Lataa tiedot_ and the request for a receipt fails because the connection is lost
 - **THEN** no file is saved, the page shows that the connection was lost, and _Lataa tiedot_ can be selected again
+
+#### Scenario: The server fails to give a file
+- **WHEN** `Annika` selects _Lataa tiedot_ and the request for a receipt answers 500
+- **THEN** no file is saved, the page shows the general error, and _Lataa tiedot_ can be selected again

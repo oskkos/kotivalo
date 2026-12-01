@@ -75,16 +75,16 @@ requirements:
     hash: '1db0198b213d'
   - spec: data-export
     name: 'What the data export contains'
-    hash: 'e3f1ddf434c7'
+    hash: '8fc86c58f953'
   - spec: data-export
     name: 'Receipts and documents in the data export'
-    hash: '8e2df280e169'
+    hash: '3b8cae64ab48'
   - spec: data-export
     name: "The data export's spreadsheet format"
     hash: '0c60c0ba33da'
   - spec: data-export
     name: 'A failed data export'
-    hash: 'b7d336995772'
+    hash: '19f8c1b8da40'
   - spec: error-reporting
     name: 'Showing a reference with an unexpected error'
     hash: 'b1bc5dd1d34d'
@@ -182,11 +182,11 @@ ZIP-tiedostossa on:
 - kansio kuiteille ja kansio dokumenteille, joissa on asuntokohtaiset kansiot: `kuitit/<katuosoite>/<päivä> <tiedoston nimi>`. Kirjaukset- ja dokumentit-taulukossa on jokaisen rivin tiedoston polku, joten kirjauksen kuitin löytää polun avulla. Jos kaksi tiedostoa saisi saman polun, jälkimmäisen perään tulee (2), (3) ja niin edelleen
 - tekstitiedosto `lue-minut.txt`, joka kertoo latausajan ja mitä taulukot sisältävät
 
-Mukana ovat kaikki asunnot, joihin sinulla on pääsy, myös arkistoidut, kaikkine tietoineen. Omistajat näkyvät nimellä, ei sähköpostiosoitteella. Asunnosta, jonka olet omistanut mutta johon sinulla ei enää ole pääsyä, mukana ovat vain osoite ja omat omistusjaksosi. Muiden asunnot, istunnot, kirjautumiskoodit ja kutsut eivät ole mukana, eikä laskettuja lukuja, kuten vuosiyhteenvetoa. Sen saat PDF-tiedostona vuosiyhteenvedosta.
+Mukana ovat kaikki asunnot, joihin sinulla on pääsy, myös arkistoidut, kaikkine tietoineen. Omistajat näkyvät nimellä, ei sähköpostiosoitteella. Asunnosta, jonka olet omistanut mutta johon sinulla ei enää ole pääsyä, mukana ovat vain osoite (katuosoite, postinumero ja kaupunki) ja omat omistusjaksosi. Muiden asunnot, istunnot, kirjautumiskoodit ja kutsut eivät ole mukana, eikä laskettuja lukuja, kuten vuosiyhteenvetoa. Sen saat PDF-tiedostona vuosiyhteenvedosta.
 
 Taulukot avautuvat Excelissä. Ne ovat sivun kielellä: suomeksi ja ruotsiksi sarakkeita erottaa puolipiste ja desimaalimerkki on pilkku, englanniksi pilkku ja piste. Summat ovat euroina kahdella desimaalilla, päivät muodossa `2026-02-01` ja osuudet prosentteina. Jos sarakkeet näkyvät Excelissä yhdessä sarakkeessa, tekstitiedosto kertoo, miten tiedosto avataan.
 
-Jos palvelin ei enää löydä jotain tiedostoa, esimerkiksi koska se poistettiin latauksen aikana, lataus valmistuu ilman sitä ja `lue-minut.txt` luettelee puuttuvat tiedostot. Jos verkkoyhteys katkeaa, mitään ei tallenneta: sivu kertoo, että yhteys katkesi, ja <Ui key="data_export_button" /> on taas valittavissa. Tarkista yhteys ja yritä uudelleen.
+Jos palvelin ei enää löydä jotain tiedostoa, esimerkiksi koska se poistettiin latauksen aikana, lataus valmistuu ilman sitä. Ilmoitus latauksen jälkeen kertoo, montako tiedostoa puuttuu, ja `lue-minut.txt` luettelee ne. Jos verkkoyhteys katkeaa, mitään ei tallenneta: sivu kertoo, että yhteys katkesi, ja <Ui key="data_export_button" /> on taas valittavissa. Tarkista yhteys ja yritä uudelleen. Jos palvelin vastaa tiedostoon jollain muulla virheellä, mitään ei myöskään tallenneta, ja sivu kertoo, ettei lataus onnistunut.
 
 ### Ohje ja tuki
 

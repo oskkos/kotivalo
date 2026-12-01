@@ -35,9 +35,10 @@ export interface ExportFlat {
   streetAddress: string
   postcode: string
   city: string
-  roomCount: number
+  /** Null for a former flat, which gives its address only. */
+  roomCount: number | null
   /** Tenths of m². */
-  floorArea: number
+  floorArea: number | null
   housingCompanyName: string | null
   businessId: string | null
   apartmentNumber: string | null

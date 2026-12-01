@@ -316,6 +316,7 @@
   "data_export_help": "Download all your data as one ZIP file: flats, tenancies, entries and documents as spreadsheets, and receipts and documents as files.",
   "data_export_no": "No",
   "data_export_notice": "Downloaded: {file}",
+  "data_export_notice_missing": "Downloaded: {file}. Files missing: {count}, see read-me.txt.",
   "data_export_progress": "Downloading… {done}/{total}",
   "data_export_read_me_account": "Account: {name}, {email}",
   "data_export_read_me_excel": "If the columns appear in a single column in Excel, open the file with Data > From Text/CSV and choose comma as the delimiter.",

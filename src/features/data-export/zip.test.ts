@@ -1,7 +1,12 @@
 import { unzipSync, strFromU8 } from 'fflate'
 import { describe, expect, test, vi } from 'vitest'
 import type { ExportData } from './export-data'
-import { buildExport, FETCH_CONCURRENCY, fileCount } from './zip'
+import {
+  buildExport,
+  FETCH_CONCURRENCY,
+  FileStatusError,
+  fileCount,
+} from './zip'
 
 const data: ExportData = {
   exportedAt: '2026-11-30T10:00:00.000Z',
@@ -72,8 +77,8 @@ const ok = (content: Uint8Array) => ({
   arrayBuffer: () => Promise.resolve(content.buffer as ArrayBuffer),
 })
 
-async function unzip(blob: Blob) {
-  return unzipSync(new Uint8Array(await blob.arrayBuffer()))
+async function unzip(built: { blob: Blob }) {
+  return unzipSync(new Uint8Array(await built.blob.arrayBuffer()))
 }
 
 describe('Receipts and documents in the data export', () => {
@@ -84,8 +89,8 @@ describe('Receipts and documents in the data export', () => {
       ),
     )
     const progress = vi.fn()
-    const blob = await buildExport(data, 'fi', fetchFile, progress)
-    const files = await unzip(blob)
+    const built = await buildExport(data, 'fi', fetchFile, progress)
+    const files = await unzip(built)
     expect([
       ...(files['kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf'] ?? []),
     ]).toEqual([1, 2, 3, 4])
@@ -104,7 +109,26 @@ describe('Receipts and documents in the data export', () => {
       expect.any(AbortSignal),
     )
     expect(progress.mock.calls.at(-1)).toEqual([2, 2])
-    expect(blob.type).toBe('application/zip')
+    expect(built.blob.type).toBe('application/zip')
+    expect(built.missing).toBe(0)
+  })
+
+  test('A file whose access was removed is left out and counted', async () => {
+    const fetchFile = (url: string) =>
+      Promise.resolve(
+        url === '/api/documents/d1'
+          ? {
+              status: 403,
+              arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+            }
+          : ok(bytes(9)),
+      )
+    const built = await buildExport(data, 'fi', fetchFile, vi.fn())
+    expect(built.missing).toBe(1)
+    const files = await unzip(built)
+    expect(strFromU8(files['lue-minut.txt'] ?? new Uint8Array())).toContain(
+      '- dokumentit/Kuusikuja 3 B 12/2026-04-28 tilinpaatos.pdf',
+    )
   })
 
   test('A file the server no longer has is left out and listed', async () => {
@@ -187,6 +211,21 @@ describe('Receipts and documents in the data export', () => {
     await buildExport(many, 'fi', fetchFile, vi.fn())
     expect(peak).toBe(FETCH_CONCURRENCY)
     expect(fileCount(many)).toBe(11)
+  })
+
+  test('A server error on a file rejects and nothing is built', async () => {
+    const fetchFile = (url: string) =>
+      Promise.resolve(
+        url === '/api/receipts/r1'
+          ? {
+              status: 500,
+              arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+            }
+          : ok(bytes(9)),
+      )
+    await expect(
+      buildExport(data, 'fi', fetchFile, vi.fn()),
+    ).rejects.toBeInstanceOf(FileStatusError)
   })
 
   test('A user with no files gets the spreadsheets and the text file', async () => {

@@ -56,12 +56,29 @@ export function fileCount(data: ExportData): number {
   return data.documents.length + data.entries.filter((e) => e.receipt).length
 }
 
+/** Answers that mean the file is gone or no longer the user's to see. */
+const MISSING_STATUSES = new Set([403, 404])
+
+/** A file request the server answered with an error of its own. */
+export class FileStatusError extends Error {
+  constructor(readonly status: number) {
+    super(`A file request answered ${String(status)}`)
+    this.name = 'FileStatusError'
+  }
+}
+
+/** The ZIP and how many files had to be left out of it. */
+export interface BuiltExport {
+  blob: Blob
+  missing: number
+}
+
 /**
- * The export as a ZIP. A response that isn't 200 (the file was deleted
- * meanwhile) leaves the file out and names it in the text file; a request
- * that fails (the connection is lost) rejects, so nothing is saved: half an
- * export would look complete. The first such failure aborts the other
- * fetches and stops the rest from starting.
+ * The export as a ZIP. A file that answers 404 or 403 (deleted meanwhile,
+ * or access removed) is left out and named in the text file. Any other
+ * answer, or a request that fails (the connection is lost), rejects, so
+ * nothing is saved: half an export would look complete. The first failure
+ * aborts the other fetches and stops the rest from starting.
  */
 export async function buildExport(
   data: ExportData,
@@ -69,7 +86,7 @@ export async function buildExport(
   fetchFile: FetchFile,
   onProgress: (done: number, total: number) => void,
   now: Date = new Date(),
-): Promise<Blob> {
+): Promise<BuiltExport> {
   const wanted = wantedFiles(data, locale)
   const fetched = new Map<string, Uint8Array>()
   const missing: string[] = []
@@ -88,6 +105,9 @@ export async function buildExport(
           return
         }
         const response = await fetchFile(file.url, stop.signal)
+        if (response.status !== 200 && !MISSING_STATUSES.has(response.status)) {
+          throw new FileStatusError(response.status)
+        }
         const content =
           response.status === 200
             ? new Uint8Array(await response.arrayBuffer())
@@ -129,5 +149,8 @@ export async function buildExport(
     }
   }
   const zipped = zipSync(entries)
-  return new Blob([zipped], { type: 'application/zip' })
+  return {
+    blob: new Blob([zipped], { type: 'application/zip' }),
+    missing: missing.length,
+  }
 }

@@ -89,8 +89,18 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       role: roles[flat.id] ?? 'member',
       archived: archivedIds.has(flat.id),
     })),
+    // A former flat gives its address only: its other details are the
+    // current owners' now.
     ...former.map((flat) => ({
-      ...flatDetails(flat),
+      id: flat.id,
+      streetAddress: flat.streetAddress,
+      postcode: flat.postcode,
+      city: flat.city,
+      roomCount: null,
+      floorArea: null,
+      housingCompanyName: null,
+      businessId: null,
+      apartmentNumber: null,
       role: 'former' as const,
       archived: false,
     })),
