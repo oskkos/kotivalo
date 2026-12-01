@@ -511,7 +511,7 @@ test.describe('The lease on the tenancy page', () => {
 test.describe('A note on personal identity codes in documents', () => {
   const visibility =
     'Documents are visible to everyone with access to the flat. Store a document about a tenant only if you need it.'
-  const warning = /usually contains the tenant’s personal identity code/
+  const warning = /usually contains the tenant's personal identity code/
 
   test('The general note on the add form', async ({ page }) => {
     const flat = await ownerWithFlat(page)

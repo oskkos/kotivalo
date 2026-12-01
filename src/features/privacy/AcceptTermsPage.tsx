@@ -65,12 +65,16 @@ export function AcceptTermsPage({ from, onAccepted }: Props) {
         >
           {m.accept_terms_button()}
         </Button>
-        <Typography variant="body2" color="text.secondary">
-          {m.accept_terms_decline()}{' '}
-          <Link href="/account" sx={{ fontWeight: 800 }}>
-            {m.accept_terms_account_link()}
-          </Link>
-        </Typography>
+        <Stack sx={{ gap: 0.5 }}>
+          <Typography variant="body2" color="text.secondary">
+            {m.accept_terms_decline()}
+          </Typography>
+          <Typography variant="body2">
+            <Link href="/account" sx={{ fontWeight: 800 }}>
+              {m.accept_terms_account_link()}
+            </Link>
+          </Typography>
+        </Stack>
       </Stack>
     </Page>
   )
