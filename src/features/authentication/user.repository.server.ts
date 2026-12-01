@@ -1,10 +1,21 @@
 // The account's own details that the app changes itself; Better Auth owns
 // the rest of the user table (openspec: authentication).
-import { eq } from 'drizzle-orm'
+import { eq, inArray, or } from 'drizzle-orm'
+import type { BatchItem } from 'drizzle-orm/batch'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
-import { user } from '#/server/db/schema'
+import {
+  account,
+  propertyAccess,
+  propertyInvitations,
+  session,
+  user,
+  verification,
+} from '#/server/db/schema'
 import type { Db } from '#/server/platform/db.server'
+
+/** One write for a batch (`atomically`). */
+type Statement = BatchItem<'sqlite'>
 
 /** The account's own details, for the data export. */
 export interface AccountDetails {
@@ -29,6 +40,52 @@ export function userRepository(db: Db) {
         .from(user)
         .where(eq(user.id, userId))
         .get()
+    },
+
+    /**
+     * The writes that erase an account but keep its row, because other
+     * people's records refer to it (openspec: account-deletion). Run them
+     * with `atomically()`, after the writes of the flats that go with it:
+     * - removes the user's access, the invitations they sent and those sent
+     *   to their address, their codes, sessions and `account` rows
+     * - empties the name, replaces the address with one that can't receive
+     *   mail, clears the picture and the verified mark, and sets
+     *   `deleted_at`
+     * Ownership periods and what the user recorded stay.
+     */
+    anonymiseStatements(
+      userId: string,
+      email: string,
+      now: Date,
+      codeIdentifiers: string[],
+    ): [Statement, ...Statement[]] {
+      return [
+        db.delete(propertyAccess).where(eq(propertyAccess.userId, userId)),
+        db
+          .delete(propertyInvitations)
+          .where(
+            or(
+              eq(propertyInvitations.invitedBy, userId),
+              eq(propertyInvitations.email, email.toLowerCase()),
+            ),
+          ),
+        db
+          .delete(verification)
+          .where(inArray(verification.identifier, codeIdentifiers)),
+        db.delete(session).where(eq(session.userId, userId)),
+        db.delete(account).where(eq(account.userId, userId)),
+        db
+          .update(user)
+          .set({
+            name: '',
+            email: `deleted-${userId}@deleted.invalid`,
+            image: null,
+            emailVerified: false,
+            deletedAt: now,
+            updatedAt: now,
+          })
+          .where(eq(user.id, userId)),
+      ]
     },
 
     async setName(userId: string, name: string, now: Date): Promise<void> {
