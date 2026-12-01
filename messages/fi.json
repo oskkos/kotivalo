@@ -1,8 +1,8 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "accept_terms_account_link": "tilisivulta",
+  "accept_terms_account_link": "Avaa tilisivu",
   "accept_terms_button": "Hyväksy käyttöehdot",
-  "accept_terms_decline": "Etkö hyväksy? Voit silti ladata tietosi ja poistaa tilisi",
+  "accept_terms_decline": "Etkö hyväksy? Voit silti ladata tietosi ja poistaa tilisi tilisivulla.",
   "accept_terms_page_title": "Käyttöehdot – Kotivalo",
   "accept_terms_text": "Kotivalon käyttöehdot ovat muuttuneet. Lue ne ja hyväksy ne jatkaaksesi.",
   "accept_terms_title": "Hyväksy käyttöehdot",
