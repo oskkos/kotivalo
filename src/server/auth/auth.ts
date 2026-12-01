@@ -20,6 +20,8 @@ export interface AuthUser {
   locale: Locale
   /** The appearance stored on the account. */
   colorScheme: ColorScheme
+  /** The version of the terms of use the user accepted; null if none. */
+  termsVersion: number | null
 }
 
 export interface AuthSession {

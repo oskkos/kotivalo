@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { TERMS_VERSION } from '#/features/privacy/version'
 import { atomicallyAll, createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { userRepository } from './user.repository.server'
@@ -27,6 +28,43 @@ describe('userRepository.setLocale', () => {
       updated_at: now.getTime(),
     })
     expect((await localeOf('bertta'))?.locale).toBe('fi')
+  })
+})
+
+const termsOf = async (id: string) =>
+  env.DB.prepare(
+    'SELECT terms_version, terms_accepted_at FROM user WHERE id = ?',
+  )
+    .bind(id)
+    .first<{ terms_version: number | null; terms_accepted_at: number | null }>()
+
+describe('userRepository terms of use', () => {
+  test('a new user has accepted nothing', async () => {
+    expect(await termsOf('anna')).toEqual({
+      terms_version: null,
+      terms_accepted_at: null,
+    })
+  })
+
+  test('setName stores the current version and the time', async () => {
+    await users.setName('anna', 'Anna', now)
+
+    expect(await termsOf('anna')).toEqual({
+      terms_version: TERMS_VERSION,
+      terms_accepted_at: now.getTime(),
+    })
+    expect((await termsOf('bertta'))?.terms_version).toBeNull()
+  })
+
+  test('acceptTerms overwrites an older version', async () => {
+    await users.acceptTerms('anna', 1, now)
+    const later = new Date(now.getTime() + 60_000)
+    await users.acceptTerms('anna', 2, later)
+
+    expect(await termsOf('anna')).toEqual({
+      terms_version: 2,
+      terms_accepted_at: later.getTime(),
+    })
   })
 })
 

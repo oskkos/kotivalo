@@ -1,6 +1,7 @@
 // The account's own details that the app changes itself; Better Auth owns
 // the rest of the user table (openspec: authentication).
 import { eq, inArray, or } from 'drizzle-orm'
+import { TERMS_VERSION } from '#/features/privacy/version'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
 import {
@@ -84,10 +85,31 @@ export function userRepository(db: Db) {
       ]
     },
 
+    /**
+     * Saving the name on the welcome page is also accepting the current
+     * terms of use, so both are written in one `UPDATE`.
+     */
     async setName(userId: string, name: string, now: Date): Promise<void> {
       await db
         .update(user)
-        .set({ name, updatedAt: now })
+        .set({
+          name,
+          termsVersion: TERMS_VERSION,
+          termsAcceptedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(user.id, userId))
+    },
+
+    /** Records that the user accepted a version of the terms of use. */
+    async acceptTerms(
+      userId: string,
+      version: number,
+      now: Date,
+    ): Promise<void> {
+      await db
+        .update(user)
+        .set({ termsVersion: version, termsAcceptedAt: now, updatedAt: now })
         .where(eq(user.id, userId))
     },
 
