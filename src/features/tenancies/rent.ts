@@ -3,12 +3,7 @@
 // The first period starts on the tenancy's start day, later ones on the
 // first of a month; the latest has no end, bounded by the tenancy's dates.
 // Pure: no database access.
-import {
-  monthOf,
-  periodOn,
-  type Month,
-  type Period,
-} from '#/features/recurring-amounts/periods'
+import { periodOn, type Period } from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
 
 /** The dates of a tenancy that its rent depends on. */
@@ -16,30 +11,6 @@ export interface RentDates {
   validFrom: IsoDate
   /** The last day; null while an open-ended tenancy runs. */
   validTo: IsoDate | null
-}
-
-/**
- * A month's value of a tenancy's periods (rent, occupants, a fee's amount):
- * the period on the month's first day, or on the tenancy's start day in the
- * month it starts. Undefined when none is in effect.
- */
-export function valueInTenancyMonth<T>(
-  periods: readonly Period<T>[],
-  tenancy: Pick<RentDates, 'validFrom'>,
-  month: Month,
-): T | undefined {
-  const day =
-    monthOf(tenancy.validFrom) === month ? tenancy.validFrom : `${month}-01`
-  return periodOn(periods, day)?.value
-}
-
-/** A month's rent; undefined when no rent is in effect. */
-export function rentInMonth(
-  rents: readonly Period<number>[],
-  tenancy: Pick<RentDates, 'validFrom'>,
-  month: Month,
-): number | undefined {
-  return valueInTenancyMonth(rents, tenancy, month)
 }
 
 /**

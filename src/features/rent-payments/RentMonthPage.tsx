@@ -11,7 +11,6 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
-import { valueInTenancyMonth } from '#/features/tenancies/rent'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -120,14 +119,6 @@ export function RentMonthPage(props: Props) {
   })
   const [recording, setRecording] = useState(false)
   const [deleting, setDeleting] = useState<RentPayment>()
-  // A per-occupant fee's amount per occupant in the month.
-  const perOccupant = (feeId: string) => {
-    const fee = view.fees[view.tenancy.id]?.find((f) => f.id === feeId)
-    return fee
-      ? (valueInTenancyMonth(fee.amounts, view.tenancy, view.month) ?? 0)
-      : 0
-  }
-
   const amounts: [string, string][] = [
     [
       m.rent_month_expected(),
@@ -265,7 +256,7 @@ export function RentMonthPage(props: Props) {
                       >
                         {` · ${m.rent_month_breakdown_per_occupant({
                           persons: String(part.persons),
-                          amount: formatMoney(perOccupant(part.feeId)),
+                          amount: formatMoney(part.perUnit),
                         })}`}
                       </Typography>
                     ) : null}

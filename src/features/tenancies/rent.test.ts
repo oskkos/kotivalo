@@ -6,56 +6,15 @@ import {
   feeChangesAfterEnd,
   periodAfterEnd,
   rentAfterEnd,
-  rentInMonth,
   suggestedRent,
   validateRentDate,
   validateTenancyPeriodDate,
-  valueInTenancyMonth,
 } from './rent'
 
 const period = (validFrom: string, validTo: string | null, value: number) => ({
   validFrom,
   validTo,
   value,
-})
-
-describe('The rent of a tenancy', () => {
-  test("The first rent starts on the tenancy's start day", () => {
-    const rents = [period('2026-11-15', null, 90000)]
-    const tenancy = { validFrom: '2026-11-15' }
-    expect(rentInMonth(rents, tenancy, '2026-11')).toBe(90000)
-    expect(rentInMonth(rents, tenancy, '2026-10')).toBeUndefined()
-    expect(rentInMonth(rents, tenancy, '2027-01')).toBe(90000)
-  })
-
-  test('Each tenancy has its own rent', () => {
-    const pekka = { validFrom: '2025-01-01' }
-    const aino = { validFrom: '2026-11-15' }
-    expect(
-      rentInMonth([period('2025-01-01', null, 80000)], pekka, '2026-11'),
-    ).toBe(80000)
-    expect(
-      rentInMonth([period('2026-11-15', null, 90000)], aino, '2026-11'),
-    ).toBe(90000)
-  })
-
-  test("a month's rent comes from its first day after the start month", () => {
-    const rents = [
-      period('2025-03-15', '2026-02-28', 89000),
-      period('2026-03-01', null, 92000),
-    ]
-    const tenancy = { validFrom: '2025-03-15' }
-    expect(rentInMonth(rents, tenancy, '2026-02')).toBe(89000)
-    expect(rentInMonth(rents, tenancy, '2026-03')).toBe(92000)
-  })
-
-  test('a migrated tenancy has no rent before its first period', () => {
-    const rents = [period('2025-01-01', null, 89000)]
-    const tenancy = { validFrom: '2024-06-01' }
-    expect(rentInMonth(rents, tenancy, '2024-06')).toBeUndefined()
-    expect(rentInMonth(rents, tenancy, '2024-12')).toBeUndefined()
-    expect(rentInMonth(rents, tenancy, '2025-01')).toBe(89000)
-  })
 })
 
 describe('the date of a new rent', () => {
@@ -213,25 +172,6 @@ describe('Rent changes stay inside their tenancy', () => {
     expect(rentAfterEnd(rents, '2027-03-01')).toBe(false)
     expect(rentAfterEnd(rents, null)).toBe(false)
     expect(rentAfterEnd([], '2027-01-31')).toBe(false)
-  })
-})
-
-describe('Occupants of a tenancy', () => {
-  test("The first occupants start on the tenancy's start day", () => {
-    const occupants = [period('2026-11-15', null, 2)]
-    const tenancy = { validFrom: '2026-11-15' }
-    expect(valueInTenancyMonth(occupants, tenancy, '2026-11')).toBe(2)
-    expect(valueInTenancyMonth(occupants, tenancy, '2026-10')).toBeUndefined()
-  })
-
-  test('A change of occupants ends the previous period the day before', () => {
-    const occupants = [
-      period('2025-03-01', '2026-08-31', 1),
-      period('2026-09-01', null, 2),
-    ]
-    const tenancy = { validFrom: '2025-03-01' }
-    expect(valueInTenancyMonth(occupants, tenancy, '2026-08')).toBe(1)
-    expect(valueInTenancyMonth(occupants, tenancy, '2026-09')).toBe(2)
   })
 })
 
