@@ -6,6 +6,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
+import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
@@ -235,6 +236,11 @@ export function DocumentForm(props: Props) {
             />
           )}
         </form.Field>
+        {kind === 'lease' ? (
+          <Alert severity="warning">{m.documents_lease_warning()}</Alert>
+        ) : (
+          <Alert severity="info">{m.documents_visibility_note()}</Alert>
+        )}
         {kind === 'lease' && props.tenancies.length > 0 ? (
           <form.Field name="tenancyId">
             {(field) => (

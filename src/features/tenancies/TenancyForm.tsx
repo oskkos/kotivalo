@@ -468,6 +468,9 @@ export function TenancyForm(props: Props) {
               )}
             </form.Field>
           </Box>
+          <Typography variant="body2" color="text.secondary">
+            {m.tenancy_form_contact_note()}
+          </Typography>
         </Section>
         <Section title={m.tenancy_contract()}>
           <form.Field name="contractType">
