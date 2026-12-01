@@ -13,6 +13,7 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
 import { Route as AuthedWelcomeRouteImport } from './routes/_authed/welcome'
@@ -73,6 +74,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthedAccountRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthedAccountRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
@@ -417,6 +425,7 @@ export interface FileRoutesById {
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
   '/_authed/account': typeof AuthedAccountRoute
   '/_authed/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
@@ -467,6 +476,7 @@ export interface FileRouteTypes {
     | '/offline'
     | '/privacy'
     | '/sign-in'
+    | '/terms'
     | '/account'
     | '/welcome'
     | '/api/log'
@@ -513,6 +523,7 @@ export interface FileRouteTypes {
     | '/offline'
     | '/privacy'
     | '/sign-in'
+    | '/terms'
     | '/account'
     | '/welcome'
     | '/api/log'
@@ -561,6 +572,7 @@ export interface FileRouteTypes {
     | '/offline'
     | '/privacy'
     | '/sign-in'
+    | '/terms'
     | '/_authed/account'
     | '/_authed/welcome'
     | '/api/log'
@@ -610,6 +622,7 @@ export interface RootRouteChildren {
   OfflineRoute: typeof OfflineRoute
   PrivacyRoute: typeof PrivacyRoute
   SignInRoute: typeof SignInRoute
+  TermsRoute: typeof TermsRoute
   ApiLogRoute: typeof ApiLogRoute
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
@@ -644,6 +657,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/': {
@@ -1061,6 +1081,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfflineRoute: OfflineRoute,
   PrivacyRoute: PrivacyRoute,
   SignInRoute: SignInRoute,
+  TermsRoute: TermsRoute,
   ApiLogRoute: ApiLogRoute,
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,

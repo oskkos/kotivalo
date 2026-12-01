@@ -36,3 +36,34 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
   })
 })
+
+test.describe('The terms of use', () => {
+  test('Reading the terms without signing in', async ({ page }, testInfo) => {
+    await page.goto('/terms')
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/^Versio 1, voimassa \d+\.\d+\.\d+ alkaen$/),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', {
+        name: 'Muiden henkilöiden tiedot (henkilötietojen käsittely)',
+      }),
+    ).toBeVisible()
+    await expect(page).toHaveURL(/\/terms$/)
+    await checkAccessibility(page, testInfo, 'terms of use')
+  })
+
+  test('The terms in English', async ({ page, context, baseURL }) => {
+    await context.addCookies([
+      { name: 'kotivalo_locale', value: 'en', url: baseURL ?? '' },
+    ])
+    await page.goto('/terms')
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Terms of use' }),
+    ).toBeVisible()
+  })
+})
