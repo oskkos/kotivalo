@@ -6,14 +6,14 @@ import { sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
-import { atomically, createDb } from '#/server/platform/db.server'
+import { createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
-  occupantsPeriods,
-  periodUndoStatements,
-  periodWriteStatements,
-  usageChargePeriods,
-  type PeriodTable,
+  applyPeriodChange,
+  occupantsSequence,
+  periodUndo,
+  periodWrite,
+  usageChargeSequence,
   type PeriodWrite,
 } from './periods'
 
@@ -75,38 +75,35 @@ beforeEach(async () => {
     .run()
 })
 
-async function write(
-  periods: PeriodTable,
-  fields: Partial<PeriodWrite> & Pick<PeriodWrite, 'value' | 'from'>,
+type Sequence = typeof occupantsSequence
+
+const occupantsPeriods: Sequence = (_, owned) =>
+  occupantsSequence(tenancy, owned)
+const usageChargePeriods: Sequence = (_, owned) =>
+  usageChargeSequence(charge, owned)
+
+function write(
+  periods: Sequence,
+  fields: Partial<PeriodWrite> &
+    Pick<PeriodWrite, 'value' | 'from'> & { owned?: typeof allowed },
 ): Promise<boolean> {
-  const parentId = periods === occupantsPeriods ? tenancy : charge
-  const statements = periodWriteStatements(db, periods, {
-    parentId,
-    latestStart: null,
-    owned: allowed,
-    ...fields,
-  })
-  const results = await atomically(db, statements)
-  return (results.at(-1) as unknown[]).length > 0
+  const { owned = allowed, ...change } = fields
+  return applyPeriodChange(
+    db,
+    periodWrite(db, periods('', owned), { latestStart: null, ...change }),
+  )
 }
 
-async function undo(
-  periods: PeriodTable,
+function undo(
+  periods: Sequence,
   fields: {
     latestStart: string
     previousStart: string
     owned?: typeof allowed
   },
 ): Promise<boolean> {
-  const results = await atomically(
-    db,
-    periodUndoStatements(db, periods, {
-      parentId: periods === occupantsPeriods ? tenancy : charge,
-      owned: allowed,
-      ...fields,
-    }),
-  )
-  return (results[0] as unknown[]).length > 0
+  const { owned = allowed, ...change } = fields
+  return applyPeriodChange(db, periodUndo(db, periods('', owned), change))
 }
 
 async function rows(table: string): Promise<unknown[]> {
@@ -273,6 +270,78 @@ describe('The shared period statements', () => {
     ).toBe(false)
     expect(await occupantRows()).toEqual([
       { persons: 1, validFrom: '2025-03-01', validTo: null },
+    ])
+  })
+
+  test('a sequence that allows it corrects an earlier period', async () => {
+    const anyPeriod: Sequence = (_, owned) => ({
+      ...occupantsSequence(tenancy, owned),
+      correctsAnyPeriod: true,
+    })
+    await write(anyPeriod, { value: 1, from: '2025-03-01' })
+    await write(anyPeriod, {
+      value: 2,
+      from: '2026-09-01',
+      latestStart: '2025-03-01',
+    })
+    expect(
+      await write(anyPeriod, {
+        value: 3,
+        from: '2025-03-01',
+        latestStart: '2026-09-01',
+        corrects: true,
+      }),
+    ).toBe(true)
+    expect(await occupantRows()).toEqual([
+      { persons: 3, validFrom: '2025-03-01', validTo: '2026-08-31' },
+      { persons: 2, validFrom: '2026-09-01', validTo: null },
+    ])
+  })
+
+  test('undoing the only period empties a sequence whose first is removable', async () => {
+    const removable = {
+      ...usageChargeSequence(charge, allowed),
+      firstRemovable: true,
+    }
+    await write(usageChargePeriods, { value: 2200, from: '2026-01-01' })
+    expect(
+      await applyPeriodChange(
+        db,
+        periodUndo(db, removable, {
+          latestStart: '2026-01-01',
+          previousStart: null,
+        }),
+      ),
+    ).toBe(true)
+    expect(await rows('usage_charge_amounts')).toEqual([])
+  })
+
+  test('a sequence that keeps its first period never undoes it', () => {
+    expect(() =>
+      periodUndo(db, usageChargeSequence(charge, allowed), {
+        latestStart: '2026-01-01',
+        previousStart: null,
+      }),
+    ).toThrow()
+  })
+
+  test('an undo whose previous period changed meanwhile applies nothing', async () => {
+    await write(usageChargePeriods, { value: 2200, from: '2026-01-01' })
+    await write(usageChargePeriods, {
+      value: 2400,
+      from: '2026-06-01',
+      latestStart: '2026-01-01',
+    })
+    // Read as the previous start before a correction moved it elsewhere.
+    expect(
+      await undo(usageChargePeriods, {
+        latestStart: '2026-06-01',
+        previousStart: '2025-12-01',
+      }),
+    ).toBe(false)
+    expect(await rows('usage_charge_amounts')).toEqual([
+      { validFrom: '2026-01-01', validTo: '2026-05-31' },
+      { validFrom: '2026-06-01', validTo: null },
     ])
   })
 })
