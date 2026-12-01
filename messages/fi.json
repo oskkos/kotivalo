@@ -1,5 +1,11 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "accept_terms_account_link": "tilisivulta",
+  "accept_terms_button": "Hyväksy käyttöehdot",
+  "accept_terms_decline": "Etkö hyväksy? Voit silti ladata tietosi ja poistaa tilisi",
+  "accept_terms_page_title": "Käyttöehdot – Kotivalo",
+  "accept_terms_text": "Kotivalon käyttöehdot ovat muuttuneet. Lue ne ja hyväksy ne jatkaaksesi.",
+  "accept_terms_title": "Hyväksy käyttöehdot",
   "account_appearance": "Ulkoasu",
   "account_appearance_dark": "Tumma",
   "account_appearance_light": "Vaalea",
@@ -1388,6 +1394,7 @@
   "welcome_page_title": "Tervetuloa – Kotivalo",
   "welcome_question": "Millä nimellä sinut näytetään?",
   "welcome_saving": "Tallennetaan…",
+  "welcome_terms_notice": "Jatkamalla hyväksyt käyttöehdot. Tietosuojaseloste kertoo, miten tietojasi käsitellään.",
   "welcome_title": "Tervetuloa!",
   "year_summary_chip_details_missing": "Taloyhtiön tiedot puuttuvat",
   "year_summary_chip_partly_paid": [

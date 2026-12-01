@@ -20,3 +20,34 @@ export function testInboxResponse(
     .map(({ to: address, subject, text }) => ({ to: address, subject, text }))
   return Response.json(emails, { headers: { 'Cache-Control': 'no-store' } })
 }
+
+/**
+ * POST /api/test/terms-version?email=<address>&version=<n>: sets the terms
+ * version that account has accepted (none without `version`), so Playwright
+ * can play an account that signed up before the terms existed or accepted an
+ * older version. Open only while capturing.
+ */
+export async function testTermsVersionResponse(
+  request: Request,
+  mailerEnv: Pick<MailerEnv, 'EMAIL_TRANSPORT'> = env,
+): Promise<Response> {
+  if (!isCapturing(mailerEnv)) {
+    return new Response('Not found', { status: 404 })
+  }
+  const params = new URL(request.url).searchParams
+  const email = params.get('email')?.toLowerCase()
+  const version = params.get('version')
+  if (!email) {
+    return new Response('Missing email', { status: 400 })
+  }
+  await env.DB.prepare(
+    'UPDATE user SET terms_version = ?, terms_accepted_at = ? WHERE email = ?',
+  )
+    .bind(
+      version === null ? null : Number(version),
+      version === null ? null : Date.now(),
+      email,
+    )
+    .run()
+  return new Response(null, { status: 204 })
+}

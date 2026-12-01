@@ -21,6 +21,11 @@ function WelcomeRoute() {
   const { redirect: target } = Route.useSearch()
   return (
     <WelcomePage
+      from={
+        target === undefined
+          ? '/welcome'
+          : `/welcome?redirect=${encodeURIComponent(target)}`
+      }
       onSaved={() => {
         void router.navigate({ href: safeRedirect(target) })
       }}
