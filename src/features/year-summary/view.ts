@@ -23,7 +23,8 @@ export interface FlatCard {
 
 /** An owner on a whole flat's card. */
 export interface CardOwner {
-  name: string
+  /** `null` for a deleted account. */
+  name: string | null
   /** Basis points at the end of the year or of their period. */
   share: number
   isYou: boolean
@@ -33,7 +34,7 @@ export interface CardOwner {
 export type HolderView =
   | { kind: 'own' }
   | { kind: 'whole' }
-  | { kind: 'person'; userId: string; name: string }
+  | { kind: 'person'; userId: string; name: string | null }
 
 export interface YearSummaryView {
   /** Whose figures the cards are. */
@@ -42,7 +43,7 @@ export interface YearSummaryView {
    * Another owner in the year, for the sheet, and the chosen person with 0
    * flats when they had no share in it; sorted by name.
    */
-  people: { userId: string; name: string; flats: number }[]
+  people: { userId: string; name: string | null; flats: number }[]
   /** The flats in the own summary and in the whole flats. */
   counts: { own: number; whole: number }
   /** Today in Finland. */
@@ -104,7 +105,7 @@ type FlatAddressFields = Pick<
 export interface YearSummaryPdfView {
   holder: HolderView
   /** The holder's name; empty for the whole flats. */
-  holderName: string
+  holderName: string | null
   today: IsoDate
   year: number
   /** The flats in the summary, unsorted. */

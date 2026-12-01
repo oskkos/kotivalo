@@ -3,6 +3,7 @@
 // details form 7H asks for, rows 2.1–2.5 of the user's share with their
 // parts, and what is not on form 7H. Each value has a copy button that
 // copies it in the format MyTax takes (copy.ts).
+import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import { layout } from '#/theme/theme'
 import Button from '@mui/material/Button'
@@ -293,7 +294,7 @@ function kicker(holder: Ok['holder'], year: string): string {
     case 'whole':
       return m.flat_tax_kicker_whole({ year })
     case 'person':
-      return m.flat_tax_kicker_person({ year, name: holder.name })
+      return m.flat_tax_kicker_person({ year, name: personName(holder.name) })
   }
 }
 
@@ -304,7 +305,10 @@ function noShareText(holder: Ok['holder'], year: string): string {
     case 'whole':
       return m.flat_tax_no_share_whole_text({ year })
     case 'person':
-      return m.flat_tax_no_share_person_text({ name: holder.name, year })
+      return m.flat_tax_no_share_person_text({
+        name: personName(holder.name),
+        year,
+      })
   }
 }
 
@@ -353,7 +357,7 @@ function OwnersCard(props: { view: Ok }) {
                   component="span"
                   sx={{ fontSize: 14, fontWeight: 900 }}
                 >
-                  {owner.name}
+                  {personName(owner.name)}
                 </Typography>
                 <Typography
                   component="span"
@@ -558,7 +562,9 @@ export function FlatTaxPage(props: Props) {
                 >
                   {holder.kind === 'whole'
                     ? m.flat_tax_band_whole_title()
-                    : m.flat_tax_band_person_title({ name: holder.name })}
+                    : m.flat_tax_band_person_title({
+                        name: personName(holder.name),
+                      })}
                 </Typography>
                 <Typography
                   component="span"

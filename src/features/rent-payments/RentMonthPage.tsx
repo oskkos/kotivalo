@@ -2,6 +2,7 @@
 // maksut; openspec: rent-payments, "The month's rent payments page"): the
 // status, expected, paid and missing amounts, and the payments. Owners add
 // and delete payments.
+import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -352,7 +353,7 @@ export function RentMonthPage(props: Props) {
                     <Typography variant="body2" color="text.secondary">
                       {m.rent_month_payment_detail({
                         date: formatDate(payment.paidOn),
-                        name: payment.recordedBy,
+                        name: personName(payment.recordedBy),
                       })}
                     </Typography>
                     {payment.depositReturnId === null ? null : (

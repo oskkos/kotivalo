@@ -3,6 +3,7 @@
 // with row 2.1, rows 2.2–2.5 summed and the checks as chips, all for the
 // user's own share. The figures are computed on the server; nothing here is
 // stored.
+import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import IconButton from '@mui/material/IconButton'
@@ -335,7 +336,7 @@ function shareLine(card: FlatCard, holder: YearSummaryView['holder']): string {
     return card.owners
       .map((owner) =>
         m.year_summary_owner_share({
-          name: owner.name,
+          name: personName(owner.name),
           share: formatShare(owner.share),
         }),
       )
@@ -437,7 +438,10 @@ function introTitle(holder: YearSummaryView['holder'], count: number): string {
     case 'whole':
       return m.year_summary_whole_title({ count })
     case 'person':
-      return m.year_summary_person_title({ count, name: holder.name })
+      return m.year_summary_person_title({
+        count,
+        name: personName(holder.name),
+      })
   }
 }
 
@@ -452,7 +456,7 @@ function notIncludedText(
     ? m.year_summary_person_not_included({
         count,
         flats,
-        name: holder.name,
+        name: personName(holder.name),
         year,
       })
     : m.year_summary_not_included({ count, flats, year })
@@ -560,7 +564,7 @@ export function YearSummaryPage(props: Props) {
             <Typography variant="body2" color="text.secondary">
               {view.holder.kind === 'person'
                 ? m.year_summary_person_empty_text({
-                    name: view.holder.name,
+                    name: personName(view.holder.name),
                     year,
                   })
                 : m.year_summary_empty_text()}

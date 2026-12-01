@@ -190,3 +190,14 @@ describe('The rent payment repository', () => {
     expect(count?.n).toBe(0)
   })
 })
+
+describe("A deleted account's name in the rent payment reads", () => {
+  test('who recorded a payment is null once the account is deleted', async () => {
+    await repo.record('annika', flat, payment('2026-11', 39000), now)
+    await env.DB.prepare('UPDATE user SET deleted_at = ? WHERE id = ?')
+      .bind(now.getTime(), 'annika')
+      .run()
+
+    expect((await repo.forProperty(flat))[0]?.recordedBy).toBeNull()
+  })
+})

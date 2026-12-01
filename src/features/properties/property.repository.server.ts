@@ -32,6 +32,7 @@ import {
   user,
   type PropertyRole,
 } from '#/server/db/schema'
+import { personName } from '#/server/db/person-name'
 import { atomically, type Db } from '#/server/platform/db.server'
 import type {
   Property,
@@ -308,7 +309,10 @@ export function propertyRepository(db: Db) {
     async deletionCheck(
       userId: string,
       propertyId: string,
-    ): Promise<{ role: PropertyRole | undefined; otherOwners: string[] }> {
+    ): Promise<{
+      role: PropertyRole | undefined
+      otherOwners: (string | null)[]
+    }> {
       const access = await db
         .select({ role: propertyAccess.role })
         .from(propertyAccess)
@@ -320,7 +324,7 @@ export function propertyRepository(db: Db) {
         )
         .get()
       const others = await db
-        .selectDistinct({ name: user.name })
+        .selectDistinct({ name: personName() })
         .from(ownershipPeriods)
         .innerJoin(user, eq(user.id, ownershipPeriods.userId))
         .where(

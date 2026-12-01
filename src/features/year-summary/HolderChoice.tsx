@@ -1,3 +1,4 @@
+import { personName } from '#/lib/person-name'
 // "Kenen luvut": a button under the year that opens a bottom sheet with the
 // people whose figures can be shown (openspec: year-summary, "Choosing whose
 // figures"; Design canvas, section #122).
@@ -35,7 +36,7 @@ export function HolderChoice(props: Props) {
       ? m.year_summary_holder_own()
       : props.holder.kind === 'whole'
         ? m.year_summary_holder_whole()
-        : props.holder.name
+        : personName(props.holder.name)
   const options = [
     {
       value: OWN,
@@ -44,7 +45,7 @@ export function HolderChoice(props: Props) {
     },
     ...props.people.map((person) => ({
       value: person.userId,
-      label: person.name,
+      label: personName(person.name),
       flats: person.flats,
     })),
     {

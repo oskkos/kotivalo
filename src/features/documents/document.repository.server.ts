@@ -15,6 +15,7 @@ import {
   type DocumentKind,
 } from '#/server/db/schema'
 import { fitsStorageQuota, storageUsage } from '#/server/db/storage-usage'
+import { personName } from '#/server/db/person-name'
 import { type Db } from '#/server/platform/db.server'
 
 export interface DocumentFields {
@@ -48,7 +49,7 @@ export interface DocumentDetails extends DocumentRow {
   /** The tenant of the lease's tenancy. */
   tenantName: string | null
   filename: string
-  uploadedBy: { id: string; name: string }
+  uploadedBy: { id: string; name: string | null }
   createdAt: Date
 }
 
@@ -308,7 +309,7 @@ export function documentRepository(db: Db) {
       const row = await db
         .select({
           document: propertyDocuments,
-          uploaderName: user.name,
+          uploaderName: personName(),
           tenantName: tenancies.tenantName,
         })
         .from(propertyDocuments)

@@ -1,3 +1,4 @@
+import { personName } from '#/lib/person-name'
 // Deleting a flat for good (openspec: properties, "Deleting a flat" and
 // "Confirming the deletion of a flat"). The dialog loads what deleting would
 // remove, then shows one of three states: a plain confirmation for a flat
@@ -126,7 +127,9 @@ export function DeleteFlatDialog(props: {
               deletion.otherOwners.length > 0 ? (
                 <DialogContentText>
                   {m.property_delete_other_owners_names({
-                    names: deletion.otherOwners.join(', '),
+                    names: deletion.otherOwners
+                      .map((name) => personName(name))
+                      .join(', '),
                   })}
                 </DialogContentText>
               ) : null}
