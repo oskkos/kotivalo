@@ -54,4 +54,14 @@ test.describe('The account page', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
     await shot(page, 'account-change-name')
   })
+
+  // Never requests a code or deletes: the demo accounts stay.
+  test('The page for deleting the account', async ({ page }) => {
+    await page.goto('/account/delete')
+    await waitForHydration(page)
+    await expect(
+      page.getByRole('button', { name: 'Lähetä vahvistuskoodi' }),
+    ).toBeVisible()
+    await shot(page, 'account-delete')
+  })
 })
