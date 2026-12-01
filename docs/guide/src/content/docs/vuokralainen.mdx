@@ -2,8 +2,11 @@
 title: Vuokralainen
 description: Uusi vuokralainen, vuokra ja sen muutokset, asukkaat ja maksut vuokran lisäksi.
 sidebar:
-  order: 9
+  order: 10
 requirements:
+  - spec: tenancies
+    name: "A note on the tenant's contact details"
+    hash: '5355ef05467d'
   - spec: tenancies
     name: 'Adding a tenant'
     hash: 'dc3faf386eda'
@@ -76,7 +79,7 @@ Jos asunnolla ei ole nykyistä vuokrasuhdetta, sivu kertoo asunnon olevan vapaa 
 ## Lisää vuokralainen
 
 1. Valitse <Ui key="tenancy_add" /> tai <Ui key="tenancy_add_next" />.
-2. Anna vuokralaisen <Ui key="tenancy_form_name" /> sekä halutessasi <Ui key="tenancy_form_phone" /> ja <Ui key="tenancy_form_email" />.
+2. Anna vuokralaisen <Ui key="tenancy_form_name" /> sekä halutessasi <Ui key="tenancy_form_phone" /> ja <Ui key="tenancy_form_email" />. Ne eivät ole pakollisia: lomake muistuttaa, että ne kannattaa tallentaa vain, jos käytät niitä. Sama muistutus on vuokrasuhteen korjauslomakkeella.
 3. Valitse sopimustyyppi: <Ui key="tenancy_contract_open_ended" /> tai <Ui key="tenancy_contract_fixed_term" />. Määräaikaiselle annetaan myös päättymispäivä.
 4. Anna alkupäivä ja <Ui key="tenancy_contract_made" />. Sopimuspäivä on oletuksena alkupäivä, ja se ratkaisee vuokranantajan irtisanomisajan.
 5. Anna <Ui key="tenancy_form_rent" /> ja <Ui key="tenancy_due_day" />.

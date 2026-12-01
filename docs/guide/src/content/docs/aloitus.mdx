@@ -30,7 +30,7 @@ requirements:
     hash: '55dbd0a97ed4'
   - spec: authentication
     name: 'Asking for a display name'
-    hash: '68f3f0e0f6ab'
+    hash: 'c80375fed88d'
   - spec: account
     name: 'The account page'
     hash: 'c48e1ffb5009'
@@ -63,7 +63,7 @@ requirements:
     hash: '05d3081057a6'
   - spec: support
     name: 'The support address in every email'
-    hash: '10dcb418d268'
+    hash: '01da4af85c8a'
   - spec: authentication
     name: 'Limiting code requests'
     hash: 'a7537053aac3'
@@ -75,7 +75,7 @@ requirements:
     hash: '1db0198b213d'
   - spec: data-export
     name: 'What the data export contains'
-    hash: '8fc86c58f953'
+    hash: 'ddc49b616336'
   - spec: data-export
     name: 'Receipts and documents in the data export'
     hash: '3b8cae64ab48'
@@ -137,7 +137,7 @@ Valitse <Ui key="sign_in_resend" />, jos koodi ei tullut tai se vanheni. Uuden k
 
 Koodeja voi pyytää enintään kolme minuutissa samasta verkosta ja viisi tunnissa samalle osoitteelle, koska jokainen pyyntö lähettää sähköpostin. Jos koodia ei voida lähettää, pysyt sähköpostivaiheessa ja näet syyn: päivän tai kuukauden sähköpostikiintiö on käytetty, lähetys on hetken ruuhkainen tai lähetys epäonnistui muusta syystä.
 
-Jos koodi ei tule, tarkista roskaposti. Koodisivulla on myös tukiosoite, johon voit kirjoittaa. Tukiosoite on suomeksi tuki@kotivalo.app sekä ruotsiksi ja englanniksi support@kotivalo.app. Se näkyy aina sähköpostiosoitteena, jonka voi kopioida, ja jokaisen Kotivalon lähettämän sähköpostin lopussa.
+Jos koodi ei tule, tarkista roskaposti. Koodisivulla on myös tukiosoite, johon voit kirjoittaa. Tukiosoite on suomeksi tuki@kotivalo.app sekä ruotsiksi ja englanniksi support@kotivalo.app. Se näkyy aina sähköpostiosoitteena, jonka voi kopioida, ja jokaisen Kotivalon lähettämän sähköpostin lopussa. Sähköpostin lopussa on myös linkit tietosuojaselosteeseen ja käyttöehtoihin.
 
 ## Kerro nimesi
 
@@ -147,6 +147,8 @@ Kun kirjaudut ensimmäisen kerran, Kotivalo kysyy, millä nimellä sinut näytet
   id="welcome-name"
   alt="Nimen kysyminen ensimmäisen kirjautumisen jälkeen"
 />
+
+Nimikentän alla kerrotaan, että jatkamalla hyväksyt käyttöehdot, ja siinä on linkit käyttöehtoihin ja tietosuojaselosteeseen: nimen tallentaminen hyväksyy käyttöehtojen nykyisen version. Katso [Tietosuoja ja käyttöehdot](/tietosuoja/).
 
 Nimeä kysytään vain kerran. Ennen kuin se on annettu, jokainen sivu ohjaa takaisin nimen kysymiseen.
 
@@ -193,7 +195,7 @@ Osiossa <Ui key="data_export_title" /> valitse <Ui key="data_export_button" />. 
 
 ZIP-tiedostossa on:
 
-- taulukkotiedosto jokaisesta tietolajista: tili, asunnot, omistus, vuokrasuhteet, vuokrat, asukkaat, maksut vuokran lisäksi, vuokranmaksut, vakuuksien palautukset, kirjaukset, vastikkeet, rahoitusvastikkeen käsittely, käyttömaksut ja dokumentit
+- taulukkotiedosto jokaisesta tietolajista (tilin taulukossa on myös hyväksymäsi käyttöehtojen versio ja hyväksymispäivä, tai tyhjä, jos et ole hyväksynyt mitään): tili, asunnot, omistus, vuokrasuhteet, vuokrat, asukkaat, maksut vuokran lisäksi, vuokranmaksut, vakuuksien palautukset, kirjaukset, vastikkeet, rahoitusvastikkeen käsittely, käyttömaksut ja dokumentit
 - kansio kuiteille ja kansio dokumenteille, joissa on asuntokohtaiset kansiot: `kuitit/<katuosoite>/<päivä> <tiedoston nimi>`. Kirjaukset- ja dokumentit-taulukossa on jokaisen rivin tiedoston polku, joten kirjauksen kuitin löytää polun avulla. Jos kaksi tiedostoa saisi saman polun, jälkimmäisen perään tulee (2), (3) ja niin edelleen
 - tekstitiedosto `lue-minut.txt`, joka kertoo latausajan ja mitä taulukot sisältävät
 

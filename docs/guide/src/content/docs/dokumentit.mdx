@@ -2,8 +2,11 @@
 title: Dokumentit
 description: Vuokrasopimukset, tilinpäätökset, vastikeilmoitukset ja muut asunnon paperit.
 sidebar:
-  order: 13
+  order: 14
 requirements:
+  - spec: documents
+    name: 'A note on personal identity codes in documents'
+    hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
     hash: 'ffa3dc1bc479'
@@ -59,6 +62,8 @@ Vain omistaja voi lisätä dokumentteja.
 4. Tarkista <Ui key="documents_name" /> (enintään 100 merkkiä). Se täytetään tiedoston nimestä.
 5. Tarkista <Ui key="documents_date" />. Oletus on tämä päivä.
 6. Valitse <Ui key="documents_save" />.
+
+Lomake muistuttaa, että dokumentit näkyvät kaikille, joilla on pääsy asuntoon, ja että vuokralaista koskeva dokumentti kannattaa tallentaa vain, jos tarvitset sitä. Lajille <Ui key="documents_kind_lease" /> lisäys- ja muokkauslomake varoittaa lisäksi, että vuokrasopimuksessa on yleensä vuokralaisen henkilötunnus. Muistutus ei estä tallentamista.
 
 <Shot id="document-form" alt="Dokumentin lisäyslomake tilinpäätökselle" />
 

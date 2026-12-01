@@ -1,0 +1,72 @@
+---
+title: Tietosuoja ja käyttöehdot
+description: Tietosuojaseloste, käyttöehdot ja niiden hyväksyminen.
+sidebar:
+  order: 3
+requirements:
+  - spec: privacy
+    name: 'The privacy notice'
+    hash: '2d4f71796f90'
+  - spec: privacy
+    name: 'The terms of use'
+    hash: '5df48034a8f2'
+  - spec: privacy
+    name: 'Links to the privacy notice and the terms'
+    hash: 'c01f1b43b0e1'
+  - spec: privacy
+    name: 'Sign-in data is kept only as long as it is needed'
+    hash: '789ab430bcb1'
+  - spec: privacy
+    name: 'Accepting the terms'
+    hash: '81a5a12f9d6b'
+  - spec: privacy
+    name: 'Accepting a new version of the terms'
+    hash: '97c7950e77af'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Kotivalon tietosuojaseloste kertoo, mitä tietoja sinusta käsitellään, miksi ja kuinka kauan. Käyttöehdot kertovat palvelun säännöt ja sen, miten Kotivalo käsittelee tietoja, joita tallennat muista ihmisistä, kuten vuokralaisista. Molemmat voi lukea kirjautumatta, ja ne näkyvät sivun kielellä.
+
+## Mistä ne löytyvät
+
+Linkit <Ui key="legal_privacy_link" /> ja <Ui key="legal_terms_link" /> ovat:
+
+- kirjautumissivulla lomakkeen alla
+- nimen kysymisen sivulla
+- tilisivun osiossa <Ui key="account_support_title" />
+- käyttöehtojen hyväksymisen sivulla
+- jokaisen Kotivalon lähettämän sähköpostin lopussa
+
+Sivu avautuu samaan välilehteen. Sen yläkulman <Ui key="legal_back" /> -painike palaa sivulle, jolta tulit, tai kirjautumissivulle, jos tulit esimerkiksi sähköpostista.
+
+<Shot id="privacy-notice" alt="Tietosuojaseloste" />
+
+## Tietosuojaseloste
+
+Seloste kertoo rekisterinpitäjän ja yhteysosoitteen, kerättävät tiedot ja niiden käsittelyn perusteet, säilytysajat, palveluntarjoajat (Cloudflare ja Resend) sekä oikeutesi: tietojen lataamisen, tilin poistamisen ja oikeuden valittaa tietosuojavaltuutetulle. Selosteen yläreunassa on päivä, jolloin sitä viimeksi päivitettiin.
+
+Kirjautumistiedoista säilytetään vain tarpeellinen: istuntoon ei tallennu IP-osoitetta, ja vanhentuneet istunnot, koodit ja kutsut sekä koodipyyntöjen rajoittamiseen käytetyt tiedot poistetaan kerran vuorokaudessa.
+
+Vuokralaisten tiedoista olet itse rekisterinpitäjä. Vuokralainen pyytää tietojaan sinulta, ja voit korjata ja poistaa ne sovelluksessa.
+
+## Käyttöehdot
+
+Käyttöehtojen yläreunassa on versio ja päivä, josta alkaen se on voimassa. Ehdot kertovat muun muassa, että:
+
+- palvelu on maksuton ja tarjotaan sellaisenaan
+- verolaskelmat ovat apuväline, ja vastaat itse veroilmoituksestasi
+- palvelun lopettamisesta ilmoitetaan sähköpostilla vähintään 30 päivää etukäteen
+- asunnon tiedot ja dokumentit näkyvät kaikille, joiden kanssa asunto on jaettu, myös jäsenille, joiden omistusosuus on 0 %
+- päätät itse, mitä vuokralaisista tallennat ja kuinka kauan; suositus on noin kuusi vuotta vuokrasuhteen päättymisestä
+
+<Shot id="terms-of-use" alt="Käyttöehdot" />
+
+## Käyttöehtojen hyväksyminen
+
+Uutena käyttäjänä hyväksyt käyttöehdot, kun annat nimesi ensimmäisen kirjautumisen jälkeen: nimikentän alla kerrotaan, että jatkamalla hyväksyt käyttöehdot. Katso [Aloitus](/aloitus/).
+
+Kun käyttöehdot muuttuvat, Kotivalo näyttää ensimmäisenä sivun <Ui key="accept_terms_title" />, mihin sivulle tahansa menetkin. Lue ehdot linkistä ja valitse <Ui key="accept_terms_button" />. Sen jälkeen pääset sivulle, jolle olit menossa. Pelkkä tietosuojaselosteen muutos ei vaadi hyväksyntää.
+
+Jos et halua hyväksyä uusia ehtoja, tilisivu on silti käytettävissä: voit ladata tietosi ja poistaa tilisi.
