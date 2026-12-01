@@ -11,7 +11,12 @@ export interface TestBrowser {
   jar: Map<string, string>
 }
 
-export function testBrowser(db: Db, log?: Logger): TestBrowser {
+export function testBrowser(
+  db: Db,
+  log?: Logger,
+  /** Headers every request carries, e.g. the client's IP address. */
+  extraHeaders: Record<string, string> = {},
+): TestBrowser {
   const jar = new Map<string, string>()
   const auth = createAuth({
     db,
@@ -19,11 +24,12 @@ export function testBrowser(db: Db, log?: Logger): TestBrowser {
     baseURL: 'http://localhost:3000',
     ...(log === undefined ? {} : { log }),
     headers: () =>
-      new Headers(
-        jar.size === 0
+      new Headers({
+        ...extraHeaders,
+        ...(jar.size === 0
           ? {}
-          : { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') },
-      ),
+          : { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') }),
+      }),
     onResponseHeaders: (headers) => {
       for (const cookie of headers.getSetCookie()) {
         const [pair = '', ...attributes] = cookie.split(';')

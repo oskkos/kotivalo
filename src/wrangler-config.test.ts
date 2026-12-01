@@ -8,8 +8,13 @@ interface Observability {
 
 interface WranglerConfig {
   observability?: Observability
+  triggers?: { crons?: string[] }
   env: {
-    production: { vars: Record<string, string>; observability?: Observability }
+    production: {
+      vars: Record<string, string>
+      observability?: Observability
+      triggers?: { crons?: string[] }
+    }
   }
 }
 
@@ -45,4 +50,14 @@ describe('Workers Issues', () => {
       expect(observability?.issues?.enabled).toBe(true)
     },
   )
+})
+
+describe('Sign-in data is kept only as long as it is needed', () => {
+  // Triggers aren't inherited by an environment: without its own, the
+  // deployed Worker never runs the cleanup.
+  test('Production runs the daily cleanup', () => {
+    expect(wranglerConfig().env.production.triggers?.crons).toEqual([
+      '0 3 * * *',
+    ])
+  })
 })

@@ -12,6 +12,14 @@ export interface LimitRule {
   max: number
 }
 
+/**
+ * The longest window any limit in the app uses. The daily cleanup deletes a
+ * counter once this long has passed since its window started, because a
+ * counter doesn't store its own window (src/server/db/cleanup.ts). A test
+ * checks every limit rule against it, so a longer limit can't be cut short.
+ */
+export const LONGEST_LIMIT_WINDOW_SECONDS = 24 * 60 * 60
+
 export interface LimitResult {
   allowed: boolean
   /** Requests counted in the current window, this one included. */

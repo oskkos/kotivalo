@@ -2,7 +2,11 @@ import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { rateLimit } from '#/server/db/schema'
 import { createDb } from './db.server'
-import { consumeLimit } from './limits.server'
+import { DELETION_CODE_LIMIT } from '#/features/account/deletion.server'
+import { CODE_REQUEST_LIMITS } from '#/features/authentication/sign-in.server'
+import { INVITATION_LIMITS } from '#/features/sharing/sharing.server'
+import { CLIENT_LOG_LIMITS } from './client-log.server'
+import { consumeLimit, LONGEST_LIMIT_WINDOW_SECONDS } from './limits.server'
 
 const db = createDb(env.DB)
 const rule = { windowSeconds: 60, max: 3 }
@@ -54,5 +58,21 @@ describe('consumeLimit', () => {
       Array.from({ length: 6 }, () => consumeLimit(db, 'ip:1', rule, at(0))),
     )
     expect(results.filter((r) => r.allowed)).toHaveLength(3)
+  })
+})
+
+describe('LONGEST_LIMIT_WINDOW_SECONDS', () => {
+  test('is at least as long as every limit rule in the app', () => {
+    const windows = [
+      ...Object.values(CODE_REQUEST_LIMITS),
+      CLIENT_LOG_LIMITS.perIp,
+      DELETION_CODE_LIMIT,
+      INVITATION_LIMITS.perUserPerDay,
+    ].map((rule) => rule.windowSeconds)
+
+    expect(windows.length).toBeGreaterThan(0)
+    for (const seconds of windows) {
+      expect(seconds).toBeLessThanOrEqual(LONGEST_LIMIT_WINDOW_SECONDS)
+    }
   })
 })
