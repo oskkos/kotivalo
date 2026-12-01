@@ -162,6 +162,24 @@ describe('The recurring amount repository', () => {
     expect(await amounts('maintenance_charge')).toHaveLength(2)
   })
 
+  test('an undo whose previous period changed meanwhile does not apply', async () => {
+    await set('2025-03-01', 20500, null)
+    await set('2026-01-01', 21400, '2025-03-01')
+    expect(
+      await repo.undoLatestAmount({
+        propertyId: flat,
+        actorId: 'annika',
+        kind: 'maintenance_charge',
+        latestStart: '2026-01-01',
+        previousStart: '2025-01-01',
+      }),
+    ).toBe(false)
+    expect(await amounts('maintenance_charge')).toEqual([
+      { validFrom: '2025-03-01', validTo: '2025-12-31', value: 20500 },
+      { validFrom: '2026-01-01', validTo: null, value: 21400 },
+    ])
+  })
+
   test('undoing the only period leaves the amount unset', async () => {
     await set('2025-03-01', 20500, null)
     expect(
