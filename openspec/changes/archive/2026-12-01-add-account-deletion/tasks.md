@@ -95,5 +95,5 @@
 ## 7. Full checks, review and archive
 
 - [x] 7.1 Run `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability` and `pnpm guide:check`; all pass.
-- [ ] 7.2 Run the `pr-review` skill and fix its findings.
-- [ ] 7.3 `openspec archive add-account-deletion` as the PR's last commit (`docs(openspec): archive add-account-deletion`).
+- [x] 7.2 Run the `pr-review` skill and fix its findings.
+- [x] 7.3 `openspec archive add-account-deletion` as the PR's last commit (`docs(openspec): archive add-account-deletion`).
