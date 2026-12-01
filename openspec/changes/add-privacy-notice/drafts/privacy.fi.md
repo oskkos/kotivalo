@@ -26,7 +26,7 @@ Kotivaloa ylläpitää Oskari Kosonen yksityishenkilönä. Tietosuojaa koskevat 
 - Istunto päättyy 30 päivän käyttämättömyyden jälkeen tai kun kirjaudut ulos. Kirjautumiskoodi on voimassa 10 minuuttia. Vanhentuneet istunnot ja koodit poistetaan vuorokauden kuluessa.
 - Rajoittamiseen käytetyt IP-osoitteet poistetaan viimeistään kahden vuorokauden kuluttua.
 - Vanhentuneet jakokutsut poistetaan vuorokauden kuluessa.
-- Lokit säilyvät 3 päivää.
+- Lokit säilyvät 7 päivää.
 - Varmuuskopiot säilyvät 30 päivää. Sovelluksessa poistetut tiedot poistuvat siis kokonaan viimeistään 30 päivän kuluttua.
 - Resend säilyttää lähetetyt sähköpostit 30 päivää.
 

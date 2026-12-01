@@ -29,7 +29,7 @@ Not legal advice: check the texts against the Finnish Data Protection Ombudsman'
   - **Legal basis.**
   - **Retention:**
     - Account data is kept until the user deletes the account.
-    - Logs are kept 3 days.
+    - Logs are kept 7 days.
     - Backups are kept 30 days, so deleted data stays in them for 30 days.
   - **Recipients and transfers:**
     - Cloudflare hosts the app, D1 and R2, with the database and files in the EU jurisdiction.

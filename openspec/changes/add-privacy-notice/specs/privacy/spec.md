@@ -8,7 +8,7 @@ The notice SHALL state:
 - the personal data collected, why, and the legal basis: email address, display name, language and appearance, sessions, logs, the emails sent, and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
-  - logs 3 days
+  - logs 7 days
   - backups 30 days, including data deleted in the app
 - the recipients:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
