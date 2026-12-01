@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as OfflineRouteImport } from './routes/offline'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
@@ -62,6 +63,11 @@ const AuthedRoute = AuthedRouteImport.update({
 const OfflineRoute = OfflineRouteImport.update({
   id: '/offline',
   path: '/offline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -314,6 +320,7 @@ const AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/offline': typeof OfflineRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/account': typeof AuthedAccountRoute
   '/welcome': typeof AuthedWelcomeRoute
@@ -359,6 +366,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/offline': typeof OfflineRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/account': typeof AuthedAccountRoute
   '/welcome': typeof AuthedWelcomeRoute
@@ -407,6 +415,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/offline': typeof OfflineRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/_authed/account': typeof AuthedAccountRoute
   '/_authed/welcome': typeof AuthedWelcomeRoute
@@ -456,6 +465,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/offline'
+    | '/privacy'
     | '/sign-in'
     | '/account'
     | '/welcome'
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/offline'
+    | '/privacy'
     | '/sign-in'
     | '/account'
     | '/welcome'
@@ -548,6 +559,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authed'
     | '/offline'
+    | '/privacy'
     | '/sign-in'
     | '/_authed/account'
     | '/_authed/welcome'
@@ -596,6 +608,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthedRoute: typeof AuthedRouteWithChildren
   OfflineRoute: typeof OfflineRoute
+  PrivacyRoute: typeof PrivacyRoute
   SignInRoute: typeof SignInRoute
   ApiLogRoute: typeof ApiLogRoute
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/offline'
       fullPath: '/offline'
       preLoaderRoute: typeof OfflineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -1039,6 +1059,7 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AuthedRoute: AuthedRouteWithChildren,
   OfflineRoute: OfflineRoute,
+  PrivacyRoute: PrivacyRoute,
   SignInRoute: SignInRoute,
   ApiLogRoute: ApiLogRoute,
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
