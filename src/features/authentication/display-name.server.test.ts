@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
+import { TERMS_VERSION } from '#/features/privacy/version'
 import { setDisplayName } from './display-name.server'
+import { displayNameInput } from './schemas'
 import { userRepository } from './user.repository.server'
 
 const db = createDb(env.DB)
@@ -48,7 +50,45 @@ describe('Display name', () => {
         level: 'info',
         event: 'authentication.name_set',
       }),
+      expect.objectContaining({ event: 'privacy.terms_accepted' }),
     ])
     expect(JSON.stringify(lines)).not.toContain('Annika')
+  })
+})
+
+const termsOf = async (id: string) =>
+  env.DB.prepare(
+    'SELECT terms_version, terms_accepted_at FROM user WHERE id = ?',
+  )
+    .bind(id)
+    .first<{ terms_version: number | null; terms_accepted_at: number | null }>()
+
+describe('Accepting the terms', () => {
+  test('Saving the name accepts the terms', async () => {
+    const { deps, lines } = depsFor('anna')
+    await setDisplayName(deps, 'Annika')
+
+    expect(await termsOf('anna')).toEqual({
+      terms_version: TERMS_VERSION,
+      terms_accepted_at: now.getTime(),
+    })
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: 'privacy.terms_accepted',
+        version: TERMS_VERSION,
+      }),
+    )
+  })
+
+  test('A refused name accepts nothing', async () => {
+    // The schema refuses the name before anything is written.
+    expect(
+      displayNameInput.safeParse({ name: 'anna@example.com' }).success,
+    ).toBe(false)
+
+    expect(await termsOf('anna')).toEqual({
+      terms_version: null,
+      terms_accepted_at: null,
+    })
   })
 })

@@ -7,6 +7,7 @@ import {
   setColorSchemeCookie,
   syncColorSchemeCookie,
 } from '#/features/account/color-scheme-cookie.server'
+import { TERMS_VERSION } from '#/features/privacy/version'
 import { getLocale } from '#/paraglide/runtime.js'
 import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
@@ -67,13 +68,20 @@ export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
     if (!session) {
       return null
     }
-    const { email, name, locale, colorScheme } = session.user
+    const { email, name, locale, colorScheme, termsVersion } = session.user
     const localeReset = getLocale() !== locale
     if (localeReset) {
       setLocaleCookie(locale)
     }
     syncColorSchemeCookie(colorScheme)
-    return { email, name, locale, localeReset, colorScheme }
+    return {
+      email,
+      name,
+      locale,
+      localeReset,
+      colorScheme,
+      termsAccepted: termsVersion === TERMS_VERSION,
+    }
   },
 )
 
