@@ -29,17 +29,17 @@
 
 ## 3. The repository writes
 
-- [ ] 3.1 `property.repository.server.ts`:
+- [x] 3.1 `property.repository.server.ts`:
   - `soleOwnedIds(userId)`: the flats the user has access to as an owner where no other user has an ownership row with a share above 0, archived ones included.
   - `guardedDeleteStatement(userId, propertyId)`, built from the same condition as `deleteGuarded`, which then uses it too.
   - `existing(ids)`.
-- [ ] 3.2 `user.repository.server.ts`: `anonymiseStatements(userId, email, now, codeIdentifiers)`. The statements:
+- [x] 3.2 `user.repository.server.ts`: `anonymiseStatements(userId, email, now, codeIdentifiers)`. The statements:
   - delete the user's access, the invitations they sent and those sent to their address, their codes, sessions and `account` rows
   - update the user row: empty name, `deleted-<userId>@deleted.invalid`, no image, not verified, `deleted_at`
-- [ ] 3.3 Workers tests in the property and user repository tests:
+- [x] 3.3 Workers tests in the property and user repository tests:
   - `soleOwnedIds` with a flat owned alone, a co-owned flat, a flat a former owner owned, a membership and an archived flat
   - the anonymising batch leaves no session, access, invitation or code row, and keeps the user's ownership periods and entries
-- [ ] 3.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the two repository test files.
+- [x] 3.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the two repository test files.
 
 ## 4. The server functions
 

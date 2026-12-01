@@ -14,6 +14,7 @@ import {
   isNull,
   ne,
   notExists,
+  type SQLWrapper,
 } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import {
@@ -89,6 +90,45 @@ export interface DeletionSummary {
 }
 
 export function propertyRepository(db: Db) {
+  /**
+   * The user is an owner of the flat and nobody else has had a share above
+   * 0 % in it, in any period: the rule for deleting a flat for good.
+   */
+  const soleOwnedBy = (userId: string, propertyId: SQLWrapper | string) =>
+    and(
+      exists(
+        db
+          .select({ one: propertyAccess.userId })
+          .from(propertyAccess)
+          .where(
+            and(
+              eq(propertyAccess.propertyId, propertyId),
+              eq(propertyAccess.userId, userId),
+              eq(propertyAccess.role, 'owner'),
+            ),
+          ),
+      ),
+      notExists(
+        db
+          .select({ one: ownershipPeriods.id })
+          .from(ownershipPeriods)
+          .where(
+            and(
+              eq(ownershipPeriods.propertyId, propertyId),
+              ne(ownershipPeriods.userId, userId),
+              gt(ownershipPeriods.share, 0),
+            ),
+          ),
+      ),
+    )
+
+  const guardedDelete = (userId: string, propertyId: string) =>
+    db
+      .delete(properties)
+      .where(
+        and(eq(properties.id, propertyId), soleOwnedBy(userId, propertyId)),
+      )
+
   /** The ids of the flats the user has access to, as a subquery. */
   const accessible = (userId: string) =>
     db
@@ -417,39 +457,42 @@ export function propertyRepository(db: Db) {
      * changed since it was checked). Returns whether the flat was deleted.
      */
     async deleteGuarded(userId: string, propertyId: string): Promise<boolean> {
-      const deleted = await db
-        .delete(properties)
-        .where(
-          and(
-            eq(properties.id, propertyId),
-            exists(
-              db
-                .select({ one: propertyAccess.userId })
-                .from(propertyAccess)
-                .where(
-                  and(
-                    eq(propertyAccess.propertyId, propertyId),
-                    eq(propertyAccess.userId, userId),
-                    eq(propertyAccess.role, 'owner'),
-                  ),
-                ),
-            ),
-            notExists(
-              db
-                .select({ one: ownershipPeriods.id })
-                .from(ownershipPeriods)
-                .where(
-                  and(
-                    eq(ownershipPeriods.propertyId, propertyId),
-                    ne(ownershipPeriods.userId, userId),
-                    gt(ownershipPeriods.share, 0),
-                  ),
-                ),
-            ),
-          ),
-        )
-        .returning({ id: properties.id })
+      const deleted = await guardedDelete(userId, propertyId).returning({
+        id: properties.id,
+      })
       return deleted.length > 0
+    },
+
+    /**
+     * The statement `deleteGuarded` runs, for a batch that deletes several
+     * flats with other writes (deleting an account). Nothing runs until the
+     * batch does.
+     */
+    guardedDeleteStatement: guardedDelete,
+
+    /**
+     * The flats the user has access to as an owner in which nobody else has
+     * had a share above 0 %, archived ones included: the flats deleted with
+     * their account.
+     */
+    async soleOwnedIds(userId: string): Promise<string[]> {
+      const rows = await db
+        .select({ id: properties.id })
+        .from(properties)
+        .where(soleOwnedBy(userId, properties.id))
+      return rows.map((row) => row.id)
+    },
+
+    /** Which of the flats still exist. */
+    async existing(propertyIds: string[]): Promise<string[]> {
+      if (propertyIds.length === 0) {
+        return []
+      }
+      const rows = await db
+        .select({ id: properties.id })
+        .from(properties)
+        .where(inArray(properties.id, propertyIds))
+      return rows.map((row) => row.id)
     },
 
     countForUser(userId: string): Promise<number> {
