@@ -18,6 +18,7 @@ import { getLocale, locales, type Locale } from '#/paraglide/runtime.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { AccountAvatar } from './AccountAvatar'
+import { DATA_SECTION_ID } from './data-section-id'
 import { setAccountColorScheme, setAccountLanguage } from './functions'
 import { NameDialog } from './NameDialog'
 import { Page } from '#/components/Page'
@@ -31,6 +32,8 @@ interface Props {
   /** The bottom navigation bar. */
   bottomNav?: ReactNode
   onSignOut: () => void
+  /** Opens the page that deletes the account. */
+  onDeleteAccount: () => void
   /** Reloads the signed-in user after the name was changed. */
   onNameSaved: () => Promise<void>
   /** Loads the app again in the new language; it is already stored. */
@@ -218,7 +221,12 @@ function AppearanceChoice(props: {
 function DataSection() {
   const headingId = useId()
   return (
-    <Stack component="section" aria-labelledby={headingId} sx={{ gap: 1 }}>
+    <Stack
+      component="section"
+      id={DATA_SECTION_ID}
+      aria-labelledby={headingId}
+      sx={{ gap: 1 }}
+    >
       <Typography id={headingId} variant="h3" component="h2">
         {m.data_export_title()}
       </Typography>
@@ -226,6 +234,24 @@ function DataSection() {
         {m.data_export_help()}
       </Typography>
       <DownloadButton />
+    </Stack>
+  )
+}
+
+// Deleting the account (openspec: account-deletion): a page of its own.
+function DeleteSection({ onOpen }: { onOpen: () => void }) {
+  const headingId = useId()
+  return (
+    <Stack component="section" aria-labelledby={headingId} sx={{ gap: 1 }}>
+      <Typography id={headingId} variant="h3" component="h2">
+        {m.account_delete_title()}
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        {m.account_delete_section_text()}
+      </Typography>
+      <Button variant="outlined" color="error" onClick={onOpen}>
+        {m.account_delete_title()}
+      </Button>
     </Stack>
   )
 }
@@ -340,6 +366,7 @@ export function AccountPage(props: Props) {
           onChanged={props.onColorSchemeChanged}
         />
         <DataSection />
+        <DeleteSection onOpen={props.onDeleteAccount} />
         <SupportCard />
         <Button
           variant="text"

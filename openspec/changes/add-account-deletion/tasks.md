@@ -61,8 +61,8 @@
 
 ## 5. The page and the account page section
 
-- [ ] 5.1 `CodeField.tsx`: an optional `label` prop, with sign-in's label as the default.
-- [ ] 5.2 `features/account/DeleteAccountPage.tsx` and the route `src/routes/_authed/account.delete.tsx` (or the nested form the router needs):
+- [x] 5.1 `CodeField.tsx`: an optional `label` prop, with sign-in's label as the default.
+- [x] 5.2 `features/account/DeleteAccountPage.tsx` and the route `src/routes/_authed/account.delete.tsx` (or the nested form the router needs):
   - the two lists
   - the download hint linking to `/account#omat-tiedot`, or the section's id
   - the backup note
@@ -71,9 +71,9 @@
   - reasons under the field and as alerts
   - `failureReason` on a lost connection
   - on success, navigate to `/sign-in` with `noticeState`
-- [ ] 5.3 `SignInPage`: show `NavigationNotice`.
-- [ ] 5.4 `AccountPage.tsx`: the section _Poista tili_ with a line and a button to `/account/delete`, after _Omat tiedot_. Write all the page's messages in fi, sv and en with the `translate` skill and have the `term-critic` review any term bank change.
-- [ ] 5.5 Component tests: the page with both lists, with neither, the code step and a refused code; the account page's section.
+- [x] 5.3 `SignInPage`: show `NavigationNotice`.
+- [x] 5.4 `AccountPage.tsx`: the section _Poista tili_ with a line and a button to `/account/delete`, after _Omat tiedot_. Write all the page's messages in fi, sv and en with the `translate` skill and have the `term-critic` review any term bank change.
+- [x] 5.5 Component tests: the page with both lists, with neither, the code step and a refused code; the account page's section.
 - [ ] 5.6 `e2e/support/account-deletion.ts`: `deleteAccount(page)`. It opens the page, requests the code, reads it from the test inbox and confirms.
 - [ ] 5.7 `e2e/account-deletion.spec.ts`, with one describe per requirement:
   - "Deleting one's account": the lists, a user without flats, Cancel, the redirect for a visitor who isn't signed in

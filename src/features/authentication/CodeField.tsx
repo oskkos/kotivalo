@@ -14,6 +14,8 @@ interface Props {
   onChange: (code: string) => void
   reason?: FieldReason | undefined
   disabled?: boolean
+  /** Defaults to the sign-in code's label. */
+  label?: string
 }
 
 export function CodeField({
@@ -21,6 +23,7 @@ export function CodeField({
   onChange,
   reason,
   disabled = false,
+  label = m.sign_in_code_label(),
 }: Props) {
   const id = useId()
   const errorId = `${id}-error`
@@ -36,7 +39,7 @@ export function CodeField({
         variant="body2"
         sx={{ fontWeight: 800, color: 'text.secondary' }}
       >
-        {m.sign_in_code_label()}
+        {label}
       </Typography>
       <Box
         sx={{

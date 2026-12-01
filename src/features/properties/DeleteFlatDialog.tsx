@@ -1,4 +1,3 @@
-import { personName } from '#/lib/person-name'
 // Deleting a flat for good (openspec: properties, "Deleting a flat" and
 // "Confirming the deletion of a flat"). The dialog loads what deleting would
 // remove, then shows one of three states: a plain confirmation for a flat
@@ -22,6 +21,7 @@ import { ReasonAlert } from '#/components/ReasonAlert'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
+import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import { addressMatches } from './address-match'
 import { deleteProperty, getPropertyDeletion } from './functions'
