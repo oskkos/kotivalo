@@ -21,6 +21,11 @@ function AcceptTermsRoute() {
   const { redirect: target } = Route.useSearch()
   return (
     <AcceptTermsPage
+      from={
+        target === undefined
+          ? '/accept-terms'
+          : `/accept-terms?redirect=${encodeURIComponent(target)}`
+      }
       onAccepted={() => {
         void router.navigate({ href: safeRedirect(target) })
       }}

@@ -19,10 +19,12 @@ import { acceptTerms } from './functions'
 import { LegalLinks } from './LegalLinks'
 
 interface Props {
+  /** This page with its `?redirect=`, for the back link of the terms. */
+  from: string
   onAccepted: () => void
 }
 
-export function AcceptTermsPage({ onAccepted }: Props) {
+export function AcceptTermsPage({ from, onAccepted }: Props) {
   const [busy, setBusy] = useState(false)
   const [alert, setAlert] = useState<AlertReason>()
 
@@ -50,7 +52,7 @@ export function AcceptTermsPage({ onAccepted }: Props) {
       <Stack component="main" sx={{ gap: 1.75, px: 2.5, pt: 3.5, pb: 3 }}>
         <Typography variant="h1">{m.accept_terms_title()}</Typography>
         <Typography>{m.accept_terms_text()}</Typography>
-        <LegalLinks from="/accept-terms" />
+        <LegalLinks from={from} />
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
         <Button
           size="large"
