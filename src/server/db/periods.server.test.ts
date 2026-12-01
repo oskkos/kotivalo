@@ -344,4 +344,31 @@ describe('The shared period statements', () => {
       { validFrom: '2026-06-01', validTo: null },
     ])
   })
+
+  test('an undo whose previous period no longer ends the day before applies nothing', async () => {
+    await write(usageChargePeriods, { value: 2200, from: '2025-03-01' })
+    await write(usageChargePeriods, {
+      value: 2400,
+      from: '2026-01-01',
+      latestStart: '2025-03-01',
+    })
+    await write(usageChargePeriods, {
+      value: 2600,
+      from: '2027-01-01',
+      latestStart: '2026-01-01',
+    })
+    // Read when 2025-03-01 was the previous period, before 2026-01-01 came
+    // between: it still starts there but no longer ends the day before.
+    expect(
+      await undo(usageChargePeriods, {
+        latestStart: '2027-01-01',
+        previousStart: '2025-03-01',
+      }),
+    ).toBe(false)
+    expect(await rows('usage_charge_amounts')).toEqual([
+      { validFrom: '2025-03-01', validTo: '2025-12-31' },
+      { validFrom: '2026-01-01', validTo: '2026-12-31' },
+      { validFrom: '2027-01-01', validTo: null },
+    ])
+  })
 })
