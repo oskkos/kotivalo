@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
-import { signIn, uniqueEmail } from './support/sign-in'
+import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { setAcceptedTermsVersion } from './support/terms'
 
 test.use({ locale: 'fi-FI' })
@@ -112,6 +112,16 @@ test.describe('Accepting a new version of the terms', () => {
     await expect(
       page.getByRole('heading', { name: 'Hyväksy käyttöehdot' }),
     ).toBeVisible()
+    // Reading the terms first keeps where she was going.
+    await page.getByRole('link', { name: 'Käyttöehdot' }).click()
+    await expect(page).toHaveURL(
+      /\/terms\?from=%2Faccept-terms%3Fredirect%3D%252Fproperties%252Fnew$/,
+    )
+    await page.getByRole('link', { name: 'Takaisin' }).click()
+    await expect(page).toHaveURL(
+      /\/accept-terms\?redirect=%2Fproperties%2Fnew$/,
+    )
+    await waitForHydration(page)
     await page.getByRole('button', { name: 'Hyväksy käyttöehdot' }).click()
     await expect(page).toHaveURL('/properties/new')
     await expect(

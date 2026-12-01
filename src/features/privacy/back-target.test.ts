@@ -8,6 +8,10 @@ describe('backTarget', () => {
     ['/sign-in', '/sign-in'],
     ['/welcome', '/welcome'],
     ['/welcome?redirect=%2Fproperties', '/welcome?redirect=%2Fproperties'],
+    [
+      '/accept-terms?redirect=%2Fproperties%2Fnew',
+      '/accept-terms?redirect=%2Fproperties%2Fnew',
+    ],
     ['https://evil.example', '/'],
     ['//evil.example', '/'],
     ['/welcomex', '/welcomex'],
