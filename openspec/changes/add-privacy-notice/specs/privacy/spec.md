@@ -1,0 +1,149 @@
+## ADDED Requirements
+
+### Requirement: The privacy notice
+Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone SHALL be able to read it without signing in. It SHALL be in the reader's language (Finnish, Swedish or English) and SHALL show the date it was last updated.
+
+The notice SHALL state:
+- the controller, Oskari Kosonen, with the support address in the reader's language as the contact
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, sessions, logs, the emails sent, and the flats' data the user records
+- how long each is kept:
+  - account data until the user deletes the account
+  - logs 3 days
+  - backups 30 days, including data deleted in the app
+- the recipients:
+  - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
+  - Resend, for the app's emails: sign-in and deletion codes, and sharing invitations with the inviter's name and address and the invitee's address, stored in the United States for 30 days
+- the basis of the transfer to the United States: the EU–US Data Privacy Framework, with the standard contractual clauses as a fallback
+- the user's rights:
+  - _Lataa tiedot_ and _Poista tili_ on the account page
+  - other requests by email to the support address
+  - the right to complain to the Data Protection Ombudsman
+- the tenants' data: the landlord is its controller, and a tenant's request goes to the landlord
+
+#### Scenario: Reading the privacy notice without signing in
+- **WHEN** a visitor who is not signed in, with Finnish as the language, opens `/privacy`
+- **THEN** the page shows the heading _Tietosuojaseloste_, `Oskari Kosonen`, `tuki@kotivalo.app`, Cloudflare and Resend, and the visitor stays on `/privacy`
+
+#### Scenario: The privacy notice in Swedish
+- **WHEN** a visitor whose language is `sv` opens `/privacy`
+- **THEN** the notice is in Swedish and gives `support@kotivalo.app` as the contact
+
+### Requirement: The terms of use
+Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
+
+The terms SHALL state:
+- the service is free and provided as is, without warranty
+- the tax figures are an aid, and the user is responsible for their own tax return
+- a shutdown of the service is announced by email at least 30 days ahead, so users can download their data
+- the administrator may close an account that abuses the service
+
+The terms SHALL include processor terms for the personal data a user records about other people, such as tenants:
+- the user is the controller
+- Kotivalo processes the data only to provide the service, through the subprocessors named in the privacy notice
+- a flat's data and documents are visible to everyone with access to the flat, members with a 0 % share included
+- the user decides what to store and for how long, with a suggested retention of about six years after a tenancy ends, for tax audits
+- Kotivalo keeps the data until the user deletes it, the flat or the account
+
+#### Scenario: Reading the terms without signing in
+- **WHEN** a visitor who is not signed in, with Finnish as the language, opens `/terms`
+- **THEN** the page shows the heading _Käyttöehdot_, the version's date and the processor terms, and the visitor stays on `/terms`
+
+#### Scenario: The terms in English
+- **WHEN** a visitor whose language is `en` opens `/terms`
+- **THEN** the terms are in English
+
+### Requirement: Links to the privacy notice and the terms
+The privacy notice and the terms SHALL be linked:
+- on the sign-in page, under the form
+- on the welcome page, in the acceptance line ("Accepting the terms")
+- on the account page, in the help and support section
+- on the acceptance page ("Accepting a new version of the terms")
+
+Each page SHALL open in the same tab, and SHALL have a back link to where the reader came from, or to `/sign-in` when there is none.
+
+#### Scenario: Opening the privacy notice from the sign-in page
+- **WHEN** a visitor on `/sign-in` selects _Tietosuojaseloste_
+- **THEN** `/privacy` opens, and its back link returns to `/sign-in`
+
+#### Scenario: Opening the terms from the account page
+- **WHEN** the signed-in user on `/account` selects _Käyttöehdot_
+- **THEN** `/terms` opens, and its back link returns to `/account`
+
+### Requirement: Sign-in data is kept only as long as it is needed
+A session SHALL NOT store the client's IP address. The limit on code requests per IP address ("Limiting code requests") SHALL keep working.
+
+Once a day, a scheduled job SHALL delete:
+- every limit counter whose window started more than a day before the run. A day is the longest window any limit uses; a counter doesn't store its own window.
+- every session that expired before the run
+- every sign-in or deletion code that expired before the run
+- every sharing invitation that expired before the run
+
+It SHALL NOT delete anything that is still valid. It SHALL log `privacy.expired_data_deleted` with the number of rows of each kind, and a failure as `privacy.cleanup_failed` at `error`.
+
+**No Playwright test:** the job runs on a schedule, not from a page, and the session's IP address isn't visible in the browser.
+
+#### Scenario: A new session has no IP address
+- **WHEN** Annika signs in from the IP address `203.0.113.7`
+- **THEN** her new session's IP address is empty
+
+#### Scenario: Expired data is deleted
+- **WHEN** at `2027-01-15T03:00:00Z` the job runs, and there are:
+  - a code-request counter for an IP address whose window started at `2027-01-14T02:00:00Z`
+  - a session that expired at `2027-01-10T00:00:00Z`
+  - a code that expired at `2027-01-15T02:50:00Z`
+  - an invitation that expired at `2027-01-01T00:00:00Z`
+- **THEN** all four are deleted, and `privacy.expired_data_deleted` is logged with one row of each kind
+
+#### Scenario: Valid data is kept
+- **WHEN** at `2027-01-15T03:00:00Z` the job runs, and there are:
+  - a sharing counter whose window started at `2027-01-14T04:00:00Z`
+  - a session that expires at `2027-02-10T00:00:00Z`
+  - a code that expires at `2027-01-15T03:05:00Z`
+  - an invitation that expires at `2027-01-20T00:00:00Z`
+- **THEN** none of them is deleted
+
+### Requirement: Accepting the terms
+A new user SHALL accept the current terms on the welcome page, together with their display name ("Asking for a display name"). The page SHALL say under the name field that continuing accepts the terms of use, with links to the terms and the privacy notice. Saving the name SHALL store the current terms version and the time of acceptance on the account, in the same write as the name.
+
+**No Playwright test:** the stored version and time aren't visible in the browser; the welcome page's Playwright test covers the line and its links.
+
+#### Scenario: Saving the name accepts the terms
+- **WHEN** the current terms version is 1, and a new user saves the name `Annika` on `/welcome` at `2027-01-15T10:00:00Z`
+- **THEN** the account stores the name `Annika`, the terms version 1 and the acceptance time `2027-01-15T10:00:00Z`, and `privacy.terms_accepted` is logged with the version 1
+
+#### Scenario: A refused name accepts nothing
+- **WHEN** a new user enters `anna@example.com` as their name and saves
+- **THEN** it is refused with the reason `name_invalid`, and no terms version is stored
+
+### Requirement: Accepting a new version of the terms
+A signed-in user with a display name who hasn't accepted the current terms version SHALL be sent to the acceptance page `/accept-terms` from every page for signed-in users. This covers:
+- users who signed up before terms existed
+- users who accepted an earlier version
+
+There are two exceptions, so a user who doesn't accept can still use their data rights:
+- the account page `/account`
+- the page `/account/delete`
+
+The acceptance page SHALL:
+- say that the terms have changed
+- link to the terms and the privacy notice
+- have the button _Hyväksy käyttöehdot_
+- have a link to the account page
+
+Accepting SHALL store the current version and the time, and SHALL take the user to the page they were going to, or to `/`. A user who has accepted the current version and opens `/accept-terms` SHALL be redirected to `/`. A change to the privacy notice alone SHALL NOT ask anyone to accept again.
+
+#### Scenario: An existing user accepts the terms
+- **WHEN** the current terms version is 1, and Annika, who has a name and no accepted version, opens `/properties/new`
+- **THEN** she lands on `/accept-terms`, and after selecting _Hyväksy käyttöehdot_ she lands on `/properties/new`, with the version 1 stored
+
+#### Scenario: A new version asks again
+- **WHEN** Annika accepted version 1, and the current version is 2, and she opens `/`
+- **THEN** she lands on `/accept-terms`
+
+#### Scenario: The account page stays open without accepting
+- **WHEN** Annika hasn't accepted the current version and opens `/account`
+- **THEN** the account page opens, with _Lataa tiedot_ and _Poista tili_
+
+#### Scenario: A user who has accepted is not asked again
+- **WHEN** Annika has accepted the current version and opens `/accept-terms`
+- **THEN** she is redirected to `/`
