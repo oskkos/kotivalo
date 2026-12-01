@@ -63,6 +63,16 @@ export function renderEmail(content: EmailContent): EmailMessage {
   const logoUrl = new URL(EMAIL_LOGO.path, content.appUrl).href
   const address = supportAddress(locale)
   const supportLine = m.email_support({ address }, { locale })
+  const legal = [
+    {
+      label: m.legal_privacy_link({}, { locale }),
+      url: new URL('/privacy', content.appUrl).href,
+    },
+    {
+      label: m.legal_terms_link({}, { locale }),
+      url: new URL('/terms', content.appUrl).href,
+    },
+  ]
 
   const text = [
     `Kotivalo – ${tagline}`,
@@ -71,6 +81,7 @@ export function renderEmail(content: EmailContent): EmailMessage {
       typeof block === 'string' ? block : block.code,
     ),
     ...(action ? [`${action.label}: ${action.url}`] : []),
+    legal.map(({ label, url }) => `${label}: ${url}`).join('\n'),
     supportLine,
   ].join('\n\n')
 
@@ -93,6 +104,13 @@ export function renderEmail(content: EmailContent): EmailMessage {
       ? escapeHtml(supportLine)
       : `${escapeHtml(supportLine.slice(0, at))}<a href="mailto:${escapeHtml(address)}" style="color:${colors.plum}">${escapeHtml(address)}</a>${escapeHtml(supportLine.slice(at + address.length))}`
 
+  const legalHtml = legal
+    .map(
+      ({ label, url }) =>
+        `<a href="${escapeHtml(url)}" style="color:${colors.plum}">${escapeHtml(label)}</a>`,
+    )
+    .join(' · ')
+
   const html = `<!doctype html>
 <html lang="${locale}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(content.subject)}</title></head>
@@ -103,7 +121,8 @@ export function renderEmail(content: EmailContent): EmailMessage {
 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2">${escapeHtml(content.heading)}</h1>
 ${content.paragraphs.map(block).join('\n')}
 ${button}
-<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${colors.controlBorder};font-size:13px;line-height:1.5;color:${colors.plumMuted}">${supportHtml}</p>
+<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${colors.controlBorder};font-size:13px;line-height:1.5;color:${colors.plumMuted}">${legalHtml}</p>
+<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:${colors.plumMuted}">${supportHtml}</p>
 </div>
 </body>
 </html>`

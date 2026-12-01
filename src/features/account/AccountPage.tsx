@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import { useId, useState, type ReactNode } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { SupportLink } from '#/components/SupportLink'
+import { LegalLinks } from '#/features/privacy/LegalLinks'
 import { clientLog } from '#/lib/client-log'
 import { COLOR_SCHEMES, type ColorScheme } from '#/lib/color-scheme'
 import { guideUrl } from '#/lib/guide'
@@ -289,6 +290,7 @@ function SupportCard() {
       <Typography sx={{ overflowWrap: 'anywhere' }}>
         <SupportLink />
       </Typography>
+      <LegalLinks from="/account" />
     </Stack>
   )
 }

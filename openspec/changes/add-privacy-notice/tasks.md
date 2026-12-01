@@ -74,13 +74,13 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 6. The links and the email footer
 
-- [ ] 6.1 `features/privacy/LegalLinks.tsx`: the two links, with `?from=` set to the current path.
+- [x] 6.1 `features/privacy/LegalLinks.tsx`: the two links, with `?from=` set to the current path.
   - Use it under the sign-in page's form.
   - Use it in the account page's help and support section.
-- [ ] 6.2 `renderEmail()`: a second footer line with the privacy notice and terms links. In the HTML they are links; in the plain text, full addresses. The messages are rendered with `{ locale }`.
+- [x] 6.2 `renderEmail()`: a second footer line with the privacy notice and terms links. In the HTML they are links; in the plain text, full addresses. The messages are rendered with `{ locale }`.
   - A unit test in `layout.test.ts` for "The footer links to the privacy notice and the terms", under "The support address in every email".
-- [ ] 6.3 Playwright in `e2e/privacy.spec.ts`, describe "Links to the privacy notice and the terms": "Opening the privacy notice from the sign-in page" and "Opening the terms from the account page".
-- [ ] 6.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/email src/features/privacy src/features/account src/features/authentication src/messages.test.ts scripts/terms`, and `pnpm test:e2e e2e/privacy.spec.ts e2e/sign-in.spec.ts e2e/account.spec.ts`.
+- [x] 6.3 Playwright in `e2e/privacy.spec.ts`, describe "Links to the privacy notice and the terms": "Opening the privacy notice from the sign-in page" and "Opening the terms from the account page".
+- [x] 6.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/email src/features/privacy src/features/account src/features/authentication src/messages.test.ts scripts/terms`, and `pnpm test:e2e e2e/privacy.spec.ts e2e/sign-in.spec.ts e2e/account.spec.ts`.
 
 ## 7. Accepting the terms
 

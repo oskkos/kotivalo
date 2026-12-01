@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
+import { signIn, uniqueEmail } from './support/sign-in'
 
 test.use({ locale: 'fi-FI' })
 
@@ -65,5 +66,32 @@ test.describe('The terms of use', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Terms of use' }),
     ).toBeVisible()
+  })
+})
+
+test.describe('Links to the privacy notice and the terms', () => {
+  test('Opening the privacy notice from the sign-in page', async ({ page }) => {
+    await page.goto('/sign-in')
+    await page.getByRole('link', { name: 'Tietosuojaseloste' }).click()
+
+    await expect(page).toHaveURL(/\/privacy\?from=%2Fsign-in$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Tietosuojaseloste' }),
+    ).toBeVisible()
+    await page.getByRole('link', { name: 'Takaisin' }).click()
+    await expect(page).toHaveURL(/\/sign-in$/)
+  })
+
+  test('Opening the terms from the account page', async ({ page }) => {
+    await signIn(page, uniqueEmail('ehdot'), 'Ehdot')
+    await page.goto('/account')
+    await page.getByRole('link', { name: 'Käyttöehdot' }).click()
+
+    await expect(page).toHaveURL(/\/terms\?from=%2Faccount$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
+    ).toBeVisible()
+    await page.getByRole('link', { name: 'Takaisin' }).click()
+    await expect(page).toHaveURL(/\/account$/)
   })
 })
