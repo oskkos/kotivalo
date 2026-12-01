@@ -136,6 +136,8 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       locale: account.locale,
       colorScheme: account.colorScheme,
       createdAt: account.createdAt.toISOString(),
+      termsVersion: account.termsVersion,
+      termsAcceptedAt: account.termsAcceptedAt?.toISOString() ?? null,
     },
     flats,
     ownership: ownershipRows,

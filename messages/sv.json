@@ -313,6 +313,8 @@
   "data_export_col_share": "Andel (%)",
   "data_export_col_tenant": "Hyresgäst",
   "data_export_col_term_end": "Den bestämda tiden går ut",
+  "data_export_col_terms_accepted": "Användarvillkoren godkända",
+  "data_export_col_terms_version": "Godkända användarvillkor (version)",
   "data_export_col_to": "Slutar",
   "data_export_col_treatment": "Behandling",
   "data_export_col_type": "Typ",
