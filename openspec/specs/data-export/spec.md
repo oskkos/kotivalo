@@ -1,0 +1,106 @@
+# data-export Specification
+
+## Purpose
+TBD - created by archiving change add-data-export. Update Purpose after archive.
+## Requirements
+### Requirement: Downloading one's data
+A signed-in user SHALL be able to download their data from the account page: the section _Omat tiedot_ SHALL say what the download holds and SHALL have the button _Lataa tiedot_. Selecting it SHALL save one ZIP file named `kotivalo-<YYYY-MM-DD>.zip`, dated by the day in Finland. The ZIP SHALL hold one spreadsheet file (CSV) per kind of data, named in the user's language, a folder of receipts, a folder of documents and a text file about the export. While the files are fetched, the button SHALL be disabled and SHALL show how many of them have been fetched. Owners and members SHALL both be able to download. A user without flats SHALL get the account file, the text file and spreadsheets with headings only.
+
+#### Scenario: Downloading the data of a flat with an entry
+- **WHEN** `Annika`, who owns `Kuusikuja 3 B 12` with an expense of 186,00 € for Insurance on 2026-02-01, selects _Lataa tiedot_ on `/account` on 2026-11-30, with Finnish as her language
+- **THEN** the browser saves `kotivalo-2026-11-30.zip`, which holds `tili.csv`, `asunnot.csv`, `omistus.csv`, `vuokrasuhteet.csv`, `vuokrat.csv`, `asukkaat.csv`, `maksut-vuokran-lisaksi.csv`, `vuokranmaksut.csv`, `vakuuksien-palautukset.csv`, `kirjaukset.csv`, `vastikkeet.csv`, `rahoitusvastikkeen-kasittely.csv`, `kayttomaksut.csv`, `dokumentit.csv` and `lue-minut.txt`, and `kirjaukset.csv` has a row for `Kuusikuja 3 B 12` with `2026-02-01`, Vakuutus and `186,00`
+
+#### Scenario: A member downloads a shared flat
+- **WHEN** `Jussi`, a member of `Kuusikuja 3 B 12` with a 0 % share, selects _Lataa tiedot_
+- **THEN** the ZIP's `asunnot.csv` has `Kuusikuja 3 B 12` with the role Jäsen, and its entries are in `kirjaukset.csv`
+
+#### Scenario: A user without flats
+- **WHEN** a user who has no flat and never had one selects _Lataa tiedot_
+- **THEN** the ZIP has `tili.csv` with their name and email address, `lue-minut.txt`, and the other spreadsheets with their heading row only
+
+### Requirement: What the data export contains
+The export SHALL hold every flat the user has access to, archived ones included, with all of its data:
+- the flat's details and the user's role
+- the ownership periods of every owner, each owner by display name
+- the tenancies with their tenant details, rents, occupants and tenant fees
+- the rent payments, the deposit returns and the entries
+- the charges, the financing charge treatment and the usage charges
+- the documents
+
+The flats the user formerly owned, without access now (as in "A former owner's year summary"), SHALL contribute only the flat's address (street address, postcode and city) and the user's own ownership periods. The export SHALL NOT hold flats the user never had access to or a share in, any other user's email address, sessions, sign-in codes, invitations, or logs. It SHALL NOT hold computed figures: rent statuses, the year summary or form 7H values. The account file SHALL hold the user's name, email address, language, appearance and the date the account was created.
+
+#### Scenario: An archived flat is included
+- **WHEN** `Annika` has archived `Koivupolku 7 A 4` and downloads her data
+- **THEN** `asunnot.csv` has `Koivupolku 7 A 4` marked as archived, with its data in the other files
+
+#### Scenario: Another user's flat is not included
+- **WHEN** `Annika` downloads her data, and `Pekka` owns `Rantatie 15 C 21`, which is not shared with her
+- **THEN** no file in the ZIP mentions `Rantatie 15 C 21`
+
+#### Scenario: Co-owners appear by name only
+- **WHEN** `Annika` and `Jussi` own `Kuusikuja 3 B 12` with 50 % each from 2025-03-01, and `Annika` downloads her data
+- **THEN** `omistus.csv` has rows for `Annika` and `Jussi` with `50` and `2025-03-01`, and no file holds Jussi's email address
+
+#### Scenario: A former owner's flat gives only their own periods
+- **WHEN** `Annika` owned `Mäntytie 2 C 31` with 100 % from 2024-01-01 to 2025-06-30, has no access to it now, and downloads her data
+- **THEN** `asunnot.csv` lists `Mäntytie 2 C 31` as formerly owned with its address only, without its room count, floor area or housing company details, `omistus.csv` has only her period, and no entry, tenancy or document of the flat is in the ZIP
+
+#### Scenario: All years of entries
+- **WHEN** `Annika` has entries on 2024-12-31 and 2026-01-01 for `Kuusikuja 3 B 12` and downloads her data
+- **THEN** `kirjaukset.csv` has both entries
+
+### Requirement: Receipts and documents in the data export
+Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.
+
+#### Scenario: A receipt is in the ZIP
+- **WHEN** `Annika`'s expense of 186,00 € on 2026-02-01 for `Kuusikuja 3 B 12` has the receipt `vakuutus.pdf` and she downloads her data
+- **THEN** the ZIP has `kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf` with the same bytes as the uploaded file, and that path is in the entry's row in `kirjaukset.csv`
+
+#### Scenario: A document is in the ZIP
+- **WHEN** `Kuusikuja 3 B 12` has the financial statement `Tilinpäätös 2025` dated 2026-04-28 from `tilinpaatos.pdf`, and `Annika` downloads her data
+- **THEN** the ZIP has `dokumentit/Kuusikuja 3 B 12/2026-04-28 tilinpaatos.pdf`, and `dokumentit.csv` has its row with that path
+
+#### Scenario: Two receipts with the same name on the same day
+- **WHEN** two entries on 2026-02-01 for `Kuusikuja 3 B 12` both have a receipt named `kuitti.jpg`
+- **THEN** the ZIP has `kuitit/Kuusikuja 3 B 12/2026-02-01 kuitti.jpg` and `kuitit/Kuusikuja 3 B 12/2026-02-01 kuitti (2).jpg`
+
+#### Scenario: A file the server no longer has
+- **WHEN** a receipt's file answers 404 during the export
+- **THEN** the ZIP is saved without it, `lue-minut.txt` lists its path under the files that could not be included, and the notice says that 1 file is missing
+
+### Requirement: The data export's spreadsheet format
+The spreadsheets SHALL be in the user's language: the file names, the heading row and the texts of codes (categories, kinds, contract types, roles) as the app shows them. In Finnish and Swedish the columns SHALL be separated by `;` and amounts SHALL use a decimal comma; in English by `,` with a decimal point. Amounts SHALL be euros with two decimals and no thousands separator, dates SHALL be `YYYY-MM-DD`, and shares SHALL be percents. A field holding the separator, a double quote or a line break SHALL be quoted, with its quotes doubled. A text field starting with `=`, `+`, `-` or `@` SHALL get a leading `'`, so a spreadsheet program doesn't run it as a formula. The files SHALL be UTF-8 with a byte order mark, with CRLF line ends.
+
+**No Playwright test:** the format is built by a pure function and checked byte by byte in Vitest; the browser tests of "Downloading one's data" read the Finnish files.
+
+#### Scenario: A Finnish amount and date
+- **WHEN** the entries file is written in Finnish for an expense of 123456 cents on 2026-03-05
+- **THEN** its row has `2026-03-05` and `1234,56`, separated by `;`
+
+#### Scenario: An English amount
+- **WHEN** the same entry is written in English
+- **THEN** its row has `2026-03-05` and `1234.56`, separated by `,`, and the category is Insurance
+
+#### Scenario: A note with the separator and quotes
+- **WHEN** an entry's note is `Lasku 12; "kiireellinen"` and the file is written in Finnish
+- **THEN** the field is written as `"Lasku 12; ""kiireellinen"""`
+
+#### Scenario: A note that looks like a formula
+- **WHEN** an entry's note is `=HYPERLINK("x")`
+- **THEN** the field starts with `'=HYPERLINK`
+
+#### Scenario: The byte order mark
+- **WHEN** any spreadsheet of the export is written
+- **THEN** it starts with the bytes `EF BB BF` and its lines end with CRLF
+
+### Requirement: A failed data export
+If the connection is lost while the data or the files are being fetched, the export SHALL stop, save nothing, show an error that the connection was lost with the advice to try again, and enable _Lataa tiedot_ again. An unexpected failure, including a file request that the server answers with another error, SHALL stop the export, save nothing and show the general error.
+
+#### Scenario: The connection is lost during the files
+- **WHEN** `Annika` selects _Lataa tiedot_ and the request for a receipt fails because the connection is lost
+- **THEN** no file is saved, the page shows that the connection was lost, and _Lataa tiedot_ can be selected again
+
+#### Scenario: The server fails to give a file
+- **WHEN** `Annika` selects _Lataa tiedot_ and the request for a receipt answers 500
+- **THEN** no file is saved, the page shows the general error, and _Lataa tiedot_ can be selected again
+
