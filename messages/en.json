@@ -313,6 +313,8 @@
   "data_export_col_share": "Share (%)",
   "data_export_col_tenant": "Tenant",
   "data_export_col_term_end": "Fixed term ends",
+  "data_export_col_terms_accepted": "Terms of use accepted",
+  "data_export_col_terms_version": "Accepted terms of use (version)",
   "data_export_col_to": "To",
   "data_export_col_treatment": "Treatment",
   "data_export_col_type": "Type",

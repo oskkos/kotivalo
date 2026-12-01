@@ -21,6 +21,8 @@ export interface AccountDetails {
   locale: string
   colorScheme: string
   createdAt: Date
+  termsVersion: number | null
+  termsAcceptedAt: Date | null
 }
 
 export function userRepository(db: Db) {
@@ -33,6 +35,8 @@ export function userRepository(db: Db) {
           locale: user.locale,
           colorScheme: user.colorScheme,
           createdAt: user.createdAt,
+          termsVersion: user.termsVersion,
+          termsAcceptedAt: user.termsAcceptedAt,
         })
         .from(user)
         .where(eq(user.id, userId))

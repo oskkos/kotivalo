@@ -15,6 +15,7 @@ import { transactionRepository } from '#/features/transactions/transaction.repos
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
+import { exportFiles } from './export-files'
 import { loadExportData, type ExportDeps } from './export.server'
 
 const db = createDb(env.DB)
@@ -198,6 +199,28 @@ beforeEach(async () => {
 })
 
 describe('What the data export contains', () => {
+  test('The accepted terms are in the account file', async () => {
+    await userRepository(db).acceptTerms(
+      'annika',
+      1,
+      new Date('2027-01-15T10:00:00Z'),
+    )
+
+    const data = await loadExportData(deps())
+    const account = exportFiles(data, 'fi')[0]
+
+    expect(data.account).toMatchObject({
+      termsVersion: 1,
+      termsAcceptedAt: '2027-01-15T10:00:00.000Z',
+    })
+    expect(account.name).toBe('tili.csv')
+    const [heading = '', row = ''] = account.text.split('\r\n')
+    expect(heading).toContain(
+      'Hyväksytyt käyttöehdot (versio);Käyttöehdot hyväksytty',
+    )
+    expect(row.endsWith(';1;2027-01-15')).toBe(true)
+  })
+
   test('An archived flat is included', async () => {
     const data = await loadExportData(deps())
     const flat = data.flats.find((f) => f.id === koivupolku)
@@ -424,6 +447,8 @@ describe('What the data export contains', () => {
       locale: 'fi',
       colorScheme: 'system',
       createdAt: '2026-11-19T00:00:00.000Z',
+      termsVersion: null,
+      termsAcceptedAt: null,
     })
     expect(data.exportedAt).toBe(now.toISOString())
   })

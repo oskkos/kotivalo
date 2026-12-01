@@ -111,12 +111,12 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 9. The data export
 
-- [ ] 9.1 `export.server.ts`: the user's `terms_version` and `terms_accepted_at`.
+- [x] 9.1 `export.server.ts`: the user's `terms_version` and `terms_accepted_at`.
   - `export-files.ts`: two columns in the account file, with their headings in fi, sv and en, empty when null.
-- [ ] 9.2 Tests:
+- [x] 9.2 Tests:
   - Vitest for "The accepted terms are in the account file", under "What the data export contains"
   - the existing export tests updated for the new columns
-- [ ] 9.3 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/data-export`.
+- [x] 9.3 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/data-export`.
 
 ## 10. The internal documents
 

@@ -313,6 +313,8 @@
   "data_export_col_share": "Osuus (%)",
   "data_export_col_tenant": "Vuokralainen",
   "data_export_col_term_end": "Määräajan loppu",
+  "data_export_col_terms_accepted": "Käyttöehdot hyväksytty",
+  "data_export_col_terms_version": "Hyväksytyt käyttöehdot (versio)",
   "data_export_col_to": "Päättyy",
   "data_export_col_treatment": "Käsittely",
   "data_export_col_type": "Tyyppi",

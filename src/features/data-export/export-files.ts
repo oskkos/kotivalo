@@ -304,6 +304,8 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         () => m.data_export_col_language({}, opts(locale)),
         () => m.data_export_col_appearance({}, opts(locale)),
         () => m.data_export_col_created({}, opts(locale)),
+        () => m.data_export_col_terms_version({}, opts(locale)),
+        () => m.data_export_col_terms_accepted({}, opts(locale)),
       ),
       [
         [
@@ -315,6 +317,12 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
             (() => data.account.colorScheme)
           )(locale),
           day(data.account.createdAt),
+          data.account.termsVersion === null
+            ? ''
+            : String(data.account.termsVersion),
+          data.account.termsAcceptedAt === null
+            ? ''
+            : day(data.account.termsAcceptedAt),
         ],
       ],
       locale,

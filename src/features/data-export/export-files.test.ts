@@ -16,6 +16,8 @@ const empty: ExportData = {
     locale: 'fi',
     colorScheme: 'system',
     createdAt: '2025-01-15T10:00:00.000Z',
+    termsVersion: null,
+    termsAcceptedAt: null,
   },
   flats: [],
   ownership: [],

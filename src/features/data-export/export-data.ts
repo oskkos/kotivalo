@@ -28,6 +28,10 @@ export interface ExportAccount {
   colorScheme: string
   /** An instant, ISO 8601. */
   createdAt: string
+  /** The version of the terms of use the user accepted; null if none. */
+  termsVersion: number | null
+  /** When they were accepted, an instant (ISO 8601); null if never. */
+  termsAcceptedAt: string | null
 }
 
 export interface ExportFlat {
