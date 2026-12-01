@@ -42,10 +42,13 @@ import {
 import type { Period } from '#/features/recurring-amounts/periods'
 import { atomically, type Db } from '#/server/platform/db.server'
 import {
-  occupantsPeriods,
-  periodUndoStatements,
-  tenantFeePeriods,
-  periodWriteStatements,
+  applyPeriodChange,
+  occupantsSequence,
+  periodUndo,
+  periodWrite,
+  tenancyRentSequence,
+  tenantFeeSequence,
+  type PeriodChange,
 } from '#/server/db/periods'
 
 /** What an owner enters for a tenancy. */
@@ -408,111 +411,41 @@ export function tenancyRepository(db: Db) {
             ),
         )
         .returning({ id: tenantFees.id }),
-      ...periodWriteStatements(db, tenantFeePeriods, {
-        parentId: feeId,
-        value: fee.amount,
-        from: fee.from,
-        latestStart: null,
-        owned: ownsFee(actorId, propertyId, tenancyId, feeId),
-      }),
+      ...periodWrite(
+        db,
+        tenantFeeSequence(
+          feeId,
+          ownsFee(actorId, propertyId, tenancyId, feeId),
+        ),
+        { value: fee.amount, from: fee.from, latestStart: null },
+      ).statements,
     ]
   }
 
   const rentsOf = (tenancyId: string) => eq(tenancyRents.tenancyId, tenancyId)
 
   /**
-   * The statements that set a tenancy's rent from `from`: on a period's
-   * start (`corrects`) they correct it, otherwise they close the latest period
-   * the day before and add a new one; before the first period's start they
-   * add a period up to it. `onlyIf` joins every statement's condition. The
-   * last statement returns a row when it applied.
+   * Sets a tenancy's rent from `from`: on a period's start (`corrects`) it
+   * corrects it, otherwise it closes the latest period the day before and
+   * adds a new one; before the first period's start it adds a period up to
+   * it. `onlyIf` joins every statement's condition.
    */
-  function rentStatements(
-    write: RentWrite,
-    onlyIf?: SQL,
-  ): [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]] {
-    const { actorId, propertyId, tenancyId, amount, from, latestStart } = write
-    const scope = rentsOf(tenancyId)
+  function rentChange(write: RentWrite, onlyIf?: SQL): PeriodChange {
+    const { actorId, propertyId, tenancyId } = write
     const owned = ownsTenancy(actorId, propertyId, tenancyId)
     if (write.firstStart !== undefined) {
-      return [fillStatement(write, write.firstStart, owned, onlyIf)]
+      return {
+        statements: [fillStatement(write, write.firstStart, owned, onlyIf)],
+        applied: ([filled]) => (filled as unknown[]).length > 0,
+      }
     }
-    if (write.corrects === true) {
-      return [
-        db
-          .update(tenancyRents)
-          .set({ amount })
-          .where(and(scope, eq(tenancyRents.validFrom, from), owned, onlyIf))
-          .returning({ id: tenancyRents.id }),
-      ]
-    }
-    const id = crypto.randomUUID()
-    // The latest period is closed by this write (or there was none), and
-    // nothing starts on or after `from`.
-    const ready = and(
-      eq(tenancies.id, tenancyId),
-      owned,
+    return periodWrite(db, tenancyRentSequence(tenancyId, owned), {
+      value: write.amount,
+      from: write.from,
+      latestStart: write.latestStart,
+      corrects: write.corrects,
       onlyIf,
-      notExists(
-        db
-          .select({ one: sql`1` })
-          .from(tenancyRents)
-          .where(and(scope, gte(tenancyRents.validFrom, from))),
-      ),
-      latestStart === null
-        ? notExists(
-            db
-              .select({ one: sql`1` })
-              .from(tenancyRents)
-              .where(scope),
-          )
-        : exists(
-            db
-              .select({ one: sql`1` })
-              .from(tenancyRents)
-              .where(
-                and(
-                  scope,
-                  eq(tenancyRents.validFrom, latestStart),
-                  eq(tenancyRents.validTo, dayBefore(from)),
-                ),
-              ),
-          ),
-    )
-    const insert = db
-      .insert(tenancyRents)
-      .select(
-        db
-          .select({
-            id: sql<string>`${id}`.as('id'),
-            tenancyId: tenancies.id,
-            amount: sql<number>`${amount}`.as('amount'),
-            validFrom: sql<string>`${from}`.as('valid_from'),
-            validTo: sql<null>`null`.as('valid_to'),
-          })
-          .from(tenancies)
-          .where(ready),
-      )
-      .returning({ id: tenancyRents.id })
-    if (latestStart === null) {
-      return [insert]
-    }
-    return [
-      db
-        .update(tenancyRents)
-        .set({ validTo: dayBefore(from) })
-        .where(
-          and(
-            scope,
-            eq(tenancyRents.validFrom, latestStart),
-            lt(tenancyRents.validFrom, from),
-            isNull(tenancyRents.validTo),
-            owned,
-            onlyIf,
-          ),
-        ),
-      insert,
-    ]
+    })
   }
 
   /**
@@ -689,9 +622,8 @@ export function tenancyRepository(db: Db) {
      * isn't an owner, the tenancy isn't the flat's, or the latest period
      * changed since it was read.
      */
-    async setRent(write: RentWrite): Promise<boolean> {
-      const results = await atomically(db, rentStatements(write))
-      return (results.at(-1) as unknown[]).length > 0
+    setRent(write: RentWrite): Promise<boolean> {
+      return applyPeriodChange(db, rentChange(write))
     },
 
     /**
@@ -709,20 +641,24 @@ export function tenancyRepository(db: Db) {
      * Gives a tenant fee a new amount from `write.from`: a new period, or a
      * correction of the latest. False when nothing applied.
      */
-    async setFeeAmount(write: FeeAmountWrite): Promise<boolean> {
+    setFeeAmount(write: FeeAmountWrite): Promise<boolean> {
       const { actorId, propertyId, tenancyId, feeId } = write
-      const results = await atomically(
+      return applyPeriodChange(
         db,
-        periodWriteStatements(db, tenantFeePeriods, {
-          parentId: feeId,
-          value: write.amount,
-          from: write.from,
-          latestStart: write.latestStart,
-          corrects: write.corrects ?? false,
-          owned: ownsFee(actorId, propertyId, tenancyId, feeId),
-        }),
+        periodWrite(
+          db,
+          tenantFeeSequence(
+            feeId,
+            ownsFee(actorId, propertyId, tenancyId, feeId),
+          ),
+          {
+            value: write.amount,
+            from: write.from,
+            latestStart: write.latestStart,
+            corrects: write.corrects,
+          },
+        ),
       )
-      return (results.at(-1) as unknown[]).length > 0
     },
 
     /**
@@ -734,16 +670,13 @@ export function tenancyRepository(db: Db) {
       const { actorId, propertyId, tenancyId, feeId, latestStart } = undo
       const owned = ownsFee(actorId, propertyId, tenancyId, feeId)
       if (undo.previousStart !== null) {
-        const results = await atomically(
+        return applyPeriodChange(
           db,
-          periodUndoStatements(db, tenantFeePeriods, {
-            parentId: feeId,
+          periodUndo(db, tenantFeeSequence(feeId, owned), {
             latestStart,
             previousStart: undo.previousStart,
-            owned,
           }),
         )
-        return (results[0] as unknown[]).length > 0
       }
       const [removed] = await atomically(db, [
         db
@@ -789,37 +722,36 @@ export function tenancyRepository(db: Db) {
      * an owner, the tenancy isn't the flat's, or the latest period changed
      * since it was read.
      */
-    async setOccupants(write: OccupantsWrite): Promise<boolean> {
-      const { actorId, propertyId, tenancyId, persons, from } = write
-      const results = await atomically(
+    setOccupants(write: OccupantsWrite): Promise<boolean> {
+      const { actorId, propertyId, tenancyId } = write
+      return applyPeriodChange(
         db,
-        periodWriteStatements(db, occupantsPeriods, {
-          parentId: tenancyId,
-          value: persons,
-          from,
-          latestStart: write.latestStart,
-          corrects: write.corrects ?? false,
-          owned: ownsTenancy(actorId, propertyId, tenancyId),
-        }),
+        periodWrite(
+          db,
+          occupantsSequence(
+            tenancyId,
+            ownsTenancy(actorId, propertyId, tenancyId),
+          ),
+          {
+            value: write.persons,
+            from: write.from,
+            latestStart: write.latestStart,
+            corrects: write.corrects,
+          },
+        ),
       )
-      return (results.at(-1) as unknown[]).length > 0
     },
 
     /**
      * Undoes the tenancy's latest occupants change: deletes the latest
      * period and reopens the previous one. False when nothing applied.
      */
-    async undoOccupants(undo: RentUndo): Promise<boolean> {
-      const results = await atomically(
+    undoOccupants(undo: RentUndo): Promise<boolean> {
+      const owned = ownsTenancy(undo.actorId, undo.propertyId, undo.tenancyId)
+      return applyPeriodChange(
         db,
-        periodUndoStatements(db, occupantsPeriods, {
-          parentId: undo.tenancyId,
-          latestStart: undo.latestStart,
-          previousStart: undo.previousStart,
-          owned: ownsTenancy(undo.actorId, undo.propertyId, undo.tenancyId),
-        }),
+        periodUndo(db, occupantsSequence(undo.tenancyId, owned), undo),
       )
-      return (results[0] as unknown[]).length > 0
     },
 
     /**
@@ -827,49 +759,12 @@ export function tenancyRepository(db: Db) {
      * reopens the previous one. The first period is never deleted, because
      * the previous one must be there. False when nothing applied.
      */
-    async undoLatestRent(undo: RentUndo): Promise<boolean> {
-      const { actorId, propertyId, tenancyId, latestStart, previousStart } =
-        undo
-      const scope = rentsOf(tenancyId)
-      const previous = and(
-        scope,
-        eq(tenancyRents.validFrom, previousStart),
-        eq(tenancyRents.validTo, dayBefore(latestStart)),
+    undoLatestRent(undo: RentUndo): Promise<boolean> {
+      const owned = ownsTenancy(undo.actorId, undo.propertyId, undo.tenancyId)
+      return applyPeriodChange(
+        db,
+        periodUndo(db, tenancyRentSequence(undo.tenancyId, owned), undo),
       )
-      const [removed] = await atomically(db, [
-        db
-          .delete(tenancyRents)
-          .where(
-            and(
-              scope,
-              eq(tenancyRents.validFrom, latestStart),
-              isNull(tenancyRents.validTo),
-              ownsTenancy(actorId, propertyId, tenancyId),
-              exists(
-                db
-                  .select({ one: sql`1` })
-                  .from(tenancyRents)
-                  .where(previous),
-              ),
-            ),
-          )
-          .returning({ id: tenancyRents.id }),
-        db
-          .update(tenancyRents)
-          .set({ validTo: null })
-          .where(
-            and(
-              previous,
-              notExists(
-                db
-                  .select({ one: sql`1` })
-                  .from(tenancyRents)
-                  .where(and(scope, eq(tenancyRents.validFrom, latestStart))),
-              ),
-            ),
-          ),
-      ])
-      return removed.length > 0
     },
 
     /** The months (`YYYY-MM`) the tenancy has rent payments for. */
@@ -940,21 +835,19 @@ export function tenancyRepository(db: Db) {
       )
       const [inserted] = await atomically(db, [
         statement,
-        ...rentStatements({
+        ...rentChange({
           actorId,
           propertyId,
           tenancyId: id,
           amount: rent,
           from: fields.validFrom,
           latestStart: null,
-        }),
-        ...periodWriteStatements(db, occupantsPeriods, {
-          parentId: id,
-          value: occupants,
-          from: fields.validFrom,
-          latestStart: null,
-          owned: ownsTenancy(actorId, propertyId, id),
-        }),
+        }).statements,
+        ...periodWrite(
+          db,
+          occupantsSequence(id, ownsTenancy(actorId, propertyId, id)),
+          { value: occupants, from: fields.validFrom, latestStart: null },
+        ).statements,
         ...fees.flatMap((fee) =>
           feeStatements(
             {

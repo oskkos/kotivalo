@@ -7,9 +7,10 @@ import { and, asc, eq, exists, inArray, ne, notExists, sql } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { IsoDate } from '#/lib/dates'
 import {
-  periodUndoStatements,
-  periodWriteStatements,
-  usageChargePeriods,
+  applyPeriodChange,
+  periodUndo,
+  periodWrite,
+  usageChargeSequence,
 } from '#/server/db/periods'
 import {
   properties,
@@ -188,32 +189,37 @@ export function usageChargeRepository(db: Db) {
               ),
           )
           .returning({ id: usageCharges.id }),
-        ...periodWriteStatements(db, usageChargePeriods, {
-          parentId: chargeId,
-          value: charge.amount,
-          from: charge.from,
-          latestStart: null,
-          owned: ownsCharge(actorId, propertyId, chargeId),
-        }),
+        ...periodWrite(
+          db,
+          usageChargeSequence(
+            chargeId,
+            ownsCharge(actorId, propertyId, chargeId),
+          ),
+          { value: charge.amount, from: charge.from, latestStart: null },
+        ).statements,
       ]
       const results = await atomically(db, statements)
       return (results[0] as unknown[]).length > 0 ? chargeId : null
     },
 
     /** A new amount from `write.from`, or a correction of the latest. */
-    async setAmount(write: UsageChargeWrite): Promise<boolean> {
-      const results = await atomically(
+    setAmount(write: UsageChargeWrite): Promise<boolean> {
+      return applyPeriodChange(
         db,
-        periodWriteStatements(db, usageChargePeriods, {
-          parentId: write.chargeId,
-          value: write.amount,
-          from: write.from,
-          latestStart: write.latestStart,
-          corrects: write.corrects ?? false,
-          owned: ownsCharge(write.actorId, write.propertyId, write.chargeId),
-        }),
+        periodWrite(
+          db,
+          usageChargeSequence(
+            write.chargeId,
+            ownsCharge(write.actorId, write.propertyId, write.chargeId),
+          ),
+          {
+            value: write.amount,
+            from: write.from,
+            latestStart: write.latestStart,
+            corrects: write.corrects,
+          },
+        ),
       )
-      return (results.at(-1) as unknown[]).length > 0
     },
 
     /**
@@ -223,16 +229,17 @@ export function usageChargeRepository(db: Db) {
     async undoLatest(undo: UsageChargeUndo): Promise<boolean> {
       const { actorId, propertyId, chargeId, latestStart } = undo
       if (undo.previousStart !== null) {
-        const results = await atomically(
+        return applyPeriodChange(
           db,
-          periodUndoStatements(db, usageChargePeriods, {
-            parentId: chargeId,
-            latestStart,
-            previousStart: undo.previousStart,
-            owned: ownsCharge(actorId, propertyId, chargeId),
-          }),
+          periodUndo(
+            db,
+            usageChargeSequence(
+              chargeId,
+              ownsCharge(actorId, propertyId, chargeId),
+            ),
+            { latestStart, previousStart: undo.previousStart },
+          ),
         )
-        return (results[0] as unknown[]).length > 0
       }
       const results = await atomically(db, [
         db
