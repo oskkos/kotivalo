@@ -67,10 +67,10 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 5. The terms page
 
-- [ ] 5.1 `features/privacy/content/terms.fi.ts` from `drafts/terms.fi.md`, as it stands, and `terms.sv.ts` and `terms.en.ts` translated. The version's date comes from `TERMS_DATE`.
-- [ ] 5.2 `src/routes/terms.tsx`, a public route.
-- [ ] 5.3 Playwright in `e2e/privacy.spec.ts`, describe "The terms of use": the two scenarios.
-- [ ] 5.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/privacy` and `pnpm test:e2e e2e/privacy.spec.ts`.
+- [x] 5.1 `features/privacy/content/terms.fi.ts` from `drafts/terms.fi.md`, as it stands, and `terms.sv.ts` and `terms.en.ts` translated. The version's date comes from `TERMS_DATE`.
+- [x] 5.2 `src/routes/terms.tsx`, a public route.
+- [x] 5.3 Playwright in `e2e/privacy.spec.ts`, describe "The terms of use": the two scenarios.
+- [x] 5.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/privacy` and `pnpm test:e2e e2e/privacy.spec.ts`.
 
 ## 6. The links and the email footer
 
