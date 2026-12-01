@@ -23,6 +23,7 @@ function setup() {
   const user = userEvent.setup()
   const props = {
     onSignOut: vi.fn(),
+    onDeleteAccount: vi.fn(),
     onNameSaved: vi.fn(() => Promise.resolve()),
     onLanguageChanged: vi.fn(),
     onColorSchemeChanged: vi.fn(),
@@ -69,6 +70,25 @@ describe('Account page', () => {
     expect(
       screen.getByRole('button', { name: 'Download your data' }),
     ).toBeEnabled()
+  })
+
+  test('has the section for deleting the account', async () => {
+    const { user, onDeleteAccount } = setup()
+
+    expect(
+      screen.getByRole('heading', { name: 'Delete account' }),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Delete account' }))
+    expect(onDeleteAccount).toHaveBeenCalledOnce()
+  })
+
+  test("the section for one's data can be linked to", () => {
+    setup()
+
+    expect(screen.getByRole('region', { name: 'Your data' })).toHaveAttribute(
+      'id',
+      'omat-tiedot',
+    )
   })
 
   test('marks the current language and names each in itself', () => {

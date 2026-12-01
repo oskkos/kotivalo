@@ -21,6 +21,9 @@ function AccountRoute() {
       locale={user.locale}
       colorScheme={user.colorScheme}
       bottomNav={<BottomNav current="account" />}
+      onDeleteAccount={() => {
+        void router.navigate({ to: '/account/delete' })
+      }}
       onSignOut={() => {
         void signOut().then(() => {
           window.location.assign('/sign-in')

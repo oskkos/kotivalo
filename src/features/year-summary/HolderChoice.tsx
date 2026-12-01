@@ -1,4 +1,3 @@
-import { personName } from '#/lib/person-name'
 // "Kenen luvut": a button under the year that opens a bottom sheet with the
 // people whose figures can be shown (openspec: year-summary, "Choosing whose
 // figures"; Design canvas, section #122).
@@ -12,6 +11,7 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
