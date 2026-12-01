@@ -74,16 +74,16 @@
 - [x] 5.3 `SignInPage`: show `NavigationNotice`.
 - [x] 5.4 `AccountPage.tsx`: the section _Poista tili_ with a line and a button to `/account/delete`, after _Omat tiedot_. Write all the page's messages in fi, sv and en with the `translate` skill and have the `term-critic` review any term bank change.
 - [x] 5.5 Component tests: the page with both lists, with neither, the code step and a refused code; the account page's section.
-- [ ] 5.6 `e2e/support/account-deletion.ts`: `deleteAccount(page)`. It opens the page, requests the code, reads it from the test inbox and confirms.
-- [ ] 5.7 `e2e/account-deletion.spec.ts`, with one describe per requirement:
+- [x] 5.6 `e2e/support/account-deletion.ts`: `deleteAccount(page)`. It opens the page, requests the code, reads it from the test inbox and confirms.
+- [x] 5.7 `e2e/account-deletion.spec.ts`, with one describe per requirement:
   - "Deleting one's account": the lists, a user without flats, Cancel, the redirect for a visitor who isn't signed in
   - "Confirming the account deletion with an emailed code": deleting with the code, a wrong code
   - "Flats nobody else has owned go with the account": the flat nobody else owned with Jussi as a member, the co-owned flat
   - "The deleted account is anonymised": the second device signed out, the same address starting a new account, invitations
   - "A deleted user appears as Poistettu käyttäjä": the ownership history, the entry's author, the co-owner taking over the share
   - Update "Opening the account page from the flats list" for _Poista tili_. Add an axe scan of `/account/delete` with `checkAccessibility`.
-- [ ] 5.8 CLAUDE.md: the deletion in "Current state", and `account-deletion.ts` in the e2e helpers. README, "Backups and restore": after a restore, anonymise again the accounts deleted since the dump.
-- [ ] 5.9 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/account src/features/authentication`, `pnpm test:e2e e2e/account-deletion.spec.ts e2e/account.spec.ts` and `pnpm check:traceability`.
+- [x] 5.8 CLAUDE.md: the deletion in "Current state", and `account-deletion.ts` in the e2e helpers. README, "Backups and restore": after a restore, anonymise again the accounts deleted since the dump.
+- [x] 5.9 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/account src/features/authentication`, `pnpm test:e2e e2e/account-deletion.spec.ts e2e/account.spec.ts` and `pnpm check:traceability`.
 
 ## 6. The user guide
 
