@@ -336,3 +336,29 @@ describe('Ownership repository', () => {
     expect(await repo.namesFor([])).toEqual({})
   })
 })
+
+describe("A deleted account's name in the ownership reads", () => {
+  test('history, namesFor and currentForUser give null for a deleted user', async () => {
+    await halves()
+    await env.DB.prepare(
+      "UPDATE user SET name = '', deleted_at = ? WHERE id = 'annika'",
+    )
+      .bind(now.getTime())
+      .run()
+
+    expect((await repo.history(flat)).names).toEqual({
+      annika: null,
+      jussi: 'Jussi',
+    })
+    expect(await repo.namesFor([flat])).toEqual({
+      annika: null,
+      jussi: 'Jussi',
+    })
+    expect(await repo.currentForUser('jussi')).toEqual(
+      expect.arrayContaining([
+        { propertyId: flat, userId: 'annika', name: null, share: 5000 },
+        { propertyId: flat, userId: 'jussi', name: 'Jussi', share: 5000 },
+      ]),
+    )
+  })
+})

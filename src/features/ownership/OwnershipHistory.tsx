@@ -79,7 +79,7 @@ interface Props {
   propertyId: string
   /** Newest first. */
   periods: readonly Period[]
-  names: Readonly<Record<string, string>>
+  names: Readonly<Record<string, string | null>>
   you: string
   isOwner: boolean
   onChanged: () => Promise<void>
@@ -254,7 +254,7 @@ function UndoDialog(props: {
   propertyId: string
   latest: Period
   previous: Period
-  names: Readonly<Record<string, string>>
+  names: Readonly<Record<string, string | null>>
   you: string
   onChanged: () => Promise<void>
 }) {

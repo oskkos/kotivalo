@@ -24,20 +24,22 @@ import {
   user,
   type OwnershipReason,
 } from '#/server/db/schema'
+import { personName } from '#/server/db/person-name'
 import { atomically, type Db } from '#/server/platform/db.server'
 import { groupPeriods, type Period, type Share } from './periods'
 
 /** An owner's current share of a flat, with their name, for flat cards. */
 export interface CurrentShare extends Share {
   propertyId: string
-  name: string
+  /** `null` for a deleted account. */
+  name: string | null
 }
 
 export interface OwnershipHistory {
   /** Newest first. */
   periods: Period[]
   /** Everyone in the history, also people who no longer have access. */
-  names: Record<string, string>
+  names: Record<string, string | null>
 }
 
 export function ownershipRepository(db: Db) {
@@ -100,7 +102,7 @@ export function ownershipRepository(db: Db) {
       const rows = await db
         .select({
           userId: ownershipPeriods.userId,
-          name: user.name,
+          name: personName(),
           share: ownershipPeriods.share,
           validFrom: ownershipPeriods.validFrom,
           validTo: ownershipPeriods.validTo,
@@ -154,12 +156,14 @@ export function ownershipRepository(db: Db) {
      * who no longer have access, by user id. No access check: the caller
      * passes the ids of flats the user can see.
      */
-    async namesFor(propertyIds: string[]): Promise<Record<string, string>> {
+    async namesFor(
+      propertyIds: string[],
+    ): Promise<Record<string, string | null>> {
       if (propertyIds.length === 0) {
         return {}
       }
       const rows = await db
-        .selectDistinct({ userId: ownershipPeriods.userId, name: user.name })
+        .selectDistinct({ userId: ownershipPeriods.userId, name: personName() })
         .from(ownershipPeriods)
         .innerJoin(user, eq(user.id, ownershipPeriods.userId))
         .where(inArray(ownershipPeriods.propertyId, propertyIds))
@@ -172,7 +176,7 @@ export function ownershipRepository(db: Db) {
         .select({
           propertyId: ownershipPeriods.propertyId,
           userId: ownershipPeriods.userId,
-          name: user.name,
+          name: personName(),
           share: ownershipPeriods.share,
         })
         .from(ownershipPeriods)

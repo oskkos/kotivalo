@@ -117,7 +117,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
         }
         ownershipRows.push({
           propertyId: flat.id,
-          owner: names[userId] ?? '',
+          owner: names[userId] ?? null,
           share,
           validFrom: period.validFrom,
           validTo: period.validTo,

@@ -2,6 +2,7 @@
 // decision 4): pages of blocks with every text already in the user's language
 // and the app's formats. It is pure and knows no PDF library, so Vitest can
 // check what the PDF says; pdf-render.ts only draws it.
+import { personName } from '#/lib/person-name'
 import { sortByStreetAddress } from '#/features/properties/property'
 import {
   formatDate,
@@ -80,9 +81,9 @@ const ownShare = (view: YearSummaryPdfView) => view.holder.kind === 'own'
 function holderText(view: YearSummaryPdfView): string {
   switch (view.holder.kind) {
     case 'own':
-      return m.pdf_holder_own({ name: view.holderName })
+      return m.pdf_holder_own({ name: personName(view.holderName) })
     case 'person':
-      return view.holder.name
+      return personName(view.holder.name)
     case 'whole':
       return m.year_summary_holder_whole()
   }
@@ -95,7 +96,7 @@ function kicker(holder: HolderView, year: number): string {
     case 'whole':
       return m.flat_tax_kicker_whole({ year })
     case 'person':
-      return m.flat_tax_kicker_person({ year, name: holder.name })
+      return m.flat_tax_kicker_person({ year, name: personName(holder.name) })
   }
 }
 
@@ -147,7 +148,7 @@ function notIncludedText(view: YearSummaryPdfView): string {
     ? m.year_summary_person_not_included({
         count,
         flats,
-        name: view.holder.name,
+        name: personName(view.holder.name),
         year,
       })
     : m.year_summary_not_included({ count, flats, year })
@@ -213,7 +214,7 @@ function cover(
           ? card.owners
               .map((owner) =>
                 m.year_summary_owner_share({
-                  name: owner.name,
+                  name: personName(owner.name),
                   share: formatShare(owner.share),
                 }),
               )
@@ -302,7 +303,7 @@ function flatPage(view: YearSummaryPdfView, flat: PdfFlat): PdfPage {
         { align: 'right', width: 0.2 },
       ],
       rows: flat.owners.map((owner) => [
-        owner.name,
+        personName(owner.name),
         m.year_summary_share_person({ share: formatShare(owner.share) }),
         formatMoney(owner.income),
       ]),

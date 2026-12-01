@@ -667,3 +667,22 @@ describe('propertyRepository', () => {
     })
   })
 })
+
+describe("A deleted account's name in the deletion check", () => {
+  test('a deleted other owner is null', async () => {
+    const flat = await repository.create('anna', kuusikuja, now, '2022-06-12')
+    await setHistory(flat.id, [
+      { userId: 'anna', share: 5000, from: '2022-06-12', to: null },
+      { userId: 'bertta', share: 5000, from: '2022-06-12', to: null },
+    ])
+    await env.DB.prepare(
+      "UPDATE user SET name = '', deleted_at = ? WHERE id = 'bertta'",
+    )
+      .bind(now.getTime())
+      .run()
+
+    expect(
+      (await repository.deletionCheck('anna', flat.id)).otherOwners,
+    ).toEqual([null])
+  })
+})

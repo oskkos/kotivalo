@@ -36,6 +36,11 @@ export const user = sqliteTable('user', {
   locale: text('locale').notNull(),
   /** The user's appearance: 'system', 'light' or 'dark'. */
   colorScheme: text('color_scheme').notNull().default('system'),
+  /**
+   * When the user deleted their account. The row stays, anonymised, because
+   * other people's records refer to it; null for a live account.
+   */
+  deletedAt: instant('deleted_at'),
   createdAt: instant('created_at').notNull(),
   updatedAt: instant('updated_at').notNull(),
 })

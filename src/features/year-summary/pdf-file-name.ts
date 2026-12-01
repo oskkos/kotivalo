@@ -1,6 +1,7 @@
 // The year summary PDF's file name (openspec: year-summary, "Downloading the
 // year summary as a PDF"): the app and the year summary in the user's
 // language, the year, then another owner's name or the whole flats.
+import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import { pdfText } from './pdf-text'
 import type { HolderView } from './view'
@@ -21,7 +22,7 @@ export function pdfFileName(holder: HolderView, year: number): string {
   if (holder.kind === 'whole') {
     parts.push(slug(m.pdf_file_whole()))
   } else if (holder.kind === 'person') {
-    parts.push(slug(holder.name))
+    parts.push(slug(personName(holder.name)))
   }
   return `${parts.filter((part) => part !== '').join('-')}.pdf`
 }

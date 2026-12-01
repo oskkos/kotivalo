@@ -160,11 +160,15 @@ export async function restoreProperty(
 }
 
 type DeletionRefusal =
-  | { allowed: false; reason: 'sharing_owner_only'; otherOwners: string[] }
+  | {
+      allowed: false
+      reason: 'sharing_owner_only'
+      otherOwners: (string | null)[]
+    }
   | {
       allowed: false
       reason: 'property_delete_other_owners'
-      otherOwners: string[]
+      otherOwners: (string | null)[]
     }
 
 export type PropertyDeletion =

@@ -49,7 +49,8 @@ export interface ExportFlat {
 
 export interface ExportOwnership {
   propertyId: string
-  owner: string
+  /** `null` for a deleted account. */
+  owner: string | null
   /** Basis points. */
   share: number
   validFrom: IsoDate

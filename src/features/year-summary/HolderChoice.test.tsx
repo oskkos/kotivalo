@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { overwriteGetLocale } from '#/paraglide/runtime.js'
 import { HolderChoice } from './HolderChoice'
 import type { YearSummaryView } from './view'
 
@@ -62,5 +63,42 @@ describe('Choosing whose figures', () => {
     await userEvent.click(screen.getByRole('button', { name: /Whose figures/ }))
     await userEvent.click(screen.getByRole('radio', { name: /Your own share/ }))
     expect(onChoose).toHaveBeenLastCalledWith(undefined)
+  })
+})
+
+describe('A deleted user appears as Poistettu käyttäjä', () => {
+  afterEach(() => {
+    overwriteGetLocale(() => 'en')
+  })
+
+  test("The year summary names the deleted user in the viewer's language", async () => {
+    overwriteGetLocale(() => 'sv')
+    render(
+      <HolderChoice
+        holder={{ kind: 'own' }}
+        people={[{ userId: 'annika', name: null, flats: 1 }]}
+        counts={counts}
+        onChoose={vi.fn()}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button'))
+    expect(
+      within(screen.getByRole('dialog')).getByText('Raderad användare'),
+    ).toBeVisible()
+  })
+
+  test('the deleted user chosen as the holder is named on the button', () => {
+    overwriteGetLocale(() => 'fi')
+    render(
+      <HolderChoice
+        holder={{ kind: 'person', userId: 'annika', name: null }}
+        people={[]}
+        counts={counts}
+        onChoose={vi.fn()}
+      />,
+    )
+    expect(
+      screen.getByRole('button', { name: /Poistettu käyttäjä/ }),
+    ).toBeVisible()
   })
 })

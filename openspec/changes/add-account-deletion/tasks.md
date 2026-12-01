@@ -1,17 +1,17 @@
 ## 1. A deleted user's name
 
-- [ ] 1.1 `schema.ts`: `user.deletedAt = instant('deleted_at')`, nullable. Run `pnpm db:generate` and commit the migration.
-- [ ] 1.2 `src/server/db/person-name.ts`: `personName()`, a portable `CASE WHEN deleted_at IS NULL THEN name END` that gives `string | null`.
-- [ ] 1.3 Use `personName()` in every read that shows another person's name. Each type becomes `string | null`.
+- [x] 1.1 `schema.ts`: `user.deletedAt = instant('deleted_at')`, nullable. Run `pnpm db:generate` and commit the migration.
+- [x] 1.2 `src/server/db/person-name.ts`: `personName()`, a portable `CASE WHEN deleted_at IS NULL THEN name END` that gives `string | null`.
+- [x] 1.3 Use `personName()` in every read that shows another person's name. Each type becomes `string | null`.
   - `ownership.history`, `namesFor` and `currentForUser`
   - `properties.deletionCheck`
   - the transaction's `authorName`, the document's `uploaderName` and the rent payment's `recordedBy`
-- [ ] 1.4 `src/lib/person-name.ts`: `personName(name, options?)`, which shows `null` as `m.deleted_user()`.
+- [x] 1.4 `src/lib/person-name.ts`: `personName(name, options?)`, which shows `null` as `m.deleted_user()`.
   - Use it wherever those names are shown: the ownership page, the owners on the details page, entry, document and rent payment details, the delete-flat dialog, the year summary's _Kenen luvut_ sheet and _Omistajat_ card, the PDF (`pdf-document.ts`, with the PDF's locale) and the data export (`export-files.ts`, with the export's locale).
   - Add `deleted_user` in fi (_Poistettu käyttäjä_), sv (_Raderad användare_) and en (_Deleted user_) with the `translate` skill.
-- [ ] 1.5 Workers tests in the ownership, transaction, document and rent payment repository tests: a user with `deleted_at` set reads as `null`. A unit test of `personName` in each language.
-- [ ] 1.6 Vitest for "The year summary names the deleted user in the viewer's language", under describe "A deleted user appears as Poistettu käyttäjä".
-- [ ] 1.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the changed test files and `src/messages.test.ts scripts/terms`. If the group goes well over 500 lines, split it: first the schema, the helper and the ownership and year summary reads, then entries, documents and rent payments.
+- [x] 1.5 Workers tests in the ownership, transaction, document and rent payment repository tests: a user with `deleted_at` set reads as `null`. A unit test of `personName` in each language.
+- [x] 1.6 Vitest for "The year summary names the deleted user in the viewer's language", under describe "A deleted user appears as Poistettu käyttäjä".
+- [x] 1.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the changed test files and `src/messages.test.ts scripts/terms`. If the group goes well over 500 lines, split it: first the schema, the helper and the ownership and year summary reads, then entries, documents and rent payments.
 
 ## 2. The deletion code and no session for a deleted account
 
