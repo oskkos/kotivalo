@@ -1,0 +1,127 @@
+# Record of processing activities (GDPR art. 30)
+
+Internal. Not linked from the app or the user guide. Keep it in step with the
+privacy notice (`src/features/privacy/content/privacy.*.ts`) and the terms of
+use (`terms.*.ts`): a new kind of personal data changes all three.
+
+Not legal advice. Check against the Finnish Data Protection Ombudsman's
+guidance (tietosuoja.fi) before opening the app to people outside the team.
+
+Last reviewed: 2026-12-02.
+
+## Who
+
+- **Controller** (art. 30(1)), for the users' own data: Oskari Kosonen, a
+  private person, who runs Kotivalo. Contact: `tuki@kotivalo.app` /
+  `support@kotivalo.app`.
+- **Processor** (art. 30(2)), for the data a user records about other people,
+  such as tenants: the same person, on behalf of each user. The processor
+  terms are the section "Muiden henkilöiden tiedot" of the terms of use.
+- No data protection officer: not required (no large-scale processing of
+  special categories, no systematic monitoring).
+
+## Part 1: Kotivalo as the controller
+
+### 1.1 User accounts
+
+|               |                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Signing in, and showing a user's name to the people they share a flat with                                                                                                                  |
+| Legal basis   | Contract (art. 6(1)(b)): providing the service under the terms of use                                                                                                                       |
+| Data subjects | Users                                                                                                                                                                                       |
+| Data          | Email address, display name, language, appearance, account creation time, accepted terms version and time (`user`)                                                                          |
+| Recipients    | Co-owners and members of the user's flats see the name. Subprocessors: Cloudflare (hosting), Resend (email)                                                                                 |
+| Transfers     | Resend: USA, under the EU–US Data Privacy Framework, the 2021 SCCs as a fallback                                                                                                            |
+| Retention     | Until the user deletes the account. Deletion keeps the row anonymised (no name, `deleted-<id>@deleted.invalid`, `deleted_at`), because other people's records refer to it. Backups: 30 days |
+| Security      | See "Security measures"                                                                                                                                                                     |
+
+### 1.2 Signing in and sessions
+
+|               |                                                                                                                                                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | One-time sign-in and deletion codes; keeping a user signed in                                                                                                                                                                                                   |
+| Legal basis   | Contract; legitimate interest (art. 6(1)(f)) in protecting the service from abuse, for the limits                                                                                                                                                               |
+| Data subjects | Users and people who request a code                                                                                                                                                                                                                             |
+| Data          | Codes (`verification`), sessions with the browser's user agent and **no IP address** (`session`, Better Auth `disableIpTracking`), limit counters keyed by raw IP address or hashed email address (`rate_limit`)                                                |
+| Recipients    | Resend delivers the codes                                                                                                                                                                                                                                       |
+| Transfers     | Resend: as in 1.1                                                                                                                                                                                                                                               |
+| Retention     | A code is valid 10 minutes; a session 30 days from its last use. The daily cleanup (03:00 UTC, `platform/scheduled.server.ts`) deletes expired codes and sessions, and limit counters whose window started over a day ago: an IP address stays at most two days |
+| Security      | Codes are single-use with an attempt limit; session cookies are HTTP-only and secure                                                                                                                                                                            |
+
+### 1.3 Flats and the user's own records
+
+|               |                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | The service itself: flats, ownership, charges, entries and receipts, tenancies, rent payments, deposits, documents, the year summary                                  |
+| Legal basis   | Contract                                                                                                                                                              |
+| Data subjects | Users, and co-owners and members of the same flats                                                                                                                    |
+| Data          | Everything the user records; receipt and document files in R2                                                                                                         |
+| Recipients    | Everyone with access to the flat, members with a 0 % share included                                                                                                   |
+| Transfers     | None: D1 and R2 are in Cloudflare's EU jurisdiction                                                                                                                   |
+| Retention     | Until the user deletes the record, the flat or the account. A flat that another owner ever had a share in stays when an owner deletes their account. Backups: 30 days |
+| Security      | Per-flat access checks on every read and write; files served only through the Worker after an access check                                                            |
+
+### 1.4 Emails
+
+|               |                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Sign-in and deletion codes, sharing invitations                                                                           |
+| Legal basis   | Contract; for an invitation's recipient, the inviter's legitimate interest in sharing a flat                              |
+| Data subjects | Users, invitees                                                                                                           |
+| Data          | Recipient address, the message (an invitation carries the inviter's name and address)                                     |
+| Recipients    | Resend                                                                                                                    |
+| Transfers     | Resend stores sent emails in the USA (DPF, SCCs as a fallback)                                                            |
+| Retention     | Resend: 30 days. Invitations in D1: until accepted, replaced, or deleted by the daily cleanup after they expire (30 days) |
+
+### 1.5 Logs and traces
+
+|               |                                                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Investigating faults and abuse                                                                                                |
+| Legal basis   | Legitimate interest in keeping the service working and secure                                                                 |
+| Data subjects | Users and visitors                                                                                                            |
+| Data          | Event names, user ids, trace ids, the Worker version; never names, email addresses, codes or amounts (`CLAUDE.md`, "Logging") |
+| Recipients    | Cloudflare (Workers Logs)                                                                                                     |
+| Transfers     | Cloudflare's logging may run outside the EU; covered by Cloudflare's DPA (DPF, SCCs)                                          |
+| Retention     | 7 days (Workers Logs, Free plan)                                                                                              |
+
+### Cookies
+
+Only strictly necessary cookies: the session, the language (`kotivalo_locale`)
+and the appearance. No analytics or advertising, so no consent is asked
+(ePrivacy, Finnish Act on Electronic Communications Services §205).
+
+## Part 2: Kotivalo as a processor
+
+|               |                                                                                                                                                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Controllers   | Each user, for the people they record data about                                                                                                                                             |
+| Purpose       | Providing the service to the user, on the user's instructions (the terms of use and the app's functions)                                                                                     |
+| Data subjects | Tenants and occupants; other people named in documents                                                                                                                                       |
+| Data          | Tenant name, optional phone and email, tenancy dates and rents, deposits and their returns, rent payments, documents such as leases (which usually hold the tenant's personal identity code) |
+| Recipients    | Everyone with access to the flat; subprocessors (see `subprocessors.md`)                                                                                                                     |
+| Transfers     | None for the stored data: D1 and R2 are in the EU. Tenant data isn't emailed                                                                                                                 |
+| Retention     | Decided by the user: kept until they delete it, the flat or their account; backups 30 days after. The terms suggest about six years after a tenancy for tax audits                           |
+| Breach notice | To the user without undue delay (terms of use)                                                                                                                                               |
+
+## Security measures (art. 32)
+
+- TLS for every connection; Cloudflare encrypts D1 and R2 at rest.
+- Private R2 files, served only by the Worker after an access check, with a
+  sandboxing CSP and `nosniff` (`server/files/response.ts`).
+- Per-flat access checks in every server function; CSRF protection on server
+  functions (`src/start.ts`).
+- No passwords: emailed one-time codes with expiry and attempt limits; rate
+  limits per IP address and email address.
+- No personal data in logs (enforced by review and tested with capture
+  loggers).
+- Daily D1 dumps and hourly R2 copies to an EU bucket by a separate Worker
+  (`kotivalo-backup`), kept 30 days; the export token is only in that Worker.
+- Production secrets as Worker secrets; deploys only from CI.
+
+## Data subject rights
+
+- Access and portability: _Lataa tiedot_ on the account page (`features/data-export/`).
+- Erasure: _Poista tili_ (`features/account/deletion.server.ts`).
+- Rectification: in the app.
+- Other requests: by email, answered within a month.

@@ -120,9 +120,9 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 10. The internal documents
 
-- [ ] 10.1 `docs/privacy/record-of-processing.md` (art. 30), in English: the controller's activities and the processor's activities, each with purposes, data subjects, data categories, recipients, transfers, retention and security measures.
-- [ ] 10.2 `docs/privacy/subprocessors.md`: Cloudflare and Resend, with what each does, the region, the DPA link and the transfer basis (DPF, with the SCCs as a fallback).
-- [ ] 10.3 `CLAUDE.md`, in "Current state":
+- [x] 10.1 `docs/privacy/record-of-processing.md` (art. 30), in English: the controller's activities and the processor's activities, each with purposes, data subjects, data categories, recipients, transfers, retention and security measures.
+- [x] 10.2 `docs/privacy/subprocessors.md`: Cloudflare and Resend, with what each does, the region, the DPA link and the transfer basis (DPF, with the SCCs as a fallback).
+- [x] 10.3 `CLAUDE.md`, in "Current state":
   - the privacy notice and terms
   - `features/privacy/`
   - the acceptance redirect
@@ -130,7 +130,7 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
   - `docs/privacy/`
 
   Also add a line under "Domain rules that shape the code": a new kind of personal data updates the notice and the record of processing, and a change to what is agreed raises `TERMS_VERSION`.
-- [ ] 10.4 Update `openspec/config.yaml` if its summary of CLAUDE.md needs the new rule.
+- [x] 10.4 Update `openspec/config.yaml` if its summary of CLAUDE.md needs the new rule.
 
 ## 11. The user guide
 
