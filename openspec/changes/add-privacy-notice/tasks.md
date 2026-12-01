@@ -48,22 +48,22 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 4. The privacy notice page
 
-- [ ] 4.1 `features/privacy/content/types.ts`: a `LegalDocument` type made of:
+- [x] 4.1 `features/privacy/content/types.ts`: a `LegalDocument` type made of:
   - a title
   - an updated date
   - sections, each a heading and blocks; a block is a paragraph or a list, made of text and link parts
-- [ ] 4.2 `features/privacy/content/privacy.fi.ts` from `drafts/privacy.fi.md`, as it stands.
+- [x] 4.2 `features/privacy/content/privacy.fi.ts` from `drafts/privacy.fi.md`, as it stands.
   - `privacy.sv.ts` and `privacy.en.ts` translated with the `translate` skill's sources for the terms.
   - The support address from `supportAddress(locale)`, the date from `PRIVACY_DATE`.
-- [ ] 4.3 `eslint.config.js`: exempt `src/features/privacy/content/**` from the no-hard-coded-text rule, and only that folder.
-- [ ] 4.4 `features/privacy/LegalDocumentView.tsx`:
+- [x] 4.3 (not needed: the rule covers only `.tsx` files and the content is `.ts`) `eslint.config.js`: exempt `src/features/privacy/content/**` from the no-hard-coded-text rule, and only that folder.
+- [x] 4.4 `features/privacy/LegalDocumentView.tsx`:
   - renders a document in `<Page width="page">` with the theme's typography
   - has a back link from `?from=` through `safeRedirect()`, falling back to `/sign-in`
 
   `features/privacy/content/content.test.ts` checks that the three languages of each document have the same sections, block kinds and links.
-- [ ] 4.5 `src/routes/privacy.tsx`: a public route outside `_authed`. Add the chrome messages (back link, page title) in fi, sv and en.
-- [ ] 4.6 Playwright `e2e/privacy.spec.ts`, describe "The privacy notice": the two scenarios, with the language set by the cookie for Swedish, and `checkAccessibility`.
-- [ ] 4.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/privacy src/messages.test.ts scripts/terms` and `pnpm test:e2e e2e/privacy.spec.ts`. If the group goes well over 500 lines without the texts, move the Swedish and English texts into a commit of their own right after it.
+- [x] 4.5 `src/routes/privacy.tsx`: a public route outside `_authed`. Add the chrome messages (back link, page title) in fi, sv and en.
+- [x] 4.6 Playwright `e2e/privacy.spec.ts`, describe "The privacy notice": the two scenarios, with the language set by the cookie for Swedish, and `checkAccessibility`.
+- [x] 4.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/privacy src/messages.test.ts scripts/terms` and `pnpm test:e2e e2e/privacy.spec.ts`. If the group goes well over 500 lines without the texts, move the Swedish and English texts into a commit of their own right after it.
 
 ## 5. The terms page
 
