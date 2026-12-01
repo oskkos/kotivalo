@@ -84,21 +84,21 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 7. Accepting the terms
 
-- [ ] 7.1 `WelcomePage.tsx`: the acceptance line under the name field, with `LegalLinks` inline. The messages in fi, sv and en.
-- [ ] 7.2 `features/privacy/AcceptTermsPage.tsx` and `src/routes/_authed/accept-terms.tsx`:
+- [x] 7.1 `WelcomePage.tsx`: the acceptance line under the name field, with `LegalLinks` inline. The messages in fi, sv and en.
+- [x] 7.2 `features/privacy/AcceptTermsPage.tsx` and `src/routes/_authed/accept-terms.tsx`:
   - The page has the text, `LegalLinks`, _Hyväksy käyttöehdot_ and a link to `/account`.
   - Accepting returns through `safeRedirect()`.
   - An accepted user is redirected to `/`.
   - The messages in fi, sv and en.
-- [ ] 7.3 `_authed.tsx`:
+- [x] 7.3 `_authed.tsx`:
   - After the name check, redirect to `/accept-terms?redirect=…` while `!user.termsAccepted`, except on `/accept-terms`, `/account` and `/account/delete`.
   - `AuthedLayout` renders `/accept-terms` without the side navigation, like `/welcome`.
-- [ ] 7.4 e2e:
+- [x] 7.4 e2e:
   - `signIn` in `e2e/support/sign-in.ts` keeps working, because a new account accepts on `/welcome`.
   - An e2e helper or test hook to give an existing account an older terms version. A test-only route behind the capture transport, like the test inbox, or a fresh account whose `terms_version` is reset through it.
-- [ ] 7.5 Playwright, describe "Accepting a new version of the terms": the four scenarios, with "A new version asks again" set up through the 6.4 hook.
+- [x] 7.5 Playwright, describe "Accepting a new version of the terms": the four scenarios, with "A new version asks again" set up through the 6.4 hook.
   - Add the welcome page scenario "The welcome page links to the terms" to the existing describe "Asking for a display name".
-- [ ] 7.6 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/privacy.spec.ts e2e/welcome.spec.ts` (or wherever the welcome tests are), and `pnpm check:traceability`.
+- [x] 7.6 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/privacy.spec.ts e2e/welcome.spec.ts` (or wherever the welcome tests are), and `pnpm check:traceability`.
 
 ## 8. The notes on the forms
 

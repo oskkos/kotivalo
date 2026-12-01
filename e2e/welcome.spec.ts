@@ -20,6 +20,20 @@ test.describe('Asking for a display name', () => {
     ).toBeVisible()
   })
 
+  test('The welcome page links to the terms', async ({ page }) => {
+    await enterCode(page, uniqueEmail('ehdot'))
+
+    await expect(
+      page.getByText('Jatkamalla hyväksyt käyttöehdot.'),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Käyttöehdot' }),
+    ).toHaveAttribute('href', /^\/terms\?from=/)
+    await expect(
+      page.getByRole('link', { name: 'Tietosuojaseloste' }),
+    ).toHaveAttribute('href', /^\/privacy\?from=/)
+  })
+
   test('An empty name is not saved', async ({ page }) => {
     await enterCode(page, uniqueEmail('tyhja'))
     await giveName(page, '   ')

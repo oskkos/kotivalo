@@ -1,5 +1,11 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "accept_terms_account_link": "på kontosidan",
+  "accept_terms_button": "Godkänn användarvillkoren",
+  "accept_terms_decline": "Godkänner du inte? Du kan ändå ladda ned dina uppgifter och radera ditt konto",
+  "accept_terms_page_title": "Användarvillkor – Kotivalo",
+  "accept_terms_text": "Kotivalos användarvillkor har ändrats. Läs dem och godkänn dem för att fortsätta.",
+  "accept_terms_title": "Godkänn användarvillkoren",
   "account_appearance": "Utseende",
   "account_appearance_dark": "Mörkt",
   "account_appearance_light": "Ljust",
@@ -1388,6 +1394,7 @@
   "welcome_page_title": "Välkommen – Kotivalo",
   "welcome_question": "Med vilket namn ska du visas?",
   "welcome_saving": "Sparar…",
+  "welcome_terms_notice": "Genom att fortsätta godkänner du användarvillkoren. Dataskyddsbeskrivningen förklarar hur dina uppgifter behandlas.",
   "welcome_title": "Välkommen!",
   "year_summary_chip_details_missing": "Husbolagets uppgifter saknas",
   "year_summary_chip_partly_paid": [

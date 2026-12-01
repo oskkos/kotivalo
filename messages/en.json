@@ -1,5 +1,11 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "accept_terms_account_link": "on the account page",
+  "accept_terms_button": "Accept the terms of use",
+  "accept_terms_decline": "Don’t accept? You can still download your data and delete your account",
+  "accept_terms_page_title": "Terms of use – Kotivalo",
+  "accept_terms_text": "Kotivalo’s terms of use have changed. Read them and accept them to continue.",
+  "accept_terms_title": "Accept the terms of use",
   "account_appearance": "Appearance",
   "account_appearance_dark": "Dark",
   "account_appearance_light": "Light",
@@ -1388,6 +1394,7 @@
   "welcome_page_title": "Welcome – Kotivalo",
   "welcome_question": "What name should others see?",
   "welcome_saving": "Saving…",
+  "welcome_terms_notice": "By continuing you accept the terms of use. The privacy notice explains how your data is processed.",
   "welcome_title": "Welcome!",
   "year_summary_chip_details_missing": "Housing company details missing",
   "year_summary_chip_partly_paid": [

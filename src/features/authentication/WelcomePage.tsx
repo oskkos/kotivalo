@@ -15,12 +15,15 @@ import { m } from '#/paraglide/messages.js'
 import { setDisplayName } from './functions'
 import { displayNameInput, displayNameSchema } from './schemas'
 import { Page } from '#/components/Page'
+import { LegalLinks } from '#/features/privacy/LegalLinks'
 
 interface Props {
   onSaved: () => void
+  /** This page's own address, so the terms' back link returns to it. */
+  from?: string
 }
 
-export function WelcomePage({ onSaved }: Props) {
+export function WelcomePage({ onSaved, from = '/welcome' }: Props) {
   const [alert, setAlert] = useState<AlertReason>()
   const form = useForm({
     defaultValues: { name: '' },
@@ -75,6 +78,12 @@ export function WelcomePage({ onSaved }: Props) {
             )}
           </form.Field>
           {alert === undefined ? null : <ReasonAlert reason={alert} />}
+          <Stack sx={{ gap: 0.75 }}>
+            <Typography variant="body2" color="text.secondary">
+              {m.welcome_terms_notice()}
+            </Typography>
+            <LegalLinks from={from} />
+          </Stack>
           <form.Subscribe selector={(s) => s.isSubmitting}>
             {(submitting) => (
               <Button

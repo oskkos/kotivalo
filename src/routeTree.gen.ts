@@ -15,6 +15,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedAcceptTermsRouteImport } from './routes/_authed/accept-terms'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
 import { Route as AuthedWelcomeRouteImport } from './routes/_authed/welcome'
 import { Route as ApiLogRouteImport } from './routes/api/log'
@@ -26,6 +27,7 @@ import { Route as AuthedYearSummaryPropertyIdRouteImport } from './routes/_authe
 import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documents/$documentId'
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
 import { Route as ApiTestInboxRouteImport } from './routes/api/test/inbox'
+import { Route as ApiTestTermsVersionRouteImport } from './routes/api/test/terms-version'
 import { Route as AuthedPropertiesPropertyIdIndexRouteImport } from './routes/_authed/properties/$propertyId/index'
 import { Route as AuthedPropertiesPropertyIdChargesRouteImport } from './routes/_authed/properties/$propertyId/charges'
 import { Route as AuthedPropertiesPropertyIdEditRouteImport } from './routes/_authed/properties/$propertyId/edit'
@@ -86,6 +88,11 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAcceptTermsRoute = AuthedAcceptTermsRouteImport.update({
+  id: '/accept-terms',
+  path: '/accept-terms',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedAccountRoute = AuthedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -140,6 +147,11 @@ const ApiReceiptsReceiptIdRoute = ApiReceiptsReceiptIdRouteImport.update({
 const ApiTestInboxRoute = ApiTestInboxRouteImport.update({
   id: '/api/test/inbox',
   path: '/api/test/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTestTermsVersionRoute = ApiTestTermsVersionRouteImport.update({
+  id: '/api/test/terms-version',
+  path: '/api/test/terms-version',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedPropertiesPropertyIdIndexRoute =
@@ -329,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
+  '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
@@ -339,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary/': typeof AuthedYearSummaryIndexRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
@@ -376,6 +390,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
+  '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
@@ -387,6 +402,7 @@ export interface FileRoutesByTo {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary': typeof AuthedYearSummaryIndexRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
@@ -426,6 +442,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
+  '/_authed/accept-terms': typeof AuthedAcceptTermsRoute
   '/_authed/account': typeof AuthedAccountRoute
   '/_authed/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
@@ -437,6 +454,7 @@ export interface FileRoutesById {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/_authed/year-summary/': typeof AuthedYearSummaryIndexRoute
   '/_authed/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/_authed/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
@@ -477,6 +495,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sign-in'
     | '/terms'
+    | '/accept-terms'
     | '/account'
     | '/welcome'
     | '/api/log'
@@ -487,6 +506,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/terms-version'
     | '/year-summary/'
     | '/properties/$propertyId/charges'
     | '/properties/$propertyId/edit'
@@ -524,6 +544,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sign-in'
     | '/terms'
+    | '/accept-terms'
     | '/account'
     | '/welcome'
     | '/api/log'
@@ -535,6 +556,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/terms-version'
     | '/year-summary'
     | '/properties/$propertyId/charges'
     | '/properties/$propertyId/edit'
@@ -573,6 +595,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sign-in'
     | '/terms'
+    | '/_authed/accept-terms'
     | '/_authed/account'
     | '/_authed/welcome'
     | '/api/log'
@@ -584,6 +607,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/terms-version'
     | '/_authed/year-summary/'
     | '/_authed/properties/$propertyId/charges'
     | '/_authed/properties/$propertyId/edit'
@@ -627,6 +651,7 @@ export interface RootRouteChildren {
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
   ApiTestInboxRoute: typeof ApiTestInboxRoute
+  ApiTestTermsVersionRoute: typeof ApiTestTermsVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -671,6 +696,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthedIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/accept-terms': {
+      id: '/_authed/accept-terms'
+      path: '/accept-terms'
+      fullPath: '/accept-terms'
+      preLoaderRoute: typeof AuthedAcceptTermsRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/account': {
@@ -748,6 +780,13 @@ declare module '@tanstack/react-router' {
       path: '/api/test/inbox'
       fullPath: '/api/test/inbox'
       preLoaderRoute: typeof ApiTestInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/test/terms-version': {
+      id: '/api/test/terms-version'
+      path: '/api/test/terms-version'
+      fullPath: '/api/test/terms-version'
+      preLoaderRoute: typeof ApiTestTermsVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/properties/$propertyId/': {
@@ -964,6 +1003,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  AuthedAcceptTermsRoute: typeof AuthedAcceptTermsRoute
   AuthedAccountRoute: typeof AuthedAccountRoute
   AuthedWelcomeRoute: typeof AuthedWelcomeRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
@@ -1005,6 +1045,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAcceptTermsRoute: AuthedAcceptTermsRoute,
   AuthedAccountRoute: AuthedAccountRoute,
   AuthedWelcomeRoute: AuthedWelcomeRoute,
   AuthedIndexRoute: AuthedIndexRoute,
@@ -1086,6 +1127,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,
   ApiTestInboxRoute: ApiTestInboxRoute,
+  ApiTestTermsVersionRoute: ApiTestTermsVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

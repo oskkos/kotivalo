@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { signIn, uniqueEmail } from './support/sign-in'
+import { setAcceptedTermsVersion } from './support/terms'
 
 test.use({ locale: 'fi-FI' })
 
@@ -93,5 +94,68 @@ test.describe('Links to the privacy notice and the terms', () => {
     ).toBeVisible()
     await page.getByRole('link', { name: 'Takaisin' }).click()
     await expect(page).toHaveURL(/\/account$/)
+  })
+})
+
+test.describe('Accepting a new version of the terms', () => {
+  test('An existing user accepts the terms', async ({ page, request }) => {
+    const email = uniqueEmail('hyvaksyja')
+    await signIn(page, email, 'Annika')
+    // An account from before the terms existed.
+    await setAcceptedTermsVersion(request, email)
+
+    await page.goto('/properties/new')
+
+    await expect(page).toHaveURL(
+      /\/accept-terms\?redirect=%2Fproperties%2Fnew$/,
+    )
+    await expect(
+      page.getByRole('heading', { name: 'Hyväksy käyttöehdot' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Hyväksy käyttöehdot' }).click()
+    await expect(page).toHaveURL('/properties/new')
+    await expect(
+      page.getByRole('heading', { name: 'Uusi asunto' }),
+    ).toBeVisible()
+  })
+
+  test('A new version asks again', async ({ page, request }) => {
+    const email = uniqueEmail('uusiversio')
+    await signIn(page, email, 'Annika')
+    await page.goto('/')
+    await expect(page).toHaveURL('/')
+    // The account accepted an older version than the current one.
+    await setAcceptedTermsVersion(request, email, 0)
+
+    await page.goto('/')
+
+    await expect(page).toHaveURL(/\/accept-terms/)
+  })
+
+  test('The account page stays open without accepting', async ({
+    page,
+    request,
+  }) => {
+    const email = uniqueEmail('tili')
+    await signIn(page, email, 'Annika')
+    await setAcceptedTermsVersion(request, email)
+
+    await page.goto('/account')
+
+    await expect(page).toHaveURL(/\/account$/)
+    await expect(
+      page.getByRole('button', { name: 'Lataa tiedot' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Poista tili' }),
+    ).toBeVisible()
+  })
+
+  test('A user who has accepted is not asked again', async ({ page }) => {
+    await signIn(page, uniqueEmail('hyvaksynyt'), 'Annika')
+
+    await page.goto('/accept-terms')
+
+    await expect(page).toHaveURL('/')
   })
 })
