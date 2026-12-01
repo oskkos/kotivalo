@@ -43,6 +43,18 @@ describe('Better Auth on D1', () => {
     expect(row?.colorScheme).toBe('system')
   })
 
+  test('A new session has no IP address', async () => {
+    const { auth } = testBrowser(db, undefined, {
+      'cf-connecting-ip': '203.0.113.7',
+    })
+    const code = await auth.createSignInCode('anna@example.com')
+    await auth.signInWithCode('anna@example.com', code, 'fi')
+
+    const sessions = await db.select().from(session)
+    expect(sessions).toHaveLength(1)
+    expect(sessions.at(0)?.ipAddress ?? '').toBe('')
+  })
+
   test('an existing account keeps its language', async () => {
     const first = browser().auth
     await first.signInWithCode(

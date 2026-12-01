@@ -31,20 +31,20 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 
 ## 3. Sign-in data kept only as long as needed
 
-- [ ] 3.1 `platform/auth.server.ts`: `advanced.ipAddress.disableIpTracking: true`.
+- [x] 3.1 `platform/auth.server.ts`: `advanced.ipAddress.disableIpTracking: true`.
   - A Workers test for "A new session has no IP address": sign in with a `cf-connecting-ip` / `x-test-client-ip` header, and the session row's `ip_address` is empty.
   - The code-request limit per IP still refuses the fourth request in a minute (the existing test stays green).
-- [ ] 3.2 `platform/limits.server.ts`: `LONGEST_LIMIT_WINDOW_SECONDS = 86400`. A unit test collects every exported limit rule and checks each `windowSeconds` is within it. The rules are `CODE_REQUEST_LIMITS`, the client log's, the deletion code's and the sharing limits.
-- [ ] 3.3 `src/server/db/cleanup.ts`: `cleanupStatements(db, now)` returns the four deletes:
+- [x] 3.2 `platform/limits.server.ts`: `LONGEST_LIMIT_WINDOW_SECONDS = 86400`. A unit test collects every exported limit rule and checks each `windowSeconds` is within it. The rules are `CODE_REQUEST_LIMITS`, the client log's, the deletion code's and the sharing limits.
+- [x] 3.3 `src/server/db/cleanup.ts`: `cleanupStatements(db, now)` returns the four deletes:
   - `rate_limit` with `window_start <= now - LONGEST_LIMIT_WINDOW`
   - `session`, `verification` and `property_invitations` with `expires_at <= now`
-- [ ] 3.4 `platform/scheduled.server.ts`: `runCleanup(env, now)`.
+- [x] 3.4 `platform/scheduled.server.ts`: `runCleanup(env, now)`.
   - It builds `db` and `log` as the request context does, runs the statements with `atomically()` and logs `privacy.expired_data_deleted` with `{ limits, sessions, codes, invitations }`.
   - On a throw, it logs `privacy.cleanup_failed` at `error` with the error.
   - `src/server.ts` exports `scheduled(controller, env, ctx)`, which calls it with `ctx.waitUntil`.
-- [ ] 3.5 `wrangler.jsonc`: `"triggers": { "crons": ["0 3 * * *"] }` at the top level and in `env.production`. Run `pnpm cf-typegen` if the types change. `src/wrangler-config.test.ts` checks that production has the cron.
-- [ ] 3.6 Workers tests in `src/server/platform/scheduled.server.test.ts`, under describe "Sign-in data is kept only as long as it is needed": "Expired data is deleted", "Valid data is kept" and a failure logging `privacy.cleanup_failed`.
-- [ ] 3.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server src/features/authentication src/wrangler-config.test.ts`.
+- [x] 3.5 `wrangler.jsonc`: `"triggers": { "crons": ["0 3 * * *"] }` at the top level and in `env.production`. Run `pnpm cf-typegen` if the types change. `src/wrangler-config.test.ts` checks that production has the cron.
+- [x] 3.6 Workers tests in `src/server/platform/scheduled.server.test.ts`, under describe "Sign-in data is kept only as long as it is needed": "Expired data is deleted", "Valid data is kept" and a failure logging `privacy.cleanup_failed`.
+- [x] 3.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server src/features/authentication src/wrangler-config.test.ts`.
 
 ## 4. The privacy notice page
 

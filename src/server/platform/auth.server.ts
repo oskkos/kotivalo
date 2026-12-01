@@ -83,7 +83,9 @@ export function createAuth(options: AuthOptions): Auth {
     }),
     advanced: {
       database: { generateId: 'uuid' },
-      ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
+      // A session stores no IP address (openspec: privacy). The code request
+      // limit reads cf-connecting-ip itself (context.server.ts).
+      ipAddress: { disableIpTracking: true },
     },
     // Our own limits in D1 (platform/limits.server.ts) apply in the server
     // functions; Better Auth's limiter covers only its HTTP handler.
