@@ -45,6 +45,23 @@ export interface Auth {
    */
   createSignInCode(email: string): Promise<string>
   /**
+   * Creates a 6-digit code that confirms deleting the account with this
+   * address and returns it, so the caller can email it. It is a code of its
+   * own: a sign-in code can't delete an account and this one can't sign in.
+   * A new code replaces any earlier one.
+   */
+  createDeletionCode(email: string): Promise<string>
+  /** Checks a deletion code; the same failures as a sign-in code. */
+  checkDeletionCode(
+    email: string,
+    code: string,
+  ): Promise<{ ok: true } | { ok: false; failure: SignInFailure }>
+  /**
+   * The identifiers under which the address's sign-in and deletion codes are
+   * stored, so deleting the account can remove them.
+   */
+  codeIdentifiers(email: string): string[]
+  /**
    * Signs in with a code and sets the session cookie. An address without an
    * account gets one, with `newUserLocale` as its language.
    */

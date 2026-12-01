@@ -15,17 +15,17 @@
 
 ## 2. The deletion code and no session for a deleted account
 
-- [ ] 2.1 `server/auth/auth.ts`: add `createDeletionCode(email)` and `checkDeletionCode(email, code)`, which returns `{ ok: true } | { ok: false; failure: SignInFailure }`.
-- [ ] 2.2 `platform/auth.server.ts`:
+- [x] 2.1 `server/auth/auth.ts`: add `createDeletionCode(email)` and `checkDeletionCode(email, code)`, which returns `{ ok: true } | { ok: false; failure: SignInFailure }`.
+- [x] 2.2 `platform/auth.server.ts`:
   - Implement both with the email OTP plugin's `createVerificationOTP` and `checkVerificationOTP` (type `email-verification`).
   - Add `codeIdentifiers(email)`, which builds the `verification` identifiers of both codes in one place.
   - Add a `databaseHooks.session.create.before` that refuses a user with `deleted_at` set.
-- [ ] 2.3 Workers tests:
+- [x] 2.3 Workers tests:
   - a deletion code checks
   - a wrong code, an expired code and the sixth try are refused with their failures
   - a sign-in code is `code_wrong` as a deletion code, and a deletion code is `code_wrong` when signing in
   - a deleted user's sign-in is refused
-- [ ] 2.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/platform src/features/authentication`.
+- [x] 2.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/platform src/features/authentication`.
 
 ## 3. The repository writes
 
