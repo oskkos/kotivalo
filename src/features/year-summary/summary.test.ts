@@ -4,6 +4,7 @@ import type { Period as ValuePeriod } from '#/features/recurring-amounts/periods
 import type { FinancingTreatment } from '#/server/db/schema'
 import {
   clampYear,
+  flatItems,
   flatYear,
   openingYear,
   summaryYears,
@@ -905,5 +906,23 @@ describe("Tenants in a former owner's period", () => {
     expect(own(data).details.tenancies).toEqual([
       { name: 'Aino Koski', from: '2025-01-01', to: '2025-06-30' },
     ])
+  })
+
+  test('Rent paid in advance by a tenant after the sale', () => {
+    const data = input({
+      ownership: soldMidYear,
+      tenancies: [aino, pekka],
+      payments: [
+        { ...payment('2025-04', 89000, '2025-04-04'), tenancyId: 'a' },
+        { ...payment('2025-10', 89000, '2025-06-28'), tenancyId: 'b' },
+      ],
+    })
+    const tenants = (options: { ownDaysOnly?: boolean }) =>
+      flatItems(data, ANNIKA, 2025, TODAY, options).items.flatMap((item) =>
+        item.source.kind === 'payment' ? [item.source.tenantName] : [],
+      )
+    // The payment counts, but a tenancy after the sale isn't named.
+    expect(tenants({ ownDaysOnly: true })).toEqual(['Aino Koski', null])
+    expect(tenants({})).toEqual(['Aino Koski', 'Pekka Laine'])
   })
 })

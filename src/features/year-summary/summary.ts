@@ -312,7 +312,8 @@ export interface FlatYearOptions {
   /**
    * Show only the tenancies of the days the holder had a share above 0, for a
    * former owner (openspec: year-summary, "Tenants in a former owner's
-   * period"). Without it the flat details cover the whole year.
+   * period"), in the flat details and the breakdown's tenant names. Without
+   * it they cover the whole year.
    */
   ownDaysOnly?: boolean
 }
@@ -336,14 +337,34 @@ function collect(
   holder: Holder,
   year: number,
   today: IsoDate,
+  options: FlatYearOptions = {},
 ): Collected {
   const { ownership } = input
   const shareAt = (date: IsoDate) => shareOn(ownership, holder, date)
   const inYear = (date: IsoDate) => date.startsWith(`${String(year)}-`)
   const items: Item[] = []
   const outside: Item[] = []
-  const tenantOf = (tenancyId: string) =>
-    input.tenancies.find((t) => t.id === tenancyId)?.tenantName ?? null
+  // A former owner sees only the tenants of their own days, as in
+  // `flatDetails()`: rent paid in advance by a later tenant stays unnamed.
+  const spans =
+    options.ownDaysOnly === true
+      ? holderSpans(ownership, holder, year, today)
+      : null
+  const tenantOf = (tenancyId: string) => {
+    const tenancy = input.tenancies.find((t) => t.id === tenancyId)
+    if (
+      tenancy === undefined ||
+      (spans !== null &&
+        !spans.some(
+          (span) =>
+            tenancy.validFrom <= span.to &&
+            (tenancy.validTo === null || tenancy.validTo >= span.from),
+        ))
+    ) {
+      return null
+    }
+    return tenancy.tenantName
+  }
   const add = (
     list: Item[],
     row: RowNumber | null,
@@ -463,8 +484,9 @@ export function flatItems(
   holder: Holder,
   year: number,
   today: IsoDate,
+  options: FlatYearOptions = {},
 ): { items: Item[]; outside: Item[] } {
-  const { items, outside } = collect(input, holder, year, today)
+  const { items, outside } = collect(input, holder, year, today, options)
   return { items, outside }
 }
 
