@@ -125,7 +125,9 @@ async function loadInputs(
             rent: rents[t.id] ?? [],
             fees: fees[t.id] ?? [],
           })),
-        payments: payments.filter((p) => p.propertyId === flat.id),
+        payments: payments
+          .filter((p) => p.propertyId === flat.id)
+          .map((p) => ({ ...p, fromDeposit: p.depositReturnId !== null })),
         entries: entries.filter((e) => e.propertyId === flat.id),
         depositReturns: returns.filter((r) => r.propertyId === flat.id),
         charges: {

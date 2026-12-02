@@ -2,7 +2,7 @@ No tables or migrations. The figures don't change: group 1 is a refactor that th
 
 ## 1. The rows computed from items
 
-- [ ] 1.1 `summary.ts`: an `Item` type with:
+- [x] 1.1 `summary.ts`: an `Item` type with:
   - `row`, `part` and the full `cents`
   - `date`
   - `share` (basis points on the date)
@@ -11,17 +11,17 @@ No tables or migrations. The figures don't change: group 1 is a refactor that th
     - `entry` (`id`, `category`, `note`)
     - `month` (`month`, `name`)
     - `deposit_damage` (`tenantName`)
-- [ ] 1.2 `summary.ts`: export `flatItems(input, holder, year, today)`, which builds the items from the same loops `flatYear()` runs now:
+- [x] 1.2 `summary.ts`: export `flatItems(input, holder, year, today)`, which builds the items from the same loops `flatYear()` runs now:
   - leave out items whose share is 0
   - keep the capitalised financing charges and improvements in their own list for the Not on form 7H card, as now
-- [ ] 1.3 `summary.ts`: `flatYear()` sums the items with `Weighted`. Its result type and every figure stay the same.
-- [ ] 1.4 Extend the inputs so the sources can be filled:
+- [x] 1.3 `summary.ts`: `flatYear()` sums the items with `Weighted`. Its result type and every figure stay the same.
+- [x] 1.4 Extend the inputs so the sources can be filled:
   - `SummaryEntry` gets `id` and `note` (already selected by `forPropertiesYear`)
   - `PaymentOfMonth` as the summary reads it gets `fromDeposit`
   - `SummaryDepositReturn` gets `tenancyId`
   - update `loadInputs()` and the test fixtures
-- [ ] 1.5 Check that `summary.test.ts`, `summary.cpu.test.ts`, `estimate.test.ts`, `pdf-document.test.ts` and `year-summary.server.test.ts` pass with no change to their expectations.
-- [ ] 1.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/year-summary`.
+- [x] 1.5 Check that `summary.test.ts`, `summary.cpu.test.ts`, `estimate.test.ts`, `pdf-document.test.ts` and `year-summary.server.test.ts` pass with no change to their expectations.
+- [x] 1.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/year-summary`.
 
 ## 2. The breakdown and the server function
 

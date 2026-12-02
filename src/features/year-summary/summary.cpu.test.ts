@@ -82,6 +82,8 @@ const flat = (n: number): FlatYearInput => ({
     paidOn: `${month}-04`,
   })),
   entries: months.map((month) => ({
+    id: `entry-${month}`,
+    note: null,
     category: 'other_expense' as const,
     amount: 1500,
     date: `${month}-10`,
