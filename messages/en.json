@@ -228,7 +228,7 @@
   "charges_estimate": "The whole year comes to {amount} if the amounts don't change.",
   "charges_financing_note": "Financing charge · {treatment}",
   "charges_footnote": "The amounts are worked out from the monthly amounts set, not from actual payments. If an amount is wrong, correct it, and the past months are corrected too.",
-  "charges_month_charge": "{charge} {amount}",
+  "charges_month_charge": "{charge} {amount}",
   "charges_months": "Months",
   "charges_months_counted": [
     {
@@ -589,8 +589,8 @@
       ],
       "selectors": ["personsPlural"],
       "match": {
-        "personsPlural=one": "{persons} occupant",
-        "personsPlural=other": "{persons} occupants"
+        "personsPlural=one": "{persons} occupant",
+        "personsPlural=other": "{persons} occupants"
       }
     }
   ],

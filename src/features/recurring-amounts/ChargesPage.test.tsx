@@ -166,7 +166,7 @@ describe('charges page', () => {
       .getAllByRole('listitem')
       .map((row) => row.textContent)
     expect(months[0]).toContain(
-      'Maintenance charge €214.00 · Putkiremontti €86.00 · Julkisivu €42.00',
+      'Maintenance charge\u00a0€214.00 · Putkiremontti\u00a0€86.00 · Julkisivu\u00a0€42.00',
     )
     expect(months[0]).toContain('€342.00')
     expect(months[10]).toContain('Julkisivu started')

@@ -4,6 +4,7 @@ import {
   formatList,
   formatMoney,
   formatMonth,
+  formatMonthRuns,
   formatShare,
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -27,7 +28,7 @@ export function checkText(
     case 'unpaid':
       return {
         title: m.flat_tax_check_unpaid_title({
-          months: formatList(check.months.map(monthName)),
+          months: formatList(formatMonthRuns(check.months)),
         }),
         text: m.flat_tax_check_unpaid_text(),
       }
@@ -48,7 +49,7 @@ export function checkText(
     case 'vacant':
       return {
         title: m.flat_tax_check_vacant_title({
-          months: formatList(check.months.map(monthName)),
+          months: formatList(formatMonthRuns(check.months)),
         }),
         text: m.flat_tax_check_vacant_text(),
       }

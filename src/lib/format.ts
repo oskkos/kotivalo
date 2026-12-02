@@ -169,6 +169,47 @@ export function formatMonthName(month: string, locale: Locale = getLocale()) {
   return text.charAt(0).toLocaleUpperCase(INTL_LOCALES[locale]) + text.slice(1)
 }
 
+/**
+ * Months (`YYYY-MM`, oldest first) as list items, three or more consecutive
+ * months as one range: "Tammikuu–marraskuu 2026" in Finnish, "January–
+ * November 2026" in English, or "Marraskuu 2025–helmikuu 2026" across a year.
+ */
+export function formatMonthRuns(
+  months: readonly string[],
+  locale: Locale = getLocale(),
+): string[] {
+  const index = (month: string) => {
+    const [year, number] = month.split('-').map(Number) as [number, number]
+    return year * 12 + number - 1
+  }
+  const runs: string[][] = []
+  for (const month of months) {
+    const run = runs.at(-1)
+    const last = run?.at(-1)
+    if (run && last !== undefined && index(month) === index(last) + 1) {
+      run.push(month)
+    } else {
+      runs.push([month])
+    }
+  }
+  const name = (month: string) => formatMonthName(month, locale)
+  const yearOf = (month: string) => month.slice(0, 4)
+  const lower = (text: string) =>
+    locale === 'en' ? text : text.toLocaleLowerCase(INTL_LOCALES[locale])
+  return runs.flatMap((run) => {
+    const first = run[0]
+    const last = run[run.length - 1]
+    if (run.length < 3) {
+      return run.map((month) =>
+        formatMonth(Number(yearOf(month)), Number(month.slice(5, 7)), locale),
+      )
+    }
+    return yearOf(first) === yearOf(last)
+      ? [`${name(first)}–${lower(name(last))} ${yearOf(last)}`]
+      : [`${name(first)} ${yearOf(first)}–${lower(name(last))} ${yearOf(last)}`]
+  })
+}
+
 /** A date without its year, e.g. "2026-11-12" → "12.11." in Finnish. */
 export function formatDayMonth(iso: string, locale: Locale = getLocale()) {
   formatDate(iso, locale) // validates

@@ -228,7 +228,7 @@
   "charges_estimate": "För hela året blir det {amount} om beloppen inte ändras.",
   "charges_financing_note": "Finansieringsvederlag · {treatment}",
   "charges_footnote": "Beloppen räknas ut från de angivna månadsbeloppen, inte från faktiska betalningar. Om ett belopp är fel, rätta det, så rättas även de tidigare månaderna.",
-  "charges_month_charge": "{charge} {amount}",
+  "charges_month_charge": "{charge} {amount}",
   "charges_months": "Månader",
   "charges_months_counted": [
     {
@@ -589,8 +589,8 @@
       ],
       "selectors": ["personsPlural"],
       "match": {
-        "personsPlural=one": "{persons} boende",
-        "personsPlural=other": "{persons} boende"
+        "personsPlural=one": "{persons} boende",
+        "personsPlural=other": "{persons} boende"
       }
     }
   ],
