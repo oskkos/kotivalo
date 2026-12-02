@@ -4,7 +4,7 @@
 // reason codes (src/lib/reasons.ts), never text.
 import { z } from 'zod'
 import type { FieldReason } from '#/lib/reasons'
-import { CHARGE_BASES, CHARGE_KINDS } from '#/server/db/schema'
+import { CHARGE_BASES, CHARGE_KINDS } from '#/lib/charges'
 
 /** The longest description of an `other` charge, in characters. */
 export const MAX_CHARGE_DESCRIPTION = 60

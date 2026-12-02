@@ -23,7 +23,7 @@ import {
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core'
 import { dayBefore, type IsoDate } from '#/lib/dates'
-import { atomically, type Db } from '#/server/platform/db.server'
+import type { Db } from '#/server/platform/db.server'
 import {
   tenancies,
   tenancyOccupants,
@@ -94,21 +94,13 @@ export interface PeriodUndo {
 }
 
 /**
- * The statements of a change, to run alone with `applyPeriodChange` or in
+ * The statements of a change, to run alone with `applyPeriodChange` (platform/db.server.ts) or in
  * a batch with others. `applied` reads the results of these statements,
  * in order, and tells whether the change applied.
  */
 export interface PeriodChange {
   statements: [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]]
   applied: (results: readonly unknown[]) => boolean
-}
-
-/** Runs a change on its own. Returns whether it applied. */
-export async function applyPeriodChange(
-  db: Db,
-  change: PeriodChange,
-): Promise<boolean> {
-  return change.applied(await atomically(db, change.statements))
 }
 
 const one = sql`1`

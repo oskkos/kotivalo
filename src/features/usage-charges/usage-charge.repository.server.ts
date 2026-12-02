@@ -7,7 +7,6 @@ import { and, asc, eq, exists, inArray, ne, notExists, sql } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { IsoDate } from '#/lib/dates'
 import {
-  applyPeriodChange,
   periodUndo,
   periodWrite,
   usageChargeSequence,
@@ -20,7 +19,11 @@ import {
   type ChargeBasis,
   type ChargeKind,
 } from '#/server/db/schema'
-import { atomically, type Db } from '#/server/platform/db.server'
+import {
+  applyPeriodChange,
+  atomically,
+  type Db,
+} from '#/server/platform/db.server'
 import type { UsageChargePeriods } from './months'
 
 export interface NewUsageCharge {

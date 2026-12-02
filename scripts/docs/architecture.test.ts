@@ -41,6 +41,9 @@ describe('LAYERS', () => {
     ['src/server/db/schema.ts', 'server'],
     ['src/lib/format.ts', 'lib'],
     ['src/theme/theme.ts', 'theme'],
+    ['src/theme/roles.ts', 'theme'],
+    ['src/theme/tokens.ts', 'tokens'],
+    ['src/theme/theme-color.ts', 'tokens'],
     ['src/paraglide/messages', 'messages'],
   ])('%s is in %s', (path, layer) => {
     expect(layerOf(path)?.id).toBe(layer)
@@ -53,6 +56,14 @@ describe('LAYERS', () => {
         expect(ids.has(id), `${l.id} → ${id}`).toBe(true)
       }
     }
+  })
+
+  test('only the UI may use the theme; the server code may use the tokens', () => {
+    const mayUseTheme = LAYERS.filter((l) => l.mayUse.includes('theme')).map(
+      (l) => l.id,
+    )
+    expect(mayUseTheme).toEqual(['entry', 'routes', 'ui', 'components'])
+    expect(layerOf('src/server/email/layout.ts')?.mayUse).toContain('tokens')
   })
 
   test('files outside the layers have none', () => {
@@ -257,9 +268,18 @@ describe('architecturePage', () => {
     expect(text).toContain('ui["Feature UI"]')
     expect(text).toContain('| Feature UI | `src/features/*/*.tsx` |')
     expect(text).toContain(
-      '- **Feature UI:** Server functions, Feature domain, Shared components, Server core, Library, Theme, Messages; types only from Feature server code, Repositories',
+      '- **Feature UI:** Server functions, Feature domain, Shared components, Server core, Library, Theme, Design tokens, Messages; types only from Feature server code, Repositories',
     )
     expect(text).toContain('- **Messages:** nothing')
+  })
+
+  test('draws every permission, types-only ones dotted, none to the layers all use', () => {
+    expect(text).toContain('  ui --> functions\n')
+    expect(text).toContain('  routes ==>|everything below| ui\n')
+    expect(text).not.toContain('  routes --> repositories\n')
+    expect(text).not.toContain('lib["Library"]\n  tokens')
+    expect(text).toContain('  ui -.->|types| repositories\n')
+    expect(text).not.toContain('  ui --> lib\n')
   })
 
   test('draws the imports, those against the model dashed and red', () => {

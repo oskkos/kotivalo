@@ -6,7 +6,8 @@ import { DELETION_CODE_LIMIT } from '#/features/account/deletion.server'
 import { CODE_REQUEST_LIMITS } from '#/features/authentication/sign-in.server'
 import { INVITATION_LIMITS } from '#/features/sharing/sharing.server'
 import { CLIENT_LOG_LIMITS } from './client-log.server'
-import { consumeLimit, LONGEST_LIMIT_WINDOW_SECONDS } from './limits.server'
+import { LONGEST_LIMIT_WINDOW_SECONDS } from '#/server/db/cleanup'
+import { consumeLimit } from './limits.server'
 
 const db = createDb(env.DB)
 const rule = { windowSeconds: 60, max: 3 }

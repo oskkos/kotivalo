@@ -6,10 +6,9 @@ import { sql, type SQL } from 'drizzle-orm'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
-import { createDb } from '#/server/platform/db.server'
+import { applyPeriodChange, createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
-  applyPeriodChange,
   occupantsSequence,
   periodUndo,
   periodWrite,

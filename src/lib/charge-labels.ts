@@ -2,7 +2,7 @@
 // (openspec: usage-charges, tenancies). Shared by both, because their kinds
 // and bases are the same.
 import { m } from '#/paraglide/messages.js'
-import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
+import type { ChargeBasis, ChargeKind } from '#/lib/charges'
 
 export const chargeKindLabel: Record<ChargeKind, () => string> = {
   water: () => m.charge_kind_water(),
