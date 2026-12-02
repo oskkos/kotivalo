@@ -16,8 +16,10 @@ import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
+import { rowBreakdown } from './breakdown'
 import {
   clampYear,
+  flatItems,
   flatYear,
   openingYear,
   ownedInYear,
@@ -479,6 +481,10 @@ export async function loadFlatYear(
     day,
     { ownDaysOnly: isFormer },
   )
+  const breakdown = rowBreakdown(
+    flatItems(input, holder, loaded.year, day).items,
+    { rows, outside },
+  )
   const owners =
     holder.kind === 'whole' && included
       ? flatOwners(deps, input, loaded.names, loaded.year, day)
@@ -496,6 +502,6 @@ export async function loadFlatYear(
     holder: holderView(deps, holder, { ...names, ...loaded.names }),
     owners,
     former: isFormer,
-    flat: included ? { rows, outside, details, checks } : null,
+    flat: included ? { rows, outside, details, checks, breakdown } : null,
   }
 }

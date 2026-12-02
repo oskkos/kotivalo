@@ -25,14 +25,14 @@ No tables or migrations. The figures don't change: group 1 is a refactor that th
 
 ## 2. The breakdown and the server function
 
-- [ ] 2.1 `src/features/year-summary/breakdown.ts`: a pure `rowBreakdown(items, flatYear)` returning `Record<RowNumber, RowBreakdown>`:
+- [x] 2.1 `src/features/year-summary/breakdown.ts`: a pure `rowBreakdown(items, flatYear)` returning `Record<RowNumber, RowBreakdown>`:
   - per part: share groups in date order, each with its total and items
   - the part's amount, taken from `flatYear.rows`
   - for damage compensation, the amount counted and the amount on the Not on form 7H card (`applied` / `surplus` from `depositDamage()`; expose them on the result if needed)
-- [ ] 2.2 `breakdown.ts`: the item lists:
+- [x] 2.2 `breakdown.ts`: the item lists:
   - payments and entries one by one, oldest first
   - charge and usage charge months as runs of consecutive months with the same amount and share
-- [ ] 2.3 `breakdown.test.ts`, under describe "The breakdown of a form 7H row", Vitest tests for these scenarios:
+- [x] 2.3 `breakdown.test.ts`, under describe "The breakdown of a form 7H row", Vitest tests for these scenarios:
   - "Entries with their notes"
   - "Charges as runs of months"
   - "A share change during the year"
@@ -43,13 +43,13 @@ No tables or migrations. The figures don't change: group 1 is a refactor that th
   - "The whole flat's breakdown"
 
   Each test also checks that every part's breakdown amount equals the row's part.
-- [ ] 2.4 `rentPaymentRepository.forProperties` also selects `depositReturnId`. Update its Workers test.
-- [ ] 2.5 `view.ts`: `breakdown` on the flat of `FlatYearView`. `getFlatYear` (`year-summary.server.ts`) builds it with `flatItems()` and `rowBreakdown()`. `getYearSummary` and `getYearSummaryPdf` don't.
-- [ ] 2.6 `year-summary.server.test.ts`: Workers tests for:
+- [x] 2.4 `rentPaymentRepository.forProperties` also selects `depositReturnId`. Update its Workers test.
+- [x] 2.5 `view.ts`: `breakdown` on the flat of `FlatYearView`. `getFlatYear` (`year-summary.server.ts`) builds it with `flatItems()` and `rowBreakdown()`. `getYearSummary` and `getYearSummaryPdf` don't.
+- [x] 2.6 `year-summary.server.test.ts`: Workers tests for:
   - "A former owner's breakdown has no links": items of the own period only, `former: true`
   - the view of another owner's figures has the breakdown
-- [ ] 2.7 `summary.cpu.test.ts`: time `flatItems()` plus `rowBreakdown()` on the existing large fixture.
-- [ ] 2.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/year-summary src/features/rent-payments` and `pnpm check:traceability`.
+- [x] 2.7 `summary.cpu.test.ts`: time `flatItems()` plus `rowBreakdown()` on the existing large fixture.
+- [x] 2.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/year-summary src/features/rent-payments` and `pnpm check:traceability`.
 
 ## 3. The rows open on the form 7H page
 

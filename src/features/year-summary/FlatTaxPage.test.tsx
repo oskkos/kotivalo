@@ -5,8 +5,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { clientLog } from '#/lib/client-log'
 import { overwriteGetLocale, type Locale } from '#/paraglide/runtime.js'
 import { FlatTaxPage } from './FlatTaxPage'
-import type { FlatYear, Row } from './summary'
-import type { FlatYearView } from './view'
+import type { Row } from './summary'
+import type { FlatYearPage, FlatYearView } from './view'
 
 // jsdom's browser language is English. Links render as plain anchors; the
 // router isn't under test here.
@@ -39,7 +39,7 @@ const row = (cents: number, parts: Row['parts'] = []): Row => ({
   parts,
 })
 
-type Flat = Omit<FlatYear, 'propertyId' | 'included'>
+type Flat = FlatYearPage
 
 const flat = (over: Partial<Flat> = {}): Flat => ({
   rows: {
@@ -66,6 +66,7 @@ const flat = (over: Partial<Flat> = {}): Flat => ({
     share: 5000,
   },
   checks: [],
+  breakdown: { '2.1': [], '2.2': [], '2.3': [], '2.4': [], '2.5': [] },
   ...over,
 })
 

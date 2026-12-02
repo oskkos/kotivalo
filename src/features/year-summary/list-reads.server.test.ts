@@ -126,6 +126,8 @@ describe('Reads by a list of flats', () => {
       rows.filter((p) => p.propertyId === flat).map((p) => p.paidOn),
     ).toEqual(['2025-04-03', '2025-04-20', '2025-05-04'])
     expect(rows.filter((p) => p.propertyId === other)).toHaveLength(1)
+    // Rent kept from a deposit carries its return's id; these carry none.
+    expect(rows.every((p) => p.depositReturnId === null)).toBe(true)
     expect(await payments.forProperties([empty])).toEqual([])
   })
 

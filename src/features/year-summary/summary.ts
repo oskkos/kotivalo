@@ -71,7 +71,7 @@ export interface Row {
 }
 
 /** The order parts are shown in. */
-const PART_ORDER: readonly PartKey[] = [
+export const PART_ORDER: readonly PartKey[] = [
   'rent_payments',
   'tenant_water_charge',
   'other_income',

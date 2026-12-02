@@ -1,0 +1,212 @@
+// What each form 7H row is counted from (openspec: year-summary, "The
+// breakdown of a form 7H row"): the items of `flatItems()` grouped by part and
+// by the share they count at. Pure: the amounts shown are the rows' own, so
+// the breakdown never disagrees with them.
+import { nextMonth, type Month } from '#/features/recurring-amounts/periods'
+import type { TransactionCategory } from '#/server/db/schema'
+import type { IsoDate } from '#/lib/dates'
+import {
+  PART_ORDER,
+  ROW_NUMBERS,
+  type FlatYear,
+  type Item,
+  type PartKey,
+  type RowNumber,
+} from './summary'
+
+const WHOLE = 10000
+
+/** One line under a part, in full amounts for the whole flat (cents). */
+export type BreakdownLine =
+  | {
+      kind: 'payment'
+      date: IsoDate
+      month: Month
+      tenancyId: string
+      tenantName: string | null
+      fromDeposit: boolean
+      cents: number
+    }
+  | {
+      kind: 'entry'
+      date: IsoDate
+      id: string
+      category: TransactionCategory
+      note: string | null
+      cents: number
+    }
+  | {
+      /** Consecutive months of one charge with the same monthly amount. */
+      kind: 'run'
+      /** A financing charge's name or a usage charge's description. */
+      name: string | null
+      from: Month
+      to: Month
+      monthly: number
+      /** The run's total, cents. */
+      cents: number
+    }
+  | {
+      kind: 'deposit_damage'
+      date: IsoDate
+      tenancyId: string
+      tenantName: string | null
+      cents: number
+    }
+
+/** The lines counted at one share, in date order. */
+export interface ShareGroup {
+  /** Basis points. */
+  share: number
+  /** The lines' total, cents. */
+  cents: number
+  lines: BreakdownLine[]
+}
+
+export interface PartBreakdown {
+  part: PartKey
+  groups: ShareGroup[]
+  /** False when every group is at the whole flat's 10000 basis points. */
+  shared: boolean
+  /** The part's amount as the row has it, cents (negative for damage kept). */
+  cents: number
+  /** Damage kept over the annual repairs: counted in the row and outside it. */
+  cap?: { counted: number; outside: number }
+}
+
+export type RowBreakdown = PartBreakdown[]
+
+/** The month's items of one charge, joined into one amount per month. */
+function runsOf(items: readonly Item[]): BreakdownLine[] {
+  const byName = new Map<string | null, Map<Month, number>>()
+  for (const item of items) {
+    if (item.source.kind !== 'month') {
+      continue
+    }
+    const months = byName.get(item.source.name) ?? new Map<Month, number>()
+    months.set(
+      item.source.month,
+      (months.get(item.source.month) ?? 0) + item.cents,
+    )
+    byName.set(item.source.name, months)
+  }
+  const runs: Extract<BreakdownLine, { kind: 'run' }>[] = []
+  for (const [name, months] of byName) {
+    let current: (typeof runs)[number] | undefined
+    for (const [month, cents] of [...months].sort(([a], [b]) =>
+      a.localeCompare(b),
+    )) {
+      if (current?.monthly === cents && nextMonth(current.to) === month) {
+        current.to = month
+        current.cents += cents
+      } else {
+        current = {
+          kind: 'run',
+          name,
+          from: month,
+          to: month,
+          monthly: cents,
+          cents,
+        }
+        runs.push(current)
+      }
+    }
+  }
+  return runs.sort(
+    (a, b) =>
+      a.from.localeCompare(b.from) ||
+      (a.name ?? '').localeCompare(b.name ?? ''),
+  )
+}
+
+function lineOf(item: Item): BreakdownLine[] {
+  const { source } = item
+  switch (source.kind) {
+    case 'payment':
+      return [
+        {
+          kind: 'payment',
+          date: item.date,
+          month: source.month,
+          tenancyId: source.tenancyId,
+          tenantName: source.tenantName,
+          fromDeposit: source.fromDeposit,
+          cents: item.cents,
+        },
+      ]
+    case 'entry':
+      return [
+        {
+          kind: 'entry',
+          date: item.date,
+          id: source.id,
+          category: source.category,
+          note: source.note,
+          cents: item.cents,
+        },
+      ]
+    case 'deposit_damage':
+      return [
+        {
+          kind: 'deposit_damage',
+          date: item.date,
+          tenancyId: source.tenancyId,
+          tenantName: source.tenantName,
+          cents: item.cents,
+        },
+      ]
+    case 'month':
+      return []
+  }
+}
+
+/** The part's items in date order, split where the share changes. */
+function groupsOf(items: readonly Item[]): ShareGroup[] {
+  const sorted = [...items].sort((a, b) => a.date.localeCompare(b.date))
+  const groups: { share: number; items: Item[] }[] = []
+  for (const item of sorted) {
+    const last = groups.at(-1)
+    if (last?.share === item.share) {
+      last.items.push(item)
+    } else {
+      groups.push({ share: item.share, items: [item] })
+    }
+  }
+  return groups.map(({ share, items: own }) => ({
+    share,
+    cents: own.reduce((sum, item) => sum + item.cents, 0),
+    lines: [...own.flatMap(lineOf), ...runsOf(own)],
+  }))
+}
+
+/**
+ * Each row's parts with the items they are counted from. `items` and the
+ * rows come from the same flat, holder and year.
+ */
+export function rowBreakdown(
+  items: readonly Item[],
+  year: Pick<FlatYear, 'rows' | 'outside'>,
+): Record<RowNumber, RowBreakdown> {
+  return Object.fromEntries(
+    ROW_NUMBERS.map((row) => {
+      const own = items.filter((item) => item.row === row)
+      const parts = PART_ORDER.filter((part) =>
+        own.some((item) => item.part === part),
+      ).map((part): PartBreakdown => {
+        const groups = groupsOf(own.filter((item) => item.part === part))
+        const cents =
+          year.rows[row].parts.find((p) => p.key === part)?.cents ?? 0
+        return {
+          part,
+          groups,
+          shared: groups.some((group) => group.share !== WHOLE),
+          cents,
+          ...(part === 'deposit_damage' && year.outside.depositDamage > 0
+            ? { cap: { counted: -cents, outside: year.outside.depositDamage } }
+            : {}),
+        }
+      })
+      return [row, parts]
+    }),
+  ) as Record<RowNumber, RowBreakdown>
+}

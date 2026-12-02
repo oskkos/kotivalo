@@ -2,7 +2,8 @@
 // year-summary, design decision 5): computed views only, so other owners'
 // ids, payment rows and tenancies outside the year never reach the browser.
 import type { IsoDate } from '#/lib/dates'
-import type { Check, FlatYear } from './summary'
+import type { RowBreakdown } from './breakdown'
+import type { Check, FlatYear, RowNumber } from './summary'
 
 /** A flat's card on the year summary page. */
 export interface FlatCard {
@@ -72,6 +73,14 @@ export interface FlatOwner extends CardOwner {
   income: number
 }
 
+/** The flat's year on its form 7H page: the rows and what they are counted from. */
+export interface FlatYearPage extends Omit<
+  FlatYear,
+  'propertyId' | 'included'
+> {
+  breakdown: Record<RowNumber, RowBreakdown>
+}
+
 export type FlatYearView =
   | {
       ok: true
@@ -84,7 +93,7 @@ export type FlatYearView =
       /** The user no longer has access: the page is read-only, own share only. */
       former: boolean
       /** Null when the holder had no share in the flat in the year. */
-      flat: Omit<FlatYear, 'propertyId' | 'included'> | null
+      flat: FlatYearPage | null
     }
   | { ok: false; reason: 'property_not_found' }
 
