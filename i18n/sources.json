@@ -48,6 +48,13 @@
     "authority": "reference",
     "useFor": "Special-field terms with definitions in Finnish, Swedish and English, including economics and housing."
   },
+  "tietosuoja": {
+    "name": "Tietosuojavaltuutetun toimisto (Data Protection Ombudsman)",
+    "url": "https://tietosuoja.fi/",
+    "languages": ["fi", "sv", "en"],
+    "authority": "authoritative",
+    "useFor": "Data protection terms in Finnish, Finland-Swedish and English: the privacy notice, controller, data subject."
+  },
   "valter": {
     "name": "Valter, the Finnish Government's term bank",
     "url": "https://valtioneuvosto.fi/kaannos-ja-kielipalvelut/sanastot",
