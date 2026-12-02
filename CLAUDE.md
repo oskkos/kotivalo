@@ -141,7 +141,7 @@ src/
   lib/                    # pure helpers: formatting, domain calculations
 ```
 
-- The layers and the directions in which they may import each other are a model, `LAYERS` in `scripts/docs/architecture.ts`; the developer reference's Architecture page draws it and lists the imports against it and the cycles between features. A new kind of file or a change of direction updates the model. ESLint doesn't check it yet (#171).
+- The layers and the directions in which they may import each other are a model, `LAYERS` in `scripts/docs/layers.ts`: e.g. `lib/` imports no server code, the server core takes only the `Db` type from the platform, and only the UI uses the MUI theme (`src/theme/`), while the design tokens (`tokens.ts`, `theme-color.ts`) are plain values for the server too. ESLint enforces it (`kotivalo/layers`, `scripts/eslint/layers.ts`, tests in `scripts/eslint-layers.test.ts`; tests are exempt), and the developer reference's Architecture page draws it with the imports and the cycles between features. A new kind of file or a change of direction updates the model.
 - Files named `*.server.*` are server-only: TanStack Start's import protection keeps them out of the client bundle. Database and platform code uses this suffix.
 - Domain calculations (shares, periods, notice, deposits, year summary) are pure functions in `lib/` or the feature folder, with no database access, so they can be unit-tested without fixtures.
 

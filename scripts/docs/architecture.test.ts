@@ -3,19 +3,21 @@ import {
   architecturePage,
   cycles,
   featureEdges,
-  featureOf,
   findDependencies,
   findImports,
+  layerEdges,
+  mutualPairs,
+  violations,
+} from './architecture.ts'
+import {
+  featureOf,
   isAllowed,
   LAYERS,
-  layerEdges,
   layerOf,
-  mutualPairs,
   resolveImport,
-  violations,
   type Dependency,
   type Layer,
-} from './architecture.ts'
+} from './layers.ts'
 
 const file = (path: string, text = '') => ({ path, text })
 

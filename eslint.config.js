@@ -11,6 +11,7 @@ import vitest from '@vitest/eslint-plugin'
 import playwright from 'eslint-plugin-playwright'
 import paraglide from '@inlang/paraglide-js/eslint'
 import eslintJsonc from 'eslint-plugin-jsonc'
+import { layersRule } from './scripts/eslint/layers.ts'
 
 // Brand name and other strings that are never translated.
 const UNTRANSLATED = ['kotivalo', 'Kotivalo', '€']
@@ -190,6 +191,16 @@ export default defineConfig([
         { patterns: [cloudflareOnlyInPlatform, betterAuthOnlyInPlatform] },
       ],
     },
+  },
+
+  // The layers (CLAUDE.md, "Code structure"): an import in src/ follows the
+  // model LAYERS in scripts/docs/layers.ts, which the developer reference's
+  // Architecture page draws. Tests may reach across layers.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: TESTS,
+    plugins: { kotivalo: { rules: { layers: layersRule() } } },
+    rules: { 'kotivalo/layers': 'error' },
   },
 
   // "Colours come from the colour scheme": components use the palette roles
