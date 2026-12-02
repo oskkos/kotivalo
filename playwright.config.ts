@@ -1,5 +1,10 @@
 import { defineConfig } from '@playwright/test'
 
+// The app shows dates in Finnish time, and the tests compute "today" with
+// `new Date()`: run them on Finnish time too, or a CI run between 22:00 and
+// 24:00 UTC expects yesterday. The workers inherit this from the runner.
+process.env.TZ = 'Europe/Helsinki'
+
 const PORT = 4173
 const baseURL = `http://localhost:${String(PORT)}`
 
@@ -13,6 +18,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    timezoneId: 'Europe/Helsinki',
   },
   projects: [
     {
