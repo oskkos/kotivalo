@@ -3,6 +3,7 @@
 // as they are, read from the code: between the layers, the ones that break
 // the model, and between the features, with their cycles.
 import ts from 'typescript'
+import { cell, code, page, sourceLink, table } from './markdown.ts'
 import {
   isAppSource,
   lineOf,
@@ -475,4 +476,202 @@ export function mutualPairs(edges: Edge[]): [string, string][] {
   return edges
     .filter((e) => e.from < e.to && has.has(`${e.to}\u0000${e.from}`))
     .map((e): [string, string] => [e.from, e.to])
+}
+
+const nodeId = (id: string) => id.replace(/[^A-Za-z0-9]/g, '_')
+
+function modelDiagram(layers: Layer[]): string {
+  const lines = ['flowchart TD']
+  for (const l of layers) {
+    lines.push(`  ${nodeId(l.id)}["${l.name}"]`)
+  }
+  // Only the edges to the next layers down that aren't implied through
+  // another allowed layer, so the picture shows the direction, not a mesh.
+  for (const l of layers) {
+    for (const to of l.mayUse) {
+      const implied = l.mayUse.some(
+        (via) =>
+          via !== to &&
+          layers.find((x) => x.id === via)?.mayUse.includes(to) === true,
+      )
+      if (!implied) {
+        lines.push(`  ${nodeId(l.id)} --> ${nodeId(to)}`)
+      }
+    }
+  }
+  return ['```mermaid', ...lines, '```'].join('\n')
+}
+
+function actualDiagram(all: LayerEdge[], layers: Layer[]): string {
+  const base = new Set(layers.filter((l) => l.base).map((l) => l.id))
+  const edges = all
+    .filter((e) => !base.has(e.to) || e.broken > 0)
+    .map((e) => (base.has(e.to) ? { ...e, count: e.broken } : e))
+  const used = new Set(edges.flatMap((e) => [e.from, e.to]))
+  const lines = ['flowchart TD']
+  for (const l of layers.filter((x) => used.has(x.id))) {
+    lines.push(`  ${nodeId(l.id)}["${l.name}"]`)
+  }
+  // Mermaid numbers the links in the order they are written.
+  const broken: number[] = []
+  let link = 0
+  for (const e of edges) {
+    const allowed = e.count - e.broken
+    if (allowed > 0) {
+      lines.push(`  ${nodeId(e.from)} -->|${String(allowed)}| ${nodeId(e.to)}`)
+      link += 1
+    }
+    if (e.broken > 0) {
+      lines.push(
+        `  ${nodeId(e.from)} -.->|${String(e.broken)}| ${nodeId(e.to)}`,
+      )
+      broken.push(link)
+      link += 1
+    }
+  }
+  if (broken.length > 0) {
+    lines.push(`  linkStyle ${broken.join(',')} stroke:#c62828,color:#c62828`)
+  }
+  return ['```mermaid', ...lines, '```'].join('\n')
+}
+
+const layerName = (id: string, layers: Layer[]) =>
+  layers.find((l) => l.id === id)?.name ?? id
+
+export function architecturePage(
+  deps: Dependency[],
+  layers: Layer[] = LAYERS,
+): string {
+  const order = (id: string) => layers.findIndex((l) => l.id === id)
+  const edges = layerEdges(deps, layers).sort(
+    (a, b) => order(a.from) - order(b.from) || order(a.to) - order(b.to),
+  )
+  const broken = violations(deps, layers)
+  const features = featureEdges(deps)
+  const groups = cycles(features)
+  const pairs = mutualPairs(features)
+  const featureNames = [
+    ...new Set(features.flatMap((e) => [e.from, e.to])),
+  ].sort()
+
+  const brokenSection =
+    broken.length === 0
+      ? 'None: every import follows the layers.'
+      : [
+          `${String(broken.length)} imports go where the model doesn't allow.`,
+          '',
+          table(
+            ['File', 'Imports', 'Layers', 'Type only'],
+            broken.map((d) => [
+              sourceLink(d.from, d.line),
+              code(d.to),
+              cell(
+                `${layerName(layerOf(d.from, layers)?.id ?? '', layers)} → ${layerName(layerOf(d.to, layers)?.id ?? '', layers)}`,
+              ),
+              d.typeOnly ? 'yes' : '',
+            ]),
+          ),
+        ].join('\n')
+
+  const cycleSection =
+    groups.length === 0
+      ? 'None: the features import each other in one direction only.'
+      : [
+          'Features that reach each other through a chain of imports. A cycle is not an error; it shows where capabilities are tangled.',
+          '',
+          ...groups.map((g) => `- ${g.map(code).join(', ')}`),
+          '',
+          pairs.length === 0
+            ? ''
+            : [
+                'Of these, the pairs that import each other directly:',
+                '',
+                ...pairs.map(([a, b]) => `- ${code(a)} ↔ ${code(b)}`),
+              ].join('\n'),
+        ].join('\n')
+
+  return page(
+    {
+      title: 'Architecture',
+      description:
+        'The layers of src/, the directions in which they may import each other, and the imports as they are.',
+      order: 0,
+    },
+    [
+      'The app is split into layers. A file may import files of its own layer and of the layers its layer may use, never the other way. The model is written in `scripts/docs/architecture.ts` (`LAYERS`); the rest of this page is read from the imports in `src/` (tests and generated code left out).',
+      '',
+      "Within a feature the calls go from the UI to its server functions, from those to the server code and repositories, and everything may use the feature's pure domain code. The platform is the only layer that knows Cloudflare.",
+      '',
+      '## Layers',
+      '',
+      'An arrow means "may import". Arrows implied through another layer are left out, and so are the layers a layer may import types from only.',
+      '',
+      modelDiagram(layers),
+      '',
+      table(
+        ['Layer', 'Files', 'What it holds'],
+        layers.map((l) => [cell(l.name), code(l.files), cell(l.description)]),
+      ),
+      '',
+      'What each layer may import, besides its own layer:',
+      '',
+      ...layers.map((l) => {
+        const names = (ids: string[]) =>
+          ids.map((id) => layerName(id, layers)).join(', ')
+        const types =
+          (l.mayUseTypes ?? []).length > 0
+            ? `; types only from ${names(l.mayUseTypes ?? [])}`
+            : ''
+        return `- **${l.name}:** ${names(l.mayUse) || 'nothing'}${types}`
+      }),
+      '',
+      '## Imports between layers',
+      '',
+      `The imports as they are, counted per pair of layers. A dashed red arrow counts the imports that go against the model. The arrows to ${layers
+        .filter((l) => l.base)
+        .map((l) => l.name)
+        .join(', ')
+        .replace(
+          /, ([^,]*)$/,
+          ' and $1',
+        )}, which every layer uses, are left out of the diagram; the table below has them all.`,
+      '',
+      actualDiagram(edges, layers),
+      '',
+      table(
+        ['From', 'To', 'Imports', 'Against the model'],
+        edges.map((e) => [
+          cell(layerName(e.from, layers)),
+          cell(layerName(e.to, layers)),
+          String(e.count),
+          e.broken === 0 ? '' : String(e.broken),
+        ]),
+      ),
+      '',
+      '## Imports against the layers',
+      '',
+      brokenSection,
+      '',
+      '## Imports between features',
+      '',
+      'How many imports each feature folder has from the others (rows import columns).',
+      '',
+      table(
+        ['', ...featureNames.map(code)],
+        featureNames.map((from) => [
+          code(from),
+          ...featureNames.map((to) => {
+            const count = features.find(
+              (e) => e.from === from && e.to === to,
+            )?.count
+            return count === undefined ? '' : String(count)
+          }),
+        ]),
+      ),
+      '',
+      '### Cycles',
+      '',
+      cycleSection,
+    ].join('\n'),
+  )
 }

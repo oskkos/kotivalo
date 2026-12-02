@@ -18,6 +18,7 @@ import {
 } from 'node:fs'
 import { join, relative } from 'node:path'
 import type { FileSummary } from './coverage/summary.ts'
+import { architecturePage, findDependencies } from './docs/architecture.ts'
 import { coveragePage } from './docs/coverage.ts'
 import { findLogCalls, logEvents, logEventsPage } from './docs/logs.ts'
 import { parseReasons, reasonsPage, type Messages } from './docs/reasons.ts'
@@ -56,6 +57,7 @@ const sources = appSources()
 const json = (file: string): unknown => JSON.parse(read(file))
 
 const pages: Record<string, () => string> = {
+  'reference/architecture': () => architecturePage(findDependencies(sources)),
   'reference/schema': () =>
     schemaPage(parseSchema(read('src/server/db/schema.ts'))),
   'reference/log-events': () => logEventsPage(logEvents(findLogCalls(sources))),

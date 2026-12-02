@@ -6,10 +6,12 @@ description: Reference pages generated from Kotivalo's code on every push to dev
 Kotivalo is a mobile-first app for Finnish private landlords with 1–10 rental
 flats. These pages are generated from the code by `pnpm docs:generate`, so
 they describe the code as it is on `develop`. Nothing here is written by
-hand except this page.
+hand except this page and the architecture page's layer model, `LAYERS` in
+`scripts/docs/architecture.ts`.
 
 | Page                                              | Generated from                                          |
 | ------------------------------------------------- | ------------------------------------------------------- |
+| [Architecture](/reference/architecture/)          | the imports in `src/`, the layer model `LAYERS`         |
 | [Database schema](/reference/schema/)             | `src/server/db/schema.ts`                               |
 | [Specs and tests](/specs/)                        | `openspec/specs/`, the Vitest and Playwright test lists |
 | [Log events](/reference/log-events/)              | the `log.*` and `clientLog.*` calls in `src/`           |
@@ -19,8 +21,7 @@ hand except this page.
 
 ## Where the rest is
 
-The architecture, the rules and the product are written by hand, in the
-repository:
+The rules and the product are written by hand, in the repository:
 
 - [`CLAUDE.md`](https://github.com/oskkos/kotivalo/blob/develop/CLAUDE.md):
   the stack, the code structure, the conventions and the commands
