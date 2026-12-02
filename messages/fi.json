@@ -481,7 +481,7 @@
   "flat_tax_band_whole_text": "Lukuja ei ilmoiteta sellaisenaan: jokainen omistaja ilmoittaa oman osuutensa lomakkeella 7H.",
   "flat_tax_band_whole_title": "Koko asunto tarkistamista varten",
   "flat_tax_breakdown_amount": "Rivillä {amount}",
-  "flat_tax_breakdown_cap": "Vuoden vuosikorjauskulut riittävät vain {counted} asti. Loput {outside} on kortilla Ei lomakkeelle 7H.",
+  "flat_tax_breakdown_cap": "Vahingoista lasketaan riville vain {counted}, vuoden vuosikorjauskulujen verran. Loput {outside} on kortilla Ei lomakkeelle 7H.",
   "flat_tax_breakdown_group": "Yhteensä {total} · osuus {share}",
   "flat_tax_breakdown_group_result": "Yhteensä {total} · osuus {share} = {amount}",
   "flat_tax_breakdown_label": "Rivin {row} erittely",
