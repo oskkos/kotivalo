@@ -90,6 +90,6 @@ No tables or migrations. The figures don't change: group 1 is a refactor that th
 
 ## 5. Review and archive
 
-- [ ] 5.1 Run the full `pnpm test` and `pnpm test:e2e`, and `pnpm check:traceability`.
-- [ ] 5.2 Run the `pr-review` skill on the PR and fix its findings.
-- [ ] 5.3 `openspec archive add-form-7h-row-breakdown` as the PR's last commit (`docs(openspec): archive add-form-7h-row-breakdown`).
+- [x] 5.1 Run the full `pnpm test` and `pnpm test:e2e`, and `pnpm check:traceability`.
+- [x] 5.2 Run the `pr-review` skill on the PR and fix its findings.
+- [x] 5.3 `openspec archive add-form-7h-row-breakdown` as the PR's last commit (`docs(openspec): archive add-form-7h-row-breakdown`).
