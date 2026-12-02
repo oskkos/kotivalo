@@ -70,8 +70,12 @@ export interface PartBreakdown {
   shared: boolean
   /** The part's amount as the row has it, cents (negative for damage kept). */
   cents: number
-  /** Damage kept over the annual repairs: counted in the row and outside it. */
-  cap?: { counted: number; outside: number }
+  /**
+   * Damage kept from deposits (cents, all 0 or above): the compensation at the
+   * share, how much of it the row counts (at most the annual repairs) and the
+   * rest, on the Not on form 7H card.
+   */
+  damage?: { compensation: number; counted: number; outside: number }
 }
 
 export type RowBreakdown = PartBreakdown[]
@@ -179,6 +183,16 @@ function groupsOf(items: readonly Item[]): ShareGroup[] {
   }))
 }
 
+/** The row's negative damage part and the surplus, as positive amounts. */
+function damageOf(
+  rowCents: number,
+  outside: number,
+): NonNullable<PartBreakdown['damage']> {
+  // With no annual repairs the row has no damage part: 0, never -0.
+  const counted = rowCents === 0 ? 0 : -rowCents
+  return { compensation: counted + outside, counted, outside }
+}
+
 /**
  * Each row's parts with the items they are counted from. `items` and the
  * rows come from the same flat, holder and year.
@@ -201,8 +215,8 @@ export function rowBreakdown(
           groups,
           shared: groups.some((group) => group.share !== WHOLE),
           cents,
-          ...(part === 'deposit_damage' && year.outside.depositDamage > 0
-            ? { cap: { counted: -cents, outside: year.outside.depositDamage } }
+          ...(part === 'deposit_damage'
+            ? { damage: damageOf(cents, year.outside.depositDamage) }
             : {}),
         }
       })

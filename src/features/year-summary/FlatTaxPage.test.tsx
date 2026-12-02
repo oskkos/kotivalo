@@ -726,4 +726,98 @@ describe('The breakdown of a form 7H row', () => {
     expect(panel).toHaveTextContent('in total')
     expect(panel).not.toHaveTextContent('share')
   })
+
+  describe('damage kept from a deposit', () => {
+    const damageLine = {
+      kind: 'deposit_damage',
+      date: '2027-03-01',
+      tenancyId: 'aino',
+      tenantName: 'Aino Virtanen',
+      cents: 20000,
+    } as const
+    const damageRow = (
+      shared: boolean,
+      cents: number,
+      damage: { compensation: number; counted: number; outside: number },
+    ): RowBreakdown => [
+      {
+        part: 'deposit_damage',
+        shared,
+        cents,
+        damage,
+        groups: [
+          { share: shared ? 5000 : 10000, cents: 20000, lines: [damageLine] },
+        ],
+      },
+    ]
+    async function openDamage(row: RowBreakdown) {
+      render(<FlatTaxPage view={view(withBreakdown({ '2.4': row }))} />)
+      await userEvent.click(
+        within(rowOf('2.4')).getByRole('button', {
+          name: /Expenses for annual/,
+        }),
+      )
+      return screen.getByRole('region', { name: 'Breakdown of row 2.4' })
+    }
+
+    test('the share line ends in the compensation, then the cap', async () => {
+      const panel = await openDamage(
+        damageRow(true, -7500, {
+          compensation: 10000,
+          counted: 7500,
+          outside: 2500,
+        }),
+      )
+      expect(panel).toHaveTextContent('€200.00 in total · share 50% = €100.00')
+      expect(panel).toHaveTextContent(
+        'Only €75.00 of the damage counts on the row',
+      )
+      expect(panel).toHaveTextContent('The rest, €25.00, is on the Not on')
+      expect(panel).not.toHaveTextContent('-€75.00')
+    })
+
+    test('with no annual repairs only the amount outside is shown', async () => {
+      const panel = await openDamage(
+        damageRow(true, 0, { compensation: 10000, counted: 0, outside: 10000 }),
+      )
+      expect(panel).toHaveTextContent('None of the damage counts on the row')
+      expect(panel).toHaveTextContent('All of it, €100.00, is on the')
+      expect(panel).not.toHaveTextContent('0.00 of the damage')
+      expect(panel).not.toHaveTextContent('-€0.00')
+    })
+
+    test("within the annual repairs the row's amount is shown", async () => {
+      const panel = await openDamage(
+        damageRow(false, -20000, {
+          compensation: 20000,
+          counted: 20000,
+          outside: 0,
+        }),
+      )
+      expect(panel).toHaveTextContent('€200.00 in total')
+      expect(panel).toHaveTextContent('On the row: -€200.00')
+      expect(panel).not.toHaveTextContent('Not on form 7H')
+    })
+
+    test('with a share change the compensation is at the shares', async () => {
+      const panel = await openDamage([
+        {
+          part: 'deposit_damage',
+          shared: true,
+          cents: -15000,
+          damage: { compensation: 15000, counted: 15000, outside: 0 },
+          groups: [
+            { share: 5000, cents: 20000, lines: [damageLine] },
+            {
+              share: 2500,
+              cents: 20000,
+              lines: [{ ...damageLine, date: '2027-09-01' }],
+            },
+          ],
+        },
+      ])
+      expect(panel).toHaveTextContent('At the shares: €150.00')
+      expect(panel).toHaveTextContent('On the row: -€150.00')
+    })
+  })
 })
