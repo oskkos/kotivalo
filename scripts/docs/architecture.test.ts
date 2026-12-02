@@ -275,13 +275,11 @@ describe('architecturePage', () => {
     expect(text).toContain('- **Messages:** nothing')
   })
 
-  test('draws every permission, types-only ones dotted, none to the layers all use', () => {
+  test('draws only the arrows no other layer implies', () => {
     expect(text).toContain('  ui --> functions\n')
-    expect(text).toContain('  routes ==>|everything below| ui\n')
+    expect(text).toContain('  server --> tokens\n')
     expect(text).not.toContain('  routes --> repositories\n')
-    expect(text).not.toContain('lib["Library"]\n  tokens')
-    expect(text).toContain('  ui -.->|types| repositories\n')
-    expect(text).not.toContain('  ui --> lib\n')
+    expect(text).not.toContain('|types|')
   })
 
   test('draws the imports, those against the model dashed and red', () => {

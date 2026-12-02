@@ -230,30 +230,24 @@ export function mutualPairs(edges: Edge[]): [string, string][] {
 const nodeId = (id: string) => id.replace(/[^A-Za-z0-9]/g, '_')
 
 function modelDiagram(layers: Layer[]): string {
-  // Every permission, because an import permission isn't transitive. The
-  // layers every layer may use are left out, and a layer that may use every
-  // layer below it gets one arrow to the next, so the picture stays legible.
-  const base = new Set(layers.filter((l) => l.base).map((l) => l.id))
-  const drawn = layers.filter((l) => !base.has(l.id))
   const lines = ['flowchart TD']
-  for (const l of drawn) {
+  for (const l of layers) {
     lines.push(`  ${nodeId(l.id)}["${l.name}"]`)
   }
-  drawn.forEach((l, i) => {
-    const below = drawn.slice(i + 1)
-    if (below.length > 1 && below.every((b) => l.mayUse.includes(b.id))) {
-      lines.push(
-        `  ${nodeId(l.id)} ==>|everything below| ${nodeId(below[0]?.id ?? '')}`,
+  // Only the arrows that no other allowed layer implies, so the picture
+  // shows the order of the layers, not a mesh; the list gives them all.
+  for (const l of layers) {
+    for (const to of l.mayUse) {
+      const implied = l.mayUse.some(
+        (via) =>
+          via !== to &&
+          layers.find((x) => x.id === via)?.mayUse.includes(to) === true,
       )
-      return
+      if (!implied) {
+        lines.push(`  ${nodeId(l.id)} --> ${nodeId(to)}`)
+      }
     }
-    for (const to of l.mayUse.filter((id) => !base.has(id))) {
-      lines.push(`  ${nodeId(l.id)} --> ${nodeId(to)}`)
-    }
-    for (const to of l.mayUseTypes ?? []) {
-      lines.push(`  ${nodeId(l.id)} -.->|types| ${nodeId(to)}`)
-    }
-  })
+  }
   return ['```mermaid', ...lines, '```'].join('\n')
 }
 
@@ -364,7 +358,7 @@ export function architecturePage(
       '',
       '## Layers',
       '',
-      `An arrow means "may import", a dotted one "may import types from". A permission is not passed on: a layer may import only the layers it points to. A thick arrow means every layer below. ${baseNames}, which every layer may use, are left out.`,
+      `The order of the layers: an arrow means "may import", and an arrow that another layer's arrows imply is left out. A permission is not passed on, though: what each layer may import is the list below the table.`,
       '',
       modelDiagram(layers),
       '',
