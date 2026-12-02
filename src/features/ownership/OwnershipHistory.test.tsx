@@ -109,7 +109,7 @@ describe('Ownership history', () => {
     const field = within(dialog).getByRole('textbox', { name: 'Owned since' })
     await user.clear(field)
     await user.type(field, '01/01/2020')
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Save date' }))
 
     expect(correctFirstOwnershipDate).toHaveBeenCalledWith({
       data: { propertyId: 'flat', date: '01/01/2020' },

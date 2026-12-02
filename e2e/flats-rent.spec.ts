@@ -67,9 +67,9 @@ test.describe('The rent summary on the flats list', () => {
 
     await openList(page)
     const summary = page.getByRole('region', { name: `${monthName} rent` })
-    await expect(summary).toContainText('€640.00 / €1,530.00 received')
+    await expect(summary).toContainText('€640.00 received of €1,530.00')
     await expect(summary).toContainText(
-      firstDay ? /received$/ : /Rent late for 1 flat$/,
+      firstDay ? /received of €1,530.00$/ : /Rent late for 1 flat$/,
     )
     await expect(card(page, 'Koivupolku 7 A 4')).toContainText('Paid')
     await expect(card(page, 'Rantatie 15 C 21')).toContainText('Vacant')

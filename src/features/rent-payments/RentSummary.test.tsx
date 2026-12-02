@@ -14,7 +14,7 @@ describe('The rent summary card', () => {
       />,
     )
     const summary = screen.getByRole('region', { name: 'November rent' })
-    expect(summary).toHaveTextContent('€640.00 / €1,530.00 received')
+    expect(summary).toHaveTextContent('€640.00 received of €1,530.00')
     expect(summary).toHaveTextContent('Rent late for 1 flat')
   })
 

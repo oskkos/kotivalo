@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
 import {
+  formatDate,
   formatDayMonth,
   formatMoney,
   formatMoneyChange,
@@ -119,12 +120,15 @@ export function EntryRow(props: {
   entry: TransactionRow
   propertyId: string
   first: boolean
+  /** The date with its year, where the rows aren't grouped by month. */
+  withYear?: boolean
 }) {
   const { entry } = props
   const income = entry.type === 'income'
-  const details = [formatDayMonth(entry.date), entry.note]
-    .filter(Boolean)
-    .join(' · ')
+  const date = props.withYear
+    ? formatDate(entry.date)
+    : formatDayMonth(entry.date)
+  const details = [date, entry.note].filter(Boolean).join(' · ')
   return (
     <Box
       component="li"

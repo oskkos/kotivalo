@@ -274,7 +274,7 @@ export function TreatmentForm(props: Props) {
             >
               {submitting
                 ? m.amounts_form_saving()
-                : m.amounts_form_save_first()}
+                : m.amounts_form_save_treatment()}
             </Button>
           )}
         </form.Subscribe>

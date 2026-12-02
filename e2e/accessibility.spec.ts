@@ -133,7 +133,7 @@ test.describe('Automated accessibility check of the pages', () => {
       await scan('deposit return form', `${base}/${ended}/deposit`)
       await page.goto(`/properties/${id}/rent/${tenancy}/2026-01`)
       await waitForHydration(page)
-      await page.getByRole('button', { name: 'Add payment' }).click()
+      await page.getByRole('button', { name: 'Add rent payment' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await scan('record payment dialog')
       await page.keyboard.press('Escape')

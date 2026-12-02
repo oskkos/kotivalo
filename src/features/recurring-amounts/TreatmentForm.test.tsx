@@ -55,7 +55,7 @@ describe('The financing charge treatment', () => {
       screen.getByRole('textbox', { name: 'Valid from' }),
       '01/03/2025',
     )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save treatment' }))
     expect(save).toHaveBeenCalledWith({
       data: {
         propertyId: 'flat',
@@ -72,7 +72,7 @@ describe('The financing charge treatment', () => {
       screen.getByRole('textbox', { name: 'Valid from' }),
       '01/03/2025',
     )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save treatment' }))
     expect(screen.getByText('Choose a treatment.')).toBeVisible()
     expect(save).not.toHaveBeenCalled()
   })
@@ -90,7 +90,7 @@ describe('The financing charge treatment', () => {
       screen.getByRole('textbox', { name: 'Valid from' }),
       '01/01/2025',
     )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save treatment' }))
     expect(
       screen.getByText(
         "The date can't be before the month the flat's ownership began.",

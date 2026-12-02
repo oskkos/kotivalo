@@ -98,7 +98,7 @@ describe("The month's rent payments page", () => {
   test('The breakdown of the rent and the fees', () => {
     renderPage(view({ fees: feesFixture, occupants: twoOccupants }))
     const summary = screen.getByRole('region', { name: "The month's rent" })
-    expect(summary).toHaveTextContent('Rent€949.00')
+    expect(summary).toHaveTextContent('Expected€949.00')
     expect(summary).toHaveTextContent('Paid€500.00')
     expect(summary).toHaveTextContent('Outstanding€449.00')
     const breakdown = within(summary).getByRole('list', {
@@ -127,7 +127,7 @@ describe("The month's rent payments page", () => {
     )
     await user.click(
       screen.getByRole('button', {
-        name: /Record payment|Mark as paid|Add payment/,
+        name: /Record payment|Mark as paid|Add rent payment/,
       }),
     )
     const dialog = screen.getByRole('dialog')
@@ -155,7 +155,7 @@ describe("The month's rent payments page", () => {
     expect(screen.getByText('Due 05/11/2026')).toBeVisible()
     expect(screen.getByText('Partly paid')).toBeVisible()
     const summary = screen.getByRole('region', { name: "The month's rent" })
-    expect(summary).toHaveTextContent('Rent€890.00')
+    expect(summary).toHaveTextContent('Expected€890.00')
     expect(summary).toHaveTextContent('Paid€500.00')
     expect(summary).toHaveTextContent('Outstanding€390.00')
     expect(
@@ -168,7 +168,9 @@ describe("The month's rent payments page", () => {
     expect(
       screen.getByText('Paid 04/11/2026 · recorded by Annika'),
     ).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Add payment' })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Add rent payment' }),
+    ).toBeNull()
     expect(
       screen.queryByRole('button', { name: /Delete the payment/ }),
     ).toBeNull()
@@ -264,7 +266,7 @@ describe('Recording a rent payment', () => {
     expect(screen.getByRole('textbox', { name: 'Payment date' })).toHaveValue(
       '22/11/2026',
     )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save payment' }))
     await waitFor(() => {
       expect(onDone).toHaveBeenCalled()
     })
@@ -285,7 +287,7 @@ describe('Recording a rent payment', () => {
       reason: 'rent_payment_date_in_future',
     })
     const { user } = renderDialog(39000)
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save payment' }))
     expect(
       await screen.findByText("The payment date can't be in the future."),
     ).toBeVisible()

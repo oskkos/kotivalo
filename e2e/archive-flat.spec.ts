@@ -123,7 +123,7 @@ test.describe('Archiving a flat', () => {
     await expect(card(jussi, 'Kuusikuja 3 B 12')).toContainText(
       'You 50% · Annika 50%',
     )
-    await expect(jussi.getByText('/ €890.00 received')).toBeVisible()
+    await expect(jussi.getByText('received of €890.00')).toBeVisible()
     await expect(archivedToggle(jussi)).toHaveCount(0)
   })
 

@@ -112,7 +112,6 @@ export function TenancyCard(props: {
             {props.showDueDay
               ? m.tenancy_card_details_due({
                   contract: contractShortLabel[tenancy.contractType](),
-                  date: formatDate(tenancy.validFrom),
                   day: String(tenancy.dueDay),
                 })
               : m.tenancy_card_details({

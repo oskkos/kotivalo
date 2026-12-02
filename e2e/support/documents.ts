@@ -54,7 +54,7 @@ export async function addDocument(
 ): Promise<string> {
   await openAddDocument(page, flatId)
   await fillDocument(page, document)
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('button', { name: 'Save document', exact: true }).click()
   await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
   return /documents\/([0-9a-f-]{36})$/.exec(page.url())?.[1] ?? ''
 }

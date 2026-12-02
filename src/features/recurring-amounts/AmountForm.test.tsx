@@ -100,7 +100,7 @@ describe('Setting a charge', () => {
     await enter(user, '205', '01/03/2025')
     expect(screen.queryByRole('status')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Change history' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Save' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Save amount' })).toBeVisible()
   })
 
   test('the history lists the periods, newest first', () => {
