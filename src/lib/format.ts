@@ -210,6 +210,30 @@ export function formatMonthRuns(
   })
 }
 
+/**
+ * A run of months as one text: "Tammikuu 2026" for one month, "Tammikuu–
+ * kesäkuu 2026" for two or more, with both years across a year.
+ */
+export function formatMonthRange(
+  from: string,
+  to: string,
+  locale: Locale = getLocale(),
+): string {
+  if (from === to) {
+    return formatMonth(
+      Number(from.slice(0, 4)),
+      Number(from.slice(5, 7)),
+      locale,
+    )
+  }
+  const lower = (text: string) =>
+    locale === 'en' ? text : text.toLocaleLowerCase(INTL_LOCALES[locale])
+  const last = lower(formatMonthName(to, locale))
+  return from.slice(0, 4) === to.slice(0, 4)
+    ? `${formatMonthName(from, locale)}–${last} ${to.slice(0, 4)}`
+    : `${formatMonthName(from, locale)} ${from.slice(0, 4)}–${last} ${to.slice(0, 4)}`
+}
+
 /** A date without its year, e.g. "2026-11-12" → "12.11." in Finnish. */
 export function formatDayMonth(iso: string, locale: Locale = getLocale()) {
   formatDate(iso, locale) // validates

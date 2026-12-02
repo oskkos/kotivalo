@@ -14,7 +14,7 @@ import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { clientLog } from '#/lib/client-log'
 import {
   formatDate,
@@ -30,10 +30,11 @@ import { checkText } from './check-text'
 import { personParam } from './holder'
 import { flatRentalIncomeAfterCosts } from './estimate'
 import { OriginalLabel } from './OriginalLabel'
+import { RowBreakdownView } from './RowBreakdownView'
 import type { WithOriginal } from './original-text'
 import { outsideTitleOriginal, partsText, rowOriginal } from './row-text'
 import type { Check } from './summary'
-import { ROW_NUMBERS } from './summary'
+import { ROW_NUMBERS, type RowNumber } from './summary'
 import type { FlatYearView } from './view'
 import { Page } from '#/components/Page'
 
@@ -428,6 +429,9 @@ export function FlatTaxPage(props: Props) {
   const { view } = props
   const writeClipboard = props.writeClipboard ?? browserClipboard
   const [notice, setNotice] = useState<string | undefined>()
+  // The rows whose breakdown is open; every row starts closed.
+  const [open, setOpen] = useState<ReadonlySet<RowNumber>>(() => new Set())
+  const breakdownId = useId()
   const year = String(view.year)
   const flat = view.flat
   const { holder } = view
@@ -750,92 +754,159 @@ export function FlatTaxPage(props: Props) {
                 </Stack>
                 {ROW_NUMBERS.map((number) => {
                   const row = flat.rows[number]
+                  const items = flat.breakdown[number]
+                  const isOpen = open.has(number)
+                  const panelId = `${breakdownId}-${number}`
+                  const toggle = () => {
+                    setOpen((was) => {
+                      const next = new Set(was)
+                      if (!next.delete(number)) {
+                        next.add(number)
+                      }
+                      return next
+                    })
+                  }
                   return (
-                    <Stack
+                    <Box
                       key={number}
-                      direction="row"
                       data-row={number}
-                      sx={{
-                        alignItems: 'center',
-                        gap: 1,
-                        minHeight: 56,
-                        py: 0.75,
-                        borderTop: `1px solid ${roles.line.divider}`,
-                      }}
+                      sx={{ borderTop: `1px solid ${roles.line.divider}` }}
                     >
-                      <Typography
-                        component="span"
+                      <Stack
+                        direction="row"
                         sx={{
-                          width: 34,
-                          flexShrink: 0,
-                          fontSize: 13,
-                          fontWeight: 900,
-                          color: 'text.secondary',
+                          position: 'relative',
+                          alignItems: 'center',
+                          gap: 1,
+                          minHeight: 56,
+                          py: 0.75,
                         }}
                       >
-                        {number}
-                      </Typography>
-                      <Stack sx={{ flex: 1, minWidth: 0, gap: 0.125 }}>
-                        <Typography
-                          component="h3"
-                          sx={{
-                            fontSize: 14,
-                            fontWeight: 800,
-                            lineHeight: 1.25,
-                          }}
-                        >
-                          <OriginalLabel label={rowOriginal(number)} />
-                        </Typography>
                         <Typography
                           component="span"
                           sx={{
-                            fontSize: 12,
-                            fontWeight: 700,
+                            width: 34,
+                            flexShrink: 0,
+                            fontSize: 13,
+                            fontWeight: 900,
                             color: 'text.secondary',
-                            lineHeight: 1.3,
                           }}
                         >
-                          {row.parts.length > 0
-                            ? partsText(row.parts)
-                            : m.flat_tax_no_parts()}
+                          {number}
                         </Typography>
-                        {number === '2.3' && row.cents > 0 ? (
+                        <Stack sx={{ flex: 1, minWidth: 0, gap: 0.125 }}>
+                          <Typography
+                            component="h3"
+                            sx={{
+                              fontSize: 14,
+                              fontWeight: 800,
+                              lineHeight: 1.25,
+                            }}
+                          >
+                            {items.length > 0 ? (
+                              // The button's own box is the name; its ::after
+                              // covers the whole row, so the row is the
+                              // touch target. The copy button sits above it.
+                              <ButtonBase
+                                aria-expanded={isOpen}
+                                aria-controls={isOpen ? panelId : undefined}
+                                onClick={toggle}
+                                sx={{
+                                  font: 'inherit',
+                                  textAlign: 'left',
+                                  gap: 0.5,
+                                  '&::after': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    inset: 0,
+                                  },
+                                  '&.Mui-focusVisible::after': {
+                                    outline: '2px solid',
+                                    outlineColor: 'primary.main',
+                                    outlineOffset: -2,
+                                    borderRadius: '8px',
+                                  },
+                                }}
+                              >
+                                <OriginalLabel label={rowOriginal(number)} />
+                                <Box
+                                  component="span"
+                                  sx={{
+                                    display: 'inline-flex',
+                                    transform: isOpen
+                                      ? 'rotate(-90deg)'
+                                      : 'rotate(90deg)',
+                                  }}
+                                >
+                                  <ChevronIcon />
+                                </Box>
+                              </ButtonBase>
+                            ) : (
+                              <OriginalLabel label={rowOriginal(number)} />
+                            )}
+                          </Typography>
                           <Typography
                             component="span"
                             sx={{
-                              mt: 0.5,
                               fontSize: 12,
                               fontWeight: 700,
-                              lineHeight: 1.35,
-                              bgcolor: roles.tint.lavender,
-                              borderRadius: '10px',
-                              px: 1,
-                              py: 0.75,
+                              color: 'text.secondary',
+                              lineHeight: 1.3,
                             }}
                           >
-                            {m.flat_tax_case_law()}
+                            {row.parts.length > 0
+                              ? partsText(row.parts)
+                              : m.flat_tax_no_parts()}
                           </Typography>
-                        ) : null}
-                      </Stack>
-                      <Typography
-                        component="span"
-                        sx={{
-                          fontSize: 15,
-                          fontWeight: 900,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {formatMoney(row.cents)}
-                      </Typography>
-                      {whole ? null : (
-                        <CopyButton
-                          label={m.flat_tax_copy_row({ row: number })}
-                          onCopy={() => {
-                            copy(amountForCopy(row.cents))
+                          {number === '2.3' && row.cents > 0 ? (
+                            <Typography
+                              component="span"
+                              sx={{
+                                mt: 0.5,
+                                fontSize: 12,
+                                fontWeight: 700,
+                                lineHeight: 1.35,
+                                bgcolor: roles.tint.lavender,
+                                borderRadius: '10px',
+                                px: 1,
+                                py: 0.75,
+                              }}
+                            >
+                              {m.flat_tax_case_law()}
+                            </Typography>
+                          ) : null}
+                        </Stack>
+                        <Typography
+                          component="span"
+                          sx={{
+                            fontSize: 15,
+                            fontWeight: 900,
+                            whiteSpace: 'nowrap',
                           }}
+                        >
+                          {formatMoney(row.cents)}
+                        </Typography>
+                        {whole ? null : (
+                          <Box sx={{ position: 'relative', zIndex: 1 }}>
+                            <CopyButton
+                              label={m.flat_tax_copy_row({ row: number })}
+                              onCopy={() => {
+                                copy(amountForCopy(row.cents))
+                              }}
+                            />
+                          </Box>
+                        )}
+                      </Stack>
+                      {isOpen ? (
+                        <RowBreakdownView
+                          row={number}
+                          id={panelId}
+                          breakdown={items}
+                          propertyId={view.property.id}
+                          former={view.former}
                         />
-                      )}
-                    </Stack>
+                      ) : null}
+                    </Box>
                   )
                 })}
                 {whole ? null : (

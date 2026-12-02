@@ -53,32 +53,32 @@ No tables or migrations. The figures don't change: group 1 is a refactor that th
 
 ## 3. The rows open on the form 7H page
 
-- [ ] 3.1 Messages in `messages/{fi,sv,en}.json`, with the `translate` skill and the term bank:
+- [x] 3.1 Messages in `messages/{fi,sv,en}.json`, with the `translate` skill and the term bank:
   - the open and close label of a row
   - the total, the share and the amount line
   - a run of months with the monthly amount
   - the _Vakuudesta_ label (reuse the existing deposit label if one fits)
   - the payment's month
   - the damage cap note
-- [ ] 3.2 `FlatTaxPage.tsx`, the row as a disclosure:
+- [x] 3.2 `FlatTaxPage.tsx`, the row as a disclosure:
   - a `button` around the number, name and parts line, with `aria-expanded`, `aria-controls`, a chevron and a minimum height of 44 px
   - the amount and the copy button stay outside it
   - local open state, closed on load
-- [ ] 3.3 `FlatTaxPage.tsx`, the breakdown under the row:
+- [x] 3.3 `FlatTaxPage.tsx`, the breakdown under the row:
   - part headings, the items and the share groups
   - links built from the sources when the page isn't `former`
   - non-breaking spaces between amounts and their labels
   - put it in its own component file if `FlatTaxPage.tsx` grows past reading
-- [ ] 3.4 `FlatTaxPage.test.tsx`:
+- [x] 3.4 `FlatTaxPage.test.tsx`:
   - "Rows start closed and copying keeps a row closed"
   - the open row's items and share line
   - no links when `former`
-- [ ] 3.5 `e2e/year-summary.spec.ts`, under describe "The breakdown of a form 7H row":
+- [x] 3.5 `e2e/year-summary.spec.ts`, under describe "The breakdown of a form 7H row":
   - "A rent payment in row 2.1": open the row, see the payment and follow its link to the month's payments page
   - open row 2.5 and follow an entry's link
   - `checkAccessibility` on the page with a row open
 - [ ] 3.6 Design canvas: an artboard `Verot7HErittely` next to `Verot7H`, with row 2.1 open and a share change in row 2.2. Publish the canvas.
-- [ ] 3.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/year-summary`, `pnpm test:e2e e2e/year-summary.spec.ts` and `pnpm check:traceability`.
+- [x] 3.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/year-summary`, `pnpm test:e2e e2e/year-summary.spec.ts` and `pnpm check:traceability`.
 
 ## 4. The user guide
 

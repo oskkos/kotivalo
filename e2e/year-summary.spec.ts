@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { openAmounts, setAmount } from './support/amounts'
+import { checkAccessibility } from './support/axe'
 import {
   addFlat,
   card,
@@ -15,6 +16,7 @@ import {
 import { accepted, coOwned, openSharing } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant } from './support/tenancies'
+import { logEntry } from './support/transactions'
 import {
   chooseHolder,
   holderButton,
@@ -564,6 +566,56 @@ test.describe('Finnish originals of tax terms', () => {
     ).toBeVisible()
     await expect(page.locator('[data-row="2.2"]')).toContainText(
       'Maintenance charges and water charges (hoitovastikkeet ja vesimaksut)',
+    )
+  })
+})
+
+test.describe('The breakdown of a form 7H row', () => {
+  test('A rent payment in row 2.1', async ({ page }) => {
+    const id = await ownedIn2025(page, { tenantFrom: '01/02/2025' })
+    const tenancy = await currentTenancyId(page, id)
+    await openRentMonth(page, id, tenancy, '2025-02')
+    await recordPayment(page, { amount: '890', paidOn: '03/02/2025' })
+
+    await openFlatYear(page, id, 2025)
+    const row = page.locator('[data-row="2.1"]')
+    const toggle = row.getByRole('button', { name: /Gross rental income/ })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await row.getByRole('button', { name: 'Copy row 2.1' }).click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const panel = page.getByRole('region', { name: 'Breakdown of row 2.1' })
+    await expect(panel).toContainText('€890.00')
+    await expect(panel).toContainText('€890.00 in total')
+    await expect(panel).not.toContainText('share')
+    await panel.getByRole('link', { name: /February · Aino Koski/ }).click()
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/rent/${tenancy}/2025-02`),
+    )
+  })
+
+  test('An entry in row 2.5', async ({ page }, testInfo) => {
+    const id = await ownedIn2025(page)
+    await logEntry(page, id, {
+      category: 'Other expense',
+      amount: '60',
+      date: '10/03/2025',
+      note: 'Lock repair',
+    })
+
+    await openFlatYear(page, id, 2025)
+    await page
+      .locator('[data-row="2.5"]')
+      .getByRole('button', { name: /Other costs/ })
+      .click()
+    const panel = page.getByRole('region', { name: 'Breakdown of row 2.5' })
+    await expect(panel).toContainText('Lock repair')
+    await checkAccessibility(page, testInfo, 'form 7H breakdown')
+    await panel.getByRole('link', { name: /Lock repair/ }).click()
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/transactions/[0-9a-f-]+$`),
     )
   })
 })
