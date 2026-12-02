@@ -27,7 +27,20 @@ The export SHALL hold every flat the user has access to, archived ones included,
 - the charges, the financing charge treatment and the usage charges
 - the documents
 
-The flats the user formerly owned, without access now (as in "A former owner's year summary"), SHALL contribute only the flat's address (street address, postcode and city) and the user's own ownership periods. The export SHALL NOT hold flats the user never had access to or a share in, any other user's email address, sessions, sign-in codes, invitations, or logs. It SHALL NOT hold computed figures: rent statuses, the year summary or form 7H values. The account file SHALL hold the user's name, email address, language, appearance and the date the account was created.
+The flats the user formerly owned, without access now (as in "A former owner's year summary"), SHALL contribute only:
+- the flat's address (street address, postcode and city)
+- the user's own ownership periods
+
+The export SHALL NOT hold:
+- flats the user never had access to or a share in
+- any other user's email address
+- sessions, sign-in codes, invitations or logs
+- computed figures: rent statuses, the year summary or form 7H values
+
+The account file SHALL hold:
+- the user's name, email address, language and appearance
+- the date the account was created
+- the version of the terms of use the user accepted and the date, or empty when none was accepted
 
 #### Scenario: An archived flat is included
 - **WHEN** `Annika` has archived `Koivupolku 7 A 4` and downloads her data
@@ -48,6 +61,10 @@ The flats the user formerly owned, without access now (as in "A former owner's y
 #### Scenario: All years of entries
 - **WHEN** `Annika` has entries on 2024-12-31 and 2026-01-01 for `Kuusikuja 3 B 12` and downloads her data
 - **THEN** `kirjaukset.csv` has both entries
+
+#### Scenario: The accepted terms are in the account file
+- **WHEN** `Annika` accepted the terms version 1 on `2027-01-15` and downloads her data
+- **THEN** the account file has the terms version `1` and the date `2027-01-15`
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.

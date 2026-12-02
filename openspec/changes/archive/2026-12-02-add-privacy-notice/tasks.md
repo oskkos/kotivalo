@@ -140,5 +140,5 @@ The Finnish texts are drafted in `drafts/privacy.fi.md` and `drafts/terms.fi.md`
 ## 12. Review and archive
 
 - [x] 12.1 Run the full `pnpm test`, `pnpm test:e2e` and `pnpm check:traceability`.
-- [ ] 12.2 Run the `pr-review` skill and fix what it finds.
-- [ ] 12.3 `openspec archive add-privacy-notice`, deleting `drafts/` in the same commit, as the PR's last commit.
+- [x] 12.2 Run the `pr-review` skill and fix what it finds.
+- [x] 12.3 `openspec archive add-privacy-notice`, deleting `drafts/` in the same commit, as the PR's last commit.
