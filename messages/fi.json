@@ -228,7 +228,7 @@
   "charges_estimate": "Koko vuonna {amount}, jos summat eivät muutu.",
   "charges_financing_note": "Rahoitusvastike · {treatment}",
   "charges_footnote": "Summat lasketaan asetetuista kuukausisummista eikä toteutuneista maksuista. Jos summa on väärin, korjaa se, niin myös menneet kuukaudet korjautuvat.",
-  "charges_month_charge": "{charge} {amount}",
+  "charges_month_charge": "{charge} {amount}",
   "charges_months": "Kuukaudet",
   "charges_months_counted": [
     {
@@ -589,8 +589,8 @@
       ],
       "selectors": ["personsPlural"],
       "match": {
-        "personsPlural=one": "{persons} asukas",
-        "personsPlural=other": "{persons} asukasta"
+        "personsPlural=one": "{persons} asukas",
+        "personsPlural=other": "{persons} asukasta"
       }
     }
   ],

@@ -55,7 +55,22 @@ function UsageChargesRoute() {
         <ButtonLink
           to="/properties/$propertyId/usage-charges/new"
           params={{ propertyId }}
-          sx={{ minHeight: 48 }}
+          fullWidth
+          startIcon={
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5 V19 M5 12 H19" />
+            </svg>
+          }
+          sx={{ minHeight: 56, borderRadius: 999, fontSize: 17 }}
         >
           {m.usage_charges_add()}
         </ButtonLink>

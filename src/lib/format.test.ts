@@ -13,6 +13,7 @@ import {
   formatMoneyChange,
   formatMonth,
   formatMonthName,
+  formatMonthRuns,
   formatPercentChange,
   formatPercentNumber,
   formatShare,
@@ -201,5 +202,28 @@ describe('formatList', () => {
       'January and February',
     )
     expect(formatList(['Kuusikuja 3 B 12'], 'fi')).toBe('Kuusikuja 3 B 12')
+  })
+})
+
+describe('formatMonthRuns', () => {
+  test('three or more consecutive months are one range', () => {
+    const months = ['2026-01', '2026-02', '2026-03', '2026-04']
+    expect(formatMonthRuns(months, 'fi')).toEqual(['Tammikuu–huhtikuu 2026'])
+    expect(formatMonthRuns(months, 'sv')).toEqual(['Januari–april 2026'])
+    expect(formatMonthRuns(months, 'en')).toEqual(['January–April 2026'])
+  })
+
+  test('one or two months are listed one by one', () => {
+    expect(formatMonthRuns(['2026-01', '2026-02', '2026-05'], 'fi')).toEqual([
+      'Tammikuu 2026',
+      'Helmikuu 2026',
+      'Toukokuu 2026',
+    ])
+  })
+
+  test('a range across a year names both years', () => {
+    expect(formatMonthRuns(['2025-11', '2025-12', '2026-01'], 'fi')).toEqual([
+      'Marraskuu 2025–tammikuu 2026',
+    ])
   })
 })

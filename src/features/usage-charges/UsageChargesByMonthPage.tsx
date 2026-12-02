@@ -53,8 +53,8 @@ const card = {
 /** "Vesimaksu 2 × 22,00 €", or the charge's name and amount. */
 function chargeLine(charge: MonthUsageCharge): string {
   return charge.persons === null
-    ? `${chargeName(charge)} ${formatMoney(charge.cents)}`
-    : `${chargeName(charge)} ${m.rent_month_breakdown_per_occupant({
+    ? `${chargeName(charge)}\u00a0${formatMoney(charge.cents)}`
+    : `${chargeName(charge)}\u00a0${m.rent_month_breakdown_per_occupant({
         persons: String(charge.persons),
         amount: formatMoney(charge.perUnit),
       })}`

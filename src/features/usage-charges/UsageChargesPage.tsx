@@ -232,8 +232,23 @@ export function UsageChargesPage(props: Props) {
         <Typography variant="body2" color="text.secondary">
           {m.usage_charges_occupants_note()}
         </Typography>
-        {owner ? props.add : null}
       </Stack>
+      {owner ? (
+        <Box
+          component="footer"
+          sx={{
+            position: 'sticky',
+            bottom: 0,
+            px: 2.5,
+            pt: 1.5,
+            pb: 3.5,
+            bgcolor: 'background.default',
+            borderTop: `1px solid ${roles.line.card}`,
+          }}
+        >
+          {props.add}
+        </Box>
+      ) : null}
     </Page>
   )
 }

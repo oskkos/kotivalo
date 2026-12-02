@@ -233,7 +233,9 @@ export function PropertyForm({
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+              // The apartment number's label is the longer one (sv
+              // "Lägenhetens nummer"); the Business ID is short.
+              gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.2fr)',
               gap: 1.25,
             }}
           >
