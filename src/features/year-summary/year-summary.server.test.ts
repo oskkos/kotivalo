@@ -802,11 +802,41 @@ describe("A former owner's year summary", () => {
   describe('The breakdown of a form 7H row', () => {
     test("A former owner's breakdown has no links", async () => {
       await jussiSells()
+      const tenancy = await env.DB.prepare(
+        'SELECT id FROM tenancies WHERE property_id = ?',
+      )
+        .bind(kuusikuja)
+        .first<{ id: string }>()
+      // A payment after the sale, besides the fixture's April payment.
+      const august = await rentPaymentRepository(db).record(
+        'annika',
+        kuusikuja,
+        {
+          tenancyId: tenancy?.id ?? '',
+          month: '2025-08',
+          amount: 89000,
+          paidOn: '2025-08-04',
+        },
+        now,
+      )
+      expect(august).not.toBeNull()
       const view = await loadFlatYear(deps('jussi'), kuusikuja, 2025)
       if (!view.ok || !view.flat) {
         throw new Error('expected a flat')
       }
+      // Without access the page has no links (`former`), and the rent
+      // payments are only those of his own period.
       expect(view.former).toBe(true)
+      const [rent] = view.flat.breakdown['2.1']
+      expect(rent).toMatchObject({ part: 'rent_payments', cents: 44500 })
+      expect(rent.groups.flatMap((g) => g.lines)).toEqual([
+        expect.objectContaining({
+          kind: 'payment',
+          date: '2025-04-04',
+          month: '2025-04',
+          tenantName: 'Aino Koski',
+        }),
+      ])
       // Only the own period's items: the maintenance charge of January to June.
       const charge = view.flat.breakdown['2.2'].find(
         (p) => p.part === 'maintenance_charge',
