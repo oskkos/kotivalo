@@ -27,7 +27,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Kirjautuminen.'),
-          ' Kertakäyttöiset kirjautumis- ja poistokoodit sekä istunnot. Istuntoon tallentuu selaimen tunniste, ei IP-osoitetta. IP-osoitetta käytetään koodipyyntöjen rajoittamiseen. Peruste: sopimus sekä oikeutettu etu palvelun suojaamiseen väärinkäytöltä.',
+          ' Kertakäyttöiset kirjautumis- ja poistokoodit sekä istunnot. Istuntoon tallentuu selaimen tunniste, ei IP-osoitetta. IP-osoitetta käytetään koodipyyntöjen ja selaimen virheraporttien rajoittamiseen. Peruste: sopimus sekä oikeutettu etu palvelun suojaamiseen väärinkäytöltä.',
         ),
         p(
           strong('Asuntojen tiedot.'),

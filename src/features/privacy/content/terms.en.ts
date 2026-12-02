@@ -90,7 +90,7 @@ export const termsEn: LegalDocument = {
           ],
           [
             strong('Ending.'),
-            ' When you delete a flat or your account, its data is deleted, and it leaves the backups within 30 days.',
+            ' When you delete a flat, its data is deleted. When you delete your account, the flats nobody else has owned are deleted; in other flats the data stays with the other owners. Deleted data leaves the backups within 30 days.',
           ],
         ),
       ],
