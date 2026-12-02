@@ -88,7 +88,14 @@ function breakdownOf(
   for (const row of ROW_NUMBERS) {
     for (const part of result[row]) {
       const counted = flat.rows[row].parts.find((p) => p.key === part.part)
-      expect(part.cents).toBe(counted?.cents ?? 0)
+      if (counted === undefined) {
+        // Only damage kept with no annual repairs is in no row.
+        expect(part.part).toBe('deposit_damage')
+        expect(part.cents).toBe(0)
+        expect(part.damage?.counted).toBe(0)
+      } else {
+        expect(part.cents).toBe(counted.cents)
+      }
     }
     for (const counted of flat.rows[row].parts) {
       expect(result[row].some((p) => p.part === counted.key)).toBe(true)
@@ -286,7 +293,7 @@ describe('The breakdown of a form 7H row', () => {
       part: 'deposit_damage',
       shared: false,
       cents: -15000,
-      cap: { counted: 15000, outside: 5000 },
+      damage: { compensation: 20000, counted: 15000, outside: 5000 },
       groups: [
         {
           share: 10000,
@@ -302,6 +309,44 @@ describe('The breakdown of a form 7H row', () => {
           ],
         },
       ],
+    })
+  })
+
+  test('Damage kept with no annual repairs', () => {
+    const data = input({
+      ownership: always(5000),
+      depositReturns: [
+        { tenancyId: 't', returnedOn: '2027-03-01', damageKept: 20000 },
+      ],
+    })
+    const result = breakdownOf(data, 2027)
+    expect(flatYear(data, ANNIKA, 2027, TODAY).rows['2.4'].cents).toBe(0)
+    expect(result['2.4']).toMatchObject([
+      {
+        part: 'deposit_damage',
+        cents: 0,
+        damage: { compensation: 10000, counted: 0, outside: 10000 },
+        groups: [{ share: 5000, cents: 20000 }],
+      },
+    ])
+  })
+
+  test('Damage kept over the annual repairs at a share', () => {
+    const result = breakdownOf(
+      input({
+        ownership: always(5000),
+        entries: [entry('repair', 'annual_repair', 15000, '2027-02-01')],
+        depositReturns: [
+          { tenancyId: 't', returnedOn: '2027-03-01', damageKept: 20000 },
+        ],
+      }),
+      2027,
+    )
+    expect(
+      result['2.4'].find((p) => p.part === 'deposit_damage'),
+    ).toMatchObject({
+      cents: -7500,
+      damage: { compensation: 10000, counted: 7500, outside: 2500 },
     })
   })
 

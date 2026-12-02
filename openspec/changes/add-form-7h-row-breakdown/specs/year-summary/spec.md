@@ -18,7 +18,7 @@ When the share changed during the year, the items SHALL be grouped by share, eac
 
 **Items left out:** an item dated on a day, or a month whose first day, the person's share was 0 SHALL NOT be listed.
 
-**Damage kept from a deposit:** when it is over the annual repairs, the damage compensation part SHALL say how much of it is counted in the row and how much is on the Not on form 7H card.
+**Damage kept from a deposit:** the share line of the damage compensation part SHALL end in the compensation at the share, before the cap on the annual repairs. Under it the part SHALL show the row's amount when all of it is counted in the row; when it is over the annual repairs, how much of it is counted in the row and how much is on the Not on form 7H card; and with no annual repairs, that none of it is counted in the row and all of it is on that card.
 
 **Links:** for a person with access to the flat, a rent payment SHALL link to its month's payments page and an entry to the entry's page. On a former owner's page ("A former owner's year summary") the items SHALL have no links.
 
@@ -55,6 +55,10 @@ When the share changed during the year, the items SHALL be grouped by share, eac
 #### Scenario: Damage kept over the annual repairs
 - **WHEN** Annika owns 10000 basis points, an annual repair of 15000 cents is dated in 2027, and a deposit return of Aino Virtanen's tenancy on `2027-03-01` keeps 20000 cents for damage
 - **THEN** row 2.4 lists the return with `1.3.2027`, Aino Virtanen and `200,00 €`, and says that `150,00 €` of it is counted in the row and `50,00 €` is on the Not on form 7H card
+
+#### Scenario: Damage kept with no annual repairs
+- **WHEN** Annika owns 5000 basis points, no annual repair is dated in 2027, and a deposit return on `2027-03-01` keeps 20000 cents for damage
+- **THEN** row 2.4 lists the return with the total `200,00 €`, the share `50 %` and `100,00 €`, and says that none of it is counted in the row and `100,00 €` is on the Not on form 7H card
 
 #### Scenario: Rent kept from a deposit
 - **WHEN** a deposit return keeps 89000 cents for the unpaid rent of `2027-01`, recorded as a payment on the return date

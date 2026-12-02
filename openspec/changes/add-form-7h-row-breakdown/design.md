@@ -85,7 +85,7 @@ This also answers what a former owner may see. Their breakdown only holds items 
 
 ### 5. Damage kept from a deposit shows the cap
 
-The damage compensation part of row 2.4 is capped at the annual repairs (`depositDamage()`). Its breakdown lists the returns, the share and the compensation, and then, when capped, the amount counted in the row and the amount on the Not on form 7H card. `rowBreakdown` takes these from the same `damage` result `flatYear()` uses (`applied`, `surplus`).
+The damage compensation part of row 2.4 is capped at the annual repairs (`depositDamage()`). Its breakdown lists the returns, the share and the compensation at the share, before the cap, and then the amount counted in the row and, when capped, the amount on the Not on form 7H card; with no annual repairs nothing is counted and only the amount on the card is shown. `rowBreakdown` takes these from the same `damage` result `flatYear()` uses (`applied`, `surplus`).
 
 ### 6. Sent to the form 7H page only
 

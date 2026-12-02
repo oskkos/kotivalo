@@ -155,6 +155,13 @@ const summary = {
   lineHeight: 1.4,
 } as const
 
+/**
+ * The part's amount at the share: the row's own, or for damage kept the
+ * compensation before the cap, which `DamageNote` then splits.
+ */
+const atShare = (part: PartBreakdown): number =>
+  part.damage?.compensation ?? part.cents
+
 /** What a group of lines adds up to, and the part's amount under the last. */
 function Footer(props: { part: PartBreakdown; group: ShareGroup }) {
   const { part, group } = props
@@ -173,11 +180,33 @@ function Footer(props: { part: PartBreakdown; group: ShareGroup }) {
         ? m.flat_tax_breakdown_group_result({
             total,
             share,
-            amount: formatMoney(part.cents),
+            amount: formatMoney(atShare(part)),
           })
         : m.flat_tax_breakdown_group({ total, share })}
     </Typography>
   )
+}
+
+/** How much of the damage kept the row counts, and what is outside it. */
+function DamageNote(props: { damage: NonNullable<PartBreakdown['damage']> }) {
+  const { counted, outside } = props.damage
+  let text: string | null = null
+  if (counted > 0 && outside > 0) {
+    text = m.flat_tax_breakdown_cap({
+      counted: formatMoney(counted),
+      outside: formatMoney(outside),
+    })
+  } else if (counted > 0) {
+    text = m.flat_tax_breakdown_amount({ amount: formatMoney(-counted) })
+  } else if (outside > 0) {
+    text = m.flat_tax_breakdown_damage_outside({
+      outside: formatMoney(outside),
+    })
+  }
+  if (text === null) {
+    return null
+  }
+  return <Typography sx={{ ...summary, mt: 0.5 }}>{text}</Typography>
 }
 
 function Part(props: {
@@ -224,17 +253,14 @@ function Part(props: {
       })}
       {part.groups.length > 1 ? (
         <Typography sx={{ ...summary, color: 'text.primary' }}>
-          {m.flat_tax_breakdown_amount({ amount: formatMoney(part.cents) })}
+          {part.damage
+            ? m.flat_tax_breakdown_shares_result({
+                amount: formatMoney(part.damage.compensation),
+              })
+            : m.flat_tax_breakdown_amount({ amount: formatMoney(part.cents) })}
         </Typography>
       ) : null}
-      {part.cap ? (
-        <Typography sx={{ ...summary, mt: 0.5 }}>
-          {m.flat_tax_breakdown_cap({
-            counted: formatMoney(part.cap.counted),
-            outside: formatMoney(part.cap.outside),
-          })}
-        </Typography>
-      ) : null}
+      {part.damage ? <DamageNote damage={part.damage} /> : null}
     </Box>
   )
 }
