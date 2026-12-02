@@ -33,7 +33,7 @@ test('Rent payments', async ({ page }) => {
   // from an interrupted `pnpm screenshots:generate` (manifest.screens.ts).
   await expect(page.getByText(/^Maksettu /)).toHaveCount(0)
   await shot(page, 'rent-month-unpaid', { fullPage: true })
-  await page.getByRole('button', { name: 'Lisää maksu' }).click()
+  await page.getByRole('button', { name: 'Lisää vuokranmaksu' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, 'rent-payment-dialog')
 })

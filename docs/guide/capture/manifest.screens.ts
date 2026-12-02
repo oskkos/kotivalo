@@ -38,7 +38,7 @@ test.beforeAll(async ({ browser }, testInfo) => {
   await openThisMonth(page)
   const paid = page.getByText(/^Maksettu /).first()
   if ((await paid.count()) === 0) {
-    await page.getByRole('button', { name: 'Lisää maksu' }).click()
+    await page.getByRole('button', { name: 'Lisää vuokranmaksu' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: 'Tallenna' }).click()
     await expect(dialog).toBeHidden()
