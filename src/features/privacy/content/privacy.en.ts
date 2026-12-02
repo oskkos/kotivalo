@@ -1,6 +1,10 @@
 import { em, link, p, strong, support, ul, type LegalDocument } from './types'
 
 const OMBUDSMAN = link('tietosuoja.fi', 'https://tietosuoja.fi')
+const DPF = link(
+  'dataprivacyframework.gov',
+  'https://www.dataprivacyframework.gov/list',
+)
 
 export const privacyEn: LegalDocument = {
   title: 'Privacy notice',
@@ -37,7 +41,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Emails.'),
-          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, and invitations to share a flat. An invitation shows the sender’s name and email address. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
+          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, and invitations to share a flat. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
         p(
           strong('Logs.'),
@@ -46,6 +50,14 @@ export const privacyEn: LegalDocument = {
         p(
           strong('Cookies.'),
           ' Kotivalo uses only cookies that are strictly necessary: for signing in, language and appearance. There is no analytics or advertising.',
+        ),
+        p(
+          strong('Required data.'),
+          ' The email address and the name are needed to use the service: without them you can’t sign in or use Kotivalo. Everything else you record by choice.',
+        ),
+        p(
+          strong('Automated decisions.'),
+          ' Kotivalo makes no automated decisions about you and does no profiling. The tax figures and the tax estimate are calculations for you to use as an aid.',
         ),
       ],
     },
@@ -91,6 +103,13 @@ export const privacyEn: LegalDocument = {
           'Data is transferred to the United States under the EU–US Data Privacy Framework; both companies are certified under it. The European Commission’s standard contractual clauses are the fallback.',
         ),
         p(
+          'You can check the companies’ certification in the framework’s list (',
+          DPF,
+          '). For a copy of the standard contractual clauses, write to ',
+          support,
+          '.',
+        ),
+        p(
           'A flat’s data is visible to everyone you have shared the flat with. Data is not sold or given to others.',
         ),
       ],
@@ -101,9 +120,21 @@ export const privacyEn: LegalDocument = {
         ul(
           [
             strong('Access:'),
-            ' you can download all your data under ',
+            ' you can download the data you have recorded under ',
             em('Download your data'),
-            ' on the account page.',
+            ' on the account page. For a copy of your other data, such as sessions, write to ',
+            support,
+            '.',
+          ],
+          [
+            strong('Portability:'),
+            ' ',
+            em('Download your data'),
+            ' gives your data as spreadsheets and files you can use in other services.',
+          ],
+          [
+            strong('Rectification:'),
+            ' you can change your name and the data you have recorded in the app.',
           ],
           [
             strong('Erasure:'),
@@ -111,21 +142,42 @@ export const privacyEn: LegalDocument = {
             em('Delete account'),
             ' on the account page.',
           ],
-          [
-            strong('Rectification:'),
-            ' you can change your name and the data you have recorded in the app.',
-          ],
-          [
-            strong('Other requests'),
-            ' (for example restriction of or objection to processing): write to ',
-            support,
-            '. We reply within a month.',
-          ],
+          [strong('Restriction of processing:'), ' write to ', support, '.'],
           [
             strong('Complaint:'),
             ' you can complain to the Data Protection Ombudsman (',
             OMBUDSMAN,
             ') if you think your data is processed unlawfully.',
+          ],
+        ),
+        p('We reply to requests within a month.'),
+      ],
+    },
+    {
+      heading: 'Right to object',
+      blocks: [
+        p(
+          'You can object at any time to processing based on legitimate interest: limiting code requests and error reports, logs and invitations. Write to ',
+          support,
+          '. We stop the processing unless there are compelling grounds to continue, such as protecting the service from abuse.',
+        ),
+      ],
+    },
+    {
+      heading: 'Risks of the processing',
+      blocks: [
+        ul(
+          [
+            'Anyone who can get into your email can sign in to your account. Protect your email with a strong password and two-step verification.',
+          ],
+          [
+            'Everyone you share a flat with sees its data and documents, including members whose ownership share is 0 %. Share a flat only with the people who should see them.',
+          ],
+          [
+            'Leases often contain personal identity codes. If someone gets into your account without permission, they may be exposed.',
+          ],
+          [
+            'Kotivalo is run by one person. Connections are encrypted, files are private and the data is backed up daily, but a fault or a personal data breach can’t be ruled out entirely. We tell you without undue delay of a personal data breach that threatens your rights.',
           ],
         ),
       ],
@@ -144,7 +196,7 @@ export const privacyEn: LegalDocument = {
       heading: 'Changes',
       blocks: [
         p(
-          'We announce changes to this notice on this page with the date of the update.',
+          'We announce changes to this notice on this page with the date of the update. Significant changes, such as a new service provider or a new purpose, we also announce by email before they take effect.',
         ),
       ],
     },

@@ -1,6 +1,10 @@
 import { em, link, p, strong, support, ul, type LegalDocument } from './types'
 
 const OMBUDSMAN = link('tietosuoja.fi', 'https://tietosuoja.fi')
+const DPF = link(
+  'dataprivacyframework.gov',
+  'https://www.dataprivacyframework.gov/list',
+)
 
 export const privacyFi: LegalDocument = {
   title: 'Tietosuojaseloste',
@@ -37,7 +41,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Sähköpostit.'),
-          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit ja asunnon jakokutsut. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
+          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit ja asunnon jakokutsut. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),
         p(
           strong('Lokit.'),
@@ -46,6 +50,14 @@ export const privacyFi: LegalDocument = {
         p(
           strong('Evästeet.'),
           ' Kotivalo käyttää vain toiminnan kannalta välttämättömiä evästeitä: kirjautumisen, kielen ja ulkoasun. Analytiikkaa tai mainontaa ei ole.',
+        ),
+        p(
+          strong('Pakolliset tiedot.'),
+          ' Sähköpostiosoite ja nimi tarvitaan palvelun käyttämiseen: ilman niitä et voi kirjautua etkä käyttää Kotivaloa. Kaikki muut tiedot tallennat vapaaehtoisesti.',
+        ),
+        p(
+          strong('Automaattiset päätökset.'),
+          ' Kotivalo ei tee sinua koskevia automaattisia päätöksiä eikä profiloi. Veroluvut ja veroarvio ovat laskelmia, joita käytät apuna.',
         ),
       ],
     },
@@ -91,6 +103,13 @@ export const privacyFi: LegalDocument = {
           'Tietoja siirretään Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) perusteella; molemmat yritykset ovat sitoutuneet siihen. Varalla ovat Euroopan komission vakiosopimuslausekkeet.',
         ),
         p(
+          'Yritysten sitoutumisen voit tarkistaa tietosuojakehyksen luettelosta (',
+          DPF,
+          '). Kopion vakiosopimuslausekkeista saat pyytämällä osoitteesta ',
+          support,
+          '.',
+        ),
+        p(
           'Asunnon tiedot näkyvät kaikille, joiden kanssa olet jakanut asunnon. Tietoja ei myydä eikä luovuteta muille.',
         ),
       ],
@@ -100,10 +119,22 @@ export const privacyFi: LegalDocument = {
       blocks: [
         ul(
           [
-            strong('Tietojen saaminen:'),
-            ' voit ladata kaikki tietosi tilisivun kohdasta ',
+            strong('Pääsy tietoihin:'),
+            ' voit ladata tallentamasi tiedot tilisivun kohdasta ',
             em('Lataa tiedot'),
+            '. Kopion muista tiedoistasi, kuten istunnoista, saat pyytämällä osoitteesta ',
+            support,
             '.',
+          ],
+          [
+            strong('Siirto-oikeus:'),
+            ' ',
+            em('Lataa tiedot'),
+            ' antaa tietosi taulukkoina ja tiedostoina, joita voit käyttää muissa palveluissa.',
+          ],
+          [
+            strong('Oikaiseminen:'),
+            ' voit muuttaa nimeäsi ja tallentamiasi tietoja sovelluksessa.',
           ],
           [
             strong('Poistaminen:'),
@@ -112,20 +143,46 @@ export const privacyFi: LegalDocument = {
             '.',
           ],
           [
-            strong('Oikaiseminen:'),
-            ' voit muuttaa nimeäsi ja tallentamiasi tietoja sovelluksessa.',
-          ],
-          [
-            strong('Muut pyynnöt'),
-            ' (esimerkiksi käsittelyn rajoittaminen tai vastustaminen): kirjoita osoitteeseen ',
+            strong('Käsittelyn rajoittaminen:'),
+            ' kirjoita osoitteeseen ',
             support,
-            '. Vastaamme kuukauden kuluessa.',
+            '.',
           ],
           [
             strong('Valitus:'),
             ' voit tehdä valituksen tietosuojavaltuutetulle (',
             OMBUDSMAN,
             '), jos katsot, että tietojasi käsitellään lainvastaisesti.',
+          ],
+        ),
+        p('Vastaamme pyyntöihin kuukauden kuluessa.'),
+      ],
+    },
+    {
+      heading: 'Oikeus vastustaa käsittelyä',
+      blocks: [
+        p(
+          'Voit milloin tahansa vastustaa käsittelyä, joka perustuu oikeutettuun etuun: koodipyyntöjen ja virheraporttien rajoittamista, lokeja ja kutsuja. Kirjoita osoitteeseen ',
+          support,
+          '. Lopetamme käsittelyn, ellei sen jatkamiseen ole painavaa perustetta, kuten palvelun suojaaminen väärinkäytöltä.',
+        ),
+      ],
+    },
+    {
+      heading: 'Käsittelyn riskit',
+      blocks: [
+        ul(
+          [
+            'Kuka tahansa, joka pääsee sähköpostiisi, voi kirjautua tilillesi. Suojaa sähköpostisi vahvalla salasanalla ja kaksivaiheisella tunnistautumisella.',
+          ],
+          [
+            'Kaikki, joiden kanssa jaat asunnon, näkevät sen tiedot ja dokumentit, myös jäsenet, joiden omistusosuus on 0 %. Jaa asunto vain niille, joiden kuuluu nähdä ne.',
+          ],
+          [
+            'Vuokrasopimuksissa on usein henkilötunnuksia. Jos tilillesi päästään luvatta, ne voivat paljastua.',
+          ],
+          [
+            'Kotivaloa ylläpitää yksi henkilö. Yhteydet ovat salattuja, tiedostot yksityisiä ja tiedot varmuuskopioidaan päivittäin, mutta vikaa tai tietoturvaloukkausta ei voi kokonaan sulkea pois. Ilmoitamme oikeuksiasi uhkaavasta tietoturvaloukkauksesta ilman aiheetonta viivytystä.',
           ],
         ),
       ],
@@ -144,7 +201,7 @@ export const privacyFi: LegalDocument = {
       heading: 'Muutokset',
       blocks: [
         p(
-          'Kerromme selosteen muutoksista tällä sivulla päivityspäivän kanssa.',
+          'Kerromme selosteen muutoksista tällä sivulla päivityspäivän kanssa. Olennaisista muutoksista, kuten uudesta palveluntarjoajasta tai uudesta käyttötarkoituksesta, ilmoitamme lisäksi sähköpostilla ennen kuin ne tulevat voimaan.',
         ),
       ],
     },
