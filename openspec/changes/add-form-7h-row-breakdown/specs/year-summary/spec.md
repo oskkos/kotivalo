@@ -20,7 +20,7 @@ When the share changed during the year, the items SHALL be grouped by share, eac
 
 **Damage kept from a deposit:** the share line of the damage compensation part SHALL end in the compensation at the share, before the cap on the annual repairs. Under it the part SHALL show the row's amount when all of it is counted in the row; when it is over the annual repairs, how much of it is counted in the row and how much is on the Not on form 7H card; and with no annual repairs, that none of it is counted in the row and all of it is on that card.
 
-**Links:** for a person with access to the flat, a rent payment SHALL link to its month's payments page and an entry to the entry's page. On a former owner's page ("A former owner's year summary") the items SHALL have no links.
+**Links:** for a person with access to the flat, a rent payment SHALL link to its month's payments page and an entry to the entry's page. On a former owner's page ("A former owner's year summary") the items SHALL have no links. On that page an item SHALL NOT name a tenant whose tenancy ran on none of the days of the year on which the former owner had a share above 0 ("Tenants in a former owner's period"); the item is still listed.
 
 **Where it is shown:** the breakdown SHALL be shown for the own share, another owner's figures and the whole flat. The year summary page's cards, the PDF and the Not on form 7H card SHALL NOT have one.
 
@@ -71,6 +71,10 @@ When the share changed during the year, the items SHALL be grouped by share, eac
 #### Scenario: A former owner's breakdown has no links
 - **WHEN** Annika owned 5000 basis points of `Kuusikuja 3 B 12` until `2025-06-30`, no longer has access, and opens row 2.1 of its form 7H page for 2025
 - **THEN** the rent payments of January to June are listed without links, and none paid after `2025-06-30` is listed
+
+#### Scenario: A tenant after a former owner's sale is not named
+- **WHEN** Jussi owned 5000 basis points of `Kuusikuja 3 B 12` until `2025-06-30`, Pekka Laine's tenancy starts on `2025-07-01`, and his rent for `2025-07` is paid on `2025-06-28`
+- **THEN** row 2.1 of Jussi's form 7H page for 2025 lists that payment without Pekka Laine's name
 
 ## MODIFIED Requirements
 
