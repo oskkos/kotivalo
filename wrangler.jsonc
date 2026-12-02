@@ -100,7 +100,8 @@
           "jurisdiction": "eu",
         },
       ],
-      // Sends through Resend from a domain verified there (EU region).
+      // Sends through Resend from a domain verified there, in its EU sending
+      // region. Resend still stores the sent emails in the US (privacy notice).
       "vars": {
         "EMAIL_TRANSPORT": "resend",
         "EMAIL_FROM": "Kotivalo <noreply@kotivalo.app>",
