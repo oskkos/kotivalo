@@ -12,6 +12,7 @@
   "account_appearance_system": "Laitteen mukaan",
   "account_cancel": "Peru",
   "account_change_name": "Muuta nimeä",
+  "account_delete_back": "Takaisin tilille",
   "account_delete_backup": "Varmuuskopiot säilyttävät poistetut tiedot vielä 30 päivää.",
   "account_delete_code_label": "Vahvistuskoodi",
   "account_delete_code_sent": "Lähetimme koodin osoitteeseen {email}. Koodi on voimassa {minutes} minuuttia.",

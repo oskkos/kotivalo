@@ -340,10 +340,13 @@ export function AccountPage(props: Props) {
             <Typography sx={{ fontSize: 17, fontWeight: 900 }}>
               {props.name}
             </Typography>
+            {/* One line, cut with an ellipsis as on the Design canvas: a
+                long address broke mid-word beside the button. */}
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ overflowWrap: 'anywhere' }}
+              noWrap
+              title={props.email}
             >
               {props.email}
             </Typography>

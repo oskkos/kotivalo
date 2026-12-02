@@ -2,6 +2,7 @@
 // What goes and what stays, then the emailed code that confirms it. A page,
 // not a dialog: two lists and a code step are too long for one.
 import Box from '@mui/material/Box'
+import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
@@ -135,7 +136,25 @@ export function DeleteAccountPage(props: Props) {
           pb: 0.5,
         }}
       >
-        <span />
+        <IconButton
+          aria-label={m.account_delete_back()}
+          disabled={busy === 'delete'}
+          onClick={props.onCancel}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 5 L8 12 L15 19" />
+          </svg>
+        </IconButton>
         <Typography
           variant="h3"
           component="h1"

@@ -12,6 +12,7 @@
   "account_appearance_system": "Enligt enheten",
   "account_cancel": "Avbryt",
   "account_change_name": "Ändra namn",
+  "account_delete_back": "Tillbaka till kontot",
   "account_delete_backup": "Säkerhetskopiorna behåller de raderade uppgifterna i 30 dagar till.",
   "account_delete_code_label": "Bekräftelsekod",
   "account_delete_code_sent": "Vi skickade en kod till {email}. Koden gäller i {minutes} minuter.",
