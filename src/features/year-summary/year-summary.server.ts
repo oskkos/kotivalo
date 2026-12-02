@@ -482,7 +482,7 @@ export async function loadFlatYear(
     { ownDaysOnly: isFormer },
   )
   const breakdown = rowBreakdown(
-    flatItems(input, holder, loaded.year, day).items,
+    flatItems(input, holder, loaded.year, day, { ownDaysOnly: isFormer }).items,
     { rows, outside },
   )
   const owners =
