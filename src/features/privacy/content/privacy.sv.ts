@@ -27,7 +27,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Inloggning.'),
-          ' Engångskoder för inloggning och radering samt sessioner. I en session lagras en webbläsaridentifierare, inte en IP-adress. IP-adressen används för att begränsa kodbegäranden. Grund: avtal samt berättigat intresse av att skydda tjänsten mot missbruk.',
+          ' Engångskoder för inloggning och radering samt sessioner. I en session lagras en webbläsaridentifierare, inte en IP-adress. IP-adressen används för att begränsa kodbegäranden och webbläsarens felrapporter. Grund: avtal samt berättigat intresse av att skydda tjänsten mot missbruk.',
         ),
         p(
           strong('Bostädernas uppgifter.'),

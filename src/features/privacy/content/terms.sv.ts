@@ -90,7 +90,7 @@ export const termsSv: LegalDocument = {
           ],
           [
             strong('Upphörande.'),
-            ' När du raderar en bostad eller ditt konto raderas uppgifterna, och de försvinner ur säkerhetskopiorna inom 30 dagar.',
+            ' När du raderar en bostad raderas dess uppgifter. När du raderar ditt konto raderas de bostäder som ingen annan har ägt; i andra bostäder blir uppgifterna kvar hos de andra ägarna. Raderade uppgifter försvinner ur säkerhetskopiorna inom 30 dagar.',
           ],
         ),
       ],

@@ -27,7 +27,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Signing in.'),
-          ' One-time sign-in and deletion codes, and sessions. A session stores a browser identifier, not an IP address. The IP address is used to limit code requests. Basis: contract, and the legitimate interest of protecting the service from abuse.',
+          ' One-time sign-in and deletion codes, and sessions. A session stores a browser identifier, not an IP address. The IP address is used to limit code requests and the browser’s error reports. Basis: contract, and the legitimate interest of protecting the service from abuse.',
         ),
         p(
           strong('Flat data.'),

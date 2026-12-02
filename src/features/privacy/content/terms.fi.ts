@@ -90,7 +90,7 @@ export const termsFi: LegalDocument = {
           ],
           [
             strong('Päättyminen.'),
-            ' Kun poistat asunnon tai tilisi, sen tiedot poistetaan, ja ne poistuvat varmuuskopioista 30 päivän kuluessa.',
+            ' Kun poistat asunnon, sen tiedot poistetaan. Kun poistat tilisi, poistetaan ne asunnot, joita kukaan muu ei ole omistanut; muissa asunnoissa tiedot jäävät muille omistajille. Poistetut tiedot poistuvat varmuuskopioista 30 päivän kuluessa.',
           ],
         ),
       ],
