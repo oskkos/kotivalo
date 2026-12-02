@@ -101,7 +101,9 @@ export function rentPaymentRepository(db: Db) {
      * The payments of the flats' tenancies, by month, then payment date, as
      * `forProperty` gives them.
      */
-    async forProperties(propertyIds: string[]): Promise<FlatRentPayment[]> {
+    async forProperties(
+      propertyIds: string[],
+    ): Promise<(FlatRentPayment & { depositReturnId: string | null })[]> {
       if (propertyIds.length === 0) {
         return []
       }
@@ -112,6 +114,7 @@ export function rentPaymentRepository(db: Db) {
           month: rentPayments.month,
           amount: rentPayments.amount,
           paidOn: rentPayments.paidOn,
+          depositReturnId: rentPayments.depositReturnId,
         })
         .from(rentPayments)
         .innerJoin(tenancies, eq(tenancies.id, rentPayments.tenancyId))

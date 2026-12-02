@@ -88,9 +88,46 @@ const PART_ORDER: readonly PartKey[] = [
   'other',
 ]
 
+/** What an item is, for showing and linking it (openspec: year-summary). */
+export type ItemSource =
+  | {
+      kind: 'payment'
+      tenancyId: string
+      month: Month
+      tenantName: string | null
+      fromDeposit: boolean
+    }
+  | {
+      kind: 'entry'
+      id: string
+      category: TransactionCategory
+      note: string | null
+    }
+  | { kind: 'month'; month: Month; name: string | null }
+  | { kind: 'deposit_damage'; tenancyId: string; tenantName: string | null }
+
+/**
+ * One amount a part is counted from, in full, with the holder's share on the
+ * date that decides it. Items the holder had no share on are left out.
+ */
+export interface Item {
+  /** Null for what is counted in no row: capitalised charges, improvements. */
+  row: RowNumber | null
+  part: PartKey
+  /** The whole flat's amount, cents. */
+  cents: number
+  /** The payment date, entry date, month's first day or return date. */
+  date: IsoDate
+  /** The holder's basis points on `date`, above 0. */
+  share: number
+  source: ItemSource
+}
+
 /** An entry as the summary reads it. */
 export interface SummaryEntry {
+  id: string
   category: TransactionCategory
+  note: string | null
   /** Positive, cents. */
   amount: number
   date: IsoDate
@@ -111,8 +148,15 @@ export interface SummaryTenancy {
   fees: readonly FeeOfTenancy[]
 }
 
+/** A payment as the summary reads it. */
+export interface SummaryPayment extends PaymentOfMonth {
+  /** Rent kept from the deposit, recorded with the deposit return. */
+  fromDeposit?: boolean
+}
+
 /** A deposit return as the summary reads it. */
 export interface SummaryDepositReturn {
+  tenancyId: string
   returnedOn: IsoDate
   /** Kept for damage, cents. */
   damageKept: number
@@ -133,7 +177,7 @@ export interface FlatYearInput {
   ownership: readonly Period[]
   tenancies: readonly SummaryTenancy[]
   /** Payments of any month and date; the summary picks by payment date. */
-  payments: readonly PaymentOfMonth[]
+  payments: readonly SummaryPayment[]
   /** The year's entries. */
   entries: readonly SummaryEntry[]
   charges: ChargePeriods
@@ -273,32 +317,56 @@ export interface FlatYearOptions {
   ownDaysOnly?: boolean
 }
 
-/** The flat's year for the user, on `today` (in Finland). */
-export function flatYear(
+/** What `collect()` finds in one pass over the flat's year. */
+interface Collected {
+  months: Month[]
+  items: Item[]
+  outside: Item[]
+  treatmentNotSet: Month[]
+  vacant: Month[]
+}
+
+/**
+ * Goes through the flat's payments, entries, charge months, usage charge
+ * months and deposit returns once, as items at the holder's share. What the
+ * rows, the outside figures and the breakdown show all come from these.
+ */
+function collect(
   input: FlatYearInput,
   holder: Holder,
   year: number,
   today: IsoDate,
-  options: FlatYearOptions = {},
-): FlatYear {
+): Collected {
   const { ownership } = input
   const shareAt = (date: IsoDate) => shareOn(ownership, holder, date)
   const inYear = (date: IsoDate) => date.startsWith(`${String(year)}-`)
-  const byRow = new Map<RowNumber, Weighted>(
-    ROW_NUMBERS.map((row) => [row, new Weighted()]),
-  )
-  const rowKeys = new Map<RowNumber, Set<PartKey>>(
-    ROW_NUMBERS.map((row) => [row, new Set()]),
-  )
-  const add = (row: RowNumber, key: PartKey, cents: number, date: IsoDate) => {
-    byRow.get(row)?.add(key, cents, shareAt(date))
-    rowKeys.get(row)?.add(key)
+  const items: Item[] = []
+  const outside: Item[] = []
+  const tenantOf = (tenancyId: string) =>
+    input.tenancies.find((t) => t.id === tenancyId)?.tenantName ?? null
+  const add = (
+    list: Item[],
+    row: RowNumber | null,
+    part: PartKey,
+    cents: number,
+    date: IsoDate,
+    source: ItemSource,
+  ) => {
+    const share = shareAt(date)
+    if (cents !== 0 && share > 0) {
+      list.push({ row, part, cents, date, share, source })
+    }
   }
-  const outside = { capitalised: new Weighted(), improvements: new Weighted() }
 
   for (const payment of input.payments) {
     if (inYear(payment.paidOn)) {
-      add('2.1', 'rent_payments', payment.amount, payment.paidOn)
+      add(items, '2.1', 'rent_payments', payment.amount, payment.paidOn, {
+        kind: 'payment',
+        tenancyId: payment.tenancyId,
+        month: payment.month,
+        tenantName: tenantOf(payment.tenancyId),
+        fromDeposit: payment.fromDeposit === true,
+      })
     }
   }
 
@@ -307,10 +375,33 @@ export function flatYear(
       continue
     }
     const row = CATEGORIES[entry.category].row
+    const source: ItemSource = {
+      kind: 'entry',
+      id: entry.id,
+      category: entry.category,
+      note: entry.note,
+    }
     if (row === null) {
-      outside.improvements.add('improvement', entry.amount, shareAt(entry.date))
+      add(outside, null, 'improvement', entry.amount, entry.date, source)
     } else {
-      add(ROW_OF[row], entry.category, entry.amount, entry.date)
+      add(items, ROW_OF[row], entry.category, entry.amount, entry.date, source)
+    }
+  }
+
+  for (const depositReturn of input.depositReturns ?? []) {
+    if (inYear(depositReturn.returnedOn)) {
+      add(
+        items,
+        '2.4',
+        'deposit_damage',
+        depositReturn.damageKept,
+        depositReturn.returnedOn,
+        {
+          kind: 'deposit_damage',
+          tenancyId: depositReturn.tenancyId,
+          tenantName: tenantOf(depositReturn.tenancyId),
+        },
+      )
     }
   }
 
@@ -325,18 +416,15 @@ export function flatYear(
     let untreated = false
     for (const charge of charged?.charges ?? []) {
       monthCents += charge.cents
+      const source: ItemSource = { kind: 'month', month, name: charge.name }
       if (charge.kind === 'maintenance_charge') {
-        add('2.2', 'maintenance_charge', charge.cents, first)
+        add(items, '2.2', 'maintenance_charge', charge.cents, first, source)
       } else if (charged?.treatment === undefined) {
         untreated ||= charge.cents > 0
       } else if (charged.treatment === 'income_recognised') {
-        add('2.3', 'financing_charge', charge.cents, first)
+        add(items, '2.3', 'financing_charge', charge.cents, first, source)
       } else {
-        outside.capitalised.add(
-          'financing_charge',
-          charge.cents,
-          shareAt(first),
-        )
+        add(outside, null, 'financing_charge', charge.cents, first, source)
       }
     }
     if (untreated && shareAt(first) > 0) {
@@ -346,10 +434,12 @@ export function flatYear(
     for (const charge of used?.charges ?? []) {
       monthCents += charge.cents
       add(
+        items,
         ROW_OF[USAGE_CHARGE_ROWS[charge.kind]],
         charge.kind,
         charge.cents,
         first,
+        { kind: 'month', month, name: charge.description },
       )
     }
     const ran = input.tenancies.some(
@@ -359,23 +449,77 @@ export function flatYear(
       vacant.push(month)
     }
   }
+  return { months, items, outside, treatmentNotSet, vacant }
+}
 
+/**
+ * The amounts the flat's form 7H rows are counted from, at the holder's
+ * share (openspec: year-summary, "The breakdown of a form 7H row"). Counted
+ * in no row: `outside`. Damage kept from deposits is here as its own items,
+ * before the cap on the annual repairs.
+ */
+export function flatItems(
+  input: FlatYearInput,
+  holder: Holder,
+  year: number,
+  today: IsoDate,
+): { items: Item[]; outside: Item[] } {
+  const { items, outside } = collect(input, holder, year, today)
+  return { items, outside }
+}
+
+/** Sums of the items by part, each part rounded once. */
+function weigh(items: readonly Item[]): Weighted {
+  const weighted = new Weighted()
+  for (const item of items) {
+    weighted.add(item.part, item.cents, item.share)
+  }
+  return weighted
+}
+
+/** The flat's year for the user, on `today` (in Finland). */
+export function flatYear(
+  input: FlatYearInput,
+  holder: Holder,
+  year: number,
+  today: IsoDate,
+  options: FlatYearOptions = {},
+): FlatYear {
+  const { ownership } = input
+  const { months, items, outside, treatmentNotSet, vacant } = collect(
+    input,
+    holder,
+    year,
+    today,
+  )
   const rows = Object.fromEntries(
-    ROW_NUMBERS.map((row) => [
-      row,
-      rowOf(byRow.get(row)?.parts([...(rowKeys.get(row) ?? [])]) ?? []),
-    ]),
+    ROW_NUMBERS.map((row) => {
+      const own = items.filter(
+        (item) => item.row === row && item.part !== 'deposit_damage',
+      )
+      return [
+        row,
+        rowOf(weigh(own).parts([...new Set(own.map((item) => item.part))])),
+      ]
+    }),
   ) as Record<RowNumber, Row>
-  const damage = depositDamage(input, shareAt, inYear, rows['2.4'])
+  const damage = depositDamage(
+    items.filter((item) => item.part === 'deposit_damage'),
+    rows['2.4'],
+  )
   rows['2.4'] = damage.row
+  const capitalised = weigh(
+    outside.filter((i) => i.part === 'financing_charge'),
+  )
+  const improvements = weigh(outside.filter((i) => i.part === 'improvement'))
 
   return {
     propertyId: input.propertyId,
     included: ownedInYear(ownership, holder, year, today),
     rows,
     outside: {
-      capitalised: outside.capitalised.cents('financing_charge'),
-      improvements: outside.improvements.cents('improvement'),
+      capitalised: capitalised.cents('financing_charge'),
+      improvements: improvements.cents('improvement'),
       depositDamage: damage.surplus,
     },
     details: flatDetails(
@@ -406,22 +550,10 @@ export function flatYear(
  * outside form 7H as tax-free compensation.
  */
 function depositDamage(
-  input: FlatYearInput,
-  shareAt: (date: IsoDate) => number,
-  inYear: (date: IsoDate) => boolean,
+  returns: readonly Item[],
   row: Row,
 ): { row: Row; surplus: number } {
-  const kept = new Weighted()
-  for (const depositReturn of input.depositReturns ?? []) {
-    if (inYear(depositReturn.returnedOn)) {
-      kept.add(
-        'deposit_damage',
-        depositReturn.damageKept,
-        shareAt(depositReturn.returnedOn),
-      )
-    }
-  }
-  const compensation = kept.cents('deposit_damage')
+  const compensation = weigh(returns).cents('deposit_damage')
   const repairs =
     row.parts.find((part) => part.key === 'annual_repair')?.cents ?? 0
   const applied = Math.min(compensation, repairs)

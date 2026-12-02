@@ -77,7 +77,13 @@ const entry = (
   category: SummaryEntry['category'],
   amountCents: number,
   date: string,
-): SummaryEntry => ({ category, amount: amountCents, date })
+): SummaryEntry => ({
+  id: `entry-${date}`,
+  category,
+  note: null,
+  amount: amountCents,
+  date,
+})
 
 const rentIn2025 = (paidOnDay = '04') =>
   Array.from({ length: 11 }, (_, i) => {
@@ -211,7 +217,9 @@ describe('Form 7H rows of the own share', () => {
     const data = input({
       ownership: always(5000),
       entries: [entry('annual_repair', 60000, '2027-01-20')],
-      depositReturns: [{ returnedOn: '2027-01-15', damageKept: 20000 }],
+      depositReturns: [
+        { tenancyId: 't', returnedOn: '2027-01-15', damageKept: 20000 },
+      ],
     })
     expect(year(data, 2027, '2027-06-01').rows['2.4']).toEqual({
       cents: 20000,
@@ -225,7 +233,9 @@ describe('Form 7H rows of the own share', () => {
   test('Damage compensation over the repairs leaves row 2.4 at 0', () => {
     const data = input({
       entries: [entry('annual_repair', 15000, '2027-03-01')],
-      depositReturns: [{ returnedOn: '2027-01-15', damageKept: 20000 }],
+      depositReturns: [
+        { tenancyId: 't', returnedOn: '2027-01-15', damageKept: 20000 },
+      ],
     })
     expect(year(data, 2027, '2027-06-01').rows['2.4']).toEqual({
       cents: 0,
@@ -239,14 +249,18 @@ describe('Form 7H rows of the own share', () => {
   test('a return of another year or without repairs changes no row', () => {
     const data = input({
       entries: [entry('annual_repair', 15000, '2027-03-01')],
-      depositReturns: [{ returnedOn: '2026-12-20', damageKept: 20000 }],
+      depositReturns: [
+        { tenancyId: 't', returnedOn: '2026-12-20', damageKept: 20000 },
+      ],
     })
     const result = year(data, 2027, '2027-06-01')
     expect(result.rows['2.4'].cents).toBe(15000)
     expect(result.outside.depositDamage).toBe(0)
     const none = year(
       input({
-        depositReturns: [{ returnedOn: '2027-01-15', damageKept: 20000 }],
+        depositReturns: [
+          { tenancyId: 't', returnedOn: '2027-01-15', damageKept: 20000 },
+        ],
       }),
       2027,
       '2027-06-01',
@@ -308,7 +322,9 @@ describe('Shares on the cash basis', () => {
         [10000, '2027-02-01', null],
       ),
       entries: [entry('annual_repair', 80000, '2027-03-01')],
-      depositReturns: [{ returnedOn: '2027-01-15', damageKept: 20000 }],
+      depositReturns: [
+        { tenancyId: 't', returnedOn: '2027-01-15', damageKept: 20000 },
+      ],
     })
     expect(
       year(data, 2027, '2027-06-01').rows['2.4'].parts.find(
@@ -346,7 +362,9 @@ describe('The Not on form 7H card', () => {
   test('Damage compensation over the repairs is shown', () => {
     const data = input({
       entries: [entry('annual_repair', 15000, '2027-03-01')],
-      depositReturns: [{ returnedOn: '2027-04-01', damageKept: 20000 }],
+      depositReturns: [
+        { tenancyId: 't', returnedOn: '2027-04-01', damageKept: 20000 },
+      ],
     })
     const result = year(data, 2027, '2027-06-01')
     expect(result.outside.depositDamage).toBe(5000)
