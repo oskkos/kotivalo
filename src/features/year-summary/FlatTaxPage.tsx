@@ -900,6 +900,7 @@ export function FlatTaxPage(props: Props) {
                       {isOpen ? (
                         <RowBreakdownView
                           row={number}
+                          year={view.year}
                           id={panelId}
                           breakdown={items}
                           propertyId={view.property.id}
