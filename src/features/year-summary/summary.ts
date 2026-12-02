@@ -103,7 +103,13 @@ export type ItemSource =
       category: TransactionCategory
       note: string | null
     }
-  | { kind: 'month'; month: Month; name: string | null }
+  | {
+      kind: 'month'
+      month: Month
+      /** The charge's own id: charges with the same name stay apart. */
+      id: string
+      name: string | null
+    }
   | { kind: 'deposit_damage'; tenancyId: string; tenantName: string | null }
 
 /**
@@ -437,7 +443,12 @@ function collect(
     let untreated = false
     for (const charge of charged?.charges ?? []) {
       monthCents += charge.cents
-      const source: ItemSource = { kind: 'month', month, name: charge.name }
+      const source: ItemSource = {
+        kind: 'month',
+        month,
+        id: charge.key,
+        name: charge.name,
+      }
       if (charge.kind === 'maintenance_charge') {
         add(items, '2.2', 'maintenance_charge', charge.cents, first, source)
       } else if (charged?.treatment === undefined) {
@@ -460,7 +471,7 @@ function collect(
         charge.kind,
         charge.cents,
         first,
-        { kind: 'month', month, name: charge.description },
+        { kind: 'month', month, id: charge.id, name: charge.description },
       )
     }
     const ran = input.tenancies.some(

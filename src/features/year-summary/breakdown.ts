@@ -82,20 +82,27 @@ export type RowBreakdown = PartBreakdown[]
 
 /** The month's items of one charge, joined into one amount per month. */
 function runsOf(items: readonly Item[]): BreakdownLine[] {
-  const byName = new Map<string | null, Map<Month, number>>()
+  // By the charge's id, so two charges with the same name or none stay apart.
+  const byCharge = new Map<
+    string,
+    { name: string | null; months: Map<Month, number> }
+  >()
   for (const item of items) {
     if (item.source.kind !== 'month') {
       continue
     }
-    const months = byName.get(item.source.name) ?? new Map<Month, number>()
-    months.set(
+    const charge = byCharge.get(item.source.id) ?? {
+      name: item.source.name,
+      months: new Map<Month, number>(),
+    }
+    charge.months.set(
       item.source.month,
-      (months.get(item.source.month) ?? 0) + item.cents,
+      (charge.months.get(item.source.month) ?? 0) + item.cents,
     )
-    byName.set(item.source.name, months)
+    byCharge.set(item.source.id, charge)
   }
   const runs: Extract<BreakdownLine, { kind: 'run' }>[] = []
-  for (const [name, months] of byName) {
+  for (const { name, months } of byCharge.values()) {
     let current: (typeof runs)[number] | undefined
     for (const [month, cents] of [...months].sort(([a], [b]) =>
       a.localeCompare(b),

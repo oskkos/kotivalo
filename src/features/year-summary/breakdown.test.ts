@@ -389,4 +389,37 @@ describe('The breakdown of a form 7H row', () => {
     expect(repairs.groups[0]?.cents).toBe(35000)
     expect(repairs.cents).toBe(35000)
   })
+
+  test('two usage charges of one kind stay apart', () => {
+    const parking = (id: string, cents: number) => ({
+      id,
+      kind: 'parking' as const,
+      basis: 'fixed' as const,
+      description: null,
+      periods: [amount(cents, '2025-01-01')],
+    })
+    const result = breakdownOf(
+      input({ usageCharges: [parking('a', 3000), parking('b', 4000)] }),
+      2025,
+    )
+    const part = result['2.5'].find((p) => p.part === 'parking')
+    expect(part?.groups[0].lines).toEqual([
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-01',
+        to: '2025-12',
+        monthly: 3000,
+        cents: 36000,
+      },
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-01',
+        to: '2025-12',
+        monthly: 4000,
+        cents: 48000,
+      },
+    ])
+  })
 })

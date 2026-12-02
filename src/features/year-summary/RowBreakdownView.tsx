@@ -9,6 +9,7 @@ import { createLink } from '@tanstack/react-router'
 import { categoryLabel } from '#/features/transactions/labels'
 import {
   formatDate,
+  formatMonth,
   formatMonthName,
   formatMonthRange,
   formatMoney,
@@ -33,6 +34,8 @@ const dot = ' · '
 
 interface Props {
   row: RowNumber
+  /** The summary's year: a payment for another year's month names it. */
+  year: number
   /** The id the row's button controls. */
   id: string
   breakdown: RowBreakdown
@@ -41,12 +44,19 @@ interface Props {
   former: boolean
 }
 
-function lineText(line: BreakdownLine): string {
+/** A month's name, with its year when it isn't the summary's year. */
+function monthText(month: string, year: number): string {
+  return month.startsWith(`${String(year)}-`)
+    ? formatMonthName(month)
+    : formatMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)))
+}
+
+function lineText(line: BreakdownLine, year: number): string {
   switch (line.kind) {
     case 'payment':
       return [
         formatDate(line.date),
-        formatMonthName(line.month),
+        monthText(line.month, year),
         line.tenantName,
         line.fromDeposit ? m.rent_month_from_deposit() : null,
       ]
@@ -92,11 +102,12 @@ function keysOf(lines: readonly BreakdownLine[]): string[] {
 
 function Line(props: {
   line: BreakdownLine
+  year: number
   propertyId: string
   former: boolean
 }) {
   const { line, propertyId, former } = props
-  const text = lineText(line)
+  const text = lineText(line, props.year)
   const label = { fontSize: 13, fontWeight: 700, lineHeight: 1.35 } as const
   let content = <Typography sx={label}>{text}</Typography>
   if (!former && line.kind === 'payment') {
@@ -211,6 +222,7 @@ function DamageNote(props: { damage: NonNullable<PartBreakdown['damage']> }) {
 
 function Part(props: {
   part: PartBreakdown
+  year: number
   propertyId: string
   former: boolean
 }) {
@@ -227,7 +239,9 @@ function Part(props: {
         const keys = keysOf(group.lines)
         return (
           <Box
-            key={group.share}
+            // A share may come back later in the year: the first line tells
+            // the groups apart.
+            key={`${String(group.share)}|${keys[0] ?? ''}`}
             sx={{
               mt: 0.5,
               pb: 0.75,
@@ -242,6 +256,7 @@ function Part(props: {
                 <Line
                   key={keys[i]}
                   line={line}
+                  year={props.year}
                   propertyId={props.propertyId}
                   former={props.former}
                 />
@@ -286,6 +301,7 @@ export function RowBreakdownView(props: Props) {
         <Part
           key={part.part}
           part={part}
+          year={props.year}
           propertyId={props.propertyId}
           former={props.former}
         />

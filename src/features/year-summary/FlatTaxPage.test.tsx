@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { clientLog } from '#/lib/client-log'
 import { overwriteGetLocale, type Locale } from '#/paraglide/runtime.js'
 import { FlatTaxPage } from './FlatTaxPage'
-import type { RowBreakdown } from './breakdown'
+import type { BreakdownLine, RowBreakdown } from './breakdown'
 import type { Row, RowNumber } from './summary'
 import type { FlatYearPage, FlatYearView } from './view'
 
@@ -818,6 +818,79 @@ describe('The breakdown of a form 7H row', () => {
       ])
       expect(panel).toHaveTextContent('At the shares: €150.00')
       expect(panel).toHaveTextContent('On the row: -€150.00')
+    })
+  })
+
+  describe('the lines of a part', () => {
+    const open = async (row: RowBreakdown) => {
+      render(<FlatTaxPage view={view(withBreakdown({ '2.1': row }))} />)
+      await userEvent.click(
+        within(rowOf('2.1')).getByRole('button', {
+          name: /Gross rental income/,
+        }),
+      )
+      return screen.getByRole('region', { name: 'Breakdown of row 2.1' })
+    }
+    const rentOf = (
+      groups: {
+        share: number
+        lines: Extract<BreakdownLine, { kind: 'payment' }>[]
+      }[],
+    ): RowBreakdown => [
+      {
+        part: 'rent_payments',
+        shared: true,
+        cents: 44500,
+        groups: groups.map((group) => ({
+          ...group,
+          cents: group.lines.reduce((sum, line) => sum + line.cents, 0),
+        })),
+      },
+    ]
+
+    test('rent kept from a deposit is labelled', async () => {
+      const panel = await open(
+        rentOf([
+          {
+            share: 5000,
+            lines: [{ ...payment, month: '2025-05', fromDeposit: true }],
+          },
+        ]),
+      )
+      expect(panel).toHaveTextContent('From the deposit')
+    })
+
+    test("a month of another year names its year, the summary's own doesn't", async () => {
+      const panel = await open(
+        rentOf([
+          {
+            share: 5000,
+            lines: [
+              { ...payment, date: '2025-01-03', month: '2024-12' },
+              { ...payment, date: '2025-02-03', month: '2025-01' },
+            ],
+          },
+        ]),
+      )
+      const links = within(panel).getAllByRole('link')
+      expect(links[0]).toHaveTextContent('December 2024')
+      expect(links[1]).toHaveTextContent(/January · /)
+      expect(links[1]).not.toHaveTextContent('January 2025')
+    })
+
+    test('a share that comes back is a group of its own', async () => {
+      const errors = vi.spyOn(globalThis.console, 'error')
+      const panel = await open(
+        rentOf([
+          { share: 5000, lines: [{ ...payment, date: '2025-02-03' }] },
+          { share: 3333, lines: [{ ...payment, date: '2025-05-03' }] },
+          { share: 5000, lines: [{ ...payment, date: '2025-09-03' }] },
+        ]),
+      )
+      expect(within(panel).getAllByRole('link')).toHaveLength(3)
+      expect(panel.textContent.match(/in total/g)).toHaveLength(3)
+      expect(errors).not.toHaveBeenCalled()
+      errors.mockRestore()
     })
   })
 })
