@@ -800,6 +800,61 @@ describe("A former owner's year summary", () => {
   })
 
   describe('The breakdown of a form 7H row', () => {
+    test("A tenant after a former owner's sale is not named", async () => {
+      await jussiSells()
+      const [aino] = await tenancyRepository(db).forProperty(kuusikuja)
+      expect(
+        await tenancyRepository(db).end(
+          'annika',
+          kuusikuja,
+          aino.id,
+          {
+            noticeGivenBy: 'tenant',
+            noticeDate: '2025-05-01',
+            lastDay: '2025-06-30',
+          },
+          now,
+        ),
+      ).toBe(true)
+      const pekka = await tenancyRepository(db).create(
+        'annika',
+        kuusikuja,
+        {
+          ...aino,
+          tenantName: 'Pekka Laine',
+          contractMade: '2025-06-01',
+          validFrom: '2025-07-01',
+          termEnd: '2026-06-30',
+        },
+        now,
+      )
+      expect(pekka).not.toBeNull()
+      // July's rent paid in advance, while Jussi still had his share.
+      expect(
+        await rentPaymentRepository(db).record(
+          'annika',
+          kuusikuja,
+          {
+            tenancyId: pekka ?? '',
+            month: '2025-07',
+            amount: 89000,
+            paidOn: '2025-06-28',
+          },
+          now,
+        ),
+      ).not.toBeNull()
+      const view = await loadFlatYear(deps('jussi'), kuusikuja, 2025)
+      if (!view.ok || !view.flat) {
+        throw new Error('expected a flat')
+      }
+      const lines = view.flat.breakdown['2.1'][0].groups.flatMap((g) => g.lines)
+      expect(lines).toEqual([
+        expect.objectContaining({ month: '2025-04', tenantName: 'Aino Koski' }),
+        expect.objectContaining({ month: '2025-07', tenantName: null }),
+      ])
+      expect(JSON.stringify(view)).not.toContain('Pekka')
+    })
+
     test("A former owner's breakdown has no links", async () => {
       await jussiSells()
       const tenancy = await env.DB.prepare(
