@@ -13,6 +13,7 @@ import {
   formatMoneyChange,
   formatMonth,
   formatMonthName,
+  formatMonthRange,
   formatMonthRuns,
   formatPercentChange,
   formatPercentNumber,
@@ -225,5 +226,29 @@ describe('formatMonthRuns', () => {
     expect(formatMonthRuns(['2025-11', '2025-12', '2026-01'], 'fi')).toEqual([
       'Marraskuu 2025–tammikuu 2026',
     ])
+  })
+})
+
+describe('formatMonthRange', () => {
+  test('one month is named with its year', () => {
+    expect(formatMonthRange('2026-01', '2026-01', 'fi')).toBe('Tammikuu 2026')
+  })
+
+  test('two or more months are one range', () => {
+    expect(formatMonthRange('2025-01', '2025-02', 'fi')).toBe(
+      'Tammikuu–helmikuu 2025',
+    )
+    expect(formatMonthRange('2025-01', '2025-06', 'sv')).toBe(
+      'Januari–juni 2025',
+    )
+    expect(formatMonthRange('2025-01', '2025-06', 'en')).toBe(
+      'January–June 2025',
+    )
+  })
+
+  test('a range across a year names both years', () => {
+    expect(formatMonthRange('2025-11', '2026-02', 'fi')).toBe(
+      'Marraskuu 2025–helmikuu 2026',
+    )
   })
 })

@@ -5,7 +5,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { clientLog } from '#/lib/client-log'
 import { overwriteGetLocale, type Locale } from '#/paraglide/runtime.js'
 import { FlatTaxPage } from './FlatTaxPage'
-import type { Row } from './summary'
+import type { RowBreakdown } from './breakdown'
+import type { Row, RowNumber } from './summary'
 import type { FlatYearPage, FlatYearView } from './view'
 
 // jsdom's browser language is English. Links render as plain anchors; the
@@ -16,12 +17,15 @@ vi.mock('@tanstack/react-router', () => ({
     (props: {
       children: ReactNode
       to: string
-      params?: { propertyId: string }
+      params?: Record<string, string>
       search?: { person?: string }
       'aria-label'?: string
     }) => (
       <a
-        href={props.to.replace('$propertyId', props.params?.propertyId ?? '')}
+        href={Object.entries(props.params ?? {}).reduce(
+          (to, [name, value]) => to.replace('$' + name, value),
+          props.to,
+        )}
         data-person={props.search?.person}
         aria-label={props['aria-label']}
       >
@@ -598,5 +602,128 @@ describe('Finnish originals of tax terms', () => {
     expect(
       screen.getAllByRole('button', { name: /Kopiera/ }).length,
     ).toBeGreaterThan(0)
+  })
+})
+
+const payment = {
+  kind: 'payment',
+  date: '2026-02-03',
+  month: '2026-01',
+  tenancyId: 'aino',
+  tenantName: 'Aino Virtanen',
+  fromDeposit: false,
+  cents: 89000,
+} as const
+
+const withBreakdown = (rows: Partial<Record<RowNumber, RowBreakdown>>) =>
+  flat({
+    breakdown: {
+      '2.1': [],
+      '2.2': [],
+      '2.3': [],
+      '2.4': [],
+      '2.5': [],
+      ...rows,
+    },
+  })
+
+const rentRow: RowBreakdown = [
+  {
+    part: 'rent_payments',
+    shared: true,
+    cents: 44500,
+    groups: [{ share: 5000, cents: 89000, lines: [payment] }],
+  },
+]
+
+describe('The breakdown of a form 7H row', () => {
+  test('Rows start closed and copying keeps a row closed', async () => {
+    const writeClipboard = vi.fn(() => Promise.resolve())
+    render(
+      <FlatTaxPage
+        view={view(withBreakdown({ '2.1': rentRow }))}
+        writeClipboard={writeClipboard}
+      />,
+    )
+    const toggle = within(rowOf('2.1')).getByRole('button', {
+      name: /Gross rental income/,
+    })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('region', { name: /Breakdown/ })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Copy row 2.1' }))
+    expect(writeClipboard).toHaveBeenCalled()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('region', { name: /Breakdown/ })).toBeNull()
+  })
+
+  test('an open row lists its items and the share line', async () => {
+    render(<FlatTaxPage view={view(withBreakdown({ '2.1': rentRow }))} />)
+    const toggle = within(rowOf('2.1')).getByRole('button', {
+      name: /Gross rental income/,
+    })
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('region', { name: 'Breakdown of row 2.1' })
+    expect(toggle).toHaveAttribute('aria-controls', panel.id)
+    const link = within(panel).getByRole('link', {
+      name: /Aino Virtanen/,
+    })
+    expect(link).toHaveAttribute(
+      'href',
+      '/properties/kuusikuja/rent/aino/2026-01',
+    )
+    expect(link).toHaveTextContent('January')
+    expect(panel).toHaveTextContent('in total')
+    expect(panel).toHaveTextContent('€445.00')
+    await userEvent.click(toggle)
+    expect(screen.queryByRole('region', { name: /Breakdown/ })).toBeNull()
+  })
+
+  test('a former owner has no links', async () => {
+    const former = { ...view(withBreakdown({ '2.1': rentRow })), former: true }
+    render(<FlatTaxPage view={former} />)
+    await userEvent.click(
+      within(rowOf('2.1')).getByRole('button', { name: /Gross rental income/ }),
+    )
+    const panel = screen.getByRole('region', { name: 'Breakdown of row 2.1' })
+    expect(within(panel).queryByRole('link')).toBeNull()
+    expect(panel).toHaveTextContent('Aino Virtanen')
+  })
+
+  test('without a share the total stands alone, and entries link to their page', async () => {
+    const repairs: RowBreakdown = [
+      {
+        part: 'annual_repair',
+        shared: false,
+        cents: 134200,
+        groups: [
+          {
+            share: 10000,
+            cents: 134200,
+            lines: [
+              {
+                kind: 'entry',
+                date: '2025-04-10',
+                id: 'repair',
+                category: 'annual_repair',
+                note: null,
+                cents: 134200,
+              },
+            ],
+          },
+        ],
+      },
+    ]
+    render(<FlatTaxPage view={view(withBreakdown({ '2.4': repairs }))} />)
+    await userEvent.click(
+      within(rowOf('2.4')).getByRole('button', { name: /Expenses for annual/ }),
+    )
+    const panel = screen.getByRole('region', { name: 'Breakdown of row 2.4' })
+    expect(within(panel).getByRole('link')).toHaveAttribute(
+      'href',
+      '/properties/kuusikuja/transactions/repair',
+    )
+    expect(panel).toHaveTextContent('in total')
+    expect(panel).not.toHaveTextContent('share')
   })
 })
