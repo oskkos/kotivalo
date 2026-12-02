@@ -97,7 +97,7 @@ describe('Adding a document', () => {
       pdf('a.pdf'),
     )
     await user.clear(screen.getByRole('textbox', { name: 'Name' }))
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
     expect(
       await screen.findByText('Give the document a name.'),
     ).toBeInTheDocument()
@@ -125,7 +125,7 @@ describe('Adding a document', () => {
       pdf('sopimus.pdf'),
     )
     await user.click(screen.getByRole('button', { name: 'Lease' }))
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalledWith('d1')
     })
@@ -145,7 +145,7 @@ describe('Adding a document', () => {
       screen.getByLabelText('Take a photo or choose a file'),
       pdf('a.pdf'),
     )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
     expect(await screen.findByText('Storage is full')).toBeInTheDocument()
   })
 
@@ -159,7 +159,7 @@ describe('Adding a document', () => {
       screen.getByLabelText('Take a photo or choose a file'),
       pdf('a.pdf'),
     )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
     expect(await screen.findByText(/must be an image/)).toBeInTheDocument()
   })
 })
@@ -185,7 +185,7 @@ describe('Editing a document', () => {
     const { user, onSaved } = setup(lease)
     expect(screen.queryByLabelText('Take a photo or choose a file')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Other' }))
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalledWith('d1')
     })

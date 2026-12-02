@@ -26,7 +26,7 @@ async function openDocument(page: Page, flatId: string, id: string) {
 }
 
 const save = (page: Page) =>
-  page.getByRole('button', { name: 'Save', exact: true })
+  page.getByRole('button', { name: 'Save document', exact: true })
 
 test.describe('Adding a document', () => {
   test('Adding a financial statement', async ({ page }) => {

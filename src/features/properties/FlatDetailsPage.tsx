@@ -12,7 +12,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { chargesOfYear } from '#/features/recurring-amounts/charges'
 import { periodOn } from '#/features/recurring-amounts/periods'
@@ -52,7 +52,7 @@ import { flatActions, type FlatAction, type FlatCommand } from './flat-actions'
 import { DeleteFlatDialog } from './DeleteFlatDialog'
 import type { FlatDetails } from './details.server'
 import { restoreProperty } from './functions'
-import { housingCompanyLine } from './housing-company-line'
+import { housingCompanyParts } from './housing-company-line'
 import { ownershipLine } from './ownership-line'
 import { roomCountLabel } from './room-count'
 import { Page } from '#/components/Page'
@@ -248,7 +248,7 @@ function ArchivedBand(props: {
 
 function Hero(props: { view: FlatDetails }) {
   const { property, owners } = props.view
-  const housingLine = housingCompanyLine(property)
+  const housingLine = housingCompanyParts(property)
   return (
     <Stack
       component="section"
@@ -279,11 +279,21 @@ function Hero(props: { view: FlatDetails }) {
       >
         {`${property.postcode} ${property.city}`}
       </Typography>
-      {housingLine === '' ? null : (
+      {housingLine.length === 0 ? null : (
         <Typography
           sx={{ fontSize: 15, fontWeight: 700, color: roles.hero.muted }}
         >
-          {housingLine}
+          {housingLine.map((part, i) => (
+            <Fragment key={part.text}>
+              {i > 0 ? ' · ' : ''}
+              <Box
+                component="span"
+                sx={{ whiteSpace: part.keepTogether ? 'nowrap' : undefined }}
+              >
+                {part.text}
+              </Box>
+            </Fragment>
+          ))}
         </Typography>
       )}
       {owners.length > 0 ? (
@@ -297,7 +307,7 @@ function Hero(props: { view: FlatDetails }) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 0.75,
-            minHeight: 36,
+            minHeight: 44,
             px: 1.5,
             borderRadius: 999,
             bgcolor: roles.hero.tint,
@@ -591,8 +601,10 @@ function Amounts(props: { view: FlatDetails }) {
           params={{ propertyId: view.property.id }}
           sx={{
             minHeight: 44,
+            minWidth: 44,
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'flex-end',
             fontWeight: 800,
           }}
         >
@@ -739,12 +751,14 @@ function UsageCharges(props: { view: FlatDetails }) {
           params={{ propertyId: view.property.id }}
           sx={{
             minHeight: 44,
+            minWidth: 44,
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'flex-end',
             fontWeight: 800,
           }}
         >
-          {m.flat_details_usage_charges_open()}
+          {m.amounts_change()}
         </TextLink>
       </Stack>
       <Box sx={{ ...card, overflow: 'hidden' }}>
@@ -863,8 +877,10 @@ function Latest(props: { view: FlatDetails }) {
           params={{ propertyId: view.property.id }}
           sx={{
             minHeight: 44,
+            minWidth: 44,
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'flex-end',
             fontWeight: 800,
           }}
         >
@@ -884,6 +900,7 @@ function Latest(props: { view: FlatDetails }) {
         >
           {view.latestEntries.map((entry, i) => (
             <EntryRow
+              withYear
               key={entry.id}
               entry={entry}
               propertyId={view.property.id}
@@ -922,8 +939,10 @@ function Documents(props: { view: FlatDetails }) {
           params={{ propertyId: view.property.id }}
           sx={{
             minHeight: 44,
+            minWidth: 44,
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'flex-end',
             fontWeight: 800,
           }}
         >

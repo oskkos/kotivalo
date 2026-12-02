@@ -32,7 +32,7 @@ export async function recordPayment(
   page: Page,
   payment: { amount?: string; paidOn?: string },
 ) {
-  await page.getByRole('button', { name: 'Add payment' }).click()
+  await page.getByRole('button', { name: 'Add rent payment' }).click()
   const dialog = page.getByRole('dialog')
   if (payment.amount !== undefined) {
     await dialog

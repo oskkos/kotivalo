@@ -140,7 +140,7 @@ describe('Changing the display name', () => {
       dialog,
       field: within(dialog).getByRole('textbox', { name: 'Name' }),
       save: () =>
-        user.click(within(dialog).getByRole('button', { name: 'Save' })),
+        user.click(within(dialog).getByRole('button', { name: 'Save name' })),
     }
   }
 

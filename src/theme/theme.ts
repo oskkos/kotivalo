@@ -294,6 +294,8 @@ const options: ThemeOptions = {
           borderRadius: radii.pill,
           minHeight: TOUCH_TARGET,
           paddingInline: 20,
+          // A label that wraps (a long Swedish one) stays one block.
+          lineHeight: 1.25,
         },
         sizeLarge: { minHeight: 56, fontSize: 17 },
         outlined: ({ theme }) => ({

@@ -21,7 +21,7 @@ test.describe('Recording a rent payment', () => {
     await recordPayment(page, { amount: '500', paidOn: '04/01/2026' })
     await expect(page.getByText('Partly paid')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Add payment' }).click()
+    await page.getByRole('button', { name: 'Add rent payment' }).click()
     const dialog = page.getByRole('dialog', { name: 'January rent paid' })
     await expect(
       dialog.getByRole('textbox', { name: 'Amount (€)' }),
@@ -39,7 +39,7 @@ test.describe('Recording a rent payment', () => {
     const tenancy = await currentTenancyId(page, id)
     await openRentMonth(page, id, tenancy, '2026-01')
 
-    await page.getByRole('button', { name: 'Add payment' }).click()
+    await page.getByRole('button', { name: 'Add rent payment' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'Amount (€)' }).fill('0')
     await dialog.getByRole('button', { name: 'Save' }).click()
@@ -94,7 +94,7 @@ test.describe("The month's rent payments page", () => {
     await openRentMonth(page, id, tenancy, '2026-01')
     await recordPayment(page, { amount: '500' })
     const summary = page.getByRole('region', { name: "The month's rent" })
-    await expect(summary).toContainText('Rent€949.00')
+    await expect(summary).toContainText('Expected€949.00')
     await expect(summary).toContainText('Outstanding€449.00')
     const breakdown = summary.getByRole('list', {
       name: 'Breakdown of the rent and fees',
@@ -114,7 +114,7 @@ test.describe("The month's rent payments page", () => {
     })
     const tenancy = await currentTenancyId(page, id)
     await openRentMonth(page, id, tenancy, '2026-01')
-    await page.getByRole('button', { name: 'Add payment' }).click()
+    await page.getByRole('button', { name: 'Add rent payment' }).click()
     const dialog = page.getByRole('dialog')
     await expect(
       dialog.getByRole('textbox', { name: 'Amount (€)' }),
@@ -167,7 +167,7 @@ test.describe("The month's rent payments page", () => {
       jussi.getByText('Paid 03/01/2026 · recorded by Annika'),
     ).toBeVisible()
     await expect(
-      jussi.getByRole('button', { name: 'Add payment' }),
+      jussi.getByRole('button', { name: 'Add rent payment' }),
     ).toHaveCount(0)
     await expect(
       jussi.getByRole('button', { name: /Delete the payment/ }),

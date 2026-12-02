@@ -71,7 +71,7 @@ test.describe('The flat details page', () => {
     await openDetails(page, id)
     const usage = page.getByRole('region', { name: 'Usage charges' })
     await expect(usage).toContainText('The flat has no usage charges.')
-    await usage.getByRole('link', { name: 'Open' }).click()
+    await usage.getByRole('link', { name: 'Change' }).click()
     await expect(page).toHaveURL(/\/usage-charges$/)
   })
 
@@ -383,7 +383,7 @@ test.describe('Recording a rent payment', () => {
     await expect(rentCard(page)).toContainText('Partly paid')
     await expect(rentCard(page)).toContainText('€390.00 outstanding')
     await expect(
-      rentCard(page).getByRole('button', { name: 'Add payment' }),
+      rentCard(page).getByRole('button', { name: 'Add rent payment' }),
     ).toBeVisible()
   })
 })

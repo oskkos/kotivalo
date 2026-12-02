@@ -168,7 +168,7 @@ describe('The flat details page', () => {
     renderPage(details())
     const usage = screen.getByRole('region', { name: 'Usage charges' })
     expect(usage).toHaveTextContent('The flat has no usage charges.')
-    expect(within(usage).getByRole('link', { name: 'Open' })).toHaveAttribute(
+    expect(within(usage).getByRole('link', { name: 'Change' })).toHaveAttribute(
       'href',
       expect.stringContaining('/usage-charges'),
     )
