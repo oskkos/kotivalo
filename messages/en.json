@@ -12,6 +12,7 @@
   "account_appearance_system": "Same as device",
   "account_cancel": "Cancel",
   "account_change_name": "Change name",
+  "account_delete_back": "Back to the account",
   "account_delete_backup": "Backups keep the deleted data for another 30 days.",
   "account_delete_code_label": "Confirmation code",
   "account_delete_code_sent": "We sent a code to {email}. It is valid for {minutes} minutes.",

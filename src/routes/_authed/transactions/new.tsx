@@ -1,7 +1,9 @@
 // The new entry form (openspec: transactions, "Logging an entry", "New entry
 // from the bottom bar"). With `?propertyId` (from a flat's Entries page) the
 // flat is fixed; without it the user picks one of the flats they own.
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
@@ -49,10 +51,46 @@ export const Route = createFileRoute('/_authed/transactions/new')({
 
 function Explanation(props: { title: string; text: string; noFlats: boolean }) {
   return (
-    <Page width="form" sx={{ px: 2.5, pt: 6, gap: 2 }}>
+    <Page width="form" sx={{ gap: 2 }}>
+      {/* The entry form's header, so the page can be closed like the form
+          (#109: without it the page was a dead end). */}
+      <Box
+        component="header"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: '44px 1fr 44px',
+          alignItems: 'center',
+          px: 1.5,
+          pt: 2,
+          pb: 0.5,
+        }}
+      >
+        <IconButton component={Link} to="/" aria-label={m.transactions_close()}>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6 L18 18 M18 6 L6 18" />
+          </svg>
+        </IconButton>
+        <Typography
+          variant="h3"
+          component="p"
+          sx={{ fontSize: 18, textAlign: 'center' }}
+        >
+          {m.transactions_new()}
+        </Typography>
+      </Box>
       <Stack
         component="main"
         sx={{
+          mx: 2.5,
           bgcolor: 'background.paper',
           border: `1px solid ${roles.line.card}`,
           borderRadius: `${String(radii.card)}px`,
@@ -73,7 +111,7 @@ function Explanation(props: { title: string; text: string; noFlats: boolean }) {
         <Button
           component={Link}
           to="/properties/new"
-          sx={{ minHeight: 56, borderRadius: 999 }}
+          sx={{ mx: 2.5, minHeight: 56, borderRadius: 999 }}
         >
           {m.property_add()}
         </Button>
@@ -82,7 +120,7 @@ function Explanation(props: { title: string; text: string; noFlats: boolean }) {
           component={Link}
           to="/"
           variant="outlined"
-          sx={{ minHeight: 56, borderRadius: 999 }}
+          sx={{ mx: 2.5, minHeight: 56, borderRadius: 999 }}
         >
           {m.property_back_to_list()}
         </Button>
