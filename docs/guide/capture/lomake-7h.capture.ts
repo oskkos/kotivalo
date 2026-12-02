@@ -14,6 +14,20 @@ test('The form 7H page and the PDF', async ({ page }) => {
   await waitForHydration(page)
   await shot(page, 'form-7h', { fullPage: true })
 
+  await page
+    .locator('[data-row="2.1"]')
+    .getByRole('button', { name: /Bruttovuokratulot/ })
+    .click()
+  // The open row at the top of the screen, its breakdown under it.
+  await page.locator('[data-row="2.1"]').evaluate((row) => {
+    row.scrollIntoView({ block: 'start' })
+  })
+  await shot(page, 'form-7h-breakdown')
+  await page
+    .locator('[data-row="2.1"]')
+    .getByRole('button', { name: /Bruttovuokratulot/ })
+    .click()
+
   await page.getByRole('button', { name: /^Kopioi rivi 2\.1/ }).click()
   await expect(page.getByText(/^Kopioitu:/)).toBeVisible()
   await shot(page, 'form-7h-copied')

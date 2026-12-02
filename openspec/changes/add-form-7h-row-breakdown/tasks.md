@@ -77,16 +77,16 @@ No tables or migrations. The figures don't change: group 1 is a refactor that th
   - "A rent payment in row 2.1": open the row, see the payment and follow its link to the month's payments page
   - open row 2.5 and follow an entry's link
   - `checkAccessibility` on the page with a row open
-- [ ] 3.6 Design canvas: an artboard `Verot7HErittely` next to `Verot7H`, with row 2.1 open and a share change in row 2.2. Publish the canvas.
+- [x] 3.6 Design canvas: an artboard `Verot7HErittely` next to `Verot7H`, with row 2.1 open and a share change in row 2.2. Publish the canvas.
 - [x] 3.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/year-summary`, `pnpm test:e2e e2e/year-summary.spec.ts` and `pnpm check:traceability`.
 
 ## 4. The user guide
 
-- [ ] 4.1 With the `generate-user-guides` skill, update `docs/guide/src/content/docs/lomake-7h.mdx`:
+- [x] 4.1 With the `generate-user-guides` skill, update `docs/guide/src/content/docs/lomake-7h.mdx`:
   - a section on opening a row and checking its items
   - cite "The breakdown of a form 7H row" and the new hash of "The form 7H page of a flat" (`pnpm guide:hash year-summary`)
-- [ ] 4.2 `docs/guide/capture/lomake-7h.capture.ts`: a shot with row 2.1 open.
-- [ ] 4.3 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 4.2 `docs/guide/capture/lomake-7h.capture.ts`: a shot with row 2.1 open.
+- [x] 4.3 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 5. Review and archive
 
