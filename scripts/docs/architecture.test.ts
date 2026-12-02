@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  architecturePage,
   cycles,
   featureEdges,
   featureOf,
@@ -237,5 +238,65 @@ describe('the imports between features', () => {
 
   test('without cycles there are none', () => {
     expect(cycles([{ from: 'a', to: 'b', count: 1 }])).toEqual([])
+  })
+})
+
+describe('architecturePage', () => {
+  const deps = [
+    dep('src/features/a/A.tsx', 'src/features/a/functions.ts'),
+    dep('src/features/a/A.tsx', 'src/features/a/a.repository.server.ts', true),
+    dep('src/lib/x.ts', 'src/server/db/schema.ts'),
+    dep('src/features/a/a.ts', 'src/features/b/b.ts'),
+    dep('src/features/b/b.ts', 'src/features/a/a.ts'),
+  ]
+  const text = architecturePage(deps)
+
+  test('shows the model as a diagram and a table', () => {
+    expect(text).toContain('title: "Architecture"')
+    expect(text).toContain('```mermaid\nflowchart TD')
+    expect(text).toContain('ui["Feature UI"]')
+    expect(text).toContain('| Feature UI | `src/features/*/*.tsx` |')
+    expect(text).toContain(
+      '- **Feature UI:** Server functions, Feature domain, Shared components, Server core, Library, Theme, Messages; types only from Feature server code, Repositories',
+    )
+    expect(text).toContain('- **Messages:** nothing')
+  })
+
+  test('draws the imports, those against the model dashed and red', () => {
+    expect(text).toContain('ui -->|1| functions')
+    expect(text).toContain('ui -->|1| repositories')
+    expect(text).toContain('lib -.->|1| server')
+    expect(text).toMatch(/linkStyle \d+ stroke:#c62828/)
+  })
+
+  test('leaves the arrows to the layers every layer uses out of the diagram, not the table', () => {
+    const withLib = architecturePage([
+      ...deps,
+      dep('src/features/a/A.tsx', 'src/lib/format.ts'),
+    ])
+    expect(withLib).not.toContain('ui -->|1| lib')
+    expect(withLib).toContain('| Feature UI | Library | 1 |  |')
+    expect(withLib).toContain('| Library | Server core | 1 | 1 |')
+  })
+
+  test('lists the imports against the model with a link to the line', () => {
+    expect(text).toContain('1 imports go where the model')
+    expect(text).toContain(
+      '[`src/lib/x.ts:1`](https://github.com/oskkos/kotivalo/blob/develop/src/lib/x.ts#L1) | `src/server/db/schema.ts` | Library → Server core |',
+    )
+  })
+
+  test('shows the features, their cycles and mutual pairs', () => {
+    expect(text).toContain('| `a` |  | 1 |')
+    expect(text).toContain('- `a`, `b`')
+    expect(text).toContain('- `a` ↔ `b`')
+  })
+
+  test('says when nothing is against the model', () => {
+    const clean = architecturePage(deps.slice(0, 1))
+    expect(clean).toContain('None: every import follows the layers.')
+    expect(clean).toContain(
+      'None: the features import each other in one direction only.',
+    )
   })
 })
