@@ -51,6 +51,7 @@ export const LAYERS: Layer[] = [
       'components',
       'lib',
       'theme',
+      'tokens',
       'messages',
     ],
   },
@@ -72,6 +73,7 @@ export const LAYERS: Layer[] = [
       'server',
       'lib',
       'theme',
+      'tokens',
       'messages',
     ],
   },
@@ -89,6 +91,7 @@ export const LAYERS: Layer[] = [
       'server',
       'lib',
       'theme',
+      'tokens',
       'messages',
     ],
     mayUseTypes: ['feature-server', 'repositories'],
@@ -136,7 +139,7 @@ export const LAYERS: Layer[] = [
     match: /^src\/features\//,
     description:
       'Pure code of a capability: schemas, calculations, statuses, email and PDF builders. No database, no request.',
-    mayUse: ['server', 'lib', 'theme', 'messages'],
+    mayUse: ['server', 'lib', 'tokens', 'messages'],
   },
   {
     id: 'components',
@@ -145,7 +148,7 @@ export const LAYERS: Layer[] = [
     match: /^src\/components\//,
     description:
       'UI shared by the features: form fields, the page frame, navigation.',
-    mayUse: ['lib', 'theme', 'messages'],
+    mayUse: ['lib', 'theme', 'tokens', 'messages'],
   },
   {
     id: 'platform',
@@ -162,8 +165,9 @@ export const LAYERS: Layer[] = [
     files: 'src/server/{auth,db,email,files,log,pwa}/',
     match: /^src\/server\//,
     description:
-      'Portable server interfaces and helpers: the schema (whose value lists the forms share), period writes, the Auth, FileStorage and Logger interfaces, the email layout. The platform implements them, so they never import it.',
-    mayUse: ['lib', 'theme', 'messages'],
+      'Portable server interfaces and helpers: the schema, period writes, the Auth, FileStorage and Logger interfaces, the email layout. The platform implements them, so they import from it only the type of the database (Db).',
+    mayUse: ['lib', 'tokens', 'messages'],
+    mayUseTypes: ['platform'],
   },
   {
     id: 'lib',
@@ -176,13 +180,22 @@ export const LAYERS: Layer[] = [
     mayUse: ['messages'],
   },
   {
+    id: 'tokens',
+    name: 'Design tokens',
+    files: 'src/theme/tokens.ts, src/theme/theme-color.ts',
+    match: /^src\/theme\/(tokens|theme-color)\.ts$/,
+    description:
+      'The brand colours, radii, shadows and fonts as plain values: the theme is built from them, and the emails, the offline page and the PDF, which have their own CSS, read them too.',
+    mayUse: ['lib'],
+  },
+  {
     id: 'theme',
-    base: true,
     name: 'Theme',
-    files: 'src/theme/',
+    files: 'src/theme/ (the rest)',
     match: /^src\/theme\//,
-    description: 'The MUI theme, colour roles and tokens.',
-    mayUse: ['lib', 'messages'],
+    description:
+      'The MUI theme, the colour roles and the colour scheme choice: for the UI only.',
+    mayUse: ['tokens', 'lib', 'messages'],
   },
   {
     id: 'messages',
@@ -481,24 +494,30 @@ export function mutualPairs(edges: Edge[]): [string, string][] {
 const nodeId = (id: string) => id.replace(/[^A-Za-z0-9]/g, '_')
 
 function modelDiagram(layers: Layer[]): string {
+  // Every permission, because an import permission isn't transitive. The
+  // layers every layer may use are left out, and a layer that may use every
+  // layer below it gets one arrow to the next, so the picture stays legible.
+  const base = new Set(layers.filter((l) => l.base).map((l) => l.id))
+  const drawn = layers.filter((l) => !base.has(l.id))
   const lines = ['flowchart TD']
-  for (const l of layers) {
+  for (const l of drawn) {
     lines.push(`  ${nodeId(l.id)}["${l.name}"]`)
   }
-  // Only the edges to the next layers down that aren't implied through
-  // another allowed layer, so the picture shows the direction, not a mesh.
-  for (const l of layers) {
-    for (const to of l.mayUse) {
-      const implied = l.mayUse.some(
-        (via) =>
-          via !== to &&
-          layers.find((x) => x.id === via)?.mayUse.includes(to) === true,
+  drawn.forEach((l, i) => {
+    const below = drawn.slice(i + 1)
+    if (below.length > 1 && below.every((b) => l.mayUse.includes(b.id))) {
+      lines.push(
+        `  ${nodeId(l.id)} ==>|everything below| ${nodeId(below[0]?.id ?? '')}`,
       )
-      if (!implied) {
-        lines.push(`  ${nodeId(l.id)} --> ${nodeId(to)}`)
-      }
+      return
     }
-  }
+    for (const to of l.mayUse.filter((id) => !base.has(id))) {
+      lines.push(`  ${nodeId(l.id)} --> ${nodeId(to)}`)
+    }
+    for (const to of l.mayUseTypes ?? []) {
+      lines.push(`  ${nodeId(l.id)} -.->|types| ${nodeId(to)}`)
+    }
+  })
   return ['```mermaid', ...lines, '```'].join('\n')
 }
 
@@ -542,6 +561,11 @@ export function architecturePage(
   deps: Dependency[],
   layers: Layer[] = LAYERS,
 ): string {
+  const baseNames = layers
+    .filter((l) => l.base)
+    .map((l) => l.name)
+    .join(', ')
+    .replace(/, ([^,]*)$/, ' and $1')
   const order = (id: string) => layers.findIndex((l) => l.id === id)
   const edges = layerEdges(deps, layers).sort(
     (a, b) => order(a.from) - order(b.from) || order(a.to) - order(b.to),
@@ -604,7 +628,7 @@ export function architecturePage(
       '',
       '## Layers',
       '',
-      'An arrow means "may import". Arrows implied through another layer are left out, and so are the layers a layer may import types from only.',
+      `An arrow means "may import", a dotted one "may import types from". A permission is not passed on: a layer may import only the layers it points to. A thick arrow means every layer below. ${baseNames}, which every layer may use, are left out.`,
       '',
       modelDiagram(layers),
       '',
@@ -627,14 +651,7 @@ export function architecturePage(
       '',
       '## Imports between layers',
       '',
-      `The imports as they are, counted per pair of layers. A dashed red arrow counts the imports that go against the model. The arrows to ${layers
-        .filter((l) => l.base)
-        .map((l) => l.name)
-        .join(', ')
-        .replace(
-          /, ([^,]*)$/,
-          ' and $1',
-        )}, which every layer uses, are left out of the diagram; the table below has them all.`,
+      `The imports as they are, counted per pair of layers. A dashed red arrow counts the imports that go against the model. The arrows to ${baseNames} are left out of the diagram; the table below has them all.`,
       '',
       actualDiagram(edges, layers),
       '',

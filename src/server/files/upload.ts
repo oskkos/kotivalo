@@ -2,8 +2,9 @@
 // file's first bytes, not from the browser's Content-Type or the file name,
 // so a renamed file can't pass as a receipt image.
 
-/** Uploads above this are refused (receipts are resized in the browser). */
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+import { MAX_UPLOAD_BYTES } from '#/lib/upload-limit'
+
+export { MAX_UPLOAD_BYTES }
 
 export type UploadType =
   'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf'

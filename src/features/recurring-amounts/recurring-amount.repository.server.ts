@@ -15,12 +15,15 @@ import {
   type RecurringAmountKind,
 } from '#/server/db/schema'
 import {
-  applyPeriodChange,
   periodUndo,
   periodWrite,
   type PeriodSequence,
 } from '#/server/db/periods'
-import { atomically, type Db } from '#/server/platform/db.server'
+import {
+  applyPeriodChange,
+  atomically,
+  type Db,
+} from '#/server/platform/db.server'
 import type { Period } from './periods'
 
 /** One of a flat's financing charges with its periods, oldest first. */

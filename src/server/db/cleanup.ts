@@ -3,9 +3,17 @@
 // moment, run by platform/scheduled.server.ts. Each returns the keys of the
 // rows it deleted, so the caller can count them.
 import { lte } from 'drizzle-orm'
-import { LONGEST_LIMIT_WINDOW_SECONDS } from '#/server/platform/limits.server'
 import type { Db } from '#/server/platform/db.server'
 import { propertyInvitations, rateLimit, session, verification } from './schema'
+
+/**
+ * The longest window any limit in the app uses. The cleanup deletes a
+ * counter once this long has passed since its window started, because a
+ * counter doesn't store its own window. A test
+ * (platform/limits.server.test.ts) checks every limit rule against it, so a
+ * longer limit can't be cut short.
+ */
+export const LONGEST_LIMIT_WINDOW_SECONDS = 24 * 60 * 60
 
 /** The deleted rows' counts, by kind. */
 export interface CleanupCounts {

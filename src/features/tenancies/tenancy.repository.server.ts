@@ -41,9 +41,12 @@ import {
 } from '#/server/db/schema'
 import type { Period } from '#/features/recurring-amounts/periods'
 import type { TenancyPeriods } from './month'
-import { atomically, type Db } from '#/server/platform/db.server'
 import {
   applyPeriodChange,
+  atomically,
+  type Db,
+} from '#/server/platform/db.server'
+import {
   occupantsSequence,
   periodUndo,
   periodWrite,

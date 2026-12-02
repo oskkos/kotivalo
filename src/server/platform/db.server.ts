@@ -1,5 +1,6 @@
 import { drizzle } from 'drizzle-orm/d1'
 import type { BatchItem } from 'drizzle-orm/batch'
+import type { PeriodChange } from '#/server/db/periods'
 import * as schema from '#/server/db/schema'
 
 /** Creates the Drizzle client for one request. Cheap: no connection pool. */
@@ -38,4 +39,15 @@ export async function atomicallyAll(
   }
   const [first, ...rest] = statements
   await db.batch([first, ...rest])
+}
+
+/**
+ * Runs a change to a sequence of periods (src/server/db/periods.ts) on its
+ * own. Returns whether it applied.
+ */
+export async function applyPeriodChange(
+  db: Db,
+  change: PeriodChange,
+): Promise<boolean> {
+  return change.applied(await atomically(db, change.statements))
 }

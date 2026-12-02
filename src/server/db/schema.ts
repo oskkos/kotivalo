@@ -2,6 +2,7 @@
 // platform's Drizzle client see the same set. Tables land with the features
 // (OpenSpec changes) that need them; build columns with the helpers in
 // ./columns.ts.
+import { CHARGE_BASES, CHARGE_KINDS } from '#/lib/charges'
 import {
   index,
   integer,
@@ -559,15 +560,10 @@ export const propertyDocuments = sqliteTable(
   ],
 )
 
-/**
- * What a monthly charge or fee is for, and how its amount is counted
- * (openspec: usage-charges, tenancies). The kinds and bases are shared by the
- * flat's usage charges and the tenancy's fees.
- */
-export const CHARGE_KINDS = ['water', 'parking', 'sauna', 'other'] as const
-export const CHARGE_BASES = ['fixed', 'per_occupant'] as const
-export type ChargeKind = (typeof CHARGE_KINDS)[number]
-export type ChargeBasis = (typeof CHARGE_BASES)[number]
+// What a monthly charge or fee is for, and how its amount is counted: in
+// lib/, so the browser's forms don't need the schema.
+export { CHARGE_BASES, CHARGE_KINDS }
+export type { ChargeBasis, ChargeKind } from '#/lib/charges'
 
 /**
  * A usage charge the housing company bills the flat's owners monthly

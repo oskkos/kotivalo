@@ -3,7 +3,7 @@
 // its long edge as JPEG, which also drops its EXIF data (location included),
 // so small images are redrawn too. A PDF is sent as it is. The Worker can't
 // resize images on the free plan.
-import { MAX_UPLOAD_BYTES } from '#/server/files/upload'
+import { MAX_UPLOAD_BYTES } from '#/lib/upload-limit'
 
 /** The longest edge of an uploaded image, in pixels. */
 export const MAX_IMAGE_EDGE = 2000
