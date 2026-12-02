@@ -296,6 +296,69 @@ describe('The form 7H page of a flat', () => {
   })
 })
 
+describe('The breakdown of a form 7H row', () => {
+  test('The breakdown of the page lists the items of the rows', async () => {
+    const view = await loadFlatYear(deps(), rantatie, 2025)
+    if (!view.ok || !view.flat) {
+      throw new Error('expected a flat')
+    }
+    const [rent] = view.flat.breakdown['2.1']
+    expect(rent).toMatchObject({ part: 'rent_payments', cents: 89000 })
+    expect(rent.groups[0].lines).toEqual([
+      expect.objectContaining({
+        kind: 'payment',
+        month: '2025-04',
+        tenantName: 'Aino Koski',
+        fromDeposit: false,
+        cents: 89000,
+      }),
+    ])
+    const maintenance = view.flat.breakdown['2.2'].find(
+      (p) => p.part === 'maintenance_charge',
+    )
+    expect(maintenance?.groups[0].lines).toEqual([
+      expect.objectContaining({
+        kind: 'run',
+        from: '2025-01',
+        to: '2025-12',
+        monthly: 20000,
+        cents: 240000,
+      }),
+    ])
+  })
+
+  test('Rent kept from the deposit is marked on its payment', async () => {
+    const [tenancy] = await tenancyRepository(db).forProperty(rantatie)
+    await depositReturnRepository(db).record(
+      'annika',
+      rantatie,
+      tenancy.id,
+      { returnedOn: '2025-06-10', rentKept: 30000, damageKept: 0, note: null },
+      [{ month: '2025-05', amount: 30000 }],
+      now,
+    )
+    const view = await loadFlatYear(deps(), rantatie, 2025)
+    if (!view.ok || !view.flat) {
+      throw new Error('expected a flat')
+    }
+    expect(
+      view.flat.breakdown['2.1'][0].groups[0].lines.map(
+        (line) => line.kind === 'payment' && line.fromDeposit,
+      ),
+    ).toEqual([false, true])
+  })
+
+  test("Another owner's figures have the breakdown", async () => {
+    const view = await loadFlatYear(deps(), kuusikuja, 2025, 'jussi')
+    if (!view.ok || !view.flat) {
+      throw new Error('expected a flat')
+    }
+    const [rent] = view.flat.breakdown['2.1']
+    expect(rent).toMatchObject({ shared: true, cents: 44500 })
+    expect(rent.groups).toMatchObject([{ share: 5000, cents: 89000 }])
+  })
+})
+
 describe('Loading the year summary', () => {
   test('the number of queries does not grow with the flats', async () => {
     await seedFlat('solo', 'Kuusikuja 1')
@@ -631,12 +694,16 @@ describe('The PDF view', () => {
         if (!year.ok || !year.flat) {
           throw new Error('The flat year is missing')
         }
+        // The breakdown is for the page only.
+        const { breakdown, ...figures } = year.flat
+        expect(breakdown).toBeDefined()
+        expect(flat).not.toHaveProperty('breakdown')
         expect(flat).toMatchObject({
           streetAddress: year.property.streetAddress,
           postcode: year.property.postcode,
           city: year.property.city,
           owners: year.owners,
-          ...year.flat,
+          ...figures,
         })
       }
     }
@@ -729,6 +796,25 @@ describe("A former owner's year summary", () => {
     expect(pdf.flats[0]?.details.period).toEqual({
       from: '2025-03-15',
       to: '2025-06-30',
+    })
+  })
+
+  describe('The breakdown of a form 7H row', () => {
+    test("A former owner's breakdown has no links", async () => {
+      await jussiSells()
+      const view = await loadFlatYear(deps('jussi'), kuusikuja, 2025)
+      if (!view.ok || !view.flat) {
+        throw new Error('expected a flat')
+      }
+      expect(view.former).toBe(true)
+      // Only the own period's items: the maintenance charge of January to June.
+      const charge = view.flat.breakdown['2.2'].find(
+        (p) => p.part === 'maintenance_charge',
+      )
+      expect(charge?.groups).toMatchObject([{ share: 5000, cents: 120000 }])
+      expect(charge?.groups[0].lines).toMatchObject([
+        { kind: 'run', from: '2025-01', to: '2025-06' },
+      ])
     })
   })
 

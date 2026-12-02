@@ -6,7 +6,8 @@
 // on slower CI runners and next to other test files.
 import { describe, expect, test } from 'vitest'
 import type { Period as ValuePeriod } from '#/features/recurring-amounts/periods'
-import { flatYear, type FlatYearInput } from './summary'
+import { rowBreakdown } from './breakdown'
+import { flatItems, flatYear, type FlatYearInput } from './summary'
 
 const amount = (value: number, validFrom: string): ValuePeriod<number> => ({
   validFrom,
@@ -121,6 +122,25 @@ describe('The year summary calculation', () => {
     run() // warm up
     // The fastest of ten runs: other test files running at the same time
     // slow single runs down, but rarely all of them.
+    const fastest = Math.min(
+      ...Array.from({ length: 10 }, () => {
+        const start = performance.now()
+        run()
+        return performance.now() - start
+      }),
+    )
+    expect(fastest).toBeLessThan(10)
+  })
+
+  test('the breakdown of a form 7H page stays inside it too', () => {
+    const holder = { kind: 'owner', userId: 'annika' } as const
+    const data = flat(0)
+    const run = () =>
+      rowBreakdown(
+        flatItems(data, holder, 2025, '2026-11-25').items,
+        flatYear(data, holder, 2025, '2026-11-25'),
+      )
+    run()
     const fastest = Math.min(
       ...Array.from({ length: 10 }, () => {
         const start = performance.now()
