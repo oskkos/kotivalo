@@ -1448,6 +1448,42 @@
     },
     "notes": "Not found on the Tax Administration's rental pages in any language; a source is still needed."
   },
+  "privacy_notice": {
+    "code": "privacyNotice",
+    "codeNotes": "features/privacy, PRIVACY_DATE, content/privacy.<lang>.ts; the code says privacy, not privacyNotice.",
+    "definition": "The page that tells users how Kotivalo processes their personal data (GDPR articles 13 and 14), at /privacy. Not the record of processing activities (article 30), which is internal.",
+    "en": {
+      "term": "privacy notice",
+      "match": ["privacy notices?"],
+      "status": "proposed"
+    },
+    "fi": {
+      "term": "tietosuojaseloste",
+      "match": ["tietosuojaselost\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tietosuoja",
+          "url": "https://tietosuoja.fi/rekisteroidyn-informointi",
+          "quote": "Tieto pitäisi julkaista verkkosivuilla yleisesti tunnetulla nimellä, kuten ”tietosuoja”, ”tietosuojaseloste”"
+        }
+      ]
+    },
+    "notes": "The Data Protection Ombudsman lists tietosuojaseloste and dataskyddsbeskrivning among the generally known titles; registerbeskrivning is the pre-GDPR word it says no longer meets the requirements. Its English pages say \"privacy policy\" or \"data protection notice\", not \"privacy notice\"; \"privacy notice\" is the plain British word (the ICO's), kept proposed until a source is found. In English it also matches the notice term (irtisanominen) on \"notice\"; the usage check runs from the Finnish term only, so this is harmless, but don't add an avoid or a reverse check on notice.",
+    "sv": {
+      "term": "dataskyddsbeskrivning",
+      "match": ["dataskyddsbeskrivning\\p{L}*"],
+      "avoid": ["registerbeskrivning\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tietosuoja",
+          "url": "https://tietosuoja.fi/sv/beratta-om-behandlingen-for-den-registrerade",
+          "quote": "”dataskydd”, ”dataskyddsbeskrivning”, ”integritetspolicy” eller ”integritetsskydd”"
+        }
+      ]
+    }
+  },
   "property": {
     "code": "property",
     "codeNotes": "One rental unit; also covers a house. Table properties",
@@ -1840,6 +1876,49 @@
       ]
     },
     "notes": "The Tax Administration describes the concept (\"muut maksut, joita saat vuokralaiselta\") without a fixed term; the words are built from its description. Keep apart from the usage charge (käyttömaksu), which the housing company bills the owner. The Act on Residential Leases (481/1995) calls such charges \"käyttökorvaus\" / \"användningsbaserad ersättning\"; the app follows the Tax Administration's \"maksut vuokran lisäksi\" because parking rent is not a usage-based compensation and \"käyttökorvaus\" sits next to the housing company's käyttömaksu. Open question for the owner: bare \"maksu\" in the fee messages can also be read as a rent payment."
+  },
+  "terms_of_use": {
+    "code": "terms",
+    "codeNotes": "TERMS_VERSION and TERMS_DATE in features/privacy/version.ts; user.terms_version and user.terms_accepted_at; acceptTerms; content/terms.<lang>.ts.",
+    "definition": "The agreement a user accepts to use Kotivalo, at /terms, versioned by TERMS_VERSION; includes the processor terms for data about other people.",
+    "en": {
+      "term": "terms of use",
+      "match": ["terms of use"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "vero_en",
+          "url": "https://vero.fi/en/About-us/it_developer/certificate-service/terms-of-use/",
+          "quote": "Terms of use – interfaces provided by the Tax Administration and the Incomes Register"
+        }
+      ]
+    },
+    "fi": {
+      "term": "käyttöehdot",
+      "match": ["käyttöeh[dt]\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_fi",
+          "url": "https://vero.fi/tulorekisteri/tietoa-meist%C3%A4/sahkoisen-asiointipalvelun-kayttoohjeet/kayttoehdot",
+          "quote": "Käyttämällä palvelua käyttäjä hyväksyy käyttöehdot ja sitoutuu toimimaan palvelussa niiden mukaisesti."
+        }
+      ]
+    },
+    "notes": "The Tax Administration calls its e-services' terms käyttöehdot and användarvillkor (not användningsvillkor). In English the phrase is only in the page's title, and the body says \"terms and conditions\", so the English is derived. The pattern also catches käyttöehdotus (a usage proposal), which no message uses.",
+    "sv": {
+      "term": "användarvillkor",
+      "match": ["användarvillkor\\p{L}*"],
+      "avoid": ["användningsvillkor\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_sv",
+          "url": "https://vero.fi/sv/inkomstregistret/om-oss/anvisningar-f%C3%B6r-e-tj%C3%A4nsten/anvandarvillkor/",
+          "quote": "Med definitionerna i dessa användarvillkor avses följande:"
+        }
+      ]
+    }
   },
   "transaction": {
     "code": "transaction",
