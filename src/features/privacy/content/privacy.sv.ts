@@ -1,6 +1,10 @@
 import { em, link, p, strong, support, ul, type LegalDocument } from './types'
 
 const OMBUDSMAN = link('tietosuoja.fi', 'https://tietosuoja.fi')
+const DPF = link(
+  'dataprivacyframework.gov',
+  'https://www.dataprivacyframework.gov/list',
+)
 
 export const privacySv: LegalDocument = {
   title: 'Dataskyddsbeskrivning',
@@ -37,7 +41,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('E-post.'),
-          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto och inbjudningar att dela en bostad. I inbjudan syns avsändarens namn och e-postadress. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
+          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto och inbjudningar att dela en bostad. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),
         p(
           strong('Loggar.'),
@@ -46,6 +50,14 @@ export const privacySv: LegalDocument = {
         p(
           strong('Kakor.'),
           ' Kotivalo använder bara kakor som är nödvändiga för funktionen: inloggning, språk och utseende. Det finns ingen analys eller reklam.',
+        ),
+        p(
+          strong('Obligatoriska uppgifter.'),
+          ' E-postadressen och namnet behövs för att använda tjänsten: utan dem kan du inte logga in eller använda Kotivalo. Alla andra uppgifter sparar du frivilligt.',
+        ),
+        p(
+          strong('Automatiserade beslut.'),
+          ' Kotivalo fattar inga automatiserade beslut om dig och profilerar inte. Skattesiffrorna och skatteuppskattningen är beräkningar som du använder som hjälp.',
         ),
       ],
     },
@@ -93,6 +105,13 @@ export const privacySv: LegalDocument = {
           'Uppgifter överförs till USA med stöd av ramverket för dataskydd mellan EU och USA (Data Privacy Framework); båda företagen har anslutit sig till det. Som reserv gäller Europeiska kommissionens standardavtalsklausuler.',
         ),
         p(
+          'Att företagen har anslutit sig kan du kontrollera i ramverkets förteckning (',
+          DPF,
+          '). En kopia av standardavtalsklausulerna får du genom att skriva till ',
+          support,
+          '.',
+        ),
+        p(
           'Bostadens uppgifter syns för alla som du har delat bostaden med. Uppgifterna säljs inte och lämnas inte ut till andra.',
         ),
       ],
@@ -103,9 +122,21 @@ export const privacySv: LegalDocument = {
         ul(
           [
             strong('Tillgång till uppgifter:'),
-            ' du kan ladda ned alla dina uppgifter under ',
+            ' du kan ladda ned de uppgifter du har sparat under ',
             em('Ladda ned uppgifterna'),
-            ' på kontosidan.',
+            ' på kontosidan. En kopia av dina övriga uppgifter, till exempel sessioner, får du genom att skriva till ',
+            support,
+            '.',
+          ],
+          [
+            strong('Dataportabilitet:'),
+            ' ',
+            em('Ladda ned uppgifterna'),
+            ' ger dina uppgifter som tabeller och filer som du kan använda i andra tjänster.',
+          ],
+          [
+            strong('Rättelse:'),
+            ' du kan ändra ditt namn och de uppgifter du har sparat i appen.',
           ],
           [
             strong('Radering:'),
@@ -113,21 +144,42 @@ export const privacySv: LegalDocument = {
             em('Radera konto'),
             ' på kontosidan.',
           ],
-          [
-            strong('Rättelse:'),
-            ' du kan ändra ditt namn och de uppgifter du har sparat i appen.',
-          ],
-          [
-            strong('Andra begäranden'),
-            ' (till exempel begränsning eller invändning mot behandling): skriv till ',
-            support,
-            '. Vi svarar inom en månad.',
-          ],
+          [strong('Begränsning av behandling:'), ' skriv till ', support, '.'],
           [
             strong('Klagomål:'),
             ' du kan lämna in ett klagomål till dataombudsmannen (',
             OMBUDSMAN,
             ') om du anser att dina uppgifter behandlas i strid med lagen.',
+          ],
+        ),
+        p('Vi svarar på begäranden inom en månad.'),
+      ],
+    },
+    {
+      heading: 'Rätt att invända mot behandling',
+      blocks: [
+        p(
+          'Du kan när som helst invända mot behandling som grundar sig på berättigat intresse: begränsningen av kodbegäranden och felrapporter, loggar och inbjudningar. Skriv till ',
+          support,
+          '. Vi slutar med behandlingen om det inte finns tungt vägande skäl att fortsätta, till exempel att skydda tjänsten mot missbruk.',
+        ),
+      ],
+    },
+    {
+      heading: 'Risker med behandlingen',
+      blocks: [
+        ul(
+          [
+            'Den som kommer åt din e-post kan logga in på ditt konto. Skydda din e-post med ett starkt lösenord och tvåstegsverifiering.',
+          ],
+          [
+            'Alla som du delar en bostad med ser dess uppgifter och dokument, även medlemmar vars ägarandel är 0 %. Dela bostaden bara med dem som ska se dem.',
+          ],
+          [
+            'Hyresavtal innehåller ofta personbeteckningar. Om någon obehörigen kommer åt ditt konto kan de röjas.',
+          ],
+          [
+            'Kotivalo drivs av en person. Förbindelserna är krypterade, filerna privata och uppgifterna säkerhetskopieras dagligen, men fel eller personuppgiftsincidenter kan inte helt uteslutas. Vi meddelar utan onödigt dröjsmål om en personuppgiftsincident som hotar dina rättigheter.',
           ],
         ),
       ],
@@ -146,7 +198,7 @@ export const privacySv: LegalDocument = {
       heading: 'Ändringar',
       blocks: [
         p(
-          'Vi meddelar ändringar i beskrivningen på den här sidan med uppdateringsdatum.',
+          'Vi meddelar ändringar i beskrivningen på den här sidan med uppdateringsdatum. Om väsentliga ändringar, till exempel en ny tjänsteleverantör eller ett nytt ändamål, meddelar vi dessutom per e-post innan de träder i kraft.',
         ),
       ],
     },
