@@ -1,10 +1,11 @@
 // What a tenancy's new dates must leave inside it (openspec: tenancies,
 // "Payments stay inside their tenancy", "Rent changes stay inside their
 // tenancy", "Occupants and fees stay inside their tenancy"): its rent
-// payments, its rent periods and its occupants and fee periods. Correcting
+// payments, its one-off rents, its rent periods and its occupants and fee
+// periods. Correcting
 // and ending a tenancy check the same rules, in this order, so a date that
 // breaks several shows the same reason from both. Pure.
-import type { Period } from '#/features/recurring-amounts/periods'
+import { monthOf, type Period } from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
 import type { AlertReason } from '#/lib/reasons'
 import type { TenancyPeriods } from './month'
@@ -13,6 +14,7 @@ import { paymentsOutside } from './rules'
 export type InsideProblem = Extract<
   AlertReason,
   | 'tenancy_has_payments_outside'
+  | 'tenancy_rent_exception_outside'
   | 'tenancy_start_after_rent_change'
   | 'tenancy_has_rent_after_end'
   | 'tenancy_start_after_change'
@@ -51,6 +53,16 @@ export function stayInside(
   const refuse = (reason: InsideProblem) => ({ ok: false as const, reason })
   if (paymentsOutside(tenancy.paymentMonths, validFrom, validTo)) {
     return refuse('tenancy_has_payments_outside')
+  }
+  // A one-off rent needs a day of the tenancy in its month.
+  if (
+    tenancy.rentExceptions.some(
+      (e) =>
+        e.month < monthOf(validFrom) ||
+        (validTo !== null && e.month > monthOf(validTo)),
+    )
+  ) {
+    return refuse('tenancy_rent_exception_outside')
   }
   const move = <T>(periods: readonly Period<T>[]) =>
     firstPeriodMove(periods, tenancy.validFrom, validFrom)

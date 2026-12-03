@@ -101,6 +101,7 @@ async function missingFor(
     { ...tenancy, validTo: tenancy.validTo },
     {
       rents: { [tenancy.id]: periods.rent },
+      rentExceptions: { [tenancy.id]: periods.rentExceptions },
       occupants: { [tenancy.id]: periods.occupants },
       fees: { [tenancy.id]: periods.fees },
       payments: payments.filter(

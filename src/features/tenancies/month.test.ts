@@ -21,6 +21,7 @@ const fee = (
 })
 
 const periods = (of: Partial<TenancyPeriods>): TenancyPeriods => ({
+  rentExceptions: [],
   rent: [],
   occupants: [],
   fees: [],
@@ -73,6 +74,47 @@ describe('The rent of a tenancy', () => {
     expect(tenancyMonth(tenancy, of, '2024-06').rent).toBeUndefined()
     expect(tenancyMonth(tenancy, of, '2024-12').rent).toBeUndefined()
     expect(tenancyMonth(tenancy, of, '2025-01').rent).toBe(89000)
+  })
+
+  test("A one-off rent replaces the rent periods' amount for its month", () => {
+    const of = periods({
+      rent: [period('2025-03-01', null, 89000)],
+      rentExceptions: [
+        { id: 'e', month: '2026-12', amount: 60000, note: 'Remontti' },
+      ],
+    })
+    const tenancy = { validFrom: '2025-03-01' }
+    expect(tenancyMonth(tenancy, of, '2026-12')).toMatchObject({
+      rent: 60000,
+      oneOff: { usual: 89000, note: 'Remontti' },
+      total: 60000,
+    })
+    expect(tenancyMonth(tenancy, of, '2026-11').rent).toBe(89000)
+    expect(tenancyMonth(tenancy, of, '2026-11').oneOff).toBeUndefined()
+    expect(tenancyMonth(tenancy, of, '2027-01').rent).toBe(89000)
+  })
+
+  test('a one-off rent in a month without a rent is ignored', () => {
+    const of = periods({
+      rent: [period('2026-11-15', null, 90000)],
+      rentExceptions: [{ id: 'e', month: '2026-10', amount: 0, note: null }],
+    })
+    expect(
+      tenancyMonth({ validFrom: '2026-11-15' }, of, '2026-10').rent,
+    ).toBeUndefined()
+  })
+
+  test('the one-off rent is in the start month, and the total adds the fees', () => {
+    const of = periods({
+      rent: [period('2026-11-15', null, 90000)],
+      rentExceptions: [
+        { id: 'e', month: '2026-11', amount: 40000, note: null },
+      ],
+      fees: [fee('parking', 'fixed', period('2026-11-15', null, 1500))],
+    })
+    const month = tenancyMonth({ validFrom: '2026-11-15' }, of, '2026-11')
+    expect(month.rent).toBe(40000)
+    expect(month.total).toBe(41500)
   })
 })
 

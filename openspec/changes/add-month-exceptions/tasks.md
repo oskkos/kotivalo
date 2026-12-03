@@ -49,24 +49,24 @@
 
 ## 4. The rent's month amount with one-off months
 
-- [ ] 4.1 `tenancies/month.ts`: `TenancyPeriods.rentExceptions`, required. `tenancyMonth()` returns the one-off rent as `rent`, with `oneOff?: { usual, note }`, and the total with it.
-- [ ] 4.2 `rent-payments/status.ts`:
+- [x] 4.1 `tenancies/month.ts`: `TenancyPeriods.rentExceptions`, required. `tenancyMonth()` returns the one-off rent as `rent`, with `oneOff?: { usual, note }`, and the total with it.
+- [x] 4.2 `rent-payments/status.ts`:
   - `AmountsData.rentExceptions`, required, and `amountsOf()` passes it
   - `expectedRent()` doesn't prorate a one-off rent and carries `oneOff` on the rent part
-- [ ] 4.3 Fix every caller `pnpm typecheck` lists:
+- [x] 4.3 Fix every caller `pnpm typecheck` lists:
   - details, the Tenancy page, rent payments, the rent summary
   - deposits (`allocateRentKept`)
   - the year summary
   - test fixtures
 
   Each loader reads `rentExceptionsFor()` once.
-- [ ] 4.4 `tenancies/inside.ts`: `stayInside()` refuses with `tenancy_rent_exception_outside` when a one-off month has no day of the new dates. Add the reason to `reasons.ts`, with its messages in fi, sv and en (with the `translate` skill).
-- [ ] 4.5 Vitest:
+- [x] 4.4 `tenancies/inside.ts`: `stayInside()` refuses with `tenancy_rent_exception_outside` when a one-off month has no day of the new dates. Add the reason to `reasons.ts`, with its messages in fi, sv and en (with the `translate` skill).
+- [x] 4.5 Vitest:
   - "The rent of a tenancy": "A one-off rent replaces the rent periods' amount for its month"
   - "Expected rent of a month": "A one-off rent in a full month", "A one-off rent in a partial month is not prorated" and "A rent-free month"
   - "Rent changes stay inside their tenancy": "Ending before a one-off month is refused", "A last rent day inside a one-off month is allowed" and "A start after a one-off month is refused", in `inside.test.ts`
   - a test that `allocateRentKept` uses a one-off rent's expected rent
-- [ ] 4.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/tenancies src/features/rent-payments src/features/deposits src/features/properties`.
+- [x] 4.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/tenancies src/features/rent-payments src/features/deposits src/features/properties`.
 
 ## 5. Shared rules, schemas and the month field
 

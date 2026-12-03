@@ -994,6 +994,7 @@ export function FlatDetailsPage(props: Props) {
   const data = {
     tenancies: view.tenancies,
     rents: view.tenancyRents,
+    rentExceptions: view.tenancyRentExceptions,
     occupants: view.tenancyOccupants,
     fees: view.tenancyFees,
     payments: view.payments,
@@ -1122,6 +1123,7 @@ export function FlatDetailsPage(props: Props) {
                 propertyId={view.property.id}
                 tenancy={current}
                 rents={view.tenancyRents[current.id] ?? []}
+                rentExceptions={view.tenancyRentExceptions[current.id] ?? []}
                 occupants={view.tenancyOccupants[current.id] ?? []}
                 fees={view.tenancyFees[current.id] ?? []}
                 today={view.today}

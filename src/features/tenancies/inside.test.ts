@@ -21,6 +21,7 @@ const fee = (
 
 const tenancy = (of: Partial<TenancyContents>): TenancyContents => ({
   validFrom: '2025-03-01',
+  rentExceptions: [],
   rent: [],
   occupants: [],
   fees: [],
@@ -110,6 +111,63 @@ describe('Rent changes stay inside their tenancy', () => {
     })
     expect(ending('2027-03-01').ok).toBe(true)
     expect(ending(null).ok).toBe(true)
+  })
+
+  describe('with one-off rents', () => {
+    const oneOff = (month: string) => ({
+      id: 'e',
+      month,
+      amount: 0,
+      note: null,
+    })
+
+    test('Ending before a one-off month is refused', () => {
+      expect(
+        stayInside(
+          tenancy({
+            rent: [period('2025-03-01', null, 89000)],
+            rentExceptions: [oneOff('2027-02')],
+          }),
+          { validFrom: '2025-03-01', validTo: '2027-01-31' },
+        ),
+      ).toEqual({ ok: false, reason: 'tenancy_rent_exception_outside' })
+    })
+
+    test('A last rent day inside a one-off month is allowed', () => {
+      expect(
+        stayInside(
+          tenancy({
+            rent: [period('2025-03-01', null, 89000)],
+            rentExceptions: [oneOff('2027-01')],
+          }),
+          { validFrom: '2025-03-01', validTo: '2027-01-14' },
+        ),
+      ).toMatchObject({ ok: true })
+    })
+
+    test('A start after a one-off month is refused', () => {
+      expect(
+        stayInside(
+          tenancy({
+            rent: [period('2025-03-01', null, 89000)],
+            rentExceptions: [oneOff('2025-03')],
+          }),
+          { validFrom: '2025-04-01', validTo: null },
+        ),
+      ).toEqual({ ok: false, reason: 'tenancy_rent_exception_outside' })
+    })
+
+    test('a start inside the one-off month is allowed', () => {
+      expect(
+        stayInside(
+          tenancy({
+            rent: [period('2025-03-01', null, 89000)],
+            rentExceptions: [oneOff('2025-03')],
+          }),
+          { validFrom: '2025-03-20', validTo: null },
+        ),
+      ).toMatchObject({ ok: true })
+    })
   })
 })
 

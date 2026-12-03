@@ -3,6 +3,7 @@
 // rent-payments). The rules are checked here first for the reason, and each
 // write checks the owner role and the tenancy's months again in its
 // statement. Amounts and names are never logged.
+import type { ExceptionsByTenancy } from '#/features/recurring-amounts/periods'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -65,6 +66,8 @@ export interface RentPaymentsView {
   tenancies: Tenancy[]
   /** Each tenancy's rent periods, oldest first. */
   rents: RentsByTenancy
+  /** Each tenancy's one-off rent months, oldest first. */
+  rentExceptions: ExceptionsByTenancy
   /** Each tenancy's occupants periods, oldest first. */
   occupants: OccupantsByTenancy
   /** Each tenancy's tenant fees. */
@@ -88,8 +91,9 @@ export async function getRentPayments(
     return notFound
   }
   const ids = tenancies.map((t) => t.id)
-  const [rents, occupants, fees] = await Promise.all([
+  const [rents, rentExceptions, occupants, fees] = await Promise.all([
     deps.tenancies.rentsFor(ids),
+    deps.tenancies.rentExceptionsFor(ids),
     deps.tenancies.occupantsFor(ids),
     deps.tenancies.feesFor(ids),
   ])
@@ -100,6 +104,7 @@ export async function getRentPayments(
     today: today(deps),
     tenancies,
     rents,
+    rentExceptions,
     occupants,
     fees,
     payments,
@@ -131,8 +136,9 @@ export async function listRentThisMonth(
     deps.payments.forMonth(ids, month),
   ])
   const tenancyIds = tenancies.map((t) => t.id)
-  const [rents, occupants, fees] = await Promise.all([
+  const [rents, rentExceptions, occupants, fees] = await Promise.all([
     deps.tenancies.rentsFor(tenancyIds),
+    deps.tenancies.rentExceptionsFor(tenancyIds),
     deps.tenancies.occupantsFor(tenancyIds),
     deps.tenancies.feesFor(tenancyIds),
   ])
@@ -142,6 +148,7 @@ export async function listRentThisMonth(
       propertyId,
       tenancies: tenancies.filter((t) => t.propertyId === propertyId),
       rents,
+      rentExceptions,
       occupants,
       fees,
       payments: payments

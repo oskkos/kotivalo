@@ -15,7 +15,10 @@ import type {
   OccupantsByTenancy,
   RentsByTenancy,
 } from '#/features/rent-payments/status'
-import { accumulatedCapitalised } from '#/features/recurring-amounts/periods'
+import {
+  accumulatedCapitalised,
+  type ExceptionsByTenancy,
+} from '#/features/recurring-amounts/periods'
 import type {
   RecurringAmountRepository,
   RecurringAmounts,
@@ -71,6 +74,8 @@ export interface FlatDetails extends RecurringAmounts {
   tenancies: Tenancy[]
   /** Each tenancy's rent periods, oldest first. */
   tenancyRents: RentsByTenancy
+  /** Each tenancy's one-off rent months, oldest first. */
+  tenancyRentExceptions: ExceptionsByTenancy
   /** Each tenancy's occupants periods, oldest first. */
   tenancyOccupants: OccupantsByTenancy
   /** The flat's usage charges with their periods. */
@@ -120,11 +125,13 @@ export async function getFlatDetails(
   ])
   const today = isoDateInFinland(deps.now())
   const tenancyIds = tenancies.map((t) => t.id)
-  const [tenancyRents, tenancyOccupants, tenancyFees] = await Promise.all([
-    deps.tenancies.rentsFor(tenancyIds),
-    deps.tenancies.occupantsFor(tenancyIds),
-    deps.tenancies.feesFor(tenancyIds),
-  ])
+  const [tenancyRents, tenancyRentExceptions, tenancyOccupants, tenancyFees] =
+    await Promise.all([
+      deps.tenancies.rentsFor(tenancyIds),
+      deps.tenancies.rentExceptionsFor(tenancyIds),
+      deps.tenancies.occupantsFor(tenancyIds),
+      deps.tenancies.feesFor(tenancyIds),
+    ])
   return {
     ok: true,
     role,
@@ -152,6 +159,7 @@ export async function getFlatDetails(
     today,
     tenancies,
     tenancyRents,
+    tenancyRentExceptions,
     tenancyOccupants,
     tenancyFees,
     usageCharges,

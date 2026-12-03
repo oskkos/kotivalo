@@ -7,7 +7,11 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import { monthOf, type Period } from '#/features/recurring-amounts/periods'
+import {
+  monthOf,
+  type MonthException,
+  type Period,
+} from '#/features/recurring-amounts/periods'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
@@ -28,6 +32,8 @@ export function TenancyCard(props: {
   showDueDay?: boolean
   /** The tenancy's rent periods, oldest first, to show the rent. */
   rents?: readonly Period<number>[]
+  /** The tenancy's one-off rent months, so the rent shown is this month's. */
+  rentExceptions?: readonly MonthException[]
   /** Today, for the rent in effect. */
   today?: string
   /** The tenancy's occupants periods, to show today's occupants. */
@@ -49,6 +55,7 @@ export function TenancyCard(props: {
           tenancy,
           {
             rent: rents ?? [],
+            rentExceptions: props.rentExceptions ?? [],
             occupants: props.occupants ?? [],
             fees: props.fees ?? [],
           },

@@ -11,6 +11,7 @@ import {
   isEnded,
   monthOf,
   periodOn,
+  type MonthException,
   type Period,
 } from '#/features/recurring-amounts/periods'
 import { chargeName } from '#/lib/charge-labels'
@@ -26,6 +27,7 @@ interface Props {
   fees: readonly FeeOfTenancy[]
   occupants: readonly Period<number>[]
   rents: readonly Period<number>[]
+  rentExceptions: readonly MonthException[]
   today: string
   /** Owners only: the link to add a fee. */
   add?: ReactNode
@@ -39,7 +41,12 @@ export function FeesCard(props: Props) {
   const day = today < tenancy.validFrom ? tenancy.validFrom : today
   const thisMonth = tenancyMonth(
     tenancy,
-    { rent: props.rents, occupants, fees },
+    {
+      rent: props.rents,
+      rentExceptions: props.rentExceptions,
+      occupants,
+      fees,
+    },
     monthOf(day),
   )
   const persons = thisMonth.persons

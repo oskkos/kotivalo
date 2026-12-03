@@ -11,6 +11,8 @@ import {
   monthOf,
   periodOn,
   type Month,
+  type MonthException,
+  type OneOff,
   type Period,
 } from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
@@ -20,6 +22,11 @@ import type { FeeOfTenancy } from './fees'
 /** A tenancy's periods, each oldest first. */
 export interface TenancyPeriods {
   rent: readonly Period<number>[]
+  /**
+   * The tenancy's one-off rent months, oldest first; required, so a loader
+   * can't forget them (openspec: tenancies, "A one-off rent for a month").
+   */
+  rentExceptions: readonly MonthException[]
   occupants: readonly Period<number>[]
   fees: readonly FeeOfTenancy[]
 }
@@ -39,8 +46,10 @@ export interface MonthFee {
 
 /** A tenancy's month. */
 export interface TenancyMonth {
-  /** Cents; undefined when no rent is in effect. */
+  /** Cents; the one-off rent when set; undefined when no rent is in effect. */
   rent: number | undefined
+  /** Set when a one-off rent replaced the rent periods' amount. */
+  oneOff?: OneOff
   /** The persons living in the flat; one when no occupants are recorded. */
   persons: number
   /** The fees with an amount in effect this month, 0 € included, in order. */
@@ -62,7 +71,18 @@ export function tenancyMonth(
     monthOf(tenancy.validFrom) === month ? tenancy.validFrom : `${month}-01`
   const valueOf = <T>(sequence: readonly Period<T>[]) =>
     periodOn(sequence, day)?.value
-  const rent = valueOf(periods.rent)
+  // The rent period in effect on `day` decides whether the month has a rent;
+  // a one-off rent then replaces its amount.
+  const usual = valueOf(periods.rent)
+  const exception =
+    usual === undefined
+      ? undefined
+      : periods.rentExceptions.find((e) => e.month === month)
+  const rent = exception?.amount ?? usual
+  const oneOff: OneOff | undefined =
+    exception && usual !== undefined
+      ? { usual, note: exception.note }
+      : undefined
   const persons = valueOf(periods.occupants) ?? 1
   const fees = periods.fees.flatMap((fee): MonthFee[] => {
     const perUnit = valueOf(fee.amounts)
@@ -82,6 +102,7 @@ export function tenancyMonth(
   })
   return {
     rent,
+    ...(oneOff && { oneOff }),
     persons,
     fees,
     total:

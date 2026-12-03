@@ -55,6 +55,7 @@ describe("The rent status on a flat's card", () => {
               {
                 propertyId: 'kuusikuja',
                 tenancies: [tenancy('aino')],
+                rentExceptions: {},
                 rents: { aino: rent },
                 payments: [],
               },
@@ -74,12 +75,14 @@ describe("The rent status on a flat's card", () => {
           {
             propertyId: 'paid',
             tenancies: [tenancy('a')],
+            rentExceptions: {},
             rents: { a: rent },
             payments: [paid('a', 89000)],
           },
           {
             propertyId: 'partly',
             tenancies: [tenancy('b')],
+            rentExceptions: {},
             rents: { b: rent },
             payments: [paid('b', 50000)],
           },
@@ -93,6 +96,7 @@ describe("The rent status on a flat's card", () => {
           {
             propertyId: 'due',
             tenancies: [tenancy('c')],
+            rentExceptions: {},
             rents: { c: rent },
             payments: [],
           },
@@ -109,6 +113,7 @@ describe("The rent status on a flat's card", () => {
           {
             propertyId: 'flat',
             tenancies: [tenancy('a')],
+            rentExceptions: {},
             rents: { a: [] },
             payments: [],
           },
@@ -125,12 +130,14 @@ describe("The rent status on a flat's card", () => {
           {
             propertyId: 'koivupolku',
             tenancies: [],
+            rentExceptions: {},
             rents: {},
             payments: [],
           },
           {
             propertyId: 'rantatie',
             tenancies: [tenancy('a', '2026-12-01')],
+            rentExceptions: {},
             rents: { a: rent },
             payments: [],
           },

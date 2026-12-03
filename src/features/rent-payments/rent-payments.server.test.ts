@@ -280,6 +280,7 @@ describe("This month's rent across the user's flats", () => {
               { validFrom: '2025-03-01', validTo: null, value: 89000 },
             ],
           },
+          rentExceptions: {},
           occupants: {},
           fees: {},
           payments: [
