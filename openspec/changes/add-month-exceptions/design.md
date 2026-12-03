@@ -108,7 +108,7 @@ Alternative considered: `INSERT … ON CONFLICT DO UPDATE` on the unique index. 
   - The month's payments page's breakdown shows the rent part's `oneOff`.
   - The charges page and the 7H breakdown read `MonthCharge.oneOff`.
 - **7H breakdown runs:** `breakdown.ts` starts a new run at a one-off month and at the month after it, so a one-off month is always a run of one.
-- **Wording:** a link that opens a one-off month is not _Muuta_ or _Muokkaa_. Adding is *Poikkeava kuukausi* (rent card), *Lisää poikkeava kuukausi* (the charge amounts page) or *Poikkeava vuokra tälle kuulle* (the month's payments page), and the save button is *Tallenna poikkeus*. The final words come from the term bank and the `translate` skill.
+- **Wording:** a link that opens a one-off month is not _Muuta_ or _Muokkaa_. Adding is *Poikkeava kuukausi* (rent card), *Lisää poikkeava kuukausi* (the charge amounts page) or *Poikkeava vuokra tälle kuukaudelle* (the month's payments page), and the save button is *Tallenna poikkeus*. The final words come from the term bank and the `translate` skill.
 
 ### Term, messages and data export
 

@@ -1045,7 +1045,7 @@
   "rent_month_missing": "Puuttuu",
   "rent_month_no_payments": "Ei kirjattuja maksuja.",
   "rent_month_note": "Jos maksu on kirjattu väärin, poista se ja kirjaa uudelleen. Vuosiyhteenveto laskee vuokratulon maksupäivän mukaan.",
-  "rent_month_one_off_add": "Poikkeava vuokra tälle kuulle",
+  "rent_month_one_off_add": "Poikkeava vuokra tälle kuukaudelle",
   "rent_month_page_title": "Kuukauden vuokra – Kotivalo",
   "rent_month_paid": "Maksettu",
   "rent_month_payment_detail": "Maksettu {date} · kirjasi {name}",
