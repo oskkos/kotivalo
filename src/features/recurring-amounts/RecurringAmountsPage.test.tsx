@@ -69,6 +69,8 @@ function setup(view: RecurringAmountsView) {
   const onEdit = vi.fn()
   const onEditCharge = vi.fn()
   const onAddCharge = vi.fn()
+  const onAddException = vi.fn()
+  const onEditException = vi.fn()
   render(
     <RecurringAmountsPage
       view={view}
@@ -77,9 +79,18 @@ function setup(view: RecurringAmountsView) {
       onEdit={onEdit}
       onEditCharge={onEditCharge}
       onAddCharge={onAddCharge}
+      onAddException={onAddException}
+      onEditException={onEditException}
     />,
   )
-  return { user, onEdit, onEditCharge, onAddCharge }
+  return {
+    user,
+    onEdit,
+    onEditCharge,
+    onAddCharge,
+    onAddException,
+    onEditException,
+  }
 }
 
 const section = (name: string) => screen.getByRole('region', { name })
@@ -243,5 +254,76 @@ describe('The charge amounts page', () => {
     )
     await user.click(within(ended).getByRole('button'))
     expect(onEditCharge).toHaveBeenCalledWith('hissi')
+  })
+})
+
+describe('The charge amounts page with one-off months', () => {
+  const withOneOffs: RecurringAmountsView = {
+    ...several,
+    exceptions: {
+      maintenance: [
+        {
+          id: 'e1',
+          month: '2026-03',
+          amount: 0,
+          note: 'Vastikevapaa kuukausi',
+        },
+      ],
+      julkisivu: [{ id: 'e2', month: '2026-05', amount: 0, note: null }],
+    },
+  }
+
+  test('The one-off months card', () => {
+    setup(withOneOffs)
+    const card = section('One-off months')
+    const rows = within(card).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    // Newest month first.
+    expect(rows[0]).toHaveTextContent('Julkisivu · May 2026')
+    expect(rows[0]).toHaveTextContent('€0.00')
+    expect(rows[0]).toHaveTextContent('usually €42.00')
+    expect(rows[1]).toHaveTextContent('Maintenance charge · March 2026')
+    expect(rows[1]).toHaveTextContent('usually €214.00')
+    expect(rows[1]).toHaveTextContent('Vastikevapaa kuukausi')
+  })
+
+  test('a flat without one-off months says there are none', () => {
+    setup(filled)
+    expect(
+      within(section('One-off months')).getByText('No one-off months.'),
+    ).toBeVisible()
+  })
+
+  test('Adding a one-off month from the charge amounts page', async () => {
+    const { user, onAddException } = setup(filled)
+    await user.click(
+      screen.getByRole('button', { name: 'Add a one-off month' }),
+    )
+    expect(onAddException).toHaveBeenCalledOnce()
+  })
+
+  test('an owner opens a one-off month with its charge and month', async () => {
+    const { user, onEditException } = setup(withOneOffs)
+    await user.click(
+      screen.getByRole('button', { name: /Julkisivu · May 2026/ }),
+    )
+    expect(onEditException).toHaveBeenCalledWith('julkisivu', '2026-05')
+  })
+
+  test('the card offers no add before a charge has an amount', () => {
+    setup(empty)
+    expect(
+      screen.queryByRole('button', { name: 'Add a one-off month' }),
+    ).toBeNull()
+  })
+
+  test("A member sees the amounts but can't change them: the one-off months don't open a form", () => {
+    setup({ ...withOneOffs, role: 'member' })
+    const card = section('One-off months')
+    expect(within(card).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(card).queryByRole('button')).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Add a one-off month' }),
+    ).toBeNull()
   })
 })

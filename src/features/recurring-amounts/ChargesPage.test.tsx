@@ -201,3 +201,40 @@ describe('charges page', () => {
     ).not.toHaveTextContent('Hissiremontti')
   })
 })
+
+describe('The charges page', () => {
+  test('A one-off month on the charges page', () => {
+    renderPage({
+      amounts: {
+        exceptions: {
+          maintenance: [
+            {
+              id: 'e',
+              month: '2026-03',
+              amount: 0,
+              note: 'Vastikevapaa kuukausi',
+            },
+          ],
+        },
+        maintenance: [p('2026-01-01', null, 21400)],
+        financing: [],
+      },
+      treatments: [],
+    })
+    const summary = screen.getByRole('region', { name: 'Charges in 2026' })
+    expect(summary).toHaveTextContent('€2,140.00')
+    const rows = within(
+      screen.getByRole('list', { name: 'Months' }),
+    ).getAllByRole('listitem')
+    const month = (name: string) =>
+      rows.find((row) => row.textContent.startsWith(name))
+    expect(month('March')).toHaveTextContent('€0.00')
+    expect(month('March')).toHaveTextContent(
+      'Maintenance charge: One-off month, usually €214.00',
+    )
+    expect(month('March')).toHaveTextContent('Vastikevapaa kuukausi')
+    // The marks follow the periods, so no month is a change.
+    expect(month('April')).not.toHaveTextContent('changed')
+    expect(month('April')).not.toHaveTextContent('One-off')
+  })
+})

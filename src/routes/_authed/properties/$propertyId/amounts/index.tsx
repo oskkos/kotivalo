@@ -64,6 +64,20 @@ function RecurringAmountsRoute() {
           params: { propertyId, chargeId },
         })
       }}
+      onAddException={() => {
+        void router.navigate({
+          to: '/properties/$propertyId/amounts/one-off',
+          params: { propertyId },
+          search: {},
+        })
+      }}
+      onEditException={(charge, month) => {
+        void router.navigate({
+          to: '/properties/$propertyId/amounts/one-off',
+          params: { propertyId },
+          search: { charge, month },
+        })
+      }}
       onAddCharge={() => {
         void router.navigate({
           to: '/properties/$propertyId/amounts/financing/new',

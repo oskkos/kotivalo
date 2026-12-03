@@ -241,6 +241,7 @@
       }
     }
   ],
+  "charges_one_off": "{charge}: Avvikande månad, vanligtvis {amount}",
   "charges_page_title": "Vederlag per månad – Kotivalo",
   "charges_started": "{charge}: började tas ut",
   "charges_title": "Vederlag per månad",
@@ -585,6 +586,44 @@
   "legal_privacy_updated": "Uppdaterad {date}",
   "legal_terms_link": "Användarvillkor",
   "legal_terms_version": "Version {version}, gäller från {date}",
+  "month_exception_add": "Lägg till avvikande månad",
+  "month_exception_amount_label": "Belopp denna månad",
+  "month_exception_cards_title": "Avvikande månader",
+  "month_exception_charge_label": "Vederlag",
+  "month_exception_difference": "Skillnad mot det vanliga {difference}",
+  "month_exception_month_label": "Månad",
+  "month_exception_no_usual": "Månaden har inget belopp.",
+  "month_exception_none": "Inga avvikande månader.",
+  "month_exception_note_hint": "Skriv inte hälsouppgifter eller andra känsliga uppgifter i anmärkningen.",
+  "month_exception_note_label": "Anmärkning (valfri)",
+  "month_exception_remove": "Ta bort",
+  "month_exception_remove_text": "{month}: beloppet är efter borttagningen {amount} igen.",
+  "month_exception_remove_title": "Ta bort den avvikande månaden?",
+  "month_exception_row": "{charge} · {month}",
+  "month_exception_save": "Spara avvikelse",
+  "month_exception_title": "Avvikande månad",
+  "month_exception_undo_only_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Beloppet tas bort, och {count} avvikande månad tas bort med det. Du kan ange det på nytt från rätt datum.",
+        "countPlural=other": "Beloppet tas bort, och {count} avvikande månader tas bort med det. Du kan ange det på nytt från rätt datum."
+      }
+    }
+  ],
+  "month_exception_undo_remove_charge_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Vederlaget har bara det här beloppet, så om du ångrar det tas vederlaget bort helt, med {count} avvikande månad. Använd det här om du lade till det av misstag.",
+        "countPlural=other": "Vederlaget har bara det här beloppet, så om du ångrar det tas vederlaget bort helt, med {count} avvikande månader. Använd det här om du lade till det av misstag."
+      }
+    }
+  ],
+  "month_exception_usual": "Vanligt belopp denna månad",
+  "month_exception_usually": "vanligtvis {amount}",
   "month_field_month": "Månad",
   "month_field_year": "År",
   "nav_label": "Huvudnavigering",

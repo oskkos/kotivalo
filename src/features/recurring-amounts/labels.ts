@@ -1,5 +1,6 @@
 // Names for the kinds of amounts, the financing charges and the treatments,
 // in the user's language, and the kinds as they appear in URLs.
+import { formatMonth } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type {
   FinancingTreatment,
@@ -32,3 +33,7 @@ export const kindSlug = (kind: SingleKind) => kind.replace('_', '-')
 export function kindFromSlug(slug: string): SingleKind | undefined {
   return KINDS.find((kind) => kindSlug(kind) === slug)
 }
+
+/** A month `YYYY-MM` with its year, as in "Maaliskuu 2026". */
+export const monthText = (month: string) =>
+  formatMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)))

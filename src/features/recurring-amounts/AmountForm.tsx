@@ -299,6 +299,8 @@ export function AmountForm(props: Props) {
   const latest = periods.at(-1)
   const previous = periods.at(-2)
   const ended = charge !== undefined && isEnded(charge.periods, view.today)
+  // The one-off months that go with the sequence's only period.
+  const oneOffs = (view.exceptions[chargeId ?? 'maintenance'] ?? []).length
   const [alert, setAlert] = useState<AlertReason>()
   const [amountReason, setAmountReason] = useState<FieldReason>()
   const [dateReason, setDateReason] = useState<FieldReason>()
@@ -603,8 +605,14 @@ export function AmountForm(props: Props) {
                   date: formatDate(previous.validFrom),
                 })
               : charge
-                ? m.amounts_undo_remove_charge_text()
-                : m.amounts_undo_only_text()
+                ? oneOffs > 0
+                  ? m.month_exception_undo_remove_charge_text({
+                      count: oneOffs,
+                    })
+                  : m.amounts_undo_remove_charge_text()
+                : oneOffs > 0
+                  ? m.month_exception_undo_only_text({ count: oneOffs })
+                  : m.amounts_undo_only_text()
           }
           undo={() =>
             undoRecurringAmount({ data: { propertyId, kind, chargeId } })

@@ -88,7 +88,7 @@ const labelOf = (charge: MonthCharge) =>
 /** "Hoitovastike 214,00 € · Putkiremontti 86,00 €", charges above 0 only. */
 function monthDetail(row: ChargeMonth): string {
   return row.charges
-    .filter((charge) => charge.cents > 0)
+    .filter((charge) => charge.cents > 0 || charge.oneOff !== undefined)
     .map((charge) =>
       m.charges_month_charge({
         charge: labelOf(charge),
@@ -103,6 +103,18 @@ function monthMarks(row: ChargeMonth): { key: string; text: string }[] {
   return row.charges.flatMap((charge) => {
     const label = labelOf(charge)
     const marks: { key: string; text: string }[] = []
+    if (charge.oneOff) {
+      marks.push({
+        key: `${charge.key}-one-off`,
+        text: m.charges_one_off({
+          charge: label,
+          amount: formatMoney(charge.oneOff.usual),
+        }),
+      })
+      if (charge.oneOff.note !== null) {
+        marks.push({ key: `${charge.key}-note`, text: charge.oneOff.note })
+      }
+    }
     if (charge.previous !== undefined) {
       marks.push({
         key: `${charge.key}-changed`,

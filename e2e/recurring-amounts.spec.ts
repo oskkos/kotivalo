@@ -4,6 +4,7 @@ import {
   addFinancingCharge,
   openAmounts,
   setAmount,
+  setOneOffCharge,
   setTreatment,
 } from './support/amounts'
 import { waitForHydration } from './support/sign-in'
@@ -15,6 +16,7 @@ const section = (page: Page, name: string) => page.getByRole('region', { name })
 // Upcoming changes are relative to today, so the tests don't age.
 const thisYear = new Date().getFullYear()
 const nextYear = thisYear + 1
+const lastYear = thisYear - 1
 
 /** A flat whose maintenance charge rises from 214 € to 226 € next year. */
 async function raisedCharge(page: Page) {
@@ -103,6 +105,9 @@ test.describe('The charge amounts page', () => {
     await expect(
       jussi.getByRole('button', { name: 'Add financing charge' }),
     ).toHaveCount(0)
+    await expect(
+      jussi.getByRole('button', { name: 'Add a one-off month' }),
+    ).toHaveCount(0)
     await jussi.close()
   })
 
@@ -117,6 +122,70 @@ test.describe('The charge amounts page', () => {
     await expect(
       charge.getByText(`From 01/01/${String(nextYear)}: €226.00/month`),
     ).toBeVisible()
+  })
+
+  test('The one-off months card', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    const january = `01/01/${String(lastYear)}`
+    await setAmount(page, 'Maintenance charge', '214', january)
+    await addFinancingCharge(page, 'Julkisivu', '42', january)
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: lastYear,
+      amount: '0',
+      note: 'Vastikevapaa kuukausi',
+    })
+    await setOneOffCharge(page, {
+      charge: 'Julkisivu',
+      month: 'May',
+      year: lastYear,
+      amount: '0',
+    })
+
+    const rows = section(page, 'One-off months').getByRole('listitem')
+    await expect(rows).toHaveCount(2)
+    await expect(rows.nth(0)).toContainText(
+      `Julkisivu · May ${String(lastYear)}`,
+    )
+    await expect(rows.nth(0)).toContainText('€0.00')
+    await expect(rows.nth(0)).toContainText('usually €42.00')
+    await expect(rows.nth(1)).toContainText(
+      `Maintenance charge · March ${String(lastYear)}`,
+    )
+    await expect(rows.nth(1)).toContainText('usually €214.00')
+    await expect(rows.nth(1)).toContainText('Vastikevapaa kuukausi')
+  })
+
+  test('Adding a one-off month from the charge amounts page', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '214',
+      `01/01/${String(lastYear)}`,
+    )
+    await page.getByRole('button', { name: 'Add a one-off month' }).click()
+    await waitForHydration(page)
+    await page
+      .getByRole('button', { name: 'Maintenance charge', exact: true })
+      .click()
+    await page.getByRole('combobox', { name: 'Month' }).selectOption('March')
+    await page
+      .getByRole('combobox', { name: 'Year' })
+      .selectOption(String(lastYear))
+    await expect(page.getByText('usually €214.00')).toBeVisible()
+    await page.getByRole('textbox', { name: 'Amount for this month' }).fill('0')
+    await expect(page.getByRole('status')).toContainText('-€214.00')
+    await page.getByRole('button', { name: 'Save one-off month' }).click()
+
+    await expect(
+      section(page, 'One-off months').getByRole('listitem'),
+    ).toContainText(`March ${String(lastYear)}`)
   })
 
   test('Several financing charges with their sum', async ({ page }) => {
@@ -453,5 +522,100 @@ test.describe('Ending a financing charge', () => {
       section(page, 'Financing charge').getByText('€24.00/month'),
     ).toBeVisible()
     await expect(page.getByText('Ended financing charges')).toHaveCount(0)
+  })
+})
+
+test.describe('A one-off charge for a month', () => {
+  test('A charge-free month', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '214',
+      `01/01/${String(lastYear)}`,
+    )
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: lastYear,
+      amount: '0',
+      note: 'Vastikevapaa kuukausi',
+    })
+
+    // The periods are untouched: one amount, from January last year.
+    await expect(
+      section(page, 'Maintenance charge').getByText('€214.00/month'),
+    ).toBeVisible()
+    await expect(
+      section(page, 'One-off months').getByRole('listitem'),
+    ).toContainText('Vastikevapaa kuukausi')
+  })
+
+  test("The periods' own amount is refused", async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '214',
+      `01/01/${String(lastYear)}`,
+    )
+    await page.getByRole('button', { name: 'Add a one-off month' }).click()
+    await waitForHydration(page)
+    await page
+      .getByRole('button', { name: 'Maintenance charge', exact: true })
+      .click()
+    await page.getByRole('combobox', { name: 'Month' }).selectOption('March')
+    await page
+      .getByRole('combobox', { name: 'Year' })
+      .selectOption(String(lastYear))
+    await page
+      .getByRole('textbox', { name: 'Amount for this month' })
+      .fill('214')
+    await page.getByRole('button', { name: 'Save one-off month' }).click()
+    await expect(
+      page.getByText(
+        "The amount is the same as the month's usual amount. Enter a different amount.",
+      ),
+    ).toBeVisible()
+  })
+})
+
+test.describe('Removing a one-off charge', () => {
+  test('Removing a charge-free month', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '214',
+      `01/01/${String(lastYear)}`,
+    )
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: lastYear,
+      amount: '0',
+    })
+
+    await section(page, 'One-off months')
+      .getByRole('button', { name: /Maintenance charge · March/ })
+      .click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    await expect(
+      page.getByText(
+        `March ${String(lastYear)}: the amount goes back to €214.00.`,
+      ),
+    ).toBeVisible()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Remove' })
+      .click()
+
+    await expect(
+      section(page, 'One-off months').getByText('No one-off months.'),
+    ).toBeVisible()
   })
 })

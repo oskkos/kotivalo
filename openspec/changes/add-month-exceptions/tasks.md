@@ -107,21 +107,21 @@
 
 ## 8. One-off charges in the UI
 
-- [ ] 8.1 Route `src/routes/_authed/properties/$propertyId/amounts/one-off.tsx` (search `charge`, `month`) and `ChargeExceptionForm.tsx`:
+- [x] 8.1 Route `src/routes/_authed/properties/$propertyId/amounts/one-off.tsx` (search `charge`, `month`) and `ChargeExceptionForm.tsx`:
   - the charge choice, `MonthField`, the amount, the note with its privacy hint
   - the usual amount and the difference
   - *Tallenna poikkeus*, and *Poista* with a confirmation naming the amount that applies again
   - returns to *Vastikkeet*
-- [ ] 8.2 `RecurringAmountsPage.tsx`: the card *Poikkeavat kuukaudet*, newest first, with *Lisää poikkeava kuukausi* for owners. Rows open the form for owners only.
-- [ ] 8.3 `ChargesPage.tsx`: a one-off month shows *Poikkeava kuukausi*, "tavallisesti …" and the note, and a financing charge at a one-off 0 is listed.
-- [ ] 8.4 `UndoDialog.tsx`: the count of one-off months removed with the only period.
-- [ ] 8.5 Messages in fi, sv and en, with the `translate` skill.
-- [ ] 8.6 Component tests for the form, the card and the charges page row.
-- [ ] 8.7 Playwright:
+- [x] 8.2 `RecurringAmountsPage.tsx`: the card *Poikkeavat kuukaudet*, newest first, with *Lisää poikkeava kuukausi* for owners. Rows open the form for owners only.
+- [x] 8.3 `ChargesPage.tsx`: a one-off month shows *Poikkeava kuukausi*, "tavallisesti …" and the note, and a financing charge at a one-off 0 is listed.
+- [x] 8.4 `UndoDialog.tsx`: the count of one-off months removed with the only period.
+- [x] 8.5 Messages in fi, sv and en, with the `translate` skill.
+- [x] 8.6 Component tests for the form, the card and the charges page row.
+- [x] 8.7 Playwright:
   - `e2e/recurring-amounts.spec.ts`: "A one-off charge for a month" ("A charge-free month" through the form), "Removing a one-off charge" ("Removing a charge-free month"), and "The charge amounts page" ("The one-off months card", "Adding a one-off month from the charge amounts page", the member scenario)
   - `e2e/charges.spec.ts`: "A one-off month on the charges page"
   - `checkAccessibility` on the form
-- [ ] 8.8 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/recurring-amounts.spec.ts e2e/charges.spec.ts` and `pnpm check:traceability`.
+- [x] 8.8 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/recurring-amounts.spec.ts e2e/charges.spec.ts` and `pnpm check:traceability`.
 
 ## 9. One-off rents in the UI
 
