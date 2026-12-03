@@ -23,6 +23,7 @@ const view: RecurringAmountsView = {
   today: '2026-11-21',
   ownershipStart: '2025-03-01',
   capitalised: 0,
+  exceptions: {},
   amounts: { maintenance_charge: [] },
   financingCharges: [],
   treatments: [],

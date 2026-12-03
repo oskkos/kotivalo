@@ -134,6 +134,13 @@
       "when": 1796159954967,
       "tag": "0018_hot_fabian_cortez",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796277659139,
+      "tag": "0019_square_lionheart",
+      "breakpoints": true
     }
   ]
 }

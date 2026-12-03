@@ -1,23 +1,23 @@
 ## 1. Tables, migration and repositories
 
-- [ ] 1.1 `src/server/db/schema.ts`: `tenancyRentExceptions` (`tenancy_rent_exceptions`) and `recurringAmountExceptions` (`recurring_amount_exceptions`).
+- [x] 1.1 `src/server/db/schema.ts`: `tenancyRentExceptions` (`tenancy_rent_exceptions`) and `recurringAmountExceptions` (`recurring_amount_exceptions`).
   - Columns: `id()`, `isoDate('month')`, `cents('amount')`, a nullable `note`.
   - Foreign keys: cascades from `tenancies`, `properties` and `financing_charges`.
   - Indexes: unique `(tenancy_id, month)`, and the two partial unique indexes from design.md.
-- [ ] 1.2 Run `pnpm db:generate` and commit the migration. Check that it only adds tables and indexes.
-- [ ] 1.3 `tenancy.repository.server.ts`: `rentExceptionsFor(tenancyIds)` returns `ExceptionsByTenancy`, oldest first. `periodsOf()` also returns `rentExceptions`.
-- [ ] 1.4 `recurring-amount.repository.server.ts`: `forProperties()` also returns each flat's exceptions, keyed `maintenance` or by financing charge id, in the same call.
-- [ ] 1.5 Write statements for both kinds:
+- [x] 1.2 Run `pnpm db:generate` and commit the migration. Check that it only adds tables and indexes.
+- [x] 1.3 `tenancy.repository.server.ts`: `rentExceptionsFor(tenancyIds)` returns `ExceptionsByTenancy`, oldest first. `periodsOf()` also returns `rentExceptions`.
+- [x] 1.4 `recurring-amount.repository.server.ts`: `forProperties()` also returns each flat's exceptions, keyed `maintenance` or by financing charge id, in the same call.
+- [x] 1.5 Write statements for both kinds:
   - `setRentException` and `setChargeException`: a delete plus a guarded `INSERT … SELECT` (owner check, a period covering the month), run with `atomically`
   - `removeRentException` and `removeChargeException`: a guarded delete by id, scoped to the flat
   - Each returns whether it applied.
-- [ ] 1.6 `property.repository.server.test.ts`: both tables in `CHILD_TABLES` and `fill`.
-- [ ] 1.7 Workers repository tests:
+- [x] 1.6 `property.repository.server.test.ts`: both tables in `CHILD_TABLES` and `fill`.
+- [x] 1.7 Workers repository tests:
   - reads by a list
   - setting again replaces
   - the guards apply nothing for a member, a month without a period, or another flat
   - the cascades from the tenancy and the financing charge
-- [ ] 1.8 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the two repository test files and `property.repository.server.test.ts`.
+- [x] 1.8 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the two repository test files and `property.repository.server.test.ts`.
 
 ## 2. The term in the term bank
 

@@ -15,6 +15,24 @@ export interface Period<T> {
 /** A calendar month as `YYYY-MM`. */
 export type Month = string
 
+/**
+ * A one-off amount for one month, replacing the periods' amount for it
+ * (openspec: tenancies "A one-off rent for a month", recurring-amounts "A
+ * one-off charge for a month").
+ */
+export interface MonthException {
+  id: string
+  month: Month
+  /** The month's amount in cents. */
+  amount: number
+  note: string | null
+}
+
+/** A tenancy's one-off rent months by tenancy id, oldest first. */
+export type ExceptionsByTenancy = Partial<
+  Record<string, readonly MonthException[]>
+>
+
 export const monthOf = (date: IsoDate): Month => date.slice(0, 7)
 
 const firstDay = (month: Month): IsoDate => `${month}-01`

@@ -5,6 +5,8 @@ import { createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { recurringAmountRepository } from './recurring-amount.repository.server'
 
+const anId = expect.any(String) as string
+
 const db = createDb(env.DB)
 const repo = recurringAmountRepository(db)
 const now = new Date(Date.UTC(2026, 10, 20, 12, 0, 0))
@@ -69,6 +71,7 @@ describe('The recurring amount repository', () => {
   test('a flat without amounts has empty periods', async () => {
     expect(await repo.forProperty(flat)).toEqual({
       amounts: { maintenance_charge: [] },
+      exceptions: {},
       financingCharges: [],
       treatments: [],
     })
@@ -444,5 +447,140 @@ describe('Financing charges in the repository', () => {
         periods: [{ validFrom: '2025-03-01', validTo: null, value: 8600 }],
       },
     ])
+  })
+})
+
+describe('A one-off charge for a month', () => {
+  const maintenance = { kind: 'maintenance_charge' as const }
+  const set = (
+    month: string,
+    amount: number,
+    note: string | null = null,
+    over: Partial<Parameters<typeof repo.setException>[0]> = {},
+  ) =>
+    repo.setException({
+      propertyId: flat,
+      actorId: 'annika',
+      ...maintenance,
+      month,
+      amount,
+      note,
+      ...over,
+    })
+  const exceptions = async () => (await repo.forProperty(flat)).exceptions
+
+  beforeEach(async () => {
+    await repo.setAmount({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      amount: 21400,
+      from: '2025-03-01',
+      latestStart: null,
+    })
+    await repo.addFinancingCharge({
+      propertyId: flat,
+      actorId: 'annika',
+      chargeId: 'putki',
+      name: 'Putkiremontti',
+      amount: 8600,
+      from: '2025-03-01',
+    })
+  })
+
+  test('reads each sequence by its key, oldest first, with an entry per flat', async () => {
+    await set('2026-05', 0, 'Vastikkeeton kuukausi')
+    await set('2025-06', 20000)
+    await set('2026-02', 0, null, {
+      kind: 'financing_charge',
+      chargeId: 'putki',
+    })
+    expect(await exceptions()).toEqual({
+      maintenance: [
+        { id: anId, month: '2025-06', amount: 20000, note: null },
+        {
+          id: anId,
+          month: '2026-05',
+          amount: 0,
+          note: 'Vastikkeeton kuukausi',
+        },
+      ],
+      putki: [{ id: anId, month: '2026-02', amount: 0, note: null }],
+    })
+    expect((await repo.forProperties([flat, other]))[other].exceptions).toEqual(
+      {},
+    )
+  })
+
+  test('setting again replaces the amount and the note', async () => {
+    await set('2026-05', 0, 'Vanha')
+    expect(await set('2026-05', 10000, 'Uusi')).toBe(true)
+    expect((await exceptions()).maintenance).toEqual([
+      { id: anId, month: '2026-05', amount: 10000, note: 'Uusi' },
+    ])
+  })
+
+  test('the same month of two sequences is two one-off months', async () => {
+    await set('2026-05', 0)
+    await set('2026-05', 0, null, {
+      kind: 'financing_charge',
+      chargeId: 'putki',
+    })
+    const all = await exceptions()
+    expect(all.maintenance).toHaveLength(1)
+    expect(all.putki).toHaveLength(1)
+  })
+
+  test('a member, a month without a period, another flat and a foreign charge write nothing', async () => {
+    expect(await set('2026-05', 0, null, { actorId: 'jussi' })).toBe(false)
+    expect(await set('2025-01', 0)).toBe(false)
+    expect(await set('2026-05', 0, null, { propertyId: other })).toBe(false)
+    expect(
+      await set('2026-05', 0, null, {
+        propertyId: other,
+        kind: 'financing_charge',
+        chargeId: 'putki',
+      }),
+    ).toBe(false)
+    expect(await exceptions()).toEqual({})
+  })
+
+  test('a refused replacement keeps the existing one-off charge', async () => {
+    await set('2026-05', 100)
+    expect(await set('2026-05', 1, null, { actorId: 'jussi' })).toBe(false)
+    expect((await exceptions()).maintenance?.[0]?.amount).toBe(100)
+  })
+
+  test('removing deletes by id, for an owner and the flat only', async () => {
+    await set('2026-05', 0)
+    const id = (await exceptions()).maintenance?.[0]?.id ?? ''
+    const remove = { propertyId: flat, actorId: 'annika', id }
+    expect(await repo.removeException({ ...remove, actorId: 'jussi' })).toBe(
+      false,
+    )
+    expect(await repo.removeException({ ...remove, propertyId: other })).toBe(
+      false,
+    )
+    expect(await repo.removeException(remove)).toBe(true)
+    expect(await repo.removeException(remove)).toBe(false)
+    expect(await exceptions()).toEqual({})
+  })
+
+  test('removing a financing charge by undoing its only amount removes its one-off months', async () => {
+    await set('2026-02', 0, null, {
+      kind: 'financing_charge',
+      chargeId: 'putki',
+    })
+    expect(
+      await repo.undoLatestAmount({
+        propertyId: flat,
+        actorId: 'annika',
+        kind: 'financing_charge',
+        chargeId: 'putki',
+        latestStart: '2025-03-01',
+        previousStart: null,
+      }),
+    ).toBe(true)
+    expect(await exceptions()).toEqual({})
   })
 })

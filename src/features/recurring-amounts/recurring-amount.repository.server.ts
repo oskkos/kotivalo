@@ -3,13 +3,26 @@
 // checks in the statements: the actor must be an owner, and a write applies
 // only to the latest period it was validated against, so two writes at once
 // can't leave overlapping periods.
-import { and, asc, eq, exists, inArray, notExists, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  inArray,
+  lte,
+  notExists,
+  or,
+  isNull,
+  gte,
+  sql,
+} from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import {
   financingCharges,
   financingTreatments,
   properties,
   propertyAccess,
+  recurringAmountExceptions,
   recurringAmounts,
   type FinancingTreatment,
   type RecurringAmountKind,
@@ -24,7 +37,7 @@ import {
   atomically,
   type Db,
 } from '#/server/platform/db.server'
-import type { Period } from './periods'
+import { monthOf, type MonthException, type Period } from './periods'
 
 /** One of a flat's financing charges with its periods, oldest first. */
 export interface FinancingCharge {
@@ -41,6 +54,22 @@ export interface RecurringAmounts {
   financingCharges: FinancingCharge[]
   /** Oldest first. */
   treatments: Period<FinancingTreatment>[]
+  /**
+   * The one-off months by sequence, oldest first: `maintenance` or a
+   * financing charge's id (openspec: recurring-amounts, "A one-off charge
+   * for a month"). A sequence without any has no entry.
+   */
+  exceptions: Partial<Record<string, MonthException[]>>
+}
+
+/** A one-off month to set; the sequence is `kind` and `chargeId`. */
+export interface ChargeExceptionWrite extends Sequence {
+  propertyId: string
+  actorId: string
+  /** The month `YYYY-MM`. */
+  month: string
+  amount: number
+  note: string | null
 }
 
 /**
@@ -72,7 +101,28 @@ const emptyAmounts = (): RecurringAmounts => ({
   amounts: { maintenance_charge: [] },
   financingCharges: [],
   treatments: [],
+  exceptions: {},
 })
+
+/** One flat's exception rows, oldest first, by sequence key. */
+function exceptionsOf(
+  rows: (typeof recurringAmountExceptions.$inferSelect)[],
+): Partial<Record<string, MonthException[]>> {
+  const byKey: Partial<Record<string, MonthException[]>> = {}
+  for (const row of rows) {
+    const key =
+      row.kind === 'financing_charge'
+        ? (row.financingChargeId ?? 'financing_charge')
+        : 'maintenance'
+    ;(byKey[key] ??= []).push({
+      id: row.id,
+      month: monthOf(row.month),
+      amount: row.amount,
+      note: row.note,
+    })
+  }
+  return byKey
+}
 
 export function recurringAmountRepository(db: Db) {
   /** The actor owns the flat: the check inside each write. */
@@ -123,6 +173,21 @@ export function recurringAmountRepository(db: Db) {
       eq(recurringAmounts.financingChargeId, sequence.chargeId),
     )
   }
+
+  /** The exception rows of one sequence of the flat. */
+  const exceptionScope = (propertyId: string, sequence: Sequence) =>
+    sequence.kind === 'financing_charge'
+      ? and(
+          eq(recurringAmountExceptions.propertyId, propertyId),
+          eq(
+            recurringAmountExceptions.financingChargeId,
+            sequence.chargeId ?? '',
+          ),
+        )
+      : and(
+          eq(recurringAmountExceptions.propertyId, propertyId),
+          eq(recurringAmountExceptions.kind, sequence.kind),
+        )
 
   /** A charge's sequence: the maintenance charge or one financing charge. */
   const amountSequence = (
@@ -206,22 +271,28 @@ export function recurringAmountRepository(db: Db) {
       if (propertyIds.length === 0) {
         return {}
       }
-      const [amountRows, chargeRows, treatmentRows] = await Promise.all([
-        db
-          .select()
-          .from(recurringAmounts)
-          .where(inArray(recurringAmounts.propertyId, propertyIds))
-          .orderBy(asc(recurringAmounts.validFrom)),
-        db
-          .select()
-          .from(financingCharges)
-          .where(inArray(financingCharges.propertyId, propertyIds)),
-        db
-          .select()
-          .from(financingTreatments)
-          .where(inArray(financingTreatments.propertyId, propertyIds))
-          .orderBy(asc(financingTreatments.validFrom)),
-      ])
+      const [amountRows, chargeRows, treatmentRows, exceptionRows] =
+        await Promise.all([
+          db
+            .select()
+            .from(recurringAmounts)
+            .where(inArray(recurringAmounts.propertyId, propertyIds))
+            .orderBy(asc(recurringAmounts.validFrom)),
+          db
+            .select()
+            .from(financingCharges)
+            .where(inArray(financingCharges.propertyId, propertyIds)),
+          db
+            .select()
+            .from(financingTreatments)
+            .where(inArray(financingTreatments.propertyId, propertyIds))
+            .orderBy(asc(financingTreatments.validFrom)),
+          db
+            .select()
+            .from(recurringAmountExceptions)
+            .where(inArray(recurringAmountExceptions.propertyId, propertyIds))
+            .orderBy(asc(recurringAmountExceptions.month)),
+        ])
       const period = (row: (typeof amountRows)[number]) => ({
         validFrom: row.validFrom,
         validTo: row.validTo,
@@ -256,6 +327,9 @@ export function recurringAmountRepository(db: Db) {
                   .map(period),
               },
               financingCharges: charges,
+              exceptions: exceptionsOf(
+                exceptionRows.filter((row) => row.propertyId === propertyId),
+              ),
               treatments: treatmentRows
                 .filter((row) => row.propertyId === propertyId)
                 .map((row) => ({
@@ -378,6 +452,89 @@ export function recurringAmountRepository(db: Db) {
           .returning({ id: financingCharges.id }),
       ])
       return updated.length > 0
+    },
+
+    /**
+     * Sets a sequence's one-off amount for a month, replacing the one it has
+     * (openspec: recurring-amounts, "A one-off charge for a month"). The
+     * delete and the insert carry the same guards, so both apply or neither:
+     * the actor owns the flat, the charge is the flat's and a period of it
+     * covers the month. Returns whether it applied.
+     */
+    async setException(write: ChargeExceptionWrite): Promise<boolean> {
+      const { propertyId, actorId, kind, chargeId } = write
+      const first = `${write.month}-01`
+      const sequence = exceptionScope(propertyId, write)
+      const guard = and(
+        isOwner(actorId, propertyId),
+        chargeId === undefined ? undefined : chargeOfFlat(chargeId, propertyId),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(recurringAmounts)
+            .where(
+              and(
+                amountScope(propertyId, write),
+                lte(recurringAmounts.validFrom, first),
+                or(
+                  isNull(recurringAmounts.validTo),
+                  gte(recurringAmounts.validTo, first),
+                ),
+              ),
+            ),
+        ),
+      )
+      const results = await atomically(db, [
+        db
+          .delete(recurringAmountExceptions)
+          .where(
+            and(sequence, eq(recurringAmountExceptions.month, first), guard),
+          ),
+        db
+          .insert(recurringAmountExceptions)
+          .select(
+            db
+              .select({
+                id: sql<string>`${crypto.randomUUID()}`.as('id'),
+                propertyId: properties.id,
+                kind: sql<RecurringAmountKind>`${kind}`.as('kind'),
+                financingChargeId: sql<string | null>`${chargeId ?? null}`.as(
+                  'financing_charge_id',
+                ),
+                month: sql<string>`${first}`.as('month'),
+                amount: sql<number>`${write.amount}`.as('amount'),
+                note: sql<string | null>`${write.note}`.as('note'),
+              })
+              .from(properties)
+              .where(and(eq(properties.id, propertyId), guard)),
+          )
+          .returning({ id: recurringAmountExceptions.id }),
+      ])
+      return (results[1] as unknown[]).length > 0
+    },
+
+    /**
+     * Removes a one-off month by id, scoped to the flat. Returns whether it
+     * applied: false for an id that isn't the flat's, or for a non-owner.
+     */
+    async removeException(remove: {
+      propertyId: string
+      actorId: string
+      id: string
+    }): Promise<boolean> {
+      const [removed] = await atomically(db, [
+        db
+          .delete(recurringAmountExceptions)
+          .where(
+            and(
+              eq(recurringAmountExceptions.id, remove.id),
+              eq(recurringAmountExceptions.propertyId, remove.propertyId),
+              isOwner(remove.actorId, remove.propertyId),
+            ),
+          )
+          .returning({ id: recurringAmountExceptions.id }),
+      ])
+      return removed.length > 0
     },
 
     /** Sets the financing charge treatment from `from`, like setAmount. */
