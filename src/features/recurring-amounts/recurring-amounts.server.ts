@@ -11,11 +11,14 @@ import type {
   RecurringAmountKind,
 } from '#/server/db/schema'
 import type { Logger } from '#/server/log/log'
+import { checkMonthException } from './exceptions'
 import {
   accumulatedCapitalised,
   validateAmountDate,
+  valueInMonth,
   type Period,
 } from './periods'
+import { MAINTENANCE_KEY } from './schemas'
 import type {
   RecurringAmountRepository,
   RecurringAmounts,
@@ -380,6 +383,106 @@ export async function undoFinancingTreatment(
   deps.log.info('financing_treatment.undone', {
     propertyId,
     from: latest.validFrom,
+  })
+  return { ok: true }
+}
+
+/** The kind and financing charge a charge key names. */
+const sequenceKey = (
+  charge: string,
+): { kind: RecurringAmountKind; chargeId?: string } =>
+  charge === MAINTENANCE_KEY
+    ? { kind: 'maintenance_charge' }
+    : { kind: 'financing_charge', chargeId: charge }
+
+/**
+ * Sets a one-off amount for a month of the maintenance charge or a financing
+ * charge, replacing the one it has (openspec: recurring-amounts, "A one-off
+ * charge for a month"). The periods stay as they are.
+ */
+export async function setChargeException(
+  deps: RecurringAmountDeps,
+  propertyId: string,
+  set: {
+    /** `maintenance` or a financing charge's id. */
+    charge: string
+    /** `YYYY-MM`. */
+    month: string
+    amount: number
+    note: string | null
+  },
+): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
+  const refused = await roleCheck(deps, propertyId)
+  if (refused) {
+    return refused
+  }
+  const { kind, chargeId } = sequenceKey(set.charge)
+  const data = await deps.amounts.forProperty(propertyId)
+  const periods = sequenceOf(data, kind, chargeId)
+  if (!periods) {
+    return chargeNotFound
+  }
+  const problem = checkMonthException(
+    valueInMonth(periods, set.month),
+    set.amount,
+  )
+  if (problem) {
+    return { ok: false, reason: problem }
+  }
+  const applied = await deps.amounts.setException({
+    propertyId,
+    actorId: deps.userId,
+    kind,
+    chargeId,
+    month: set.month,
+    amount: set.amount,
+    note: set.note,
+  })
+  if (!applied) {
+    return changedMeanwhile
+  }
+  deps.log.info('recurring_amount.exception_set', {
+    propertyId,
+    kind,
+    ...(chargeId === undefined ? {} : { chargeId }),
+    month: set.month,
+  })
+  return { ok: true }
+}
+
+/** Removes a one-off charge: the periods' amount applies to its month again. */
+export async function removeChargeException(
+  deps: RecurringAmountDeps,
+  propertyId: string,
+  exceptionId: string,
+): Promise<{ ok: true } | Failure> {
+  const refused = await roleCheck(deps, propertyId)
+  if (refused) {
+    return refused
+  }
+  const { exceptions } = await deps.amounts.forProperty(propertyId)
+  const found = Object.entries(exceptions)
+    .flatMap(([key, list]) =>
+      (list ?? []).filter((e) => e.id === exceptionId).map((e) => ({ key, e })),
+    )
+    .at(0)
+  if (!found) {
+    return { ok: false, reason: 'month_exception_not_found' }
+  }
+  const applied = await deps.amounts.removeException({
+    propertyId,
+    actorId: deps.userId,
+    id: exceptionId,
+  })
+  if (!applied) {
+    return { ok: false, reason: 'month_exception_not_found' }
+  }
+  const { kind, chargeId } = sequenceKey(found.key)
+  deps.log.info('recurring_amount.exception_removed', {
+    propertyId,
+    kind,
+    ...(chargeId === undefined ? {} : { chargeId }),
+    month: found.e.month,
   })
   return { ok: true }
 }

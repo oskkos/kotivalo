@@ -365,8 +365,29 @@ export function recurringAmountRepository(db: Db) {
         { latestStart, previousStart },
       )
       const chargeId = undo.chargeId
-      if (previousStart !== null || chargeId === undefined) {
+      if (previousStart !== null) {
         return applyPeriodChange(db, change)
+      }
+      if (chargeId === undefined) {
+        // The maintenance charge unset takes its one-off months with it, only
+        // once no period is left, so another write's new period keeps them.
+        const results = await atomically(db, [
+          ...change.statements,
+          db.delete(recurringAmountExceptions).where(
+            and(
+              eq(recurringAmountExceptions.propertyId, propertyId),
+              eq(recurringAmountExceptions.kind, 'maintenance_charge'),
+              isOwner(undo.actorId, propertyId),
+              notExists(
+                db
+                  .select({ one: sql`1` })
+                  .from(recurringAmounts)
+                  .where(amountScope(propertyId, undo)),
+              ),
+            ),
+          ),
+        ])
+        return change.applied(results.slice(0, change.statements.length))
       }
       const results = await atomically(db, [
         ...change.statements,

@@ -10,7 +10,9 @@ import { recurringAmountRepository } from './recurring-amount.repository.server'
 import {
   addFinancingCharge as addCharge,
   getRecurringAmounts as get,
+  removeChargeException as removeException,
   renameFinancingCharge as renameCharge,
+  setChargeException as setException,
   setFinancingTreatment as setTreatment,
   setRecurringAmount as setAmount,
   undoFinancingTreatment as undoTreatment,
@@ -20,8 +22,10 @@ import {
 import {
   addFinancingChargeInput,
   propertyRefInput,
+  removeChargeExceptionInput,
   renameFinancingChargeInput,
   setAmountInput,
+  setChargeExceptionInput,
   setTreatmentInput,
   undoAmountInput,
 } from './schemas'
@@ -106,4 +110,25 @@ export const undoFinancingTreatment = createServerFn({ method: 'POST' })
   .validator(propertyRefInput)
   .handler(async ({ data }) =>
     undoTreatment(await recurringAmountDeps(), data.propertyId),
+  )
+
+export const setChargeException = createServerFn({ method: 'POST' })
+  .validator(setChargeExceptionInput)
+  .handler(async ({ data }) =>
+    setException(await recurringAmountDeps(), data.propertyId, {
+      charge: data.charge,
+      month: data.month,
+      amount: data.amount,
+      note: data.note,
+    }),
+  )
+
+export const removeChargeException = createServerFn({ method: 'POST' })
+  .validator(removeChargeExceptionInput)
+  .handler(async ({ data }) =>
+    removeException(
+      await recurringAmountDeps(),
+      data.propertyId,
+      data.exceptionId,
+    ),
   )
