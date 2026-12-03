@@ -25,6 +25,7 @@ const charges = (
   maintenance: Period<number>[],
   financing: Period<number>[] = [],
 ): ChargePeriods => ({
+  exceptions: {},
   maintenance,
   financing:
     financing.length === 0
@@ -49,6 +50,77 @@ const months = (year: number, from: number, to: number): string[] =>
   )
 
 describe('Charges of a month', () => {
+  const withOneOff = (
+    key: string,
+    month: string,
+    amount: number,
+    note: string | null = null,
+  ): ChargePeriods => ({
+    ...charges(
+      [p('2026-01-01', null, 21400)],
+      [p('2025-03-01', '2026-03-31', 8600), p('2026-04-01', null, 9000)],
+    ),
+    exceptions: { [key]: [{ id: 'e', month, amount, note }] },
+  })
+
+  test('A one-off month is not a change', () => {
+    const year = chargesOfYear(
+      withOneOff('maintenance', '2026-05', 0, 'Remontti'),
+      [],
+      2026,
+      '2026-11-23',
+    )
+    const may = year.months.find((m) => m.month === '2026-05')
+    expect(of(may, 'maintenance')).toEqual({
+      key: 'maintenance',
+      kind: 'maintenance_charge',
+      name: null,
+      cents: 0,
+      oneOff: { usual: 21400, note: 'Remontti' },
+    })
+    const june = year.months.find((m) => m.month === '2026-06')
+    expect(of(june, 'maintenance')?.previous).toBeUndefined()
+    expect(of(june, 'maintenance')?.oneOff).toBeUndefined()
+    expect(may?.total).toBe(0 + 9000)
+    expect(year.maintenance).toBe(10 * 21400)
+  })
+
+  test("A financing charge's one-off 0 is not an ending", () => {
+    const year = chargesOfYear(
+      withOneOff('fin', '2026-05', 0),
+      [],
+      2026,
+      '2026-11-23',
+    )
+    const may = year.months.find((m) => m.month === '2026-05')
+    expect(of(may, 'fin')?.cents).toBe(0)
+    expect(of(may, 'fin')?.ended).toBeUndefined()
+    // The month after still compares with the periods, not the one-off 0.
+    const june = year.months.find((m) => m.month === '2026-06')
+    expect(of(june, 'fin')?.previous).toBeUndefined()
+  })
+
+  test('The whole-year estimate includes a one-off month later in the year', () => {
+    const year = chargesOfYear(
+      withOneOff('maintenance', '2026-12', 10000),
+      [],
+      2026,
+      '2026-11-23',
+    )
+    // Jan–Mar 8600, Apr–Dec 9000 financing; Jan–Nov 21400 and Dec 10000.
+    expect(year.estimate).toBe(3 * 8600 + 9 * 9000 + 11 * 21400 + 10000)
+  })
+
+  test('a one-off month counts in the year sums by treatment', () => {
+    const year = chargesOfYear(
+      withOneOff('fin', '2026-05', 0),
+      [t('2025-03-01', null, 'capitalised')],
+      2026,
+      '2026-11-23',
+    )
+    expect(year.financing).toEqual([line('capitalised', 3 * 8600 + 7 * 9000)])
+  })
+
   test("A year's charges up to the current month", () => {
     const year = chargesOfYear(
       charges([p('2026-01-01', null, 21400)], [p('2025-03-01', null, 8600)]),
@@ -111,6 +183,7 @@ describe('Charges of a month', () => {
   test('Several financing charges in a year', () => {
     const year = chargesOfYear(
       {
+        exceptions: {},
         maintenance: [p('2026-01-01', null, 21400)],
         financing: [
           {

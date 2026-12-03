@@ -100,6 +100,7 @@ export async function getRecurringAmounts(
     ownershipStart: start ?? today,
     capitalised: accumulatedCapitalised(
       data.financingCharges,
+      data.exceptions,
       data.treatments,
       today,
     ),

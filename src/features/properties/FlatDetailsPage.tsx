@@ -573,6 +573,7 @@ function Amounts(props: { view: FlatDetails }) {
     {
       maintenance: view.amounts.maintenance_charge,
       financing: view.financingCharges,
+      exceptions: view.exceptions,
     },
     view.treatments,
     year,

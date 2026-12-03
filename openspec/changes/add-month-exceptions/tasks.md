@@ -27,25 +27,25 @@
 
 ## 3. The charges' month amounts with one-off months
 
-- [ ] 3.1 `recurring-amounts/periods.ts`:
+- [x] 3.1 `recurring-amounts/periods.ts`:
   - the `MonthException` type
   - `amountInMonth(periods, exceptions, month)`, returning the cents and `oneOff?: { usual, note }`
   - `accumulatedCapitalised()` sums `amountInMonth()`
-- [ ] 3.2 `charges.ts`:
+- [x] 3.2 `charges.ts`:
   - `ChargePeriods.exceptions`, required
   - `chargeMonth()` takes the cents and total from `amountInMonth()` and sets `MonthCharge.oneOff`
   - `previous`, `started` and `ended` still come from the periods alone
   - `chargesOfYear()` and the estimate count one-off months
-- [ ] 3.3 Fix every caller `pnpm typecheck` lists:
+- [x] 3.3 Fix every caller `pnpm typecheck` lists:
   - `recurring-amounts.server.ts`, `details.server.ts`, `year-summary.server.ts`
   - the year summary's `summary.ts` inputs
   - the test fixtures
-- [ ] 3.4 Vitest:
+- [x] 3.4 Vitest:
   - `periods.test.ts` and `charges.test.ts`, under describe "Charges are recorded as monthly periods" ("A one-off amount replaces the periods' amount for its month") and "Charges of a month" ("A one-off month is not a change", "A financing charge's one-off 0 is not an ending", "The whole-year estimate includes a one-off month later in the year")
   - "Accumulated capitalised financing charges" ("A one-off month counts with its one-off amount")
   - `summary.test.ts`: row 2.2 with a one-off month
-- [ ] 3.5 `year-summary/breakdown.ts`: a one-off month is a run of its own, carrying `oneOff`. Vitest under "The breakdown of a form 7H row": "A one-off month in the charges' runs" (the figures; the label is checked in group 9).
-- [ ] 3.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/recurring-amounts src/features/year-summary src/features/properties`.
+- [x] 3.5 `year-summary/breakdown.ts`: a one-off month is a run of its own, carrying `oneOff`. Vitest under "The breakdown of a form 7H row": "A one-off month in the charges' runs" (the figures; the label is checked in group 9).
+- [x] 3.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/recurring-amounts src/features/year-summary src/features/properties`.
 
 ## 4. The rent's month amount with one-off months
 

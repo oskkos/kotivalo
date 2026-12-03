@@ -373,7 +373,7 @@ describe('Loading the year summary', () => {
     expect(trioView.flats).toHaveLength(3)
     expect(three.counter.queries).toBe(one.counter.queries)
     expect(one.counter.queries).toBeGreaterThan(5)
-    expect(one.counter.queries).toBeLessThanOrEqual(17)
+    expect(one.counter.queries).toBeLessThanOrEqual(18)
   })
 
   test('more tenancies and fees than D1 binds in one query still load', async () => {

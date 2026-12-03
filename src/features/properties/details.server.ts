@@ -158,6 +158,7 @@ export async function getFlatDetails(
     ...amounts,
     capitalised: accumulatedCapitalised(
       amounts.financingCharges,
+      amounts.exceptions,
       amounts.treatments,
       today,
     ),

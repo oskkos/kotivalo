@@ -109,6 +109,8 @@ export type ItemSource =
       /** The charge's own id: charges with the same name stay apart. */
       id: string
       name: string | null
+      /** Set when the month has a one-off charge (its note). */
+      oneOff?: { note: string | null }
     }
   | { kind: 'deposit_damage'; tenancyId: string; tenantName: string | null }
 
@@ -380,7 +382,10 @@ function collect(
     source: ItemSource,
   ) => {
     const share = shareAt(date)
-    if (cents !== 0 && share > 0) {
+    // A one-off month at 0 is listed, so the breakdown can show it.
+    const listed =
+      cents !== 0 || (source.kind === 'month' && source.oneOff !== undefined)
+    if (listed && share > 0) {
       list.push({ row, part, cents, date, share, source })
     }
   }
@@ -448,6 +453,7 @@ function collect(
         month,
         id: charge.key,
         name: charge.name,
+        ...(charge.oneOff && { oneOff: { note: charge.oneOff.note } }),
       }
       if (charge.kind === 'maintenance_charge') {
         add(items, '2.2', 'maintenance_charge', charge.cents, first, source)

@@ -90,6 +90,7 @@ const flat = (n: number): FlatYearInput => ({
     date: `${month}-10`,
   })),
   charges: {
+    exceptions: {},
     maintenance: [amount(19617, '2025-01-01')],
     financing: [
       { id: 'r', name: 'Putkiremontti', periods: [amount(6050, '2025-01-01')] },

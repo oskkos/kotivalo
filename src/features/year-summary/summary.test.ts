@@ -43,7 +43,7 @@ const input = (over: Partial<FlatYearInput> = {}): FlatYearInput => ({
   tenancies: [],
   payments: [],
   entries: [],
-  charges: { maintenance: [], financing: [] },
+  charges: { exceptions: {}, maintenance: [], financing: [] },
   treatments: [],
   usageCharges: [],
   ...over,
@@ -123,7 +123,7 @@ describe('Form 7H rows of the own share', () => {
   test('Maintenance charges and water in row 2.2', () => {
     const data = input({
       ownership: always(5000),
-      charges: { maintenance: [amount(19617)], financing: [] },
+      charges: { exceptions: {}, maintenance: [amount(19617)], financing: [] },
       usageCharges: [
         {
           id: 'w',
@@ -145,10 +145,28 @@ describe('Form 7H rows of the own share', () => {
     })
   })
 
+  test('row 2.2 with a one-off month', () => {
+    const data = input({
+      ownership: always(5000),
+      charges: {
+        exceptions: {
+          maintenance: [{ id: 'e', month: '2025-03', amount: 0, note: null }],
+        },
+        maintenance: [amount(20000)],
+        financing: [],
+      },
+    })
+    expect(year(data).rows['2.2']).toEqual({
+      cents: 110000,
+      parts: [{ key: 'maintenance_charge', cents: 110000 }],
+    })
+  })
+
   test('An income-recognised financing charge in row 2.3', () => {
     const data = input({
       ownership: always(5000),
       charges: {
+        exceptions: {},
         maintenance: [],
         financing: [
           {
@@ -167,6 +185,7 @@ describe('Form 7H rows of the own share', () => {
     const data = input({
       ownership: always(5000),
       charges: {
+        exceptions: {},
         maintenance: [],
         financing: [
           {
@@ -272,7 +291,11 @@ describe('Form 7H rows of the own share', () => {
 
   test('The current year counts the months so far', () => {
     const data = input({
-      charges: { maintenance: [amount(20000, '2026-01-01')], financing: [] },
+      charges: {
+        exceptions: {},
+        maintenance: [amount(20000, '2026-01-01')],
+        financing: [],
+      },
     })
     expect(year(data, 2026, '2026-11-25').rows['2.2'].cents).toBe(220000)
   })
@@ -290,7 +313,7 @@ describe('Shares on the cash basis', () => {
         [10000, '2025-07-01', null],
       ),
       payments: monthly,
-      charges: { maintenance: [amount(15400)], financing: [] },
+      charges: { exceptions: {}, maintenance: [amount(15400)], financing: [] },
     })
     const result = year(data)
     expect(result.rows['2.1'].cents).toBe(675000)
@@ -308,6 +331,7 @@ describe('Shares on the cash basis', () => {
       input({
         ownership: shares,
         charges: {
+          exceptions: {},
           maintenance: [amount(15400, `${month}-01`, `${month}-28`)],
           financing: [],
         },
@@ -376,6 +400,7 @@ describe('The Not on form 7H card', () => {
     const data = input({
       ownership: always(5000),
       charges: {
+        exceptions: {},
         maintenance: [],
         financing: [
           { id: 'f', name: null, periods: [amount(7883, '2025-01-01')] },
@@ -625,7 +650,7 @@ describe('Checks in the year summary', () => {
     const data = input({
       tenancies: [tenancy({ validTo: '2025-09-30' })],
       payments: paid.slice(0, 9),
-      charges: { maintenance: [amount(24458)], financing: [] },
+      charges: { exceptions: {}, maintenance: [amount(24458)], financing: [] },
     })
     const result = year(data)
     expect(result.checks).toContainEqual({
@@ -643,6 +668,7 @@ describe('Checks in the year summary', () => {
   test('A financing charge without a treatment', () => {
     const data = input({
       charges: {
+        exceptions: {},
         maintenance: [],
         financing: [
           { id: 'f', name: null, periods: [amount(6050, '2025-01-01')] },
@@ -659,6 +685,7 @@ describe('Checks in the year summary', () => {
   test('Two financing charges without a treatment count each month once', () => {
     const data = input({
       charges: {
+        exceptions: {},
         maintenance: [],
         financing: [
           { id: 'f1', name: null, periods: [amount(6050, '2025-01-01')] },

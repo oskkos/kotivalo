@@ -135,6 +135,7 @@ async function loadInputs(
         charges: {
           maintenance: flatAmounts.amounts.maintenance_charge,
           financing: flatAmounts.financingCharges,
+          exceptions: flatAmounts.exceptions,
         },
         treatments: flatAmounts.treatments,
         usageCharges: usage[flat.id],

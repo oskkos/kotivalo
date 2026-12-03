@@ -190,6 +190,7 @@ describe('Reads by a list of flats', () => {
     expect(byFlat[other].financingCharges).toEqual([])
     expect(byFlat[empty]).toEqual({
       amounts: { maintenance_charge: [] },
+      exceptions: {},
       financingCharges: [],
       treatments: [],
     })
