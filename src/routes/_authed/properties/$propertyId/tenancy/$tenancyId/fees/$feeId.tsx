@@ -50,7 +50,8 @@ export const Route = createFileRoute(
 })
 
 function TenantFeeRoute() {
-  const { tenancy, rents, occupants, fees, property } = Route.useLoaderData()
+  const { tenancy, rents, rentExceptions, occupants, fees, property } =
+    Route.useLoaderData()
   const { propertyId, feeId } = Route.useParams()
   const router = useRouter()
   const [undoing, setUndoing] = useState(false)
@@ -72,6 +73,7 @@ function TenantFeeRoute() {
         address={property.streetAddress}
         tenancy={tenancy}
         rents={rents}
+        rentExceptions={rentExceptions}
         occupants={occupants}
         fees={fees}
         fee={fee}

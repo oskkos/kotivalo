@@ -25,7 +25,11 @@ const expectedTotal = (
   tenancy: RentTenancy,
   month: string,
 ): number | undefined =>
-  expectedRent({ rent: rents, occupants: [], fees: [] }, tenancy, month)?.total
+  expectedRent(
+    { rentExceptions: [], rent: rents, occupants: [], fees: [] },
+    tenancy,
+    month,
+  )?.total
 
 const aino: RentTenancy = {
   id: 'aino',
@@ -112,6 +116,85 @@ describe('Expected rent of a month', () => {
       ),
     ).toBe(29667)
   })
+
+  describe('with one-off rents', () => {
+    const exceptions = (
+      month: string,
+      amount: number,
+      note: string | null,
+    ) => ({
+      aino: [{ id: 'e', month, amount, note }],
+    })
+
+    test('A one-off rent in a full month', () => {
+      const periods = {
+        rent: rent(['2025-03-01', null, 89000]),
+        rentExceptions: exceptions('2026-12', 60000, 'Remontti').aino,
+        occupants: [],
+        fees: [
+          {
+            id: 'parking',
+            kind: 'parking' as const,
+            basis: 'fixed' as const,
+            description: null,
+            amounts: rent(['2025-03-01', null, 1500]),
+          },
+        ],
+      }
+      const expected = expectedRent(periods, aino, '2026-12')
+      expect(expected?.total).toBe(61500)
+      expect(expected?.parts[0]).toEqual({
+        type: 'rent',
+        amount: 60000,
+        oneOff: { usual: 89000, note: 'Remontti' },
+      })
+      expect(expected?.parts[1]).toMatchObject({
+        type: 'fee',
+        amount: 1500,
+      })
+    })
+
+    test('A one-off rent in a partial month is not prorated', () => {
+      const periods = {
+        rent: rent(['2026-11-15', null, 89000]),
+        rentExceptions: exceptions('2026-11', 40000, null).aino,
+        occupants: rent(['2026-11-15', null, 1]),
+        fees: [
+          {
+            id: 'water',
+            kind: 'water' as const,
+            basis: 'per_occupant' as const,
+            description: null,
+            amounts: rent(['2026-11-15', null, 2200]),
+          },
+        ],
+      }
+      const expected = expectedRent(
+        periods,
+        { ...aino, validFrom: '2026-11-15' },
+        '2026-11',
+      )
+      // The rent 40000 in full, water 2200 × 16 ÷ 30 = 1173.
+      expect(expected?.total).toBe(41173)
+      expect(expected?.parts.map((p) => p.amount)).toEqual([40000, 1173])
+    })
+
+    test('A rent-free month', () => {
+      const data = {
+        tenancies: [aino],
+        rents: { aino: rent(['2025-03-01', null, 89000]) },
+        rentExceptions: exceptions('2026-12', 0, null),
+        payments: [],
+        today: '2026-12-20',
+      }
+      const [row] = rentMonths({ ...data, from: '2026-12', to: '2026-12' })
+      expect(row.expected).toBe(0)
+      expect(row.status).toEqual({ kind: 'nothing_to_pay' })
+      expect(
+        monthsNotFullyPaid(data).filter((r) => r.month === '2026-12'),
+      ).toEqual([])
+    })
+  })
 })
 
 describe('with the tenant fees', () => {
@@ -134,7 +217,7 @@ describe('with the tenant fees', () => {
       fees: FeeOfTenancy[],
       occupants = rent(['2025-03-01', null, 2]),
       rents = rent(['2025-03-01', null, 89000]),
-    ) => ({ rent: rents, occupants, fees })
+    ) => ({ rent: rents, rentExceptions: [], occupants, fees })
 
     test('The rent with the tenant fees', () => {
       const expected = expectedRent(amounts([water, parking]), aino, '2026-11')
@@ -182,6 +265,7 @@ describe('with the tenant fees', () => {
       ).toBeNull()
       const [row] = rentMonths({
         tenancies: [aino],
+        rentExceptions: {},
         rents: {},
         fees: { aino: [parking] },
         payments: [],
@@ -209,6 +293,7 @@ describe('with the tenant fees', () => {
     test('the status reads the total', () => {
       const [row] = rentMonths({
         tenancies: [aino],
+        rentExceptions: {},
         rents: { aino: rent(['2025-03-01', null, 89000]) },
         occupants: { aino: rent(['2025-03-01', null, 2]) },
         fees: { aino: [water, parking] },
@@ -268,6 +353,7 @@ describe('The rent status of a month', () => {
     expect(
       monthsNotFullyPaid({
         tenancies: [aino],
+        rentExceptions: {},
         rents: { aino: rent(['2025-03-01', null, 0]) },
         payments: [],
         today: '2026-11-22',
@@ -303,6 +389,7 @@ describe('Months not fully paid', () => {
   test('Earlier months of this and last year count', () => {
     const months = monthsNotFullyPaid({
       tenancies: [aino],
+      rentExceptions: {},
       rents: { aino: flat },
       payments: rentPaidThrough('2025-11'),
       today: '2026-01-20',
@@ -320,6 +407,7 @@ describe('Months not fully paid', () => {
     expect(
       monthsNotFullyPaid({
         tenancies: [old],
+        rentExceptions: {},
         rents: { pekka: flat },
         payments: [],
         today: '2026-11-22',
@@ -330,6 +418,7 @@ describe('Months not fully paid', () => {
   test("A month before its due date doesn't count", () => {
     const months = monthsNotFullyPaid({
       tenancies: [aino],
+      rentExceptions: {},
       rents: { aino: flat },
       payments: rentPaidThrough('2026-10'),
       today: '2026-11-03',
@@ -340,6 +429,7 @@ describe('Months not fully paid', () => {
   test('a partly paid month counts, a month without a rent does not', () => {
     const months = monthsNotFullyPaid({
       tenancies: [aino],
+      rentExceptions: {},
       rents: { aino: rent(['2025-03-01', '2026-09-30', 89000]) },
       payments: [
         ...rentPaidThrough('2026-08'),
@@ -378,6 +468,7 @@ describe('Months of a tenancy', () => {
     const ainoFromMid = { ...aino, validFrom: '2025-02-15' }
     const rows = rentMonths({
       tenancies: [pekka, ainoFromMid],
+      rentExceptions: {},
       rents: {
         pekka: rent(['2024-06-01', null, 89000]),
         aino: rent(['2025-02-15', null, 89000]),
@@ -430,6 +521,7 @@ describe('The rent summary on the flats list', () => {
     propertyId,
     tenancies,
     // Each tenancy with the same rent periods.
+    rentExceptions: {},
     rents: Object.fromEntries(tenancies.map((t) => [t.id, rentPeriods])),
     payments,
   })

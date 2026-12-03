@@ -14,7 +14,11 @@ import type {
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
-import type { Period } from '#/features/recurring-amounts/periods'
+import type {
+  ExceptionsByTenancy,
+  MonthException,
+  Period,
+} from '#/features/recurring-amounts/periods'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
@@ -126,6 +130,7 @@ async function loadView(
 ): Promise<
   | (TenancyView & {
       rents: Partial<Record<string, Period<number>[]>>
+      rentExceptions: ExceptionsByTenancy
       occupants: Partial<Record<string, Period<number>[]>>
       fees: Partial<Record<string, TenantFee[]>>
     })
@@ -140,8 +145,9 @@ async function loadView(
     return undefined
   }
   const ids = tenancies.map((t) => t.id)
-  const [rents, occupants, fees] = await Promise.all([
+  const [rents, rentExceptions, occupants, fees] = await Promise.all([
     deps.tenancies.rentsFor(ids),
+    deps.tenancies.rentExceptionsFor(ids),
     deps.tenancies.occupantsFor(ids),
     deps.tenancies.feesFor(ids),
   ])
@@ -151,6 +157,7 @@ async function loadView(
     today: today(deps),
     tenancies,
     rents,
+    rentExceptions,
     occupants,
     fees,
   }
@@ -165,6 +172,8 @@ export async function getTenancies(
       ok: true
       /** Each tenancy's rent periods, oldest first. */
       rents: Partial<Record<string, Period<number>[]>>
+      /** Each tenancy's one-off rent months, oldest first. */
+      rentExceptions: ExceptionsByTenancy
       /** Each tenancy's occupants periods, oldest first. */
       occupants: Partial<Record<string, Period<number>[]>>
       /** Each tenancy's tenant fees. */
@@ -241,6 +250,8 @@ export async function getTenancy(
       tenancy: Tenancy
       /** The tenancy's rent periods, oldest first. */
       rents: Period<number>[]
+      /** The tenancy's one-off rent months, oldest first. */
+      rentExceptions: readonly MonthException[]
       /** The tenancy's occupants periods, oldest first. */
       occupants: Period<number>[]
       /** The tenancy's tenant fees. */
@@ -267,12 +278,14 @@ export async function getTenancy(
   if (!tenancy) {
     return tenancyNotFound
   }
-  const [rents, occupants, fees, depositReturn] = await Promise.all([
-    deps.tenancies.rentsFor([tenancyId]),
-    deps.tenancies.occupantsFor([tenancyId]),
-    deps.tenancies.feesFor([tenancyId]),
-    deps.depositReturns.forTenancy(tenancyId),
-  ])
+  const [rents, rentExceptions, occupants, fees, depositReturn] =
+    await Promise.all([
+      deps.tenancies.rentsFor([tenancyId]),
+      deps.tenancies.rentExceptionsFor([tenancyId]),
+      deps.tenancies.occupantsFor([tenancyId]),
+      deps.tenancies.feesFor([tenancyId]),
+      deps.depositReturns.forTenancy(tenancyId),
+    ])
   return {
     ok: true,
     role,
@@ -281,6 +294,7 @@ export async function getTenancy(
     tenancy,
     depositReturn,
     rents: rents[tenancyId] ?? [],
+    rentExceptions: rentExceptions[tenancyId] ?? [],
     occupants: occupants[tenancyId] ?? [],
     fees: fees[tenancyId] ?? [],
     others: tenancies.filter((t) => t.id !== tenancyId),

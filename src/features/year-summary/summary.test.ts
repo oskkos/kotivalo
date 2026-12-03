@@ -56,6 +56,7 @@ const tenancy = (over: Partial<SummaryTenancy> = {}): SummaryTenancy => ({
   validTo: null,
   dueDay: 5,
   occupants: [],
+  rentExceptions: [],
   rent: [amount(89000, '2025-01-01')],
   fees: [],
   ...over,

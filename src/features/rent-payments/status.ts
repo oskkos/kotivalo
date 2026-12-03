@@ -12,7 +12,9 @@ import {
 } from '#/lib/dates'
 import {
   monthOf,
+  type ExceptionsByTenancy,
   type Month,
+  type OneOff,
   type Period,
 } from '#/features/recurring-amounts/periods'
 import type { FeeOfTenancy } from '#/features/tenancies/fees'
@@ -71,7 +73,12 @@ export type FeesByTenancy = Partial<Record<string, readonly FeeOfTenancy[]>>
 
 /** One part of a month's expected rent, prorated by days. */
 export type RentPart =
-  | { type: 'rent'; amount: number }
+  | {
+      type: 'rent'
+      amount: number
+      /** Set when a one-off rent replaced the rent: not prorated. */
+      oneOff?: OneOff
+    }
   | {
       type: 'fee'
       feeId: string
@@ -95,6 +102,8 @@ export interface ExpectedRent {
 /** The data every month calculation reads the amounts from. */
 export interface AmountsData {
   rents: RentsByTenancy
+  /** The one-off rent months; required, so a loader can't forget them. */
+  rentExceptions: ExceptionsByTenancy
   occupants?: OccupantsByTenancy
   fees?: FeesByTenancy
 }
@@ -106,6 +115,7 @@ export function amountsOf(
 ): TenancyPeriods {
   return {
     rent: data.rents[tenancyId] ?? [],
+    rentExceptions: data.rentExceptions[tenancyId] ?? [],
     occupants: data.occupants?.[tenancyId] ?? [],
     fees: data.fees?.[tenancyId] ?? [],
   }
@@ -123,20 +133,25 @@ function prorate(amount: number, days: number, all: number): number {
 /**
  * The month's expected rent of the tenancy: its rent and its tenant fees from
  * its own periods, each in proportion to the days the tenancy runs, rounded
- * to the cent, halves up; null when the tenancy has no rent in the month.
+ * to the cent, halves up (a one-off rent is not prorated); null when the tenancy has no rent in the month.
  */
 export function expectedRent(
   amounts: TenancyPeriods,
   tenancy: RentTenancy,
   month: Month,
 ): ExpectedRent | null {
-  const { rent, persons, fees } = tenancyMonth(tenancy, amounts, month)
+  const { rent, oneOff, persons, fees } = tenancyMonth(tenancy, amounts, month)
   if (rent === undefined) {
     return null
   }
   const days = daysRun(tenancy, month)
   const all = daysInMonth(month)
-  const parts: RentPart[] = [{ type: 'rent', amount: prorate(rent, days, all) }]
+  // A one-off rent is the month's final amount, not prorated by days.
+  const parts: RentPart[] = [
+    oneOff
+      ? { type: 'rent', amount: rent, oneOff }
+      : { type: 'rent', amount: prorate(rent, days, all) },
+  ]
   for (const fee of fees) {
     if (fee.amount === 0) {
       continue

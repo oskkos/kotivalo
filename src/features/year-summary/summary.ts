@@ -12,6 +12,7 @@ import {
 import {
   monthOf,
   type Month,
+  type MonthException,
   type Period as ValuePeriod,
 } from '#/features/recurring-amounts/periods'
 import {
@@ -153,6 +154,8 @@ export interface SummaryTenancy {
   occupants: readonly ValuePeriod<number>[]
   /** The tenancy's rent periods and tenant fees, for the rent status. */
   rent: readonly ValuePeriod<number>[]
+  /** The tenancy's one-off rent months. */
+  rentExceptions: readonly MonthException[]
   fees: readonly FeeOfTenancy[]
 }
 
@@ -793,6 +796,9 @@ function paymentChecks(
     tenancies: input.tenancies,
     payments: input.payments,
     rents: Object.fromEntries(input.tenancies.map((t) => [t.id, t.rent])),
+    rentExceptions: Object.fromEntries(
+      input.tenancies.map((t) => [t.id, t.rentExceptions]),
+    ),
     occupants: Object.fromEntries(
       input.tenancies.map((t) => [t.id, t.occupants]),
     ),

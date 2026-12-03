@@ -57,6 +57,7 @@ function setup(fee?: FeeOfTenancy) {
       address="Kuusikuja 3 B 12"
       tenancy={aino}
       rents={rents}
+      rentExceptions={[]}
       occupants={occupants}
       fees={fee ? [fee] : []}
       fee={fee}

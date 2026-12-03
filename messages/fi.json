@@ -954,6 +954,8 @@
   "reason_tenancy_notice_before_start": "Päivä ei voi olla ennen vuokrasuhteen alkua.",
   "reason_tenancy_notice_in_future": "Päivä ei voi olla tulevaisuudessa.",
   "reason_tenancy_overlaps": "Vuokrasuhde on päällekkäin toisen vuokrasuhteen kanssa. Tarkista alku- ja päättymispäivä.",
+  "reason_tenancy_rent_exception_outside": "Muutoksen jälkeen jokin poikkeava kuukausi jäisi vuokrasuhteen ulkopuolelle. Poista sen poikkeava vuokra ensin ja tee muutos sitten uudelleen.",
+  "reason_tenancy_rent_exception_outside_title": "Poikkeava kuukausi jäisi vuokrasuhteen ulkopuolelle",
   "reason_tenancy_start_after_change": "Vuokrasuhteen alkupäivän pitää olla ennen asukasmäärän ja maksujen ensimmäistä muutosta. Peru muutos ensin vuokrasuhteen sivulla tai valitse aikaisempi alkupäivä.",
   "reason_tenancy_start_after_change_title": "Alkupäivä ei ole ennen muutosta",
   "reason_tenancy_start_after_rent_change": "Vuokrasuhteen alkupäivän pitää olla ennen vuokran ensimmäistä muutosta. Peru muutos ensin vuokrasuhteen sivulla tai valitse aikaisempi alkupäivä.",

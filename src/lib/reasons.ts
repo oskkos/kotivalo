@@ -111,6 +111,7 @@ export type AlertReason =
   | 'tenancy_correction_conflicts_ending'
   | 'tenancy_already_started'
   | 'tenancy_has_payments_outside'
+  | 'tenancy_rent_exception_outside'
   | 'tenancy_has_payments'
   | 'tenancy_has_rent_after_end'
   | 'tenancy_start_after_rent_change'
@@ -405,6 +406,10 @@ const texts: Record<Reason, () => ReasonText> = {
   tenancy_correction_conflicts_ending: () => ({
     title: m.reason_tenancy_correction_conflicts_ending_title(),
     text: m.reason_tenancy_correction_conflicts_ending(),
+  }),
+  tenancy_rent_exception_outside: () => ({
+    title: m.reason_tenancy_rent_exception_outside_title(),
+    text: m.reason_tenancy_rent_exception_outside(),
   }),
   tenancy_has_payments_outside: () => ({
     title: m.reason_tenancy_has_payments_outside_title(),

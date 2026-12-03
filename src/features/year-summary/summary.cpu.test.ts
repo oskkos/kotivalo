@@ -54,6 +54,7 @@ const flat = (n: number): FlatYearInput => ({
       validTo: '2025-12-31',
       dueDay: 5,
       occupants: [amount(2, '2025-01-01')],
+      rentExceptions: [],
       rent: [amount(89000, '2025-01-01')],
       fees: [
         {
@@ -72,6 +73,7 @@ const flat = (n: number): FlatYearInput => ({
       validTo: null,
       dueDay: 5,
       occupants: [amount(1, '2026-01-01')],
+      rentExceptions: [],
       rent: [amount(92000, '2026-01-01')],
       fees: [],
     },

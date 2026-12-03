@@ -95,13 +95,15 @@ async function loadInputs(
     ])
   const chosen = year(ownership)
   const tenancyIds = tenancies.map((t) => t.id)
-  const [entries, returns, rents, occupants, fees] = await Promise.all([
-    deps.transactions.forPropertiesYear(ids, chosen),
-    deps.depositReturns.forPropertiesYear(ids, chosen),
-    deps.tenancies.rentsFor(tenancyIds),
-    deps.tenancies.occupantsFor(tenancyIds),
-    deps.tenancies.feesFor(tenancyIds),
-  ])
+  const [entries, returns, rents, rentExceptions, occupants, fees] =
+    await Promise.all([
+      deps.transactions.forPropertiesYear(ids, chosen),
+      deps.depositReturns.forPropertiesYear(ids, chosen),
+      deps.tenancies.rentsFor(tenancyIds),
+      deps.tenancies.rentExceptionsFor(tenancyIds),
+      deps.tenancies.occupantsFor(tenancyIds),
+      deps.tenancies.feesFor(tenancyIds),
+    ])
   return {
     year: chosen,
     names,
@@ -125,6 +127,7 @@ async function loadInputs(
             dueDay: t.dueDay,
             occupants: occupants[t.id] ?? [],
             rent: rents[t.id] ?? [],
+            rentExceptions: rentExceptions[t.id] ?? [],
             fees: fees[t.id] ?? [],
           })),
         payments: payments

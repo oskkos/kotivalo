@@ -17,7 +17,11 @@ import { ReasonAlert } from '#/components/ReasonAlert'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { TextField } from '#/components/form/TextField'
 import { typedDate } from '#/features/ownership/schemas'
-import { monthOf, type Period } from '#/features/recurring-amounts/periods'
+import {
+  monthOf,
+  type MonthException,
+  type Period,
+} from '#/features/recurring-amounts/periods'
 import { typedAmount } from '#/features/recurring-amounts/schemas'
 import { UndoButton } from '#/features/recurring-amounts/UndoDialog'
 import { entriesSince } from '#/features/transactions/functions'
@@ -49,6 +53,7 @@ interface Props {
   address: string
   tenancy: Tenancy
   rents: readonly Period<number>[]
+  rentExceptions: readonly MonthException[]
   occupants: readonly Period<number>[]
   /** The tenancy's fees: the others' amounts count in the total. */
   fees: readonly FeeOfTenancy[]
@@ -167,6 +172,7 @@ export function TenantFeeForm(props: Props) {
           tenancy,
           {
             rent: props.rents,
+            rentExceptions: props.rentExceptions,
             occupants: props.occupants,
             fees: [
               ...props.fees.filter((other) => other.id !== fee?.id),

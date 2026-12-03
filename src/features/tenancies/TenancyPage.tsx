@@ -10,7 +10,10 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
-import type { Period } from '#/features/recurring-amounts/periods'
+import type {
+  ExceptionsByTenancy,
+  Period,
+} from '#/features/recurring-amounts/periods'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
@@ -35,6 +38,8 @@ export interface TenancyPageView {
   tenancies: Tenancy[]
   /** Each tenancy's rent periods, oldest first. */
   rents: Partial<Record<string, readonly Period<number>[]>>
+  /** Each tenancy's one-off rent months, oldest first. */
+  rentExceptions: ExceptionsByTenancy
   /** Each tenancy's occupants periods, oldest first. */
   occupants: Partial<Record<string, readonly Period<number>[]>>
   /** Each tenancy's tenant fees. */
@@ -455,6 +460,7 @@ export function TenancyPage(props: Props) {
             fees={view.fees[current.id] ?? []}
             occupants={view.occupants[current.id] ?? []}
             rents={view.rents[current.id] ?? []}
+            rentExceptions={view.rentExceptions[current.id] ?? []}
             today={view.today}
             add={owner ? props.feeAdd?.(current) : undefined}
             change={

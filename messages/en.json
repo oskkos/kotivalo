@@ -954,6 +954,8 @@
   "reason_tenancy_notice_before_start": "The date can't be before the tenancy starts.",
   "reason_tenancy_notice_in_future": "The date can't be in the future.",
   "reason_tenancy_overlaps": "The tenancy overlaps another tenancy. Check the start and end dates.",
+  "reason_tenancy_rent_exception_outside": "After this change, a one-off month would fall outside the tenancy. Remove its one-off rent first, then make the change again.",
+  "reason_tenancy_rent_exception_outside_title": "A one-off month would fall outside the tenancy",
   "reason_tenancy_start_after_change": "The tenancy's start must be before the first change to the number of occupants and the fees. Undo the change on the tenancy page first, or choose an earlier start.",
   "reason_tenancy_start_after_change_title": "The start isn't before the change",
   "reason_tenancy_start_after_rent_change": "The tenancy's start must be before the first rent change. Undo the change on the tenancy page first, or choose an earlier start.",

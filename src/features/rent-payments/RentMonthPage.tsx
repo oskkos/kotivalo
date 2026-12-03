@@ -2,6 +2,7 @@
 // maksut; openspec: rent-payments, "The month's rent payments page"): the
 // status, expected, paid and missing amounts, and the payments. Owners add
 // and delete payments.
+import type { ExceptionsByTenancy } from '#/features/recurring-amounts/periods'
 import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -35,6 +36,7 @@ export interface RentMonthView {
   tenancy: Tenancy
   month: string
   rents: RentsByTenancy
+  rentExceptions: ExceptionsByTenancy
   occupants: OccupantsByTenancy
   fees: FeesByTenancy
   /** The month's payments of the tenancy. */
@@ -112,6 +114,7 @@ export function RentMonthPage(props: Props) {
   const owner = view.role === 'owner'
   const row = rentMonth(view.tenancy, view.month, {
     rents: view.rents,
+    rentExceptions: view.rentExceptions,
     occupants: view.occupants,
     fees: view.fees,
     payments: view.payments,

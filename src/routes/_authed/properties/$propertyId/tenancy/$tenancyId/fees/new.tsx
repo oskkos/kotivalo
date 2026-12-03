@@ -48,7 +48,8 @@ export const Route = createFileRoute(
 })
 
 function NewTenantFeeRoute() {
-  const { tenancy, rents, occupants, fees, property } = Route.useLoaderData()
+  const { tenancy, rents, rentExceptions, occupants, fees, property } =
+    Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const toPage = () =>
@@ -62,6 +63,7 @@ function NewTenantFeeRoute() {
       address={property.streetAddress}
       tenancy={tenancy}
       rents={rents}
+      rentExceptions={rentExceptions}
       occupants={occupants}
       fees={fees}
       onDone={async () => {

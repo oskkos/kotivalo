@@ -954,6 +954,8 @@
   "reason_tenancy_notice_before_start": "Dagen kan inte vara före hyresförhållandets början.",
   "reason_tenancy_notice_in_future": "Dagen kan inte vara i framtiden.",
   "reason_tenancy_overlaps": "Hyresförhållandet överlappar ett annat hyresförhållande. Kontrollera start- och slutdatumen.",
+  "reason_tenancy_rent_exception_outside": "Efter ändringen skulle en avvikande månad hamna utanför hyresförhållandet. Ta först bort dess avvikande hyra och gör sedan ändringen på nytt.",
+  "reason_tenancy_rent_exception_outside_title": "En avvikande månad skulle hamna utanför hyresförhållandet",
   "reason_tenancy_start_after_change": "Hyresförhållandets startdag måste vara före den första ändringen av antalet boende och avgifterna. Ångra först ändringen på sidan för hyresförhållandet eller välj en tidigare startdag.",
   "reason_tenancy_start_after_change_title": "Startdagen är inte före ändringen",
   "reason_tenancy_start_after_rent_change": "Hyresförhållandets startdag måste vara före den första ändringen av hyran. Ångra först ändringen på sidan för hyresförhållandet eller välj en tidigare startdag.",
