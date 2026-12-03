@@ -34,6 +34,7 @@ import { Route as AuthedPropertiesPropertyIdEditRouteImport } from './routes/_au
 import { Route as AuthedPropertiesPropertyIdSharingRouteImport } from './routes/_authed/properties/$propertyId/sharing'
 import { Route as AuthedPropertiesPropertyIdAmountsIndexRouteImport } from './routes/_authed/properties/$propertyId/amounts/index'
 import { Route as AuthedPropertiesPropertyIdAmountsKindRouteImport } from './routes/_authed/properties/$propertyId/amounts/$kind'
+import { Route as AuthedPropertiesPropertyIdAmountsOneOffRouteImport } from './routes/_authed/properties/$propertyId/amounts/one-off'
 import { Route as AuthedPropertiesPropertyIdAmountsTreatmentRouteImport } from './routes/_authed/properties/$propertyId/amounts/treatment'
 import { Route as AuthedPropertiesPropertyIdDocumentsIndexRouteImport } from './routes/_authed/properties/$propertyId/documents/index'
 import { Route as AuthedPropertiesPropertyIdDocumentsNewRouteImport } from './routes/_authed/properties/$propertyId/documents/new'
@@ -188,6 +189,12 @@ const AuthedPropertiesPropertyIdAmountsKindRoute =
   AuthedPropertiesPropertyIdAmountsKindRouteImport.update({
     id: '/properties/$propertyId/amounts/$kind',
     path: '/properties/$propertyId/amounts/$kind',
+    getParentRoute: () => AuthedRoute,
+  } as any)
+const AuthedPropertiesPropertyIdAmountsOneOffRoute =
+  AuthedPropertiesPropertyIdAmountsOneOffRouteImport.update({
+    id: '/properties/$propertyId/amounts/one-off',
+    path: '/properties/$propertyId/amounts/one-off',
     getParentRoute: () => AuthedRoute,
   } as any)
 const AuthedPropertiesPropertyIdAmountsTreatmentRoute =
@@ -359,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
   '/properties/$propertyId/': typeof AuthedPropertiesPropertyIdIndexRoute
   '/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
+  '/properties/$propertyId/amounts/one-off': typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   '/properties/$propertyId/amounts/treatment': typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
   '/properties/$propertyId/documents/new': typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   '/properties/$propertyId/tenancy/new': typeof AuthedPropertiesPropertyIdTenancyNewRoute
@@ -409,6 +417,7 @@ export interface FileRoutesByTo {
   '/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
   '/properties/$propertyId': typeof AuthedPropertiesPropertyIdIndexRoute
   '/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
+  '/properties/$propertyId/amounts/one-off': typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   '/properties/$propertyId/amounts/treatment': typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
   '/properties/$propertyId/documents/new': typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   '/properties/$propertyId/tenancy/new': typeof AuthedPropertiesPropertyIdTenancyNewRoute
@@ -461,6 +470,7 @@ export interface FileRoutesById {
   '/_authed/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
   '/_authed/properties/$propertyId/': typeof AuthedPropertiesPropertyIdIndexRoute
   '/_authed/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
+  '/_authed/properties/$propertyId/amounts/one-off': typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   '/_authed/properties/$propertyId/amounts/treatment': typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
   '/_authed/properties/$propertyId/documents/new': typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   '/_authed/properties/$propertyId/tenancy/new': typeof AuthedPropertiesPropertyIdTenancyNewRoute
@@ -513,6 +523,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/sharing'
     | '/properties/$propertyId/'
     | '/properties/$propertyId/amounts/$kind'
+    | '/properties/$propertyId/amounts/one-off'
     | '/properties/$propertyId/amounts/treatment'
     | '/properties/$propertyId/documents/new'
     | '/properties/$propertyId/tenancy/new'
@@ -563,6 +574,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/sharing'
     | '/properties/$propertyId'
     | '/properties/$propertyId/amounts/$kind'
+    | '/properties/$propertyId/amounts/one-off'
     | '/properties/$propertyId/amounts/treatment'
     | '/properties/$propertyId/documents/new'
     | '/properties/$propertyId/tenancy/new'
@@ -614,6 +626,7 @@ export interface FileRouteTypes {
     | '/_authed/properties/$propertyId/sharing'
     | '/_authed/properties/$propertyId/'
     | '/_authed/properties/$propertyId/amounts/$kind'
+    | '/_authed/properties/$propertyId/amounts/one-off'
     | '/_authed/properties/$propertyId/amounts/treatment'
     | '/_authed/properties/$propertyId/documents/new'
     | '/_authed/properties/$propertyId/tenancy/new'
@@ -831,6 +844,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsKindRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/properties/$propertyId/amounts/one-off': {
+      id: '/_authed/properties/$propertyId/amounts/one-off'
+      path: '/properties/$propertyId/amounts/one-off'
+      fullPath: '/properties/$propertyId/amounts/one-off'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsOneOffRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/properties/$propertyId/amounts/treatment': {
       id: '/_authed/properties/$propertyId/amounts/treatment'
       path: '/properties/$propertyId/amounts/treatment'
@@ -1017,6 +1037,7 @@ interface AuthedRouteChildren {
   AuthedPropertiesPropertyIdSharingRoute: typeof AuthedPropertiesPropertyIdSharingRoute
   AuthedPropertiesPropertyIdIndexRoute: typeof AuthedPropertiesPropertyIdIndexRoute
   AuthedPropertiesPropertyIdAmountsKindRoute: typeof AuthedPropertiesPropertyIdAmountsKindRoute
+  AuthedPropertiesPropertyIdAmountsOneOffRoute: typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   AuthedPropertiesPropertyIdAmountsTreatmentRoute: typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
   AuthedPropertiesPropertyIdDocumentsNewRoute: typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   AuthedPropertiesPropertyIdTenancyNewRoute: typeof AuthedPropertiesPropertyIdTenancyNewRoute
@@ -1062,6 +1083,8 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedPropertiesPropertyIdIndexRoute: AuthedPropertiesPropertyIdIndexRoute,
   AuthedPropertiesPropertyIdAmountsKindRoute:
     AuthedPropertiesPropertyIdAmountsKindRoute,
+  AuthedPropertiesPropertyIdAmountsOneOffRoute:
+    AuthedPropertiesPropertyIdAmountsOneOffRoute,
   AuthedPropertiesPropertyIdAmountsTreatmentRoute:
     AuthedPropertiesPropertyIdAmountsTreatmentRoute,
   AuthedPropertiesPropertyIdDocumentsNewRoute:

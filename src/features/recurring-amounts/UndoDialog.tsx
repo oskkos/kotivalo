@@ -20,6 +20,8 @@ interface Props {
   onClose: () => void
   title: string
   text: string
+  /** The confirm button's text, when it is not "Undo" (removing). */
+  confirm?: string
   /** The server call. */
   undo: () => Promise<{ ok: true } | { ok: false; reason: AlertReason }>
   /** The client log event when the call fails. */
@@ -79,7 +81,7 @@ export function UndoDialog(props: Props) {
             void undo()
           }}
         >
-          {m.amounts_undo_confirm()}
+          {props.confirm ?? m.amounts_undo_confirm()}
         </Button>
       </DialogActions>
     </Dialog>

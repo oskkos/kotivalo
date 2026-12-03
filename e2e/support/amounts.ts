@@ -67,3 +67,38 @@ export async function addFinancingCharge(
     page.getByRole('heading', { name: 'Charges', exact: true }),
   ).toBeVisible()
 }
+
+/**
+ * On the Charges page: sets a one-off charge for a month through the form
+ * opened with "Add a one-off month"; `charge` is the name on its button
+ * ("Maintenance charge" or a financing charge's name).
+ */
+export async function setOneOffCharge(
+  page: Page,
+  one: {
+    charge: string
+    /** The month's English name and year, e.g. `March`, `2026`. */
+    month: string
+    year: number
+    amount: string
+    note?: string
+  },
+) {
+  await page.getByRole('button', { name: 'Add a one-off month' }).click()
+  await waitForHydration(page)
+  await page.getByRole('button', { name: one.charge, exact: true }).click()
+  await page.getByRole('combobox', { name: 'Month' }).selectOption(one.month)
+  await page
+    .getByRole('combobox', { name: 'Year' })
+    .selectOption(String(one.year))
+  await page
+    .getByRole('textbox', { name: 'Amount for this month' })
+    .fill(one.amount)
+  if (one.note !== undefined) {
+    await page.getByRole('textbox', { name: 'Note (optional)' }).fill(one.note)
+  }
+  await page.getByRole('button', { name: 'Save one-off month' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Charges', exact: true }),
+  ).toBeVisible()
+}

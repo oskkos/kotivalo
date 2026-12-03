@@ -3,6 +3,7 @@ import {
   addFinancingCharge,
   openAmounts,
   setAmount,
+  setOneOffCharge,
   setTreatment,
 } from './support/amounts'
 import { accepted, ownerWithFlat } from './support/sharing'
@@ -169,5 +170,34 @@ test.describe('The charges page', () => {
       `Maintenance charge ${money(21400)} · Putkiremontti ${money(8600)} · Julkisivu ${money(4200)}`,
     )
     await expect(months(page).last()).toContainText('Julkisivu started')
+  })
+
+  test('A one-off month on the charges page', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '214',
+      `01/01/${String(lastYear)}`,
+    )
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: lastYear,
+      amount: '0',
+      note: 'Vastikevapaa kuukausi',
+    })
+    await page.goto(`/properties/${id}/charges?year=${String(lastYear)}`)
+    await waitForHydration(page)
+
+    await expect(summary(page, lastYear)).toContainText(money(11 * 21400))
+    const march = months(page).filter({ hasText: 'March' })
+    await expect(march).toContainText(money(0))
+    await expect(march).toContainText('One-off month, usually €214.00')
+    await expect(march).toContainText('Vastikevapaa kuukausi')
+    await expect(months(page).filter({ hasText: 'April' })).not.toContainText(
+      'changed',
+    )
   })
 })

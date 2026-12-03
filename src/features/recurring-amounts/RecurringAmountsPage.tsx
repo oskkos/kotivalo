@@ -19,10 +19,11 @@ import {
   KINDS,
   chargeLabel,
   kindLabel,
+  monthText,
   treatmentLabel,
   type SingleKind,
 } from './labels'
-import { currentAndUpcoming, isEnded, periodOn } from './periods'
+import { currentAndUpcoming, isEnded, periodOn, valueInMonth } from './periods'
 import type { RecurringAmountsView } from './recurring-amounts.server'
 import { Page } from '#/components/Page'
 
@@ -35,6 +36,10 @@ interface Props {
   /** Opens the form of a financing charge. */
   onEditCharge: (chargeId: string) => void
   onAddCharge: () => void
+  /** Opens the form for a new one-off month. */
+  onAddException: () => void
+  /** Opens the form of a one-off month: its charge (`maintenance` or an id) and month. */
+  onEditException: (charge: string, month: string) => void
 }
 
 function BackIcon() {
@@ -473,6 +478,138 @@ function EndedCharges(props: {
   )
 }
 
+/**
+ * The flat's one-off months, newest month first (openspec: recurring-amounts,
+ * "The charge amounts page"): each with its charge, month, one-off amount,
+ * the usual amount and the note. Owners open one to change or remove it.
+ */
+function OneOffMonths(props: {
+  view: RecurringAmountsView
+  canEdit: boolean
+  onAdd: () => void
+  onEdit: (charge: string, month: string) => void
+}) {
+  const headingId = useId()
+  const { view } = props
+  const periodsOf = (key: string) =>
+    key === 'maintenance'
+      ? view.amounts.maintenance_charge
+      : (view.financingCharges.find((c) => c.id === key)?.periods ?? [])
+  const labelOf = (key: string) =>
+    key === 'maintenance'
+      ? kindLabel.maintenance_charge()
+      : chargeLabel(
+          view.financingCharges.find((c) => c.id === key) ?? { name: null },
+        )
+  const rows = Object.entries(view.exceptions)
+    .flatMap(([key, list]) => (list ?? []).map((e) => ({ key, ...e })))
+    .sort(
+      (a, b) => b.month.localeCompare(a.month) || a.key.localeCompare(b.key),
+    )
+  const canAdd =
+    props.canEdit &&
+    (view.amounts.maintenance_charge.length > 0 ||
+      view.financingCharges.some((c) => c.periods.length > 0))
+  return (
+    <Stack
+      component="section"
+      aria-labelledby={headingId}
+      sx={{ ...card, pt: 1.75, pb: 1.5, pl: 2, pr: 1.75 }}
+    >
+      <Typography
+        id={headingId}
+        variant="body2"
+        component="h2"
+        sx={{ fontWeight: 800, color: 'text.secondary' }}
+      >
+        {m.month_exception_cards_title()}
+      </Typography>
+      {rows.length === 0 ? (
+        <Typography
+          sx={{ fontSize: 15, fontWeight: 900, color: 'text.secondary', py: 1 }}
+        >
+          {m.month_exception_none()}
+        </Typography>
+      ) : (
+        <Box
+          component="ul"
+          aria-labelledby={headingId}
+          sx={{ listStyle: 'none', m: 0, p: 0 }}
+        >
+          {rows.map((row) => {
+            const usual = valueInMonth(periodsOf(row.key), row.month)
+            const content = (
+              <Stack
+                sx={{ flex: 1, minWidth: 0, gap: 0.25, textAlign: 'left' }}
+              >
+                <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
+                  {m.month_exception_row({
+                    charge: labelOf(row.key),
+                    month: monthText(row.month),
+                  })}
+                </Typography>
+                <Typography sx={{ fontSize: 18, fontWeight: 900 }}>
+                  {formatMoney(row.amount)}
+                </Typography>
+                {usual === undefined ? null : (
+                  <Typography variant="body2" color="text.secondary">
+                    {m.month_exception_usually({ amount: formatMoney(usual) })}
+                  </Typography>
+                )}
+                {row.note === null ? null : (
+                  <Typography variant="body2" color="text.secondary">
+                    {row.note}
+                  </Typography>
+                )}
+              </Stack>
+            )
+            return (
+              <Box
+                component="li"
+                key={row.id}
+                sx={{
+                  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
+                }}
+              >
+                {props.canEdit ? (
+                  <Button
+                    variant="text"
+                    color="inherit"
+                    fullWidth
+                    onClick={() => {
+                      props.onEdit(row.key, row.month)
+                    }}
+                    sx={{
+                      justifyContent: 'flex-start',
+                      fontWeight: 'inherit',
+                      minHeight: 52,
+                      py: 1,
+                    }}
+                  >
+                    {content}
+                  </Button>
+                ) : (
+                  <Box sx={{ display: 'flex', py: 1.25 }}>{content}</Box>
+                )}
+              </Box>
+            )
+          })}
+        </Box>
+      )}
+      {canAdd ? (
+        <Button
+          variant="text"
+          onClick={props.onAdd}
+          startIcon={<PlusIcon />}
+          sx={{ alignSelf: 'flex-start', minHeight: 44, px: 0.5 }}
+        >
+          {m.month_exception_add()}
+        </Button>
+      ) : null}
+    </Stack>
+  )
+}
+
 const endedRow = {
   ...card,
   borderRadius: `${String(radii.input)}px`,
@@ -539,6 +676,12 @@ export function RecurringAmountsPage(props: Props) {
           view={view}
           canEdit={canEdit}
           onEditCharge={props.onEditCharge}
+        />
+        <OneOffMonths
+          view={view}
+          canEdit={canEdit}
+          onAdd={props.onAddException}
+          onEdit={props.onEditException}
         />
         {view.capitalised > 0 ? (
           <Box

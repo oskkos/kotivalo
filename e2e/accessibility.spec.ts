@@ -15,7 +15,7 @@ import {
 import { addTenant } from './support/tenancies'
 import { logEntry } from './support/transactions'
 import { addUsageCharge } from './support/usage-charges'
-import { setAmount } from './support/amounts'
+import { setAmount, setOneOffCharge } from './support/amounts'
 import { analyzeAccessibility, checkAccessibility } from './support/axe'
 
 // Pages made in the test: no app and no sign-in, so these test the helper's
@@ -162,6 +162,12 @@ test.describe('Automated accessibility check of the pages', () => {
     const entry = new URL(page.url()).pathname
     await page.goto(`/properties/${id}/amounts`)
     await setAmount(page, 'Maintenance charge', '200', '01/01/2026')
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: 2026,
+      amount: '0',
+    })
     await addUsageCharge(page, id, {
       kind: 'Water charge',
       amount: '22',
@@ -177,6 +183,10 @@ test.describe('Automated accessibility check of the pages', () => {
       await scan('month payments', `${flat}/rent/${tenancy}/2026-01`)
       await scan('charge amounts', `${flat}/amounts`)
       await scan('charges by month', `${flat}/charges`)
+      await scan(
+        'one-off charge form',
+        `${flat}/amounts/one-off?charge=maintenance&month=2026-03`,
+      )
       await scan('usage charges', `${flat}/usage-charges`)
       await scan('new usage charge form', `${flat}/usage-charges/new`)
       await scan('documents', `${flat}/documents`)

@@ -241,6 +241,7 @@
       }
     }
   ],
+  "charges_one_off": "{charge}: One-off month, usually {amount}",
   "charges_page_title": "Charges by month – Kotivalo",
   "charges_started": "{charge} started",
   "charges_title": "Charges by month",
@@ -585,6 +586,44 @@
   "legal_privacy_updated": "Updated {date}",
   "legal_terms_link": "Terms of use",
   "legal_terms_version": "Version {version}, in effect from {date}",
+  "month_exception_add": "Add a one-off month",
+  "month_exception_amount_label": "Amount for this month",
+  "month_exception_cards_title": "One-off months",
+  "month_exception_charge_label": "Charge",
+  "month_exception_difference": "Difference from usual {difference}",
+  "month_exception_month_label": "Month",
+  "month_exception_no_usual": "This month has no amount.",
+  "month_exception_none": "No one-off months.",
+  "month_exception_note_hint": "Don't write health or other sensitive details in the note.",
+  "month_exception_note_label": "Note (optional)",
+  "month_exception_remove": "Remove",
+  "month_exception_remove_text": "{month}: the amount goes back to {amount}.",
+  "month_exception_remove_title": "Remove the one-off month?",
+  "month_exception_row": "{charge} · {month}",
+  "month_exception_save": "Save one-off month",
+  "month_exception_title": "One-off month",
+  "month_exception_undo_only_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "The amount is removed, and {count} one-off month goes with it. You can set it again from the right date.",
+        "countPlural=other": "The amount is removed, and {count} one-off months go with it. You can set it again from the right date."
+      }
+    }
+  ],
+  "month_exception_undo_remove_charge_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "This charge has only this amount, so undoing it removes the charge, with {count} one-off month. Use this if you added it by mistake.",
+        "countPlural=other": "This charge has only this amount, so undoing it removes the charge, with {count} one-off months. Use this if you added it by mistake."
+      }
+    }
+  ],
+  "month_exception_usual": "Usual amount this month",
+  "month_exception_usually": "usually {amount}",
   "month_field_month": "Month",
   "month_field_year": "Year",
   "nav_label": "Main navigation",

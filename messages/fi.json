@@ -241,6 +241,7 @@
       }
     }
   ],
+  "charges_one_off": "{charge}: Poikkeava kuukausi, tavallisesti {amount}",
   "charges_page_title": "Vastikkeet kuukausittain – Kotivalo",
   "charges_started": "{charge} alkoi",
   "charges_title": "Vastikkeet kuukausittain",
@@ -585,6 +586,44 @@
   "legal_privacy_updated": "Päivitetty {date}",
   "legal_terms_link": "Käyttöehdot",
   "legal_terms_version": "Versio {version}, voimassa {date} alkaen",
+  "month_exception_add": "Lisää poikkeava kuukausi",
+  "month_exception_amount_label": "Summa tässä kuussa",
+  "month_exception_cards_title": "Poikkeavat kuukaudet",
+  "month_exception_charge_label": "Vastike",
+  "month_exception_difference": "Ero tavalliseen {difference}",
+  "month_exception_month_label": "Kuukausi",
+  "month_exception_no_usual": "Tälle kuukaudelle ei ole summaa.",
+  "month_exception_none": "Ei poikkeavia kuukausia.",
+  "month_exception_note_hint": "Älä kirjoita huomautukseen terveys- tai muita arkaluonteisia tietoja.",
+  "month_exception_note_label": "Huomautus (ei pakollinen)",
+  "month_exception_remove": "Poista",
+  "month_exception_remove_text": "{month}: summa on poiston jälkeen taas {amount}.",
+  "month_exception_remove_title": "Poistetaanko poikkeava kuukausi?",
+  "month_exception_row": "{charge} · {month}",
+  "month_exception_save": "Tallenna poikkeus",
+  "month_exception_title": "Poikkeava kuukausi",
+  "month_exception_undo_only_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Summa poistetaan, ja sen mukana poistuu {count} poikkeava kuukausi. Voit asettaa summan uudelleen oikeasta päivästä alkaen.",
+        "countPlural=other": "Summa poistetaan, ja sen mukana poistuu {count} poikkeavaa kuukautta. Voit asettaa summan uudelleen oikeasta päivästä alkaen."
+      }
+    }
+  ],
+  "month_exception_undo_remove_charge_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Vastikkeella on vain tämä summa, joten perumalla poistat vastikkeen kokonaan ja sen mukana {count} poikkeavan kuukauden. Käytä tätä, jos lisäsit sen vahingossa.",
+        "countPlural=other": "Vastikkeella on vain tämä summa, joten perumalla poistat vastikkeen kokonaan ja sen mukana {count} poikkeavaa kuukautta. Käytä tätä, jos lisäsit sen vahingossa."
+      }
+    }
+  ],
+  "month_exception_usual": "Tavallinen summa tässä kuussa",
+  "month_exception_usually": "tavallisesti {amount}",
   "month_field_month": "Kuukausi",
   "month_field_year": "Vuosi",
   "nav_label": "Päänavigaatio",
