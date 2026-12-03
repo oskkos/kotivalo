@@ -125,26 +125,26 @@
 
 ## 9. One-off rents in the UI
 
-- [ ] 9.1 Route `src/routes/_authed/properties/$propertyId/tenancy/$tenancyId/one-off.tsx` (search `month`, `from`) and `RentExceptionForm.tsx`:
+- [x] 9.1 Route `src/routes/_authed/properties/$propertyId/tenancy/$tenancyId/one-off.tsx` (search `month`, `from`) and `RentExceptionForm.tsx`:
   - `MonthField` limited to the tenancy's months with a rent, the amount, the note with its hint
   - the usual rent and the difference
   - *Tallenna poikkeus* and *Poista*
   - returns to the Tenancy page or to the month's payments page
-- [ ] 9.2 `RentCard.tsx`:
+- [x] 9.2 `RentCard.tsx`:
   - this month's one-off rent with its note
   - the one-off months list, newest first
   - *Poikkeava kuukausi* for owners, and rows that open the form for owners
   - the fees card's month total with the one-off rent
-- [ ] 9.3 `RentMonthPage.tsx`:
+- [x] 9.3 `RentMonthPage.tsx`:
   - the breakdown shows a one-off rent with *Poikkeava kuukausi*, the usual rent and the note
   - *Poikkeava vuokra tälle kuulle* for owners, or the one-off row opening its form
-- [ ] 9.4 Messages in fi, sv and en, with the `translate` skill.
-- [ ] 9.5 Component tests for the form, the rent card and the month page's breakdown.
-- [ ] 9.6 Playwright:
+- [x] 9.4 Messages in fi, sv and en, with the `translate` skill.
+- [x] 9.5 Component tests for the form, the rent card and the month page's breakdown.
+- [x] 9.6 Playwright:
   - `e2e/tenancies.spec.ts`: "A one-off rent for a month" ("A discount for one month"), "Removing a one-off rent" ("Removing a discount"), and "The tenancy page" ("The rent card with a one-off month", "Adding a one-off month from the rent card", the member scenario)
   - `e2e/rent-payments.spec.ts`: "A discount set from the month's payments page" and the member scenario
   - `checkAccessibility` on the form
-- [ ] 9.7 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/tenancies.spec.ts e2e/rent-payments.spec.ts` and `pnpm check:traceability`.
+- [x] 9.7 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/tenancies.spec.ts e2e/rent-payments.spec.ts` and `pnpm check:traceability`.
 
 ## 10. The 7H breakdown label, the data export and the privacy record
 

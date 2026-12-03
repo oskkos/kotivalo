@@ -121,6 +121,29 @@ function TenancyRoute() {
             {m.amounts_change()}
           </ButtonLink>
         )}
+        exceptionAdd={(tenancy) => (
+          <ButtonLink
+            to="/properties/$propertyId/tenancy/$tenancyId/one-off"
+            params={{ propertyId, tenancyId: tenancy.id }}
+            search={{}}
+            variant="outlined"
+            sx={{ alignSelf: 'flex-start', minHeight: 44, px: 2, my: 1 }}
+          >
+            {m.month_exception_title()}
+          </ButtonLink>
+        )}
+        exceptionLink={(tenancy, exception, row) => (
+          <TextLink
+            to="/properties/$propertyId/tenancy/$tenancyId/one-off"
+            params={{ propertyId, tenancyId: tenancy.id }}
+            search={{ month: exception.month }}
+            underline="none"
+            color="inherit"
+            sx={{ display: 'block' }}
+          >
+            {row}
+          </TextLink>
+        )}
         onUndoRent={setUndoingRent}
         feeAdd={(tenancy) => (
           <ButtonLink

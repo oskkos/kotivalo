@@ -1,4 +1,11 @@
-import { createFileRoute, notFound, useRouter } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  createLink,
+  notFound,
+  useRouter,
+} from '@tanstack/react-router'
+import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
 import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getRentMonth } from '#/features/rent-payments/functions'
@@ -42,9 +49,12 @@ export const Route = createFileRoute(
   ),
 })
 
+const ButtonLink = createLink(Button)
+const TextLink = createLink(Link)
+
 function RentMonthRoute() {
   const view = Route.useLoaderData()
-  const { propertyId } = Route.useParams()
+  const { propertyId, tenancyId, month } = Route.useParams()
   const { year } = Route.useSearch()
   const router = useRouter()
   return (
@@ -66,6 +76,35 @@ function RentMonthRoute() {
             }))
       }}
       onChanged={() => router.invalidate()}
+      exceptionAdd={
+        view.role === 'owner' ? (
+          <ButtonLink
+            to="/properties/$propertyId/tenancy/$tenancyId/one-off"
+            params={{ propertyId, tenancyId }}
+            search={{ month, from: 'payments' }}
+            variant="outlined"
+            sx={{ alignSelf: 'flex-start', minHeight: 44, px: 2 }}
+          >
+            {m.rent_month_one_off_add()}
+          </ButtonLink>
+        ) : undefined
+      }
+      exceptionLink={
+        view.role === 'owner'
+          ? (row) => (
+              <TextLink
+                to="/properties/$propertyId/tenancy/$tenancyId/one-off"
+                params={{ propertyId, tenancyId }}
+                search={{ month, from: 'payments' }}
+                underline="none"
+                color="inherit"
+                sx={{ display: 'block' }}
+              >
+                {row}
+              </TextLink>
+            )
+          : undefined
+      }
     />
   )
 }

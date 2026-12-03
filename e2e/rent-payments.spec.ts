@@ -127,6 +127,38 @@ test.describe("The month's rent payments page", () => {
     await expect(page.getByText('Paid', { exact: true })).toBeVisible()
   })
 
+  test("A discount set from the month's payments page", async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    const tenancy = await currentTenancyId(page, id)
+    await openRentMonth(page, id, tenancy, '2026-01')
+    await page
+      .getByRole('link', { name: 'One-off rent for this month' })
+      .click()
+    await waitForHydration(page)
+    await page.getByRole('textbox', { name: 'Rent for this month' }).fill('600')
+    await page
+      .getByRole('textbox', { name: 'Note (optional)' })
+      .fill('Remontti')
+    await page.getByRole('button', { name: 'Save one-off month' }).click()
+
+    // Back on the month's payments page.
+    await expect(page).toHaveURL(new RegExp(`/rent/${tenancy}/2026-01$`))
+    const summary = page.getByRole('region', { name: "The month's rent" })
+    await expect(summary).toContainText('Expected€600.00')
+    const breakdown = summary.getByRole('list', {
+      name: 'Breakdown of the rent and fees',
+    })
+    await expect(breakdown).toContainText('€600.00')
+    await expect(breakdown).toContainText('One-off month, usually €890.00')
+    await expect(breakdown).toContainText('Remontti')
+    // The payment form offers the one-off rent.
+    await page.getByRole('button', { name: 'Add rent payment' }).click()
+    await expect(
+      page.getByRole('dialog').getByRole('textbox', { name: 'Amount (€)' }),
+    ).toHaveValue('600.00')
+  })
+
   test("The month's payments", async ({ page, browser }) => {
     const { id, jussi } = await accepted(page, browser)
     await addTenant(page, id, aino)
@@ -171,6 +203,9 @@ test.describe("The month's rent payments page", () => {
     ).toHaveCount(0)
     await expect(
       jussi.getByRole('button', { name: /Delete the payment/ }),
+    ).toHaveCount(0)
+    await expect(
+      jussi.getByRole('link', { name: 'One-off rent for this month' }),
     ).toHaveCount(0)
   })
 })

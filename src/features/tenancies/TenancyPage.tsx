@@ -12,6 +12,7 @@ import type { ReactNode } from 'react'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
 import type {
   ExceptionsByTenancy,
+  MonthException,
   Period,
 } from '#/features/recurring-amounts/periods'
 import { formatDate, formatMoney } from '#/lib/format'
@@ -66,6 +67,14 @@ interface Props {
   earlierAction?: ReactNode
   /** Owners only: the link to change the current tenancy's rent. */
   rentChange?: (tenancy: Tenancy) => ReactNode
+  /** Owners only: the link to add a one-off month to the tenancy's rent. */
+  exceptionAdd?: (tenancy: Tenancy) => ReactNode
+  /** Owners only: wraps a one-off month's row in the link that opens its form. */
+  exceptionLink?: (
+    tenancy: Tenancy,
+    exception: MonthException,
+    row: ReactNode,
+  ) => ReactNode
   /** Owners only: undoing the current tenancy's latest rent change. */
   onUndoRent?: (tenancy: Tenancy) => void
   /** Owners only: the link to add a fee to the current tenancy. */
@@ -445,8 +454,16 @@ export function TenancyPage(props: Props) {
           <RentCard
             tenancy={current}
             rents={view.rents[current.id] ?? []}
+            rentExceptions={view.rentExceptions[current.id] ?? []}
             today={view.today}
             change={owner ? props.rentChange?.(current) : undefined}
+            exceptionAdd={owner ? props.exceptionAdd?.(current) : undefined}
+            exceptionLink={
+              owner && props.exceptionLink
+                ? (exception, row) =>
+                    props.exceptionLink?.(current, exception, row)
+                : undefined
+            }
             onUndo={
               owner && props.onUndoRent
                 ? () => props.onUndoRent?.(current)

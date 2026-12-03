@@ -7,21 +7,34 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
-import { periodOn, type Period } from '#/features/recurring-amounts/periods'
+import { monthText } from '#/features/recurring-amounts/labels'
+import {
+  monthOf,
+  periodOn,
+  type MonthException,
+  type Period,
+} from '#/features/recurring-amounts/periods'
 import { UndoButton } from '#/features/recurring-amounts/UndoDialog'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
+import { usualRent } from './month'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import type { Tenancy } from './tenancy.repository.server'
 
 interface Props {
-  tenancy: Pick<Tenancy, 'validFrom'>
+  tenancy: Pick<Tenancy, 'validFrom' | 'validTo'>
   /** Oldest first. */
   rents: readonly Period<number>[]
+  /** The tenancy's one-off months, oldest first. */
+  rentExceptions: readonly MonthException[]
   today: string
   /** Owners only: the link to change the rent. */
   change?: ReactNode
+  /** Owners only: the link to add a one-off month. */
+  exceptionAdd?: ReactNode
+  /** Owners only: wraps a one-off month's row in the link that opens its form. */
+  exceptionLink?: (exception: MonthException, row: ReactNode) => ReactNode
   /** Owners only: undoing the latest change, offered with two periods. */
   onUndo?: () => void
 }
@@ -35,6 +48,8 @@ export function RentCard(props: Props) {
       : props.today
   const current = periodOn(rents, day)
   const upcoming = rents.find((p) => p.validFrom > day)
+  const thisMonth = props.rentExceptions.find((e) => e.month === monthOf(day))
+  const oneOffs = [...props.rentExceptions].reverse()
   return (
     <Stack
       component="section"
@@ -72,6 +87,31 @@ export function RentCard(props: Props) {
         </Stack>
         {props.change}
       </Stack>
+      {thisMonth ? (
+        <Box
+          sx={{
+            mx: 2,
+            mb: 1.25,
+            bgcolor: roles.tint.lavender,
+            borderRadius: `${String(radii.input)}px`,
+            px: 1.5,
+            py: 1,
+            fontSize: 13,
+            fontWeight: 800,
+          }}
+        >
+          {m.tenancy_rent_this_month({ amount: formatMoney(thisMonth.amount) })}
+          {thisMonth.note === null ? null : (
+            <Typography
+              component="span"
+              variant="body2"
+              sx={{ display: 'block', fontWeight: 700 }}
+            >
+              {thisMonth.note}
+            </Typography>
+          )}
+        </Box>
+      ) : null}
       {upcoming ? (
         <Box
           sx={{
@@ -131,6 +171,73 @@ export function RentCard(props: Props) {
           {props.onUndo && rents.length > 1 ? (
             <UndoButton onClick={props.onUndo} />
           ) : null}
+        </Box>
+      ) : null}
+      {oneOffs.length > 0 || props.exceptionAdd ? (
+        <Box
+          sx={{
+            borderTop: `1px solid ${roles.line.card}`,
+            px: 2,
+            py: 1,
+          }}
+        >
+          <Typography
+            component="h3"
+            variant="body2"
+            sx={{ fontWeight: 800, color: 'text.secondary', pt: 0.5 }}
+          >
+            {m.month_exception_cards_title()}
+          </Typography>
+          {oneOffs.length > 0 ? (
+            <Box
+              component="ul"
+              aria-label={m.month_exception_cards_title()}
+              sx={{ listStyle: 'none', m: 0, p: 0 }}
+            >
+              {oneOffs.map((e) => {
+                const usual = usualRent(props.tenancy, rents, e.month)
+                const row = (
+                  <Stack sx={{ minHeight: 52, py: 0.75, gap: 0.25 }}>
+                    <Stack
+                      direction="row"
+                      sx={{ justifyContent: 'space-between', gap: 1 }}
+                    >
+                      <Typography component="span" sx={{ fontWeight: 800 }}>
+                        {monthText(e.month)}
+                      </Typography>
+                      <Typography component="span" sx={{ fontWeight: 900 }}>
+                        {formatMoney(e.amount)}
+                      </Typography>
+                    </Stack>
+                    {usual === undefined ? null : (
+                      <Typography variant="body2" color="text.secondary">
+                        {m.month_exception_usually({
+                          amount: formatMoney(usual),
+                        })}
+                      </Typography>
+                    )}
+                    {e.note === null ? null : (
+                      <Typography variant="body2" color="text.secondary">
+                        {e.note}
+                      </Typography>
+                    )}
+                  </Stack>
+                )
+                return (
+                  <Box
+                    component="li"
+                    key={e.id}
+                    sx={{
+                      '& + &': { borderTop: `1px solid ${roles.line.divider}` },
+                    }}
+                  >
+                    {props.exceptionLink ? props.exceptionLink(e, row) : row}
+                  </Box>
+                )
+              })}
+            </Box>
+          ) : null}
+          {props.exceptionAdd}
         </Box>
       ) : null}
     </Stack>

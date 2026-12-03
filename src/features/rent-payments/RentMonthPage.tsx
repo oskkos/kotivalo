@@ -10,7 +10,7 @@ import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
@@ -52,6 +52,10 @@ interface Props {
   onBack: () => void
   /** After a payment was recorded or deleted: reload. */
   onChanged: () => Promise<void>
+  /** Owners only: the link to set a one-off rent for this month. */
+  exceptionAdd?: ReactNode
+  /** Owners only: wraps the one-off rent's row in the link that opens its form. */
+  exceptionLink?: (row: ReactNode) => ReactNode
 }
 
 const card = {
@@ -120,6 +124,7 @@ export function RentMonthPage(props: Props) {
     payments: view.payments,
     today: view.today,
   })
+  const oneOff = row.parts.some((part) => part.type === 'rent' && part.oneOff)
   const [recording, setRecording] = useState(false)
   const [deleting, setDeleting] = useState<RentPayment>()
   const amounts: [string, string][] = [
@@ -224,7 +229,7 @@ export function RentMonthPage(props: Props) {
               </Stack>
             ))}
           </Box>
-          {row.parts.length > 1 ? (
+          {row.parts.length > 1 || oneOff ? (
             <Box
               component="ul"
               aria-label={m.rent_month_breakdown()}
@@ -235,40 +240,67 @@ export function RentMonthPage(props: Props) {
                 borderTop: `1px solid ${roles.line.divider}`,
               }}
             >
-              {row.parts.map((part) => (
-                <Stack
-                  component="li"
-                  key={part.type === 'rent' ? 'rent' : part.feeId}
-                  direction="row"
-                  sx={{
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 1,
-                    minHeight: 40,
-                  }}
-                >
-                  <Typography sx={{ fontSize: 14, fontWeight: 800 }}>
-                    {part.type === 'rent'
-                      ? m.rent_month_breakdown_rent()
-                      : chargeName(part)}
-                    {part.type === 'fee' && part.persons !== null ? (
-                      <Typography
-                        component="span"
-                        variant="body2"
-                        color="text.secondary"
-                      >
-                        {` · ${m.rent_month_breakdown_per_occupant({
-                          persons: String(part.persons),
-                          amount: formatMoney(part.perUnit),
-                        })}`}
-                      </Typography>
-                    ) : null}
-                  </Typography>
-                  <Typography sx={{ fontSize: 14, fontWeight: 900 }}>
-                    {formatMoney(part.amount)}
-                  </Typography>
-                </Stack>
-              ))}
+              {row.parts.map((part) => {
+                const line = (
+                  <Stack
+                    direction="row"
+                    sx={{
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 1,
+                      minHeight: 40,
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 14, fontWeight: 800 }}>
+                      {part.type === 'rent'
+                        ? m.rent_month_breakdown_rent()
+                        : chargeName(part)}
+                      {part.type === 'rent' && part.oneOff ? (
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ display: 'block', fontWeight: 700 }}
+                        >
+                          {m.month_exception_detail({
+                            amount: formatMoney(part.oneOff.usual),
+                          })}
+                          {part.oneOff.note === null ? null : (
+                            <Box component="span" sx={{ display: 'block' }}>
+                              {part.oneOff.note}
+                            </Box>
+                          )}
+                        </Typography>
+                      ) : null}
+                      {part.type === 'fee' && part.persons !== null ? (
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          {` · ${m.rent_month_breakdown_per_occupant({
+                            persons: String(part.persons),
+                            amount: formatMoney(part.perUnit),
+                          })}`}
+                        </Typography>
+                      ) : null}
+                    </Typography>
+                    <Typography sx={{ fontSize: 14, fontWeight: 900 }}>
+                      {formatMoney(part.amount)}
+                    </Typography>
+                  </Stack>
+                )
+                return (
+                  <Box
+                    component="li"
+                    key={part.type === 'rent' ? 'rent' : part.feeId}
+                  >
+                    {part.type === 'rent' && part.oneOff && props.exceptionLink
+                      ? props.exceptionLink(line)
+                      : line}
+                  </Box>
+                )
+              })}
               <Box component="li" sx={{ pt: 0.5 }}>
                 <Link
                   href={`/properties/${props.propertyId}/tenancy`}
@@ -279,6 +311,7 @@ export function RentMonthPage(props: Props) {
               </Box>
             </Box>
           ) : null}
+          {oneOff ? null : props.exceptionAdd}
         </Stack>
         <Stack
           component="section"

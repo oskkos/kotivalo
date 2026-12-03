@@ -61,6 +61,10 @@ function setup(view: Partial<TenancyPageView>) {
       addAction={<button type="button">Add tenant</button>}
       currentActions={() => <button type="button">End tenancy</button>}
       rentChange={() => <a href="/rent">Change</a>}
+      exceptionAdd={() => <a href="/one-off">One-off month</a>}
+      exceptionLink={(_tenancy, exception, row) => (
+        <a href={`/one-off?month=${exception.month}`}>{row}</a>
+      )}
       onUndoRent={onUndoRent}
       onChangeOccupants={onChangeOccupants}
       onUndoOccupants={onUndoOccupants}
@@ -210,6 +214,56 @@ describe('The tenancy page', () => {
     })
     const others = screen.getByRole('region', { name: 'Other tenancies' })
     expect(others).toHaveTextContent('€820.00/month')
+  })
+
+  test('The rent card with a one-off month', () => {
+    setup({
+      today: '2026-12-03',
+      rents: { [aino.id]: [rents[1]] },
+      rentExceptions: {
+        [aino.id]: [
+          { id: 'e1', month: '2026-12', amount: 60000, note: 'Remontti' },
+        ],
+      },
+    })
+    const card = screen.getByRole('region', { name: 'Rent' })
+    expect(card).toHaveTextContent('€890.00 a month')
+    expect(card).toHaveTextContent("This month's rent €600.00")
+    expect(card).toHaveTextContent('Remontti')
+    const oneOffs = within(card).getByRole('list', { name: 'One-off months' })
+    const row = within(oneOffs).getByRole('listitem')
+    expect(row).toHaveTextContent('December 2026')
+    expect(row).toHaveTextContent('€600.00')
+    expect(row).toHaveTextContent('usually €890.00')
+    // An owner opens it.
+    expect(within(row).getByRole('link')).toHaveAttribute(
+      'href',
+      '/one-off?month=2026-12',
+    )
+    // The fees card's total has the one-off rent.
+    expect(screen.getByRole('region', { name: /fees/i })).toHaveTextContent(
+      '€600.00',
+    )
+  })
+
+  test('Adding a one-off month from the rent card', () => {
+    setup({})
+    const card = screen.getByRole('region', { name: 'Rent' })
+    expect(
+      within(card).getByRole('link', { name: 'One-off month' }),
+    ).toBeVisible()
+  })
+
+  test('a member sees the one-off months without a way to open or add them', () => {
+    setup({
+      role: 'member',
+      rentExceptions: {
+        [aino.id]: [{ id: 'e1', month: '2026-12', amount: 60000, note: null }],
+      },
+    })
+    const card = screen.getByRole('region', { name: 'Rent' })
+    expect(card).toHaveTextContent('December 2026')
+    expect(within(card).queryByRole('link')).toBeNull()
   })
 
   test('a member sees the rent card without the change and undo', () => {

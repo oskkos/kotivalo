@@ -85,6 +85,16 @@ function renderPage(v = view()) {
       address="Kuusikuja 3 B 12"
       onBack={vi.fn()}
       onChanged={onChanged}
+      exceptionAdd={
+        v.role === 'owner' ? (
+          <a href="/one-off">One-off rent for this month</a>
+        ) : undefined
+      }
+      exceptionLink={
+        v.role === 'owner'
+          ? (row) => <a href="/one-off?month">{row}</a>
+          : undefined
+      }
     />,
   )
   return { user: userEvent.setup(), onChanged }
@@ -297,5 +307,79 @@ describe('Recording a rent payment', () => {
   test('the amount is empty without a rent', () => {
     renderDialog(undefined)
     expect(screen.getByRole('textbox', { name: 'Amount (€)' })).toHaveValue('')
+  })
+})
+
+describe('The month rent with a one-off rent', () => {
+  const december = (over: Partial<RentMonthView> = {}) =>
+    view({
+      month: '2026-12',
+      today: '2026-12-20',
+      payments: [],
+      rentExceptions: {
+        t1: [{ id: 'e1', month: '2026-12', amount: 60000, note: 'Remontti' }],
+      },
+      ...over,
+    })
+
+  test('the breakdown shows the one-off rent, the usual rent and the note', () => {
+    renderPage(december())
+    const breakdown = screen.getByRole('list', {
+      name: 'Breakdown of the rent and fees',
+    })
+    const rent = within(breakdown).getAllByRole('listitem')[0]
+    expect(rent).toHaveTextContent('€600.00')
+    expect(rent).toHaveTextContent('One-off month, usually €890.00')
+    expect(rent).toHaveTextContent('Remontti')
+    expect(
+      screen.getByRole('region', { name: "The month's rent" }),
+    ).toHaveTextContent('Expected€600.00')
+  })
+
+  test('an owner opens the one-off rent from its row, and is not offered to add one', () => {
+    renderPage(december())
+    expect(
+      within(
+        screen.getByRole('list', { name: 'Breakdown of the rent and fees' }),
+      ).getByRole('link', { name: /Remontti/ }),
+    ).toBeVisible()
+    expect(
+      screen.queryByRole('link', { name: 'One-off rent for this month' }),
+    ).toBeNull()
+  })
+
+  test('A discount set from the month payments page: a month without one offers to set it', () => {
+    renderPage(view())
+    expect(
+      screen.getByRole('link', { name: 'One-off rent for this month' }),
+    ).toBeVisible()
+    // Without fees or a one-off rent there is no breakdown.
+    expect(
+      screen.queryByRole('list', { name: 'Breakdown of the rent and fees' }),
+    ).toBeNull()
+  })
+
+  test('A member sees the payments but can not set a one-off rent', () => {
+    renderPage(december({ role: 'member' }))
+    expect(
+      screen.getByRole('list', { name: 'Breakdown of the rent and fees' }),
+    ).toHaveTextContent('Remontti')
+    expect(screen.queryByRole('link', { name: /Remontti/ })).toBeNull()
+    expect(
+      screen.queryByRole('link', { name: 'One-off rent for this month' }),
+    ).toBeNull()
+  })
+
+  test('a rent-free month shows its status without payments to make', () => {
+    renderPage(
+      december({
+        rentExceptions: {
+          t1: [{ id: 'e1', month: '2026-12', amount: 0, note: null }],
+        },
+      }),
+    )
+    expect(
+      screen.getByRole('region', { name: "The month's rent" }),
+    ).toHaveTextContent('Expected€0.00')
   })
 })
