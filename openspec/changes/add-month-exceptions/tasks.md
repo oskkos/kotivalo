@@ -21,9 +21,9 @@
 
 ## 2. The term in the term bank
 
-- [ ] 2.1 With the `translate` skill, add the term `monthException` to `i18n/terms.json`: fi _poikkeava kuukausi_, sv and en researched and recorded with their sources and statuses, and `match` patterns.
-- [ ] 2.2 Have the `term-critic` agent review the term bank diff, and fix its findings.
-- [ ] 2.3 Run `pnpm test scripts/terms` and `pnpm terms:report`.
+- [x] 2.1 With the `translate` skill, add the term `monthException` to `i18n/terms.json`: fi _poikkeava kuukausi_, sv and en researched and recorded with their sources and statuses, and `match` patterns.
+- [x] 2.2 Have the `term-critic` agent review the term bank diff, and fix its findings.
+- [x] 2.3 Run `pnpm test scripts/terms` and `pnpm terms:report`.
 
 ## 3. The charges' month amounts with one-off months
 
