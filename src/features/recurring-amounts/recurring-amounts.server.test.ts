@@ -13,7 +13,9 @@ import { recurringAmountRepository } from './recurring-amount.repository.server'
 import {
   addFinancingCharge,
   getRecurringAmounts,
+  removeChargeException,
   renameFinancingCharge,
+  setChargeException,
   setFinancingTreatment,
   setRecurringAmount,
   undoFinancingTreatment,
@@ -57,6 +59,7 @@ const view = async (userId = 'annika') => {
 
 beforeEach(async () => {
   await emptyTables(
+    'recurring_amount_exceptions',
     'recurring_amounts',
     'financing_charges',
     'financing_treatments',
@@ -262,6 +265,51 @@ describe('Undoing the latest charge change', () => {
       ok: false,
       reason: 'sharing_owner_only',
     })
+  })
+
+  test('Undoing the only maintenance charge removes its one-off months', async () => {
+    await set('maintenance_charge', 21400, '2025-06-01')
+    await setChargeException(deps('annika'), flat, {
+      charge: 'maintenance',
+      month: '2025-12',
+      amount: 0,
+      note: null,
+    })
+    expect(
+      await undoRecurringAmount(deps('annika'), flat, 'maintenance_charge'),
+    ).toEqual({ ok: true })
+    const seen = await view()
+    expect(seen.amounts.maintenance_charge).toEqual([])
+    expect(seen.exceptions).toEqual({})
+  })
+
+  test('Undoing a later period keeps the one-off months', async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    await set('maintenance_charge', 22600, '2027-01-01')
+    await setChargeException(deps('annika'), flat, {
+      charge: 'maintenance',
+      month: '2027-02',
+      amount: 0,
+      note: null,
+    })
+    await undoRecurringAmount(deps('annika'), flat, 'maintenance_charge')
+    const seen = await view()
+    expect(seen.exceptions.maintenance).toHaveLength(1)
+    expect(seen.amounts.maintenance_charge).toEqual([
+      { validFrom: '2026-01-01', validTo: null, value: 21400 },
+    ])
+  })
+
+  test("undoing a financing charge's only amount removes its one-off months", async () => {
+    const id = await chargeId('Julkisivu', 4200, '2026-01-01')
+    await setChargeException(deps('annika'), flat, {
+      charge: id,
+      month: '2026-05',
+      amount: 0,
+      note: null,
+    })
+    await undoRecurringAmount(deps('annika'), flat, 'financing_charge', id)
+    expect((await view()).exceptions).toEqual({})
   })
 })
 
@@ -622,5 +670,237 @@ describe('Ending a financing charge', () => {
     expect((await charges())[0]?.periods).toEqual([
       { validFrom: '2025-03-01', validTo: null, value: 2400 },
     ])
+  })
+})
+
+describe('A one-off charge for a month', () => {
+  const setOneOff = (
+    charge: string,
+    month: string,
+    amount: number,
+    note: string | null = null,
+    userId = 'annika',
+    propertyId = flat,
+  ) =>
+    setChargeException(deps(userId), propertyId, {
+      charge,
+      month,
+      amount,
+      note,
+    })
+  const exceptions = async () => (await view()).exceptions
+
+  test('A charge-free month', async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    expect(
+      await setOneOff('maintenance', '2026-03', 0, 'Vastikevapaa kuukausi'),
+    ).toEqual({ ok: true })
+    expect(logLines).toContainEqual(
+      expect.objectContaining({
+        event: 'recurring_amount.exception_set',
+        propertyId: flat,
+        kind: 'maintenance_charge',
+        month: '2026-03',
+      }),
+    )
+    expect((await exceptions()).maintenance).toEqual([
+      {
+        id: expect.any(String) as string,
+        month: '2026-03',
+        amount: 0,
+        note: 'Vastikevapaa kuukausi',
+      },
+    ])
+    // The periods are untouched.
+    expect((await view()).amounts.maintenance_charge).toEqual([
+      { validFrom: '2026-01-01', validTo: null, value: 21400 },
+    ])
+  })
+
+  test('A month before the latest change', async () => {
+    await set('maintenance_charge', 20500, '2025-03-01')
+    await set('maintenance_charge', 21400, '2026-01-01')
+    expect(await setOneOff('maintenance', '2025-06', 25000)).toEqual({
+      ok: true,
+    })
+    const seen = await view()
+    expect(seen.exceptions.maintenance?.[0]).toMatchObject({
+      month: '2025-06',
+      amount: 25000,
+    })
+    expect(seen.amounts.maintenance_charge).toHaveLength(2)
+  })
+
+  test('A one-off month of one financing charge', async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    const putki = await chargeId('Putkiremontti', 8600, '2026-01-01')
+    const julkisivu = await chargeId('Julkisivu', 4200, '2026-01-01')
+    expect(await setOneOff(julkisivu, '2026-05', 0)).toEqual({ ok: true })
+    expect(logLines).toContainEqual(
+      expect.objectContaining({
+        event: 'recurring_amount.exception_set',
+        kind: 'financing_charge',
+        chargeId: julkisivu,
+      }),
+    )
+    const seen = await exceptions()
+    expect(seen[julkisivu]).toHaveLength(1)
+    expect(seen[putki]).toBeUndefined()
+  })
+
+  test('Setting a month again replaces its one-off amount', async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    await setOneOff('maintenance', '2026-03', 0, 'Vastikevapaa kuukausi')
+    expect(await setOneOff('maintenance', '2026-03', 10700)).toEqual({
+      ok: true,
+    })
+    expect((await exceptions()).maintenance).toEqual([
+      {
+        id: expect.any(String) as string,
+        month: '2026-03',
+        amount: 10700,
+        note: null,
+      },
+    ])
+  })
+
+  test('A month without an amount is refused', async () => {
+    await set('maintenance_charge', 21400, '2025-03-01')
+    expect(await setOneOff('maintenance', '2025-02', 0)).toEqual({
+      ok: false,
+      reason: 'month_exception_no_amount',
+    })
+    expect(await exceptions()).toEqual({})
+    expect(logLines).toEqual([])
+  })
+
+  test("The periods' own amount is refused", async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    expect(await setOneOff('maintenance', '2026-03', 21400)).toEqual({
+      ok: false,
+      reason: 'month_exception_same_amount',
+    })
+    expect(await exceptions()).toEqual({})
+  })
+
+  test("Another flat's financing charge is not found for a one-off month", async () => {
+    const otherFlat = (
+      await propertyRepository(db).create(
+        'annika',
+        {
+          streetAddress: 'Rantatie 15 C 21',
+          postcode: '33100',
+          city: 'Tampere',
+          roomCount: 2,
+          floorArea: 485,
+        },
+        now,
+        '2025-03-01',
+      )
+    ).id
+    const added = await addCharge(
+      'Julkisivu',
+      4200,
+      '2026-01-01',
+      'annika',
+      otherFlat,
+    )
+    const foreign = added.ok ? added.chargeId : ''
+    expect(await setOneOff(foreign, '2026-05', 0)).toEqual({
+      ok: false,
+      reason: 'financing_charge_not_found',
+    })
+    expect(await exceptions()).toEqual({})
+  })
+
+  test("A member can't set a one-off charge", async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    expect(await setOneOff('maintenance', '2026-03', 0, null, 'jussi')).toEqual(
+      { ok: false, reason: 'sharing_owner_only' },
+    )
+    expect(await exceptions()).toEqual({})
+  })
+
+  test('someone without access finds no flat', async () => {
+    expect(await setOneOff('maintenance', '2026-03', 0, null, 'liisa')).toEqual(
+      { ok: false, reason: 'property_not_found' },
+    )
+  })
+})
+
+describe('Removing a one-off charge', () => {
+  const idOf = async () => {
+    const seen = await getRecurringAmounts(deps('annika'), flat)
+    if (!seen.ok) {
+      throw new Error(seen.reason)
+    }
+    return seen.exceptions.maintenance?.[0]?.id ?? ''
+  }
+
+  beforeEach(async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    await setChargeException(deps('annika'), flat, {
+      charge: 'maintenance',
+      month: '2026-03',
+      amount: 0,
+      note: null,
+    })
+  })
+
+  test('Removing a charge-free month', async () => {
+    const id = await idOf()
+    expect(await removeChargeException(deps('annika'), flat, id)).toEqual({
+      ok: true,
+    })
+    expect(logLines).toContainEqual(
+      expect.objectContaining({
+        event: 'recurring_amount.exception_removed',
+        propertyId: flat,
+        kind: 'maintenance_charge',
+        month: '2026-03',
+      }),
+    )
+    expect((await view()).exceptions).toEqual({})
+  })
+
+  test("Another flat's one-off charge is not found", async () => {
+    const id = await idOf()
+    const otherFlat = (
+      await propertyRepository(db).create(
+        'annika',
+        {
+          streetAddress: 'Rantatie 15 C 21',
+          postcode: '33100',
+          city: 'Tampere',
+          roomCount: 2,
+          floorArea: 485,
+        },
+        now,
+        '2025-03-01',
+      )
+    ).id
+    expect(await removeChargeException(deps('annika'), otherFlat, id)).toEqual({
+      ok: false,
+      reason: 'month_exception_not_found',
+    })
+    expect((await view()).exceptions.maintenance).toHaveLength(1)
+  })
+
+  test("A member can't remove a one-off charge", async () => {
+    const id = await idOf()
+    expect(await removeChargeException(deps('jussi'), flat, id)).toEqual({
+      ok: false,
+      reason: 'sharing_owner_only',
+    })
+    expect((await view()).exceptions.maintenance).toHaveLength(1)
+  })
+
+  test('removing it twice finds nothing the second time', async () => {
+    const id = await idOf()
+    await removeChargeException(deps('annika'), flat, id)
+    expect(await removeChargeException(deps('annika'), flat, id)).toEqual({
+      ok: false,
+      reason: 'month_exception_not_found',
+    })
   })
 })

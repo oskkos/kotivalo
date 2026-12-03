@@ -89,12 +89,12 @@
 
 ## 6. Server functions for one-off charges
 
-- [ ] 6.1 `recurring-amounts/functions.ts` and `recurring-amounts.server.ts`:
+- [x] 6.1 `recurring-amounts/functions.ts` and `recurring-amounts.server.ts`:
   - `setChargeException` and `removeChargeException`: session, owner, charge of the flat, rules, then the repository write
   - log `recurring_amount.exception_set` and `recurring_amount.exception_removed` (ids and month only)
-- [ ] 6.2 Undoing the maintenance charge's only period also deletes its one-off months, in the same batch. The undo dialog's data carries the count.
-- [ ] 6.3 Workers tests, under describe "A one-off charge for a month" and "Removing a one-off charge", one test per scenario, each asserting the log line. Add "Undoing the only maintenance charge removes its one-off months" and "Undoing a later period keeps the one-off months" under "Undoing the latest charge change".
-- [ ] 6.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/recurring-amounts` and `pnpm check:traceability`.
+- [x] 6.2 Undoing the maintenance charge's only period also deletes its one-off months, in the same batch. The undo dialog's data carries the count.
+- [x] 6.3 Workers tests, under describe "A one-off charge for a month" and "Removing a one-off charge", one test per scenario, each asserting the log line. Add "Undoing the only maintenance charge removes its one-off months" and "Undoing a later period keeps the one-off months" under "Undoing the latest charge change".
+- [x] 6.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/recurring-amounts` and `pnpm check:traceability`.
 
 ## 7. Server functions for one-off rents
 
