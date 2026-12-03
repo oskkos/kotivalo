@@ -611,7 +611,7 @@ Each row 2.1–2.5 on the form 7H page SHALL open and close its breakdown. The r
 **Parts and their items:** an open row SHALL list each of its parts ("Form 7H rows of the own share") under the part's name, with the items the part is counted from:
 - **rent payments:** each payment paid in the year, with its payment date, the month it is for, the tenant and its amount. A payment of rent kept from a deposit is labelled _Vakuudesta_.
 - **entries:** each entry dated in the year, with its date, its note (or its category without a note) and its amount.
-- **charges and usage charges of the months** (maintenance charge, each financing charge, each usage charge): runs of consecutive months with the same monthly amount, each with its months, the monthly amount and the run's total. A named financing charge or a usage charge with a description shows that name.
+- **charges and usage charges of the months** (maintenance charge, each financing charge, each usage charge): runs of consecutive months with the same monthly amount, each with its months, the monthly amount and the run's total. A month with a one-off charge ("A one-off charge for a month") SHALL be a run of its own, marked *Poikkeava kuukausi* with its note, also when its amount equals a month next to it. A named financing charge or a usage charge with a description shows that name.
 - **damage kept from a deposit:** each deposit return in the year with damage kept, with its return date, the tenant and the amount kept.
 
 The items SHALL be in full amounts, for the whole flat, oldest first. Under a part's items the breakdown SHALL show:
@@ -680,4 +680,8 @@ When the share changed during the year, the items SHALL be grouped by share, eac
 #### Scenario: A tenant after a former owner's sale is not named
 - **WHEN** Jussi owned 5000 basis points of `Kuusikuja 3 B 12` until `2025-06-30`, Pekka Laine's tenancy starts on `2025-07-01`, and his rent for `2025-07` is paid on `2025-06-28`
 - **THEN** row 2.1 of Jussi's form 7H page for 2025 lists that payment without Pekka Laine's name
+
+#### Scenario: A one-off month in the charges' runs
+- **WHEN** Annika owns 10000 basis points all of 2025, the maintenance charge is 20000 cents a month from `2024-01-01`, and March 2025 has the one-off amount 0 cents with the note `Vastikevapaa kuukausi`
+- **THEN** row 2.2 is 220000 cents, and its maintenance charge part lists January to February 2025 at `200,00 €` a month, `400,00 €` in all, March 2025 at `0,00 €` with "Poikkeava kuukausi" and `Vastikevapaa kuukausi`, and April to December 2025 at `200,00 €` a month, `1 800,00 €` in all
 

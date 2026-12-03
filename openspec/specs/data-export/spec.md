@@ -22,9 +22,9 @@ A signed-in user SHALL be able to download their data from the account page: the
 The export SHALL hold every flat the user has access to, archived ones included, with all of its data:
 - the flat's details and the user's role
 - the ownership periods of every owner, each owner by display name
-- the tenancies with their tenant details, rents, occupants and tenant fees
+- the tenancies with their tenant details, rents, one-off rents, occupants and tenant fees
 - the rent payments, the deposit returns and the entries
-- the charges, the financing charge treatment and the usage charges
+- the charges with their one-off amounts, the financing charge treatment and the usage charges
 - the documents
 
 The flats the user formerly owned, without access now (as in "A former owner's year summary"), SHALL contribute only:
@@ -65,6 +65,10 @@ The account file SHALL hold:
 #### Scenario: The accepted terms are in the account file
 - **WHEN** `Annika` accepted the terms version 1 on `2027-01-15` and downloads her data
 - **THEN** the account file has the terms version `1` and the date `2027-01-15`
+
+#### Scenario: One-off months are included
+- **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has a one-off rent of 60000 cents for December 2026 in `Aino Koski`'s tenancy with the note `Remontti`, and a one-off maintenance charge of 0 cents for March 2026, and she downloads her data
+- **THEN** `poikkeavat-kuukaudet.csv` has a row for each: the flat, the rent of `Aino Koski`'s tenancy or the maintenance charge, the month `2026-12` or `2026-03`, the amount and the note
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.

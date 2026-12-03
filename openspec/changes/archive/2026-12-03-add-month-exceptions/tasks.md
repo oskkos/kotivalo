@@ -172,5 +172,5 @@
 ## 12. Review and archive
 
 - [x] 12.1 Run the full `pnpm test`, `pnpm test:e2e` and `pnpm check:traceability`.
-- [ ] 12.2 Run the `pr-review` skill and settle its findings.
-- [ ] 12.3 `openspec archive add-month-exceptions` as the PR's last commit (`docs(openspec): archive add-month-exceptions`).
+- [x] 12.2 Run the `pr-review` skill and settle its findings.
+- [x] 12.3 `openspec archive add-month-exceptions` as the PR's last commit (`docs(openspec): archive add-month-exceptions`).
