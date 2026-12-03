@@ -29,6 +29,7 @@ const empty: ExportData = {
   depositReturns: [],
   entries: [],
   charges: [],
+  monthExceptions: [],
   treatments: [],
   usageCharges: [],
   documents: [],
@@ -79,6 +80,7 @@ describe('The export files', () => {
       'vakuuksien-palautukset.csv',
       'kirjaukset.csv',
       'vastikkeet.csv',
+      'poikkeavat-kuukaudet.csv',
       'rahoitusvastikkeen-kasittely.csv',
       'kayttomaksut.csv',
       'dokumentit.csv',
@@ -89,6 +91,71 @@ describe('The export files', () => {
     for (const sheet of sheets.slice(1)) {
       expect(sheet.text.split('\r\n').filter(Boolean)).toHaveLength(1)
     }
+  })
+
+  test('One-off months are included', () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [flat],
+      tenancies: [
+        {
+          id: 't1',
+          propertyId: flat.id,
+          tenantName: 'Aino Koski',
+          tenantPhone: null,
+          tenantEmail: null,
+          contractType: 'open_ended',
+          contractMade: '2025-02-12',
+          validFrom: '2025-03-01',
+          termEnd: null,
+          dueDay: 5,
+          deposit: null,
+          validTo: null,
+          noticeGivenBy: null,
+          noticeDate: null,
+        },
+      ],
+      monthExceptions: [
+        {
+          propertyId: flat.id,
+          kind: 'rent',
+          tenancyId: 't1',
+          name: null,
+          month: '2026-12',
+          amount: 60000,
+          note: 'Remontti',
+        },
+        {
+          propertyId: flat.id,
+          kind: 'maintenance',
+          tenancyId: null,
+          name: null,
+          month: '2026-03',
+          amount: 0,
+          note: null,
+        },
+        {
+          propertyId: flat.id,
+          kind: 'financing',
+          tenancyId: null,
+          name: 'Putkiremontti',
+          month: '2026-05',
+          amount: 0,
+          note: null,
+        },
+      ],
+    }
+    const sheet = exportFiles(data, 'fi').find(
+      (s) => s.name === 'poikkeavat-kuukaudet.csv',
+    )
+    expect(sheet?.text.split('\r\n').filter(Boolean)).toEqual([
+      expect.stringContaining(
+        'Asunto;Vuokra tai vastike;Kuukausi;Summa;Muistiinpano',
+      ),
+      'Kuusikuja 3 B 12;Vuokra: Aino Koski;2026-12;600,00;Remontti',
+      'Kuusikuja 3 B 12;Hoitovastike;2026-03;0,00;',
+      'Kuusikuja 3 B 12;Rahoitusvastike: Putkiremontti;2026-05;0,00;',
+    ])
   })
 
   test('the names follow the language', () => {

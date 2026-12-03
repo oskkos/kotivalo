@@ -148,16 +148,16 @@
 
 ## 10. The 7H breakdown label, the data export and the privacy record
 
-- [ ] 10.1 `FlatTaxPage.tsx`: a one-off run shows *Poikkeava kuukausi* and its note. Add a component test, and a Playwright test in `e2e/year-summary.spec.ts` for "A one-off month in the charges' runs".
-- [ ] 10.2 Data export:
+- [x] 10.1 `FlatTaxPage.tsx`: a one-off run shows *Poikkeava kuukausi* and its note. Add a component test, and a Playwright test in `e2e/year-summary.spec.ts` for "A one-off month in the charges' runs".
+- [x] 10.2 Data export:
   - `export.server.ts` reads both exception tables by a list of flats (a fixed number of queries)
   - `export-files.ts` adds the `month_exceptions` sheet (fi `poikkeavat-kuukaudet`)
   - `readMe` describes it
   - messages in fi, sv and en
 
   Vitest for the sheet, and a Playwright test in `e2e/data-export.spec.ts` for "One-off months are included".
-- [ ] 10.3 `docs/privacy/record-of-processing.md`, Part 2 data: rents with one-off months and their optional note. Update "Last reviewed".
-- [ ] 10.4 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/year-summary.spec.ts e2e/data-export.spec.ts` and `pnpm check:traceability`.
+- [x] 10.3 `docs/privacy/record-of-processing.md`, Part 2 data: rents with one-off months and their optional note. Update "Last reviewed".
+- [x] 10.4 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/year-summary.spec.ts e2e/data-export.spec.ts` and `pnpm check:traceability`.
 
 ## 11. The design canvas and the user guide
 

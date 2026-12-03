@@ -74,6 +74,8 @@ function lineText(line: BreakdownLine, year: number): string {
         line.name,
         formatMonthRange(line.from, line.to),
         m.amounts_per_month({ amount: formatMoney(line.monthly) }),
+        line.oneOff ? m.month_exception_title() : null,
+        line.oneOff?.note ?? null,
       ]
         .filter((part) => part !== null && part !== '')
         .join(dot)

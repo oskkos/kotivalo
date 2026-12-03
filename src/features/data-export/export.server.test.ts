@@ -383,7 +383,43 @@ describe('What the data export contains', () => {
       },
       now,
     )
+    await tenancyRepository(db).setRentException({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      tenancyId: tenancy,
+      month: '2026-12',
+      amount: 60000,
+      note: 'Remontti',
+    })
+    await recurringAmountRepository(db).setException({
+      propertyId: kuusikuja,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      month: '2026-03',
+      amount: 0,
+      note: null,
+    })
     const data = await loadExportData(deps())
+    expect(data.monthExceptions).toEqual([
+      {
+        propertyId: kuusikuja,
+        kind: 'rent',
+        tenancyId: tenancy,
+        name: null,
+        month: '2026-12',
+        amount: 60000,
+        note: 'Remontti',
+      },
+      {
+        propertyId: kuusikuja,
+        kind: 'maintenance',
+        tenancyId: null,
+        name: null,
+        month: '2026-03',
+        amount: 0,
+        note: null,
+      },
+    ])
     expect(data.tenancies).toHaveLength(1)
     expect(data.tenancies[0]).toMatchObject({
       tenantName: 'Aino Koski',

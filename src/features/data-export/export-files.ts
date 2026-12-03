@@ -217,6 +217,7 @@ const SHEETS = [
   'deposit_returns',
   'entries',
   'charges',
+  'month_exceptions',
   'treatments',
   'usage_charges',
   'documents',
@@ -236,6 +237,7 @@ function fileName(key: SheetKey | 'read_me', locale: Locale): string {
     deposit_returns: m.data_export_file_deposit_returns({}, opts(locale)),
     entries: m.data_export_file_entries({}, opts(locale)),
     charges: m.data_export_file_charges({}, opts(locale)),
+    month_exceptions: m.data_export_file_month_exceptions({}, opts(locale)),
     treatments: m.data_export_file_treatments({}, opts(locale)),
     usage_charges: m.data_export_file_usage_charges({}, opts(locale)),
     documents: m.data_export_file_documents({}, opts(locale)),
@@ -258,6 +260,7 @@ function aboutText(key: SheetKey, locale: Locale): string {
     deposit_returns: m.data_export_about_deposit_returns({}, opts(locale)),
     entries: m.data_export_about_entries({}, opts(locale)),
     charges: m.data_export_about_charges({}, opts(locale)),
+    month_exceptions: m.data_export_about_month_exceptions({}, opts(locale)),
     treatments: m.data_export_about_treatments({}, opts(locale)),
     usage_charges: m.data_export_about_usage_charges({}, opts(locale)),
     documents: m.data_export_about_documents({}, opts(locale)),
@@ -547,6 +550,30 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         c.validFrom,
         c.validTo,
         e(c.amount),
+      ]),
+      locale,
+    ),
+
+    month_exceptions: csvTable(
+      h(
+        col.flat,
+        () => m.data_export_col_rent_or_charge({}, opts(locale)),
+        () => m.data_export_col_month({}, opts(locale)),
+        col.amount,
+        col.note,
+      ),
+      data.monthExceptions.map((x) => [
+        flat(x.propertyId),
+        x.kind === 'rent'
+          ? `${m.data_export_col_rent({}, opts(locale))}: ${tenancyOf.get(x.tenancyId ?? '')?.tenantName ?? ''}`
+          : x.kind === 'maintenance'
+            ? m.data_export_charge_maintenance({}, opts(locale))
+            : x.name === null
+              ? m.data_export_charge_financing({}, opts(locale))
+              : `${m.data_export_charge_financing({}, opts(locale))}: ${x.name}`,
+        x.month,
+        e(x.amount),
+        x.note,
       ]),
       locale,
     ),
