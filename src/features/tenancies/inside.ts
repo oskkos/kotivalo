@@ -54,14 +54,7 @@ export function stayInside(
   if (paymentsOutside(tenancy.paymentMonths, validFrom, validTo)) {
     return refuse('tenancy_has_payments_outside')
   }
-  // A one-off rent needs a day of the tenancy in its month.
-  if (
-    tenancy.rentExceptions.some(
-      (e) =>
-        e.month < monthOf(validFrom) ||
-        (validTo !== null && e.month > monthOf(validTo)),
-    )
-  ) {
+  if (rentExceptionsOutside(tenancy.rentExceptions, validFrom, validTo)) {
     return refuse('tenancy_rent_exception_outside')
   }
   const move = <T>(periods: readonly Period<T>[]) =>
@@ -94,6 +87,19 @@ export function stayInside(
       ),
     },
   }
+}
+
+/** A one-off rent needs a day of the tenancy in its month. */
+export function rentExceptionsOutside(
+  exceptions: readonly { month: string }[],
+  validFrom: IsoDate,
+  validTo: IsoDate | null,
+): boolean {
+  return exceptions.some(
+    (e) =>
+      e.month < monthOf(validFrom) ||
+      (validTo !== null && e.month > monthOf(validTo)),
+  )
 }
 
 /**

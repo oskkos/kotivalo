@@ -98,12 +98,12 @@
 
 ## 7. Server functions for one-off rents
 
-- [ ] 7.1 `tenancies/functions.ts` and `tenancies.server.ts`:
+- [x] 7.1 `tenancies/functions.ts` and `tenancies.server.ts`:
   - `setRentException` and `removeRentException`: session, owner, tenancy of the flat, the month inside the tenancy with a rent, rules, then the write
   - log `tenancy.rent_exception_set` and `tenancy.rent_exception_removed`
-- [ ] 7.2 Correcting and ending a tenancy load the one-off months into `stayInside()`. Removing a tenancy that hasn't started relies on the cascade; a Workers test checks it.
-- [ ] 7.3 Workers tests, under describe "A one-off rent for a month" and "Removing a one-off rent", one test per scenario, each asserting the log line, and the `tenancy_rent_exception_outside` refusals through the end and correction functions.
-- [ ] 7.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/tenancies` and `pnpm check:traceability`.
+- [x] 7.2 Correcting and ending a tenancy load the one-off months into `stayInside()`. Removing a tenancy that hasn't started relies on the cascade; a Workers test checks it.
+- [x] 7.3 Workers tests, under describe "A one-off rent for a month" and "Removing a one-off rent", one test per scenario, each asserting the log line, and the `tenancy_rent_exception_outside` refusals through the end and correction functions.
+- [x] 7.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/tenancies` and `pnpm check:traceability`.
 
 ## 8. One-off charges in the UI
 

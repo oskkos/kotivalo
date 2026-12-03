@@ -19,7 +19,9 @@ import {
   getTenancy,
   listTenancyStatuses,
   removeTenancy,
+  removeTenancyRentException,
   setTenancyOccupants,
+  setTenancyRentException,
   setTenancyRent,
   setTenantFee,
   undoTenancyOccupants,
@@ -139,6 +141,7 @@ beforeEach(async () => {
   now = new Date(Date.UTC(2026, 10, 22, 10, 0, 0))
   capture = createCaptureLogger()
   await emptyTables(
+    'tenancy_rent_exceptions',
     'rent_payments',
     'tenancies',
     'recurring_amounts',
@@ -1008,6 +1011,83 @@ describe('Rent changes stay inside their tenancy', () => {
         fixedTerm('2027-01-01', '2027-05-31'),
       ),
     ).toEqual({ ok: false, reason: 'tenancy_has_rent_after_end' })
+  })
+
+  describe('with one-off rents', () => {
+    let id = ''
+    const oneOff = (month: string) =>
+      setTenancyRentException(deps(), flat, id, {
+        month,
+        amount: 0,
+        note: null,
+      })
+
+    test('Ending before a one-off month is refused', async () => {
+      id = await addId(aino, 89000)
+      await oneOff('2027-02')
+      expect(
+        await endTenancy(deps(), flat, id, {
+          noticeGivenBy: 'tenant',
+          noticeDate: '2026-11-22',
+          lastDay: '2027-01-31',
+        }),
+      ).toEqual({ ok: false, reason: 'tenancy_rent_exception_outside' })
+      expect((await view()).tenancies[0]?.validTo).toBeNull()
+      expect(await rentExceptions(id)).toHaveLength(1)
+    })
+
+    test('A last rent day inside a one-off month is allowed', async () => {
+      id = await addId(aino, 89000)
+      await oneOff('2027-01')
+      expect(
+        await endTenancy(deps(), flat, id, {
+          noticeGivenBy: 'tenant',
+          noticeDate: '2026-11-22',
+          lastDay: '2027-01-14',
+        }),
+      ).toEqual({ ok: true })
+      expect(await rentExceptions(id)).toHaveLength(1)
+    })
+
+    test('A start after a one-off month is refused', async () => {
+      id = await addId(aino, 89000)
+      await oneOff('2025-03')
+      expect(
+        await updateTenancy(deps(), flat, id, {
+          ...aino,
+          validFrom: '2025-04-01',
+        }),
+      ).toEqual({ ok: false, reason: 'tenancy_rent_exception_outside' })
+      expect((await view()).tenancies[0]?.validFrom).toBe('2025-03-01')
+    })
+
+    test('correcting the end of a fixed term before a one-off month is refused', async () => {
+      const term = await addId(fixedTerm('2027-01-01', '2027-12-31'), 90000)
+      await setTenancyRentException(deps(), flat, term, {
+        month: '2027-11',
+        amount: 0,
+        note: null,
+      })
+      expect(
+        await updateTenancy(
+          deps(),
+          flat,
+          term,
+          fixedTerm('2027-01-01', '2027-10-31'),
+        ),
+      ).toEqual({ ok: false, reason: 'tenancy_rent_exception_outside' })
+    })
+
+    test("Removing a tenancy that hasn't started removes its one-off rents", async () => {
+      const future = await addId(fixedTerm('2027-03-01', '2027-12-31'), 90000)
+      await setTenancyRentException(deps(), flat, future, {
+        month: '2027-05',
+        amount: 0,
+        note: null,
+      })
+      expect(await removeTenancy(deps(), flat, future)).toEqual({ ok: true })
+      expect(await rentExceptions(future)).toEqual([])
+    })
   })
 })
 
@@ -1924,5 +2004,209 @@ describe("Undoing a tenancy's rent change", () => {
       reason: 'sharing_owner_only',
     })
     expect(await tenancyRents(id)).toHaveLength(2)
+  })
+})
+
+const rentExceptions = async (id: string) =>
+  (await tenancyRepository(db).rentExceptionsFor([id]))[id] ?? []
+
+/** A flat of another owner, for what isn't the flat's. */
+async function foreignTenancy() {
+  const otherFlat = (
+    await propertyRepository(db).create(
+      'annika',
+      {
+        streetAddress: 'Rantatie 15 C 21',
+        postcode: '33100',
+        city: 'Tampere',
+        roomCount: 2,
+        floorArea: 485,
+      },
+      now,
+      '2025-03-01',
+    )
+  ).id
+  const created = await createTenancy(deps(), otherFlat, aino, 89000, 1)
+  if (!created.ok) {
+    throw new Error(created.reason)
+  }
+  return { otherFlat, tenancyId: created.tenancyId }
+}
+
+describe('A one-off rent for a month', () => {
+  const setOneOff = (
+    id: string,
+    month: string,
+    amount: number,
+    note: string | null = null,
+    userId = 'annika',
+  ) => setTenancyRentException(deps(userId), flat, id, { month, amount, note })
+
+  test('A discount for one month', async () => {
+    const id = await addId({ ...aino, validFrom: '2026-03-01' }, 89000)
+    expect(await setOneOff(id, '2026-12', 60000, 'Remontti')).toEqual({
+      ok: true,
+    })
+    expect(capture.lines.at(-1)).toMatchObject({
+      event: 'tenancy.rent_exception_set',
+      propertyId: flat,
+      tenancyId: id,
+      month: '2026-12',
+    })
+    expect(JSON.stringify(capture.lines.at(-1))).not.toMatch(/Remontti|60000/)
+    expect(await rentExceptions(id)).toEqual([
+      {
+        id: expect.any(String) as string,
+        month: '2026-12',
+        amount: 60000,
+        note: 'Remontti',
+      },
+    ])
+    // The rent periods are untouched.
+    expect(await tenancyRents(id)).toEqual([
+      { validFrom: '2026-03-01', validTo: null, value: 89000 },
+    ])
+  })
+
+  test('A one-off rent before the latest rent change', async () => {
+    const id = await addId(aino, 85000)
+    await setTenancyRent(deps(), flat, id, {
+      amount: 89000,
+      from: '2026-03-01',
+    })
+    expect(await setOneOff(id, '2025-07', 0)).toEqual({ ok: true })
+    expect((await rentExceptions(id))[0]).toMatchObject({
+      month: '2025-07',
+      amount: 0,
+    })
+    expect(await tenancyRents(id)).toHaveLength(2)
+  })
+
+  test("Setting a month's rent again replaces it", async () => {
+    const id = await addId(aino, 89000)
+    await setOneOff(id, '2026-12', 60000, 'Remontti')
+    expect(await setOneOff(id, '2026-12', 70000)).toEqual({ ok: true })
+    expect(await rentExceptions(id)).toEqual([
+      {
+        id: expect.any(String) as string,
+        month: '2026-12',
+        amount: 70000,
+        note: null,
+      },
+    ])
+  })
+
+  test('A month outside the tenancy is refused', async () => {
+    const id = await addId(aino, 89000)
+    expect(await setOneOff(id, '2025-02', 0)).toEqual({
+      ok: false,
+      reason: 'month_exception_no_amount',
+    })
+    expect(await rentExceptions(id)).toEqual([])
+  })
+
+  test('a month after the tenancy ended is refused', async () => {
+    const id = await addId(aino, 89000)
+    await endTenancy(deps(), flat, id, tenantNotice)
+    expect(await setOneOff(id, '2027-02', 0)).toEqual({
+      ok: false,
+      reason: 'month_exception_no_amount',
+    })
+    // The last month, run on some of its days, is allowed.
+    expect(await setOneOff(id, '2026-12', 0)).toEqual({ ok: true })
+  })
+
+  test('A month without a rent is refused', async () => {
+    const id = await addId(aino, 89000)
+    // The tenancy's only rent period starts later than its start month.
+    await env.DB.prepare(
+      'UPDATE tenancy_rents SET valid_from = ? WHERE tenancy_id = ?',
+    )
+      .bind('2026-01-01', id)
+      .run()
+    expect(await setOneOff(id, '2025-06', 0)).toEqual({
+      ok: false,
+      reason: 'month_exception_no_amount',
+    })
+    expect(await rentExceptions(id)).toEqual([])
+  })
+
+  test("The rent periods' own amount is refused", async () => {
+    const id = await addId({ ...aino, validFrom: '2026-03-01' }, 89000)
+    expect(await setOneOff(id, '2026-12', 89000)).toEqual({
+      ok: false,
+      reason: 'month_exception_same_amount',
+    })
+    expect(await rentExceptions(id)).toEqual([])
+  })
+
+  test("Another flat's tenancy is not found for a one-off rent", async () => {
+    const { tenancyId } = await foreignTenancy()
+    expect(await setOneOff(tenancyId, '2026-12', 0)).toEqual({
+      ok: false,
+      reason: 'tenancy_not_found',
+    })
+    expect(await rentExceptions(tenancyId)).toEqual([])
+  })
+
+  test("A member can't set a one-off rent", async () => {
+    const id = await addId(aino, 89000)
+    expect(await setOneOff(id, '2026-12', 0, null, 'jussi')).toEqual({
+      ok: false,
+      reason: 'sharing_owner_only',
+    })
+    expect(await rentExceptions(id)).toEqual([])
+  })
+})
+
+describe('Removing a one-off rent', () => {
+  let id = ''
+  const idOf = async () => (await rentExceptions(id))[0]?.id ?? ''
+
+  beforeEach(async () => {
+    id = await addId({ ...aino, validFrom: '2026-03-01' }, 89000)
+    await setTenancyRentException(deps(), flat, id, {
+      month: '2026-12',
+      amount: 60000,
+      note: null,
+    })
+  })
+
+  test('Removing a discount', async () => {
+    expect(
+      await removeTenancyRentException(deps(), flat, id, await idOf()),
+    ).toEqual({ ok: true })
+    expect(capture.lines.at(-1)).toMatchObject({
+      event: 'tenancy.rent_exception_removed',
+      propertyId: flat,
+      tenancyId: id,
+      month: '2026-12',
+    })
+    expect(await rentExceptions(id)).toEqual([])
+  })
+
+  test("Another flat's one-off rent is not found", async () => {
+    const { otherFlat, tenancyId } = await foreignTenancy()
+    const exceptionId = await idOf()
+    expect(
+      await removeTenancyRentException(
+        deps(),
+        otherFlat,
+        tenancyId,
+        exceptionId,
+      ),
+    ).toEqual({ ok: false, reason: 'month_exception_not_found' })
+    // Nor through the other flat's tenancy with this flat's id.
+    expect(
+      await removeTenancyRentException(deps(), flat, tenancyId, exceptionId),
+    ).toEqual({ ok: false, reason: 'month_exception_not_found' })
+    expect(await rentExceptions(id)).toHaveLength(1)
+  })
+
+  test("A member can't remove a one-off rent", async () => {
+    expect(
+      await removeTenancyRentException(deps('jussi'), flat, id, await idOf()),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect(await rentExceptions(id)).toHaveLength(1)
   })
 })

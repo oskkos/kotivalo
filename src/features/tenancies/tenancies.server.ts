@@ -26,17 +26,20 @@ import type { NoticeGiver, PropertyRole } from '#/server/db/schema'
 import type { Logger } from '#/server/log/log'
 import { validateEnding } from './notice'
 import { paymentsOutside, validateTenancyDates } from './rules'
-import { stayInside } from './inside'
+import { rentExceptionsOutside, stayInside } from './inside'
 import {
   fillsBeforeFirst,
   validateRentDate,
   validateTenancyPeriodDate,
 } from './rent'
+import { checkMonthException } from '#/features/recurring-amounts/exceptions'
+import { monthOf } from '#/features/recurring-amounts/periods'
 import { MAX_AMOUNT } from '#/features/recurring-amounts/schemas'
 import { MAX_CHARGE_DESCRIPTION } from '#/lib/charge-fields'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
 import { offeredFees } from './fees'
 import { MAX_OCCUPANTS } from './schemas'
+import { tenancyMonth } from './month'
 import { currentTenancy, flatStatus } from './status'
 import type {
   Ending,
@@ -478,13 +481,22 @@ export async function updateTenancy(
   )
   if (!updated) {
     // A payment recorded meanwhile is the likelier cause than a removal.
-    const now = await deps.tenancies.paymentMonths(tenancyId)
+    const [now, oneOffs] = await Promise.all([
+      deps.tenancies.paymentMonths(tenancyId),
+      deps.tenancies.rentExceptionsFor([tenancyId]),
+    ])
     return refusal(
       deps,
       propertyId,
       paymentsOutside(now, fields.validFrom, validTo)
         ? fail('tenancy_has_payments_outside')
-        : tenancyNotFound,
+        : rentExceptionsOutside(
+              oneOffs[tenancyId] ?? [],
+              fields.validFrom,
+              validTo,
+            )
+          ? fail('tenancy_rent_exception_outside')
+          : tenancyNotFound,
     )
   }
   deps.log.info('tenancy.updated', { propertyId, tenancyId })
@@ -531,13 +543,22 @@ export async function endTenancy(
     deps.now(),
   )
   if (!ended) {
-    const now = await deps.tenancies.paymentMonths(tenancyId)
+    const [now, oneOffs] = await Promise.all([
+      deps.tenancies.paymentMonths(tenancyId),
+      deps.tenancies.rentExceptionsFor([tenancyId]),
+    ])
     return refusal(
       deps,
       propertyId,
       paymentsOutside(now, existing.validFrom, ending.lastDay)
         ? fail('tenancy_has_payments_outside')
-        : fail('tenancy_already_ending'),
+        : rentExceptionsOutside(
+              oneOffs[tenancyId] ?? [],
+              existing.validFrom,
+              ending.lastDay,
+            )
+          ? fail('tenancy_rent_exception_outside')
+          : fail('tenancy_already_ending'),
     )
   }
   deps.log.info('tenancy.ended', {
@@ -686,6 +707,100 @@ export async function setTenancyRent(
   deps.log.info(corrects ? 'tenancy.rent_corrected' : 'tenancy.rent_changed', {
     propertyId,
     tenancyId,
+  })
+  return { ok: true }
+}
+
+/**
+ * Sets a one-off rent for a month of a tenancy, replacing the one it has
+ * (openspec: tenancies, "A one-off rent for a month"). The rent periods stay
+ * as they are.
+ */
+export async function setTenancyRentException(
+  deps: TenancyDeps,
+  propertyId: string,
+  tenancyId: string,
+  set: {
+    /** `YYYY-MM`. */
+    month: string
+    amount: number
+    note: string | null
+  },
+): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
+  const refused = await roleCheck(deps, propertyId)
+  if (refused) {
+    return refused
+  }
+  const tenancy = await deps.tenancies.get(tenancyId)
+  if (tenancy?.propertyId !== propertyId) {
+    return tenancyNotFound
+  }
+  const periods = await deps.tenancies.periodsOf(tenancyId)
+  // The rent periods' amount, in a month the tenancy runs in on some day.
+  const runs =
+    set.month >= monthOf(tenancy.validFrom) &&
+    (tenancy.validTo === null || set.month <= monthOf(tenancy.validTo))
+  const usual = runs
+    ? tenancyMonth(tenancy, { ...periods, rentExceptions: [] }, set.month).rent
+    : undefined
+  const problem = checkMonthException(usual, set.amount)
+  if (problem) {
+    return fail(problem)
+  }
+  const applied = await deps.tenancies.setRentException({
+    actorId: deps.userId,
+    propertyId,
+    tenancyId,
+    month: set.month,
+    amount: set.amount,
+    note: set.note,
+  })
+  if (!applied) {
+    return refusal(deps, propertyId, changedMeanwhile)
+  }
+  deps.log.info('tenancy.rent_exception_set', {
+    propertyId,
+    tenancyId,
+    month: set.month,
+  })
+  return { ok: true }
+}
+
+/** Removes a tenancy's one-off rent: the rent periods' amount applies again. */
+export async function removeTenancyRentException(
+  deps: TenancyDeps,
+  propertyId: string,
+  tenancyId: string,
+  exceptionId: string,
+): Promise<{ ok: true } | Failure> {
+  const refused = await roleCheck(deps, propertyId)
+  if (refused) {
+    return refused
+  }
+  const notFoundException = fail('month_exception_not_found')
+  const tenancy = await deps.tenancies.get(tenancyId)
+  if (tenancy?.propertyId !== propertyId) {
+    return notFoundException
+  }
+  const found = (
+    (await deps.tenancies.rentExceptionsFor([tenancyId]))[tenancyId] ?? []
+  ).find((e) => e.id === exceptionId)
+  if (!found) {
+    return notFoundException
+  }
+  const removed = await deps.tenancies.removeRentException({
+    actorId: deps.userId,
+    propertyId,
+    tenancyId,
+    id: exceptionId,
+  })
+  if (!removed) {
+    return notFoundException
+  }
+  deps.log.info('tenancy.rent_exception_removed', {
+    propertyId,
+    tenancyId,
+    month: found.month,
   })
   return { ok: true }
 }
