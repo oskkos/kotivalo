@@ -15,16 +15,22 @@ requirements:
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: 'b9a88389f41f'
+    hash: '664a28012382'
   - spec: tenancies
     name: 'The rent of a tenancy'
-    hash: '5bf6adbad6b5'
+    hash: 'ebfb78d77070'
   - spec: tenancies
     name: "Changing a tenancy's rent"
     hash: '928a6d21553d'
   - spec: tenancies
     name: "Undoing a tenancy's rent change"
     hash: 'd07d61f057f9'
+  - spec: tenancies
+    name: 'A one-off rent for a month'
+    hash: 'a2a8c9e7d19b'
+  - spec: tenancies
+    name: 'Removing a one-off rent'
+    hash: '7fb3c6ec108d'
   - spec: tenancies
     name: 'Occupants of a tenancy'
     hash: '0f0854bb2c1a'
@@ -65,8 +71,8 @@ Avaa asunnon tiedoista vuokrasuhteen kortti. Sivu näyttää nykyisen vuokrasuht
 
 - vuokralaisen nimen, tilan sekä soitto- ja sähköpostilinkit, sopimustyypin, sopimuspäivän, alkupäivän, päättymis- tai viimeisen vuokrapäivän ja eräpäivän. Irtisanotusta vuokrasuhteesta näkyy myös, kuka irtisanoi ja milloin
 - asukasmäärän
-- vuokrakortin: tämänhetkisen vuokran, tulevan muutoksen ja vuokrajaksot uusimmasta alkaen
-- kortin <Ui key="tenancy_fees_title" /> ja summan, jonka vuokralainen maksaa kuukaudessa yhteensä
+- vuokrakortin: tämänhetkisen vuokran, tulevan muutoksen ja vuokrajaksot uusimmasta alkaen sekä vuokran poikkeavat kuukaudet. Jos tällä kuulla on poikkeava vuokra, kortti näyttää tämän kuun vuokran huomautuksineen
+- kortin <Ui key="tenancy_fees_title" /> ja summan, jonka vuokralainen maksaa kuukaudessa yhteensä (tämän kuun poikkeava vuokra mukaan lukien)
 - vakuuden (katso [Vakuus](/vakuus/)) ja vuokrasopimuksen
 - asunnon muut vuokrasuhteet uusimmasta alkaen päivineen, tiloineen ja viimeisine vuokrineen
 
@@ -109,6 +115,23 @@ Ensimmäinen vuokra on voimassa vuokrasuhteen alkupäivästä, ja myöhemmät mu
 Lomake näyttää nykyisen vuokran ja muutoksen euroina ja prosentteina. Jos annat jonkin vuokrajakson oman alkupäivän, sen jakson summa korjataan. Näin ensimmäinen vuokra korjataan antamalla päiväksi vuokrasuhteen alkupäivä.
 
 Vuokrakortin <Ui key="amounts_undo" /> poistaa viimeisimmän muutoksen vahvistuksen jälkeen. Ensimmäistä vuokraa ei voi perua, koska vuokrasuhteella on aina vuokra.
+
+## Poikkeava kuukausi
+
+Vuokralaiselle voi antaa yhden kuukauden alennuksen tai vuokrattoman kuukauden ilman, että vuokrajaksoja muutetaan. Poikkeava kuukausi korvaa kuukauden vuokran sillä summalla, jonka annat, ja muut kuukaudet pysyvät ennallaan.
+
+1. Valitse vuokrakortista <Ui key="month_exception_title" />.
+2. Valitse kuukausi. Kuukauden pitää kuulua vuokrasuhteeseen ja sillä pitää olla vuokra. Se voi olla menneisyydessä tai tulevaisuudessa, myös ennen viimeisintä vuokramuutosta.
+3. Kirjoita kuukauden vuokra ja halutessasi huomautus. Älä kirjoita huomautukseen terveys- tai muita arkaluonteisia tietoja.
+4. Valitse <Ui key="month_exception_save" />.
+
+<Shot id="one-off-rent-form" alt="Poikkeavan vuokran lomake" />
+
+Lomake näyttää kuukauden tavallisen vuokran ja eron siihen. Summa ei saa olla sama kuin tavallinen vuokra. Kuukauden vuokra on koko annettu summa, eikä sitä jaeta päivillä osakuukaudellakaan. Jos asetat kuukaudelle uuden summan, se korvaa edellisen. Vuokrajaksot pysyvät koskemattomina, ja vuokrakortti näyttää poikkeavat kuukaudet uusimmasta alkaen tavallisine vuokrineen ja huomautuksineen.
+
+<Shot id="rent-card-one-off" alt="Vuokrakortti, jossa on poikkeava kuukausi" />
+
+Omistaja avaa poikkeavan kuukauden vuokrakortista ja voi poistaa sen vahvistuksen jälkeen: kuukauden vuokra on silloin taas tavallinen. Jäsen näkee poikkeavat kuukaudet mutta ei voi avata tai lisätä niitä. Poikkeava vuokra muuttaa kuukauden odotettua vuokraa ja sen tilaa (katso [Vuokranmaksut](/vuokranmaksut/)), mutta ei lomakkeen 7H riviä 2.1, joka lasketaan maksuista.
 
 ## Asukasmäärä
 

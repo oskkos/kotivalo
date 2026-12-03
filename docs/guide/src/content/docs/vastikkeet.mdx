@@ -9,16 +9,16 @@ requirements:
     hash: '1845731ea0d7'
   - spec: recurring-amounts
     name: 'Accumulated capitalised financing charges'
-    hash: 'e3793cdb50b2'
+    hash: '7b7cdeb81f73'
   - spec: recurring-amounts
     name: 'Undoing the latest treatment change'
     hash: '69cdcc4986e0'
   - spec: recurring-amounts
     name: 'Charges of a month'
-    hash: '472c0fa8ba69'
+    hash: '6856248c6f35'
   - spec: recurring-amounts
     name: 'The charges page'
-    hash: 'd8582bd9b801'
+    hash: 'a7fa0ffdc383'
   - spec: recurring-amounts
     name: 'Adding a financing charge'
     hash: '96b22b4e604e'
@@ -30,16 +30,22 @@ requirements:
     hash: '425d2c729429'
   - spec: recurring-amounts
     name: 'Charges are recorded as monthly periods'
-    hash: '1cd9000e029a'
+    hash: '7052f01c7e32'
   - spec: recurring-amounts
     name: 'The charge amounts page'
-    hash: '23cbc62d7d4f'
+    hash: '95192bf4a60d'
   - spec: recurring-amounts
     name: 'Setting a charge'
     hash: 'ea40aa32553a'
   - spec: recurring-amounts
+    name: 'A one-off charge for a month'
+    hash: 'b16a2f737944'
+  - spec: recurring-amounts
+    name: 'Removing a one-off charge'
+    hash: 'de3a8444b96f'
+  - spec: recurring-amounts
     name: 'Undoing the latest charge change'
-    hash: '3fc7c7ac4492'
+    hash: '4107785dc7a2'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -56,9 +62,9 @@ Avaa asunnon tiedoista kortti <Ui key="amounts_title" /> tai valitse se valikost
   alt="Vastikkeet-sivu, jossa hoitovastike, rahoitusvastike ja käsittely"
 />
 
-Jos rahoitusvastikkeita on rahastoitu, sivu näyttää, paljonko niitä on tähän mennessä lisätty asunnon hankintamenoon. Summaan lasketaan jokainen kuukausi, jonka alussa käsittely oli rahastoitu. Summa otetaan huomioon, kun asunto myydään.
+Jos rahoitusvastikkeita on rahastoitu, sivu näyttää, paljonko niitä on tähän mennessä lisätty asunnon hankintamenoon. Summaan lasketaan jokainen kuukausi, jonka alussa käsittely oli rahastoitu. Summa otetaan huomioon, kun asunto myydään. Kuukauden poikkeava summa lasketaan sellaisenaan.
 
-Vain omistajat voivat muuttaa summia. Jäsen näkee sivun mutta ei muutospainikkeita.
+Sivun kortti <Ui key="month_exception_cards_title" /> luettelee asunnon poikkeavat kuukaudet uusimmasta alkaen: vastikkeen, kuukauden, poikkeavan summan, tavallisen summan ja huomautuksen. Vain omistajat voivat muuttaa summia ja lisätä poikkeavia kuukausia (<Ui key="month_exception_add" />). Jäsen näkee sivun mutta ei muutospainikkeita, eivätkä poikkeavat kuukaudet avaa hänelle lomaketta.
 
 ## Aseta tai muuta vastike
 
@@ -75,7 +81,26 @@ Jokainen summa on voimassa alkupäivästään seuraavaan muutokseen asti. Uusi s
 
 ### Peru viimeisin muutos
 
-Lomakkeen <Ui key="amounts_undo" /> poistaa viimeisimmän summan, ja edellinen on taas voimassa. Vahvistus kertoo, mikä summa jää voimaan. Jos poistettava summa oli hoitovastikkeen ainoa, hoitovastiketta ei enää ole asetettu ja voit asettaa sen uudelleen oikeasta päivästä. Jos se oli rahoitusvastikkeen ainoa, koko rahoitusvastike poistuu. Näin vahingossa lisätyn vastikkeen saa pois.
+Lomakkeen <Ui key="amounts_undo" /> poistaa viimeisimmän summan, ja edellinen on taas voimassa. Vahvistus kertoo, mikä summa jää voimaan. Jos poistettava summa oli hoitovastikkeen ainoa, hoitovastiketta ei enää ole asetettu ja voit asettaa sen uudelleen oikeasta päivästä. Jos se oli rahoitusvastikkeen ainoa, koko rahoitusvastike poistuu. Näin vahingossa lisätyn vastikkeen saa pois. Kun poistuva summa on vastikkeen ainoa, sen poikkeavat kuukaudet poistuvat samalla, ja vahvistus kertoo, montako. Jos perut myöhemmän summan, poikkeavat kuukaudet säilyvät.
+
+## Poikkeava kuukausi
+
+Taloyhtiö voi periä jonkin kuukauden vastikkeen toisin kuin muina kuukausina, esimerkiksi vastikkeettoman kuukauden tai kertaluonteisen oikaisun. Sen ei tarvitse olla uusi summa jaksoihin: poikkeava kuukausi korvaa vastikkeen summan yhdeltä kuukaudelta ja jättää jaksot ennalleen. Näin myös menneen kuukauden voi korjata, vaikka uusi jakso voi alkaa vain viimeisimmän jälkeen.
+
+1. Valitse Vastikkeet-sivulta <Ui key="month_exception_add" />.
+2. Valitse vastike: hoitovastike tai jokin rahoitusvastikkeista.
+3. Valitse kuukausi. Vastikkeella pitää olla siltä kuukaudelta summa jaksoista.
+4. Kirjoita kuukauden summa (0 € on vastikkeeton kuukausi) ja halutessasi huomautus. Älä kirjoita huomautukseen terveys- tai muita arkaluonteisia tietoja.
+5. Valitse <Ui key="month_exception_save" />.
+
+<Shot id="one-off-charge-form" alt="Poikkeavan vastikkeen lomake" />
+
+Lomake näyttää kuukauden tavallisen summan ja eron siihen. Summa ei saa olla sama kuin jaksojen summa, eikä huomautus saa olla yli 200 merkkiä. Jos asetat saman kuukauden uudelleen, uusi summa ja huomautus korvaavat edelliset. Poikkeavan kuukauden voi avata kortista <Ui key="month_exception_cards_title" /> ja poistaa vahvistuksen jälkeen: kuukauden summa on silloin taas jaksojen summa.
+
+<Shot
+  id="one-off-months-card"
+  alt="Vastikkeet-sivun kortti Poikkeavat kuukaudet"
+/>
 
 ## Rahoitusvastikkeet
 
@@ -106,8 +131,14 @@ Asunnon tietojen kohta <Ui key="charges_title" /> näyttää vastikkeet vuosi ke
 
 - vuoden vastikkeet yhteensä, hoitovastikkeen summan ja jokaisen rahoitusvastikkeen summan nimineen ja käsittelyineen
 - kuluvalle vuodelle, mitkä kuukaudet on laskettu, ja arvion koko vuodesta nykyisillä summilla, myös jo tiedossa olevat muutokset mukaan lukien
-- vuoden kuukaudet uusimmasta alkaen vastikkeineen. Kuukausi, jossa summa muuttui, näyttää myös edellisen summan, ja rahoitusvastike merkitään alkaneeksi kuukautena, jona se alkoi.
+- vuoden kuukaudet uusimmasta alkaen vastikkeineen. Kuukausi, jossa summa muuttui, näyttää myös edellisen summan, ja rahoitusvastike merkitään alkaneeksi kuukautena, jona se alkoi. Poikkeava kuukausi näyttää sanat <Ui key="month_exception_title" />, tavallisen summan ja huomautuksen, ja 0 €:n poikkeava rahoitusvastike luetellaan kuukaudella. Muutos-, alku- ja päättymismerkinnät seuraavat vain jaksoja, joten poikkeava kuukausi ei saa seuraavaa kuukautta näyttämään muutokselta.
+- poikkeavat kuukaudet mukaan laskettuna sekä vuoden summissa että arviossa, myös myöhemmin vuonna oleva poikkeava kuukausi
 
 <Shot id="charges-year" alt="Vastikkeet kuukausittain -sivu" />
+
+<Shot
+  id="charges-one-off"
+  alt="Vastikkeet kuukausittain, kuukausi jolla on poikkeava summa"
+/>
 
 Summat lasketaan asetetuista kuukausisummista, eivät toteutuneista maksuista. Kuluvalta vuodelta lasketaan kuukaudet tähän kuuhun asti ja aiemmilta vuosilta kaikki kaksitoista. Kuukaudet, joille ei ole asetettu vastiketta, jätetään pois.

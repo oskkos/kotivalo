@@ -161,13 +161,13 @@
 
 ## 11. The design canvas and the user guide
 
-- [ ] 11.1 Design canvas: an artboard `PoikkeavaKuukausi` next to the charge amounts screen, with the one-off form and the *Poikkeavat kuukaudet* card. Publish the canvas.
-- [ ] 11.2 With the `generate-user-guides` skill, add a section on one-off months, with the new requirements' hashes, to:
+- [x] 11.1 Design canvas: an artboard `PoikkeavaKuukausi` next to the charge amounts screen, with the one-off form and the *Poikkeavat kuukaudet* card. Publish the canvas.
+- [x] 11.2 With the `generate-user-guides` skill, add a section on one-off months, with the new requirements' hashes, to:
   - `vuokralainen.mdx` (the rent card)
   - `vuokranmaksut.mdx` (the month's payments page)
   - `vastikkeet.mdx` (the charge amounts and charges pages)
-- [ ] 11.3 Capture scripts beside the pages: shots of the rent card with a one-off month, the one-off charge form, and the charges page's one-off month.
-- [ ] 11.4 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 11.3 Capture scripts beside the pages: shots of the rent card with a one-off month, the one-off charge form, and the charges page's one-off month.
+- [x] 11.4 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 12. Review and archive
 
