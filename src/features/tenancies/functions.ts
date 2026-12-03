@@ -11,6 +11,8 @@ import {
   createTenancyInput,
   endTenancyInput,
   propertyRefInput,
+  removeRentExceptionInput,
+  setRentExceptionInput,
   setTenancyOccupantsInput,
   setTenancyRentInput,
   setTenantFeeInput,
@@ -28,6 +30,8 @@ import {
   getTenancy as getOne,
   listTenancyStatuses as listStatuses,
   removeTenancy as remove,
+  removeTenancyRentException as removeRentException,
+  setTenancyRentException as setRentException,
   setTenancyOccupants as setOccupants,
   setTenancyRent as setRent,
   setTenantFee as setFee,
@@ -180,4 +184,26 @@ export const undoTenantFee = createServerFn({ method: 'POST' })
   .validator(tenantFeeRefInput)
   .handler(async ({ data }) =>
     undoFee(await tenancyDeps(), data.propertyId, data.tenancyId, data.feeId),
+  )
+
+export const setTenancyRentException = createServerFn({ method: 'POST' })
+  .validator(setRentExceptionInput)
+  .handler(async ({ data }) => {
+    const { propertyId, tenancyId, month, amount, note } = data
+    return setRentException(await tenancyDeps(), propertyId, tenancyId, {
+      month,
+      amount,
+      note,
+    })
+  })
+
+export const removeTenancyRentException = createServerFn({ method: 'POST' })
+  .validator(removeRentExceptionInput)
+  .handler(async ({ data }) =>
+    removeRentException(
+      await tenancyDeps(),
+      data.propertyId,
+      data.tenancyId,
+      data.exceptionId,
+    ),
   )

@@ -276,6 +276,33 @@ export function tenancyRepository(db: Db) {
         ),
     )
 
+  /**
+   * None of the tenancy's one-off rents is for a month outside those of
+   * `from`–`to` (none: unbounded), so they stay inside their tenancy.
+   */
+  const rentExceptionsInside = (
+    from: IsoDate | null,
+    to: IsoDate | null,
+  ): SQL =>
+    notExists(
+      db
+        .select({ one: sql`1` })
+        .from(tenancyRentExceptions)
+        .where(
+          and(
+            eq(tenancyRentExceptions.tenancyId, tenancies.id),
+            or(
+              from === null
+                ? undefined
+                : lt(tenancyRentExceptions.month, `${from.slice(0, 7)}-01`),
+              to === null
+                ? undefined
+                : gt(tenancyRentExceptions.month, `${to.slice(0, 7)}-01`),
+            ),
+          ),
+        ),
+    )
+
   /** No rent payment of the tenancy is for a month after `lastDay`'s. */
   const paymentsUntil = (lastDay: IsoDate): SQL =>
     notExists(
@@ -1096,6 +1123,7 @@ export function tenancyRepository(db: Db) {
                 tenancyId,
               ),
               paymentsInside(fields.validFrom, change.validTo),
+              rentExceptionsInside(fields.validFrom, change.validTo),
             ),
           )
           .returning({ id: tenancies.id }),
@@ -1176,6 +1204,7 @@ export function tenancyRepository(db: Db) {
               ownTenancy(actorId, propertyId, tenancyId),
               isNull(tenancies.noticeGivenBy),
               paymentsUntil(ending.lastDay),
+              rentExceptionsInside(null, ending.lastDay),
             ),
           )
           .returning({ id: tenancies.id }),
