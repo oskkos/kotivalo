@@ -27,7 +27,7 @@ requirements:
     hash: 'f5cda29c08e2'
   - spec: tenancies
     name: 'Rent changes stay inside their tenancy'
-    hash: '626363803cb9'
+    hash: '99010ff8a64b'
   - spec: tenancies
     name: 'Occupants and fees stay inside their tenancy'
     hash: '6f6888a01f10'
@@ -77,7 +77,7 @@ Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata nimen, puh
 
 Korjaus muuttaa tiedot paikallaan ilman historiaa. Samat tarkistukset pätevät kuin lisätessä. Jos päättyminen on kirjattu, korjatun vuokrasuhteen pitää sopia siihen. Vuokraa ei muuteta tässä lomakkeessa: <Ui key="tenancy_form_change_rent" /> avaa vuokralomakkeen, joten minkä tahansa vuokrasuhteen vuokran voi muuttaa. Korjattu alkupäivä siirtää ensimmäisen vuokran alkua mukanaan.
 
-Vuokra, asukasmäärä ja maksut pysyvät vuokrasuhteen sisällä. Jos päättäisit vuokrasuhteen tai korjaisit sen loppua niin, että viimeinen päivä olisi ennen viimeisimmän vuokran, asukasmäärän tai maksun muutosta, Kotivalo estää sen. Peru silloin ensin se muutos. Maksun päättävä 0 €:n jakso viimeisen päivän jälkeen ei estä päättämistä.
+Vuokra, asukasmäärä ja maksut pysyvät vuokrasuhteen sisällä. Jos päättäisit vuokrasuhteen tai korjaisit sen loppua niin, että viimeinen päivä olisi ennen viimeisimmän vuokran, asukasmäärän tai maksun muutosta, Kotivalo estää sen. Peru silloin ensin se muutos. Maksun päättävä 0 €:n jakso viimeisen päivän jälkeen ei estä päättämistä. Myös vuokran poikkeavan kuukauden pitää osua vuokrasuhteen päiviin: jos päättäminen tai alkupäivän korjaus jättäisi poikkeavan kuukauden vuokrasuhteen ulkopuolelle, Kotivalo estää sen. Poista silloin ensin se poikkeava vuokra. Viimeinen vuokrapäivä saa olla kesken poikkeavan kuukauden.
 
 ## Poista vuokrasuhde, joka ei ole alkanut
 
