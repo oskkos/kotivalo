@@ -1091,6 +1091,27 @@
       "status": "proposed"
     }
   },
+  "month_exception": {
+    "code": "monthException",
+    "codeNotes": "Tables tenancy_rent_exceptions and recurring_amount_exceptions",
+    "definition": "A month whose amount, in a tenancy's rent or a flat's charge, is replaced by a one-off amount with an optional note. The periods stay as they are.",
+    "fi": {
+      "term": "poikkeava kuukausi",
+      "match": ["poikkeav\\p{L}* kuukau\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "avvikande månad",
+      "match": ["avvikande månad\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "one-off month",
+      "match": ["one[-‑ ]off months?"],
+      "status": "proposed"
+    },
+    "notes": "The app's own concept, so no authoritative source uses it; all three words are proposals for a fluent speaker to check. The short form in lists and buttons may be poikkeus / avvikelse / exception, which this term's patterns do not match. Open for a fluent speaker: the month is not what is unusual, its amount is, so poikkeava summa / avvikande belopp / exceptional month may read better; avvikande is also the word of a statistical outlier, and undantagsmånad is an alternative."
+  },
   "notice": {
     "code": "notice",
     "codeNotes": "noticeDate, noticeGivenBy",
