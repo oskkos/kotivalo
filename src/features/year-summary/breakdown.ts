@@ -45,6 +45,8 @@ export type BreakdownLine =
       monthly: number
       /** The run's total, cents. */
       cents: number
+      /** A one-off month is a run of its own: its note. */
+      oneOff?: { note: string | null }
     }
   | {
       kind: 'deposit_damage'
@@ -85,7 +87,10 @@ function runsOf(items: readonly Item[]): BreakdownLine[] {
   // By the charge's id, so two charges with the same name or none stay apart.
   const byCharge = new Map<
     string,
-    { name: string | null; months: Map<Month, number> }
+    {
+      name: string | null
+      months: Map<Month, { cents: number; oneOff?: { note: string | null } }>
+    }
   >()
   for (const item of items) {
     if (item.source.kind !== 'month') {
@@ -93,21 +98,31 @@ function runsOf(items: readonly Item[]): BreakdownLine[] {
     }
     const charge = byCharge.get(item.source.id) ?? {
       name: item.source.name,
-      months: new Map<Month, number>(),
+      months: new Map<
+        Month,
+        { cents: number; oneOff?: { note: string | null } }
+      >(),
     }
-    charge.months.set(
-      item.source.month,
-      (charge.months.get(item.source.month) ?? 0) + item.cents,
-    )
+    const month = charge.months.get(item.source.month)
+    charge.months.set(item.source.month, {
+      cents: (month?.cents ?? 0) + item.cents,
+      ...(item.source.oneOff && { oneOff: item.source.oneOff }),
+    })
     byCharge.set(item.source.id, charge)
   }
   const runs: Extract<BreakdownLine, { kind: 'run' }>[] = []
   for (const { name, months } of byCharge.values()) {
     let current: (typeof runs)[number] | undefined
-    for (const [month, cents] of [...months].sort(([a], [b]) =>
+    for (const [month, { cents, oneOff }] of [...months].sort(([a], [b]) =>
       a.localeCompare(b),
     )) {
-      if (current?.monthly === cents && nextMonth(current.to) === month) {
+      // A one-off month is a run of its own, and so is the month after it.
+      if (
+        current?.monthly === cents &&
+        nextMonth(current.to) === month &&
+        current.oneOff === undefined &&
+        oneOff === undefined
+      ) {
         current.to = month
         current.cents += cents
       } else {
@@ -118,6 +133,7 @@ function runsOf(items: readonly Item[]): BreakdownLine[] {
           to: month,
           monthly: cents,
           cents,
+          ...(oneOff && { oneOff }),
         }
         runs.push(current)
       }

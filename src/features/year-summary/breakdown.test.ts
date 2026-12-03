@@ -50,7 +50,7 @@ const input = (over: Partial<FlatYearInput> = {}): FlatYearInput => ({
   tenancies: [tenancy],
   payments: [],
   entries: [],
-  charges: { maintenance: [], financing: [] },
+  charges: { exceptions: {}, maintenance: [], financing: [] },
   treatments: [],
   usageCharges: [],
   ...over,
@@ -192,6 +192,7 @@ describe('The breakdown of a form 7H row', () => {
     const result = breakdownOf(
       input({
         charges: {
+          exceptions: {},
           maintenance: [
             amount(19617, '2024-01-01', '2025-06-30'),
             amount(20000, '2025-07-01'),
@@ -219,6 +220,77 @@ describe('The breakdown of a form 7H row', () => {
         cents: 120000,
       },
     ])
+  })
+
+  test("A one-off month in the charges' runs", () => {
+    const result = breakdownOf(
+      input({
+        charges: {
+          exceptions: {
+            maintenance: [
+              {
+                id: 'e',
+                month: '2025-03',
+                amount: 0,
+                note: 'Vastikevapaa kuukausi',
+              },
+            ],
+          },
+          maintenance: [amount(20000, '2024-01-01')],
+          financing: [],
+        },
+      }),
+      2025,
+    )
+    const part = result['2.2'][0]
+    expect(part.cents).toBe(220000)
+    expect(part.groups[0]?.lines).toEqual([
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-01',
+        to: '2025-02',
+        monthly: 20000,
+        cents: 40000,
+      },
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-03',
+        to: '2025-03',
+        monthly: 0,
+        cents: 0,
+        oneOff: { note: 'Vastikevapaa kuukausi' },
+      },
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-04',
+        to: '2025-12',
+        monthly: 20000,
+        cents: 180000,
+      },
+    ])
+  })
+
+  test('a one-off month with the same amount as its neighbours is still a run of its own', () => {
+    const result = breakdownOf(
+      input({
+        charges: {
+          exceptions: {
+            maintenance: [
+              { id: 'e', month: '2025-03', amount: 20000, note: null },
+            ],
+          },
+          maintenance: [amount(20000, '2024-01-01')],
+          financing: [],
+        },
+      }),
+      2025,
+    )
+    const runs = result['2.2'][0].groups[0]?.lines
+    expect(runs).toHaveLength(3)
+    expect(runs[1]).toMatchObject({ from: '2025-03', oneOff: { note: null } })
   })
 
   test('A share change during the year', () => {

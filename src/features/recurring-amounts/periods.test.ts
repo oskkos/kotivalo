@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   accumulatedCapitalised,
+  amountInMonth,
   isEnded,
   currentAndUpcoming,
   monthlyAmounts,
@@ -54,6 +55,32 @@ describe('Charges are recorded as monthly periods', () => {
   test('the next month rolls over the year', () => {
     expect(nextMonth('2025-12')).toBe('2026-01')
     expect(nextMonth('2026-09')).toBe('2026-10')
+  })
+
+  const periods = [
+    { validFrom: '2025-03-01', validTo: '2025-12-31', value: 20000 },
+    { validFrom: '2026-01-01', validTo: null, value: 21400 },
+  ]
+  const exceptions = [
+    { id: 'e', month: '2026-02', amount: 0, note: 'Remontti' },
+    { id: 'f', month: '2024-01', amount: 5, note: null },
+  ]
+
+  test("A one-off amount replaces the periods' amount for its month", () => {
+    expect(amountInMonth(periods, exceptions, '2026-02')).toEqual({
+      cents: 0,
+      oneOff: { usual: 21400, note: 'Remontti' },
+    })
+  })
+
+  test('other months keep the periods amount', () => {
+    expect(amountInMonth(periods, exceptions, '2026-03')).toEqual({
+      cents: 21400,
+    })
+  })
+
+  test('a one-off month the periods give no amount for is ignored', () => {
+    expect(amountInMonth(periods, exceptions, '2024-01')).toBeUndefined()
   })
 })
 
@@ -130,6 +157,7 @@ describe('the effect of a change on its year', () => {
 describe('Accumulated capitalised financing charges', () => {
   const financing = [
     {
+      id: 'a',
       periods: [
         { validFrom: '2025-03-01', validTo: '2025-12-31', value: 8000 },
         { validFrom: '2026-01-01', validTo: null, value: 8600 },
@@ -141,6 +169,7 @@ describe('Accumulated capitalised financing charges', () => {
     expect(
       accumulatedCapitalised(
         financing,
+        {},
         [
           {
             validFrom: '2025-03-01',
@@ -159,13 +188,14 @@ describe('Accumulated capitalised financing charges', () => {
   })
 
   test("Months without a treatment don't count", () => {
-    expect(accumulatedCapitalised(financing, [], '2026-11-21')).toBe(0)
+    expect(accumulatedCapitalised(financing, {}, [], '2026-11-21')).toBe(0)
   })
 
   test('the current month counts, future months do not', () => {
     expect(
       accumulatedCapitalised(
         financing,
+        {},
         [{ validFrom: '2025-03-01', validTo: null, value: 'capitalised' }],
         '2025-04-30',
       ),
@@ -173,7 +203,7 @@ describe('Accumulated capitalised financing charges', () => {
   })
 
   test('no financing charge means nothing accumulated', () => {
-    expect(accumulatedCapitalised([], [], '2026-11-21')).toBe(0)
+    expect(accumulatedCapitalised([], {}, [], '2026-11-21')).toBe(0)
   })
 
   test('All financing charges count', () => {
@@ -185,19 +215,47 @@ describe('Accumulated capitalised financing charges', () => {
     expect(
       accumulatedCapitalised(
         [
-          { periods: [p('2025-03-01', null, 8600)] },
-          { periods: [p('2026-01-01', null, 4200)] },
+          { id: 'a', periods: [p('2025-03-01', null, 8600)] },
+          { id: 'b', periods: [p('2026-01-01', null, 4200)] },
           {
+            id: 'c',
             periods: [
               p('2025-03-01', '2025-12-31', 2400),
               p('2026-01-01', null, 0),
             ],
           },
         ],
+        {},
         [{ validFrom: '2025-03-01', validTo: null, value: 'capitalised' }],
         '2026-11-23',
       ),
     ).toBe(21 * 8600 + 11 * 4200 + 10 * 2400)
+  })
+
+  const charge = {
+    id: 'putki',
+    periods: [{ validFrom: '2025-03-01', validTo: null, value: 8000 }],
+  }
+  const capitalised = [
+    { validFrom: '2025-03-01', validTo: null, value: 'capitalised' as const },
+  ]
+
+  test('A one-off month counts with its one-off amount', () => {
+    const exceptions = {
+      putki: [{ id: 'e', month: '2025-04', amount: 0, note: null }],
+    }
+    expect(
+      accumulatedCapitalised([charge], exceptions, capitalised, '2025-05-10'),
+    ).toBe(8000 + 0 + 8000)
+  })
+
+  test("another charge's one-off month does not count", () => {
+    const exceptions = {
+      other: [{ id: 'e', month: '2025-04', amount: 0, note: null }],
+    }
+    expect(
+      accumulatedCapitalised([charge], exceptions, capitalised, '2025-05-10'),
+    ).toBe(3 * 8000)
   })
 })
 

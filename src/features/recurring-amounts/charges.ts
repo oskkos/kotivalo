@@ -4,7 +4,15 @@
 // corrects every month computed from it.
 import type { IsoDate } from '#/lib/dates'
 import type { FinancingTreatment } from '#/server/db/schema'
-import { monthOf, valueInMonth, type Month, type Period } from './periods'
+import {
+  amountInMonth,
+  monthOf,
+  valueInMonth,
+  type Month,
+  type MonthException,
+  type OneOff,
+  type Period,
+} from './periods'
 
 /** The periods a year's charges are computed from. The rent is not a charge. */
 export interface ChargePeriods {
@@ -15,6 +23,12 @@ export interface ChargePeriods {
     name: string | null
     periods: readonly Period<number>[]
   }[]
+  /**
+   * The one-off months by sequence, keyed like `MonthCharge.key`
+   * (`maintenance` or a financing charge's id); required, so a loader can't
+   * forget them.
+   */
+  exceptions: Partial<Record<string, readonly MonthException[]>>
 }
 
 /** A charge's treatment for the year's sums: `not_set` without one. */
@@ -33,8 +47,14 @@ export interface MonthCharge {
   kind: 'maintenance_charge' | 'financing_charge'
   /** A financing charge's name; null for the unnamed one and maintenance. */
   name: string | null
+  /** The month's amount: the one-off amount when `oneOff` is set. */
   cents: number
-  /** The month before's amount, when both are above 0 and differ. */
+  /** Set when a one-off month replaced the periods' amount: the usual one. */
+  oneOff?: OneOff
+  /**
+   * The month before's amount, when both are above 0 and differ. The marks
+   * `previous`, `started` and `ended` follow the periods alone.
+   */
   previous?: number
   /** A financing charge's first month, after a month with charges. */
   started?: true
@@ -118,14 +138,19 @@ export function chargeMonth(
   )
   const charges: MonthCharge[] = []
   for (const { key, kind, name, periods: own } of sequences) {
-    const cents = valueInMonth(own, month)
-    if (cents === undefined) {
+    const amount = amountInMonth(own, periods.exceptions[key] ?? [], month)
+    // What the periods give: the marks follow it, not the one-off amount.
+    const usual = valueInMonth(own, month)
+    if (amount === undefined || usual === undefined) {
       continue
     }
     const previous = valueInMonth(own, before)
-    const charge: MonthCharge = { key, kind, name, cents }
-    if (previous !== undefined && previous > 0 && cents > 0) {
-      if (previous !== cents) {
+    const charge: MonthCharge = { key, kind, name, cents: amount.cents }
+    if (amount.oneOff) {
+      charge.oneOff = amount.oneOff
+    }
+    if (previous !== undefined && previous > 0 && usual > 0) {
+      if (previous !== usual) {
         charge.previous = previous
       }
     }
@@ -134,7 +159,7 @@ export function chargeMonth(
       if (first && monthOf(first.validFrom) === month && anyBefore) {
         charge.started = true
       }
-      if (cents === 0 && previous !== undefined && previous > 0) {
+      if (usual === 0 && previous !== undefined && previous > 0) {
         charge.ended = true
       }
     }
@@ -210,7 +235,12 @@ function wholeYear(periods: ChargePeriods, year: number): number {
   let total = 0
   for (let i = 0; i < 12; i++) {
     for (const sequence of sequencesOf(periods)) {
-      total += valueInMonth(sequence.periods, monthIn(year, i)) ?? 0
+      total +=
+        amountInMonth(
+          sequence.periods,
+          periods.exceptions[sequence.key] ?? [],
+          monthIn(year, i),
+        )?.cents ?? 0
     }
   }
   return total

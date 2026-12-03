@@ -89,6 +89,34 @@ export function valueInMonth<T>(
   return periodOn(periods, firstDay(month))?.value
 }
 
+/** What a month's amount is when a one-off month replaced the periods'. */
+export interface OneOff {
+  /** The periods' amount for the month. */
+  usual: number
+  note: string | null
+}
+
+/**
+ * A month's amount: the one-off amount when the month has one, otherwise the
+ * periods' (openspec: "A one-off amount replaces the periods' amount for its
+ * month"). Undefined when the periods give the month no amount: a one-off
+ * month there is ignored, so the function stays total.
+ */
+export function amountInMonth(
+  periods: readonly Period<number>[],
+  exceptions: readonly MonthException[],
+  month: Month,
+): { cents: number; oneOff?: OneOff } | undefined {
+  const usual = valueInMonth(periods, month)
+  if (usual === undefined) {
+    return undefined
+  }
+  const exception = exceptions.find((e) => e.month === month)
+  return exception === undefined
+    ? { cents: usual }
+    : { cents: exception.amount, oneOff: { usual, note: exception.note } }
+}
+
 /** Each month's amount of a year, January first; undefined when unset. */
 export function monthlyAmounts(
   periods: readonly Period<number>[],
@@ -146,20 +174,22 @@ export function yearEffect(
  * today's whose treatment on its first day is capitalised.
  */
 export function accumulatedCapitalised(
-  charges: readonly { periods: readonly Period<number>[] }[],
+  charges: readonly { id: string; periods: readonly Period<number>[] }[],
+  /** The one-off months by financing charge id. */
+  exceptions: Partial<Record<string, readonly MonthException[]>>,
   treatments: readonly Period<'income_recognised' | 'capitalised'>[],
   today: IsoDate,
 ): number {
   let total = 0
   const last = monthOf(today)
-  for (const { periods } of charges) {
+  for (const { id, periods } of charges) {
     const first = periods.at(0)
     if (first === undefined) {
       continue
     }
     for (let month = monthOf(first.validFrom); month <= last;) {
       if (valueInMonth(treatments, month) === 'capitalised') {
-        total += valueInMonth(periods, month) ?? 0
+        total += amountInMonth(periods, exceptions[id] ?? [], month)?.cents ?? 0
       }
       month = nextMonth(month)
     }

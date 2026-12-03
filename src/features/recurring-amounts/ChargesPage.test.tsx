@@ -22,6 +22,7 @@ const view: ChargesPageView = {
   role: 'owner',
   today: '2026-11-23',
   amounts: {
+    exceptions: {},
     maintenance: [
       p('2025-03-01', '2025-12-31', 20500),
       p('2026-01-01', null, 21400),
@@ -118,7 +119,7 @@ describe('charges page', () => {
   })
 
   test('without charges an owner gets the button to set them', () => {
-    renderPage({ amounts: { maintenance: [], financing: [] } })
+    renderPage({ amounts: { exceptions: {}, maintenance: [], financing: [] } })
     expect(screen.getByText('No charges set')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Set charges' })).toHaveAttribute(
       'href',
@@ -130,7 +131,7 @@ describe('charges page', () => {
   test('without charges a member gets no button', () => {
     renderPage({
       role: 'member',
-      amounts: { maintenance: [], financing: [] },
+      amounts: { exceptions: {}, maintenance: [], financing: [] },
     })
     expect(screen.getByText('No charges set')).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Set charges' })).toBeNull()
@@ -139,6 +140,7 @@ describe('charges page', () => {
   test('A line for each financing charge', () => {
     renderPage({
       amounts: {
+        exceptions: {},
         maintenance: [p('2026-01-01', null, 21400)],
         financing: [
           {
@@ -175,6 +177,7 @@ describe('charges page', () => {
   test('an ended charge is marked and left out of the month', () => {
     renderPage({
       amounts: {
+        exceptions: {},
         maintenance: [p('2026-01-01', null, 21400)],
         financing: [
           {

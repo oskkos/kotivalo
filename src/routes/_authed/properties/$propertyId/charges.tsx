@@ -47,6 +47,7 @@ function ChargesRoute() {
         amounts: {
           maintenance: view.amounts.maintenance_charge,
           financing: view.financingCharges,
+          exceptions: view.exceptions,
         },
         treatments: view.treatments,
       }}
