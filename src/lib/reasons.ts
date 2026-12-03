@@ -29,6 +29,9 @@ export type FieldReason =
   | 'ownership_no_owner'
   | 'floor_area_invalid'
   | 'amount_invalid'
+  | 'month_exception_no_amount'
+  | 'month_exception_same_amount'
+  | 'month_exception_note_too_long'
   | 'amount_date_not_month_start'
   | 'amount_date_before_ownership'
   | 'amount_date_too_early'
@@ -128,6 +131,7 @@ export type AlertReason =
   | 'rent_payment_not_found'
   /** The amounts changed since they were read; the page reloads them. */
   | 'amount_changed'
+  | 'month_exception_not_found'
   /** A request never reached the server: offline or cancelled. */
   | 'network'
   /** A request failed in a way the app doesn't expect (a server error). */
@@ -175,6 +179,15 @@ const texts: Record<Reason, () => ReasonText> = {
   ownership_no_owner: () => ({ text: m.reason_ownership_no_owner() }),
   floor_area_invalid: () => ({ text: m.reason_floor_area_invalid() }),
   amount_invalid: () => ({ text: m.reason_amount_invalid() }),
+  month_exception_no_amount: () => ({
+    text: m.reason_month_exception_no_amount(),
+  }),
+  month_exception_same_amount: () => ({
+    text: m.reason_month_exception_same_amount(),
+  }),
+  month_exception_note_too_long: () => ({
+    text: m.reason_month_exception_note_too_long(),
+  }),
   amount_date_not_month_start: () => ({
     text: m.reason_amount_date_not_month_start(),
   }),
@@ -462,6 +475,10 @@ const texts: Record<Reason, () => ReasonText> = {
   rent_payment_not_found: () => ({
     title: m.reason_rent_payment_not_found_title(),
     text: m.reason_rent_payment_not_found(),
+  }),
+  month_exception_not_found: () => ({
+    title: m.reason_month_exception_not_found_title(),
+    text: m.reason_month_exception_not_found(),
   }),
   amount_changed: () => ({
     title: m.reason_amount_changed_title(),

@@ -70,22 +70,22 @@
 
 ## 5. Shared rules, schemas and the month field
 
-- [ ] 5.1 `recurring-amounts/exceptions.ts`: a pure `checkMonthException(periodsAmount, amount)` → `month_exception_no_amount` | `month_exception_same_amount` | ok, with Vitest tests.
-- [ ] 5.2 Zod schemas in `recurring-amounts/schemas.ts` and `tenancies/schemas.ts`:
+- [x] 5.1 `recurring-amounts/exceptions.ts`: a pure `checkMonthException(periodsAmount, amount)` → `month_exception_no_amount` | `month_exception_same_amount` | ok, with Vitest tests.
+- [x] 5.2 Zod schemas in `recurring-amounts/schemas.ts` and `tenancies/schemas.ts`:
   - month `YYYY-MM`
   - amount through `parseDecimal`
   - a note trimmed to at most 200 characters, empty becoming null (`month_exception_note_too_long`)
   - the charge key
 
   With schema tests.
-- [ ] 5.3 Add the reasons `month_exception_no_amount`, `month_exception_same_amount`, `month_exception_note_too_long` and `month_exception_not_found` to `reasons.ts`, with their messages in fi, sv and en (with the `translate` skill and the term).
-- [ ] 5.4 `components/form/MonthField.tsx`:
+- [x] 5.3 Add the reasons `month_exception_no_amount`, `month_exception_same_amount`, `month_exception_note_too_long` and `month_exception_not_found` to `reasons.ts`, with their messages in fi, sv and en (with the `translate` skill and the term).
+- [x] 5.4 `components/form/MonthField.tsx`:
   - a month `Select` (`formatMonthName`) and a year `Select`, from a first year to the current year + 1
   - bound with TanStack Form like `ChoiceField`
   - the reason under it, 44 px targets
   - its messages
   - `MonthField.test.tsx`
-- [ ] 5.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the changed files.
+- [x] 5.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the changed files.
 
 ## 6. Server functions for one-off charges
 

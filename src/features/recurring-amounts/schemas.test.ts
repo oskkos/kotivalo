@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import {
   addFinancingChargeInput,
+  monthExceptionNote,
+  removeChargeExceptionInput,
+  setChargeExceptionInput,
+  typedMonth,
   financingChargeName,
   setAmountInput,
   setTreatmentInput,
@@ -98,5 +102,66 @@ describe('financing charge names', () => {
     expect(
       setAmountInput.safeParse({ ...base, kind: 'financing_charge' }).success,
     ).toBe(false)
+  })
+})
+
+describe('A one-off charge for a month', () => {
+  const valid = {
+    propertyId: 'flat',
+    charge: 'maintenance',
+    month: '2026-03',
+    amount: '0',
+    note: 'Vastikevapaa kuukausi',
+  }
+
+  test('a one-off charge with its note is parsed', () => {
+    expect(setChargeExceptionInput.parse(valid)).toEqual({
+      propertyId: 'flat',
+      charge: 'maintenance',
+      month: '2026-03',
+      amount: 0,
+      note: 'Vastikevapaa kuukausi',
+    })
+  })
+
+  test('A note that is too long is refused', () => {
+    expect(monthExceptionNote.safeParse('a'.repeat(200)).success).toBe(true)
+    const result = monthExceptionNote.safeParse('a'.repeat(201))
+    expect(result.error?.issues[0]?.message).toBe(
+      'month_exception_note_too_long',
+    )
+  })
+
+  test('an empty or spaces-only note is none, and a note is trimmed', () => {
+    expect(monthExceptionNote.parse('')).toBeNull()
+    expect(monthExceptionNote.parse('   ')).toBeNull()
+    expect(monthExceptionNote.parse('  Remontti ')).toBe('Remontti')
+  })
+
+  test('the month is YYYY-MM', () => {
+    expect(typedMonth.safeParse('2026-12').success).toBe(true)
+    for (const text of ['2026-13', '2026-00', '2026-3', '2026-03-01', '']) {
+      expect(typedMonth.safeParse(text).success).toBe(false)
+    }
+  })
+
+  test('an invalid amount is refused with amount_invalid', () => {
+    const result = setChargeExceptionInput.safeParse({
+      ...valid,
+      amount: '-5',
+    })
+    expect(result.error?.issues[0]?.message).toBe('amount_invalid')
+  })
+
+  test('removing needs the flat and the one-off month', () => {
+    expect(
+      removeChargeExceptionInput.safeParse({ propertyId: 'flat' }).success,
+    ).toBe(false)
+    expect(
+      removeChargeExceptionInput.safeParse({
+        propertyId: 'flat',
+        exceptionId: 'e1',
+      }).success,
+    ).toBe(true)
   })
 })

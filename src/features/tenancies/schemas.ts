@@ -3,7 +3,11 @@
 // notice.ts. Errors are reason codes (src/lib/reasons.ts), never text.
 import { z } from 'zod'
 import { typedDate } from '#/features/ownership/schemas'
-import { typedAmount } from '#/features/recurring-amounts/schemas'
+import {
+  monthExceptionNote,
+  typedAmount,
+  typedMonth,
+} from '#/features/recurring-amounts/schemas'
 import { chargeFields } from '#/lib/charge-fields'
 import { parseDecimal } from '#/lib/decimal'
 import type { FieldReason } from '#/lib/reasons'
@@ -162,6 +166,17 @@ export const tenancyRefInput = z.object({ propertyId: id, tenancyId: id })
 export const setTenancyRentInput = tenancyRefInput.extend({
   amount: typedAmount,
   from: typedDate,
+})
+
+/** A tenancy's one-off rent for a month (openspec: "A one-off rent for a month"). */
+export const setRentExceptionInput = tenancyRefInput.extend({
+  month: typedMonth,
+  amount: typedAmount,
+  note: monthExceptionNote,
+})
+
+export const removeRentExceptionInput = tenancyRefInput.extend({
+  exceptionId: id,
 })
 
 /** A tenancy's new occupants from a date (openspec: "Changing the occupants"). */
