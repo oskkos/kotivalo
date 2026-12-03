@@ -137,7 +137,7 @@
   - the fees card's month total with the one-off rent
 - [x] 9.3 `RentMonthPage.tsx`:
   - the breakdown shows a one-off rent with *Poikkeava kuukausi*, the usual rent and the note
-  - *Poikkeava vuokra tälle kuulle* for owners, or the one-off row opening its form
+  - *Poikkeava vuokra tälle kuukaudelle* for owners, or the one-off row opening its form
 - [x] 9.4 Messages in fi, sv and en, with the `translate` skill.
 - [x] 9.5 Component tests for the form, the rent card and the month page's breakdown.
 - [x] 9.6 Playwright:
