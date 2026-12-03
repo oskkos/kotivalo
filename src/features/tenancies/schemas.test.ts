@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { typedDeposit, typedOccupants } from './schemas'
+import {
+  removeRentExceptionInput,
+  setRentExceptionInput,
+  typedDeposit,
+  typedOccupants,
+} from './schemas'
 
 describe('Occupants of a tenancy', () => {
   test('Zero occupants is refused', () => {
@@ -29,5 +34,50 @@ describe("A tenancy's deposit", () => {
     expect(typedDeposit.parse('1780')).toBe(178000)
     expect(typedDeposit.parse(' 1 780,50 ')).toBe(178050)
     expect(typedDeposit.parse('')).toBeNull()
+  })
+})
+
+describe('A one-off rent for a month', () => {
+  const valid = {
+    propertyId: 'flat',
+    tenancyId: 'tenancy',
+    month: '2026-12',
+    amount: '600',
+    note: '',
+  }
+
+  test('a one-off rent is parsed, an empty note becoming none', () => {
+    expect(setRentExceptionInput.parse(valid)).toMatchObject({
+      month: '2026-12',
+      amount: 60000,
+      note: null,
+    })
+  })
+
+  test('an invalid amount and a too long note are refused with their reasons', () => {
+    expect(
+      setRentExceptionInput.safeParse({ ...valid, amount: '100000' }).error
+        ?.issues[0]?.message,
+    ).toBe('amount_invalid')
+    expect(
+      setRentExceptionInput.safeParse({ ...valid, note: 'a'.repeat(201) }).error
+        ?.issues[0]?.message,
+    ).toBe('month_exception_note_too_long')
+  })
+
+  test('removing names the tenancy and the one-off rent', () => {
+    expect(
+      removeRentExceptionInput.safeParse({
+        propertyId: 'flat',
+        tenancyId: 'tenancy',
+        exceptionId: 'e',
+      }).success,
+    ).toBe(true)
+    expect(
+      removeRentExceptionInput.safeParse({
+        propertyId: 'flat',
+        tenancyId: 'tenancy',
+      }).success,
+    ).toBe(false)
   })
 })

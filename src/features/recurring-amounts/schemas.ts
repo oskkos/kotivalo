@@ -32,6 +32,43 @@ export const monthStartDate = typedDate.refine((date) => date.endsWith('-01'), {
   error: 'amount_date_not_month_start' satisfies FieldReason,
 })
 
+/** The longest note of a one-off month, in characters. */
+export const MAX_EXCEPTION_NOTE = 200
+
+/** A month as typed: `YYYY-MM`. */
+export const typedMonth = z
+  .string({ error: 'month_exception_no_amount' satisfies FieldReason })
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, {
+    error: 'month_exception_no_amount' satisfies FieldReason,
+  })
+
+/** A one-off month's note: trimmed, at most 200 characters, empty is none. */
+export const monthExceptionNote = z
+  .string({ error: 'month_exception_note_too_long' satisfies FieldReason })
+  .trim()
+  .max(MAX_EXCEPTION_NOTE, {
+    error: 'month_exception_note_too_long' satisfies FieldReason,
+  })
+  .transform((text) => (text === '' ? null : text))
+
+/** The sequence a one-off charge is for: the maintenance charge or a financing charge's id. */
+export const MAINTENANCE_KEY = 'maintenance'
+
+/** A one-off charge for a month (openspec: recurring-amounts). */
+export const setChargeExceptionInput = z.object({
+  propertyId: id,
+  /** `maintenance` or a financing charge's id. */
+  charge: id,
+  month: typedMonth,
+  amount: typedAmount,
+  note: monthExceptionNote,
+})
+
+export const removeChargeExceptionInput = z.object({
+  propertyId: id,
+  exceptionId: id,
+})
+
 export const recurringAmountKind = z.enum(RECURRING_AMOUNT_KINDS)
 
 export const propertyRefInput = z.object({ propertyId: id })
@@ -91,5 +128,6 @@ export const setTreatmentInput = z.object({
 })
 
 export type SetAmountInput = z.input<typeof setAmountInput>
+export type SetChargeExceptionInput = z.input<typeof setChargeExceptionInput>
 export type SetTreatmentInput = z.input<typeof setTreatmentInput>
 export type AddFinancingChargeInput = z.input<typeof addFinancingChargeInput>
