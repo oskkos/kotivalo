@@ -58,6 +58,7 @@ const data: ExportData = {
     },
   ],
   charges: [],
+  monthExceptions: [],
   treatments: [],
   usageCharges: [],
   documents: [

@@ -72,12 +72,13 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       deps.usageCharges.forProperties(ids),
     ])
   const tenancyIds = tenancies.map((t) => t.id)
-  const [entries, returns, documents, rents, occupants, fees] =
+  const [entries, returns, documents, rents, rentExceptions, occupants, fees] =
     await Promise.all([
       deps.transactions.forProperties(ids),
       deps.depositReturns.forProperties(ids),
       deps.documents.forProperties(ids),
       deps.tenancies.rentsFor(tenancyIds),
+      deps.tenancies.rentExceptionsFor(tenancyIds),
       deps.tenancies.occupantsFor(tenancyIds),
       deps.tenancies.feesFor(tenancyIds),
     ])
@@ -217,6 +218,42 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
         })),
       ),
     ]),
+    monthExceptions: [
+      ...tenancyIds.flatMap((tenancyId) =>
+        (rentExceptions[tenancyId] ?? []).map((e) => ({
+          propertyId:
+            tenancies.find((t) => t.id === tenancyId)?.propertyId ?? '',
+          kind: 'rent' as const,
+          tenancyId,
+          name: null,
+          month: e.month,
+          amount: e.amount,
+          note: e.note,
+        })),
+      ),
+      ...flatsAmounts.flatMap(({ id, amounts: a }) => [
+        ...(a.exceptions.maintenance ?? []).map((e) => ({
+          propertyId: id,
+          kind: 'maintenance' as const,
+          tenancyId: null,
+          name: null,
+          month: e.month,
+          amount: e.amount,
+          note: e.note,
+        })),
+        ...a.financingCharges.flatMap((charge) =>
+          (a.exceptions[charge.id] ?? []).map((e) => ({
+            propertyId: id,
+            kind: 'financing' as const,
+            tenancyId: null,
+            name: charge.name,
+            month: e.month,
+            amount: e.amount,
+            note: e.note,
+          })),
+        ),
+      ]),
+    ],
     treatments: flatsAmounts.flatMap(({ id, amounts: a }) =>
       a.treatments.map((p) => ({
         propertyId: id,

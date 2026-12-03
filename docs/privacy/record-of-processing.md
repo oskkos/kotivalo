@@ -7,7 +7,7 @@ use (`terms.*.ts`): a new kind of personal data changes all three.
 Not legal advice. Check against the Finnish Data Protection Ombudsman's
 guidance (tietosuoja.fi) before opening the app to people outside the team.
 
-Last reviewed: 2026-12-02.
+Last reviewed: 2026-12-03.
 
 ## Who
 
@@ -93,16 +93,16 @@ and the appearance. No analytics or advertising, so no consent is asked
 
 ## Part 2: Kotivalo as a processor
 
-|               |                                                                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Controllers   | Each user, for the people they record data about                                                                                                                                             |
-| Purpose       | Providing the service to the user, on the user's instructions (the terms of use and the app's functions)                                                                                     |
-| Data subjects | Tenants and occupants; other people named in documents                                                                                                                                       |
-| Data          | Tenant name, optional phone and email, tenancy dates and rents, deposits and their returns, rent payments, documents such as leases (which usually hold the tenant's personal identity code) |
-| Recipients    | Everyone with access to the flat; subprocessors (see `subprocessors.md`)                                                                                                                     |
-| Transfers     | None for the stored data: D1 and R2 are in the EU. Tenant data isn't emailed                                                                                                                 |
-| Retention     | Decided by the user: kept until they delete it, the flat or their account; backups 30 days after. The terms suggest about six years after a tenancy for tax audits                           |
-| Breach notice | To the user without undue delay (terms of use)                                                                                                                                               |
+|               |                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Controllers   | Each user, for the people they record data about                                                                                                                                                                                                                                                                                                                               |
+| Purpose       | Providing the service to the user, on the user's instructions (the terms of use and the app's functions)                                                                                                                                                                                                                                                                       |
+| Data subjects | Tenants and occupants; other people named in documents                                                                                                                                                                                                                                                                                                                         |
+| Data          | Tenant name, optional phone and email, tenancy dates and rents, one-off rents for a month with an optional free-text note (which may name the tenant or the reason for a discount; the form says not to write health or other sensitive details), deposits and their returns, rent payments, documents such as leases (which usually hold the tenant's personal identity code) |
+| Recipients    | Everyone with access to the flat; subprocessors (see `subprocessors.md`)                                                                                                                                                                                                                                                                                                       |
+| Transfers     | None for the stored data: D1 and R2 are in the EU. Tenant data isn't emailed                                                                                                                                                                                                                                                                                                   |
+| Retention     | Decided by the user: kept until they delete it, the flat or their account; backups 30 days after. The terms suggest about six years after a tenancy for tax audits                                                                                                                                                                                                             |
+| Breach notice | To the user without undue delay (terms of use)                                                                                                                                                                                                                                                                                                                                 |
 
 ## Security measures (art. 32)
 

@@ -143,6 +143,25 @@ export interface ExportCharge {
   amount: number
 }
 
+/**
+ * One one-off month (openspec: data-export, "What the data export
+ * contains"): of a tenancy's rent, or of the maintenance charge or a
+ * financing charge.
+ */
+export interface ExportMonthException {
+  propertyId: string
+  kind: 'rent' | 'maintenance' | 'financing'
+  /** The tenancy, for a rent. */
+  tenancyId: string | null
+  /** A financing charge's name (null if unnamed). */
+  name: string | null
+  /** `YYYY-MM`. */
+  month: string
+  /** Cents: the month's amount. */
+  amount: number
+  note: string | null
+}
+
 export interface ExportTreatment {
   propertyId: string
   validFrom: IsoDate
@@ -185,6 +204,7 @@ export interface ExportData {
   depositReturns: ExportDepositReturn[]
   entries: ExportEntry[]
   charges: ExportCharge[]
+  monthExceptions: ExportMonthException[]
   treatments: ExportTreatment[]
   usageCharges: ExportUsageCharge[]
   documents: ExportDocument[]

@@ -727,6 +727,58 @@ describe('The breakdown of a form 7H row', () => {
     expect(panel).not.toHaveTextContent('share')
   })
 
+  test("A one-off month in the charges' runs", async () => {
+    const run = (
+      from: string,
+      to: string,
+      monthly: number,
+      cents: number,
+      oneOff?: { note: string | null },
+    ): BreakdownLine => ({
+      kind: 'run',
+      name: null,
+      from,
+      to,
+      monthly,
+      cents,
+      ...(oneOff && { oneOff }),
+    })
+    const charges: RowBreakdown = [
+      {
+        part: 'maintenance_charge',
+        shared: false,
+        cents: 220000,
+        groups: [
+          {
+            share: 10000,
+            cents: 220000,
+            lines: [
+              run('2025-01', '2025-02', 20000, 40000),
+              run('2025-03', '2025-03', 0, 0, {
+                note: 'Vastikevapaa kuukausi',
+              }),
+              run('2025-04', '2025-12', 20000, 180000),
+            ],
+          },
+        ],
+      },
+    ]
+    render(<FlatTaxPage view={view(withBreakdown({ '2.2': charges }))} />)
+    await userEvent.click(
+      within(rowOf('2.2')).getByRole('button', { name: /Maintenance charges/ }),
+    )
+    const panel = screen.getByRole('region', { name: 'Breakdown of row 2.2' })
+    const lines = within(panel).getAllByRole('listitem')
+    const march = lines.find((line) => line.textContent.includes('March'))
+    expect(march).toHaveTextContent('€0.00/month')
+    expect(march).toHaveTextContent('One-off month')
+    expect(march).toHaveTextContent('Vastikevapaa kuukausi')
+    // The runs next to it are plain.
+    expect(
+      lines.filter((line) => line.textContent.includes('One-off month')),
+    ).toHaveLength(1)
+  })
+
   describe('damage kept from a deposit', () => {
     const damageLine = {
       kind: 'deposit_damage',

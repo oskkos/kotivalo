@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { signIn, uniqueEmail } from './support/sign-in'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
+import { openAmounts, setAmount, setOneOffCharge } from './support/amounts'
 import { addFlat, kuusikuja } from './support/flats'
 import { addDocument, pdfFile } from './support/documents'
+import { addTenant, aino, setOneOffRent } from './support/tenancies'
 import { logEntry, pdfReceipt } from './support/transactions'
 import {
   downloadExport,
@@ -39,6 +41,7 @@ const SHEETS = [
   'vakuuksien-palautukset.csv',
   'kirjaukset.csv',
   'vastikkeet.csv',
+  'poikkeavat-kuukaudet.csv',
   'rahoitusvastikkeen-kasittely.csv',
   'kayttomaksut.csv',
   'dokumentit.csv',
@@ -108,6 +111,42 @@ test.describe('What the data export contains', () => {
     for (const text of textFiles(zip)) {
       expect(text).not.toMatch(/jussi[\w.-]*@/i)
     }
+  })
+
+  test('One-off months are included', async ({ page }) => {
+    const lastYear = new Date().getFullYear() - 1
+    const flat = await ownerWithFlat(page)
+    await openAmounts(page, flat)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '214',
+      `01/01/${String(lastYear)}`,
+    )
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: lastYear,
+      amount: '0',
+    })
+    await addTenant(page, flat, aino)
+    await setOneOffRent(page, {
+      month: 'December',
+      year: lastYear,
+      amount: '600',
+      note: 'Remontti',
+    })
+    await useFinnish(page)
+
+    const zip = await downloadExport(page)
+
+    const rows = zip.text('poikkeavat-kuukaudet.csv')
+    expect(rows).toContain(
+      `Kuusikuja 3 B 12;Vuokra: Aino Koski;${String(lastYear)}-12;600,00;Remontti`,
+    )
+    expect(rows).toContain(
+      `Kuusikuja 3 B 12;Hoitovastike;${String(lastYear)}-03;0,00;`,
+    )
   })
 
   test('All years of entries', async ({ page }) => {

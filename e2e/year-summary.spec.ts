@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { openAmounts, setAmount } from './support/amounts'
+import { openAmounts, setAmount, setOneOffCharge } from './support/amounts'
 import { checkAccessibility } from './support/axe'
 import {
   addFlat,
@@ -594,6 +594,34 @@ test.describe('The breakdown of a form 7H row', () => {
     await expect(page).toHaveURL(
       new RegExp(`/properties/${id}/rent/${tenancy}/2025-02`),
     )
+  })
+
+  test("A one-off month in the charges' runs", async ({ page }) => {
+    const id = await ownedIn2025(page)
+    await openAmounts(page, id)
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: 2025,
+      amount: '0',
+      note: 'Vastikevapaa kuukausi',
+    })
+
+    await openFlatYear(page, id, 2025)
+    await page
+      .locator('[data-row="2.2"]')
+      .getByRole('button', { name: /Maintenance charges/ })
+      .click()
+    const panel = page.getByRole('region', { name: 'Breakdown of row 2.2' })
+    // 11 months of 200 €, and March at 0 €.
+    await expect(panel).toContainText('€2,200.00')
+    const march = panel.getByRole('listitem').filter({ hasText: 'March' })
+    await expect(march).toContainText('€0.00/month')
+    await expect(march).toContainText('One-off month')
+    await expect(march).toContainText('Vastikevapaa kuukausi')
+    await expect(
+      panel.getByRole('listitem').filter({ hasText: 'One-off month' }),
+    ).toHaveCount(1)
   })
 
   test('An entry in row 2.5', async ({ page }, testInfo) => {
