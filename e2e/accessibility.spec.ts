@@ -130,6 +130,10 @@ test.describe('Automated accessibility check of the pages', () => {
       await scan('end tenancy form', `${base}/${tenancy}/end`)
       await scan('new fee form', `${base}/${tenancy}/fees/new`)
       await scan('rent change form', `${base}/${tenancy}/rent`)
+      await scan(
+        'one-off rent form',
+        `${base}/${tenancy}/one-off?month=2026-03`,
+      )
       await scan('deposit return form', `${base}/${ended}/deposit`)
       await page.goto(`/properties/${id}/rent/${tenancy}/2026-01`)
       await waitForHydration(page)

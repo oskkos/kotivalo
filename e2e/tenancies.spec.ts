@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { addFlat, card } from './support/flats'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
@@ -10,11 +10,18 @@ import {
   changeRent,
   openFee,
   setOccupants,
+  setOneOffRent,
 } from './support/tenancies'
 
 // The browser's language is English, so the app is in English.
 
 const nextYear = String(new Date().getFullYear() + 1)
+const thisYear = new Date().getFullYear()
+const lastYear = thisYear - 1
+const monthName = (index: number) =>
+  new Intl.DateTimeFormat('en-FI', { month: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2026, index, 1)),
+  )
 
 test.describe('Adding a tenant', () => {
   test('Adding an open-ended tenancy', async ({ page }) => {
@@ -217,6 +224,9 @@ test.describe('The tenancy page', () => {
     await expect(
       jussi.getByRole('link', { name: 'Add an earlier tenancy' }),
     ).toHaveCount(0)
+    await expect(
+      jussi.getByRole('link', { name: 'One-off month' }),
+    ).toHaveCount(0)
   })
 
   test("a member's list of other tenancies opens no form", async ({
@@ -236,6 +246,142 @@ test.describe('The tenancy page', () => {
     const others = jussi.getByRole('region', { name: 'Other tenancies' })
     await expect(others).toContainText('Mikko Lehtinen')
     await expect(others.getByRole('link')).toHaveCount(0)
+  })
+})
+
+test.describe('The tenancy page with one-off months', () => {
+  const rentCard = (page: Page) =>
+    page.getByRole('region', { name: 'Rent', exact: true })
+
+  test('The rent card with a one-off month', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    const now = new Date()
+    await setOneOffRent(page, {
+      month: monthName(now.getMonth()),
+      year: thisYear,
+      amount: '600',
+      note: 'Remontti',
+    })
+
+    const card = rentCard(page)
+    await expect(card).toContainText('€890.00 a month')
+    await expect(card).toContainText("This month's rent €600.00")
+    await expect(card).toContainText('Remontti')
+    const row = card
+      .getByRole('list', { name: 'One-off months' })
+      .getByRole('listitem')
+    await expect(row).toContainText(
+      `${monthName(now.getMonth())} ${String(thisYear)}`,
+    )
+    await expect(row).toContainText('usually €890.00')
+    await row.getByRole('link').click()
+    await waitForHydration(page)
+    await expect(
+      page.getByRole('textbox', { name: 'Rent for this month' }),
+    ).toHaveValue('600.00')
+  })
+
+  test('Adding a one-off month from the rent card', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page
+      .getByRole('region', { name: 'Rent', exact: true })
+      .getByRole('link', { name: 'One-off month' })
+      .click()
+    await waitForHydration(page)
+    await page.getByRole('combobox', { name: 'Month' }).selectOption('January')
+    await page.getByRole('combobox', { name: 'Year' }).selectOption(nextYear)
+    await expect(page.getByText('usually €890.00')).toBeVisible()
+    await page.getByRole('textbox', { name: 'Rent for this month' }).fill('600')
+    await expect(page.getByRole('status')).toContainText('-€290.00')
+    await page.getByRole('button', { name: 'Save one-off month' }).click()
+    await expect(page).toHaveURL(/\/tenancy$/)
+
+    await expect(
+      page
+        .getByRole('region', { name: 'Rent', exact: true })
+        .getByRole('list', { name: 'One-off months' }),
+    ).toContainText(`January ${nextYear}`)
+  })
+})
+
+test.describe('A one-off rent for a month', () => {
+  test('A discount for one month', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await setOneOffRent(page, {
+      month: 'December',
+      year: lastYear,
+      amount: '600',
+      note: 'Remontti',
+    })
+
+    const card = page.getByRole('region', { name: 'Rent', exact: true })
+    // The rent period is untouched: one rent, from the tenancy's start.
+    await expect(card).toContainText('From 01/03/2025')
+    await expect(
+      card.getByRole('list', { name: 'Rent changes' }).getByRole('listitem'),
+    ).toHaveCount(1)
+    await expect(
+      card.getByRole('list', { name: 'One-off months' }),
+    ).toContainText(`December ${String(lastYear)}€600.00`)
+  })
+
+  test("The rent periods' own amount is refused", async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page
+      .getByRole('region', { name: 'Rent', exact: true })
+      .getByRole('link', { name: 'One-off month' })
+      .click()
+    await waitForHydration(page)
+    await page.getByRole('combobox', { name: 'Month' }).selectOption('December')
+    await page
+      .getByRole('combobox', { name: 'Year' })
+      .selectOption(String(lastYear))
+    await page.getByRole('textbox', { name: 'Rent for this month' }).fill('890')
+    await page.getByRole('button', { name: 'Save one-off month' }).click()
+    await expect(
+      page.getByText(
+        "The amount is the same as the month's usual amount. Enter a different amount.",
+      ),
+    ).toBeVisible()
+  })
+})
+
+test.describe('Removing a one-off rent', () => {
+  test('Removing a discount', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await setOneOffRent(page, {
+      month: 'December',
+      year: lastYear,
+      amount: '600',
+    })
+    await page
+      .getByRole('region', { name: 'Rent', exact: true })
+      .getByRole('list', { name: 'One-off months' })
+      .getByRole('link')
+      .click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    await expect(
+      page.getByText(
+        `December ${String(lastYear)}: the amount goes back to €890.00.`,
+      ),
+    ).toBeVisible()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Remove' })
+      .click()
+    await expect(page).toHaveURL(/\/tenancy$/)
+
+    await expect(
+      page
+        .getByRole('region', { name: 'Rent', exact: true })
+        .getByRole('list', { name: 'One-off months' }),
+    ).toHaveCount(0)
   })
 })
 

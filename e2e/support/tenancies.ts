@@ -187,3 +187,31 @@ export async function openFee(page: Page, name: string) {
   await page.getByRole('link', { name: `Change the fee: ${name}` }).click()
   await waitForHydration(page)
 }
+
+/**
+ * Sets a one-off rent for a month from the Tenancy page's rent card, through
+ * the form, and lands back on the page. `month` is the English month name.
+ */
+export async function setOneOffRent(
+  page: Page,
+  one: { month: string; year: number; amount: string; note?: string },
+) {
+  await waitForHydration(page)
+  await page
+    .getByRole('region', { name: 'Rent', exact: true })
+    .getByRole('link', { name: 'One-off month' })
+    .click()
+  await waitForHydration(page)
+  await page.getByRole('combobox', { name: 'Month' }).selectOption(one.month)
+  await page
+    .getByRole('combobox', { name: 'Year' })
+    .selectOption(String(one.year))
+  await page
+    .getByRole('textbox', { name: 'Rent for this month' })
+    .fill(one.amount)
+  if (one.note !== undefined) {
+    await page.getByRole('textbox', { name: 'Note (optional)' }).fill(one.note)
+  }
+  await page.getByRole('button', { name: 'Save one-off month' }).click()
+  await expect(page).toHaveURL(/\/tenancy$/)
+}

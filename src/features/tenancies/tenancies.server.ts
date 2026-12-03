@@ -33,13 +33,12 @@ import {
   validateTenancyPeriodDate,
 } from './rent'
 import { checkMonthException } from '#/features/recurring-amounts/exceptions'
-import { monthOf } from '#/features/recurring-amounts/periods'
 import { MAX_AMOUNT } from '#/features/recurring-amounts/schemas'
 import { MAX_CHARGE_DESCRIPTION } from '#/lib/charge-fields'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
 import { offeredFees } from './fees'
 import { MAX_OCCUPANTS } from './schemas'
-import { tenancyMonth } from './month'
+import { usualRent } from './month'
 import { currentTenancy, flatStatus } from './status'
 import type {
   Ending,
@@ -736,13 +735,7 @@ export async function setTenancyRentException(
     return tenancyNotFound
   }
   const periods = await deps.tenancies.periodsOf(tenancyId)
-  // The rent periods' amount, in a month the tenancy runs in on some day.
-  const runs =
-    set.month >= monthOf(tenancy.validFrom) &&
-    (tenancy.validTo === null || set.month <= monthOf(tenancy.validTo))
-  const usual = runs
-    ? tenancyMonth(tenancy, { ...periods, rentExceptions: [] }, set.month).rent
-    : undefined
+  const usual = usualRent(tenancy, periods.rent, set.month)
   const problem = checkMonthException(usual, set.amount)
   if (problem) {
     return fail(problem)

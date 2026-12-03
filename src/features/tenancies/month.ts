@@ -111,3 +111,26 @@ export function tenancyMonth(
         : fees.reduce((sum, fee) => sum + fee.amount, rent),
   }
 }
+
+/**
+ * The rent periods' amount in a month the tenancy runs in on at least one
+ * day, ignoring one-off rents; undefined outside the tenancy or without a
+ * rent. The amount a one-off rent replaces.
+ */
+export function usualRent(
+  tenancy: { validFrom: IsoDate; validTo: IsoDate | null },
+  rent: readonly Period<number>[],
+  month: Month,
+): number | undefined {
+  const runs =
+    month >= monthOf(tenancy.validFrom) &&
+    (tenancy.validTo === null || month <= monthOf(tenancy.validTo))
+  if (!runs) {
+    return undefined
+  }
+  return tenancyMonth(
+    tenancy,
+    { rent, rentExceptions: [], occupants: [], fees: [] },
+    month,
+  ).rent
+}
