@@ -75,6 +75,7 @@ const details = (over: Partial<FlatDetails> = {}): FlatDetails => ({
   amounts: { maintenance_charge: [] },
   financingCharges: [],
   treatments: [],
+  exceptions: {},
   capitalised: 0,
   documents: { latest: [], count: 0 },
   // Every month to September paid; October and November not.

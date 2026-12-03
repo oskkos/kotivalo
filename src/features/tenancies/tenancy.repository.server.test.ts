@@ -8,6 +8,8 @@ import {
   type TenancyFields,
 } from './tenancy.repository.server'
 
+const anId = expect.any(String) as string
+
 const db = createDb(env.DB)
 const repo = tenancyRepository(db)
 const now = new Date(Date.UTC(2026, 10, 22, 12, 0, 0))
@@ -529,5 +531,135 @@ describe("a tenancy's rent writes", () => {
       }),
     ).toBe(false)
     expect((await repo.rentsFor([id]))[id]).toHaveLength(1)
+  })
+})
+
+describe('A one-off rent for a month', () => {
+  let id = ''
+  const write = () => ({ actorId: 'annika', propertyId: flat, tenancyId: id })
+  const set = (month: string, amount: number, note: string | null = null) =>
+    repo.setRentException({ ...write(), month, amount, note })
+  const exceptions = async () => (await repo.rentExceptionsFor([id]))[id] ?? []
+
+  beforeEach(async () => {
+    id = (await repo.create('annika', flat, aino, now)) ?? ''
+    await repo.setRent({
+      ...write(),
+      amount: 89000,
+      from: '2025-03-01',
+      latestStart: null,
+    })
+  })
+
+  test('reads by a list of tenancies, oldest first, leaving others empty', async () => {
+    const second = (await repo.create('annika', other, aino, now)) ?? ''
+    expect(await set('2026-05', 40000, 'Remontti')).toBe(true)
+    expect(await set('2025-04', 0)).toBe(true)
+    expect(await repo.rentExceptionsFor([id, second])).toEqual({
+      [id]: [
+        { id: anId, month: '2025-04', amount: 0, note: null },
+        {
+          id: anId,
+          month: '2026-05',
+          amount: 40000,
+          note: 'Remontti',
+        },
+      ],
+    })
+    expect(await repo.rentExceptionsFor([])).toEqual({})
+    expect((await repo.periodsOf(id)).rentExceptions).toHaveLength(2)
+  })
+
+  test('setting again replaces the amount and the note', async () => {
+    await set('2026-05', 40000, 'Remontti')
+    expect(await set('2026-05', 50000)).toBe(true)
+    expect(await exceptions()).toEqual([
+      { id: anId, month: '2026-05', amount: 50000, note: null },
+    ])
+  })
+
+  test('a member, a month without a rent and another flat write nothing', async () => {
+    expect(
+      await repo.setRentException({
+        ...write(),
+        actorId: 'matti',
+        month: '2026-05',
+        amount: 40000,
+        note: null,
+      }),
+    ).toBe(false)
+    // Before the tenancy's first rent period.
+    expect(await set('2025-01', 40000)).toBe(false)
+    expect(
+      await repo.setRentException({
+        ...write(),
+        propertyId: other,
+        month: '2026-05',
+        amount: 40000,
+        note: null,
+      }),
+    ).toBe(false)
+    expect(await exceptions()).toEqual([])
+  })
+
+  test('a refused replacement keeps the existing one-off rent', async () => {
+    await set('2026-05', 40000)
+    expect(
+      await repo.setRentException({
+        ...write(),
+        actorId: 'matti',
+        month: '2026-05',
+        amount: 1,
+        note: null,
+      }),
+    ).toBe(false)
+    expect((await exceptions())[0]?.amount).toBe(40000)
+  })
+
+  test('removing deletes by id, for an owner and the flat only', async () => {
+    await set('2026-05', 40000)
+    const [row] = await exceptions()
+    const remove = { ...write(), id: row.id }
+    expect(
+      await repo.removeRentException({ ...remove, actorId: 'matti' }),
+    ).toBe(false)
+    expect(
+      await repo.removeRentException({ ...remove, propertyId: other }),
+    ).toBe(false)
+    expect(await repo.removeRentException(remove)).toBe(true)
+    expect(await repo.removeRentException(remove)).toBe(false)
+    expect(await exceptions()).toEqual([])
+  })
+
+  test('removing a tenancy that has not started removes its one-off rents', async () => {
+    const future =
+      (await repo.create(
+        'annika',
+        other,
+        fixed('2027-01-01', '2027-12-31'),
+        now,
+      )) ?? ''
+    await repo.setRent({
+      actorId: 'annika',
+      propertyId: other,
+      tenancyId: future,
+      amount: 70000,
+      from: '2027-01-01',
+      latestStart: null,
+    })
+    expect(
+      await repo.setRentException({
+        actorId: 'annika',
+        propertyId: other,
+        tenancyId: future,
+        month: '2027-03',
+        amount: 0,
+        note: null,
+      }),
+    ).toBe(true)
+    expect(
+      await repo.removeNotStarted('annika', other, future, '2026-11-22'),
+    ).toBe(true)
+    expect(await repo.rentExceptionsFor([future])).toEqual({})
   })
 })

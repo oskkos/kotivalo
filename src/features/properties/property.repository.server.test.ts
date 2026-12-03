@@ -209,11 +209,14 @@ describe('propertyRepository', () => {
       financing_charges: 'property_id',
       recurring_amounts: 'property_id',
       financing_treatments: 'property_id',
+      recurring_amount_exceptions: 'property_id',
       usage_charges: 'property_id',
       usage_charge_amounts:
         'usage_charge_id IN (SELECT id FROM usage_charges WHERE property_id',
       tenancies: 'property_id',
       tenancy_rents:
+        'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
+      tenancy_rent_exceptions:
         'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
       tenancy_occupants:
         'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
@@ -274,6 +277,13 @@ describe('propertyRepository', () => {
         id,
       )
       await exec(
+        `INSERT INTO recurring_amount_exceptions (id, property_id, kind, financing_charge_id, month, amount)
+         VALUES (?, ?, 'financing_charge', ?, '2025-04-01', 0)`,
+        `rae-${id}`,
+        id,
+        `fc-${id}`,
+      )
+      await exec(
         `INSERT INTO usage_charges (id, property_id, kind, basis) VALUES (?, ?, 'water', 'fixed')`,
         `uc-${id}`,
         id,
@@ -294,6 +304,11 @@ describe('propertyRepository', () => {
       await exec(
         `INSERT INTO tenancy_rents (id, tenancy_id, amount, valid_from) VALUES (?, ?, 89000, '2025-03-01')`,
         `tr-${id}`,
+        `t-${id}`,
+      )
+      await exec(
+        `INSERT INTO tenancy_rent_exceptions (id, tenancy_id, month, amount) VALUES (?, ?, '2025-04-01', 45000)`,
+        `tre-${id}`,
         `t-${id}`,
       )
       await exec(

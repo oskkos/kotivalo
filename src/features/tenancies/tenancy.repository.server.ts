@@ -31,6 +31,7 @@ import {
   rentPayments,
   tenancies,
   tenancyOccupants,
+  tenancyRentExceptions,
   tenancyRents,
   tenantFeeAmounts,
   tenantFees,
@@ -39,7 +40,12 @@ import {
   type ContractType,
   type NoticeGiver,
 } from '#/server/db/schema'
-import type { Period } from '#/features/recurring-amounts/periods'
+import {
+  monthOf,
+  type ExceptionsByTenancy,
+  type MonthException,
+  type Period,
+} from '#/features/recurring-amounts/periods'
 import type { TenancyPeriods } from './month'
 import {
   applyPeriodChange,
@@ -54,6 +60,16 @@ import {
   tenantFeeSequence,
   type PeriodChange,
 } from '#/server/db/periods'
+
+/** A one-off rent to set for a month `YYYY-MM` of a tenancy. */
+export interface RentExceptionWrite {
+  actorId: string
+  propertyId: string
+  tenancyId: string
+  month: string
+  amount: number
+  note: string | null
+}
 
 /** What an owner enters for a tenancy. */
 export interface TenancyFields {
@@ -517,18 +533,152 @@ export function tenancyRepository(db: Db) {
         .orderBy(desc(tenancies.validFrom))
     },
 
-    /** A tenancy's rent, occupants and fees, each oldest first. */
-    async periodsOf(tenancyId: string): Promise<TenancyPeriods> {
-      const [rents, occupants, fees] = await Promise.all([
+    /**
+     * A tenancy's rent, occupants and fees, each oldest first, with its
+     * one-off rent months.
+     */
+    async periodsOf(
+      tenancyId: string,
+    ): Promise<
+      TenancyPeriods & { rentExceptions: ExceptionsByTenancy[string] }
+    > {
+      const [rents, occupants, fees, exceptions] = await Promise.all([
         this.rentsFor([tenancyId]),
         this.occupantsFor([tenancyId]),
         this.feesFor([tenancyId]),
+        this.rentExceptionsFor([tenancyId]),
       ])
       return {
         rent: rents[tenancyId] ?? [],
         occupants: occupants[tenancyId] ?? [],
         fees: fees[tenancyId] ?? [],
+        rentExceptions: exceptions[tenancyId] ?? [],
       }
+    },
+
+    /**
+     * The tenancies' one-off rent months by tenancy id, oldest first
+     * (openspec: tenancies, "A one-off rent for a month"). A tenancy without
+     * any has no entry.
+     */
+    async rentExceptionsFor(
+      tenancyIds: string[],
+    ): Promise<ExceptionsByTenancy> {
+      if (tenancyIds.length === 0) {
+        return {}
+      }
+      const rows = await inChunks(tenancyIds, (chunk) =>
+        db
+          .select()
+          .from(tenancyRentExceptions)
+          .where(inArray(tenancyRentExceptions.tenancyId, chunk))
+          .orderBy(asc(tenancyRentExceptions.month)),
+      )
+      const byTenancy: Record<string, MonthException[]> = {}
+      for (const row of rows) {
+        ;(byTenancy[row.tenancyId] ??= []).push({
+          id: row.id,
+          month: monthOf(row.month),
+          amount: row.amount,
+          note: row.note,
+        })
+      }
+      return byTenancy
+    },
+
+    /**
+     * Sets a tenancy's one-off rent for a month, replacing the one it has
+     * (openspec: tenancies, "A one-off rent for a month"). The delete and the
+     * insert carry the same guards, so both apply or neither: the actor owns
+     * the flat, the tenancy is the flat's, it has days in the month and a
+     * rent period overlaps the month. Returns whether it applied.
+     */
+    async setRentException(write: RentExceptionWrite): Promise<boolean> {
+      const { actorId, propertyId, tenancyId } = write
+      const first = `${write.month}-01`
+      const last = `${write.month}-31`
+      const guard = and(
+        ownTenancy(actorId, propertyId, tenancyId),
+        lte(tenancies.validFrom, last),
+        or(isNull(tenancies.validTo), gte(tenancies.validTo, first)),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(tenancyRents)
+            .where(
+              and(
+                rentsOf(tenancyId),
+                lte(tenancyRents.validFrom, last),
+                or(
+                  isNull(tenancyRents.validTo),
+                  gte(tenancyRents.validTo, first),
+                ),
+              ),
+            ),
+        ),
+      )
+      const results = await atomically(db, [
+        db.delete(tenancyRentExceptions).where(
+          and(
+            eq(tenancyRentExceptions.tenancyId, tenancyId),
+            eq(tenancyRentExceptions.month, first),
+            exists(
+              db
+                .select({ one: sql`1` })
+                .from(tenancies)
+                .where(and(eq(tenancies.id, tenancyId), guard)),
+            ),
+          ),
+        ),
+        db
+          .insert(tenancyRentExceptions)
+          .select(
+            db
+              .select({
+                id: sql<string>`${crypto.randomUUID()}`.as('id'),
+                tenancyId: tenancies.id,
+                month: sql<string>`${first}`.as('month'),
+                amount: sql<number>`${write.amount}`.as('amount'),
+                note: sql<string | null>`${write.note}`.as('note'),
+              })
+              .from(tenancies)
+              .where(guard),
+          )
+          .returning({ id: tenancyRentExceptions.id }),
+      ])
+      return (results[1] as unknown[]).length > 0
+    },
+
+    /**
+     * Removes a tenancy's one-off rent by id, scoped to the flat's tenancy.
+     * Returns whether it applied: false for an id that isn't the tenancy's
+     * or for a non-owner.
+     */
+    async removeRentException(remove: {
+      actorId: string
+      propertyId: string
+      tenancyId: string
+      id: string
+    }): Promise<boolean> {
+      const { actorId, propertyId, tenancyId } = remove
+      const [removed] = await atomically(db, [
+        db
+          .delete(tenancyRentExceptions)
+          .where(
+            and(
+              eq(tenancyRentExceptions.id, remove.id),
+              eq(tenancyRentExceptions.tenancyId, tenancyId),
+              exists(
+                db
+                  .select({ one: sql`1` })
+                  .from(tenancies)
+                  .where(ownTenancy(actorId, propertyId, tenancyId)),
+              ),
+            ),
+          )
+          .returning({ id: tenancyRentExceptions.id }),
+      ])
+      return removed.length > 0
     },
 
     /**

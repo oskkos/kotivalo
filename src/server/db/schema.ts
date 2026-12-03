@@ -3,6 +3,7 @@
 // (OpenSpec changes) that need them; build columns with the helpers in
 // ./columns.ts.
 import { CHARGE_BASES, CHARGE_KINDS } from '#/lib/charges'
+import { sql } from 'drizzle-orm'
 import {
   index,
   integer,
@@ -10,6 +11,7 @@ import {
   sqliteTable,
   text,
   unique,
+  uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import {
   basisPoints,
@@ -301,6 +303,43 @@ export const recurringAmounts = sqliteTable(
   ],
 )
 
+/**
+ * A one-off amount for one month of a flat's maintenance charge or of one
+ * financing charge (openspec: recurring-amounts, "A one-off charge for a
+ * month"). It replaces the periods' amount for that month and leaves the
+ * periods untouched. `month` is the month's first day. `financing_charge_id`
+ * is set exactly when the kind is `financing_charge`, as in recurring_amounts;
+ * SQLite treats NULLs as distinct, so each sequence has its own partial
+ * unique index.
+ */
+export const recurringAmountExceptions = sqliteTable(
+  'recurring_amount_exceptions',
+  {
+    id: id(),
+    propertyId: text('property_id')
+      .notNull()
+      .references(() => properties.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: RECURRING_AMOUNT_KINDS }).notNull(),
+    financingChargeId: text('financing_charge_id').references(
+      () => financingCharges.id,
+      { onDelete: 'cascade' },
+    ),
+    /** The month's first day. */
+    month: isoDate('month').notNull(),
+    /** The month's amount, in cents. */
+    amount: cents('amount').notNull(),
+    note: text('note'),
+  },
+  (t) => [
+    uniqueIndex('recurring_amount_exceptions_maintenance_idx')
+      .on(t.propertyId, t.month)
+      .where(sql`${t.kind} = 'maintenance_charge'`),
+    uniqueIndex('recurring_amount_exceptions_financing_idx')
+      .on(t.financingChargeId, t.month)
+      .where(sql`${t.financingChargeId} is not null`),
+  ],
+)
+
 /** How the housing company books a flat's financing charge. */
 export const FINANCING_TREATMENTS = [
   'income_recognised',
@@ -507,6 +546,29 @@ export const tenancyRents = sqliteTable(
     ...validity(),
   },
   (t) => [index('tenancy_rents_tenancy_idx').on(t.tenancyId, t.validFrom)],
+)
+
+/**
+ * A one-off rent for one month of a tenancy (openspec: tenancies, "A one-off
+ * rent for a month"): it replaces the rent periods' amount for that month
+ * and leaves the periods untouched. `month` is the month's first day.
+ */
+export const tenancyRentExceptions = sqliteTable(
+  'tenancy_rent_exceptions',
+  {
+    id: id(),
+    tenancyId: text('tenancy_id')
+      .notNull()
+      .references(() => tenancies.id, { onDelete: 'cascade' }),
+    /** The month's first day. */
+    month: isoDate('month').notNull(),
+    /** The month's rent, in cents. */
+    amount: cents('amount').notNull(),
+    note: text('note'),
+  },
+  (t) => [
+    uniqueIndex('tenancy_rent_exceptions_month_idx').on(t.tenancyId, t.month),
+  ],
 )
 
 /**
