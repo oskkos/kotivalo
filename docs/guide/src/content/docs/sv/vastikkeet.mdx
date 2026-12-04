@@ -1,0 +1,162 @@
+---
+title: Vederlag
+description: Skötselvederlag, finansieringsvederlag, hur de behandlas och vederlagen månad för månad.
+sidebar:
+  order: 7
+requirements:
+  - spec: recurring-amounts
+    name: 'The financing charge treatment'
+    hash: '1845731ea0d7'
+  - spec: recurring-amounts
+    name: 'Accumulated capitalised financing charges'
+    hash: '7b7cdeb81f73'
+  - spec: recurring-amounts
+    name: 'Undoing the latest treatment change'
+    hash: '69cdcc4986e0'
+  - spec: recurring-amounts
+    name: 'Charges of a month'
+    hash: '6856248c6f35'
+  - spec: recurring-amounts
+    name: 'The charges page'
+    hash: 'a7fa0ffdc383'
+  - spec: recurring-amounts
+    name: 'Adding a financing charge'
+    hash: '96b22b4e604e'
+  - spec: recurring-amounts
+    name: 'Renaming a financing charge'
+    hash: 'ac74bd5e4cb7'
+  - spec: recurring-amounts
+    name: 'Ending a financing charge'
+    hash: '425d2c729429'
+  - spec: recurring-amounts
+    name: 'Charges are recorded as monthly periods'
+    hash: '7052f01c7e32'
+  - spec: recurring-amounts
+    name: 'The charge amounts page'
+    hash: '95192bf4a60d'
+  - spec: recurring-amounts
+    name: 'Setting a charge'
+    hash: 'ea40aa32553a'
+  - spec: recurring-amounts
+    name: 'A one-off charge for a month'
+    hash: 'b16a2f737944'
+  - spec: recurring-amounts
+    name: 'Removing a one-off charge'
+    hash: 'de3a8444b96f'
+  - spec: recurring-amounts
+    name: 'Undoing the latest charge change'
+    hash: '4107785dc7a2'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Husbolaget tar varje månad ut ett skötselvederlag för bostaden och ofta ett eller flera finansieringsvederlag. Du registrerar inte varje vederlagsbetalning för sig i Kotivalo: du anger månadsbeloppet och dagen det gäller från, och Kotivalo räknar själv ut varje månads vederlag. Hyran är inget vederlag: den hör till hyresförhållandet (se [Hyresgäst](/sv/vuokralainen/)).
+
+## Sidan med vederlagen
+
+Öppna kortet <Ui key="amounts_title" /> på sidan med bostadens uppgifter eller välj det i menyn. Sidan visar skötselvederlagets nuvarande belopp och startdag (eller att det inte är angivet), finansieringsvederlagen med namn och belopp, kommande ändringar och hur finansieringsvederlagen behandlas.
+
+<Shot
+  id="amounts-page"
+  alt="Sidan med vederlagen, med skötselvederlag, finansieringsvederlag och behandlingen"
+/>
+
+Om finansieringsvederlag har fonderats visar sidan hur mycket som hittills har lagts till bostadens anskaffningsutgift. I summan räknas varje månad där behandlingen var fonderat i början av månaden. Summan beaktas när bostaden säljs. En avvikande månads belopp räknas som det är.
+
+Sidans kort <Ui key="month_exception_cards_title" /> räknar upp bostadens avvikande månader med den senaste först: vederlaget, månaden, det avvikande beloppet, det vanliga beloppet och anmärkningen. Bara ägare kan ändra beloppen och lägga till avvikande månader (<Ui key="month_exception_add" />). En medlem ser sidan men inte knapparna för ändringar, och de avvikande månaderna öppnar inget formulär för hen.
+
+## Ange eller ändra ett vederlag
+
+1. Välj <Ui key="amounts_set" /> eller <Ui key="amounts_change" /> vid vederlaget.
+2. Skriv det nya månadsbeloppet.
+3. Välj <Ui key="amounts_form_from" />. Dagen är alltid den första dagen i en månad. Den kan ligga i framtiden, men inte före den månad då ägandet av bostaden började och inte före det senaste beloppets start.
+4. Spara.
+
+<Shot
+  id="amount-form"
+  alt="Formuläret för att ändra skötselvederlaget med ändringshistoriken"
+/>
+
+Formuläret visar ändringshistoriken med den senaste först och, när ett belopp redan är angivet, det nuvarande beloppet, ändringen per månad och dess effekt på året.
+
+Varje belopp gäller från sin startdag till nästa ändring. Ett nytt belopp avslutar det föregående den sista dagen i månaden före, och gamla belopp skrivs inte över. Om du anger det senaste beloppets egen startdag rättas beloppet i stället för att en ny period börjar.
+
+### Ångra den senaste ändringen
+
+<Ui key="amounts_undo" /> i formuläret tar bort det senaste beloppet, och det
+föregående gäller igen. Bekräftelsen berättar vilket belopp som fortsätter att
+gälla. Om beloppet som tas bort var skötselvederlagets enda är skötselvederlaget
+inte längre angivet, och du kan ange det på nytt från rätt dag. Om det var ett
+finansieringsvederlags enda försvinner hela finansieringsvederlaget. Så kan du
+ta bort ett vederlag som lagts till av misstag. När beloppet som tas bort är
+vederlagets enda försvinner också dess avvikande månader, och bekräftelsen
+berättar hur många. Om du ångrar ett senare belopp finns de avvikande månaderna
+kvar.
+
+## Avvikande månad
+
+Husbolaget kan ta ut en månads vederlag annorlunda än under andra månader, till exempel en vederlagsfri månad eller en engångsjustering. Det behöver inte vara ett nytt belopp i perioderna: en avvikande månad ersätter vederlagets belopp för en månad och lämnar perioderna orörda. På så sätt kan också en gången månad rättas, även om en ny period bara kan börja efter den senaste.
+
+1. Välj <Ui key="month_exception_add" /> på sidan med vederlagen.
+2. Välj vederlag: skötselvederlaget eller något av finansieringsvederlagen.
+3. Välj månad. Vederlaget måste ha ett belopp för den månaden i perioderna.
+4. Skriv månadens belopp (0 € är en vederlagsfri månad) och om du vill en anmärkning. Skriv inga uppgifter om hälsa eller andra känsliga uppgifter i anmärkningen.
+5. Välj <Ui key="month_exception_save" />.
+
+<Shot id="one-off-charge-form" alt="Formuläret för ett avvikande vederlag" />
+
+Formuläret visar månadens vanliga belopp och skillnaden mot det. Beloppet får inte vara detsamma som periodernas belopp, och anmärkningen får inte vara längre än 200 tecken. Om du anger samma månad på nytt ersätter det nya beloppet och den nya anmärkningen de föregående. Du kan öppna en avvikande månad från kortet <Ui key="month_exception_cards_title" /> och ta bort den efter en bekräftelse: månadens belopp är då åter periodernas belopp.
+
+<Shot
+  id="one-off-months-card"
+  alt="Kortet med avvikande månader på sidan med vederlagen"
+/>
+
+## Finansieringsvederlag
+
+Husbolaget kan ta ut flera finansieringsvederlag samtidigt, till exempel för en rörrenovering och en fasadrenovering.
+
+1. Välj <Ui key="amounts_financing_add" />.
+2. Ange ett namn (1–60 tecken, olikt bostadens andra finansieringsvederlag), månadsbeloppet och startdagen.
+3. Välj <Ui key="amounts_charge_form_save" />.
+
+<Shot
+  id="financing-form"
+  alt="Formuläret för att lägga till ett finansieringsvederlag"
+/>
+
+I formuläret för att ändra ett finansieringsvederlag kan du byta namn eller välja <Ui key="amounts_charge_change_amount" /> eller <Ui key="amounts_charge_end" />. Att avsluta sätter beloppet till 0 € från den valda månaden. Ett avslutat vederlag flyttas till <Ui key="amounts_charge_ended_title" />, och dess formulär kan fortfarande öppnas för att byta namn eller ångra. Ett finansieringsvederlag utan namn visas som <Ui key="amounts_financing_charge" />.
+
+## Behandlingen av finansieringsvederlaget
+
+Husbolaget antingen intäktsför finansieringsvederlagen eller fonderar dem. Det avgör beskattningen:
+
+- **<Ui key="amounts_treatment_income_recognised" />:** vederlaget dras av från hyresinkomsten.
+- **<Ui key="amounts_treatment_capitalised" />:** vederlaget dras inte av, utan läggs till bostadens anskaffningsutgift.
+
+Disponenten vet vilket husbolaget använder. Behandlingen är gemensam för bostaden, och den gäller alla finansieringsvederlag, också de som läggs till senare. Välj <Ui key="amounts_change" /> vid behandlingen, välj behandling och dagen den gäller från, och spara. Behandlingen registreras som perioder på samma sätt som beloppen, och formuläret visar historiken. Den senaste ändringen av behandlingen kan ångras på samma sätt som ett belopp. Om behandlingen inte är angiven påpekar årssammandraget det.
+
+<Shot
+  id="treatment-form"
+  alt="Formuläret för finansieringsvederlagets behandling"
+/>
+
+## Vederlagen månad för månad
+
+<Ui key="charges_title" /> på sidan med bostadens uppgifter visar vederlagen ett
+år i taget, det här året först. Du kan byta år högst upp. Sidan visar:
+
+- årets vederlag sammanlagt, skötselvederlagets summa och varje finansieringsvederlags summa med namn och behandling
+- för det pågående året vilka månader som har räknats med, och en uppskattning av hela året med de nuvarande beloppen, också med ändringar som redan är kända
+- årets månader med den senaste först, med sina vederlag. En månad där beloppet ändrades visar också det föregående beloppet, och ett finansieringsvederlag markeras som påbörjat den månad det började. En avvikande månad visar orden <Ui key="month_exception_title" />, det vanliga beloppet och anmärkningen, och ett avvikande finansieringsvederlag på 0 € räknas upp på månaden. Markeringarna för ändring, start och slut följer bara perioderna, så en avvikande månad får inte nästa månad att se ut som en ändring.
+- de avvikande månaderna inräknade både i årets summor och i uppskattningen, också en avvikande månad senare under året
+
+<Shot id="charges-year" alt="Sidan med vederlagen månad för månad" />
+
+<Shot
+  id="charges-one-off"
+  alt="Vederlagen månad för månad, med en månad som har ett avvikande belopp"
+/>
+
+Summorna räknas ut från de angivna månadsbeloppen, inte från de betalningar som gjorts. För det pågående året räknas månaderna fram till den här månaden och för tidigare år alla tolv. Månader utan angivet vederlag lämnas bort.

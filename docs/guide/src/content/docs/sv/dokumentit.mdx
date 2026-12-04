@@ -1,0 +1,90 @@
+---
+title: Dokument
+description: Hyresavtal, bokslut, vederlagsavier och bostadens andra papper.
+sidebar:
+  order: 14
+requirements:
+  - spec: documents
+    name: 'A note on personal identity codes in documents'
+    hash: '6439d511844e'
+  - spec: documents
+    name: 'Adding a document'
+    hash: 'ffa3dc1bc479'
+  - spec: documents
+    name: 'Document files'
+    hash: '1240dcd9fe7a'
+  - spec: documents
+    name: "A lease's tenancy"
+    hash: '6143d3f6a5ff'
+  - spec: documents
+    name: 'The documents page'
+    hash: '9d674c61ce38'
+  - spec: documents
+    name: 'Document details'
+    hash: 'f304c33a6db2'
+  - spec: documents
+    name: 'Viewing and downloading a document'
+    hash: '7a38aeefaa13'
+  - spec: documents
+    name: 'Editing a document'
+    hash: 'cd806e384ecb'
+  - spec: documents
+    name: 'Deleting a document'
+    hash: 'e85f2e8b5402'
+  - spec: documents
+    name: 'Storage quota for documents'
+    hash: 'b52b1ad17b19'
+  - spec: documents
+    name: 'The lease on the tenancy page'
+    hash: 'f833b602bca7'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Bostadens papper, som hyresavtalet, husbolagets bokslut, vederlagsavin och protokoll, kan du spara i Kotivalo som bostadens dokument. Alla bostadens användare ser dem och kan ladda ned dem.
+
+## Sidan med dokumenten
+
+Öppna avsnittet <Ui key="documents_title" /> på sidan med bostadens uppgifter och välj <Ui key="documents_all" />, eller välj dokumenten i menyn. Sidan grupperar dokumenten efter slag: <Ui key="documents_heading_lease" />, <Ui key="documents_heading_financial_statement" />, <Ui key="documents_heading_charge_notice" />, <Ui key="documents_heading_minutes" /> och <Ui key="documents_heading_other" />. Inom ett slag kommer det senaste först. För varje dokument syns namn, slag, datum och filens storlek. Med knapparna högst upp kan du visa bara ett slag.
+
+<Shot id="documents-page" alt="Sidan med dokumenten" />
+
+Avsnittet på sidan med bostadens uppgifter visar de tre senaste dokumenten.
+
+## Lägg till ett dokument
+
+Bara en ägare kan lägga till dokument.
+
+1. Välj <Ui key="documents_new" />.
+2. Välj en fil med knappen <Ui key="documents_attach" />. Det kan vara en bild (JPEG, PNG eller WebP) eller en PDF, högst 10 MB.
+3. Välj <Ui key="documents_kind" />. Standard är <Ui key="documents_kind_other" />.
+4. Kontrollera <Ui key="documents_name" /> (högst 100 tecken). Det fylls i från filens namn.
+5. Kontrollera <Ui key="documents_date" />. Standard är i dag.
+6. Välj <Ui key="documents_save" />.
+
+Formuläret påminner om att dokumenten syns för alla som har åtkomst till bostaden, och att ett dokument som gäller en hyresgäst bara bör sparas om du behöver det. För slaget <Ui key="documents_kind_lease" /> varnar formulären för att lägga till och ändra dessutom för att ett hyresavtal oftast innehåller hyresgästens personbeteckning. Påminnelsen hindrar inte att du sparar.
+
+<Shot id="document-form" alt="Formuläret för att lägga till ett bokslut" />
+
+Efter att du har sparat öppnas dokumentets uppgifter. En bild förminskas i telefonen innan den skickas, och en PDF skickas som den är. En fil av annan typ eller en för stor fil avvisas. Dokument och kvitton delar samma utrymme: 500 MB och 1 000 filer per användare. Om filen inte ryms sparas ingenting.
+
+### Hyresavtalet och hyresförhållandet
+
+För slaget <Ui key="documents_kind_lease" /> frågar formuläret också efter hyresförhållandet. Det nuvarande hyresförhållandet är redan valt, och de andra kommer med det senaste först. Du kan också välja <Ui key="documents_no_tenancy" />. Hyresförhållandets sida har ett kort för hyresavtalet som räknar upp hyresförhållandets avtal. Därifrån kan en ägare lägga till ett avtal direkt, och då är slaget och hyresförhållandet redan valda. Se [Hyresgäst](/sv/vuokralainen/).
+
+Om hyresavtalets hyresförhållande tas bort blir avtalet kvar i bostaden utan hyresförhållande.
+
+## Ett dokuments uppgifter
+
+Ett dokument öppnas när du väljer det. Uppgifterna visar en förhandsvisning, namnet, slaget och datumet, filens namn och storlek, vem som lade till det och när, samt för ett hyresavtal dess hyresförhållande. Alla kan ladda ned filen med knappen <Ui key="documents_download" />. En bild öppnas på hela skärmen, och en PDF öppnas i webbläsarens egen visare. Filerna visas bara för användare som har åtkomst till bostaden.
+
+<Shot id="document-details" alt="Ett dokuments uppgifter" />
+
+## Ändra och radera
+
+En ägare kan ändra dokumentets slag, namn, datum och hyresavtalets hyresförhållande med knappen <Ui key="documents_edit" />. Filen kan inte bytas: en felaktig fil raderas och läggs till på nytt. Om slaget för ett hyresavtal byts tas dess hyresförhållande bort.
+
+<Ui key="documents_delete" /> raderar dokumentet och dess fil för alla bostadens
+användare efter en bekräftelse, och raderingen kan inte ångras. Därefter kommer
+du tillbaka till sidan med dokumenten.
