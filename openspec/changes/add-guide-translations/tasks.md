@@ -74,8 +74,8 @@
 
 ## 12. English pages: flats
 
-- [ ] 12.1 `en/asunnot.mdx`, `en/jakaminen.mdx`, `en/omistusosuudet.mdx`, as in 11.1.
-- [ ] 12.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 12.1 `en/asunnot.mdx`, `en/jakaminen.mdx`, `en/omistusosuudet.mdx`, as in 11.1.
+- [x] 12.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 13. English pages: costs and papers
 
