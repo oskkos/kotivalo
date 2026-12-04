@@ -5,6 +5,7 @@
     "scripts",
     "docs/guide/lib",
     "docs/guide/capture",
+    "docs/guide/redirect",
     "project.inlang/*.ts",
     "*.ts"
   ],
