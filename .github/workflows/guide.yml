@@ -97,3 +97,5 @@ jobs:
           name: guide-site
           path: docs/guide/dist/
       - run: pnpm exec wrangler deploy --config docs/guide/wrangler.jsonc
+      # The short addresses guide.kotivalo.app and hjalp.kotivalo.app.
+      - run: pnpm exec wrangler deploy --config docs/guide/wrangler.redirect.jsonc
