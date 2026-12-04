@@ -1,12 +1,12 @@
 ## 1. UI names, screenshots and the sidebar by language
 
-- [ ] 1.1 `Ui.astro`: import `fi.json`, `sv.json` and `en.json` and pick the page's language, keeping the Finnish fallback (design.md, decision 4). `Shot.astro`: the placeholder text from a map by language.
-- [ ] 1.2 `lib/sidebar.ts`: Swedish and English labels for each group and the front page, given to Starlight as `translations`. `lib/sidebar.test.ts` checks that every language folder that exists has the pages the sidebar lists.
-- [ ] 1.3 Vitest:
+- [x] 1.1 `Ui.astro`: import `fi.json`, `sv.json` and `en.json` and pick the page's language, keeping the Finnish fallback (design.md, decision 4). `Shot.astro`: the placeholder text from a map by language.
+- [x] 1.2 `lib/sidebar.ts`: Swedish and English labels for each group and the front page, given to Starlight as `translations`. `lib/sidebar.test.ts` checks that every language folder that exists has the pages the sidebar lists.
+- [x] 1.3 Vitest:
   - in `lib/ui-text.test.ts`, describe "UI names in the guide come from the messages": "A button name in Swedish and English"
   - in `lib/sidebar.test.ts`, describe "The guide in Swedish and English": "The sidebar in Swedish"
   - in `lib/shots.test.ts`, describe "Screenshots in the guide": "A screenshot in Swedish"
-- [ ] 1.4 `pnpm guide:build` passes locally with the Finnish pages alone.
+- [x] 1.4 `pnpm guide:build` passes locally with the Finnish pages alone.
 
 ## 2. The drift check in every language
 

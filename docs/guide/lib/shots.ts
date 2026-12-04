@@ -60,3 +60,14 @@ export function shotFor<T>(
   }
   return { kind: 'placeholder', id }
 }
+
+const MISSING_SHOT_TEXT: Record<string, string> = {
+  fi: 'Kuvakaappaus puuttuu',
+  sv: 'Skärmbild saknas',
+  en: 'Screenshot missing',
+}
+
+/** The placeholder's text for a missing screenshot, in the page's language. */
+export function missingShotText(language: string): string {
+  return MISSING_SHOT_TEXT[language] ?? MISSING_SHOT_TEXT.fi
+}

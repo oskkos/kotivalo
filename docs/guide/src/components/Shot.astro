@@ -2,7 +2,7 @@
 // A screenshot of the app, saved by the capture scripts for the page's
 // language. A missing one is a placeholder, or an error in a strict build.
 import { Image } from 'astro:assets'
-import { shotFor } from '../../lib/shots'
+import { shotFor, missingShotText } from '../../lib/shots'
 
 interface Props {
   id: string
@@ -29,7 +29,7 @@ const shot = shotFor(images, id, language, import.meta.env.GUIDE_STRICT === '1')
   shot.kind === 'image' ? (
     <Image src={shot.src} alt={alt} width={390} format="webp" class="shot" />
   ) : (
-    <p class="shot-missing">Kuvakaappaus puuttuu: {shot.id}</p>
+    <p class="shot-missing">{missingShotText(language)}: {shot.id}</p>
   )
 }
 
