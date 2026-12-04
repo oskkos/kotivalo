@@ -105,6 +105,38 @@ test.describe('Adding a usage charge', () => {
     await expect(list(page)).toContainText('€44.00/month')
   })
 
+  test('Adding a charge like an ended one', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Other',
+      description: 'Telia netti',
+      amount: '13,14',
+      from: '01/01/2025',
+    })
+    await openUsageCharge(page, 'Telia netti')
+    await page.getByRole('button', { name: 'Ending' }).click()
+    await page
+      .getByRole('textbox', { name: 'No longer collected from' })
+      .fill('01/12/2025')
+    await page.getByRole('button', { name: 'Save change' }).click()
+    await expect(page).toHaveURL(/\/usage-charges$/)
+    await page.goto(`/properties/${id}/usage-charges/new`)
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Other', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Description' }).fill('telia netti')
+    await expect(
+      page.getByText(/Telia netti ended on 30\/11\/2025/),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Change the charge: Telia netti' }),
+    ).toBeVisible()
+    await page.getByRole('textbox', { name: /^Amount/ }).fill('13,99')
+    await page.getByRole('textbox', { name: 'Valid from' }).fill('01/12/2025')
+    await page.getByRole('button', { name: 'Add a usage charge' }).click()
+    await expect(page).toHaveURL(/\/usage-charges$/)
+    await expect(list(page)).toContainText('€13.99/month')
+  })
+
   test('Other with a description', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await addUsageCharge(page, id, {

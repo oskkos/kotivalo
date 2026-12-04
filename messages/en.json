@@ -1436,6 +1436,8 @@
   "transactions_year": "Year",
   "usage_charge_amounts": "Usage charge amounts",
   "usage_charge_change_label": "Change the usage charge: {name}",
+  "usage_charge_ended_like": "{charge} ended on {date}. A price change is made by changing its amount.",
+  "usage_charge_ended_like_link": "Change the charge: {charge}",
   "usage_charge_form_change_hint": "A price change continues the usage charge with the new amount, and the earlier amounts stay in its history.",
   "usage_charge_form_end_hint": "The usage charge is not collected from this month on.",
   "usage_charge_form_hint": "The date is the first of a month. The usage charge can also start in the future.",
