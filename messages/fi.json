@@ -1455,6 +1455,7 @@
   "usage_charges_months_footnote": "Summat lasketaan käyttömaksuista ja vuokrasuhteiden asukasmääristä eikä toteutuneista maksuista.",
   "usage_charges_months_page_title": "Käyttömaksut kuukausittain – Kotivalo",
   "usage_charges_months_title": "Käyttömaksut kuukausittain",
+  "usage_charges_months_year_none": "Vuonna {year} ei ole käyttömaksuja.",
   "usage_charges_months_year_total": "Käyttömaksut {year}",
   "usage_charges_none": "Asunnolla ei ole käyttömaksuja.",
   "usage_charges_occupants_note": "Asukaskohtainen käyttömaksu lasketaan kuun ensimmäisenä päivänä voimassa olevan vuokrasuhteen asukasmäärällä ja tyhjälle asunnolle yhdellä asukkaalla.",

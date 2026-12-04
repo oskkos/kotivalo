@@ -1455,6 +1455,7 @@
   "usage_charges_months_footnote": "The amounts are worked out from the usage charges and the tenancies' occupants, not from actual payments.",
   "usage_charges_months_page_title": "Usage charges by month – Kotivalo",
   "usage_charges_months_title": "Usage charges by month",
+  "usage_charges_months_year_none": "There are no usage charges in {year}.",
   "usage_charges_months_year_total": "Usage charges in {year}",
   "usage_charges_none": "The flat has no usage charges.",
   "usage_charges_occupants_note": "A per-occupant usage charge counts the occupants of the tenancy in force on the first day of the month, and one occupant while the flat is vacant.",

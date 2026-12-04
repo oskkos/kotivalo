@@ -365,6 +365,30 @@ test.describe('The usage charges by month page', () => {
     await expect(months).toContainText('Sauna ended')
   })
 
+  test('A year without usage charges by month', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    const year = new Date().getFullYear()
+    const lastYear = String(year - 1)
+    await addUsageCharge(page, id, {
+      kind: 'Sauna',
+      amount: '12',
+      from: `01/01/${lastYear}`,
+    })
+    await openUsageCharge(page, 'Sauna')
+    await page.getByRole('button', { name: 'Ending' }).click()
+    await page
+      .getByRole('textbox', { name: 'No longer collected from' })
+      .fill(`01/12/${lastYear}`)
+    await page.getByRole('button', { name: 'Save change' }).click()
+    await expect(page).toHaveURL(/\/usage-charges$/)
+    await page.goto(`/properties/${id}/usage-charges/months`)
+    await waitForHydration(page)
+    await expect(
+      page.getByText(`There are no usage charges in ${String(year)}.`),
+    ).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Months' })).toHaveCount(0)
+  })
+
   test('A member sees the usage charges by month', async ({
     page,
     browser,

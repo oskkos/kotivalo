@@ -122,4 +122,39 @@ describe('The usage charges by month page', () => {
       'Telia netti ended',
     )
   })
+
+  test('A year without usage charges by month', () => {
+    render(
+      <UsageChargesByMonthPage
+        view={{
+          role: 'owner',
+          today: '2026-12-04',
+          charges: [
+            {
+              id: 'telia',
+              kind: 'other',
+              basis: 'fixed',
+              description: 'Telia netti',
+              periods: [
+                { validFrom: '2025-01-01', validTo: '2025-11-30', value: 1314 },
+                { validFrom: '2025-12-01', validTo: null, value: 0 },
+              ],
+            },
+          ],
+          tenancies: [],
+        }}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        onBack={vi.fn()}
+        onYear={vi.fn()}
+      />,
+    )
+    expect(
+      screen.getByRole('region', { name: 'Usage charges in 2026' }),
+    ).toBeVisible()
+    expect(
+      screen.getByText('There are no usage charges in 2026.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('list', { name: 'Months' })).toBeNull()
+  })
 })

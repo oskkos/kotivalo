@@ -1455,6 +1455,7 @@
   "usage_charges_months_footnote": "Beloppen räknas ut från bruksavgifterna och antalet boende i hyresförhållandena, inte från faktiska betalningar.",
   "usage_charges_months_page_title": "Bruksavgifter per månad – Kotivalo",
   "usage_charges_months_title": "Bruksavgifter per månad",
+  "usage_charges_months_year_none": "År {year} finns det inga bruksavgifter.",
   "usage_charges_months_year_total": "Bruksavgifter {year}",
   "usage_charges_none": "Bostaden har inga bruksavgifter.",
   "usage_charges_occupants_note": "En bruksavgift per boende beräknas enligt antalet boende i det hyresförhållande som gäller den första dagen i månaden, och enligt en boende när bostaden står tom.",
