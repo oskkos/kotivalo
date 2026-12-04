@@ -1,16 +1,46 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { SIDEBAR } from './sidebar.ts'
+import { FRONT_PAGE_LABEL, SIDEBAR, starlightSidebar } from './sidebar.ts'
 
-const pages = readdirSync(new URL('../src/content/docs', import.meta.url))
-  .filter((name) => name.endsWith('.mdx'))
-  .map((name) => name.replace(/\.mdx$/, ''))
-  .sort()
+const docs = new URL('../src/content/docs/', import.meta.url)
+const pagesIn = (folder: string) =>
+  readdirSync(new URL(folder, docs))
+    .filter((name) => name.endsWith('.mdx'))
+    .map((name) => name.replace(/\.mdx$/, ''))
+    .sort()
 
 describe('The guide sidebar', () => {
   test('lists every page once, and no page that does not exist', () => {
     const listed = SIDEBAR.flatMap((group) => group.items)
-    expect([...listed].sort()).toEqual(pages)
+    expect([...listed].sort()).toEqual(pagesIn('.'))
     expect(new Set(listed).size).toBe(listed.length)
+  })
+
+  test('is complete in every language folder that exists', () => {
+    const listed = SIDEBAR.flatMap((group) => group.items)
+    for (const language of ['sv', 'en']) {
+      if (!existsSync(new URL(`${language}/`, docs))) {
+        continue
+      }
+      expect(pagesIn(`${language}/`)).toEqual([...listed].sort())
+    }
+  })
+})
+
+describe('The guide in Swedish and English', () => {
+  test('The sidebar in Swedish', () => {
+    const sidebar = starlightSidebar()
+    expect(sidebar.map((group) => group.translations.sv)).toEqual([
+      'Allmänt',
+      'Bostäder',
+      'Kostnader och papper',
+      'Hyresgäster',
+      'Skatter',
+    ])
+    expect(sidebar[0].items[0]).toMatchObject({
+      label: 'Etusivu',
+      translations: { sv: 'Startsida', en: 'Home' },
+    })
+    expect(FRONT_PAGE_LABEL.sv).not.toBe('Etusivu')
   })
 })
