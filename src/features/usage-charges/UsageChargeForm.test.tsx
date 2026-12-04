@@ -134,7 +134,7 @@ describe('Changing a usage charge', () => {
       basis: 'fixed',
     })
     await user.click(screen.getByRole('button', { name: 'Ending' }))
-    await user.type(box('Valid from'), '01/03/2027')
+    await user.type(box('No longer collected from'), '01/03/2027')
     await user.click(screen.getByRole('button', { name: 'Save change' }))
     await waitFor(() => {
       expect(onDone).toHaveBeenCalled()
@@ -147,6 +147,25 @@ describe('Changing a usage charge', () => {
         from: '01/03/2027',
       },
     })
+  })
+
+  test('The ending asks for the first month without the charge', async () => {
+    const { user } = setup({ ...water, kind: 'parking', basis: 'fixed' })
+    await user.click(screen.getByRole('button', { name: 'Ending' }))
+    expect(box('No longer collected from')).toBeVisible()
+    expect(
+      screen.getByText(
+        /The usage charge is not collected from this month on\./,
+      ),
+    ).toBeVisible()
+  })
+
+  test('A new amount says the history is kept', () => {
+    setup(water)
+    expect(box('Valid from')).toBeVisible()
+    expect(
+      screen.getByText(/continues the usage charge with the new amount/),
+    ).toBeVisible()
   })
 
   test('the amounts newest first, and the undo', async () => {

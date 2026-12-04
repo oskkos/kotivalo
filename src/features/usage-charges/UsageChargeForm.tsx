@@ -352,12 +352,17 @@ export function UsageChargeForm(props: Props) {
             <TextField
               field={field}
               reason={reasons.from}
-              label={m.amounts_form_from()}
+              label={
+                ending ? m.amounts_charge_end_from() : m.amounts_form_from()
+              }
               placeholder={m.date_placeholder()}
             />
           )}
         </form.Field>
         <Typography variant="body2" color="text.secondary" sx={{ mt: -1 }}>
+          {charge
+            ? `${ending ? m.usage_charge_form_end_hint() : m.usage_charge_form_change_hint()} `
+            : ''}
           {m.usage_charge_form_hint()}{' '}
           {m.usage_charge_form_row({
             row: summaryRowLabel[USAGE_CHARGE_ROWS[kind]](),

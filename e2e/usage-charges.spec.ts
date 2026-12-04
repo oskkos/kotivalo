@@ -148,13 +148,45 @@ test.describe('Changing a usage charge', () => {
     await openUsageCharge(page, 'Parking space')
     await page.getByRole('button', { name: 'Ending' }).click()
     await page
-      .getByRole('textbox', { name: 'Valid from' })
+      .getByRole('textbox', { name: 'No longer collected from' })
       .fill(`01/03/${nextYear}`)
     await page.getByRole('button', { name: 'Save change' }).click()
     await expect(page).toHaveURL(/\/usage-charges$/)
     await expect(list(page)).toContainText(
       `From 01/03/${nextYear}: €0.00/month`,
     )
+  })
+
+  test('The ending asks for the first month without the charge', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '15',
+      from: '01/02/2026',
+    })
+    await openUsageCharge(page, 'Parking space')
+    await page.getByRole('button', { name: 'Ending' }).click()
+    await expect(
+      page.getByRole('textbox', { name: 'No longer collected from' }),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/The usage charge is not collected from this month on/),
+    ).toBeVisible()
+  })
+
+  test('A new amount says the history is kept', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: '01/01/2026',
+    })
+    await openUsageCharge(page, 'Water charge')
+    await expect(
+      page.getByText(/continues the usage charge with the new amount/),
+    ).toBeVisible()
   })
 
   test('An ended usage charge is listed apart', async ({ page }) => {
@@ -166,7 +198,9 @@ test.describe('Changing a usage charge', () => {
     })
     await openUsageCharge(page, 'Sauna')
     await page.getByRole('button', { name: 'Ending' }).click()
-    await page.getByRole('textbox', { name: 'Valid from' }).fill('01/06/2026')
+    await page
+      .getByRole('textbox', { name: 'No longer collected from' })
+      .fill('01/06/2026')
     await page.getByRole('button', { name: 'Save change' }).click()
     await expect(page).toHaveURL(/\/usage-charges$/)
     const ended = page.getByRole('region', { name: 'Ended usage charges' })
@@ -278,7 +312,9 @@ test.describe('The usage charges by month page', () => {
     })
     await openUsageCharge(page, 'Sauna')
     await page.getByRole('button', { name: 'Ending' }).click()
-    await page.getByRole('textbox', { name: 'Valid from' }).fill('01/06/2025')
+    await page
+      .getByRole('textbox', { name: 'No longer collected from' })
+      .fill('01/06/2025')
     await page.getByRole('button', { name: 'Save change' }).click()
     await expect(page).toHaveURL(/\/usage-charges$/)
     await addUsageCharge(page, id, {

@@ -13,7 +13,7 @@
 
 ## 3. The ending's label and the hints
 
-- [ ] 3.1 `UsageChargeForm.tsx`: with _Päättyminen_, the date label `amounts_charge_end_from` (the financing charge's) and the hint _Käyttömaksua ei peritä tästä kuusta alkaen._; with _Uusi summa_, the hint that a price change keeps the history. Messages with the `translate` skill.
+- [x] 3.1 `UsageChargeForm.tsx`: with _Päättyminen_, the date label `amounts_charge_end_from` (the financing charge's) and the hint _Käyttömaksua ei peritä tästä kuusta alkaen._; with _Uusi summa_, the hint that a price change keeps the history. Messages with the `translate` skill.
 - [ ] 3.2 Component tests; Playwright: "The ending asks for the first month without the charge" and "A new amount says the history is kept" in `e2e/usage-charges.spec.ts`. Update any test that asserts the old label.
 - [ ] 3.3 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/usage-charges.spec.ts` and `pnpm check:traceability`.
 
