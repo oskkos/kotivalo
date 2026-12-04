@@ -155,6 +155,35 @@ describe('Usage charges of a month', () => {
     ])
   })
 
+  const telia = (): UsageChargePeriods => ({
+    id: 'telia',
+    kind: 'other',
+    basis: 'fixed',
+    description: 'Telia netti',
+    periods: [
+      period('2025-01-01', '2025-11-30', 1314),
+      period('2025-12-01', null, 0),
+    ],
+  })
+
+  test('An ended usage charge is marked in its first month at 0', () => {
+    const ended = (month: string) =>
+      usageChargesOfMonth([telia()], [], month)?.charges[0]?.ended
+    expect(ended('2025-11')).toBeUndefined()
+    expect(ended('2025-12')).toBe(true)
+    expect(ended('2026-01')).toBeUndefined()
+  })
+
+  test('Months whose usage charges are all 0 are left out', () => {
+    const y2025 = usageChargesOfYear([telia()], [], 2025, '2026-11-24')
+    expect(y2025.months).toHaveLength(12)
+    expect(y2025.months[0]?.month).toBe('2025-12')
+    expect(y2025.months[0]?.total).toBe(0)
+    expect(
+      usageChargesOfYear([telia()], [], 2026, '2026-11-24').months,
+    ).toEqual([])
+  })
+
   test('the years run from the first period to the current one', () => {
     expect(
       usageChargeYears([water(period('2024-05-01', null, 2200))], '2026-11-24'),
