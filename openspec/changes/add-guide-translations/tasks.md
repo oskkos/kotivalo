@@ -79,8 +79,8 @@
 
 ## 13. English pages: costs and papers
 
-- [ ] 13.1 `en/vastikkeet.mdx`, `en/kayttomaksut.mdx`, `en/tulot-ja-menot.mdx`, `en/dokumentit.mdx`, as in 11.1.
-- [ ] 13.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 13.1 `en/vastikkeet.mdx`, `en/kayttomaksut.mdx`, `en/tulot-ja-menot.mdx`, `en/dokumentit.mdx`, as in 11.1.
+- [x] 13.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 14. English pages: tenants
 
