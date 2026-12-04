@@ -204,6 +204,9 @@ describe('Changing a usage charge', () => {
         /The usage charge is not collected from the chosen month on\./,
       ),
     ).toBeVisible()
+    expect(
+      screen.getByText(/not collected from the chosen month on/),
+    ).not.toHaveTextContent(/can also start/)
   })
 
   test('A new amount says the history is kept', () => {
