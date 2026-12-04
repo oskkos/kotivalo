@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   duplicateShotIds,
+  missingShotText,
   shotFor,
   shotIdsSaved,
   shotIdsShown,
@@ -47,6 +48,19 @@ describe('Screenshots in the guide', () => {
     expect(shotFor(files, 'flat-form-filled', 'sv', false).kind).toBe(
       'placeholder',
     )
+  })
+
+  test('A screenshot in Swedish', () => {
+    const swedish = {
+      ...files,
+      '/docs/guide/src/assets/shots/sv/flat-form-filled.png': 'bild',
+    }
+    expect(shotFor(swedish, 'flat-form-filled', 'sv', true)).toEqual({
+      kind: 'image',
+      src: 'bild',
+    })
+    expect(missingShotText('sv')).toBe('Skärmbild saknas')
+    expect(missingShotText('en')).toBe('Screenshot missing')
   })
 
   test('The ids on a page and in a script are scanned', () => {

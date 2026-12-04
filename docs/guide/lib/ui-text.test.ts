@@ -1,10 +1,17 @@
 import { describe, expect, test } from 'vitest'
+import en from '../../../messages/en.json' with { type: 'json' }
 import fi from '../../../messages/fi.json' with { type: 'json' }
+import sv from '../../../messages/sv.json' with { type: 'json' }
 import { uiText } from './ui-text.ts'
 
 describe('UI names in the guide come from the messages', () => {
   test('A button name in Finnish', () => {
     expect(uiText(fi, 'account_title')).toBe('Tili')
+  })
+
+  test('A button name in Swedish and English', () => {
+    expect(uiText(sv, 'account_title')).toBe('Konto')
+    expect(uiText(en, 'account_title')).toBe('Account')
   })
 
   test('An unknown key', () => {
