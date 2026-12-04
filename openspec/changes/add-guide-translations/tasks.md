@@ -37,10 +37,10 @@
 
 ## 5. Swedish and English capture projects
 
-- [ ] 5.1 `capture/demo.setup.ts`, `demo.ts`, `paths.ts`: a demo account pair per language (decision 5). Each pair is filled with the English e2e helpers and switched to its language, with addresses carrying the language and the states in `.auth/<language>/`. `filled.json` stays per address, and `GUIDE_DEMO_TAG` still gives fresh accounts.
-- [ ] 5.2 `playwright.config.ts`: projects `demo-fi`, `demo-sv`, `demo-en`, and `fi`, `sv`, `en`, each language depending on its own demo project. `playwright.manifest.config.ts` depends on `demo-fi` only.
-- [ ] 5.3 The `guide` workflow: timeout 45 minutes.
-- [ ] 5.4 `pnpm guide:capture` saves `fi/`, `sv/` and `en/` screenshots with the same ids. CLAUDE.md's `pnpm guide:capture` entry says it runs in three languages. The `guide-capture-gotchas` memory is checked for anything the change invalidates.
+- [x] 5.1 `capture/demo.setup.ts`, `demo.ts`, `paths.ts`: a demo account pair per language (decision 5). Each pair is filled with the English e2e helpers and switched to its language, with addresses carrying the language and the states in `.auth/<language>/`. `filled.json` stays per address, and `GUIDE_DEMO_TAG` still gives fresh accounts.
+- [x] 5.2 `playwright.config.ts`: projects `demo-fi`, `demo-sv`, `demo-en`, and `fi`, `sv`, `en`, each language depending on its own demo project. `playwright.manifest.config.ts` depends on `demo-fi` only.
+- [x] 5.3 The `guide` workflow: timeout 45 minutes.
+- [x] 5.4 `pnpm guide:capture` saves `fi/`, `sv/` and `en/` screenshots with the same ids. CLAUDE.md's `pnpm guide:capture` entry says it runs in three languages. The `guide-capture-gotchas` memory is checked for anything the change invalidates.
 
 ## 6. Swedish pages: Allmänt (general)
 

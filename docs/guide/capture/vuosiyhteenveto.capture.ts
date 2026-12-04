@@ -3,11 +3,8 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { LAST_YEAR } from './demo'
-import { ANNIKA } from './paths'
 import { shot } from './shot'
 import { uiStart } from './ui'
-
-test.use({ storageState: ANNIKA })
 
 test('The year summary', async ({ page }) => {
   await page.goto(`/year-summary?year=${String(LAST_YEAR)}`)

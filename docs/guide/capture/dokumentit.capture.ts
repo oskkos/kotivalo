@@ -5,10 +5,7 @@ import { pdfFile } from '../../../e2e/support/documents'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu } from './demo'
 import { demoFlatId, ui } from './ui'
-import { ANNIKA } from './paths'
 import { shot } from './shot'
-
-test.use({ storageState: ANNIKA })
 
 test('The documents, the form and a document', async ({ page }) => {
   const id = await demoFlatId(page, koivukatu.streetAddress)
