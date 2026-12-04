@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { parse } from 'yaml'
+import { proseOf, type AvoidBank, type GuideLanguage } from './avoided.ts'
 import { checkGuide, type GuideInput, type GuidePage } from './check.ts'
 import { requirementHash } from './hash.ts'
 import {
@@ -172,6 +173,31 @@ describe('Guide pages cite their requirements', () => {
       ['missing_shot', 'flat-form'],
     ])
   })
+
+  test('A stale translation', () => {
+    const main = requirements(SPEC)
+    const reworded = requirements(
+      SPEC.replace('it is emailed', 'it is emailed at once'),
+    )
+    const inLanguage = (path: string, hash: string): GuidePage => ({
+      ...page(main, [hash]),
+      page: path,
+      language: path.startsWith('sv/') ? 'sv' : 'en',
+    })
+    const report = checkGuide(
+      input({
+        main: reworded,
+        pages: [
+          { ...page(main, [hashOf(reworded[0])]), page: 'aloitus.mdx' },
+          inLanguage('en/aloitus.mdx', hashOf(reworded[0])),
+          inLanguage('sv/aloitus.mdx', hashOf(main[0])),
+        ],
+      }),
+    )
+    expect(report.problems.map((p) => [p.kind, p.page])).toEqual([
+      ['stale', 'sv/aloitus.mdx'],
+    ])
+  })
 })
 
 describe('User-facing requirements covered by the guide', () => {
@@ -326,7 +352,7 @@ describe('UI names in the guide come from the messages', () => {
     const report = checkGuide(
       input({
         pages: [page([], [], [], ['account_title', 'account_titel', 'year'])],
-        messages: { account_title: 'Tili', year: 'Vuosi {year}' },
+        messages: { fi: { account_title: 'Tili', year: 'Vuosi {year}' } },
       }),
     )
     expect(report.problems.map((p) => [p.kind, p.name])).toEqual([
@@ -334,5 +360,152 @@ describe('UI names in the guide come from the messages', () => {
       ['ui_name', 'year'],
     ])
     expect(report.problems[0]?.message).toContain('kirjautuminen.mdx')
+  })
+})
+
+describe('Avoided words in the guide', () => {
+  const bank: AvoidBank = {
+    deposit: {
+      fi: { term: 'vakuus' },
+      sv: { term: 'hyresgaranti', avoid: ['deposition\\p{L}*'] },
+    },
+    property: {
+      en: { term: 'flat', avoid: ['apartments?(?! numbers?)'] },
+    },
+  }
+  const prosePage = (
+    path: string,
+    language: GuideLanguage,
+    prose: string,
+  ): GuidePage => ({ ...page([]), page: path, language, prose })
+
+  test('An avoided Swedish word', () => {
+    const report = checkGuide(
+      input({
+        terms: bank,
+        pages: [
+          prosePage('vakuus.mdx', 'fi', ''),
+          prosePage('sv/vakuus.mdx', 'sv', 'Du får tillbaka depositionen.'),
+        ],
+      }),
+    )
+    expect(report.problems).toHaveLength(1)
+    expect(report.problems[0]).toMatchObject({
+      kind: 'avoided_word',
+      page: 'sv/vakuus.mdx',
+      name: 'depositionen',
+    })
+    expect(report.problems[0]?.message).toContain('hyresgaranti')
+  })
+
+  test('An avoided word in another language', () => {
+    expect(
+      kinds(
+        input({
+          terms: bank,
+          pages: [prosePage('vakuus.mdx', 'fi', 'Tämä on depositionen.')],
+        }),
+      ),
+    ).toEqual([])
+  })
+
+  test('An avoided English word with its exception', () => {
+    const ok = prosePage(
+      'en/asunnot.mdx',
+      'en',
+      'The apartment number is shown.',
+    )
+    const finnish = prosePage('asunnot.mdx', 'fi', '')
+    expect(kinds(input({ terms: bank, pages: [finnish, ok] }))).toEqual([])
+    const bad = prosePage('en/asunnot.mdx', 'en', 'Add an apartment.')
+    expect(kinds(input({ terms: bank, pages: [finnish, bad] }))).toEqual([
+      'avoided_word',
+    ])
+  })
+
+  test('Tags and frontmatter are not prose', () => {
+    const source = `---\ntitle: depositionen\n---\nimport Ui from 'x'\n\n<Shot id="a" alt="depositionen" />\n<Ui key="deposit" />\nHyresgaranti.`
+    expect(proseOf(source)).not.toContain('depositionen')
+  })
+})
+
+describe('The guide in Swedish and English', () => {
+  const DEPOSITS = `## Requirements
+### Requirement: Recording a deposit return
+The owner SHALL record the return.
+
+#### Scenario: Returned in full
+- **WHEN** the owner records it
+- **THEN** it is saved
+
+### Requirement: The deposit return reminder
+The page SHALL remind.
+
+#### Scenario: Shown
+- **WHEN** the last day has passed
+- **THEN** it is shown
+`
+  const main = requirements(DEPOSITS, 'deposits')
+  const at = (
+    path: string,
+    language: GuideLanguage,
+    cited: Requirement[] = main,
+  ): GuidePage => ({ ...page(cited), page: path, language })
+  const pairing = (pages: GuidePage[]) =>
+    checkGuide(input({ main, pages, translations: ['sv', 'en'] })).problems
+
+  test('A missing translation', () => {
+    const problems = pairing([
+      at('vakuus.mdx', 'fi'),
+      at('sv/vakuus.mdx', 'sv'),
+    ])
+    expect(problems.map((p) => [p.kind, p.page])).toEqual([
+      ['missing_translation', 'en/vakuus.mdx'],
+    ])
+  })
+
+  test('A translation without a Finnish page', () => {
+    const problems = pairing([at('en/statistics.mdx', 'en')])
+    expect(problems.map((p) => [p.kind, p.page])).toEqual([
+      ['no_finnish_page', 'en/statistics.mdx'],
+    ])
+  })
+
+  test('A translation citing other requirements', () => {
+    const problems = pairing([
+      at('vakuus.mdx', 'fi'),
+      at('sv/vakuus.mdx', 'sv', [main[1]]),
+      at('en/vakuus.mdx', 'en'),
+    ])
+    expect(problems.map((p) => [p.kind, p.page, p.name])).toEqual([
+      [
+        'translation_requirements',
+        'sv/vakuus.mdx',
+        'Recording a deposit return',
+      ],
+    ])
+    expect(problems[0]?.message).toContain("doesn't cite")
+  })
+
+  test('A translation citing a requirement its Finnish page lacks', () => {
+    const problems = pairing([
+      at('vakuus.mdx', 'fi', [main[1]]),
+      at('sv/vakuus.mdx', 'sv'),
+      at('en/vakuus.mdx', 'en', [main[1]]),
+    ])
+    expect(problems.map((p) => [p.page, p.name])).toEqual([
+      ['sv/vakuus.mdx', 'Recording a deposit return'],
+    ])
+    expect(problems[0]?.message).toContain("which vakuus.mdx doesn't")
+  })
+
+  test('A complete set of pages', () => {
+    expect(
+      pairing([
+        at('vakuus.mdx', 'fi'),
+        at('sv/vakuus.mdx', 'sv'),
+        at('en/vakuus.mdx', 'en'),
+      ]),
+    ).toEqual([])
   })
 })

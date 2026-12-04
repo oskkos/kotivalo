@@ -1,0 +1,84 @@
+---
+title: Hyresgaranti
+description: Hyresförhållandets hyresgaranti, återbetalningen och påminnelsen.
+sidebar:
+  order: 12
+requirements:
+  - spec: deposits
+    name: "A tenancy's deposit"
+    hash: 'd96781e61766'
+  - spec: deposits
+    name: 'The deposit on the tenancy page'
+    hash: 'af275f04f642'
+  - spec: deposits
+    name: 'Recording a deposit return'
+    hash: '63187a7b9040'
+  - spec: deposits
+    name: 'Rent kept from the deposit'
+    hash: 'c3d3aed150df'
+  - spec: deposits
+    name: 'Correcting and deleting a deposit return'
+    hash: 'ef606d5902cd'
+  - spec: deposits
+    name: 'The deposit return reminder'
+    hash: '34d04d510c95'
+  - spec: deposits
+    name: 'The deposit when ending a tenancy'
+    hash: 'ddc69ee719ea'
+  - spec: deposits
+    name: 'A deposit return stays inside its tenancy'
+    hash: 'f55584a80785'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Hyresgarantin är hyresgästens pengar, som hyresvärden har kvar under hyresförhållandet. Den är ingen intäkt. Kotivalo minns hyresgarantin, påminner om att den ska återbetalas och registrerar återbetalningen.
+
+## Registrera hyresgarantin
+
+Hyresgarantin anges i formuläret för en ny hyresgäst eller i formuläret för att ändra hyresförhållandet, i fältet <Ui key="tenancy_form_deposit" />. Ett tomt fält betyder att det inte finns någon hyresgaranti. Hyresgarantin är över 0 och högst 100 000 €.
+
+Om hyresgarantin är större än tre månaders hyra berättar formuläret under fältet att lagen tillåter högst tre månaders hyra, och visar det beloppet. Du kan ändå spara, eftersom hyresgarantin i vilket fall som helst är hyresgästens pengar.
+
+Kortet <Ui key="deposit_card_title" /> på hyresförhållandets sida visar hyresgarantin och berättar att den återbetalas efter att hyresförhållandet har upphört och efter slutbesiktningen. En ägare kan ändra hyresgarantin med kortets knapp. På raderna för andra hyresförhållanden syns om det finns en hyresgaranti, om den har återbetalats och hur mycket som återbetalades och behölls.
+
+## Påminnelsen
+
+När den sista hyresdagen för ett hyresförhållande med hyresgaranti har passerat och ingen återbetalning har registrerats finns kortet <Ui key="deposit_pending_title" /> överst på hyresförhållandets sida. Det syns även om bostaden är ledig eller ett nytt hyresförhållande har börjat, och det försvinner när återbetalningen har registrerats.
+
+<Shot
+  id="deposit-reminder"
+  alt="Påminnelsen om en hyresgaranti som inte återbetalats, på hyresförhållandets sida"
+/>
+
+Kortet visar hyresgästen, hyresgarantin och den sista hyresdagen samt den vanliga tidsfristen: hyresgarantin återbetalas, eller så meddelas skriftligt med motivering att den behålls, vanligen inom 14 dagar från att hyresförhållandet upphörde eller bostaden lämnades över. Kontrollera tidsfristen i avtalet. Tipsen är inte juridisk rådgivning.
+
+## Registrera återbetalningen
+
+1. Välj <Ui key="deposit_pending_action" /> i påminnelsen, eller öppna återbetalningen från formuläret för att ändra ett upphört hyresförhållande.
+2. Välj <Ui key="deposit_return_how" />: <Ui key="deposit_return_full" /> eller <Ui key="deposit_return_deductions" />.
+3. Kontrollera <Ui key="deposit_return_date" />. Som standard är det i dag, och det kan inte vara före den sista hyresdagen eller i framtiden.
+4. Vid en återbetalning med avdrag, ange de belopp som behålls: <Ui key="deposit_return_rent_kept" /> och <Ui key="deposit_return_damage_kept" />, samt om du vill en anmärkning (högst 200 tecken). Minst ett av beloppen ska vara över 0, och tillsammans får de inte vara större än hyresgarantin.
+5. Välj <Ui key="deposit_return_save" />.
+
+<Shot id="deposit-return-full" alt="Återbetalning av hela hyresgarantin" />
+
+<Shot
+  id="deposit-return-deductions"
+  alt="Återbetalning av hyresgarantin med avdrag"
+/>
+
+Beloppet som återbetalas till hyresgästen räknas ut från hyresgarantin efter de belopp som behålls, och det skrivs inte in. Ett hyresförhållande kan ha en återbetalning. Bara en ägare kan registrera återbetalningen.
+
+### Hyra som behålls
+
+För obetald hyra visar formuläret hur mycket som saknas för hyresförhållandets månader. Hyra som behålls registreras som hyresbetalningar i hyresförhållandet på återbetalningsdagen, från de äldsta månaderna som inte är fullt betalda, och de syns med markeringen <Ui key="rent_month_from_deposit" />. De räknas som andra betalningar i månadens läge och i årssammandraget. Hyran som behålls kan inte vara större än den hyra som saknas.
+
+Beloppet som behålls för skador och städning minskar de årliga reparationerna i årssammandraget, högst med deras belopp. Det som överstiger syns i den del som inte hamnar på blankett 7H.
+
+## Rätta eller ta bort återbetalningen
+
+Formuläret för att ändra ett upphört hyresförhållande visar återbetalningen och öppnar dess sida. Där kan en ägare rätta återbetalningen med samma kontroller eller ta bort den efter en bekräftelse. De hyresbetalningar som återbetalningen registrerade ersätts eller tas bort med den, och de kan inte tas bort separat.
+
+När återbetalningen har registrerats kan hyresförhållandets upphörande inte ångras, och den sista hyresdagen kan inte rättas till en dag efter återbetalningsdagen. Ta först bort återbetalningen.

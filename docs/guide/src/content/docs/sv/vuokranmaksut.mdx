@@ -1,0 +1,107 @@
+---
+title: Hyresbetalningar
+description: Registrera hyresbetalningar, månadens läge och årets hyror.
+sidebar:
+  order: 13
+requirements:
+  - spec: rent-payments
+    name: 'Recording a rent payment'
+    hash: '60d0d960c22a'
+  - spec: rent-payments
+    name: 'Deleting a rent payment'
+    hash: 'a8b0dad9f76d'
+  - spec: rent-payments
+    name: 'Expected rent of a month'
+    hash: 'd1a6931720f8'
+  - spec: rent-payments
+    name: 'The rent status of a month'
+    hash: '31eb932575a5'
+  - spec: rent-payments
+    name: 'Months not fully paid'
+    hash: '757aab9c2f1d'
+  - spec: rent-payments
+    name: "The month's rent payments page"
+    hash: '9764a275b489'
+  - spec: rent-payments
+    name: 'The rent payments page'
+    hash: 'bf993616f332'
+  - spec: rent-payments
+    name: 'Payments stay inside their tenancy'
+    hash: 'ab3bf92b85e9'
+  - spec: rent-payments
+    name: 'The rent summary on the flats list'
+    hash: '9d91544da71d'
+  - spec: rent-payments
+    name: "The rent status on a flat's card"
+    hash: '39aebbc7c35c'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Hyresbetalningar registreras för hyresförhållandet månad för månad: belopp och betalningsdag. Kotivalo jämför betalningarna med månadens förväntade hyra och visar om hyran är betald, delvis betald eller försenad.
+
+## Månadens hyror i bostadslistan
+
+Överst i bostadslistan finns en sammanfattning av månadens hyror för alla bostäder som du inte har arkiverat: mottagna hyror av de förväntade och hur många bostäder som är försenade. Varje bostad räknas med hela sin hyra oberoende av ägarandelen. Varje bostads kort visar läget för månadens hyra: betald, delvis betald, försenad, förfaller, ingen hyra angiven eller inget att betala. För en ledig bostad och en bostad vars hyresförhållande börjar senare visas inget läge.
+
+<Shot
+  id="rent-summary"
+  alt="Sammanfattningen av månadens hyror i bostadslistan"
+/>
+
+## Månadens förväntade hyra och läge
+
+Månadens förväntade hyra är hyresförhållandets hyra och dess avgifter utöver hyran. För en månad som hyresförhållandet bara varar en del av räknas de var för sig i proportion till dagarna och avrundas till cent. Om en avvikande månad för hyran har registrerats för månaden (se [Hyresgäst](/sv/vuokralainen/)) är hyran hela det beloppet, och det delas inte upp efter dagar ens i en del av en månad. Avgifterna utöver hyran räknas ändå i proportion till dagarna. En avvikande hyra ändrar alltså månadens läge, de månader som inte betalats fullt och förslaget i betalningsformuläret. En hyresfri månad (avvikande hyra 0 €) har läget _inget att betala_.
+
+Månadens läge räknas ut från betalningarna och förfallodagen, och det sparas inte:
+
+- **betald** när betalningarna är minst lika stora som den förväntade hyran
+- **delvis betald** när betalningarna är mindre, med beloppet som saknas
+- **försenad** när det inte finns några betalningar och förfallodagen har passerat, med dagarna från förfallodagen
+- **förfaller** när det inte finns några betalningar och förfallodagen inte har passerat ännu
+- **inget att betala** när den förväntade hyran är 0 €
+- **ingen hyra angiven** när hyran inte är känd
+
+Förfallodagen är hyresförhållandets förfallodag i den månaden, i en kortare månad månadens sista dag, men inte före hyresförhållandets start.
+
+## Registrera en betalning
+
+Bara en ägare kan registrera betalningar.
+
+1. Välj <Ui key="flat_details_record" /> på hyreskortet på sidan med bostadens uppgifter, eller öppna månadens betalningar och välj <Ui key="rent_payment_add" />.
+2. Kontrollera <Ui key="rent_payment_amount" />. Förslaget är det belopp som ännu saknas för månaden.
+3. Kontrollera <Ui key="rent_payment_date" />. Betalningsdagen avgör för vilket år betalningen är hyresinkomst.
+4. Välj <Ui key="rent_payment_save" />.
+
+<Shot id="rent-payment-dialog" alt="Registrering av en hyresbetalning" />
+
+Hyran och avgifterna utöver hyran registreras som en betalning. Du kan registrera flera betalningar för en månad, till exempel när hyran kommer i delar.
+
+## Månadens betalningar
+
+Månadens sida öppnas från hyreskortet på sidan med bostadens uppgifter eller från sidan med hyresbetalningarna. Den visar månaden, hyresgästen, förfallodagen, läget, den förväntade hyran, det betalda beloppet och det som saknas, samt betalningarna med belopp, dag och vem som registrerade dem. När månaden har avgifter utöver hyran eller en avvikande hyra specificerar sidan hyran och avgifterna. En avvikande hyra visas med orden <Ui key="month_exception_title" />, med den vanliga hyran och anmärkningen. En ägare kan ange en avvikande hyra för månaden med knappen <Ui key="rent_month_one_off_add" />, och raden med den avvikande hyran öppnar dess formulär. Efter att du har sparat kommer du tillbaka till den här sidan. En medlem ser inte de här knapparna.
+
+<Shot id="rent-month-unpaid" alt="Den här månadens hyra utan betalningar" />
+
+<Shot id="rent-month-paid" alt="En betald månad" />
+
+Betalningar ändras inte. Om en betalning registrerades fel, ta bort den på månadens sida med knappen <Ui key="rent_payment_delete" /> och registrera den på nytt. Hyra som behållits från hyresgarantin (<Ui key="rent_month_from_deposit" />) kan inte tas bort separat: den ändras med återbetalningen av hyresgarantin.
+
+## Sidan med hyresbetalningarna
+
+<Ui key="rent_payments_title" /> på sidan med bostadens uppgifter visar ett år i
+taget, det här året först. Du kan välja det här året och tidigare år då bostaden
+hade ett hyresförhållande eller hyra betalades. Årets mottagna hyror räknas
+efter betalningsdagen, eftersom hyresinkomsten beskattas det år den betalas.
+Månaderna syns med sitt läge, och var och en öppnar månadens betalningar.
+
+<Shot id="rent-payments-year" alt="Sidan med hyresbetalningarna" />
+
+### Månader som inte betalats fullt
+
+Sidan med bostadens uppgifter varnar om månader under det pågående eller föregående året är försenade eller delvis betalda. Varningen nämner månaden eller berättar hur många de är och öppnar sidan med hyresbetalningarna. Månader som förfaller räknas inte med.
+
+### Betalningarna stannar inom hyresförhållandet
+
+Betalningarna hör till hyresförhållandets månader. Om en rättelse eller ett avslutande av hyresförhållandet skulle lämna en månad med betalningar utanför hyresförhållandet hindras det, och ett hyresförhållande som har betalningar kan inte tas bort. Ta först bort betalningarna.

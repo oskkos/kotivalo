@@ -2,24 +2,27 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { satamakatu } from './demo'
-import { demoFlatId } from './fi'
-import { ANNIKA } from './paths'
+import { demoFlatId, ui } from './ui'
 import { shot } from './shot'
-
-test.use({ storageState: ANNIKA })
 
 test('The deposit return', async ({ page }) => {
   const id = await demoFlatId(page, satamakatu.streetAddress)
   await page.goto(`/properties/${id}/tenancy`)
   await waitForHydration(page)
-  await expect(page.getByText('Vakuus palauttamatta').first()).toBeVisible()
+  await expect(
+    page.getByText(ui('deposit_pending_title')).first(),
+  ).toBeVisible()
   await shot(page, 'deposit-reminder', { fullPage: true })
 
-  await page.getByRole('link', { name: 'Kirjaa palautus' }).click()
+  await page.getByRole('link', { name: ui('deposit_pending_action') }).click()
   await waitForHydration(page)
   await shot(page, 'deposit-return-full', { fullPage: true })
 
-  await page.getByRole('button', { name: 'Vähennyksin' }).click()
-  await page.getByRole('textbox', { name: 'Vahingot ja siivous €' }).fill('120')
+  await page
+    .getByRole('button', { name: ui('deposit_return_deductions') })
+    .click()
+  await page
+    .getByRole('textbox', { name: ui('deposit_return_damage_kept') })
+    .fill('120')
   await shot(page, 'deposit-return-deductions', { fullPage: true })
 })

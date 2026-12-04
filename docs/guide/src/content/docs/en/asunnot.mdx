@@ -1,0 +1,162 @@
+---
+title: Flats
+description: Adding a flat, its details, archiving and deleting.
+sidebar:
+  order: 4
+requirements:
+  - spec: properties
+    name: 'Adding a flat'
+    hash: '806c2b5860d8'
+  - spec: properties
+    name: 'Editing a flat'
+    hash: '07f81f56f3f8'
+  - spec: properties
+    name: 'Listing flats'
+    hash: 'fdcf542c19b8'
+  - spec: properties
+    name: 'First run without flats'
+    hash: '1deee72e88df'
+  - spec: properties
+    name: 'Flats are shown only to users with access'
+    hash: 'c18d79b70752'
+  - spec: properties
+    name: 'The flat details page'
+    hash: '0113fcc2944d'
+  - spec: properties
+    name: 'Archiving a flat'
+    hash: '0ce3e11c37e9'
+  - spec: properties
+    name: 'Archived flats on the flats list'
+    hash: 'aafdbfa85203'
+  - spec: properties
+    name: 'Restoring an archived flat'
+    hash: '385a789ab36c'
+  - spec: properties
+    name: 'Deleting a flat'
+    hash: '74524c9a6938'
+  - spec: properties
+    name: 'Confirming the deletion of a flat'
+    hash: '3f3fda80c799'
+  - spec: properties
+    name: 'Housing company details of a flat'
+    hash: '67e6172df6f8'
+  - spec: properties
+    name: 'Limiting the number of flats'
+    hash: '81e2753da8ce'
+  - spec: properties
+    name: "The flat's actions beside its details on wide screens"
+    hash: 'bfb1730f4287'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Flats are the base of Kotivalo: for each flat you record tenants, charges, income and expenses. On this page you add a flat, look at its details, edit them and, when needed, archive or delete the flat.
+
+## The flats list
+
+<Ui key="properties_title" /> in the bottom bar opens the flats list. The list
+shows every flat you have access to and haven't archived, in alphabetical order
+by street address. At the top of the list are this month's rent summary and the
+number of flats.
+
+Each card shows the street address, city, number of rooms and floor area, the current owners with their shares (you yourself as "You") and the state of the tenancy: let with the tenant's name, given notice with the last rent day, or vacant. The card also shows the state of this month's rent. If the flat was shared with you, the card says so. The card opens the flat's details.
+
+<Shot id="flat-list" alt="The flats list with two flats" />
+
+You see only the flats you have added yourself or whose invitation you have accepted. A pending invitation doesn't give access yet. Another user's flat doesn't show on the list and can't be opened.
+
+If you have no flats or all of them are archived, the list tells briefly what Kotivalo does and offers <Ui key="property_add" />. Pending invitations show above it.
+
+## Add a flat
+
+1. Choose <Ui key="property_add" /> on the flats list.
+2. Fill in the flat's details: <Ui key="property_street_address" />, <Ui key="property_postcode" /> (five digits), <Ui key="property_city" />, <Ui key="property_room_count" /> (1 room, 2 rooms, 3 rooms or 4+ rooms) and <Ui key="property_floor_area" /> (1–10,000 m², at most one decimal, with a comma or a point).
+3. The field <Ui key="property_owned_since" /> gives the day the flat became yours. By default it is today. At first you own the flat 100 %.
+4. If you like, fill in the housing company's details (below).
+5. Choose <Ui key="property_save" />.
+
+<Shot id="flat-form-empty" alt="The empty form for a new flat" />
+
+<Shot
+  id="flat-form-filled"
+  alt="The filled-in form for a new flat with the housing company's details"
+/>
+
+All fields but the housing company's details are required. One user can add at most 100 flats, but Kotivalo is made for one to ten.
+
+### The housing company's details
+
+In the form's section <Ui key="property_section_housing_company" /> you can give the housing company's name, its Business ID and the apartment number. The tax return asks for them, and the property manager has them. All three are optional, and a field left empty is not saved.
+
+A Business ID is seven digits, a hyphen and a check digit, for example 1234567-1. Kotivalo checks the check digit, so a typo is noticed at once. Extra spaces in the fields are removed.
+
+## The flat's details
+
+The flat details page is the flat's main page. You get there by choosing the flat's card on the flats list. On the page you see:
+
+- the flat's address, number of rooms, floor area and housing company's details, and the owners with their shares
+- this month's rent and its state. An owner can mark the rent paid straight from here
+- a warning if earlier months have been left wholly unpaid
+- the tenancy's card, which opens the tenancy page
+- the charges, the usage charges, the latest entries and the documents, each with a page of its own
+
+<Shot id="flat-details" alt="The flat details page" />
+
+If the flat has no tenant, the rent card's place tells that the flat is vacant, and an owner can add a tenant from it. If the tenancy starts only later, the card tells that there is no rent this month, and the start day.
+
+Other actions are in the menu <Ui key="flat_details_menu" /> at the top of the page.
+
+<Shot id="flat-menu" alt="The menu of the flat details page" />
+
+In a wide window, such as on a computer, there is no menu: the same actions are beside the page in two groups. <Ui key="flat_details_pages" /> opens the flat's charges, rent payments, entries, documents, and ownership and sharing, and <Ui key="flat_details_actions" /> has editing the flat, ending the tenancy and adding a tenant, and separately below them archiving or restoring to the list and deleting the flat. If the window is not wide enough for the page and the groups side by side, the groups are below the page.
+
+Every user of the flat can open the page and see the details. An owner also has actions that a member (a user with no ownership share) doesn't: recording the rent as paid, ending the tenancy, adding a tenant, adding a document and deleting the flat.
+
+## Editing the flat
+
+Choose the pencil icon at the top of the page or editing in the menu. The form opens with the flat's current details, and the same checks apply as when adding. After saving you go back to the flat's details. Closing the form takes you to the same place.
+
+<Shot id="flat-edit" alt="The form for editing the flat" />
+
+## Archiving a flat
+
+Archiving hides the flat from you only. The flat, its data and anyone's access or role don't change, and other people's flats lists don't change. An archived flat doesn't show on your list, in this month's rent summary or in the choice of flat for a new entry. You can still open it, and it still counts towards your number of flats.
+
+1. Open the flat's details and the menu <Ui key="flat_details_menu" />.
+2. Choose <Ui key="property_archive" />.
+3. Confirm by choosing <Ui key="property_archive_confirm" />. The confirmation tells that the data stays and the flat can be restored.
+
+<Shot id="archive-dialog" alt="Confirming the archiving" />
+
+After archiving you go back to the flats list, and a notice tells which flat was archived. At the top of the archived flat's page is a band showing the day it was archived.
+
+<Shot id="archived-band" alt="The band at the top of an archived flat's page" />
+
+### Archived flats
+
+If you have archived flats, the end of the list has a section **Archived flats**, closed at first. When you open it, you see the archived flats with their addresses and archiving days. The card opens the flat's details.
+
+<Shot
+  id="archived-section"
+  alt="The opened section of archived flats on the flats list"
+/>
+
+### Restoring
+
+Choose <Ui key="property_restore" /> in the archived flat's band or in the menu. No confirmation is asked. The flat comes back to the list, the rent summary and the choice of flat for an entry.
+
+## Deleting a flat
+
+Deleting is final. An owner can delete the flat with <Ui key="property_delete" /> in the menu, but only if they now own it wholly and nobody else has ever had a share above 0 % in it. Otherwise the deletion is refused: the other owners need the flat's data for their own taxes, so the dialog names the other owners and offers archiving. A member can't delete a flat.
+
+- **A flat with no data** (no tenancies, charges, usage charges, entries or documents): the dialog names the flat and tells that the deletion can't be undone. Confirm by choosing <Ui key="property_delete_confirm" />.
+- **A flat with data:** the dialog suggests archiving, lists what is deleted (tenancies, rent payments, entries, receipts and documents) and names the members who lose their access. Confirm by typing the flat's street address in the field. Upper and lower case and extra spaces make no difference. The button <Ui key="property_delete_permanently" /> works only once the text matches.
+
+<Shot id="delete-dialog" alt="Confirming the deletion of a flat with no data" />
+
+Deleting removes the flat and everything recorded for it, the receipt files too, for every user. After that it is for everyone as if the flat had never existed, and you go back to the flats list with a notice.
+
+<Shot id="flat-deleted" alt="The flats list after the deletion" />
+
+If you are not sure, archive the flat: that takes nothing away.

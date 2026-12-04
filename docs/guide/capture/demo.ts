@@ -75,5 +75,14 @@ export function newAddress(name: string): string {
 // limit for these addresses is used up, or when their data was filled in
 // another month (CI starts from an empty database).
 const TAG = process.env.GUIDE_DEMO_TAG ?? ''
-export const ANNIKA_EMAIL = `annika.kotivalo${TAG}@example.com`
-export const JUSSI_EMAIL = `jussi.laine${TAG}@example.com`
+
+/** A language's demo addresses: each language has a pair of its own. */
+export function demoEmails(language: string): {
+  annika: string
+  jussi: string
+} {
+  return {
+    annika: `annika.kotivalo.${language}${TAG}@example.com`,
+    jussi: `jussi.laine.${language}${TAG}@example.com`,
+  }
+}

@@ -1,6 +1,7 @@
 // The guide's drift check: pure functions over parsed input. The shell that
 // reads the files is check-guide.ts.
 import { uiText, type Messages } from '../../docs/guide/lib/ui-text.ts'
+import { avoidedWords, type AvoidBank, type GuideLanguage } from './avoided.ts'
 import { requirementHash } from './hash.ts'
 import type { Requirement } from '../traceability/spec.ts'
 
@@ -14,6 +15,10 @@ export interface Citation {
 export interface GuidePage {
   /** The page's path under docs/guide/src/content/docs, for messages. */
   page: string
+  /** The page's language, from its folder; Finnish when left out. */
+  language?: GuideLanguage
+  /** The page's prose (`proseOf`), for the avoided-words check. */
+  prose?: string
   requirements: Citation[]
   /** The ids of its `<Shot>` tags. */
   shots: string[]
@@ -36,6 +41,10 @@ export type ProblemKind =
   | 'contradiction'
   | 'missing_shot'
   | 'ui_name'
+  | 'avoided_word'
+  | 'missing_translation'
+  | 'no_finnish_page'
+  | 'translation_requirements'
 
 export interface Problem {
   kind: ProblemKind
@@ -54,8 +63,12 @@ export interface GuideInput {
   exclusions: Exclusion[]
   /** The ids the capture scripts save. */
   savedShots: string[]
-  /** The Finnish messages, which the pages' `<Ui>` names come from. */
-  messages: Messages
+  /** The messages of each language, which the pages' `<Ui>` names come from. */
+  messages: Partial<Record<GuideLanguage, Messages>>
+  /** The term bank, for the avoided words; none checks nothing. */
+  terms?: AvoidBank
+  /** The languages every Finnish page must also have; none by default. */
+  translations?: GuideLanguage[]
 }
 
 export interface GuideReport {
@@ -137,9 +150,10 @@ export function checkGuide(input: GuideInput): GuideReport {
         })
       }
     }
+    const language = page.language ?? 'fi'
     for (const uiKey of page.uiKeys) {
       try {
-        uiText(input.messages, uiKey)
+        uiText(input.messages[language] ?? {}, uiKey)
       } catch (error) {
         problems.push({
           kind: 'ui_name',
@@ -149,6 +163,19 @@ export function checkGuide(input: GuideInput): GuideReport {
           message: `${page.page}: ${error instanceof Error ? error.message : String(error)}`,
         })
       }
+    }
+    for (const found of avoidedWords(
+      page.prose ?? '',
+      language,
+      input.terms ?? {},
+    )) {
+      problems.push({
+        kind: 'avoided_word',
+        spec: '',
+        name: found.word,
+        page: page.page,
+        message: `${page.page} says "${found.word}", which the term bank avoids; use "${found.use}" (term ${found.termId})`,
+      })
     }
     const saved = new Set(input.savedShots)
     for (const id of page.shots) {
@@ -222,5 +249,88 @@ export function checkGuide(input: GuideInput): GuideReport {
     }
   }
 
+  problems.push(...pairingProblems(input.pages, input.translations ?? []))
+
   return { problems, pending }
+}
+
+/**
+ * The guide in Swedish and English: every Finnish page has a page of the same
+ * name in each language of `translations`, every translation has a Finnish
+ * page, and a translation cites the same requirements as its Finnish page.
+ */
+function pairingProblems(
+  pages: GuidePage[],
+  translations: GuideLanguage[],
+): Problem[] {
+  const problems: Problem[] = []
+  const finnish = new Map(
+    pages.filter((p) => (p.language ?? 'fi') === 'fi').map((p) => [p.page, p]),
+  )
+  const translated = new Set(pages.map((p) => p.page))
+  for (const name of finnish.keys()) {
+    for (const language of translations) {
+      const path = `${language}/${name}`
+      if (!translated.has(path)) {
+        problems.push({
+          kind: 'missing_translation',
+          spec: '',
+          name: path,
+          page: path,
+          message: `${path} is missing: every Finnish page has a translation in ${language}`,
+        })
+      }
+    }
+  }
+  for (const page of pages) {
+    const language = page.language ?? 'fi'
+    if (language === 'fi') {
+      continue
+    }
+    const name = page.page.slice(language.length + 1)
+    const original = finnish.get(name)
+    if (original === undefined) {
+      problems.push({
+        kind: 'no_finnish_page',
+        spec: '',
+        name: page.page,
+        page: page.page,
+        message: `${page.page} has no Finnish page ${name}`,
+      })
+      continue
+    }
+    const cites = (p: GuidePage) =>
+      new Set(p.requirements.map((c) => key(c.spec, c.name)))
+    const mine = cites(page)
+    const theirs = cites(original)
+    const describe = (id: string) => {
+      const [spec, requirement] = id.split('\u0000')
+      return `${spec} "${requirement}"`
+    }
+    for (const id of theirs) {
+      if (!mine.has(id)) {
+        const [spec, requirement] = id.split('\u0000')
+        problems.push({
+          kind: 'translation_requirements',
+          spec,
+          name: requirement,
+          page: page.page,
+          message: `${page.page} doesn't cite ${describe(id)}, which ${name} cites`,
+        })
+      }
+    }
+    for (const id of mine) {
+      if (!theirs.has(id)) {
+        const [spec, requirement] = id.split('\u0000')
+        problems.push({
+          kind: 'translation_requirements',
+          spec,
+          name: requirement,
+          page: page.page,
+          message: `${page.page} cites ${describe(id)}, which ${name} doesn't`,
+        })
+      }
+    }
+  }
+  return problems
 }

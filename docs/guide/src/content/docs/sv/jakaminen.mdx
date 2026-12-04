@@ -1,0 +1,92 @@
+---
+title: Dela en bostad
+description: Bjud in en annan användare till en bostad, godkänn en inbjudan och hantera åtkomsten.
+sidebar:
+  order: 5
+requirements:
+  - spec: sharing
+    name: 'Inviting a user to a flat'
+    hash: '44e009617fe4'
+  - spec: sharing
+    name: 'Accepting a flat invitation'
+    hash: '08b2e3aa1197'
+  - spec: sharing
+    name: 'Declining a flat invitation'
+    hash: '2f43050f95fa'
+  - spec: sharing
+    name: 'Cancelling a flat invitation'
+    hash: 'f0c402972596'
+  - spec: sharing
+    name: 'Listing who has access to a flat'
+    hash: '913f2243edc9'
+  - spec: sharing
+    name: 'Removing access to a flat'
+    hash: 'bde372cfb115'
+  - spec: sharing
+    name: 'Leaving a shared flat'
+    hash: 'e9113a2212e3'
+  - spec: sharing
+    name: 'Limiting invitations'
+    hash: 'c0410ee3c40d'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Du kan dela en bostad med en annan person, till exempel din partner eller en delägare. Delningen sker en bostad i taget: den inbjudna ser bara den bostad hen har bjudits in till.
+
+## Bjud in en användare till en bostad
+
+Bara bostadens ägare kan bjuda in.
+
+1. Öppna bostadens uppgifter och välj raden med ägarna eller <Ui key="ownership_title" /> i menyn.
+2. Skriv den inbjudnas e-postadress under <Ui key="sharing_invite_title" /> och välj <Ui key="sharing_invite_send" />.
+
+<Shot
+  id="sharing-page"
+  alt="Sidan för ägande och delning med inbjudningsformuläret"
+/>
+
+Inbjudan skickas per e-post på mottagarens språk: kontots sparade språk eller, om adressen inte har något konto, ditt språk. Meddelandet berättar vem som bjöd in och ber mottagaren logga in i Kotivalo med den inbjudna adressen. Av meddelandet går det inte att se om adressen redan har ett konto. Stora och små bokstäver i adressen spelar ingen roll.
+
+Du kan inte skicka en inbjudan till en adress som redan har åtkomst till bostaden eller en väntande inbjudan. Om e-postmeddelandet inte kan skickas sparas inbjudan inte och du ser orsaken.
+
+En bostad kan ha högst 10 väntande inbjudningar, och en användare kan skicka högst 20 inbjudningar per dygn. Gränserna skyddar antalet e-postmeddelanden som skickas. En inbjudan över gränsen avvisas med ett meddelande, och inget e-postmeddelande skickas.
+
+Väntande inbjudningar syns på sidan under rubriken <Ui key="sharing_pending" />. Du kan återkalla en inbjudan med knappen <Ui key="sharing_cancel_invitation" />, och då ser den inbjudna den inte längre och kan inte godkänna den.
+
+<Shot
+  id="invitation-sent"
+  alt="En väntande inbjudan på sidan för ägande och delning"
+/>
+
+## Godkänn eller avböj en inbjudan
+
+Den inbjudna loggar in i Kotivalo med den inbjudna e-postadressen. Väntande inbjudningar syns överst i bostadslistan med namnet på den som bjöd in och bostadens adress och ort.
+
+<Shot id="invitation-card" alt="En inbjudan överst i bostadslistan" />
+
+- <Ui key="invitation_accept" /> ger åtkomst till bostaden som medlem och tar
+  bort inbjudan. En inbjudan gäller i 30 dagar. Om du redan har åtkomst till 100
+  bostäder hindras godkännandet.
+- <Ui key="invitation_decline" /> tar bort inbjudan, och bostaden kommer inte
+  till din lista.
+
+<Shot id="flat-shared" alt="Den godkända bostaden i bostadslistan" />
+
+På kortet för en godkänd bostad står det att den har delats med dig.
+
+## Vem som ser bostaden
+
+Alla som har åtkomst till bostaden kan öppna dess sida för ägande och delning. På sidan syns användarna med namn (du själv som "Du") och roll samt de väntande inbjudningarna. Ägare är den som har en nuvarande ägarandel över 0 %. Alla andra är medlemmar. Om ägarandelar berättar sidan [Ägarandelar](/sv/omistusosuudet/).
+
+<Shot
+  id="sharing-members"
+  alt="Sidan för ägande och delning med en ägare och en medlem"
+/>
+
+## Ta bort åtkomst och lämna en bostad
+
+- **En ägare kan ta bort en medlems åtkomst** med knappen <Ui key="sharing_remove" /> på medlemmens rad. Bostaden försvinner från den borttagnas lista, och för hen är det som om den inte fanns. Om hen någon gång har haft en andel över 0 % i bostaden finns bostaden kvar i hens årssammandrag för hens egen ägarperiod.
+- **En medlem kan lämna bostaden** med knappen <Ui key="sharing_leave" />. Bostaden försvinner från hens lista på samma sätt.
+- **En ägares åtkomst kan inte tas bort**, och en ägare kan inte lämna bostaden. Ägarens andel måste först överföras till andra med en ändring av ägandet.

@@ -1,0 +1,72 @@
+---
+title: Dataskydd och användarvillkor
+description: Dataskyddsbeskrivningen, användarvillkoren och att godkänna dem.
+sidebar:
+  order: 3
+requirements:
+  - spec: privacy
+    name: 'The privacy notice'
+    hash: '2d4f71796f90'
+  - spec: privacy
+    name: 'The terms of use'
+    hash: '5df48034a8f2'
+  - spec: privacy
+    name: 'Links to the privacy notice and the terms'
+    hash: 'c01f1b43b0e1'
+  - spec: privacy
+    name: 'Sign-in data is kept only as long as it is needed'
+    hash: '789ab430bcb1'
+  - spec: privacy
+    name: 'Accepting the terms'
+    hash: '71361ddf78b3'
+  - spec: privacy
+    name: 'Accepting a new version of the terms'
+    hash: '60a41be58c2f'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalos dataskyddsbeskrivning berättar vilka uppgifter om dig som behandlas, varför och hur länge. Användarvillkoren berättar tjänstens regler och hur Kotivalo behandlar uppgifter som du sparar om andra människor, som hyresgäster. Båda kan läsas utan att logga in, och de visas på sidans språk.
+
+## Var de finns
+
+Länkarna <Ui key="legal_privacy_link" /> och <Ui key="legal_terms_link" /> finns:
+
+- på inloggningssidan under formuläret
+- på sidan där du anger ditt namn
+- i avsnittet <Ui key="account_support_title" /> på kontosidan
+- på sidan där du godkänner användarvillkoren
+- i slutet av varje e-postmeddelande som Kotivalo skickar
+
+Sidan öppnas i samma flik. Knappen <Ui key="legal_back" /> i dess övre hörn går tillbaka till sidan du kom från, eller till inloggningssidan om du till exempel kom från ett e-postmeddelande.
+
+<Shot id="privacy-notice" alt="Dataskyddsbeskrivningen" />
+
+## Dataskyddsbeskrivningen
+
+Beskrivningen berättar vem som är personuppgiftsansvarig och hur du når hen, vilka uppgifter som samlas in och grunderna för behandlingen, hur länge de sparas, tjänsteleverantörerna (Cloudflare och Resend), dina rättigheter, som att ladda ned dina uppgifter, radera ditt konto, invända mot behandlingen och klaga hos dataombudsmannen, samt riskerna med behandlingen. Överst i beskrivningen står datumet då den senast uppdaterades.
+
+Av inloggningsuppgifterna sparas bara det som behövs: sessionen sparar ingen IP-adress, och utgångna sessioner, koder och inbjudningar samt uppgifterna som används för att begränsa kodbegäranden raderas en gång per dygn.
+
+För hyresgästernas uppgifter är du själv personuppgiftsansvarig. En hyresgäst ber dig om sina uppgifter, och du kan rätta och radera dem i appen.
+
+## Användarvillkoren
+
+Överst i användarvillkoren står versionen och datumet från vilket den gäller. Villkoren säger bland annat att:
+
+- tjänsten är avgiftsfri och tillhandahålls i befintligt skick
+- skatteberäkningarna är ett hjälpmedel, och du ansvarar själv för din skattedeklaration
+- om tjänsten läggs ned meddelas det per e-post minst 30 dagar i förväg
+- bostadens uppgifter och dokument syns för alla som bostaden delas med, också för medlemmar vars ägarandel är 0 %
+- du bestämmer själv vad du sparar om hyresgäster och hur länge; rekommendationen är cirka sex år från att hyresförhållandet upphörde
+
+<Shot id="terms-of-use" alt="Användarvillkoren" />
+
+## Att godkänna användarvillkoren
+
+Som ny användare godkänner du användarvillkoren när du anger ditt namn efter den första inloggningen: under namnfältet står det att du godkänner användarvillkoren genom att fortsätta. Se [Kom igång](/sv/aloitus/).
+
+När användarvillkoren ändras visar Kotivalo först sidan <Ui key="accept_terms_title" />, vilken sida du än går till. Läs villkoren via länken och välj <Ui key="accept_terms_button" />. Därefter kommer du till sidan du var på väg till. En ändring av enbart dataskyddsbeskrivningen behöver inte godkännas.
+
+Om du inte vill godkänna de nya villkoren kan du ändå använda kontosidan: du kan ladda ned dina uppgifter och radera ditt konto.

@@ -1,0 +1,92 @@
+---
+title: Bruksavgifter
+description: Husbolagets bruksavgifter för vatten, bilplats, bastu och annat.
+sidebar:
+  order: 8
+requirements:
+  - spec: usage-charges
+    name: 'Usage charges are recorded as monthly periods'
+    hash: '03277558ad9b'
+  - spec: usage-charges
+    name: 'Usage charges of a month'
+    hash: '8a1cbd074427'
+  - spec: usage-charges
+    name: 'The usage charges page'
+    hash: '0665589b7272'
+  - spec: usage-charges
+    name: 'Adding a usage charge'
+    hash: 'bf4cafe97195'
+  - spec: usage-charges
+    name: 'Changing a usage charge'
+    hash: 'db43bdc209bf'
+  - spec: usage-charges
+    name: 'Undoing the latest usage charge change'
+    hash: 'eca8d97c7677'
+  - spec: usage-charges
+    name: 'The usage charges by month page'
+    hash: '5bb5dae15284'
+  - spec: usage-charges
+    name: 'Water charge entries are warned about'
+    hash: '340b5f4ca775'
+  - spec: usage-charges
+    name: 'Usage charge rows on form 7H'
+    hash: 'f20c629cae19'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Bruksavgifter är avgifter som husbolaget tar ut varje månad utöver vederlagen: vatten, bilplats, bastu eller annat. De registreras som vederlagen: ett månadsbelopp och dagen det gäller från.
+
+## Sidan med bruksavgifterna
+
+Öppna kortet <Ui key="usage_charges_title" /> på sidan med bostadens uppgifter. Sidan visar för varje bruksavgift som gäller namnet, det nuvarande månadsbeloppet, grunden, startdagen och nästa ändring. För en avgift per boende syns också beloppet per boende och den här månadens boende. Avslutade avgifter finns i ett eget avsnitt, <Ui key="usage_charges_ended_title" />.
+
+<Shot
+  id="usage-charges-page"
+  alt="Sidan med bruksavgifterna, med en vattenavgift per boende"
+/>
+
+## Lägg till en bruksavgift
+
+Bara en ägare kan lägga till och ändra bruksavgifter.
+
+1. Välj <Ui key="usage_charges_add" />.
+2. Välj vad avgiften gäller: vatten, bilplats, bastu eller annat. Annat behöver en beskrivning.
+3. Välj grund: fast (belopp per månad) eller per boende (belopp per boende och månad). För vattenavgiften är standard per boende, för de andra fast. Slaget och grunden ändras inte senare.
+4. Ange månadsbeloppet och startdagen. Dagen är den första i en månad, inte före den månad då ägandet av bostaden började. Den kan ligga i framtiden.
+5. Spara.
+
+<Shot
+  id="usage-charge-form"
+  alt="Formuläret för att lägga till en vattenavgift"
+/>
+
+För en avgift per boende visar formuläret månadsbeloppet med den här månadens antal boende. Formuläret visar också på vilken rad på blankett 7H avgiften hamnar: vattenavgifter på rad 2.2 (skötselvederlag och vattenavgifter) och bilplats, bastu och annat på rad 2.5 (övriga kostnader).
+
+Om du lägger till eller ändrar en vattenavgift och bostaden från startdagen har registreringar i kategorin vattenavgifter till husbolaget, visar formuläret hur många de är och deras summa. De räknas utöver bruksavgiften, så ta bort dem om de är samma månadsavgifter. Varningen hindrar inte att du sparar, och den ändrar inte registreringarna.
+
+## Ändra en bruksavgift
+
+Välj <Ui key="amounts_change" /> vid bruksavgiften och sedan <Ui key="amounts_charge_change_amount" /> eller att den upphör. Att den upphör sätter beloppet till 0 € från den valda månaden. Samma regler gäller för dagen som när du lägger till, och den kan inte vara före det senaste beloppets start. Om du anger det senaste beloppets startdag rättas beloppet. Formuläret visar avgiftens belopp med det senaste först.
+
+<Shot id="usage-charge-change" alt="Formuläret för att ändra en bruksavgift" />
+
+I formuläret kan du också ångra den senaste ändringen. Bekräftelsen berättar vilket belopp som fortsätter att gälla. Om beloppet var avgiftens enda försvinner hela bruksavgiften.
+
+## Så räknas månadens belopp ut
+
+En fast avgifts månadsbelopp är dess belopp. En avgift per boende har som månadsbelopp beloppet gånger månadens boende: de som bor i bostadens hyresförhållande den första dagen i månaden, eller en när det inte finns något hyresförhållande. Beloppen delas inte upp efter dagar.
+
+## Bruksavgifterna månad för månad
+
+<Ui key="usage_charges_months_title" /> på sidan med bostadens uppgifter visar
+bruksavgifterna ett år i taget, det här året först: årets summa och varje
+avgifts summa samt månaderna med den senaste först. För en avgift per boende
+syns de boende och beloppet per boende. Vid en ändrad avgift syns det föregående
+beloppet.
+
+<Shot
+  id="usage-charges-months"
+  alt="Sidan med bruksavgifterna månad för månad"
+/>

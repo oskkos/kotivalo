@@ -3,10 +3,8 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { LAST_YEAR } from './demo'
-import { ANNIKA } from './paths'
 import { shot } from './shot'
-
-test.use({ storageState: ANNIKA })
+import { uiStart } from './ui'
 
 test('The year summary', async ({ page }) => {
   await page.goto(`/year-summary?year=${String(LAST_YEAR)}`)
@@ -16,7 +14,9 @@ test('The year summary', async ({ page }) => {
   ).toBeVisible()
   await shot(page, 'year-summary', { fullPage: true })
 
-  await page.getByRole('button', { name: /^Kenen luvut/ }).click()
+  await page
+    .getByRole('button', { name: uiStart('year_summary_holder_label') })
+    .click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, 'holder-sheet')
 

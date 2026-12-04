@@ -3,11 +3,8 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu, LAST_YEAR } from './demo'
-import { currentTenancyIdFi, demoFlatId } from './fi'
-import { ANNIKA } from './paths'
+import { currentTenancyId, demoFlatId, paidLine, ui } from './ui'
 import { shot } from './shot'
-
-test.use({ storageState: ANNIKA })
 
 const thisMonth = () => {
   const now = new Date()
@@ -22,7 +19,7 @@ test('Rent payments', async ({ page }) => {
   await waitForHydration(page)
   await shot(page, 'rent-payments-year', { fullPage: true })
 
-  const tenancy = await currentTenancyIdFi(page, id)
+  const tenancy = await currentTenancyId(page, id)
   await page.goto(`/properties/${id}/rent/${tenancy}/${String(LAST_YEAR)}-06`)
   await waitForHydration(page)
   await shot(page, 'rent-month-paid', { fullPage: true })
@@ -31,9 +28,9 @@ test('Rent payments', async ({ page }) => {
   await waitForHydration(page)
   // The demo data leaves this month unpaid; a payment here is left over
   // from an interrupted `pnpm screenshots:generate` (manifest.screens.ts).
-  await expect(page.getByText(/^Maksettu /)).toHaveCount(0)
+  await expect(page.getByText(paidLine())).toHaveCount(0)
   await shot(page, 'rent-month-unpaid', { fullPage: true })
-  await page.getByRole('button', { name: 'Lisää vuokranmaksu' }).click()
+  await page.getByRole('button', { name: ui('rent_payment_add') }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, 'rent-payment-dialog')
 })

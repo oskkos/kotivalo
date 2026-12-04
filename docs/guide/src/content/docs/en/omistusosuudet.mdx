@@ -1,0 +1,77 @@
+---
+title: Ownership shares
+description: The owners' shares, changing them and undoing a change.
+sidebar:
+  order: 6
+requirements:
+  - spec: ownership
+    name: 'Ownership is recorded as periods'
+    hash: 'dc6282c06b9d'
+  - spec: ownership
+    name: 'The first ownership period'
+    hash: 'f74de189048e'
+  - spec: ownership
+    name: "Changing a flat's ownership"
+    hash: 'adb02cdcce88'
+  - spec: ownership
+    name: 'Roles follow the current shares'
+    hash: 'f39bdfcf5bd5'
+  - spec: ownership
+    name: 'Undoing the latest ownership change'
+    hash: '6e08d820d3fe'
+  - spec: ownership
+    name: 'Correcting the first ownership date'
+    hash: 'bb90e65d0329'
+  - spec: ownership
+    name: "Showing a flat's ownership history"
+    hash: '7ae8f0b45c47'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+A flat's ownership is recorded as periods: from the start of each period the owners have certain percentage shares. When the shares change, for example through a sale, a gift or an inheritance, Kotivalo saves a new period and doesn't overwrite the old one. The year summary divides income and expenses by the periods' shares, so a change in the middle of the year is counted right.
+
+## The first ownership period
+
+When you add a flat, you own it 100 % from the day you give in the form (<Ui key="property_owned_since" />). The day is today by default, and it can't be in the future.
+
+## The ownership history
+
+Every user of the flat sees on the ownership and sharing page the current owners with their shares and start days, and every period, the latest first: the start day, the split and the reason.
+
+<Shot
+  id="ownership-history"
+  alt="The current owners and the ownership history"
+/>
+
+## Change the ownership
+
+An owner can record a new ownership split.
+
+1. Choose <Ui key="ownership_change" />.
+2. Give each user of the flat a share in per cent (at most two decimals). The shares must add up to exactly 100 %, and at least one share must be above 0 %. The shortcuts <Ui key="ownership_preset_equal" /> and <Ui key="ownership_preset_all_to_me" /> fill in the most common splits.
+3. Choose the day under <Ui key="ownership_from" />. The day must be the current period's start day or later, and not in the future.
+4. Choose <Ui key="ownership_reason" />: sale, gift, inheritance, division of property / divorce, or other.
+5. Choose <Ui key="ownership_save" />.
+
+<Shot id="ownership-form" alt="The form for a new ownership split" />
+
+A share above 0 % makes the user an owner, and 0 % makes them a member. The roles thus always follow the current shares. Every owner can invite, cancel invitations, remove members and change the ownership.
+
+If the day you give is the current period's start day, the change corrects that period's split and reason and starts no new period. That way a flat bought together is recorded from the day of purchase, without a one-day period in which only one person owns it.
+
+If someone's share becomes 0 %, you can remove their access at the same time if you like. Without that choice they stay as a member and still see the flat. Someone whose access was removed still sees the flat in their year summary for the days they had a share.
+
+## Undoing a change
+
+An owner can undo the latest ownership change when the flat has more than one period: choose <Ui key="ownership_undo" /> at the latest period in the history. The latest period goes, the previous one becomes current again, and the roles go back by its shares. Access removed together with the change doesn't come back; that needs a new invitation.
+
+## Correcting the first day
+
+If the start day of the flat's ownership is wrong, choose <Ui key="ownership_correct" /> at the first period. The new day can't be in the future and can't be after another period's start day.
+
+<Shot
+  id="ownership-correct-date"
+  alt="Correcting the start day of the ownership"
+/>

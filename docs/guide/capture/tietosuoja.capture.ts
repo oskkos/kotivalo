@@ -4,18 +4,17 @@ import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { shot } from './shot'
 
+// Read without signing in.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test('The privacy notice and the terms of use', async ({ page }) => {
   await page.goto('/privacy?from=%2Fsign-in')
   await waitForHydration(page)
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Tietosuojaseloste' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await shot(page, 'privacy-notice')
 
   await page.goto('/terms?from=%2Fsign-in')
   await waitForHydration(page)
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await shot(page, 'terms-of-use')
 })

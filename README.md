@@ -40,7 +40,7 @@ Dependency updates arrive as weekly Renovate PRs (`.github/renovate.json5`); the
 
 ## User guide
 
-The guide for landlords is in `docs/guide/` (Finnish, [Starlight](https://starlight.astro.build)), published at https://ohje.kotivalo.app. It is a script: MDX pages and Playwright capture scripts, and the screenshots are taken from the real app in CI, never committed.
+The guide for landlords is in `docs/guide/` (Finnish, Swedish and English, [Starlight](https://starlight.astro.build)), published at https://ohje.kotivalo.app (Finnish; Swedish and English pages under `/sv/` and `/en/`, with the short addresses https://hjalp.kotivalo.app and https://guide.kotivalo.app redirecting there through the small Worker `kotivalo-guide-redirect`, `docs/guide/wrangler.redirect.jsonc`). It is a script: MDX pages and Playwright capture scripts, and the screenshots are taken from the real app in CI, never committed.
 
 ```sh
 pnpm guide:capture   # builds the app and takes the screenshots (first run: pnpm exec playwright install chromium)

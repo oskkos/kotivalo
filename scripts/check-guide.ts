@@ -4,10 +4,12 @@
 //
 // Usage: pnpm guide:check [--json]
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { parse } from 'yaml'
 import { shotIdsSaved, shotIdsShown } from '../docs/guide/lib/shots.ts'
 import type { Messages } from '../docs/guide/lib/ui-text.ts'
+import { proseOf, type GuideLanguage } from './guide/avoided.ts'
+import { termBankSchema } from './terms/term-bank.ts'
 import {
   activeChanges,
   readSpecs,
@@ -38,14 +40,25 @@ function filesUnder(dir: string, suffix: string): string[] {
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/
 const UI_TAG = /<Ui\b[^>]*?\bkey=["']([^"']+)["']/g
 
+const LANGUAGES: GuideLanguage[] = ['fi', 'sv', 'en']
+
+/** The language of a page by its folder: `sv/`, `en/`, else Finnish. */
+function languageOf(page: string): GuideLanguage {
+  const folder = page.split(sep)[0]
+  return folder === 'sv' || folder === 'en' ? folder : 'fi'
+}
+
 function readPage(file: string): GuidePage {
   const source = readFileSync(file, 'utf8')
   const match = FRONTMATTER.exec(source)
   const data = (match ? parse(match[1]) : {}) as {
     requirements?: Citation[]
   } | null
+  const page = relative(PAGES, file)
   return {
-    page: relative(PAGES, file),
+    page,
+    language: languageOf(page),
+    prose: proseOf(source),
     requirements: data?.requirements ?? [],
     shots: shotIdsShown(source),
     uiKeys: [...source.matchAll(UI_TAG)].map((m) => m[1]),
@@ -65,9 +78,18 @@ const report = checkGuide({
   withChanges: withChanges(main, activeChanges()),
   pages: filesUnder(PAGES, '.mdx').map(readPage),
   exclusions: readExclusions(),
-  messages: JSON.parse(
-    readFileSync(join(ROOT, 'messages/fi.json'), 'utf8'),
-  ) as Messages,
+  messages: Object.fromEntries(
+    LANGUAGES.map((language) => [
+      language,
+      JSON.parse(
+        readFileSync(join(ROOT, `messages/${language}.json`), 'utf8'),
+      ) as Messages,
+    ]),
+  ),
+  translations: ['sv', 'en'],
+  terms: termBankSchema.parse(
+    JSON.parse(readFileSync(join(ROOT, 'i18n/terms.json'), 'utf8')),
+  ),
   savedShots: filesUnder(CAPTURE, '.capture.ts').flatMap((f) =>
     shotIdsSaved(readFileSync(f, 'utf8')),
   ),

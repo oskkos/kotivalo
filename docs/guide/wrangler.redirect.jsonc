@@ -1,0 +1,19 @@
+// The redirect Worker of the guide's short addresses (openspec change
+// add-guide-translations, design.md, decision 7): guide.kotivalo.app to the
+// English guide and hjalp.kotivalo.app to the Swedish one. A Worker of its own,
+// so the guide's Worker stays static files only. Deployed by the `guide`
+// workflow after the site.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kotivalo-guide-redirect",
+  "compatibility_date": "2026-11-13",
+  "main": "./redirect/worker.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Wrangler creates the custom domains on the first deploy, as for ohje.
+  "routes": [
+    { "pattern": "guide.kotivalo.app", "custom_domain": true },
+    { "pattern": "hjalp.kotivalo.app", "custom_domain": true },
+  ],
+  "observability": { "enabled": false },
+}

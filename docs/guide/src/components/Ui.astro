@@ -3,19 +3,20 @@
 // messages in the page's language. The build fails for an unknown key or a
 // message that is not one fixed text.
 import fi from '../../../../messages/fi.json'
+import sv from '../../../../messages/sv.json'
+import en from '../../../../messages/en.json'
 import { uiText, type Messages } from '../../lib/ui-text'
 
 interface Props {
   key: string
 }
 
-const messages: Record<string, Messages> = { fi }
+const messages: Record<string, Messages> = { fi, sv, en }
 // A page missing in the visitor's language shows the Finnish one (Starlight's
 // fallback), with the Finnish screenshots and names.
 const language = Astro.locals.starlightRoute.isFallback
   ? 'fi'
   : (Astro.currentLocale ?? 'fi')
-// Pages in another language use their own messages once they exist.
 const text = uiText(messages[language] ?? fi, Astro.props.key)
 ---
 

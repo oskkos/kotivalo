@@ -1,0 +1,90 @@
+---
+title: Documents
+description: Leases, financial statements, charge notices and the flat's other papers.
+sidebar:
+  order: 14
+requirements:
+  - spec: documents
+    name: 'A note on personal identity codes in documents'
+    hash: '6439d511844e'
+  - spec: documents
+    name: 'Adding a document'
+    hash: 'ffa3dc1bc479'
+  - spec: documents
+    name: 'Document files'
+    hash: '1240dcd9fe7a'
+  - spec: documents
+    name: "A lease's tenancy"
+    hash: '6143d3f6a5ff'
+  - spec: documents
+    name: 'The documents page'
+    hash: '9d674c61ce38'
+  - spec: documents
+    name: 'Document details'
+    hash: 'f304c33a6db2'
+  - spec: documents
+    name: 'Viewing and downloading a document'
+    hash: '7a38aeefaa13'
+  - spec: documents
+    name: 'Editing a document'
+    hash: 'cd806e384ecb'
+  - spec: documents
+    name: 'Deleting a document'
+    hash: 'e85f2e8b5402'
+  - spec: documents
+    name: 'Storage quota for documents'
+    hash: 'b52b1ad17b19'
+  - spec: documents
+    name: 'The lease on the tenancy page'
+    hash: 'f833b602bca7'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+The flat's papers, such as the lease, the housing company's financial statement, the charge notice and minutes, can be stored in Kotivalo as the flat's documents. Every user of the flat sees them and can download them.
+
+## The documents page
+
+Open the section <Ui key="documents_title" /> on the flat details page and choose <Ui key="documents_all" />, or choose the documents in the menu. The page groups the documents by kind: <Ui key="documents_heading_lease" />, <Ui key="documents_heading_financial_statement" />, <Ui key="documents_heading_charge_notice" />, <Ui key="documents_heading_minutes" /> and <Ui key="documents_heading_other" />. Within a kind, the latest is first. Each shows its name, kind, date and file size. The buttons at the top show one kind only.
+
+<Shot id="documents-page" alt="The documents page" />
+
+The section on the flat details page shows the three latest documents.
+
+## Add a document
+
+Only an owner can add documents.
+
+1. Choose <Ui key="documents_new" />.
+2. Choose a file with the button <Ui key="documents_attach" />. It can be an image (JPEG, PNG or WebP) or a PDF, at most 10 MB.
+3. Choose <Ui key="documents_kind" />. The default is <Ui key="documents_kind_other" />.
+4. Check <Ui key="documents_name" /> (at most 100 characters). It is filled in from the file's name.
+5. Check <Ui key="documents_date" />. The default is today.
+6. Choose <Ui key="documents_save" />.
+
+The form reminds you that documents are seen by everyone with access to the flat, and that a document about a tenant is worth storing only if you need it. For the kind <Ui key="documents_kind_lease" />, the add and edit forms also warn that a lease usually has the tenant's personal identity code. The reminder doesn't stop you saving.
+
+<Shot id="document-form" alt="The form for adding a financial statement" />
+
+After saving, the document's details open. An image is made smaller on the phone before it is sent, and a PDF is sent as it is. A file of another type or one that is too big is refused. Documents and receipts share the same space: 500 MB and 1,000 files per user. If the file doesn't fit, nothing is saved.
+
+### The lease and the tenancy
+
+For the kind <Ui key="documents_kind_lease" />, the form also asks for the tenancy. The current tenancy is chosen already, and the others follow, the latest first. You can also choose <Ui key="documents_no_tenancy" />. The tenancy page has a lease card that lists the tenancy's leases. From there an owner can add a lease directly, and then the kind and the tenancy are chosen already. See [Tenant](/en/vuokralainen/).
+
+If a lease's tenancy is removed, the lease stays with the flat without a tenancy.
+
+## A document's details
+
+A document opens when you choose it. The details show a preview, the name, kind and date, the file's name and size, who added it and when, and for a lease its tenancy. Everyone can download the file with the button <Ui key="documents_download" />. An image opens on the whole screen, and a PDF opens in the browser's own viewer. Files are shown only to users with access to the flat.
+
+<Shot id="document-details" alt="A document's details" />
+
+## Edit and delete
+
+An owner can edit a document's kind, name, date and a lease's tenancy with the button <Ui key="documents_edit" />. The file can't be replaced: a wrong file is deleted and added again. If a lease's kind is changed, its tenancy is removed.
+
+<Ui key="documents_delete" /> deletes the document and its file for every user
+of the flat after a confirmation, and the deletion can't be undone. You then go
+back to the documents page.
