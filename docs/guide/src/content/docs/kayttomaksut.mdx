@@ -9,22 +9,22 @@ requirements:
     hash: '03277558ad9b'
   - spec: usage-charges
     name: 'Usage charges of a month'
-    hash: '8a1cbd074427'
+    hash: 'cbc9bfb35335'
   - spec: usage-charges
     name: 'The usage charges page'
     hash: '0665589b7272'
   - spec: usage-charges
     name: 'Adding a usage charge'
-    hash: 'bf4cafe97195'
+    hash: 'c25decba9486'
   - spec: usage-charges
     name: 'Changing a usage charge'
-    hash: 'db43bdc209bf'
+    hash: '7cc6e8cbe108'
   - spec: usage-charges
     name: 'Undoing the latest usage charge change'
     hash: 'eca8d97c7677'
   - spec: usage-charges
     name: 'The usage charges by month page'
-    hash: '5bb5dae15284'
+    hash: 'bc9d181bbdcc'
   - spec: usage-charges
     name: 'Water charge entries are warned about'
     hash: '340b5f4ca775'
@@ -61,11 +61,13 @@ Vain omistaja voi lisätä ja muuttaa käyttömaksuja.
 
 Asukaskohtaisessa maksussa lomake näyttää kuukausisumman tämän kuun asukasmäärällä. Lomake näyttää myös, mille lomakkeen 7H riville maksu menee: vesimaksut riville 2.2 (hoitovastikkeet ja vesimaksut) ja autopaikka, sauna ja muu riville 2.5 (muut kulut).
 
+Jos asunnolla on jo päättynyt käyttömaksu, jolla on sama laji (muulla lajilla sama kuvaus, kirjainkoolla ei ole väliä), lomake kertoo, milloin se päättyi, ja linkittää sen muutoslomakkeelle. Hinnanmuutos tehdään muuttamalla saman maksun summaa, jolloin sen historia pysyy yhdessä paikassa. Muistutus ei estä uuden maksun tallentamista.
+
 Jos lisäät vesimaksun tai muutat sitä ja asunnolla on alkupäivästä alkaen kirjauksia kategoriassa vesimaksut taloyhtiölle, lomake kertoo niiden määrän ja summan. Ne lasketaan käyttömaksun lisäksi, joten poista ne, jos ne ovat samoja kuukausimaksuja. Varoitus ei estä tallentamista, eikä se muuta kirjauksia.
 
 ## Muuta käyttömaksua
 
-Valitse käyttömaksun kohdalta <Ui key="amounts_change" /> ja sitten <Ui key="amounts_charge_change_amount" /> tai päättyminen. Päättyminen asettaa summaksi 0 € valitusta kuukaudesta alkaen. Päivälle pätevät samat säännöt kuin lisätessä, eikä se voi olla ennen viimeisimmän summan alkua. Jos annat viimeisimmän summan alkupäivän, summa korjataan. Lomake näyttää maksun summat uusimmasta alkaen.
+Valitse käyttömaksun kohdalta <Ui key="amounts_change" /> ja sitten <Ui key="amounts_charge_change_amount" /> tai päättyminen. Uusi summa jatkaa samaa maksua, ja aiemmat summat säilyvät sen historiassa. Hinnanmuutosta varten ei siis kannata päättää maksua ja lisätä uutta. Päättyminen asettaa summaksi 0 € valitusta kuukaudesta alkaen: kenttä on <Ui key="amounts_charge_end_from" />, eli ensimmäinen kuukausi ilman maksua, ja lomake muistuttaa, ettei maksua peritä siitä kuusta alkaen. Päivälle pätevät samat säännöt kuin lisätessä, eikä se voi olla ennen viimeisimmän summan alkua. Jos annat viimeisimmän summan alkupäivän, summa korjataan. Lomake näyttää maksun summat uusimmasta alkaen.
 
 <Shot id="usage-charge-change" alt="Käyttömaksun muutoslomake" />
 
@@ -77,6 +79,6 @@ Kiinteän maksun kuukausisumma on sen summa. Asukaskohtaisen maksun kuukausisumm
 
 ## Käyttömaksut kuukausittain
 
-Asunnon tietojen kohta <Ui key="usage_charges_months_title" /> näyttää käyttömaksut vuosi kerrallaan, tämä vuosi ensin: vuoden summan ja jokaisen maksun summan sekä kuukaudet uusimmasta alkaen. Asukaskohtaisesta maksusta näkyvät asukkaat ja summa asukasta kohden. Muuttuneen maksun kohdalla näkyy edellinen summa.
+Asunnon tietojen kohta <Ui key="usage_charges_months_title" /> näyttää käyttömaksut vuosi kerrallaan, tämä vuosi ensin: vuoden summan ja jokaisen maksun summan sekä kuukaudet uusimmasta alkaen. Asukaskohtaisesta maksusta näkyvät asukkaat ja summa asukasta kohden. Muuttuneen maksun kohdalla näkyy edellinen summa. Kuukaudessa luetellaan vain maksut, joiden summa on yli 0 €. Maksun päättymiskuukaudessa näkyy merkintä, esimerkiksi ”Telia netti päättyi”, ja sen jälkeisiä kuukausia, joissa kaikki maksut ovat 0 €, ei listata.
 
 <Shot id="usage-charges-months" alt="Käyttömaksut kuukausittain -sivu" />
