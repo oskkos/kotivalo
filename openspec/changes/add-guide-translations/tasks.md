@@ -69,8 +69,8 @@
 
 ## 11. English pages: general
 
-- [ ] 11.1 `en/index.mdx`, `en/aloitus.mdx`, `en/tietosuoja.mdx`, translated from the Finnish pages with the term bank's English terms (a flat, not an apartment), otherwise as in 6.1.
-- [ ] 11.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 11.1 `en/index.mdx`, `en/aloitus.mdx`, `en/tietosuoja.mdx`, translated from the Finnish pages with the term bank's English terms (a flat, not an apartment), otherwise as in 6.1.
+- [x] 11.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 12. English pages: flats
 

@@ -1,0 +1,72 @@
+---
+title: Privacy and terms of use
+description: The privacy notice, the terms of use and accepting them.
+sidebar:
+  order: 3
+requirements:
+  - spec: privacy
+    name: 'The privacy notice'
+    hash: '2d4f71796f90'
+  - spec: privacy
+    name: 'The terms of use'
+    hash: '5df48034a8f2'
+  - spec: privacy
+    name: 'Links to the privacy notice and the terms'
+    hash: 'c01f1b43b0e1'
+  - spec: privacy
+    name: 'Sign-in data is kept only as long as it is needed'
+    hash: '789ab430bcb1'
+  - spec: privacy
+    name: 'Accepting the terms'
+    hash: '71361ddf78b3'
+  - spec: privacy
+    name: 'Accepting a new version of the terms'
+    hash: '60a41be58c2f'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalo's privacy notice tells what data about you is processed, why and for how long. The terms of use tell the service's rules and how Kotivalo processes data you store about other people, such as tenants. Both can be read without signing in, and they are shown in the page's language.
+
+## Where to find them
+
+The links <Ui key="legal_privacy_link" /> and <Ui key="legal_terms_link" /> are:
+
+- on the sign-in page under the form
+- on the page that asks for your name
+- in the section <Ui key="account_support_title" /> of the account page
+- on the page for accepting the terms of use
+- at the end of every email Kotivalo sends
+
+The page opens in the same tab. Its <Ui key="legal_back" /> button in the top corner goes back to the page you came from, or to the sign-in page if you came, for example, from an email.
+
+<Shot id="privacy-notice" alt="The privacy notice" />
+
+## The privacy notice
+
+The notice tells who the controller is and how to reach them, what data is collected and the grounds for processing it, how long it is kept, the service providers (Cloudflare and Resend), your rights, such as downloading your data, deleting your account, objecting to the processing and complaining to the Data Protection Ombudsman, and the risks of the processing. The top of the notice has the day it was last updated.
+
+Of the sign-in data only what is needed is kept: a session stores no IP address, and expired sessions, codes and invitations as well as the data used to limit code requests are deleted once a day.
+
+You are yourself the controller of your tenants' data. A tenant asks you for their data, and you can correct and delete it in the app.
+
+## The terms of use
+
+The top of the terms of use has the version and the day from which it applies. Among other things, the terms say that:
+
+- the service is free of charge and provided as it is
+- the tax calculations are an aid, and you are responsible for your own tax return
+- if the service is closed, this is announced by email at least 30 days ahead
+- a flat's details and documents are seen by everyone the flat is shared with, also members whose ownership share is 0 %
+- you decide yourself what you store about tenants and for how long; the recommendation is about six years from the end of the tenancy
+
+<Shot id="terms-of-use" alt="The terms of use" />
+
+## Accepting the terms of use
+
+As a new user you accept the terms of use when you give your name after the first sign-in: under the name field it says that by continuing you accept the terms of use. See [Getting started](/en/aloitus/).
+
+When the terms of use change, Kotivalo first shows the page <Ui key="accept_terms_title" />, whichever page you go to. Read the terms from the link and choose <Ui key="accept_terms_button" />. You then get to the page you were going to. A change to the privacy notice alone needs no acceptance.
+
+If you don't want to accept the new terms, the account page still works: you can download your data and delete your account.
