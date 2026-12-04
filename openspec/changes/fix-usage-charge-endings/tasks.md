@@ -7,8 +7,8 @@
 
 ## 2. The usage charges by month page
 
-- [ ] 2.1 `UsageChargesByMonthPage.tsx`: list only charges above 0 on a month, and show _{charge} päättyi_ for a charge marked ended. Messages in fi, sv and en with the `translate` skill (or reuse `charges_ended`).
-- [ ] 2.2 Component test, and Playwright in `e2e/usage-charges.spec.ts` under "The usage charges by month page": "An ended usage charge is not listed at 0".
+- [x] 2.1 `UsageChargesByMonthPage.tsx`: list only charges above 0 on a month, and show _{charge} päättyi_ for a charge marked ended. Messages in fi, sv and en with the `translate` skill (or reuse `charges_ended`).
+- [x] 2.2 Component test, and Playwright in `e2e/usage-charges.spec.ts` under "The usage charges by month page": "An ended usage charge is not listed at 0".
 - [ ] 2.3 Run `pnpm lint`, `pnpm typecheck`, the changed Vitest files, `pnpm test:e2e e2e/usage-charges.spec.ts` and `pnpm check:traceability`.
 
 ## 3. The ending's label and the hints

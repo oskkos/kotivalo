@@ -269,6 +269,32 @@ test.describe('The usage charges by month page', () => {
     ).toHaveCount(months)
   })
 
+  test('An ended usage charge is not listed at 0', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Sauna',
+      amount: '12',
+      from: '01/03/2025',
+    })
+    await openUsageCharge(page, 'Sauna')
+    await page.getByRole('button', { name: 'Ending' }).click()
+    await page.getByRole('textbox', { name: 'Valid from' }).fill('01/06/2025')
+    await page.getByRole('button', { name: 'Save change' }).click()
+    await expect(page).toHaveURL(/\/usage-charges$/)
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '15',
+      from: '01/01/2025',
+    })
+    await page.goto(`/properties/${id}/usage-charges/months`)
+    await waitForHydration(page)
+    const months = page.getByRole('list', { name: 'Months' })
+    await expect(months).not.toContainText('Sauna €0.00')
+    await expect(months).not.toContainText('€0.00')
+    await page.getByRole('button', { name: '2025', exact: true }).click()
+    await expect(months).toContainText('Sauna ended')
+  })
+
   test('A member sees the usage charges by month', async ({
     page,
     browser,

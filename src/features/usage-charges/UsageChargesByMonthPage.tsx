@@ -218,9 +218,14 @@ export function UsageChargesByMonthPage(props: Props) {
                       <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
                         {formatMonthName(row.month)}
                       </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {row.charges.map(chargeLine).join(' · ')}
-                      </Typography>
+                      {row.total > 0 ? (
+                        <Typography variant="body2" color="text.secondary">
+                          {row.charges
+                            .filter((charge) => charge.cents > 0)
+                            .map(chargeLine)
+                            .join(' · ')}
+                        </Typography>
+                      ) : null}
                       {row.charges.flatMap((charge) =>
                         charge.previous === undefined
                           ? []
@@ -242,6 +247,27 @@ export function UsageChargesByMonthPage(props: Props) {
                                 })}
                               </Typography>,
                             ],
+                      )}
+                      {row.charges.flatMap((charge) =>
+                        charge.ended
+                          ? [
+                              <Typography
+                                key={charge.id}
+                                sx={{
+                                  mt: 0.375,
+                                  px: 1,
+                                  borderRadius: 999,
+                                  bgcolor: roles.tint.lavender,
+                                  fontSize: 12,
+                                  fontWeight: 800,
+                                }}
+                              >
+                                {m.charges_ended({
+                                  charge: chargeName(charge),
+                                })}
+                              </Typography>,
+                            ]
+                          : [],
                       )}
                     </Stack>
                     <Typography

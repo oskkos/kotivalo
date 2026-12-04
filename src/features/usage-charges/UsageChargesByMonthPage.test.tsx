@@ -79,4 +79,47 @@ describe('The usage charges by month page', () => {
       screen.getByRole('link', { name: 'Add usage charges' }),
     ).toBeVisible()
   })
+
+  test('An ended usage charge is not listed at 0', () => {
+    const telia: UsageChargePeriods = {
+      id: 'telia',
+      kind: 'other',
+      basis: 'fixed',
+      description: 'Telia netti',
+      periods: [
+        { validFrom: '2025-01-01', validTo: '2025-11-30', value: 1314 },
+        { validFrom: '2025-12-01', validTo: null, value: 0 },
+      ],
+    }
+    const netti: UsageChargePeriods = {
+      id: 'netti',
+      kind: 'other',
+      basis: 'fixed',
+      description: 'Telia netti',
+      periods: [{ validFrom: '2025-12-01', validTo: null, value: 1399 }],
+    }
+    const view = {
+      role: 'owner' as const,
+      today: '2026-12-04',
+      charges: [telia, netti],
+      tenancies: [],
+    }
+    const props = {
+      view,
+      propertyId: 'flat',
+      address: 'Kuusikuja 3 B 12',
+      onBack: vi.fn(),
+      onYear: vi.fn(),
+    }
+    const { rerender } = render(<UsageChargesByMonthPage {...props} />)
+    const now = within(
+      screen.getByRole('list', { name: 'Months' }),
+    ).getAllByRole('listitem')
+    expect(now[0]).toHaveTextContent('Telia netti €13.99')
+    expect(now[0]).not.toHaveTextContent('€0.00')
+    rerender(<UsageChargesByMonthPage {...props} year={2025} />)
+    expect(screen.getByRole('list', { name: 'Months' })).toHaveTextContent(
+      'Telia netti ended',
+    )
+  })
 })
