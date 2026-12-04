@@ -1,0 +1,158 @@
+## ADDED Requirements
+
+### Requirement: The guide in Swedish and English
+Every Finnish page of the guide SHALL have a Swedish page under `sv/` and an English page under `en/` with the same file name, so the site's language menu moves between the versions of one page. A translated page SHALL cite the same requirements (capability and name) as its Finnish page. The sidebar's group labels and the front page's label SHALL be in the page's language. `pnpm guide:check` SHALL report and fail on:
+- a Finnish page without its Swedish or English page
+- a Swedish or English page without a Finnish page
+- a translated page whose cited requirements differ from its Finnish page's, naming the requirements one has and the other lacks
+
+**No Playwright test:** the check reads committed files in Node, and the sidebar is built at the site's build time; the check and the sidebar's labels are pure functions covered by Vitest.
+
+#### Scenario: A missing translation
+- **WHEN** `vakuus.mdx` and `sv/vakuus.mdx` exist but `en/vakuus.mdx` doesn't
+- **THEN** `pnpm guide:check` reports `en/vakuus.mdx` as missing and fails
+
+#### Scenario: A translation without a Finnish page
+- **WHEN** `en/statistics.mdx` exists and `statistics.mdx` doesn't
+- **THEN** `pnpm guide:check` reports `en/statistics.mdx` as having no Finnish page and fails
+
+#### Scenario: A translation citing other requirements
+- **WHEN** `vakuus.mdx` cites `deposits` "Recording a deposit return" and `sv/vakuus.mdx` doesn't
+- **THEN** `pnpm guide:check` reports that `sv/vakuus.mdx` lacks that requirement and fails, even though every hash `sv/vakuus.mdx` cites is current
+
+#### Scenario: The sidebar in Swedish
+- **WHEN** the sidebar is built for Swedish
+- **THEN** its groups are labelled in Swedish, and the front page's item is labelled in Swedish instead of _Etusivu_
+
+### Requirement: Avoided words in the guide
+A guide page SHALL NOT use a word that the term bank (`i18n/terms.json`) lists in `avoid` for a term in the page's language. `pnpm guide:check` SHALL report each such word with the page, the term and the word to use instead, and fail. Words inside `<Ui>` and `<Shot>` tags and in the frontmatter SHALL NOT be checked, because UI names come from the messages, which the term bank already checks.
+
+**No Playwright test:** the check reads committed files in Node and runs no app; its scenarios are covered by Vitest on the check's functions.
+
+#### Scenario: An avoided Swedish word
+- **WHEN** `sv/vakuus.mdx` says _depositionen_, and the term `deposit` lists `deposition\p{L}*` as avoided in Swedish with the term _hyresgaranti_
+- **THEN** `pnpm guide:check` reports `sv/vakuus.mdx`, _depositionen_ and _hyresgaranti_, and fails
+
+#### Scenario: An avoided word in another language
+- **WHEN** `vakuus.mdx`, a Finnish page, says _depositionen_
+- **THEN** `pnpm guide:check` doesn't report it, because the word is avoided in Swedish only
+
+#### Scenario: An avoided English word with its exception
+- **WHEN** `en/asunnot.mdx` says _apartment number_, and the term `property` avoids `apartments?(?! numbers?)` in English
+- **THEN** `pnpm guide:check` doesn't report it, while _apartment_ alone would be reported
+
+### Requirement: Guide addresses in Swedish and English
+`guide.kotivalo.app` SHALL redirect to the English guide and `hjalp.kotivalo.app` to the Swedish guide, with a temporary redirect (302) that keeps the rest of the path and the query: `https://guide.kotivalo.app/<path>?<query>` to `https://ohje.kotivalo.app/en/<path>?<query>`, and `https://hjalp.kotivalo.app/<path>?<query>` to `https://ohje.kotivalo.app/sv/<path>?<query>`. They SHALL be served by a Worker of their own that only redirects, so the guide's Worker stays static files only. A request to any other host SHALL get 404. The guide's Finnish address stays `ohje.kotivalo.app`, and the account page's guide link stays as the support spec states it.
+
+**No Playwright test:** the addresses are production custom domains that a local build doesn't serve; the redirect is a pure function of the request's address, covered by Vitest.
+
+#### Scenario: The English address
+- **WHEN** a browser opens `https://guide.kotivalo.app/`
+- **THEN** it is redirected with 302 to `https://ohje.kotivalo.app/en/`
+
+#### Scenario: The Swedish address with a page
+- **WHEN** a browser opens `https://hjalp.kotivalo.app/vakuus/?x=1`
+- **THEN** it is redirected with 302 to `https://ohje.kotivalo.app/sv/vakuus/?x=1`
+
+#### Scenario: Another host
+- **WHEN** the redirect Worker gets a request for `https://kotivalo-guide-redirect.workers.dev/`
+- **THEN** it responds 404
+
+## MODIFIED Requirements
+
+### Requirement: Guide pages cite their requirements
+Every page of the user guide in every language (`docs/guide/src/content/docs/**/*.mdx`: Finnish at the root, Swedish under `sv/` and English under `en/`) SHALL list in its frontmatter, under `requirements`, the spec requirements it describes, each with its capability, its name and a hash of its text. The hash SHALL be the first 12 hexadecimal digits of the SHA-256 of the requirement's block (its heading line through its last scenario) with every run of whitespace turned into one space and the ends trimmed. `pnpm guide:check` SHALL report each cited requirement whose hash differs from the current one as stale, and each cited requirement that no longer exists as unknown, and each cited hash that is not a quoted string of 12 hexadecimal digits as a bad hash, because YAML reads an unquoted hash made of digits as a number, and SHALL exit with a failure when it reports any of these.
+
+A cited hash SHALL also count as current when it matches the requirement as an active change (`openspec/changes/<change>/`, not archived) adds or modifies it, so a change can update its guide pages before it is archived. A citation of the main text of a requirement that an active change renames, removes or modifies SHALL be reported as pending, naming the text to cite, and SHALL NOT fail the check until the change is archived. A stale citation's report SHALL name the hash to cite, the active change's when there is one. The hashes SHALL be computed by the same code that `pnpm guide:check` and the `generate-user-guides` skill use.
+
+**No Playwright test:** the check reads committed files in Node and runs no app; its scenarios are covered by Vitest on the check's functions.
+
+#### Scenario: A page with current hashes
+- **WHEN** `kirjautuminen.mdx` cites `authentication` "Sign in with an emailed code" with the hash of its current text
+- **THEN** `pnpm guide:check` reports nothing for that page and exits successfully
+
+#### Scenario: A changed requirement
+- **WHEN** the scenario "The code step shows the support address" of `support` "Help when the sign-in code does not arrive" is reworded in the main spec, and `kirjautuminen.mdx` still cites the old hash
+- **THEN** `pnpm guide:check` reports `kirjautuminen.mdx` as stale for that requirement and fails
+
+#### Scenario: A hash read as a number
+- **WHEN** `kirjautuminen.mdx` cites a requirement with the hash `123456789012` without quotes
+- **THEN** `pnpm guide:check` reports it as a bad hash and fails
+
+#### Scenario: A citation an active change makes obsolete
+- **WHEN** an active change modifies `support` "Help and support on the account page", and `aloitus.mdx` still cites the hash of the main spec's text
+- **THEN** `pnpm guide:check` reports the citation as pending with the changed text's hash and exits successfully; once the change is archived, the citation is stale and the check fails
+
+#### Scenario: A stale citation names the hash to cite
+- **WHEN** a page cites a hash that matches neither the main spec's text nor an active change's text of a requirement
+- **THEN** the stale report names the active change's hash, or the main spec's hash when no change modifies the requirement
+
+#### Scenario: Whitespace alone is not a change
+- **WHEN** a requirement's text is rewrapped onto more lines, with the same words
+- **THEN** its hash stays the same and no page is reported
+
+#### Scenario: A renamed requirement
+- **WHEN** a page cites `tenancies` "Ending a lease", a name the main spec once had, and the main spec no longer has a requirement with that name
+- **THEN** `pnpm guide:check` reports the citation as unknown and fails
+
+#### Scenario: A hash from an active change
+- **WHEN** an active change modifies `deposits` "Recording a deposit return", and `vakuus.mdx` cites the hash of the modified text
+- **THEN** `pnpm guide:check` counts the citation as current, while the main spec still has the old text
+
+#### Scenario: A stale translation
+- **WHEN** the requirement `authentication` "Sign in with an emailed code" is reworded, and `aloitus.mdx` and `en/aloitus.mdx` cite its new hash while `sv/aloitus.mdx` still cites the old one
+- **THEN** `pnpm guide:check` reports `sv/aloitus.mdx` as stale for that requirement and fails
+
+### Requirement: UI names in the guide come from the messages
+A guide page SHALL name the app's buttons, fields, headings and menus with `<Ui key="…" />`, which the site's build SHALL render as the message `key` from `messages/<language>.json` in the page's language, marked as a UI name. The build SHALL fail when:
+- the key is not in the messages
+- the message has variables or plural forms, because a UI name in the guide is one fixed text
+
+`pnpm guide:check` SHALL report the same failures from each page's text against the messages of the page's language, without a build, so a renamed or removed message key fails the required checks.
+
+**No Playwright test:** the name is resolved at the site's build time; the resolver is a pure function covered by Vitest.
+
+#### Scenario: A button name in Finnish
+- **WHEN** a Finnish page has `<Ui key="account_title" />`
+- **THEN** the built page shows `Tili`
+
+#### Scenario: A button name in Swedish and English
+- **WHEN** `sv/aloitus.mdx` and `en/aloitus.mdx` have `<Ui key="account_title" />`
+- **THEN** the built Swedish page shows `Konto` and the English page shows `Account`
+
+#### Scenario: An unknown key
+- **WHEN** a page has `<Ui key="account_titel" />`
+- **THEN** the site's build fails and names the page and the key
+
+#### Scenario: A message with a variable
+- **WHEN** a page has `<Ui key="year_summary_empty_title" />`, whose Finnish text is `Ei omistusosuutta vuonna {year}`
+- **THEN** the site's build fails and names the key and its variable
+
+#### Scenario: An unknown key in the drift check
+- **WHEN** a page has `<Ui key="account_titel" />`, a key that `messages/fi.json` doesn't have
+- **THEN** `pnpm guide:check` reports the page and the key and fails, without building the site
+
+### Requirement: Screenshots in the guide
+A guide page SHALL show a screenshot with `<Shot id="…" alt="…" />`, which the site's build SHALL render as the image `<language>/<id>.png` that the capture scripts saved for the page's language, with the given alternative text. Screenshots SHALL be captured from the built app at 390 × 844 with the demo data in every language of the guide, the app shown in that language, and SHALL NOT be committed. A screenshot id SHALL be saved by one capture step only in each language: the capture SHALL fail when two steps save the same id for the same language. In a strict build (`GUIDE_STRICT=1`, as in CI) a missing screenshot SHALL fail the build. In a local build it SHALL be shown as a placeholder with its id.
+
+**No Playwright test:** the screenshot is resolved at the site's build time, and the capture scripts are themselves Playwright runs; the resolver and the duplicate check are pure functions covered by Vitest.
+
+#### Scenario: A captured screenshot
+- **WHEN** a Finnish page has `<Shot id="flat-form-filled" alt="Täytetty asuntolomake" />`, and the capture saved `fi/flat-form-filled.png`
+- **THEN** the built page shows that image with the alternative text `Täytetty asuntolomake`
+
+#### Scenario: A screenshot in Swedish
+- **WHEN** `sv/asunnot.mdx` has `<Shot id="flat-form-filled" alt="Ifyllt bostadsformulär" />`
+- **THEN** the built page shows `sv/flat-form-filled.png`, a screenshot of the form with the app in Swedish, and not the Finnish one
+
+#### Scenario: A missing screenshot in CI
+- **WHEN** a page has `<Shot id="flat-form-filed" />` and no capture saved `fi/flat-form-filed.png`, and the build runs with `GUIDE_STRICT=1`
+- **THEN** the build fails and names the page and the id
+
+#### Scenario: A missing screenshot locally
+- **WHEN** the same page is built without `GUIDE_STRICT`
+- **THEN** the page shows a placeholder naming `flat-form-filed`
+
+#### Scenario: The same id saved twice
+- **WHEN** two capture steps save the id `flat-list`
+- **THEN** the capture fails and names both scripts
