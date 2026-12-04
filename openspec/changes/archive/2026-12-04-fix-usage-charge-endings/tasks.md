@@ -32,5 +32,5 @@
 ## 6. Review and archive
 
 - [x] 6.1 Run the full `pnpm test`, `pnpm test:e2e` and `pnpm check:traceability`.
-- [ ] 6.2 Run the `pr-review` skill and settle its findings.
-- [ ] 6.3 `openspec archive fix-usage-charge-endings` as the PR's last commit (`docs(openspec): archive fix-usage-charge-endings`).
+- [x] 6.2 Run the `pr-review` skill and settle its findings.
+- [x] 6.3 `openspec archive fix-usage-charge-endings` as the PR's last commit (`docs(openspec): archive fix-usage-charge-endings`).
