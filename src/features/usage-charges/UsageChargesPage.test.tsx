@@ -126,6 +126,24 @@ describe('The usage charges page', () => {
     ).toBeNull()
   })
 
+  test('a usage charge ended twice keeps its first end date', () => {
+    setup([
+      {
+        ...parking,
+        id: 'sauna',
+        kind: 'sauna',
+        periods: [
+          { validFrom: '2025-03-01', validTo: '2025-11-30', value: 1200 },
+          { validFrom: '2025-12-01', validTo: '2026-02-28', value: 0 },
+          { validFrom: '2026-03-01', validTo: null, value: 0 },
+        ],
+      },
+    ])
+    const ended = screen.getByRole('region', { name: 'Ended usage charges' })
+    expect(ended).toHaveTextContent(/Ended 30\/11\/2025/)
+    expect(ended).toHaveTextContent('€12.00')
+  })
+
   test('A flat without usage charges', () => {
     setup([])
     expect(screen.getByText('The flat has no usage charges.')).toBeVisible()

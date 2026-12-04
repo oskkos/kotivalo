@@ -56,6 +56,20 @@ describe('The ended usage charge a new one looks like', () => {
     ).toBe('b')
   })
 
+  test('the end date of a charge ended twice is its last charged day', () => {
+    const sauna: UsageChargePeriods = {
+      ...charge('sauna', 'sauna', null, null),
+      periods: [
+        { validFrom: '2025-01-01', validTo: '2025-11-30', value: 1314 },
+        { validFrom: '2025-12-01', validTo: '2026-02-28', value: 0 },
+        { validFrom: '2026-03-01', validTo: null, value: 0 },
+      ],
+    }
+    expect(
+      endedLike([sauna], today, { kind: 'sauna', description: '' })?.endedOn,
+    ).toBe('2025-11-30')
+  })
+
   test('none for a charge in effect', () => {
     expect(
       endedLike([charge('a', 'sauna', null, null)], today, {
