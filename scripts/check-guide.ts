@@ -86,6 +86,7 @@ const report = checkGuide({
       ) as Messages,
     ]),
   ),
+  translations: ['sv', 'en'],
   terms: termBankSchema.parse(
     JSON.parse(readFileSync(join(ROOT, 'i18n/terms.json'), 'utf8')),
   ),
