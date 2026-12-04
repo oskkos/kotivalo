@@ -4,10 +4,7 @@ import { test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu } from './demo'
 import { currentTenancyId, demoFlatId, ui } from './ui'
-import { ANNIKA } from './paths'
 import { shot } from './shot'
-
-test.use({ storageState: ANNIKA })
 
 test('Ending and correcting a tenancy', async ({ page }) => {
   const id = await demoFlatId(page, koivukatu.streetAddress)

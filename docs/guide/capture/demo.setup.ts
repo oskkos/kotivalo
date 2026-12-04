@@ -1,8 +1,9 @@
 // The demo accounts: Annika Kotivalo and her co-owner Jussi Laine, with
 // flats, a tenancy, charges, rent payments, entries and a document, all
 // filled in through the app's own forms with the e2e helpers (English, the
-// helpers' language) and then switched to Finnish. Their signed-in states are
-// saved for the capture scripts (design.md, decision 5).
+// helpers' language) and then switched to the project's language: each
+// language has a pair of its own (`demo-fi`, `demo-sv`, `demo-en`). Their
+// signed-in states are saved for the capture scripts (design.md, decision 5).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { pdfFile, addDocument } from '../../../e2e/support/documents'
@@ -29,9 +30,8 @@ import { jpegPhoto, logEntry } from '../../../e2e/support/transactions'
 import { addUsageCharge } from '../../../e2e/support/usage-charges'
 import {
   aino,
-  ANNIKA_EMAIL,
+  demoEmails,
   eero,
-  JUSSI_EMAIL,
   koivukatu,
   LAST_YEAR,
   paidMonths,
@@ -40,17 +40,30 @@ import {
   THIS_YEAR,
   typed,
 } from './demo.ts'
-import { ACCOUNTS, ANNIKA, AUTH_DIR, FILLED, JUSSI } from './paths.ts'
+import { authFiles, FILLED } from './paths.ts'
+import { language, ui } from './ui.ts'
 
-async function switchToFinnish(page: Page): Promise<void> {
+/** The project's demo accounts' files and addresses. */
+const files = () => authFiles(language())
+const emails = () => demoEmails(language())
+
+const LANGUAGE_NAMES = {
+  fi: 'language_fi',
+  sv: 'language_sv',
+  en: 'language_en',
+} as const
+
+/** Switches the account to the project's language on the account page. */
+async function switchLanguage(page: Page): Promise<void> {
   await page.goto('/account')
   await waitForHydration(page)
+  // The account may be in any language; the language names are the same in all.
   await page
-    .getByRole('group', { name: /^(Language|Kieli)$/ })
-    .getByRole('button', { name: 'Suomi' })
+    .getByRole('group', { name: /^(Language|Kieli|Språk)$/ })
+    .getByRole('button', { name: ui(LANGUAGE_NAMES[language()]) })
     .click()
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Tili' }),
+    page.getByRole('heading', { level: 1, name: ui('account_title') }),
   ).toBeVisible()
 }
 
@@ -61,14 +74,14 @@ async function switchToFinnish(page: Page): Promise<void> {
  */
 async function savedStatesWork(browser: Browser): Promise<boolean> {
   if (
-    !existsSync(ANNIKA) ||
-    !existsSync(JUSSI) ||
-    !existsSync(ACCOUNTS) ||
-    readFileSync(ACCOUNTS, 'utf8') !== ANNIKA_EMAIL
+    !existsSync(files().annika) ||
+    !existsSync(files().jussi) ||
+    !existsSync(files().accounts) ||
+    readFileSync(files().accounts, 'utf8') !== emails().annika
   ) {
     return false
   }
-  const context = await browser.newContext({ storageState: ANNIKA })
+  const context = await browser.newContext({ storageState: files().annika })
   const page = await context.newPage()
   const baseURL = test.info().project.use.baseURL ?? ''
   await page.goto(`${baseURL}/`)
@@ -90,7 +103,7 @@ function filledMonths(): Partial<Record<string, string>> {
 function recordFilled(month: string): void {
   writeFileSync(
     FILLED,
-    JSON.stringify({ ...filledMonths(), [ANNIKA_EMAIL]: month }, null, 2),
+    JSON.stringify({ ...filledMonths(), [emails().annika]: month }, null, 2),
   )
 }
 
@@ -109,15 +122,15 @@ function staleData(month: string | undefined): Error {
   const when =
     month === undefined || month === 'unknown' ? 'an unknown month' : month
   return new Error(
-    `The demo data of ${ANNIKA_EMAIL} is from ${when}, not ${THIS_MONTH}. ` +
+    `The demo data of ${emails().annika} is from ${when}, not ${THIS_MONTH}. ` +
       `Rerun with fresh demo accounts: GUIDE_DEMO_TAG=${THIS_MONTH.replace('-', '')}`,
   )
 }
 
 test('The demo accounts and their data', async ({ page, browser }) => {
   test.setTimeout(600_000)
-  mkdirSync(AUTH_DIR, { recursive: true })
-  const filled = filledMonths()[ANNIKA_EMAIL]
+  mkdirSync(files().dir, { recursive: true })
+  const filled = filledMonths()[emails().annika]
   if (filled !== undefined && filled !== THIS_MONTH) {
     throw staleData(filled)
   }
@@ -130,9 +143,9 @@ test('The demo accounts and their data', async ({ page, browser }) => {
 
   // Both accounts are signed in first. A rerun on a local database that has
   // this month's demo data signs in to the same accounts and adds nothing.
-  await signIn(page, ANNIKA_EMAIL, 'Annika Kotivalo')
+  await signIn(page, emails().annika, 'Annika Kotivalo')
   const jussi = await browser.newPage({ locale: 'en-US' })
-  await signIn(jussi, JUSSI_EMAIL, 'Jussi Laine')
+  await signIn(jussi, emails().jussi, 'Jussi Laine')
   if ((await card(page, koivukatu.streetAddress).count()) === 0) {
     await fillInDemoData(page, jussi)
     recordFilled(THIS_MONTH)
@@ -140,12 +153,12 @@ test('The demo accounts and their data', async ({ page, browser }) => {
     throw staleData(filled)
   }
 
-  // Both accounts in Finnish, and their states saved.
-  await switchToFinnish(page)
-  await page.context().storageState({ path: ANNIKA })
-  await switchToFinnish(jussi)
-  await jussi.context().storageState({ path: JUSSI })
-  writeFileSync(ACCOUNTS, ANNIKA_EMAIL)
+  // Both accounts in the project's language, and their states saved.
+  await switchLanguage(page)
+  await page.context().storageState({ path: files().annika })
+  await switchLanguage(jussi)
+  await jussi.context().storageState({ path: files().jussi })
+  writeFileSync(files().accounts, emails().annika)
   await jussi.close()
 })
 
@@ -159,7 +172,7 @@ async function fillInDemoData(page: Page, jussi: Page): Promise<void> {
 
   // Jussi is invited, accepts, and the shares become equal in July last year.
   await openSharing(page, id)
-  await invite(page, JUSSI_EMAIL)
+  await invite(page, emails().jussi)
   await jussi.goto('/')
   await waitForHydration(jussi)
   await invitationCard(jussi).getByRole('button', { name: 'Accept' }).click()

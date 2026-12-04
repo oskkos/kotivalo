@@ -1,14 +1,13 @@
 // Jakaminen: inviting a user to a flat, accepting, and what a member sees.
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
-import { JUSSI_EMAIL } from './demo'
+import { demoEmails } from './demo'
 import { addFlat, language, ui } from './ui'
-import { ANNIKA, JUSSI } from './paths'
+import { authFiles } from './paths'
 import { shot } from './shot'
 
-test.use({ storageState: ANNIKA })
-
 test('Inviting and accepting', async ({ page, browser }) => {
+  const jussiEmail = demoEmails(language()).jussi
   // A flat of its own, so the demo flats stay as other pages show them.
   const id = await addFlat(page, {
     streetAddress: 'Lehtotie 4 C 8',
@@ -23,13 +22,13 @@ test('Inviting and accepting', async ({ page, browser }) => {
 
   await page
     .getByRole('textbox', { name: ui('sharing_invite_email') })
-    .fill(JUSSI_EMAIL)
+    .fill(jussiEmail)
   await page.getByRole('button', { name: ui('sharing_invite_send') }).click()
-  await expect(page.getByText(JUSSI_EMAIL, { exact: true })).toBeVisible()
+  await expect(page.getByText(jussiEmail, { exact: true })).toBeVisible()
   await shot(page, 'invitation-sent', { fullPage: true })
 
   const context = await browser.newContext({
-    storageState: JUSSI,
+    storageState: authFiles(language()).jussi,
     locale: `${language()}-FI`,
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,

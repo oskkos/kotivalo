@@ -4,10 +4,7 @@ import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu } from './demo'
 import { addFlat, demoFlatId, fillInFlat, ui, uiStart } from './ui'
-import { ANNIKA } from './paths'
 import { shot } from './shot'
-
-test.use({ storageState: ANNIKA })
 
 test('The flats list and adding a flat', async ({ page }) => {
   await page.goto('/')

@@ -3,10 +3,9 @@ import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu, LAST_YEAR } from './demo'
 import { demoFlatId, ui, uiPattern, uiStart } from './ui'
-import { ANNIKA } from './paths'
 import { shot } from './shot'
 
-test.use({ storageState: ANNIKA, permissions: ['clipboard-write'] })
+test.use({ permissions: ['clipboard-write'] })
 
 test('The form 7H page and the PDF', async ({ page }) => {
   const id = await demoFlatId(page, koivukatu.streetAddress)
