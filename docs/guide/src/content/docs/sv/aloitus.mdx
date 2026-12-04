@@ -1,0 +1,236 @@
+---
+title: Kom igång
+description: Inloggning, namn, språk, utseende och konto.
+sidebar:
+  order: 2
+requirements:
+  - spec: authentication
+    name: 'Sign in with an emailed code'
+    hash: '4b54db2ccb01'
+  - spec: authentication
+    name: 'Rejecting wrong and expired codes'
+    hash: 'eaa010fa3521'
+  - spec: authentication
+    name: 'Requesting a new code'
+    hash: '8b13777d58d0'
+  - spec: authentication
+    name: 'Choosing the language before sign-in'
+    hash: '0fd5a2839cc6'
+  - spec: authentication
+    name: 'Pages for signed-in users only'
+    hash: '11abf0e54bf7'
+  - spec: authentication
+    name: 'Signing out'
+    hash: 'a4113d307a1e'
+  - spec: authentication
+    name: 'Staying signed in'
+    hash: 'b607fc5d86e7'
+  - spec: authentication
+    name: "The user's language is stored on the account"
+    hash: '55dbd0a97ed4'
+  - spec: authentication
+    name: 'Asking for a display name'
+    hash: 'c80375fed88d'
+  - spec: account
+    name: 'The account page'
+    hash: 'c48e1ffb5009'
+  - spec: account
+    name: 'Changing the display name'
+    hash: '96a2cfd8abc3'
+  - spec: account
+    name: 'Choosing the language on the account page'
+    hash: '5dba2248bb23'
+  - spec: appearance
+    name: 'Choosing the appearance'
+    hash: 'fb5e5646d271'
+  - spec: appearance
+    name: "Following the device's dark mode"
+    hash: 'c76ecd305746'
+  - spec: appearance
+    name: 'The offline page and the browser bar follow the scheme'
+    hash: 'a755640485b4'
+  - spec: appearance
+    name: 'Emails and the year summary PDF stay light'
+    hash: 'c4ed34bdac09'
+  - spec: support
+    name: 'The support address follows the language'
+    hash: '19e325f4fe45'
+  - spec: support
+    name: 'Help when the sign-in code does not arrive'
+    hash: '2163131a3ec1'
+  - spec: support
+    name: 'Help and support on the account page'
+    hash: '05d3081057a6'
+  - spec: support
+    name: 'The support address in every email'
+    hash: '01da4af85c8a'
+  - spec: authentication
+    name: 'Limiting code requests'
+    hash: 'a7537053aac3'
+  - spec: authentication
+    name: 'Telling the user when the code email cannot be sent'
+    hash: '5278da5372ff'
+  - spec: data-export
+    name: "Downloading one's data"
+    hash: '1db0198b213d'
+  - spec: data-export
+    name: 'What the data export contains'
+    hash: '06632129ff1b'
+  - spec: data-export
+    name: 'Receipts and documents in the data export'
+    hash: '3b8cae64ab48'
+  - spec: data-export
+    name: "The data export's spreadsheet format"
+    hash: '0c60c0ba33da'
+  - spec: data-export
+    name: 'A failed data export'
+    hash: '19f8c1b8da40'
+  - spec: account-deletion
+    name: "Deleting one's account"
+    hash: '841e12a0bfa0'
+  - spec: account-deletion
+    name: 'Confirming the account deletion with an emailed code'
+    hash: '2398d4ec3e3c'
+  - spec: account-deletion
+    name: 'Flats nobody else has owned go with the account'
+    hash: 'e08554b80d17'
+  - spec: account-deletion
+    name: 'The deleted account is anonymised'
+    hash: 'd321abd50392'
+  - spec: account-deletion
+    name: 'A deleted user appears as Poistettu käyttäjä'
+    hash: 'd57d5c1d1534'
+  - spec: error-reporting
+    name: 'Showing a reference with an unexpected error'
+    hash: 'b1bc5dd1d34d'
+  - spec: error-reporting
+    name: 'Telling the user when the connection fails'
+    hash: '4aac1c66767e'
+  - spec: error-reporting
+    name: 'Showing that a page was not found'
+    hash: '93a6f685f475'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Du loggar in i Kotivalo med en kod som skickas till din e-post. Du behöver inget lösenord och ingen separat registrering: den första inloggningen skapar kontot.
+
+## Logga in
+
+1. Öppna Kotivalo. Om du inte är inloggad ser du inloggningssidan.
+2. Skriv din e-postadress i fältet <Ui key="sign_in_email_label" /> och välj <Ui key="sign_in_send_code" />. Stora och små bokstäver i adressen spelar ingen roll: samma adress är alltid samma konto.
+3. Öppna meddelandet som kom till din e-post och skriv den sexsiffriga koden i fältet <Ui key="sign_in_code_label" />.
+
+<Shot id="sign-in-email" alt="Inloggningssidan med fältet för e-postadressen" />
+
+<Shot id="sign-in-code" alt="Steget där koden skrivs in" />
+
+Koden gäller i 10 minuter och fungerar för en enda inloggning. Om du skriver fel kod får du ett meddelande om det och kan försöka igen. Efter fem felaktiga försök slutar koden att fungera, och du måste be om en ny.
+
+### En ny kod
+
+Välj <Ui key="sign_in_resend" /> om koden inte kom eller har gått ut. Du kan be om en ny kod 30 sekunder efter den föregående, och knappen visar hur lång tid som är kvar. När koden har gått ut eller försöken är förbrukade kan du använda knappen genast. Den nya koden ersätter den föregående. Du kan också byta adress genom att välja <Ui key="sign_in_change_email" />.
+
+Du kan be om högst tre koder i minuten från samma nätverk och fem i timmen till samma adress, eftersom varje begäran skickar ett e-postmeddelande. Om koden inte kan skickas stannar du kvar i e-poststeget och ser orsaken: dagens eller månadens e-postkvot är förbrukad, utskicket är tillfälligt överbelastat eller utskicket misslyckades av någon annan orsak.
+
+Om koden inte kommer, titta i skräpposten. På kodsidan finns också en supportadress som du kan skriva till. På finska är supportadressen tuki@kotivalo.app och på svenska och engelska support@kotivalo.app. Den visas alltid som en e-postadress som du kan kopiera, och i slutet av varje e-postmeddelande som Kotivalo skickar. I slutet av e-postmeddelandet finns också länkar till dataskyddsbeskrivningen och användarvillkoren.
+
+## Ange ditt namn
+
+När du loggar in första gången frågar Kotivalo vilket namn du ska visas med. Namnet syns för dem som du delar bostäder med, så förnamnet räcker. Namnet får ha 1–50 tecken och får inte innehålla tecknen @, /, :, < eller >.
+
+<Shot id="welcome-name" alt="Frågan om namnet efter den första inloggningen" />
+
+Under namnfältet står det att du godkänner användarvillkoren genom att fortsätta, och där finns länkar till användarvillkoren och dataskyddsbeskrivningen: när du sparar namnet godkänner du den nuvarande versionen av användarvillkoren. Se [Dataskydd och användarvillkor](/sv/tietosuoja/).
+
+Namnet frågas bara en gång. Innan du har angett det leder varje sida tillbaka till frågan om namnet.
+
+Sedan ser du bostadslistan, som är tom på ett nytt konto. Där lägger du till den första bostaden, se [Bostäder](/sv/asunnot/).
+
+<Shot id="flats-empty" alt="Tom bostadslista på ett nytt konto" />
+
+## Språk
+
+På inloggningssidan kan du välja finska, svenska eller engelska. Valet byter sidans språk genast, och ett nytt konto får samma språk. Kontots språk sparas på kontot, så det följer dig till en annan enhet och till e-postmeddelandet med koden.
+
+När du har loggat in kan du byta språk på kontosidan. Valet sparas genast, och sidan laddas om på det valda språket. Om du väljer det språk som redan används ändras ingenting.
+
+## Konto
+
+Kontosidan öppnas från <Ui key="account_title" /> i den nedre raden. Den visar ditt namn, din e-postadress, valet av språk, valet av utseende, avsnittet <Ui key="data_export_title" />, avsnittet <Ui key="account_support_title" />, avsnittet <Ui key="account_delete_title" /> och knappen <Ui key="sign_out" />.
+
+<Shot id="account" alt="Kontosidan" />
+
+### Byta namn
+
+Välj <Ui key="account_change_name" />, skriv det nya namnet och välj <Ui key="account_save" />. Samma regler gäller för namnet som första gången. Om namnet inte duger ser du orsaken under fältet och namnet sparas inte. <Ui key="account_cancel" /> behåller det gamla namnet.
+
+<Shot id="account-change-name" alt="Byta namn i en dialogruta" />
+
+### Utseende
+
+Kotivalo har ett ljust och ett mörkt utseende. Från början är utseendet <Ui key="account_appearance_system" />: Kotivalo är mörkt när din telefon eller dator är i mörkt läge, och annars ljust. Också sidan du ser utan nätverksanslutning och färgen på webbläsarens övre fält följer utseendet.
+
+Välj ett av alternativen under <Ui key="account_appearance" /> på kontosidan:
+
+- <Ui key="account_appearance_system" />: mörkt när enheten är i mörkt läge,
+  annars ljust
+- <Ui key="account_appearance_light" />: alltid ljust
+- <Ui key="account_appearance_dark" />: alltid mörkt
+
+Valet sparas genast på kontot, och sidan byter utseende utan att laddas om. Eftersom valet finns på kontot följer det dig också till andra enheter när du loggar in på dem. Kotivalos e-postmeddelanden och årssammandragets PDF är alltid ljusa.
+
+### Ladda ned dina uppgifter
+
+Välj <Ui key="data_export_button" /> i avsnittet <Ui key="data_export_title" />. Kotivalo sparar en ZIP-fil med namnet `kotivalo-<datum>.zip`. Datumet är i finsk tid. Både ägare och medlemmar kan ladda ned sina uppgifter. Medan nedladdningen pågår går knappen inte att använda, och den visar hur många filer som har hämtats.
+
+<Shot id="account-data" alt="Avsnittet om dina egna uppgifter på kontosidan" />
+
+ZIP-filen innehåller:
+
+- en tabellfil för varje typ av uppgifter (kontots tabell innehåller också den version av användarvillkoren som du har godkänt och datumet du godkände den, eller är tom om du inte har godkänt något): kontot, bostäderna, ägandet, hyresförhållandena, hyrorna, de boende, avgifterna utöver hyran, hyresbetalningarna, återbetalningarna av hyresgarantier, registreringarna, vederlagen, de avvikande månaderna, behandlingen av finansieringsvederlaget, bruksavgifterna och dokumenten
+- en mapp för kvitton och en mapp för dokument, med en mapp för varje bostad: `kvitton/<gatuadress>/<datum> <filens namn>`. Tabellerna över registreringar och dokument har sökvägen till varje rads fil, så du hittar en registrerings kvitto med hjälp av sökvägen. Om två filer skulle få samma sökväg får den senare (2), (3) och så vidare efter namnet
+- en textfil `läs-mig.txt` som berättar när uppgifterna laddades ned och vad tabellerna innehåller
+
+Med finns alla bostäder som du har åtkomst till, också de arkiverade, med alla deras uppgifter. Ägarna syns med namn, inte med e-postadress. För en bostad som du har ägt men inte längre har åtkomst till finns bara adressen (gatuadress, postnummer och ort) och dina egna ägarperioder med. Andras bostäder, sessioner, inloggningskoder och inbjudningar finns inte med, och inte heller beräknade siffror, som årssammandraget. Det får du som en PDF-fil från årssammandraget.
+
+Tabellerna öppnas i Excel. De är på sidans språk: på finska och svenska skiljs kolumnerna åt med semikolon och decimaltecknet är komma, på engelska komma och punkt. Beloppen är i euro med två decimaler, datumen i formen `2026-02-01` och andelarna i procent. Om kolumnerna syns i en enda kolumn i Excel berättar textfilen hur du öppnar filen.
+
+Om servern inte längre hittar någon fil, till exempel för att den raderades under nedladdningen, blir nedladdningen klar utan den. Ett meddelande efter nedladdningen berättar hur många filer som saknas, och `läs-mig.txt` räknar upp dem. Om nätverksanslutningen bryts sparas ingenting: sidan berättar att anslutningen bröts, och du kan välja <Ui key="data_export_button" /> igen. Kontrollera anslutningen och försök på nytt. Om servern svarar med något annat fel för en fil sparas inte heller något, och sidan berättar att nedladdningen inte lyckades.
+
+### Hjälp och support
+
+I avsnittet <Ui key="account_support_title" /> finns länken <Ui key="account_guide_link" />, som öppnar den här bruksanvisningen på ditt språk i en ny flik, och supportadressen. Fråga eller berätta om ett problem per e-post.
+
+### Logga ut
+
+Välj <Ui key="sign_out" /> på kontosidan. Utloggningen avslutar sessionen också på servern, så inte heller en gammal sessionskaka fungerar längre. Utan att logga ut förblir du inloggad i 30 dagar från den senaste användningen: när du använder appen börjar tiden om.
+
+### Radera kontot
+
+Knappen i avsnittet <Ui key="account_delete_title" /> öppnar en sida där du kan radera kontot. Raderingen kan inte ångras, och efter den loggas du ut på alla enheter. Om du vill behålla dina uppgifter, ladda först ned dem i avsnittet <Ui key="data_export_title" />: sidan har en länk dit.
+
+<Shot id="account-delete" alt="Sidan för att radera kontot" />
+
+Innan raderingen visar sidan två saker per gatuadress, också för arkiverade bostäder. En lista utan bostäder lämnas bort.
+
+- **Bostäder som raderas.** En bostad raderas om ingen annan någonsin har ägt en andel av den: du äger den ensam nu och har alltid gjort det. Den raderas med alla sina uppgifter och filer, och bostadens medlemmar förlorar åtkomsten till den. En bostad som har eller någon gång har haft en annan ägare raderas inte.
+- **Bostäder som blir kvar hos andra.** Din åtkomst till dem upphör, men dina ägarperioder och allt du har registrerat i dem finns kvar. Andra ser dig där som _Raderad användare_ (på finska _Poistettu käyttäjä_, på engelska _Deleted user_) på sitt eget språk: i ägarhistoriken, som den som gjort en registrering, ett dokument eller en hyresbetalning, i årssammandragets val av person och i förteckningen över ägare samt i årssammandragets PDF och i nedladdningen av uppgifter. En annan ägare kan spara en ny ägarfördelning utan dig.
+
+Sidan berättar också att säkerhetskopiorna behåller de raderade uppgifterna i ytterligare 30 dagar.
+
+Raderingen bekräftas per e-post:
+
+1. Välj <Ui key="account_delete_send_code" />. Koden skickas till kontots adress på kontots språk.
+2. Skriv den sexsiffriga koden i fältet <Ui key="account_delete_code_label" /> och välj <Ui key="account_delete_confirm" />.
+
+Raderingskoden är en annan kod än inloggningskoden: du kan inte radera kontot med en inloggningskod och inte logga in med en raderingskod. Den gäller i 10 minuter och slutar fungera efter fem felaktiga försök. En felaktig, utgången eller redan använd kod raderar ingenting, och du ser orsaken på sidan. En ny kod ersätter den föregående, och du kan be om högst tre koder i timmen. Om koden inte kan skickas ser du orsaken som vid inloggningen. <Ui key="account_cancel" /> för dig tillbaka till kontosidan utan ändringar.
+
+När kontot har raderats hamnar du på inloggningssidan och får ett meddelande om raderingen. Ett raderat konto kan inte logga in. Om du senare loggar in med samma adress får du ett nytt, tomt konto utan det gamla kontots bostäder och uppgifter: Kotivalo kopplar det inte till det raderade kontot. Inbjudningar som hör till det raderade kontot försvinner: de som du har skickat och de som har skickats till din adress.
+
+## När något går fel
+
+- **Ingen anslutning:** om en begäran inte når fram, till exempel när nätet bryts, berättar Kotivalo att det inte finns någon anslutning. Kontrollera anslutningen och försök på nytt.
+- **Oväntat fel:** Kotivalo berättar att något gick fel och visar en felkod, till exempel _Felkod: 4bf92f35_. När du skriver till supporten, ta med koden: med den hittas felet.
+- **Sidan finns inte:** en adress som inte har någon sida berättar att sidan inte hittades och erbjuder en länk till startsidan.
