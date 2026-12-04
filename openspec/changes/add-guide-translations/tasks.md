@@ -84,8 +84,8 @@
 
 ## 14. English pages: tenants
 
-- [ ] 14.1 `en/vuokralainen.mdx`, `en/vuokrasuhteen-paattyminen.mdx`, `en/vakuus.mdx`, `en/vuokranmaksut.mdx`, as in 11.1.
-- [ ] 14.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 14.1 `en/vuokralainen.mdx`, `en/vuokrasuhteen-paattyminen.mdx`, `en/vakuus.mdx`, `en/vuokranmaksut.mdx`, as in 11.1.
+- [x] 14.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 15. English pages: taxes
 
