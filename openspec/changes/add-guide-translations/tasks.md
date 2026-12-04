@@ -20,11 +20,11 @@
 
 ## 3. The redirect Worker
 
-- [ ] 3.1 `docs/guide/lib/redirect.ts`: the pure `redirectTarget(url)`, which keeps the path and query, gives `null` for any other host and uses 302 (decision 7). Its entry `docs/guide/redirect/worker.ts` uses plain `Request`/`Response` types and no bindings.
-- [ ] 3.2 `docs/guide/wrangler.redirect.jsonc`: the Worker `kotivalo-guide-redirect`, the custom domains `guide.kotivalo.app` and `hjalp.kotivalo.app`, and `workers_dev: false`. ESLint and `tsc` cover the new files.
-- [ ] 3.3 `.github/workflows/guide.yml`: the deploy job also runs `wrangler deploy --config docs/guide/wrangler.redirect.jsonc` after the site.
-- [ ] 3.4 Vitest in `docs/guide/lib/redirect.test.ts`, describe "Guide addresses in Swedish and English": "The English address", "The Swedish address with a page", "Another host".
-- [ ] 3.5 README and CLAUDE.md: the two addresses and the redirect Worker, next to `ohje.kotivalo.app`.
+- [x] 3.1 `docs/guide/lib/redirect.ts`: the pure `redirectTarget(url)`, which keeps the path and query, gives `null` for any other host and uses 302 (decision 7). Its entry `docs/guide/redirect/worker.ts` uses plain `Request`/`Response` types and no bindings.
+- [x] 3.2 `docs/guide/wrangler.redirect.jsonc`: the Worker `kotivalo-guide-redirect`, the custom domains `guide.kotivalo.app` and `hjalp.kotivalo.app`, and `workers_dev: false`. ESLint and `tsc` cover the new files.
+- [x] 3.3 `.github/workflows/guide.yml`: the deploy job also runs `wrangler deploy --config docs/guide/wrangler.redirect.jsonc` after the site.
+- [x] 3.4 Vitest in `docs/guide/lib/redirect.test.ts`, describe "Guide addresses in Swedish and English": "The English address", "The Swedish address with a page", "Another host".
+- [x] 3.5 README and CLAUDE.md: the two addresses and the redirect Worker, next to `ohje.kotivalo.app`.
 
 ## 4. Capture scripts find controls by message key
 
