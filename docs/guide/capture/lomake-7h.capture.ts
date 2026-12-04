@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu, LAST_YEAR } from './demo'
-import { demoFlatId } from './fi'
+import { demoFlatId, ui, uiPattern, uiStart } from './ui'
 import { ANNIKA } from './paths'
 import { shot } from './shot'
 
@@ -16,7 +16,7 @@ test('The form 7H page and the PDF', async ({ page }) => {
 
   await page
     .locator('[data-row="2.1"]')
-    .getByRole('button', { name: /Bruttovuokratulot/ })
+    .getByRole('button', { name: uiPattern('transactions_row_gross_rent') })
     .click()
   // The open row at the top of the screen, its breakdown under it.
   await page.locator('[data-row="2.1"]').evaluate((row) => {
@@ -25,17 +25,21 @@ test('The form 7H page and the PDF', async ({ page }) => {
   await shot(page, 'form-7h-breakdown')
   await page
     .locator('[data-row="2.1"]')
-    .getByRole('button', { name: /Bruttovuokratulot/ })
+    .getByRole('button', { name: uiPattern('transactions_row_gross_rent') })
     .click()
 
-  await page.getByRole('button', { name: /^Kopioi rivi 2\.1/ }).click()
-  await expect(page.getByText(/^Kopioitu:/)).toBeVisible()
+  await page
+    .getByRole('button', { name: uiStart('flat_tax_copy_row', { row: '2.1' }) })
+    .click()
+  await expect(
+    page.getByText(uiStart('flat_tax_copied', { value: '' })),
+  ).toBeVisible()
   await shot(page, 'form-7h-copied')
 
   await page.goto(`/year-summary?year=${String(LAST_YEAR)}`)
   await waitForHydration(page)
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Lataa PDF' }).click()
+  await page.getByRole('button', { name: ui('pdf_button') }).click()
   await download
   await shot(page, 'pdf-downloaded')
 })

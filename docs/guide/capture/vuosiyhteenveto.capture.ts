@@ -5,6 +5,7 @@ import { waitForHydration } from '../../../e2e/support/sign-in'
 import { LAST_YEAR } from './demo'
 import { ANNIKA } from './paths'
 import { shot } from './shot'
+import { uiStart } from './ui'
 
 test.use({ storageState: ANNIKA })
 
@@ -16,7 +17,9 @@ test('The year summary', async ({ page }) => {
   ).toBeVisible()
   await shot(page, 'year-summary', { fullPage: true })
 
-  await page.getByRole('button', { name: /^Kenen luvut/ }).click()
+  await page
+    .getByRole('button', { name: uiStart('year_summary_holder_label') })
+    .click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, 'holder-sheet')
 
