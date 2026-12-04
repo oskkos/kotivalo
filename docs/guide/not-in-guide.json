@@ -36,6 +36,21 @@
   },
   {
     "spec": "user-guide",
+    "name": "The guide in Swedish and English",
+    "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
+  },
+  {
+    "spec": "user-guide",
+    "name": "Avoided words in the guide",
+    "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
+  },
+  {
+    "spec": "user-guide",
+    "name": "Guide addresses in Swedish and English",
+    "reason": "How the guide itself is hosted; it describes the guide's addresses, not the app."
+  },
+  {
+    "spec": "user-guide",
     "name": "Screenshots in the guide",
     "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
   },
