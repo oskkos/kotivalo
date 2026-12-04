@@ -1,6 +1,7 @@
 // The guide's drift check: pure functions over parsed input. The shell that
 // reads the files is check-guide.ts.
 import { uiText, type Messages } from '../../docs/guide/lib/ui-text.ts'
+import { avoidedWords, type AvoidBank, type GuideLanguage } from './avoided.ts'
 import { requirementHash } from './hash.ts'
 import type { Requirement } from '../traceability/spec.ts'
 
@@ -14,6 +15,10 @@ export interface Citation {
 export interface GuidePage {
   /** The page's path under docs/guide/src/content/docs, for messages. */
   page: string
+  /** The page's language, from its folder; Finnish when left out. */
+  language?: GuideLanguage
+  /** The page's prose (`proseOf`), for the avoided-words check. */
+  prose?: string
   requirements: Citation[]
   /** The ids of its `<Shot>` tags. */
   shots: string[]
@@ -36,6 +41,7 @@ export type ProblemKind =
   | 'contradiction'
   | 'missing_shot'
   | 'ui_name'
+  | 'avoided_word'
 
 export interface Problem {
   kind: ProblemKind
@@ -54,8 +60,10 @@ export interface GuideInput {
   exclusions: Exclusion[]
   /** The ids the capture scripts save. */
   savedShots: string[]
-  /** The Finnish messages, which the pages' `<Ui>` names come from. */
-  messages: Messages
+  /** The messages of each language, which the pages' `<Ui>` names come from. */
+  messages: Partial<Record<GuideLanguage, Messages>>
+  /** The term bank, for the avoided words; none checks nothing. */
+  terms?: AvoidBank
 }
 
 export interface GuideReport {
@@ -137,9 +145,10 @@ export function checkGuide(input: GuideInput): GuideReport {
         })
       }
     }
+    const language = page.language ?? 'fi'
     for (const uiKey of page.uiKeys) {
       try {
-        uiText(input.messages, uiKey)
+        uiText(input.messages[language] ?? {}, uiKey)
       } catch (error) {
         problems.push({
           kind: 'ui_name',
@@ -149,6 +158,19 @@ export function checkGuide(input: GuideInput): GuideReport {
           message: `${page.page}: ${error instanceof Error ? error.message : String(error)}`,
         })
       }
+    }
+    for (const found of avoidedWords(
+      page.prose ?? '',
+      language,
+      input.terms ?? {},
+    )) {
+      problems.push({
+        kind: 'avoided_word',
+        spec: '',
+        name: found.word,
+        page: page.page,
+        message: `${page.page} says "${found.word}", which the term bank avoids; use "${found.use}" (term ${found.termId})`,
+      })
     }
     const saved = new Set(input.savedShots)
     for (const id of page.shots) {

@@ -10,13 +10,13 @@
 
 ## 2. The drift check in every language
 
-- [ ] 2.1 `scripts/guide/check.ts` and `scripts/check-guide.ts`: read the pages of every language folder (`sv/`, `en/` and the root). Check each page's citations and its `<Ui>` keys against the messages of its own language. Reports name the page with its folder.
-- [ ] 2.2 The avoided-words check (decision 3): strip the frontmatter, `import` lines and `<Ui>`/`<Shot>` tags. Then match each term's `avoid` patterns for the page's language with the term bank's `wordPattern()` from `scripts/terms/`. Report the page, the word and the term to use.
-- [ ] 2.3 Vitest in `scripts/guide/check.test.ts`:
+- [x] 2.1 `scripts/guide/check.ts` and `scripts/check-guide.ts`: read the pages of every language folder (`sv/`, `en/` and the root). Check each page's citations and its `<Ui>` keys against the messages of its own language. Reports name the page with its folder.
+- [x] 2.2 The avoided-words check (decision 3): strip the frontmatter, `import` lines and `<Ui>`/`<Shot>` tags. Then match each term's `avoid` patterns for the page's language with the term bank's `wordPattern()` from `scripts/terms/`. Report the page, the word and the term to use.
+- [x] 2.3 Vitest in `scripts/guide/check.test.ts`:
   - describe "Guide pages cite their requirements": "A stale translation"
   - describe "Avoided words in the guide": "An avoided Swedish word", "An avoided word in another language", "An avoided English word with its exception"
   - the existing "An unknown key in the drift check" keeps passing
-- [ ] 2.4 List the three requirements this change adds to `user-guide` in `docs/guide/not-in-guide.json`, with the same kind of reason as the spec's other requirements (they are about the guide itself). If the check refuses a listing of a requirement that only an active change has, do this in the archive commit instead. `pnpm guide:check` passes.
+- [x] 2.4 List the three requirements this change adds to `user-guide` in `docs/guide/not-in-guide.json`, with the same kind of reason as the spec's other requirements (they are about the guide itself). If the check refuses a listing of a requirement that only an active change has, do this in the archive commit instead. `pnpm guide:check` passes.
 
 ## 3. The redirect Worker
 
