@@ -28,12 +28,12 @@
 
 ## 4. Capture scripts find controls by message key
 
-- [ ] 4.1 `capture/fi.ts` becomes `capture/ui.ts` (decision 6):
+- [x] 4.1 `capture/fi.ts` becomes `capture/ui.ts` (decision 6):
   - `ui(key, params?)`: the text in the running project's language, from Paraglide's compiled message with `{ locale }`
   - `typedDate(year, month, day)`: the date as the language's forms take it
   - `fillInFlat`, `addFlat`, `flatId`, `demoFlatId`
-- [ ] 4.2 Replace the Finnish literals in every `capture/*.capture.ts` and `manifest.screens.ts` with `ui('<key>')`. The scripts' own typed data (names, addresses) stays.
-- [ ] 4.3 `pnpm guide:capture` gives the same Finnish screenshots as before, and `pnpm screenshots:generate` still works.
+- [x] 4.2 Replace the Finnish literals in every `capture/*.capture.ts` and `manifest.screens.ts` with `ui('<key>')`. The scripts' own typed data (names, addresses) stays.
+- [x] 4.3 `pnpm guide:capture` gives the same Finnish screenshots as before, and `pnpm screenshots:generate` still works.
 
 ## 5. Swedish and English capture projects
 
