@@ -372,10 +372,9 @@ export function UsageChargeForm(props: Props) {
           )}
         </form.Field>
         <Typography variant="body2" color="text.secondary" sx={{ mt: -1 }}>
-          {charge
-            ? `${ending ? m.usage_charge_form_end_hint() : m.usage_charge_form_change_hint()} `
-            : ''}
-          {m.usage_charge_form_hint()}{' '}
+          {ending
+            ? `${m.usage_charge_form_end_hint()} `
+            : `${charge ? `${m.usage_charge_form_change_hint()} ` : ''}${m.usage_charge_form_hint()} `}
           {m.usage_charge_form_row({
             row: summaryRowLabel[USAGE_CHARGE_ROWS[kind]](),
           })}
