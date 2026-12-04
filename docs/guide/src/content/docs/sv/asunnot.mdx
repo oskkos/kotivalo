@@ -1,0 +1,165 @@
+---
+title: Bostäder
+description: Lägga till en bostad, uppgifterna, arkivera och radera.
+sidebar:
+  order: 4
+requirements:
+  - spec: properties
+    name: 'Adding a flat'
+    hash: '806c2b5860d8'
+  - spec: properties
+    name: 'Editing a flat'
+    hash: '07f81f56f3f8'
+  - spec: properties
+    name: 'Listing flats'
+    hash: 'fdcf542c19b8'
+  - spec: properties
+    name: 'First run without flats'
+    hash: '1deee72e88df'
+  - spec: properties
+    name: 'Flats are shown only to users with access'
+    hash: 'c18d79b70752'
+  - spec: properties
+    name: 'The flat details page'
+    hash: '0113fcc2944d'
+  - spec: properties
+    name: 'Archiving a flat'
+    hash: '0ce3e11c37e9'
+  - spec: properties
+    name: 'Archived flats on the flats list'
+    hash: 'aafdbfa85203'
+  - spec: properties
+    name: 'Restoring an archived flat'
+    hash: '385a789ab36c'
+  - spec: properties
+    name: 'Deleting a flat'
+    hash: '74524c9a6938'
+  - spec: properties
+    name: 'Confirming the deletion of a flat'
+    hash: '3f3fda80c799'
+  - spec: properties
+    name: 'Housing company details of a flat'
+    hash: '67e6172df6f8'
+  - spec: properties
+    name: 'Limiting the number of flats'
+    hash: '81e2753da8ce'
+  - spec: properties
+    name: "The flat's actions beside its details on wide screens"
+    hash: 'bfb1730f4287'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Bostäderna är grunden i Kotivalo: för varje bostad registreras hyresgäster, vederlag, intäkter och utgifter. På den här sidan lägger du till en bostad, ser dess uppgifter, ändrar dem och vid behov arkiverar eller raderar du bostaden.
+
+## Bostadslistan
+
+<Ui key="properties_title" /> i den nedre raden öppnar bostadslistan. Listan
+visar alla bostäder som du har åtkomst till och som du inte har arkiverat, i
+alfabetisk ordning efter gatuadress. Överst i listan finns en sammanfattning av
+månadens hyror och antalet bostäder.
+
+Varje kort visar gatuadress, ort, antal rum och yta, de nuvarande ägarna med sina andelar (du själv som "Du") och hyresförhållandets läge: uthyrd med hyresgästens namn, uppsagd med den sista hyresdagen eller tom. Kortet visar också läget för månadens hyra. Om bostaden har delats med dig står det på kortet. Kortet öppnar bostadens uppgifter.
+
+<Shot id="flat-list" alt="Bostadslistan med två bostäder" />
+
+Du ser bara bostäder som du själv har lagt till eller vars inbjudan du har godkänt. En väntande inbjudan ger ännu inte åtkomst. En annan användares bostad syns inte i listan och kan inte öppnas.
+
+Om du inte har några bostäder eller alla är arkiverade berättar listan kort vad Kotivalo gör och erbjuder <Ui key="property_add" />. Väntande inbjudningar syns ovanför.
+
+## Lägg till en bostad
+
+1. Välj <Ui key="property_add" /> i bostadslistan.
+2. Fyll i bostadens uppgifter: <Ui key="property_street_address" />, <Ui key="property_postcode" /> (fem siffror), <Ui key="property_city" />, <Ui key="property_room_count" /> (etta, tvåa, trea eller 4 r+) och <Ui key="property_floor_area" /> (1–10 000 m², högst en decimal, med komma eller punkt).
+3. Fältet <Ui key="property_owned_since" /> anger dagen då bostaden blev din. Som standard är det i dag. Du äger bostaden till 100 % från början.
+4. Fyll om du vill i husbolagets uppgifter (nedan).
+5. Välj <Ui key="property_save" />.
+
+<Shot id="flat-form-empty" alt="Det tomma formuläret för en ny bostad" />
+
+<Shot
+  id="flat-form-filled"
+  alt="Det ifyllda formuläret för en ny bostad med husbolagets uppgifter"
+/>
+
+Alla andra fält än husbolagets uppgifter är obligatoriska. En användare kan lägga till högst 100 bostäder, men Kotivalo är gjort för en till tio bostäder.
+
+### Husbolagets uppgifter
+
+I formulärets avsnitt <Ui key="property_section_housing_company" /> kan du ange husbolagets namn, FO-nummer och lägenhetens nummer. Skattedeklarationen frågar efter dem, och du får dem av disponenten. Alla tre är frivilliga, och ett fält som lämnas tomt sparas inte.
+
+FO-numret består av sju siffror, ett bindestreck och en kontrollsiffra, till exempel 1234567-1. Kotivalo kontrollerar kontrollsiffran, så ett skrivfel märks genast. Extra mellanslag i fälten tas bort.
+
+## Bostadens uppgifter
+
+Sidan med bostadens uppgifter är bostadens huvudsida. Du kommer dit genom att välja bostadens kort i bostadslistan. På sidan ser du:
+
+- bostadens adress, antal rum, yta och husbolagets uppgifter samt ägarna med sina andelar
+- månadens hyra och dess läge. En ägare kan markera hyran som betald direkt här
+- en varning om tidigare månader har lämnats helt obetalda
+- hyresförhållandets kort, som öppnar hyresförhållandets sida
+- vederlag, bruksavgifter, de senaste registreringarna och dokumenten, som var och en har en egen sida
+
+<Shot id="flat-details" alt="Sidan med bostadens uppgifter" />
+
+Om bostaden inte har någon hyresgäst står det i stället för hyreskortet att bostaden är tom, och en ägare kan lägga till en hyresgäst. Om hyresförhållandet börjar först senare berättar kortet att det inte finns någon hyra den här månaden och när hyresförhållandet börjar.
+
+Övriga funktioner finns i menyn <Ui key="flat_details_menu" /> högst upp på sidan.
+
+<Shot id="flat-menu" alt="Menyn på sidan med bostadens uppgifter" />
+
+I ett brett fönster, som på en dator, finns ingen meny: samma funktioner står bredvid sidan i två grupper. <Ui key="flat_details_pages" /> öppnar bostadens vederlag, hyresbetalningar, registreringar, dokument samt ägande och delning, och <Ui key="flat_details_actions" /> innehåller att ändra bostaden, avsluta hyresförhållandet och lägga till en hyresgäst samt, separat under dem, att arkivera eller återställa till listan och att radera bostaden. Om fönstret inte är brett nog för sidan och grupperna bredvid varandra står grupperna under sidan.
+
+Alla bostadens användare kan öppna sidan och se uppgifterna. En ägare har dessutom funktioner som en medlem (en användare utan ägarandel) inte har: registrera hyran som betald, avsluta hyresförhållandet, lägga till en hyresgäst, lägga till ett dokument och radera bostaden.
+
+## Ändra bostaden
+
+Välj pennikonen högst upp på sidan eller redigeringen i menyn. Formuläret öppnas med bostadens nuvarande uppgifter, och samma kontroller gäller som när du lägger till en bostad. Efter att du har sparat kommer du tillbaka till bostadens uppgifter. Om du stänger formuläret kommer du till samma ställe.
+
+<Shot id="flat-edit" alt="Formuläret för att ändra bostaden" />
+
+## Arkivera en bostad
+
+Arkiveringen döljer bostaden bara för dig. Bostaden, dess uppgifter och någons åtkomst eller roll ändras inte, och andras bostadslista ändras inte. En arkiverad bostad syns inte i din lista, i sammanfattningen av månadens hyror eller i valet av bostad för en ny registrering. Du kan ändå öppna den, och den räknas fortfarande med i antalet bostäder.
+
+1. Öppna bostadens uppgifter och menyn <Ui key="flat_details_menu" />.
+2. Välj <Ui key="property_archive" />.
+3. Bekräfta genom att välja <Ui key="property_archive_confirm" />. Bekräftelsen berättar att uppgifterna finns kvar och att bostaden kan återställas.
+
+<Shot id="archive-dialog" alt="Bekräftelse av arkiveringen" />
+
+Efter arkiveringen kommer du tillbaka till bostadslistan, och ett meddelande berättar vilken bostad som arkiverades. Högst upp på den arkiverade bostadens sida finns en ram som visar arkiveringsdagen.
+
+<Shot id="archived-band" alt="Ramen högst upp på en arkiverad bostads sida" />
+
+### Arkiverade bostäder
+
+Om du har arkiverat bostäder finns avsnittet **Arkiverade bostäder** i slutet av listan, stängt från början. När du öppnar det ser du de arkiverade bostäderna med adress och arkiveringsdag. Kortet öppnar bostadens uppgifter.
+
+<Shot
+  id="archived-section"
+  alt="Bostadslistans öppnade avsnitt med arkiverade bostäder"
+/>
+
+### Återställa
+
+Välj <Ui key="property_restore" /> i den arkiverade bostadens ram eller i menyn. Ingen bekräftelse frågas. Bostaden kommer tillbaka till listan, till sammanfattningen av hyrorna och till valet av bostad för en registrering.
+
+## Radera en bostad
+
+Raderingen är slutgiltig. En ägare kan radera bostaden med <Ui key="property_delete" /> i menyn, men bara om hen nu äger hela bostaden och ingen annan någonsin har haft en andel över 0 % i den. Annars hindras raderingen: de andra ägarna behöver bostadens uppgifter för sin egen beskattning, så dialogrutan visar de andra ägarna och föreslår arkivering. En medlem kan inte radera en bostad.
+
+- **En bostad utan uppgifter** (inga hyresförhållanden, vederlag, bruksavgifter, registreringar eller dokument): dialogrutan namnger bostaden och berättar att raderingen inte kan ångras. Bekräfta genom att välja <Ui key="property_delete_confirm" />.
+- **En bostad med uppgifter:** dialogrutan föreslår arkivering, räknar upp vad som raderas (hyresförhållanden, hyresbetalningar, registreringar, kvitton och dokument) och namnger medlemmarna som förlorar sin åtkomst. Bekräfta genom att skriva bostadens gatuadress i fältet. Stora och små bokstäver och extra mellanslag spelar ingen roll. Knappen <Ui key="property_delete_permanently" /> kan användas först när texten stämmer.
+
+<Shot
+  id="delete-dialog"
+  alt="Bekräftelse av raderingen för en bostad utan uppgifter"
+/>
+
+Raderingen tar bort bostaden och allt som registrerats för den, också kvittofilerna, för alla användare. Därefter är det för alla som om bostaden aldrig hade funnits, och du kommer tillbaka till bostadslistan med ett meddelande.
+
+<Shot id="flat-deleted" alt="Bostadslistan efter raderingen" />
+
+Om du är osäker, arkivera bostaden: det tar inte bort något.
