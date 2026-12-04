@@ -1,0 +1,86 @@
+---
+title: När ett hyresförhållande upphör
+description: Uppsägning, uppsägningstider, att ångra ett upphörande, rätta och ta bort.
+sidebar:
+  order: 11
+requirements:
+  - spec: tenancies
+    name: 'Tenancy dates and details'
+    hash: '8d2fac425f55'
+  - spec: tenancies
+    name: 'Notice periods'
+    hash: 'a16a4ce41e5c'
+  - spec: tenancies
+    name: 'Ending a tenancy'
+    hash: '22c6fa75ba6d'
+  - spec: tenancies
+    name: 'Ending a fixed-term tenancy early'
+    hash: '15aefb5a61e9'
+  - spec: tenancies
+    name: 'Cancelling an ending'
+    hash: 'd497b913bd21'
+  - spec: tenancies
+    name: 'Correcting a tenancy'
+    hash: 'ed2ac76aa379'
+  - spec: tenancies
+    name: "Removing a tenancy that hasn't started"
+    hash: 'f5cda29c08e2'
+  - spec: tenancies
+    name: 'Rent changes stay inside their tenancy'
+    hash: '99010ff8a64b'
+  - spec: tenancies
+    name: 'Occupants and fees stay inside their tenancy'
+    hash: '6f6888a01f10'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Att avsluta ett hyresförhållande och att lägga till en ny hyresgäst är olika funktioner. Först registreras att hyresförhållandet upphör, och den nya hyresgästen läggs till efter det.
+
+## Avsluta ett hyresförhållande som gäller tills vidare
+
+1. Välj <Ui key="tenancy_end_title" /> på hyresförhållandets sida eller i bostadens meny.
+2. Välj hur hyresförhållandet upphör: hyresgästens uppsägning, hyresvärdens uppsägning, ett avtalat upphörande eller en annan grund, som hävning eller dödsboets uppsägning.
+3. Ange dagen då uppsägningen togs emot. Den kan inte ligga i framtiden och inte före hyresförhållandets start.
+4. Kontrollera <Ui key="tenancy_last_day" />. Formuläret föreslår den tidigaste möjliga dagen och förklarar uppsägningstiden.
+5. Välj <Ui key="tenancy_end_save" />.
+
+<Shot id="end-form" alt="Formuläret för att avsluta ett hyresförhållande" />
+
+Bostaden visas som uppsagd fram till den sista hyresdagen. Om hyresförhållandet har en hyresgaranti påminner formuläret om att hyresgarantin återbetalas efter slutbesiktningen och att återbetalningen registreras på hyresförhållandets sida. Läs [Hyresgaranti](/sv/vakuus/).
+
+## Uppsägningstider
+
+Uppsägningstiden räknas från den sista dagen i den månad då uppsägningen gjordes. Den sista hyresdagen är den sista dagen i den månad då tiden går ut.
+
+- **Hyresgästen:** 1 månad.
+- **Hyresvärden, avtalet ingått före 1.10.2026:** 6 månader om hyresförhållandet på uppsägningsdagen har varat i minst ett år, annars 3 månader.
+- **Hyresvärden, avtalet ingått 1.10.2026 eller senare:** 4 månader om hyresförhållandet har varat i minst två år, annars 3 månader.
+- **Avtalat upphörande, domstolens tillstånd eller annan grund:** ingen uppsägningstid.
+
+Vid hyresvärdens uppsägning avvisas en sista hyresdag före den tidigaste dagen. I andra fall godtas vilken dag som helst från uppsägningsdagen, eftersom avtalet kan förkorta hyresgästens uppsägningstid, och Kotivalo inte kontrollerar andra grunder.
+
+## Ett tidsbestämt hyresförhållande
+
+Ett tidsbestämt hyresförhållande upphör av sig självt på sin slutdag, och ingenting behöver göras. Det kan inte sägas upp med en vanlig uppsägning. Före den bestämda tidens slut kan det avslutas genom avtal, med domstolens tillstånd eller på annan grund: ange dagen för avtalet eller beslutet och den sista hyresdagen, som ligger efter den och före den bestämda tidens slut.
+
+## Ångra ett upphörande
+
+Om upphörandet registrerades fel eller hyresförhållandet ändå fortsätter, välj <Ui key="tenancy_cancel" /> på hyresförhållandets sida och bekräfta. Ett hyresförhållande som gäller tills vidare fortsätter igen utan slut, och ett tidsbestämt upphör på sin ursprungliga dag. Det går inte att ångra efter den sista hyresdagen, och inte heller när bostadens senare hyresförhållande skulle överlappa.
+
+## Rätta hyresförhållandets uppgifter
+
+Välj <Ui key="tenancy_edit" /> på hyresförhållandets sida. Du kan rätta namn, telefon, e-post, avtalstyp, avtalsdag, startdag, den bestämda tidens slut och förfallodag. Andra hyresförhållanden öppnas för rättelse från deras rader.
+
+<Shot id="tenancy-edit" alt="Formuläret för att ändra hyresförhållandet" />
+
+En rättelse ändrar uppgifterna på plats utan historik. Samma kontroller gäller som när du lägger till. Om ett upphörande har registrerats måste det rättade hyresförhållandet passa ihop med det. Hyran ändras inte i det här formuläret: <Ui key="tenancy_form_change_rent" /> öppnar hyresformuläret, så hyran kan ändras för vilket hyresförhållande som helst. En rättad startdag flyttar med sig starten för den första hyran.
+
+Hyran, antalet boende och avgifterna stannar inom hyresförhållandet. Om du skulle avsluta hyresförhållandet eller rätta dess slut så att den sista dagen skulle ligga före den senaste ändringen av hyran, antalet boende eller en avgift, hindrar Kotivalo det. Ångra då först den ändringen. En period på 0 € som avslutar en avgift efter den sista dagen hindrar inte att hyresförhållandet avslutas. Också en avvikande månad för hyran måste passa in på hyresförhållandets dagar: om ett avslutande eller en rättelse av startdagen skulle lämna en avvikande månad utanför hyresförhållandet hindrar Kotivalo det. Ta då först bort den avvikande hyran. Den sista hyresdagen får ligga mitt i en avvikande månad.
+
+## Ta bort ett hyresförhållande som inte har börjat
+
+Om hyresgästen drar sig ur före inflyttningen kan hyresförhållandet tas bort i dess ändringsformulär med <Ui key="tenancy_remove" /> före startdagen. Dess hyror tas bort samtidigt. Från startdagen erbjuds borttagningen inte.
+
+Bara ägare kan avsluta, ångra, rätta och ta bort hyresförhållanden.
