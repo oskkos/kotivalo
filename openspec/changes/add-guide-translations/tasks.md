@@ -64,8 +64,8 @@
 
 ## 10. Swedish pages: taxes
 
-- [ ] 10.1 `sv/vuosiyhteenveto.mdx`, `sv/lomake-7h.mdx`, as in 6.1. The form 7H terms in Swedish with the Finnish original in brackets, as the app shows them (`showOriginal` terms).
-- [ ] 10.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 10.1 `sv/vuosiyhteenveto.mdx`, `sv/lomake-7h.mdx`, as in 6.1. The form 7H terms in Swedish with the Finnish original in brackets, as the app shows them (`showOriginal` terms).
+- [x] 10.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 11. English pages: general
 
