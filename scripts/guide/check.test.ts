@@ -384,6 +384,7 @@ describe('Avoided words in the guide', () => {
       input({
         terms: bank,
         pages: [
+          prosePage('vakuus.mdx', 'fi', ''),
           prosePage('sv/vakuus.mdx', 'sv', 'Du får tillbaka depositionen.'),
         ],
       }),
@@ -414,9 +415,10 @@ describe('Avoided words in the guide', () => {
       'en',
       'The apartment number is shown.',
     )
-    expect(kinds(input({ terms: bank, pages: [ok] }))).toEqual([])
+    const finnish = prosePage('asunnot.mdx', 'fi', '')
+    expect(kinds(input({ terms: bank, pages: [finnish, ok] }))).toEqual([])
     const bad = prosePage('en/asunnot.mdx', 'en', 'Add an apartment.')
-    expect(kinds(input({ terms: bank, pages: [bad] }))).toEqual([
+    expect(kinds(input({ terms: bank, pages: [finnish, bad] }))).toEqual([
       'avoided_word',
     ])
   })
@@ -424,5 +426,86 @@ describe('Avoided words in the guide', () => {
   test('Tags and frontmatter are not prose', () => {
     const source = `---\ntitle: depositionen\n---\nimport Ui from 'x'\n\n<Shot id="a" alt="depositionen" />\n<Ui key="deposit" />\nHyresgaranti.`
     expect(proseOf(source)).not.toContain('depositionen')
+  })
+})
+
+describe('The guide in Swedish and English', () => {
+  const DEPOSITS = `## Requirements
+### Requirement: Recording a deposit return
+The owner SHALL record the return.
+
+#### Scenario: Returned in full
+- **WHEN** the owner records it
+- **THEN** it is saved
+
+### Requirement: The deposit return reminder
+The page SHALL remind.
+
+#### Scenario: Shown
+- **WHEN** the last day has passed
+- **THEN** it is shown
+`
+  const main = requirements(DEPOSITS, 'deposits')
+  const at = (
+    path: string,
+    language: GuideLanguage,
+    cited: Requirement[] = main,
+  ): GuidePage => ({ ...page(cited), page: path, language })
+  const pairing = (pages: GuidePage[]) =>
+    checkGuide(input({ main, pages, translations: ['sv', 'en'] })).problems
+
+  test('A missing translation', () => {
+    const problems = pairing([
+      at('vakuus.mdx', 'fi'),
+      at('sv/vakuus.mdx', 'sv'),
+    ])
+    expect(problems.map((p) => [p.kind, p.page])).toEqual([
+      ['missing_translation', 'en/vakuus.mdx'],
+    ])
+  })
+
+  test('A translation without a Finnish page', () => {
+    const problems = pairing([at('en/statistics.mdx', 'en')])
+    expect(problems.map((p) => [p.kind, p.page])).toEqual([
+      ['no_finnish_page', 'en/statistics.mdx'],
+    ])
+  })
+
+  test('A translation citing other requirements', () => {
+    const problems = pairing([
+      at('vakuus.mdx', 'fi'),
+      at('sv/vakuus.mdx', 'sv', [main[1]]),
+      at('en/vakuus.mdx', 'en'),
+    ])
+    expect(problems.map((p) => [p.kind, p.page, p.name])).toEqual([
+      [
+        'translation_requirements',
+        'sv/vakuus.mdx',
+        'Recording a deposit return',
+      ],
+    ])
+    expect(problems[0]?.message).toContain("doesn't cite")
+  })
+
+  test('A translation citing a requirement its Finnish page lacks', () => {
+    const problems = pairing([
+      at('vakuus.mdx', 'fi', [main[1]]),
+      at('sv/vakuus.mdx', 'sv'),
+      at('en/vakuus.mdx', 'en', [main[1]]),
+    ])
+    expect(problems.map((p) => [p.page, p.name])).toEqual([
+      ['sv/vakuus.mdx', 'Recording a deposit return'],
+    ])
+    expect(problems[0]?.message).toContain("which vakuus.mdx doesn't")
+  })
+
+  test('A complete set of pages', () => {
+    expect(
+      pairing([
+        at('vakuus.mdx', 'fi'),
+        at('sv/vakuus.mdx', 'sv'),
+        at('en/vakuus.mdx', 'en'),
+      ]),
+    ).toEqual([])
   })
 })
