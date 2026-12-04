@@ -1,0 +1,102 @@
+---
+title: Year summary
+description: The year's rental income and costs by flat, whose figures, and the tax estimate.
+sidebar:
+  order: 15
+requirements:
+  - spec: year-summary
+    name: 'The year summary page'
+    hash: '3b3002e500b4'
+  - spec: year-summary
+    name: 'The year the summary opens on'
+    hash: '446c38a962ce'
+  - spec: year-summary
+    name: 'Flats in the year summary'
+    hash: '9df10192edfe'
+  - spec: year-summary
+    name: 'Shares on the cash basis'
+    hash: '0353783f532a'
+  - spec: year-summary
+    name: 'Checks in the year summary'
+    hash: '24ec35f94590'
+  - spec: year-summary
+    name: 'Choosing whose figures'
+    hash: 'adcd9e4b555f'
+  - spec: year-summary
+    name: "Another owner's figures"
+    hash: 'ad7681189cbf'
+  - spec: year-summary
+    name: 'The whole flats'
+    hash: 'a99ef39be29f'
+  - spec: year-summary
+    name: "A former owner's year summary"
+    hash: 'dd4f78f9da31'
+  - spec: year-summary
+    name: 'Rental income after costs'
+    hash: 'f188d3169d8c'
+  - spec: year-summary
+    name: 'The capital income tax estimate'
+    hash: '09d69ba6fe1b'
+  - spec: year-summary
+    name: 'A rental loss in the estimate'
+    hash: '74343b07cd3e'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+The year summary gathers the figures of form 7H (lomake 7H) of the tax return, flat by flat. Kotivalo works them out from the rent payments, entries, charges, usage charges and ownership shares, and they are not stored: a corrected entry shows in the summary at once.
+
+## Open the year summary
+
+Choose <Ui key="nav_taxes" /> in the bottom bar. The summary shows one year at a time, and you change the year with the arrows. With no choice made, it opens on the previous year in January to June and on the current year in July to December. The years start from the first year in which you had a share in any flat.
+
+<Shot id="year-summary" alt="The year summary with your own share" />
+
+Each flat in which you had a share above 0 % during the year has a card. Archived flats are included. The card shows the address, the housing company, your share, the rental income (row 2.1) and the costs (rows 2.2–2.5), and the things to check. The card opens the flat's [form 7H page](/en/lomake-7h/). Flats in which you had no share are mentioned at the bottom.
+
+## How the figures are worked out
+
+- A rent payment counts at your share on the day of payment, an entry at the share on the entry's day, and a charge or a usage charge at the share on the first day of the month. On days when you had no share, the amount is 0 for you.
+- Each part is rounded to the cent once.
+- For the current year, the months up to today are counted.
+
+When your share changes in the middle of the year, for example when a co-owner joins, the figures thus come out right without splitting anything by hand.
+
+## Things to check
+
+The summary doesn't change the figures, but it tells you what is worth checking. On the card they are badges, and on the form 7H page they come with explanations:
+
+- **Months not fully paid:** late or partly paid months. Open the rent payments and record the missing payments if the rent came.
+- **Vacant:** whole months without a tenancy that had charges or usage charges. Their costs are deductible only if the flat was offered for rent.
+- **Housing company details missing:** form 7H asks for the housing company's name, Business ID and apartment number.
+- **Financing charge treatment missing:** these months' financing charges are left out of row 2.3 and of the ones placed in reserve.
+- **Share changed:** the day and the share before and after.
+
+## Rental income after costs and the tax estimate
+
+Under the flat cards is the card <Ui key="year_summary_estimate_title" />: the rental income (row 2.1) in total, the costs (rows 2.2–2.5) in total and their difference. The difference is not a form 7H figure, and it is not copied.
+
+For your own share the card also shows <Ui key="year_summary_estimate_tax_label" />: 30 % of a positive result, rounded to whole euros. The estimate covers only the flats in Kotivalo: loan interest, other capital income and its costs are not included. On capital income above 30,000 € the tax is 34 %, estates are not supported yet, and the final tax is worked out by the Tax Administration.
+
+If the result is a loss, the card shows the loss with no tax. The loss is deducted from other capital income, and a deficit can lower the tax on earned income, as the Tax Administration works it out.
+
+## Whose figures
+
+When the flats have other owners too, the year has the choice <Ui key="year_summary_holder_label" /> under it. It opens a list:
+
+- <Ui key="year_summary_holder_own" />, the default, and the number of flats
+- every other person who had a share during the year in a flat you see, and the number of their flats
+- <Ui key="year_summary_holder_whole" />
+
+<Shot id="holder-sheet" alt="The choice of whose figures to show" />
+
+Another owner's figures are worked out like yours, at their share, but only for flats you have access to. They may have other rental flats too, so no tax estimate is worked out. The choice stays when you change the year or open a flat.
+
+The whole flats show each flat's owners' shares added together, for checking. The figures are not reported as such, because each owner reports their own share, and no tax estimate is worked out.
+
+<Shot id="year-summary-whole" alt="The year summary for the whole flats" />
+
+## A former owner
+
+If you have owned a flat but your access has been removed, the flat stays in your year summary for the years you had a share, with your own figures. Its form 7H page and PDF open from the summary, with copy buttons. The page tells you that you no longer own the flat and see only your own ownership period. Elsewhere the flat doesn't show: not on the flats list, in the entries or in other people's figures. The flat leaves the summary only if it is deleted.

@@ -89,8 +89,8 @@
 
 ## 15. English pages: taxes
 
-- [ ] 15.1 `en/vuosiyhteenveto.mdx`, `en/lomake-7h.mdx`, as in 11.1, with the Finnish originals in brackets as in 10.1.
-- [ ] 15.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 15.1 `en/vuosiyhteenveto.mdx`, `en/lomake-7h.mdx`, as in 11.1, with the Finnish originals in brackets as in 10.1.
+- [x] 15.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 16. Every page in every language
 
