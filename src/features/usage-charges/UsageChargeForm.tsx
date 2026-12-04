@@ -39,6 +39,7 @@ import { m } from '#/paraglide/messages.js'
 import { CHARGE_BASES, CHARGE_KINDS, type ChargeKind } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { endedLike } from './ended-like'
 import { addUsageCharge, setUsageCharge } from './functions'
 import type { UsageChargePeriods } from './months'
 import { USAGE_CHARGE_ROWS } from './rows'
@@ -49,6 +50,9 @@ interface Props {
   address: string
   /** This month's occupants (on its first day), for a per-occupant amount. */
   persons: number
+  /** The flat's usage charges and today, for the note when adding. */
+  existing?: readonly UsageChargePeriods[]
+  today?: string
   /** Changing this charge; adding one when absent. */
   charge?: UsageChargePeriods
   onDone: () => Promise<void>
@@ -129,6 +133,14 @@ export function UsageChargeForm(props: Props) {
   const kind = charge?.kind ?? chosenKind
   const chosenBasis = useSelector(form.store, (s) => s.values.basis)
   const basis = charge?.basis ?? chosenBasis
+  const typedDescription = useSelector(form.store, (s) => s.values.description)
+  const similar =
+    charge || !props.existing || !props.today
+      ? undefined
+      : endedLike(props.existing, props.today, {
+          kind,
+          description: typedDescription,
+        })
   const ending = useSelector(form.store, (s) => s.values.change === 'end')
   const cents = parseDecimal(
     useSelector(form.store, (s) => s.values.amount),
@@ -368,6 +380,32 @@ export function UsageChargeForm(props: Props) {
             row: summaryRowLabel[USAGE_CHARGE_ROWS[kind]](),
           })}
         </Typography>
+        {similar ? (
+          <Box
+            role="status"
+            sx={{
+              bgcolor: roles.tint.yellow,
+              borderRadius: `${String(radii.input)}px`,
+              px: 1.75,
+              py: 1.5,
+              fontSize: 14,
+              fontWeight: 700,
+            }}
+          >
+            {m.usage_charge_ended_like({
+              charge: chargeName(similar.charge),
+              date: formatDate(similar.endedOn),
+            })}{' '}
+            <Link
+              href={`/properties/${props.propertyId}/usage-charges/${similar.charge.id}`}
+              sx={{ fontWeight: 900 }}
+            >
+              {m.usage_charge_ended_like_link({
+                charge: chargeName(similar.charge),
+              })}
+            </Link>
+          </Box>
+        ) : null}
         {entries && entries.count > 0 && from !== undefined ? (
           <Box
             role="status"

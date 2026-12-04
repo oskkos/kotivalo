@@ -45,7 +45,7 @@ function setup(charge?: UsageChargePeriods) {
   return { user, onDone, onUndo }
 }
 
-const box = (name: string) => screen.getByRole('textbox', { name })
+const box = (name: string | RegExp) => screen.getByRole('textbox', { name })
 
 beforeEach(() => {
   addUsageCharge.mockReset()
@@ -94,6 +94,50 @@ describe('Adding a usage charge', () => {
       'true',
     )
     expect(screen.getByText(/In the year summary: Other costs/)).toBeVisible()
+  })
+})
+
+describe('Adding a usage charge like an ended one', () => {
+  test('Adding a charge like an ended one', async () => {
+    addUsageCharge.mockResolvedValue({ ok: true })
+    const user = userEvent.setup()
+    const onDone = vi.fn(() => Promise.resolve())
+    render(
+      <UsageChargeForm
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        persons={2}
+        existing={[
+          {
+            id: 'telia',
+            kind: 'other',
+            basis: 'fixed',
+            description: 'Telia netti',
+            periods: [
+              { validFrom: '2025-01-01', validTo: '2025-11-30', value: 1314 },
+              { validFrom: '2025-12-01', validTo: null, value: 0 },
+            ],
+          },
+        ]}
+        today="2026-12-04"
+        onDone={onDone}
+        onClose={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Other' }))
+    await user.type(box('Description'), 'telia netti')
+    expect(
+      screen.getByText(/Telia netti ended on 30\/11\/2025\./),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Change the charge: Telia netti' }),
+    ).toHaveAttribute('href', '/properties/flat/usage-charges/telia')
+    await user.type(box(/^Amount/), '13,99')
+    await user.type(box('Valid from'), '01/12/2025')
+    await user.click(screen.getByRole('button', { name: 'Add a usage charge' }))
+    await waitFor(() => {
+      expect(addUsageCharge).toHaveBeenCalled()
+    })
   })
 })
 
