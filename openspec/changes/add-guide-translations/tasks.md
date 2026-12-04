@@ -49,8 +49,8 @@
 
 ## 7. Swedish pages: flats
 
-- [ ] 7.1 `sv/asunnot.mdx`, `sv/jakaminen.mdx`, `sv/omistusosuudet.mdx`, as in 6.1.
-- [ ] 7.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 7.1 `sv/asunnot.mdx`, `sv/jakaminen.mdx`, `sv/omistusosuudet.mdx`, as in 6.1.
+- [x] 7.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 8. Swedish pages: costs and papers
 
