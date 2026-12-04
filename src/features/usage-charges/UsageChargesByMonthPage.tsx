@@ -2,7 +2,8 @@
 // (Design canvas: Käyttömaksut kuukausittain; openspec: usage-charges, "The
 // usage charges by month page"): one year at a time, the year's total and
 // each charge's sum, and the months newest first with each charge, the
-// per-occupant detail and the previous amount of a changed one.
+// per-occupant detail and the previous amount of a changed one, or that the
+// year has no usage charges.
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -282,7 +283,11 @@ export function UsageChargesByMonthPage(props: Props) {
                   </Stack>
                 ))}
               </Box>
-            ) : null}
+            ) : (
+              <Typography sx={{ ...card, px: 2, py: 1.75, fontWeight: 800 }}>
+                {m.usage_charges_months_year_none({ year: String(year) })}
+              </Typography>
+            )}
             <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
               {m.usage_charges_months_footnote()}{' '}
               <TextLink
