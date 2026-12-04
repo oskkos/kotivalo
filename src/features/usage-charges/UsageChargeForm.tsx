@@ -400,8 +400,8 @@ export function UsageChargeForm(props: Props) {
               href={`/properties/${props.propertyId}/usage-charges/${similar.charge.id}`}
               sx={{ fontWeight: 900 }}
             >
-              {m.usage_charge_ended_like_link({
-                charge: chargeName(similar.charge),
+              {m.usage_charge_change_label({
+                name: chargeName(similar.charge),
               })}
             </Link>
           </Box>

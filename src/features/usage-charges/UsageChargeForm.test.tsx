@@ -130,7 +130,9 @@ describe('Adding a usage charge like an ended one', () => {
       screen.getByText(/Telia netti ended on 30\/11\/2025\./),
     ).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'Change the charge: Telia netti' }),
+      screen.getByRole('link', {
+        name: 'Change the usage charge: Telia netti',
+      }),
     ).toHaveAttribute('href', '/properties/flat/usage-charges/telia')
     await user.type(box(/^Amount/), '13,99')
     await user.type(box('Valid from'), '01/12/2025')
@@ -199,7 +201,7 @@ describe('Changing a usage charge', () => {
     expect(box('No longer collected from')).toBeVisible()
     expect(
       screen.getByText(
-        /The usage charge is not collected from this month on\./,
+        /The usage charge is not collected from the chosen month on\./,
       ),
     ).toBeVisible()
   })

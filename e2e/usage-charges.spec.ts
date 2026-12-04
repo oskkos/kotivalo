@@ -128,7 +128,7 @@ test.describe('Adding a usage charge', () => {
       page.getByText(/Telia netti ended on 30\/11\/2025/),
     ).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'Change the charge: Telia netti' }),
+      page.getByRole('link', { name: 'Change the usage charge: Telia netti' }),
     ).toBeVisible()
     await page.getByRole('textbox', { name: /^Amount/ }).fill('13,99')
     await page.getByRole('textbox', { name: 'Valid from' }).fill('01/12/2025')
@@ -204,7 +204,9 @@ test.describe('Changing a usage charge', () => {
       page.getByRole('textbox', { name: 'No longer collected from' }),
     ).toBeVisible()
     await expect(
-      page.getByText(/The usage charge is not collected from this month on/),
+      page.getByText(
+        /The usage charge is not collected from the chosen month on/,
+      ),
     ).toBeVisible()
   })
 

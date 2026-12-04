@@ -26,7 +26,7 @@
 
 ## 5. The user guide
 
-- [ ] 5.1 With the `generate-user-guides` skill, update `kayttomaksut.mdx` (the month page, the ending's label, the hints, the note), with the changed requirements' hashes, and their capture scripts if a screenshot should show the change.
+- [x] 5.1 With the `generate-user-guides` skill, update `kayttomaksut.mdx` (the month page, the ending's label, the hints, the note), with the changed requirements' hashes, and their capture scripts if a screenshot should show the change.
 - [x] 5.2 Run `pnpm guide:check`, `pnpm guide:capture` (a fresh `GUIDE_DEMO_TAG` if the demo accounts are stale) and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 6. Review and archive
