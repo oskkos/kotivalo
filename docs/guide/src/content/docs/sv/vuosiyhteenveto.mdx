@@ -1,0 +1,102 @@
+---
+title: Årssammandrag
+description: Årets hyresinkomster och kostnader per bostad, vems siffror och skatteuppskattningen.
+sidebar:
+  order: 15
+requirements:
+  - spec: year-summary
+    name: 'The year summary page'
+    hash: '3b3002e500b4'
+  - spec: year-summary
+    name: 'The year the summary opens on'
+    hash: '446c38a962ce'
+  - spec: year-summary
+    name: 'Flats in the year summary'
+    hash: '9df10192edfe'
+  - spec: year-summary
+    name: 'Shares on the cash basis'
+    hash: '0353783f532a'
+  - spec: year-summary
+    name: 'Checks in the year summary'
+    hash: '24ec35f94590'
+  - spec: year-summary
+    name: 'Choosing whose figures'
+    hash: 'adcd9e4b555f'
+  - spec: year-summary
+    name: "Another owner's figures"
+    hash: 'ad7681189cbf'
+  - spec: year-summary
+    name: 'The whole flats'
+    hash: 'a99ef39be29f'
+  - spec: year-summary
+    name: "A former owner's year summary"
+    hash: 'dd4f78f9da31'
+  - spec: year-summary
+    name: 'Rental income after costs'
+    hash: 'f188d3169d8c'
+  - spec: year-summary
+    name: 'The capital income tax estimate'
+    hash: '09d69ba6fe1b'
+  - spec: year-summary
+    name: 'A rental loss in the estimate'
+    hash: '74343b07cd3e'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Årssammandraget samlar siffrorna för blankett 7H (lomake 7H) i skattedeklarationen per bostad. Kotivalo räknar ut dem från hyresbetalningar, registreringar, vederlag, bruksavgifter och ägarandelar, och de sparas inte: en rättad registrering syns genast i sammandraget.
+
+## Öppna årssammandraget
+
+Välj <Ui key="nav_taxes" /> i den nedre raden. Sammandraget visar ett år i taget, och du byter år med pilarna. Utan ett val öppnas det i januari–juni på föregående år och i juli–december på det pågående året. Åren börjar från det första år då du hade en andel i någon bostad.
+
+<Shot id="year-summary" alt="Årssammandraget med den egna andelen" />
+
+Varje bostad där du under året hade en andel över 0 % har ett kort. Arkiverade bostäder är med. Kortet visar adressen, husbolaget, din andel, hyresinkomsterna (rad 2.1) och kostnaderna (raderna 2.2–2.5) samt det som bör kontrolleras. Kortet öppnar bostadens [sida för blankett 7H](/sv/lomake-7h/). Bostäder där du inte hade någon andel nämns längst ned.
+
+## Så räknas siffrorna ut
+
+- En hyresbetalning räknas med din andel på betalningsdagen, en registrering med andelen på registreringens dag och ett vederlag eller en bruksavgift med andelen den första dagen i månaden. De dagar då du inte hade någon andel är beloppet 0 för dig.
+- Varje del avrundas en gång till cent.
+- För det pågående året räknas månaderna fram till i dag.
+
+När din andel ändras mitt i året, till exempel när en delägare kommer med, blir siffrorna alltså rätt utan att du delar upp något för hand.
+
+## Att kontrollera
+
+Sammandraget ändrar inte siffrorna, men det berättar vad som är värt att kontrollera. På kortet är de märken, och på sidan för blankett 7H med förklaringar:
+
+- **Månader som inte betalats fullt:** försenade eller delvis betalda månader. Öppna hyresbetalningarna och registrera de betalningar som saknas om hyran kom.
+- **Tom:** hela månader utan hyresförhållande som hade vederlag eller bruksavgifter. Deras kostnader är avdragbara bara om bostaden försökte hyras ut.
+- **Husbolagets uppgifter saknas:** blankett 7H frågar efter husbolagets namn, FO-nummer och lägenhetens nummer.
+- **Finansieringsvederlagets behandling saknas:** de här månadernas finansieringsvederlag lämnas bort från rad 2.3 och från de fonderade.
+- **Andelen ändrades:** dagen samt andelen före och efter.
+
+## Hyresinkomster efter kostnader och skatteuppskattningen
+
+Under bostadskorten finns kortet <Ui key="year_summary_estimate_title" />: hyresinkomsterna (rad 2.1) sammanlagt, kostnaderna (raderna 2.2–2.5) sammanlagt och skillnaden mellan dem. Skillnaden är ingen siffra på blankett 7H, och den kopieras inte.
+
+För den egna andelen visar kortet också <Ui key="year_summary_estimate_tax_label" />: 30 % av ett positivt resultat avrundat till hela euro. Uppskattningen gäller bara bostäderna i Kotivalo: räntor på lån, andra kapitalinkomster och deras kostnader är inte med. På kapitalinkomster över 30 000 € är skatten 34 %, dödsbon stöds inte ännu, och den slutliga skatten räknas ut av Skatteförvaltningen.
+
+Om resultatet är en förlust visar kortet förlusten utan skatt. Förlusten dras av från andra kapitalinkomster, och ett underskott kan minska skatten på förvärvsinkomst enligt Skatteförvaltningens beräkning.
+
+## Vems siffror
+
+När bostäderna har andra ägare också finns valet <Ui key="year_summary_holder_label" /> under året. Det öppnar en lista:
+
+- <Ui key="year_summary_holder_own" />, standard, och antalet bostäder
+- varje annan person som under året hade en andel i någon bostad som du ser, och antalet bostäder hen har
+- <Ui key="year_summary_holder_whole" />
+
+<Shot id="holder-sheet" alt="Valet av vems siffror som visas" />
+
+En annan ägares siffror räknas ut på samma sätt som dina, med hens andel, men bara för bostäder som du har åtkomst till. Hen kan ha andra hyresbostäder också, så ingen skatteuppskattning räknas ut. Valet finns kvar när du byter år eller öppnar en bostad.
+
+Hela bostäderna visar varje bostads alla ägares andelar sammanräknade för kontroll. Siffrorna deklareras inte som sådana, eftersom varje ägare deklarerar sin egen andel, och ingen skatteuppskattning räknas ut.
+
+<Shot id="year-summary-whole" alt="Årssammandraget för hela bostäderna" />
+
+## En tidigare ägare
+
+Om du har ägt en bostad men din åtkomst har tagits bort finns bostaden kvar i ditt årssammandrag för de år då du hade en andel, med dina egna siffror. Dess sida för blankett 7H och PDF öppnas från sammandraget, med kopieringsknappar. Sidan berättar att du inte längre äger bostaden och bara ser din egen ägarperiod. På andra ställen syns bostaden inte: inte i bostadslistan, i registreringarna eller i andra personers siffror. Bostaden försvinner från sammandraget först om den raderas.

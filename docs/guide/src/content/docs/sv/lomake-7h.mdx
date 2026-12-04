@@ -1,0 +1,129 @@
+---
+title: Blankett 7H
+description: Bostadens siffror för blankett 7H, att kopiera dem till MinSkatt och PDF.
+sidebar:
+  order: 16
+requirements:
+  - spec: year-summary
+    name: 'Form 7H rows of the own share'
+    hash: '60aec4a4b756'
+  - spec: year-summary
+    name: 'The form 7H page of a flat'
+    hash: '85ff057d904a'
+  - spec: year-summary
+    name: 'The breakdown of a form 7H row'
+    hash: '411cea3f6851'
+  - spec: year-summary
+    name: 'Flat details for form 7H'
+    hash: 'd7ddb73367bc'
+  - spec: year-summary
+    name: 'The Not on form 7H card'
+    hash: 'd0efbec8f568'
+  - spec: year-summary
+    name: 'Copying form 7H values'
+    hash: '00dbdb4862e5'
+  - spec: year-summary
+    name: "The whole flat's page"
+    hash: '35022b2e4d1e'
+  - spec: year-summary
+    name: 'Downloading the year summary as a PDF'
+    hash: 'e0a5bd59ba85'
+  - spec: year-summary
+    name: "The PDF's cover page"
+    hash: 'd28a23d70587'
+  - spec: year-summary
+    name: "A flat's page in the PDF"
+    hash: '5a802af621ef'
+  - spec: year-summary
+    name: "The whole flats' PDF"
+    hash: '9afb158308a7'
+  - spec: year-summary
+    name: "Text the PDF font can't show"
+    hash: 'd8bcb71166c6'
+  - spec: year-summary
+    name: "Tenants in a former owner's period"
+    hash: 'ccada64804e3'
+  - spec: year-summary
+    name: 'Finnish originals of tax terms'
+    hash: '5a7a1e61065b'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Blankett 7H (lomake 7H) fylls i per bostad i MinSkatt. Kotivalos sida för blankett 7H visar en bostads siffror i den ordning som blanketten frågar efter dem, och varje siffra har en egen kopieringsknapp.
+
+Blanketten och MinSkatt kan vara på finska, så sidan och PDF:en visar skattetermernas ursprungliga finska ord inom parentes, till exempel <Ui key="transactions_row_gross_rent" /> (Bruttovuokratulot). Så hittar du siffrornas platser på den finska blanketten.
+
+## Öppna bostadens sida
+
+Välj bostadens kort i årssammandraget. Sidan visar:
+
+- bostadens adress, året och vems andel det gäller
+- det som bör kontrolleras, med förklaringar
+- de uppgifter om bostaden som blanketten frågar efter
+- raderna 2.1–2.5 med sina delar
+- hyresinkomsterna efter kostnader under rad 2.5. Det är ingen siffra på blanketten
+- ett kort med belopp som inte hamnar på blankett 7H
+
+<Shot id="form-7h" alt="Bostadens sida för blankett 7H" />
+
+Siffrorna räknas ut efter betalningsdagen och med andelen på varje dag. Kontrollera dem före skattedeklarationen.
+
+## Bostadens uppgifter
+
+- Husbolagets namn, FO-nummer och lägenhetens nummer från bostadens uppgifter. Vid en uppgift som saknas finns en knapp som öppnar redigeringen av bostaden.
+- Hyresgästen vars hyresförhållande gällde under året. Om det fanns flera hyresförhållanden står det "Flera".
+- Hyresgästens personbeteckning sparas inte i Kotivalo: fyll i den i MinSkatt.
+- Hyrestiden inom året, eller hela året när det fanns flera hyresförhållanden.
+- Din ägarandel på din sista ägardag under året.
+
+För en tidigare ägare begränsas hyresgästerna och hyrestiden till de dagar då hen hade en andel.
+
+## Raderna 2.1–2.5
+
+- **2.1 <Ui key="transactions_row_gross_rent" /> (Bruttovuokratulot):** hyresbetalningar efter betalningsdagen, också avgifter utöver hyran och hyra som behållits från hyresgarantin, samt registrerade intäkter.
+- **2.2 <Ui key="transactions_row_maintenance_and_water" /> (Hoitovastikkeet ja vesimaksut):** årets månaders skötselvederlag, vattenavgifter som bruksavgifter och som registreringar.
+- **2.3 <Ui key="flat_tax_row_capital_charges" /> (Yhtiön tulouttamat pääomavastikkeet):** finansieringsvederlag för månader där behandlingen var intäktsfört. Under raden finns en anmärkning om att avdrag för dem inte alltid har godkänts i rättspraxis.
+- **2.4 <Ui key="transactions_row_annual_repairs" /> (Vuosikorjauskulut):** registrerade årliga reparationer, minus skador som ersatts från hyresgarantin. Raden blir inte negativ.
+- **2.5 <Ui key="transactions_row_other_costs" /> (Muut kulut):** försäkringar, övriga utgifter samt bruksavgifter för bilplats, bastu och annat.
+
+Kotivalo räknar inte ut hyresinkomsten från hyresbeloppen, utan från de registrerade betalningarna.
+
+### <Ui key="flat_tax_outside" />
+
+Kortet visar din andel av årets belopp som inte hamnar på blanketten: fonderade finansieringsvederlag (läggs till anskaffningsutgiften), ombyggnader (inte avdragna ännu) och skador som ersatts från hyresgarantin till den del de överstiger årets årliga reparationer (skattefritt skadestånd). Belopp på noll lämnas bort.
+
+## Se vad en rad består av
+
+Välj en rad, så öppnas den och visar varje dels poster: hyresbetalningar (betalningsdag, månad och hyresgäst), registreringar (dag och beskrivning eller kategori), vederlag och bruksavgifter som månadsperioder samt skador som behållits från hyresgarantin. En månad för vilken en avvikande månad har registrerats (se [Vederlag](/sv/vastikkeet/)) är alltid en egen rad bland perioderna och markeras med orden <Ui key="month_exception_title" /> och anmärkningen, även om dess belopp är detsamma som grannmånadens. Så märker du om någon registrering saknas, står på fel rad eller har räknats två gånger. Raderna är stängda från början, och kopieringsknappen öppnar eller stänger inte raden.
+
+Beloppen i specifikationen gäller hela bostaden. Under dem syns totalsumman, din andel och radens egen siffra. Om din andel ändrades under året har varje andel en egen delsumma. Dagar då du inte hade någon andel lämnas bort. En hyresbetalning och en registrering öppnar sin egen sida, men en tidigare ägares specifikation har inga länkar, och där nämns inte en hyresgäst vars hyresförhållande inte inföll under hens ägartid. Andelen av skador som ersatts från hyresgarantin visas innan den begränsas till årets kostnader för årliga reparationer. Under den berättar specifikationen hur mycket av den som räknas på raden och hur mycket som finns på kortet <Ui key="flat_tax_outside" />. Om året inte har några årliga reparationer räknas ingenting på raden och hela beloppet finns på kortet.
+
+<Shot id="form-7h-breakdown" alt="Rad 2.1 öppen: hyresbetalningar och andel" />
+
+Specifikationen syns för den egna andelen, för en annan ägares siffror och för hela bostaden. Årssammandragets kort och PDF:en innehåller den inte.
+
+## Kopiera siffrorna till MinSkatt
+
+Bredvid varje siffra finns en kopieringsknapp. Den kopierar siffran till urklipp och visar meddelandet "Kopierat". Belopp kopieras som tal med decimalkomma och två decimaler, utan mellanslag och €-tecken, så du kan klistra in dem i fältet i MinSkatt som de är. Andelen kopieras som ett procenttal utan tecken.
+
+<Shot id="form-7h-copied" alt="En kopierad siffra och meddelandet" />
+
+## Sidan för en annan ägare och för hela bostaden
+
+En annan ägares sida visar hens siffror på samma sätt som dina, med kopieringsknappar. Sidan för hela bostaden är till för kontroll: den visar raderna med 100 %, ägarna med andelar och deras rad 2.1 samt kontrollerna utan ändringen av andelen. Sidan har inga uppgifter om bostaden och inga kopieringsknappar, eftersom varje ägare deklarerar sin egen andel.
+
+## Ladda ned PDF
+
+Välj <Ui key="pdf_button" /> i årssammandraget. PDF:en görs i telefonen för det visade året och för den valda personen eller för hela bostäderna, och den laddas ned som en fil, till exempel `kotivalo-arssammandrag-2025.pdf`. Knappen kan inte användas medan filen görs.
+
+<Shot id="pdf-downloaded" alt="Årssammandraget efter att PDF:en laddats ned" />
+
+Siffrorna i PDF:en är desamma som på sidorna:
+
+- **Pärm:** datumet, vems siffror, perioden, en tabell över bostäderna (adress, husbolag, antal kontroller, andel, rad 2.1, raderna 2.2–2.5 och sidnummer), hyresinkomsterna efter kostnader och för den egna andelen skatteuppskattningen, vad som saknas i siffrorna, och en påminnelse om att sammandraget inte är en skattedeklaration.
+- **Bostadens sida:** bostadens uppgifter, årets alla hyresförhållanden, andelen, raderna med sina delar, kontrollerna och beloppen som inte hamnar på blanketten. En lång sida fortsätter på nästa ark.
+- **Hela bostäderna:** varje sida har en anmärkning om att siffrorna är till för kontroll, och tabellen visar ägarna med andelar.
+
+PDF:en använder ett standardteckensnitt. Tecken som teckensnittet inte kan visa ersätts: en pil med ett streck och en ovanligare bokstav med diakritiskt tecken med bokstaven utan tecknet. Finska, svenska och engelska bokstäver finns kvar.
