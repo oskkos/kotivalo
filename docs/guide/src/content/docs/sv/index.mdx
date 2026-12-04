@@ -1,0 +1,89 @@
+---
+title: Bruksanvisning för Kotivalo
+description: 'Ljus i hyresvärdens vardag: så använder du Kotivalo.'
+sidebar:
+  order: 1
+requirements:
+  - spec: navigation
+    name: 'The bottom navigation bar'
+    hash: 'f08be08bb2f7'
+  - spec: navigation
+    name: 'The side navigation on wide screens'
+    hash: '0b93a091ba42'
+  - spec: layout
+    name: 'The phone layout below 600 px'
+    hash: '89cd19b3d2d6'
+  - spec: layout
+    name: 'The content column on wide screens'
+    hash: '09314d2a2020'
+  - spec: layout
+    name: 'The flats grid on wide screens'
+    hash: '01ef96c082c9'
+  - spec: layout
+    name: 'The form 7H page on wide screens'
+    hash: '27bc82613949'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalo är till för privata hyresvärdar med en till tio hyresbostäder, ofta ägda tillsammans med någon annan. I appen registrerar du bostäder, hyresgäster, hyresbetalningar, vederlag, intäkter och utgifter med kvitton, och i slutet av året räknar den ut varje ägares siffror för blankett 7H i skattedeklarationen.
+
+## Kotivalo i telefonen
+
+Kotivalo fungerar i webbläsaren på adressen kotivalo.app, och du kan installera det på telefonens hemskärm som en app: välj att lägga till på hemskärmen eller installera i webbläsarens meny. Appen behöver en nätverksanslutning.
+
+## Den nedre raden
+
+Bostadslistan, årssammandraget och kontosidan har en rad med knappar längst ned:
+
+- <Ui key="properties_title" />: bostadslistan
+- i mitten en ny registrering
+- <Ui key="nav_taxes" />: årssammandraget
+- <Ui key="account_title" />: kontosidan
+
+Formulären och bostadens egna sidor har ingen nedre rad: från dem går du tillbaka med tillbaka-knappen i det övre hörnet.
+
+## Kotivalo på datorn
+
+På telefonen fyller sidorna skärmens bredd. Du kan också använda Kotivalo i webbläsaren på en dator eller surfplatta: där placeras sidorna mitt i fönstret, formulär och dialogrutor smala och bostadslistan och årssammandraget bredast, och på dem står bostäderna bredvid varandra, två på en surfplatta och tre på en dator. På datorn står <Ui key="flat_tax_details" /> och <Ui key="flat_tax_rows" /> bredvid varandra på bostadens sida för blankett 7H.
+
+I ett brett fönster, som på en bärbar dator, finns en sidopanel i fönstrets vänstra kant i stället för den nedre raden. Uppifrån och ned finns logotypen, en ny registrering, <Ui key="properties_title" />, <Ui key="nav_taxes" /> och <Ui key="account_title" />. Sidopanelen syns på alla sidor, också på formulären och bostadens egna sidor, och den del där du befinner dig är markerad. Formulären och bostadens sidor stängs fortfarande med knappen i det övre hörnet.
+
+I ett smalare fönster, som på en surfplatta i stående läge, finns den nedre raden som på telefonen.
+
+## Bruksanvisningens sidor
+
+**Allmänt**
+
+- [Kom igång](/sv/aloitus/): inloggning, namn, språk och konto
+- [Dataskydd och användarvillkor](/sv/tietosuoja/): dataskyddsbeskrivningen, användarvillkoren och att godkänna dem
+
+**Bostäder**
+
+- [Bostäder](/sv/asunnot/): lägga till en bostad, uppgifterna, arkivera och radera
+- [Dela en bostad](/sv/jakaminen/): inbjudningar och åtkomst
+- [Ägarandelar](/sv/omistusosuudet/): andelarna och hur de ändras
+
+**Kostnader och papper**
+
+- [Vederlag](/sv/vastikkeet/): skötsel- och finansieringsvederlag
+- [Bruksavgifter](/sv/kayttomaksut/): vatten, bilplats, bastu och annat
+- [Intäkter och utgifter](/sv/tulot-ja-menot/): registreringar och kvitton
+- [Dokument](/sv/dokumentit/): avtal och andra papper
+
+**Hyresgäster**
+
+- [Hyresgäst](/sv/vuokralainen/): hyresförhållandet, hyran, de boende och avgifterna
+- [När ett hyresförhållande upphör](/sv/vuokrasuhteen-paattyminen/): uppsägning och rättelser
+- [Hyresgaranti](/sv/vakuus/): återbetalning av hyresgarantin
+- [Hyresbetalningar](/sv/vuokranmaksut/): registrera och följa betalningarna
+
+**Skatter**
+
+- [Årssammandrag](/sv/vuosiyhteenveto/): årets siffror och skatteuppskattningen
+- [Blankett 7H](/sv/lomake-7h/): siffrorna till MinSkatt och PDF
+
+Sidorna finns också i menyn. På telefonen öppnas menyn med knappen i det övre hörnet.
+
+Frågor och problem kan du skicka till support@kotivalo.app.

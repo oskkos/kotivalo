@@ -44,8 +44,8 @@
 
 ## 6. Swedish pages: Allmänt (general)
 
-- [ ] 6.1 `sv/index.mdx`, `sv/aloitus.mdx`, `sv/tietosuoja.mdx`, translated from the Finnish pages with the term bank's Swedish terms (decision 3). The same requirements and hashes as the Finnish pages, the same `<Ui>` keys and `<Shot>` ids, the `alt` texts in Swedish. A term missing from the bank goes through the `translate` skill.
-- [ ] 6.2 `pnpm guide:check` and, after `pnpm guide:capture`, `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 6.1 `sv/index.mdx`, `sv/aloitus.mdx`, `sv/tietosuoja.mdx`, translated from the Finnish pages with the term bank's Swedish terms (decision 3). The same requirements and hashes as the Finnish pages, the same `<Ui>` keys and `<Shot>` ids, the `alt` texts in Swedish. A term missing from the bank goes through the `translate` skill.
+- [x] 6.2 `pnpm guide:check` and, after `pnpm guide:capture`, `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 7. Swedish pages: flats
 
