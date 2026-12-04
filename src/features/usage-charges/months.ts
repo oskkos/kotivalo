@@ -45,6 +45,8 @@ export interface MonthUsageCharge {
   perUnit: number
   /** The month before's amount, when both are above 0 and differ. */
   previous?: number
+  /** Set in the first month at 0 after a month above 0: the charge ended. */
+  ended?: true
 }
 
 export interface UsageChargeMonth {
@@ -55,7 +57,7 @@ export interface UsageChargeMonth {
 
 export interface UsageChargeYear {
   year: number
-  /** Newest first, only months with a usage charge. */
+  /** Newest first, only months with a usage charge above 0 or an ending. */
   months: UsageChargeMonth[]
   /** Per usage charge, leaving out sums of 0, in the charges' order. */
   sums: {
@@ -127,6 +129,9 @@ export function usageChargesOfMonth(
       continue
     }
     const previous = amountIn(charge, tenancies, before)?.cents
+    if (row.cents === 0 && previous !== undefined && previous > 0) {
+      row.ended = true
+    }
     if (
       previous !== undefined &&
       previous > 0 &&
@@ -163,7 +168,8 @@ export function usageChargesOfYear(
       break
     }
     const row = usageChargesOfMonth(charges, tenancies, month)
-    if (!row) {
+    // A month with nothing charged is left out, unless a charge ends in it.
+    if (!row || (row.total === 0 && !row.charges.some((c) => c.ended))) {
       continue
     }
     months.unshift(row)

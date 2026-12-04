@@ -1,9 +1,9 @@
 ## 1. The usage charges of a month and of a year
 
-- [ ] 1.1 `features/usage-charges/months.ts`: `MonthUsageCharge.ended`, set in `usageChargesOfMonth()` when the monthly amount is 0 and the month before's above 0.
-- [ ] 1.2 `usageChargesOfYear()`: leave out a month whose total is 0 unless a charge is marked `ended` in it.
-- [ ] 1.3 Vitest in `months.test.ts` under "Usage charges of a month": "An ended usage charge is marked in its first month at 0" and "Months whose usage charges are all 0 are left out"; check that the flat details card's and the year summary's tests still pass.
-- [ ] 1.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/usage-charges src/features/year-summary src/features/properties`.
+- [x] 1.1 `features/usage-charges/months.ts`: `MonthUsageCharge.ended`, set in `usageChargesOfMonth()` when the monthly amount is 0 and the month before's above 0.
+- [x] 1.2 `usageChargesOfYear()`: leave out a month whose total is 0 unless a charge is marked `ended` in it.
+- [x] 1.3 Vitest in `months.test.ts` under "Usage charges of a month": "An ended usage charge is marked in its first month at 0" and "Months whose usage charges are all 0 are left out"; check that the flat details card's and the year summary's tests still pass.
+- [x] 1.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/usage-charges src/features/year-summary src/features/properties`.
 
 ## 2. The usage charges by month page
 
