@@ -1,0 +1,89 @@
+---
+title: Kotivalo user guide
+description: 'Light for a landlord’s everyday work: how to use Kotivalo.'
+sidebar:
+  order: 1
+requirements:
+  - spec: navigation
+    name: 'The bottom navigation bar'
+    hash: 'f08be08bb2f7'
+  - spec: navigation
+    name: 'The side navigation on wide screens'
+    hash: '0b93a091ba42'
+  - spec: layout
+    name: 'The phone layout below 600 px'
+    hash: '89cd19b3d2d6'
+  - spec: layout
+    name: 'The content column on wide screens'
+    hash: '09314d2a2020'
+  - spec: layout
+    name: 'The flats grid on wide screens'
+    hash: '01ef96c082c9'
+  - spec: layout
+    name: 'The form 7H page on wide screens'
+    hash: '27bc82613949'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalo is for private landlords with one to ten rental flats, often owned together with someone else. In the app you record flats, tenants, rent payments, charges, income and expenses with their receipts, and at the end of the year it works out each owner's figures for form 7H of the tax return.
+
+## Kotivalo on your phone
+
+Kotivalo works in the browser at kotivalo.app, and you can install it on your phone's home screen like an app: choose adding to the home screen or installing in the browser's menu. The app needs a network connection.
+
+## The bottom bar
+
+The flats list, the year summary and the account page have a bar at the bottom:
+
+- <Ui key="properties_title" />: the flats list
+- in the middle, a new entry
+- <Ui key="nav_taxes" />: the year summary
+- <Ui key="account_title" />: the account page
+
+Forms and a flat's own pages have no bottom bar: you go back from them with the back button in the top corner.
+
+## Kotivalo on a computer
+
+On a phone the pages fill the width of the screen. You can also use Kotivalo in the browser of a computer or tablet: there the pages sit in the middle of the window, forms and dialogs narrow and the flats list and the year summary widest, and on them the flats stand side by side, two on a tablet and three on a computer. On a computer, <Ui key="flat_tax_details" /> and <Ui key="flat_tax_rows" /> stand side by side on a flat's form 7H page.
+
+In a wide window, such as on a laptop, a side bar on the left edge of the window takes the place of the bottom bar. From top to bottom it has the logo, a new entry, <Ui key="properties_title" />, <Ui key="nav_taxes" /> and <Ui key="account_title" />. The side bar is on every page, also on forms and a flat's own pages, and the section you are in is highlighted. Forms and a flat's pages are still closed with the button in the top corner.
+
+In a narrower window, such as on a tablet held upright, there is a bottom bar as on a phone.
+
+## The pages of this guide
+
+**General**
+
+- [Getting started](/en/aloitus/): signing in, your name, language and account
+- [Privacy and terms of use](/en/tietosuoja/): the privacy notice, the terms of use and accepting them
+
+**Flats**
+
+- [Flats](/en/asunnot/): adding a flat, its details, archiving and deleting
+- [Sharing a flat](/en/jakaminen/): invitations and access
+- [Ownership shares](/en/omistusosuudet/): the shares and how they change
+
+**Costs and papers**
+
+- [Charges](/en/vastikkeet/): maintenance and financing charges
+- [Usage charges](/en/kayttomaksut/): water, parking space, sauna and others
+- [Income and expenses](/en/tulot-ja-menot/): entries and receipts
+- [Documents](/en/dokumentit/): leases and other papers
+
+**Tenants**
+
+- [Tenant](/en/vuokralainen/): the tenancy, the rent, the occupants and the fees
+- [When a tenancy ends](/en/vuokrasuhteen-paattyminen/): notice and corrections
+- [Deposit](/en/vakuus/): returning the deposit
+- [Rent payments](/en/vuokranmaksut/): recording and following the payments
+
+**Taxes**
+
+- [Year summary](/en/vuosiyhteenveto/): the year's figures and the tax estimate
+- [Form 7H](/en/lomake-7h/): the figures for MyTax, and the PDF
+
+The pages are also in the menu. On a phone, the menu opens from the button in the top corner.
+
+You can send questions and problems to support@kotivalo.app.
