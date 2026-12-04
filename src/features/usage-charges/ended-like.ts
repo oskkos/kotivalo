@@ -3,6 +3,7 @@
 // description ignoring case and surrounding spaces. The add form tells the
 // owner that a price change is made on that charge. It only informs.
 import { isEnded } from '#/features/recurring-amounts/periods'
+import type { Period } from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
 import type { UsageChargePeriods } from './months'
 
@@ -11,6 +12,15 @@ export interface EndedCharge {
   /** The last day it was charged. */
   endedOn: IsoDate
 }
+
+/**
+ * The last period with an amount above 0: an ended charge's last charged
+ * amount and its last day, also when it was ended again from a later month.
+ */
+export const lastCharged = (
+  periods: readonly Period<number>[],
+): Period<number> | undefined =>
+  [...periods].reverse().find((period) => period.value > 0)
 
 const same = (a: string | null, b: string | null) =>
   (a ?? '').trim().toLocaleLowerCase('fi') ===
@@ -31,7 +41,7 @@ export function endedLike(
     ) {
       continue
     }
-    const endedOn = charge.periods.at(-2)?.validTo
+    const endedOn = lastCharged(charge.periods)?.validTo
     if (endedOn && (newest === undefined || endedOn > newest.endedOn)) {
       newest = { charge, endedOn }
     }

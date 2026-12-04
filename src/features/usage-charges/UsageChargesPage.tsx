@@ -14,6 +14,7 @@ import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { lastCharged } from './ended-like'
 import { occupantsOn, type UsageChargePeriods } from './months'
 import type { UsageChargesView } from './usage-charges.server'
 import { Page } from '#/components/Page'
@@ -201,7 +202,7 @@ export function UsageChargesPage(props: Props) {
               sx={{ ...card, listStyle: 'none', m: 0, px: 2, py: 0 }}
             >
               {ended.map((charge) => {
-                const last = charge.periods.at(-2)
+                const last = lastCharged(charge.periods)
                 return (
                   <Stack
                     component="li"
