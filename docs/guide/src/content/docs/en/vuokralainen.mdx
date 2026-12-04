@@ -1,0 +1,161 @@
+---
+title: Tenant
+description: A new tenant, the rent and its changes, the occupants and the fees on top of the rent.
+sidebar:
+  order: 10
+requirements:
+  - spec: tenancies
+    name: "A note on the tenant's contact details"
+    hash: '5355ef05467d'
+  - spec: tenancies
+    name: 'Adding a tenant'
+    hash: 'dc3faf386eda'
+  - spec: tenancies
+    name: 'The rent of a new tenancy'
+    hash: 'dbbc7dcf5067'
+  - spec: tenancies
+    name: 'The tenancy page'
+    hash: '664a28012382'
+  - spec: tenancies
+    name: 'The rent of a tenancy'
+    hash: 'ebfb78d77070'
+  - spec: tenancies
+    name: "Changing a tenancy's rent"
+    hash: '928a6d21553d'
+  - spec: tenancies
+    name: "Undoing a tenancy's rent change"
+    hash: 'd07d61f057f9'
+  - spec: tenancies
+    name: 'A one-off rent for a month'
+    hash: 'a2a8c9e7d19b'
+  - spec: tenancies
+    name: 'Removing a one-off rent'
+    hash: '7fb3c6ec108d'
+  - spec: tenancies
+    name: 'Occupants of a tenancy'
+    hash: '0f0854bb2c1a'
+  - spec: tenancies
+    name: 'Changing the occupants'
+    hash: '2b3e9933ede8'
+  - spec: tenancies
+    name: 'Tenant fees are recorded as periods'
+    hash: 'dfe23615e91a'
+  - spec: tenancies
+    name: 'Adding a tenant fee'
+    hash: '4c78eae86039'
+  - spec: tenancies
+    name: 'Changing a tenant fee'
+    hash: '0ef8f2e46eb3'
+  - spec: tenancies
+    name: 'Undoing a tenant fee change'
+    hash: '86fbf5c364b6'
+  - spec: tenancies
+    name: 'Occupants and fees of a new tenancy'
+    hash: 'd461f55d2a92'
+  - spec: tenancies
+    name: 'Tenancy statuses'
+    hash: 'fe7e4e04760c'
+  - spec: documents
+    name: 'The lease on the tenancy page'
+    hash: 'f833b602bca7'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+A tenancy tells who lives in the flat, since when and at what rent. A tenancy has its own rent, its own number of occupants and its own fees on top of the rent. All of them are recorded as periods, so a change doesn't erase the old information.
+
+## The tenancy page
+
+Open the tenancy's card on the flat details page. The page shows the current tenancy (the one in force today, or the one starting next):
+
+- the tenant's name, the status, and links for calling and emailing, the contract type, the contract date, the start day, the end day or last rent day and the due day. For a tenancy given notice, it also shows who gave notice and when
+- the number of occupants
+- the rent card: the current rent, an upcoming change and the rent periods, the latest first, and the rent's one-off months. If this month has a one-off rent, the card shows this month's rent with its note
+- the card <Ui key="tenancy_fees_title" /> and the amount the tenant pays a month in total (this month's one-off rent included)
+- the deposit (see [Deposit](/en/vakuus/)) and the lease
+- the flat's other tenancies, the latest first, with their dates, statuses and last rents
+
+<Shot id="tenancy-page" alt="The tenancy page" />
+
+A tenancy's status is _starts_ before its start, _ends_ for a fixed-term one, _given notice_ from the notice to the last rent day, and _in force_ otherwise. After the last day the tenancy has _ended_. On the flats list the flat is let, given notice or vacant, and a vacant flat shows when the next tenancy starts.
+
+If the flat has no current tenancy, the page tells that the flat is vacant and when the previous tenancy ended. Only owners see the buttons for adding, editing and ending.
+
+## Add a tenant
+
+1. Choose <Ui key="tenancy_add" /> or <Ui key="tenancy_add_next" />.
+2. Give the tenant's <Ui key="tenancy_form_name" /> and, if you like, <Ui key="tenancy_form_phone" /> and <Ui key="tenancy_form_email" />. They are not required: the form reminds you to store them only if you use them. The tenancy's correction form has the same reminder.
+3. Choose the contract type: <Ui key="tenancy_contract_open_ended" /> or <Ui key="tenancy_contract_fixed_term" />. A fixed-term one also needs its end day.
+4. Give the start day and <Ui key="tenancy_contract_made" />. The contract date is the start day by default, and it decides the landlord's notice period.
+5. Give <Ui key="tenancy_form_rent" /> and <Ui key="tenancy_due_day" />.
+6. Give <Ui key="tenancy_form_occupants" /> (1 by default) and, if you like, <Ui key="tenancy_form_deposit" />.
+7. Choose <Ui key="tenancy_form_save_new" />.
+
+<Shot id="tenant-form" alt="The new tenant form" />
+
+The rent is always asked for. The field suggests the previous tenancy's latest rent. If the previous tenancy had fees on top of the rent, the form lists them unchosen: choose the ones that go on with the new tenant. A fee not chosen is included in the rent.
+
+A tenancy can start on any day, but not before the start of the flat's ownership, and the same flat's tenancies may not overlap. An open-ended tenancy goes on until it is ended. That is why you can add a new tenant only once the previous tenancy has been ended.
+
+### An earlier tenancy
+
+The history can be recorded afterwards with <Ui key="tenancy_add_earlier" />. When the start day is in the past, the same form can also record the tenancy's ending. The rules are the same as when [ending a tenancy](/en/vuokrasuhteen-paattyminen/).
+
+## The rent and its changes
+
+The first rent applies from the tenancy's start day, and later changes from the first day of a month. A month's rent is the one in force on the first day of the month, or in the first month on the tenancy's start day.
+
+1. Choose <Ui key="amounts_change" /> on the rent card.
+2. Give the new amount and the day it applies from. The day is the first of a month or the tenancy's start day, and it can't be outside the tenancy or before the start of the latest rent. It can be in the future.
+3. Save.
+
+<Shot id="rent-change-form" alt="The form for changing the rent" />
+
+The form shows the current rent and the change in euros and per cent. If you give a rent period's own start day, that period's amount is corrected. That way the first rent is corrected by giving the tenancy's start day.
+
+<Ui key="amounts_undo" /> on the rent card removes the latest change after a
+confirmation. The first rent can't be undone, because a tenancy always has a
+rent.
+
+## One-off month
+
+You can give the tenant a discount for one month, or a month free of rent, without changing the rent periods. A one-off month replaces the month's rent with the amount you give, and the other months stay as they are.
+
+1. Choose <Ui key="month_exception_title" /> on the rent card.
+2. Choose the month. The month must belong to the tenancy and have a rent. It can be in the past or in the future, also before the latest rent change.
+3. Type the month's rent and, if you like, a note. Don't write health details or other sensitive data in the note.
+4. Choose <Ui key="month_exception_save" />.
+
+<Shot id="one-off-rent-form" alt="The form for a one-off rent" />
+
+The form shows the month's usual rent and the difference from it. The amount may not be the same as the usual rent. The month's rent is the whole amount given, and it is not split by days even in a part month. If you set a new amount for the month, it replaces the previous one. The rent periods stay untouched, and the rent card shows the one-off months, the latest first, with their usual rents and notes.
+
+<Shot id="rent-card-one-off" alt="The rent card with a one-off month" />
+
+An owner opens a one-off month from the rent card and can remove it after a confirmation: the month's rent is then the usual one again. A member sees the one-off months but can't open or add them. A one-off rent changes the month's expected rent and its status (see [Rent payments](/en/vuokranmaksut/)), but not row 2.1 of form 7H, which is worked out from the payments.
+
+## Number of occupants
+
+The number of occupants decides the usage charges and fees on top of the rent that are per occupant. Choose <Ui key="amounts_change" /> at the number of occupants, give the new number and the day (the first of a month or the tenancy's start day), and save. A month's occupants are those in force on the first day of the month.
+
+<Shot id="occupants-dialog" alt="Changing the number of occupants" />
+
+## Fees on top of the rent
+
+Fees on top of the rent are what the tenant pays the landlord on top of the rent, for example water, a parking space or the sauna. A fee included in the rent is not recorded. The fees are not tied to the housing company's usage charges.
+
+1. Choose <Ui key="tenancy_fee_add" />.
+2. Choose what the fee is for, and for another fee a description.
+3. Choose the basis: fixed or per occupant. A water charge is per occupant by default, the others fixed. The kind and the basis don't change later.
+4. Give the monthly amount and the start day, and save.
+
+<Shot id="fee-form" alt="Adding a fee on top of the rent" />
+
+The form shows how much the tenant pays a month in total with the new fee. For a water charge it also tells how many entries in the category water charges from the tenant there are from the start day on, so the same income is not counted twice.
+
+A fee's <Ui key="amounts_change" /> gives it a new amount or ends it (0 € from the chosen day). The change form can undo the latest change. If the amount was the fee's only one, the fee goes. Ended fees show under <Ui key="tenancy_fees_ended_title" />.
+
+## The lease
+
+The card <Ui key="lease_card_title" /> on the tenancy page lists the leases linked to the tenancy, the latest first. An owner can add a lease with the button <Ui key="lease_card_add" />, and then the document's kind and the tenancy are chosen already. See [Documents](/en/dokumentit/).
