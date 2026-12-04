@@ -59,8 +59,8 @@
 
 ## 9. Swedish pages: tenants
 
-- [ ] 9.1 `sv/vuokralainen.mdx`, `sv/vuokrasuhteen-paattyminen.mdx`, `sv/vakuus.mdx`, `sv/vuokranmaksut.mdx`, as in 6.1.
-- [ ] 9.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 9.1 `sv/vuokralainen.mdx`, `sv/vuokrasuhteen-paattyminen.mdx`, `sv/vakuus.mdx`, `sv/vuokranmaksut.mdx`, as in 6.1.
+- [x] 9.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 10. Swedish pages: taxes
 

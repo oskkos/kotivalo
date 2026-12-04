@@ -1,0 +1,161 @@
+---
+title: Hyresgäst
+description: En ny hyresgäst, hyran och dess ändringar, de boende och avgifterna utöver hyran.
+sidebar:
+  order: 10
+requirements:
+  - spec: tenancies
+    name: "A note on the tenant's contact details"
+    hash: '5355ef05467d'
+  - spec: tenancies
+    name: 'Adding a tenant'
+    hash: 'dc3faf386eda'
+  - spec: tenancies
+    name: 'The rent of a new tenancy'
+    hash: 'dbbc7dcf5067'
+  - spec: tenancies
+    name: 'The tenancy page'
+    hash: '664a28012382'
+  - spec: tenancies
+    name: 'The rent of a tenancy'
+    hash: 'ebfb78d77070'
+  - spec: tenancies
+    name: "Changing a tenancy's rent"
+    hash: '928a6d21553d'
+  - spec: tenancies
+    name: "Undoing a tenancy's rent change"
+    hash: 'd07d61f057f9'
+  - spec: tenancies
+    name: 'A one-off rent for a month'
+    hash: 'a2a8c9e7d19b'
+  - spec: tenancies
+    name: 'Removing a one-off rent'
+    hash: '7fb3c6ec108d'
+  - spec: tenancies
+    name: 'Occupants of a tenancy'
+    hash: '0f0854bb2c1a'
+  - spec: tenancies
+    name: 'Changing the occupants'
+    hash: '2b3e9933ede8'
+  - spec: tenancies
+    name: 'Tenant fees are recorded as periods'
+    hash: 'dfe23615e91a'
+  - spec: tenancies
+    name: 'Adding a tenant fee'
+    hash: '4c78eae86039'
+  - spec: tenancies
+    name: 'Changing a tenant fee'
+    hash: '0ef8f2e46eb3'
+  - spec: tenancies
+    name: 'Undoing a tenant fee change'
+    hash: '86fbf5c364b6'
+  - spec: tenancies
+    name: 'Occupants and fees of a new tenancy'
+    hash: 'd461f55d2a92'
+  - spec: tenancies
+    name: 'Tenancy statuses'
+    hash: 'fe7e4e04760c'
+  - spec: documents
+    name: 'The lease on the tenancy page'
+    hash: 'f833b602bca7'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Hyresförhållandet berättar vem som bor i bostaden, sedan när och till vilken hyra. Hyresförhållandet har en egen hyra, ett eget antal boende och egna avgifter utöver hyran. Alla registreras som perioder, så en ändring suddar inte ut gamla uppgifter.
+
+## Hyresförhållandets sida
+
+Öppna hyresförhållandets kort på sidan med bostadens uppgifter. Sidan visar det nuvarande hyresförhållandet (det som gäller i dag eller det som börjar härnäst):
+
+- hyresgästens namn, läget samt länkar för att ringa och skicka e-post, avtalstyp, avtalsdag, startdag, slutdag eller sista hyresdag och förfallodag. För ett uppsagt hyresförhållande syns också vem som sade upp det och när
+- antalet boende
+- hyreskortet: den nuvarande hyran, en kommande ändring och hyresperioderna med den senaste först samt hyrans avvikande månader. Om den här månaden har en avvikande hyra visar kortet den här månadens hyra med anmärkningen
+- kortet <Ui key="tenancy_fees_title" /> och beloppet som hyresgästen betalar per månad sammanlagt (inklusive den här månadens avvikande hyra)
+- hyresgarantin (se [Hyresgaranti](/sv/vakuus/)) och hyresavtalet
+- bostadens andra hyresförhållanden med det senaste först, med datum, läge och sista hyra
+
+<Shot id="tenancy-page" alt="Hyresförhållandets sida" />
+
+Hyresförhållandets läge är före starten _börjar_, för ett tidsbestämt _upphör_, från uppsägningen till den sista hyresdagen _uppsagt_ och annars _gäller_. Efter den sista dagen har hyresförhållandet _upphört_. I bostadslistan är bostaden uthyrd, uppsagd eller ledig, och för en ledig bostad syns när nästa hyresförhållande börjar.
+
+Om bostaden inte har något nuvarande hyresförhållande berättar sidan att bostaden är ledig och när det föregående hyresförhållandet upphörde. Bara ägare ser knapparna för att lägga till, ändra och avsluta.
+
+## Lägg till en hyresgäst
+
+1. Välj <Ui key="tenancy_add" /> eller <Ui key="tenancy_add_next" />.
+2. Ange hyresgästens <Ui key="tenancy_form_name" /> och om du vill <Ui key="tenancy_form_phone" /> och <Ui key="tenancy_form_email" />. De är inte obligatoriska: formuläret påminner om att de bara bör sparas om du använder dem. Samma påminnelse finns i formuläret för att rätta hyresförhållandet.
+3. Välj avtalstyp: <Ui key="tenancy_contract_open_ended" /> eller <Ui key="tenancy_contract_fixed_term" />. För ett tidsbestämt avtal anges också slutdagen.
+4. Ange startdagen och <Ui key="tenancy_contract_made" />. Avtalsdagen är som standard startdagen, och den avgör hyresvärdens uppsägningstid.
+5. Ange <Ui key="tenancy_form_rent" /> och <Ui key="tenancy_due_day" />.
+6. Ange <Ui key="tenancy_form_occupants" /> (standard 1) och om du vill <Ui key="tenancy_form_deposit" />.
+7. Välj <Ui key="tenancy_form_save_new" />.
+
+<Shot id="tenant-form" alt="Formuläret för en ny hyresgäst" />
+
+Hyran frågas alltid. Fältet föreslår det föregående hyresförhållandets senaste hyra. Om det föregående hyresförhållandet hade avgifter utöver hyran räknar formuläret upp dem utan att de är valda: välj de som fortsätter med den nya hyresgästen. En avgift som inte väljs ingår i hyran.
+
+Ett hyresförhållande kan börja vilken dag som helst, men inte före den dag då ägandet av bostaden började, och samma bostads hyresförhållanden får inte överlappa varandra. Ett hyresförhållande som gäller tills vidare fortsätter tills det avslutas. Därför kan du lägga till en ny hyresgäst först när det föregående hyresförhållandet har avslutats.
+
+### Ett tidigare hyresförhållande
+
+Historiken kan registreras i efterhand med <Ui key="tenancy_add_earlier" />. När startdagen ligger i det förflutna kan samma formulär också användas för att registrera att hyresförhållandet upphörde. Reglerna är desamma som när [ett hyresförhållande avslutas](/sv/vuokrasuhteen-paattyminen/).
+
+## Hyran och dess ändringar
+
+Den första hyran gäller från hyresförhållandets startdag, och senare ändringar från den första dagen i en månad. Månadens hyra är den som gäller den första dagen i månaden, eller i startmånaden på hyresförhållandets startdag.
+
+1. Välj <Ui key="amounts_change" /> på hyreskortet.
+2. Ange det nya beloppet och dagen det gäller från. Dagen är den första i en månad eller hyresförhållandets startdag, och den kan inte ligga utanför hyresförhållandet eller före den senaste hyrans start. Den kan ligga i framtiden.
+3. Spara.
+
+<Shot id="rent-change-form" alt="Formuläret för att ändra hyran" />
+
+Formuläret visar den nuvarande hyran och ändringen i euro och procent. Om du anger startdagen för en av hyresperioderna rättas den periodens belopp. Så rättar du den första hyran genom att ange hyresförhållandets startdag.
+
+<Ui key="amounts_undo" /> på hyreskortet tar bort den senaste ändringen efter en
+bekräftelse. Den första hyran kan inte ångras, eftersom ett hyresförhållande
+alltid har en hyra.
+
+## Avvikande månad
+
+Du kan ge hyresgästen en rabatt för en månad eller en hyresfri månad utan att ändra hyresperioderna. En avvikande månad ersätter månadens hyra med det belopp du anger, och de andra månaderna förblir oförändrade.
+
+1. Välj <Ui key="month_exception_title" /> på hyreskortet.
+2. Välj månad. Månaden ska höra till hyresförhållandet och ha en hyra. Den kan ligga i det förflutna eller i framtiden, också före den senaste ändringen av hyran.
+3. Skriv månadens hyra och om du vill en anmärkning. Skriv inga uppgifter om hälsa eller andra känsliga uppgifter i anmärkningen.
+4. Välj <Ui key="month_exception_save" />.
+
+<Shot id="one-off-rent-form" alt="Formuläret för en avvikande hyra" />
+
+Formuläret visar månadens vanliga hyra och skillnaden mot den. Beloppet får inte vara detsamma som den vanliga hyran. Månadens hyra är hela det angivna beloppet, och det delas inte upp efter dagar ens i en del av en månad. Om du anger ett nytt belopp för månaden ersätter det det föregående. Hyresperioderna förblir orörda, och hyreskortet visar de avvikande månaderna med den senaste först, med vanlig hyra och anmärkning.
+
+<Shot id="rent-card-one-off" alt="Hyreskortet med en avvikande månad" />
+
+En ägare öppnar en avvikande månad från hyreskortet och kan ta bort den efter en bekräftelse: månadens hyra är då åter den vanliga. En medlem ser de avvikande månaderna men kan inte öppna eller lägga till dem. En avvikande hyra ändrar månadens förväntade hyra och dess läge (se [Hyresbetalningar](/sv/vuokranmaksut/)), men inte rad 2.1 på blankett 7H, som räknas ut från betalningarna.
+
+## Antal boende
+
+Antalet boende avgör bruksavgifterna och avgifterna utöver hyran som tas ut per boende. Välj <Ui key="amounts_change" /> vid antalet boende, ange det nya antalet och dagen (den första i en månad eller hyresförhållandets startdag) och spara. Månadens boende är de som gäller den första dagen i månaden.
+
+<Shot id="occupants-dialog" alt="Ändring av antalet boende" />
+
+## Avgifter utöver hyran
+
+Avgifter utöver hyran är det som hyresgästen betalar hyresvärden utöver hyran, till exempel vatten, bilplats eller bastu. En avgift som ingår i hyran registreras inte. Avgifterna är inte kopplade till husbolagets bruksavgifter.
+
+1. Välj <Ui key="tenancy_fee_add" />.
+2. Välj vad avgiften gäller, och för en annan avgift en beskrivning.
+3. Välj grund: fast eller per boende. För vattenavgiften är standard per boende, för de andra fast. Slaget och grunden ändras inte senare.
+4. Ange månadsbeloppet och startdagen och spara.
+
+<Shot id="fee-form" alt="Att lägga till en avgift utöver hyran" />
+
+Formuläret visar hur mycket hyresgästen betalar per månad sammanlagt med den nya avgiften. För en vattenavgift berättar det också hur många registreringar i kategorin vattenavgifter från hyresgästen som finns från startdagen, så att samma intäkt inte räknas två gånger.
+
+En avgifts <Ui key="amounts_change" /> ger den ett nytt belopp eller avslutar den (0 € från den valda dagen). I ändringsformuläret kan du ångra den senaste ändringen. Om beloppet var avgiftens enda försvinner avgiften. Avslutade avgifter syns under <Ui key="tenancy_fees_ended_title" />.
+
+## Hyresavtalet
+
+Kortet <Ui key="lease_card_title" /> på hyresförhållandets sida räknar upp de hyresavtal som kopplats till hyresförhållandet, med det senaste först. En ägare kan lägga till ett avtal med knappen <Ui key="lease_card_add" />, och då är dokumentets slag och hyresförhållandet redan valda. Se [Dokument](/sv/dokumentit/).
