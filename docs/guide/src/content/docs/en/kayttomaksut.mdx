@@ -1,0 +1,85 @@
+---
+title: Usage charges
+description: The housing company's usage charges for water, parking space, sauna and others.
+sidebar:
+  order: 8
+requirements:
+  - spec: usage-charges
+    name: 'Usage charges are recorded as monthly periods'
+    hash: '03277558ad9b'
+  - spec: usage-charges
+    name: 'Usage charges of a month'
+    hash: '8a1cbd074427'
+  - spec: usage-charges
+    name: 'The usage charges page'
+    hash: '0665589b7272'
+  - spec: usage-charges
+    name: 'Adding a usage charge'
+    hash: 'bf4cafe97195'
+  - spec: usage-charges
+    name: 'Changing a usage charge'
+    hash: 'db43bdc209bf'
+  - spec: usage-charges
+    name: 'Undoing the latest usage charge change'
+    hash: 'eca8d97c7677'
+  - spec: usage-charges
+    name: 'The usage charges by month page'
+    hash: '5bb5dae15284'
+  - spec: usage-charges
+    name: 'Water charge entries are warned about'
+    hash: '340b5f4ca775'
+  - spec: usage-charges
+    name: 'Usage charge rows on form 7H'
+    hash: 'f20c629cae19'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Usage charges are what the housing company charges every month on top of the charges: water, a parking space, the sauna or other. They are recorded like the charges: a monthly amount and the day it applies from.
+
+## The usage charges page
+
+Open the card <Ui key="usage_charges_title" /> on the flat details page. The page shows, for each usage charge in force, its name, its current monthly amount, its basis, its start day and its next change. A charge per occupant also shows the amount per occupant and this month's occupants. Ended charges have their own section, <Ui key="usage_charges_ended_title" />.
+
+<Shot
+  id="usage-charges-page"
+  alt="The usage charges page with a water charge per occupant"
+/>
+
+## Add a usage charge
+
+Only an owner can add and change usage charges.
+
+1. Choose <Ui key="usage_charges_add" />.
+2. Choose what the charge is for: water, parking space, sauna or other. Other needs a description.
+3. Choose the basis: fixed (an amount per month) or per occupant (an amount per occupant per month). A water charge is per occupant by default, the others fixed. The kind and the basis don't change later.
+4. Give the monthly amount and the start day. The day is the first of a month, not before the month the flat's ownership started. It can be in the future.
+5. Save.
+
+<Shot id="usage-charge-form" alt="The form for adding a water charge" />
+
+For a charge per occupant, the form shows the monthly amount with this month's number of occupants. The form also shows which row of form 7H the charge goes on: water charges on row 2.2 (maintenance charges and water charges), and parking space, sauna and other on row 2.5 (other costs).
+
+If you add or change a water charge and the flat has entries in the category water charges to the housing company from the start day on, the form tells how many there are and their sum. They are counted on top of the usage charge, so delete them if they are the same monthly charges. The warning doesn't stop you saving, and it doesn't change the entries.
+
+## Change a usage charge
+
+Choose <Ui key="amounts_change" /> at the usage charge, then <Ui key="amounts_charge_change_amount" /> or ending it. Ending sets the amount to 0 € from the chosen month. The same rules apply to the day as when adding, and it can't be before the start of the latest amount. If you give the latest amount's start day, the amount is corrected. The form shows the charge's amounts, the latest first.
+
+<Shot id="usage-charge-change" alt="The form for changing a usage charge" />
+
+The form can also undo the latest change. The confirmation tells which amount stays in force. If the amount was the charge's only one, the whole usage charge goes.
+
+## How a month's amount is worked out
+
+A fixed charge's monthly amount is its amount. A charge per occupant's monthly amount is its amount times the month's occupants: those living in the flat's tenancy on the first day of the month, or one when there is no tenancy. The amounts are not split by days.
+
+## Usage charges by month
+
+<Ui key="usage_charges_months_title" /> on the flat details page shows the usage
+charges one year at a time, this year first: the year's sum and each charge's
+sum, and the months, the latest first. A charge per occupant shows the occupants
+and the amount per occupant. A changed charge shows its previous amount.
+
+<Shot id="usage-charges-months" alt="The usage charges by month page" />

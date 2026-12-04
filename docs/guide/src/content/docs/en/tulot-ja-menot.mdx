@@ -1,0 +1,98 @@
+---
+title: Income and expenses
+description: Entries, categories and receipts.
+sidebar:
+  order: 9
+requirements:
+  - spec: transactions
+    name: 'Logging an entry'
+    hash: '1fcd076de864'
+  - spec: transactions
+    name: 'Entry categories'
+    hash: '40e94f83faaa'
+  - spec: transactions
+    name: 'The entries page'
+    hash: '739c701d5b82'
+  - spec: transactions
+    name: 'Entry details'
+    hash: '7c160596ea69'
+  - spec: transactions
+    name: 'Attaching a receipt'
+    hash: '9e5e63f0dc6c'
+  - spec: transactions
+    name: 'Viewing and downloading a receipt'
+    hash: 'cec33a7152b4'
+  - spec: transactions
+    name: 'Editing an entry'
+    hash: '5cb4a05e6cfc'
+  - spec: transactions
+    name: 'Deleting an entry'
+    hash: 'dfa1419af28b'
+  - spec: transactions
+    name: 'Storage quota for receipts'
+    hash: '6e50706e06de'
+  - spec: transactions
+    name: 'New entry from the bottom bar'
+    hash: 'bfb7e45605d2'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+The rent and the charges are worked out from the amounts set for them. All other income and expenses are recorded as entries: for example repairs, insurance, water charges paid by the tenant or a rental advert. You can attach a receipt to an entry.
+
+## New entry
+
+Only an owner can record entries. You can start in two places:
+
+- from the middle of the bottom bar, and then you choose the flat. The list has the flats you own and haven't archived. If you have one flat, it is chosen already. Otherwise the flat last used on this device is chosen, or the first by address
+- from the flat's entries, and then the flat is chosen already
+
+1. Choose <Ui key="transactions_income_title" /> or <Ui key="transactions_expense_title" />.
+2. Type <Ui key="transactions_amount" /> (0.01–99,999.99 €).
+3. Choose <Ui key="transactions_category" />. The form tells whether the category is taxable income or a deductible expense, and which row of form 7H it goes on.
+4. Check <Ui key="transactions_date" />. It can't be in the future or before the start of the flat's ownership.
+5. If you like, type <Ui key="transactions_note" /> (at most 200 characters) and attach a receipt.
+6. Save.
+
+<Shot id="entry-form-empty" alt="The new entry form" />
+
+<Shot
+  id="entry-form-filled"
+  alt="A filled-in expense entry with the category's explanation"
+/>
+
+If you own no flats, the form's place has an explanation: with no flats, an action for adding a flat; with shared flats only, that owners make the entries; and when all the flats you own are archived, a note of that.
+
+## Categories
+
+Each entry has one category, which decides its row on form 7H. Income is <Ui key="transactions_category_tenant_water_charge" /> and <Ui key="transactions_category_other_income" />. Expenses are <Ui key="transactions_category_annual_repair" />, <Ui key="transactions_category_improvement" />, <Ui key="transactions_category_water_charge" />, <Ui key="transactions_category_insurance" /> and <Ui key="transactions_category_other_expense" />.
+
+An improvement is not deducted at once: for a flat in a housing company it is deducted in tenths over ten years from the year of payment, or when the flat is sold. That is why it goes on no row as such.
+
+## The entries page
+
+Every user of the flat can open the entries from the latest entries on the flat details page or from the menu. The page shows one year at a time, this year first. You can choose this year and the years that have entries. At the top are the year's income and expenses in total, and under them the entries month by month, the latest first: the category, the day, the note, the amount and whether a receipt is attached.
+
+<Shot id="entries-page" alt="The entries page" />
+
+## An entry's details
+
+An entry opens when you choose it. The details show the amount, the note, the category, whether it is taxable income or a deductible expense, the flat, the day, the year and the row of form 7H, who recorded it and when, and the receipt.
+
+<Shot id="entry-details" alt="An entry's details and its receipt" />
+
+## Receipts
+
+An entry can have one receipt: an image (JPEG, PNG or WebP) or a PDF, at most 10 MB. The button <Ui key="transactions_attach" /> opens the camera or your files. An image is made smaller on the phone before it is sent, and a PDF is sent as it is. The receipt is saved with the entry. A file of another type or one that is too big is refused, and nothing is saved.
+
+Every user of the flat can open and download the receipts. An image opens on the whole screen, and a PDF opens in the browser's own viewer. Receipts are shown only to users with access to the flat.
+
+Each user has 500 MB and 1,000 files of space for receipts and documents together, counted over the files they uploaded. If a receipt doesn't fit, it is refused, and the entry can be saved without it.
+
+## Edit and delete
+
+An owner can edit any entry of the flat, also one another owner recorded: choose <Ui key="transactions_edit" /> in the entry's details. The same rules apply as when recording. The receipt can be removed or replaced, and the old file is deleted.
+
+<Ui key="transactions_delete" /> in the edit form deletes the entry and its
+receipt for good after a confirmation. A member can't edit or delete.
