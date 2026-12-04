@@ -16,13 +16,17 @@ describe('The guide sidebar', () => {
     expect(new Set(listed).size).toBe(listed.length)
   })
 
-  test('is complete in every language folder that exists', () => {
-    const listed = SIDEBAR.flatMap((group) => group.items)
+  // That every Finnish page has its translations is the drift check's
+  // pairing check (pnpm guide:check).
+  test('lists every page of the language folders that exist', () => {
+    const listed = new Set(SIDEBAR.flatMap((group) => group.items))
     for (const language of ['sv', 'en']) {
       if (!existsSync(new URL(`${language}/`, docs))) {
         continue
       }
-      expect(pagesIn(`${language}/`)).toEqual([...listed].sort())
+      for (const page of pagesIn(`${language}/`)) {
+        expect(listed).toContain(page)
+      }
     }
   })
 })
