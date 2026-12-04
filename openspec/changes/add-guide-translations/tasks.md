@@ -94,13 +94,13 @@
 
 ## 16. Every page in every language
 
-- [ ] 16.1 `scripts/guide/check.ts`: the pairing check (decision 2, "The guide in Swedish and English"), covering:
+- [x] 16.1 `scripts/guide/check.ts`: the pairing check (decision 2, "The guide in Swedish and English"), covering:
   - a Finnish page without its `sv/` or `en/` page
   - a translation without a Finnish page
   - different cited requirements, naming each side's extra ones
-- [ ] 16.2 Vitest in `scripts/guide/check.test.ts`, describe "The guide in Swedish and English": "A missing translation", "A translation without a Finnish page", "A translation citing other requirements".
-- [ ] 16.3 `.claude/skills/generate-user-guides/`: write and update a page in all three languages, translate with the term bank and the `translate` skill, cite the same requirements, and run the capture in every language. CLAUDE.md's `pnpm guide:check` entry names the pairing and avoided-words checks.
-- [ ] 16.4 `pnpm guide:check` passes with every page in three languages.
+- [x] 16.2 Vitest in `scripts/guide/check.test.ts`, describe "The guide in Swedish and English": "A missing translation", "A translation without a Finnish page", "A translation citing other requirements".
+- [x] 16.3 `.claude/skills/generate-user-guides/`: write and update a page in all three languages, translate with the term bank and the `translate` skill, cite the same requirements, and run the capture in every language. CLAUDE.md's `pnpm guide:check` entry names the pairing and avoided-words checks.
+- [x] 16.4 `pnpm guide:check` passes with every page in three languages.
 
 ## 17. Review and archive
 
