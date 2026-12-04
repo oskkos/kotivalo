@@ -54,8 +54,8 @@
 
 ## 8. Swedish pages: costs and papers
 
-- [ ] 8.1 `sv/vastikkeet.mdx`, `sv/kayttomaksut.mdx`, `sv/tulot-ja-menot.mdx`, `sv/dokumentit.mdx`, as in 6.1.
-- [ ] 8.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
+- [x] 8.1 `sv/vastikkeet.mdx`, `sv/kayttomaksut.mdx`, `sv/tulot-ja-menot.mdx`, `sv/dokumentit.mdx`, as in 6.1.
+- [x] 8.2 `pnpm guide:check` and `GUIDE_STRICT=1 pnpm guide:build` pass.
 
 ## 9. Swedish pages: tenants
 

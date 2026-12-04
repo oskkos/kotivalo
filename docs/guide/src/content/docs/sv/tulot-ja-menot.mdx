@@ -1,0 +1,98 @@
+---
+title: Intäkter och utgifter
+description: Registreringar, kategorier och kvitton.
+sidebar:
+  order: 9
+requirements:
+  - spec: transactions
+    name: 'Logging an entry'
+    hash: '1fcd076de864'
+  - spec: transactions
+    name: 'Entry categories'
+    hash: '40e94f83faaa'
+  - spec: transactions
+    name: 'The entries page'
+    hash: '739c701d5b82'
+  - spec: transactions
+    name: 'Entry details'
+    hash: '7c160596ea69'
+  - spec: transactions
+    name: 'Attaching a receipt'
+    hash: '9e5e63f0dc6c'
+  - spec: transactions
+    name: 'Viewing and downloading a receipt'
+    hash: 'cec33a7152b4'
+  - spec: transactions
+    name: 'Editing an entry'
+    hash: '5cb4a05e6cfc'
+  - spec: transactions
+    name: 'Deleting an entry'
+    hash: 'dfa1419af28b'
+  - spec: transactions
+    name: 'Storage quota for receipts'
+    hash: '6e50706e06de'
+  - spec: transactions
+    name: 'New entry from the bottom bar'
+    hash: 'bfb7e45605d2'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Hyran och vederlagen räknas ut från de belopp som angetts för dem. Alla andra intäkter och utgifter registreras: till exempel reparationer, försäkringar, vattenavgifter som hyresgästen betalar eller en hyresannons. Du kan bifoga ett kvitto till en registrering.
+
+## Ny registrering
+
+Bara en ägare kan registrera. Du kan börja på två ställen:
+
+- i mitten av den nedre raden, och då väljer du bostad. I listan finns bostäderna du äger och inte har arkiverat. Om du har en bostad är den redan vald. Annars är den bostad du senast använde på den här enheten vald, eller den första i adressordning
+- från bostadens registreringar, och då är bostaden redan vald
+
+1. Välj <Ui key="transactions_income_title" /> eller <Ui key="transactions_expense_title" />.
+2. Skriv <Ui key="transactions_amount" /> (0,01–99 999,99 €).
+3. Välj <Ui key="transactions_category" />. Formuläret berättar om kategorin är skattepliktig intäkt eller en avdragbar utgift och på vilken rad på blankett 7H den hamnar.
+4. Kontrollera <Ui key="transactions_date" />. Det kan inte ligga i framtiden och inte före den dag då ägandet av bostaden började.
+5. Skriv om du vill <Ui key="transactions_note" /> (högst 200 tecken) och bifoga ett kvitto.
+6. Spara.
+
+<Shot id="entry-form-empty" alt="Formuläret för en ny registrering" />
+
+<Shot
+  id="entry-form-filled"
+  alt="En ifylld registrering av en utgift med kategorins förklaring"
+/>
+
+Om du inte äger någon bostad finns en förklaring i stället för formuläret: utan bostäder en funktion för att lägga till en bostad, med enbart delade bostäder att ägarna gör registreringarna, och när alla bostäder du äger är arkiverade ett meddelande om det.
+
+## Kategorier
+
+Varje registrering har en kategori, som avgör dess rad på blankett 7H. Intäkter är <Ui key="transactions_category_tenant_water_charge" /> och <Ui key="transactions_category_other_income" />. Utgifter är <Ui key="transactions_category_annual_repair" />, <Ui key="transactions_category_improvement" />, <Ui key="transactions_category_water_charge" />, <Ui key="transactions_category_insurance" /> och <Ui key="transactions_category_other_expense" />.
+
+En ombyggnad dras inte av på en gång: för en bostad i ett husbolag dras den av med en tiondel per år under tio år från betalningsåret, eller när bostaden säljs. Därför hamnar den inte som sådan på någon rad.
+
+## Sidan med registreringarna
+
+Alla bostadens användare kan öppna registreringarna från de senaste registreringarna på sidan med bostadens uppgifter eller från menyn. Sidan visar ett år i taget, det här året först. Du kan välja det här året och de år som har registreringar. Överst finns årets intäkter och utgifter sammanlagt, och under dem registreringarna månad för månad med den senaste först: kategori, dag, beskrivning, belopp och om ett kvitto har bifogats.
+
+<Shot id="entries-page" alt="Sidan med registreringarna" />
+
+## En registrerings uppgifter
+
+En registrering öppnas när du väljer den. Uppgifterna visar beloppet, beskrivningen, kategorin, om det är en skattepliktig intäkt eller en avdragbar utgift, bostaden, dagen, året och raden på blankett 7H, vem som registrerade den och när, samt kvittot.
+
+<Shot id="entry-details" alt="En registrerings uppgifter och kvittot" />
+
+## Kvitton
+
+En registrering kan ha ett kvitto: en bild (JPEG, PNG eller WebP) eller en PDF, högst 10 MB. Knappen <Ui key="transactions_attach" /> öppnar kameran eller filerna. En bild förminskas i telefonen innan den skickas, och en PDF skickas som den är. Kvittot sparas med registreringen. En fil av annan typ eller en för stor fil avvisas, och ingenting sparas.
+
+Alla bostadens användare kan öppna och ladda ned kvittona. En bild öppnas på hela skärmen, och en PDF öppnas i webbläsarens egen visare. Kvitton visas bara för användare som har åtkomst till bostaden.
+
+Varje användare har sammanlagt 500 MB och 1 000 filer utrymme för kvitton och dokument, räknat på de filer hen har laddat upp. Om ett kvitto inte ryms avvisas det, och registreringen kan sparas utan kvitto.
+
+## Ändra och radera
+
+En ägare kan ändra vilken registrering som helst i bostaden, också en som en annan ägare har gjort: välj <Ui key="transactions_edit" /> i registreringens uppgifter. Samma regler gäller som när du registrerar. Kvittot kan tas bort eller bytas, och den gamla filen raderas.
+
+<Ui key="transactions_delete" /> i formuläret raderar registreringen och dess
+kvitto permanent efter en bekräftelse. En medlem kan inte ändra eller radera.
