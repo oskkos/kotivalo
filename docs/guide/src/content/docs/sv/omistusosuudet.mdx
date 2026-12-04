@@ -1,0 +1,71 @@
+---
+title: Ägarandelar
+description: Ägarnas andelar, hur de ändras och hur en ändring ångras.
+sidebar:
+  order: 6
+requirements:
+  - spec: ownership
+    name: 'Ownership is recorded as periods'
+    hash: 'dc6282c06b9d'
+  - spec: ownership
+    name: 'The first ownership period'
+    hash: 'f74de189048e'
+  - spec: ownership
+    name: "Changing a flat's ownership"
+    hash: 'adb02cdcce88'
+  - spec: ownership
+    name: 'Roles follow the current shares'
+    hash: 'f39bdfcf5bd5'
+  - spec: ownership
+    name: 'Undoing the latest ownership change'
+    hash: '6e08d820d3fe'
+  - spec: ownership
+    name: 'Correcting the first ownership date'
+    hash: 'bb90e65d0329'
+  - spec: ownership
+    name: "Showing a flat's ownership history"
+    hash: '7ae8f0b45c47'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Ägandet av en bostad registreras som perioder: från början av varje period har ägarna vissa procentandelar. När andelarna ändras, till exempel på grund av ett köp, en gåva eller ett arv, sparar Kotivalo en ny period och skriver inte över den gamla. Årssammandraget fördelar intäkterna och utgifterna enligt periodernas andelar, så en ändring mitt i året räknas rätt.
+
+## Den första ägarperioden
+
+När du lägger till en bostad äger du den till 100 % från den dag du anger i formuläret (<Ui key="property_owned_since" />). Som standard är dagen i dag, och den kan inte ligga i framtiden.
+
+## Ägarhistoriken
+
+Varje användare av bostaden ser på sidan för ägande och delning de nuvarande ägarna med andelar och startdagar samt alla perioder med den senaste först: startdagen, fördelningen och orsaken.
+
+<Shot id="ownership-history" alt="De nuvarande ägarna och ägarhistoriken" />
+
+## Ändra ägandet
+
+En ägare kan registrera en ny fördelning av ägandet.
+
+1. Välj <Ui key="ownership_change" />.
+2. Ge varje användare av bostaden en andel i procent (högst två decimaler). Andelarna ska tillsammans vara exakt 100 %, och minst en andel ska vara över 0 %. Snabbvalen <Ui key="ownership_preset_equal" /> och <Ui key="ownership_preset_all_to_me" /> fyller i de vanligaste fördelningarna.
+3. Välj dagen under <Ui key="ownership_from" />. Dagen ska vara den nuvarande periodens startdag eller senare, och inte i framtiden.
+4. Välj <Ui key="ownership_reason" />: köp, gåva, arv, bodelning / skilsmässa eller annat.
+5. Välj <Ui key="ownership_save" />.
+
+<Shot id="ownership-form" alt="Formuläret för en ny fördelning av ägandet" />
+
+En andel över 0 % gör användaren till ägare, och 0 % gör hen till medlem. Rollerna följer alltså alltid de nuvarande andelarna. Varje ägare kan bjuda in, återkalla inbjudningar, ta bort medlemmar och ändra ägandet.
+
+Om dagen du anger är den nuvarande periodens startdag rättar ändringen den periodens fördelning och orsak och börjar ingen ny period. På så sätt registreras en bostad som köpts tillsammans från köpdagen utan en period på en dag där bara en äger den.
+
+Om någons andel blir 0 % kan du om du vill ta bort hens åtkomst samtidigt. Utan det valet blir hen medlem och ser fortfarande bostaden. Den vars åtkomst tagits bort ser ändå bostaden i sitt årssammandrag för de dagar då hen hade en andel.
+
+## Ångra en ändring
+
+En ägare kan ångra den senaste ändringen av ägandet när bostaden har mer än en period: välj <Ui key="ownership_undo" /> vid den senaste perioden i historiken. Den senaste perioden försvinner, den föregående blir åter den nuvarande och rollerna återgår enligt dess andelar. En åtkomst som togs bort i samband med ändringen kommer inte tillbaka; för det behövs en ny inbjudan.
+
+## Rätta den första dagen
+
+Om startdagen för ägandet av bostaden är fel, välj <Ui key="ownership_correct" /> vid den första perioden. Den nya dagen kan inte ligga i framtiden och kan inte vara efter en annan periods startdag.
+
+<Shot id="ownership-correct-date" alt="Rättelse av ägandets startdag" />
