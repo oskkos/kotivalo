@@ -1,7 +1,7 @@
 // What the guide's capture and the manifest screenshots share: the built app
 // served under `vite preview`, as in the e2e tests, the phone size and the
 // project that fills in the demo accounts with the e2e helpers (English; the
-// accounts are then switched to Finnish).
+// accounts are then switched to their language).
 import { join } from 'node:path'
 import type { PlaywrightTestConfig } from '@playwright/test'
 
@@ -19,11 +19,21 @@ export const phone = {
   trace: 'off',
 } as const satisfies PlaywrightTestConfig['use']
 
-export const demoProject = {
-  name: 'demo',
-  testMatch: /demo\.setup\.ts/,
-  use: { locale: 'en-US' },
-} as const satisfies NonNullable<PlaywrightTestConfig['projects']>[number]
+/** The guide's languages, each with its own demo accounts and screenshots. */
+export const GUIDE_LANGUAGES = ['fi', 'sv', 'en'] as const
+
+/**
+ * The project that fills in a language's demo accounts: `demo-<language>`.
+ * The e2e helpers are English, so the browser is too; the accounts are then
+ * switched to the language.
+ */
+export function demoProject(language: (typeof GUIDE_LANGUAGES)[number]) {
+  return {
+    name: `demo-${language}`,
+    testMatch: /demo\.setup\.ts/,
+    use: { locale: 'en-US' },
+  } as const satisfies NonNullable<PlaywrightTestConfig['projects']>[number]
+}
 
 export const webServer = {
   command: `pnpm db:migrate:local && pnpm run build && pnpm exec vite preview --port ${String(PORT)} --strictPort`,

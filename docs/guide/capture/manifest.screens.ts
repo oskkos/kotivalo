@@ -15,7 +15,11 @@ import { expect, test, type Page } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu, LAST_YEAR, THIS_MONTH } from './demo.ts'
 import { currentTenancyId, demoFlatId, paidLine, ui, uiPrefix } from './ui.ts'
-import { ANNIKA, JUSSI, ROOT_DIR } from './paths.ts'
+import { authFiles, ROOT_DIR } from './paths.ts'
+
+// Finnish only: the install dialog's screenshots come from the Finnish demo.
+const ANNIKA = authFiles('fi').annika
+const JUSSI = authFiles('fi').jussi
 
 const DIR = join(ROOT_DIR, 'public/screenshots')
 

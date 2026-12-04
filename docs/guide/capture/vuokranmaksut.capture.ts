@@ -4,10 +4,7 @@ import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu, LAST_YEAR } from './demo'
 import { currentTenancyId, demoFlatId, paidLine, ui } from './ui'
-import { ANNIKA } from './paths'
 import { shot } from './shot'
-
-test.use({ storageState: ANNIKA })
 
 const thisMonth = () => {
   const now = new Date()

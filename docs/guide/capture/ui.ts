@@ -10,9 +10,9 @@ import * as messages from '../../../src/paraglide/messages.js'
 
 export type Language = 'fi' | 'sv' | 'en'
 
-/** The running project's language. */
+/** The running project's language; a demo project is `demo-<language>`. */
 export function language(): Language {
-  const name = test.info().project.name
+  const name = test.info().project.name.replace(/^demo-/, '')
   return name === 'sv' || name === 'en' ? name : 'fi'
 }
 
