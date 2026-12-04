@@ -4,9 +4,9 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu, LAST_YEAR } from './demo'
-import { addFlatFi, demoFlatId } from './fi'
 import { ANNIKA } from './paths'
 import { shot } from './shot'
+import { action, addFlat, demoFlatId, typedDate, ui } from './ui'
 
 test.use({ storageState: ANNIKA })
 
@@ -17,20 +17,28 @@ test('The charge amounts and their forms', async ({ page }) => {
   await waitForHydration(page)
   await shot(page, 'amounts-page', { fullPage: true })
 
-  await page.getByRole('button', { name: /^Muuta: Hoitovastike$/ }).click()
+  await page
+    .getByRole('button', {
+      name: action('amounts_change', 'amounts_maintenance_charge'),
+      exact: true,
+    })
+    .click()
   await waitForHydration(page)
   await shot(page, 'amount-form', { fullPage: true })
 
   await page.goto(amounts)
   await waitForHydration(page)
-  await page.getByRole('button', { name: 'Lisää rahoitusvastike' }).click()
+  await page.getByRole('button', { name: ui('amounts_financing_add') }).click()
   await waitForHydration(page)
   await shot(page, 'financing-form', { fullPage: true })
 
   await page.goto(amounts)
   await waitForHydration(page)
   await page
-    .getByRole('button', { name: /^Muuta: Käsittely taloyhtiössä/ })
+    .getByRole('button', {
+      name: action('amounts_change', 'amounts_treatment_label'),
+    })
+    .first()
     .click()
   await waitForHydration(page)
   await shot(page, 'treatment-form', { fullPage: true })
@@ -46,41 +54,54 @@ test('The charges by month', async ({ page }) => {
 
 test('A one-off month of a charge', async ({ page }) => {
   // A flat of its own, so the demo flats stay as other pages show them.
-  const id = await addFlatFi(page, {
+  const id = await addFlat(page, {
     streetAddress: 'Poikkeustie 2 A 1',
     postcode: '33100',
     city: 'Tampere',
-    rooms: 'Kaksio',
+    rooms: 2,
     floorArea: '44',
-    ownedSince: `1.1.${String(LAST_YEAR)}`,
+    ownedSince: typedDate(LAST_YEAR, 1, 1),
   })
   await page.goto(`/properties/${id}/amounts`)
   await waitForHydration(page)
-  await page.getByRole('button', { name: /^Aseta: Hoitovastike$/ }).click()
-  await waitForHydration(page)
-  await page.getByRole('textbox', { name: 'Summa (€/kk)' }).fill('214')
   await page
-    .getByRole('textbox', { name: 'Voimassa alkaen' })
-    .fill(`1.1.${String(LAST_YEAR)}`)
-  await page.getByRole('button', { name: 'Tallenna summa' }).click()
+    .getByRole('button', {
+      name: action('amounts_set', 'amounts_maintenance_charge'),
+      exact: true,
+    })
+    .click()
+  await waitForHydration(page)
+  await page
+    .getByRole('textbox', { name: ui('amounts_form_amount') })
+    .fill('214')
+  await page
+    .getByRole('textbox', { name: ui('amounts_form_from') })
+    .fill(typedDate(LAST_YEAR, 1, 1))
+  await page
+    .getByRole('button', { name: ui('amounts_form_save_first') })
+    .click()
   await expect(
-    page.getByRole('heading', { name: 'Vastikkeet', exact: true }),
+    page.getByRole('heading', { name: ui('amounts_title'), exact: true }),
   ).toBeVisible()
 
-  await page.getByRole('button', { name: 'Lisää poikkeava kuukausi' }).click()
+  await page.getByRole('button', { name: ui('month_exception_add') }).click()
   await waitForHydration(page)
-  await page.getByRole('combobox', { name: 'Kuukausi' }).selectOption('03')
   await page
-    .getByRole('combobox', { name: 'Vuosi' })
+    .getByRole('combobox', { name: ui('month_field_month') })
+    .selectOption('03')
+  await page
+    .getByRole('combobox', { name: ui('month_field_year') })
     .selectOption(String(LAST_YEAR))
-  await page.getByRole('textbox', { name: 'Summa tässä kuussa' }).fill('0')
   await page
-    .getByRole('textbox', { name: 'Huomautus (ei pakollinen)' })
+    .getByRole('textbox', { name: ui('month_exception_amount_label') })
+    .fill('0')
+  await page
+    .getByRole('textbox', { name: ui('month_exception_note_label') })
     .fill('Vastikevapaa kuukausi')
   await shot(page, 'one-off-charge-form', { fullPage: true })
-  await page.getByRole('button', { name: 'Tallenna poikkeus' }).click()
+  await page.getByRole('button', { name: ui('month_exception_save') }).click()
   await expect(
-    page.getByRole('heading', { name: 'Vastikkeet', exact: true }),
+    page.getByRole('heading', { name: ui('amounts_title'), exact: true }),
   ).toBeVisible()
   await expect(page.getByText('Vastikevapaa kuukausi')).toBeVisible()
   await shot(page, 'one-off-months-card', { fullPage: true })
@@ -93,12 +114,14 @@ test('A one-off month of a charge', async ({ page }) => {
   // The flat goes, so it doesn't show on the other pages.
   await page.goto(`/properties/${id}`)
   await waitForHydration(page)
-  await page.getByRole('button', { name: 'Muut toiminnot' }).click()
-  await page.getByRole('menuitem', { name: 'Poista asunto' }).click()
+  await page.getByRole('button', { name: ui('flat_details_menu') }).click()
+  await page.getByRole('menuitem', { name: ui('property_delete') }).click()
   const dialog = page.getByRole('dialog')
   await dialog
-    .getByRole('textbox', { name: 'Vahvista kirjoittamalla katuosoite' })
+    .getByRole('textbox', { name: ui('property_delete_address') })
     .fill('Poikkeustie 2 A 1')
-  await dialog.getByRole('button', { name: 'Poista pysyvästi' }).click()
+  await dialog
+    .getByRole('button', { name: ui('property_delete_permanently') })
+    .click()
   await expect(page).toHaveURL(/\/$/)
 })

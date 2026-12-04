@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu } from './demo'
-import { demoFlatId } from './fi'
+import { demoFlatId, ui } from './ui'
 import { ANNIKA } from './paths'
 import { shot } from './shot'
 
@@ -19,9 +19,18 @@ test('The entries, the form and an entry', async ({ page }) => {
   await waitForHydration(page)
   await shot(page, 'entry-form-empty', { fullPage: true })
 
-  await page.getByRole('button', { name: 'Vuosikorjaus', exact: true }).click()
-  await page.getByRole('textbox', { name: 'Summa' }).fill('85')
-  await page.getByRole('textbox', { name: 'Selite' }).fill('Lukon vaihto')
+  await page
+    .getByRole('button', {
+      name: ui('transactions_category_annual_repair'),
+      exact: true,
+    })
+    .click()
+  await page
+    .getByRole('textbox', { name: ui('transactions_amount') })
+    .fill('85')
+  await page
+    .getByRole('textbox', { name: ui('transactions_note') })
+    .fill('Lukon vaihto')
   await shot(page, 'entry-form-filled', { fullPage: true })
 
   await page.goto(`/properties/${id}/transactions`)
