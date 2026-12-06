@@ -198,8 +198,8 @@
 
 ## 16. The user guide
 
-- [ ] 16.1 With the `generate-user-guides` skill, write a new page on Kotivalo Plus and the free tier in fi, sv and en: the limit, coverage, read-only flats, choosing the active flat, storage, and the account card. Add its capture script. The script reaches a free account with several flats through the test hook, in a fresh account of its own so it doesn't change the shared demo data.
-- [ ] 16.2 Update the pages whose requirements changed:
+- [x] 16.1 With the `generate-user-guides` skill, write a new page on Kotivalo Plus and the free tier in fi, sv and en: the limit, coverage, read-only flats, choosing the active flat, storage, and the account card. Add its capture script. The script reaches a free account with several flats through the test hook, in a fresh account of its own so it doesn't change the shared demo data.
+- [x] 16.2 Update the pages whose requirements changed:
   - archiving and restoring
   - the documents page (no storage line)
   - new entry
@@ -207,8 +207,8 @@
   - storage in the entries and documents pages
   - the privacy page
   A requirement left out goes in `docs/guide/not-in-guide.json` with a reason, such as `Holding Kotivalo Plus` (an operator action).
-- [ ] 16.3 Run `pnpm guide:check`, then `pnpm guide:capture` with a fresh `GUIDE_DEMO_TAG` (the terms version changed), then `GUIDE_STRICT=1 pnpm guide:build`.
-- [ ] 16.4 Run `pnpm screenshots:generate` if the flats list or the account page's look changed. Commit the PNGs.
+- [x] 16.3 Run `pnpm guide:check`, then `pnpm guide:capture` with a fresh `GUIDE_DEMO_TAG` (the terms version changed), then `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 16.4 Run `pnpm screenshots:generate` if the flats list or the account page's look changed. Commit the PNGs. (Not needed: the install screenshots show the demo accounts, which have Plus, and not the account page.)
 
 ## 17. Full checks and review
 

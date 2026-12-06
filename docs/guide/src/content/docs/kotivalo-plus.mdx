@@ -1,0 +1,106 @@
+---
+title: Kotivalo Plus ja ilmaisversio
+description: Mitä ilmaisversiossa voi tehdä, mitä Kotivalo Plus lisää ja mitä tapahtuu rajojen yli.
+requirements:
+  - spec: plus
+    name: 'Flats covered by Plus'
+    hash: 'fbe1e7d78739'
+  - spec: plus
+    name: "The free tier's flat limit"
+    hash: '48acff741286'
+  - spec: plus
+    name: "Flats over the free tier's limit"
+    hash: '4443f7cd01e5'
+  - spec: plus
+    name: 'Choosing the active flat'
+    hash: 'e319ff5c537f'
+  - spec: plus
+    name: 'What a read-only flat allows'
+    hash: '9f1a97c2167a'
+  - spec: plus
+    name: 'Read-only and covered flats in the app'
+    hash: '861595ea66bb'
+  - spec: plus
+    name: 'Storage quota by plan'
+    hash: '857f43bb2b5e'
+  - spec: plus
+    name: 'The Kotivalo Plus card on the account page'
+    hash: '5edd25ac38df'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Kotivalossa on ilmaisversio ja Kotivalo Plus. Ilmaisversiossa voit kirjata yhden asunnon tietoja, ja kuitit ja dokumentit voivat viedä yhteensä 100 Mt. Kotivalo Plussassa asuntorajaa ei ole, ja tallennustilaa on 5 Gt.
+
+## Mitkä asunnot lasketaan
+
+Ilmaisversion rajaan lasketaan asunnot, joista omistat yli 0 %:n osuuden, joita et ole arkistoinut ja joita kenenkään Kotivalo Plus ei kata. Asuntoja, joissa olet jäsen 0 %:n osuudella, ei lasketa.
+
+Kun raja on täynnä, uutta asuntoa ei voi lisätä eikä arkistoitua omaa asuntoa palauttaa. Uuden asunnon sivu kertoo silloin rajan lomakkeen paikalla, ja sivulta pääsee takaisin asuntolistalle.
+
+<Shot
+  id="plus-free-limit"
+  alt="Uuden asunnon sivu, kun ilmaisversion raja on täynnä"
+/>
+
+## Kotivalo Plus kattaa asunnot
+
+Kotivalo Plus kattaa kaikki asunnot, joista sen haltija omistaa yli 0 %:n osuuden. Katetussa asunnossa kaikki, joilla on pääsy asuntoon, saavat Plussan ominaisuudet: myös toiset omistajat, joilla ei ole Plussaa. Katettua asuntoa ei lasketa kenenkään rajaan. Kattavuus päättyy, kun haltijan osuus laskee 0 %:iin, hänen pääsynsä päättyy tai hänen Plussansa päättyy.
+
+Jos sinulla ei ole omaa Plussaa, asuntolistan kortissa on merkki <Ui key="plus_covered_chip" />, kun jonkun toisen Plus kattaa asunnon.
+
+## Kun asuntoja on rajaa enemmän
+
+Ilmaisversiossa voi olla rajaa enemmän asuntoja, esimerkiksi kun Kotivalo Plus päättyy, kun toisen omistajan Plus lakkaa kattamasta asuntoa tai kun toinen omistaja antaa sinulle osuuden asunnosta. Silloin asunto, jonka lisäsit, palautit tai valitsit rajan sisällä, pysyy aktiivisena. Muut lasketut asuntosi ovat sinulle vain luku -tilassa. Toinen omistaja kirjaa samaan asuntoon oman tilauksensa mukaan, eikä mitään poisteta.
+
+### Aktiivisen asunnon valinta
+
+Jos aktiivista asuntoa ei ole, esimerkiksi kun lisäsit Plussan aikana useita asuntoja, kaikki lasketut asuntosi ovat vain luku -tilassa, kunnes valitset. Asuntolistan alussa on silloin kortti <Ui key="plus_choose_title" />.
+
+1. Valitse kortista <Ui key="plus_choose_open" />.
+2. Valitse asunto, johon haluat kirjata.
+3. Valitse <Ui key="plus_choose_confirm" />.
+
+<Shot
+  id="plus-choose-card"
+  alt="Aktiivisen asunnon valinnan kortti asuntolistalla"
+/>
+
+<Shot id="plus-choose-dialog" alt="Aktiivisen asunnon valinta" />
+
+Palaat asuntolistalle, ja ilmoitus kertoo valitun asunnon. <Ui key="plus_choose_cancel" /> ei muuta mitään. Saman valinnan voi tehdä vain luku -tilassa olevan asunnon sivulta painikkeella <Ui key="plus_choose_here" />.
+
+Valintaa ei voi vaihtaa. Se avautuu uudelleen vasta, kun aktiivista asuntoa ei enää lasketa: kun arkistoit sen, osuutesi siihen päättyy, Plus kattaa sen tai Plus päättyy, kun olet lisännyt sen aikana asuntoja.
+
+## Vain luku -tilassa oleva asunto
+
+Asuntolistan kortissa on merkki <Ui key="plus_read_only_chip" />, ja asunnon sivun alussa on kehys, joka kertoo syyn.
+
+<Shot
+  id="plus-read-only-cards"
+  alt="Asuntolista, jossa kahdessa asunnossa on vain luku -merkki"
+/>
+
+<Shot id="plus-read-only-band" alt="Vain luku -tilassa olevan asunnon kehys" />
+
+Vain luku -tilassa olevaan asuntoon et voi lisätä, muuttaa etkä poistaa vuokrasuhteita, vuokria, vuokranmaksuja, vakuuden palautuksia, poikkeavia kuukausia, vastikkeita, käyttömaksuja, kirjauksia, kuitteja etkä dokumentteja. Niiden painikkeet puuttuvat sivuilta, ja sivu kertoo, että asunto on vain luku -tilassa.
+
+Voit silti katsoa kaikki tiedot, avata ja ladata kuitit ja dokumentit, saada lomakkeen 7H luvut ja PDF:n, ladata tietosi, muokata asunnon tietoja, arkistoida ja poistaa asunnon sekä muuttaa omistusta ja jakaa asunnon.
+
+Ilman Plussaa myös arkistoitu asunto on vain luku -tilassa, ellei jonkun Plus kata sitä.
+
+## Tallennustila
+
+Kuitit ja dokumentit käyttävät samaa tallennustilaa: ilmaisversiossa 100 Mt ja Kotivalo Plussassa 5 Gt. Tiedostojen määrää ei rajata. Plussan kattaman asunnon tiedostot lasketaan jokaisen asuntoa kattavan Plussan haltijan tilaan, lisäsi ne kuka tahansa. Muiden asuntojen tiedostot lasketaan sen tilaan, joka ne lisäsi.
+
+Jos tiedosto ei mahdu, sitä ei tallenneta. Kun tila on täynnä, esimerkiksi Plussan päätyttyä, kaikki tiedostot säilyvät, mutta uusia ei voi lisätä.
+
+## Tilauksesi tilisivulla
+
+Tilisivun kortti näyttää, onko sinulla Kotivalo Plus vai ilmaisversio, mitä tilaukseesi kuuluu ja paljonko tallennustilaa on käytetty. Ilmaisversiossa kortti näyttää myös lasketut asuntosi rajaa vasten.
+
+<Shot
+  id="plus-account-card"
+  alt="Tilisivun Kotivalo Plus -kortti ilmaisversiossa"
+/>

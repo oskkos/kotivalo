@@ -29,11 +29,8 @@ requirements:
     name: 'Deleting an entry'
     hash: 'dfa1419af28b'
   - spec: transactions
-    name: 'Storage quota for receipts'
-    hash: '6e50706e06de'
-  - spec: transactions
     name: 'New entry from the bottom bar'
-    hash: 'bfb7e45605d2'
+    hash: '5fe2316399ee'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -45,7 +42,7 @@ The rent and the charges are worked out from the amounts set for them. All other
 
 Only an owner can record entries. You can start in two places:
 
-- from the middle of the bottom bar, and then you choose the flat. The list has the flats you own and haven't archived. If you have one flat, it is chosen already. Otherwise the flat last used on this device is chosen, or the first by address
+- from the middle of the bottom bar, and then you choose the flat. The list has the flats you own, haven't archived and that aren't read-only for you. If you have one flat, it is chosen already. Otherwise the flat last used on this device is chosen, or the first by address
 - from the flat's entries, and then the flat is chosen already
 
 1. Choose <Ui key="transactions_income_title" /> or <Ui key="transactions_expense_title" />.
@@ -62,7 +59,7 @@ Only an owner can record entries. You can start in two places:
   alt="A filled-in expense entry with the category's explanation"
 />
 
-If you own no flats, the form's place has an explanation: with no flats, an action for adding a flat; with shared flats only, that owners make the entries; and when all the flats you own are archived, a note of that.
+If you own no flats, the form's place has an explanation: with no flats, an action for adding a flat; with shared flats only, that owners make the entries; when all the flats you own are archived, a note of that; and when every flat you own and haven't archived is read-only, a note on the free version and a link to the flats list, where you choose your active flat.
 
 ## Categories
 
@@ -88,7 +85,7 @@ An entry can have one receipt: an image (JPEG, PNG or WebP) or a PDF, at most 10
 
 Every user of the flat can open and download the receipts. An image opens on the whole screen, and a PDF opens in the browser's own viewer. Receipts are shown only to users with access to the flat.
 
-Each user has 500 MB and 1,000 files of space for receipts and documents together, counted over the files they uploaded. If a receipt doesn't fit, it is refused, and the entry can be saved without it.
+Receipts and documents share the same storage, and its size depends on Kotivalo Plus (see [Kotivalo Plus and the free version](/en/kotivalo-plus/)). If a receipt doesn't fit, it is refused, and the entry can be saved without it.
 
 ## Edit and delete
 

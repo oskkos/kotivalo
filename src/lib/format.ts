@@ -265,7 +265,12 @@ export function formatFileSize(bytes: number, locale: Locale = getLocale()) {
     unit: unit.name,
     maximumFractionDigits: unit.name === 'kilobyte' ? 0 : 1,
   }).format(
-    unit.name === 'kilobyte' ? Math.max(1, bytes / 1024) : bytes / unit.size,
+    unit.name === 'kilobyte'
+      ? // A file is at least 1 kB; nothing at all is 0 kB.
+        bytes === 0
+        ? 0
+        : Math.max(1, bytes / 1024)
+      : bytes / unit.size,
   )
 }
 

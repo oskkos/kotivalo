@@ -90,7 +90,7 @@
     "notes": "Product wording, no authoritative source.",
     "fi": {
       "term": "aktiivinen asunto",
-      "match": ["aktiivi(?:nen|se\\p{L}*|sia|sta|sena|seksi)\\s+asun\\p{L}*"],
+      "match": ["aktiivi\\p{L}*\\s+asun\\p{L}*"],
       "status": "proposed"
     },
     "sv": {
@@ -760,7 +760,7 @@
     "code": "freeTier",
     "codeNotes": "No table: the absence of a row in plus_subscriptions",
     "definition": "What a user without Kotivalo Plus gets: one flat to record on, and a smaller storage quota.",
-    "notes": "Product wording, no authoritative source. English says \"version\" like fi and sv do; \"free tier\" is the developer word and is matched only so it is flagged where the UI should say the term.",
+    "notes": "Product wording, no authoritative source. English says \"version\" like fi and sv do; \"free tier\" is the developer word and is avoided in the UI.",
     "fi": {
       "term": "ilmaisversio",
       "match": ["ilmaisversio\\p{L}*"],
@@ -773,8 +773,9 @@
     },
     "en": {
       "term": "free version",
-      "match": ["free versions?", "free tier"],
-      "status": "proposed"
+      "match": ["free versions?"],
+      "status": "proposed",
+      "avoid": ["free tiers?"]
     }
   },
   "gross_rental_income": {

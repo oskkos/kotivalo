@@ -88,5 +88,10 @@
     "spec": "accessibility",
     "name": "Which axe findings fail the check",
     "reason": "A check of the app's own pages in CI; nothing for a user to do."
+  },
+  {
+    "spec": "plus",
+    "name": "Holding Kotivalo Plus",
+    "reason": "Until payments land, an operator grants and removes Plus in the database; a user has nothing to do. What Plus gives is described on Kotivalo Plus ja ilmaisversio."
   }
 ]

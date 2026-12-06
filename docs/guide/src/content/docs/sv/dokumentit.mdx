@@ -18,7 +18,7 @@ requirements:
     hash: '6143d3f6a5ff'
   - spec: documents
     name: 'The documents page'
-    hash: '9d674c61ce38'
+    hash: '5f54af2c8900'
   - spec: documents
     name: 'Document details'
     hash: 'f304c33a6db2'
@@ -31,9 +31,6 @@ requirements:
   - spec: documents
     name: 'Deleting a document'
     hash: 'e85f2e8b5402'
-  - spec: documents
-    name: 'Storage quota for documents'
-    hash: 'b52b1ad17b19'
   - spec: documents
     name: 'The lease on the tenancy page'
     hash: 'f833b602bca7'
@@ -54,7 +51,7 @@ Avsnittet på sidan med bostadens uppgifter visar de tre senaste dokumenten.
 
 ## Lägg till ett dokument
 
-Bara en ägare kan lägga till dokument.
+Bara en ägare kan lägga till dokument, men inte för en bostad som är skrivskyddad för hen: sidan säger det i stället för knappen.
 
 1. Välj <Ui key="documents_new" />.
 2. Välj en fil med knappen <Ui key="documents_attach" />. Det kan vara en bild (JPEG, PNG eller WebP) eller en PDF, högst 10 MB.
@@ -67,7 +64,7 @@ Formuläret påminner om att dokumenten syns för alla som har åtkomst till bos
 
 <Shot id="document-form" alt="Formuläret för att lägga till ett bokslut" />
 
-Efter att du har sparat öppnas dokumentets uppgifter. En bild förminskas i telefonen innan den skickas, och en PDF skickas som den är. En fil av annan typ eller en för stor fil avvisas. Dokument och kvitton delar samma utrymme: 500 MB och 1 000 filer per användare. Om filen inte ryms sparas ingenting.
+Efter att du har sparat öppnas dokumentets uppgifter. En bild förminskas i telefonen innan den skickas, och en PDF skickas som den är. En fil av annan typ eller en för stor fil avvisas. Dokument och kvitton delar samma lagringsutrymme, vars storlek beror på Kotivalo Plus (se [Kotivalo Plus och gratisversionen](/sv/kotivalo-plus/)). Om filen inte ryms sparas ingenting.
 
 ### Hyresavtalet och hyresförhållandet
 

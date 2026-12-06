@@ -24,13 +24,13 @@ requirements:
     hash: '0113fcc2944d'
   - spec: properties
     name: 'Archiving a flat'
-    hash: '0ce3e11c37e9'
+    hash: '13e9d080a0e5'
   - spec: properties
     name: 'Archived flats on the flats list'
     hash: 'aafdbfa85203'
   - spec: properties
     name: 'Restoring an archived flat'
-    hash: '385a789ab36c'
+    hash: '38fced72b722'
   - spec: properties
     name: 'Deleting a flat'
     hash: '74524c9a6938'
@@ -118,7 +118,7 @@ Valitse sivun yläreunasta kynäkuvake tai valikosta muokkaus. Lomake aukeaa asu
 
 ## Asunnon arkistointi
 
-Arkistointi piilottaa asunnon vain sinulta. Asunto, sen tiedot, kenenkään pääsy tai rooli eivät muutu, eikä muiden asuntolista muutu. Arkistoitu asunto ei näy listassasi, tämän kuun vuokrayhteenvedossa eikä uuden kirjauksen asuntovalinnassa. Sen voi silti avata, ja se lasketaan edelleen asuntojesi määrään.
+Arkistointi piilottaa asunnon vain sinulta. Asunto, sen tiedot, kenenkään pääsy tai rooli eivät muutu, eikä muiden asuntolista muutu. Arkistoitu asunto ei näy listassasi, tämän kuun vuokrayhteenvedossa eikä uuden kirjauksen asuntovalinnassa. Sen voi silti avata, ja se lasketaan edelleen asuntojesi määrään. Arkistoitua asuntoa ei lasketa ilmaisversion rajaan, mutta ilman Kotivalo Plussaa siihen ei voi kirjata, ellei jonkun Kotivalo Plus kata sitä (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)).
 
 1. Avaa asunnon tiedot ja valikko <Ui key="flat_details_menu" />.
 2. Valitse <Ui key="property_archive" />.
@@ -141,7 +141,9 @@ Jos olet arkistoinut asuntoja, listan lopussa on osio **Arkistoidut asunnot**, j
 
 ### Palautus
 
-Valitse arkistoidun asunnon kehyksestä tai valikosta <Ui key="property_restore" />. Vahvistusta ei kysytä. Asunto palaa listaan, vuokrayhteenvetoon ja kirjauksen asuntovalintaan.
+Valitse arkistoidun asunnon kehyksestä tai valikosta <Ui key="property_restore" />. Vahvistusta ei kysytä. Asunto palaa listaan, vuokrayhteenvetoon ja kirjauksen asuntovalintaan, ja siitä tulee aktiivinen asuntosi.
+
+Ilmaisversiossa palautus hylätään, jos omistat asunnon ja sinulla on jo ilmaisversion rajan verran asuntoja, joihin kirjaat. Kehykseen tulee silloin selitys, ja asunto pysyy arkistoituna. Asunto, jonka jäsen olet tai jonka jonkun Kotivalo Plus kattaa, palautuu aina.
 
 ## Asunnon poistaminen
 

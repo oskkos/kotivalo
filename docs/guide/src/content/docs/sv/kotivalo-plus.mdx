@@ -1,0 +1,106 @@
+---
+title: Kotivalo Plus och gratisversionen
+description: Vad du kan göra i gratisversionen, vad Kotivalo Plus ger och vad som händer över gränserna.
+requirements:
+  - spec: plus
+    name: 'Flats covered by Plus'
+    hash: 'fbe1e7d78739'
+  - spec: plus
+    name: "The free tier's flat limit"
+    hash: '48acff741286'
+  - spec: plus
+    name: "Flats over the free tier's limit"
+    hash: '4443f7cd01e5'
+  - spec: plus
+    name: 'Choosing the active flat'
+    hash: 'e319ff5c537f'
+  - spec: plus
+    name: 'What a read-only flat allows'
+    hash: '9f1a97c2167a'
+  - spec: plus
+    name: 'Read-only and covered flats in the app'
+    hash: '861595ea66bb'
+  - spec: plus
+    name: 'Storage quota by plan'
+    hash: '857f43bb2b5e'
+  - spec: plus
+    name: 'The Kotivalo Plus card on the account page'
+    hash: '5edd25ac38df'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalo har en gratisversion och Kotivalo Plus. I gratisversionen kan du föra in uppgifter för en bostad, och kvitton och dokument kan ta sammanlagt 100 MB. Kotivalo Plus har ingen gräns för antalet bostäder och 5 GB lagringsutrymme.
+
+## Vilka bostäder som räknas
+
+Mot gratisversionens gräns räknas de bostäder som du äger en andel över 0 % av, som du inte har arkiverat och som ingens Kotivalo Plus omfattar. Bostäder där du är medlem med en andel på 0 % räknas inte.
+
+När gränsen är nådd kan du inte lägga till en ny bostad eller återställa en egen arkiverad bostad. Sidan för en ny bostad förklarar då gränsen i stället för formuläret, och från sidan kommer du tillbaka till bostadslistan.
+
+<Shot
+  id="plus-free-limit"
+  alt="Sidan för en ny bostad när gratisversionens gräns är nådd"
+/>
+
+## Kotivalo Plus omfattar bostäder
+
+Kotivalo Plus omfattar alla bostäder som innehavaren äger en andel över 0 % av. I en omfattad bostad får alla som har åtkomst till bostaden Plus-funktionerna: också andra ägare som inte har Plus. En omfattad bostad räknas inte mot någons gräns. Bostaden omfattas inte längre när innehavarens andel sjunker till 0 %, hens åtkomst upphör eller hens Plus upphör.
+
+Om du inte har ett eget Plus har kortet i bostadslistan märket <Ui key="plus_covered_chip" /> när någon annans Plus omfattar bostaden.
+
+## När du har fler bostäder än gränsen
+
+I gratisversionen kan du ha fler bostäder än gränsen, till exempel när Kotivalo Plus upphör, när en annan ägares Plus inte längre omfattar bostaden eller när en annan ägare ger dig en andel i en bostad. Då förblir den bostad som du lade till, återställde eller valde inom gränsen aktiv. Dina andra bostäder som räknas är skrivskyddade för dig. En annan ägare för in uppgifter för samma bostad enligt sitt eget abonnemang, och ingenting raderas.
+
+### Välja den aktiva bostaden
+
+Om det inte finns någon aktiv bostad, till exempel när du lade till flera bostäder medan du hade Plus, är alla dina bostäder som räknas skrivskyddade tills du väljer. Överst i bostadslistan finns då kortet <Ui key="plus_choose_title" />.
+
+1. Välj <Ui key="plus_choose_open" /> i kortet.
+2. Välj den bostad som du vill föra in uppgifter för.
+3. Välj <Ui key="plus_choose_confirm" />.
+
+<Shot
+  id="plus-choose-card"
+  alt="Kortet för att välja den aktiva bostaden i bostadslistan"
+/>
+
+<Shot id="plus-choose-dialog" alt="Valet av den aktiva bostaden" />
+
+Du kommer tillbaka till bostadslistan, och ett meddelande visar den valda bostaden. <Ui key="plus_choose_cancel" /> ändrar ingenting. Samma val kan du göra på sidan för en skrivskyddad bostad med knappen <Ui key="plus_choose_here" />.
+
+Valet kan inte ändras. Det öppnas igen först när den aktiva bostaden inte längre räknas: när du arkiverar den, din andel i den upphör, Plus omfattar den eller Plus upphör efter att du har lagt till bostäder under det.
+
+## En skrivskyddad bostad
+
+Kortet i bostadslistan har märket <Ui key="plus_read_only_chip" />, och överst på bostadens sida finns en banderoll som förklarar varför.
+
+<Shot
+  id="plus-read-only-cards"
+  alt="Bostadslistan där två bostäder har märket för skrivskydd"
+/>
+
+<Shot id="plus-read-only-band" alt="Banderollen för en skrivskyddad bostad" />
+
+För en skrivskyddad bostad kan du inte lägga till, ändra eller ta bort hyresförhållanden, hyror, hyresbetalningar, återbetalningar av hyresgarantin, avvikande månader, vederlag, bruksavgifter, registreringar, kvitton eller dokument. Deras knappar saknas på sidorna, och sidan säger att bostaden är skrivskyddad.
+
+Du kan ändå se alla uppgifter, öppna och ladda ner kvitton och dokument, få siffrorna för blankett 7H och PDF:en, ladda ner dina uppgifter, redigera bostadens uppgifter, arkivera och ta bort bostaden samt ändra ägandet och dela bostaden.
+
+Utan Plus är också en arkiverad bostad skrivskyddad, om inte någons Plus omfattar den.
+
+## Lagringsutrymme
+
+Kvitton och dokument använder samma lagringsutrymme: 100 MB i gratisversionen och 5 GB med Kotivalo Plus. Antalet filer är inte begränsat. Filerna för en bostad som Plus omfattar räknas mot utrymmet för varje Plus-innehavare som omfattar bostaden, vem som än lade till dem. Filerna för andra bostäder räknas mot utrymmet för den som lade till dem.
+
+Om en fil inte ryms sparas den inte. När utrymmet är fullt, till exempel efter att Plus har upphört, finns alla filer kvar, men nya kan inte läggas till.
+
+## Ditt abonnemang på kontosidan
+
+Kortet på kontosidan visar om du har Kotivalo Plus eller gratisversionen, vad som ingår i abonnemanget och hur mycket lagringsutrymme som används. I gratisversionen visar kortet också dina bostäder som räknas mot gränsen.
+
+<Shot
+  id="plus-account-card"
+  alt="Kotivalo Plus-kortet på kontosidan i gratisversionen"
+/>
