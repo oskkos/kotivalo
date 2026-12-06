@@ -114,6 +114,22 @@ Tried on 30 November 2026 against a local dump: the dump as is failed as describ
 
 A file keeps its key: `pnpm exec wrangler r2 object get kotivalo-backups/files/<key> --jurisdiction eu --remote --file file`, then `pnpm exec wrangler r2 object put kotivalo-files/<key> --jurisdiction eu --remote --file file --content-type <type>`. The key and type are in the database (`receipts`, `property_documents`). A whole bucket is faster with an S3 tool such as rclone and an R2 API token.
 
+## Granting Plus by hand
+
+Until payments land (#185), an operator gives a user Kotivalo Plus with one row in `plus_subscriptions`, and takes it away by deleting the row. It takes effect on the user's next request. Replace the address, and run them against production (without `--env production --remote` they change the local database):
+
+```sh
+# Grant Plus
+pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
+  "INSERT OR REPLACE INTO plus_subscriptions (user_id, source, granted_at) SELECT id, 'manual', unixepoch() * 1000 FROM user WHERE email = 'person@example.com'"
+
+# Remove Plus
+pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
+  "DELETE FROM plus_subscriptions WHERE user_id IN (SELECT id FROM user WHERE email = 'person@example.com')"
+```
+
+Check who has Plus: `SELECT u.email, p.granted_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
+
 ## License
 
 [MIT](LICENSE)

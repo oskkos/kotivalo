@@ -27,6 +27,7 @@ import { Route as AuthedYearSummaryPropertyIdRouteImport } from './routes/_authe
 import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documents/$documentId'
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
 import { Route as ApiTestInboxRouteImport } from './routes/api/test/inbox'
+import { Route as ApiTestPlusRouteImport } from './routes/api/test/plus'
 import { Route as ApiTestTermsVersionRouteImport } from './routes/api/test/terms-version'
 import { Route as AuthedPropertiesPropertyIdIndexRouteImport } from './routes/_authed/properties/$propertyId/index'
 import { Route as AuthedPropertiesPropertyIdChargesRouteImport } from './routes/_authed/properties/$propertyId/charges'
@@ -149,6 +150,11 @@ const ApiReceiptsReceiptIdRoute = ApiReceiptsReceiptIdRouteImport.update({
 const ApiTestInboxRoute = ApiTestInboxRouteImport.update({
   id: '/api/test/inbox',
   path: '/api/test/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTestPlusRoute = ApiTestPlusRouteImport.update({
+  id: '/api/test/plus',
+  path: '/api/test/plus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTestTermsVersionRoute = ApiTestTermsVersionRouteImport.update({
@@ -366,6 +372,7 @@ export interface FileRoutesByFullPath {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary/': typeof AuthedYearSummaryIndexRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
@@ -418,6 +425,7 @@ export interface FileRoutesByTo {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary': typeof AuthedYearSummaryIndexRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
@@ -472,6 +480,7 @@ export interface FileRoutesById {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/_authed/year-summary/': typeof AuthedYearSummaryIndexRoute
   '/_authed/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
@@ -526,6 +535,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/plus'
     | '/api/test/terms-version'
     | '/year-summary/'
     | '/properties/$propertyId/charges'
@@ -578,6 +588,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/plus'
     | '/api/test/terms-version'
     | '/year-summary'
     | '/properties/$propertyId/charges'
@@ -631,6 +642,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/plus'
     | '/api/test/terms-version'
     | '/_authed/year-summary/'
     | '/_authed/properties/$propertyId/charges'
@@ -677,6 +689,7 @@ export interface RootRouteChildren {
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
   ApiTestInboxRoute: typeof ApiTestInboxRoute
+  ApiTestPlusRoute: typeof ApiTestPlusRoute
   ApiTestTermsVersionRoute: typeof ApiTestTermsVersionRoute
 }
 
@@ -806,6 +819,13 @@ declare module '@tanstack/react-router' {
       path: '/api/test/inbox'
       fullPath: '/api/test/inbox'
       preLoaderRoute: typeof ApiTestInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/test/plus': {
+      id: '/api/test/plus'
+      path: '/api/test/plus'
+      fullPath: '/api/test/plus'
+      preLoaderRoute: typeof ApiTestPlusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/test/terms-version': {
@@ -1173,6 +1193,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,
   ApiTestInboxRoute: ApiTestInboxRoute,
+  ApiTestPlusRoute: ApiTestPlusRoute,
   ApiTestTermsVersionRoute: ApiTestTermsVersionRoute,
 }
 export const routeTree = rootRouteImport
