@@ -18,20 +18,33 @@ export interface AvoidedWord {
   use: string
 }
 
-const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
+const SHOWN_FIELD = /^(?:title|description):[ \t]*(.*)$/gm
 const IMPORT_LINE = /^import\b.*$/gm
-const COMPONENT_TAG = /<(?:Ui|Shot)\b[\s\S]*?\/>/g
+const UI_TAG = /<Ui\b[\s\S]*?\/>/g
+const SHOT_TAG = /<Shot\b[\s\S]*?\/>/g
+const ALT = /\balt=(?:"([^"]*)"|'([^']*)')/
 
 /**
- * A page's prose: the page without its frontmatter, its `import` lines and
- * its `<Ui>` and `<Shot>` tags, whose words come from the messages or are
- * screenshots' own.
+ * The words a reader sees on a page: its prose, its frontmatter `title` and
+ * `description`, and its screenshots' `alt` texts. Left out: the rest of the
+ * frontmatter, the `import` lines and the `<Ui>` tags, whose words come from
+ * the messages.
  */
 export function proseOf(source: string): string {
-  return source
+  const front = FRONTMATTER.exec(source)?.[1] ?? ''
+  const shown = [...front.matchAll(SHOWN_FIELD)].map((m) =>
+    m[1].replace(/^['"]|['"]$/g, ''),
+  )
+  const body = source
     .replace(FRONTMATTER, '')
     .replace(IMPORT_LINE, '')
-    .replace(COMPONENT_TAG, ' ')
+    .replace(UI_TAG, ' ')
+    .replace(SHOT_TAG, (tag) => {
+      const alt = ALT.exec(tag)
+      return ` ${alt?.[1] ?? alt?.[2] ?? ''} `
+    })
+  return [...shown, body].join('\n')
 }
 
 /** The avoided words of `language` that the prose uses. */
