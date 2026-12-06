@@ -1,6 +1,7 @@
 // A flat's usage charges: the logic behind the server functions in
 // functions.ts, with its dependencies passed in so Workers tests can drive it
 // (openspec: usage-charges).
+import { recordingCheck } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
@@ -34,7 +35,6 @@ interface Failure<R extends FieldReason | AlertReason = AlertReason> {
 }
 
 const notFound = { ok: false, reason: 'property_not_found' } as const
-const ownerOnly = { ok: false, reason: 'sharing_owner_only' } as const
 const chargeNotFound = { ok: false, reason: 'usage_charge_not_found' } as const
 const changedMeanwhile = { ok: false, reason: 'amount_changed' } as const
 const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
@@ -55,13 +55,8 @@ export interface UsageChargesView {
   tenancies: OccupiedTenancy[]
 }
 
-async function roleCheck(deps: UsageChargeDeps, propertyId: string) {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
-    return notFound
-  }
-  return role === 'owner' ? undefined : ownerOnly
-}
+/** The user may record on the flat within their plan, or why not. */
+const roleCheck = recordingCheck
 
 async function ownershipStart(deps: UsageChargeDeps, propertyId: string) {
   const { periods } = await deps.ownership.history(propertyId)

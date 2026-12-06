@@ -27,7 +27,6 @@ import { dayBefore, type IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import {
   properties,
-  propertyAccess,
   rentPayments,
   tenancies,
   tenancyOccupants,
@@ -52,6 +51,7 @@ import {
   atomically,
   type Db,
 } from '#/server/platform/db.server'
+import { mayRecord } from '#/server/db/plan'
 import {
   occupantsSequence,
   periodUndo,
@@ -217,20 +217,12 @@ const columns = {
 export function tenancyRepository(db: Db) {
   const other = alias(tenancies, 'other_tenancy')
 
-  /** The actor owns the flat: the check inside each write. */
-  const isOwner = (actorId: string, propertyId: string) =>
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(propertyAccess)
-        .where(
-          and(
-            eq(propertyAccess.propertyId, propertyId),
-            eq(propertyAccess.userId, actorId),
-            eq(propertyAccess.role, 'owner'),
-          ),
-        ),
-    )
+  /**
+   * The actor may record on the flat: an owner within their plan (openspec:
+   * plus). The check inside each write.
+   */
+  const mayRecordOn = (actorId: string, propertyId: unknown) =>
+    mayRecord(db, actorId, propertyId)
 
   /**
    * No other tenancy of the flat overlaps `from`–`to` (none: indefinitely).
@@ -321,7 +313,7 @@ export function tenancyRepository(db: Db) {
     and(
       eq(tenancies.id, id),
       eq(tenancies.propertyId, propertyId),
-      isOwner(actorId, propertyId),
+      mayRecordOn(actorId, propertyId),
     )
 
   /**
@@ -379,7 +371,7 @@ export function tenancyRepository(db: Db) {
           .where(
             and(
               eq(properties.id, propertyId),
-              isOwner(actorId, propertyId),
+              mayRecordOn(actorId, propertyId),
               noOverlap(propertyId, fields.validFrom, validTo),
             ),
           ),
@@ -395,7 +387,7 @@ export function tenancyRepository(db: Db) {
     tenancyId: string,
   ) =>
     and(
-      isOwner(actorId, propertyId),
+      mayRecordOn(actorId, propertyId),
       exists(
         db
           .select({ one: sql`1` })

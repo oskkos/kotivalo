@@ -1,6 +1,7 @@
 // Rent, charges and the financing charge treatment: the logic behind the
 // server functions in functions.ts, with its dependencies passed in so
 // Workers tests can drive it (openspec: recurring-amounts).
+import { recordingCheck } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
@@ -43,10 +44,6 @@ const notFound = {
   ok: false,
   reason: 'property_not_found',
 } as const satisfies Failure
-const ownerOnly = {
-  ok: false,
-  reason: 'sharing_owner_only',
-} as const satisfies Failure
 const changedMeanwhile = {
   ok: false,
   reason: 'amount_changed',
@@ -62,17 +59,8 @@ export interface RecurringAmountsView extends RecurringAmounts {
   capitalised: number
 }
 
-/** Checks the user's role; the flat is "not found" without access. */
-async function roleCheck(
-  deps: RecurringAmountDeps,
-  propertyId: string,
-): Promise<typeof notFound | typeof ownerOnly | undefined> {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
-    return notFound
-  }
-  return role === 'owner' ? undefined : ownerOnly
-}
+/** The user may record on the flat within their plan, or why not. */
+const roleCheck = recordingCheck
 
 async function ownershipStart(
   deps: RecurringAmountDeps,

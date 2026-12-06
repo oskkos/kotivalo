@@ -110,16 +110,16 @@
 
 ## 9. Read-only flats on the server: tenancies, charges, usage charges
 
-- [ ] 9.1 The same change in `tenancies` (tenancies, rent, occupants, tenant fees, one-off rents), `recurring-amounts` (charges, financing charges, treatment, one-off charges) and `usage-charges`.
-- [ ] 9.2 Extend the table of `Each kind of recording is refused` with these features' writes.
-- [ ] 9.3 Workers tests:
+- [x] 9.1 The same change in `tenancies` (tenancies, rent, occupants, tenant fees, one-off rents), `recurring-amounts` (charges, financing charges, treatment, one-off charges) and `usage-charges`.
+- [x] 9.2 Extend the table of `Each kind of recording is refused` with these features' writes.
+- [x] 9.3 Workers tests:
   - `A read-only flat's data stays readable`: entry, receipt and document reads, the year summary, the export
   - `Ownership can be changed on a read-only flat`
   - `A read-only flat's details can be edited`
   - `An archived flat is read-only on the free tier`
   - `An archived flat stays open with Plus`
-- [ ] 9.4 Give Plus to the Workers tests of these features that now fail.
-- [ ] 9.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the three features' server tests.
+- [x] 9.4 Give Plus to the Workers tests of these features that now fail.
+- [x] 9.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the three features' server tests.
 
 ## 10. Choosing the active flat on the server
 

@@ -13,7 +13,6 @@ import {
 } from '#/server/db/periods'
 import {
   properties,
-  propertyAccess,
   usageChargeAmounts,
   usageCharges,
   type ChargeBasis,
@@ -24,6 +23,7 @@ import {
   atomically,
   type Db,
 } from '#/server/platform/db.server'
+import { mayRecord } from '#/server/db/plan'
 import type { UsageChargePeriods } from './months'
 
 export interface NewUsageCharge {
@@ -61,25 +61,17 @@ export interface UsageChargeUndo {
 export function usageChargeRepository(db: Db) {
   const one = sql`1`
 
-  /** The actor owns the flat. */
-  const isOwner = (actorId: string, propertyId: string) =>
-    exists(
-      db
-        .select({ one })
-        .from(propertyAccess)
-        .where(
-          and(
-            eq(propertyAccess.propertyId, propertyId),
-            eq(propertyAccess.userId, actorId),
-            eq(propertyAccess.role, 'owner'),
-          ),
-        ),
-    )
+  /**
+   * The actor may record on the flat: an owner within their plan (openspec:
+   * plus). The check inside each write.
+   */
+  const mayRecordOn = (actorId: string, propertyId: unknown) =>
+    mayRecord(db, actorId, propertyId)
 
   /** The charge is the flat's and the actor owns the flat. */
   const ownsCharge = (actorId: string, propertyId: string, chargeId: string) =>
     and(
-      isOwner(actorId, propertyId),
+      mayRecordOn(actorId, propertyId),
       exists(
         db
           .select({ one })
@@ -187,7 +179,7 @@ export function usageChargeRepository(db: Db) {
               .where(
                 and(
                   eq(properties.id, propertyId),
-                  isOwner(actorId, propertyId),
+                  mayRecordOn(actorId, propertyId),
                 ),
               ),
           )
@@ -251,7 +243,7 @@ export function usageChargeRepository(db: Db) {
             and(
               eq(usageCharges.id, chargeId),
               eq(usageCharges.propertyId, propertyId),
-              isOwner(actorId, propertyId),
+              mayRecordOn(actorId, propertyId),
               exists(
                 db
                   .select({ one })
