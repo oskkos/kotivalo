@@ -51,7 +51,7 @@ requirements:
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 
-Form 7H (lomake 7H) is filled in on MyTax flat by flat. Kotivalo's form 7H page shows one flat's figures in the order the form asks for them, and each figure has its own copy button.
+Form 7H (lomake 7H) is filled in in MyTax flat by flat. Kotivalo's form 7H page shows one flat's figures in the order the form asks for them, and each figure has its own copy button.
 
 The form and MyTax may be in Finnish, so the page and the PDF show the Finnish original of the tax terms in brackets, for example <Ui key="transactions_row_gross_rent" /> (Bruttovuokratulot). That way you find the figures' places on the Finnish form.
 
@@ -74,7 +74,7 @@ The figures are worked out by the day of payment and at each day's share. Check 
 
 - The housing company's name, Business ID and apartment number from the flat's details. A missing one has a button that opens the flat for editing.
 - The tenant whose tenancy was in force during the year. If there were several tenancies, it says "Several".
-- The tenant's personal identity code is not stored in Kotivalo: fill it in on MyTax.
+- The tenant's personal identity code is not stored in Kotivalo: fill it in in MyTax.
 - The rental period within the year, or the whole year when there were several tenancies.
 - Your ownership share on your last day of ownership in the year.
 
@@ -84,7 +84,7 @@ For a former owner, the tenants and the rental period are limited to the days th
 
 - **2.1 <Ui key="transactions_row_gross_rent" /> (Bruttovuokratulot):** rent payments by the day of payment, also fees on top of the rent and rent kept from a deposit, and income entries.
 - **2.2 <Ui key="transactions_row_maintenance_and_water" /> (Hoitovastikkeet ja vesimaksut):** the maintenance charges of the year's months, and water charges as usage charges and as entries.
-- **2.3 <Ui key="flat_tax_row_capital_charges" /> (Yhtiön tulouttamat pääomavastikkeet):** financing charges for the months whose treatment was recorded as revenue. Under the row is a note that deducting these has not always been accepted in case law.
+- **2.3 <Ui key="flat_tax_row_capital_charges" /> (Yhtiön tulouttamat pääomavastikkeet):** financing charges for the months in which the housing company recorded them as revenue. Under the row is a note that deducting these has not always been accepted in case law.
 - **2.4 <Ui key="transactions_row_annual_repairs" /> (Vuosikorjauskulut):** annual repair entries, less damage covered from a deposit. The row doesn't go below zero.
 - **2.5 <Ui key="transactions_row_other_costs" /> (Muut kulut):** insurance, other expenses, and usage charges for a parking space, the sauna and others.
 
@@ -92,17 +92,17 @@ Kotivalo doesn't work out the rental income from the rent amounts, but from the 
 
 ### <Ui key="flat_tax_outside" />
 
-The card shows your share of the year's amounts that don't go on the form: financing charges placed in reserve (added to the acquisition cost), improvements (not deducted yet) and damage covered from a deposit, as far as it is above the year's annual repairs (tax-free compensation for damage). Amounts of zero are left out.
+The card shows your share of the year's amounts that don't go on the form: financing charges placed in reserve (added to the acquisition cost), improvements (not deducted yet) and damage covered from a deposit, to the extent that it exceeds the year's annual repairs (tax-free compensation for damage). Amounts of zero are left out.
 
 ## See what a row is made of
 
 Choose a row, and it opens to show each part's items: rent payments (day of payment, month and tenant), entries (day and note or category), charges and usage charges as runs of months, and damage kept from a deposit. A month for which a one-off month is recorded (see [Charges](/en/vastikkeet/)) is always a run of its own, marked with the words <Ui key="month_exception_title" /> and its note, even when its amount is the same as the next month's. That way you notice if an entry is missing, is on the wrong row or has been counted twice. The rows are closed at first, and the copy button doesn't open or close a row.
 
-The amounts in the breakdown are the whole flat's. Under them show the total, your share and the row's own figure. If your share changed during the year, each share has its own subtotal. Days on which you had no share are left out. A rent payment and an entry open their own page, but a former owner's breakdown has no links, and it doesn't name a tenant whose tenancy didn't fall in their ownership period. The share of damage covered from a deposit is shown before it is limited to the year's annual repair expenses. Under it, the breakdown tells how much of it counts on the row and how much is on the card <Ui key="flat_tax_outside" />. If the year has no annual repairs, nothing counts on the row and the whole amount is on the card.
+The amounts in the breakdown are the whole flat's. Under them are the total, your share and the row's own figure. If your share changed during the year, each share has its own subtotal. Days on which you had no share are left out. A rent payment and an entry open their own page, but a former owner's breakdown has no links, and it doesn't name a tenant whose tenancy didn't fall in their ownership period. The share of damage covered from a deposit is shown before it is limited to the year's annual repair expenses. Under it, the breakdown says how much of it counts on the row and how much is on the card <Ui key="flat_tax_outside" />. If the year has no annual repairs, nothing counts on the row and the whole amount is on the card.
 
 <Shot id="form-7h-breakdown" alt="Row 2.1 open: rent payments and the share" />
 
-The breakdown shows for your own share, for another owner's figures and for the whole flat. The year summary's cards and the PDF don't have it.
+The breakdown is shown for your own share, for another owner's figures and for the whole flat. The year summary's cards and the PDF don't have it.
 
 ## Copy the figures into MyTax
 
@@ -112,7 +112,7 @@ Each figure has a copy button beside it. It copies the figure to the clipboard a
 
 ## Another owner's page and the whole flat's page
 
-Another owner's page shows their figures like yours, with copy buttons. The whole flat's page is for checking: it shows the rows at 100 %, the owners with their shares and their row 2.1, and the checks without the share change. The page has no flat details and no copy buttons, because each owner reports their own share.
+Another owner's page shows their figures like yours, with copy buttons. The whole flat's page is for checking: it shows the rows at 100%, the owners with their shares and their row 2.1, and the checks without the share change. The page has no flat details and no copy buttons, because each owner reports their own share.
 
 ## Download the PDF
 

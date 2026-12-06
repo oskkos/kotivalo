@@ -197,13 +197,13 @@ The ZIP file has:
 
 - a spreadsheet file for each kind of data (the account's spreadsheet also has the version of the terms of use you accepted and the day you accepted it, or is empty if you have accepted none): the account, the flats, the ownership, the tenancies, the rents, the occupants, the fees on top of the rent, the rent payments, the deposit returns, the entries, the charges, the one-off months, the financing charge treatment, the usage charges and the documents
 - a folder for receipts and a folder for documents, with a folder for each flat: `receipts/<street address>/<date> <file name>`. The entries and documents spreadsheets have the path of each row's file, so you find an entry's receipt by its path. If two files would get the same path, the later one gets (2), (3) and so on after its name
-- a text file `read-me.txt` that tells when the data was downloaded and what the spreadsheets contain
+- a text file `read-me.txt` that says when the data was downloaded and what the spreadsheets contain
 
 It includes every flat you have access to, archived ones too, with all their data. Owners are shown by name, not by email address. For a flat you have owned but no longer have access to, only the address (street address, postcode and city) and your own ownership periods are included. Other people's flats, sessions, sign-in codes and invitations are not included, and neither are computed figures such as the year summary. You get that as a PDF file from the year summary.
 
-The spreadsheets open in Excel. They are in the page's language: in Finnish and Swedish the columns are separated by a semicolon and the decimal mark is a comma, in English a comma and a point. Amounts are in euros with two decimals, dates in the form `2026-02-01` and shares as percentages. If the columns show up in one column in Excel, the text file tells how to open the file.
+The spreadsheets open in Excel. They are in the page's language: in Finnish and Swedish the columns are separated by a semicolon and the decimal mark is a comma, in English a comma and a point. Amounts are in euros with two decimals, dates in the form `2026-02-01` and shares as percentages. If the columns show up in one column in Excel, the text file says how to open the file.
 
-If the server can no longer find a file, for example because it was deleted during the download, the download finishes without it. A notice after the download tells how many files are missing, and `read-me.txt` lists them. If the network connection breaks, nothing is saved: the page tells you that the connection broke, and you can choose <Ui key="data_export_button" /> again. Check the connection and try again. If the server answers a file with any other error, nothing is saved either, and the page tells you the download failed.
+If the server can no longer find a file, for example because it was deleted during the download, the download finishes without it. A notice after the download says how many files are missing, and `read-me.txt` lists them. If the network connection breaks, nothing is saved: the page tells you that the connection broke, and you can choose <Ui key="data_export_button" /> again. Check the connection and try again. If the server answers a file with any other error, nothing is saved either, and the page tells you the download failed.
 
 ### Help and support
 
@@ -233,7 +233,7 @@ The deletion is confirmed by email:
 
 The deletion code is a different code from the sign-in code: a sign-in code can't delete the account, and a deletion code can't sign in. It is valid for 10 minutes and stops working after five wrong tries. A wrong, expired or used code deletes nothing, and you see why on the page. A new code replaces the previous one, and you can ask for at most three codes an hour. If the code can't be sent, you see why, as when signing in. <Ui key="account_cancel" /> takes you back to the account page with no changes.
 
-Once the account is deleted, you land on the sign-in page with a notice of the deletion. A deleted account can't sign in. If you later sign in with the same address, you get a new, empty account without the old account's flats or data: Kotivalo doesn't connect it to the deleted account. Invitations of the deleted account go: the ones you sent and the ones sent to your address.
+Once the account is deleted, you land on the sign-in page with a notice of the deletion. A deleted account can't sign in. If you later sign in with the same address, you get a new, empty account without the old account's flats or data: Kotivalo doesn't connect it to the deleted account. The deleted account's invitations are removed: the ones you sent and the ones sent to your address.
 
 ## When something goes wrong
 

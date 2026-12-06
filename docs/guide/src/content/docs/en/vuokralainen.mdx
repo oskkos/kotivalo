@@ -63,13 +63,13 @@ requirements:
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 
-A tenancy tells who lives in the flat, since when and at what rent. A tenancy has its own rent, its own number of occupants and its own fees on top of the rent. All of them are recorded as periods, so a change doesn't erase the old information.
+A tenancy shows who lives in the flat, since when and at what rent. A tenancy has its own rent, its own number of occupants and its own fees on top of the rent. All of them are recorded as periods, so a change doesn't erase the old information.
 
 ## The tenancy page
 
 Open the tenancy's card on the flat details page. The page shows the current tenancy (the one in force today, or the one starting next):
 
-- the tenant's name, the status, and links for calling and emailing, the contract type, the contract date, the start day, the end day or last rent day and the due day. For a tenancy given notice, it also shows who gave notice and when
+- the tenant's name, the status, and links for calling and emailing, the contract type, the contract date, the start day, the end day or last rent day and the due day. When notice has been given, it also shows who gave notice and when
 - the number of occupants
 - the rent card: the current rent, an upcoming change and the rent periods, the latest first, and the rent's one-off months. If this month has a one-off rent, the card shows this month's rent with its note
 - the card <Ui key="tenancy_fees_title" /> and the amount the tenant pays a month in total (this month's one-off rent included)
@@ -78,9 +78,9 @@ Open the tenancy's card on the flat details page. The page shows the current ten
 
 <Shot id="tenancy-page" alt="The tenancy page" />
 
-A tenancy's status is _starts_ before its start, _ends_ for a fixed-term one, _given notice_ from the notice to the last rent day, and _in force_ otherwise. After the last day the tenancy has _ended_. On the flats list the flat is let, given notice or vacant, and a vacant flat shows when the next tenancy starts.
+A tenancy's status is _starts_ before its start, _ends_ for a fixed-term one, _notice given_ from the notice to the last rent day, and _active_ otherwise. After the last day the tenancy has _ended_. On the flats list the flat is let, notice given or vacant, and a vacant flat shows when the next tenancy starts.
 
-If the flat has no current tenancy, the page tells that the flat is vacant and when the previous tenancy ended. Only owners see the buttons for adding, editing and ending.
+If the flat has no current tenancy, the page says that the flat is vacant and when the previous tenancy ended. Only owners see the buttons for adding, editing and ending.
 
 ## Add a tenant
 
@@ -152,9 +152,9 @@ Fees on top of the rent are what the tenant pays the landlord on top of the rent
 
 <Shot id="fee-form" alt="Adding a fee on top of the rent" />
 
-The form shows how much the tenant pays a month in total with the new fee. For a water charge it also tells how many entries in the category water charges from the tenant there are from the start day on, so the same income is not counted twice.
+The form shows how much the tenant pays a month in total with the new fee. For a water charge it also says how many entries in the category water charges from the tenant there are from the start day on, so the same income is not counted twice.
 
-A fee's <Ui key="amounts_change" /> gives it a new amount or ends it (0 € from the chosen day). The change form can undo the latest change. If the amount was the fee's only one, the fee goes. Ended fees show under <Ui key="tenancy_fees_ended_title" />.
+A fee's <Ui key="amounts_change" /> gives it a new amount or ends it (€0 from the chosen day). The change form can undo the latest change. If the amount was the fee's only one, the fee goes. Ended fees show under <Ui key="tenancy_fees_ended_title" />.
 
 ## The lease
 
