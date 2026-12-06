@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { atomically, createDb } from '#/server/platform/db.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import type { PropertyDetails } from './property'
 import { propertyRepository } from './property.repository.server'
@@ -28,6 +29,8 @@ beforeEach(async () => {
   await emptyTables('property_access', 'properties', 'user')
   await addTestUser('anna')
   await addTestUser('bertta')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('anna')
 })
 
 async function setHistory(

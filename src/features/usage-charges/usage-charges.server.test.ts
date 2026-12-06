@@ -6,6 +6,7 @@ import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { addUsageChargeInput } from './schemas'
 import { usageChargeRepository } from './usage-charge.repository.server'
@@ -59,6 +60,8 @@ beforeEach(async () => {
   await addTestUser('annika')
   await addTestUser('jussi')
   await addTestUser('stranger')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   flat = (
     await propertyRepository(db).create('annika', details, now, '2025-03-01')
   ).id

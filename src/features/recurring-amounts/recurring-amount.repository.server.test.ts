@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { createDb } from '#/server/platform/db.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { recurringAmountRepository } from './recurring-amount.repository.server'
 
@@ -38,6 +39,8 @@ beforeEach(async () => {
   )
   await addTestUser('annika')
   await addTestUser('jussi')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   flat = (
     await propertyRepository(db).create('annika', details, now, '2025-03-01')
   ).id

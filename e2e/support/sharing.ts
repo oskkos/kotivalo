@@ -4,10 +4,21 @@
 import { expect, type Browser, type Page } from '@playwright/test'
 import { addFlat, card, flatId, kuusikuja } from './flats'
 import { signIn, uniqueEmail, waitForHydration } from './sign-in'
+import { setPlus } from './plus'
 
-/** Signs in as a new owner named Annika and adds Kuusikuja; returns its id. */
-export async function ownerWithFlat(page: Page): Promise<string> {
-  await signIn(page, uniqueEmail('omistaja'), 'Annika')
+/**
+ * Signs in as a new owner named Annika and adds Kuusikuja; returns its id.
+ * With `plus`, Annika has Kotivalo Plus, for tests that add more flats.
+ */
+export async function ownerWithFlat(
+  page: Page,
+  { plus = false }: { plus?: boolean } = {},
+): Promise<string> {
+  const email = uniqueEmail('omistaja')
+  await signIn(page, email, 'Annika')
+  if (plus) {
+    await setPlus(page.request, email)
+  }
   // Owned since before the changes the tests record.
   await addFlat(page, { ...kuusikuja, ownedSince: '12/06/2022' })
   return flatId(page, kuusikuja.streetAddress)
@@ -42,7 +53,7 @@ export async function invited(page: Page, browser: Browser) {
   const jussi = await browser.newPage()
   await signIn(jussi, email, 'Jussi')
   await waitForHydration(jussi)
-  return { id, jussi }
+  return { id, jussi, jussiEmail: email }
 }
 
 export const invitationCard = (page: Page) =>
@@ -50,10 +61,10 @@ export const invitationCard = (page: Page) =>
 
 /** Jussi accepts, and the flat is on his list. */
 export async function accepted(page: Page, browser: Browser) {
-  const { id, jussi } = await invited(page, browser)
+  const { id, jussi, jussiEmail } = await invited(page, browser)
   await invitationCard(jussi).getByRole('button', { name: 'Accept' }).click()
   await expect(card(jussi, kuusikuja.streetAddress)).toBeVisible()
-  return { id, jussi }
+  return { id, jussi, jussiEmail }
 }
 
 /**

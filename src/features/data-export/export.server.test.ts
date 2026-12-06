@@ -14,6 +14,7 @@ import {
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { createDb } from '#/server/platform/db.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { exportFiles } from './export-files'
 import { loadExportData, type ExportDeps } from './export.server'
@@ -126,6 +127,7 @@ beforeEach(async () => {
   )
   for (const id of ['annika', 'jussi', 'pekka', 'solo']) {
     await addTestUser(id)
+    await grantPlus(id)
   }
   for (const [id, name] of [
     ['annika', 'Annika'],

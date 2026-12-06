@@ -7,6 +7,7 @@ import {
   type TenancyFields,
 } from '#/features/tenancies/tenancy.repository.server'
 import { createDb } from '#/server/platform/db.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { depositReturnRepository } from './deposit-return.repository.server'
 
@@ -83,6 +84,8 @@ beforeEach(async () => {
   await addTestUser('annika')
   await addTestUser('matti')
   await addTestUser('stranger')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   flat = (
     await propertyRepository(db).create('annika', details, now, '2025-03-01')
   ).id

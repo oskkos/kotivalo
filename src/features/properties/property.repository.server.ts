@@ -14,6 +14,8 @@ import {
   isNull,
   ne,
   notExists,
+  or,
+  sql,
   type SQLWrapper,
 } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
@@ -34,6 +36,7 @@ import {
   type PropertyRole,
 } from '#/server/db/schema'
 import { personName } from '#/server/db/person-name'
+import { withinFreeLimit } from '#/server/db/plan'
 import { atomically, type Db } from '#/server/platform/db.server'
 import type {
   Property,
@@ -41,6 +44,18 @@ import type {
   RoomCount,
   UserProperty,
 } from './property'
+
+/**
+ * A new flat was refused: the user has no Plus and is at the free tier's flat
+ * limit. The server checks the limit first, so this is a race between two
+ * adds (openspec: plus).
+ */
+export class FreeFlatLimitError extends Error {
+  constructor() {
+    super('free_flat_limit')
+    this.name = 'FreeFlatLimitError'
+  }
+}
 
 const columns = {
   id: properties.id,
@@ -166,27 +181,75 @@ export function propertyRepository(db: Db) {
       ownedSince: IsoDate,
     ): Promise<Property> {
       const id = crypto.randomUUID()
-      await atomically(db, [
-        db.insert(properties).values({
-          id,
-          ...details,
-          ...housingCompanyValues(details),
-          createdAt: now,
-          updatedAt: now,
-        }),
+      const housingCompany = housingCompanyValues(details)
+      // The flat goes in only within the free tier's limit (or with Plus),
+      // checked in the insert itself; the access and ownership rows follow
+      // it, so a refused flat leaves nothing.
+      const [inserted] = await atomically(db, [
         db
-          .insert(propertyAccess)
-          .values({ propertyId: id, userId, role: 'owner', createdAt: now }),
-        db.insert(ownershipPeriods).values({
-          id: crypto.randomUUID(),
-          propertyId: id,
-          userId,
-          share: 10000,
-          validFrom: ownedSince,
-          validTo: null,
-          reason: null,
-        }),
+          .insert(properties)
+          .select(
+            db
+              .select({
+                id: sql<string>`${id}`.as('id'),
+                streetAddress: sql<string>`${details.streetAddress}`.as(
+                  'street_address',
+                ),
+                postcode: sql<string>`${details.postcode}`.as('postcode'),
+                city: sql<string>`${details.city}`.as('city'),
+                roomCount: sql<number>`${details.roomCount}`.as('room_count'),
+                floorArea: sql<number>`${details.floorArea}`.as('floor_area'),
+                housingCompanyName: sql<
+                  string | null
+                >`${housingCompany.housingCompanyName}`.as(
+                  'housing_company_name',
+                ),
+                businessId: sql<string | null>`${housingCompany.businessId}`.as(
+                  'business_id',
+                ),
+                apartmentNumber: sql<
+                  string | null
+                >`${housingCompany.apartmentNumber}`.as('apartment_number'),
+                createdAt: sql<number>`${now.getTime()}`.as('created_at'),
+                updatedAt: sql<number>`${now.getTime()}`.as('updated_at'),
+              })
+              .from(user)
+              .where(and(eq(user.id, userId), withinFreeLimit(db, userId))),
+          )
+          .returning({ id: properties.id }),
+        db.insert(propertyAccess).select(
+          db
+            .select({
+              propertyId: properties.id,
+              userId: sql<string>`${userId}`.as('user_id'),
+              role: sql<PropertyRole>`'owner'`.as('role'),
+              createdAt: sql<number>`${now.getTime()}`.as('created_at'),
+              archivedAt: sql<number | null>`NULL`.as('archived_at'),
+              // Adding a flat keeps it active, also with Plus, so it stays
+              // the active flat if Plus ends (design decision 3).
+              keptActiveAt: sql<number>`${now.getTime()}`.as('kept_active_at'),
+            })
+            .from(properties)
+            .where(eq(properties.id, id)),
+        ),
+        db.insert(ownershipPeriods).select(
+          db
+            .select({
+              id: sql<string>`${crypto.randomUUID()}`.as('id'),
+              propertyId: properties.id,
+              userId: sql<string>`${userId}`.as('user_id'),
+              share: sql<number>`10000`.as('share'),
+              validFrom: sql<string>`${ownedSince}`.as('valid_from'),
+              validTo: sql<string | null>`NULL`.as('valid_to'),
+              reason: sql<string | null>`NULL`.as('reason'),
+            })
+            .from(properties)
+            .where(eq(properties.id, id)),
+        ),
       ])
+      if (inserted.length === 0) {
+        throw new FreeFlatLimitError()
+      }
       return { id, ...details }
     },
 
@@ -289,6 +352,16 @@ export function propertyRepository(db: Db) {
       return Object.fromEntries(rows.map((row) => [row.propertyId, row.role]))
     },
 
+    /** Whether the user may add one more flat that counts (openspec: plus). */
+    async withinFreeLimit(userId: string): Promise<boolean> {
+      const row = await db
+        .select({ allowed: sql<number>`${withinFreeLimit(db, userId)}` })
+        .from(user)
+        .where(eq(user.id, userId))
+        .get()
+      return Boolean(row?.allowed)
+    },
+
     /** The flats the user has archived, with when. Unsorted. */
     async listArchivedForUser(userId: string): Promise<UserProperty[]> {
       const rows = await db
@@ -310,26 +383,44 @@ export function propertyRepository(db: Db) {
 
     /**
      * Archives (`at`) or restores (`null`) the flat for the user, on their own
-     * access row. An archived flat keeps its first date. Returns whether it
-     * changed, was already so (`unchanged`), or the user has no access.
+     * access row. An archived flat keeps its first date. Restoring a flat the
+     * user owns needs room under the free tier's limit (openspec: plus), and
+     * keeps it active. Returns whether it changed, was already so
+     * (`unchanged`), was refused at the limit (`free_flat_limit`), or the
+     * user has no access.
      */
     async setArchived(
       userId: string,
       propertyId: string,
       at: Date | null,
-    ): Promise<'changed' | 'unchanged' | 'not_found'> {
+      now: Date = at ?? new Date(),
+    ): Promise<'changed' | 'unchanged' | 'free_flat_limit' | 'not_found'> {
       const own = and(
         eq(propertyAccess.propertyId, propertyId),
         eq(propertyAccess.userId, userId),
       )
+      const restoring = at === null
       const changed = await db
         .update(propertyAccess)
-        .set({ archivedAt: at })
+        .set(
+          restoring
+            ? {
+                archivedAt: null,
+                keptActiveAt: sql`case when ${propertyAccess.role} = 'owner' then ${now.getTime()} else ${propertyAccess.keptActiveAt} end`,
+              }
+            : { archivedAt: at },
+        )
         .where(
           and(
             own,
-            at === null
-              ? isNotNull(propertyAccess.archivedAt)
+            restoring
+              ? and(
+                  isNotNull(propertyAccess.archivedAt),
+                  or(
+                    ne(propertyAccess.role, 'owner'),
+                    withinFreeLimit(db, userId, propertyId),
+                  ),
+                )
               : isNull(propertyAccess.archivedAt),
           ),
         )
@@ -337,9 +428,17 @@ export function propertyRepository(db: Db) {
       if (changed.length > 0) {
         return 'changed'
       }
-      return (await db.$count(propertyAccess, own)) > 0
-        ? 'unchanged'
-        : 'not_found'
+      const row = await db
+        .select({ archivedAt: propertyAccess.archivedAt })
+        .from(propertyAccess)
+        .where(own)
+        .get()
+      if (row === undefined) {
+        return 'not_found'
+      }
+      return restoring && row.archivedAt !== null
+        ? 'free_flat_limit'
+        : 'unchanged'
     },
 
     /**

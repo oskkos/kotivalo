@@ -34,7 +34,7 @@ test.describe('The rent summary on the flats list', () => {
   test("The summary adds up this month's rent of every flat", async ({
     page,
   }) => {
-    const kuusikujaId = await ownerWithFlat(page)
+    const kuusikujaId = await ownerWithFlat(page, { plus: true })
     await addTenant(page, kuusikujaId, { ...aino, ...lastYear })
 
     const koivupolku = {

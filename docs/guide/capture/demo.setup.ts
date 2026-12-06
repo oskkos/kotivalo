@@ -24,6 +24,7 @@ import {
   invite,
   openSharing,
 } from '../../../e2e/support/sharing'
+import { setPlus } from '../../../e2e/support/plus'
 import { signIn, waitForHydration } from '../../../e2e/support/sign-in'
 import { addFee, addTenant, changeRent } from '../../../e2e/support/tenancies'
 import { jpegPhoto, logEntry } from '../../../e2e/support/transactions'
@@ -146,6 +147,10 @@ test('The demo accounts and their data', async ({ page, browser }) => {
   await signIn(page, emails().annika, 'Annika Kotivalo')
   const jussi = await browser.newPage({ locale: 'en-US' })
   await signIn(jussi, emails().jussi, 'Jussi Laine')
+  // Both hold several flats, so both have Plus (the test hook). The Plus chip
+  // shows only to users without Plus, so the shots don't change.
+  await setPlus(page.request, emails().annika)
+  await setPlus(page.request, emails().jussi)
   if ((await card(page, koivukatu.streetAddress).count()) === 0) {
     await fillInDemoData(page, jussi)
     recordFilled(THIS_MONTH)

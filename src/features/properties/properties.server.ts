@@ -11,9 +11,10 @@ import {
   type Property,
   type PropertyDetails,
 } from './property'
-import type {
-  DeletionSummary,
-  PropertyRepository,
+import {
+  FreeFlatLimitError,
+  type DeletionSummary,
+  type PropertyRepository,
 } from './property.repository.server'
 
 export interface PropertyDeps {
@@ -36,7 +37,10 @@ export const PROPERTY_LIMIT = 100
 
 type Result<T> =
   | ({ ok: true } & T)
-  | { ok: false; reason: Extract<AlertReason, `property_${string}`> }
+  | {
+      ok: false
+      reason: Extract<AlertReason, `property_${string}` | 'free_flat_limit'>
+    }
 
 const notFound = { ok: false, reason: 'property_not_found' } as const
 
@@ -106,15 +110,38 @@ export async function createProperty(
     deps.log.warn('property.limit_reached', { limit: PROPERTY_LIMIT })
     return { ok: false, reason: 'property_limit_reached' }
   }
+  if (!(await deps.properties.withinFreeLimit(deps.userId))) {
+    return freeLimitReached(deps)
+  }
   const now = deps.now()
-  const { id } = await deps.properties.create(
-    deps.userId,
-    details,
-    now,
-    ownedSince ?? isoDateInFinland(now),
+  try {
+    const { id } = await deps.properties.create(
+      deps.userId,
+      details,
+      now,
+      ownedSince ?? isoDateInFinland(now),
+    )
+    deps.log.info('property.created', { propertyId: id })
+    return { ok: true, id }
+  } catch (error) {
+    // Another add got in between the check and the insert.
+    if (error instanceof FreeFlatLimitError) {
+      return freeLimitReached(deps)
+    }
+    throw error
+  }
+}
+
+/** The user has no Plus and is at the free tier's flat limit. */
+function freeLimitReached(
+  deps: PropertyDeps,
+  propertyId?: string,
+): { ok: false; reason: 'free_flat_limit' } {
+  deps.log.warn(
+    'property.free_limit_reached',
+    propertyId === undefined ? {} : { propertyId },
   )
-  deps.log.info('property.created', { propertyId: id })
-  return { ok: true, id }
+  return { ok: false, reason: 'free_flat_limit' }
 }
 
 export async function updateProperty(
@@ -149,9 +176,17 @@ export async function restoreProperty(
   deps: PropertyDeps,
   id: string,
 ): Promise<Result<object>> {
-  const result = await deps.properties.setArchived(deps.userId, id, null)
+  const result = await deps.properties.setArchived(
+    deps.userId,
+    id,
+    null,
+    deps.now(),
+  )
   if (result === 'not_found') {
     return notFound
+  }
+  if (result === 'free_flat_limit') {
+    return freeLimitReached(deps, id)
   }
   if (result === 'changed') {
     deps.log.info('property.restored', { propertyId: id })

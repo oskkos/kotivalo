@@ -3,6 +3,7 @@ import { addFlat, flatId, kuusikuja } from './support/flats'
 import { accepted } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { logEntry } from './support/transactions'
+import { setPlus } from './support/plus'
 
 // The browser's language is English, so the app is in English.
 
@@ -89,7 +90,8 @@ test.describe('New entry from the bottom bar', () => {
   })
 
   test('Choosing among owned flats', async ({ page, browser }) => {
-    const { jussi } = await accepted(page, browser)
+    const { jussi, jussiEmail } = await accepted(page, browser)
+    await setPlus(jussi.request, jussiEmail)
     await addFlat(jussi, koivupolku)
     await addFlat(jussi, rantatie)
 
@@ -145,7 +147,9 @@ test.describe('New entry from the bottom bar', () => {
     page.on('pageerror', (error) => {
       errors.push(error.message)
     })
-    await signIn(page, uniqueEmail('nav'), 'Annika')
+    const email = uniqueEmail('nav')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
     await addFlat(page, koivupolku)
     await addFlat(page, rantatie)
     await logEntry(page, await flatId(page, rantatie.streetAddress), {

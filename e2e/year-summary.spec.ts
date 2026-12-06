@@ -24,6 +24,7 @@ import {
   openYearSummary,
   summaryCard,
 } from './support/year-summary'
+import { setPlus } from './support/plus'
 
 // The browser's language is English, so the app is in English.
 
@@ -36,7 +37,9 @@ const rantatie = {
 
 test.describe('The year summary page', () => {
   test('The cards of the flats owned in the year', async ({ page }) => {
-    await signIn(page, uniqueEmail('vuosi'), 'Annika')
+    const email = uniqueEmail('vuosi')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
     await addFlat(page, { ...kuusikuja, ownedSince: '01/01/2024' })
     await addFlat(page, { ...rantatie, ownedSince: '01/01/2024' })
     const id = await flatId(page, kuusikuja.streetAddress)

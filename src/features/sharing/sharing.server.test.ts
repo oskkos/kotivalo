@@ -17,6 +17,7 @@ import {
   capturedEmails,
   createCaptureSender,
 } from '#/server/platform/mailer.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { emailSchema } from '#/features/authentication/schemas'
 import { sharingRepository } from './sharing.repository.server'
@@ -107,6 +108,7 @@ beforeEach(async () => {
   )
   for (const user of Object.values(USERS)) {
     await addTestUser(user.id)
+    await grantPlus(user.id)
     await env.DB.prepare('UPDATE user SET name = ? WHERE id = ?')
       .bind(user.name, user.id)
       .run()

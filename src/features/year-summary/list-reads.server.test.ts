@@ -17,6 +17,7 @@ import {
 } from '#/features/transactions/transaction.repository.server'
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { createDb } from '#/server/platform/db.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 
 const db = createDb(env.DB)
@@ -77,6 +78,8 @@ beforeEach(async () => {
     'user',
   )
   await addTestUser('annika')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   const property = propertyRepository(db)
   flat = (await property.create('annika', details, now, '2025-03-01')).id
   other = (await property.create('annika', details, now, '2024-01-01')).id

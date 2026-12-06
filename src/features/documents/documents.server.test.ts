@@ -12,7 +12,7 @@ import {
   type LogLine,
 } from '#/server/platform/logger.server'
 import { createR2Storage } from '#/server/platform/storage.server'
-import { grantPlus } from '#/test/plus'
+import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { documentResponse } from './document-response.server'
 import {
@@ -145,6 +145,8 @@ beforeEach(async () => {
   await addTestUser('annika')
   await addTestUser('jussi')
   await addTestUser('outsider')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   const create = async (address: string) =>
     (
       await propertyRepository(db).create(
@@ -516,7 +518,14 @@ describe('Deleting a document', () => {
 describe('Storage quota by plan', () => {
   const FREE = 104_857_600
 
+  /** Annika on the free tier, with one flat. */
+  async function onFreeTier() {
+    await exec('DELETE FROM properties WHERE id = ?', other)
+    await removePlus('annika')
+  }
+
   test('Receipts and documents count together', async () => {
+    await onFreeTier()
     await recordReceipts('annika', 1, 60_000_000)
     await recordDocuments('annika', 1, 44_400_000)
     expect(
@@ -556,6 +565,7 @@ describe('Storage quota by plan', () => {
   })
 
   test("Another uploader's files on an uncovered flat don't count", async () => {
+    await onFreeTier()
     await exec(
       "UPDATE property_access SET role = 'owner' WHERE user_id = 'jussi'",
     )
@@ -566,6 +576,7 @@ describe('Storage quota by plan', () => {
   })
 
   test('the write itself refuses a document over the quota', async () => {
+    await onFreeTier()
     await recordDocuments('annika', 1, FREE - 400_000)
     // Both checks before the writes see room for one document of 300 000
     // bytes; only one write fits.
