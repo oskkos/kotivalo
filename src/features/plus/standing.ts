@@ -1,0 +1,89 @@
+// A user's standing for each flat they have access to: may they record on it,
+// and if not, why (openspec: plus, "Flats covered by Plus", "The free tier's
+// flat limit", "Flats over the free tier's limit"). Pure. The same rule is
+// written in SQL in `server/db/plan.ts` for the writes; `standing.cases.ts`
+// holds the one table of cases that both are tested against.
+import type { PropertyRole } from '#/server/db/schema'
+import { FREE_FLAT_LIMIT } from '#/lib/free-tier'
+
+export interface StandingFlat {
+  id: string
+  role: PropertyRole
+  /** Archived by this user. */
+  archived: boolean
+  /** Some user's Plus covers it: a Plus holder owns it. */
+  covered: boolean
+  /** The user's `kept_active_at` is set. */
+  kept: boolean
+}
+
+export type FlatStanding =
+  /** The user has Plus: an owner records. */
+  | 'plus'
+  /** Someone else's Plus covers it, and the user is an owner. */
+  | 'covered'
+  /** Counted, and the user may record on it. */
+  | 'active'
+  /** Counted, and the user may not record on it. */
+  | 'readOnly'
+  /** Archived without Plus, and no Plus covers it. */
+  | 'archivedReadOnly'
+  /** A 0 % share: visibility only, and nothing to record. */
+  | 'member'
+
+export interface PlanStanding {
+  flats: ReadonlyMap<string, FlatStanding>
+  /** Has to pick the active flat before recording on any counted flat. */
+  mustChoose: boolean
+  /** How many flats count toward the limit: owned, not archived, not covered. */
+  counted: number
+  limit: number
+}
+
+/** Whether the user may record on a flat in this standing. */
+export function canRecordIn(standing: FlatStanding): boolean {
+  return standing === 'plus' || standing === 'covered' || standing === 'active'
+}
+
+export function planStanding(input: {
+  hasPlus: boolean
+  flats: readonly StandingFlat[]
+  limit?: number
+}): PlanStanding {
+  const limit = input.limit ?? FREE_FLAT_LIMIT
+  const counted = input.flats.filter(
+    (flat) => flat.role === 'owner' && !flat.archived && !flat.covered,
+  )
+  const keptCount = counted.filter((flat) => flat.kept).length
+  const mustChoose =
+    !input.hasPlus &&
+    counted.length > limit &&
+    (keptCount === 0 || keptCount > limit)
+
+  const flats = new Map<string, FlatStanding>()
+  for (const flat of input.flats) {
+    flats.set(flat.id, standingOf(flat))
+  }
+  return { flats, mustChoose, counted: counted.length, limit }
+
+  function standingOf(flat: StandingFlat): FlatStanding {
+    if (flat.role !== 'owner') {
+      return 'member'
+    }
+    if (input.hasPlus) {
+      return 'plus'
+    }
+    if (flat.covered) {
+      return 'covered'
+    }
+    if (flat.archived) {
+      return 'archivedReadOnly'
+    }
+    if (counted.length <= limit) {
+      return 'active'
+    }
+    return flat.kept && keptCount >= 1 && keptCount <= limit
+      ? 'active'
+      : 'readOnly'
+  }
+}
