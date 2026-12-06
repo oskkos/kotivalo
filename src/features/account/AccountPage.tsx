@@ -32,6 +32,8 @@ interface Props {
   colorScheme: ColorScheme
   /** The bottom navigation bar. */
   bottomNav?: ReactNode
+  /** The Kotivalo Plus card, below the profile. */
+  plusCard?: ReactNode
   onSignOut: () => void
   /** Opens the page that deletes the account. */
   onDeleteAccount: () => void
@@ -362,6 +364,7 @@ export function AccountPage(props: Props) {
             {m.account_change_name()}
           </Button>
         </Stack>
+        {props.plusCard}
         <LanguageChoice
           current={props.locale}
           onChanged={props.onLanguageChanged}

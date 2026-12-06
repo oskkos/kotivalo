@@ -34,6 +34,9 @@ test.describe('The account page', () => {
     await expect(page.getByText('Annika', { exact: true })).toBeVisible()
     await expect(page.getByText(email)).toBeVisible()
     await expect(
+      page.getByRole('region', { name: 'Ilmaisversio' }),
+    ).toBeVisible()
+    await expect(
       page
         .getByRole('group', { name: 'Ulkoasu' })
         .getByRole('button', { name: 'Laitteen mukaan' }),

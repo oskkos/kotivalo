@@ -172,19 +172,19 @@
 
 ## 14. The Kotivalo Plus card on the account page
 
-- [ ] 14.1 `features/plus/PlusCard.tsx`: the plum card after the canvas's `Tili` sketch, with:
+- [x] 14.1 `features/plus/PlusCard.tsx`: the plum card after the canvas's `Tili` sketch, with:
   - _Kotivalo Plus_ or _Ilmaisversio_
   - what the plan includes
   - for the free tier, counted flats against the limit and what Plus would give
   - bytes used of the limit with `formatFileSize`
   It loads from `getPlanStatus` in the account route's loader.
-- [ ] 14.2 Messages in fi, then sv and en with the `translate` skill.
-- [ ] 14.3 Component test for the three states (free, Plus, over the limit).
-- [ ] 14.4 Playwright:
+- [x] 14.2 Messages in fi, then sv and en with the `translate` skill.
+- [x] 14.3 Component test for the three states (free, Plus, over the limit).
+- [x] 14.4 Playwright:
   - `The Kotivalo Plus card on the account page`: the free user's use, Plus, over the limit; storage set up through uploads where small, and the over-limit state through `setPlus`
   - `The account page` / `Opening the account page from the flats list` with the card
   - an axe check
-- [ ] 14.5 Run `pnpm lint`, `pnpm typecheck`, the component test and `pnpm test:e2e e2e/account.spec.ts e2e/plus.spec.ts`.
+- [x] 14.5 Run `pnpm lint`, `pnpm typecheck`, the component test and `pnpm test:e2e e2e/account.spec.ts e2e/plus.spec.ts`.
 
 ## 15. Terms, privacy notice and documentation
 
