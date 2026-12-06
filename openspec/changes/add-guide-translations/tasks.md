@@ -104,7 +104,7 @@
 
 ## 17. Review and archive
 
-- [ ] 17.1 The diff of `docs/guide/src/content/docs/sv/` and `en/` to the `term-critic` agent. Its findings fixed in their own commits.
-- [ ] 17.2 `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:traceability`, `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass. The built site is checked by hand: the language menu moves between the versions of a page, and the screenshots and UI names are in the page's language.
+- [x] 17.1 The diff of `docs/guide/src/content/docs/sv/` and `en/` to the `term-critic` agent. Its findings fixed in their own commits.
+- [x] 17.2 `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:traceability`, `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass. The built site is checked by hand: the language menu moves between the versions of a page, and the screenshots and UI names are in the page's language.
 - [ ] 17.3 The `pr-review` skill on the PR.
 - [ ] 17.4 `openspec archive add-guide-translations` as the PR's last commit. Afterwards, update the user-guide citations to the archived text if `pnpm guide:check` asks.
