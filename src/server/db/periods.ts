@@ -5,7 +5,8 @@
 // amounts, a flat's charges and its financing charge treatment. Ownership
 // periods don't: a period there is a set of rows, one per owner.
 //
-// Each statement carries the caller's owner check and the expected latest
+// Each statement carries the caller's recording check (`mayRecord` in
+// plan.ts: an owner within their plan) and the expected latest
 // start inside it, so a role lost or a period changed between the read and
 // the write applies nothing; the server checks the same rules first to give
 // the reason.

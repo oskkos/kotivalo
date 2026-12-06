@@ -21,7 +21,6 @@ import {
   financingCharges,
   financingTreatments,
   properties,
-  propertyAccess,
   recurringAmountExceptions,
   recurringAmounts,
   type FinancingTreatment,
@@ -37,6 +36,7 @@ import {
   atomically,
   type Db,
 } from '#/server/platform/db.server'
+import { mayRecord } from '#/server/db/plan'
 import { monthOf, type MonthException, type Period } from './periods'
 
 /** One of a flat's financing charges with its periods, oldest first. */
@@ -125,20 +125,12 @@ function exceptionsOf(
 }
 
 export function recurringAmountRepository(db: Db) {
-  /** The actor owns the flat: the check inside each write. */
-  const isOwner = (actorId: string, propertyId: string) =>
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(propertyAccess)
-        .where(
-          and(
-            eq(propertyAccess.propertyId, propertyId),
-            eq(propertyAccess.userId, actorId),
-            eq(propertyAccess.role, 'owner'),
-          ),
-        ),
-    )
+  /**
+   * The actor may record on the flat: an owner within their plan (openspec:
+   * plus). The check inside each write.
+   */
+  const mayRecordOn = (actorId: string, propertyId: unknown) =>
+    mayRecord(db, actorId, propertyId)
 
   /**
    * The financing charge is the flat's, so a new period can't join another
@@ -217,7 +209,7 @@ export function recurringAmountRepository(db: Db) {
         ),
       },
     },
-    owned: isOwner(actorId, propertyId),
+    owned: mayRecordOn(actorId, propertyId),
     // With its only period undone, the amount is no longer set.
     firstRemovable: true,
   })
@@ -238,7 +230,7 @@ export function recurringAmountRepository(db: Db) {
       where: eq(properties.id, propertyId),
       columns: { propertyId: properties.id },
     },
-    owned: isOwner(actorId, propertyId),
+    owned: mayRecordOn(actorId, propertyId),
     firstRemovable: true,
   })
 
@@ -377,7 +369,7 @@ export function recurringAmountRepository(db: Db) {
             and(
               eq(recurringAmountExceptions.propertyId, propertyId),
               eq(recurringAmountExceptions.kind, 'maintenance_charge'),
-              isOwner(undo.actorId, propertyId),
+              mayRecordOn(undo.actorId, propertyId),
               notExists(
                 db
                   .select({ one: sql`1` })
@@ -397,7 +389,7 @@ export function recurringAmountRepository(db: Db) {
           and(
             eq(financingCharges.id, chargeId),
             eq(financingCharges.propertyId, propertyId),
-            isOwner(undo.actorId, propertyId),
+            mayRecordOn(undo.actorId, propertyId),
             notExists(
               db
                 .select({ one: sql`1` })
@@ -443,7 +435,10 @@ export function recurringAmountRepository(db: Db) {
             })
             .from(properties)
             .where(
-              and(eq(properties.id, propertyId), isOwner(actorId, propertyId)),
+              and(
+                eq(properties.id, propertyId),
+                mayRecordOn(actorId, propertyId),
+              ),
             ),
         ),
         ...amount.statements,
@@ -467,7 +462,7 @@ export function recurringAmountRepository(db: Db) {
             and(
               eq(financingCharges.id, chargeId),
               eq(financingCharges.propertyId, propertyId),
-              isOwner(actorId, propertyId),
+              mayRecordOn(actorId, propertyId),
             ),
           )
           .returning({ id: financingCharges.id }),
@@ -487,7 +482,7 @@ export function recurringAmountRepository(db: Db) {
       const first = `${write.month}-01`
       const sequence = exceptionScope(propertyId, write)
       const guard = and(
-        isOwner(actorId, propertyId),
+        mayRecordOn(actorId, propertyId),
         chargeId === undefined ? undefined : chargeOfFlat(chargeId, propertyId),
         exists(
           db
@@ -550,7 +545,7 @@ export function recurringAmountRepository(db: Db) {
             and(
               eq(recurringAmountExceptions.id, remove.id),
               eq(recurringAmountExceptions.propertyId, remove.propertyId),
-              isOwner(remove.actorId, remove.propertyId),
+              mayRecordOn(remove.actorId, remove.propertyId),
             ),
           )
           .returning({ id: recurringAmountExceptions.id }),

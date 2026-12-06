@@ -3,6 +3,13 @@
 // recording write gets a row in `writes`.
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { userRepository } from '#/features/authentication/user.repository.server'
+import { loadExportData } from '#/features/data-export/export.server'
+import { documentResponse } from '#/features/documents/document-response.server'
+import { getTransaction } from '#/features/transactions/transactions.server'
+import { receiptResponse } from '#/features/transactions/receipt-response.server'
+import { updateProperty } from '#/features/properties/properties.server'
+import { loadYearSummary } from '#/features/year-summary/year-summary.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import {
   deleteDepositReturn,
@@ -17,12 +24,39 @@ import {
 } from '#/features/documents/documents.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
+import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
+import {
+  addFinancingCharge,
+  removeChargeException,
+  renameFinancingCharge,
+  setChargeException,
+  setFinancingTreatment,
+  setRecurringAmount,
+  undoFinancingTreatment,
+  undoRecurringAmount,
+} from '#/features/recurring-amounts/recurring-amounts.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import {
   deleteRentPayment,
   recordRentPayment,
 } from '#/features/rent-payments/rent-payments.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
+import {
+  addTenantFee,
+  cancelTenancyEnding,
+  createTenancy,
+  endTenancy,
+  removeTenancy,
+  removeTenancyRentException,
+  setTenancyOccupants,
+  setTenancyRent,
+  setTenancyRentException,
+  setTenantFee,
+  undoTenancyOccupants,
+  undoTenancyRent,
+  undoTenantFee,
+  updateTenancy,
+} from '#/features/tenancies/tenancies.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import {
@@ -31,6 +65,12 @@ import {
   updateTransaction,
   type Upload,
 } from '#/features/transactions/transactions.server'
+import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
+import {
+  addUsageCharge,
+  setUsageCharge,
+  undoUsageCharge,
+} from '#/features/usage-charges/usage-charges.server'
 import { createDb } from '#/server/platform/db.server'
 import {
   createCaptureLogger,
@@ -55,6 +95,12 @@ function deps(userId = 'annika') {
     documents: documentRepository(db),
     payments: rentPaymentRepository(db),
     deposits: depositReturnRepository(db),
+    depositReturns: depositReturnRepository(db),
+    amounts: recurringAmountRepository(db),
+    charges: usageChargeRepository(db),
+    usageCharges: usageChargeRepository(db),
+    users: userRepository(db),
+    collation: 'fi-FI',
     tenancies: tenancyRepository(db),
     properties: propertyRepository(db),
     ownership: ownershipRepository(db),
@@ -132,6 +178,16 @@ async function snapshot() {
   return rows
 }
 
+let tenant = {
+  tenantName: 'Aino Koski',
+  tenantPhone: null as string | null,
+  tenantEmail: null as string | null,
+  contractType: 'open_ended' as const,
+  contractMade: '2025-02-12',
+  termEnd: null as string | null,
+  dueDay: 5,
+  deposit: 178000 as number | null,
+}
 let koivupolku = ''
 let tenancy = ''
 let ended = ''
@@ -169,7 +225,7 @@ beforeEach(async () => {
     ).id
   koivupolku = await add('Koivupolku 7 A 4')
   await add('Kuusikuja 3 B 12')
-  const tenant = {
+  tenant = {
     tenantName: 'Aino Koski',
     tenantPhone: null,
     tenantEmail: null,
@@ -289,6 +345,167 @@ const writes: [string, () => Promise<{ ok: boolean }>][] = [
     'a deleted deposit return',
     () => deleteDepositReturn(deps(), koivupolku, ended),
   ],
+  [
+    'a new tenant',
+    () =>
+      createTenancy(
+        deps(),
+        koivupolku,
+        { ...tenant, validFrom: '2027-06-01' },
+        90000,
+        1,
+      ),
+  ],
+  [
+    "a corrected tenant's details",
+    () =>
+      updateTenancy(deps(), koivupolku, tenancy, {
+        ...tenant,
+        tenantName: 'Aino Virta',
+        validFrom: '2026-01-01',
+      }),
+  ],
+  [
+    'an ending',
+    () =>
+      endTenancy(deps(), koivupolku, tenancy, {
+        noticeGivenBy: 'tenant',
+        noticeDate: '2027-01-10',
+        lastDay: '2027-03-31',
+      }),
+  ],
+  ['a cancelled ending', () => cancelTenancyEnding(deps(), koivupolku, ended)],
+  ['a removed tenancy', () => removeTenancy(deps(), koivupolku, tenancy)],
+  [
+    'a rent change',
+    () =>
+      setTenancyRent(deps(), koivupolku, tenancy, {
+        amount: 92000,
+        from: '2027-02-01',
+      }),
+  ],
+  ['an undone rent', () => undoTenancyRent(deps(), koivupolku, tenancy)],
+  [
+    'a one-off rent',
+    () =>
+      setTenancyRentException(deps(), koivupolku, tenancy, {
+        month: '2027-02',
+        amount: 50000,
+        note: null,
+      }),
+  ],
+  [
+    'a removed one-off rent',
+    () => removeTenancyRentException(deps(), koivupolku, tenancy, 'missing'),
+  ],
+  [
+    'an occupants change',
+    () =>
+      setTenancyOccupants(deps(), koivupolku, tenancy, {
+        persons: 2,
+        from: '2027-02-01',
+      }),
+  ],
+  ['undone occupants', () => undoTenancyOccupants(deps(), koivupolku, tenancy)],
+  [
+    'a tenant fee',
+    () =>
+      addTenantFee(deps(), koivupolku, tenancy, {
+        kind: 'parking',
+        basis: 'fixed',
+        description: null,
+        amount: 2000,
+        from: '2027-02-01',
+      }),
+  ],
+  [
+    "a tenant fee's change",
+    () =>
+      setTenantFee(deps(), koivupolku, tenancy, 'missing', {
+        amount: 2500,
+        from: '2027-03-01',
+      }),
+  ],
+  [
+    'an undone tenant fee',
+    () => undoTenantFee(deps(), koivupolku, tenancy, 'missing'),
+  ],
+  [
+    'a charge change',
+    () =>
+      setRecurringAmount(deps(), koivupolku, {
+        kind: 'maintenance_charge',
+        amount: 20000,
+        from: '2027-02-01',
+      }),
+  ],
+  [
+    'an undone charge',
+    () => undoRecurringAmount(deps(), koivupolku, 'maintenance_charge'),
+  ],
+  [
+    'a financing charge',
+    () =>
+      addFinancingCharge(deps(), koivupolku, {
+        name: 'Julkisivuremontti',
+        amount: 5000,
+        from: '2027-02-01',
+      }),
+  ],
+  [
+    'a renamed financing charge',
+    () =>
+      renameFinancingCharge(deps(), koivupolku, {
+        chargeId: 'missing',
+        name: 'Putkiremontti',
+      }),
+  ],
+  [
+    'a financing charge treatment',
+    () =>
+      setFinancingTreatment(deps(), koivupolku, {
+        treatment: 'income_recognised',
+        from: '2027-01-01',
+      }),
+  ],
+  ['an undone treatment', () => undoFinancingTreatment(deps(), koivupolku)],
+  [
+    'a one-off charge',
+    () =>
+      setChargeException(deps(), koivupolku, {
+        charge: 'maintenance',
+        month: '2027-02',
+        amount: 10000,
+        note: null,
+      }),
+  ],
+  [
+    'a removed one-off charge',
+    () => removeChargeException(deps(), koivupolku, 'missing'),
+  ],
+  [
+    'a usage charge',
+    () =>
+      addUsageCharge(deps(), koivupolku, {
+        kind: 'water',
+        basis: 'per_occupant',
+        description: null,
+        amount: 2000,
+        from: '2027-02-01',
+      }),
+  ],
+  [
+    "a usage charge's change",
+    () =>
+      setUsageCharge(deps(), koivupolku, 'missing', {
+        amount: 2500,
+        from: '2027-03-01',
+      }),
+  ],
+  [
+    'an undone usage charge',
+    () => undoUsageCharge(deps(), koivupolku, 'missing'),
+  ],
 ]
 
 describe('What a read-only flat allows', () => {
@@ -313,5 +530,79 @@ describe('What a read-only flat allows', () => {
     )
     expect(refusalsLogged).toEqual(writes.map(([name]) => [name, true]))
     expect(await snapshot()).toEqual(before)
+  })
+  test("A read-only flat's data stays readable", async () => {
+    const reader = deps()
+    const read = await getTransaction(reader, koivupolku, entry)
+    expect(read.ok).toBe(true)
+    const receiptId = read.ok ? (read.entry.receipt?.id ?? '') : ''
+    expect(
+      (await receiptResponse(reader, receiptId, { download: true })).status,
+    ).toBe(200)
+    expect(
+      (await documentResponse(reader, document, { download: true })).status,
+    ).toBe(200)
+    const summary = await loadYearSummary(reader, 2026)
+    expect(JSON.stringify(summary)).toContain(koivupolku)
+    const exported = await loadExportData(reader)
+    expect(JSON.stringify(exported)).toContain(document)
+  })
+
+  test('Ownership can be changed on a read-only flat', async () => {
+    await addTestUser('jussi')
+    await env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'jussi', 'member', 0)",
+    )
+      .bind(koivupolku)
+      .run()
+
+    expect(
+      await ownershipRepository(db).change({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        currentStart: '2025-03-01',
+        from: '2026-12-01',
+        reason: 'sale',
+        split: [
+          { userId: 'annika', share: 0 },
+          { userId: 'jussi', share: 10000 },
+        ],
+        removeAccess: [],
+      }),
+    ).toBe(true)
+  })
+
+  test("A read-only flat's details can be edited", async () => {
+    expect(
+      await updateProperty(deps(), koivupolku, {
+        streetAddress: 'Koivupolku 7 A 4',
+        postcode: '33100',
+        city: 'Tampere',
+        roomCount: 2,
+        floorArea: 490,
+      }),
+    ).toEqual({ ok: true, id: koivupolku })
+  })
+
+  test('An archived flat is read-only on the free tier', async () => {
+    // One flat left, archived: nothing counts, and nothing covers it.
+    await env.DB.prepare('DELETE FROM properties WHERE id != ?')
+      .bind(koivupolku)
+      .run()
+    await propertyRepository(db).setArchived('annika', koivupolku, now)
+
+    expect(await createTransaction(deps(), koivupolku, repair, null)).toEqual({
+      ok: false,
+      reason: 'flat_read_only',
+    })
+  })
+
+  test('An archived flat stays open with Plus', async () => {
+    await grantPlus('annika')
+    await propertyRepository(db).setArchived('annika', koivupolku, now)
+
+    expect((await createTransaction(deps(), koivupolku, repair, null)).ok).toBe(
+      true,
+    )
   })
 })

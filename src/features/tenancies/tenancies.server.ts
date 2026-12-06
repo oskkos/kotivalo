@@ -3,6 +3,10 @@
 // tenancies). The rules are checked here first for the reason, and each
 // write checks the owner role and the overlap again in its statement. The
 // tenant's details are never logged.
+import {
+  recordingCheck,
+  type RecordingRefusal,
+} from '#/features/plus/recording.server'
 import type {
   DepositReturn,
   DepositReturnRepository,
@@ -70,10 +74,6 @@ const notFound = {
   ok: false,
   reason: 'property_not_found',
 } as const satisfies Failure
-const ownerOnly = {
-  ok: false,
-  reason: 'sharing_owner_only',
-} as const satisfies Failure
 const tenancyNotFound = {
   ok: false,
   reason: 'tenancy_not_found',
@@ -92,23 +92,15 @@ export interface TenancyView {
   tenancies: Tenancy[]
 }
 
-async function roleCheck(
-  deps: TenancyDeps,
-  propertyId: string,
-): Promise<typeof notFound | typeof ownerOnly | undefined> {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
-    return notFound
-  }
-  return role === 'owner' ? undefined : ownerOnly
-}
+/** The user may record on the flat within their plan, or why not. */
+const roleCheck = recordingCheck
 
 /** Why a write that didn't apply was refused: access, or the given reason. */
 async function refusal<R extends Failure<FieldReason | AlertReason>>(
   deps: TenancyDeps,
   propertyId: string,
   otherwise: R,
-): Promise<R | typeof notFound | typeof ownerOnly> {
+): Promise<R | RecordingRefusal> {
   return (await roleCheck(deps, propertyId)) ?? otherwise
 }
 
