@@ -212,8 +212,8 @@
 
 ## 17. Full checks and review
 
-- [ ] 17.1 Run `pnpm check:traceability`. Every scenario of the change has a test.
-- [ ] 17.2 Run the full `pnpm test` and `pnpm test:e2e` once, and fix what fails.
+- [x] 17.1 Run `pnpm check:traceability`. Every scenario of the change has a test.
+- [x] 17.2 Run the full `pnpm test` and `pnpm test:e2e` once, and fix what fails.
 - [ ] 17.3 Run the `pr-review` skill on the PR, and take its questions and spec decisions to the user.
 
 ## 18. Archive

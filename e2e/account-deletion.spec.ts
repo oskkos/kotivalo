@@ -5,6 +5,7 @@ import {
   requestDeletionCode,
 } from './support/account-deletion'
 import { checkAccessibility } from './support/axe'
+import { setPlusOf } from './support/plus'
 import { addFlat, card, kuusikuja } from './support/flats'
 import { coOwned, invite, openSharing, accepted } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
@@ -44,6 +45,8 @@ test.describe("Deleting one's account", () => {
     browser,
   }) => {
     const { jussi } = await coOwned(page, browser)
+    // A second flat of her own: with Plus, past the free version's limit.
+    await setPlusOf(page)
     await addFlat(page, mantytie)
 
     await openDeleteAccount(page)
