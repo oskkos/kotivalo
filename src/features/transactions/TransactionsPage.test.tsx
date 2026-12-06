@@ -73,6 +73,7 @@ const view = (fields: Partial<TransactionsView> = {}): TransactionsView => ({
   entries,
   totals: { income: 4000, expense: 33150 },
   ...fields,
+  canRecord: fields.canRecord ?? (fields.role ?? 'owner') === 'owner',
 })
 
 function setup(value: TransactionsView) {
@@ -136,6 +137,17 @@ describe('The entries page', () => {
       screen.getByText(/Only the owners can add and edit entries/),
     ).toBeVisible()
     expect(screen.queryByRole('link', { name: /New entry/ })).toBeNull()
+  })
+
+  test('an owner of a read-only flat sees the entries but adds nothing', () => {
+    setup(view({ canRecord: false }))
+    expect(screen.getByText('Annual repair')).toBeVisible()
+    expect(screen.queryByRole('link', { name: /New entry/ })).toBeNull()
+    expect(
+      screen.getByText(
+        "The flat is read-only, so you can't add to or change its data.",
+      ),
+    ).toBeVisible()
   })
 
   test('the note links to the charges page', () => {

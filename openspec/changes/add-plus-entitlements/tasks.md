@@ -154,15 +154,15 @@
 
 ## 12. Read-only flats on entries, documents and new entry
 
-- [ ] 12.1 The entries, entry details, documents and document details views return `canRecord`. The pages gate their add, edit and delete actions by it, and show the read-only line in place of the add button.
-- [ ] 12.2 `New entry from the bottom bar`: the flat choice uses `planStanding()` (only `active`, `covered` and `plus` flats the user owns), and shows the read-only explanation when every non-archived owned flat is read-only.
-- [ ] 12.3 Messages in fi, then sv and en.
-- [ ] 12.4 Playwright:
+- [x] 12.1 The entries, entry details, documents and document details views return `canRecord`. The pages gate their add, edit and delete actions by it, and show the read-only line in place of the add button.
+- [x] 12.2 `New entry from the bottom bar`: the flat choice uses `planStanding()` (only `active`, `covered` and `plus` flats the user owns), and shows the read-only explanation when every non-archived owned flat is read-only.
+- [x] 12.3 Messages in fi, then sv and en.
+- [x] 12.4 Playwright:
   - `Read-only and covered flats in the app` / `The entries page of a read-only flat`
   - `The documents page` / `An owner of a read-only flat can't add`
   - `New entry from the bottom bar` / `A read-only flat is not offered` and `Every owned flat is read-only`
   - the changed scenarios of `New entry from the bottom bar` and `Archiving a flat` that now need Plus
-- [ ] 12.5 Run `pnpm lint`, `pnpm typecheck`, the component tests and `pnpm test:e2e` on the entries, documents, new entry and plus specs.
+- [x] 12.5 Run `pnpm lint`, `pnpm typecheck`, the component tests and `pnpm test:e2e` on the entries, documents, new entry and plus specs.
 
 ## 13. Read-only flats on tenancy, rent, charges, usage charges and deposits pages
 

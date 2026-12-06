@@ -143,6 +143,15 @@ function NewTransactionRoute() {
     () => undefined,
   )
   if (owned.length === 0 && !fixed) {
+    if (options.ownsReadOnly) {
+      return (
+        <Explanation
+          noFlats={false}
+          title={m.transactions_read_only_title()}
+          text={m.transactions_read_only_text()}
+        />
+      )
+    }
     if (options.ownsArchived) {
       return (
         <Explanation

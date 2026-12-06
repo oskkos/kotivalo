@@ -65,6 +65,7 @@ function setup(over: Partial<DocumentsView> = {}) {
     property,
     documents,
     ...over,
+    canRecord: over.canRecord ?? (over.role ?? 'owner') === 'owner',
   }
   render(<DocumentsPage view={view} onBack={vi.fn()} />)
   return userEvent.setup()
@@ -116,6 +117,18 @@ describe('The documents page', () => {
     expect(screen.queryByText(/Storage used/)).toBeNull()
     expect(
       screen.getByText('Only owners add and delete documents.'),
+    ).toBeInTheDocument()
+  })
+
+  test("An owner of a read-only flat can't add", () => {
+    setup({ canRecord: false })
+
+    expect(screen.getByText('Tilinpäätös 2025')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Add document/ })).toBeNull()
+    expect(
+      screen.getByText(
+        "The flat is read-only, so you can't add to or change its data.",
+      ),
     ).toBeInTheDocument()
   })
 })

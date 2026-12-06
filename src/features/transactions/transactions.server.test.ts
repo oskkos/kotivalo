@@ -5,6 +5,7 @@ import { propertyRepository } from '#/features/properties/property.repository.se
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import type { FileStorage } from '#/server/files/storage'
 import { usageOf } from '#/server/db/storage-usage'
+import { planRepository } from '#/features/plus/plan.repository.server'
 import { createDb } from '#/server/platform/db.server'
 import {
   createCaptureLogger,
@@ -708,10 +709,63 @@ describe('New entry from the bottom bar', () => {
       ownsArchived: true,
     })
   })
+  test('Every owned flat is read-only', async () => {
+    await grantPlus('annika')
+    await propertyRepository(db).create(
+      'annika',
+      {
+        streetAddress: 'Koivupolku 7 A 4',
+        postcode: '00100',
+        city: 'Helsinki',
+        roomCount: 1,
+        floorArea: 310,
+      },
+      now,
+      '2025-03-01',
+    )
+    await removePlus('annika')
+
+    expect(await getNewTransactionOptions(deps('annika'))).toMatchObject({
+      owned: [],
+      ownsReadOnly: true,
+      ownsArchived: false,
+    })
+    expect(
+      (await getNewTransactionOptions(deps('annika'), flat)).fixed,
+    ).toBeNull()
+  })
+
+  test('A read-only flat is not offered', async () => {
+    await grantPlus('annika')
+    const other = await propertyRepository(db).create(
+      'annika',
+      {
+        streetAddress: 'Koivupolku 7 A 4',
+        postcode: '00100',
+        city: 'Helsinki',
+        roomCount: 1,
+        floorArea: 310,
+      },
+      now,
+      '2025-03-01',
+    )
+    await removePlus('annika')
+    await planRepository(db).chooseActive('annika', flat, now)
+
+    const options = await getNewTransactionOptions(deps('annika'))
+
+    expect(options.owned.map((option) => option.id)).toEqual([flat])
+    expect(options.ownsReadOnly).toBe(false)
+    expect(
+      (await getNewTransactionOptions(deps('annika'), other.id)).fixed,
+    ).toBeNull()
+  })
 })
 
 describe('Archiving a flat', () => {
   test("An archived flat's own new entry form keeps the flat", async () => {
+    // With Plus: on the free tier an archived flat is read-only.
+    await grantPlus('annika')
     await propertyRepository(db).setArchived('annika', flat, new Date())
 
     const options = await getNewTransactionOptions(deps('annika'), flat)

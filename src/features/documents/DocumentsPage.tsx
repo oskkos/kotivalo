@@ -118,6 +118,8 @@ export function DocumentRowItem(props: {
 export function DocumentsPage(props: Props) {
   const { view } = props
   const isOwner = view.role === 'owner'
+  // An owner of a read-only flat sees the data but adds nothing (plus).
+  const canRecord = isOwner && view.canRecord
   const [filter, setFilter] = useState<DocumentKind>()
   const groups = groupByKind(view.documents)
   const shown = filter
@@ -238,8 +240,13 @@ export function DocumentsPage(props: Props) {
             {m.documents_member_note()}
           </Typography>
         )}
+        {isOwner && !canRecord ? (
+          <Typography variant="body2" color="text.secondary">
+            {m.plus_page_read_only()}
+          </Typography>
+        ) : null}
       </Stack>
-      {isOwner ? (
+      {canRecord ? (
         <Box
           component="footer"
           sx={{

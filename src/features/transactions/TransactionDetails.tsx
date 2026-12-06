@@ -27,6 +27,8 @@ interface Props {
   entry: Entry
   property: Property
   role: PropertyRole
+  /** The user may edit and delete it: an owner within their plan. */
+  canRecord: boolean
   /** Whether the signed-in user logged it, shown as "You". */
   loggedByYou: boolean
   onBack: () => void
@@ -321,7 +323,7 @@ export function TransactionDetails(props: Props) {
               {m.transactions_download()}
             </Button>
           ) : null}
-          {props.role === 'owner' ? props.editAction : null}
+          {props.canRecord ? props.editAction : null}
         </Box>
       </Stack>
       {receipt && !isPdf ? (

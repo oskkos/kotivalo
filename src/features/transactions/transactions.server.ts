@@ -171,6 +171,8 @@ function deleteFiles(
 
 export interface TransactionsView {
   role: PropertyRole
+  /** The user may add, edit and delete entries (openspec: plus). */
+  canRecord: boolean
   property: Property
   year: number
   /** The current year, the year shown and the years with entries, newest first. */
@@ -197,13 +199,14 @@ export async function getTransactions(
   propertyId: string,
   requestedYear: number | undefined,
 ): Promise<({ ok: true } & TransactionsView) | typeof notFound> {
-  const [role, property] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
   ])
-  if (!role || !property) {
+  if (!access || !property) {
     return notFound
   }
+  const { role, canRecord } = access
   const currentYear = Number(isoDateInFinland(deps.now()).slice(0, 4))
   const year = requestedYear ?? currentYear
   const [entries, withEntries] = await Promise.all([
@@ -217,6 +220,7 @@ export async function getTransactions(
   return {
     ok: true,
     role,
+    canRecord,
     property,
     year,
     years,
@@ -258,6 +262,8 @@ export async function getTransaction(
   | {
       ok: true
       role: PropertyRole
+      /** The user may edit and delete the entry (openspec: plus). */
+      canRecord: boolean
       property: Property
       entry: TransactionDetails
       /** Whether the signed-in user logged it ("You"). */
@@ -268,12 +274,12 @@ export async function getTransaction(
   | typeof notFound
   | typeof entryNotFound
 > {
-  const [role, property, entry] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property, entry] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
     deps.transactions.get(transactionId),
   ])
-  if (!role || !property) {
+  if (!access || !property) {
     return notFound
   }
   if (entry?.propertyId !== propertyId) {
@@ -281,7 +287,8 @@ export async function getTransaction(
   }
   return {
     ok: true,
-    role,
+    role: access.role,
+    canRecord: access.canRecord,
     property,
     entry,
     loggedByYou: entry.createdBy.id === deps.userId,
@@ -306,24 +313,35 @@ export async function getNewTransactionOptions(
   hasFlats: boolean
   /** Whether the user owns a flat they have archived. */
   ownsArchived: boolean
+  /**
+   * The user owns flats they haven't archived, and every one is read-only
+   * for them (openspec: plus).
+   */
+  ownsReadOnly: boolean
   today: IsoDate
 }> {
   const [flats, fixed] = await Promise.all([
     deps.properties.listForUser(deps.userId),
     propertyId === undefined ? null : ownedFlat(deps, propertyId),
   ])
-  const roles = await Promise.all(
-    flats.map((flat) => deps.sharing.roleOf(deps.userId, flat.id)),
+  const access = await Promise.all(
+    flats.map((flat) => deps.sharing.recordingAccess(deps.userId, flat.id)),
   )
-  const owned = flats.filter((_, i) => roles[i] === 'owner')
+  const ownsAny = access.some((a) => a?.role === 'owner')
+  // Only the flats the user can record on: a read-only flat is not offered.
+  const owned = flats.filter((_, i) => access[i]?.canRecord === true)
   return {
     ok: true,
     owned,
     fixed,
     hasFlats: flats.length > 0,
+    ownsReadOnly: ownsAny && owned.length === 0 && fixed === null,
     // Asked only when there is nothing to offer: it explains why.
     ownsArchived:
-      owned.length === 0 && fixed === null && (await ownsArchivedFlat(deps)),
+      !ownsAny &&
+      owned.length === 0 &&
+      fixed === null &&
+      (await ownsArchivedFlat(deps)),
     today: isoDateInFinland(deps.now()),
   }
 }
@@ -336,16 +354,19 @@ async function ownsArchivedFlat(deps: TransactionDeps): Promise<boolean> {
   return roles.includes('owner')
 }
 
-/** The flat, archived or not, if the user owns it; else null. */
+/**
+ * The flat, archived or not, if the user owns it and can record on it; else
+ * null.
+ */
 async function ownedFlat(
   deps: TransactionDeps,
   propertyId: string,
 ): Promise<Property | null> {
-  const [role, found] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, found] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
   ])
-  return role === 'owner' && found ? found : null
+  return access?.canRecord && found ? found : null
 }
 
 export async function createTransaction(

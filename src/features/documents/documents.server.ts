@@ -137,6 +137,8 @@ async function storeFile(
 
 export interface DocumentsView {
   role: PropertyRole
+  /** The user may add documents (openspec: plus). */
+  canRecord: boolean
   property: Property
   /** Newest first. */
   documents: DocumentRow[]
@@ -146,15 +148,15 @@ export async function getDocuments(
   deps: DocumentDeps,
   propertyId: string,
 ): Promise<({ ok: true } & DocumentsView) | typeof notFound> {
-  const [role, property] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
   ])
-  if (!role || !property) {
+  if (!access || !property) {
     return notFound
   }
   const documents = await deps.documents.listForProperty(propertyId)
-  return { ok: true, role, property, documents }
+  return { ok: true, ...access, property, documents }
 }
 
 /** A tenancy a lease can name. */
@@ -216,6 +218,8 @@ export async function getNewDocument(
 
 export interface DocumentView {
   role: PropertyRole
+  /** The user may edit and delete the document (openspec: plus). */
+  canRecord: boolean
   property: Property
   document: DocumentDetails
   /** Whether the signed-in user added it. */
@@ -232,23 +236,24 @@ export async function getDocument(
 ): Promise<
   ({ ok: true } & DocumentView) | typeof notFound | typeof documentNotFound
 > {
-  const [role, property, document] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property, document] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
     deps.documents.findDetails(documentId),
   ])
-  if (!role || !property) {
+  if (!access || !property) {
     return notFound
   }
   if (document?.propertyId !== propertyId) {
     return documentNotFound
   }
   const today = isoDateInFinland(deps.now())
-  const tenancies =
-    role === 'owner' ? await tenancyChoices(deps, propertyId, today) : []
+  const tenancies = access.canRecord
+    ? await tenancyChoices(deps, propertyId, today)
+    : []
   return {
     ok: true,
-    role,
+    ...access,
     property,
     document,
     addedByYou: document.uploadedBy.id === deps.userId,
