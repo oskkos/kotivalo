@@ -58,17 +58,17 @@
 
 ## 5. Storage quota by plan
 
-- [ ] 5.1 `server/files/quota.ts`: `FREE_STORAGE_BYTES` (100 MiB) and `PLUS_STORAGE_BYTES` (5 GiB). Remove `STORAGE_QUOTA` and the file count.
-- [ ] 5.2 `src/server/db/storage-usage.ts`, rewritten per design.md decision 6:
+- [x] 5.1 `server/files/quota.ts`: `FREE_STORAGE_BYTES` (100 MiB) and `PLUS_STORAGE_BYTES` (5 GiB). Remove `STORAGE_QUOTA` and the file count.
+- [x] 5.2 `src/server/db/storage-usage.ts`, rewritten per design.md decision 6:
   - `usageOf(db, userId)`: covered flats' files for a Plus holder, plus the user's own uploads on uncovered flats, each file once
   - `fitsStorageQuota(db, uploaderId, propertyId, size, replacing?)`: the in-write condition against each quota the file counts toward
   - `quotaAllows(...)`: the same as a read, for the pre-check
-- [ ] 5.3 `transactions.server.ts`, `transaction.repository.server.ts`, `documents.server.ts`, `document.repository.server.ts`: pass `propertyId`, use `quotaAllows` instead of `fitsQuota`, and drop `usage` from the documents view.
-- [ ] 5.4 `DocumentsPage.tsx`: remove the storage use line and `documents_usage` from the three message files. Update the component test.
-- [ ] 5.5 `src/lib/format.ts`: `formatFileSize` shows gigabytes from 1 GiB. Vitest for `5 Gt`, `5 GB` and `1 Gt`.
-- [ ] 5.6 `reason_storage_quota_full` without the numbers, in fi, sv and en (with the `translate` skill).
-- [ ] 5.7 Workers tests `Storage quota by plan` with every scenario of the spec, replacing the tests of `Storage quota for receipts` and `Storage quota for documents`. The component test of the message moves with them.
-- [ ] 5.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the changed files, `pnpm test:e2e e2e/documents.spec.ts`, and `pnpm check:traceability`.
+- [x] 5.3 `transactions.server.ts`, `transaction.repository.server.ts`, `documents.server.ts`, `document.repository.server.ts`: pass `propertyId`, use `quotaAllows` instead of `fitsQuota`, and drop `usage` from the documents view.
+- [x] 5.4 `DocumentsPage.tsx`: remove the storage use line and `documents_usage` from the three message files. Update the component test.
+- [x] 5.5 `src/lib/format.ts`: `formatFileSize` shows gigabytes from 1 GiB. Vitest for `5 Gt`, `5 GB` and `1 Gt`.
+- [x] 5.6 `reason_storage_quota_full` without the numbers, in fi, sv and en (with the `translate` skill).
+- [x] 5.7 Workers tests `Storage quota by plan` with every scenario of the spec, replacing the tests of `Storage quota for receipts` and `Storage quota for documents`. The component test of the message moves with them.
+- [x] 5.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the changed files, `pnpm test:e2e e2e/documents.spec.ts`, and `pnpm check:traceability`.
 
 ## 6. The free tier's flat limit on the server
 

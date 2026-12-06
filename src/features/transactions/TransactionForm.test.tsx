@@ -143,7 +143,7 @@ describe('entry form', () => {
   })
 })
 
-describe('Storage quota for receipts', () => {
+describe('Storage quota by plan', () => {
   test('the quota alert shows and the receipt can be removed', async () => {
     createTransaction.mockResolvedValue({
       ok: false,

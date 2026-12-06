@@ -249,14 +249,24 @@ export function formatDayMonth(iso: string, locale: Locale = getLocale()) {
   }).format(new Date(Date.UTC(year, month - 1, day)))
 }
 
-/** A file size: "412 kt" under a megabyte, "2,3 Mt" above, in Finnish. */
+/**
+ * A file size: "412 kt" under a megabyte, "2,3 Mt" above, "5 Gt" from a
+ * gigabyte (1024 MB), in Finnish.
+ */
 export function formatFileSize(bytes: number, locale: Locale = getLocale()) {
-  const megabytes = bytes >= 1024 * 1024
+  const unit =
+    bytes >= 1024 ** 3
+      ? { name: 'gigabyte', size: 1024 ** 3 }
+      : bytes >= 1024 ** 2
+        ? { name: 'megabyte', size: 1024 ** 2 }
+        : { name: 'kilobyte', size: 1024 }
   return new Intl.NumberFormat(NUMBER_LOCALES[locale], {
     style: 'unit',
-    unit: megabytes ? 'megabyte' : 'kilobyte',
-    maximumFractionDigits: megabytes ? 1 : 0,
-  }).format(megabytes ? bytes / (1024 * 1024) : Math.max(1, bytes / 1024))
+    unit: unit.name,
+    maximumFractionDigits: unit.name === 'kilobyte' ? 0 : 1,
+  }).format(
+    unit.name === 'kilobyte' ? Math.max(1, bytes / 1024) : bytes / unit.size,
+  )
 }
 
 /** Cents as an amount to edit in a field, without grouping: "1234,50". */

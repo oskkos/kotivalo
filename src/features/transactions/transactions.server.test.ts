@@ -4,12 +4,14 @@ import { ownershipRepository } from '#/features/ownership/ownership.repository.s
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import type { FileStorage } from '#/server/files/storage'
+import { usageOf } from '#/server/db/storage-usage'
 import { createDb } from '#/server/platform/db.server'
 import {
   createCaptureLogger,
   type LogLine,
 } from '#/server/platform/logger.server'
 import { createR2Storage } from '#/server/platform/storage.server'
+import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   transactionRepository,
@@ -100,6 +102,8 @@ async function details(id: string, userId = 'annika') {
 beforeEach(async () => {
   captured = []
   await emptyTables(
+    'plus_subscriptions',
+    'property_documents',
     'receipts',
     'transactions',
     'recurring_amounts',
@@ -266,19 +270,28 @@ describe('Attaching a receipt', () => {
   })
 })
 
-describe('Storage quota for receipts', () => {
-  const recordUploads = async (userId: string, files: number, size: number) => {
-    const id = await created(userId, null)
-    // One entry has one receipt, so the rows go straight in, in one
-    // statement each: only the recorded sizes count, not the files.
-    const numbers = `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${String(files)})`
+describe('Storage quota by plan', () => {
+  const FREE = 104_857_600
+  const numbers = (files: number) =>
+    `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${String(files)})`
+
+  /**
+   * Receipt rows straight in, each with an entry of its own on the flat: only
+   * the recorded sizes count, not the files.
+   */
+  const recordUploads = async (
+    userId: string,
+    files: number,
+    size: number,
+    propertyId = flat,
+  ) => {
     await env.DB.prepare(
-      `${numbers} INSERT INTO transactions (id, property_id, type, category, amount, date, created_by, created_at, updated_at) SELECT ? || '-' || i, property_id, type, category, amount, date, created_by, created_at, updated_at FROM transactions, n WHERE id = ?`,
+      `${numbers(files)} INSERT INTO transactions (id, property_id, type, category, amount, date, created_by, created_at, updated_at) SELECT ? || '-' || i, ?, 'expense', 'annual_repair', 100, '2026-11-12', ?, 0, 0 FROM n`,
     )
-      .bind(userId, id)
+      .bind(userId, propertyId, userId)
       .run()
     await env.DB.prepare(
-      `${numbers} INSERT INTO receipts (id, transaction_id, key, content_type, size, filename, uploaded_by, created_at) SELECT ? || '-r' || i, ? || '-' || i, 'receipts/' || ? || i, 'image/jpeg', ?, 'k.jpg', ?, 0 FROM n`,
+      `${numbers(files)} INSERT INTO receipts (id, transaction_id, key, content_type, size, filename, uploaded_by, created_at) SELECT ? || '-r' || i, ? || '-' || i, 'receipts/' || ? || i, 'image/jpeg', ?, 'k.jpg', ?, 0 FROM n`,
     )
       .bind(userId, userId, userId, size, userId)
       .run()
@@ -290,28 +303,102 @@ describe('Storage quota for receipts', () => {
     files: number,
     size: number,
   ) => {
-    const numbers = `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${String(files)})`
     await env.DB.prepare(
-      `${numbers} INSERT INTO property_documents (id, property_id, kind, name, date, key, content_type, size, filename, uploaded_by, created_at, updated_at) SELECT ? || '-d' || i, ?, 'other', 'Dokumentti', '2026-11-21', 'attachments/' || ? || i, 'application/pdf', ?, 'd.pdf', ?, 0, 0 FROM n`,
+      `${numbers(files)} INSERT INTO property_documents (id, property_id, kind, name, date, key, content_type, size, filename, uploaded_by, created_at, updated_at) SELECT ? || '-d' || i, ?, 'other', 'Dokumentti', '2026-11-21', 'attachments/' || ? || i, 'application/pdf', ?, 'd.pdf', ?, 0, 0 FROM n`,
     )
       .bind(userId, flat, userId, size, userId)
       .run()
   }
 
-  test('A receipt over the file count is refused', async () => {
-    await recordUploads('annika', 1000, 1)
+  /** A flat of the user's own, apart from the shared one. */
+  const ownFlat = async (userId: string) =>
+    (
+      await propertyRepository(db).create(
+        userId,
+        {
+          streetAddress: 'Rantatie 12 C 30',
+          postcode: '33100',
+          city: 'Tampere',
+          roomCount: 1,
+          floorArea: 300,
+        },
+        now,
+        '2025-03-01',
+      )
+    ).id
+
+  const entryCount = async () =>
+    (
+      await env.DB.prepare('SELECT COUNT(*) AS n FROM transactions').first<{
+        n: number
+      }>()
+    )?.n
+
+  test('A receipt over the free quota is refused', async () => {
+    await recordUploads('annika', 1, 104_400_000)
+    const before = await entryCount()
+
     expect(
-      await createTransaction(deps('annika'), flat, repair, jpeg()),
+      await createTransaction(deps('annika'), flat, repair, jpeg(500_000)),
     ).toEqual({ ok: false, reason: 'storage_quota_full' })
+
     expect(await fileKeys()).toEqual([])
+    expect(await entryCount()).toBe(before)
     expect(events()).toContain('transaction.quota_exceeded')
   })
 
-  test('Documents count towards the receipt quota', async () => {
-    await recordUploads('annika', 400, 1)
-    await recordDocuments('annika', 600, 1)
+  test('Plus holds 5 GB', async () => {
+    await grantPlus('annika')
+    await recordUploads('annika', 1, 1_000_000_000)
+
     expect(
-      await createTransaction(deps('annika'), flat, repair, jpeg()),
+      (await createTransaction(deps('annika'), flat, repair, jpeg(500_000))).ok,
+    ).toBe(true)
+  })
+
+  test('The number of files has no limit', async () => {
+    await recordUploads('annika', 1500, 10_000)
+
+    expect(
+      (await createTransaction(deps('annika'), flat, repair, jpeg(10_000))).ok,
+    ).toBe(true)
+  })
+
+  test('A file on a covered flat counts toward the Plus holder', async () => {
+    await grantPlus('annika')
+    const rantatie = await ownFlat('jussi')
+    await recordUploads('jussi', 1, 104_400_000, rantatie)
+
+    const result = await createTransaction(
+      deps('jussi'),
+      flat,
+      repair,
+      jpeg(2_000_000),
+    )
+
+    expect(result.ok).toBe(true)
+    expect(await usageOf(db, 'annika')).toBe(2_000_000)
+    expect(await usageOf(db, 'jussi')).toBe(104_400_000)
+  })
+
+  test('Files over the quota after Plus ends are kept', async () => {
+    await grantPlus('annika')
+    await recordUploads('annika', 1, 300_000_000)
+    await removePlus('annika')
+
+    expect(
+      await createTransaction(deps('annika'), flat, repair, jpeg(500_000)),
+    ).toEqual({ ok: false, reason: 'storage_quota_full' })
+    expect(await usageOf(db, 'annika')).toBe(300_000_000)
+    expect(await entryCount()).toBe(1)
+  })
+
+  test('Documents count towards the receipt quota', async () => {
+    await recordUploads('annika', 1, 60_000_000)
+    await recordDocuments('annika', 1, 44_400_000)
+
+    expect(
+      await createTransaction(deps('annika'), flat, repair, jpeg(500_000)),
     ).toEqual({ ok: false, reason: 'storage_quota_full' })
     expect(await fileKeys()).toEqual([])
   })
@@ -320,40 +407,32 @@ describe('Storage quota for receipts', () => {
     await recordUploads('annika', 2, 100)
     await recordDocuments('annika', 3, 10)
     await recordDocuments('jussi', 5, 1000)
-    const repository = transactionRepository(db)
-    expect(await repository.storageUsage('annika')).toEqual({
-      bytes: 230,
-      files: 5,
-    })
-    expect(await repository.storageUsage('jussi')).toEqual({
-      bytes: 5000,
-      files: 5,
-    })
+
+    expect(await usageOf(db, 'annika')).toBe(230)
+    expect(await usageOf(db, 'jussi')).toBe(5000)
   })
 
   test('a replaced receipt is left out of the usage', async () => {
     await recordUploads('annika', 2, 100)
     await recordDocuments('annika', 1, 10)
     const entry = await created()
-    expect(await transactionRepository(db).storageUsage('annika')).toEqual({
-      bytes: 1210,
-      files: 4,
-    })
-    expect(
-      await transactionRepository(db).storageUsage('annika', entry),
-    ).toEqual({ bytes: 210, files: 3 })
+
+    expect(await usageOf(db, 'annika')).toBe(1210)
+    expect(await usageOf(db, 'annika', entry)).toBe(210)
   })
 
-  test('A receipt over the size is refused', async () => {
-    await recordUploads('annika', 1, 524_000_000)
+  test("Another uploader's files on an uncovered flat don't count", async () => {
+    await recordUploads('jussi', 1, 104_400_000)
+
     expect(
-      await createTransaction(deps('annika'), flat, repair, jpeg(500_000)),
-    ).toEqual({ ok: false, reason: 'storage_quota_full' })
+      (await createTransaction(deps('annika'), flat, repair, jpeg(500_000))).ok,
+    ).toBe(true)
   })
 
   test('the write itself refuses a receipt over the quota', async () => {
-    await recordUploads('annika', 999, 1)
-    // Both checks before the writes see 999 files; only one write fits.
+    await recordUploads('annika', 1, FREE - 1500)
+    // Both checks before the writes see room for one receipt of 1,000
+    // bytes; only one write fits.
     const results = await Promise.all([
       createTransaction(deps('annika'), flat, repair, jpeg()),
       createTransaction(deps('annika'), flat, repair, jpeg()),
@@ -365,7 +444,7 @@ describe('Storage quota for receipts', () => {
 
   test('a replacement over the quota changes nothing', async () => {
     const id = await created()
-    await recordUploads('annika', 1, 524_287_000)
+    await recordUploads('annika', 1, FREE - 1000)
     expect(
       await updateTransaction(deps('annika'), flat, id, repair, {
         action: 'replace',
@@ -376,17 +455,17 @@ describe('Storage quota for receipts', () => {
     expect(await fileKeys()).toHaveLength(1)
   })
 
-  test('a replacement at the file count is allowed', async () => {
+  test('a replacement that fits without the old receipt is allowed', async () => {
     const id = await created()
-    // With the entry's own receipt, the user has the full 1000 files.
-    await recordUploads('annika', 999, 1)
+    // With the entry's own receipt, the user is at the quota.
+    await recordUploads('annika', 1, FREE - 1000)
     expect(
       await updateTransaction(deps('annika'), flat, id, repair, {
         action: 'replace',
-        upload: jpeg(2000),
+        upload: jpeg(1000),
       }),
     ).toEqual({ ok: true })
-    expect((await details(id)).receipt?.size).toBe(2000)
+    expect((await details(id)).receipt?.size).toBe(1000)
   })
 
   test("Another owner's files don't count", async () => {

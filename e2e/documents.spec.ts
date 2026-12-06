@@ -236,14 +236,6 @@ test.describe('The documents page', () => {
     await expect(page.getByRole('link', { name: 'Add document' })).toBeVisible()
   })
 
-  test('An owner sees their storage use', async ({ page }) => {
-    const flat = await ownerWithFlat(page)
-    await addDocument(page, flat, statement)
-    await openDocuments(page, flat)
-
-    await expect(page.getByText(/Storage used .* of 500 MB/)).toBeVisible()
-  })
-
   test("A member sees the documents but can't add", async ({
     page,
     browser,
@@ -256,7 +248,6 @@ test.describe('The documents page', () => {
     await expect(jussi.getByRole('link', { name: 'Add document' })).toHaveCount(
       0,
     )
-    await expect(jussi.getByText(/Storage used/)).toHaveCount(0)
     await expect(
       jussi.getByText('Only owners add and delete documents.'),
     ).toBeVisible()

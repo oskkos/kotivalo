@@ -26,7 +26,7 @@ import {
   type TransactionCategory,
   type TransactionType,
 } from '#/server/db/schema'
-import { fitsStorageQuota, storageUsage } from '#/server/db/storage-usage'
+import { fitsStorageQuota, quotaAllows } from '#/server/db/storage-usage'
 import { personName } from '#/server/db/person-name'
 import { atomically, type Db } from '#/server/platform/db.server'
 
@@ -137,7 +137,13 @@ export function transactionRepository(db: Db) {
         .where(
           and(
             ownedEntry(actorId, propertyId, transactionId),
-            fitsStorageQuota(db, actorId, receipt.size, transactionId),
+            fitsStorageQuota(
+              db,
+              actorId,
+              propertyId,
+              receipt.size,
+              transactionId,
+            ),
           ),
         ),
     )
@@ -385,7 +391,7 @@ export function transactionRepository(db: Db) {
                 eq(properties.id, propertyId),
                 isOwner(actorId, propertyId),
                 receipt
-                  ? fitsStorageQuota(db, actorId, receipt.size)
+                  ? fitsStorageQuota(db, actorId, propertyId, receipt.size)
                   : undefined,
               ),
             ),
@@ -419,7 +425,13 @@ export function transactionRepository(db: Db) {
       // A replacement must fit the quota, or nothing changes.
       const fits =
         change.kind === 'replace'
-          ? fitsStorageQuota(db, actorId, change.receipt.size, transactionId)
+          ? fitsStorageQuota(
+              db,
+              actorId,
+              propertyId,
+              change.receipt.size,
+              transactionId,
+            )
           : undefined
       const update = db
         .update(transactions)
@@ -528,11 +540,16 @@ export function transactionRepository(db: Db) {
     },
 
     /**
-     * The bytes and number of files the user has uploaded, receipts and
-     * documents, not counting the receipt of `replacing`.
+     * Whether a file of `size` bytes fits the quotas it would count toward
+     * ("Storage quota by plan"), not counting the receipt of `replacing`.
      */
-    storageUsage(userId: string, replacing?: string) {
-      return storageUsage(db, userId, replacing)
+    quotaAllows(
+      userId: string,
+      propertyId: string,
+      size: number,
+      replacing?: string,
+    ) {
+      return quotaAllows(db, userId, propertyId, size, replacing)
     },
   }
 }

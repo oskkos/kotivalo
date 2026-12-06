@@ -13,7 +13,6 @@ import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { PropertyRole } from '#/server/db/schema'
 import { deleteStoredFiles } from '#/server/files/delete'
-import { fitsQuota, type StorageUsage } from '#/server/files/quota'
 import { uploadFilename, withStoredFile } from '#/server/files/stored'
 import { newFileKey, type FileStorage } from '#/server/files/storage'
 import { checkUpload, UploadError } from '#/server/files/upload'
@@ -122,8 +121,9 @@ async function storeFile(
     }
   }
   // A first check, so a full quota stores no file; the write checks again.
-  const usage = await deps.documents.storageUsage(deps.userId)
-  if (!fitsQuota(usage, checked.size)) {
+  if (
+    !(await deps.documents.quotaAllows(deps.userId, propertyId, checked.size))
+  ) {
     return quotaFull(deps, propertyId)
   }
   const key = newFileKey('attachments')
@@ -148,8 +148,6 @@ export interface DocumentsView {
   property: Property
   /** Newest first. */
   documents: DocumentRow[]
-  /** Owners only: what their uploads take of the quota. */
-  usage: StorageUsage | null
 }
 
 export async function getDocuments(
@@ -163,11 +161,8 @@ export async function getDocuments(
   if (!role || !property) {
     return notFound
   }
-  const [documents, usage] = await Promise.all([
-    deps.documents.listForProperty(propertyId),
-    role === 'owner' ? deps.documents.storageUsage(deps.userId) : null,
-  ])
-  return { ok: true, role, property, documents, usage }
+  const documents = await deps.documents.listForProperty(propertyId)
+  return { ok: true, role, property, documents }
 }
 
 /** A tenancy a lease can name. */

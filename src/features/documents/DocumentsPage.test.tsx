@@ -64,7 +64,6 @@ function setup(over: Partial<DocumentsView> = {}) {
     role: 'owner',
     property,
     documents,
-    usage: { bytes: 42 * 1024 * 1024, files: 3 },
     ...over,
   }
   render(<DocumentsPage view={view} onBack={vi.fn()} />)
@@ -110,13 +109,8 @@ describe('The documents page', () => {
     expect(screen.queryByRole('group', { name: 'Show by kind' })).toBeNull()
   })
 
-  test('An owner sees their storage use', () => {
-    setup()
-    expect(screen.getByText('Storage used 42 MB of 500 MB')).toBeInTheDocument()
-  })
-
   test('A member sees the documents but can’t add', () => {
-    setup({ role: 'member', usage: null })
+    setup({ role: 'member' })
     expect(screen.getByText('Tilinpäätös 2025')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Add document/ })).toBeNull()
     expect(screen.queryByText(/Storage used/)).toBeNull()

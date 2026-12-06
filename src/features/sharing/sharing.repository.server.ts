@@ -280,6 +280,7 @@ export function sharingRepository(db: Db) {
                 role: sql<PropertyRole>`'member'`.as('role'),
                 createdAt: sql<Date>`${now.getTime()}`.as('created_at'),
                 archivedAt: sql<Date | null>`NULL`.as('archived_at'),
+                keptActiveAt: sql<Date | null>`NULL`.as('kept_active_at'),
               })
               .from(propertyInvitations)
               .where(acceptable(invitationId, email, now)),
