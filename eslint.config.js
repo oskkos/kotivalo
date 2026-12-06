@@ -14,7 +14,7 @@ import eslintJsonc from 'eslint-plugin-jsonc'
 import { layersRule } from './scripts/eslint/layers.ts'
 
 // Brand name and other strings that are never translated.
-const UNTRANSLATED = ['kotivalo', 'Kotivalo', '€']
+const UNTRANSLATED = ['kotivalo', 'Kotivalo', 'Kotivalo Plus', '€']
 const untranslatedRe = `/^\\s*(${UNTRANSLATED.join('|')})?\\s*$/`
 
 // "No hard-coded text" (CLAUDE.md, i18n): all UI copy comes from Paraglide
