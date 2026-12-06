@@ -49,12 +49,12 @@
 
 ## 4. Granting Plus by hand and in tests
 
-- [ ] 4.1 `platform/test-inbox.server.ts`: `testPlusResponse(request)` for `POST /api/test/plus` with `{ email, plus }`. It grants or removes the row, and answers 404 unless `EMAIL_TRANSPORT` is `capture`. Route file `src/routes/api/test/plus.ts`, like `terms-version.ts`.
-- [ ] 4.2 Workers tests: it grants and removes Plus while capturing, and answers 404 with the `resend` transport.
-- [ ] 4.3 `e2e/support/plus.ts`: `setPlus(request, email, plus = true)`.
-- [ ] 4.4 README: the section "Granting Plus by hand", with the `wrangler d1 execute kotivalo --env production --remote --command …` statements that grant Plus by email address and remove it.
-- [ ] 4.5 CLAUDE.md: the test hook, and `plus.ts` among the e2e helpers.
-- [ ] 4.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the test inbox tests.
+- [x] 4.1 `platform/test-inbox.server.ts`: `testPlusResponse(request)` for `POST /api/test/plus?email=…&plus=true|false`. It grants or removes the row, and answers 404 unless `EMAIL_TRANSPORT` is `capture`. Route file `src/routes/api/test/plus.ts`, like `terms-version.ts`.
+- [x] 4.2 Workers tests: it grants and removes Plus while capturing, and answers 404 with the `resend` transport.
+- [x] 4.3 `e2e/support/plus.ts`: `setPlus(request, email, plus = true)`.
+- [x] 4.4 README: the section "Granting Plus by hand", with the `wrangler d1 execute kotivalo --env production --remote --command …` statements that grant Plus by email address and remove it.
+- [x] 4.5 CLAUDE.md: the test hook, and `plus.ts` among the e2e helpers.
+- [x] 4.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the test inbox tests.
 
 ## 5. Storage quota by plan
 

@@ -51,3 +51,37 @@ export async function testTermsVersionResponse(
     .run()
   return new Response(null, { status: 204 })
 }
+
+/**
+ * POST /api/test/plus?email=<address>&plus=<true|false>: gives that account
+ * Kotivalo Plus, or takes it away with `plus=false`, so Playwright can play a
+ * user with Plus or without. Open only while capturing. In production an
+ * operator grants Plus by hand (README, "Granting Plus by hand").
+ */
+export async function testPlusResponse(
+  request: Request,
+  mailerEnv: Pick<MailerEnv, 'EMAIL_TRANSPORT'> = env,
+): Promise<Response> {
+  if (!isCapturing(mailerEnv)) {
+    return new Response('Not found', { status: 404 })
+  }
+  const params = new URL(request.url).searchParams
+  const email = params.get('email')?.toLowerCase()
+  if (!email) {
+    return new Response('Missing email', { status: 400 })
+  }
+  if (params.get('plus') === 'false') {
+    await env.DB.prepare(
+      'DELETE FROM plus_subscriptions WHERE user_id IN (SELECT id FROM user WHERE email = ?)',
+    )
+      .bind(email)
+      .run()
+  } else {
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO plus_subscriptions (user_id, source, granted_at) SELECT id, 'manual', ? FROM user WHERE email = ?",
+    )
+      .bind(Date.now(), email)
+      .run()
+  }
+  return new Response(null, { status: 204 })
+}
