@@ -29,13 +29,17 @@ Every Finnish page of the guide SHALL have a Swedish page under `sv/` and an Eng
 - **THEN** its site title and the title in its browser tab end in _Kotivalo – Bruksanvisning_ or _Kotivalo – User guide_, not _Kotivalo – Käyttöohje_
 
 ### Requirement: Avoided words in the guide
-A guide page SHALL NOT use a word that the term bank (`i18n/terms.json`) lists in `avoid` for a term in the page's language. `pnpm guide:check` SHALL report each such word with the page, the term and the word to use instead, and fail. Words inside `<Ui>` and `<Shot>` tags and in the frontmatter SHALL NOT be checked, because UI names come from the messages, which the term bank already checks.
+A guide page SHALL NOT use a word that the term bank (`i18n/terms.json`) lists in `avoid` for a term in the page's language. `pnpm guide:check` SHALL report each such word with the page, the term and the word to use instead, and fail. The page's prose, its frontmatter `title` and `description` and the `alt` texts of its `<Shot>` tags SHALL be checked, because readers see them. The rest of the frontmatter (the `requirements` list) and the `<Ui>` tags SHALL NOT be checked, because UI names come from the messages, which the term bank already checks.
 
 **No Playwright test:** the check reads committed files in Node and runs no app; its scenarios are covered by Vitest on the check's functions.
 
 #### Scenario: An avoided Swedish word
 - **WHEN** `sv/vakuus.mdx` says _depositionen_, and the term `deposit` lists `deposition\p{L}*` as avoided in Swedish with the term _hyresgaranti_
 - **THEN** `pnpm guide:check` reports `sv/vakuus.mdx`, _depositionen_ and _hyresgaranti_, and fails
+
+#### Scenario: An avoided word in a title or a screenshot's text
+- **WHEN** `sv/vakuus.mdx` has `title: Depositionen` or `<Shot id="deposit-reminder" alt="Depositionen saknas" />`
+- **THEN** `pnpm guide:check` reports `sv/vakuus.mdx` and _Depositionen_, and fails
 
 #### Scenario: An avoided word in another language
 - **WHEN** `vakuus.mdx`, a Finnish page, says _depositionen_

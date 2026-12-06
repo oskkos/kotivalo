@@ -423,9 +423,30 @@ describe('Avoided words in the guide', () => {
     ])
   })
 
-  test('Tags and frontmatter are not prose', () => {
-    const source = `---\ntitle: depositionen\n---\nimport Ui from 'x'\n\n<Shot id="a" alt="depositionen" />\n<Ui key="deposit" />\nHyresgaranti.`
-    expect(proseOf(source)).not.toContain('depositionen')
+  test("An avoided word in a title or a screenshot's text", () => {
+    const finnish = prosePage('vakuus.mdx', 'fi', '')
+    for (const source of [
+      `---\ntitle: Depositionen\nrequirements: []\n---\n\nHyresgaranti.`,
+      `---\ntitle: Hyresgaranti\n---\n\n<Shot\n  id="deposit-reminder"\n  alt="Depositionen saknas"\n/>`,
+    ]) {
+      const report = checkGuide(
+        input({
+          terms: bank,
+          pages: [finnish, prosePage('sv/vakuus.mdx', 'sv', proseOf(source))],
+        }),
+      )
+      expect(report.problems.map((p) => [p.kind, p.page, p.name])).toEqual([
+        ['avoided_word', 'sv/vakuus.mdx', 'Depositionen'],
+      ])
+    }
+  })
+
+  test('UI names, imports and the requirements list are not prose', () => {
+    const source = `---\ntitle: Hyresgaranti\ndescription: 'Om hyresgarantin.'\nrequirements:\n  - name: 'depositionen'\n---\nimport Ui from 'depositionen'\n\n<Ui key="depositionen" />\nHyresgaranti.`
+    const prose = proseOf(source)
+    expect(prose).not.toContain('depositionen')
+    expect(prose).toContain('Hyresgaranti')
+    expect(prose).toContain('Om hyresgarantin.')
   })
 })
 
