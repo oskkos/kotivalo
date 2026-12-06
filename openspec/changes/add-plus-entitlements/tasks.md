@@ -22,9 +22,9 @@
 
 ## 3. The rule: standing, guard and repository
 
-- [ ] 3.1 `features/plus/limits.ts`: `FREE_FLAT_LIMIT = 1`.
-- [ ] 3.2 `features/plus/standing.ts`: the pure `planStanding({ hasPlus, flats: { id, role, archived, covered, kept }[] })`, returning each flat's standing (`plus`, `covered`, `active`, `readOnly`, `member`, `archivedReadOnly`), `mustChoose`, `counted` and `limit`, per design.md decision 3.
-- [ ] 3.3 `features/plus/standing.cases.ts`: one table of named cases, each with its expected result:
+- [x] 3.1 `src/lib/free-tier.ts`: `FREE_FLAT_LIMIT = 1` (in `lib/`, because the server core may not import a feature).
+- [x] 3.2 `features/plus/standing.ts`: the pure `planStanding({ hasPlus, flats: { id, role, archived, covered, kept }[] })`, returning each flat's standing (`plus`, `covered`, `active`, `readOnly`, `member`, `archivedReadOnly`), `mustChoose`, `counted` and `limit`, per design.md decision 3.
+- [x] 3.3 `features/plus/standing.cases.ts`: one table of named cases, each with its expected result:
   - Plus
   - covered by another holder
   - 0 % member
@@ -34,18 +34,18 @@
   - none kept
   - two kept
   - a covered flat beside an active one
-- [ ] 3.4 `standing.test.ts` runs every case, under the describes `Flats covered by Plus`, `The free tier's flat limit` and `Flats over the free tier's limit`, with their scenario names where a case is a scenario.
-- [ ] 3.5 `src/server/db/plan.ts`: `hasPlus`, `covered`, `counted`, `mayRecord(db, actorId, propertyId)`, and `withinFreeLimit(db, userId)` for adding and restoring. Each is a Drizzle condition with no SQLite-only functions, with a header comment like `periods.ts`.
-- [ ] 3.6 `features/plus/plan.repository.server.ts`:
+- [x] 3.4 `standing.test.ts` runs every case, under the describes `Flats covered by Plus`, `The free tier's flat limit` and `Flats over the free tier's limit`, with their scenario names where a case is a scenario.
+- [x] 3.5 `src/server/db/plan.ts`: `hasPlus`, `covered`, `counted`, `mayRecord(db, actorId, propertyId)`, and `withinFreeLimit(db, userId)` for adding and restoring. Each is a Drizzle condition with no SQLite-only functions, with a header comment like `periods.ts`.
+- [x] 3.6 `features/plus/plan.repository.server.ts`:
   - `hasPlus(userId)`
   - `standing(userId)`: a fixed two queries feeding `planStanding()`
   - `canRecord(userId, propertyId)`: selects `mayRecord`
-- [ ] 3.7 Workers tests in `plan.repository.server.test.ts`:
+- [x] 3.7 Workers tests in `plan.repository.server.test.ts`:
   - every case of `standing.cases.ts` through `mayRecord` and through `standing()`, the same answers as the pure function
   - the `Holding Kotivalo Plus` scenarios (granted, without a grant, removed)
   - the coverage scenarios of `Flats covered by Plus`, the holder's share dropping to 0 % recorded through the ownership repository
   - the `Flats over the free tier's limit` scenarios: Plus ends with three flats; a share in a second flat; a co-owner's Plus ending; at the limit no choice; two kept
-- [ ] 3.8 Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` on the new test files.
+- [x] 3.8 Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` on the new test files.
 
 ## 4. Granting Plus by hand and in tests
 
