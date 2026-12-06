@@ -23,6 +23,13 @@ import type {
   RecurringAmountRepository,
   RecurringAmounts,
 } from '#/features/recurring-amounts/recurring-amount.repository.server'
+import type { PlanRepository } from '#/features/plus/plan.repository.server'
+import {
+  canRecordIn,
+  choiceFlats,
+  type ChoiceFlat,
+  type FlatStanding,
+} from '#/features/plus/standing'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import type {
   Tenancy,
@@ -58,11 +65,22 @@ export interface FlatDetailsDeps {
   transactions: TransactionRepository
   documents: DocumentRepository
   usageCharges: UsageChargeRepository
+  plans: PlanRepository
   now: () => Date
+}
+
+/** The user's plan on the flat (openspec: plus). */
+export interface FlatPlan {
+  standing: FlatStanding
+  /** The user may record on the flat's tenancies and money. */
+  canRecord: boolean
+  /** The flats to choose the active one from, while the choice is open. */
+  choices: ChoiceFlat[]
 }
 
 export interface FlatDetails extends RecurringAmounts {
   role: PropertyRole
+  plan: FlatPlan
   property: Property
   /** The day in Finland the user archived the flat, or null. */
   archivedOn: IsoDate | null
@@ -97,13 +115,18 @@ export async function getFlatDetails(
   deps: FlatDetailsDeps,
   propertyId: string,
 ): Promise<({ ok: true } & FlatDetails) | typeof notFound> {
-  const [role, property] = await Promise.all([
+  const [role, property, standing] = await Promise.all([
     deps.sharing.roleOf(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
+    deps.plans.standing(deps.userId),
   ])
   if (!role || !property) {
     return notFound
   }
+  const flatStanding = standing.flats.get(propertyId) ?? 'member'
+  const choices = standing.mustChoose
+    ? choiceFlats(standing, await deps.properties.listForUser(deps.userId))
+    : []
   const [
     shares,
     tenancies,
@@ -135,6 +158,11 @@ export async function getFlatDetails(
   return {
     ok: true,
     role,
+    plan: {
+      standing: flatStanding,
+      canRecord: canRecordIn(flatStanding),
+      choices,
+    },
     property: {
       id: property.id,
       streetAddress: property.streetAddress,

@@ -1,12 +1,24 @@
 // Kotivalo Plus and the free tier (openspec: plus). Plus comes from the test
 // hook (`setPlus`); a new account is on the free tier.
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
-import { addFlat, archiveFlat, flatId, kuusikuja } from './support/flats'
+import { addFlat, archiveFlat, card, flatId, kuusikuja } from './support/flats'
+import { setPlus, setPlusOf } from './support/plus'
+import { coOwned } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
+import { addTenant, aino } from './support/tenancies'
+import { logEntry } from './support/transactions'
 
-const koivupolku = { ...kuusikuja, streetAddress: 'Koivupolku 7 A 4' }
-const rantatie = { ...kuusikuja, streetAddress: 'Rantatie 12 C 30' }
+const koivupolku = {
+  ...kuusikuja,
+  streetAddress: 'Koivupolku 7 A 4',
+  ownedSince: '12/06/2022',
+}
+const rantatie = {
+  ...kuusikuja,
+  streetAddress: 'Rantatie 12 C 30',
+  ownedSince: '12/06/2022',
+}
 
 test.describe("The free tier's flat limit", () => {
   test('The new flat page explains the limit', async ({ page }, testInfo) => {
@@ -50,5 +62,249 @@ test.describe('Restoring an archived flat', () => {
       page.getByRole('button', { name: 'Restore to your list' }),
     ).toBeVisible()
     await checkAccessibility(page, testInfo, 'restore refused')
+  })
+})
+
+const flatsOf = async (page: Page) => {
+  await page.goto('/')
+  await waitForHydration(page)
+}
+
+/**
+ * Annika adds Koivupolku, Kuusikuja and Rantatie while she has Plus, and her
+ * Plus ends: she has to choose. Returns the flats' ids by address.
+ */
+async function threeFlatsAfterPlus(page: Page) {
+  const email = uniqueEmail('kolme')
+  await signIn(page, email, 'Annika')
+  await setPlus(page.request, email)
+  for (const flat of [koivupolku, kuusikuja, rantatie]) {
+    await addFlat(page, flat)
+  }
+  const ids = {
+    koivupolku: await flatId(page, koivupolku.streetAddress),
+    kuusikuja: await flatId(page, kuusikuja.streetAddress),
+    rantatie: await flatId(page, rantatie.streetAddress),
+  }
+  await setPlus(page.request, email, false)
+  await flatsOf(page)
+  return ids
+}
+
+const chooseCard = (page: Page) =>
+  page.getByRole('region', { name: 'Choose your active flat' })
+
+async function chooseFromList(page: Page, streetAddress: string) {
+  await chooseCard(page).getByRole('button', { name: 'Choose a flat' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Choose your active flat' })
+  await dialog.getByRole('radio', { name: streetAddress }).check()
+  await dialog.getByRole('button', { name: 'Confirm the choice' }).click()
+  await expect(page.getByRole('status')).toHaveText(
+    `${streetAddress} is now your active flat`,
+  )
+}
+
+const readOnlyChip = (page: Page, streetAddress: string) =>
+  card(page, streetAddress).getByText('Read-only', { exact: true })
+
+test.describe('Flats covered by Plus', () => {
+  test("A co-owner's Plus covers the flat", async ({ page, browser }) => {
+    const { id, jussi } = await coOwned(page, browser)
+    await setPlusOf(page)
+    await addFlat(jussi, rantatie)
+    const rantatieId = await flatId(jussi, rantatie.streetAddress)
+
+    await flatsOf(jussi)
+    await expect(
+      card(jussi, kuusikuja.streetAddress).getByText('Plus', { exact: true }),
+    ).toBeVisible()
+    await expect(jussi.getByText('Read-only', { exact: true })).toHaveCount(0)
+    for (const flat of [id, rantatieId]) {
+      await logEntry(jussi, flat, {
+        category: 'Annual repair',
+        amount: '145,50',
+        date: '12/11/2026',
+      })
+    }
+  })
+})
+
+test.describe('Choosing the active flat', () => {
+  test('Choosing the flat that stays active', async ({ page }, testInfo) => {
+    await threeFlatsAfterPlus(page)
+    await expect(chooseCard(page)).toBeVisible()
+    await checkAccessibility(page, testInfo, 'choice card')
+
+    await chooseCard(page)
+      .getByRole('button', { name: 'Choose a flat' })
+      .click()
+    await checkAccessibility(page, testInfo, 'choice dialog')
+    await page.keyboard.press('Escape')
+    await chooseFromList(page, kuusikuja.streetAddress)
+
+    await expect(page).toHaveURL(/\/$/)
+    await expect(chooseCard(page)).toHaveCount(0)
+    await expect(readOnlyChip(page, kuusikuja.streetAddress)).toHaveCount(0)
+    await expect(readOnlyChip(page, koivupolku.streetAddress)).toBeVisible()
+    await expect(readOnlyChip(page, rantatie.streetAddress)).toBeVisible()
+  })
+
+  test('Choosing from the details page', async ({ page }) => {
+    const ids = await threeFlatsAfterPlus(page)
+    await page.goto(`/properties/${ids.rantatie}`)
+    await waitForHydration(page)
+
+    await page
+      .getByRole('region', { name: 'Read-only' })
+      .getByRole('button', { name: 'Make it active' })
+      .click()
+
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Choose your active flat' })
+        .getByRole('radio', { name: rantatie.streetAddress }),
+    ).toBeChecked()
+  })
+
+  test('Cancelling the choice changes nothing', async ({ page }) => {
+    await threeFlatsAfterPlus(page)
+    await chooseCard(page)
+      .getByRole('button', { name: 'Choose a flat' })
+      .click()
+    const dialog = page.getByRole('dialog', { name: 'Choose your active flat' })
+    await dialog.getByRole('radio', { name: kuusikuja.streetAddress }).check()
+
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(dialog).toBeHidden()
+    await flatsOf(page)
+    await expect(chooseCard(page)).toBeVisible()
+    for (const flat of [koivupolku, kuusikuja, rantatie]) {
+      await expect(readOnlyChip(page, flat.streetAddress)).toBeVisible()
+    }
+  })
+
+  test("The choice can't be changed", async ({ page }) => {
+    const ids = await threeFlatsAfterPlus(page)
+    await chooseFromList(page, kuusikuja.streetAddress)
+
+    await page.goto(`/properties/${ids.koivupolku}`)
+    await waitForHydration(page)
+
+    await expect(page.getByRole('region', { name: 'Read-only' })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Make it active' }),
+    ).toHaveCount(0)
+  })
+
+  test('Archiving the active flat opens the choice again', async ({ page }) => {
+    const ids = await threeFlatsAfterPlus(page)
+    await chooseFromList(page, kuusikuja.streetAddress)
+
+    await archiveFlat(page, ids.kuusikuja)
+
+    await expect(chooseCard(page)).toBeVisible()
+    await chooseCard(page)
+      .getByRole('button', { name: 'Choose a flat' })
+      .click()
+    const dialog = page.getByRole('dialog', { name: 'Choose your active flat' })
+    await expect(dialog.getByRole('radio')).toHaveCount(2)
+    for (const flat of [koivupolku, rantatie]) {
+      await expect(
+        dialog.getByRole('radio', { name: flat.streetAddress }),
+      ).toBeVisible()
+    }
+  })
+})
+
+test.describe('Read-only and covered flats in the app', () => {
+  test("A read-only flat's card is marked", async ({ page }) => {
+    await threeFlatsAfterPlus(page)
+    await chooseFromList(page, kuusikuja.streetAddress)
+
+    await expect(readOnlyChip(page, koivupolku.streetAddress)).toBeVisible()
+    await expect(readOnlyChip(page, kuusikuja.streetAddress)).toHaveCount(0)
+  })
+
+  test("A covered flat's card shows Plus", async ({ page, browser }) => {
+    const { jussi } = await coOwned(page, browser)
+    await setPlusOf(page)
+
+    await flatsOf(jussi)
+    await expect(
+      card(jussi, kuusikuja.streetAddress).getByText('Plus', { exact: true }),
+    ).toBeVisible()
+    await flatsOf(page)
+    await expect(page.getByText('Plus', { exact: true })).toHaveCount(0)
+  })
+
+  test('The details page of a read-only flat', async ({ page }, testInfo) => {
+    const email = uniqueEmail('luku')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+    await addFlat(page, koivupolku)
+    await addFlat(page, kuusikuja)
+    const id = await flatId(page, koivupolku.streetAddress)
+    await addTenant(page, id, aino)
+    await setPlus(page.request, email, false)
+    await flatsOf(page)
+    await chooseFromList(page, kuusikuja.streetAddress)
+
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+
+    const main = page.getByRole('main')
+    await expect(main.getByRole('region').first()).toHaveAccessibleName(
+      'Read-only',
+    )
+    await expect(
+      page.getByRole('button', { name: 'Mark as paid' }),
+    ).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Add document' })).toHaveCount(
+      0,
+    )
+    await checkAccessibility(page, testInfo, 'read-only band')
+    await page.getByRole('button', { name: 'More actions' }).click()
+    const menu = page.getByRole('menu')
+    await expect(
+      menu.getByRole('menuitem', { name: 'End tenancy' }),
+    ).toHaveCount(0)
+    await expect(
+      menu.getByRole('menuitem', { name: 'Add tenant' }),
+    ).toHaveCount(0)
+    for (const name of [
+      'Edit flat',
+      'Ownership and sharing',
+      'Archive flat',
+      'Delete flat',
+    ]) {
+      await expect(menu.getByRole('menuitem', { name })).toBeVisible()
+    }
+  })
+
+  test('A co-owner who can record sees the actions', async ({
+    page,
+    browser,
+  }) => {
+    const { id, jussi } = await coOwned(page, browser)
+    await addTenant(page, id, aino)
+    // Annika's Plus covered Kuusikuja while she added a second flat; when it
+    // ends she has to choose, and Kuusikuja is read-only for her only.
+    await setPlusOf(page)
+    await addFlat(page, koivupolku)
+    await setPlusOf(page, false)
+
+    await jussi.goto(`/properties/${id}`)
+    await waitForHydration(jussi)
+
+    await expect(jussi.getByRole('region', { name: 'Read-only' })).toHaveCount(
+      0,
+    )
+    await expect(
+      jussi.getByRole('button', { name: 'Mark as paid' }),
+    ).toBeVisible()
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+    await expect(page.getByRole('region', { name: 'Read-only' })).toBeVisible()
   })
 })

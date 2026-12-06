@@ -55,4 +55,14 @@ describe('NavigationNotice', () => {
     expect(screen.getByRole('status')).toHaveTextContent('poistettu')
     expect(navigate).toHaveBeenCalledTimes(1)
   })
+
+  test('a page already on screen shows a notice it navigates to itself with', () => {
+    const { rerender } = render(<NavigationNotice />)
+    expect(screen.queryByRole('status')).toBeNull()
+
+    state = { notice: 'Kuusikuja 3 B 12 on nyt aktiivinen asunto' }
+    rerender(<NavigationNotice />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('aktiivinen asunto')
+  })
 })

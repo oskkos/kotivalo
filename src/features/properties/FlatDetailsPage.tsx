@@ -51,6 +51,7 @@ import { FlatActionsPanel } from './FlatActionsPanel'
 import { flatActions, type FlatAction, type FlatCommand } from './flat-actions'
 import { DeleteFlatDialog } from './DeleteFlatDialog'
 import type { FlatDetails } from './details.server'
+import { ReadOnlyBand } from '#/features/plus/ReadOnlyBand'
 import { restoreProperty } from './functions'
 import { housingCompanyParts } from './housing-company-line'
 import { ownershipLine } from './ownership-line'
@@ -211,6 +212,8 @@ function Header(props: {
 /** The user has archived the flat: when, and the way back to the list. */
 function ArchivedBand(props: {
   archivedOn: IsoDate
+  /** Archived without Plus: the flat is read-only (openspec: plus). */
+  readOnly: boolean
   busy: boolean
   /** Why the last restore failed. */
   alert: Reason | undefined
@@ -233,6 +236,11 @@ function ArchivedBand(props: {
       <Typography variant="body2" color="text.secondary">
         {m.property_archived_text()}
       </Typography>
+      {props.readOnly ? (
+        <Typography variant="body2" sx={{ fontWeight: 800 }}>
+          {m.plus_archived_read_only()}
+        </Typography>
+      ) : null}
       {props.alert === undefined ? null : <ReasonAlert reason={props.alert} />}
       <Button
         color="primary"
@@ -332,10 +340,9 @@ function RentCard(props: {
 }) {
   const { view, tenancy, row } = props
   const month = view.today.slice(0, 7)
-  const owner = view.role === 'owner'
   const late = row?.status.kind === 'late'
   const canRecord =
-    owner &&
+    view.plan.canRecord &&
     row !== undefined &&
     (row.status.kind === 'due' ||
       row.status.kind === 'late' ||
@@ -454,7 +461,7 @@ function Vacant(props: { view: FlatDetails; since: string | null }) {
           ? m.tenancy_vacant_none()
           : m.tenancy_vacant_since({ date: formatDate(props.since) })}
       </Typography>
-      {props.view.role === 'owner' ? (
+      {props.view.plan.canRecord ? (
         <ButtonLink
           to="/properties/$propertyId/tenancy/new"
           params={{ propertyId: props.view.property.id }}
@@ -971,7 +978,7 @@ function Documents(props: { view: FlatDetails }) {
           ))}
         </Box>
       )}
-      {view.role === 'owner' ? (
+      {view.plan.canRecord ? (
         <ButtonLink
           to="/properties/$propertyId/documents/new"
           params={{ propertyId: view.property.id }}
@@ -1041,6 +1048,7 @@ export function FlatDetailsPage(props: Props) {
   const actions = flatActions({
     propertyId: view.property.id,
     owner,
+    canRecord: view.plan.canRecord,
     canEndTenancyId: canEnd?.id ?? null,
     archived: view.archivedOn !== null,
   })
@@ -1089,9 +1097,16 @@ export function FlatDetailsPage(props: Props) {
             component="main"
             sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1, pb: 3 }}
           >
+            {view.plan.standing === 'readOnly' ? (
+              <ReadOnlyBand
+                propertyId={view.property.id}
+                choices={view.plan.choices}
+              />
+            ) : null}
             {view.archivedOn === null ? null : (
               <ArchivedBand
                 archivedOn={view.archivedOn}
+                readOnly={view.plan.standing === 'archivedReadOnly'}
                 busy={restoring}
                 alert={restoreAlert}
                 onRestore={() => {

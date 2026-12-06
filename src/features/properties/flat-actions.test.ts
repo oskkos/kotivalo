@@ -4,6 +4,7 @@ import { flatActions, type FlatActionsInput } from './flat-actions'
 const base: FlatActionsInput = {
   propertyId: 'p1',
   owner: true,
+  canRecord: true,
   canEndTenancyId: 't1',
   archived: false,
 }
@@ -53,10 +54,23 @@ describe('flat actions', () => {
   })
 
   test('a member sees the pages, Edit flat and Archive', () => {
-    const member = { ...base, owner: false }
+    const member = { ...base, owner: false, canRecord: false }
     expect(ids(member, 'actions')).toEqual(['edit'])
     expect(ids(member, 'danger')).toEqual(['archive'])
     expect(ids(member, 'pages')).toHaveLength(5)
+  })
+
+  test('an owner of a read-only flat keeps the pages, sharing, archiving and deleting', () => {
+    expect(ids({ ...base, canRecord: false })).toEqual([
+      'edit',
+      'amounts',
+      'rent',
+      'transactions',
+      'documents',
+      'sharing',
+      'archive',
+      'delete',
+    ])
   })
 
   test('an archived flat offers Restore instead of Archive', () => {

@@ -13,6 +13,7 @@ import { transactionRepository } from '#/features/transactions/transaction.repos
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
+import { planRepository } from '#/features/plus/plan.repository.server'
 import { getFlatDetails, type FlatDetailsDeps } from './details.server'
 import { propertyRepository } from './property.repository.server'
 
@@ -25,6 +26,7 @@ function deps(userId = 'annika'): FlatDetailsDeps {
     userId,
     properties: propertyRepository(db),
     sharing: sharingRepository(db),
+    plans: planRepository(db),
     ownership: ownershipRepository(db),
     tenancies: tenancyRepository(db),
     amounts: recurringAmountRepository(db),

@@ -1,0 +1,135 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { ChooseActiveFlatCard } from './ChooseActiveFlatCard'
+import { PlanChip } from './PlanChip'
+import { ReadOnlyBand } from './ReadOnlyBand'
+
+// jsdom's browser language is English.
+const navigate = vi.fn()
+const invalidate = vi.fn()
+vi.mock('@tanstack/react-router', () => ({
+  useRouter: () => ({ navigate, invalidate }),
+}))
+
+const functions = vi.hoisted(() => ({ chooseActiveFlat: vi.fn() }))
+vi.mock('./functions', () => functions)
+
+const flats = [
+  { id: 'koivu', streetAddress: 'Koivupolku 7 A 4' },
+  { id: 'kuusi', streetAddress: 'Kuusikuja 3 B 12' },
+  { id: 'ranta', streetAddress: 'Rantatie 12 C 30' },
+]
+
+beforeEach(() => {
+  navigate.mockReset()
+  invalidate.mockReset()
+  functions.chooseActiveFlat.mockReset()
+})
+
+describe('Choosing the active flat', () => {
+  test('the card explains the choice and opens the dialog with every flat', () => {
+    render(<ChooseActiveFlatCard flats={flats} />)
+
+    const card = screen.getByRole('region', { name: 'Choose your active flat' })
+    expect(card).toHaveTextContent("The choice can't be changed later.")
+    fireEvent.click(within(card).getByRole('button', { name: 'Choose a flat' }))
+
+    const dialog = screen.getByRole('dialog', {
+      name: 'Choose your active flat',
+    })
+    expect(
+      within(dialog)
+        .getAllByRole('radio')
+        .map((radio) => radio.closest('label')?.textContent),
+    ).toEqual(['Koivupolku 7 A 4', 'Kuusikuja 3 B 12', 'Rantatie 12 C 30'])
+    expect(
+      within(dialog).getByRole('button', { name: 'Confirm the choice' }),
+    ).toBeDisabled()
+  })
+
+  test('confirming lands on the list with a notice naming the flat', async () => {
+    functions.chooseActiveFlat.mockResolvedValue({ ok: true })
+    render(<ChooseActiveFlatCard flats={flats} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a flat' }))
+    const dialog = screen.getByRole('dialog')
+
+    fireEvent.click(
+      within(dialog).getByRole('radio', { name: 'Kuusikuja 3 B 12' }),
+    )
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Confirm the choice' }),
+    )
+
+    await vi.waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/',
+        state: { notice: 'Kuusikuja 3 B 12 is now your active flat' },
+      })
+    })
+    expect(functions.chooseActiveFlat).toHaveBeenCalledWith({
+      data: { propertyId: 'kuusi' },
+    })
+  })
+
+  test('a closed choice shows its alert', async () => {
+    functions.chooseActiveFlat.mockResolvedValue({
+      ok: false,
+      reason: 'active_flat_choice_closed',
+    })
+    render(<ChooseActiveFlatCard flats={flats} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a flat' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Koivupolku 7 A 4' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm the choice' }))
+
+    expect(
+      await screen.findByText("The active flat can't be changed"),
+    ).toBeInTheDocument()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  test('cancelling closes the dialog and chooses nothing', () => {
+    render(<ChooseActiveFlatCard flats={flats} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a flat' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Kuusikuja 3 B 12' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(functions.chooseActiveFlat).not.toHaveBeenCalled()
+  })
+})
+
+describe('Read-only and covered flats in the app', () => {
+  test('the band offers the choice with the flat selected while it is open', () => {
+    render(<ReadOnlyBand propertyId="ranta" choices={flats} />)
+
+    const band = screen.getByRole('region', { name: 'Read-only' })
+    expect(band).toHaveTextContent("This flat's data stays visible")
+    fireEvent.click(
+      within(band).getByRole('button', { name: 'Make it active' }),
+    )
+
+    expect(
+      screen.getByRole('radio', { name: 'Rantatie 12 C 30' }),
+    ).toBeChecked()
+  })
+
+  test('the band offers no choice once it is made', () => {
+    render(<ReadOnlyBand propertyId="koivu" choices={[]} />)
+
+    expect(screen.queryByRole('button', { name: 'Make it active' })).toBeNull()
+  })
+
+  test('the chips: read-only, Plus, and nothing for other flats', () => {
+    const { rerender } = render(<PlanChip standing="readOnly" />)
+    expect(screen.getByText('Read-only')).toBeInTheDocument()
+
+    rerender(<PlanChip standing="covered" />)
+    expect(screen.getByText('Plus')).toBeInTheDocument()
+
+    for (const standing of ['plus', 'active', 'member'] as const) {
+      rerender(<PlanChip standing={standing} />)
+      expect(screen.queryByText('Plus')).toBeNull()
+      expect(screen.queryByText('Read-only')).toBeNull()
+    }
+  })
+})

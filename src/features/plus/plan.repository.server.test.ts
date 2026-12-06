@@ -85,6 +85,15 @@ const recordableIn = (c: StandingCase) =>
     ]),
   )
 
+/** The case of a scenario, by its name. */
+function scenario(name: string): StandingCase {
+  const found = standingCases.find((c) => c.scenario?.name === name)
+  if (found === undefined) {
+    throw new Error(`No case for ${name}`)
+  }
+  return found
+}
+
 const titled = (cases: StandingCase[]) =>
   cases.map((c) => ({ title: c.scenario?.name ?? c.name, c }))
 
@@ -224,16 +233,93 @@ describe('Flats covered by Plus', () => {
   })
 })
 
-describe.each([
-  "The free tier's flat limit",
-  "Flats over the free tier's limit",
-  'What a read-only flat allows',
-])('%s', (requirement) => {
-  test.each(
-    titled(
-      standingCases.filter((c) => c.scenario?.requirement === requirement),
-    ),
-  )('$title', async ({ c }) => {
+describe("The free tier's flat limit", () => {
+  test('Plus has no flat limit', async () => {
+    const c = scenario('Plus has no flat limit')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test("A covered flat doesn't count", async () => {
+    const c = scenario("A covered flat doesn't count")
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test("A 0 % share doesn't count", async () => {
+    const c = scenario("A 0 % share doesn't count")
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test("An archived flat doesn't count", async () => {
+    const c = scenario("An archived flat doesn't count")
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+})
+
+describe('What a read-only flat allows', () => {
+  test('An archived flat stays open with Plus', async () => {
+    const c = scenario('An archived flat stays open with Plus')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test('An archived flat is read-only on the free tier', async () => {
+    const c = scenario('An archived flat is read-only on the free tier')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+})
+
+describe("Flats over the free tier's limit", () => {
+  test('At the limit no choice is needed', async () => {
+    const c = scenario('At the limit no choice is needed')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test('A share in a second flat keeps the first one active', async () => {
+    const c = scenario('A share in a second flat keeps the first one active')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test("A co-owner's Plus ending makes the flat read-only", async () => {
+    const c = scenario("A co-owner's Plus ending makes the flat read-only")
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test('Plus ends with three flats', async () => {
+    const c = scenario('Plus ends with three flats')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test('Two flats kept active ask for a choice', async () => {
+    const c = scenario('Two flats kept active ask for a choice')
     const result = await answer(c)
 
     expect(result.standing).toEqual(c.expected)

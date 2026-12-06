@@ -4,6 +4,9 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { listProperties } from '#/features/properties/functions'
 import { listCurrentOwners } from '#/features/ownership/functions'
 import type { CardOwner } from '#/features/properties/ownership-line'
+import { ChooseActiveFlatCard } from '#/features/plus/ChooseActiveFlatCard'
+import { getPlanStanding } from '#/features/plus/functions'
+import { PlanChip } from '#/features/plus/PlanChip'
 import { PropertyList } from '#/features/properties/PropertyList'
 import { CardRentChip } from '#/features/rent-payments/CardRentChip'
 import { listRentThisMonth } from '#/features/rent-payments/functions'
@@ -17,25 +20,33 @@ import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute('/_authed/')({
   loader: async () => {
-    const [lists, invitations, shares, statuses, rent] = await Promise.all([
-      listProperties(),
-      listMyInvitations(),
-      listCurrentOwners(),
-      listTenancyStatuses(),
-      listRentThisMonth(),
-    ])
+    const [lists, invitations, shares, statuses, rent, plan] =
+      await Promise.all([
+        listProperties(),
+        listMyInvitations(),
+        listCurrentOwners(),
+        listTenancyStatuses(),
+        listRentThisMonth(),
+        getPlanStanding(),
+      ])
     const owners: Record<string, CardOwner[]> = {}
     for (const { propertyId, ...owner } of shares) {
       ;(owners[propertyId] ??= []).push(owner)
     }
-    return { lists, invitations, owners, statuses, rent }
+    return { lists, invitations, owners, statuses, rent, plan }
   },
   head: () => ({ meta: [{ title: m.properties_page_title() }] }),
   component: HomeRoute,
 })
 
 function HomeRoute() {
-  const { lists, invitations, owners, statuses, rent } = Route.useLoaderData()
+  const { lists, invitations, owners, statuses, rent, plan } =
+    Route.useLoaderData()
+  const choices = plan.mustChoose
+    ? lists.properties
+        .filter((flat) => plan.flats[flat.id] === 'readOnly')
+        .map(({ id, streetAddress }) => ({ id, streetAddress }))
+    : []
   const router = useRouter()
   // Computed in the browser from raw data and the server's today, as on the
   // flat details page.
@@ -69,12 +80,23 @@ function HomeRoute() {
             />
           ) : null
         }
+        planChips={Object.fromEntries(
+          lists.properties.map((flat) => [
+            flat.id,
+            <PlanChip key={flat.id} standing={plan.flats[flat.id]} />,
+          ]),
+        )}
         bottomNav={<BottomNav current="flats" />}
         notices={
-          <InvitationCards
-            invitations={invitations}
-            onAnswered={() => router.invalidate()}
-          />
+          <>
+            {choices.length > 0 ? (
+              <ChooseActiveFlatCard flats={choices} />
+            ) : null}
+            <InvitationCards
+              invitations={invitations}
+              onAnswered={() => router.invalidate()}
+            />
+          </>
         }
       />
     </>

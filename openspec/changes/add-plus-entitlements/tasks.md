@@ -138,19 +138,19 @@
 
 ## 11. Read-only flats on the flats list and the details page
 
-- [ ] 11.1 The flats list loader returns `planStanding()`. `PropertyList.tsx` shows the chips: _Vain luku_ for `readOnly`, and _Plus_ for `covered` when the user has no Plus. It shows `ChooseActiveFlatCard` while `mustChoose`.
-- [ ] 11.2 `ChooseActiveFlatDialog.tsx`: the counted flats as a radio list by street address, the note that the choice is final, _Peru_ and a save button that names the action. On success it stays on `/` with `noticeState()`.
-- [ ] 11.3 `details.server.ts` returns `canRecord` and the flat's standing. `FlatDetailsPage.tsx`:
+- [x] 11.1 The flats list loader returns `planStanding()`. `PropertyList.tsx` shows the chips: _Vain luku_ for `readOnly`, and _Plus_ for `covered` when the user has no Plus. It shows `ChooseActiveFlatCard` while `mustChoose`.
+- [x] 11.2 `ChooseActiveFlatDialog.tsx`: the counted flats as a radio list by street address, the note that the choice is final, _Peru_ and a save button that names the action. On success it stays on `/` with `noticeState()`.
+- [x] 11.3 `details.server.ts` returns `canRecord` and the flat's standing. `FlatDetailsPage.tsx`:
   - shows `ReadOnlyBand` (_Valitse aktiiviseksi_ while the choice is open), or the archived band's read-only line for an archived read-only flat
   - hides _Merkitse maksetuksi_ and _Lisää dokumentti_ without `canRecord`
   - `flatActions()` takes `canRecord`, and the wide-screen panel follows
-- [ ] 11.4 Messages in fi, then sv and en with the `translate` skill.
-- [ ] 11.5 Component tests for the card, the dialog, the band and `flatActions()`.
-- [ ] 11.6 Playwright `e2e/plus.spec.ts`, with `setPlus` and the ownership helpers to reach each state, and an axe check of the dialog and the band:
+- [x] 11.4 Messages in fi, then sv and en with the `translate` skill.
+- [x] 11.5 Component tests for the card, the dialog, the band and `flatActions()`.
+- [x] 11.6 Playwright `e2e/plus.spec.ts`, with `setPlus` and the ownership helpers to reach each state, and an axe check of the dialog and the band:
   - `Flats covered by Plus` / `A co-owner's Plus covers the flat`
   - `Choosing the active flat`: all five scenarios
   - `Read-only and covered flats in the app`: `A read-only flat's card is marked`, `A covered flat's card shows Plus`, `The details page of a read-only flat` and `A co-owner who can record sees the actions`
-- [ ] 11.7 Run `pnpm lint`, `pnpm typecheck`, the component tests, `pnpm test:e2e e2e/plus.spec.ts e2e/wide-screen.spec.ts` and `pnpm check:traceability`.
+- [x] 11.7 Run `pnpm lint`, `pnpm typecheck`, the component tests, `pnpm test:e2e e2e/plus.spec.ts e2e/wide-screen.spec.ts` and `pnpm check:traceability`.
 
 ## 12. Read-only flats on entries, documents and new entry
 
