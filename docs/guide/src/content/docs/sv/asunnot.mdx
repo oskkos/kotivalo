@@ -24,13 +24,13 @@ requirements:
     hash: '0113fcc2944d'
   - spec: properties
     name: 'Archiving a flat'
-    hash: '0ce3e11c37e9'
+    hash: '13e9d080a0e5'
   - spec: properties
     name: 'Archived flats on the flats list'
     hash: 'aafdbfa85203'
   - spec: properties
     name: 'Restoring an archived flat'
-    hash: '385a789ab36c'
+    hash: '38fced72b722'
   - spec: properties
     name: 'Deleting a flat'
     hash: '74524c9a6938'
@@ -121,7 +121,7 @@ Välj pennikonen högst upp på sidan eller redigeringen i menyn. Formuläret ö
 
 ## Arkivera en bostad
 
-Arkiveringen döljer bostaden bara för dig. Bostaden och dess uppgifter ändras inte, inte heller någons åtkomst eller roll, och andras bostadslista ändras inte. En arkiverad bostad syns inte i din lista, i sammanfattningen av månadens hyror eller i valet av bostad för en ny registrering. Du kan ändå öppna den, och den räknas fortfarande med i antalet bostäder.
+Arkiveringen döljer bostaden bara för dig. Bostaden och dess uppgifter ändras inte, inte heller någons åtkomst eller roll, och andras bostadslista ändras inte. En arkiverad bostad syns inte i din lista, i sammanfattningen av månadens hyror eller i valet av bostad för en ny registrering. Du kan ändå öppna den, och den räknas fortfarande med i antalet bostäder. En arkiverad bostad räknas inte mot gratisversionens gräns, men utan Kotivalo Plus kan du inte föra in något för den, om inte någons Kotivalo Plus omfattar den (se [Kotivalo Plus och gratisversionen](/sv/kotivalo-plus/)).
 
 1. Öppna bostadens uppgifter och menyn <Ui key="flat_details_menu" />.
 2. Välj <Ui key="property_archive" />.
@@ -147,7 +147,9 @@ Om du har arkiverat bostäder finns avsnittet **Arkiverade bostäder** i slutet 
 
 ### Återställa
 
-Välj <Ui key="property_restore" /> i den arkiverade bostadens banderoll eller i menyn. Ingen bekräftelse behövs. Bostaden kommer tillbaka till listan, till sammanfattningen av hyrorna och till valet av bostad för en registrering.
+Välj <Ui key="property_restore" /> i den arkiverade bostadens banderoll eller i menyn. Ingen bekräftelse behövs. Bostaden kommer tillbaka till listan, till sammanfattningen av hyrorna och till valet av bostad för en registrering, och den blir din aktiva bostad.
+
+I gratisversionen avvisas återställningen om du äger bostaden och redan för in uppgifter för så många bostäder som gratisversionens gräns tillåter. Banderollen får då en förklaring, och bostaden förblir arkiverad. En bostad som du är medlem i eller som någons Kotivalo Plus omfattar återställs alltid.
 
 ## Radera en bostad
 

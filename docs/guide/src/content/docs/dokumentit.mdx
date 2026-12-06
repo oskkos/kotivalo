@@ -18,7 +18,7 @@ requirements:
     hash: '6143d3f6a5ff'
   - spec: documents
     name: 'The documents page'
-    hash: '9d674c61ce38'
+    hash: '5f54af2c8900'
   - spec: documents
     name: 'Document details'
     hash: 'f304c33a6db2'
@@ -31,9 +31,6 @@ requirements:
   - spec: documents
     name: 'Deleting a document'
     hash: 'e85f2e8b5402'
-  - spec: documents
-    name: 'Storage quota for documents'
-    hash: 'b52b1ad17b19'
   - spec: documents
     name: 'The lease on the tenancy page'
     hash: 'f833b602bca7'
@@ -54,7 +51,7 @@ Asunnon tietojen osio näyttää kolme uusinta dokumenttia.
 
 ## Lisää dokumentti
 
-Vain omistaja voi lisätä dokumentteja.
+Vain omistaja voi lisätä dokumentteja, eikä silloinkaan asuntoon, joka on hänelle vain luku -tilassa: sivu kertoo sen painikkeen paikalla.
 
 1. Valitse <Ui key="documents_new" />.
 2. Valitse tiedosto painikkeella <Ui key="documents_attach" />. Se voi olla kuva (JPEG, PNG tai WebP) tai PDF, enintään 10 Mt.
@@ -67,7 +64,7 @@ Lomake muistuttaa, että dokumentit näkyvät kaikille, joilla on pääsy asunto
 
 <Shot id="document-form" alt="Dokumentin lisäyslomake tilinpäätökselle" />
 
-Tallennuksen jälkeen avautuvat dokumentin tiedot. Kuva pienennetään puhelimessa ennen lähetystä, ja PDF lähetetään sellaisenaan. Muun tyyppinen tai liian suuri tiedosto hylätään. Dokumentit ja kuitit jakavat saman tilan: 500 Mt ja 1 000 tiedostoa käyttäjää kohden. Jos tiedosto ei mahdu, mitään ei tallenneta.
+Tallennuksen jälkeen avautuvat dokumentin tiedot. Kuva pienennetään puhelimessa ennen lähetystä, ja PDF lähetetään sellaisenaan. Muun tyyppinen tai liian suuri tiedosto hylätään. Dokumentit ja kuitit jakavat saman tallennustilan, jonka koko riippuu Kotivalo Plussasta (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)). Jos tiedosto ei mahdu, mitään ei tallenneta.
 
 ### Vuokrasopimus ja vuokrasuhde
 

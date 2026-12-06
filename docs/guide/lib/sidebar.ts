@@ -33,7 +33,7 @@ export const FRONT_PAGE_LABEL: Translated = {
 export const SIDEBAR: SidebarGroup[] = [
   {
     label: { fi: 'Yleistä', sv: 'Allmänt', en: 'General' },
-    items: ['index', 'aloitus', 'tietosuoja'],
+    items: ['index', 'aloitus', 'kotivalo-plus', 'tietosuoja'],
   },
   {
     label: { fi: 'Asunnot', sv: 'Bostäder', en: 'Flats' },

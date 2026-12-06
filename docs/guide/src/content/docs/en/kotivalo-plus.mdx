@@ -1,0 +1,106 @@
+---
+title: Kotivalo Plus and the free version
+description: What you can do in the free version, what Kotivalo Plus adds and what happens over the limits.
+requirements:
+  - spec: plus
+    name: 'Flats covered by Plus'
+    hash: 'fbe1e7d78739'
+  - spec: plus
+    name: "The free tier's flat limit"
+    hash: '48acff741286'
+  - spec: plus
+    name: "Flats over the free tier's limit"
+    hash: '4443f7cd01e5'
+  - spec: plus
+    name: 'Choosing the active flat'
+    hash: 'e319ff5c537f'
+  - spec: plus
+    name: 'What a read-only flat allows'
+    hash: '9f1a97c2167a'
+  - spec: plus
+    name: 'Read-only and covered flats in the app'
+    hash: '861595ea66bb'
+  - spec: plus
+    name: 'Storage quota by plan'
+    hash: '857f43bb2b5e'
+  - spec: plus
+    name: 'The Kotivalo Plus card on the account page'
+    hash: '5edd25ac38df'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalo has a free version and Kotivalo Plus. In the free version you can record data for one flat, and receipts and documents can take up to 100 MB in total. Kotivalo Plus has no limit on flats and 5 GB of storage.
+
+## Which flats count
+
+The flats that count towards the free version's limit are those you own a share above 0% of, haven't archived, and no one's Kotivalo Plus covers. Flats where you are a member with a 0% share don't count.
+
+When the limit is reached, you can't add a new flat or restore an archived flat of your own. The new flat page then explains the limit in place of the form, and the page takes you back to the flats list.
+
+<Shot
+  id="plus-free-limit"
+  alt="The new flat page when the free version's limit is reached"
+/>
+
+## Kotivalo Plus covers flats
+
+Kotivalo Plus covers every flat its holder owns a share above 0% of. On a covered flat, everyone with access gets the Plus features: other owners without Plus too. A covered flat doesn't count towards anyone's limit. Coverage ends when the holder's share drops to 0%, their access ends or their Plus ends.
+
+If you don't have Plus of your own, a flat's card on the flats list has the mark <Ui key="plus_covered_chip" /> when someone else's Plus covers it.
+
+## When you have more flats than the limit
+
+In the free version you can have more flats than the limit, for example when Kotivalo Plus ends, when another owner's Plus stops covering a flat, or when another owner gives you a share in a flat. Then the flat you added, restored or chose within the limit stays active. Your other flats that count are read-only for you. Another owner records data for the same flat under their own subscription, and nothing is deleted.
+
+### Choosing the active flat
+
+If there is no active flat, for example when you added several flats while you had Plus, all your flats that count are read-only until you choose. The flats list then starts with the card <Ui key="plus_choose_title" />.
+
+1. Choose <Ui key="plus_choose_open" /> on the card.
+2. Choose the flat you want to record data for.
+3. Choose <Ui key="plus_choose_confirm" />.
+
+<Shot
+  id="plus-choose-card"
+  alt="The card for choosing the active flat on the flats list"
+/>
+
+<Shot id="plus-choose-dialog" alt="Choosing the active flat" />
+
+You are back on the flats list, and a notice names the chosen flat. <Ui key="plus_choose_cancel" /> changes nothing. You can make the same choice on a read-only flat's page with <Ui key="plus_choose_here" />.
+
+The choice can't be changed. It opens again only when the active flat no longer counts: when you archive it, your share in it ends, Plus covers it, or Plus ends after you added flats while you had it.
+
+## A read-only flat
+
+The flat's card on the flats list has the mark <Ui key="plus_read_only_chip" />, and the flat's page starts with a band that explains why.
+
+<Shot
+  id="plus-read-only-cards"
+  alt="The flats list with two flats marked read-only"
+/>
+
+<Shot id="plus-read-only-band" alt="The band of a read-only flat" />
+
+For a read-only flat you can't add, change or delete tenancies, rents, rent payments, deposit returns, one-off months, charges, usage charges, entries, receipts or documents. Their buttons are missing from the pages, and the page says that the flat is read-only.
+
+You can still see all the data, open and download the receipts and documents, get the form 7H figures and the PDF, download your data, edit the flat's details, archive and delete the flat, and change its ownership and share it.
+
+Without Plus, an archived flat is read-only too, unless someone's Plus covers it.
+
+## Storage
+
+Receipts and documents use the same storage: 100 MB in the free version and 5 GB with Kotivalo Plus. The number of files isn't limited. The files of a flat that Plus covers count towards each Plus holder covering it, whoever added them. The files of other flats count towards the person who added them.
+
+If a file doesn't fit, it isn't stored. When the storage is full, for example after Plus ends, every file is kept, but new ones can't be added.
+
+## Your subscription on the account page
+
+The card on the account page shows whether you have Kotivalo Plus or the free version, what your subscription includes and how much storage is used. In the free version the card also shows your flats that count towards the limit.
+
+<Shot
+  id="plus-account-card"
+  alt="The Kotivalo Plus card on the account page in the free version"
+/>

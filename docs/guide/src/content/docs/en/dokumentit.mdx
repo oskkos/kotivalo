@@ -18,7 +18,7 @@ requirements:
     hash: '6143d3f6a5ff'
   - spec: documents
     name: 'The documents page'
-    hash: '9d674c61ce38'
+    hash: '5f54af2c8900'
   - spec: documents
     name: 'Document details'
     hash: 'f304c33a6db2'
@@ -31,9 +31,6 @@ requirements:
   - spec: documents
     name: 'Deleting a document'
     hash: 'e85f2e8b5402'
-  - spec: documents
-    name: 'Storage quota for documents'
-    hash: 'b52b1ad17b19'
   - spec: documents
     name: 'The lease on the tenancy page'
     hash: 'f833b602bca7'
@@ -54,7 +51,7 @@ The section on the flat details page shows the three latest documents.
 
 ## Add a document
 
-Only an owner can add documents.
+Only an owner can add documents, and not to a flat that is read-only for them: the page says so in place of the button.
 
 1. Choose <Ui key="documents_new" />.
 2. Choose a file with the button <Ui key="documents_attach" />. It can be an image (JPEG, PNG or WebP) or a PDF, at most 10 MB.
@@ -67,7 +64,7 @@ The form reminds you that documents are seen by everyone with access to the flat
 
 <Shot id="document-form" alt="The form for adding a financial statement" />
 
-After saving, the document's details open. An image is made smaller on the phone before it is sent, and a PDF is sent as it is. A file of another type or one that is too big is refused. Documents and receipts share the same space: 500 MB and 1,000 files per user. If the file doesn't fit, nothing is saved.
+After saving, the document's details open. An image is made smaller on the phone before it is sent, and a PDF is sent as it is. A file of another type or one that is too big is refused. Documents and receipts share the same storage, and its size depends on Kotivalo Plus (see [Kotivalo Plus and the free version](/en/kotivalo-plus/)). If the file doesn't fit, nothing is saved.
 
 ### The lease and the tenancy
 

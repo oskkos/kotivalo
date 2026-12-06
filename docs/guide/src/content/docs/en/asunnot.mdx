@@ -24,13 +24,13 @@ requirements:
     hash: '0113fcc2944d'
   - spec: properties
     name: 'Archiving a flat'
-    hash: '0ce3e11c37e9'
+    hash: '13e9d080a0e5'
   - spec: properties
     name: 'Archived flats on the flats list'
     hash: 'aafdbfa85203'
   - spec: properties
     name: 'Restoring an archived flat'
-    hash: '385a789ab36c'
+    hash: '38fced72b722'
   - spec: properties
     name: 'Deleting a flat'
     hash: '74524c9a6938'
@@ -121,7 +121,7 @@ Choose the pencil icon at the top of the page or editing in the menu. The form o
 
 ## Archiving a flat
 
-Archiving hides the flat from you only. The flat, its data and anyone's access or role don't change, and other people's flats lists don't change. An archived flat doesn't show on your list, in this month's rent summary or in the choice of flat for a new entry. You can still open it, and it still counts towards your number of flats.
+Archiving hides the flat from you only. The flat, its data and anyone's access or role don't change, and other people's flats lists don't change. An archived flat doesn't show on your list, in this month's rent summary or in the choice of flat for a new entry. You can still open it, and it still counts towards your number of flats. An archived flat doesn't count towards the free version's limit, but without Kotivalo Plus you can't record data for it unless someone's Kotivalo Plus covers it (see [Kotivalo Plus and the free version](/en/kotivalo-plus/)).
 
 1. Open the flat's details and the menu <Ui key="flat_details_menu" />.
 2. Choose <Ui key="property_archive" />.
@@ -144,7 +144,9 @@ If you have archived flats, the end of the list has a section **Archived flats**
 
 ### Restoring
 
-Choose <Ui key="property_restore" /> in the archived flat's band or in the menu. No confirmation is asked. The flat comes back to the list, the rent summary and the choice of flat for an entry.
+Choose <Ui key="property_restore" /> in the archived flat's band or in the menu. No confirmation is asked. The flat comes back to the list, the rent summary and the choice of flat for an entry, and it becomes your active flat.
+
+In the free version, restoring is refused if you own the flat and already record data for as many flats as the free version's limit allows. The band then explains why, and the flat stays archived. A flat you are a member of, or that someone's Kotivalo Plus covers, is always restored.
 
 ## Deleting a flat
 

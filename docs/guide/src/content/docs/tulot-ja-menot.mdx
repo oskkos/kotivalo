@@ -29,11 +29,8 @@ requirements:
     name: 'Deleting an entry'
     hash: 'dfa1419af28b'
   - spec: transactions
-    name: 'Storage quota for receipts'
-    hash: '6e50706e06de'
-  - spec: transactions
     name: 'New entry from the bottom bar'
-    hash: 'bfb7e45605d2'
+    hash: '5fe2316399ee'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -45,7 +42,7 @@ Vuokra ja vastikkeet lasketaan niille asetetuista summista. Kaikki muut tulot ja
 
 Vain omistaja voi kirjata. Voit aloittaa kahdesta paikasta:
 
-- alapalkin keskeltä, jolloin valitset asunnon. Listalla ovat omistamasi asunnot, joita et ole arkistoinut. Jos sinulla on yksi asunto, se on valittu valmiiksi. Muuten valittuna on tällä laitteella viimeksi käytetty asunto tai ensimmäinen osoitteen mukaan
+- alapalkin keskeltä, jolloin valitset asunnon. Listalla ovat omistamasi asunnot, joita et ole arkistoinut ja jotka eivät ole sinulle vain luku -tilassa. Jos sinulla on yksi asunto, se on valittu valmiiksi. Muuten valittuna on tällä laitteella viimeksi käytetty asunto tai ensimmäinen osoitteen mukaan
 - asunnon kirjauksista, jolloin asunto on jo valittu
 
 1. Valitse <Ui key="transactions_income_title" /> tai <Ui key="transactions_expense_title" />.
@@ -62,7 +59,7 @@ Vain omistaja voi kirjata. Voit aloittaa kahdesta paikasta:
   alt="Täytetty menon kirjaus kategorian ohjeineen"
 />
 
-Jos et omista yhtään asuntoa, lomakkeen tilalla on selitys: ilman asuntoja toiminto asunnon lisäämiseen, pelkästään jaettujen asuntojen kanssa tieto, että kirjaukset tekevät omistajat, ja kun kaikki omistamasi asunnot on arkistoitu, tieto siitä.
+Jos et omista yhtään asuntoa, lomakkeen tilalla on selitys: ilman asuntoja toiminto asunnon lisäämiseen, pelkästään jaettujen asuntojen kanssa tieto, että kirjaukset tekevät omistajat, kun kaikki omistamasi asunnot on arkistoitu, tieto siitä, ja kun kaikki arkistoimattomat asuntosi ovat vain luku -tilassa, tieto ilmaisversiosta ja linkki asuntolistalle, jolla valitset aktiivisen asunnon.
 
 ## Kategoriat
 
@@ -88,7 +85,7 @@ Kirjauksella voi olla yksi kuitti: kuva (JPEG, PNG tai WebP) tai PDF, enintään
 
 Kaikki asunnon käyttäjät voivat avata ja ladata kuitit. Kuva avautuu koko näytölle, ja PDF avautuu selaimen omaan katseluohjelmaan. Kuitit näytetään vain käyttäjille, joilla on pääsy asuntoon.
 
-Jokaisella käyttäjällä on yhteensä 500 Mt ja 1 000 tiedostoa tilaa kuiteille ja dokumenteille, laskettuna hänen lataamistaan tiedostoista. Jos kuitti ei mahdu, se hylätään, ja kirjauksen voi tallentaa ilman kuittia.
+Kuitit ja dokumentit jakavat saman tallennustilan, jonka koko riippuu Kotivalo Plussasta (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)). Jos kuitti ei mahdu, se hylätään, ja kirjauksen voi tallentaa ilman kuittia.
 
 ## Muokkaa ja poista
 

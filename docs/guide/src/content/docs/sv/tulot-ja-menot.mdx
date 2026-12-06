@@ -29,11 +29,8 @@ requirements:
     name: 'Deleting an entry'
     hash: 'dfa1419af28b'
   - spec: transactions
-    name: 'Storage quota for receipts'
-    hash: '6e50706e06de'
-  - spec: transactions
     name: 'New entry from the bottom bar'
-    hash: 'bfb7e45605d2'
+    hash: '5fe2316399ee'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -45,7 +42,7 @@ Hyran och vederlagen räknas ut från de belopp som angetts för dem. Alla andra
 
 Bara en ägare kan registrera. Du kan börja på två ställen:
 
-- i mitten av den nedre raden, och då väljer du bostad. I listan finns bostäderna du äger och inte har arkiverat. Om du har en bostad är den redan vald. Annars är den bostad du senast använde på den här enheten vald, eller den första i adressordning
+- i mitten av den nedre raden, och då väljer du bostad. I listan finns bostäderna som du äger, som du inte har arkiverat och som inte är skrivskyddade för dig. Om du har en bostad är den redan vald. Annars är den bostad du senast använde på den här enheten vald, eller den första i adressordning
 - från bostadens registreringar, och då är bostaden redan vald
 
 1. Välj <Ui key="transactions_income_title" /> eller <Ui key="transactions_expense_title" />.
@@ -62,7 +59,7 @@ Bara en ägare kan registrera. Du kan börja på två ställen:
   alt="En ifylld registrering av en utgift med kategorins förklaring"
 />
 
-Om du inte äger någon bostad finns en förklaring i stället för formuläret: utan bostäder en funktion för att lägga till en bostad, med enbart delade bostäder att ägarna gör registreringarna, och när alla bostäder du äger är arkiverade ett meddelande om det.
+Om du inte äger någon bostad finns en förklaring i stället för formuläret: utan bostäder en funktion för att lägga till en bostad, med enbart delade bostäder att ägarna gör registreringarna, när alla bostäder du äger är arkiverade ett meddelande om det, och när alla dina bostäder som inte är arkiverade är skrivskyddade ett meddelande om gratisversionen och en länk till bostadslistan, där du väljer den aktiva bostaden.
 
 ## Kategorier
 
@@ -88,7 +85,7 @@ En registrering kan ha ett kvitto: en bild (JPEG, PNG eller WebP) eller en PDF, 
 
 Alla bostadens användare kan öppna och ladda ned kvittona. En bild öppnas på hela skärmen, och en PDF öppnas i webbläsarens egen visare. Kvitton visas bara för användare som har åtkomst till bostaden.
 
-Varje användare har sammanlagt 500 MB och 1 000 filer utrymme för kvitton och dokument, räknat på de filer hen har laddat upp. Om ett kvitto inte ryms avvisas det, och registreringen kan sparas utan kvitto.
+Kvitton och dokument delar samma lagringsutrymme, vars storlek beror på Kotivalo Plus (se [Kotivalo Plus och gratisversionen](/sv/kotivalo-plus/)). Om ett kvitto inte ryms avvisas det, och registreringen kan sparas utan kvitto.
 
 ## Ändra och radera
 

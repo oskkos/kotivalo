@@ -20,7 +20,7 @@ export const termsFi: LegalDocument = {
       heading: 'Ilmaisversio ja Kotivalo Plus',
       blocks: [
         p(
-          'Ilmaisversiossa voit kirjata tietoja yhteen asuntoon, ja kuitit ja dokumentit voivat viedä yhteensä 100 Mt. Arkistoidut asunnot ja asunnot, jotka jonkun Kotivalo Plus kattaa, eivät lasketa. Kotivalo Plussassa ei ole asuntorajaa, ja tallennustilaa on 5 Gt. Kotivalo Plus kattaa kaikki asunnot, joista sen haltija omistaa osuuden, myös muiden omistajien osalta.',
+          'Ilmaisversiossa voit kirjata tietoja yhteen asuntoon, ja kuitit ja dokumentit voivat viedä yhteensä 100 Mt. Arkistoituja asuntoja ja asuntoja, jotka jonkun Kotivalo Plus kattaa, ei lasketa. Kotivalo Plussassa ei ole asuntorajaa, ja tallennustilaa on 5 Gt. Kotivalo Plus kattaa kaikki asunnot, joista sen haltija omistaa osuuden, myös muiden omistajien osalta.',
         ),
         p(
           'Jos ylität ilmaisversion rajat, esimerkiksi kun Kotivalo Plus päättyy, muut asunnot jäävät vain luku -tilaan: niiden tiedot, lomakkeen 7H luvut ja tietojen lataus toimivat, mutta niihin ei voi kirjata uutta. Uusia tiedostoja ei voi tallentaa, ennen kuin tilaa vapautuu. Mitään ei poisteta.',

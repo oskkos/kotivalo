@@ -181,6 +181,7 @@ describe('formatFileSize', () => {
     expect(formatFileSize(421_888, 'sv')).toBe('412 kB')
     expect(formatFileSize(2_411_725, 'en')).toBe('2.3 MB')
     expect(formatFileSize(100, 'en')).toBe('1 kB')
+    expect(formatFileSize(0, 'en')).toBe('0 kB')
     expect(formatFileSize(5 * 1024 ** 3, 'fi')).toBe('5 Gt')
     expect(formatFileSize(5 * 1024 ** 3, 'en')).toBe('5 GB')
     expect(formatFileSize(1024 ** 3, 'fi')).toBe('1 Gt')
