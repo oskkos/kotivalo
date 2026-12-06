@@ -50,7 +50,7 @@ A guide page SHALL NOT use a word that the term bank (`i18n/terms.json`) lists i
 - **THEN** `pnpm guide:check` doesn't report it, while _apartment_ alone would be reported
 
 ### Requirement: Guide addresses in Swedish and English
-`guide.kotivalo.app` SHALL redirect to the English guide and `hjalp.kotivalo.app` to the Swedish guide, with a temporary redirect (302) that keeps the rest of the path and the query: `https://guide.kotivalo.app/<path>?<query>` to `https://ohje.kotivalo.app/en/<path>?<query>`, and `https://hjalp.kotivalo.app/<path>?<query>` to `https://ohje.kotivalo.app/sv/<path>?<query>`. They SHALL be served by a Worker of their own that only redirects, so the guide's Worker stays static files only. A request to any other host SHALL get 404. The guide's Finnish address stays `ohje.kotivalo.app`, and the account page's guide link stays as the support spec states it.
+`guide.kotivalo.app` SHALL redirect to the English guide and `hjalp.kotivalo.app` to the Swedish guide, with a temporary redirect (302) that keeps the rest of the path and the query, leaving out a language folder (`/sv/` or `/en/`) the path already starts with, so a path copied from the guide doesn't get the folder twice: `https://guide.kotivalo.app/<path>?<query>` to `https://ohje.kotivalo.app/en/<path>?<query>`, and `https://hjalp.kotivalo.app/<path>?<query>` to `https://ohje.kotivalo.app/sv/<path>?<query>`. They SHALL be served by a Worker of their own that only redirects, so the guide's Worker stays static files only. A request to any other host SHALL get 404. The guide's Finnish address stays `ohje.kotivalo.app`, and the account page's guide link stays as the support spec states it.
 
 **No Playwright test:** the addresses are production custom domains that a local build doesn't serve; the redirect is a pure function of the request's address, covered by Vitest.
 
@@ -61,6 +61,10 @@ A guide page SHALL NOT use a word that the term bank (`i18n/terms.json`) lists i
 #### Scenario: The Swedish address with a page
 - **WHEN** a browser opens `https://hjalp.kotivalo.app/vakuus/?x=1`
 - **THEN** it is redirected with 302 to `https://ohje.kotivalo.app/sv/vakuus/?x=1`
+
+#### Scenario: A path that already has the language
+- **WHEN** a browser opens `https://guide.kotivalo.app/en/vakuus/`
+- **THEN** it is redirected with 302 to `https://ohje.kotivalo.app/en/vakuus/`, not to `/en/en/vakuus/`
 
 #### Scenario: Another host
 - **WHEN** the redirect Worker gets a request for `https://kotivalo-guide-redirect.workers.dev/`

@@ -15,7 +15,8 @@ export const REDIRECT_STATUS = 302
 
 /**
  * Where a request to `url` goes: the same path and query under the guide's
- * language folder. `null` for any other host.
+ * language folder, without a language folder the path already starts with
+ * (a path copied from the guide). `null` for any other host.
  */
 export function redirectTarget(url: string): string | null {
   const { hostname, pathname, search } = new URL(url)
@@ -23,5 +24,6 @@ export function redirectTarget(url: string): string | null {
   if (language === undefined) {
     return null
   }
-  return `${GUIDE_ORIGIN}/${language}${pathname}${search}`
+  const path = pathname.replace(/^\/(?:sv|en)(?=\/|$)/, '') || '/'
+  return `${GUIDE_ORIGIN}/${language}${path}${search}`
 }
