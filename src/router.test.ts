@@ -18,6 +18,7 @@ vi.mock('#/features/year-summary/functions', () => ({}))
 vi.mock('#/features/deposits/functions', () => ({}))
 vi.mock('#/features/data-export/functions', () => ({}))
 vi.mock('#/features/privacy/functions', () => ({}))
+vi.mock('#/features/plus/functions', () => ({}))
 
 describe('Router', () => {
   test('registers the year summary behind the signed-in layout', () => {

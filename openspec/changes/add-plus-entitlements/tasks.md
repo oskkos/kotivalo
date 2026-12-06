@@ -90,13 +90,13 @@
 
 ## 7. The free tier's flat limit in the UI
 
-- [ ] 7.1 `features/plus/FreeLimitNotice.tsx`: the explanation, with a link back to the flats list. The new flat route's loader reads the standing and shows it instead of `PropertyForm` when the user is at the limit.
-- [ ] 7.2 The archived band and menu show the `free_flat_limit` alert when restoring is refused.
-- [ ] 7.3 Messages in fi, then sv and en with the `translate` skill.
-- [ ] 7.4 Playwright `e2e/plus.spec.ts`:
+- [x] 7.1 `features/plus/FreeLimitNotice.tsx`: the explanation, with a link back to the flats list. The new flat route's loader reads the standing and shows it instead of `PropertyForm` when the user is at the limit.
+- [x] 7.2 The archived band and menu show the `free_flat_limit` alert when restoring is refused.
+- [x] 7.3 Messages in fi, then sv and en with the `translate` skill.
+- [x] 7.4 Playwright `e2e/plus.spec.ts`:
   - `The free tier's flat limit` / `The new flat page explains the limit`
   - `Restoring an archived flat` / `Restoring over the free tier's limit is refused`, with an axe check of the notice
-- [ ] 7.5 Run `pnpm lint`, `pnpm typecheck`, the component tests, `pnpm test:e2e e2e/plus.spec.ts` and `pnpm check:traceability`.
+- [x] 7.5 Run `pnpm lint`, `pnpm typecheck`, the component tests, `pnpm test:e2e e2e/plus.spec.ts` and `pnpm check:traceability`.
 
 ## 8. Read-only flats on the server: entries, documents, rent payments, deposits
 

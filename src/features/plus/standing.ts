@@ -87,3 +87,30 @@ export function planStanding(input: {
       : 'readOnly'
   }
 }
+
+/** A standing as plain data for a page: the flats by id. */
+export interface PlanSummary {
+  hasPlus: boolean
+  flats: Record<string, FlatStanding>
+  mustChoose: boolean
+  counted: number
+  limit: number
+}
+
+export function planSummary(
+  hasPlus: boolean,
+  standing: PlanStanding,
+): PlanSummary {
+  return {
+    hasPlus,
+    flats: Object.fromEntries(standing.flats),
+    mustChoose: standing.mustChoose,
+    counted: standing.counted,
+    limit: standing.limit,
+  }
+}
+
+/** Whether the user may add one more flat that counts toward the limit. */
+export function mayAddFlat(summary: PlanSummary): boolean {
+  return summary.hasPlus || summary.counted < summary.limit
+}
