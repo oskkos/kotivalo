@@ -20,6 +20,7 @@ import {
 } from '#/server/platform/mailer.server'
 import { createR2Storage } from '#/server/platform/storage.server'
 import { testBrowser, type TestBrowser } from '#/test/auth-browser.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   accountDeletion,
@@ -191,6 +192,7 @@ beforeEach(async () => {
   capturedEmails.clear()
   await emptyTables(
     'rate_limit',
+    'plus_subscriptions',
     'verification',
     'session',
     'account',
@@ -619,5 +621,19 @@ describe('The deleted account is anonymised', () => {
 
     expect(JSON.stringify(lines)).not.toContain('annika@example.com')
     expect(JSON.stringify(lines)).not.toContain(code)
+  })
+})
+
+describe('Holding Kotivalo Plus', () => {
+  test('Deleting the account ends Plus', async () => {
+    const browser = await signIn('annika')
+    await grantPlus('annika')
+    await grantPlus('jussi')
+    const code = await requestCode('annika', browser)
+
+    await deleteAccount(deps('annika', browser), code)
+
+    expect(await count('plus_subscriptions', 'user_id = ?', 'annika')).toBe(0)
+    expect(await count('plus_subscriptions', 'user_id = ?', 'jussi')).toBe(1)
   })
 })

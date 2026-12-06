@@ -163,12 +163,35 @@ export const propertyAccess = sqliteTable(
     createdAt: instant('created_at').notNull(),
     /** When this user archived the flat: hidden from their own views only. */
     archivedAt: instant('archived_at'),
+    /**
+     * When this user added the flat, restored it or chose it as their active
+     * flat while within the free tier's flat limit. A user without Plus who
+     * owns more counted flats than the limit may record only on a kept one
+     * (openspec: plus; design.md decision 3). The migration that added it set
+     * it for every owner row that existed.
+     */
+    keptActiveAt: instant('kept_active_at'),
   },
   (t) => [
     primaryKey({ columns: [t.propertyId, t.userId] }),
     index('property_access_user_id_idx').on(t.userId),
   ],
 )
+
+/** Where a Plus subscription came from: by hand until payments land (#185). */
+export const PLUS_SOURCES = ['manual'] as const
+
+/**
+ * A user has Kotivalo Plus when they have a row here; ending it deletes the
+ * row. Plus covers every flat its holder owns (openspec: plus).
+ */
+export const plusSubscriptions = sqliteTable('plus_subscriptions', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  source: text('source', { enum: PLUS_SOURCES }).notNull(),
+  grantedAt: instant('granted_at').notNull(),
+})
 
 /**
  * Pending invitations to a flat, by email address: the invitee may have no

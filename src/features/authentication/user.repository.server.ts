@@ -7,6 +7,7 @@ import type { Locale } from '#/paraglide/runtime.js'
 import {
   account,
   propertyAccess,
+  plusSubscriptions,
   propertyInvitations,
   session,
   user,
@@ -74,6 +75,10 @@ export function userRepository(db: Db) {
           .delete(verification)
           .where(inArray(verification.identifier, codeIdentifiers)),
         db.delete(session).where(eq(session.userId, userId)),
+        // The `user` row stays, so the cascade never ends Plus.
+        db
+          .delete(plusSubscriptions)
+          .where(eq(plusSubscriptions.userId, userId)),
         db.delete(account).where(eq(account.userId, userId)),
         db
           .update(user)
