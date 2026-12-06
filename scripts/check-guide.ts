@@ -1,6 +1,9 @@
 // The guide's drift check (openspec/changes/archive/2026-11-29-add-user-guide, design.md,
-// decision 3): the pages' requirement hashes against the specs, and the
-// requirements no page covers. Reads files only; no build.
+// decision 3, and add-guide-translations): in every language (Finnish at the
+// root, sv/ and en/), the pages' requirement hashes against the specs, the
+// requirements no page covers, each page's <Ui> keys against its language's
+// messages, the term bank's avoided words, and the pairing of every Finnish
+// page with its Swedish and English page. Reads files only; no build.
 //
 // Usage: pnpm guide:check [--json]
 import { existsSync, readFileSync, readdirSync } from 'node:fs'

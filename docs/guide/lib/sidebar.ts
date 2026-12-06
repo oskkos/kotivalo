@@ -87,3 +87,23 @@ export function starlightSidebar() {
     ),
   }))
 }
+
+/** The guide's languages: Finnish at the root, Swedish and English beside. */
+export const LOCALES = {
+  root: { label: 'Suomi', lang: 'fi' },
+  sv: { label: 'Svenska', lang: 'sv' },
+  en: { label: 'English', lang: 'en' },
+} as const
+
+/**
+ * The part of Starlight's config that depends on the language: the site
+ * title by each locale's `lang`, the locales and the sidebar.
+ */
+export function starlightLanguageOptions() {
+  return {
+    title: { ...SITE_TITLE },
+    defaultLocale: 'root',
+    locales: LOCALES,
+    sidebar: starlightSidebar(),
+  }
+}
