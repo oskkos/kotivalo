@@ -2,16 +2,20 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { BottomNav } from '#/components/BottomNav'
 import { AccountPage } from '#/features/account/AccountPage'
 import { signOut } from '#/features/authentication/functions'
+import { getPlanStatus } from '#/features/plus/functions'
+import { PlusCard } from '#/features/plus/PlusCard'
 import { m } from '#/paraglide/messages.js'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
 export const Route = createFileRoute('/_authed/account')({
+  loader: () => getPlanStatus(),
   head: () => ({ meta: [{ title: m.account_page_title() }] }),
   component: AccountRoute,
 })
 
 function AccountRoute() {
   const { user } = Route.useRouteContext()
+  const planStatus = Route.useLoaderData()
   const router = useRouter()
   const applyColorScheme = useApplyColorScheme()
   return (
@@ -21,6 +25,7 @@ function AccountRoute() {
       locale={user.locale}
       colorScheme={user.colorScheme}
       bottomNav={<BottomNav current="account" />}
+      plusCard={<PlusCard status={planStatus} />}
       onDeleteAccount={() => {
         void router.navigate({ to: '/account/delete' })
       }}

@@ -9,7 +9,7 @@ import { coOwned } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
 import { currentTenancyId } from './support/rent-payments'
-import { logEntry } from './support/transactions'
+import { logEntry, pdfReceipt } from './support/transactions'
 
 const koivupolku = {
   ...kuusikuja,
@@ -491,5 +491,53 @@ test.describe('New entry from the bottom bar', () => {
     await expect(page.getByRole('textbox', { name: 'Amount' })).toHaveCount(0)
     await page.getByRole('link', { name: 'Back to flats' }).click()
     await expect(chooseCard(page)).toBeVisible()
+  })
+})
+
+const plusCard = (page: Page, name: string) =>
+  page.getByRole('region', { name })
+
+test.describe('The Kotivalo Plus card on the account page', () => {
+  test('A free user sees the free tier and their use', async ({
+    page,
+  }, testInfo) => {
+    await signIn(page, uniqueEmail('kortti'), 'Annika')
+    await addFlat(page, koivupolku)
+    const id = await flatId(page, koivupolku.streetAddress)
+    await logEntry(page, id, {
+      category: 'Annual repair',
+      amount: '145,50',
+      date: '12/11/2026',
+      receipt: pdfReceipt(),
+    })
+
+    await openPage(page, '/account')
+
+    const card = plusCard(page, 'Free version')
+    await expect(card).toContainText('One flat and 100 MB of storage')
+    await expect(card).toContainText('Flats 1 of 1')
+    await expect(card).toContainText(/Storage used \d+ kB of 100 MB/)
+    await checkAccessibility(page, testInfo, 'Plus card, free')
+  })
+
+  test('A Plus user sees Plus', async ({ page }) => {
+    const email = uniqueEmail('plus')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+
+    await openPage(page, '/account')
+
+    const card = plusCard(page, 'Kotivalo Plus')
+    await expect(card).toContainText('No limit on flats and 5 GB of storage')
+    await expect(card).toContainText('of 5 GB')
+    await expect(card).not.toContainText('Flats')
+  })
+
+  test('Being over the limit shows on the card', async ({ page }) => {
+    await threeFlatsAfterPlus(page)
+
+    await openPage(page, '/account')
+
+    await expect(plusCard(page, 'Free version')).toContainText('Flats 3 of 1')
   })
 })
