@@ -1,6 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { FRONT_PAGE_LABEL, SIDEBAR, starlightSidebar } from './sidebar.ts'
+import {
+  FRONT_PAGE_LABEL,
+  SIDEBAR,
+  SITE_TITLE,
+  starlightSidebar,
+} from './sidebar.ts'
 
 const docs = new URL('../src/content/docs/', import.meta.url)
 const pagesIn = (folder: string) =>
@@ -46,5 +51,13 @@ describe('The guide in Swedish and English', () => {
       translations: { sv: 'Startsida', en: 'Home' },
     })
     expect(FRONT_PAGE_LABEL.sv).not.toBe('Etusivu')
+  })
+
+  test('The site title in Swedish and English', () => {
+    expect(SITE_TITLE).toEqual({
+      fi: 'Kotivalo – Käyttöohje',
+      sv: 'Kotivalo – Bruksanvisning',
+      en: 'Kotivalo – User guide',
+    })
   })
 })

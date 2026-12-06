@@ -1,16 +1,16 @@
 // @ts-check
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
-import { starlightSidebar } from './lib/sidebar.ts'
+import { SITE_TITLE, starlightSidebar } from './lib/sidebar.ts'
 
 // The guide's site (openspec/changes/archive/2026-11-29-add-user-guide, design.md, decisions 1
-// and 7). Finnish is the root language; Swedish and English are ready for
-// their own pages.
+// and 7). Finnish is the root language, with Swedish under /sv/ and English
+// under /en/; the title and the sidebar are in each page's language.
 export default defineConfig({
   site: 'https://ohje.kotivalo.app',
   integrations: [
     starlight({
-      title: 'Kotivalo – Käyttöohje',
+      title: { ...SITE_TITLE },
       logo: { src: './src/assets/logo.svg', alt: 'Kotivalo' },
       favicon: '/favicon.svg',
       defaultLocale: 'root',
