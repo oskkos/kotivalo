@@ -60,7 +60,7 @@ visar alla bostäder som du har åtkomst till och som du inte har arkiverat, i
 alfabetisk ordning efter gatuadress. Överst i listan finns en sammanfattning av
 månadens hyror och antalet bostäder.
 
-Varje kort visar gatuadress, ort, antal rum och yta, de nuvarande ägarna med sina andelar (du själv som "Du") och hyresförhållandets läge: uthyrd med hyresgästens namn, uppsagd med den sista hyresdagen eller tom. Kortet visar också läget för månadens hyra. Om bostaden har delats med dig står det på kortet. Kortet öppnar bostadens uppgifter.
+Varje kort visar gatuadress, ort, antal rum och yta, de nuvarande ägarna med sina andelar (du själv som "Du") och hyresförhållandets status: uthyrd med hyresgästens namn, uppsagd med den sista hyresdagen eller ledig. Kortet visar också statusen för månadens hyra. Om bostaden har delats med dig står det på kortet. Kortet öppnar bostadens uppgifter.
 
 <Shot id="flat-list" alt="Bostadslistan med två bostäder" />
 
@@ -73,7 +73,7 @@ Om du inte har några bostäder eller alla är arkiverade berättar listan kort 
 1. Välj <Ui key="property_add" /> i bostadslistan.
 2. Fyll i bostadens uppgifter: <Ui key="property_street_address" />, <Ui key="property_postcode" /> (fem siffror), <Ui key="property_city" />, <Ui key="property_room_count" /> (etta, tvåa, trea eller 4 r+) och <Ui key="property_floor_area" /> (1–10 000 m², högst en decimal, med komma eller punkt).
 3. Fältet <Ui key="property_owned_since" /> anger dagen då bostaden blev din. Som standard är det i dag. Du äger bostaden till 100 % från början.
-4. Fyll om du vill i husbolagets uppgifter (nedan).
+4. Fyll i husbolagets uppgifter (nedan) om du vill.
 5. Välj <Ui key="property_save" />.
 
 <Shot id="flat-form-empty" alt="Det tomma formuläret för en ny bostad" />
@@ -96,14 +96,14 @@ FO-numret består av sju siffror, ett bindestreck och en kontrollsiffra, till ex
 Sidan med bostadens uppgifter är bostadens huvudsida. Du kommer dit genom att välja bostadens kort i bostadslistan. På sidan ser du:
 
 - bostadens adress, antal rum, yta och husbolagets uppgifter samt ägarna med sina andelar
-- månadens hyra och dess läge. En ägare kan markera hyran som betald direkt här
+- månadens hyra och dess status. En ägare kan markera hyran som betald direkt här
 - en varning om tidigare månader har lämnats helt obetalda
 - hyresförhållandets kort, som öppnar hyresförhållandets sida
 - vederlag, bruksavgifter, de senaste registreringarna och dokumenten, som var och en har en egen sida
 
 <Shot id="flat-details" alt="Sidan med bostadens uppgifter" />
 
-Om bostaden inte har någon hyresgäst står det i stället för hyreskortet att bostaden är tom, och en ägare kan lägga till en hyresgäst. Om hyresförhållandet börjar först senare berättar kortet att det inte finns någon hyra den här månaden och när hyresförhållandet börjar.
+Om bostaden inte har någon hyresgäst står det i stället för hyreskortet att bostaden är ledig, och en ägare kan lägga till en hyresgäst. Om hyresförhållandet börjar först senare berättar kortet att det inte finns någon hyra den här månaden och när hyresförhållandet börjar.
 
 Övriga funktioner finns i menyn <Ui key="flat_details_menu" /> högst upp på sidan.
 
@@ -121,7 +121,7 @@ Välj pennikonen högst upp på sidan eller redigeringen i menyn. Formuläret ö
 
 ## Arkivera en bostad
 
-Arkiveringen döljer bostaden bara för dig. Bostaden, dess uppgifter och någons åtkomst eller roll ändras inte, och andras bostadslista ändras inte. En arkiverad bostad syns inte i din lista, i sammanfattningen av månadens hyror eller i valet av bostad för en ny registrering. Du kan ändå öppna den, och den räknas fortfarande med i antalet bostäder.
+Arkiveringen döljer bostaden bara för dig. Bostaden och dess uppgifter ändras inte, inte heller någons åtkomst eller roll, och andras bostadslista ändras inte. En arkiverad bostad syns inte i din lista, i sammanfattningen av månadens hyror eller i valet av bostad för en ny registrering. Du kan ändå öppna den, och den räknas fortfarande med i antalet bostäder.
 
 1. Öppna bostadens uppgifter och menyn <Ui key="flat_details_menu" />.
 2. Välj <Ui key="property_archive" />.
@@ -129,9 +129,12 @@ Arkiveringen döljer bostaden bara för dig. Bostaden, dess uppgifter och någon
 
 <Shot id="archive-dialog" alt="Bekräftelse av arkiveringen" />
 
-Efter arkiveringen kommer du tillbaka till bostadslistan, och ett meddelande berättar vilken bostad som arkiverades. Högst upp på den arkiverade bostadens sida finns en ram som visar arkiveringsdagen.
+Efter arkiveringen kommer du tillbaka till bostadslistan, och ett meddelande berättar vilken bostad som arkiverades. Högst upp på den arkiverade bostadens sida finns en banderoll som visar arkiveringsdagen.
 
-<Shot id="archived-band" alt="Ramen högst upp på en arkiverad bostads sida" />
+<Shot
+  id="archived-band"
+  alt="Banderollen högst upp på en arkiverad bostads sida"
+/>
 
 ### Arkiverade bostäder
 
@@ -144,7 +147,7 @@ Om du har arkiverat bostäder finns avsnittet **Arkiverade bostäder** i slutet 
 
 ### Återställa
 
-Välj <Ui key="property_restore" /> i den arkiverade bostadens ram eller i menyn. Ingen bekräftelse frågas. Bostaden kommer tillbaka till listan, till sammanfattningen av hyrorna och till valet av bostad för en registrering.
+Välj <Ui key="property_restore" /> i den arkiverade bostadens banderoll eller i menyn. Ingen bekräftelse behövs. Bostaden kommer tillbaka till listan, till sammanfattningen av hyrorna och till valet av bostad för en registrering.
 
 ## Radera en bostad
 

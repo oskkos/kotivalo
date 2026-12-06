@@ -84,7 +84,7 @@ För en tidigare ägare begränsas hyresgästerna och hyrestiden till de dagar d
 
 - **2.1 <Ui key="transactions_row_gross_rent" /> (Bruttovuokratulot):** hyresbetalningar efter betalningsdagen, också avgifter utöver hyran och hyra som behållits från hyresgarantin, samt registrerade intäkter.
 - **2.2 <Ui key="transactions_row_maintenance_and_water" /> (Hoitovastikkeet ja vesimaksut):** årets månaders skötselvederlag, vattenavgifter som bruksavgifter och som registreringar.
-- **2.3 <Ui key="flat_tax_row_capital_charges" /> (Yhtiön tulouttamat pääomavastikkeet):** finansieringsvederlag för månader där behandlingen var intäktsfört. Under raden finns en anmärkning om att avdrag för dem inte alltid har godkänts i rättspraxis.
+- **2.3 <Ui key="flat_tax_row_capital_charges" /> (Yhtiön tulouttamat pääomavastikkeet):** finansieringsvederlag för månader då husbolaget intäktsförde dem. Under raden finns en anmärkning om att avdrag för dem inte alltid har godkänts i rättspraxis.
 - **2.4 <Ui key="transactions_row_annual_repairs" /> (Vuosikorjauskulut):** registrerade årliga reparationer, minus skador som ersatts från hyresgarantin. Raden blir inte negativ.
 - **2.5 <Ui key="transactions_row_other_costs" /> (Muut kulut):** försäkringar, övriga utgifter samt bruksavgifter för bilplats, bastu och annat.
 
@@ -92,13 +92,13 @@ Kotivalo räknar inte ut hyresinkomsten från hyresbeloppen, utan från de regis
 
 ### <Ui key="flat_tax_outside" />
 
-Kortet visar din andel av årets belopp som inte hamnar på blanketten: fonderade finansieringsvederlag (läggs till anskaffningsutgiften), ombyggnader (inte avdragna ännu) och skador som ersatts från hyresgarantin till den del de överstiger årets årliga reparationer (skattefritt skadestånd). Belopp på noll lämnas bort.
+Kortet visar din andel av årets belopp som inte hamnar på blanketten: fonderade finansieringsvederlag (läggs till anskaffningsutgiften), ombyggnader (inte avdragna ännu) och skador som ersatts från hyresgarantin till den del de överstiger årets årliga reparationer (skattefritt skadestånd). Belopp på noll tas inte med.
 
 ## Se vad en rad består av
 
 Välj en rad, så öppnas den och visar varje dels poster: hyresbetalningar (betalningsdag, månad och hyresgäst), registreringar (dag och beskrivning eller kategori), vederlag och bruksavgifter som månadsperioder samt skador som behållits från hyresgarantin. En månad för vilken en avvikande månad har registrerats (se [Vederlag](/sv/vastikkeet/)) är alltid en egen rad bland perioderna och markeras med orden <Ui key="month_exception_title" /> och anmärkningen, även om dess belopp är detsamma som grannmånadens. Så märker du om någon registrering saknas, står på fel rad eller har räknats två gånger. Raderna är stängda från början, och kopieringsknappen öppnar eller stänger inte raden.
 
-Beloppen i specifikationen gäller hela bostaden. Under dem syns totalsumman, din andel och radens egen siffra. Om din andel ändrades under året har varje andel en egen delsumma. Dagar då du inte hade någon andel lämnas bort. En hyresbetalning och en registrering öppnar sin egen sida, men en tidigare ägares specifikation har inga länkar, och där nämns inte en hyresgäst vars hyresförhållande inte inföll under hens ägartid. Andelen av skador som ersatts från hyresgarantin visas innan den begränsas till årets kostnader för årliga reparationer. Under den berättar specifikationen hur mycket av den som räknas på raden och hur mycket som finns på kortet <Ui key="flat_tax_outside" />. Om året inte har några årliga reparationer räknas ingenting på raden och hela beloppet finns på kortet.
+Beloppen i specifikationen gäller hela bostaden. Under dem syns totalsumman, din andel och radens egen siffra. Om din andel ändrades under året har varje andel en egen delsumma. Dagar då du inte hade någon andel tas inte med. En hyresbetalning och en registrering öppnar sin egen sida, men en tidigare ägares specifikation har inga länkar, och där nämns inte en hyresgäst vars hyresförhållande inte inföll under hens ägartid. Andelen av skador som ersatts från hyresgarantin visas innan den begränsas till årets kostnader för årliga reparationer. Under den berättar specifikationen hur mycket av den som räknas på raden och hur mycket som finns på kortet <Ui key="flat_tax_outside" />. Om året inte har några årliga reparationer räknas ingenting på raden och hela beloppet finns på kortet.
 
 <Shot id="form-7h-breakdown" alt="Rad 2.1 öppen: hyresbetalningar och andel" />
 
@@ -122,7 +122,7 @@ Välj <Ui key="pdf_button" /> i årssammandraget. PDF:en görs i telefonen för 
 
 Siffrorna i PDF:en är desamma som på sidorna:
 
-- **Pärm:** datumet, vems siffror, perioden, en tabell över bostäderna (adress, husbolag, antal kontroller, andel, rad 2.1, raderna 2.2–2.5 och sidnummer), hyresinkomsterna efter kostnader och för den egna andelen skatteuppskattningen, vad som saknas i siffrorna, och en påminnelse om att sammandraget inte är en skattedeklaration.
+- **Titelsida:** datumet, vems siffror, perioden, en tabell över bostäderna (adress, husbolag, antal kontroller, andel, rad 2.1, raderna 2.2–2.5 och sidnummer), hyresinkomsterna efter kostnader och för den egna andelen skatteuppskattningen, vad som saknas i siffrorna, och en påminnelse om att sammandraget inte är en skattedeklaration.
 - **Bostadens sida:** bostadens uppgifter, årets alla hyresförhållanden, andelen, raderna med sina delar, kontrollerna och beloppen som inte hamnar på blanketten. En lång sida fortsätter på nästa ark.
 - **Hela bostäderna:** varje sida har en anmärkning om att siffrorna är till för kontroll, och tabellen visar ägarna med andelar.
 
