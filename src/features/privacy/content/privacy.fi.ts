@@ -40,6 +40,10 @@ export const privacyFi: LegalDocument = {
           '.',
         ),
         p(
+          strong('Kotivalo Plus.'),
+          ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Peruste: sopimus.',
+        ),
+        p(
           strong('Sähköpostit.'),
           ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit ja asunnon jakokutsut. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),

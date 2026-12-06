@@ -12,7 +12,18 @@ export const termsSv: LegalDocument = {
         p(
           'Kotivalo är ett hjälpmedel för hyresvärdar för att följa bostäder, hyresförhållanden, inkomster och utgifter. Tjänsten drivs av Oskari Kosonen (',
           support,
-          '). Tjänsten är gratis.',
+          '). Tjänsten har en gratisversion och det mer omfattande Kotivalo Plus.',
+        ),
+      ],
+    },
+    {
+      heading: 'Gratisversionen och Kotivalo Plus',
+      blocks: [
+        p(
+          'I gratisversionen kan du föra in uppgifter för en bostad, och kvitton och dokument kan ta sammanlagt 100 MB. Arkiverade bostäder och bostäder som någons Kotivalo Plus omfattar räknas inte. Kotivalo Plus har ingen gräns för antalet bostäder och 5 GB lagringsutrymme. Kotivalo Plus omfattar alla bostäder som innehavaren äger en andel av, också för de andra ägarna.',
+        ),
+        p(
+          'Om du överskrider gratisversionens gränser, till exempel när Kotivalo Plus upphör, blir de andra bostäderna skrivskyddade: deras uppgifter, siffrorna för blankett 7H och nedladdningen av uppgifterna fungerar, men du kan inte föra in något nytt för dem. Nya filer kan inte sparas förrän det finns utrymme. Ingenting raderas.',
         ),
       ],
     },
