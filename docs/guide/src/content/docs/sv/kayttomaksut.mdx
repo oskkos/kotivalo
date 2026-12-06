@@ -9,22 +9,22 @@ requirements:
     hash: '03277558ad9b'
   - spec: usage-charges
     name: 'Usage charges of a month'
-    hash: '8a1cbd074427'
+    hash: 'cbc9bfb35335'
   - spec: usage-charges
     name: 'The usage charges page'
     hash: '0665589b7272'
   - spec: usage-charges
     name: 'Adding a usage charge'
-    hash: 'bf4cafe97195'
+    hash: 'c25decba9486'
   - spec: usage-charges
     name: 'Changing a usage charge'
-    hash: 'db43bdc209bf'
+    hash: '7cc6e8cbe108'
   - spec: usage-charges
     name: 'Undoing the latest usage charge change'
     hash: 'eca8d97c7677'
   - spec: usage-charges
     name: 'The usage charges by month page'
-    hash: '5bb5dae15284'
+    hash: '28a8535640bf'
   - spec: usage-charges
     name: 'Water charge entries are warned about'
     hash: '340b5f4ca775'
@@ -64,11 +64,13 @@ Bara en ägare kan lägga till och ändra bruksavgifter.
 
 För en avgift per boende visar formuläret månadsbeloppet med den här månadens antal boende. Formuläret visar också på vilken rad på blankett 7H avgiften hamnar: vattenavgifter på rad 2.2 (skötselvederlag och vattenavgifter) och bilplats, bastu och annat på rad 2.5 (övriga kostnader).
 
+Om bostaden redan har en avslutad bruksavgift av samma slag (för annat med samma beskrivning, stora och små bokstäver spelar ingen roll), berättar formuläret när den upphörde och länkar till dess ändringsformulär. En prisändring görs genom att ändra samma avgifts belopp, så att dess historik finns på ett ställe. Påminnelsen hindrar inte att du sparar den nya avgiften.
+
 Om du lägger till eller ändrar en vattenavgift och bostaden från startdagen har registreringar i kategorin vattenavgifter till husbolaget, visar formuläret hur många de är och deras summa. De räknas utöver bruksavgiften, så ta bort dem om de är samma månadsavgifter. Varningen hindrar inte att du sparar, och den ändrar inte registreringarna.
 
 ## Ändra en bruksavgift
 
-Välj <Ui key="amounts_change" /> vid bruksavgiften och sedan <Ui key="amounts_charge_change_amount" /> eller att den upphör. Att den upphör sätter beloppet till 0 € från den valda månaden. Samma regler gäller för dagen som när du lägger till, och den kan inte vara före det senaste beloppets start. Om du anger det senaste beloppets startdag rättas beloppet. Formuläret visar avgiftens belopp med det senaste först.
+Välj <Ui key="amounts_change" /> vid bruksavgiften och sedan <Ui key="amounts_charge_change_amount" /> eller att den upphör. Ett nytt belopp fortsätter samma avgift, och de tidigare beloppen finns kvar i dess historik. För en prisändring lönar det sig alltså inte att avsluta avgiften och lägga till en ny. Att den upphör sätter beloppet till 0 € från den valda månaden: fältet är <Ui key="amounts_charge_end_from" />, alltså den första månaden utan avgiften, och formuläret påminner om att avgiften inte tas ut från och med den månaden. Samma regler gäller för dagen som när du lägger till, och den kan inte vara före det senaste beloppets start. Om du anger det senaste beloppets startdag rättas beloppet. Formuläret visar avgiftens belopp med det senaste först.
 
 <Shot id="usage-charge-change" alt="Formuläret för att ändra en bruksavgift" />
 
@@ -84,7 +86,11 @@ En fast avgifts månadsbelopp är dess belopp. En avgift per boende har som mån
 bruksavgifterna ett år i taget, det här året först: årets summa och varje
 avgifts summa samt månaderna med den senaste först. För en avgift per boende
 syns de boende och beloppet per boende. Vid en ändrad avgift syns det föregående
-beloppet.
+beloppet. I en månad räknas bara de avgifter upp vars belopp är över 0 €. Den
+månad då en avgift upphör har en markering, till exempel ”Telia netti:
+upphörde”, och de följande månaderna där alla avgifter är 0 € räknas inte upp.
+Om året inte har några månader alls, till exempel när alla avgifter har upphört
+tidigare, berättar sidan att det inte finns några bruksavgifter det året.
 
 <Shot
   id="usage-charges-months"
