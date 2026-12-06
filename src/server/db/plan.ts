@@ -110,3 +110,34 @@ export function withinFreeLimit(db: Db, userId: unknown, propertyId?: unknown) {
     or ${propertyId === undefined ? sql`0` : covered(db, propertyId)}
     or (${countedFlats(db, userId)}) < ${FREE_FLAT_LIMIT})`
 }
+
+/**
+ * The user has to choose their active flat: no Plus, more counted flats than
+ * the limit, and none or more than the limit of them kept active.
+ */
+export function mustChoose(db: Db, userId: unknown) {
+  const all = countedFlats(db, userId)
+  const kept = countedFlats(db, userId, true)
+  return sql`(not ${hasPlus(db, userId)}
+    and (${all}) > ${FREE_FLAT_LIMIT}
+    and ((${kept}) = 0 or (${kept}) > ${FREE_FLAT_LIMIT}))`
+}
+
+/** The flat counts toward the user's limit. */
+export function countsToward(db: Db, userId: unknown, propertyId: unknown) {
+  const row = alias(propertyAccess, 'counts_access')
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(row)
+      .where(
+        and(
+          sql`${row.propertyId} = ${propertyId}`,
+          sql`${row.userId} = ${userId}`,
+          eq(row.role, 'owner'),
+          isNull(row.archivedAt),
+          sql`not ${covered(db, propertyId)}`,
+        ),
+      ),
+  )
+}

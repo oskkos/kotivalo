@@ -1,13 +1,14 @@
 // A user's plan: whether they hold Kotivalo Plus, which flats they may record
 // on, and the state the pages show (openspec: plus). The writes' own rule is
 // `mayRecord` in `server/db/plan.ts`; this reads the same rule for pages.
-import { eq, sql } from 'drizzle-orm'
-import { covered, mayRecord } from '#/server/db/plan'
+import { and, eq, sql } from 'drizzle-orm'
+import { countsToward, covered, mayRecord, mustChoose } from '#/server/db/plan'
 import {
   plusSubscriptions,
   properties,
   propertyAccess,
 } from '#/server/db/schema'
+import { usageOf } from '#/server/db/storage-usage'
 import type { Db } from '#/server/platform/db.server'
 import {
   planStanding,
@@ -67,6 +68,38 @@ export function planRepository(db: Db) {
       return planSummary(plus, standing)
     },
 
+    /**
+     * Keeps the flat active and clears the user's other rows, in one
+     * statement that applies only while the user has to choose and the flat
+     * counts toward their limit (design decision 3). Returns whether it
+     * applied.
+     */
+    async chooseActive(
+      userId: string,
+      propertyId: string,
+      now: Date,
+    ): Promise<boolean> {
+      const chosen = await db
+        .update(propertyAccess)
+        .set({
+          keptActiveAt: sql`case when ${propertyAccess.propertyId} = ${propertyId} then ${now.getTime()} else null end`,
+        })
+        .where(
+          and(
+            eq(propertyAccess.userId, userId),
+            mustChoose(db, userId),
+            countsToward(db, userId, propertyId),
+          ),
+        )
+        .returning({ id: propertyAccess.propertyId })
+      return chosen.some((row) => row.id === propertyId)
+    },
+
+    /** The bytes that count toward the user's storage quota. */
+    usedBytes(userId: string): Promise<number> {
+      return usageOf(db, userId)
+    },
+
     /** Whether the user may record on the flat: `mayRecord`, selected. */
     async canRecord(userId: string, propertyId: string): Promise<boolean> {
       const row = await db
@@ -80,3 +113,5 @@ export function planRepository(db: Db) {
     },
   }
 }
+
+export type PlanRepository = ReturnType<typeof planRepository>

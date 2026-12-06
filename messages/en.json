@@ -861,6 +861,8 @@
   "property_section_ownership": "Ownership",
   "property_street_address": "Street address",
   "property_street_address_placeholder": "E.g. Kuusikuja 3 B 12",
+  "reason_active_flat_choice_closed": "The active flat has already been chosen, and the choice can't be changed. It opens again only if the active flat no longer counts toward the free version's limit.",
+  "reason_active_flat_choice_closed_title": "The active flat can't be changed",
   "reason_amount_changed": "Someone changed the amounts or the treatment at the same time. Reload the page and try again.",
   "reason_amount_changed_title": "The details have changed",
   "reason_amount_date_before_ownership": "The date can't be before the month the flat's ownership began.",

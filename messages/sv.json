@@ -861,6 +861,8 @@
   "property_section_ownership": "Ägande",
   "property_street_address": "Gatuadress",
   "property_street_address_placeholder": "T.ex. Granvägen 3 B 12",
+  "reason_active_flat_choice_closed": "Den aktiva bostaden är redan vald, och valet kan inte ändras. Valet öppnas igen först om den aktiva bostaden inte längre räknas mot gratisversionens gräns.",
+  "reason_active_flat_choice_closed_title": "Den aktiva bostaden kan inte bytas",
   "reason_amount_changed": "Någon ändrade beloppen eller behandlingen samtidigt. Ladda om sidan och försök igen.",
   "reason_amount_changed_title": "Uppgifterna har ändrats",
   "reason_amount_date_before_ownership": "Datumet kan inte vara före den månad då ägandet av bostaden började.",
