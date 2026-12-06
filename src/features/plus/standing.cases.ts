@@ -201,11 +201,12 @@ export const standingCases: StandingCase[] = [
     hasPlus: false,
     flats: [
       owner('rantatie', { kept: true }),
-      owner('kuusikuja', { kept: true }),
+      // Jussi got his share in Kuusikuja from Annika, so he never kept it.
+      owner('kuusikuja'),
     ],
     expected: {
-      standings: { rantatie: 'readOnly', kuusikuja: 'readOnly' },
-      mustChoose: true,
+      standings: { rantatie: 'active', kuusikuja: 'readOnly' },
+      mustChoose: false,
       counted: 2,
     },
   },

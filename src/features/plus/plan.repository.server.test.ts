@@ -310,6 +310,24 @@ describe("Flats over the free tier's limit", () => {
     expect(result.recordable).toEqual(recordableIn(c))
   })
 
+  test("a co-owner's Plus ending, built through the repositories", async () => {
+    await grantPlus('annika')
+    const kuusikuja = await ownFlat('annika', 'Kuusikuja 3 B 12')
+    await split(kuusikuja, 5000, 5000)
+    const rantatie = await ownFlat('jussi', 'Rantatie 12 C 30')
+    expect(await plans.canRecord('jussi', kuusikuja)).toBe(true)
+    expect(await plans.canRecord('jussi', rantatie)).toBe(true)
+
+    await removePlus('annika')
+
+    const standing = await plans.standing('jussi')
+    expect(standing.flats.get(rantatie)).toBe('active')
+    expect(standing.flats.get(kuusikuja)).toBe('readOnly')
+    expect(standing.mustChoose).toBe(false)
+    expect(await plans.canRecord('jussi', rantatie)).toBe(true)
+    expect(await plans.canRecord('jussi', kuusikuja)).toBe(false)
+  })
+
   test('Plus ends with three flats', async () => {
     const c = scenario('Plus ends with three flats')
     const result = await answer(c)
