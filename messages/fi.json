@@ -861,6 +861,8 @@
   "property_section_ownership": "Omistus",
   "property_street_address": "Katuosoite",
   "property_street_address_placeholder": "Esim. Kuusikuja 3 B 12",
+  "reason_active_flat_choice_closed": "Aktiivinen asunto on jo valittu, eikä valintaa voi muuttaa. Valinta avautuu uudelleen vasta, jos aktiivinen asunto ei enää lasketa ilmaisversion rajaan.",
+  "reason_active_flat_choice_closed_title": "Aktiivista asuntoa ei voi vaihtaa",
   "reason_amount_changed": "Joku muutti summia tai käsittelyä samaan aikaan. Lataa sivu uudelleen ja yritä uudelleen.",
   "reason_amount_changed_title": "Tiedot ovat muuttuneet",
   "reason_amount_date_before_ownership": "Päivä ei voi olla ennen kuukautta, jona asunnon omistus alkoi.",

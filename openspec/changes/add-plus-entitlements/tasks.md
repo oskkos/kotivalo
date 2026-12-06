@@ -123,18 +123,18 @@
 
 ## 10. Choosing the active flat on the server
 
-- [ ] 10.1 `plan.repository.server.ts`: `chooseActive(userId, propertyId)`. One `atomically()` batch sets the row and clears the user's others, guarded so it applies only while the user must choose and the flat counts. It returns whether it applied.
-- [ ] 10.2 `features/plus/functions.ts`:
+- [x] 10.1 `plan.repository.server.ts`: `chooseActive(userId, propertyId)`. One `atomically()` batch sets the row and clears the user's others, guarded so it applies only while the user must choose and the flat counts. It returns whether it applied.
+- [x] 10.2 `features/plus/functions.ts`:
   - `chooseActiveFlat`: `active_flat_choice_closed` when nothing applied, logs `plus.active_flat_chosen` or `plus.choice_refused`
   - `getPlanStatus`: the plan, counted against the limit, bytes used against the limit
   - `active_flat_choice_closed` goes in the reasons, with messages in three languages
-- [ ] 10.3 Workers tests `Choosing the active flat`:
+- [x] 10.3 Workers tests `Choosing the active flat`:
   - choosing keeps the flat and clears the others
   - `The choice can't be changed`
   - `Archiving the active flat opens the choice again`
   - choosing a flat that doesn't count is refused
   - `getPlanStatus` for the account card's scenarios
-- [ ] 10.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the plus tests.
+- [x] 10.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the plus tests.
 
 ## 11. Read-only flats on the flats list and the details page
 
