@@ -723,6 +723,10 @@
   "pdf_subtitle": "Lomake 7H",
   "pdf_tenants": "Vuokralaiset",
   "pdf_title": "Vuosiyhteenveto {year}",
+  "plus_free_limit_not_counted": "Arkistoidut asunnot ja asunnot, jotka Kotivalo Plus kattaa, eivät lasketa.",
+  "plus_free_limit_plus": "Kotivalo Plussassa ei ole asuntorajaa.",
+  "plus_free_limit_text": "Ilmaisversiossa voit kirjata yhden asunnon tietoja, ja sinulla on jo asunto.",
+  "plus_free_limit_title": "Ilmaisversiossa on yksi asunto",
   "properties_archived": "Arkistoidut asunnot ({count})",
   "properties_count": [
     {

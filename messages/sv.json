@@ -723,6 +723,10 @@
   "pdf_subtitle": "Blankett 7H",
   "pdf_tenants": "Hyresgäster",
   "pdf_title": "Årssammandrag {year}",
+  "plus_free_limit_not_counted": "Arkiverade bostäder och bostäder som Kotivalo Plus omfattar räknas inte.",
+  "plus_free_limit_plus": "Kotivalo Plus har ingen gräns för antalet bostäder.",
+  "plus_free_limit_text": "I gratisversionen kan du föra in uppgifter för en bostad, och du har redan en bostad.",
+  "plus_free_limit_title": "Gratisversionen har en bostad",
   "properties_archived": "Arkiverade bostäder ({count})",
   "properties_count": [
     {

@@ -723,6 +723,10 @@
   "pdf_subtitle": "Form 7H",
   "pdf_tenants": "Tenants",
   "pdf_title": "Year summary {year}",
+  "plus_free_limit_not_counted": "Archived flats and flats that Kotivalo Plus covers don't count.",
+  "plus_free_limit_plus": "Kotivalo Plus has no limit on flats.",
+  "plus_free_limit_text": "In the free version you can record data for one flat, and you already have a flat.",
+  "plus_free_limit_title": "The free version has one flat",
   "properties_archived": "Archived flats ({count})",
   "properties_count": [
     {

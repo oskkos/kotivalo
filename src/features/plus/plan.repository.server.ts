@@ -9,7 +9,12 @@ import {
   propertyAccess,
 } from '#/server/db/schema'
 import type { Db } from '#/server/platform/db.server'
-import { planStanding, type PlanStanding } from './standing'
+import {
+  planStanding,
+  planSummary,
+  type PlanStanding,
+  type PlanSummary,
+} from './standing'
 
 export function planRepository(db: Db) {
   return {
@@ -51,6 +56,15 @@ export function planRepository(db: Db) {
           covered: Boolean(row.covered),
         })),
       })
+    },
+
+    /** The standing with whether the user has Plus, as data for a page. */
+    async summary(userId: string): Promise<PlanSummary> {
+      const [plus, standing] = await Promise.all([
+        this.hasPlus(userId),
+        this.standing(userId),
+      ])
+      return planSummary(plus, standing)
     },
 
     /** Whether the user may record on the flat: `mayRecord`, selected. */

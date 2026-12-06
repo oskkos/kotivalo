@@ -87,3 +87,19 @@ export const kuusikuja = {
   rooms: '2 rooms',
   floorArea: '48,5',
 }
+
+/** Archives the flat from its details page's menu and lands on the list. */
+export async function archiveFlat(page: Page, id: string) {
+  await page.goto(`/properties/${id}`)
+  await waitForHydration(page)
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page
+    .getByRole('menu')
+    .getByRole('menuitem', { name: 'Archive flat' })
+    .click()
+  await page
+    .getByRole('dialog', { name: 'Archive the flat?' })
+    .getByRole('button', { name: 'Archive' })
+    .click()
+  await expect(page).toHaveURL(/\/$/)
+}
