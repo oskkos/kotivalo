@@ -32,6 +32,8 @@ import { Page } from '#/components/Page'
 
 export interface RentMonthView {
   role: 'owner' | 'member'
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   today: string
   tenancy: Tenancy
   month: string
@@ -115,7 +117,8 @@ export function PaidBar(props: { paid: number; expected: number }) {
 
 export function RentMonthPage(props: Props) {
   const { view } = props
-  const owner = view.role === 'owner'
+  // An owner of a read-only flat sees the payments but records nothing.
+  const owner = view.role === 'owner' && view.canRecord
   const row = rentMonth(view.tenancy, view.month, {
     rents: view.rents,
     rentExceptions: view.rentExceptions,
@@ -410,7 +413,11 @@ export function RentMonthPage(props: Props) {
             </Box>
           )}
           <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-            {owner ? m.rent_month_note() : m.rent_month_member_note()}
+            {owner
+              ? m.rent_month_note()
+              : view.role === 'owner'
+                ? m.plus_page_read_only()
+                : m.rent_month_member_note()}
           </Typography>
         </Stack>
       </Stack>

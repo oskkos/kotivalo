@@ -51,6 +51,8 @@ const changedMeanwhile = {
 
 export interface RecurringAmountsView extends RecurringAmounts {
   role: PropertyRole
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   /** Today in Finland, so the page and the server agree on "current". */
   today: IsoDate
   /** The start of the flat's first ownership period. */
@@ -74,10 +76,11 @@ export async function getRecurringAmounts(
   deps: RecurringAmountDeps,
   propertyId: string,
 ): Promise<({ ok: true } & RecurringAmountsView) | typeof notFound> {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
+  const access = await deps.sharing.recordingAccess(deps.userId, propertyId)
+  if (!access) {
     return notFound
   }
+  const { role, canRecord } = access
   const [data, start] = await Promise.all([
     deps.amounts.forProperty(propertyId),
     ownershipStart(deps, propertyId),
@@ -87,6 +90,7 @@ export async function getRecurringAmounts(
     ok: true,
     ...data,
     role,
+    canRecord,
     today,
     ownershipStart: start ?? today,
     capitalised: accumulatedCapitalised(

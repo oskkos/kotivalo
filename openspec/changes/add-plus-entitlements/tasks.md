@@ -166,9 +166,9 @@
 
 ## 13. Read-only flats on tenancy, rent, charges, usage charges and deposits pages
 
-- [ ] 13.1 The Tenancy page, the rent month and rent payments pages, the charge amounts and charges pages, the usage charges pages and the deposit return page all take `canRecord` from their views. Recording actions are gated by it, and each page shows the read-only line where its add button was.
-- [ ] 13.2 Component tests where a page has them, and one Playwright test per page that a read-only flat shows no recording action, under `Read-only and covered flats in the app` with a test name per page beyond the spec's scenarios.
-- [ ] 13.3 Run `pnpm lint`, `pnpm typecheck`, the component tests and `pnpm test:e2e` on the changed pages' specs.
+- [x] 13.1 The Tenancy page, the rent month and rent payments pages, the charge amounts and charges pages, the usage charges pages and the deposit return page all take `canRecord` from their views. Recording actions are gated by it, and each page shows the read-only line where its add button was.
+- [x] 13.2 Component tests where a page has them, and one Playwright test per page that a read-only flat shows no recording action, under `Read-only and covered flats in the app` with a test name per page beyond the spec's scenarios.
+- [x] 13.3 Run `pnpm lint`, `pnpm typecheck`, the component tests and `pnpm test:e2e` on the changed pages' specs.
 
 ## 14. The Kotivalo Plus card on the account page
 

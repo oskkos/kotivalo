@@ -33,6 +33,7 @@ const ButtonLink = createLink(Button)
 interface Props {
   view: {
     role: PropertyRole
+    canRecord: boolean
     today: string
     charges: readonly UsageChargePeriods[]
     tenancies: readonly OccupiedTenancy[]
@@ -129,7 +130,7 @@ export function UsageChargesByMonthPage(props: Props) {
             >
               {m.usage_charges_none()}
             </Typography>
-            {view.role === 'owner' ? (
+            {view.role === 'owner' && view.canRecord ? (
               <ButtonLink
                 to="/properties/$propertyId/usage-charges"
                 params={{ propertyId: props.propertyId }}

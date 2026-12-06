@@ -21,6 +21,7 @@ afterEach(() => {
 
 const view: RecurringAmountsView = {
   role: 'owner',
+  canRecord: true,
   today: '2026-11-23',
   ownershipStart: '2025-03-01',
   capitalised: 0,

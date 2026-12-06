@@ -33,6 +33,7 @@ const aino: Tenancy = {
 
 const view = (over: Partial<RentMonthView> = {}): RentMonthView => ({
   role: 'owner',
+  canRecord: true,
   today: '2026-11-22',
   tenancy: aino,
   month: '2026-11',

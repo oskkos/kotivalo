@@ -59,6 +59,8 @@ const today = (deps: RentPaymentDeps) => isoDateInFinland(deps.now())
 /** What the rent pages compute the months and statuses from. */
 export interface RentPaymentsView {
   role: PropertyRole
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   property: Property
   /** Today in Finland. */
   today: IsoDate
@@ -81,15 +83,16 @@ export async function getRentPayments(
   deps: RentPaymentDeps,
   propertyId: string,
 ): Promise<({ ok: true } & RentPaymentsView) | typeof notFound> {
-  const [role, property, tenancies, payments] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property, tenancies, payments] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
     deps.tenancies.forProperty(propertyId),
     deps.payments.forProperty(propertyId),
   ])
-  if (!role || !property) {
+  if (!access || !property) {
     return notFound
   }
+  const { role, canRecord } = access
   const ids = tenancies.map((t) => t.id)
   const [rents, rentExceptions, occupants, fees] = await Promise.all([
     deps.tenancies.rentsFor(ids),
@@ -100,6 +103,7 @@ export async function getRentPayments(
   return {
     ok: true,
     role,
+    canRecord,
     property,
     today: today(deps),
     tenancies,

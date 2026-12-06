@@ -20,6 +20,7 @@ const p = (
 
 const view: ChargesPageView = {
   role: 'owner',
+  canRecord: true,
   today: '2026-11-23',
   amounts: {
     exceptions: {},
@@ -131,6 +132,7 @@ describe('charges page', () => {
   test('without charges a member gets no button', () => {
     renderPage({
       role: 'member',
+      canRecord: false,
       amounts: { exceptions: {}, maintenance: [], financing: [] },
     })
     expect(screen.getByText('No charges set')).toBeVisible()

@@ -25,7 +25,7 @@ export const Route = createFileRoute(
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    if (result.role !== 'owner') {
+    if (!result.canRecord) {
       throw redirect({
         to: '/properties/$propertyId/transactions/$transactionId',
         params,

@@ -34,6 +34,8 @@ import { Page } from '#/components/Page'
 
 export interface TenancyPageView {
   role: 'owner' | 'member'
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   today: string
   /** Newest first. */
   tenancies: Tenancy[]
@@ -350,7 +352,8 @@ const latestRent = (rents: readonly Period<number>[] | undefined) =>
 
 export function TenancyPage(props: Props) {
   const { view } = props
-  const owner = view.role === 'owner'
+  // An owner of a read-only flat sees the tenancy but changes nothing.
+  const owner = view.role === 'owner' && view.canRecord
   const current = currentTenancy(view.tenancies, view.today)
   const status = flatStatus(view.tenancies, view.today)
   const others = view.tenancies.filter((t) => t !== current)
@@ -576,11 +579,16 @@ export function TenancyPage(props: Props) {
           </Stack>
         ) : null}
         {owner && current ? props.earlierAction : null}
-        {owner ? null : (
+        {view.role === 'owner' ? null : (
           <Typography variant="body2" color="text.secondary">
             {m.tenancy_member_note()}
           </Typography>
         )}
+        {view.role === 'owner' && !view.canRecord ? (
+          <Typography variant="body2" color="text.secondary">
+            {m.plus_page_read_only()}
+          </Typography>
+        ) : null}
       </Stack>
     </Page>
   )

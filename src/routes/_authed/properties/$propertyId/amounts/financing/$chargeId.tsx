@@ -28,7 +28,7 @@ export const Route = createFileRoute(
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    if (view.role !== 'owner') {
+    if (!view.canRecord) {
       // Members see the charges on the page; only owners change them.
       throw redirect({
         to: '/properties/$propertyId/amounts',
