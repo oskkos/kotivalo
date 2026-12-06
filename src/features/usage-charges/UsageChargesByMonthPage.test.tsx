@@ -39,7 +39,13 @@ function setup(
 ) {
   render(
     <UsageChargesByMonthPage
-      view={{ role, today: '2026-11-24', charges, tenancies: [aino] }}
+      view={{
+        role,
+        canRecord: role === 'owner',
+        today: '2026-11-24',
+        charges,
+        tenancies: [aino],
+      }}
       propertyId="flat"
       address="Kuusikuja 3 B 12"
       onBack={vi.fn()}
@@ -100,6 +106,7 @@ describe('The usage charges by month page', () => {
     }
     const view = {
       role: 'owner' as const,
+      canRecord: true,
       today: '2026-12-04',
       charges: [telia, netti],
       tenancies: [],
@@ -128,6 +135,7 @@ describe('The usage charges by month page', () => {
       <UsageChargesByMonthPage
         view={{
           role: 'owner',
+          canRecord: true,
           today: '2026-12-04',
           charges: [
             {

@@ -44,6 +44,7 @@ function setup(view: Partial<TenancyPageView>) {
     <TenancyPage
       view={{
         role: 'owner',
+        canRecord: true,
         today: '2026-11-22',
         tenancies: [aino],
         rentExceptions: {},
@@ -257,6 +258,7 @@ describe('The tenancy page', () => {
   test('a member sees the one-off months without a way to open or add them', () => {
     setup({
       role: 'member',
+      canRecord: false,
       rentExceptions: {
         [aino.id]: [{ id: 'e1', month: '2026-12', amount: 60000, note: null }],
       },
@@ -382,6 +384,7 @@ describe('the fees on the tenancy page', () => {
       <TenancyPage
         view={{
           role: 'owner',
+          canRecord: true,
           today: '2026-11-24',
           tenancies: [aino],
           rentExceptions: {},
@@ -422,6 +425,7 @@ describe('The deposit on the tenancy page', () => {
       <TenancyPage
         view={{
           role: 'owner',
+          canRecord: true,
           today: '2026-11-22',
           tenancies: [aino],
           rentExceptions: {},
@@ -443,6 +447,7 @@ describe('The deposit on the tenancy page', () => {
       <TenancyPage
         view={{
           role: 'member',
+          canRecord: false,
           today: '2026-11-22',
           tenancies: [{ ...aino, deposit: 178000 }],
           rentExceptions: {},
@@ -477,6 +482,7 @@ describe('The deposit on the tenancy page', () => {
       <TenancyPage
         view={{
           role: 'owner',
+          canRecord: true,
           today: '2027-01-10',
           tenancies: [mikko, ended],
           rentExceptions: {},
@@ -527,6 +533,7 @@ describe('The lease on the tenancy page', () => {
       <TenancyPage
         view={{
           role: 'owner',
+          canRecord: true,
           today: '2026-11-22',
           tenancies: [aino],
           rentExceptions: {},
@@ -547,6 +554,7 @@ describe('The lease on the tenancy page', () => {
       <TenancyPage
         view={{
           role: 'member',
+          canRecord: false,
           today: '2026-11-22',
           tenancies: [aino],
           rentExceptions: {},
@@ -584,6 +592,7 @@ describe('The deposit return reminder', () => {
       <TenancyPage
         view={{
           role,
+          canRecord: role === 'owner',
           today: '2027-01-10',
           tenancies: [ended],
           rentExceptions: {},

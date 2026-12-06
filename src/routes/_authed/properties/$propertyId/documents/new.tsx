@@ -27,7 +27,10 @@ export const Route = createFileRoute(
       data: { propertyId: params.propertyId },
     })
     if (!result.ok) {
-      if (result.reason === 'sharing_owner_only') {
+      if (
+        result.reason === 'sharing_owner_only' ||
+        result.reason === 'flat_read_only'
+      ) {
         throw redirect({
           to: '/properties/$propertyId/documents',
           params: { propertyId: params.propertyId },

@@ -563,7 +563,7 @@ test.describe('Cancelling an ending', () => {
 
 test.describe('Listing flats', () => {
   test('The card shows the tenancy status', async ({ page }) => {
-    const id = await ownerWithFlat(page)
+    const id = await ownerWithFlat(page, { plus: true })
     await addFlat(page, {
       streetAddress: 'Koivupolku 7 A 4',
       postcode: '33100',

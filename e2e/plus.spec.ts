@@ -8,6 +8,7 @@ import { setPlus, setPlusOf } from './support/plus'
 import { coOwned } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
+import { currentTenancyId } from './support/rent-payments'
 import { logEntry } from './support/transactions'
 
 const koivupolku = {
@@ -319,6 +320,64 @@ test.describe('Read-only and covered flats in the app', () => {
     await expect(page.getByText(readOnlyLine)).toBeVisible()
     await expect(page.getByRole('link', { name: 'New entry' })).toHaveCount(0)
   })
+
+  test('the Tenancy page of a read-only flat', async ({ page }) => {
+    const { id } = await readOnlyWithTenancy(page)
+
+    await openPage(page, `/properties/${id}/tenancy`)
+
+    await expect(page.getByText('Aino Koski').first()).toBeVisible()
+    await expect(page.getByText(readOnlyLine)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Add a fee' })).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: 'Change the number of occupants' }),
+    ).toHaveCount(0)
+    await expect(
+      page.getByRole('link', { name: 'Edit the tenancy' }),
+    ).toHaveCount(0)
+  })
+
+  test('the rent month page of a read-only flat', async ({ page }) => {
+    const { id, tenancyId } = await readOnlyWithTenancy(page)
+    const month = new Date().toISOString().slice(0, 7)
+
+    await openPage(page, `/properties/${id}/rent/${tenancyId}/${month}`)
+
+    await expect(page.getByText(readOnlyLine)).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'One-off rent for this month' }),
+    ).toHaveCount(0)
+  })
+
+  test('the charge amounts page of a read-only flat', async ({ page }) => {
+    const { id } = await readOnlyWithTenancy(page)
+
+    await openPage(page, `/properties/${id}/amounts`)
+
+    await expect(page.getByRole('link', { name: 'Set' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Change' })).toHaveCount(0)
+  })
+
+  test('the usage charges page of a read-only flat', async ({ page }) => {
+    const { id } = await readOnlyWithTenancy(page)
+
+    await openPage(page, `/properties/${id}/usage-charges`)
+
+    await expect(page.getByText(readOnlyLine)).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Add a usage charge' }),
+    ).toHaveCount(0)
+  })
+
+  test('a recording form of a read-only flat sends the owner back', async ({
+    page,
+  }) => {
+    const { id, tenancyId } = await readOnlyWithTenancy(page)
+
+    await page.goto(`/properties/${id}/tenancy/${tenancyId}/rent`)
+
+    await expect(page).not.toHaveURL(/\/rent$/)
+  })
 })
 
 /**
@@ -348,6 +407,30 @@ async function readOnlyKoivupolku(page: Page) {
   await flatsOf(page)
   await chooseFromList(page, kuusikuja.streetAddress)
   return id
+}
+
+/**
+ * Koivupolku with Aino's tenancy, added with Plus, read-only for Annika once
+ * her Plus ends and she chooses Kuusikuja. Returns the flat and tenancy ids.
+ */
+async function readOnlyWithTenancy(page: Page) {
+  const email = uniqueEmail('vuokra')
+  await signIn(page, email, 'Annika')
+  await setPlus(page.request, email)
+  await addFlat(page, koivupolku)
+  await addFlat(page, kuusikuja)
+  const id = await flatId(page, koivupolku.streetAddress)
+  await addTenant(page, id, aino)
+  const tenancyId = await currentTenancyId(page, id)
+  await setPlus(page.request, email, false)
+  await flatsOf(page)
+  await chooseFromList(page, kuusikuja.streetAddress)
+  return { id, tenancyId }
+}
+
+async function openPage(page: Page, path: string) {
+  await page.goto(path)
+  await waitForHydration(page)
 }
 
 const readOnlyLine =

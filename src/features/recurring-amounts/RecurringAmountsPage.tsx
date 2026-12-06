@@ -621,7 +621,8 @@ const endedRow = {
 
 export function RecurringAmountsPage(props: Props) {
   const { view } = props
-  const canEdit = view.role === 'owner'
+  // An owner of a read-only flat sees the amounts but changes nothing.
+  const canEdit = view.role === 'owner' && view.canRecord
   return (
     <Page width="page">
       <Box

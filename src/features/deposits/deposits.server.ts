@@ -62,6 +62,8 @@ const roleCheck = recordingCheck
 /** What the return page shows. */
 export interface DepositReturnView {
   role: PropertyRole
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   property: Property
   /** Today in Finland. */
   today: IsoDate
@@ -113,14 +115,15 @@ export async function getDepositReturn(
 ): Promise<
   ({ ok: true } & DepositReturnView) | typeof notFound | typeof tenancyNotFound
 > {
-  const [role, property, tenancy] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property, tenancy] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
     deps.tenancies.get(tenancyId),
   ])
-  if (!role || !property) {
+  if (!access || !property) {
     return notFound
   }
+  const { role, canRecord } = access
   if (tenancy?.propertyId !== propertyId) {
     return tenancyNotFound
   }
@@ -128,6 +131,7 @@ export async function getDepositReturn(
   return {
     ok: true,
     role,
+    canRecord,
     property,
     today: today(deps),
     tenancy,

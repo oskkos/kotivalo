@@ -25,7 +25,7 @@ export const Route = createFileRoute(
     }
     const { tenancy } = result
     if (
-      result.role !== 'owner' ||
+      !result.canRecord ||
       tenancy.deposit == null ||
       tenancy.validTo === null
     ) {

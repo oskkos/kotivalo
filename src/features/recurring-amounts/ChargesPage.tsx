@@ -31,6 +31,8 @@ import { Page } from '#/components/Page'
 
 export interface ChargesPageView {
   role: PropertyRole
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   today: string
   amounts: ChargePeriods
   treatments: Period<FinancingTreatment>[]
@@ -237,7 +239,7 @@ export function ChargesPage(props: Props) {
             <Typography variant="body2" color="text.secondary">
               {m.charges_empty_text()}
             </Typography>
-            {view.role === 'owner' ? (
+            {view.role === 'owner' && view.canRecord ? (
               <ButtonLink
                 to="/properties/$propertyId/amounts"
                 params={{ propertyId: props.propertyId }}

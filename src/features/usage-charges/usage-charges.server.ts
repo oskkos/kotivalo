@@ -45,6 +45,8 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 /** What the usage charge pages compute from. */
 export interface UsageChargesView {
   role: PropertyRole
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   property: Property
   /** Today in Finland. */
   today: IsoDate
@@ -82,14 +84,15 @@ export async function getUsageCharges(
   deps: UsageChargeDeps,
   propertyId: string,
 ): Promise<({ ok: true } & UsageChargesView) | typeof notFound> {
-  const [role, property, start] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property, start] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
     ownershipStart(deps, propertyId),
   ])
-  if (!role || !property || start === undefined) {
+  if (!access || !property || start === undefined) {
     return notFound
   }
+  const { role, canRecord } = access
   const [charges, tenancies] = await Promise.all([
     deps.charges.forProperty(propertyId),
     occupiedTenancies(deps.tenancies, propertyId),
@@ -97,6 +100,7 @@ export async function getUsageCharges(
   return {
     ok: true,
     role,
+    canRecord,
     property,
     today: isoDateInFinland(deps.now()),
     ownershipStart: start,

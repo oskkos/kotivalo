@@ -43,6 +43,7 @@ function ChargesRoute() {
     <ChargesPage
       view={{
         role: view.role,
+        canRecord: view.canRecord,
         today: view.today,
         amounts: {
           maintenance: view.amounts.maintenance_charge,

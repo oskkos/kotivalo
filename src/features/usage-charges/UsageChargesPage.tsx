@@ -20,7 +20,10 @@ import type { UsageChargesView } from './usage-charges.server'
 import { Page } from '#/components/Page'
 
 interface Props {
-  view: Pick<UsageChargesView, 'role' | 'today' | 'charges' | 'tenancies'>
+  view: Pick<
+    UsageChargesView,
+    'role' | 'canRecord' | 'today' | 'charges' | 'tenancies'
+  >
   address: string
   onBack: () => void
   /** Owners only: the link to add a usage charge. */
@@ -61,7 +64,8 @@ export function unitAmount(
 
 export function UsageChargesPage(props: Props) {
   const { view } = props
-  const owner = view.role === 'owner'
+  // An owner of a read-only flat sees the charges but changes nothing.
+  const owner = view.role === 'owner' && view.canRecord
   // This month's occupants: those on its first day, as the charges count.
   const persons = occupantsOn(view.tenancies, `${view.today.slice(0, 7)}-01`)
   const active = view.charges.filter((c) => !isEnded(c.periods, view.today))
@@ -233,6 +237,11 @@ export function UsageChargesPage(props: Props) {
         <Typography variant="body2" color="text.secondary">
           {m.usage_charges_occupants_note()}
         </Typography>
+        {view.role === 'owner' && !view.canRecord ? (
+          <Typography variant="body2" color="text.secondary">
+            {m.plus_page_read_only()}
+          </Typography>
+        ) : null}
       </Stack>
       {owner ? (
         <Box

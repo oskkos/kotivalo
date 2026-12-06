@@ -85,6 +85,8 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 
 export interface TenancyView {
   role: PropertyRole
+  /** The user may record on the flat: an owner within their plan (plus). */
+  canRecord: boolean
   property: Property
   /** Today in Finland. */
   today: IsoDate
@@ -130,14 +132,15 @@ async function loadView(
     })
   | undefined
 > {
-  const [role, property, tenancies] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property, tenancies] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
     deps.tenancies.forProperty(propertyId),
   ])
-  if (!role || !property) {
+  if (!access || !property) {
     return undefined
   }
+  const { role, canRecord } = access
   const ids = tenancies.map((t) => t.id)
   const [rents, rentExceptions, occupants, fees] = await Promise.all([
     deps.tenancies.rentsFor(ids),
@@ -147,6 +150,7 @@ async function loadView(
   ])
   return {
     role,
+    canRecord,
     property,
     today: today(deps),
     tenancies,
@@ -221,6 +225,7 @@ export async function getNewTenancyOptions(
   return {
     ok: true,
     role: view.role,
+    canRecord: view.canRecord,
     property: view.property,
     today: view.today,
     tenancies: view.tenancies,
@@ -239,6 +244,8 @@ export async function getTenancy(
   | {
       ok: true
       role: PropertyRole
+      /** The user may record on the flat: an owner within their plan. */
+      canRecord: boolean
       property: Property
       today: IsoDate
       tenancy: Tenancy
@@ -259,15 +266,16 @@ export async function getTenancy(
   | typeof notFound
   | typeof tenancyNotFound
 > {
-  const [role, property, tenancies, start] = await Promise.all([
-    deps.sharing.roleOf(deps.userId, propertyId),
+  const [access, property, tenancies, start] = await Promise.all([
+    deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
     deps.tenancies.forProperty(propertyId),
     ownershipStart(deps, propertyId),
   ])
-  if (!role || !property || start === undefined) {
+  if (!access || !property || start === undefined) {
     return notFound
   }
+  const { role, canRecord } = access
   const tenancy = tenancies.find((t) => t.id === tenancyId)
   if (!tenancy) {
     return tenancyNotFound
@@ -283,6 +291,7 @@ export async function getTenancy(
   return {
     ok: true,
     role,
+    canRecord,
     property,
     today: today(deps),
     tenancy,

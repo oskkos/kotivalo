@@ -31,7 +31,13 @@ function setup(
 ) {
   render(
     <UsageChargesPage
-      view={{ role, today: '2026-11-24', charges, tenancies: [aino] }}
+      view={{
+        role,
+        canRecord: role === 'owner',
+        today: '2026-11-24',
+        charges,
+        tenancies: [aino],
+      }}
       address="Kuusikuja 3 B 12"
       onBack={vi.fn()}
       add={<a href="/new">Add a usage charge</a>}
@@ -64,6 +70,7 @@ describe('The usage charges page', () => {
       <UsageChargesPage
         view={{
           role: 'owner',
+          canRecord: true,
           today: '2026-11-24',
           charges: [water],
           tenancies: [

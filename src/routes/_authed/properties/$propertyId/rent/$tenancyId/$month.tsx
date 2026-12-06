@@ -77,7 +77,7 @@ function RentMonthRoute() {
       }}
       onChanged={() => router.invalidate()}
       exceptionAdd={
-        view.role === 'owner' ? (
+        view.canRecord ? (
           <ButtonLink
             to="/properties/$propertyId/tenancy/$tenancyId/one-off"
             params={{ propertyId, tenancyId }}
@@ -90,7 +90,7 @@ function RentMonthRoute() {
         ) : undefined
       }
       exceptionLink={
-        view.role === 'owner'
+        view.canRecord
           ? (row) => (
               <TextLink
                 to="/properties/$propertyId/tenancy/$tenancyId/one-off"
