@@ -5,12 +5,14 @@ import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import type { Upload } from '#/features/transactions/transactions.server'
 import type { FileStorage } from '#/server/files/storage'
+import { usageOf } from '#/server/db/storage-usage'
 import { createDb } from '#/server/platform/db.server'
 import {
   createCaptureLogger,
   type LogLine,
 } from '#/server/platform/logger.server'
 import { createR2Storage } from '#/server/platform/storage.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { documentResponse } from './document-response.server'
 import {
@@ -125,6 +127,7 @@ async function recordReceipts(userId: string, files: number, size: number) {
 beforeEach(async () => {
   captured = []
   await emptyTables(
+    'plus_subscriptions',
     'property_documents',
     'receipts',
     'transactions',
@@ -324,14 +327,12 @@ describe('The add form', () => {
 })
 
 describe('The documents page', () => {
-  test('lists documents for members, with usage for owners only', async () => {
+  test('lists documents for owners and members', async () => {
     await added()
     const owner = await getDocuments(deps('annika'), flat)
     expect(owner.ok && owner.documents).toHaveLength(1)
-    expect(owner.ok && owner.usage).toEqual({ bytes: 300_000, files: 1 })
     const member = await getDocuments(deps('jussi'), flat)
     expect(member.ok && member.documents).toHaveLength(1)
-    expect(member.ok && member.usage).toBeNull()
     expect(await getDocuments(deps('outsider'), flat)).toEqual({
       ok: false,
       reason: 'property_not_found',
@@ -512,38 +513,62 @@ describe('Deleting a document', () => {
   })
 })
 
-describe('Storage quota for documents', () => {
-  test('Receipts and documents count together', async () => {
-    await recordReceipts('annika', 600, 1)
-    await recordDocuments('annika', 400, 1)
-    expect(await addDocument(deps('annika'), flat, statement, pdf())).toEqual({
-      ok: false,
-      reason: 'storage_quota_full',
-    })
-    expect(await fileKeys()).toEqual([])
-    expect(events()).toContain('document.quota_exceeded')
-  })
+describe('Storage quota by plan', () => {
+  const FREE = 104_857_600
 
-  test('A document over the size is refused', async () => {
-    await recordReceipts('annika', 1, 300_000_000)
-    await recordDocuments('annika', 1, 224_000_000)
+  test('Receipts and documents count together', async () => {
+    await recordReceipts('annika', 1, 60_000_000)
+    await recordDocuments('annika', 1, 44_400_000)
     expect(
       await addDocument(deps('annika'), flat, statement, pdf(500_000)),
     ).toEqual({ ok: false, reason: 'storage_quota_full' })
+    expect(await fileKeys()).toEqual([])
+    expect(await documentRepository(db).countForProperty(flat)).toBe(1)
+    expect(events()).toContain('document.quota_exceeded')
   })
 
-  test("Another owner's documents don't count", async () => {
+  test('A flat covered twice counts toward both holders', async () => {
+    await grantPlus('annika')
+    await grantPlus('jussi')
     await exec(
       "UPDATE property_access SET role = 'owner' WHERE user_id = 'jussi'",
     )
-    await recordDocuments('jussi', 1000, 1)
-    expect((await addDocument(deps('annika'), flat, statement, pdf())).ok).toBe(
-      true,
+
+    expect(
+      (await addDocument(deps('jussi'), flat, statement, pdf(2_000_000))).ok,
+    ).toBe(true)
+
+    expect(await usageOf(db, 'annika')).toBe(2_000_000)
+    expect(await usageOf(db, 'jussi')).toBe(2_000_000)
+  })
+
+  test('a Plus holder covering the flat is refused when its quota is full', async () => {
+    await grantPlus('annika')
+    await exec(
+      "UPDATE property_access SET role = 'owner' WHERE user_id = 'jussi'",
     )
+    await recordDocuments('annika', 1, 5_368_709_120 - 1000)
+
+    expect(
+      await addDocument(deps('jussi'), flat, statement, pdf(300_000)),
+    ).toEqual({ ok: false, reason: 'storage_quota_full' })
+    expect(await fileKeys()).toEqual([])
+  })
+
+  test("Another uploader's files on an uncovered flat don't count", async () => {
+    await exec(
+      "UPDATE property_access SET role = 'owner' WHERE user_id = 'jussi'",
+    )
+    await recordDocuments('jussi', 1, 104_400_000)
+    expect(
+      (await addDocument(deps('annika'), flat, statement, pdf(500_000))).ok,
+    ).toBe(true)
   })
 
   test('the write itself refuses a document over the quota', async () => {
-    await recordDocuments('annika', 999, 1)
+    await recordDocuments('annika', 1, FREE - 400_000)
+    // Both checks before the writes see room for one document of 300 000
+    // bytes; only one write fits.
     const results = await Promise.all([
       addDocument(deps('annika'), flat, statement, pdf()),
       addDocument(deps('annika'), flat, statement, pdf()),

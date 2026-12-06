@@ -12,7 +12,6 @@ import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { PropertyRole } from '#/server/db/schema'
 import { deleteStoredFiles } from '#/server/files/delete'
-import { fitsQuota } from '#/server/files/quota'
 import { newFileKey, type FileStorage } from '#/server/files/storage'
 import { uploadFilename, withStoredFile } from '#/server/files/stored'
 import { checkUpload, UploadError } from '#/server/files/upload'
@@ -133,8 +132,14 @@ async function storeReceipt(
   }
   // A first check, so a full quota stores no file; the write checks again.
   // A replaced receipt doesn't count, as in the write.
-  const usage = await deps.transactions.storageUsage(deps.userId, replacing)
-  if (!fitsQuota(usage, checked.size)) {
+  if (
+    !(await deps.transactions.quotaAllows(
+      deps.userId,
+      propertyId,
+      checked.size,
+      replacing,
+    ))
+  ) {
     return quotaFull(deps, propertyId)
   }
   const key = newFileKey('receipts')

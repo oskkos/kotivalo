@@ -14,7 +14,7 @@ import {
   user,
   type DocumentKind,
 } from '#/server/db/schema'
-import { fitsStorageQuota, storageUsage } from '#/server/db/storage-usage'
+import { fitsStorageQuota, quotaAllows } from '#/server/db/storage-usage'
 import { personName } from '#/server/db/person-name'
 import { type Db } from '#/server/platform/db.server'
 
@@ -175,7 +175,7 @@ export function documentRepository(db: Db) {
                 eq(properties.id, propertyId),
                 isOwner(actorId, properties.id),
                 tenancyOfFlat(tenancyId, properties.id),
-                fitsStorageQuota(db, actorId, file.size),
+                fitsStorageQuota(db, actorId, propertyId, file.size),
               ),
             ),
         )
@@ -233,9 +233,12 @@ export function documentRepository(db: Db) {
       return removed.length > 0 ? removed[0].key : null
     },
 
-    /** The bytes and number of files the user has uploaded, of any kind. */
-    storageUsage(userId: string) {
-      return storageUsage(db, userId)
+    /**
+     * Whether a file of `size` bytes fits the quotas it would count toward
+     * ("Storage quota by plan").
+     */
+    quotaAllows(userId: string, propertyId: string, size: number) {
+      return quotaAllows(db, userId, propertyId, size)
     },
 
     /** The flat's documents, newest first. */

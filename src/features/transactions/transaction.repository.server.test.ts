@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
+import { usageOf } from '#/server/db/storage-usage'
 import { createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
@@ -96,7 +97,7 @@ describe('The transaction repository', () => {
   test('a member logs nothing', async () => {
     expect(await repo.create('matti', flat, repair, receipt(), now)).toBeNull()
     expect(await repo.forPropertyYear(flat, 2026)).toEqual([])
-    expect(await repo.storageUsage('matti')).toEqual({ bytes: 0, files: 0 })
+    expect(await usageOf(db, 'matti')).toBe(0)
   })
 
   test('the year lists its entries newest first, without other flats or years', async () => {
@@ -193,7 +194,7 @@ describe('The transaction repository', () => {
       removedKeys: ['receipts/a'],
     })
     expect(await repo.get(id)).toBeNull()
-    expect(await repo.storageUsage('annika')).toEqual({ bytes: 0, files: 0 })
+    expect(await usageOf(db, 'annika')).toBe(0)
   })
 
   test('deleting a flat deletes its entries', async () => {
@@ -217,8 +218,8 @@ describe('The transaction repository', () => {
     await repo.create('annika', flat, repair, receipt('receipts/a', 1000), now)
     await repo.create('annika', flat, repair, receipt('receipts/b', 2500), now)
     await repo.create('jussi', flat, repair, receipt('receipts/c', 4000), now)
-    expect(await repo.storageUsage('annika')).toEqual({ bytes: 3500, files: 2 })
-    expect(await repo.storageUsage('jussi')).toEqual({ bytes: 4000, files: 1 })
+    expect(await usageOf(db, 'annika')).toBe(3500)
+    expect(await usageOf(db, 'jussi')).toBe(4000)
   })
 })
 

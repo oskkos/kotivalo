@@ -1,18 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { fitsQuota, STORAGE_QUOTA } from './quota'
+import { FREE_STORAGE_BYTES, PLUS_STORAGE_BYTES, storageLimit } from './quota'
 
 describe('the storage quota', () => {
-  test('the 1,000th file fits, the 1,001st does not', () => {
-    expect(fitsQuota({ bytes: 0, files: 999 }, 1)).toBe(true)
-    expect(fitsQuota({ bytes: 0, files: 1000 }, 1)).toBe(false)
-  })
-
-  test('exactly 500 MB fits, a byte more does not', () => {
-    expect(fitsQuota({ bytes: STORAGE_QUOTA.bytes - 100, files: 0 }, 100)).toBe(
-      true,
-    )
-    expect(fitsQuota({ bytes: STORAGE_QUOTA.bytes - 100, files: 0 }, 101)).toBe(
-      false,
-    )
+  test('is 100 MB on the free tier and 5 GB with Plus', () => {
+    expect(FREE_STORAGE_BYTES).toBe(104_857_600)
+    expect(PLUS_STORAGE_BYTES).toBe(5_368_709_120)
+    expect(storageLimit(false)).toBe(FREE_STORAGE_BYTES)
+    expect(storageLimit(true)).toBe(PLUS_STORAGE_BYTES)
   })
 })

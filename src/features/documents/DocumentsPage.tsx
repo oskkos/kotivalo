@@ -12,7 +12,6 @@ import { useState } from 'react'
 import { formatDate, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { DocumentKind } from '#/server/db/schema'
-import { STORAGE_QUOTA } from '#/server/files/quota'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import type { DocumentRow } from './document.repository.server'
@@ -234,14 +233,6 @@ export function DocumentsPage(props: Props) {
             ))}
           </>
         )}
-        {isOwner && view.usage ? (
-          <Typography variant="body2" color="text.secondary">
-            {m.documents_usage({
-              used: formatFileSize(view.usage.bytes),
-              limit: formatFileSize(STORAGE_QUOTA.bytes),
-            })}
-          </Typography>
-        ) : null}
         {isOwner ? null : (
           <Typography variant="body2" color="text.secondary">
             {m.documents_member_note()}
