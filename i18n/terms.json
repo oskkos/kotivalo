@@ -83,6 +83,27 @@
       ]
     }
   },
+  "active_flat": {
+    "code": "activeFlat",
+    "codeNotes": "property_access.kept_active_at",
+    "definition": "The one flat a user without Plus may record on when they own more flats than the free tier allows.",
+    "notes": "Product wording, no authoritative source.",
+    "fi": {
+      "term": "aktiivinen asunto",
+      "match": ["aktiivi(?:nen|se\\p{L}*|sia|sta|sena|seksi)\\s+asun\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "aktiv bostad",
+      "match": ["aktiv\\p{L}*\\s+bost\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "active flat",
+      "match": ["active flats?"],
+      "status": "proposed"
+    }
+  },
   "annual_repair": {
     "definition": "A repair that restores a flat to its original condition; deductible in the year it is paid.",
     "showOriginal": true,
@@ -734,6 +755,27 @@
       "status": "proposed"
     },
     "notes": "The noun määräaika (the term itself, \"määräajan päättymispäivä\") is left out of the Finnish pattern; the Swedish messages name it den bestämda tiden or hyrestiden. The English pattern also matches the noun \"fixed term\", which is harmless because the check runs from the Finnish side."
+  },
+  "free_tier": {
+    "code": "freeTier",
+    "codeNotes": "No table: the absence of a row in plus_subscriptions",
+    "definition": "What a user without Kotivalo Plus gets: one flat to record on, and a smaller storage quota.",
+    "notes": "Product wording, no authoritative source. English says \"version\" like fi and sv do; \"free tier\" is the developer word and is matched only so it is flagged where the UI should say the term.",
+    "fi": {
+      "term": "ilmaisversio",
+      "match": ["ilmaisversio\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "gratisversion",
+      "match": ["gratisversion\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "free version",
+      "match": ["free versions?", "free tier"],
+      "status": "proposed"
+    }
   },
   "gross_rental_income": {
     "code": "grossRent",
@@ -1531,6 +1573,26 @@
     },
     "notes": "The Act on Residential Leases says asuinhuoneisto / bostadslägenhet / residential apartment; the UI uses the everyday asunto / bostad / flat."
   },
+  "read_only": {
+    "code": "readOnly",
+    "definition": "A flat on which its owner can see everything but not record tenancies or money, because the free tier's flat limit is exceeded.",
+    "notes": "Product wording, no authoritative source. The Finnish pattern matches \"vain luku\" and compounds such as \"vain lukutila\"; a native speaker should confirm skrivskyddad for a flat.",
+    "fi": {
+      "term": "vain luku",
+      "match": ["vain luku\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "skrivskyddad",
+      "match": ["skrivskydd\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "read-only",
+      "match": ["read[- ]only"],
+      "status": "proposed"
+    }
+  },
   "receipt": {
     "code": "receipt",
     "definition": "A photo or PDF of a receipt, kept with an expense.",
@@ -1737,6 +1799,27 @@
     "en": {
       "term": "sharing",
       "match": ["sharing"],
+      "status": "proposed"
+    }
+  },
+  "storage_quota": {
+    "code": "storageQuota",
+    "codeNotes": "STORAGE_QUOTA in server/files/quota.ts",
+    "definition": "How much a user may store as receipt and document files in total.",
+    "notes": "Product wording, no authoritative source. The three words mean storage space; the quota is the limit on it (STORAGE_QUOTA).",
+    "fi": {
+      "term": "tallennustila",
+      "match": ["tallennustila\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "lagringsutrymme",
+      "match": ["lagringsutrym\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "storage",
+      "match": ["storage"],
       "status": "proposed"
     }
   },

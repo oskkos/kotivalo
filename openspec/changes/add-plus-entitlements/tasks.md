@@ -11,14 +11,14 @@
 
 ## 2. Terms in the term bank
 
-- [ ] 2.1 With the `translate` skill, add to `i18n/terms.json`, each with sv and en researched, sources, statuses and `match` patterns:
+- [x] 2.1 With the `translate` skill, add to `i18n/terms.json`, each with sv and en researched, sources, statuses and `match` patterns:
   - `freeTier`: fi _ilmaisversio_
   - `readOnly`: fi _vain luku_, for a flat
   - `activeFlat`: fi _aktiivinen asunto_
   - `storageQuota`: fi _tallennustila_, if the bank doesn't have it yet
-- [ ] 2.2 Add `Kotivalo Plus` to `UNTRANSLATED` in `eslint.config.js`. It is a product name in every language.
-- [ ] 2.3 Have the `term-critic` agent review the term bank diff, and fix its findings.
-- [ ] 2.4 Run `pnpm test scripts/terms` and `pnpm terms:report`.
+- [x] 2.2 Add `Kotivalo Plus` to `UNTRANSLATED` in `eslint.config.js`. It is a product name in every language.
+- [x] 2.3 Have the `term-critic` agent review the term bank diff, and fix its findings.
+- [x] 2.4 Run `pnpm test scripts/terms` and `pnpm terms:report`.
 
 ## 3. The rule: standing, guard and repository
 
