@@ -40,6 +40,10 @@ export const privacySv: LegalDocument = {
           '.',
         ),
         p(
+          strong('Kotivalo Plus.'),
+          ' Om du har Kotivalo Plus och när det beviljades, samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Grund: avtal.',
+        ),
+        p(
           strong('E-post.'),
           ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto och inbjudningar att dela en bostad. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),

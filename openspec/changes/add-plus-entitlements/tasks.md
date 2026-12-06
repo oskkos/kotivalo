@@ -188,13 +188,13 @@
 
 ## 15. Terms, privacy notice and documentation
 
-- [ ] 15.1 `features/privacy/content/terms.{fi,sv,en}.ts`: the free tier and Plus, the limits and the read-only rule. `version.ts`: `TERMS_VERSION = 2` and `TERMS_DATE`.
-- [ ] 15.2 `privacy.{fi,sv,en}.ts`: the Plus status and the active flat among the collected data, and `PRIVACY_DATE`.
-- [ ] 15.3 `docs/privacy/record-of-processing.md`: both data items, with their purpose, legal basis and retention.
-- [ ] 15.4 The legal structure test still passes in three languages.
-- [ ] 15.5 Playwright `The privacy notice` / `The privacy notice names the Plus status`, and `The terms of use` / `The terms state the free tier's limits`. Fix the e2e tests that assume terms version 1.
-- [ ] 15.6 CONCEPT.md: the plans (a new §4.6), §5.2 rows for `plus_subscriptions` and `property_access.kept_active_at`, and §6's question on Plus closed with a pointer to #89. CLAUDE.md: the current state, `features/plus/`, `plan.ts`, the storage quota by plan. `openspec/config.yaml` if a rule changes.
-- [ ] 15.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/privacy` and `pnpm test:e2e e2e/privacy.spec.ts`.
+- [x] 15.1 `features/privacy/content/terms.{fi,sv,en}.ts`: the free tier and Plus, the limits and the read-only rule. `version.ts`: `TERMS_VERSION = 2` and `TERMS_DATE`.
+- [x] 15.2 `privacy.{fi,sv,en}.ts`: the Plus status and the active flat among the collected data, and `PRIVACY_DATE`.
+- [x] 15.3 `docs/privacy/record-of-processing.md`: both data items, with their purpose, legal basis and retention.
+- [x] 15.4 The legal structure test still passes in three languages.
+- [x] 15.5 Playwright `The privacy notice` / `The privacy notice names the Plus status`, and `The terms of use` / `The terms state the free tier's limits`. Fix the e2e tests that assume terms version 1.
+- [x] 15.6 CONCEPT.md: the plans (a new §4.6), §5.2 rows for `plus_subscriptions` and `property_access.kept_active_at`, and §6's question on Plus closed with a pointer to #89. CLAUDE.md: the current state, `features/plus/`, `plan.ts`, the storage quota by plan. `openspec/config.yaml` if a rule changes.
+- [x] 15.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/privacy` and `pnpm test:e2e e2e/privacy.spec.ts`.
 
 ## 16. The user guide
 

@@ -7,7 +7,7 @@ use (`terms.*.ts`): a new kind of personal data changes all three.
 Not legal advice. Check against the Finnish Data Protection Ombudsman's
 guidance (tietosuoja.fi) before opening the app to people outside the team.
 
-Last reviewed: 2026-12-03.
+Last reviewed: 2026-12-07.
 
 ## Who
 
@@ -90,6 +90,19 @@ Last reviewed: 2026-12-03.
 Only strictly necessary cookies: the session, the language (`kotivalo_locale`)
 and the appearance. No analytics or advertising, so no consent is asked
 (ePrivacy, Finnish Act on Electronic Communications Services §205).
+
+### 1.6 Kotivalo Plus and the active flat
+
+|               |                                                                                                                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Deciding which flats a user can record on and how much storage they have: Kotivalo Plus, the free tier's flat limit and the active flat                                                       |
+| Legal basis   | Contract                                                                                                                                                                                      |
+| Data subjects | Users                                                                                                                                                                                         |
+| Data          | Whether the user has Plus, its source (`manual`) and when it was granted (`plus_subscriptions`); when the user kept a flat active (`property_access.kept_active_at`)                          |
+| Recipients    | None. Co-owners see whether a flat is covered by someone's Plus (the _Plus_ chip), not whose                                                                                                  |
+| Transfers     | None: D1 is in Cloudflare's EU jurisdiction                                                                                                                                                   |
+| Retention     | Plus: until it is removed or the account is deleted (anonymisation deletes the row). The active flat mark: with the user's access row, until the access or the account goes. Backups: 30 days |
+| Security      | As 1.3                                                                                                                                                                                        |
 
 ## Part 2: Kotivalo as a processor
 

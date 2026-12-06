@@ -12,7 +12,18 @@ export const termsEn: LegalDocument = {
         p(
           'Kotivalo is an aid for landlords to keep track of flats, tenancies, income and expenses. The service is run by Oskari Kosonen (',
           support,
-          '). The service is free of charge.',
+          '). The service has a free version and the fuller Kotivalo Plus.',
+        ),
+      ],
+    },
+    {
+      heading: 'The free version and Kotivalo Plus',
+      blocks: [
+        p(
+          "In the free version you can record data for one flat, and receipts and documents can take up to 100 MB in total. Archived flats and flats that someone's Kotivalo Plus covers don't count. Kotivalo Plus has no limit on flats and 5 GB of storage. Kotivalo Plus covers every flat its holder owns a share of, for the other owners too.",
+        ),
+        p(
+          "If you go over the free version's limits, for example when Kotivalo Plus ends, the other flats become read-only: their data, the form 7H figures and the data download keep working, but nothing new can be recorded on them. New files can't be stored until there is room. Nothing is deleted.",
         ),
       ],
     },

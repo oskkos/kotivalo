@@ -149,6 +149,16 @@ Checked against the [7H instructions](https://www.vero.fi/en/About-us/contact-us
 - How a joint loan's interest is split between borrowers for tax is open (see §6).
 - The capital income tax estimate uses a fixed 30 % of the rental income after costs (row 2.1 minus rows 2.2–2.5; form 7H itself asks for no profit or loss, so it is never shown as a form 7H value) and is clearly labelled as an estimate. It is given for the own share only, on the year summary page and the PDF's cover. The 34 % above 30 000 € of capital income is mentioned, not modelled. A loss shows no tax, only a note on how it is deducted.
 
+### 4.6 The free tier and Kotivalo Plus
+
+Decided in #89 and #184, built in `add-plus-entitlements`; payments come in #185.
+
+- **Plus is held by a user** and covers every flat its holder owns with a share above 0 %. Everyone with access to a covered flat gets its Plus features there, co-owners and members alike.
+- **The free tier records on one flat.** Counted: flats the user owns with a share above 0 %, hasn't archived, and no Plus covers. At the limit, adding a flat and restoring an archived one are refused.
+- **Over the limit** (Plus ends, a co-owner's Plus stops covering, another owner gives a share) the flat the user added, restored or chose stays active and the other counted flats are **read-only** for that user: the data, form 7H and the export keep working, recording is refused, nothing is deleted. With no active flat (or several kept from before), the user chooses once; the choice can't be switched, and opens again only when the active flat stops counting. Without Plus an archived flat is read-only too.
+- **Storage:** 100 MB free, 5 GB with Plus, receipts and documents together, no file count. A file on a covered flat counts toward each Plus holder covering it; any other file toward its uploader.
+- **The same rule for everyone, also existing users** (#184): there is no grandfathering.
+
 ## 5. Technical choices
 
 | Part                     | Choice                                                     | Notes                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -198,7 +208,8 @@ Requirements are written in **OpenSpec**: each capability (e.g. flats, tenancies
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `user`, `session`, `account`, `verification` | Better Auth's own tables, part of the Drizzle schema and migrations                                                                                                                                           |
 | `properties`                                 | id, address, postcode, city, room count, floor area                                                                                                                                                           |
-| `property_access`                            | property_id, user_id, role (`owner`, `member`), archived_at (when this user archived the flat; hides it from their own views only)                                                                            |
+| `property_access`                            | property_id, user_id, role (`owner`, `member`), archived_at (when this user archived the flat; hides it from their own views only), kept_active_at (the active flat on the free tier, §4.6)                   |
+| `plus_subscriptions`                         | user_id (primary key), source (`manual` until #185), granted_at; a row means the user has Kotivalo Plus (§4.6)                                                                                                |
 | `property_invitations`                       | property_id, email, invited_by, created, expires (pending only; accepting adds `property_access`)                                                                                                             |
 | `ownership_periods`                          | property_id, user_id, share (basis points, > 0), valid_from, valid_to, reason (sale / gift / inheritance / division / other; none for the first period)                                                       |
 | `tenancies`                                  | property_id, tenant name, phone, email, contract type, contract made, valid_from, valid_to (the last day), term_end, due day, notice given by, notice date, deposit (cents, nullable; #30, #93)               |
@@ -227,7 +238,7 @@ Requirements are written in **OpenSpec**: each capability (e.g. flats, tenancies
 
 - [ ] The Statistics screen does not yet account for ownership shares. It needs the same person selector as the year summary.
 - [x] ~~The ownership change form in the sketch supports only two owners; it needs to become a free list.~~ It lists everyone with access to the flat (Design canvas: "Omistus ja omistusmuutokset").
-- [ ] Bank connection and the Kotivalo Plus subscription are suggestions, not decisions. Pricing is open.
+- [x] ~~Bank connection and the Kotivalo Plus subscription are suggestions, not decisions.~~ Kotivalo Plus is decided (#89): see §4.6. Pricing and payments come in #185. A bank connection is still a suggestion.
 - [x] ~~Swedish and English translations: who translates, and a glossary for tax terms.~~ The term bank `i18n/terms.json` with its sources, the `translate` skill and the `term-critic` agent (#57). Tax terms come from the Tax Administration's Swedish and English pages and the 7H form. No native reviewer is available, so the skill and the critic are the review.
 - [x] ~~Confirm `en-FI` locale support in browsers and on Workers.~~ Supported in Node, workerd and Chromium. English uses the `en-FI` format (`€1,234.56`, `05/03/2026`), not Finnish style.
 - [x] ~~Language selection has no screen.~~ A light Account page (`/account`: name, email, language, sign out) chooses the language, and a language chosen on the sign-in page also updates an existing account (#27, Design canvas row "Tili ja kieli"). The rest of the Account sketch comes later.

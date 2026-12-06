@@ -40,6 +40,10 @@ export const privacyEn: LegalDocument = {
           '.',
         ),
         p(
+          strong('Kotivalo Plus.'),
+          ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Basis: contract.',
+        ),
+        p(
           strong('Emails.'),
           ' Kotivalo sends sign-in codes, codes that confirm deleting an account, and invitations to share a flat. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
