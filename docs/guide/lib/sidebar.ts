@@ -13,6 +13,16 @@ export interface SidebarGroup {
   items: string[]
 }
 
+/**
+ * The site title in each language: Starlight's `title`, keyed by each
+ * locale's `lang`, shown in the header and the browser tab.
+ */
+export const SITE_TITLE: Translated = {
+  fi: 'Kotivalo – Käyttöohje',
+  sv: 'Kotivalo – Bruksanvisning',
+  en: 'Kotivalo – User guide',
+}
+
 /** The front page's sidebar label in each language. */
 export const FRONT_PAGE_LABEL: Translated = {
   fi: 'Etusivu',

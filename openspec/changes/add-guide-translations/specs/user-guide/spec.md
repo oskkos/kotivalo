@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: The guide in Swedish and English
-Every Finnish page of the guide SHALL have a Swedish page under `sv/` and an English page under `en/` with the same file name, so the site's language menu moves between the versions of one page. A translated page SHALL cite the same requirements (capability and name) as its Finnish page. The sidebar's group labels and the front page's label SHALL be in the page's language. `pnpm guide:check` SHALL report and fail on:
+Every Finnish page of the guide SHALL have a Swedish page under `sv/` and an English page under `en/` with the same file name, so the site's language menu moves between the versions of one page. A translated page SHALL cite the same requirements (capability and name) as its Finnish page. The site title, the sidebar's group labels and the front page's label SHALL be in the page's language. `pnpm guide:check` SHALL report and fail on:
 - a Finnish page without its Swedish or English page
 - a Swedish or English page without a Finnish page
 - a translated page whose cited requirements differ from its Finnish page's, naming the requirements one has and the other lacks
 
-**No Playwright test:** the check reads committed files in Node, and the sidebar is built at the site's build time; the check and the sidebar's labels are pure functions covered by Vitest.
+**No Playwright test:** the check reads committed files in Node, and the sidebar is built at the site's build time; the check, the site title and the sidebar's labels are pure functions or values covered by Vitest.
 
 #### Scenario: A missing translation
 - **WHEN** `vakuus.mdx` and `sv/vakuus.mdx` exist but `en/vakuus.mdx` doesn't
@@ -23,6 +23,10 @@ Every Finnish page of the guide SHALL have a Swedish page under `sv/` and an Eng
 #### Scenario: The sidebar in Swedish
 - **WHEN** the sidebar is built for Swedish
 - **THEN** its groups are labelled in Swedish, and the front page's item is labelled in Swedish instead of _Etusivu_
+
+#### Scenario: The site title in Swedish and English
+- **WHEN** a Swedish or English page is built
+- **THEN** its site title and the title in its browser tab end in _Kotivalo – Bruksanvisning_ or _Kotivalo – User guide_, not _Kotivalo – Käyttöohje_
 
 ### Requirement: Avoided words in the guide
 A guide page SHALL NOT use a word that the term bank (`i18n/terms.json`) lists in `avoid` for a term in the page's language. `pnpm guide:check` SHALL report each such word with the page, the term and the word to use instead, and fail. Words inside `<Ui>` and `<Shot>` tags and in the frontmatter SHALL NOT be checked, because UI names come from the messages, which the term bank already checks.
