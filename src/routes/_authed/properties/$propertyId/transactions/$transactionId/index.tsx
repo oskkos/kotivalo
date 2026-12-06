@@ -40,13 +40,15 @@ export const Route = createFileRoute(
 const ButtonLink = createLink(Button)
 
 function TransactionRoute() {
-  const { entry, property, role, loggedByYou } = Route.useLoaderData()
+  const { entry, property, role, canRecord, loggedByYou } =
+    Route.useLoaderData()
   const router = useRouter()
   return (
     <TransactionDetails
       entry={entry}
       property={property}
       role={role}
+      canRecord={canRecord}
       loggedByYou={loggedByYou}
       editAction={
         <ButtonLink

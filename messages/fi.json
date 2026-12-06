@@ -739,6 +739,7 @@
   "plus_free_limit_plus": "Kotivalo Plussassa ei ole asuntorajaa.",
   "plus_free_limit_text": "Ilmaisversiossa voit kirjata yhden asunnon tietoja, ja sinulla on jo asunto.",
   "plus_free_limit_title": "Ilmaisversiossa on yksi asunto",
+  "plus_page_read_only": "Asunto on vain luku -tilassa, joten et voi lisätä tai muuttaa sen tietoja.",
   "plus_read_only_chip": "Vain luku",
   "properties_archived": "Arkistoidut asunnot ({count})",
   "properties_count": [
@@ -1434,6 +1435,8 @@
   "transactions_open_pdf": "Avaa PDF-kuitti",
   "transactions_open_receipt": "Avaa kuitti koko näytölle",
   "transactions_page_title": "Kirjaukset – Kotivalo",
+  "transactions_read_only_text": "Ilmaisversiossa voit kirjata yhden asunnon tietoja. Valitse aktiivinen asunto asuntolistalta.",
+  "transactions_read_only_title": "Asunnot ovat vain luku -tilassa",
   "transactions_receipt": "Kuitti",
   "transactions_receipt_alt": "Kuitti {name}",
   "transactions_receipt_meta": "{name} · {size}",

@@ -739,6 +739,7 @@
   "plus_free_limit_plus": "Kotivalo Plus has no limit on flats.",
   "plus_free_limit_text": "In the free version you can record data for one flat, and you already have a flat.",
   "plus_free_limit_title": "The free version has one flat",
+  "plus_page_read_only": "The flat is read-only, so you can't add to or change its data.",
   "plus_read_only_chip": "Read-only",
   "properties_archived": "Archived flats ({count})",
   "properties_count": [
@@ -1434,6 +1435,8 @@
   "transactions_open_pdf": "Open the PDF receipt",
   "transactions_open_receipt": "Open the receipt full screen",
   "transactions_page_title": "Entries – Kotivalo",
+  "transactions_read_only_text": "In the free version you can record data for one flat. Choose your active flat on the flats list.",
+  "transactions_read_only_title": "Your flats are read-only",
   "transactions_receipt": "Receipt",
   "transactions_receipt_alt": "Receipt {name}",
   "transactions_receipt_meta": "{name} · {size}",

@@ -44,6 +44,7 @@ function setup(
       document={{ ...statement, ...over }}
       property={property}
       role={role}
+      canRecord={role === 'owner'}
       addedByYou={false}
       onBack={vi.fn()}
       editAction={<button type="button">Edit</button>}

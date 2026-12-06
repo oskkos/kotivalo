@@ -45,6 +45,7 @@ function setup(
       entry={entry}
       property={property}
       role={options.role ?? 'owner'}
+      canRecord={(options.role ?? 'owner') === 'owner'}
       loggedByYou={options.loggedByYou ?? true}
       onBack={vi.fn()}
       editAction={<button type="button">Edit</button>}

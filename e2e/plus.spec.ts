@@ -2,6 +2,7 @@
 // hook (`setPlus`); a new account is on the free tier.
 import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
+import { addDocument, openDocuments, pdfFile } from './support/documents'
 import { addFlat, archiveFlat, card, flatId, kuusikuja } from './support/flats'
 import { setPlus, setPlusOf } from './support/plus'
 import { coOwned } from './support/sharing'
@@ -306,5 +307,106 @@ test.describe('Read-only and covered flats in the app', () => {
     await page.goto(`/properties/${id}`)
     await waitForHydration(page)
     await expect(page.getByRole('region', { name: 'Read-only' })).toBeVisible()
+  })
+
+  test('The entries page of a read-only flat', async ({ page }) => {
+    const id = await readOnlyKoivupolku(page)
+
+    await page.goto(`/properties/${id}/transactions`)
+    await waitForHydration(page)
+
+    await expect(page.getByText('Annual repair')).toBeVisible()
+    await expect(page.getByText(readOnlyLine)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'New entry' })).toHaveCount(0)
+  })
+})
+
+/**
+ * Annika adds Koivupolku and Kuusikuja with Plus, with an entry and a
+ * document on Koivupolku, then her Plus ends and she chooses Kuusikuja:
+ * Koivupolku is read-only for her.
+ */
+async function readOnlyKoivupolku(page: Page) {
+  const email = uniqueEmail('lukija')
+  await signIn(page, email, 'Annika')
+  await setPlus(page.request, email)
+  await addFlat(page, koivupolku)
+  await addFlat(page, kuusikuja)
+  const id = await flatId(page, koivupolku.streetAddress)
+  await logEntry(page, id, {
+    category: 'Annual repair',
+    amount: '145,50',
+    date: '12/11/2026',
+  })
+  await addDocument(page, id, {
+    file: pdfFile('tilinpaatos_2025.pdf'),
+    kind: 'Financial statement',
+    name: 'Tilinpäätös 2025',
+    date: '28/04/2026',
+  })
+  await setPlus(page.request, email, false)
+  await flatsOf(page)
+  await chooseFromList(page, kuusikuja.streetAddress)
+  return id
+}
+
+const readOnlyLine =
+  "The flat is read-only, so you can't add to or change its data."
+
+test.describe('The documents page', () => {
+  test("An owner of a read-only flat can't add", async ({ page }) => {
+    const id = await readOnlyKoivupolku(page)
+
+    await openDocuments(page, id)
+
+    await expect(page.getByText('Tilinpäätös 2025')).toBeVisible()
+    await expect(page.getByText(readOnlyLine)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Add document' })).toHaveCount(
+      0,
+    )
+  })
+})
+
+test.describe('What a read-only flat allows', () => {
+  test("A read-only flat's data stays readable", async ({ page }) => {
+    const id = await readOnlyKoivupolku(page)
+
+    await openDocuments(page, id)
+    await page.getByText('Tilinpäätös 2025').click()
+    await expect(page.getByText('Download', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Delete document' }),
+    ).toHaveCount(0)
+    await page.goto(`/properties/${id}/edit`)
+    await waitForHydration(page)
+    await expect(page.getByRole('button', { name: 'Save flat' })).toBeVisible()
+  })
+})
+
+test.describe('New entry from the bottom bar', () => {
+  test('A read-only flat is not offered', async ({ page }) => {
+    await readOnlyKoivupolku(page)
+
+    await page.goto('/transactions/new')
+    await waitForHydration(page)
+
+    await expect(page.getByRole('button', { name: /^Flat/ })).toContainText(
+      kuusikuja.streetAddress,
+    )
+    await expect(page.getByText(koivupolku.streetAddress)).toHaveCount(0)
+  })
+
+  test('Every owned flat is read-only', async ({ page }) => {
+    await threeFlatsAfterPlus(page)
+
+    await page.goto('/transactions/new')
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('heading', { name: 'Your flats are read-only' }),
+    ).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Amount' })).toHaveCount(0)
+    await page.getByRole('link', { name: 'Back to flats' }).click()
+    await expect(chooseCard(page)).toBeVisible()
   })
 })

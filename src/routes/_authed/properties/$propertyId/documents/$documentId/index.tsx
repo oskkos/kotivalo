@@ -37,7 +37,8 @@ export const Route = createFileRoute(
 const ButtonLink = createLink(Button)
 
 function DocumentRoute() {
-  const { document, property, role, addedByYou } = Route.useLoaderData()
+  const { document, property, role, canRecord, addedByYou } =
+    Route.useLoaderData()
   const router = useRouter()
   const toList = async () => {
     await router.invalidate()
@@ -51,6 +52,7 @@ function DocumentRoute() {
       document={document}
       property={property}
       role={role}
+      canRecord={canRecord}
       addedByYou={addedByYou}
       editAction={
         <ButtonLink

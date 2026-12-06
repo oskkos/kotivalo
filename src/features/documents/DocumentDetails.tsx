@@ -27,6 +27,8 @@ interface Props {
   document: Details
   property: Property
   role: PropertyRole
+  /** The user may edit and delete it: an owner within their plan. */
+  canRecord: boolean
   /** Whether the signed-in user added it, shown as "You". */
   addedByYou: boolean
   onBack: () => void
@@ -83,7 +85,7 @@ export function DocumentDetails(props: Props) {
   const [viewing, setViewing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const isPdf = document.contentType === 'application/pdf'
-  const owner = props.role === 'owner'
+  const owner = props.canRecord
   const adder = props.addedByYou
     ? m.sharing_you()
     : personName(document.uploadedBy.name)
