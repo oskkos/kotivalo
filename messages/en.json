@@ -907,6 +907,8 @@
   "reason_financing_charge_not_found": "The financing charge may have been removed, or you no longer have access to the flat. Reload the page.",
   "reason_financing_charge_not_found_title": "Financing charge not found",
   "reason_floor_area_invalid": "Enter the floor area in square metres, for example 48.5.",
+  "reason_free_flat_limit": "In the free version you can record data for one flat. Archived flats and flats that Kotivalo Plus covers don't count. Kotivalo Plus has no limit on flats.",
+  "reason_free_flat_limit_title": "The free version has one flat",
   "reason_invitation_already_member": "This address already has access to the flat.",
   "reason_invitation_already_pending": "An invitation has already been sent to this address. Cancel it first to send a new one.",
   "reason_invitation_daily_limit_reached": "You can send 20 invitations a day. Try again later.",

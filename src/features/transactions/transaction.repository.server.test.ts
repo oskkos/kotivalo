@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { usageOf } from '#/server/db/storage-usage'
 import { createDb } from '#/server/platform/db.server'
+import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   transactionRepository,
@@ -61,6 +62,8 @@ beforeEach(async () => {
   await addTestUser('annika')
   await addTestUser('jussi')
   await addTestUser('matti')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   await env.DB.prepare(
     "UPDATE user SET name = 'Jussi' WHERE id = 'jussi'",
   ).run()
@@ -215,6 +218,8 @@ describe('The transaction repository', () => {
   })
 
   test("the storage usage counts only the user's own uploads", async () => {
+    // On the free tier, with no Plus covering the flat.
+    await removePlus('annika')
     await repo.create('annika', flat, repair, receipt('receipts/a', 1000), now)
     await repo.create('annika', flat, repair, receipt('receipts/b', 2500), now)
     await repo.create('jussi', flat, repair, receipt('receipts/c', 4000), now)

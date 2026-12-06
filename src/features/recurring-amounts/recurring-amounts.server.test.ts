@@ -8,6 +8,7 @@ import {
   createCaptureLogger,
   type LogLine,
 } from '#/server/platform/logger.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { recurringAmountRepository } from './recurring-amount.repository.server'
 import {
@@ -72,6 +73,8 @@ beforeEach(async () => {
   await addTestUser('annika')
   await addTestUser('jussi')
   await addTestUser('liisa')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   flat = (
     await propertyRepository(db).create(
       'annika',

@@ -72,21 +72,21 @@
 
 ## 6. The free tier's flat limit on the server
 
-- [ ] 6.1 `property.repository.server.ts`:
+- [x] 6.1 `property.repository.server.ts`:
   - `create()` sets `kept_active_at`, and its access insert is guarded by `withinFreeLimit` unless the user has Plus
   - `restore()` is guarded the same way when the flat would count, and sets `kept_active_at` on success
   - both return why they didn't apply
-- [ ] 6.2 `properties.server.ts`: `createProperty` and `restoreProperty` return `free_flat_limit` and log `property.free_limit_reached` (warn, with `propertyId` for a restore).
-- [ ] 6.3 `src/lib/reasons.ts`: `free_flat_limit` as an alert reason, with its messages in fi, sv and en (with the `translate` skill).
-- [ ] 6.4 Workers tests:
+- [x] 6.2 `properties.server.ts`: `createProperty` and `restoreProperty` return `free_flat_limit` and log `property.free_limit_reached` (warn, with `propertyId` for a restore).
+- [x] 6.3 `src/lib/reasons.ts`: `free_flat_limit` as an alert reason, with its messages in fi, sv and en (with the `translate` skill).
+- [x] 6.4 Workers tests:
   - `The free tier's flat limit`: a second flat refused; archived, covered and 0 % flats don't count; Plus has no limit
   - `Restoring an archived flat`: restoring over the limit is refused; a member restores over the limit
   - the archiving scenarios that now need Plus
-- [ ] 6.5 Give Plus to the tests that add several flats for one user:
+- [x] 6.5 Give Plus to the tests that add several flats for one user:
   - e2e: `appearance`, `archive-flat`, `delete-flat`, `flats-rent`, `housing-company`, `navigation`, `properties`, `year-summary`, and any other the run finds, with `setPlus` after `signIn`
   - Workers: with `grantPlus`
-- [ ] 6.6 Guide: `docs/guide/capture/demo.setup.ts` grants Plus to both demo accounts with the test hook before filling them in. The manifest screenshots' setup uses the same.
-- [ ] 6.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the properties tests, and `pnpm test:e2e` on the changed specs.
+- [x] 6.6 Guide: `docs/guide/capture/demo.setup.ts` grants Plus to both demo accounts with the test hook before filling them in. The manifest screenshots' setup uses the same.
+- [x] 6.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` on the properties tests, and `pnpm test:e2e` on the changed specs.
 
 ## 7. The free tier's flat limit in the UI
 

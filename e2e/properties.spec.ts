@@ -8,6 +8,7 @@ import {
   kuusikuja,
 } from './support/flats'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
+import { setPlus } from './support/plus'
 
 // The browser's language is English, so the app is in English.
 
@@ -103,7 +104,9 @@ test.describe('Editing a flat', () => {
 
 test.describe('Listing flats', () => {
   test.beforeEach(async ({ page }) => {
-    await signIn(page, uniqueEmail('lista'))
+    const email = uniqueEmail('lista')
+    await signIn(page, email)
+    await setPlus(page.request, email)
     await addFlat(page, { ...kuusikuja, streetAddress: 'Rantatie 15 C 21' })
     await addFlat(page, { ...kuusikuja, streetAddress: 'Koivupolku 7 A 4' })
   })
@@ -211,7 +214,9 @@ test.describe('The first ownership period', () => {
 
 test.describe('The phone layout below 600 px', () => {
   test('A phone-sized window keeps the phone layout', async ({ page }) => {
-    await signIn(page, uniqueEmail('puhelin'))
+    const email = uniqueEmail('puhelin')
+    await signIn(page, email)
+    await setPlus(page.request, email)
     for (const streetAddress of [
       'Hallilantie 12 B 8',
       'Koivupolku 7 A 4',

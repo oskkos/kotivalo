@@ -6,6 +6,7 @@ import {
   type TenancyFields,
 } from '#/features/tenancies/tenancy.repository.server'
 import { createDb } from '#/server/platform/db.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { rentPaymentRepository } from './rent-payment.repository.server'
 
@@ -56,6 +57,8 @@ beforeEach(async () => {
   await addTestUser('annika')
   await addTestUser('matti')
   await addTestUser('stranger')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   await env.DB.prepare("UPDATE user SET name = 'Annika V.' WHERE id = 'annika'")
     .bind()
     .run()

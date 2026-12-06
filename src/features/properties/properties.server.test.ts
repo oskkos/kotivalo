@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { createDb } from '#/server/platform/db.server'
 import { createR2Storage } from '#/server/platform/storage.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import type { PropertyDetails } from './property'
 import { propertyRepository } from './property.repository.server'
@@ -61,6 +62,8 @@ beforeEach(async () => {
   )
   await addTestUser('anna')
   await addTestUser('bertta')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('anna')
 })
 
 describe('Adding a flat', () => {
@@ -404,6 +407,7 @@ describe('Archiving a flat', () => {
   })
 
   test('An archived flat still counts towards the limit', async () => {
+    // With Plus, only the limit of 100 flats applies.
     const repository = propertyRepository(db)
     const ids: string[] = []
     for (let i = 0; i < PROPERTY_LIMIT; i++) {
@@ -451,6 +455,173 @@ describe('Archiving a flat', () => {
       ok: false,
       reason: 'property_not_found',
     })
+  })
+})
+
+const koivupolku: PropertyDetails = {
+  ...kuusikuja,
+  streetAddress: 'Koivupolku 7 A 4',
+}
+
+const keptActive = async (userId: string, propertyId: string) =>
+  (
+    await env.DB.prepare(
+      'SELECT kept_active_at FROM property_access WHERE user_id = ? AND property_id = ?',
+    )
+      .bind(userId, propertyId)
+      .first<{ kept_active_at: number | null }>()
+  )?.kept_active_at
+
+/** `userId` gets access to the flat with the role, straight in. */
+async function giveAccess(
+  propertyId: string,
+  userId: string,
+  role: 'owner' | 'member',
+) {
+  await env.DB.prepare(
+    'INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, ?, ?, 0)',
+  )
+    .bind(propertyId, userId, role)
+    .run()
+}
+
+describe("The free tier's flat limit", () => {
+  test('A second flat is refused on the free tier', async () => {
+    await add('bertta', koivupolku)
+    const { deps, lines } = depsFor('bertta')
+
+    expect(await createProperty(deps, kuusikuja)).toEqual({
+      ok: false,
+      reason: 'free_flat_limit',
+    })
+
+    expect((await listProperties(deps)).properties).toHaveLength(1)
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        level: 'warn',
+        event: 'property.free_limit_reached',
+      }),
+    )
+  })
+
+  test('adding a flat keeps it active', async () => {
+    const id = await add('bertta')
+
+    expect(await keptActive('bertta', id)).toBe(now.getTime())
+  })
+
+  test("An archived flat doesn't count", async () => {
+    const koivu = await add('bertta', koivupolku)
+    await archiveProperty(depsFor('bertta').deps, koivu)
+
+    expect((await createProperty(depsFor('bertta').deps, kuusikuja)).ok).toBe(
+      true,
+    )
+  })
+
+  test("A covered flat doesn't count", async () => {
+    const shared = await add('anna')
+    await giveAccess(shared, 'bertta', 'owner')
+
+    expect((await createProperty(depsFor('bertta').deps, koivupolku)).ok).toBe(
+      true,
+    )
+  })
+
+  test("A 0 % share doesn't count", async () => {
+    const hallilantie = await add('anna')
+    await giveAccess(hallilantie, 'bertta', 'member')
+
+    expect((await createProperty(depsFor('bertta').deps, koivupolku)).ok).toBe(
+      true,
+    )
+  })
+
+  test('Plus has no flat limit', async () => {
+    for (let i = 0; i < 3; i++) {
+      await add('anna')
+    }
+
+    expect((await createProperty(depsFor('anna').deps, koivupolku)).ok).toBe(
+      true,
+    )
+    expect(
+      (await listProperties(depsFor('anna').deps)).properties,
+    ).toHaveLength(4)
+  })
+
+  test('two adds at once save one flat on the free tier', async () => {
+    const results = await Promise.all([
+      createProperty(depsFor('bertta').deps, kuusikuja),
+      createProperty(depsFor('bertta').deps, koivupolku),
+    ])
+
+    expect(results.map((result) => result.ok).sort()).toEqual([false, true])
+    expect(
+      (await listProperties(depsFor('bertta').deps)).properties,
+    ).toHaveLength(1)
+    const { results: orphans } = await env.DB.prepare(
+      'SELECT id FROM properties WHERE id NOT IN (SELECT property_id FROM property_access)',
+    ).all()
+    expect(orphans).toEqual([])
+  })
+})
+
+describe('Restoring an archived flat', () => {
+  test("Restoring over the free tier's limit is refused", async () => {
+    const rantatie = await add('bertta')
+    await archiveProperty(depsFor('bertta').deps, rantatie)
+    await add('bertta', koivupolku)
+    const { deps, lines } = depsFor('bertta')
+
+    expect(await restoreProperty(deps, rantatie)).toEqual({
+      ok: false,
+      reason: 'free_flat_limit',
+    })
+
+    expect((await listProperties(deps)).archived).toHaveLength(1)
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: 'property.free_limit_reached',
+        propertyId: rantatie,
+      }),
+    )
+  })
+
+  test('A member restores over the limit', async () => {
+    await add('bertta', koivupolku)
+    const hallilantie = await add('anna')
+    await giveAccess(hallilantie, 'bertta', 'member')
+    await archiveProperty(depsFor('bertta').deps, hallilantie)
+
+    expect(await restoreProperty(depsFor('bertta').deps, hallilantie)).toEqual({
+      ok: true,
+    })
+    expect(await keptActive('bertta', hallilantie)).toBeNull()
+  })
+
+  test('restoring within the limit keeps the flat active', async () => {
+    const rantatie = await add('bertta')
+    await env.DB.prepare(
+      'UPDATE property_access SET kept_active_at = NULL',
+    ).run()
+    await archiveProperty(depsFor('bertta').deps, rantatie)
+
+    expect(await restoreProperty(depsFor('bertta').deps, rantatie)).toEqual({
+      ok: true,
+    })
+    expect(await keptActive('bertta', rantatie)).toBe(now.getTime())
+  })
+
+  test('a flat that Plus covers is restored over the limit', async () => {
+    await add('bertta', koivupolku)
+    const shared = await add('anna')
+    await giveAccess(shared, 'bertta', 'owner')
+    await archiveProperty(depsFor('bertta').deps, shared)
+
+    expect((await restoreProperty(depsFor('bertta').deps, shared)).ok).toBe(
+      true,
+    )
   })
 })
 

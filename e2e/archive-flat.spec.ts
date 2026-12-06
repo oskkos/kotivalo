@@ -50,7 +50,7 @@ const archivedToggle = (page: Page) =>
 
 test.describe('Archiving a flat', () => {
   test("Archiving hides the flat from the user's list", async ({ page }) => {
-    const id = await ownerWithFlat(page)
+    const id = await ownerWithFlat(page, { plus: true })
     await addFlat(page, koivupolku)
 
     await archive(page, id)
@@ -66,7 +66,7 @@ test.describe('Archiving a flat', () => {
   test('The list is up to date when it was already open before archiving', async ({
     page,
   }) => {
-    await ownerWithFlat(page)
+    await ownerWithFlat(page, { plus: true })
     await addFlat(page, koivupolku)
     // Reached by clicking, so the router keeps the list it showed.
     await page.goto('/')
@@ -130,7 +130,7 @@ test.describe('Archiving a flat', () => {
   test("An archived flat's own new entry form keeps the flat", async ({
     page,
   }) => {
-    const id = await ownerWithFlat(page)
+    const id = await ownerWithFlat(page, { plus: true })
     await addFlat(page, koivupolku)
     await archive(page, id)
     await page.goto(`/properties/${id}/transactions`)
@@ -170,7 +170,7 @@ test.describe('Archiving a flat', () => {
 
 test.describe('Archived flats on the flats list', () => {
   test('The archived section opens to show the flat', async ({ page }) => {
-    const id = await ownerWithFlat(page)
+    const id = await ownerWithFlat(page, { plus: true })
     await addFlat(page, koivupolku)
     await archive(page, id)
 
@@ -241,7 +241,7 @@ test.describe('Restoring an archived flat', () => {
 
 test.describe('Listing flats', () => {
   test('An archived flat is left out of the list', async ({ page }) => {
-    const id = await ownerWithFlat(page)
+    const id = await ownerWithFlat(page, { plus: true })
     await addFlat(page, koivupolku)
     await archive(page, id)
 

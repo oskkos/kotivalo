@@ -86,7 +86,7 @@ test.describe('Deleting a flat', () => {
   test('The list is up to date when it was already open before deleting', async ({
     page,
   }) => {
-    await ownerWithFlat(page)
+    await ownerWithFlat(page, { plus: true })
     await addFlat(page, { ...kuusikuja, streetAddress: 'Mäntytie 9 A 2' })
     // Reached by clicking, so the router keeps the list it showed.
     await page.goto('/')

@@ -208,6 +208,8 @@ beforeEach(async () => {
   await addTestUser('annika')
   await addTestUser('jussi')
   await addTestUser('liisa')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   await env.DB.prepare(
     "UPDATE user SET name = 'Annika' WHERE id = 'annika'",
   ).run()
