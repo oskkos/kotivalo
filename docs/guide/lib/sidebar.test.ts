@@ -1,9 +1,10 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import {
   FRONT_PAGE_LABEL,
   SIDEBAR,
   SITE_TITLE,
+  starlightLanguageOptions,
   starlightSidebar,
 } from './sidebar.ts'
 
@@ -53,11 +54,28 @@ describe('The guide in Swedish and English', () => {
     expect(FRONT_PAGE_LABEL.sv).not.toBe('Etusivu')
   })
 
+  // What astro.config.mjs passes to Starlight: a title for each locale's lang.
   test('The site title in Swedish and English', () => {
-    expect(SITE_TITLE).toEqual({
+    const options = starlightLanguageOptions()
+    expect(options.title).toEqual({
       fi: 'Kotivalo – Käyttöohje',
       sv: 'Kotivalo – Bruksanvisning',
       en: 'Kotivalo – User guide',
     })
+    expect(Object.keys(options.title).sort()).toEqual(
+      Object.values(options.locales)
+        .map((locale) => locale.lang)
+        .sort(),
+    )
+    expect(options.title).toEqual(SITE_TITLE)
+  })
+
+  test('The site config takes its language options from lib', () => {
+    const config = readFileSync(
+      new URL('../astro.config.mjs', import.meta.url),
+      'utf8',
+    )
+    expect(config).toContain('...starlightLanguageOptions()')
+    expect(config).not.toMatch(/^\s*(title|locales|sidebar):/m)
   })
 })
