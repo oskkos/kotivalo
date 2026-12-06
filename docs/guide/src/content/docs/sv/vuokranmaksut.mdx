@@ -1,6 +1,6 @@
 ---
 title: Hyresbetalningar
-description: Registrera hyresbetalningar, månadens läge och årets hyror.
+description: Registrera hyresbetalningar, månadens status och årets hyror.
 sidebar:
   order: 13
 requirements:
@@ -43,18 +43,18 @@ Hyresbetalningar registreras för hyresförhållandet månad för månad: belopp
 
 ## Månadens hyror i bostadslistan
 
-Överst i bostadslistan finns en sammanfattning av månadens hyror för alla bostäder som du inte har arkiverat: mottagna hyror av de förväntade och hur många bostäder som är försenade. Varje bostad räknas med hela sin hyra oberoende av ägarandelen. Varje bostads kort visar läget för månadens hyra: betald, delvis betald, försenad, förfaller, ingen hyra angiven eller inget att betala. För en ledig bostad och en bostad vars hyresförhållande börjar senare visas inget läge.
+Överst i bostadslistan finns en sammanfattning av månadens hyror för alla bostäder som du inte har arkiverat: mottagna hyror av de förväntade och hur många bostäder som är försenade. Varje bostad räknas med hela sin hyra oberoende av ägarandelen. Varje bostads kort visar statusen för månadens hyra: betald, delvis betald, försenad, förfaller, ingen hyra angiven eller inget att betala. För en ledig bostad och en bostad vars hyresförhållande börjar senare visas ingen status.
 
 <Shot
   id="rent-summary"
   alt="Sammanfattningen av månadens hyror i bostadslistan"
 />
 
-## Månadens förväntade hyra och läge
+## Månadens förväntade hyra och status
 
-Månadens förväntade hyra är hyresförhållandets hyra och dess avgifter utöver hyran. För en månad som hyresförhållandet bara varar en del av räknas de var för sig i proportion till dagarna och avrundas till cent. Om en avvikande månad för hyran har registrerats för månaden (se [Hyresgäst](/sv/vuokralainen/)) är hyran hela det beloppet, och det delas inte upp efter dagar ens i en del av en månad. Avgifterna utöver hyran räknas ändå i proportion till dagarna. En avvikande hyra ändrar alltså månadens läge, de månader som inte betalats fullt och förslaget i betalningsformuläret. En hyresfri månad (avvikande hyra 0 €) har läget _inget att betala_.
+Månadens förväntade hyra är hyresförhållandets hyra och dess avgifter utöver hyran. För en månad som hyresförhållandet bara varar en del av räknas de var för sig i proportion till dagarna och avrundas till cent. Om en avvikande månad för hyran har registrerats för månaden (se [Hyresgäst](/sv/vuokralainen/)) är hyran hela det beloppet, och det delas inte upp efter dagar ens i en del av en månad. Avgifterna utöver hyran räknas ändå i proportion till dagarna. En avvikande hyra ändrar alltså månadens status, de månader som inte betalats fullt och förslaget i betalningsformuläret. En hyresfri månad (avvikande hyra 0 €) har statusen _inget att betala_.
 
-Månadens läge räknas ut från betalningarna och förfallodagen, och det sparas inte:
+Månadens status räknas ut från betalningarna och förfallodagen, och det sparas inte:
 
 - **betald** när betalningarna är minst lika stora som den förväntade hyran
 - **delvis betald** när betalningarna är mindre, med beloppet som saknas
@@ -80,7 +80,7 @@ Hyran och avgifterna utöver hyran registreras som en betalning. Du kan registre
 
 ## Månadens betalningar
 
-Månadens sida öppnas från hyreskortet på sidan med bostadens uppgifter eller från sidan med hyresbetalningarna. Den visar månaden, hyresgästen, förfallodagen, läget, den förväntade hyran, det betalda beloppet och det som saknas, samt betalningarna med belopp, dag och vem som registrerade dem. När månaden har avgifter utöver hyran eller en avvikande hyra specificerar sidan hyran och avgifterna. En avvikande hyra visas med orden <Ui key="month_exception_title" />, med den vanliga hyran och anmärkningen. En ägare kan ange en avvikande hyra för månaden med knappen <Ui key="rent_month_one_off_add" />, och raden med den avvikande hyran öppnar dess formulär. Efter att du har sparat kommer du tillbaka till den här sidan. En medlem ser inte de här knapparna.
+Månadens sida öppnas från hyreskortet på sidan med bostadens uppgifter eller från sidan med hyresbetalningarna. Den visar månaden, hyresgästen, förfallodagen, statusen, den förväntade hyran, det betalda beloppet och det som saknas, samt betalningarna med belopp, dag och vem som registrerade dem. När månaden har avgifter utöver hyran eller en avvikande hyra specificerar sidan hyran och avgifterna. En avvikande hyra visas med orden <Ui key="month_exception_title" />, med den vanliga hyran och anmärkningen. En ägare kan ange en avvikande hyra för månaden med knappen <Ui key="rent_month_one_off_add" />, och raden med den avvikande hyran öppnar dess formulär. Efter att du har sparat kommer du tillbaka till den här sidan. En medlem ser inte de här knapparna.
 
 <Shot id="rent-month-unpaid" alt="Den här månadens hyra utan betalningar" />
 
@@ -94,7 +94,7 @@ Betalningar ändras inte. Om en betalning registrerades fel, ta bort den på må
 taget, det här året först. Du kan välja det här året och tidigare år då bostaden
 hade ett hyresförhållande eller hyra betalades. Årets mottagna hyror räknas
 efter betalningsdagen, eftersom hyresinkomsten beskattas det år den betalas.
-Månaderna syns med sitt läge, och var och en öppnar månadens betalningar.
+Månaderna syns med sin status, och var och en öppnar månadens betalningar.
 
 <Shot id="rent-payments-year" alt="Sidan med hyresbetalningarna" />
 
