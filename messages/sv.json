@@ -910,6 +910,8 @@
   "reason_financing_charge_name_too_long": "Namnet är för långt. Högst 60 tecken.",
   "reason_financing_charge_not_found": "Finansieringsvederlaget kan ha tagits bort, eller så har du inte längre åtkomst till bostaden. Ladda om sidan.",
   "reason_financing_charge_not_found_title": "Finansieringsvederlaget hittades inte",
+  "reason_flat_read_only": "I gratisversionen kan du föra in uppgifter för en bostad. Den här bostadens uppgifter kan du se men inte ändra.",
+  "reason_flat_read_only_title": "Bostaden är skrivskyddad",
   "reason_floor_area_invalid": "Skriv ytan i kvadratmeter, till exempel 48,5.",
   "reason_free_flat_limit": "I gratisversionen kan du föra in uppgifter för en bostad. Arkiverade bostäder och bostäder som Kotivalo Plus omfattar räknas inte. Kotivalo Plus har ingen gräns för antalet bostäder.",
   "reason_free_flat_limit_title": "Gratisversionen har en bostad",

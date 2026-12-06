@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { createDb } from '#/server/platform/db.server'
+import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   documentRepository,
@@ -80,6 +81,8 @@ beforeEach(async () => {
   )
   await addTestUser('annika')
   await addTestUser('jussi')
+  // Several flats of one owner: Plus lifts the free tier's limit.
+  await grantPlus('annika')
   await addFlat('kuusikuja')
   await addFlat('koivupolku')
   await setAccess('kuusikuja', 'annika', 'owner')
@@ -161,9 +164,10 @@ describe('documentRepository', () => {
   })
 
   test('a file that does not fit the quota misses', async () => {
+    // Annika has Plus: 5 GB, of which 1 000 bytes are left.
     await exec(
       `INSERT INTO property_documents (id, property_id, kind, name, date, key, content_type, size, filename, uploaded_by, created_at, updated_at)
-       VALUES ('big', 'kuusikuja', 'other', 'Iso', '2026-01-01', 'attachments/big', 'application/pdf', 524287000, 'i.pdf', 'annika', 0, 0)`,
+       VALUES ('big', 'kuusikuja', 'other', 'Iso', '2026-01-01', 'attachments/big', 'application/pdf', 5368708120, 'i.pdf', 'annika', 0, 0)`,
     )
     expect(
       await repository.add('annika', 'kuusikuja', statement, file(2000), now),

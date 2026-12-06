@@ -19,7 +19,6 @@ import type { IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import {
   properties,
-  propertyAccess,
   receipts,
   transactions,
   user,
@@ -28,6 +27,7 @@ import {
 } from '#/server/db/schema'
 import { fitsStorageQuota, quotaAllows } from '#/server/db/storage-usage'
 import { personName } from '#/server/db/person-name'
+import { mayRecord } from '#/server/db/plan'
 import { atomically, type Db } from '#/server/platform/db.server'
 
 export interface TransactionFields {
@@ -90,27 +90,19 @@ export type ReceiptChange =
   | { kind: 'replace'; receipt: ReceiptFields }
 
 export function transactionRepository(db: Db) {
-  /** The actor owns the flat: the check inside each write. */
-  const isOwner = (actorId: string, propertyId: string) =>
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(propertyAccess)
-        .where(
-          and(
-            eq(propertyAccess.propertyId, propertyId),
-            eq(propertyAccess.userId, actorId),
-            eq(propertyAccess.role, 'owner'),
-          ),
-        ),
-    )
+  /**
+   * The actor may record on the flat: an owner within their plan (openspec:
+   * plus). The check inside each write.
+   */
+  const mayRecordOn = (actorId: string, propertyId: unknown) =>
+    mayRecord(db, actorId, propertyId)
 
   /** The entry belongs to the flat and the actor owns it. */
   const ownedEntry = (actorId: string, propertyId: string, id: string) =>
     and(
       eq(transactions.id, id),
       eq(transactions.propertyId, propertyId),
-      isOwner(actorId, propertyId),
+      mayRecordOn(actorId, propertyId),
     )
 
   /** Inserts a receipt for an entry that exists in the actor's flat. */
@@ -389,7 +381,7 @@ export function transactionRepository(db: Db) {
             .where(
               and(
                 eq(properties.id, propertyId),
-                isOwner(actorId, propertyId),
+                mayRecordOn(actorId, propertyId),
                 receipt
                   ? fitsStorageQuota(db, actorId, propertyId, receipt.size)
                   : undefined,

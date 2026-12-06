@@ -100,13 +100,13 @@
 
 ## 8. Read-only flats on the server: entries, documents, rent payments, deposits
 
-- [ ] 8.1 `features/plus/recording.server.ts`: `recordingCheck(deps, propertyId)` returns `property_not_found`, `sharing_owner_only`, `flat_read_only` or nothing, and logs `plus.read_only_refused`. `flat_read_only` goes in `src/lib/reasons.ts` as an alert reason, with messages in fi, sv and en.
-- [ ] 8.2 In `transactions`, `documents`, `rent-payments` and `deposits`:
+- [x] 8.1 `features/plus/recording.server.ts`: `recordingCheck(deps, propertyId)` returns `property_not_found`, `sharing_owner_only`, `flat_read_only` or nothing, and logs `plus.read_only_refused`. `flat_read_only` goes in `src/lib/reasons.ts` as an alert reason, with messages in fi, sv and en.
+- [x] 8.2 In `transactions`, `documents`, `rent-payments` and `deposits`:
   - the repository's `isOwner` becomes `mayRecord` from `src/server/db/plan.ts`
   - the feature's `roleCheck` calls `recordingCheck`
-- [ ] 8.3 Workers tests `What a read-only flat allows` / `Each kind of recording is refused`: one table-driven test with a row per write, here the entry, receipt, document and deposit return writes and the rent payment writes, each refused with `flat_read_only` and changing nothing.
-- [ ] 8.4 Give Plus (`grantPlus`) to the Workers tests of these features that now fail because one user records on several flats.
-- [ ] 8.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the four features' server tests.
+- [x] 8.3 Workers tests `What a read-only flat allows` / `Each kind of recording is refused`: one table-driven test with a row per write, here the entry, receipt, document and deposit return writes and the rent payment writes, each refused with `flat_read_only` and changing nothing.
+- [x] 8.4 Give Plus (`grantPlus`) to the Workers tests of these features that now fail because one user records on several flats.
+- [x] 8.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` on the four features' server tests.
 
 ## 9. Read-only flats on the server: tenancies, charges, usage charges
 

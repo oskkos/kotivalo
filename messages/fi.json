@@ -910,6 +910,8 @@
   "reason_financing_charge_name_too_long": "Nimi on liian pitkä. Enintään 60 merkkiä.",
   "reason_financing_charge_not_found": "Rahoitusvastike on ehkä poistettu, tai sinulla ei ole enää pääsyä asuntoon. Lataa sivu uudelleen.",
   "reason_financing_charge_not_found_title": "Rahoitusvastiketta ei löydy",
+  "reason_flat_read_only": "Ilmaisversiossa voit kirjata yhden asunnon tietoja. Tämän asunnon tiedot voi katsoa, mutta niitä ei voi muuttaa.",
+  "reason_flat_read_only_title": "Asunto on vain luku -tilassa",
   "reason_floor_area_invalid": "Kirjoita pinta-ala neliömetreinä, esimerkiksi 48,5.",
   "reason_free_flat_limit": "Ilmaisversiossa voi kirjata yhden asunnon tietoja. Arkistoidut asunnot ja asunnot, jotka Kotivalo Plus kattaa, eivät lasketa. Kotivalo Plussassa ei ole asuntorajaa.",
   "reason_free_flat_limit_title": "Ilmaisversiossa on yksi asunto",

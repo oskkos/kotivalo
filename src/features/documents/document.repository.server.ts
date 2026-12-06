@@ -8,7 +8,6 @@ import type { IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import {
   properties,
-  propertyAccess,
   propertyDocuments,
   tenancies,
   user,
@@ -16,6 +15,7 @@ import {
 } from '#/server/db/schema'
 import { fitsStorageQuota, quotaAllows } from '#/server/db/storage-usage'
 import { personName } from '#/server/db/person-name'
+import { mayRecord } from '#/server/db/plan'
 import { type Db } from '#/server/platform/db.server'
 
 export interface DocumentFields {
@@ -79,20 +79,12 @@ const rowColumns = {
 }
 
 export function documentRepository(db: Db) {
-  /** The actor owns the flat: the check inside each write. */
-  const isOwner = (actorId: string, propertyId: unknown) =>
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(propertyAccess)
-        .where(
-          and(
-            sql`${propertyAccess.propertyId} = ${propertyId}`,
-            eq(propertyAccess.userId, actorId),
-            eq(propertyAccess.role, 'owner'),
-          ),
-        ),
-    )
+  /**
+   * The actor may record on the flat: an owner within their plan (openspec:
+   * plus). The check inside each write.
+   */
+  const mayRecordOn = (actorId: string, propertyId: unknown) =>
+    mayRecord(db, actorId, propertyId)
 
   /** The tenancy, if any, is one of the flat. */
   const tenancyOfFlat = (tenancyId: string | null, propertyId: unknown) =>
@@ -173,7 +165,7 @@ export function documentRepository(db: Db) {
             .where(
               and(
                 eq(properties.id, propertyId),
-                isOwner(actorId, properties.id),
+                mayRecordOn(actorId, properties.id),
                 tenancyOfFlat(tenancyId, properties.id),
                 fitsStorageQuota(db, actorId, propertyId, file.size),
               ),
@@ -207,7 +199,7 @@ export function documentRepository(db: Db) {
         .where(
           and(
             eq(propertyDocuments.id, documentId),
-            isOwner(actorId, propertyDocuments.propertyId),
+            mayRecordOn(actorId, propertyDocuments.propertyId),
             tenancyOfFlat(tenancyId, propertyDocuments.propertyId),
           ),
         )
@@ -226,7 +218,7 @@ export function documentRepository(db: Db) {
         .where(
           and(
             eq(propertyDocuments.id, documentId),
-            isOwner(actorId, propertyDocuments.propertyId),
+            mayRecordOn(actorId, propertyDocuments.propertyId),
           ),
         )
         .returning({ key: propertyDocuments.key })

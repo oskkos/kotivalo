@@ -910,6 +910,8 @@
   "reason_financing_charge_name_too_long": "The name is too long. Use at most 60 characters.",
   "reason_financing_charge_not_found": "The financing charge may have been removed, or you no longer have access to the flat. Reload the page.",
   "reason_financing_charge_not_found_title": "Financing charge not found",
+  "reason_flat_read_only": "In the free version you can record data for one flat. You can see this flat's data, but not change it.",
+  "reason_flat_read_only_title": "The flat is read-only",
   "reason_floor_area_invalid": "Enter the floor area in square metres, for example 48.5.",
   "reason_free_flat_limit": "In the free version you can record data for one flat. Archived flats and flats that Kotivalo Plus covers don't count. Kotivalo Plus has no limit on flats.",
   "reason_free_flat_limit_title": "The free version has one flat",

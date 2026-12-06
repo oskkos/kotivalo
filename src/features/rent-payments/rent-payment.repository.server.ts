@@ -17,13 +17,9 @@ import {
   sql,
 } from 'drizzle-orm'
 import { lastDayOfMonth, type IsoDate } from '#/lib/dates'
-import {
-  propertyAccess,
-  rentPayments,
-  tenancies,
-  user,
-} from '#/server/db/schema'
+import { rentPayments, tenancies, user } from '#/server/db/schema'
 import { personName } from '#/server/db/person-name'
+import { mayRecord } from '#/server/db/plan'
 import { atomically, type Db } from '#/server/platform/db.server'
 
 export interface RentPayment {
@@ -58,20 +54,12 @@ export interface NewRentPayment {
 }
 
 export function rentPaymentRepository(db: Db) {
-  /** The actor owns the flat: the check inside each write. */
-  const isOwner = (actorId: string, propertyId: string) =>
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(propertyAccess)
-        .where(
-          and(
-            eq(propertyAccess.propertyId, propertyId),
-            eq(propertyAccess.userId, actorId),
-            eq(propertyAccess.role, 'owner'),
-          ),
-        ),
-    )
+  /**
+   * The actor may record on the flat: an owner within their plan (openspec:
+   * plus). The check inside each write.
+   */
+  const mayRecordOn = (actorId: string, propertyId: unknown) =>
+    mayRecord(db, actorId, propertyId)
 
   return {
     /** The payments of the flat's tenancies, by month, then payment date. */
@@ -192,7 +180,7 @@ export function rentPaymentRepository(db: Db) {
                     isNull(tenancies.validTo),
                     gte(tenancies.validTo, firstDay),
                   ),
-                  isOwner(actorId, propertyId),
+                  mayRecordOn(actorId, propertyId),
                 ),
               ),
           )
@@ -247,7 +235,7 @@ export function rentPaymentRepository(db: Db) {
                     ),
                   ),
               ),
-              isOwner(actorId, propertyId),
+              mayRecordOn(actorId, propertyId),
             ),
           )
           .returning({ id: rentPayments.id }),

@@ -15,6 +15,7 @@ import { deleteStoredFiles } from '#/server/files/delete'
 import { newFileKey, type FileStorage } from '#/server/files/storage'
 import { uploadFilename, withStoredFile } from '#/server/files/stored'
 import { checkUpload, UploadError } from '#/server/files/upload'
+import { recordingCheck } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
 import { validateTransactionDate } from './rules'
 import type {
@@ -67,16 +68,8 @@ const entryNotFound = {
   reason: 'transaction_not_found',
 } as const satisfies Failure
 
-async function roleCheck(
-  deps: TransactionDeps,
-  propertyId: string,
-): Promise<typeof notFound | typeof ownerOnly | undefined> {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
-    return notFound
-  }
-  return role === 'owner' ? undefined : ownerOnly
-}
+/** The user may record on the flat within their plan, or why not. */
+const roleCheck = recordingCheck
 
 async function ownershipStart(
   deps: TransactionDeps,

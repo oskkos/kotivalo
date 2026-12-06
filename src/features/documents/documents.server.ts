@@ -16,6 +16,10 @@ import { deleteStoredFiles } from '#/server/files/delete'
 import { uploadFilename, withStoredFile } from '#/server/files/stored'
 import { newFileKey, type FileStorage } from '#/server/files/storage'
 import { checkUpload, UploadError } from '#/server/files/upload'
+import {
+  recordingCheck,
+  type RecordingRefusal,
+} from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
 import type {
   DocumentDetails,
@@ -46,10 +50,6 @@ const notFound = {
   ok: false,
   reason: 'property_not_found',
 } as const satisfies Failure
-const ownerOnly = {
-  ok: false,
-  reason: 'sharing_owner_only',
-} as const satisfies Failure
 const documentNotFound = {
   ok: false,
   reason: 'document_not_found',
@@ -59,16 +59,8 @@ const tenancyNotFound = {
   reason: 'tenancy_not_found',
 } as const satisfies Failure
 
-async function roleCheck(
-  deps: DocumentDeps,
-  propertyId: string,
-): Promise<typeof notFound | typeof ownerOnly | undefined> {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
-    return notFound
-  }
-  return role === 'owner' ? undefined : ownerOnly
-}
+/** The user may record on the flat within their plan, or why not. */
+const roleCheck = recordingCheck
 
 /** The lease's tenancy must be one of the flat's. */
 async function tenancyProblem(
@@ -202,9 +194,7 @@ export interface NewDocumentView {
 export async function getNewDocument(
   deps: DocumentDeps,
   propertyId: string,
-): Promise<
-  ({ ok: true } & NewDocumentView) | typeof notFound | typeof ownerOnly
-> {
+): Promise<({ ok: true } & NewDocumentView) | RecordingRefusal> {
   const [refused, property] = await Promise.all([
     roleCheck(deps, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),

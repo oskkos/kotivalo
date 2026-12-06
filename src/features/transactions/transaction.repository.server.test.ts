@@ -218,7 +218,10 @@ describe('The transaction repository', () => {
   })
 
   test("the storage usage counts only the user's own uploads", async () => {
-    // On the free tier, with no Plus covering the flat.
+    // On the free tier with one flat, so no Plus covers it.
+    await env.DB.prepare('DELETE FROM properties WHERE id = ?')
+      .bind(other)
+      .run()
     await removePlus('annika')
     await repo.create('annika', flat, repair, receipt('receipts/a', 1000), now)
     await repo.create('annika', flat, repair, receipt('receipts/b', 2500), now)
