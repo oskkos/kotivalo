@@ -6,6 +6,7 @@ import { documentRepository } from '#/features/documents/document.repository.ser
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
+import { planRepository } from '#/features/plus/plan.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
@@ -105,6 +106,7 @@ export const getFlatDetails = createServerFn({ method: 'GET' })
         userId: session.user.id,
         properties: propertyRepository(db),
         sharing: sharingRepository(db),
+        plans: planRepository(db),
         ownership: ownershipRepository(db),
         tenancies: tenancyRepository(db),
         amounts: recurringAmountRepository(db),

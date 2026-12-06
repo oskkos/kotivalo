@@ -114,3 +114,25 @@ export function planSummary(
 export function mayAddFlat(summary: PlanSummary): boolean {
   return summary.hasPlus || summary.counted < summary.limit
 }
+
+/** A flat the user can choose as their active one. */
+export interface ChoiceFlat {
+  id: string
+  streetAddress: string
+}
+
+/**
+ * The counted flats to choose the active one from, by the flats' order
+ * (`flats`: the user's flats with their addresses).
+ */
+export function choiceFlats(
+  standing: Pick<PlanStanding, 'flats' | 'mustChoose'>,
+  flats: readonly ChoiceFlat[],
+): ChoiceFlat[] {
+  if (!standing.mustChoose) {
+    return []
+  }
+  return flats
+    .filter((flat) => standing.flats.get(flat.id) === 'readOnly')
+    .map(({ id, streetAddress }) => ({ id, streetAddress }))
+}

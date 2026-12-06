@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, flatId, kuusikuja } from './support/flats'
+import { setPlus } from './support/plus'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import { jpegPhoto, logEntry } from './support/transactions'
@@ -73,7 +74,8 @@ const currentItem = (page: Page) =>
 
 test.describe('The content column on wide screens', () => {
   test('A form in a laptop window', async ({ page }, testInfo) => {
-    await ownerWithFlat(page)
+    // With Plus, so the new flat page shows its form.
+    await ownerWithFlat(page, { plus: true })
     await page.goto('/properties/new')
     await waitForHydration(page)
 
@@ -183,7 +185,9 @@ const FOUR_FLATS = [
 
 /** Signs in with the four flats and returns their cards' boxes, in order. */
 async function fourFlatCards(page: Page) {
-  await signIn(page, uniqueEmail('ruudukko'))
+  const email = uniqueEmail('ruudukko')
+  await signIn(page, email)
+  await setPlus(page.request, email)
   for (const streetAddress of FOUR_FLATS) {
     await addFlat(page, { ...kuusikuja, streetAddress })
   }

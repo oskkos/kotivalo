@@ -28,6 +28,7 @@ vi.mock('@tanstack/react-router', () => ({
     ),
 }))
 vi.mock('#/features/rent-payments/functions', () => ({}))
+vi.mock('#/features/plus/functions', () => ({ chooseActiveFlat: vi.fn() }))
 vi.mock('./functions', () => ({
   restoreProperty: vi.fn(() => Promise.resolve({ ok: true })),
   archiveProperty: vi.fn(() => Promise.resolve({ ok: true })),
@@ -94,6 +95,11 @@ const details = (over: Partial<FlatDetails> = {}): FlatDetails => ({
   }),
   latestEntries: [],
   ...over,
+  plan:
+    over.plan ??
+    (over.role === 'member'
+      ? { standing: 'member', canRecord: false, choices: [] }
+      : { standing: 'active', canRecord: true, choices: [] }),
 })
 
 const feesFixture = {

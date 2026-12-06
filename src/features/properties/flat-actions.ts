@@ -35,6 +35,12 @@ export interface FlatActionsInput {
   propertyId: string
   /** The user owns a share of the flat (a member doesn't). */
   owner: boolean
+  /**
+   * The user may record on the flat's tenancies and money: an owner within
+   * their plan (openspec: plus). Ownership, sharing, archiving and deleting
+   * follow `owner` only.
+   */
+  canRecord: boolean
   /** The tenancy an owner can end, if any. */
   canEndTenancyId: string | null
   /** The user has archived the flat. */
@@ -66,7 +72,7 @@ export function flatActions(input: FlatActionsInput): FlatAction[] {
       m.property_edit_title(),
     ),
   ]
-  if (input.owner && input.canEndTenancyId !== null) {
+  if (input.canRecord && input.canEndTenancyId !== null) {
     items.push(
       link(
         'end-tenancy',
@@ -77,7 +83,7 @@ export function flatActions(input: FlatActionsInput): FlatAction[] {
       ),
     )
   }
-  if (input.owner) {
+  if (input.canRecord) {
     items.push(
       link(
         'add-tenant',

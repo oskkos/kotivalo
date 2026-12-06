@@ -28,6 +28,8 @@ interface Props {
   statuses?: Readonly<Record<string, ReactNode>>
   /** Each card's rent status by flat id, next to the tenancy status. */
   rentStatuses?: Readonly<Partial<Record<string, ReactNode>>>
+  /** Each card's plan by flat id, e.g. a read-only chip. */
+  planChips?: Readonly<Partial<Record<string, ReactNode>>>
   /** This month's rent summary, above the notices and the list. */
   summary?: ReactNode
   /** The bottom navigation bar. */
@@ -60,6 +62,7 @@ export function PropertyCard({
   owners = [],
   status,
   rentStatus,
+  planChip,
   archivedOn,
 }: {
   property: Property
@@ -70,6 +73,8 @@ export function PropertyCard({
   status?: ReactNode
   /** This month's rent status, e.g. a chip. */
   rentStatus?: ReactNode
+  /** The user's plan on the flat, e.g. a read-only chip. */
+  planChip?: ReactNode
 }) {
   const ownership = ownershipLine(owners)
   return (
@@ -137,7 +142,7 @@ export function PropertyCard({
               {m.property_archived_on({ date: formatDate(archivedOn) })}
             </Typography>
           )}
-          {status || rentStatus ? (
+          {status || rentStatus || planChip ? (
             <Stack
               direction="row"
               sx={{
@@ -148,6 +153,7 @@ export function PropertyCard({
                 mt: 0.5,
               }}
             >
+              {planChip}
               {status}
               {rentStatus}
             </Stack>
@@ -286,6 +292,7 @@ export function PropertyList({
   owners = {},
   statuses = {},
   rentStatuses = {},
+  planChips = {},
   summary,
   bottomNav,
   notices,
@@ -319,6 +326,7 @@ export function PropertyList({
                   owners={owners[property.id]}
                   status={statuses[property.id]}
                   rentStatus={rentStatuses[property.id]}
+                  planChip={planChips[property.id]}
                 />
               </li>
             ))}

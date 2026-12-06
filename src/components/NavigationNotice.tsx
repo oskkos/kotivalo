@@ -23,6 +23,13 @@ export function NavigationNotice() {
   const [notice, setNotice] = useState<string | undefined>(
     typeof fromHistory === 'string' ? fromHistory : undefined,
   )
+  // A page already on screen (navigating to itself, e.g. a choice made on
+  // the flats list) gets a new notice while it renders, not when it mounts.
+  const [taken, setTaken] = useState(fromHistory)
+  if (typeof fromHistory === 'string' && fromHistory !== taken) {
+    setTaken(fromHistory)
+    setNotice(fromHistory)
+  }
 
   useEffect(() => {
     if (typeof fromHistory !== 'string') {
