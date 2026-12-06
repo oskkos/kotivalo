@@ -43,13 +43,13 @@ Rent payments are recorded for the tenancy month by month: the amount and the da
 
 ## This month's rents on the flats list
 
-The top of the flats list has this month's rent summary for all the flats you haven't archived: the rents received out of those expected, and how many flats are late. Each flat counts with its whole rent whatever your ownership share. Each flat's card shows the state of the month's rent: paid, partly paid, late, due, rent not set or nothing to pay. A vacant flat and a flat whose tenancy starts later show no state.
+The top of the flats list has this month's rent summary for all the flats you haven't archived: the rents received out of those expected, and how many flats are late. Each flat counts with its whole rent whatever your ownership share. Each flat's card shows the status of the month's rent: paid, partly paid, late, due, rent not set or nothing to pay. A vacant flat and a flat whose tenancy starts later show no status.
 
 <Shot id="rent-summary" alt="This month's rent summary on the flats list" />
 
 ## A month's expected rent and status
 
-A month's expected rent is the tenancy's rent and its fees on top of the rent. For a month the tenancy lasts only part of, they are each counted in proportion to the days and rounded to the cent. If a one-off month of the rent is recorded for the month (see [Tenant](/en/vuokralainen/)), the rent is that whole amount, and it is not split by days even in a part month. The fees on top of the rent are still counted in proportion to the days. A one-off rent thus changes the month's status, the months not fully paid and the payment form's suggestion. A month free of rent (a one-off rent of 0 €) has the status _nothing to pay_.
+A month's expected rent is the tenancy's rent and its fees on top of the rent. For a month the tenancy lasts only part of, they are each counted in proportion to the days and rounded to the cent. If a one-off month of the rent is recorded for the month (see [Tenant](/en/vuokralainen/)), the rent is that whole amount, and it is not split by days even in a part month. The fees on top of the rent are still counted in proportion to the days. A one-off rent thus changes the month's status, the months not fully paid and the payment form's suggestion. A month free of rent (a one-off rent of €0) has the status _nothing to pay_.
 
 A month's status is worked out from the payments and the due day, and it is not stored:
 
@@ -57,7 +57,7 @@ A month's status is worked out from the payments and the due day, and it is not 
 - **partly paid** when the payments are less, with the amount missing
 - **late** when there are no payments and the due day has passed, with the days since the due day
 - **due** when there are no payments and the due day hasn't passed yet
-- **nothing to pay** when the expected rent is 0 €
+- **nothing to pay** when the expected rent is €0
 - **rent not set** when the rent is not known
 
 The due day is the tenancy's due day in that month, in a shorter month the month's last day, but never before the tenancy's start.
@@ -97,7 +97,7 @@ The months show with their statuses, and each opens the month's payments.
 
 ### Months not fully paid
 
-The flat details page warns if months of the current or the previous year are late or partly paid. The warning names the month or tells how many there are, and opens the rent payments page. Months that are due are not included.
+The flat details page warns if months of the current or the previous year are late or partly paid. The warning names the month or says how many there are, and opens the rent payments page. Months that are due are not included.
 
 ### Payments stay inside the tenancy
 

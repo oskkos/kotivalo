@@ -60,19 +60,19 @@ shows every flat you have access to and haven't archived, in alphabetical order
 by street address. At the top of the list are this month's rent summary and the
 number of flats.
 
-Each card shows the street address, city, number of rooms and floor area, the current owners with their shares (you yourself as "You") and the state of the tenancy: let with the tenant's name, given notice with the last rent day, or vacant. The card also shows the state of this month's rent. If the flat was shared with you, the card says so. The card opens the flat's details.
+Each card shows the street address, city, number of rooms and floor area, the current owners with their shares (you yourself as "You") and the status of the tenancy: let with the tenant's name, notice given with the last rent day, or vacant. The card also shows the status of this month's rent. If the flat was shared with you, the card says so. The card opens the flat's details.
 
 <Shot id="flat-list" alt="The flats list with two flats" />
 
 You see only the flats you have added yourself or whose invitation you have accepted. A pending invitation doesn't give access yet. Another user's flat doesn't show on the list and can't be opened.
 
-If you have no flats or all of them are archived, the list tells briefly what Kotivalo does and offers <Ui key="property_add" />. Pending invitations show above it.
+If you have no flats or all of them are archived, the list says briefly what Kotivalo does and offers <Ui key="property_add" />. Pending invitations show above it.
 
 ## Add a flat
 
 1. Choose <Ui key="property_add" /> on the flats list.
 2. Fill in the flat's details: <Ui key="property_street_address" />, <Ui key="property_postcode" /> (five digits), <Ui key="property_city" />, <Ui key="property_room_count" /> (1 room, 2 rooms, 3 rooms or 4+ rooms) and <Ui key="property_floor_area" /> (1–10,000 m², at most one decimal, with a comma or a point).
-3. The field <Ui key="property_owned_since" /> gives the day the flat became yours. By default it is today. At first you own the flat 100 %.
+3. The field <Ui key="property_owned_since" /> gives the day the flat became yours. By default it is today. At first you own the flat 100%.
 4. If you like, fill in the housing company's details (below).
 5. Choose <Ui key="property_save" />.
 
@@ -96,14 +96,14 @@ A Business ID is seven digits, a hyphen and a check digit, for example 1234567-1
 The flat details page is the flat's main page. You get there by choosing the flat's card on the flats list. On the page you see:
 
 - the flat's address, number of rooms, floor area and housing company's details, and the owners with their shares
-- this month's rent and its state. An owner can mark the rent paid straight from here
+- this month's rent and its status. An owner can mark the rent paid straight from here
 - a warning if earlier months have been left wholly unpaid
 - the tenancy's card, which opens the tenancy page
 - the charges, the usage charges, the latest entries and the documents, each with a page of its own
 
 <Shot id="flat-details" alt="The flat details page" />
 
-If the flat has no tenant, the rent card's place tells that the flat is vacant, and an owner can add a tenant from it. If the tenancy starts only later, the card tells that there is no rent this month, and the start day.
+If the flat has no tenant, the rent card's place says that the flat is vacant, and an owner can add a tenant from it. If the tenancy starts only later, the card says that there is no rent this month, and the start day.
 
 Other actions are in the menu <Ui key="flat_details_menu" /> at the top of the page.
 
@@ -125,11 +125,11 @@ Archiving hides the flat from you only. The flat, its data and anyone's access o
 
 1. Open the flat's details and the menu <Ui key="flat_details_menu" />.
 2. Choose <Ui key="property_archive" />.
-3. Confirm by choosing <Ui key="property_archive_confirm" />. The confirmation tells that the data stays and the flat can be restored.
+3. Confirm by choosing <Ui key="property_archive_confirm" />. The confirmation says that the data stays and the flat can be restored.
 
 <Shot id="archive-dialog" alt="Confirming the archiving" />
 
-After archiving you go back to the flats list, and a notice tells which flat was archived. At the top of the archived flat's page is a band showing the day it was archived.
+After archiving you go back to the flats list, and a notice says which flat was archived. At the top of the archived flat's page is a band showing the day it was archived.
 
 <Shot id="archived-band" alt="The band at the top of an archived flat's page" />
 
@@ -148,9 +148,9 @@ Choose <Ui key="property_restore" /> in the archived flat's band or in the menu.
 
 ## Deleting a flat
 
-Deleting is final. An owner can delete the flat with <Ui key="property_delete" /> in the menu, but only if they now own it wholly and nobody else has ever had a share above 0 % in it. Otherwise the deletion is refused: the other owners need the flat's data for their own taxes, so the dialog names the other owners and offers archiving. A member can't delete a flat.
+Deleting is final. An owner can delete the flat with <Ui key="property_delete" /> in the menu, but only if they now own it wholly and nobody else has ever had a share above 0% in it. Otherwise the deletion is refused: the other owners need the flat's data for their own taxes, so the dialog names the other owners and offers archiving. A member can't delete a flat.
 
-- **A flat with no data** (no tenancies, charges, usage charges, entries or documents): the dialog names the flat and tells that the deletion can't be undone. Confirm by choosing <Ui key="property_delete_confirm" />.
+- **A flat with no data** (no tenancies, charges, usage charges, entries or documents): the dialog names the flat and says that the deletion can't be undone. Confirm by choosing <Ui key="property_delete_confirm" />.
 - **A flat with data:** the dialog suggests archiving, lists what is deleted (tenancies, rent payments, entries, receipts and documents) and names the members who lose their access. Confirm by typing the flat's street address in the field. Upper and lower case and extra spaces make no difference. The button <Ui key="property_delete_permanently" /> works only once the text matches.
 
 <Shot id="delete-dialog" alt="Confirming the deletion of a flat with no data" />

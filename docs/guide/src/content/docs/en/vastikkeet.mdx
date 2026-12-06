@@ -62,7 +62,7 @@ Open the card <Ui key="amounts_title" /> on the flat details page, or choose it 
   alt="The charges page with a maintenance charge, a financing charge and the treatment"
 />
 
-If financing charges have been placed in reserve, the page shows how much has so far been added to the flat's acquisition cost. The sum counts every month at whose start the treatment was placed in reserve. It is taken into account when the flat is sold. A one-off month's amount is counted as it is.
+If financing charges have been placed in reserve, the page shows how much has so far been added to the flat's acquisition cost. The sum counts every month at whose start the financing charges were placed in reserve. It is taken into account when the flat is sold. A one-off month's amount is counted as it is.
 
 The page's card <Ui key="month_exception_cards_title" /> lists the flat's one-off months, the latest first: the charge, the month, the one-off amount, the usual amount and the note. Only owners can change the amounts and add one-off months (<Ui key="month_exception_add" />). A member sees the page but not the buttons for changes, and the one-off months open no form for them.
 
@@ -85,12 +85,12 @@ Each amount applies from its start day until the next change. A new amount ends 
 ### Undo the latest change
 
 <Ui key="amounts_undo" /> in the form removes the latest amount, and the
-previous one applies again. The confirmation tells which amount stays in force.
+previous one applies again. The confirmation says which amount stays in force.
 If the amount removed was the maintenance charge's only one, the maintenance
 charge is no longer set and you can set it again from the right day. If it was a
 financing charge's only one, the whole financing charge goes. That way a charge
 added by mistake can be removed. When the amount removed is the charge's only
-one, its one-off months go with it, and the confirmation tells how many. If you
+one, its one-off months go with it, and the confirmation says how many. If you
 undo a later amount, the one-off months stay.
 
 ## One-off month
@@ -100,7 +100,7 @@ The housing company may charge one month differently from the others, for exampl
 1. Choose <Ui key="month_exception_add" /> on the charges page.
 2. Choose the charge: the maintenance charge or one of the financing charges.
 3. Choose the month. The charge must have an amount from the periods for that month.
-4. Type the month's amount (0 € is a month free of charge) and, if you like, a note. Don't write health details or other sensitive data in the note.
+4. Type the month's amount (€0 is a month free of charge) and, if you like, a note. Don't write health details or other sensitive data in the note.
 5. Choose <Ui key="month_exception_save" />.
 
 <Shot id="one-off-charge-form" alt="The form for a one-off charge" />
@@ -122,7 +122,7 @@ The housing company may charge several financing charges at once, for example fo
 
 <Shot id="financing-form" alt="The form for adding a financing charge" />
 
-In a financing charge's form you can change the name, or choose <Ui key="amounts_charge_change_amount" /> or <Ui key="amounts_charge_end" />. Ending sets the amount to 0 € from the chosen month. An ended charge moves to <Ui key="amounts_charge_ended_title" />, and its form can still be opened for renaming and undoing. A financing charge with no name shows as <Ui key="amounts_financing_charge" />.
+In a financing charge's form you can change the name, or choose <Ui key="amounts_charge_change_amount" /> or <Ui key="amounts_charge_end" />. Ending sets the amount to €0 from the chosen month. An ended charge moves to <Ui key="amounts_charge_ended_title" />, and its form can still be opened for renaming and undoing. A financing charge with no name shows as <Ui key="amounts_financing_charge" />.
 
 ## The financing charge treatment
 
@@ -142,7 +142,7 @@ at a time, this year first. You can change the year at the top. The page shows:
 
 - the year's charges in total, the maintenance charge's sum and each financing charge's sum with its name and treatment
 - for the current year, which months have been counted, and an estimate of the whole year at the current amounts, including changes already known
-- the year's months, the latest first, with their charges. A month in which an amount changed also shows the previous amount, and a financing charge is marked as started in the month it started. A one-off month shows the words <Ui key="month_exception_title" />, the usual amount and the note, and a one-off financing charge of 0 € is listed on its month. The marks for a change, a start and an end follow the periods only, so a one-off month doesn't make the next month look like a change.
+- the year's months, the latest first, with their charges. A month in which an amount changed also shows the previous amount, and a financing charge is marked as started in the month it started. A one-off month shows the words <Ui key="month_exception_title" />, the usual amount and the note, and a one-off financing charge of €0 is listed on its month. The marks for a change, a start and an end follow the periods only, so a one-off month doesn't make the next month look like a change.
 - the one-off months counted both in the year's sums and in the estimate, also a one-off month later in the year
 
 <Shot id="charges-year" alt="The charges by month page" />
