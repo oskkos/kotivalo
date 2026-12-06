@@ -14,6 +14,7 @@ import type {
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { PropertyRole } from '#/server/db/schema'
+import { recordingCheck } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
 import {
   allocateRentKept,
@@ -51,21 +52,12 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 })
 
 const notFound = fail('property_not_found')
-const ownerOnly = fail('sharing_owner_only')
 const tenancyNotFound = fail('tenancy_not_found')
 
 const today = (deps: DepositDeps) => isoDateInFinland(deps.now())
 
-async function roleCheck(
-  deps: DepositDeps,
-  propertyId: string,
-): Promise<typeof notFound | typeof ownerOnly | undefined> {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
-    return notFound
-  }
-  return role === 'owner' ? undefined : ownerOnly
-}
+/** The user may record on the flat within their plan, or why not. */
+const roleCheck = recordingCheck
 
 /** What the return page shows. */
 export interface DepositReturnView {

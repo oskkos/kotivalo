@@ -1,0 +1,317 @@
+// Every recording write refused on a read-only flat, through the features'
+// own server logic (openspec: plus, "What a read-only flat allows"). A new
+// recording write gets a row in `writes`.
+import { env } from 'cloudflare:workers'
+import { beforeEach, describe, expect, test } from 'vitest'
+import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import {
+  deleteDepositReturn,
+  recordDepositReturn,
+  updateDepositReturn,
+} from '#/features/deposits/deposits.server'
+import { documentRepository } from '#/features/documents/document.repository.server'
+import {
+  addDocument,
+  deleteDocument,
+  updateDocument,
+} from '#/features/documents/documents.server'
+import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { propertyRepository } from '#/features/properties/property.repository.server'
+import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
+import {
+  deleteRentPayment,
+  recordRentPayment,
+} from '#/features/rent-payments/rent-payments.server'
+import { sharingRepository } from '#/features/sharing/sharing.repository.server'
+import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
+import { transactionRepository } from '#/features/transactions/transaction.repository.server'
+import {
+  createTransaction,
+  deleteTransaction,
+  updateTransaction,
+  type Upload,
+} from '#/features/transactions/transactions.server'
+import { createDb } from '#/server/platform/db.server'
+import {
+  createCaptureLogger,
+  type LogLine,
+} from '#/server/platform/logger.server'
+import { createR2Storage } from '#/server/platform/storage.server'
+import { grantPlus, removePlus } from '#/test/plus'
+import { addTestUser, emptyTables } from '#/test/users.server'
+
+const db = createDb(env.DB)
+// 15 January 2027 at noon in Finland.
+const now = new Date(Date.UTC(2027, 0, 15, 10, 0, 0))
+let lines: LogLine[] = []
+
+/** Every dependency the recording features take, as one object. */
+function deps(userId = 'annika') {
+  const capture = createCaptureLogger()
+  lines = capture.lines
+  return {
+    userId,
+    transactions: transactionRepository(db),
+    documents: documentRepository(db),
+    payments: rentPaymentRepository(db),
+    deposits: depositReturnRepository(db),
+    tenancies: tenancyRepository(db),
+    properties: propertyRepository(db),
+    ownership: ownershipRepository(db),
+    sharing: sharingRepository(db),
+    storage: createR2Storage(env.FILES),
+    log: capture.log,
+    now: () => now,
+  }
+}
+
+const jpeg = (): Upload => {
+  const bytes = new Uint8Array(1000)
+  bytes.set([0xff, 0xd8, 0xff, 0xe0])
+  return { bytes, filename: 'kuitti.jpg' }
+}
+
+const pdf = (): Upload => {
+  const bytes = new Uint8Array(1000)
+  bytes.set(new TextEncoder().encode('%PDF-1.7\n'))
+  bytes[999] = 0x0a
+  return { bytes, filename: 'tilinpaatos.pdf' }
+}
+
+const repair = {
+  type: 'expense' as const,
+  category: 'annual_repair' as const,
+  amount: 14550,
+  date: '2026-11-12',
+  note: null,
+}
+
+const statement = {
+  kind: 'financial_statement' as const,
+  name: 'Tilinpäätös 2025',
+  date: '2026-04-28',
+  tenancyId: null,
+}
+
+const fullReturn = {
+  returnedOn: '2027-01-15',
+  deductions: false,
+  rentKept: 0,
+  damageKept: 0,
+  note: null,
+}
+
+/** The tables a recording write can change. */
+const RECORDED_TABLES = [
+  'transactions',
+  'receipts',
+  'property_documents',
+  'rent_payments',
+  'deposit_returns',
+  'tenancies',
+  'tenancy_rents',
+  'tenancy_rent_exceptions',
+  'tenancy_occupants',
+  'tenant_fees',
+  'tenant_fee_amounts',
+  'recurring_amounts',
+  'recurring_amount_exceptions',
+  'financing_charges',
+  'financing_treatments',
+  'usage_charges',
+  'usage_charge_amounts',
+]
+
+async function snapshot() {
+  const rows: Record<string, unknown[]> = {}
+  for (const table of RECORDED_TABLES) {
+    rows[table] = (
+      await env.DB.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()
+    ).results
+  }
+  return rows
+}
+
+let koivupolku = ''
+let tenancy = ''
+let ended = ''
+let entry = ''
+let document = ''
+let payment = ''
+
+beforeEach(async () => {
+  await emptyTables(
+    'plus_subscriptions',
+    ...[...RECORDED_TABLES].reverse(),
+    'ownership_periods',
+    'property_access',
+    'properties',
+    'user',
+  )
+  await addTestUser('annika')
+  // Two flats added with Plus, each kept active; without Plus, Annika has to
+  // choose, so both are read-only for her.
+  await grantPlus('annika')
+  const add = async (streetAddress: string) =>
+    (
+      await propertyRepository(db).create(
+        'annika',
+        {
+          streetAddress,
+          postcode: '33100',
+          city: 'Tampere',
+          roomCount: 2,
+          floorArea: 485,
+        },
+        now,
+        '2025-03-01',
+      )
+    ).id
+  koivupolku = await add('Koivupolku 7 A 4')
+  await add('Kuusikuja 3 B 12')
+  const tenant = {
+    tenantName: 'Aino Koski',
+    tenantPhone: null,
+    tenantEmail: null,
+    contractType: 'open_ended' as const,
+    contractMade: '2025-02-12',
+    termEnd: null,
+    dueDay: 5,
+    deposit: 178000,
+  }
+  const created = async (validFrom: string, ending?: object) => {
+    const result = await tenancyRepository(db).createWithRent(
+      'annika',
+      koivupolku,
+      { ...tenant, validFrom },
+      89000,
+      now,
+      ending as never,
+    )
+    if (result.outcome !== 'created') {
+      throw new Error('the tenancy was not created')
+    }
+    return result.id
+  }
+  ended = await created('2025-03-01', {
+    noticeGivenBy: 'tenant',
+    noticeDate: '2025-11-20',
+    lastDay: '2025-12-31',
+  })
+  tenancy = await created('2026-01-01')
+  const plus = deps()
+  const logged = await createTransaction(plus, koivupolku, repair, jpeg())
+  const added = await addDocument(plus, koivupolku, statement, pdf())
+  const paid = await recordRentPayment(plus, koivupolku, {
+    tenancyId: tenancy,
+    month: '2027-01',
+    amount: 89000,
+    paidOn: '2027-01-05',
+  })
+  if (!logged.ok || !added.ok || !paid.ok) {
+    throw new Error('the flat was not filled in')
+  }
+  entry = logged.transactionId
+  document = added.documentId
+  payment = paid.paymentId
+  await removePlus('annika')
+})
+
+/** Each recording write, as a function of the flat's ids. */
+const writes: [string, () => Promise<{ ok: boolean }>][] = [
+  ['a new entry', () => createTransaction(deps(), koivupolku, repair, null)],
+  [
+    'a new entry with a receipt',
+    () => createTransaction(deps(), koivupolku, repair, jpeg()),
+  ],
+  [
+    'an edited entry',
+    () =>
+      updateTransaction(
+        deps(),
+        koivupolku,
+        entry,
+        { ...repair, amount: 1 },
+        {
+          action: 'keep',
+        },
+      ),
+  ],
+  [
+    'a replaced receipt',
+    () =>
+      updateTransaction(deps(), koivupolku, entry, repair, {
+        action: 'replace',
+        upload: jpeg(),
+      }),
+  ],
+  [
+    'a removed receipt',
+    () =>
+      updateTransaction(deps(), koivupolku, entry, repair, {
+        action: 'remove',
+      }),
+  ],
+  ['a deleted entry', () => deleteTransaction(deps(), koivupolku, entry)],
+  ['a document', () => addDocument(deps(), koivupolku, statement, pdf())],
+  [
+    'an edited document',
+    () =>
+      updateDocument(deps(), koivupolku, document, {
+        ...statement,
+        name: 'Uusi',
+      }),
+  ],
+  ['a deleted document', () => deleteDocument(deps(), koivupolku, document)],
+  [
+    'a rent payment',
+    () =>
+      recordRentPayment(deps(), koivupolku, {
+        tenancyId: tenancy,
+        month: '2027-01',
+        amount: 100,
+        paidOn: '2027-01-10',
+      }),
+  ],
+  [
+    'a deleted rent payment',
+    () => deleteRentPayment(deps(), koivupolku, payment),
+  ],
+  [
+    'a deposit return',
+    () => recordDepositReturn(deps(), koivupolku, ended, fullReturn),
+  ],
+  [
+    'a corrected deposit return',
+    () => updateDepositReturn(deps(), koivupolku, ended, fullReturn),
+  ],
+  [
+    'a deleted deposit return',
+    () => deleteDepositReturn(deps(), koivupolku, ended),
+  ],
+]
+
+describe('What a read-only flat allows', () => {
+  test('Each kind of recording is refused', async () => {
+    const before = await snapshot()
+    const answers = []
+    const refusalsLogged = []
+    for (const [name, write] of writes) {
+      answers.push([name, await write()])
+      refusalsLogged.push([
+        name,
+        lines.some(
+          (line) =>
+            line.event === 'plus.read_only_refused' &&
+            line.propertyId === koivupolku,
+        ),
+      ])
+    }
+
+    expect(answers).toEqual(
+      writes.map(([name]) => [name, { ok: false, reason: 'flat_read_only' }]),
+    )
+    expect(refusalsLogged).toEqual(writes.map(([name]) => [name, true]))
+    expect(await snapshot()).toEqual(before)
+  })
+})

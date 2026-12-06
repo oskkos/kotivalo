@@ -14,6 +14,7 @@ import type {
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { PropertyRole } from '#/server/db/schema'
+import { recordingCheck } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
 import type {
   NewRentPayment,
@@ -50,7 +51,6 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 })
 
 const notFound = fail('property_not_found')
-const ownerOnly = fail('sharing_owner_only')
 const tenancyNotFound = fail('tenancy_not_found')
 const outsideTenancy = fail('rent_payment_month_outside_tenancy')
 
@@ -200,16 +200,8 @@ export async function getRentMonth(
   }
 }
 
-async function roleCheck(
-  deps: RentPaymentDeps,
-  propertyId: string,
-): Promise<typeof notFound | typeof ownerOnly | undefined> {
-  const role = await deps.sharing.roleOf(deps.userId, propertyId)
-  if (!role) {
-    return notFound
-  }
-  return role === 'owner' ? undefined : ownerOnly
-}
+/** The user may record on the flat within their plan, or why not. */
+const roleCheck = recordingCheck
 
 /** Records a payment for a month of a tenancy. Owners only. */
 export async function recordRentPayment(

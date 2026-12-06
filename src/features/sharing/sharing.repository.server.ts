@@ -10,6 +10,7 @@ import {
   user,
   type PropertyRole,
 } from '#/server/db/schema'
+import { mayRecord } from '#/server/db/plan'
 import { atomically, type Db } from '#/server/platform/db.server'
 
 export interface Person {
@@ -80,6 +81,30 @@ export function sharingRepository(db: Db) {
         )
         .get()
       return row?.role
+    },
+
+    /**
+     * The user's role on the flat and whether they may record on it within
+     * their plan (openspec: plus), in one query; undefined without access.
+     */
+    async recordingAccess(
+      userId: string,
+      propertyId: string,
+    ): Promise<{ role: PropertyRole; canRecord: boolean } | undefined> {
+      const row = await db
+        .select({
+          role: propertyAccess.role,
+          canRecord: sql<number>`${mayRecord(db, userId, propertyId)}`,
+        })
+        .from(propertyAccess)
+        .where(
+          and(
+            eq(propertyAccess.userId, userId),
+            eq(propertyAccess.propertyId, propertyId),
+          ),
+        )
+        .get()
+      return row && { role: row.role, canRecord: Boolean(row.canRecord) }
     },
 
     /** The users with access: the owner first, then in the order they joined. */

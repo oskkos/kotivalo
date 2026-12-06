@@ -16,12 +16,8 @@ import {
 } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
-import {
-  depositReturns,
-  propertyAccess,
-  rentPayments,
-  tenancies,
-} from '#/server/db/schema'
+import { depositReturns, rentPayments, tenancies } from '#/server/db/schema'
+import { mayRecord } from '#/server/db/plan'
 import { atomically, type Db } from '#/server/platform/db.server'
 
 export interface DepositReturn {
@@ -65,25 +61,17 @@ const columns = {
 }
 
 export function depositReturnRepository(db: Db) {
-  /** The actor owns the flat: the check inside each write. */
-  const isOwner = (actorId: string, propertyId: string) =>
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(propertyAccess)
-        .where(
-          and(
-            eq(propertyAccess.propertyId, propertyId),
-            eq(propertyAccess.userId, actorId),
-            eq(propertyAccess.role, 'owner'),
-          ),
-        ),
-    )
+  /**
+   * The actor may record on the flat: an owner within their plan (openspec:
+   * plus). The check inside each write.
+   */
+  const mayRecordOn = (actorId: string, propertyId: unknown) =>
+    mayRecord(db, actorId, propertyId)
 
   /** The actor owns the flat, and the return belongs to one of its tenancies. */
   const ownsReturn = (actorId: string, propertyId: string, returnId: string) =>
     and(
-      isOwner(actorId, propertyId),
+      mayRecordOn(actorId, propertyId),
       exists(
         db
           .select({ one: sql`1` })
@@ -212,7 +200,7 @@ export function depositReturnRepository(db: Db) {
                 and(
                   eq(tenancies.id, tenancyId),
                   eq(tenancies.propertyId, propertyId),
-                  isOwner(actorId, propertyId),
+                  mayRecordOn(actorId, propertyId),
                   notExists(
                     db
                       .select({ one: sql`1` })

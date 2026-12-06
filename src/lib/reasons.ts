@@ -92,6 +92,7 @@ export type AlertReason =
   | 'property_not_found'
   | 'property_limit_reached'
   | 'free_flat_limit'
+  | 'flat_read_only'
   | 'property_delete_other_owners'
   | 'invitation_not_found'
   | 'invitation_limit_reached'
@@ -336,6 +337,10 @@ const texts: Record<Reason, () => ReasonText> = {
   property_limit_reached: () => ({
     title: m.reason_property_limit_reached_title(),
     text: m.reason_property_limit_reached(),
+  }),
+  flat_read_only: () => ({
+    title: m.reason_flat_read_only_title(),
+    text: m.reason_flat_read_only(),
   }),
   free_flat_limit: () => ({
     title: m.reason_free_flat_limit_title(),
