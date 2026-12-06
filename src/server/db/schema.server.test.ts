@@ -2,8 +2,10 @@ import { env } from 'cloudflare:workers'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, inject, test } from 'vitest'
 import { createDb } from '#/server/platform/db.server'
+import migration from '../../../migrations/0020_fantastic_violations.sql?raw'
 import {
   ownershipPeriods,
+  plusSubscriptions,
   properties,
   propertyAccess,
   propertyInvitations,
@@ -41,6 +43,7 @@ beforeEach(async () => {
   await db.delete(ownershipPeriods)
   await db.delete(propertyInvitations)
   await db.delete(propertyAccess)
+  await db.delete(plusSubscriptions)
   await db.delete(properties)
   await db.delete(user)
 })
@@ -63,6 +66,7 @@ describe('Properties tables', () => {
         role: 'owner',
         createdAt: now,
         archivedAt: null,
+        keptActiveAt: null,
       },
     ])
   })
@@ -198,5 +202,58 @@ describe('Ownership periods table', () => {
         reason: null,
       }),
     ])
+  })
+})
+
+describe('Kotivalo Plus tables', () => {
+  test('store a Plus subscription and the active flat mark', async () => {
+    await addUser('u1')
+    await addProperty('p1')
+    await db
+      .insert(propertyAccess)
+      .values({ propertyId: 'p1', userId: 'u1', role: 'owner', createdAt: now })
+    await db
+      .insert(plusSubscriptions)
+      .values({ userId: 'u1', source: 'manual', grantedAt: now })
+
+    expect(await db.select().from(plusSubscriptions)).toEqual([
+      { userId: 'u1', source: 'manual', grantedAt: now },
+    ])
+    expect(await db.select().from(propertyAccess)).toEqual([
+      expect.objectContaining({ keptActiveAt: null }),
+    ])
+  })
+
+  test('a Plus subscription goes with its user', async () => {
+    await addUser('u1')
+    await db
+      .insert(plusSubscriptions)
+      .values({ userId: 'u1', source: 'manual', grantedAt: now })
+
+    await db.delete(user)
+
+    expect(await db.select().from(plusSubscriptions)).toEqual([])
+  })
+
+  test("the migration marks every owner's flat as kept active and no member's", async () => {
+    await addUser('u1')
+    await addUser('u2')
+    await addProperty('p1')
+    const later = new Date(now.getTime() + 1000)
+    await db.insert(propertyAccess).values([
+      { propertyId: 'p1', userId: 'u1', role: 'owner', createdAt: now },
+      { propertyId: 'p1', userId: 'u2', role: 'member', createdAt: later },
+    ])
+    const update = migration
+      .split('--> statement-breakpoint')
+      .map((statement) => statement.trim())
+      .find((statement) => statement.startsWith('UPDATE'))
+    expect(update).toBeDefined()
+
+    await env.DB.exec(update?.replace(/\s+/g, ' ') ?? '')
+
+    const rows = await db.select().from(propertyAccess)
+    expect(rows.find((row) => row.userId === 'u1')?.keptActiveAt).toEqual(now)
+    expect(rows.find((row) => row.userId === 'u2')?.keptActiveAt).toBeNull()
   })
 })

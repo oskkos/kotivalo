@@ -1,13 +1,13 @@
 ## 1. Tables, migration and the Plus status
 
-- [ ] 1.1 `src/server/db/schema.ts`:
+- [x] 1.1 `src/server/db/schema.ts`:
   - `plusSubscriptions` (`plus_subscriptions`): `user_id` as the primary key referencing `user` with `ON DELETE CASCADE`, `source` as a text enum `['manual']`, `granted_at` as `instant()`
   - `propertyAccess.keptActiveAt` (`kept_active_at`, `instant()`, nullable), with a doc comment on when it is set (design.md, decision 3)
-- [ ] 1.2 Run `pnpm db:generate`. Append `UPDATE property_access SET kept_active_at = created_at WHERE role = 'owner';` to the generated migration before committing it. Check that the migration only adds a table and a column, plus that update.
-- [ ] 1.3 `schema.server.test.ts`: the new table and column exist. A Workers test imports the migration file with Vite's `?raw`, runs its `UPDATE` statement on owner and member rows inserted with a null `kept_active_at`, and checks owner rows get `created_at` and member rows stay null.
-- [ ] 1.4 Account deletion: `anonymiseStatements` deletes the user's `plus_subscriptions` row. Workers test `Holding Kotivalo Plus` / `Deleting the account ends Plus`.
-- [ ] 1.5 `src/test/plus.ts`: `grantPlus(db, userId)` and `removePlus(db, userId)` for Workers tests.
-- [ ] 1.6 Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` on the schema and account deletion test files.
+- [x] 1.2 Run `pnpm db:generate`. Append `UPDATE property_access SET kept_active_at = created_at WHERE role = 'owner';` to the generated migration before committing it. Check that the migration only adds a table and a column, plus that update.
+- [x] 1.3 `schema.server.test.ts`: the new table and column exist. A Workers test imports the migration file with Vite's `?raw`, runs its `UPDATE` statement on owner and member rows inserted with a null `kept_active_at`, and checks owner rows get `created_at` and member rows stay null.
+- [x] 1.4 Account deletion: `anonymiseStatements` deletes the user's `plus_subscriptions` row. Workers test `Holding Kotivalo Plus` / `Deleting the account ends Plus`.
+- [x] 1.5 `src/test/plus.ts`: `grantPlus(db, userId)` and `removePlus(db, userId)` for Workers tests.
+- [x] 1.6 Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` on the schema and account deletion test files.
 
 ## 2. Terms in the term bank
 
