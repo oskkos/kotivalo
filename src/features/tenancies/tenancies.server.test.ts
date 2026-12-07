@@ -194,7 +194,7 @@ describe('Adding a tenant', () => {
         dueDay: 5,
       }),
     ])
-    expect(seen.rents[id]).toEqual([
+    expect(seen.tenancies.find((t) => t.id === id)?.rent).toEqual([
       { validFrom: '2025-03-01', validTo: null, value: 89000 },
     ])
   })
@@ -698,9 +698,12 @@ describe('reading tenancies', () => {
       ok: true,
       ownershipStart: '2025-03-01',
       today: '2026-11-22',
-      tenancyRents: {
-        [id]: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
-      },
+      tenancies: [
+        {
+          id,
+          rent: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
+        },
+      ],
     })
   })
 
@@ -1214,9 +1217,9 @@ describe('copying the previous fees', () => {
       const options = await getNewTenancyOptions(deps(), flat)
       expect(
         options.ok &&
-          Object.values(options.tenancyFees)
-            .flat()
-            .map((f) => f?.id)
+          options.tenancies
+            .flatMap((t) => t.fees)
+            .map((f) => f.id)
             .sort(),
       ).toEqual([water, parking].sort())
     })

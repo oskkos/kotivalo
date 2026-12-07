@@ -11,7 +11,6 @@ import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
 import type {
-  ExceptionsByTenancy,
   MonthException,
   Period,
 } from '#/features/recurring-amounts/periods'
@@ -26,6 +25,7 @@ import { DepositCard } from './DepositCard'
 import { FeesCard } from './FeesCard'
 import { LeaseCard } from './LeaseCard'
 import type { FeeOfTenancy } from './fees'
+import type { TenancyPeriods } from './month'
 import { OccupantsCard } from './OccupantsCard'
 import { RentCard } from './RentCard'
 import { currentTenancy, flatStatus, tenancyStatus } from './status'
@@ -37,16 +37,8 @@ export interface TenancyPageView {
   /** The user may record on the flat: an owner within their plan (plus). */
   canRecord: boolean
   today: string
-  /** Newest first. */
-  tenancies: Tenancy[]
-  /** Each tenancy's rent periods, oldest first. */
-  rents: Partial<Record<string, readonly Period<number>[]>>
-  /** Each tenancy's one-off rent months, oldest first. */
-  rentExceptions: ExceptionsByTenancy
-  /** Each tenancy's occupants periods, oldest first. */
-  occupants: Partial<Record<string, readonly Period<number>[]>>
-  /** Each tenancy's tenant fees. */
-  fees: Partial<Record<string, readonly FeeOfTenancy[]>>
+  /** Newest first, each with its periods. */
+  tenancies: readonly (Tenancy & TenancyPeriods)[]
   /** The leases naming the current tenancy, newest first. */
   leases?: readonly DocumentRow[]
   /** Each tenancy's deposit return, if recorded. */
@@ -439,7 +431,7 @@ export function TenancyPage(props: Props) {
         {current ? (
           <OccupantsCard
             tenancy={current}
-            occupants={view.occupants[current.id] ?? []}
+            occupants={current.occupants}
             today={view.today}
             onChange={
               owner && props.onChangeOccupants
@@ -456,8 +448,8 @@ export function TenancyPage(props: Props) {
         {current ? (
           <RentCard
             tenancy={current}
-            rents={view.rents[current.id] ?? []}
-            rentExceptions={view.rentExceptions[current.id] ?? []}
+            rents={current.rent}
+            rentExceptions={current.rentExceptions}
             today={view.today}
             change={owner ? props.rentChange?.(current) : undefined}
             exceptionAdd={owner ? props.exceptionAdd?.(current) : undefined}
@@ -477,10 +469,10 @@ export function TenancyPage(props: Props) {
         {current ? (
           <FeesCard
             tenancy={current}
-            fees={view.fees[current.id] ?? []}
-            occupants={view.occupants[current.id] ?? []}
-            rents={view.rents[current.id] ?? []}
-            rentExceptions={view.rentExceptions[current.id] ?? []}
+            fees={current.fees}
+            occupants={current.occupants}
+            rents={current.rent}
+            rentExceptions={current.rentExceptions}
             today={view.today}
             add={owner ? props.feeAdd?.(current) : undefined}
             change={
@@ -547,13 +539,10 @@ export function TenancyPage(props: Props) {
                       >
                         {statusLabel(tenancyStatus(tenancy, view.today))}
                       </Typography>
-                      {latestRent(view.rents[tenancy.id]) ===
-                      undefined ? null : (
+                      {latestRent(tenancy.rent) === undefined ? null : (
                         <Typography sx={{ fontSize: 13, fontWeight: 900 }}>
                           {m.amounts_per_month({
-                            amount: formatMoney(
-                              latestRent(view.rents[tenancy.id]) ?? 0,
-                            ),
+                            amount: formatMoney(latestRent(tenancy.rent) ?? 0),
                           })}
                         </Typography>
                       )}

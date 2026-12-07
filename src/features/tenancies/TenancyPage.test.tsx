@@ -1,6 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
+import type {
+  MonthException,
+  Period,
+} from '#/features/recurring-amounts/periods'
+import type { FeeOfTenancy } from './fees'
 import type { Tenancy } from './tenancy.repository.server'
 import { TenancyPage, type TenancyPageView } from './TenancyPage'
 
@@ -35,14 +40,40 @@ const mikko: Tenancy = {
   termEnd: '2025-02-28',
 }
 
+type ByTenancy<T> = Partial<Record<string, readonly T[]>>
+
+/** The page's view as the tests write it: the periods by tenancy id. */
+type TestView = Omit<TenancyPageView, 'tenancies'> & {
+  tenancies: readonly Tenancy[]
+  rents?: ByTenancy<Period<number>>
+  rentExceptions?: ByTenancy<MonthException>
+  occupants?: ByTenancy<Period<number>>
+  fees?: ByTenancy<FeeOfTenancy>
+}
+
+/** Each tenancy with its periods out of the maps. */
+function pageView(view: TestView): TenancyPageView {
+  const { rents, rentExceptions, occupants, fees, ...rest } = view
+  return {
+    ...rest,
+    tenancies: view.tenancies.map((t) => ({
+      ...t,
+      rent: rents?.[t.id] ?? [],
+      rentExceptions: rentExceptions?.[t.id] ?? [],
+      occupants: occupants?.[t.id] ?? [],
+      fees: fees?.[t.id] ?? [],
+    })),
+  }
+}
+
 const onUndoRent = vi.fn()
 const onChangeOccupants = vi.fn()
 const onUndoOccupants = vi.fn()
 
-function setup(view: Partial<TenancyPageView>) {
+function setup(view: Partial<TestView>) {
   render(
     <TenancyPage
-      view={{
+      view={pageView({
         role: 'owner',
         canRecord: true,
         today: '2026-11-22',
@@ -56,7 +87,7 @@ function setup(view: Partial<TenancyPageView>) {
         },
         fees: {},
         ...view,
-      }}
+      })}
       address="Kuusikuja 3 B 12"
       onBack={vi.fn()}
       addAction={<button type="button">Add tenant</button>}
@@ -382,7 +413,7 @@ describe('the fees on the tenancy page', () => {
   test('owners get the add and change links, members none', () => {
     render(
       <TenancyPage
-        view={{
+        view={pageView({
           role: 'owner',
           canRecord: true,
           today: '2026-11-24',
@@ -395,7 +426,7 @@ describe('the fees on the tenancy page', () => {
           },
           occupants: { [aino.id]: occupants },
           fees: { [aino.id]: [parking] },
-        }}
+        })}
         address="Kuusikuja 3 B 12"
         onBack={vi.fn()}
         feeAdd={() => <a href="/add">Add a fee</a>}
@@ -423,7 +454,7 @@ describe('The deposit on the tenancy page', () => {
   test('owners get the action, members do not', () => {
     render(
       <TenancyPage
-        view={{
+        view={pageView({
           role: 'owner',
           canRecord: true,
           today: '2026-11-22',
@@ -432,7 +463,7 @@ describe('The deposit on the tenancy page', () => {
           rents: {},
           occupants: {},
           fees: {},
-        }}
+        })}
         address="Kuusikuja 3 B 12"
         onBack={vi.fn()}
         depositChange={() => <a href="/edit">Add</a>}
@@ -445,7 +476,7 @@ describe('The deposit on the tenancy page', () => {
   test("A member sees the deposit but can't change it", () => {
     render(
       <TenancyPage
-        view={{
+        view={pageView({
           role: 'member',
           canRecord: false,
           today: '2026-11-22',
@@ -454,7 +485,7 @@ describe('The deposit on the tenancy page', () => {
           rents: {},
           occupants: {},
           fees: {},
-        }}
+        })}
         address="Kuusikuja 3 B 12"
         onBack={vi.fn()}
         depositChange={() => <a href="/edit">Change</a>}
@@ -480,7 +511,7 @@ describe('The deposit on the tenancy page', () => {
     }
     render(
       <TenancyPage
-        view={{
+        view={pageView({
           role: 'owner',
           canRecord: true,
           today: '2027-01-10',
@@ -492,7 +523,7 @@ describe('The deposit on the tenancy page', () => {
           depositReturns: {
             t1: { returnedOn: '2027-01-15', rentKept: 0, damageKept: 0 },
           },
-        }}
+        })}
         address="Kuusikuja 3 B 12"
         onBack={vi.fn()}
       />,
@@ -531,7 +562,7 @@ describe('The lease on the tenancy page', () => {
   test('owners get the add action', () => {
     render(
       <TenancyPage
-        view={{
+        view={pageView({
           role: 'owner',
           canRecord: true,
           today: '2026-11-22',
@@ -540,7 +571,7 @@ describe('The lease on the tenancy page', () => {
           rents: {},
           occupants: {},
           fees: {},
-        }}
+        })}
         address="Kuusikuja 3 B 12"
         onBack={vi.fn()}
         leaseAdd={() => <a href="/new">Add the lease</a>}
@@ -552,7 +583,7 @@ describe('The lease on the tenancy page', () => {
   test("A member sees the lease but can't add one", () => {
     render(
       <TenancyPage
-        view={{
+        view={pageView({
           role: 'member',
           canRecord: false,
           today: '2026-11-22',
@@ -562,7 +593,7 @@ describe('The lease on the tenancy page', () => {
           occupants: {},
           fees: {},
           leases: [lease],
-        }}
+        })}
         address="Kuusikuja 3 B 12"
         onBack={vi.fn()}
         leaseAdd={() => <a href="/new">Add the lease</a>}
@@ -585,12 +616,12 @@ describe('The deposit return reminder', () => {
   }
 
   function reminder(
-    view: Partial<TenancyPageView>,
+    view: Partial<TestView>,
     role: 'owner' | 'member' = 'owner',
   ) {
     render(
       <TenancyPage
-        view={{
+        view={pageView({
           role,
           canRecord: role === 'owner',
           today: '2027-01-10',
@@ -600,7 +631,7 @@ describe('The deposit return reminder', () => {
           occupants: {},
           fees: {},
           ...view,
-        }}
+        })}
         address="Kuusikuja 3 B 12"
         onBack={vi.fn()}
         returnAction={() => <a href="/deposit">Record the return</a>}

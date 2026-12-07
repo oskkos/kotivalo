@@ -50,9 +50,13 @@ function setup(
       propertyId="flat"
       address="Kuusikuja 3 B 12"
       editing={editing}
-      tenancies={tenancies}
-      tenancyRents={tenancyRents}
-      tenancyFees={tenancyFees}
+      tenancies={tenancies.map((t) => ({
+        ...t,
+        rent: tenancyRents[t.id] ?? [],
+        rentExceptions: [],
+        occupants: [],
+        fees: tenancyFees[t.id] ?? [],
+      }))}
       today="2026-11-22"
       onSaved={onSaved}
       onClose={vi.fn()}

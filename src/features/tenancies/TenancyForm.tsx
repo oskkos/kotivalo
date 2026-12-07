@@ -17,7 +17,6 @@ import { ReasonAlert } from '#/components/ReasonAlert'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { TextField } from '#/components/form/TextField'
 import { typedDate } from '#/features/ownership/schemas'
-import type { Period } from '#/features/recurring-amounts/periods'
 import { typedAmount } from '#/features/recurring-amounts/schemas'
 import { clientLog } from '#/lib/client-log'
 import { parseFiDate, type IsoDate } from '#/lib/dates'
@@ -42,7 +41,8 @@ import {
   waysFor,
 } from './ending'
 import { contractShortLabel } from './labels'
-import { offeredFees, type FeeOfTenancy } from './fees'
+import { offeredFees } from './fees'
+import type { TenancyPeriods } from './month'
 import { suggestedRent } from './rent'
 import { depositOverLimit } from '#/features/deposits/deposit'
 import {
@@ -61,12 +61,11 @@ interface Props {
   address: string
   /** Correcting: the tenancy. Adding: none. */
   editing?: Tenancy
-  /** Adding: each tenancy's rent periods by id, for the suggested rent. */
-  tenancyRents?: Partial<Record<string, readonly Period<number>[]>>
-  /** Adding: the flat's tenancies, newest first, for the previous one. */
-  tenancies?: readonly Tenancy[]
-  /** Adding: each tenancy's tenant fees, for the fees offered. */
-  tenancyFees?: Partial<Record<string, readonly FeeOfTenancy[]>>
+  /**
+   * Adding: the flat's tenancies, newest first, with their periods: the
+   * previous one's rent is suggested and its fees offered.
+   */
+  tenancies?: readonly (Tenancy & TenancyPeriods)[]
   /** Correcting: the rent in effect on the tenancy's start day, cents. */
   startRent?: number
   /** Adding: today in Finland. */
@@ -185,7 +184,7 @@ export function TenancyForm(props: Props) {
     const rent = suggestedRent(
       (props.tenancies ?? []).map((t) => ({
         validFrom: t.validFrom,
-        rents: props.tenancyRents?.[t.id] ?? [],
+        rents: t.rent,
       })),
       start,
     )
@@ -285,13 +284,7 @@ export function TenancyForm(props: Props) {
   // those of the flat's latest tenancy.
   const offered = editing
     ? []
-    : offeredFees(
-        (props.tenancies ?? []).map((t) => ({
-          ...t,
-          fees: props.tenancyFees?.[t.id] ?? [],
-        })),
-        start ?? '9999-12-31',
-      )
+    : offeredFees(props.tenancies ?? [], start ?? '9999-12-31')
   const rentCents = parseDecimal(
     useSelector(form.store, (s) => s.values.rent),
     2,
