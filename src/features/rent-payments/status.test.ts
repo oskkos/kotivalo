@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { Period } from '#/features/recurring-amounts/periods'
 import type { FeeOfTenancy } from '#/features/tenancies/fees'
+import type { TenancyPeriods } from '#/features/tenancies/month'
 import {
   expectedRent,
   monthStatus,
@@ -37,6 +38,19 @@ const aino: RentTenancy = {
   validTo: null,
   dueDay: 5,
 }
+
+/** The tenancy with these periods, the others empty. */
+const priced = <T extends RentTenancy>(
+  tenancy: T,
+  periods: Partial<TenancyPeriods> = {},
+): T & TenancyPeriods => ({
+  ...tenancy,
+  rent: [],
+  rentExceptions: [],
+  occupants: [],
+  fees: [],
+  ...periods,
+})
 
 const pay = (
   month: string,
@@ -181,9 +195,12 @@ describe('Expected rent of a month', () => {
 
     test('A rent-free month', () => {
       const data = {
-        tenancies: [aino],
-        rents: { aino: rent(['2025-03-01', null, 89000]) },
-        rentExceptions: exceptions('2026-12', 0, null),
+        tenancies: [
+          priced(aino, {
+            rent: rent(['2025-03-01', null, 89000]),
+            rentExceptions: exceptions('2026-12', 0, null).aino,
+          }),
+        ],
         payments: [],
         today: '2026-12-20',
       }
@@ -264,10 +281,7 @@ describe('with the tenant fees', () => {
         expectedRent(amounts([parking], [], []), aino, '2026-11'),
       ).toBeNull()
       const [row] = rentMonths({
-        tenancies: [aino],
-        rentExceptions: {},
-        rents: {},
-        fees: { aino: [parking] },
+        tenancies: [priced(aino, { fees: [parking] })],
         payments: [],
         from: '2026-11',
         to: '2026-11',
@@ -292,11 +306,13 @@ describe('with the tenant fees', () => {
 
     test('the status reads the total', () => {
       const [row] = rentMonths({
-        tenancies: [aino],
-        rentExceptions: {},
-        rents: { aino: rent(['2025-03-01', null, 89000]) },
-        occupants: { aino: rent(['2025-03-01', null, 2]) },
-        fees: { aino: [water, parking] },
+        tenancies: [
+          priced(aino, {
+            rent: rent(['2025-03-01', null, 89000]),
+            occupants: rent(['2025-03-01', null, 2]),
+            fees: [water, parking],
+          }),
+        ],
         payments: [pay('2026-11', 89000, '2026-11-03')],
         from: '2026-11',
         to: '2026-11',
@@ -352,9 +368,7 @@ describe('The rent status of a month', () => {
     expect(status([], '2026-11-22', 0)).toEqual({ kind: 'nothing_to_pay' })
     expect(
       monthsNotFullyPaid({
-        tenancies: [aino],
-        rentExceptions: {},
-        rents: { aino: rent(['2025-03-01', null, 0]) },
+        tenancies: [priced(aino, { rent: rent(['2025-03-01', null, 0]) })],
         payments: [],
         today: '2026-11-22',
       }),
@@ -388,9 +402,7 @@ describe('Months not fully paid', () => {
 
   test('Earlier months of this and last year count', () => {
     const months = monthsNotFullyPaid({
-      tenancies: [aino],
-      rentExceptions: {},
-      rents: { aino: flat },
+      tenancies: [priced(aino, { rent: flat })],
       payments: rentPaidThrough('2025-11'),
       today: '2026-01-20',
     })
@@ -406,9 +418,7 @@ describe('Months not fully paid', () => {
     }
     expect(
       monthsNotFullyPaid({
-        tenancies: [old],
-        rentExceptions: {},
-        rents: { pekka: flat },
+        tenancies: [priced(old, { rent: flat })],
         payments: [],
         today: '2026-11-22',
       }),
@@ -417,9 +427,7 @@ describe('Months not fully paid', () => {
 
   test("A month before its due date doesn't count", () => {
     const months = monthsNotFullyPaid({
-      tenancies: [aino],
-      rentExceptions: {},
-      rents: { aino: flat },
+      tenancies: [priced(aino, { rent: flat })],
       payments: rentPaidThrough('2026-10'),
       today: '2026-11-03',
     })
@@ -428,9 +436,9 @@ describe('Months not fully paid', () => {
 
   test('a partly paid month counts, a month without a rent does not', () => {
     const months = monthsNotFullyPaid({
-      tenancies: [aino],
-      rentExceptions: {},
-      rents: { aino: rent(['2025-03-01', '2026-09-30', 89000]) },
+      tenancies: [
+        priced(aino, { rent: rent(['2025-03-01', '2026-09-30', 89000]) }),
+      ],
       payments: [
         ...rentPaidThrough('2026-08'),
         pay('2026-09', 50000, '2026-09-04'),
@@ -467,12 +475,10 @@ describe('Months of a tenancy', () => {
     }
     const ainoFromMid = { ...aino, validFrom: '2025-02-15' }
     const rows = rentMonths({
-      tenancies: [pekka, ainoFromMid],
-      rentExceptions: {},
-      rents: {
-        pekka: rent(['2024-06-01', null, 89000]),
-        aino: rent(['2025-02-15', null, 89000]),
-      },
+      tenancies: [
+        priced(pekka, { rent: rent(['2024-06-01', null, 89000]) }),
+        priced(ainoFromMid, { rent: rent(['2025-02-15', null, 89000]) }),
+      ],
       payments: [],
       from: '2025-01',
       to: '2025-03',
@@ -517,12 +523,10 @@ describe('The rent summary on the flats list', () => {
     tenancies: T[],
     rentPeriods: Period<number>[],
     payments: PaymentOfMonth[] = [],
-  ): FlatRentData<T> => ({
+  ): FlatRentData<T & TenancyPeriods> => ({
     propertyId,
-    tenancies,
     // Each tenancy with the same rent periods.
-    rentExceptions: {},
-    rents: Object.fromEntries(tenancies.map((t) => [t.id, rentPeriods])),
+    tenancies: tenancies.map((t) => priced(t, { rent: rentPeriods })),
     payments,
   })
 

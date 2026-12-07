@@ -92,12 +92,8 @@ async function missingFor(
     deps.payments.forProperty(propertyId),
   ])
   return missingRent(
-    { ...tenancy, validTo: tenancy.validTo },
+    { ...tenancy, ...periods, validTo: tenancy.validTo },
     {
-      rents: { [tenancy.id]: periods.rent },
-      rentExceptions: { [tenancy.id]: periods.rentExceptions },
-      occupants: { [tenancy.id]: periods.occupants },
-      fees: { [tenancy.id]: periods.fees },
       payments: payments.filter(
         (p) =>
           p.tenancyId === tenancy.id &&

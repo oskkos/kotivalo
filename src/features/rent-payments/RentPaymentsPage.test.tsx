@@ -35,11 +35,15 @@ const aino: Tenancy = {
 
 const view: RentPaymentsPageView = {
   today: '2026-01-20',
-  tenancies: [aino],
-  rentExceptions: {},
-  rents: { t1: [{ validFrom: '2025-10-01', validTo: null, value: 89000 }] },
-  occupants: {},
-  fees: {},
+  tenancies: [
+    {
+      ...aino,
+      rent: [{ validFrom: '2025-10-01', validTo: null, value: 89000 }],
+      rentExceptions: [],
+      occupants: [],
+      fees: [],
+    },
+  ],
   payments: [
     {
       id: 'p1',

@@ -7,9 +7,8 @@ import { monthOf, type Month } from '#/features/recurring-amounts/periods'
 import {
   rentMonth,
   tenancyMonths,
-  type AmountsData,
   type PaymentOfMonth,
-  type RentTenancy,
+  type TenancyWithAmounts,
 } from '#/features/rent-payments/status'
 
 /** The days after the contract's end within which a deposit is settled. */
@@ -31,8 +30,8 @@ export interface MissingMonth {
  * the tenancy's payments to count: a correction leaves out the return's own.
  */
 export function missingRent(
-  tenancy: RentTenancy & { validTo: IsoDate },
-  data: AmountsData & { payments: readonly PaymentOfMonth[] },
+  tenancy: TenancyWithAmounts & { validTo: IsoDate },
+  data: { payments: readonly PaymentOfMonth[] },
 ): MissingMonth[] {
   return tenancyMonths(
     tenancy,

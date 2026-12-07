@@ -722,7 +722,7 @@ function UsageCharges(props: { view: FlatDetails }) {
   const tenancies = view.tenancies.map((t) => ({
     validFrom: t.validFrom,
     validTo: t.validTo,
-    occupants: view.tenancyOccupants[t.id] ?? [],
+    occupants: t.occupants,
   }))
   const month = usageChargesOfMonth(
     view.usageCharges,
@@ -1000,10 +1000,6 @@ export function FlatDetailsPage(props: Props) {
   const status = flatStatus(view.tenancies, view.today)
   const data = {
     tenancies: view.tenancies,
-    rents: view.tenancyRents,
-    rentExceptions: view.tenancyRentExceptions,
-    occupants: view.tenancyOccupants,
-    fees: view.tenancyFees,
     payments: view.payments,
     today: view.today,
   }
@@ -1137,9 +1133,9 @@ export function FlatDetailsPage(props: Props) {
               <TenancyCard
                 propertyId={view.property.id}
                 tenancy={current}
-                rents={view.tenancyRents[current.id] ?? []}
-                occupants={view.tenancyOccupants[current.id] ?? []}
-                fees={view.tenancyFees[current.id] ?? []}
+                rents={current.rent}
+                occupants={current.occupants}
+                fees={current.fees}
                 today={view.today}
                 showDueDay
               />

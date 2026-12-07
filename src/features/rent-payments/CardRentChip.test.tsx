@@ -5,7 +5,14 @@ import { CardRentChip } from './CardRentChip'
 import { rentThisMonth, type PaymentOfMonth } from './status'
 
 // jsdom's browser language is English.
-const tenancy = (id: string, validFrom = '2025-03-01') => ({
+const rent: Period<number>[] = [
+  { validFrom: '2025-03-01', validTo: null, value: 89000 },
+]
+const tenancy = (
+  id: string,
+  validFrom = '2025-03-01',
+  rentPeriods: Period<number>[] = rent,
+) => ({
   id,
   validFrom,
   validTo: null,
@@ -14,10 +21,11 @@ const tenancy = (id: string, validFrom = '2025-03-01') => ({
   termEnd: null,
   noticeGivenBy: null,
   noticeDate: null,
+  rent: rentPeriods,
+  rentExceptions: [],
+  occupants: [],
+  fees: [],
 })
-const rent: Period<number>[] = [
-  { validFrom: '2025-03-01', validTo: null, value: 89000 },
-]
 const paid = (tenancyId: string, amount: number): PaymentOfMonth => ({
   tenancyId,
   month: '2026-11',
@@ -55,8 +63,6 @@ describe("The rent status on a flat's card", () => {
               {
                 propertyId: 'kuusikuja',
                 tenancies: [tenancy('aino')],
-                rentExceptions: {},
-                rents: { aino: rent },
                 payments: [],
               },
             ],
@@ -75,15 +81,11 @@ describe("The rent status on a flat's card", () => {
           {
             propertyId: 'paid',
             tenancies: [tenancy('a')],
-            rentExceptions: {},
-            rents: { a: rent },
             payments: [paid('a', 89000)],
           },
           {
             propertyId: 'partly',
             tenancies: [tenancy('b')],
-            rentExceptions: {},
-            rents: { b: rent },
             payments: [paid('b', 50000)],
           },
         ],
@@ -96,8 +98,6 @@ describe("The rent status on a flat's card", () => {
           {
             propertyId: 'due',
             tenancies: [tenancy('c')],
-            rentExceptions: {},
-            rents: { c: rent },
             payments: [],
           },
         ],
@@ -112,9 +112,7 @@ describe("The rent status on a flat's card", () => {
         [
           {
             propertyId: 'flat',
-            tenancies: [tenancy('a')],
-            rentExceptions: {},
-            rents: { a: [] },
+            tenancies: [tenancy('a', '2025-03-01', [])],
             payments: [],
           },
         ],
@@ -130,15 +128,11 @@ describe("The rent status on a flat's card", () => {
           {
             propertyId: 'koivupolku',
             tenancies: [],
-            rentExceptions: {},
-            rents: {},
             payments: [],
           },
           {
             propertyId: 'rantatie',
             tenancies: [tenancy('a', '2026-12-01')],
-            rentExceptions: {},
-            rents: { a: rent },
             payments: [],
           },
         ],

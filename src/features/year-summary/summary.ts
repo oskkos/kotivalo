@@ -795,14 +795,6 @@ function paymentChecks(
   const rows = rentMonths({
     tenancies: input.tenancies,
     payments: input.payments,
-    rents: Object.fromEntries(input.tenancies.map((t) => [t.id, t.rent])),
-    rentExceptions: Object.fromEntries(
-      input.tenancies.map((t) => [t.id, t.rentExceptions]),
-    ),
-    occupants: Object.fromEntries(
-      input.tenancies.map((t) => [t.id, t.occupants]),
-    ),
-    fees: Object.fromEntries(input.tenancies.map((t) => [t.id, t.fees])),
     from,
     to,
     today,
