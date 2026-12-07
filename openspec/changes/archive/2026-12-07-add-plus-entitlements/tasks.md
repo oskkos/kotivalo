@@ -218,4 +218,4 @@
 
 ## 18. Archive
 
-- [ ] 18.1 `openspec archive add-plus-entitlements` as the PR's last commit (`docs(openspec): archive add-plus-entitlements`).
+- [x] 18.1 `openspec archive add-plus-entitlements` as the PR's last commit (`docs(openspec): archive add-plus-entitlements`).

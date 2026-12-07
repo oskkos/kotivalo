@@ -8,7 +8,7 @@ Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone
 
 The notice SHALL state:
 - the controller, Oskari Kosonen, with the support address in the reader's language as the contact
-- the personal data collected, why, and the legal basis: email address, display name, language and appearance, sessions, logs, the emails sent, and the flats' data the user records
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, sessions, logs, the emails sent, and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
   - logs 7 days
@@ -31,11 +31,17 @@ The notice SHALL state:
 - **WHEN** a visitor whose language is `sv` opens `/privacy`
 - **THEN** the notice is in Swedish and gives `support@kotivalo.app` as the contact
 
+#### Scenario: The privacy notice names the Plus status
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the collected data includes Kotivalo Plus and the active flat on the free tier
+
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
 
 The terms SHALL state:
-- the service is free and provided as is, without warranty
+- the service has a free tier and is provided as is, without warranty
+- the free tier's limits: data is recorded on one flat, and receipts and documents take up to 100 MB; Kotivalo Plus has no flat limit and 5 GB
+- over the limits, the other flats stay readable and their data, form 7H figures and export keep working, but nothing new can be recorded on them; nothing is deleted
 - the tax figures are an aid, and the user is responsible for their own tax return
 - a shutdown of the service is announced by email at least 30 days ahead, so users can download their data
 - the administrator may close an account that abuses the service
@@ -54,6 +60,10 @@ The terms SHALL include processor terms for the personal data a user records abo
 #### Scenario: The terms in English
 - **WHEN** a visitor whose language is `en` opens `/terms`
 - **THEN** the terms are in English
+
+#### Scenario: The terms state the free tier's limits
+- **WHEN** a visitor with Finnish as the language opens `/terms`
+- **THEN** the terms state that the free tier records on one flat with 100 MB of storage, and that nothing is deleted over the limits
 
 ### Requirement: Links to the privacy notice and the terms
 The privacy notice and the terms SHALL be linked:
