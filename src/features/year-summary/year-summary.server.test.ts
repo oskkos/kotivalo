@@ -378,6 +378,40 @@ describe('Loading the year summary', () => {
     expect(one.counter.queries).toBeLessThanOrEqual(19)
   })
 
+  test('a failed read leaves no other read failing unhandled', async () => {
+    await seedFlat('solo', 'Kuusikuja 1')
+    const unhandled: unknown[] = []
+    const record = (event: PromiseRejectionEvent) => {
+      unhandled.push(event.reason)
+      event.preventDefault()
+    }
+    addEventListener('unhandledrejection', record)
+    try {
+      const base = deps('solo')
+      const failing: YearSummaryDeps = {
+        ...base,
+        ownership: {
+          ...base.ownership,
+          rowsFor: () => Promise.reject(new Error('ownership')),
+        },
+        tenancies: {
+          ...base.tenancies,
+          forProperties: () =>
+            new Promise((_, reject) =>
+              setTimeout(() => {
+                reject(new Error('tenancies'))
+              }, 10),
+            ),
+        },
+      }
+      await expect(loadYearSummary(failing, 2025)).rejects.toThrow()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(unhandled).toEqual([])
+    } finally {
+      removeEventListener('unhandledrejection', record)
+    }
+  })
+
   test('more tenancies and fees than D1 binds in one query still load', async () => {
     // 110 earlier one-month tenancies of Rantatie, each with a rent, its
     // occupants and two fees: over D1's 100 bound parameters per query.
