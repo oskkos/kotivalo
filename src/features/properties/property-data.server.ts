@@ -2,8 +2,9 @@
 // whatever the number of flats: each flat's tenancies with their periods
 // (rent, one-off rent months, occupants, tenant fees), its rent payments,
 // charges and usage charges. The year summary, the data export and the
-// pages of a flat read them here, so a new table of a tenancy's or a flat's
-// periods is added in one place.
+// pages of a flat read them here. A tenancy's periods are read together by
+// `tenancyRepository.periodsFor`, so a new table of a tenancy's periods is
+// added there, and a new table of a flat's periods here.
 //
 // The caller has checked access: the ids are flats the user may see. What
 // differs by caller (entries by year or all of them, documents, deposit
@@ -52,27 +53,15 @@ export interface PropertyDataDeps extends TenancyPeriodDeps {
 }
 
 /**
- * The tenancies with their periods, in the order given, with the same
- * queries whatever their number.
+ * The tenancies with their periods (`tenancyRepository.periodsFor`), in the
+ * order given, with the same queries whatever their number.
  */
 export async function withTenancyPeriods<T extends { id: string }>(
   deps: TenancyPeriodDeps,
   tenancies: readonly T[],
 ): Promise<TenancyWithPeriods<T>[]> {
-  const ids = tenancies.map((t) => t.id)
-  const [rents, rentExceptions, occupants, fees] = await Promise.all([
-    deps.tenancies.rentsFor(ids),
-    deps.tenancies.rentExceptionsFor(ids),
-    deps.tenancies.occupantsFor(ids),
-    deps.tenancies.feesFor(ids),
-  ])
-  return tenancies.map((tenancy) => ({
-    ...tenancy,
-    rent: rents[tenancy.id] ?? [],
-    rentExceptions: rentExceptions[tenancy.id] ?? [],
-    occupants: occupants[tenancy.id] ?? [],
-    fees: fees[tenancy.id] ?? [],
-  }))
+  const periods = await deps.tenancies.periodsFor(tenancies.map((t) => t.id))
+  return tenancies.map((tenancy) => ({ ...tenancy, ...periods[tenancy.id] }))
 }
 
 /** Each flat's data by its id, with the same queries whatever the number of flats. */

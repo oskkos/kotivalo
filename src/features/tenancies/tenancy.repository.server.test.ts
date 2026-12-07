@@ -384,6 +384,47 @@ describe('The tenancy repository', () => {
     })
   })
 
+  test("reads tenancies' periods together, with an entry for each", async () => {
+    const first =
+      (await repo.create(
+        'annika',
+        flat,
+        fixed('2023-06-01', '2025-02-28'),
+        now,
+      )) ?? ''
+    const second = (await repo.create('annika', flat, aino, now)) ?? ''
+    const missing = crypto.randomUUID()
+    const ids = [first, second, missing]
+    await repo.setRent({
+      actorId: 'annika',
+      propertyId: flat,
+      tenancyId: second,
+      amount: 89000,
+      from: '2025-03-01',
+      latestStart: null,
+    })
+
+    const periods = await repo.periodsFor(ids)
+
+    const [rents, exceptions, occupants, fees] = await Promise.all([
+      repo.rentsFor(ids),
+      repo.rentExceptionsFor(ids),
+      repo.occupantsFor(ids),
+      repo.feesFor(ids),
+    ])
+    for (const id of ids) {
+      expect(periods[id]).toEqual({
+        rent: rents[id] ?? [],
+        rentExceptions: exceptions[id] ?? [],
+        occupants: occupants[id] ?? [],
+        fees: fees[id] ?? [],
+      })
+    }
+    expect(periods[second].rent).not.toHaveLength(0)
+    expect(await repo.periodsOf(second)).toEqual(periods[second])
+    expect(await repo.periodsFor([])).toEqual({})
+  })
+
   test('removing a tenancy removes its rent periods', async () => {
     const id = await repo.create(
       'annika',
