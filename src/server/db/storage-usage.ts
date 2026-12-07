@@ -2,14 +2,14 @@
 // documents (openspec: plus, "Storage quota by plan"). One builder so the
 // quota is one total (R2's free tier is per account) and the write of each
 // kind checks the same sum. Like periods.ts it may use Drizzle: it is plain
-// SQL (a UNION ALL, a sum, EXISTS) that works in SQLite and PostgreSQL alike.
+// SQL (sums, joins, EXISTS) that works in SQLite and PostgreSQL alike.
 //
 // A file counts by the flat it belongs to (a receipt through its entry):
 // - toward every Plus holder who owns the flat, whoever uploaded it
 // - otherwise, when no Plus covers the flat, toward its uploader
 // A user's usage is the files that count toward them, each once.
-import { and, eq, exists, ne, notExists, or, sql, type SQL } from 'drizzle-orm'
-import { alias, unionAll } from 'drizzle-orm/sqlite-core'
+import { and, eq, ne, notExists, or, sql, type SQL } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/sqlite-core'
 import { FREE_STORAGE_BYTES, PLUS_STORAGE_BYTES } from '#/server/files/quota'
 import type { Db } from '#/server/platform/db.server'
 import { covered, hasPlus } from './plan'
@@ -19,67 +19,67 @@ import {
   propertyDocuments,
   receipts,
   transactions,
+  user,
 } from './schema'
 
 /**
- * Every stored file, as a subquery with `size`, `uploaded_by` and
- * `property_id`. `replacing` leaves out the receipt of that entry, which a
- * new file is about to replace.
+ * The bytes that count toward `userId`'s quota, as a scalar. `replacing`
+ * leaves out the receipt of that entry, which a new file is about to replace.
+ *
+ * Four sums, each read from the user's own rows by an index: the files of
+ * the flats a Plus holder owns (from their `property_access` rows), and the
+ * files they uploaded (`uploaded_by`) to flats no Plus covers. The two sets
+ * can't overlap, because a Plus holder's own flats are covered, so each file
+ * counts once.
  */
-function storedFiles(db: Db, replacing?: string) {
-  const receiptRows = db
-    .select({
-      size: receipts.size,
-      uploadedBy: receipts.uploadedBy,
-      propertyId: transactions.propertyId,
-    })
+function bytesOf(db: Db, userId: unknown, replacing?: string): SQL<number> {
+  const owned = alias(propertyAccess, 'usage_access')
+  const ownedByHolder = and(
+    sql`${owned.userId} = ${userId}`,
+    eq(owned.role, 'owner'),
+    hasPlus(db, userId),
+  )
+  const notReplaced =
+    replacing === undefined ? undefined : ne(receipts.transactionId, replacing)
+  const sum = (size: typeof receipts.size | typeof propertyDocuments.size) =>
+    sql<number>`coalesce(sum(${size}), 0)`
+
+  const holderReceipts = db
+    .select({ bytes: sum(receipts.size) })
+    .from(owned)
+    .innerJoin(transactions, eq(transactions.propertyId, owned.propertyId))
+    .innerJoin(receipts, eq(receipts.transactionId, transactions.id))
+    .where(and(ownedByHolder, notReplaced))
+  const holderDocuments = db
+    .select({ bytes: sum(propertyDocuments.size) })
+    .from(owned)
+    .innerJoin(
+      propertyDocuments,
+      eq(propertyDocuments.propertyId, owned.propertyId),
+    )
+    .where(ownedByHolder)
+  const uploadedReceipts = db
+    .select({ bytes: sum(receipts.size) })
     .from(receipts)
     .innerJoin(transactions, eq(transactions.id, receipts.transactionId))
     .where(
-      replacing === undefined
-        ? undefined
-        : ne(receipts.transactionId, replacing),
-    )
-  const documentRows = db
-    .select({
-      size: propertyDocuments.size,
-      uploadedBy: propertyDocuments.uploadedBy,
-      propertyId: propertyDocuments.propertyId,
-    })
-    .from(propertyDocuments)
-  return unionAll(receiptRows, documentRows).as('stored_files')
-}
-
-/** The bytes that count toward `userId`'s quota, as a select. */
-function bytesOf(db: Db, userId: unknown, replacing?: string) {
-  const files = storedFiles(db, replacing)
-  const owned = alias(propertyAccess, 'usage_access')
-  return db
-    .select({ bytes: sql<number>`coalesce(sum(${files.size}), 0)` })
-    .from(files)
-    .where(
-      or(
-        and(
-          hasPlus(db, userId),
-          exists(
-            db
-              .select({ one: sql`1` })
-              .from(owned)
-              .where(
-                and(
-                  sql`${owned.propertyId} = ${files.propertyId}`,
-                  sql`${owned.userId} = ${userId}`,
-                  eq(owned.role, 'owner'),
-                ),
-              ),
-          ),
-        ),
-        and(
-          sql`${files.uploadedBy} = ${userId}`,
-          sql`not ${covered(db, sql`${files.propertyId}`)}`,
-        ),
+      and(
+        sql`${receipts.uploadedBy} = ${userId}`,
+        sql`not ${covered(db, sql`${transactions.propertyId}`)}`,
+        notReplaced,
       ),
     )
+  const uploadedDocuments = db
+    .select({ bytes: sum(propertyDocuments.size) })
+    .from(propertyDocuments)
+    .where(
+      and(
+        sql`${propertyDocuments.uploadedBy} = ${userId}`,
+        sql`not ${covered(db, sql`${propertyDocuments.propertyId}`)}`,
+      ),
+    )
+  return sql<number>`((${holderReceipts}) + (${holderDocuments})
+    + (${uploadedReceipts}) + (${uploadedDocuments}))`
 }
 
 /**
@@ -105,10 +105,10 @@ export function fitsStorageQuota(
         sql`${holders.propertyId} = ${propertyId}`,
         eq(holders.role, 'owner'),
         hasPlus(db, holderId),
-        sql`(${bytesOf(db, holderId, replacing)}) + ${size} > ${PLUS_STORAGE_BYTES}`,
+        sql`${bytesOf(db, holderId, replacing)} + ${size} > ${PLUS_STORAGE_BYTES}`,
       ),
     )
-  const uploaderFits = sql`(${bytesOf(db, uploaderId, replacing)}) + ${size} <=
+  const uploaderFits = sql`${bytesOf(db, uploaderId, replacing)} + ${size} <=
     case when ${hasPlus(db, uploaderId)} then ${PLUS_STORAGE_BYTES} else ${FREE_STORAGE_BYTES} end`
   return sql`${notExists(holderOver)} and (${or(covered(db, propertyId), uploaderFits)})`
 }
@@ -140,6 +140,10 @@ export async function usageOf(
   userId: string,
   replacing?: string,
 ): Promise<number> {
-  const row = await bytesOf(db, userId, replacing).get()
+  const row = await db
+    .select({ bytes: bytesOf(db, userId, replacing) })
+    .from(user)
+    .where(eq(user.id, userId))
+    .get()
   return row?.bytes ?? 0
 }
