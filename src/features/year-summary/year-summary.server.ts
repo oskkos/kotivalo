@@ -85,17 +85,23 @@ async function loadInputs(
   names: Record<string, string | null>
 }> {
   const ids = flats.map((flat) => flat.id)
-  const data = loadPropertyData(deps, ids)
-  const [ownership, names] = await Promise.all([
+  const owners = Promise.all([
     deps.ownership.rowsFor(ids),
     deps.ownership.namesFor(ids),
   ])
-  const chosen = year(ownership)
-  const [flatData, entries, returns] = await Promise.all([
-    data,
-    deps.transactions.forPropertiesYear(ids, chosen),
-    deps.depositReturns.forPropertiesYear(ids, chosen),
-  ])
+  // The year's reads wait for the ownership that picks the year; the flats'
+  // data runs beside both. One Promise.all awaits every read, so none can
+  // fail unhandled while another is awaited.
+  const ofYear = owners.then(async ([ownership]) => {
+    const chosen = year(ownership)
+    const [entries, returns] = await Promise.all([
+      deps.transactions.forPropertiesYear(ids, chosen),
+      deps.depositReturns.forPropertiesYear(ids, chosen),
+    ])
+    return { chosen, entries, returns }
+  })
+  const [flatData, [ownership, names], { chosen, entries, returns }] =
+    await Promise.all([loadPropertyData(deps, ids), owners, ofYear])
   return {
     year: chosen,
     names,
