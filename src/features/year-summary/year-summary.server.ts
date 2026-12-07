@@ -16,6 +16,7 @@ import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
+import { loadPropertyData } from '#/features/properties/property-data.server'
 import { rowBreakdown } from './breakdown'
 import {
   clampYear,
@@ -84,31 +85,22 @@ async function loadInputs(
   names: Record<string, string | null>
 }> {
   const ids = flats.map((flat) => flat.id)
-  const [ownership, names, tenancies, payments, amounts, usage] =
-    await Promise.all([
-      deps.ownership.rowsFor(ids),
-      deps.ownership.namesFor(ids),
-      deps.tenancies.forProperties(ids),
-      deps.payments.forProperties(ids),
-      deps.amounts.forProperties(ids),
-      deps.usageCharges.forProperties(ids),
-    ])
+  const data = loadPropertyData(deps, ids)
+  const [ownership, names] = await Promise.all([
+    deps.ownership.rowsFor(ids),
+    deps.ownership.namesFor(ids),
+  ])
   const chosen = year(ownership)
-  const tenancyIds = tenancies.map((t) => t.id)
-  const [entries, returns, rents, rentExceptions, occupants, fees] =
-    await Promise.all([
-      deps.transactions.forPropertiesYear(ids, chosen),
-      deps.depositReturns.forPropertiesYear(ids, chosen),
-      deps.tenancies.rentsFor(tenancyIds),
-      deps.tenancies.rentExceptionsFor(tenancyIds),
-      deps.tenancies.occupantsFor(tenancyIds),
-      deps.tenancies.feesFor(tenancyIds),
-    ])
+  const [flatData, entries, returns] = await Promise.all([
+    data,
+    deps.transactions.forPropertiesYear(ids, chosen),
+    deps.depositReturns.forPropertiesYear(ids, chosen),
+  ])
   return {
     year: chosen,
     names,
     inputs: flats.map((flat) => {
-      const flatAmounts = amounts[flat.id]
+      const { tenancies, payments, amounts, usageCharges } = flatData[flat.id]
       return {
         propertyId: flat.id,
         housingCompany: {
@@ -117,31 +109,30 @@ async function loadInputs(
           apartmentNumber: flat.apartmentNumber ?? null,
         },
         ownership: ownership[flat.id] ?? [],
-        tenancies: tenancies
-          .filter((t) => t.propertyId === flat.id)
-          .map((t) => ({
-            id: t.id,
-            tenantName: t.tenantName,
-            validFrom: t.validFrom,
-            validTo: t.validTo,
-            dueDay: t.dueDay,
-            occupants: occupants[t.id] ?? [],
-            rent: rents[t.id] ?? [],
-            rentExceptions: rentExceptions[t.id] ?? [],
-            fees: fees[t.id] ?? [],
-          })),
-        payments: payments
-          .filter((p) => p.propertyId === flat.id)
-          .map((p) => ({ ...p, fromDeposit: p.depositReturnId !== null })),
+        tenancies: tenancies.map((t) => ({
+          id: t.id,
+          tenantName: t.tenantName,
+          validFrom: t.validFrom,
+          validTo: t.validTo,
+          dueDay: t.dueDay,
+          occupants: t.occupants,
+          rent: t.rent,
+          rentExceptions: t.rentExceptions,
+          fees: t.fees,
+        })),
+        payments: payments.map((p) => ({
+          ...p,
+          fromDeposit: p.depositReturnId !== null,
+        })),
         entries: entries.filter((e) => e.propertyId === flat.id),
         depositReturns: returns.filter((r) => r.propertyId === flat.id),
         charges: {
-          maintenance: flatAmounts.amounts.maintenance_charge,
-          financing: flatAmounts.financingCharges,
-          exceptions: flatAmounts.exceptions,
+          maintenance: amounts.amounts.maintenance_charge,
+          financing: amounts.financingCharges,
+          exceptions: amounts.exceptions,
         },
-        treatments: flatAmounts.treatments,
-        usageCharges: usage[flat.id],
+        treatments: amounts.treatments,
+        usageCharges,
       }
     }),
   }

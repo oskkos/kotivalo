@@ -11,6 +11,7 @@ import type { DocumentRepository } from '#/features/documents/document.repositor
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
+import { loadPropertyData } from '#/features/properties/property-data.server'
 import type { RecurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
@@ -62,26 +63,19 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
   const ids = accessible.map((flat) => flat.id)
   const formerIds = former.map((flat) => flat.id)
 
-  const [ownership, names, tenancies, payments, amounts, usage] =
+  const [ownership, names, flatData, entries, returns, documents] =
     await Promise.all([
       deps.ownership.rowsFor([...ids, ...formerIds]),
       deps.ownership.namesFor([...ids, ...formerIds]),
-      deps.tenancies.forProperties(ids),
-      deps.payments.forProperties(ids),
-      deps.amounts.forProperties(ids),
-      deps.usageCharges.forProperties(ids),
-    ])
-  const tenancyIds = tenancies.map((t) => t.id)
-  const [entries, returns, documents, rents, rentExceptions, occupants, fees] =
-    await Promise.all([
+      loadPropertyData(deps, ids),
       deps.transactions.forProperties(ids),
       deps.depositReturns.forProperties(ids),
       deps.documents.forProperties(ids),
-      deps.tenancies.rentsFor(tenancyIds),
-      deps.tenancies.rentExceptionsFor(tenancyIds),
-      deps.tenancies.occupantsFor(tenancyIds),
-      deps.tenancies.feesFor(tenancyIds),
     ])
+  const tenancies = ids
+    .flatMap((id) => flatData[id].tenancies)
+    .sort((a, b) => b.validFrom.localeCompare(a.validFrom))
+  const payments = ids.flatMap((id) => flatData[id].payments)
 
   const archivedIds = new Set(archived.map((flat) => flat.id))
   const flats: ExportFlat[] = [
@@ -128,7 +122,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
     }
   }
 
-  const flatsAmounts = ids.map((id) => ({ id, amounts: amounts[id] }))
+  const flatsAmounts = ids.map((id) => ({ id, amounts: flatData[id].amounts }))
   return {
     exportedAt: deps.now().toISOString(),
     account: {
@@ -160,16 +154,16 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
         noticeGivenBy: t.noticeGivenBy,
         noticeDate: t.noticeDate,
       })),
-    rents: tenancyIds.flatMap((tenancyId) =>
-      (rents[tenancyId] ?? []).map((p) => ({ tenancyId, ...p })),
+    rents: tenancies.flatMap((t) =>
+      t.rent.map((p) => ({ tenancyId: t.id, ...p })),
     ),
-    occupants: tenancyIds.flatMap((tenancyId) =>
-      (occupants[tenancyId] ?? []).map((p) => ({ tenancyId, ...p })),
+    occupants: tenancies.flatMap((t) =>
+      t.occupants.map((p) => ({ tenancyId: t.id, ...p })),
     ),
-    tenantFees: tenancyIds.flatMap((tenancyId) =>
-      (fees[tenancyId] ?? []).flatMap((fee) =>
+    tenantFees: tenancies.flatMap((t) =>
+      t.fees.flatMap((fee) =>
         fee.amounts.map((p) => ({
-          tenancyId,
+          tenancyId: t.id,
           kind: fee.kind,
           basis: fee.basis,
           description: fee.description,
@@ -219,12 +213,11 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       ),
     ]),
     monthExceptions: [
-      ...tenancyIds.flatMap((tenancyId) =>
-        (rentExceptions[tenancyId] ?? []).map((e) => ({
-          propertyId:
-            tenancies.find((t) => t.id === tenancyId)?.propertyId ?? '',
+      ...tenancies.flatMap((t) =>
+        t.rentExceptions.map((e) => ({
+          propertyId: t.propertyId,
           kind: 'rent' as const,
-          tenancyId,
+          tenancyId: t.id,
           name: null,
           month: e.month,
           amount: e.amount,
@@ -263,7 +256,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       })),
     ),
     usageCharges: ids.flatMap((id) =>
-      usage[id].flatMap((charge) =>
+      flatData[id].usageCharges.flatMap((charge) =>
         charge.periods.map((p) => ({
           propertyId: id,
           kind: charge.kind,
