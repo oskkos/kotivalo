@@ -23,7 +23,7 @@ import {
   atomically,
   type Db,
 } from '#/server/platform/db.server'
-import { mayRecord } from '#/server/db/plan'
+import { mayRecord, recordingGuard } from '#/server/db/plan'
 import type { UsageChargePeriods } from './months'
 
 export interface NewUsageCharge {
@@ -70,8 +70,10 @@ export function usageChargeRepository(db: Db) {
 
   /** The charge is the flat's and the actor owns the flat. */
   const ownsCharge = (actorId: string, propertyId: string, chargeId: string) =>
-    and(
-      mayRecordOn(actorId, propertyId),
+    recordingGuard(
+      db,
+      actorId,
+      propertyId,
       exists(
         db
           .select({ one })

@@ -2,7 +2,7 @@
 // amounts of a usage charge (openspec: tenancies "Occupants of a tenancy",
 // usage-charges "Usage charges are recorded as monthly periods").
 import { env } from 'cloudflare:workers'
-import { sql, type SQL } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
@@ -16,11 +16,13 @@ import {
   type PeriodSequence,
   type PeriodWrite,
 } from './periods'
+import type { RecordingGuard } from './plan'
 
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 24, 12, 0, 0))
-const allowed = sql`1 = 1`
-const denied = sql`1 = 0`
+// The rule itself is tested in features/plus; here only its outcome counts.
+const allowed = sql`1 = 1` as RecordingGuard
+const denied = sql`1 = 0` as RecordingGuard
 
 let tenancy = ''
 let charge = ''
@@ -75,7 +77,7 @@ beforeEach(async () => {
     .run()
 })
 
-type Sequence = (owned: SQL | undefined) => PeriodSequence
+type Sequence = (owned: RecordingGuard) => PeriodSequence
 
 const occupantsPeriods: Sequence = (owned) => occupantsSequence(tenancy, owned)
 const usageChargePeriods: Sequence = (owned) =>

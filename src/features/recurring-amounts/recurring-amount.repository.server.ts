@@ -36,7 +36,7 @@ import {
   atomically,
   type Db,
 } from '#/server/platform/db.server'
-import { mayRecord } from '#/server/db/plan'
+import { mayRecord, recordingGuard } from '#/server/db/plan'
 import { monthOf, type MonthException, type Period } from './periods'
 
 /** One of a flat's financing charges with its periods, oldest first. */
@@ -209,7 +209,7 @@ export function recurringAmountRepository(db: Db) {
         ),
       },
     },
-    owned: mayRecordOn(actorId, propertyId),
+    owned: recordingGuard(db, actorId, propertyId),
     // With its only period undone, the amount is no longer set.
     firstRemovable: true,
   })
@@ -230,7 +230,7 @@ export function recurringAmountRepository(db: Db) {
       where: eq(properties.id, propertyId),
       columns: { propertyId: properties.id },
     },
-    owned: mayRecordOn(actorId, propertyId),
+    owned: recordingGuard(db, actorId, propertyId),
     firstRemovable: true,
   })
 
