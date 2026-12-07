@@ -25,7 +25,7 @@ import {
   type OwnershipReason,
 } from '#/server/db/schema'
 import { personName } from '#/server/db/person-name'
-import { atomically, type Db } from '#/server/platform/db.server'
+import { atomicBatch, type Db } from '#/server/platform/db.server'
 import { groupPeriods, type Period, type Share } from './periods'
 
 /** An owner's current share of a flat, with their name, for flat cards. */
@@ -252,17 +252,18 @@ export function ownershipRepository(db: Db) {
         eq(ownershipPeriods.validFrom, change.currentStart),
         isOwner(change.actorId, propertyId),
       )
-      const results = await atomically(db, [
-        correcting
-          ? db
-              .delete(ownershipPeriods)
-              .where(current)
-              .returning({ id: ownershipPeriods.id })
-          : db
-              .update(ownershipPeriods)
-              .set({ validTo: dayBefore(from) })
-              .where(and(current, lt(ownershipPeriods.validFrom, from)))
-              .returning({ id: ownershipPeriods.id }),
+      const closing = correcting
+        ? db
+            .delete(ownershipPeriods)
+            .where(current)
+            .returning({ id: ownershipPeriods.id })
+        : db
+            .update(ownershipPeriods)
+            .set({ validTo: dayBefore(from) })
+            .where(and(current, lt(ownershipPeriods.validFrom, from)))
+            .returning({ id: ownershipPeriods.id })
+      const outcome = await atomicBatch(db, [
+        closing,
         ...owners.map((owner, i) => {
           const id = ids[i] ?? ''
           return db.insert(ownershipPeriods).select(
@@ -297,7 +298,7 @@ export function ownershipRepository(db: Db) {
           ),
         ),
       ])
-      return results[0].length > 0
+      return outcome.applied(closing)
     },
 
     /**
@@ -323,18 +324,19 @@ export function ownershipRepository(db: Db) {
             ),
           ),
       )
-      const results = await atomically(db, [
-        db
-          .delete(ownershipPeriods)
-          .where(
-            and(
-              eq(ownershipPeriods.propertyId, propertyId),
-              eq(ownershipPeriods.validFrom, latest.validFrom),
-              isNull(ownershipPeriods.validTo),
-              isOwner(undo.actorId, propertyId),
-            ),
-          )
-          .returning({ id: ownershipPeriods.id }),
+      const removal = db
+        .delete(ownershipPeriods)
+        .where(
+          and(
+            eq(ownershipPeriods.propertyId, propertyId),
+            eq(ownershipPeriods.validFrom, latest.validFrom),
+            isNull(ownershipPeriods.validTo),
+            isOwner(undo.actorId, propertyId),
+          ),
+        )
+        .returning({ id: ownershipPeriods.id })
+      const outcome = await atomicBatch(db, [
+        removal,
         db
           .update(ownershipPeriods)
           .set({ validTo: null })
@@ -353,7 +355,7 @@ export function ownershipRepository(db: Db) {
           gone,
         ),
       ])
-      return results[0].length > 0
+      return outcome.applied(removal)
     },
 
     /** Moves the first period's start. Returns whether it applied. */

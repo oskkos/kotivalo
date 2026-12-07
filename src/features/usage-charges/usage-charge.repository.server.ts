@@ -20,7 +20,7 @@ import {
 } from '#/server/db/schema'
 import {
   applyPeriodChange,
-  atomically,
+  atomicBatch,
   type Db,
 } from '#/server/platform/db.server'
 import { mayRecord, recordingGuard } from '#/server/db/plan'
@@ -163,29 +163,30 @@ export function usageChargeRepository(db: Db) {
     async add(charge: NewUsageCharge): Promise<string | null> {
       const { actorId, propertyId } = charge
       const chargeId = crypto.randomUUID()
-      const statements: [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]] = [
-        db
-          .insert(usageCharges)
-          .select(
-            db
-              .select({
-                id: sql<string>`${chargeId}`.as('id'),
-                propertyId: properties.id,
-                kind: sql<ChargeKind>`${charge.kind}`.as('kind'),
-                basis: sql<ChargeBasis>`${charge.basis}`.as('basis'),
-                description: sql<string | null>`${charge.description}`.as(
-                  'description',
-                ),
-              })
-              .from(properties)
-              .where(
-                and(
-                  eq(properties.id, propertyId),
-                  mayRecordOn(actorId, propertyId),
-                ),
+      const insert = db
+        .insert(usageCharges)
+        .select(
+          db
+            .select({
+              id: sql<string>`${chargeId}`.as('id'),
+              propertyId: properties.id,
+              kind: sql<ChargeKind>`${charge.kind}`.as('kind'),
+              basis: sql<ChargeBasis>`${charge.basis}`.as('basis'),
+              description: sql<string | null>`${charge.description}`.as(
+                'description',
               ),
-          )
-          .returning({ id: usageCharges.id }),
+            })
+            .from(properties)
+            .where(
+              and(
+                eq(properties.id, propertyId),
+                mayRecordOn(actorId, propertyId),
+              ),
+            ),
+        )
+        .returning({ id: usageCharges.id })
+      const statements: [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]] = [
+        insert,
         ...periodWrite(
           db,
           usageChargeSequence(
@@ -195,8 +196,8 @@ export function usageChargeRepository(db: Db) {
           { value: charge.amount, from: charge.from, latestStart: null },
         ).statements,
       ]
-      const results = await atomically(db, statements)
-      return (results[0] as unknown[]).length > 0 ? chargeId : null
+      const outcome = await atomicBatch(db, statements)
+      return outcome.applied(insert) ? chargeId : null
     },
 
     /** A new amount from `write.from`, or a correction of the latest. */
@@ -238,41 +239,39 @@ export function usageChargeRepository(db: Db) {
           ),
         )
       }
-      const results = await atomically(db, [
-        db
-          .delete(usageCharges)
-          .where(
-            and(
-              eq(usageCharges.id, chargeId),
-              eq(usageCharges.propertyId, propertyId),
-              mayRecordOn(actorId, propertyId),
-              exists(
-                db
-                  .select({ one })
-                  .from(usageChargeAmounts)
-                  .where(
-                    and(
-                      eq(usageChargeAmounts.usageChargeId, chargeId),
-                      eq(usageChargeAmounts.validFrom, latestStart),
-                    ),
+      const removal = db
+        .delete(usageCharges)
+        .where(
+          and(
+            eq(usageCharges.id, chargeId),
+            eq(usageCharges.propertyId, propertyId),
+            mayRecordOn(actorId, propertyId),
+            exists(
+              db
+                .select({ one })
+                .from(usageChargeAmounts)
+                .where(
+                  and(
+                    eq(usageChargeAmounts.usageChargeId, chargeId),
+                    eq(usageChargeAmounts.validFrom, latestStart),
                   ),
-              ),
-              notExists(
-                db
-                  .select({ one })
-                  .from(usageChargeAmounts)
-                  .where(
-                    and(
-                      eq(usageChargeAmounts.usageChargeId, chargeId),
-                      ne(usageChargeAmounts.validFrom, latestStart),
-                    ),
-                  ),
-              ),
+                ),
             ),
-          )
-          .returning({ id: usageCharges.id }),
-      ])
-      return (results[0] as unknown[]).length > 0
+            notExists(
+              db
+                .select({ one })
+                .from(usageChargeAmounts)
+                .where(
+                  and(
+                    eq(usageChargeAmounts.usageChargeId, chargeId),
+                    ne(usageChargeAmounts.validFrom, latestStart),
+                  ),
+                ),
+            ),
+          ),
+        )
+        .returning({ id: usageCharges.id })
+      return (await atomicBatch(db, [removal])).applied(removal)
     },
   }
 }

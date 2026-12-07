@@ -26,6 +26,41 @@ export function atomically<
 /** One write for `atomically()`. */
 export type Statement = BatchItem<'sqlite'>
 
+/** What an atomic batch did, read by the statement rather than its place. */
+export interface BatchOutcome {
+  /**
+   * The statement changed a row. It must end in `.returning()`: its rows
+   * tell. Throws for a statement that isn't in the batch or returns nothing.
+   */
+  applied: (statement: Statement) => boolean
+}
+
+/**
+ * `atomically()` for a write whose outcome depends on its guards: tells
+ * which statements applied. Statements can be added or reordered without
+ * changing what a caller reads.
+ */
+export async function atomicBatch(
+  db: Db,
+  statements: readonly [Statement, ...Statement[]],
+): Promise<BatchOutcome> {
+  const [first, ...rest] = statements
+  const results: readonly unknown[] = await db.batch([first, ...rest])
+  return {
+    applied(statement) {
+      const index = statements.indexOf(statement)
+      if (index < 0) {
+        throw new Error('The statement is not in the batch')
+      }
+      const rows = results[index]
+      if (!Array.isArray(rows)) {
+        throw new Error('The statement returns no rows: add .returning()')
+      }
+      return rows.length > 0
+    },
+  }
+}
+
 /**
  * `atomically()` for statements collected in a list, e.g. one delete per
  * flat followed by other writes. An empty list does nothing.
@@ -49,5 +84,5 @@ export async function applyPeriodChange(
   db: Db,
   change: PeriodChange,
 ): Promise<boolean> {
-  return change.applied(await atomically(db, change.statements))
+  return (await atomicBatch(db, change.statements)).applied(change.appliedBy)
 }

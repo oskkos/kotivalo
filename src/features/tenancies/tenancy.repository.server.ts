@@ -48,6 +48,7 @@ import {
 import type { TenancyPeriods } from './month'
 import {
   applyPeriodChange,
+  atomicBatch,
   atomically,
   type Db,
 } from '#/server/platform/db.server'
@@ -430,45 +431,46 @@ export function tenancyRepository(db: Db) {
   /**
    * The statements that add a tenant fee with its first amount period: the
    * period goes in only if the fee did, and the fee only if the actor owns
-   * the tenancy's flat. The first returns the fee's id when it applied.
+   * the tenancy's flat. The fee's insert tells whether it applied.
    */
-  function feeStatements(
-    fee: NewFee,
-    feeId: string,
-  ): [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]] {
+  function feeStatements(fee: NewFee, feeId: string): PeriodChange {
     const { actorId, propertyId, tenancyId } = fee
-    return [
-      db
-        .insert(tenantFees)
-        .select(
-          db
-            .select({
-              id: sql<string>`${feeId}`.as('id'),
-              tenancyId: tenancies.id,
-              kind: sql<ChargeKind>`${fee.kind}`.as('kind'),
-              basis: sql<ChargeBasis>`${fee.basis}`.as('basis'),
-              description: sql<string | null>`${fee.description}`.as(
-                'description',
-              ),
-            })
-            .from(tenancies)
-            .where(
-              and(
-                eq(tenancies.id, tenancyId),
-                ownsTenancy(actorId, propertyId, tenancyId),
-              ),
+    const insert = db
+      .insert(tenantFees)
+      .select(
+        db
+          .select({
+            id: sql<string>`${feeId}`.as('id'),
+            tenancyId: tenancies.id,
+            kind: sql<ChargeKind>`${fee.kind}`.as('kind'),
+            basis: sql<ChargeBasis>`${fee.basis}`.as('basis'),
+            description: sql<string | null>`${fee.description}`.as(
+              'description',
             ),
-        )
-        .returning({ id: tenantFees.id }),
-      ...periodWrite(
-        db,
-        tenantFeeSequence(
-          feeId,
-          ownsFee(actorId, propertyId, tenancyId, feeId),
-        ),
-        { value: fee.amount, from: fee.from, latestStart: null },
-      ).statements,
-    ]
+          })
+          .from(tenancies)
+          .where(
+            and(
+              eq(tenancies.id, tenancyId),
+              ownsTenancy(actorId, propertyId, tenancyId),
+            ),
+          ),
+      )
+      .returning({ id: tenantFees.id })
+    return {
+      statements: [
+        insert,
+        ...periodWrite(
+          db,
+          tenantFeeSequence(
+            feeId,
+            ownsFee(actorId, propertyId, tenancyId, feeId),
+          ),
+          { value: fee.amount, from: fee.from, latestStart: null },
+        ).statements,
+      ],
+      appliedBy: insert,
+    }
   }
 
   const rentsOf = (tenancyId: string) => eq(tenancyRents.tenancyId, tenancyId)
@@ -483,9 +485,10 @@ export function tenancyRepository(db: Db) {
     const { actorId, propertyId, tenancyId } = write
     const owned = ownsTenancy(actorId, propertyId, tenancyId)
     if (write.firstStart !== undefined) {
+      const fill = fillStatement(write, write.firstStart, owned, onlyIf)
       return {
-        statements: [fillStatement(write, write.firstStart, owned, onlyIf)],
-        applied: ([filled]) => (filled as unknown[]).length > 0,
+        statements: [fill],
+        appliedBy: fill,
       }
     }
     return periodWrite(db, tenancyRentSequence(tenancyId, owned), {
@@ -646,7 +649,22 @@ export function tenancyRepository(db: Db) {
             ),
         ),
       )
-      const results = await atomically(db, [
+      const insert = db
+        .insert(tenancyRentExceptions)
+        .select(
+          db
+            .select({
+              id: sql<string>`${crypto.randomUUID()}`.as('id'),
+              tenancyId: tenancies.id,
+              month: sql<string>`${first}`.as('month'),
+              amount: sql<number>`${write.amount}`.as('amount'),
+              note: sql<string | null>`${write.note}`.as('note'),
+            })
+            .from(tenancies)
+            .where(guard),
+        )
+        .returning({ id: tenancyRentExceptions.id })
+      const outcome = await atomicBatch(db, [
         db.delete(tenancyRentExceptions).where(
           and(
             eq(tenancyRentExceptions.tenancyId, tenancyId),
@@ -659,23 +677,9 @@ export function tenancyRepository(db: Db) {
             ),
           ),
         ),
-        db
-          .insert(tenancyRentExceptions)
-          .select(
-            db
-              .select({
-                id: sql<string>`${crypto.randomUUID()}`.as('id'),
-                tenancyId: tenancies.id,
-                month: sql<string>`${first}`.as('month'),
-                amount: sql<number>`${write.amount}`.as('amount'),
-                note: sql<string | null>`${write.note}`.as('note'),
-              })
-              .from(tenancies)
-              .where(guard),
-          )
-          .returning({ id: tenancyRentExceptions.id }),
+        insert,
       ])
-      return (results[1] as unknown[]).length > 0
+      return outcome.applied(insert)
     },
 
     /**
@@ -830,8 +834,9 @@ export function tenancyRepository(db: Db) {
      */
     async addFee(fee: NewFee): Promise<string | null> {
       const feeId = crypto.randomUUID()
-      const results = await atomically(db, feeStatements(fee, feeId))
-      return (results[0] as unknown[]).length > 0 ? feeId : null
+      const change = feeStatements(fee, feeId)
+      const outcome = await atomicBatch(db, change.statements)
+      return outcome.applied(change.appliedBy) ? feeId : null
     },
 
     /**
@@ -1045,17 +1050,18 @@ export function tenancyRepository(db: Db) {
           occupantsSequence(id, ownsTenancy(actorId, propertyId, id)),
           { value: occupants, from: fields.validFrom, latestStart: null },
         ).statements,
-        ...fees.flatMap((fee) =>
-          feeStatements(
-            {
-              ...fee,
-              actorId,
-              propertyId,
-              tenancyId: id,
-              from: fields.validFrom,
-            },
-            crypto.randomUUID(),
-          ),
+        ...fees.flatMap(
+          (fee) =>
+            feeStatements(
+              {
+                ...fee,
+                actorId,
+                propertyId,
+                tenancyId: id,
+                from: fields.validFrom,
+              },
+              crypto.randomUUID(),
+            ).statements,
         ),
       ])
       return inserted.length > 0
