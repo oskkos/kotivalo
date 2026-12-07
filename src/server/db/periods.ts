@@ -25,6 +25,7 @@ import type { BatchItem } from 'drizzle-orm/batch'
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core'
 import { dayBefore, type IsoDate } from '#/lib/dates'
 import type { Db } from '#/server/platform/db.server'
+import type { RecordingGuard } from './plan'
 import {
   tenancies,
   tenancyOccupants,
@@ -56,8 +57,11 @@ export interface PeriodSequence {
     where: SQL | undefined
     columns: Record<string, SQLiteColumn | SQL.Aliased>
   }
-  /** The caller's check, in every statement, that the actor may change it. */
-  owned: SQL | undefined
+  /**
+   * The caller's check, in every statement, that the actor may change it:
+   * the plan rule and the caller's own conditions.
+   */
+  owned: RecordingGuard
   /**
    * A correction may change any period's value, not only the latest's
    * (a tenancy's rent).
@@ -292,7 +296,7 @@ function ofParent(
 ) {
   return (
     parentId: string,
-    owned: SQL | undefined,
+    owned: RecordingGuard,
     options: Pick<PeriodSequence, 'correctsAnyPeriod'> = {},
   ): PeriodSequence => ({
     table,
@@ -312,10 +316,7 @@ function ofParent(
 }
 
 /** A tenancy's rent: any period's value can be corrected. */
-export const tenancyRentSequence = (
-  tenancyId: string,
-  owned: SQL | undefined,
-) =>
+export const tenancyRentSequence = (tenancyId: string, owned: RecordingGuard) =>
   ofParent(
     tenancyRents,
     {

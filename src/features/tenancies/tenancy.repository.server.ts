@@ -51,7 +51,11 @@ import {
   atomically,
   type Db,
 } from '#/server/platform/db.server'
-import { mayRecord } from '#/server/db/plan'
+import {
+  mayRecord,
+  recordingGuard,
+  type RecordingGuard,
+} from '#/server/db/plan'
 import {
   occupantsSequence,
   periodUndo,
@@ -385,9 +389,12 @@ export function tenancyRepository(db: Db) {
     actorId: string,
     propertyId: string,
     tenancyId: string,
+    ...conditions: SQL[]
   ) =>
-    and(
-      mayRecordOn(actorId, propertyId),
+    recordingGuard(
+      db,
+      actorId,
+      propertyId,
       exists(
         db
           .select({ one: sql`1` })
@@ -396,6 +403,7 @@ export function tenancyRepository(db: Db) {
             and(eq(other.id, tenancyId), eq(other.propertyId, propertyId)),
           ),
       ),
+      ...conditions,
     )
 
   /** The fee is the tenancy's and the actor owns the tenancy's flat. */
@@ -405,8 +413,10 @@ export function tenancyRepository(db: Db) {
     tenancyId: string,
     feeId: string,
   ) =>
-    and(
-      ownsTenancy(actorId, propertyId, tenancyId),
+    ownsTenancy(
+      actorId,
+      propertyId,
+      tenancyId,
       exists(
         db
           .select({ one: sql`1` })
@@ -494,7 +504,7 @@ export function tenancyRepository(db: Db) {
   function fillStatement(
     write: RentWrite,
     firstStart: IsoDate,
-    owned: SQL | undefined,
+    owned: RecordingGuard,
     onlyIf?: SQL,
   ): BatchItem<'sqlite'> {
     const { tenancyId, amount, from } = write

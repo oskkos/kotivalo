@@ -17,7 +17,16 @@
 //
 // `features/plus/standing.ts` is the same rule in TypeScript for the pages;
 // both run the cases of `features/plus/standing.cases.ts`.
-import { and, count, eq, exists, isNotNull, isNull, sql } from 'drizzle-orm'
+import {
+  and,
+  count,
+  eq,
+  exists,
+  isNotNull,
+  isNull,
+  sql,
+  type SQL,
+} from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { FREE_FLAT_LIMIT } from '#/lib/free-tier'
 import type { Db } from '#/server/platform/db.server'
@@ -98,6 +107,32 @@ export function mayRecord(db: Db, actorId: unknown, propertyId: unknown) {
         ),
       ),
   )
+}
+
+declare const recordingGuardBrand: unique symbol
+
+/**
+ * A write's condition that starts with `mayRecord`: only `recordingGuard()`
+ * makes one, so a statement that asks for it can't be given a condition
+ * without the plan rule.
+ */
+export type RecordingGuard = SQL & { readonly [recordingGuardBrand]: true }
+
+/**
+ * `mayRecord` for the actor and the flat, and the write's own conditions
+ * (the row is the flat's), as one condition.
+ */
+export function recordingGuard(
+  db: Db,
+  actorId: unknown,
+  propertyId: unknown,
+  ...conditions: (SQL | undefined)[]
+): RecordingGuard {
+  // `and()` gives undefined only for no conditions; mayRecord is always one.
+  return and(
+    mayRecord(db, actorId, propertyId),
+    ...conditions,
+  ) as RecordingGuard
 }
 
 /**
