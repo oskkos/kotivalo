@@ -33,6 +33,7 @@ import {
 } from '#/server/db/periods'
 import {
   applyPeriodChange,
+  atomicBatch,
   atomically,
   type Db,
 } from '#/server/platform/db.server'
@@ -363,7 +364,7 @@ export function recurringAmountRepository(db: Db) {
       if (chargeId === undefined) {
         // The maintenance charge unset takes its one-off months with it, only
         // once no period is left, so another write's new period keeps them.
-        const results = await atomically(db, [
+        const outcome = await atomicBatch(db, [
           ...change.statements,
           db.delete(recurringAmountExceptions).where(
             and(
@@ -379,9 +380,9 @@ export function recurringAmountRepository(db: Db) {
             ),
           ),
         ])
-        return change.applied(results.slice(0, change.statements.length))
+        return outcome.applied(change.appliedBy)
       }
-      const results = await atomically(db, [
+      const outcome = await atomicBatch(db, [
         ...change.statements,
         // The charge goes with its last period, only once none is left, so
         // another write's new period keeps it.
@@ -399,7 +400,7 @@ export function recurringAmountRepository(db: Db) {
           ),
         ),
       ])
-      return change.applied(results.slice(0, change.statements.length))
+      return outcome.applied(change.appliedBy)
     },
 
     /**
@@ -425,7 +426,7 @@ export function recurringAmountRepository(db: Db) {
         from,
         latestStart: null,
       })
-      const results = await atomically(db, [
+      const outcome = await atomicBatch(db, [
         db.insert(financingCharges).select(
           db
             .select({
@@ -443,7 +444,7 @@ export function recurringAmountRepository(db: Db) {
         ),
         ...amount.statements,
       ])
-      return amount.applied(results.slice(1))
+      return outcome.applied(amount.appliedBy)
     },
 
     /** Renames a financing charge of the flat. Returns whether it applied. */
@@ -500,33 +501,34 @@ export function recurringAmountRepository(db: Db) {
             ),
         ),
       )
-      const results = await atomically(db, [
+      const insert = db
+        .insert(recurringAmountExceptions)
+        .select(
+          db
+            .select({
+              id: sql<string>`${crypto.randomUUID()}`.as('id'),
+              propertyId: properties.id,
+              kind: sql<RecurringAmountKind>`${kind}`.as('kind'),
+              financingChargeId: sql<string | null>`${chargeId ?? null}`.as(
+                'financing_charge_id',
+              ),
+              month: sql<string>`${first}`.as('month'),
+              amount: sql<number>`${write.amount}`.as('amount'),
+              note: sql<string | null>`${write.note}`.as('note'),
+            })
+            .from(properties)
+            .where(and(eq(properties.id, propertyId), guard)),
+        )
+        .returning({ id: recurringAmountExceptions.id })
+      const outcome = await atomicBatch(db, [
         db
           .delete(recurringAmountExceptions)
           .where(
             and(sequence, eq(recurringAmountExceptions.month, first), guard),
           ),
-        db
-          .insert(recurringAmountExceptions)
-          .select(
-            db
-              .select({
-                id: sql<string>`${crypto.randomUUID()}`.as('id'),
-                propertyId: properties.id,
-                kind: sql<RecurringAmountKind>`${kind}`.as('kind'),
-                financingChargeId: sql<string | null>`${chargeId ?? null}`.as(
-                  'financing_charge_id',
-                ),
-                month: sql<string>`${first}`.as('month'),
-                amount: sql<number>`${write.amount}`.as('amount'),
-                note: sql<string | null>`${write.note}`.as('note'),
-              })
-              .from(properties)
-              .where(and(eq(properties.id, propertyId), guard)),
-          )
-          .returning({ id: recurringAmountExceptions.id }),
+        insert,
       ])
-      return (results[1] as unknown[]).length > 0
+      return outcome.applied(insert)
     },
 
     /**

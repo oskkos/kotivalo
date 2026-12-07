@@ -99,19 +99,16 @@ export interface PeriodUndo {
 }
 
 /**
- * The statements of a change, to run alone with `applyPeriodChange` (platform/db.server.ts) or in
- * a batch with others. `applied` reads the results of these statements,
- * in order, and tells whether the change applied.
+ * The statements of a change, to run alone with `applyPeriodChange`
+ * (platform/db.server.ts) or in a batch with others (`atomicBatch`).
  */
 export interface PeriodChange {
   statements: [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]]
-  applied: (results: readonly unknown[]) => boolean
+  /** The statement whose returned rows tell whether the change applied. */
+  appliedBy: BatchItem<'sqlite'>
 }
 
 const one = sql`1`
-
-const rowsIn = (results: readonly unknown[], index: number) =>
-  ((results.at(index) as unknown[] | undefined)?.length ?? 0) > 0
 
 /**
  * Adds a period from `write.from`, closing the open one the day before, or
@@ -124,27 +121,25 @@ export function periodWrite(
 ): PeriodChange {
   const { value, from, latestStart, onlyIf } = write
   const { scope, owned } = sequence
-  const applied = (results: readonly unknown[]) => rowsIn(results, -1)
   if (write.corrects === true) {
+    const correction = db
+      .update(sequence.table)
+      .set({ [sequence.valueKey]: value })
+      .where(
+        and(
+          scope,
+          eq(sequence.validFrom, from),
+          sequence.correctsAnyPeriod === true
+            ? undefined
+            : isNull(sequence.validTo),
+          owned,
+          onlyIf,
+        ),
+      )
+      .returning({ from: sequence.validFrom })
     return {
-      statements: [
-        db
-          .update(sequence.table)
-          .set({ [sequence.valueKey]: value })
-          .where(
-            and(
-              scope,
-              eq(sequence.validFrom, from),
-              sequence.correctsAnyPeriod === true
-                ? undefined
-                : isNull(sequence.validTo),
-              owned,
-              onlyIf,
-            ),
-          )
-          .returning({ from: sequence.validFrom }),
-      ],
-      applied,
+      statements: [correction],
+      appliedBy: correction,
     }
   }
   // The latest period is closed by this write (or there was none), and
@@ -190,7 +185,7 @@ export function periodWrite(
     )
     .returning({ from: sequence.validFrom })
   if (latestStart === null) {
-    return { statements: [insert], applied }
+    return { statements: [insert], appliedBy: insert }
   }
   return {
     statements: [
@@ -209,7 +204,7 @@ export function periodWrite(
         ),
       insert,
     ],
-    applied,
+    appliedBy: insert,
   }
 }
 
@@ -232,37 +227,33 @@ export function periodUndo(
     isNull(sequence.validTo),
     owned,
   )
-  const applied = (results: readonly unknown[]) => rowsIn(results, 0)
   if (previousStart === null) {
     if (sequence.firstRemovable !== true) {
       throw new Error('This sequence keeps its first period')
     }
-    return {
-      statements: [
-        db
-          .delete(sequence.table)
-          .where(latest)
-          .returning({ from: sequence.validFrom }),
-      ],
-      applied,
-    }
+    const removal = db
+      .delete(sequence.table)
+      .where(latest)
+      .returning({ from: sequence.validFrom })
+    return { statements: [removal], appliedBy: removal }
   }
   const previous = and(
     scope,
     eq(sequence.validFrom, previousStart),
     eq(sequence.validTo, dayBefore(latestStart)),
   )
+  const removal = db
+    .delete(sequence.table)
+    .where(
+      and(
+        latest,
+        exists(db.select({ one }).from(sequence.table).where(previous)),
+      ),
+    )
+    .returning({ from: sequence.validFrom })
   return {
     statements: [
-      db
-        .delete(sequence.table)
-        .where(
-          and(
-            latest,
-            exists(db.select({ one }).from(sequence.table).where(previous)),
-          ),
-        )
-        .returning({ from: sequence.validFrom }),
+      removal,
       db
         .update(sequence.table)
         .set({ validTo: null })
@@ -278,7 +269,7 @@ export function periodUndo(
           ),
         ),
     ],
-    applied,
+    appliedBy: removal,
   }
 }
 

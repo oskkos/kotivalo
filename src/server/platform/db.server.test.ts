@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm'
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { beforeEach, describe, expect, inject, test } from 'vitest'
 import { getRequestContext } from './context.server'
-import { atomically, createDb } from './db.server'
+import { atomicBatch, atomically, createDb } from './db.server'
 
 // A table that exists only in this test file, to exercise the helpers
 // without depending on the app schema.
@@ -72,5 +72,42 @@ describe('atomically', () => {
       ]),
     ).rejects.toThrow()
     expect(await db.select().from(items)).toEqual([])
+  })
+})
+
+describe('atomicBatch', () => {
+  const db = createDb(env.DB)
+
+  beforeEach(async () => {
+    await env.DB.exec('DROP TABLE IF EXISTS test_atomically_items')
+    await env.DB.exec(
+      'CREATE TABLE test_atomically_items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)',
+    )
+    await db.insert(items).values({ id: 1, name: 'a' })
+  })
+
+  test('tells each statement whether it changed a row, by the statement', async () => {
+    const renamed = db
+      .update(items)
+      .set({ name: 'b' })
+      .where(sql`${items.id} = 1`)
+      .returning({ id: items.id })
+    const missed = db
+      .update(items)
+      .set({ name: 'c' })
+      .where(sql`${items.id} = 2`)
+      .returning({ id: items.id })
+    const outcome = await atomicBatch(db, [missed, renamed])
+    expect(outcome.applied(renamed)).toBe(true)
+    expect(outcome.applied(missed)).toBe(false)
+  })
+
+  test('refuses a statement outside the batch or without returning', async () => {
+    const plain = db.update(items).set({ name: 'b' })
+    const outcome = await atomicBatch(db, [plain])
+    expect(() => outcome.applied(plain)).toThrow('.returning()')
+    expect(() =>
+      outcome.applied(db.delete(items).returning({ id: items.id })),
+    ).toThrow('not in the batch')
   })
 })

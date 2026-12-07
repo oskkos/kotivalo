@@ -18,7 +18,7 @@ import type { IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import { depositReturns, rentPayments, tenancies } from '#/server/db/schema'
 import { mayRecord } from '#/server/db/plan'
-import { atomically, type Db } from '#/server/platform/db.server'
+import { atomicBatch, atomically, type Db } from '#/server/platform/db.server'
 
 export interface DepositReturn {
   id: string
@@ -228,7 +228,12 @@ export function depositReturnRepository(db: Db) {
       payments: KeptPayment[],
       now: Date,
     ): Promise<boolean> {
-      const [, updated] = await atomically(db, [
+      const update = db
+        .update(depositReturns)
+        .set({ ...fields, updatedAt: now })
+        .where(ownsReturn(actorId, propertyId, returnId))
+        .returning({ id: depositReturns.id })
+      const outcome = await atomicBatch(db, [
         // The payments go first, while the return still exists unchanged:
         // each statement repeats the same guard.
         db.delete(rentPayments).where(
@@ -242,14 +247,10 @@ export function depositReturnRepository(db: Db) {
             ),
           ),
         ),
-        db
-          .update(depositReturns)
-          .set({ ...fields, updatedAt: now })
-          .where(ownsReturn(actorId, propertyId, returnId))
-          .returning({ id: depositReturns.id }),
+        update,
         ...paymentStatements(actorId, propertyId, returnId, payments, now),
       ])
-      return updated.length > 0
+      return outcome.applied(update)
     },
 
     /** Deletes a return; its payments go with it. False unless allowed. */

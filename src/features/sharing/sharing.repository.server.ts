@@ -11,7 +11,7 @@ import {
   type PropertyRole,
 } from '#/server/db/schema'
 import { mayRecord } from '#/server/db/plan'
-import { atomically, type Db } from '#/server/platform/db.server'
+import { atomicBatch, atomically, type Db } from '#/server/platform/db.server'
 
 export interface Person {
   userId: string
@@ -209,7 +209,19 @@ export function sharingRepository(db: Db) {
       expiresAt: Date
     }): Promise<{ id: string } | undefined> {
       const id = invitation.id ?? crypto.randomUUID()
-      const [, inserted] = await atomically(db, [
+      const insert = db
+        .insert(propertyInvitations)
+        .values({
+          id,
+          propertyId: invitation.propertyId,
+          email: invitation.email,
+          invitedBy: invitation.invitedBy,
+          createdAt: invitation.now,
+          expiresAt: invitation.expiresAt,
+        })
+        .onConflictDoNothing()
+        .returning({ id: propertyInvitations.id })
+      const outcome = await atomicBatch(db, [
         db
           .delete(propertyInvitations)
           .where(
@@ -219,20 +231,9 @@ export function sharingRepository(db: Db) {
               lte(propertyInvitations.expiresAt, invitation.now),
             ),
           ),
-        db
-          .insert(propertyInvitations)
-          .values({
-            id,
-            propertyId: invitation.propertyId,
-            email: invitation.email,
-            invitedBy: invitation.invitedBy,
-            createdAt: invitation.now,
-            expiresAt: invitation.expiresAt,
-          })
-          .onConflictDoNothing()
-          .returning({ id: propertyInvitations.id }),
+        insert,
       ])
-      return inserted.length > 0 ? { id } : undefined
+      return outcome.applied(insert) ? { id } : undefined
     },
 
     /**
