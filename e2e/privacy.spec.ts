@@ -75,6 +75,20 @@ test.describe('The terms of use', () => {
       page.getByRole('heading', { level: 1, name: 'Terms of use' }),
     ).toBeVisible()
   })
+
+  test("The terms state the free tier's limits", async ({ page }) => {
+    await page.goto('/terms')
+
+    await expect(
+      page.getByRole('heading', { name: 'Ilmaisversio ja Kotivalo Plus' }),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /yhteen asuntoon, ja kuitit ja dokumentit voivat viedä yhteensä 100 Mt/,
+      ),
+    ).toBeVisible()
+    await expect(page.getByText(/Mitään ei poisteta\./)).toBeVisible()
+  })
 })
 
 test.describe('Links to the privacy notice and the terms', () => {
@@ -153,20 +167,6 @@ test.describe('Accepting a new version of the terms', () => {
     await page.goto('/')
 
     await expect(page).toHaveURL(/\/accept-terms/)
-  })
-
-  test("The terms state the free tier's limits", async ({ page }) => {
-    await page.goto('/terms')
-
-    await expect(
-      page.getByRole('heading', { name: 'Ilmaisversio ja Kotivalo Plus' }),
-    ).toBeVisible()
-    await expect(
-      page.getByText(
-        /yhteen asuntoon, ja kuitit ja dokumentit voivat viedä yhteensä 100 Mt/,
-      ),
-    ).toBeVisible()
-    await expect(page.getByText(/Mitään ei poisteta\./)).toBeVisible()
   })
 
   test('A new version asks again', async ({ page, request }) => {
