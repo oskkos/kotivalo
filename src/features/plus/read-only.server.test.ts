@@ -1172,7 +1172,89 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
         previousStart: null,
       }),
   ],
+  [
+    'tenancies.create',
+    () =>
+      repos.tenancies.create(
+        'annika',
+        koivupolku,
+        { ...tenant, validFrom: '2024-01-01' },
+        now,
+      ),
+  ],
 ]
+
+/**
+ * The repositories whose writes record on a flat, by the names the lists
+ * use. Every method of theirs is a guarded write above or listed below.
+ */
+const recordingRepositories = {
+  transactions: transactionRepository(db),
+  documents: documentRepository(db),
+  payments: rentPaymentRepository(db),
+  deposits: depositReturnRepository(db),
+  tenancies: tenancyRepository(db),
+  amounts: recurringAmountRepository(db),
+  usage: usageChargeRepository(db),
+}
+
+/** The methods of the recording repositories that write nothing. */
+const notRecording = [
+  'transactions.forPropertyYear',
+  'transactions.forPropertiesYear',
+  'transactions.forProperties',
+  'transactions.latest',
+  'transactions.categoryTotalSince',
+  'transactions.years',
+  'transactions.get',
+  'transactions.receiptForAccess',
+  'transactions.quotaAllows',
+  'documents.forProperties',
+  'documents.quotaAllows',
+  'documents.listForProperty',
+  'documents.leasesOfTenancy',
+  'documents.latestForProperty',
+  'documents.countForProperty',
+  'documents.findForAccess',
+  'documents.findDetails',
+  'payments.forProperty',
+  'payments.forProperties',
+  'payments.forMonth',
+  'payments.isFromDeposit',
+  'deposits.forTenancies',
+  'deposits.forTenancy',
+  'deposits.forProperties',
+  'deposits.forPropertiesYear',
+  'tenancies.forProperty',
+  'tenancies.forProperties',
+  'tenancies.periodsOf',
+  'tenancies.rentExceptionsFor',
+  'tenancies.rentsFor',
+  'tenancies.occupantsFor',
+  'tenancies.feesFor',
+  'tenancies.paymentMonths',
+  'tenancies.get',
+  'tenancies.currentFor',
+  'amounts.forProperty',
+  'amounts.forProperties',
+  'usage.forProperty',
+  'usage.forProperties',
+]
+
+describe('Recording repository methods', () => {
+  // A write added to a recording repository fails here until it is in
+  // repositoryWrites, where the test below proves its guard, or, if it
+  // records nothing, in notRecording.
+  test('each is a guarded write or writes nothing', () => {
+    const methods = Object.entries(recordingRepositories).flatMap(
+      ([name, repository]) =>
+        Object.keys(repository).map((method) => `${name}.${method}`),
+    )
+    const listed = [...repositoryWrites.map(([name]) => name), ...notRecording]
+    expect(methods.filter((method) => !listed.includes(method))).toEqual([])
+    expect(listed.filter((method) => !methods.includes(method))).toEqual([])
+  })
+})
 
 describe('The guard inside each recording write', () => {
   // Each write straight to its repository, past the server logic's check
