@@ -145,56 +145,70 @@ test.describe('Automated accessibility check of the pages', () => {
     })
   })
 
-  test('The money pages pass axe', async ({ page }, testInfo) => {
-    const id = await ownerWithFlat(page)
-    await addTenant(page, id, {
-      name: 'Matti Virtanen',
-      start: '01/01/2026',
-      rent: '890',
+  // Two tests of the same scenario, each with half of the pages, so that
+  // neither runs near the test timeout on a slow CI machine.
+  test.describe('Entries and rent payments', () => {
+    test('The money pages pass axe', async ({ page }, testInfo) => {
+      const id = await ownerWithFlat(page)
+      await addTenant(page, id, {
+        name: 'Matti Virtanen',
+        start: '01/01/2026',
+        rent: '890',
+      })
+      const tenancy = await currentTenancyId(page, id)
+      await logEntry(page, id, {
+        category: 'Insurance',
+        amount: '186',
+        date: `01/01/${String(year)}`,
+      })
+      await page
+        .getByRole('link', { name: /Insurance/ })
+        .first()
+        .click()
+      await expect(page).toHaveURL(/\/transactions\/[0-9a-f-]{36}$/)
+      const entry = new URL(page.url()).pathname
+      const flat = `/properties/${id}`
+      await inBothSchemes(page, testInfo, async (scan) => {
+        await scan('entries', `${flat}/transactions`)
+        await scan('new entry form', `/transactions/new?propertyId=${id}`)
+        await scan('entry details', entry)
+        await scan('rent payments', `${flat}/rent`)
+        await scan('month payments', `${flat}/rent/${tenancy}/2026-01`)
+      })
     })
-    const tenancy = await currentTenancyId(page, id)
-    await logEntry(page, id, {
-      category: 'Insurance',
-      amount: '186',
-      date: `01/01/${String(year)}`,
-    })
-    await page
-      .getByRole('link', { name: /Insurance/ })
-      .first()
-      .click()
-    await expect(page).toHaveURL(/\/transactions\/[0-9a-f-]{36}$/)
-    const entry = new URL(page.url()).pathname
-    await page.goto(`/properties/${id}/amounts`)
-    await setAmount(page, 'Maintenance charge', '200', '01/01/2026')
-    await setOneOffCharge(page, {
-      charge: 'Maintenance charge',
-      month: 'March',
-      year: 2026,
-      amount: '0',
-    })
-    await addUsageCharge(page, id, {
-      kind: 'Water charge',
-      amount: '22',
-      from: '01/01/2026',
-    })
-    await addDocument(page, id, { file: statement })
-    const flat = `/properties/${id}`
-    await inBothSchemes(page, testInfo, async (scan) => {
-      await scan('entries', `${flat}/transactions`)
-      await scan('new entry form', `/transactions/new?propertyId=${id}`)
-      await scan('entry details', entry)
-      await scan('rent payments', `${flat}/rent`)
-      await scan('month payments', `${flat}/rent/${tenancy}/2026-01`)
-      await scan('charge amounts', `${flat}/amounts`)
-      await scan('charges by month', `${flat}/charges`)
-      await scan(
-        'one-off charge form',
-        `${flat}/amounts/one-off?charge=maintenance&month=2026-03`,
-      )
-      await scan('usage charges', `${flat}/usage-charges`)
-      await scan('new usage charge form', `${flat}/usage-charges/new`)
-      await scan('documents', `${flat}/documents`)
-      await scan('new document form', `${flat}/documents/new`)
+  })
+
+  test.describe('Charges and documents', () => {
+    test('The money pages pass axe', async ({ page }, testInfo) => {
+      const id = await ownerWithFlat(page)
+      await page.goto(`/properties/${id}/amounts`)
+      await setAmount(page, 'Maintenance charge', '200', '01/01/2026')
+      await setOneOffCharge(page, {
+        charge: 'Maintenance charge',
+        month: 'March',
+        year: 2026,
+        amount: '0',
+      })
+      await addUsageCharge(page, id, {
+        kind: 'Water charge',
+        amount: '22',
+        from: '01/01/2026',
+      })
+      const document = await addDocument(page, id, { file: statement })
+      expect(document).not.toBe('')
+      const flat = `/properties/${id}`
+      await inBothSchemes(page, testInfo, async (scan) => {
+        await scan('charge amounts', `${flat}/amounts`)
+        await scan('charges by month', `${flat}/charges`)
+        await scan(
+          'one-off charge form',
+          `${flat}/amounts/one-off?charge=maintenance&month=2026-03`,
+        )
+        await scan('usage charges', `${flat}/usage-charges`)
+        await scan('new usage charge form', `${flat}/usage-charges/new`)
+        await scan('documents', `${flat}/documents`)
+        await scan('new document form', `${flat}/documents/new`)
+      })
     })
   })
 
