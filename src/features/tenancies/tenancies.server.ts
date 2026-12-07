@@ -18,8 +18,11 @@ import type {
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
+import {
+  withTenancyPeriods,
+  type TenancyWithPeriods,
+} from '#/features/properties/property-data.server'
 import type {
-  ExceptionsByTenancy,
   MonthException,
   Period,
 } from '#/features/recurring-amounts/periods'
@@ -40,7 +43,7 @@ import { checkMonthException } from '#/features/recurring-amounts/exceptions'
 import { MAX_AMOUNT } from '#/features/recurring-amounts/schemas'
 import { MAX_CHARGE_DESCRIPTION } from '#/lib/charge-fields'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
-import { offeredFees } from './fees'
+import { offeredFees, type FeeOfTenancy } from './fees'
 import { MAX_OCCUPANTS } from './schemas'
 import { usualRent } from './month'
 import { currentTenancy, flatStatus } from './status'
@@ -49,7 +52,6 @@ import type {
   Tenancy,
   TenancyFields,
   TenancyRepository,
-  TenantFee,
 } from './tenancy.repository.server'
 
 export interface TenancyDeps {
@@ -90,8 +92,8 @@ export interface TenancyView {
   property: Property
   /** Today in Finland. */
   today: IsoDate
-  /** Newest first. */
-  tenancies: Tenancy[]
+  /** Newest first, each with its periods. */
+  tenancies: TenancyWithPeriods[]
 }
 
 /** The user may record on the flat within their plan, or why not. */
@@ -123,15 +125,7 @@ const today = (deps: TenancyDeps) => isoDateInFinland(deps.now())
 async function loadView(
   deps: TenancyDeps,
   propertyId: string,
-): Promise<
-  | (TenancyView & {
-      rents: Partial<Record<string, Period<number>[]>>
-      rentExceptions: ExceptionsByTenancy
-      occupants: Partial<Record<string, Period<number>[]>>
-      fees: Partial<Record<string, TenantFee[]>>
-    })
-  | undefined
-> {
+): Promise<TenancyView | undefined> {
   const [access, property, tenancies] = await Promise.all([
     deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
@@ -141,23 +135,12 @@ async function loadView(
     return undefined
   }
   const { role, canRecord } = access
-  const ids = tenancies.map((t) => t.id)
-  const [rents, rentExceptions, occupants, fees] = await Promise.all([
-    deps.tenancies.rentsFor(ids),
-    deps.tenancies.rentExceptionsFor(ids),
-    deps.tenancies.occupantsFor(ids),
-    deps.tenancies.feesFor(ids),
-  ])
   return {
     role,
     canRecord,
     property,
     today: today(deps),
-    tenancies,
-    rents,
-    rentExceptions,
-    occupants,
-    fees,
+    tenancies: await withTenancyPeriods(deps, tenancies),
   }
 }
 
@@ -168,14 +151,6 @@ export async function getTenancies(
 ): Promise<
   | ({
       ok: true
-      /** Each tenancy's rent periods, oldest first. */
-      rents: Partial<Record<string, Period<number>[]>>
-      /** Each tenancy's one-off rent months, oldest first. */
-      rentExceptions: ExceptionsByTenancy
-      /** Each tenancy's occupants periods, oldest first. */
-      occupants: Partial<Record<string, Period<number>[]>>
-      /** Each tenancy's tenant fees. */
-      fees: Partial<Record<string, TenantFee[]>>
       /** The leases naming the current tenancy, newest first. */
       leases: DocumentRow[]
       /** Each tenancy's deposit return, if recorded. */
@@ -200,17 +175,13 @@ export async function getTenancies(
   }
 }
 
-/** What the new tenant form needs: the rent periods and the limits. */
+/** What the new tenant form needs: the tenancies with their periods and the limits. */
 export async function getNewTenancyOptions(
   deps: TenancyDeps,
   propertyId: string,
 ): Promise<
   | ({
       ok: true
-      /** Each tenancy's rent periods, oldest first, for the suggestion. */
-      tenancyRents: Partial<Record<string, Period<number>[]>>
-      /** Each tenancy's tenant fees, for the fees offered to the next. */
-      tenancyFees: Partial<Record<string, TenantFee[]>>
       ownershipStart: IsoDate
     } & TenancyView)
   | typeof notFound
@@ -229,8 +200,6 @@ export async function getNewTenancyOptions(
     property: view.property,
     today: view.today,
     tenancies: view.tenancies,
-    tenancyRents: view.rents,
-    tenancyFees: view.fees,
     ownershipStart: start,
   }
 }
@@ -250,13 +219,13 @@ export async function getTenancy(
       today: IsoDate
       tenancy: Tenancy
       /** The tenancy's rent periods, oldest first. */
-      rents: Period<number>[]
+      rents: readonly Period<number>[]
       /** The tenancy's one-off rent months, oldest first. */
       rentExceptions: readonly MonthException[]
       /** The tenancy's occupants periods, oldest first. */
-      occupants: Period<number>[]
+      occupants: readonly Period<number>[]
       /** The tenancy's tenant fees. */
-      fees: TenantFee[]
+      fees: readonly FeeOfTenancy[]
       /** The flat's other tenancies, for the form's checks. */
       others: Tenancy[]
       /** The tenancy's deposit return, if recorded. */
@@ -280,14 +249,10 @@ export async function getTenancy(
   if (!tenancy) {
     return tenancyNotFound
   }
-  const [rents, rentExceptions, occupants, fees, depositReturn] =
-    await Promise.all([
-      deps.tenancies.rentsFor([tenancyId]),
-      deps.tenancies.rentExceptionsFor([tenancyId]),
-      deps.tenancies.occupantsFor([tenancyId]),
-      deps.tenancies.feesFor([tenancyId]),
-      deps.depositReturns.forTenancy(tenancyId),
-    ])
+  const [[periods], depositReturn] = await Promise.all([
+    withTenancyPeriods(deps, [tenancy]),
+    deps.depositReturns.forTenancy(tenancyId),
+  ])
   return {
     ok: true,
     role,
@@ -296,10 +261,10 @@ export async function getTenancy(
     today: today(deps),
     tenancy,
     depositReturn,
-    rents: rents[tenancyId] ?? [],
-    rentExceptions: rentExceptions[tenancyId] ?? [],
-    occupants: occupants[tenancyId] ?? [],
-    fees: fees[tenancyId] ?? [],
+    rents: periods.rent,
+    rentExceptions: periods.rentExceptions,
+    occupants: periods.occupants,
+    fees: periods.fees,
     others: tenancies.filter((t) => t.id !== tenancyId),
     ownershipStart: start,
   }

@@ -57,12 +57,12 @@ function TenancyRoute() {
   const [undoingRent, setUndoingRent] = useState<Tenancy>()
   const [changingOccupants, setChangingOccupants] = useState<Tenancy>()
   const [undoingOccupants, setUndoingOccupants] = useState<Tenancy>()
-  const undoPeriods = undoingOccupants
-    ? (view.occupants[undoingOccupants.id] ?? [])
-    : []
+  const periodsOf = (tenancy: Tenancy | undefined) =>
+    view.tenancies.find((t) => t.id === tenancy?.id)
+  const undoPeriods = periodsOf(undoingOccupants)?.occupants ?? []
   const latestOccupants = undoPeriods.at(-1)
   const previousOccupants = undoPeriods.at(-2)
-  const undoRents = undoingRent ? (view.rents[undoingRent.id] ?? []) : []
+  const undoRents = periodsOf(undoingRent)?.rent ?? []
   const latestRent = undoRents.at(-1)
   const previousRent = undoRents.at(-2)
   return (
