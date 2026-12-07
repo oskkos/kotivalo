@@ -606,3 +606,587 @@ describe('What a read-only flat allows', () => {
     )
   })
 })
+
+/**
+ * Whether a repository write changed anything, from its answer: `true`, an
+ * id, `applied` or a created tenancy.
+ */
+function changed(answer: unknown): boolean {
+  if (typeof answer === 'boolean') {
+    return answer
+  }
+  if (typeof answer === 'string') {
+    return true
+  }
+  if (answer !== null && typeof answer === 'object') {
+    if ('applied' in answer) {
+      return answer.applied === true
+    }
+    if ('outcome' in answer) {
+      return answer.outcome === 'created'
+    }
+  }
+  return false
+}
+
+const repos = {
+  tenancies: tenancyRepository(db),
+  amounts: recurringAmountRepository(db),
+  usage: usageChargeRepository(db),
+  deposits: depositReturnRepository(db),
+}
+
+/**
+ * With Plus, one row of each kind that a write can change or remove; then
+ * Plus ends, and both flats are read-only again. Kuusikuja gets an ended
+ * fixed-term tenancy with nothing after it and one that hasn't started.
+ */
+async function readOnlyRows() {
+  const { tenancies, amounts, usage, deposits } = repos
+  await grantPlus('annika')
+  const returnId =
+    (await deposits.record(
+      'annika',
+      koivupolku,
+      ended,
+      { returnedOn: '2026-01-10', rentKept: 0, damageKept: 0, note: null },
+      [],
+      now,
+    )) ?? ''
+  await tenancies.setRent({
+    actorId: 'annika',
+    propertyId: koivupolku,
+    tenancyId: tenancy,
+    amount: 92000,
+    from: '2026-06-01',
+    latestStart: '2026-01-01',
+  })
+  await tenancies.setRentException({
+    actorId: 'annika',
+    propertyId: koivupolku,
+    tenancyId: tenancy,
+    month: '2026-03',
+    amount: 50000,
+    note: null,
+  })
+  await tenancies.setOccupants({
+    actorId: 'annika',
+    propertyId: koivupolku,
+    tenancyId: tenancy,
+    persons: 2,
+    from: '2026-06-01',
+    latestStart: '2026-01-01',
+  })
+  const feeId =
+    (await tenancies.addFee({
+      actorId: 'annika',
+      propertyId: koivupolku,
+      tenancyId: tenancy,
+      kind: 'parking',
+      basis: 'fixed',
+      description: null,
+      amount: 2000,
+      from: '2026-01-01',
+    })) ?? ''
+  await amounts.setAmount({
+    propertyId: koivupolku,
+    actorId: 'annika',
+    kind: 'maintenance_charge',
+    amount: 20000,
+    from: '2026-01-01',
+    latestStart: null,
+  })
+  const financingId = crypto.randomUUID()
+  await amounts.addFinancingCharge({
+    propertyId: koivupolku,
+    actorId: 'annika',
+    chargeId: financingId,
+    name: 'Julkisivuremontti',
+    amount: 5000,
+    from: '2026-01-01',
+  })
+  await amounts.setTreatment({
+    propertyId: koivupolku,
+    actorId: 'annika',
+    treatment: 'income_recognised',
+    from: '2026-01-01',
+    latestStart: null,
+  })
+  await amounts.setException({
+    propertyId: koivupolku,
+    actorId: 'annika',
+    kind: 'maintenance_charge',
+    month: '2026-03',
+    amount: 10000,
+    note: null,
+  })
+  const usageId =
+    (await usage.add({
+      actorId: 'annika',
+      propertyId: koivupolku,
+      kind: 'water',
+      basis: 'fixed',
+      description: null,
+      amount: 2000,
+      from: '2026-01-01',
+    })) ?? ''
+  const rentExceptionId =
+    (await tenancies.rentExceptionsFor([tenancy]))[tenancy]?.[0]?.id ?? ''
+  const chargeExceptionId =
+    (await amounts.forProperty(koivupolku)).exceptions.maintenance?.[0]?.id ??
+    ''
+  const kuusikuja =
+    (
+      await env.DB.prepare(
+        "SELECT id FROM properties WHERE street_address = 'Kuusikuja 3 B 12'",
+      ).first<{ id: string }>()
+    )?.id ?? ''
+  const tenancyOn = async (
+    validFrom: string,
+    fields: { contractType?: 'open_ended' | 'fixed_term'; termEnd?: string },
+    ending?: { noticeGivenBy: 'tenant'; noticeDate: string; lastDay: string },
+  ) => {
+    const result = await tenancies.createWithRent(
+      'annika',
+      kuusikuja,
+      { ...tenant, ...fields, validFrom },
+      80000,
+      now,
+      ending,
+    )
+    return result.outcome === 'created' ? result.id : ''
+  }
+  const fixedTerm = await tenancyOn(
+    '2025-03-01',
+    { contractType: 'fixed_term', termEnd: '2026-02-28' },
+    {
+      noticeGivenBy: 'tenant',
+      noticeDate: '2025-10-20',
+      lastDay: '2025-12-31',
+    },
+  )
+  const future = await tenancyOn('2027-06-01', {})
+  await removePlus('annika')
+  return {
+    returnId,
+    feeId,
+    financingId,
+    usageId,
+    rentExceptionId,
+    chargeExceptionId,
+    kuusikuja,
+    fixedTerm,
+    future,
+  }
+}
+
+type Rows = Awaited<ReturnType<typeof readOnlyRows>>
+
+/** Each recording write of a repository, by its method. */
+const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
+  [
+    'transactions.create',
+    () =>
+      transactionRepository(db).create('annika', koivupolku, repair, null, now),
+  ],
+  [
+    'transactions.update',
+    () =>
+      transactionRepository(db).update(
+        'annika',
+        koivupolku,
+        entry,
+        { ...repair, amount: 1 },
+        { kind: 'remove' },
+        now,
+      ),
+  ],
+  [
+    'transactions.delete',
+    () => transactionRepository(db).delete('annika', koivupolku, entry),
+  ],
+  [
+    'documents.add',
+    () =>
+      documentRepository(db).add(
+        'annika',
+        koivupolku,
+        statement,
+        {
+          key: 'attachments/x',
+          contentType: 'application/pdf',
+          size: 1000,
+          filename: 'x.pdf',
+        },
+        now,
+      ),
+  ],
+  [
+    'documents.update',
+    () =>
+      documentRepository(db).update(
+        'annika',
+        document,
+        { ...statement, name: 'Uusi' },
+        now,
+      ),
+  ],
+  ['documents.remove', () => documentRepository(db).remove('annika', document)],
+  [
+    'payments.record',
+    () =>
+      rentPaymentRepository(db).record(
+        'annika',
+        koivupolku,
+        {
+          tenancyId: tenancy,
+          month: '2027-01',
+          amount: 100,
+          paidOn: '2027-01-10',
+        },
+        now,
+      ),
+  ],
+  [
+    'payments.remove',
+    () => rentPaymentRepository(db).remove('annika', koivupolku, payment),
+  ],
+  [
+    'deposits.record',
+    (rows) =>
+      repos.deposits.record(
+        'annika',
+        rows.kuusikuja,
+        rows.fixedTerm,
+        { returnedOn: '2026-01-10', rentKept: 0, damageKept: 0, note: null },
+        [],
+        now,
+      ),
+  ],
+  [
+    'deposits.update',
+    (rows) =>
+      repos.deposits.update(
+        'annika',
+        koivupolku,
+        rows.returnId,
+        { returnedOn: '2026-01-12', rentKept: 0, damageKept: 0, note: 'x' },
+        [],
+        now,
+      ),
+  ],
+  [
+    'deposits.remove',
+    (rows) => repos.deposits.remove('annika', koivupolku, rows.returnId),
+  ],
+  [
+    'tenancies.createWithRent',
+    () =>
+      repos.tenancies.createWithRent(
+        'annika',
+        koivupolku,
+        { ...tenant, validFrom: '2024-01-01' },
+        80000,
+        now,
+        {
+          noticeGivenBy: 'tenant',
+          noticeDate: '2024-10-20',
+          lastDay: '2024-12-31',
+        },
+      ),
+  ],
+  [
+    'tenancies.update',
+    () =>
+      repos.tenancies.update(
+        'annika',
+        koivupolku,
+        tenancy,
+        { ...tenant, tenantName: 'Aino Virta', validFrom: '2026-01-01' },
+        { validTo: null, expectedValidTo: null },
+        now,
+      ),
+  ],
+  [
+    'tenancies.end',
+    () =>
+      repos.tenancies.end(
+        'annika',
+        koivupolku,
+        tenancy,
+        {
+          noticeGivenBy: 'tenant',
+          noticeDate: '2027-01-10',
+          lastDay: '2027-03-31',
+        },
+        now,
+      ),
+  ],
+  [
+    'tenancies.cancelEnding',
+    (rows) =>
+      repos.tenancies.cancelEnding(
+        'annika',
+        rows.kuusikuja,
+        { id: rows.fixedTerm, validFrom: '2025-03-01', termEnd: '2026-02-28' },
+        now,
+      ),
+  ],
+  [
+    'tenancies.removeNotStarted',
+    (rows) =>
+      repos.tenancies.removeNotStarted(
+        'annika',
+        rows.kuusikuja,
+        rows.future,
+        '2027-01-15',
+      ),
+  ],
+  [
+    'tenancies.setRent',
+    () =>
+      repos.tenancies.setRent({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        amount: 95000,
+        from: '2026-09-01',
+        latestStart: '2026-06-01',
+      }),
+  ],
+  [
+    'tenancies.undoLatestRent',
+    () =>
+      repos.tenancies.undoLatestRent({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        latestStart: '2026-06-01',
+        previousStart: '2026-01-01',
+      }),
+  ],
+  [
+    'tenancies.setRentException',
+    () =>
+      repos.tenancies.setRentException({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        month: '2026-04',
+        amount: 40000,
+        note: null,
+      }),
+  ],
+  [
+    'tenancies.removeRentException',
+    (rows) =>
+      repos.tenancies.removeRentException({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        id: rows.rentExceptionId,
+      }),
+  ],
+  [
+    'tenancies.setOccupants',
+    () =>
+      repos.tenancies.setOccupants({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        persons: 3,
+        from: '2026-09-01',
+        latestStart: '2026-06-01',
+      }),
+  ],
+  [
+    'tenancies.undoOccupants',
+    () =>
+      repos.tenancies.undoOccupants({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        latestStart: '2026-06-01',
+        previousStart: '2026-01-01',
+      }),
+  ],
+  [
+    'tenancies.addFee',
+    () =>
+      repos.tenancies.addFee({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        kind: 'sauna',
+        basis: 'fixed',
+        description: null,
+        amount: 1000,
+        from: '2026-01-01',
+      }),
+  ],
+  [
+    'tenancies.setFeeAmount',
+    (rows) =>
+      repos.tenancies.setFeeAmount({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        feeId: rows.feeId,
+        amount: 2500,
+        from: '2026-06-01',
+        latestStart: '2026-01-01',
+      }),
+  ],
+  [
+    'tenancies.undoFeeChange',
+    (rows) =>
+      repos.tenancies.undoFeeChange({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        feeId: rows.feeId,
+        latestStart: '2026-01-01',
+        previousStart: null,
+      }),
+  ],
+  [
+    'amounts.setAmount',
+    () =>
+      repos.amounts.setAmount({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        kind: 'maintenance_charge',
+        amount: 21000,
+        from: '2026-06-01',
+        latestStart: '2026-01-01',
+      }),
+  ],
+  [
+    'amounts.undoLatestAmount',
+    () =>
+      repos.amounts.undoLatestAmount({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        kind: 'maintenance_charge',
+        latestStart: '2026-01-01',
+        previousStart: null,
+      }),
+  ],
+  [
+    'amounts.addFinancingCharge',
+    () =>
+      repos.amounts.addFinancingCharge({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        chargeId: crypto.randomUUID(),
+        name: 'Putkiremontti',
+        amount: 3000,
+        from: '2026-01-01',
+      }),
+  ],
+  [
+    'amounts.renameFinancingCharge',
+    (rows) =>
+      repos.amounts.renameFinancingCharge({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        chargeId: rows.financingId,
+        name: 'Putkiremontti',
+      }),
+  ],
+  [
+    'amounts.setTreatment',
+    () =>
+      repos.amounts.setTreatment({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        treatment: 'capitalised',
+        from: '2026-06-01',
+        latestStart: '2026-01-01',
+      }),
+  ],
+  [
+    'amounts.undoLatestTreatment',
+    () =>
+      repos.amounts.undoLatestTreatment({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        latestStart: '2026-01-01',
+        previousStart: null,
+      }),
+  ],
+  [
+    'amounts.setException',
+    () =>
+      repos.amounts.setException({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        kind: 'maintenance_charge',
+        month: '2026-04',
+        amount: 9000,
+        note: null,
+      }),
+  ],
+  [
+    'amounts.removeException',
+    (rows) =>
+      repos.amounts.removeException({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        id: rows.chargeExceptionId,
+      }),
+  ],
+  [
+    'usage.add',
+    () =>
+      repos.usage.add({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        kind: 'sauna',
+        basis: 'fixed',
+        description: null,
+        amount: 1000,
+        from: '2026-01-01',
+      }),
+  ],
+  [
+    'usage.setAmount',
+    (rows) =>
+      repos.usage.setAmount({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        chargeId: rows.usageId,
+        amount: 2500,
+        from: '2026-06-01',
+        latestStart: '2026-01-01',
+      }),
+  ],
+  [
+    'usage.undoLatest',
+    (rows) =>
+      repos.usage.undoLatest({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        chargeId: rows.usageId,
+        latestStart: '2026-01-01',
+        previousStart: null,
+      }),
+  ],
+]
+
+describe('The guard inside each recording write', () => {
+  // Each write straight to its repository, past the server logic's check
+  // before it, so only the plan rule in the statement itself can refuse it.
+  // One test per write, so each would change its rows without the rule.
+  test.each(repositoryWrites.map(([name, write]) => ({ name, write })))(
+    'refuses $name on a read-only flat',
+    async ({ write }) => {
+      const rows = await readOnlyRows()
+      expect(Object.values(rows)).not.toContain('')
+      const before = await snapshot()
+
+      expect(changed(await write(rows))).toBe(false)
+      expect(await snapshot()).toEqual(before)
+    },
+  )
+})
