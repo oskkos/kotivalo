@@ -10,15 +10,7 @@ import type {
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { RentPayment } from '#/features/rent-payments/rent-payment.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
-import type {
-  FeesByTenancy,
-  OccupantsByTenancy,
-  RentsByTenancy,
-} from '#/features/rent-payments/status'
-import {
-  accumulatedCapitalised,
-  type ExceptionsByTenancy,
-} from '#/features/recurring-amounts/periods'
+import { accumulatedCapitalised } from '#/features/recurring-amounts/periods'
 import type {
   RecurringAmountRepository,
   RecurringAmounts,
@@ -31,10 +23,11 @@ import {
   type FlatStanding,
 } from '#/features/plus/standing'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
-import type {
-  Tenancy,
-  TenancyRepository,
-} from '#/features/tenancies/tenancy.repository.server'
+import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
+import {
+  withTenancyPeriods,
+  type TenancyWithPeriods,
+} from './property-data.server'
 import type {
   TransactionRepository,
   TransactionRow,
@@ -88,18 +81,10 @@ export interface FlatDetails extends RecurringAmounts {
   owners: CardOwner[]
   /** Today in Finland. */
   today: IsoDate
-  /** Newest first. */
-  tenancies: Tenancy[]
-  /** Each tenancy's rent periods, oldest first. */
-  tenancyRents: RentsByTenancy
-  /** Each tenancy's one-off rent months, oldest first. */
-  tenancyRentExceptions: ExceptionsByTenancy
-  /** Each tenancy's occupants periods, oldest first. */
-  tenancyOccupants: OccupantsByTenancy
+  /** Newest first, each with its periods. */
+  tenancies: TenancyWithPeriods[]
   /** The flat's usage charges with their periods. */
   usageCharges: UsageChargePeriods[]
-  /** Each tenancy's tenant fees. */
-  tenancyFees: FeesByTenancy
   /** Cents of financing charges added to the acquisition cost so far. */
   capitalised: number
   payments: RentPayment[]
@@ -147,14 +132,6 @@ export async function getFlatDetails(
     deps.documents.countForProperty(propertyId),
   ])
   const today = isoDateInFinland(deps.now())
-  const tenancyIds = tenancies.map((t) => t.id)
-  const [tenancyRents, tenancyRentExceptions, tenancyOccupants, tenancyFees] =
-    await Promise.all([
-      deps.tenancies.rentsFor(tenancyIds),
-      deps.tenancies.rentExceptionsFor(tenancyIds),
-      deps.tenancies.occupantsFor(tenancyIds),
-      deps.tenancies.feesFor(tenancyIds),
-    ])
   return {
     ok: true,
     role,
@@ -185,11 +162,7 @@ export async function getFlatDetails(
         isYou: userId === deps.userId,
       })),
     today,
-    tenancies,
-    tenancyRents,
-    tenancyRentExceptions,
-    tenancyOccupants,
-    tenancyFees,
+    tenancies: await withTenancyPeriods(deps, tenancies),
     usageCharges,
     ...amounts,
     capitalised: accumulatedCapitalised(

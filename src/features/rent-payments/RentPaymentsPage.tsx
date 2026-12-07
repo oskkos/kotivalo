@@ -9,10 +9,8 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
 import { YearChoice } from '#/components/YearChoice'
-import {
-  monthOf,
-  type ExceptionsByTenancy,
-} from '#/features/recurring-amounts/periods'
+import { monthOf } from '#/features/recurring-amounts/periods'
+import type { TenancyWithPeriods } from '#/features/properties/property-data.server'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import {
   formatDayMonth,
@@ -30,21 +28,14 @@ import {
   rentMonths,
   tenancyMonths,
   type RentMonth,
-  type FeesByTenancy,
-  type OccupantsByTenancy,
-  type RentsByTenancy,
 } from './status'
 import { StatusChip } from './StatusChip'
 import { Page } from '#/components/Page'
 
 export interface RentPaymentsPageView {
   today: string
-  /** Newest first. */
-  tenancies: Tenancy[]
-  rents: RentsByTenancy
-  rentExceptions: ExceptionsByTenancy
-  occupants: OccupantsByTenancy
-  fees: FeesByTenancy
+  /** Newest first, each with its periods. */
+  tenancies: TenancyWithPeriods[]
   payments: RentPayment[]
 }
 
@@ -178,10 +169,6 @@ export function RentPaymentsPage(props: Props) {
   const year = props.year ?? currentYear
   const data = {
     tenancies: view.tenancies,
-    rents: view.rents,
-    rentExceptions: view.rentExceptions,
-    occupants: view.occupants,
-    fees: view.fees,
     payments: view.payments,
     today: view.today,
   }

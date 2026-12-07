@@ -17,10 +17,10 @@ const aino = {
   validFrom: '2026-10-01',
   validTo: '2026-12-31',
   dueDay: 5,
-}
-
-const rents = {
-  aino: [{ validFrom: '2026-10-01', validTo: null, value: 89000 }],
+  rent: [{ validFrom: '2026-10-01', validTo: null, value: 89000 }],
+  rentExceptions: [],
+  occupants: [],
+  fees: [],
 }
 
 const pay = (month: string, amount: number): PaymentOfMonth => ({
@@ -33,8 +33,6 @@ const pay = (month: string, amount: number): PaymentOfMonth => ({
 describe('Rent kept from the deposit', () => {
   test('The rent kept pays the missing month', () => {
     const months = missingRent(aino, {
-      rents,
-      rentExceptions: {},
       payments: [
         pay('2026-10', 89000),
         pay('2026-11', 89000),
@@ -50,8 +48,6 @@ describe('Rent kept from the deposit', () => {
 
   test('The rent kept covers the oldest months first', () => {
     const months = missingRent(aino, {
-      rents,
-      rentExceptions: {},
       payments: [
         pay('2026-10', 89000),
         pay('2026-11', 79000),
@@ -84,27 +80,29 @@ describe('Rent kept from the deposit', () => {
       ok: true,
       payments: [],
     })
-    expect(
-      missingRent(aino, { rentExceptions: {}, rents: {}, payments: [] }),
-    ).toEqual([])
+    expect(missingRent({ ...aino, rent: [] }, { payments: [] })).toEqual([])
   })
 
   test('all of the tenancy counts, a part month by its days', () => {
     const months = missingRent(
       { ...aino, validFrom: '2026-12-16', validTo: '2026-12-31' },
-      { rents, rentExceptions: {}, payments: [] },
+      { payments: [] },
     )
     expect(months).toEqual([{ month: '2026-12', missing: 45935 }])
   })
 
   test("The rent kept follows a one-off rent's expected rent", () => {
-    const months = missingRent(aino, {
-      rents,
-      rentExceptions: {
-        aino: [{ id: 'e', month: '2026-11', amount: 50000, note: null }],
+    const months = missingRent(
+      {
+        ...aino,
+        rentExceptions: [
+          { id: 'e', month: '2026-11', amount: 50000, note: null },
+        ],
       },
-      payments: [pay('2026-10', 89000), pay('2026-12', 89000)],
-    })
+      {
+        payments: [pay('2026-10', 89000), pay('2026-12', 89000)],
+      },
+    )
     expect(months).toEqual([{ month: '2026-11', missing: 50000 }])
     expect(allocateRentKept(months, 50000)).toEqual({
       ok: true,

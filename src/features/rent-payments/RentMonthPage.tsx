@@ -2,7 +2,6 @@
 // maksut; openspec: rent-payments, "The month's rent payments page"): the
 // status, expected, paid and missing amounts, and the payments. Owners add
 // and delete payments.
-import type { ExceptionsByTenancy } from '#/features/recurring-amounts/periods'
 import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -11,7 +10,7 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState, type ReactNode } from 'react'
-import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
+import type { TenancyWithPeriods } from '#/features/properties/property-data.server'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -21,12 +20,7 @@ import { DeletePaymentDialog } from './DeletePaymentDialog'
 import { dueText, rentMonthTitle } from './labels'
 import { RecordPaymentDialog } from './RecordPaymentDialog'
 import type { RentPayment } from './rent-payment.repository.server'
-import {
-  rentMonth,
-  type FeesByTenancy,
-  type OccupantsByTenancy,
-  type RentsByTenancy,
-} from './status'
+import { rentMonth } from './status'
 import { StatusChip } from './StatusChip'
 import { Page } from '#/components/Page'
 
@@ -35,12 +29,9 @@ export interface RentMonthView {
   /** The user may record on the flat: an owner within their plan (plus). */
   canRecord: boolean
   today: string
-  tenancy: Tenancy
+  /** The tenancy with its periods. */
+  tenancy: TenancyWithPeriods
   month: string
-  rents: RentsByTenancy
-  rentExceptions: ExceptionsByTenancy
-  occupants: OccupantsByTenancy
-  fees: FeesByTenancy
   /** The month's payments of the tenancy. */
   payments: RentPayment[]
 }
@@ -120,10 +111,6 @@ export function RentMonthPage(props: Props) {
   // An owner of a read-only flat sees the payments but records nothing.
   const owner = view.role === 'owner' && view.canRecord
   const row = rentMonth(view.tenancy, view.month, {
-    rents: view.rents,
-    rentExceptions: view.rentExceptions,
-    occupants: view.occupants,
-    fees: view.fees,
     payments: view.payments,
     today: view.today,
   })

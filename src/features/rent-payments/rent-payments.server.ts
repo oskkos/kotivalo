@@ -3,8 +3,11 @@
 // rent-payments). The rules are checked here first for the reason, and each
 // write checks the owner role and the tenancy's months again in its
 // statement. Amounts and names are never logged.
-import type { ExceptionsByTenancy } from '#/features/recurring-amounts/periods'
 import type { Property } from '#/features/properties/property'
+import {
+  withTenancyPeriods,
+  type TenancyWithPeriods,
+} from '#/features/properties/property-data.server'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import type {
@@ -21,13 +24,7 @@ import type {
   RentPayment,
   RentPaymentRepository,
 } from './rent-payment.repository.server'
-import {
-  tenancyMonths,
-  type FeesByTenancy,
-  type FlatRentData,
-  type OccupantsByTenancy,
-  type RentsByTenancy,
-} from './status'
+import { tenancyMonths, type FlatRentData } from './status'
 
 export interface RentPaymentDeps {
   /** The signed-in user. */
@@ -64,16 +61,8 @@ export interface RentPaymentsView {
   property: Property
   /** Today in Finland. */
   today: IsoDate
-  /** Newest first. */
-  tenancies: Tenancy[]
-  /** Each tenancy's rent periods, oldest first. */
-  rents: RentsByTenancy
-  /** Each tenancy's one-off rent months, oldest first. */
-  rentExceptions: ExceptionsByTenancy
-  /** Each tenancy's occupants periods, oldest first. */
-  occupants: OccupantsByTenancy
-  /** Each tenancy's tenant fees. */
-  fees: FeesByTenancy
+  /** Newest first, each with its periods. */
+  tenancies: TenancyWithPeriods[]
   /** Every payment of the flat's tenancies, by month and payment date. */
   payments: RentPayment[]
 }
@@ -93,24 +82,13 @@ export async function getRentPayments(
     return notFound
   }
   const { role, canRecord } = access
-  const ids = tenancies.map((t) => t.id)
-  const [rents, rentExceptions, occupants, fees] = await Promise.all([
-    deps.tenancies.rentsFor(ids),
-    deps.tenancies.rentExceptionsFor(ids),
-    deps.tenancies.occupantsFor(ids),
-    deps.tenancies.feesFor(ids),
-  ])
   return {
     ok: true,
     role,
     canRecord,
     property,
     today: today(deps),
-    tenancies,
-    rents,
-    rentExceptions,
-    occupants,
-    fees,
+    tenancies: await withTenancyPeriods(deps, tenancies),
     payments,
   }
 }
@@ -118,7 +96,7 @@ export async function getRentPayments(
 /** This month's rent data of every flat the user has access to. */
 export interface RentThisMonthView {
   today: IsoDate
-  flats: FlatRentData<Tenancy>[]
+  flats: FlatRentData<TenancyWithPeriods>[]
 }
 
 /**
@@ -139,22 +117,12 @@ export async function listRentThisMonth(
     deps.tenancies.currentFor(ids, `${month}-01`),
     deps.payments.forMonth(ids, month),
   ])
-  const tenancyIds = tenancies.map((t) => t.id)
-  const [rents, rentExceptions, occupants, fees] = await Promise.all([
-    deps.tenancies.rentsFor(tenancyIds),
-    deps.tenancies.rentExceptionsFor(tenancyIds),
-    deps.tenancies.occupantsFor(tenancyIds),
-    deps.tenancies.feesFor(tenancyIds),
-  ])
+  const withPeriods = await withTenancyPeriods(deps, tenancies)
   return {
     today: day,
     flats: ids.map((propertyId) => ({
       propertyId,
-      tenancies: tenancies.filter((t) => t.propertyId === propertyId),
-      rents,
-      rentExceptions,
-      occupants,
-      fees,
+      tenancies: withPeriods.filter((t) => t.propertyId === propertyId),
       payments: payments
         .filter((p) => p.propertyId === propertyId)
         .map(({ tenancyId, month, amount, paidOn }) => ({
@@ -178,7 +146,11 @@ export async function getRentMonth(
   tenancyId: string,
   month: string,
 ): Promise<
-  | ({ ok: true; tenancy: Tenancy; month: string } & RentPaymentsView)
+  | ({
+      ok: true
+      tenancy: TenancyWithPeriods
+      month: string
+    } & RentPaymentsView)
   | typeof notFound
   | typeof tenancyNotFound
   | typeof outsideTenancy

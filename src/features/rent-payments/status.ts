@@ -12,12 +12,9 @@ import {
 } from '#/lib/dates'
 import {
   monthOf,
-  type ExceptionsByTenancy,
   type Month,
   type OneOff,
-  type Period,
 } from '#/features/recurring-amounts/periods'
-import type { FeeOfTenancy } from '#/features/tenancies/fees'
 import { tenancyMonth, type TenancyPeriods } from '#/features/tenancies/month'
 import type { ChargeKind } from '#/server/db/schema'
 import {
@@ -62,14 +59,12 @@ function daysRun(tenancy: RentTenancy, month: Month): number {
   return Math.max(0, daysBetween(first, last) + 1)
 }
 
-/** Each tenancy's rent periods by tenancy id, oldest first. */
-export type RentsByTenancy = Partial<Record<string, readonly Period<number>[]>>
-
-/** Each tenancy's occupants periods by tenancy id, oldest first. */
-export type OccupantsByTenancy = RentsByTenancy
-
-/** Each tenancy's tenant fees by tenancy id. */
-export type FeesByTenancy = Partial<Record<string, readonly FeeOfTenancy[]>>
+/**
+ * A tenancy with its own periods: what every month calculation reads the
+ * amounts from. The one-off months are required, so a loader can't forget
+ * them.
+ */
+export type TenancyWithAmounts = RentTenancy & TenancyPeriods
 
 /** One part of a month's expected rent, prorated by days. */
 export type RentPart =
@@ -97,28 +92,6 @@ export interface ExpectedRent {
   total: number
   /** The rent first, then each fee in effect with an amount above zero. */
   parts: RentPart[]
-}
-
-/** The data every month calculation reads the amounts from. */
-export interface AmountsData {
-  rents: RentsByTenancy
-  /** The one-off rent months; required, so a loader can't forget them. */
-  rentExceptions: ExceptionsByTenancy
-  occupants?: OccupantsByTenancy
-  fees?: FeesByTenancy
-}
-
-/** The tenancy's amounts out of the maps by tenancy id. */
-export function amountsOf(
-  data: AmountsData,
-  tenancyId: string,
-): TenancyPeriods {
-  return {
-    rent: data.rents[tenancyId] ?? [],
-    rentExceptions: data.rentExceptions[tenancyId] ?? [],
-    occupants: data.occupants?.[tenancyId] ?? [],
-    fees: data.fees?.[tenancyId] ?? [],
-  }
 }
 
 /** `amount` in proportion to `days` of `all`, rounded to the cent, halves up. */
@@ -224,7 +197,7 @@ export function tenancyMonths(
 }
 
 /** One month of one tenancy, with everything its status is made of. */
-export interface RentMonth<T extends RentTenancy = RentTenancy> {
+export interface RentMonth<T extends RentTenancy = TenancyWithAmounts> {
   tenancy: T
   month: Month
   /** The month's expected rent and fees in cents; undefined without a rent. */
@@ -240,10 +213,10 @@ export interface RentMonth<T extends RentTenancy = RentTenancy> {
 }
 
 /** A month of a tenancy and its status on `today`. */
-export function rentMonth<T extends RentTenancy>(
+export function rentMonth<T extends TenancyWithAmounts>(
   tenancy: T,
   month: Month,
-  data: AmountsData & {
+  data: {
     payments: readonly PaymentOfMonth[]
     today: IsoDate
   },
@@ -251,7 +224,7 @@ export function rentMonth<T extends RentTenancy>(
   const payments = data.payments.filter(
     (payment) => payment.tenancyId === tenancy.id && payment.month === month,
   )
-  const expectation = expectedRent(amountsOf(data, tenancy.id), tenancy, month)
+  const expectation = expectedRent(tenancy, tenancy, month)
   const expected = expectation?.total
   const due = rentDueDate(tenancy, month)
   const paid = payments.reduce((sum, payment) => sum + payment.amount, 0)
@@ -276,15 +249,13 @@ export function rentMonth<T extends RentTenancy>(
  * The months of the tenancies from `from` to `to`, newest first; two
  * tenancies in the same month give two rows, the later tenancy first.
  */
-export function rentMonths<T extends RentTenancy>(
-  data: AmountsData & {
-    tenancies: readonly T[]
-    payments: readonly PaymentOfMonth[]
-    from: Month
-    to: Month
-    today: IsoDate
-  },
-): RentMonth<T>[] {
+export function rentMonths<T extends TenancyWithAmounts>(data: {
+  tenancies: readonly T[]
+  payments: readonly PaymentOfMonth[]
+  from: Month
+  to: Month
+  today: IsoDate
+}): RentMonth<T>[] {
   return data.tenancies
     .flatMap((tenancy) =>
       tenancyMonths(tenancy, data.from, data.to).map((month) =>
@@ -302,13 +273,11 @@ export function rentMonths<T extends RentTenancy>(
  * The months of this and the previous calendar year, up to the current one,
  * that are late or partly paid on `today`, newest first.
  */
-export function monthsNotFullyPaid<T extends RentTenancy>(
-  data: AmountsData & {
-    tenancies: readonly T[]
-    payments: readonly PaymentOfMonth[]
-    today: IsoDate
-  },
-): RentMonth<T>[] {
+export function monthsNotFullyPaid<T extends TenancyWithAmounts>(data: {
+  tenancies: readonly T[]
+  payments: readonly PaymentOfMonth[]
+  today: IsoDate
+}): RentMonth<T>[] {
   const year = Number(data.today.slice(0, 4))
   return rentMonths({
     ...data,
@@ -321,17 +290,17 @@ export function monthsNotFullyPaid<T extends RentTenancy>(
 
 /** One flat's data for this month's rent on the flats list. */
 export interface FlatRentData<
-  T extends RentTenancy & StatusTenancy,
-> extends AmountsData {
+  T extends TenancyWithAmounts & StatusTenancy = TenancyWithAmounts &
+    StatusTenancy,
+> {
   propertyId: string
-  /** The tenancies that run in this month or later. */
+  /** The tenancies that run in this month or later, with their periods. */
   tenancies: readonly T[]
-  /** The tenancies' rent periods. */
   /** At least this month's payments of the flat's tenancies. */
   payments: readonly PaymentOfMonth[]
 }
 
-export interface RentThisMonth<T extends RentTenancy> {
+export interface RentThisMonth<T extends TenancyWithAmounts> {
   /**
    * Each flat's card row by flat id: the current tenancy's month, as on the
    * details page's rent card; absent for a vacant flat and one whose
@@ -353,7 +322,7 @@ export interface RentThisMonth<T extends RentTenancy> {
  * summary's totals. Every tenancy running in the month counts in the
  * totals, a tenancy without a rent in effect in neither.
  */
-export function rentThisMonth<T extends RentTenancy & StatusTenancy>(
+export function rentThisMonth<T extends TenancyWithAmounts & StatusTenancy>(
   flats: readonly FlatRentData<T>[],
   today: IsoDate,
 ): RentThisMonth<T> {

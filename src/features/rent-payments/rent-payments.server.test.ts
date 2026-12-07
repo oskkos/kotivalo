@@ -196,13 +196,13 @@ describe('The rent payment views', () => {
       ok: true,
       role: 'member',
       today: '2026-11-22',
-      rents: {
-        [tenancy]: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
-      },
+      tenancies: [
+        {
+          tenantName: 'Aino Koski',
+          rent: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
+        },
+      ],
     })
-    expect(view.ok && view.tenancies.map((t) => t.tenantName)).toEqual([
-      'Aino Koski',
-    ])
   })
 
   test('narrow to a month of a tenancy', async () => {
@@ -238,10 +238,11 @@ describe('The rent payment views', () => {
       "INSERT INTO tenant_fee_amounts (id, tenant_fee_id, amount, valid_from) VALUES ('a1', 'f1', 2200, '2025-03-01')",
     ).run()
     const view = await getRentPayments(deps('jussi'), flat)
-    expect(view.ok && view.occupants).toEqual({
-      [tenancy]: [{ validFrom: '2025-03-01', validTo: null, value: 2 }],
-    })
-    expect(view.ok && view.fees[tenancy]).toEqual([
+    const read = view.ok ? view.tenancies.find((t) => t.id === tenancy) : null
+    expect(read?.occupants).toEqual([
+      { validFrom: '2025-03-01', validTo: null, value: 2 },
+    ])
+    expect(read?.fees).toEqual([
       expect.objectContaining({
         id: 'f1',
         kind: 'water',
@@ -249,7 +250,7 @@ describe('The rent payment views', () => {
       }),
     ])
     const month = await listRentThisMonth(deps('jussi'))
-    expect(month.flats[0]?.fees?.[tenancy]).toHaveLength(1)
+    expect(month.flats[0]?.tenancies[0]?.fees).toHaveLength(1)
   })
 
   test('a stranger gets not found', async () => {
@@ -274,15 +275,15 @@ describe("This month's rent across the user's flats", () => {
       expect(view.flats).toEqual([
         {
           propertyId: flat,
-          tenancies: [expect.objectContaining({ id: tenancy })],
-          rents: {
-            [tenancy]: [
-              { validFrom: '2025-03-01', validTo: null, value: 89000 },
-            ],
-          },
-          rentExceptions: {},
-          occupants: {},
-          fees: {},
+          tenancies: [
+            expect.objectContaining({
+              id: tenancy,
+              rent: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
+              rentExceptions: [],
+              occupants: [],
+              fees: [],
+            }),
+          ],
           payments: [
             {
               tenancyId: tenancy,

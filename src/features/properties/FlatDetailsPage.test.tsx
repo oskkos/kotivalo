@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import type { FlatDetails } from './details.server'
+import type { TenancyWithPeriods } from './property-data.server'
 import { FlatDetailsPage } from './FlatDetailsPage'
 import { restoreProperty } from './functions'
 
@@ -36,7 +36,7 @@ vi.mock('./functions', () => ({
   deleteProperty: vi.fn(),
 }))
 
-const aino: Tenancy = {
+const aino: TenancyWithPeriods = {
   id: 't1',
   propertyId: 'flat',
   tenantName: 'Aino Koski',
@@ -50,6 +50,10 @@ const aino: Tenancy = {
   dueDay: 5,
   noticeGivenBy: null,
   noticeDate: null,
+  rent: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
+  rentExceptions: [],
+  occupants: [],
+  fees: [],
 }
 
 const details = (over: Partial<FlatDetails> = {}): FlatDetails => ({
@@ -66,13 +70,6 @@ const details = (over: Partial<FlatDetails> = {}): FlatDetails => ({
   owners: [{ name: 'Annika', share: 10000, isYou: true }],
   today: '2026-11-22',
   tenancies: [aino],
-  tenancyRentExceptions: {},
-  tenancyRents: {
-    t1: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
-    t0: [{ validFrom: '2024-01-01', validTo: null, value: 89000 }],
-  },
-  tenancyOccupants: {},
-  tenancyFees: {},
   usageCharges: [],
   amounts: { maintenance_charge: [] },
   financingCharges: [],
@@ -136,7 +133,7 @@ describe('The flat details page', () => {
     renderPage(
       details({
         today: '2026-11-24',
-        tenancyOccupants: twoOccupants,
+        tenancies: [{ ...aino, occupants: twoOccupants.t1 }],
         amounts: {
           maintenance_charge: [
             { validFrom: '2025-03-01', validTo: null, value: 21400 },
@@ -186,8 +183,9 @@ describe('The flat details page', () => {
     renderPage(
       details({
         today: '2026-11-24',
-        tenancyFees: feesFixture,
-        tenancyOccupants: twoOccupants,
+        tenancies: [
+          { ...aino, fees: feesFixture.t1, occupants: twoOccupants.t1 },
+        ],
       }),
     )
     const card = screen.getByRole('region', { name: 'November rent' })
@@ -257,12 +255,15 @@ describe('The flat details page', () => {
   test('The tenancy card shows the rent and its upcoming change', () => {
     renderPage(
       details({
-        tenancyRents: {
-          t1: [
-            { validFrom: '2026-03-01', validTo: '2027-02-28', value: 89000 },
-            { validFrom: '2027-03-01', validTo: null, value: 92000 },
-          ],
-        },
+        tenancies: [
+          {
+            ...aino,
+            rent: [
+              { validFrom: '2026-03-01', validTo: '2027-02-28', value: 89000 },
+              { validFrom: '2027-03-01', validTo: null, value: 92000 },
+            ],
+          },
+        ],
       }),
     )
     const card = screen.getByRole('link', { name: /Aino Koski/ })
@@ -366,7 +367,7 @@ describe('The documents section', () => {
 
 describe('Months not fully paid', () => {
   test("An earlier tenancy's month is warned about on the details page", () => {
-    const pekka: Tenancy = {
+    const pekka: TenancyWithPeriods = {
       ...aino,
       id: 't0',
       tenantName: 'Pekka Virtanen',
@@ -374,6 +375,7 @@ describe('Months not fully paid', () => {
       validTo: '2026-11-10',
       noticeGivenBy: 'tenant',
       noticeDate: '2026-10-10',
+      rent: [{ validFrom: '2024-01-01', validTo: null, value: 89000 }],
     }
     const paid = (tenancyId: string, month: string) => ({
       id: `${tenancyId}-${month}`,

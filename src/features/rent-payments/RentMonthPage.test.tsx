@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import type { TenancyPeriods } from '#/features/tenancies/month'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import { RecordPaymentDialog } from './RecordPaymentDialog'
 import { RentMonthPage, type RentMonthView } from './RentMonthPage'
@@ -31,16 +32,22 @@ const aino: Tenancy = {
   noticeDate: null,
 }
 
-const view = (over: Partial<RentMonthView> = {}): RentMonthView => ({
+const view = (
+  over: Partial<RentMonthView> = {},
+  periods: Partial<TenancyPeriods> = {},
+): RentMonthView => ({
   role: 'owner',
   canRecord: true,
   today: '2026-11-22',
-  tenancy: aino,
+  tenancy: {
+    ...aino,
+    rent: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
+    rentExceptions: [],
+    occupants: [],
+    fees: [],
+    ...periods,
+  },
   month: '2026-11',
-  rentExceptions: {},
-  rents: { t1: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }] },
-  occupants: {},
-  fees: {},
   payments: [
     {
       id: 'p1',
@@ -55,27 +62,23 @@ const view = (over: Partial<RentMonthView> = {}): RentMonthView => ({
   ...over,
 })
 
-const feesFixture = {
-  t1: [
-    {
-      id: 'water',
-      kind: 'water' as const,
-      basis: 'per_occupant' as const,
-      description: null,
-      amounts: [{ validFrom: '2025-03-01', validTo: null, value: 2200 }],
-    },
-    {
-      id: 'parking',
-      kind: 'parking' as const,
-      basis: 'fixed' as const,
-      description: null,
-      amounts: [{ validFrom: '2025-03-01', validTo: null, value: 1500 }],
-    },
-  ],
-}
-const twoOccupants = {
-  t1: [{ validFrom: '2025-03-01', validTo: null, value: 2 }],
-}
+const feesFixture = [
+  {
+    id: 'water',
+    kind: 'water' as const,
+    basis: 'per_occupant' as const,
+    description: null,
+    amounts: [{ validFrom: '2025-03-01', validTo: null, value: 2200 }],
+  },
+  {
+    id: 'parking',
+    kind: 'parking' as const,
+    basis: 'fixed' as const,
+    description: null,
+    amounts: [{ validFrom: '2025-03-01', validTo: null, value: 1500 }],
+  },
+]
+const twoOccupants = [{ validFrom: '2025-03-01', validTo: null, value: 2 }]
 
 function renderPage(v = view()) {
   const onChanged = vi.fn(() => Promise.resolve())
@@ -108,7 +111,7 @@ beforeEach(() => {
 
 describe("The month's rent payments page", () => {
   test('The breakdown of the rent and the fees', () => {
-    renderPage(view({ fees: feesFixture, occupants: twoOccupants }))
+    renderPage(view({}, { fees: feesFixture, occupants: twoOccupants }))
     const summary = screen.getByRole('region', { name: "The month's rent" })
     expect(summary).toHaveTextContent('Expected€949.00')
     expect(summary).toHaveTextContent('Paid€500.00')
@@ -135,7 +138,7 @@ describe("The month's rent payments page", () => {
 
   test('The rent and the fees as one payment', async () => {
     const { user } = renderPage(
-      view({ fees: feesFixture, occupants: twoOccupants, payments: [] }),
+      view({ payments: [] }, { fees: feesFixture, occupants: twoOccupants }),
     )
     await user.click(
       screen.getByRole('button', {
@@ -312,16 +315,19 @@ describe('Recording a rent payment', () => {
 })
 
 describe('The month rent with a one-off rent', () => {
-  const december = (over: Partial<RentMonthView> = {}) =>
-    view({
-      month: '2026-12',
-      today: '2026-12-20',
-      payments: [],
-      rentExceptions: {
-        t1: [{ id: 'e1', month: '2026-12', amount: 60000, note: 'Remontti' }],
+  const december = (
+    over: Partial<RentMonthView> = {},
+    periods: Partial<TenancyPeriods> = {},
+  ) =>
+    view(
+      { month: '2026-12', today: '2026-12-20', payments: [], ...over },
+      {
+        rentExceptions: [
+          { id: 'e1', month: '2026-12', amount: 60000, note: 'Remontti' },
+        ],
+        ...periods,
       },
-      ...over,
-    })
+    )
 
   test('the breakdown shows the one-off rent, the usual rent and the note', () => {
     renderPage(december())
@@ -373,11 +379,14 @@ describe('The month rent with a one-off rent', () => {
 
   test('a rent-free month shows its status without payments to make', () => {
     renderPage(
-      december({
-        rentExceptions: {
-          t1: [{ id: 'e1', month: '2026-12', amount: 0, note: null }],
+      december(
+        {},
+        {
+          rentExceptions: [
+            { id: 'e1', month: '2026-12', amount: 0, note: null },
+          ],
         },
-      }),
+      ),
     )
     expect(
       screen.getByRole('region', { name: "The month's rent" }),
