@@ -1228,6 +1228,7 @@ const notRecording = [
   'tenancies.forProperty',
   'tenancies.forProperties',
   'tenancies.periodsOf',
+  'tenancies.periodsFor',
   'tenancies.rentExceptionsFor',
   'tenancies.rentsFor',
   'tenancies.occupantsFor',

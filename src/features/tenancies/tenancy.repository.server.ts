@@ -569,23 +569,37 @@ export function tenancyRepository(db: Db) {
      * A tenancy's rent, occupants and fees, each oldest first, with its
      * one-off rent months.
      */
-    async periodsOf(
-      tenancyId: string,
-    ): Promise<
-      TenancyPeriods & { rentExceptions: ExceptionsByTenancy[string] }
-    > {
-      const [rents, occupants, fees, exceptions] = await Promise.all([
-        this.rentsFor([tenancyId]),
-        this.occupantsFor([tenancyId]),
-        this.feesFor([tenancyId]),
-        this.rentExceptionsFor([tenancyId]),
+    async periodsOf(tenancyId: string): Promise<TenancyPeriods> {
+      return (await this.periodsFor([tenancyId]))[tenancyId]
+    },
+
+    /**
+     * The tenancies' rent, one-off rent months, occupants and fees by
+     * tenancy id, each oldest first, with the same queries whatever their
+     * number. Every tenancy given has an entry. The one place that reads a
+     * tenancy's periods together.
+     */
+    async periodsFor(
+      tenancyIds: readonly string[],
+    ): Promise<Record<string, TenancyPeriods>> {
+      const ids = [...tenancyIds]
+      const [rents, rentExceptions, occupants, fees] = await Promise.all([
+        this.rentsFor(ids),
+        this.rentExceptionsFor(ids),
+        this.occupantsFor(ids),
+        this.feesFor(ids),
       ])
-      return {
-        rent: rents[tenancyId] ?? [],
-        occupants: occupants[tenancyId] ?? [],
-        fees: fees[tenancyId] ?? [],
-        rentExceptions: exceptions[tenancyId] ?? [],
-      }
+      return Object.fromEntries(
+        ids.map((id) => [
+          id,
+          {
+            rent: rents[id] ?? [],
+            rentExceptions: rentExceptions[id] ?? [],
+            occupants: occupants[id] ?? [],
+            fees: fees[id] ?? [],
+          },
+        ]),
+      )
     },
 
     /**
