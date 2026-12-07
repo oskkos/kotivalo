@@ -2,9 +2,7 @@
 
 ## Purpose
 The user's flats: adding, editing and listing them, the first-run empty state, per-flat access (a user sees and changes only flats they have access to) and the limit of 100 flats per user. Ownership (openspec: ownership) records the first owner, and the cards show the current owners. The flat details page is each flat's main page: the flats list card opens it, and it shows the rent status, tenancy, rent and charges and latest entries, opening each of their pages.
-
 ## Requirements
-
 ### Requirement: Adding a flat
 A signed-in user SHALL be able to add a flat with its street address, postcode, city, room count, floor area and the date they have owned it since ("Owned since", default today), and optionally its housing company details ("Housing company details of a flat"). The room count SHALL be one of 1, 2, 3 or 4 and more ("Yksiö", "Kaksio", "Kolmio", "4h+"). The floor area SHALL be between 1 and 10 000 m² with at most one decimal, written with a comma or a point. The postcode SHALL be five digits. Every field except the housing company details SHALL be required. The user who adds a flat SHALL get access to it as an owner and own 100 % of it from the "Owned since" date (see "The first ownership period"). After saving, the user SHALL land on the flats list, which shows the new flat. Invalid details SHALL show an error under the field and SHALL NOT be saved.
 
@@ -194,7 +192,12 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 - **THEN** the *Dokumentit* section says that there are no documents yet and shows *Lisää dokumentti*
 
 ### Requirement: Archiving a flat
-Everyone with access to a flat, owners and members alike, SHALL be able to archive it for themselves with *Arkistoi asunto* in the details page's menu ("The flat details page"), after a confirmation that names the flat and says that its data is kept, other people's lists don't change, and it can be restored. Archiving SHALL hide the flat only for that user: from their flats list ("Listing flats"), this month's rent summary ("The rent summary on the flats list") and the new entry form's flat choice ("New entry from the bottom bar"). It SHALL NOT change the flat, its data, anyone's access or role, or what other users see. The archived flat SHALL keep working when opened, and SHALL still count towards the user's flats ("Limiting the number of flats"). After archiving, the user SHALL land on `/` with a notice naming the flat.
+Everyone with access to a flat, owners and members alike, SHALL be able to archive it for themselves with *Arkistoi asunto* in the details page's menu ("The flat details page"), after a confirmation. The confirmation SHALL name the flat and say:
+- its data is kept
+- other people's lists don't change
+- it can be restored
+
+Archiving SHALL hide the flat only for that user: from their flats list ("Listing flats"), this month's rent summary ("The rent summary on the flats list") and the new entry form's flat choice ("New entry from the bottom bar"). It SHALL NOT change the flat, its data, anyone's access or role, or what other users see. The archived flat SHALL stay readable when opened. Without Plus, the user SHALL NOT be able to record on it unless Plus covers it ("What a read-only flat allows"). An archived flat SHALL NOT count toward the free tier's limit ("The free tier's flat limit"), and SHALL still count toward the user's flats ("Limiting the number of flats"). After archiving, the user SHALL land on `/` with a notice naming the flat.
 
 #### Scenario: Archiving hides the flat from the user's list
 - **WHEN** Annika selects *Arkistoi asunto* on the details page of `Koivupolku 7 A 4` and confirms
@@ -213,11 +216,11 @@ Everyone with access to a flat, owners and members alike, SHALL be able to archi
 - **THEN** his flats list no longer shows it among the flats, and he can still open its details page
 
 #### Scenario: An archived flat's own new entry form keeps the flat
-- **WHEN** Annika owns `Koivupolku 7 A 4` and `Kuusikuja 3 B 12`, has archived `Kuusikuja 3 B 12`, and opens New entry on its Entries page
+- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4` and `Kuusikuja 3 B 12`, has archived `Kuusikuja 3 B 12`, and opens New entry on its Entries page
 - **THEN** the form is for `Kuusikuja 3 B 12` and doesn't ask for the flat
 
 #### Scenario: An archived flat still counts towards the limit
-- **WHEN** a user has access to 100 flats, 5 of them archived, and adds another
+- **WHEN** a user with Plus has access to 100 flats, 5 of them archived, and adds another
 - **THEN** it is refused with the reason `property_limit_reached`
 
 #### Scenario: Another user can't archive a flat
@@ -240,7 +243,15 @@ When the user has archived flats, the flats list SHALL end with a section *Arkis
 - **THEN** the flats list shows no archived section
 
 ### Requirement: Restoring an archived flat
-A user SHALL be able to restore a flat they have archived with *Palauta listalle* in the band of its details page or in its menu, without a confirmation. The flat SHALL then be back on their flats list, in this month's rent summary and in the new entry form's flat choice, and the band SHALL disappear.
+A user SHALL be able to restore a flat they have archived with *Palauta listalle* in the band of its details page or in its menu, without a confirmation. The flat SHALL then be back on their flats list, in this month's rent summary and in the new entry form's flat choice, and the band SHALL disappear. A restored flat that counts toward the free tier's limit SHALL be kept active ("Flats over the free tier's limit").
+
+Restoring SHALL be refused with the reason `free_flat_limit`, shown as an alert on the details page, when all of these hold:
+- the user has no Plus
+- the user owns the flat with a share above 0 %
+- no Plus covers the flat
+- the user already has as many counted flats as the free tier's limit
+
+The flat SHALL then stay archived.
 
 #### Scenario: Restoring brings the flat back to the list
 - **WHEN** Annika has archived `Rantatie 12 C 30`, opens its details page and selects *Palauta listalle* in the band
@@ -249,6 +260,14 @@ A user SHALL be able to restore a flat they have archived with *Palauta listalle
 #### Scenario: Restoring from the menu
 - **WHEN** Annika has archived `Rantatie 12 C 30` and selects *Palauta listalle* in its menu
 - **THEN** the band disappears and the menu shows *Arkistoi asunto* again
+
+#### Scenario: Restoring over the free tier's limit is refused
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4` and has archived `Rantatie 12 C 30`, which she owns alone, and selects *Palauta listalle* in its band
+- **THEN** an alert explains the free tier's limit, and `Rantatie 12 C 30` stays archived
+
+#### Scenario: A member restores over the limit
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4` and has archived `Hallilantie 12 B 8`, of which she is a member, and restores it
+- **THEN** `Hallilantie 12 B 8` is back on her list
 
 ### Requirement: Deleting a flat
 An owner SHALL be able to delete a flat permanently with *Poista asunto* in the details page's menu, after the confirmation in "Confirming the deletion of a flat", only when they own 100 % of the flat now and nobody else has had a share above 0 % in any ownership period of the flat. Otherwise deleting SHALL be refused with the reason `property_delete_other_owners`, the dialog SHALL say so and name the other owners, past and present, and offer *Arkistoi asunto* instead, because they need the flat's data for their own taxes. A member SHALL NOT be able to delete; the server SHALL refuse it with the reason `sharing_owner_only`.
@@ -371,3 +390,4 @@ In a window 900 px or wider, the flat details page SHALL show the items of its m
 #### Scenario: A tablet window keeps the menu
 - **WHEN** Annika opens the details page of `Kuusikuja 3 B 12` in a window of 820 × 1180 px
 - **THEN** the page shows the menu button and no actions panel
+

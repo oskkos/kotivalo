@@ -1,0 +1,286 @@
+# plus Specification
+
+## Purpose
+TBD - created by archiving change add-plus-entitlements. Update Purpose after archive.
+## Requirements
+### Requirement: Holding Kotivalo Plus
+A user SHALL either have Kotivalo Plus or be on the free tier (*Ilmaisversio*). Until payments land (#185), an operator SHALL grant and remove Plus by hand, one row per user in the database (README, "Granting Plus by hand"). Plus SHALL take effect on the user's next request, without signing in again. Deleting the account ("Deleting one's account") SHALL end the user's Plus.
+
+**No Playwright test:** Plus is granted by an operator in the database until payments land; Workers tests cover the status, and the browser tests of "Flats covered by Plus" and "The Kotivalo Plus card on the account page" grant it through the test hook.
+
+#### Scenario: A granted user has Plus
+- **WHEN** an operator grants Plus to Annika
+- **THEN** Annika has Plus on her next request
+
+#### Scenario: A user without a grant is on the free tier
+- **WHEN** Jussi has never been granted Plus
+- **THEN** Jussi is on the free tier
+
+#### Scenario: Removing the grant ends Plus
+- **WHEN** Annika has Plus and an operator removes it
+- **THEN** Annika is on the free tier on her next request
+
+#### Scenario: Deleting the account ends Plus
+- **WHEN** Annika has Plus and deletes her account
+- **THEN** no Plus is left for her user id
+
+### Requirement: Flats covered by Plus
+Plus SHALL cover every flat its holder owns, that is, every flat in which the holder has a share above 0 % (an owner, "Roles follow the current shares"). Everyone with access to a covered flat SHALL get its Plus features there, owners and members alike. A covered flat SHALL NOT count toward anyone's limit ("The free tier's flat limit"). Coverage SHALL follow the current shares and the holder's Plus. It SHALL end when the holder's share drops to 0 %, the holder loses access, or their Plus ends.
+
+#### Scenario: A co-owner's Plus covers the flat
+- **WHEN** Annika has Plus, Annika and Jussi own `Kuusikuja 3 B 12` with 50 % each, and Jussi, without Plus, owns `Rantatie 12 C 30` alone
+- **THEN** `Kuusikuja 3 B 12` is covered, Jussi can log an entry on both flats, and only `Rantatie 12 C 30` counts toward Jussi's limit
+
+#### Scenario: A 0 % share doesn't cover
+- **WHEN** Annika has Plus and is a member of `Hallilantie 12 B 8`, which Jussi, without Plus, owns alone
+- **THEN** `Hallilantie 12 B 8` is not covered and counts toward Jussi's limit
+
+#### Scenario: Coverage ends with the holder's share
+- **WHEN** Annika has Plus and records Annika 0 % and Jussi 100 % for `Kuusikuja 3 B 12`
+- **THEN** `Kuusikuja 3 B 12` is no longer covered and counts toward Jussi's limit
+
+#### Scenario: Coverage ends with the holder's Plus
+- **WHEN** Annika's Plus covers `Kuusikuja 3 B 12`, which she owns with Jussi, and her Plus ends
+- **THEN** `Kuusikuja 3 B 12` counts toward the limits of both Annika and Jussi
+
+### Requirement: The free tier's flat limit
+A user without Plus SHALL be able to record on one flat. The flats that count toward the limit SHALL be those the user owns with a share above 0 % and hasn't archived ("Archiving a flat"), and that no Plus covers ("Flats covered by Plus"). Flats with 0 % access SHALL NOT count.
+
+Adding a flat SHALL be refused with the reason `free_flat_limit` when the user has no Plus and already has as many counted flats as the limit. Nothing SHALL be saved. For such a user, the new flat page SHALL show an explanation instead of the form, with a link back to the flats list. The explanation SHALL say:
+- the free tier records on one flat
+- archived flats and flats that Plus covers don't count
+- Kotivalo Plus has no flat limit
+
+A user with Plus SHALL have no limit but the one in "Limiting the number of flats".
+
+#### Scenario: A second flat is refused on the free tier
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4` and sends a new flat `Kuusikuja 3 B 12` to the server
+- **THEN** it is refused with the reason `free_flat_limit`, and she still has one flat
+
+#### Scenario: The new flat page explains the limit
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4` and opens the new flat page
+- **THEN** the page explains the free tier's limit and shows no form
+
+#### Scenario: An archived flat doesn't count
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, has archived it, and adds `Kuusikuja 3 B 12`
+- **THEN** `Kuusikuja 3 B 12` is saved
+
+#### Scenario: A covered flat doesn't count
+- **WHEN** Annika, without Plus, owns `Kuusikuja 3 B 12` with Jussi, whose Plus covers it, and adds `Koivupolku 7 A 4`
+- **THEN** `Koivupolku 7 A 4` is saved
+
+#### Scenario: A 0 % share doesn't count
+- **WHEN** Annika, without Plus, is only a member of `Hallilantie 12 B 8` and adds `Koivupolku 7 A 4`
+- **THEN** `Koivupolku 7 A 4` is saved
+
+#### Scenario: Plus has no flat limit
+- **WHEN** Annika has Plus, owns three flats and adds a fourth
+- **THEN** the fourth flat is saved
+
+### Requirement: Flats over the free tier's limit
+A user without Plus SHALL be over the limit when they have more counted flats than the limit ("The free tier's flat limit"). This can happen when their Plus ends, when a co-owner's Plus stops covering a flat, or when another owner gives them a share.
+
+A counted flat SHALL be kept active when the user added it, restored it ("Restoring an archived flat") or chose it ("Choosing the active flat"):
+- When as many counted flats as the limit, or fewer but at least one, are kept active, those flats SHALL stay active. The user's other counted flats SHALL be read-only for them ("What a read-only flat allows").
+- When none of the counted flats is kept active, or more than the limit are, the user SHALL have to choose. Until then, every counted flat SHALL be read-only for them.
+- A user at or under the limit SHALL be able to record on every counted flat, whether kept active or not.
+
+Read-only SHALL apply to that user only: a co-owner records on the same flat by their own plan. Nothing SHALL be deleted.
+
+**No Playwright test:** the states come from Plus ending and from other owners' changes; Workers tests cover each, and the browser tests of "Choosing the active flat" and "Read-only and covered flats in the app" show them.
+
+#### Scenario: Plus ends with three flats
+- **WHEN** Annika added `Koivupolku 7 A 4`, `Kuusikuja 3 B 12` and `Rantatie 12 C 30` while she had Plus, and her Plus ends
+- **THEN** all three flats are read-only for her, and she has to choose the active flat
+
+#### Scenario: A share in a second flat keeps the first one active
+- **WHEN** Annika, without Plus, added `Koivupolku 7 A 4`, and Jussi, without Plus, records Annika 50 % and Jussi 50 % for `Kuusikuja 3 B 12`, his only flat
+- **THEN** `Koivupolku 7 A 4` stays active for Annika, `Kuusikuja 3 B 12` is read-only for her, and Jussi can still record on `Kuusikuja 3 B 12`
+
+#### Scenario: A co-owner's Plus ending makes the flat read-only
+- **WHEN** Jussi, without Plus, added `Rantatie 12 C 30` and owns `Kuusikuja 3 B 12` with Annika, and Annika's Plus, which covered it, ends
+- **THEN** `Rantatie 12 C 30` stays active for Jussi, and `Kuusikuja 3 B 12` is read-only for him
+
+#### Scenario: At the limit no choice is needed
+- **WHEN** Annika, without Plus, owns only `Kuusikuja 3 B 12`, in which Jussi gave her a share, and she never kept it active
+- **THEN** Annika can record on `Kuusikuja 3 B 12`
+
+#### Scenario: Two flats kept active ask for a choice
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4` and `Kuusikuja 3 B 12`, both kept active since before the free tier's limit
+- **THEN** both flats are read-only for her, and she has to choose the active flat
+
+### Requirement: Choosing the active flat
+When the user has to choose ("Flats over the free tier's limit"), the flats list SHALL show the card *Valitse aktiivinen asunto* above the flats. The card SHALL say:
+- the free tier records on one flat
+- the other flats stay readable
+- the choice can't be changed later
+
+The card SHALL open a dialog that lists the counted flats by street address. Choosing one and confirming SHALL keep it active and make the user's other counted flats read-only for them. The user SHALL stay on `/` with a notice naming the flat. *Peru* SHALL change nothing.
+
+While the choice is open, the read-only band on a counted flat's details page SHALL offer *Valitse aktiiviseksi*. It SHALL open the same dialog with that flat selected.
+
+Once made, the choice SHALL NOT be offered again until the user has to choose again: the active flat is archived, the user's share in it ends, Plus covers it, or Plus ends after the user added flats under it. A choice sent while the choice is closed, or for a flat that doesn't count, SHALL be refused with the reason `active_flat_choice_closed`, and nothing SHALL change.
+
+#### Scenario: Choosing the flat that stays active
+- **WHEN** Annika has to choose among `Koivupolku 7 A 4`, `Kuusikuja 3 B 12` and `Rantatie 12 C 30`, opens *Valitse aktiivinen asunto*, selects `Kuusikuja 3 B 12` and confirms
+- **THEN** she stays on `/` with a notice naming `Kuusikuja 3 B 12`, the card is gone, `Kuusikuja 3 B 12` has no *Vain luku* chip, and the other two have one
+
+#### Scenario: Choosing from the details page
+- **WHEN** Annika has to choose and selects *Valitse aktiiviseksi* in the band of `Rantatie 12 C 30`'s details page
+- **THEN** the dialog opens with `Rantatie 12 C 30` selected
+
+#### Scenario: Cancelling the choice changes nothing
+- **WHEN** Annika opens the dialog, selects `Kuusikuja 3 B 12` and then *Peru*
+- **THEN** the card is still shown and every counted flat is still read-only for her
+
+#### Scenario: The choice can't be changed
+- **WHEN** Annika has chosen `Kuusikuja 3 B 12` and sends choosing `Koivupolku 7 A 4` to the server
+- **THEN** it is refused with the reason `active_flat_choice_closed`, `Kuusikuja 3 B 12` stays active, and the details page of `Koivupolku 7 A 4` offers no *Valitse aktiiviseksi*
+
+#### Scenario: Archiving the active flat opens the choice again
+- **WHEN** Annika has chosen `Kuusikuja 3 B 12` among three flats and archives it
+- **THEN** the flats list asks her to choose between `Koivupolku 7 A 4` and `Rantatie 12 C 30`
+
+### Requirement: What a read-only flat allows
+On a flat that is read-only for a user, the user SHALL NOT be able to record. Each of the following SHALL be refused with the reason `flat_read_only`, and nothing SHALL change:
+- adding, changing, undoing, ending, correcting or deleting tenancies, tenants, occupants, tenant fees and rent
+- one-off months
+- rent payments and deposit returns
+- charges, financing charges and their treatment
+- usage charges
+- entries and receipts
+- documents
+
+The user SHALL still be able to:
+- see all of the flat's data
+- open and download its receipts and documents
+- get its form 7H figures and the year summary PDF ("The year summary page")
+- download it in the data export ("Downloading one's data")
+- edit the flat's details ("Editing a flat")
+- archive it, and delete it for good ("Deleting a flat")
+- change its ownership ("Changing a flat's ownership")
+- share it (openspec: sharing)
+
+A user without Plus SHALL NOT be able to record on a flat they have archived unless Plus covers it. With Plus, an archived flat SHALL stay open for recording.
+
+#### Scenario: Each kind of recording is refused
+- **WHEN** `Koivupolku 7 A 4` is read-only for Annika, and she sends to the server a new entry, a rent payment, a new tenant, a rent change, a charge change, a usage charge, a document and a deposit return for it
+- **THEN** each is refused with the reason `flat_read_only`, and nothing is stored
+
+#### Scenario: A read-only flat's data stays readable
+- **WHEN** `Koivupolku 7 A 4` is read-only for Annika and has an entry with a receipt and a document
+- **THEN** she can open the entry and its receipt, download the document, see `Koivupolku 7 A 4` in her year summary, and find it in her data export
+
+#### Scenario: Ownership can be changed on a read-only flat
+- **WHEN** `Koivupolku 7 A 4` is read-only for Annika and she records Annika 0 % and Jussi 100 % from `2026-12-01`
+- **THEN** the change is saved
+
+#### Scenario: A read-only flat's details can be edited
+- **WHEN** `Koivupolku 7 A 4` is read-only for Annika and she changes its floor area to `49`
+- **THEN** the change is saved
+
+#### Scenario: An archived flat is read-only on the free tier
+- **WHEN** Annika, without Plus, has archived `Rantatie 12 C 30`, which no Plus covers, and sends a new entry for it
+- **THEN** it is refused with the reason `flat_read_only`
+
+#### Scenario: An archived flat stays open with Plus
+- **WHEN** Annika has Plus, has archived `Rantatie 12 C 30`, and sends a new entry for it
+- **THEN** the entry is saved
+
+### Requirement: Read-only and covered flats in the app
+The flats list SHALL mark cards with chips:
+- *Vain luku* on a flat that is read-only for the user
+- *Plus* on a flat that Plus covers, for a user without Plus of their own (a Plus holder's flats are all covered, so the chip would say nothing)
+
+The archived section's cards ("Archived flats on the flats list") SHALL show neither chip.
+
+The details page of a flat that is read-only for the user SHALL start with a band *Vain luku*. The band SHALL say that the free tier records on one flat and that the flat's data stays readable, and SHALL offer *Valitse aktiiviseksi* while the choice is open ("Choosing the active flat"). On an archived flat that is read-only, the archived band SHALL say that archived flats are read-only on the free tier, instead of a second band.
+
+Wherever another spec shows an owner an action that records the flat's data (the blocked list in "What a read-only flat allows"), an owner who can't record on the flat SHALL NOT see it. Examples: *Merkitse maksetuksi*, *Lisää dokumentti*, End tenancy and Add tenant in the menu, and the add, change, undo and delete actions on the flat's pages. A page whose add button is left out SHALL say that the flat is read-only in its place. The actions that stay allowed SHALL stay visible.
+
+#### Scenario: A read-only flat's card is marked
+- **WHEN** Annika has chosen `Kuusikuja 3 B 12`, `Koivupolku 7 A 4` is read-only for her, and she opens `/`
+- **THEN** the card of `Koivupolku 7 A 4` shows *Vain luku*, and the card of `Kuusikuja 3 B 12` doesn't
+
+#### Scenario: A covered flat's card shows Plus
+- **WHEN** Annika's Plus covers `Kuusikuja 3 B 12`, and Jussi, a co-owner without Plus, opens `/`
+- **THEN** the card of `Kuusikuja 3 B 12` shows *Plus* for Jussi, and not for Annika
+
+#### Scenario: The details page of a read-only flat
+- **WHEN** `Koivupolku 7 A 4`, with a current tenancy, is read-only for Annika, and she opens its details page
+- **THEN** the page starts with the band *Vain luku*, shows no *Merkitse maksetuksi* and no *Lisää dokumentti*, and the menu has no End tenancy and no Add tenant but has Edit flat, Ownership and sharing, *Arkistoi asunto* and *Poista asunto*
+
+#### Scenario: The entries page of a read-only flat
+- **WHEN** `Koivupolku 7 A 4` is read-only for Annika and she opens its Entries page
+- **THEN** its entries are listed, and in place of the add button the page says that the flat is read-only
+
+#### Scenario: A co-owner who can record sees the actions
+- **WHEN** `Kuusikuja 3 B 12` is read-only for Annika and active for Jussi, and Jussi opens its details page
+- **THEN** Jussi sees no band and sees *Merkitse maksetuksi*
+
+### Requirement: Storage quota by plan
+Receipts and documents SHALL share a storage quota:
+- 100 MB (104 857 600 bytes) on the free tier
+- 5 GB (5 368 709 120 bytes) with Plus
+- no limit on the number of files
+
+A file SHALL count toward a quota by the flat it belongs to:
+- A file on a flat that Plus covers ("Flats covered by Plus") SHALL count toward every Plus holder covering it, whoever uploaded it.
+- A file on any other flat SHALL count toward the user who uploaded it.
+
+The quota SHALL be checked before a file is stored, and again in the write, from the sizes recorded in the database. A file that would take a quota it counts toward over its limit SHALL be refused with the reason `storage_quota_full`, and nothing SHALL be stored. For a receipt, the user SHALL still be able to save the entry without it. A user over the quota, for example after their Plus ends, SHALL keep every file, and only new files SHALL be refused.
+
+**No Playwright test:** reaching the quota needs 100 MB of files; Workers tests cover the check with recorded sizes, and a component test shows the message.
+
+#### Scenario: A receipt over the free quota is refused
+- **WHEN** Annika, without Plus, has uploaded 104 400 000 bytes of receipts to her own flat, and sends a new entry with a 500 000-byte receipt
+- **THEN** it is refused with the reason `storage_quota_full`, and neither the entry nor a file is stored
+
+#### Scenario: Receipts and documents count together
+- **WHEN** Annika, without Plus, has uploaded 60 000 000 bytes of receipts and 44 400 000 bytes of documents, and adds a 500 000-byte document
+- **THEN** it is refused with the reason `storage_quota_full`, and neither a document nor a file is stored
+
+#### Scenario: Plus holds 5 GB
+- **WHEN** Annika has Plus and has uploaded 1 000 000 000 bytes, and attaches a 500 000-byte receipt
+- **THEN** the receipt is stored
+
+#### Scenario: The number of files has no limit
+- **WHEN** Annika, without Plus, has uploaded 1 500 receipts of 10 000 bytes each, and attaches another
+- **THEN** the receipt is stored
+
+#### Scenario: A file on a covered flat counts toward the Plus holder
+- **WHEN** Jussi, without Plus, has uploaded 104 400 000 bytes to his own flat, and attaches a 2 000 000-byte receipt to an entry of `Kuusikuja 3 B 12`, which Annika's Plus covers
+- **THEN** the receipt is stored, it counts toward Annika's quota, and Jussi's use stays 104 400 000 bytes
+
+#### Scenario: A flat covered twice counts toward both holders
+- **WHEN** Annika and Jussi both have Plus and own `Kuusikuja 3 B 12`, and Jussi uploads a 2 000 000-byte document to it
+- **THEN** it counts toward both Annika's and Jussi's quotas
+
+#### Scenario: Another uploader's files on an uncovered flat don't count
+- **WHEN** neither Annika nor Jussi has Plus, Jussi has uploaded 104 400 000 bytes to `Kuusikuja 3 B 12`, which they own together, and Annika, who has uploaded none, attaches a 500 000-byte receipt there
+- **THEN** the receipt is stored
+
+#### Scenario: Files over the quota after Plus ends are kept
+- **WHEN** Annika's files take 300 000 000 bytes and her Plus ends
+- **THEN** she can still download every file, and a new 500 000-byte receipt is refused with the reason `storage_quota_full`
+
+### Requirement: The Kotivalo Plus card on the account page
+The account page ("The account page") SHALL show a *Kotivalo Plus* card below the profile, following the plum *Tilaus* card of the canvas's Account sketch:
+- With Plus, the card SHALL show *Kotivalo Plus* and what it includes: no flat limit and 5 GB of storage.
+- Without Plus, the card SHALL show *Ilmaisversio*, its limits (one flat, 100 MB), the number of the user's counted flats against the limit ("The free tier's flat limit"), and that Kotivalo Plus has no flat limit and 5 GB of storage.
+- Both SHALL show how much of the quota is used, counted as in "Storage quota by plan".
+
+Buying Plus SHALL NOT be offered yet (#185).
+
+#### Scenario: A free user sees the free tier and their use
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, has uploaded receipts of 31 457 280 bytes and documents of 12 582 912 bytes, and opens `/account`
+- **THEN** the card shows *Ilmaisversio*, 1 of 1 flat, and that 42 MB of 100 MB is used
+
+#### Scenario: A Plus user sees Plus
+- **WHEN** Annika has Plus, has uploaded 1 073 741 824 bytes, and opens `/account`
+- **THEN** the card shows *Kotivalo Plus*, no flat limit, and that 1 GB of 5 GB is used
+
+#### Scenario: Being over the limit shows on the card
+- **WHEN** Annika, without Plus, has three counted flats and opens `/account`
+- **THEN** the card shows 3 of 1 flat
+

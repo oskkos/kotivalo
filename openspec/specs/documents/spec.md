@@ -67,7 +67,9 @@ A document of the kind *Vuokrasopimus* SHALL be able to name one tenancy of the 
 - **THEN** the lease is still on the documents page, without a tenancy
 
 ### Requirement: The documents page
-Everyone with access to a flat SHALL be able to open its documents page from the *Dokumentit* section of the details page or the menu ("The flat details page"). It SHALL list the documents grouped by kind in the order lease, financial statement, charge notice, minutes, other, under the headings *Vuokrasopimukset*, *Tilinpäätökset*, *Vastikeilmoitukset*, *Pöytäkirjat* and *Muut*, newest first by date within a kind, each with its name, kind, date and file size, opening its details. Kinds without documents SHALL be left out. Filter buttons *Kaikki* and one per kind that has documents SHALL show only that kind. A flat without documents SHALL show an explanation of what documents are for instead. Owners SHALL see *Lisää dokumentti* and how much of their storage quota their receipts and documents use, across all flats ("Storage quota for documents"). Members SHALL see the documents with a note that only owners add and delete them.
+Everyone with access to a flat SHALL be able to open its documents page from the *Dokumentit* section of the details page or the menu ("The flat details page"). It SHALL list the documents grouped by kind in the order lease, financial statement, charge notice, minutes, other, under the headings *Vuokrasopimukset*, *Tilinpäätökset*, *Vastikeilmoitukset*, *Pöytäkirjat* and *Muut*, newest first by date within a kind, each with its name, kind, date and file size, opening its details. Kinds without documents SHALL be left out. Filter buttons *Kaikki* and one per kind that has documents SHALL show only that kind. A flat without documents SHALL show an explanation of what documents are for instead.
+
+Owners who can record on the flat ("What a read-only flat allows") SHALL see *Lisää dokumentti*. Owners of a flat that is read-only for them SHALL see the documents with a line that the flat is read-only. Members SHALL see the documents with a note that only owners add and delete them. The storage use SHALL be shown on the account page ("The Kotivalo Plus card on the account page"), not here.
 
 #### Scenario: Documents are grouped by kind, newest first
 - **WHEN** the flat has the financial statements `Tilinpäätös 2024` dated `2025-04-30` and `Tilinpäätös 2025` dated `2026-04-28`, and the minutes `Yhtiökokous 2026` dated `2026-05-15`
@@ -81,13 +83,13 @@ Everyone with access to a flat SHALL be able to open its documents page from the
 - **WHEN** an owner opens the documents page of a flat without documents
 - **THEN** the page explains what documents are for and shows *Lisää dokumentti*
 
-#### Scenario: An owner sees their storage use
-- **WHEN** Annika's receipts take 30 000 000 bytes and Annika's documents 12 000 000 bytes, across all the flats
-- **THEN** the page says that 42 MB of 500 MB is used
-
 #### Scenario: A member sees the documents but can't add
 - **WHEN** Jussi, a member of the flat, opens its documents page
-- **THEN** Jussi sees its documents, no *Lisää dokumentti* and no storage use, and a note that only owners add and delete documents
+- **THEN** Jussi sees its documents and no *Lisää dokumentti*, and a note that only owners add and delete documents
+
+#### Scenario: An owner of a read-only flat can't add
+- **WHEN** the flat is read-only for Annika, an owner, and she opens its documents page
+- **THEN** she sees its documents and no *Lisää dokumentti*, and a line that the flat is read-only
 
 #### Scenario: Another user can't open the documents page
 - **WHEN** a user without access opens the documents page of `Kuusikuja 3 B 12`
@@ -156,23 +158,6 @@ An owner SHALL be able to delete a document with *Poista dokumentti* on its deta
 #### Scenario: A member can't delete a document
 - **WHEN** Jussi, a member of the flat, sends deleting one of its documents to the server
 - **THEN** it is refused with the reason `sharing_owner_only`, and nothing changes
-
-### Requirement: Storage quota for documents
-Documents and receipts SHALL share each user's storage quota of 500 MB and 1,000 files, counted from the files the user uploaded ("Storage quota for receipts"). The quota SHALL be checked before a file is stored and again in the write, from the sizes recorded in the database. A document that would exceed it SHALL be refused with the reason `storage_quota_full`, and nothing SHALL be stored.
-
-**No Playwright test:** reaching the quota needs 500 MB or 1,000 stored files; Workers tests cover the check with recorded sizes, and a component test shows the message.
-
-#### Scenario: Receipts and documents count together
-- **WHEN** a user has uploaded 600 receipts and 400 documents, and adds another document
-- **THEN** it is refused with the reason `storage_quota_full`, and neither a document nor a file is stored
-
-#### Scenario: A document over the size is refused
-- **WHEN** a user whose receipts take 300 000 000 bytes and documents 224 000 000 bytes adds a 500 000-byte document
-- **THEN** it is refused with the reason `storage_quota_full`
-
-#### Scenario: Another owner's documents don't count
-- **WHEN** Jussi has uploaded 1,000 documents for `Kuusikuja 3 B 12` and Annika, who has uploaded none, adds a document to the same flat
-- **THEN** the document is stored
 
 ### Requirement: The lease on the tenancy page
 The Tenancy page SHALL show, below the *Vakuus* card of the current tenancy, a *Vuokrasopimus* card listing the leases naming that tenancy ("A lease's tenancy"), newest first by date, each with its name, date and file type, opening its details page ("Document details"). Without one, the card SHALL say that the signed lease can be kept with the flat's documents. Owners SHALL see *Lisää vuokrasopimus*, opening the add document form with *Vuokrasopimus* and the tenancy selected ("Adding a document"). Members SHALL see the leases without the button.
