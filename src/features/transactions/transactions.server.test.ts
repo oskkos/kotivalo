@@ -61,6 +61,7 @@ function deps(
 const repair: TransactionFields = {
   type: 'expense',
   category: 'annual_repair',
+  improvementDeduction: null,
   amount: 14550,
   date: '2026-11-12',
   note: 'Putkimies, keittiön hana',
@@ -786,6 +787,7 @@ describe('Water charge entries are warned about', () => {
       {
         type: 'income',
         category: 'tenant_water_charge',
+        improvementDeduction: null,
         amount: 4400,
         date: '2026-02-05',
         note: null,

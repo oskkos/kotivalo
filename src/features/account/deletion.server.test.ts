@@ -159,6 +159,7 @@ async function addFiles(userId: string, propertyId: string) {
       amount: 14550,
       date: '2026-11-12',
       note: null,
+      improvementDeduction: null,
     },
     {
       key: receiptKey,

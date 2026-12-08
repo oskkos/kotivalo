@@ -29,6 +29,7 @@ const details = {
 const repair: TransactionFields = {
   type: 'expense',
   category: 'annual_repair',
+  improvementDeduction: null,
   amount: 14550,
   date: '2026-11-12',
   note: 'Putkimies, keittiön hana',
@@ -231,10 +232,84 @@ describe('The transaction repository', () => {
   })
 })
 
+describe('Deduction choice of an improvement', () => {
+  const improvement = (
+    improvementDeduction: TransactionFields['improvementDeduction'],
+  ): TransactionFields => ({
+    ...repair,
+    category: 'improvement',
+    improvementDeduction,
+    amount: 800000,
+  })
+
+  test('the choice is stored with an improvement and read back', async () => {
+    const id = await repo.create(
+      'annika',
+      flat,
+      improvement('acquisition_cost'),
+      null,
+      now,
+    )
+    expect(id).not.toBeNull()
+    expect((await repo.get(id ?? ''))?.improvementDeduction).toBe(
+      'acquisition_cost',
+    )
+    expect(
+      (await repo.forPropertyYear(flat, 2026)).map(
+        (row) => row.improvementDeduction,
+      ),
+    ).toEqual(['acquisition_cost'])
+    expect(
+      (await repo.forProperties([flat])).map((row) => row.improvementDeduction),
+    ).toEqual(['acquisition_cost'])
+  })
+
+  test('changing the choice updates it', async () => {
+    const id =
+      (await repo.create('annika', flat, improvement('ten_year'), null, now)) ??
+      ''
+    await repo.update(
+      'annika',
+      flat,
+      id,
+      improvement('acquisition_cost'),
+      { kind: 'keep' },
+      now,
+    )
+    expect((await repo.get(id))?.improvementDeduction).toBe('acquisition_cost')
+  })
+
+  test('another category stores null, whatever it is given', async () => {
+    const id =
+      (await repo.create(
+        'annika',
+        flat,
+        { ...repair, improvementDeduction: 'ten_year' },
+        null,
+        now,
+      )) ?? ''
+    expect((await repo.get(id))?.improvementDeduction).toBeNull()
+    // An improvement edited into another category leaves no choice behind.
+    const improvementId =
+      (await repo.create('annika', flat, improvement('ten_year'), null, now)) ??
+      ''
+    await repo.update(
+      'annika',
+      flat,
+      improvementId,
+      { ...repair, improvementDeduction: 'ten_year' },
+      { kind: 'keep' },
+      now,
+    )
+    expect((await repo.get(improvementId))?.improvementDeduction).toBeNull()
+  })
+})
+
 describe('Water charge entries are warned about', () => {
   const water = (date: string, amount: number): TransactionFields => ({
     type: 'income',
     category: 'tenant_water_charge',
+    improvementDeduction: null,
     amount,
     date,
     note: null,

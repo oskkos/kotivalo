@@ -22,6 +22,7 @@ const expense: Entry = {
   propertyId: 'flat',
   type: 'expense',
   category: 'annual_repair',
+  improvementDeduction: null,
   amount: 14550,
   date: '2026-11-12',
   note: 'Putkimies, keittiön hana',

@@ -51,6 +51,7 @@ const aino: TenancyFields = {
 const repair: TransactionFields = {
   type: 'expense',
   category: 'annual_repair',
+  improvementDeduction: null,
   amount: 14550,
   date: '2025-11-12',
   note: null,
@@ -151,11 +152,43 @@ describe('Reads by a list of flats', () => {
       now,
     )
     await entries.create('annika', other, repair, null, now)
-    const rows = await entries.forPropertiesYear([flat, other], 2025)
+    const rows = await entries.forYearSummary([flat, other], 2025)
     expect(
       rows.filter((e) => e.propertyId === flat).map((e) => e.date),
     ).toEqual(['2025-12-01', '2025-11-12'])
     expect(rows.filter((e) => e.propertyId === other)).toHaveLength(1)
+  })
+
+  test("the year summary's read adds the ten-year improvements of the nine years before, and nothing else of them", async () => {
+    const add = (fields: Partial<TransactionFields>) =>
+      entries.create('annika', flat, { ...repair, ...fields }, null, now)
+    const improvement = (
+      date: string,
+      improvementDeduction: TransactionFields['improvementDeduction'],
+    ) =>
+      add({
+        category: 'improvement',
+        improvementDeduction,
+        date,
+        amount: 800000,
+      })
+    await improvement('2015-12-31', 'ten_year')
+    await improvement('2016-01-01', 'ten_year')
+    await improvement('2016-12-31', 'ten_year')
+    await improvement('2017-01-01', 'ten_year')
+    await improvement('2024-06-01', null)
+    await improvement('2023-06-01', 'acquisition_cost')
+    await add({ date: '2024-06-02' })
+    await add({ date: '2025-06-02' })
+    await improvement('2026-01-01', 'ten_year')
+    const rows = await entries.forYearSummary([flat, other], 2025)
+    expect(rows.map((e) => e.date)).toEqual([
+      '2025-06-02',
+      '2024-06-01',
+      '2017-01-01',
+      '2016-12-31',
+      '2016-01-01',
+    ])
   })
 
   test('charges, financing charges and treatments are kept apart, every flat with an entry', async () => {
@@ -224,7 +257,7 @@ describe('Reads by a list of flats', () => {
     expect(await ownership.rowsFor([])).toEqual({})
     expect(await tenancies.forProperties([])).toEqual([])
     expect(await payments.forProperties([])).toEqual([])
-    expect(await entries.forPropertiesYear([], 2025)).toEqual([])
+    expect(await entries.forYearSummary([], 2025)).toEqual([])
     expect(await amounts.forProperties([])).toEqual({})
     expect(await usage.forProperties([])).toEqual({})
   })

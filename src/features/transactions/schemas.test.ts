@@ -45,6 +45,7 @@ describe('entry input', () => {
       type: 'expense',
       category: 'annual_repair',
       amount: 14550,
+      improvementDeduction: null,
       date: '2026-11-12',
       note: 'Putkimies, keittiön hana',
     })

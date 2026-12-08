@@ -127,6 +127,7 @@ const pdf = (): Upload => {
 const repair = {
   type: 'expense' as const,
   category: 'annual_repair' as const,
+  improvementDeduction: null,
   amount: 14550,
   date: '2026-11-12',
   note: null,
@@ -1201,7 +1202,7 @@ const recordingRepositories = {
 /** The methods of the recording repositories that write nothing. */
 const notRecording = [
   'transactions.forPropertyYear',
-  'transactions.forPropertiesYear',
+  'transactions.forYearSummary',
   'transactions.forProperties',
   'transactions.latest',
   'transactions.categoryTotalSince',

@@ -42,7 +42,14 @@ async function expense(date: string, note: string) {
   await transactionRepository(db).create(
     'annika',
     flat,
-    { type: 'expense', category: 'annual_repair', amount: 14550, date, note },
+    {
+      type: 'expense',
+      category: 'annual_repair',
+      amount: 14550,
+      date,
+      note,
+      improvementDeduction: null,
+    },
     null,
     now,
   )

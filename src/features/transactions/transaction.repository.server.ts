@@ -11,7 +11,9 @@ import {
   exists,
   gte,
   inArray,
+  isNull,
   lte,
+  or,
   sql,
   sum,
 } from 'drizzle-orm'
@@ -22,9 +24,11 @@ import {
   receipts,
   transactions,
   user,
+  type ImprovementDeduction,
   type TransactionCategory,
   type TransactionType,
 } from '#/server/db/schema'
+import { deductionToStore } from './deduction'
 import { fitsStorageQuota, quotaAllows } from '#/server/db/storage-usage'
 import { personName } from '#/server/db/person-name'
 import { mayRecord } from '#/server/db/plan'
@@ -37,6 +41,8 @@ export interface TransactionFields {
   amount: number
   date: IsoDate
   note: string | null
+  /** Set for an improvement only; any other category stores null. */
+  improvementDeduction: ImprovementDeduction | null
 }
 
 export interface ReceiptFields {
@@ -154,6 +160,7 @@ export function transactionRepository(db: Db) {
           amount: transactions.amount,
           date: transactions.date,
           note: transactions.note,
+          improvementDeduction: transactions.improvementDeduction,
           receiptId: receipts.id,
         })
         .from(transactions)
@@ -172,8 +179,14 @@ export function transactionRepository(db: Db) {
       }))
     },
 
-    /** The year's entries of the flats, newest first, with no receipts. */
-    async forPropertiesYear(
+    /**
+     * What the year summary reads of the flats, newest first, with no
+     * receipts: the year's entries, and the improvements deducted in tenths
+     * dated in the nine years before, whose tenths run into the year (a null
+     * choice is read as the ten-year deduction, see deductionOf()). One
+     * query, so the summary's query count stays fixed.
+     */
+    async forYearSummary(
       propertyIds: string[],
       year: number,
     ): Promise<FlatTransaction[]> {
@@ -189,13 +202,27 @@ export function transactionRepository(db: Db) {
           amount: transactions.amount,
           date: transactions.date,
           note: transactions.note,
+          improvementDeduction: transactions.improvementDeduction,
         })
         .from(transactions)
         .where(
           and(
             inArray(transactions.propertyId, propertyIds),
-            gte(transactions.date, `${String(year)}-01-01`),
-            lte(transactions.date, `${String(year)}-12-31`),
+            or(
+              and(
+                gte(transactions.date, `${String(year)}-01-01`),
+                lte(transactions.date, `${String(year)}-12-31`),
+              ),
+              and(
+                eq(transactions.category, 'improvement'),
+                or(
+                  eq(transactions.improvementDeduction, 'ten_year'),
+                  isNull(transactions.improvementDeduction),
+                ),
+                gte(transactions.date, `${String(year - 9)}-01-01`),
+                lte(transactions.date, `${String(year - 1)}-12-31`),
+              ),
+            ),
           ),
         )
         .orderBy(desc(transactions.date), desc(transactions.createdAt))
@@ -217,6 +244,7 @@ export function transactionRepository(db: Db) {
             amount: transactions.amount,
             date: transactions.date,
             note: transactions.note,
+            improvementDeduction: transactions.improvementDeduction,
             receiptId: receipts.id,
             receiptFilename: receipts.filename,
             receiptContentType: receipts.contentType,
@@ -262,6 +290,7 @@ export function transactionRepository(db: Db) {
           amount: transactions.amount,
           date: transactions.date,
           note: transactions.note,
+          improvementDeduction: transactions.improvementDeduction,
           receiptId: receipts.id,
         })
         .from(transactions)
@@ -333,6 +362,7 @@ export function transactionRepository(db: Db) {
         amount: entry.amount,
         date: entry.date,
         note: entry.note,
+        improvementDeduction: entry.improvementDeduction,
         createdBy: { id: entry.createdBy, name: row.authorName },
         createdAt: entry.createdAt,
         receipt: receipt
@@ -373,6 +403,10 @@ export function transactionRepository(db: Db) {
               amount: sql<number>`${fields.amount}`.as('amount'),
               date: sql<string>`${fields.date}`.as('date'),
               note: sql<string | null>`${fields.note}`.as('note'),
+              improvementDeduction:
+                sql<ImprovementDeduction | null>`${deductionToStore(fields)}`.as(
+                  'improvement_deduction',
+                ),
               createdBy: sql<string>`${actorId}`.as('created_by'),
               createdAt: sql<number>`${now.getTime()}`.as('created_at'),
               updatedAt: sql<number>`${now.getTime()}`.as('updated_at'),
@@ -427,7 +461,11 @@ export function transactionRepository(db: Db) {
           : undefined
       const update = db
         .update(transactions)
-        .set({ ...fields, updatedAt: now })
+        .set({
+          ...fields,
+          improvementDeduction: deductionToStore(fields),
+          updatedAt: now,
+        })
         .where(and(ownedEntry(actorId, propertyId, transactionId), fits))
         .returning({ id: transactions.id })
       if (change.kind === 'keep') {

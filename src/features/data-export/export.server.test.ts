@@ -81,6 +81,7 @@ const insurance = (date: string) => ({
   amount: 18600,
   date,
   note: null,
+  improvementDeduction: null,
 })
 
 const pdf = (name: string) => ({
