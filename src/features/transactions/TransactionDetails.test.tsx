@@ -74,9 +74,7 @@ describe('Entry details', () => {
     )
     expect(screen.getByText('Jussi, 12/11/2026')).toBeVisible()
   })
-})
 
-describe('Choosing how an improvement is deducted', () => {
   test('The details of an improvement deducted in tenths', () => {
     setup({
       ...expense,
