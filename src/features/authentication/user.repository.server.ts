@@ -9,6 +9,7 @@ import {
   propertyAccess,
   plusSubscriptions,
   propertyInvitations,
+  sentReminders,
   session,
   user,
   verification,
@@ -49,7 +50,8 @@ export function userRepository(db: Db) {
      * people's records refer to it (openspec: account-deletion). Run them
      * with `atomically()`, after the writes of the flats that go with it:
      * - removes the user's access, the invitations they sent and those sent
-     *   to their address, their codes, sessions and `account` rows
+     *   to their address, their codes, sessions, `account` rows and the
+     *   record of reminders sent to them
      * - empties the name, replaces the address with one that can't receive
      *   mail, clears the picture and the verified mark, and sets
      *   `deleted_at`
@@ -80,6 +82,9 @@ export function userRepository(db: Db) {
           .delete(plusSubscriptions)
           .where(eq(plusSubscriptions.userId, userId)),
         db.delete(account).where(eq(account.userId, userId)),
+        // The `user` row stays, so the cascade never removes the record of
+        // reminders sent to them.
+        db.delete(sentReminders).where(eq(sentReminders.userId, userId)),
         db
           .update(user)
           .set({

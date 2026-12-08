@@ -1,24 +1,24 @@
 ## 1. The column, the table and the repository
 
-- [ ] 1.1 `src/server/db/schema.ts`:
+- [x] 1.1 `src/server/db/schema.ts`:
   - `user.reminderEmails` (`reminder_emails`, boolean, not null, default `true`)
   - `REMINDER_KINDS = ['rent_late', 'tenancy_ending', 'deposit_return', 'tax_season']`
   - the table `sentReminders` (`sent_reminders`) as in design.md, decision 5, with its unique index
-- [ ] 1.2 Run `pnpm db:generate` and check that the migration only adds the column, the table and the index. Declare `reminderEmails` in Better Auth's `additionalFields` with `input: false` (`platform/auth.server.ts`), as `colorScheme` is.
-- [ ] 1.3 `features/reminders/reminder.repository.server.ts`:
+- [x] 1.2 Run `pnpm db:generate` and check that the migration only adds the column, the table and the index. Declare `reminderEmails` in Better Auth's `additionalFields` with `input: false` (`platform/auth.server.ts`), as `colorScheme` is.
+- [x] 1.3 `features/reminders/reminder.repository.server.ts`:
   - `recipients()`: one query of the access rows of covered flats (`covered()` from `server/db/plan.ts`) for live accounts with the switch on, with the locale, role and `archived_at`
   - `sentFor(userIds)`
   - `recordStatements(userId, firsts, repeats)` for `atomically()`
   - `deleteOlderThan(date)`
   - `setReminderEmails(userId, on)`
   - `reminderEmailsOf(userId)`
-- [ ] 1.4 Add `sent_reminders` to the flat deletion cascade test (`CHILD_TABLES` and `fill` in `property.repository.server.test.ts`), and delete the user's rows in `anonymiseStatements`, with a Workers test for the scenario "The record of sent reminders goes with the account".
-- [ ] 1.5 Workers tests for the repository:
+- [x] 1.4 Add `sent_reminders` to the flat deletion cascade test (`CHILD_TABLES` and `fill` in `property.repository.server.test.ts`), and delete the user's rows in `anonymiseStatements`, with a Workers test for the scenario "The record of sent reminders goes with the account".
+- [x] 1.5 Workers tests for the repository:
   - `recipients()` leaves out a flat that no one's Plus covers, a deleted account and the switch off
   - it gives a covered flat's owner without Plus of their own
   - the unique index refuses a second record of the same reminder
   - `deleteOlderThan` keeps the record of day 59 and deletes the one of day 60
-- [ ] 1.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders src/features/properties/property.repository.server.test.ts src/features/account`.
+- [x] 1.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders src/features/properties/property.repository.server.test.ts src/features/account`.
 
 ## 2. The decision
 
