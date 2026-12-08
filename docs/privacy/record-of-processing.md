@@ -7,7 +7,7 @@ use (`terms.*.ts`): a new kind of personal data changes all three.
 Not legal advice. Check against the Finnish Data Protection Ombudsman's
 guidance (tietosuoja.fi) before opening the app to people outside the team.
 
-Last reviewed: 2026-12-07.
+Last reviewed: 2026-12-09.
 
 ## Who
 
@@ -29,7 +29,7 @@ Last reviewed: 2026-12-07.
 | Purpose       | Signing in, and showing a user's name to the people they share a flat with                                                                                                                  |
 | Legal basis   | Contract (art. 6(1)(b)): providing the service under the terms of use                                                                                                                       |
 | Data subjects | Users                                                                                                                                                                                       |
-| Data          | Email address, display name, language, appearance, account creation time, accepted terms version and time (`user`)                                                                          |
+| Data          | Email address, display name, language, appearance, whether email reminders are on (`reminder_emails`, on by default), account creation time, accepted terms version and time (`user`)       |
 | Recipients    | Co-owners and members of the user's flats see the name. Subprocessors: Cloudflare (hosting), Resend (email)                                                                                 |
 | Transfers     | Resend: USA, under the EU–US Data Privacy Framework, the 2021 SCCs as a fallback                                                                                                            |
 | Retention     | Until the user deletes the account. Deletion keeps the row anonymised (no name, `deleted-<id>@deleted.invalid`, `deleted_at`), because other people's records refer to it. Backups: 30 days |
@@ -63,15 +63,15 @@ Last reviewed: 2026-12-07.
 
 ### 1.4 Emails
 
-|               |                                                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Purpose       | Sign-in and deletion codes, sharing invitations                                                                           |
-| Legal basis   | Contract; for an invitation's recipient, the inviter's legitimate interest in sharing a flat                              |
-| Data subjects | Users, invitees                                                                                                           |
-| Data          | Recipient address, the message (an invitation carries the inviter's name and address)                                     |
-| Recipients    | Resend                                                                                                                    |
-| Transfers     | Resend stores sent emails in the USA (DPF, SCCs as a fallback)                                                            |
-| Retention     | Resend: 30 days. Invitations in D1: until accepted, replaced, or deleted by the daily cleanup after they expire (30 days) |
+|               |                                                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Sign-in and deletion codes, sharing invitations, Kotivalo Plus reminders (1.7)                                                                                 |
+| Legal basis   | Contract; for an invitation's recipient, the inviter's legitimate interest in sharing a flat                                                                   |
+| Data subjects | Users, invitees                                                                                                                                                |
+| Data          | Recipient address, the message (an invitation carries the inviter's name and address; a reminder carries a flat's address, a tenant's name, amounts and dates) |
+| Recipients    | Resend                                                                                                                                                         |
+| Transfers     | Resend stores sent emails in the USA (DPF, SCCs as a fallback)                                                                                                 |
+| Retention     | Resend: 30 days. Invitations in D1: until accepted, replaced, or deleted by the daily cleanup after they expire (30 days)                                      |
 
 ### 1.5 Logs and traces
 
@@ -104,6 +104,19 @@ and the appearance. No analytics or advertising, so no consent is asked
 | Retention     | Plus: until it is removed or the account is deleted (anonymisation deletes the row). The active flat mark: with the user's access row, until the access or the account goes. Backups: 30 days |
 | Security      | As 1.3                                                                                                                                                                                        |
 
+### 1.7 Email reminders
+
+|               |                                                                                                                                                                                                                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Telling an owner of a flat that Kotivalo Plus covers about rent that is late, a tenancy about to end, a deposit not returned and the start of the tax season, as one email a day at most (`features/reminders/`)                                                                                          |
+| Legal basis   | Contract: a feature of Kotivalo Plus that the user can turn off at any time (`user.reminder_emails`)                                                                                                                                                                                                      |
+| Data subjects | Users who own a covered flat. The email also names a tenant (a Part 2 data subject): the user's own tenant, shown to the user who already holds the data                                                                                                                                                  |
+| Data          | The record of reminders sent (`sent_reminders`): user, flat, kind, a subject made of ids and a month or date, the date first sent and the date repeated. No names or amounts are stored. The email itself carries the flat's address, the tenant's name, amounts and dates, and is not stored by Kotivalo |
+| Recipients    | Resend delivers the email (see `subprocessors.md`)                                                                                                                                                                                                                                                        |
+| Transfers     | Resend stores sent emails in the USA for 30 days (DPF, SCCs as a fallback), as for invitations                                                                                                                                                                                                            |
+| Retention     | The record: 60 days from the first send, deleted by the daily run (`SENT_REMINDER_DAYS`); a flat's records go with the flat, and a deleted account's records are deleted with the account. Resend: 30 days                                                                                                |
+| Security      | As 1.3. The email goes only to the address of the account that owns the flat; the logs hold the user id and a count, never names, addresses or amounts                                                                                                                                                    |
+
 ## Part 2: Kotivalo as a processor
 
 |               |                                                                                                                                                                                                                                                                                                                                                                                |
@@ -113,7 +126,7 @@ and the appearance. No analytics or advertising, so no consent is asked
 | Data subjects | Tenants and occupants; other people named in documents                                                                                                                                                                                                                                                                                                                         |
 | Data          | Tenant name, optional phone and email, tenancy dates and rents, one-off rents for a month with an optional free-text note (which may name the tenant or the reason for a discount; the form says not to write health or other sensitive details), deposits and their returns, rent payments, documents such as leases (which usually hold the tenant's personal identity code) |
 | Recipients    | Everyone with access to the flat; subprocessors (see `subprocessors.md`)                                                                                                                                                                                                                                                                                                       |
-| Transfers     | None for the stored data: D1 and R2 are in the EU. Tenant data isn't emailed                                                                                                                                                                                                                                                                                                   |
+| Transfers     | None for the stored data: D1 and R2 are in the EU. A tenant's name, amounts and dates are emailed only to the user's own address in a reminder (1.7)                                                                                                                                                                                                                           |
 | Retention     | Decided by the user: kept until they delete it, the flat or their account; backups 30 days after. The terms suggest about six years after a tenancy for tax audits                                                                                                                                                                                                             |
 | Breach notice | To the user without undue delay (terms of use)                                                                                                                                                                                                                                                                                                                                 |
 

@@ -44,8 +44,12 @@ export const privacySv: LegalDocument = {
           ' Om du har Kotivalo Plus och när det beviljades, samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Grund: avtal.',
         ),
         p(
+          strong('Påminnelser.'),
+          ' Om valet påminnelser till e-post är påslaget (förvalt) och en post över redan skickade påminnelser: till vem, om vilken bostad, vilken sorts påminnelse och vad den gällde, och när den skickades. Posten ser till att samma påminnelse inte skickas två gånger. Grund: avtal.',
+        ),
+        p(
           strong('E-post.'),
-          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto och inbjudningar att dela en bostad. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
+          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, inbjudningar att dela en bostad och påminnelser inom Kotivalo Plus. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),
         p(
           strong('Loggar.'),
@@ -83,6 +87,9 @@ export const privacySv: LegalDocument = {
           ['Föråldrade inbjudningar raderas inom ett dygn.'],
           ['Loggar sparas i 7 dagar.'],
           [
+            'Posten över en skickad påminnelse sparas i 60 dagar från utskicket.',
+          ],
+          [
             'Säkerhetskopior sparas i 30 dagar. Uppgifter som raderats i appen försvinner alltså helt senast efter 30 dagar.',
           ],
           ['Resend sparar skickade e-postmeddelanden i 30 dagar.'],
@@ -102,7 +109,7 @@ export const privacySv: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': utskick av e-post. Mottagarens adress och meddelandets innehåll lagras i USA.',
+            ': utskick av e-post: inloggnings- och raderingskoder, inbjudningar och påminnelser med bostadens adress, hyresgästens namn, belopp och datum. Mottagarens adress och meddelandets innehåll lagras i USA.',
           ],
         ),
         p(
