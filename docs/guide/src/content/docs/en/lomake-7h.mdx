@@ -6,19 +6,22 @@ sidebar:
 requirements:
   - spec: year-summary
     name: 'Form 7H rows of the own share'
-    hash: '60aec4a4b756'
+    hash: '7186e3736b56'
   - spec: year-summary
     name: 'The form 7H page of a flat'
     hash: '85ff057d904a'
   - spec: year-summary
     name: 'The breakdown of a form 7H row'
-    hash: '411cea3f6851'
+    hash: 'd9b1fb996e26'
+  - spec: year-summary
+    name: 'Ten-year deduction of an improvement'
+    hash: 'e8511cf8705e'
   - spec: year-summary
     name: 'Flat details for form 7H'
     hash: 'd7ddb73367bc'
   - spec: year-summary
     name: 'The Not on form 7H card'
-    hash: 'd0efbec8f568'
+    hash: '7cd876af4653'
   - spec: year-summary
     name: 'Copying form 7H values'
     hash: '00dbdb4862e5'
@@ -86,19 +89,23 @@ For a former owner, the tenants and the rental period are limited to the days th
 - **2.2 <Ui key="transactions_row_maintenance_and_water" /> (Hoitovastikkeet ja vesimaksut):** the maintenance charges of the year's months, and water charges as usage charges and as entries.
 - **2.3 <Ui key="flat_tax_row_capital_charges" /> (Yhtiön tulouttamat pääomavastikkeet):** financing charges for the months in which the housing company recorded them as revenue. Under the row is a note that deducting these has not always been accepted in case law.
 - **2.4 <Ui key="transactions_row_annual_repairs" /> (Vuosikorjauskulut):** annual repair entries, less damage covered from a deposit. The row doesn't go below zero.
-- **2.5 <Ui key="transactions_row_other_costs" /> (Muut kulut):** insurance, other expenses, and usage charges for a parking space, the sauna and others.
+- **2.5 <Ui key="transactions_row_other_costs" /> (Muut kulut):** insurance, other expenses, usage charges for a parking space, the sauna and others, and the straight-line depreciation of improvements.
 
 Kotivalo doesn't work out the rental income from the rent amounts, but from the payments recorded.
 
+### Straight-line depreciation of improvements
+
+An improvement whose deduction is straight-line depreciation (see [Income and expenses](/en/tulot-ja-menot/)) is counted in row 2.5 as a tenth in each of the ten tax years from the year of payment. The tenth is counted at your share on the day of payment. If your share is smaller at the end of a year, the tenths are counted at the smaller share from then on, and the share doesn't grow again. In the current year, today counts as the end of the year. When the share falls, the tenths not yet deducted for the share you lost, that year's tenth included, are added to the acquisition cost and shown on the card <Ui key="flat_tax_outside" />. An improvement recorded on a day you had no share is not counted for you. The tenths are not stored but worked out from the entries as they are now.
+
 ### <Ui key="flat_tax_outside" />
 
-The card shows your share of the year's amounts that don't go on the form: financing charges placed in reserve (added to the acquisition cost), improvements (not deducted yet) and damage covered from a deposit, to the extent that it exceeds the year's annual repairs (tax-free compensation for damage). Amounts of zero are left out.
+The card shows your share of the year's amounts that don't go on the form: financing charges placed in reserve (added to the acquisition cost), improvements whose deduction is the acquisition cost, straight-line depreciation added to the acquisition cost because your share fell (with a note: the straight-line depreciation not yet deducted is also added to the acquisition cost if the flat is no longer let or you start using it yourself, but Kotivalo doesn't work that out) and damage covered from a deposit, to the extent that it exceeds the year's annual repairs (tax-free compensation for damage). Amounts of zero are left out.
 
 ## See what a row is made of
 
-Choose a row, and it opens to show each part's items: rent payments (day of payment, month and tenant), entries (day and note or category), charges and usage charges as runs of months, and damage kept from a deposit. A month for which a one-off month is recorded (see [Charges](/en/vastikkeet/)) is always a run of its own, marked with the words <Ui key="month_exception_title" /> and its note, even when its amount is the same as the next month's. That way you notice if an entry is missing, is on the wrong row or has been counted twice. The rows are closed at first, and the copy button doesn't open or close a row.
+Choose a row, and it opens to show each part's items: rent payments (day of payment, month and tenant), entries (day and note or category), charges and usage charges as runs of months, damage kept from a deposit, and the improvements' tenths (day of payment, note or category, the full amount and which tenth the year is, for example 3/10). A month for which a one-off month is recorded (see [Charges](/en/vastikkeet/)) is always a run of its own, marked with the words <Ui key="month_exception_title" /> and its note, even when its amount is the same as the next month's. That way you notice if an entry is missing, is on the wrong row or has been counted twice. The rows are closed at first, and the copy button doesn't open or close a row.
 
-The amounts in the breakdown are the whole flat's. Under them are the total, your share and the row's own figure. If your share changed during the year, each share has its own subtotal. Days on which you had no share are left out. A rent payment and an entry open their own page, but a former owner's breakdown has no links, and it doesn't name a tenant whose tenancy didn't fall in their ownership period. The share of damage covered from a deposit is shown before it is limited to the year's annual repair expenses. Under it, the breakdown says how much of it counts on the row and how much is on the card <Ui key="flat_tax_outside" />. If the year has no annual repairs, nothing counts on the row and the whole amount is on the card.
+The amounts in the breakdown are the whole flat's. Under them are the total, your share and the row's own figure. If your share changed during the year, each share has its own subtotal. Days on which you had no share are left out. A rent payment and an entry open their own page, but a former owner's breakdown has no links, and it doesn't name a tenant whose tenancy didn't fall in their ownership period. The share of damage covered from a deposit is shown before it is limited to the year's annual repair expenses. Under it, the breakdown says how much of it counts on the row and how much is on the card <Ui key="flat_tax_outside" />. If the year has no annual repairs, nothing counts on the row and the whole amount is on the card. In the improvements' part, a tenth of the total before your share is shown under it, and the tenths are grouped by the share they are counted at.
 
 <Shot id="form-7h-breakdown" alt="Row 2.1 open: rent payments and the share" />
 

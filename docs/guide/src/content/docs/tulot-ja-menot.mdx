@@ -9,13 +9,16 @@ requirements:
     hash: '1fcd076de864'
   - spec: transactions
     name: 'Entry categories'
-    hash: '40e94f83faaa'
+    hash: '99d34f924a2b'
   - spec: transactions
     name: 'The entries page'
     hash: '739c701d5b82'
   - spec: transactions
     name: 'Entry details'
-    hash: '7c160596ea69'
+    hash: '7dc590d2336e'
+  - spec: transactions
+    name: 'Choosing how an improvement is deducted'
+    hash: 'd304f4712466'
   - spec: transactions
     name: 'Attaching a receipt'
     hash: '9e5e63f0dc6c'
@@ -65,7 +68,21 @@ Jos et omista yhtään asuntoa, lomakkeen tilalla on selitys: ilman asuntoja toi
 
 Jokaisella kirjauksella on yksi kategoria, joka ratkaisee sen rivin lomakkeella 7H. Tuloja ovat <Ui key="transactions_category_tenant_water_charge" /> ja <Ui key="transactions_category_other_income" />. Menoja ovat <Ui key="transactions_category_annual_repair" />, <Ui key="transactions_category_improvement" />, <Ui key="transactions_category_water_charge" />, <Ui key="transactions_category_insurance" /> ja <Ui key="transactions_category_other_expense" />.
 
-Perusparannusta ei vähennetä kerralla: taloyhtiön asunnossa se vähennetään kymmenesosina kymmenen vuoden aikana maksuvuodesta alkaen tai kun asunto myydään. Siksi se ei mene millekään riville sellaisenaan.
+Perusparannusta ei vähennetä kerralla, joten se ei mene sellaisenaan millekään riville. Sille valitaan <Ui key="transactions_deduction" />:
+
+- <Ui key="transactions_deduction_ten_year" />: kymmenesosa vähennetään rivillä
+  2.5 jokaisena kymmenenä verovuotena maksuvuodesta alkaen (katso [Lomake
+  7H](/lomake-7h/)). Uudessa perusparannuksessa tämä on valittu valmiiksi.
+  Tasapoisto tehdään vain, jos pyydät sitä.
+- <Ui key="transactions_deduction_acquisition_cost" />: summa lisätään asunnon
+  hankintamenoon, eikä se ole lomakkeella 7H.
+
+Mitä tasapoistoista jää vähentämättä, lisätään hankintamenoon, kun asunto myydään tai sen vuokraus päättyy. Valinta koskee kaikkia asunnon omistajia, ja sen voi vaihtaa muokkaamalla kirjausta.
+
+<Shot
+  id="entry-form-improvement"
+  alt="Perusparannuksen kirjaus ja vähennystavan valinta"
+/>
 
 ## Kirjaukset-sivu
 
@@ -75,7 +92,7 @@ Kaikki asunnon käyttäjät voivat avata kirjaukset asunnon tietojen viimeisimmi
 
 ## Kirjauksen tiedot
 
-Kirjaus avautuu valitsemalla se. Tiedoissa ovat summa, selite, kategoria, onko kyse veronalaisesta tulosta vai vähennyskelpoisesta menosta, asunto, päivä, vuosi ja lomakkeen 7H rivi, kuka kirjasi ja milloin sekä kuitti.
+Kirjaus avautuu valitsemalla se. Tiedoissa ovat summa, selite, kategoria, onko kyse veronalaisesta tulosta vai vähennyskelpoisesta menosta, asunto, päivä, vuosi ja lomakkeen 7H rivi, kuka kirjasi ja milloin sekä kuitti. Perusparannuksessa rivin sijaan on sen vähennystapa: tasapoistojen verovuodet ja rivi 2.5, tai että se lisätään asunnon hankintamenoon eikä ole lomakkeella 7H.
 
 <Shot id="entry-details" alt="Kirjauksen tiedot ja kuitti" />
 

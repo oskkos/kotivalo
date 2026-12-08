@@ -30,6 +30,22 @@ test('The entries, the form and an entry', async ({ page }) => {
     .fill('Lukon vaihto')
   await shot(page, 'entry-form-filled', { fullPage: true })
 
+  await page
+    .getByRole('button', {
+      name: ui('transactions_category_improvement'),
+      exact: true,
+    })
+    .click()
+  const deduction = page.getByRole('group', {
+    name: ui('transactions_deduction'),
+  })
+  await expect(deduction).toBeVisible()
+  // The sticky save button would cover the hint in a full-page shot.
+  await deduction.evaluate((el) => {
+    el.scrollIntoView({ block: 'center' })
+  })
+  await shot(page, 'entry-form-improvement')
+
   await page.goto(`/properties/${id}/transactions`)
   await waitForHydration(page)
   await page.getByText('Vuokrailmoitus').first().click()

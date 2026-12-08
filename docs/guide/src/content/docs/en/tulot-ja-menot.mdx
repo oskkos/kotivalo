@@ -9,13 +9,16 @@ requirements:
     hash: '1fcd076de864'
   - spec: transactions
     name: 'Entry categories'
-    hash: '40e94f83faaa'
+    hash: '99d34f924a2b'
   - spec: transactions
     name: 'The entries page'
     hash: '739c701d5b82'
   - spec: transactions
     name: 'Entry details'
-    hash: '7c160596ea69'
+    hash: '7dc590d2336e'
+  - spec: transactions
+    name: 'Choosing how an improvement is deducted'
+    hash: 'd304f4712466'
   - spec: transactions
     name: 'Attaching a receipt'
     hash: '9e5e63f0dc6c'
@@ -65,7 +68,21 @@ If you own no flats, the form's place has an explanation: with no flats, an acti
 
 Each entry has one category, which decides its row on form 7H. Income is <Ui key="transactions_category_tenant_water_charge" /> and <Ui key="transactions_category_other_income" />. Expenses are <Ui key="transactions_category_annual_repair" />, <Ui key="transactions_category_improvement" />, <Ui key="transactions_category_water_charge" />, <Ui key="transactions_category_insurance" /> and <Ui key="transactions_category_other_expense" />.
 
-An improvement is not deducted at once: for a flat in a housing company it is deducted in tenths over ten years from the year of payment, or when the flat is sold. That is why it goes on no row as such.
+An improvement is not deducted all at once, so it goes on no row as such. You choose <Ui key="transactions_deduction" />:
+
+- <Ui key="transactions_deduction_ten_year" />: a tenth is deducted in row 2.5
+  in each of the ten tax years from the year of payment (see [Form
+  7H](/en/lomake-7h/)). For a new improvement this is chosen to begin with.
+  Straight-line depreciation is deducted only if you claim it.
+- <Ui key="transactions_deduction_acquisition_cost" />: the amount is added to
+  the flat's acquisition cost and is not on form 7H.
+
+What is not deducted as straight-line depreciation is added to the acquisition cost when the flat is sold or is no longer let. The choice applies to all the flat's owners, and you can change it by editing the entry.
+
+<Shot
+  id="entry-form-improvement"
+  alt="An improvement entry and the choice of how it is deducted"
+/>
 
 ## The entries page
 
@@ -75,7 +92,7 @@ Every user of the flat can open the entries from the latest entries on the flat 
 
 ## An entry's details
 
-An entry opens when you choose it. The details show the amount, the note, the category, whether it is taxable income or a deductible expense, the flat, the day, the year and the row of form 7H, who recorded it and when, and the receipt.
+An entry opens when you choose it. The details show the amount, the note, the category, whether it is taxable income or a deductible expense, the flat, the day, the year and the row of form 7H, who recorded it and when, and the receipt. For an improvement, how it is deducted takes the place of the row: the tax years of the straight-line depreciation and row 2.5, or that it is added to the flat's acquisition cost and is not on form 7H.
 
 <Shot id="entry-details" alt="An entry's details and its receipt" />
 
