@@ -18,7 +18,7 @@ requirements:
     hash: '7dc590d2336e'
   - spec: transactions
     name: 'Choosing how an improvement is deducted'
-    hash: 'd304f4712466'
+    hash: 'd651b4d3a50b'
   - spec: transactions
     name: 'Attaching a receipt'
     hash: '9e5e63f0dc6c'
@@ -73,7 +73,9 @@ An improvement is not deducted all at once, so it goes on no row as such. You ch
 - <Ui key="transactions_deduction_ten_year" />: a tenth is deducted in row 2.5
   in each of the ten tax years from the year of payment (see [Form
   7H](/en/lomake-7h/)). For a new improvement this is chosen to begin with.
-  Straight-line depreciation is deducted only if you claim it.
+  Straight-line depreciation is deducted only if you claim it, and you claim it
+  every year: if you don't claim it one year, that year's tenth is added to the
+  acquisition cost. Kotivalo's figures assume that you claim it every year.
 - <Ui key="transactions_deduction_acquisition_cost" />: the amount is added to
   the flat's acquisition cost and is not on form 7H.
 

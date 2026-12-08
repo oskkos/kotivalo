@@ -1412,7 +1412,7 @@
   "transactions_deductible": "Avdragbar",
   "transactions_deduction": "Avdragssätt",
   "transactions_deduction_acquisition_cost": "Lägg till anskaffningsutgiften",
-  "transactions_deduction_hint": "Linjär avskrivning görs bara om du yrkar på den: en tiondel om året på rad 2.5 från och med betalningsåret. Om bostaden säljs eller uthyrningen upphör innan alla tiondelar har dragits av, läggs resten till anskaffningsutgiften.",
+  "transactions_deduction_hint": "Linjär avskrivning görs bara de år du yrkar på den: en tiondel om året på rad 2.5 från och med betalningsåret. Om du inte yrkar på den något år läggs det årets tiondel till anskaffningsutgiften. Likaså läggs resten till anskaffningsutgiften om bostaden säljs eller uthyrningen upphör innan alla tiondelar har dragits av.",
   "transactions_deduction_ten_year": "Linjär avskrivning på 10 år",
   "transactions_delete": "Ta bort registreringen",
   "transactions_delete_confirm": "Ta bort",

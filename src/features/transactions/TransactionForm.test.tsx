@@ -319,7 +319,7 @@ describe('Choosing how an improvement is deducted', () => {
     )
     expect(
       screen.getByText(
-        /Straight-line depreciation is deducted only if you claim it/,
+        /Straight-line depreciation is deducted only in the years you claim it/,
       ),
     ).toBeVisible()
   })
