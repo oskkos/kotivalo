@@ -34,7 +34,7 @@ The code today:
 - A choice per owner. One choice per entry applies to every owner.
 - Knowing when letting stops or the flat is in own use. The card notes it instead.
 - A building's depreciation (§3.9).
-- A flat-wide total of acquisition cost additions on the flat details page (Open questions).
+- A flat-wide total of acquisition cost additions on the flat details page (settled: left to #192, see Open Questions).
 - Changing an improvement already deducted in a filed year. The app can't know what was filed.
 
 ## Decisions
@@ -94,7 +94,7 @@ The share never goes up after payment. A share bought later doesn't get a tenth 
 
 So when the share falls to 0 in a year, that year's tenth and the later ones go to the acquisition cost. Where `n(y) < c(y)`, the year also has an item at `c(y) − n(y)` basis points with a multiplier of `(10 − k − 1) / 10`, the tenths after the year's own; none in the tenth year.
 
-*Alternative:* still deduct the tenth of the year of sale. Rejected because the guidance is silent for a flat, the rule for a building says no, and deducting less is the safer side for the owner. This is in Open questions.
+*Alternative:* still deduct the tenth of the year of sale. Rejected because the guidance is silent for a flat, the rule for a building says no, and deducting less is the safer side for the owner. Settled in the PR review; a sale with 31 December as the last day is the exception, see the counted share above.
 
 **Items left out:** as today, nothing is listed when the share on the payment date is 0.
 
@@ -139,7 +139,7 @@ Groups by share work as now. A group's total is the full amounts, then a line _K
 - **Past years change:** the migration's `ten_year` moves existing improvements into row 2.5 of their year and the next nine, so a year already filed can now show a higher row 2.5. → The guide says that the figures follow the entries as they are now, and an owner who chose the acquisition cost changes the entry.
 - **The first tenancy is a proxy for "the tenant lives there":** the check is only a check. → It changes no figure and says why.
 - **The ten-year deduction as the starting value** differs from the law's default. → The hint says the deduction is made at the owner's request, and the choice is visible on the form, the details and the export (#120 asked for this default).
-- **One choice for all co-owners** may not match what each one claims. → It is listed in Open questions, and the choice is easy to see and change.
+- **One choice for all co-owners** may not match what each one claims. → Settled in the PR review (see Open Questions), and the choice is easy to see and change.
 - **Reading nine earlier years of entries** adds rows to one query, not queries. The improvements are few.
 
 ## Migration Plan
