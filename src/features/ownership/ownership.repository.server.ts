@@ -27,6 +27,7 @@ import {
 import { personName } from '#/server/db/person-name'
 import { atomicBatch, type Db } from '#/server/platform/db.server'
 import { groupPeriods, type Period, type Share } from './periods'
+import { inChunks } from '#/server/db/chunks'
 
 /** An owner's current share of a flat, with their name, for flat cards. */
 export interface CurrentShare extends Share {
@@ -128,17 +129,19 @@ export function ownershipRepository(db: Db) {
       if (propertyIds.length === 0) {
         return {}
       }
-      const rows = await db
-        .select({
-          propertyId: ownershipPeriods.propertyId,
-          userId: ownershipPeriods.userId,
-          share: ownershipPeriods.share,
-          validFrom: ownershipPeriods.validFrom,
-          validTo: ownershipPeriods.validTo,
-          reason: ownershipPeriods.reason,
-        })
-        .from(ownershipPeriods)
-        .where(inArray(ownershipPeriods.propertyId, propertyIds))
+      const rows = await inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            propertyId: ownershipPeriods.propertyId,
+            userId: ownershipPeriods.userId,
+            share: ownershipPeriods.share,
+            validFrom: ownershipPeriods.validFrom,
+            validTo: ownershipPeriods.validTo,
+            reason: ownershipPeriods.reason,
+          })
+          .from(ownershipPeriods)
+          .where(inArray(ownershipPeriods.propertyId, chunk)),
+      )
       const byFlat: Partial<Record<string, typeof rows>> = {}
       for (const row of rows) {
         ;(byFlat[row.propertyId] ??= []).push(row)

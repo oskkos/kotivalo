@@ -21,6 +21,7 @@ import { rentPayments, tenancies, user } from '#/server/db/schema'
 import { personName } from '#/server/db/person-name'
 import { mayRecord } from '#/server/db/plan'
 import { atomically, type Db } from '#/server/platform/db.server'
+import { inChunks } from '#/server/db/chunks'
 
 export interface RentPayment {
   id: string
@@ -92,26 +93,25 @@ export function rentPaymentRepository(db: Db) {
     async forProperties(
       propertyIds: string[],
     ): Promise<(FlatRentPayment & { depositReturnId: string | null })[]> {
-      if (propertyIds.length === 0) {
-        return []
-      }
-      return db
-        .select({
-          propertyId: tenancies.propertyId,
-          tenancyId: rentPayments.tenancyId,
-          month: rentPayments.month,
-          amount: rentPayments.amount,
-          paidOn: rentPayments.paidOn,
-          depositReturnId: rentPayments.depositReturnId,
-        })
-        .from(rentPayments)
-        .innerJoin(tenancies, eq(tenancies.id, rentPayments.tenancyId))
-        .where(inArray(tenancies.propertyId, propertyIds))
-        .orderBy(
-          asc(rentPayments.month),
-          asc(rentPayments.paidOn),
-          asc(rentPayments.createdAt),
-        )
+      return inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            propertyId: tenancies.propertyId,
+            tenancyId: rentPayments.tenancyId,
+            month: rentPayments.month,
+            amount: rentPayments.amount,
+            paidOn: rentPayments.paidOn,
+            depositReturnId: rentPayments.depositReturnId,
+          })
+          .from(rentPayments)
+          .innerJoin(tenancies, eq(tenancies.id, rentPayments.tenancyId))
+          .where(inArray(tenancies.propertyId, chunk))
+          .orderBy(
+            asc(rentPayments.month),
+            asc(rentPayments.paidOn),
+            asc(rentPayments.createdAt),
+          ),
+      )
     },
 
     /** The payments of the flats' tenancies for the rent of `month`. */

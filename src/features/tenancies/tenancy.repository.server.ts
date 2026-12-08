@@ -553,16 +553,15 @@ export function tenancyRepository(db: Db) {
       return this.forProperties([propertyId])
     },
 
-    /** The tenancies of the flats, newest first. */
+    /** The tenancies of the flats, each flat's newest first. */
     async forProperties(propertyIds: string[]): Promise<Tenancy[]> {
-      if (propertyIds.length === 0) {
-        return []
-      }
-      return db
-        .select(columns)
-        .from(tenancies)
-        .where(inArray(tenancies.propertyId, propertyIds))
-        .orderBy(desc(tenancies.validFrom))
+      return inChunks(propertyIds, (chunk) =>
+        db
+          .select(columns)
+          .from(tenancies)
+          .where(inArray(tenancies.propertyId, chunk))
+          .orderBy(desc(tenancies.validFrom)),
+      )
     },
 
     /**

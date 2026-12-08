@@ -39,6 +39,7 @@ import {
 } from '#/server/platform/db.server'
 import { mayRecord, recordingGuard } from '#/server/db/plan'
 import { monthOf, type MonthException, type Period } from './periods'
+import { inChunks } from '#/server/db/chunks'
 
 /** One of a flat's financing charges with its periods, oldest first. */
 export interface FinancingCharge {
@@ -266,25 +267,33 @@ export function recurringAmountRepository(db: Db) {
       }
       const [amountRows, chargeRows, treatmentRows, exceptionRows] =
         await Promise.all([
-          db
-            .select()
-            .from(recurringAmounts)
-            .where(inArray(recurringAmounts.propertyId, propertyIds))
-            .orderBy(asc(recurringAmounts.validFrom)),
-          db
-            .select()
-            .from(financingCharges)
-            .where(inArray(financingCharges.propertyId, propertyIds)),
-          db
-            .select()
-            .from(financingTreatments)
-            .where(inArray(financingTreatments.propertyId, propertyIds))
-            .orderBy(asc(financingTreatments.validFrom)),
-          db
-            .select()
-            .from(recurringAmountExceptions)
-            .where(inArray(recurringAmountExceptions.propertyId, propertyIds))
-            .orderBy(asc(recurringAmountExceptions.month)),
+          inChunks(propertyIds, (chunk) =>
+            db
+              .select()
+              .from(recurringAmounts)
+              .where(inArray(recurringAmounts.propertyId, chunk))
+              .orderBy(asc(recurringAmounts.validFrom)),
+          ),
+          inChunks(propertyIds, (chunk) =>
+            db
+              .select()
+              .from(financingCharges)
+              .where(inArray(financingCharges.propertyId, chunk)),
+          ),
+          inChunks(propertyIds, (chunk) =>
+            db
+              .select()
+              .from(financingTreatments)
+              .where(inArray(financingTreatments.propertyId, chunk))
+              .orderBy(asc(financingTreatments.validFrom)),
+          ),
+          inChunks(propertyIds, (chunk) =>
+            db
+              .select()
+              .from(recurringAmountExceptions)
+              .where(inArray(recurringAmountExceptions.propertyId, chunk))
+              .orderBy(asc(recurringAmountExceptions.month)),
+          ),
         ])
       const period = (row: (typeof amountRows)[number]) => ({
         validFrom: row.validFrom,

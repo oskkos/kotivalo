@@ -24,6 +24,7 @@ import {
   type Db,
 } from '#/server/platform/db.server'
 import { mayRecord, recordingGuard } from '#/server/db/plan'
+import { inChunks } from '#/server/db/chunks'
 import type { UsageChargePeriods } from './months'
 
 export interface NewUsageCharge {
@@ -104,27 +105,31 @@ export function usageChargeRepository(db: Db) {
       if (propertyIds.length === 0) {
         return {}
       }
-      const charges = await db
-        .select()
-        .from(usageCharges)
-        .where(inArray(usageCharges.propertyId, propertyIds))
+      const charges = await inChunks(propertyIds, (chunk) =>
+        db
+          .select()
+          .from(usageCharges)
+          .where(inArray(usageCharges.propertyId, chunk)),
+      )
       if (charges.length === 0) {
         return Object.fromEntries(propertyIds.map((id) => [id, []]))
       }
-      const amounts = await db
-        .select({
-          chargeId: usageChargeAmounts.usageChargeId,
-          validFrom: usageChargeAmounts.validFrom,
-          validTo: usageChargeAmounts.validTo,
-          value: usageChargeAmounts.amount,
-        })
-        .from(usageChargeAmounts)
-        .innerJoin(
-          usageCharges,
-          eq(usageCharges.id, usageChargeAmounts.usageChargeId),
-        )
-        .where(inArray(usageCharges.propertyId, propertyIds))
-        .orderBy(asc(usageChargeAmounts.validFrom))
+      const amounts = await inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            chargeId: usageChargeAmounts.usageChargeId,
+            validFrom: usageChargeAmounts.validFrom,
+            validTo: usageChargeAmounts.validTo,
+            value: usageChargeAmounts.amount,
+          })
+          .from(usageChargeAmounts)
+          .innerJoin(
+            usageCharges,
+            eq(usageCharges.id, usageChargeAmounts.usageChargeId),
+          )
+          .where(inArray(usageCharges.propertyId, chunk))
+          .orderBy(asc(usageChargeAmounts.validFrom)),
+      )
       return Object.fromEntries(
         propertyIds.map((propertyId) => {
           const result = charges
