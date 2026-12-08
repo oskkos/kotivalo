@@ -45,7 +45,12 @@ const flat = (
     '2.4': row([]),
     '2.5': row([]),
   },
-  outside: { capitalised: 0, improvements: 0, depositDamage: 0 },
+  outside: {
+    capitalised: 0,
+    improvements: 0,
+    improvementRemainder: 0,
+    depositDamage: 0,
+  },
   details: {
     name: 'As Oy Kuusikuja 3',
     businessId: '0112038-9',

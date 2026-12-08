@@ -59,7 +59,12 @@ const flat = (over: Partial<Flat> = {}): Flat => ({
       { key: 'parking', cents: 7200 },
     ]),
   },
-  outside: { capitalised: 0, improvements: 0, depositDamage: 0 },
+  outside: {
+    capitalised: 0,
+    improvements: 0,
+    improvementRemainder: 0,
+    depositDamage: 0,
+  },
   details: {
     name: 'As Oy Kuusikuja 3',
     businessId: '0112038-9',
@@ -150,6 +155,7 @@ describe('The form 7H page of a flat', () => {
             outside: {
               capitalised: 47298,
               improvements: 60000,
+              improvementRemainder: 0,
               depositDamage: 0,
             },
           }),
@@ -166,7 +172,12 @@ describe('The form 7H page of a flat', () => {
       <FlatTaxPage
         view={view(
           flat({
-            outside: { capitalised: 0, improvements: 0, depositDamage: 5000 },
+            outside: {
+              capitalised: 0,
+              improvements: 0,
+              improvementRemainder: 0,
+              depositDamage: 5000,
+            },
           }),
         )}
       />,
@@ -575,7 +586,12 @@ describe('Finnish originals of tax terms', () => {
       <FlatTaxPage
         view={view(
           flat({
-            outside: { capitalised: 36300, improvements: 0, depositDamage: 0 },
+            outside: {
+              capitalised: 36300,
+              improvements: 0,
+              improvementRemainder: 0,
+              depositDamage: 0,
+            },
           }),
         )}
       />,

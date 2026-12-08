@@ -22,24 +22,24 @@
 
 ## 3. The tenths, the card and the check
 
-- [ ] 3.1 `summary.ts`:
+- [x] 3.1 `summary.ts`:
   - an `Item` may carry a `divisor` (default 1)
   - `Weighted` sums `cents × basisPoints` per part and rounds once with the divisor, in integers
   - a test that a part without a divisor rounds as before
-- [ ] 3.2 `features/year-summary/improvements.ts`: a pure `improvementYear(entries, ownership, holder, year, today)` that returns:
+- [x] 3.2 `features/year-summary/improvements.ts`: a pure `improvementYear(entries, ownership, holder, year, today)` that returns:
   - `tenths`: row 2.5, part `improvement_tenths`, `divisor` 10, with which tenth it is
   - `toAcquisitionCost`: the year's acquisition cost improvements
   - `remainder`: the tenths moved to the acquisition cost when the counted share fell
 
   The counted share as in design.md.
-- [ ] 3.3 `summary.ts`:
+- [x] 3.3 `summary.ts`:
   - `collect()` takes the improvements from `improvementYear()`
   - `SummaryEntry` gets `improvementDeduction`
   - `PART_ORDER` gets `improvement_tenths` after `other_expense`
   - `FlatYear.outside` gets `improvementRemainder`, and `improvements` means the acquisition cost ones
   - the check `improvement_before_letting` with its entries
-- [ ] 3.4 Fix every caller `pnpm typecheck` lists: the year summary's loader (reading `forYearSummary`), the view, the estimate and the test fixtures. The pages and the PDF keep showing what they show now; their new texts come in groups 5 and 6.
-- [ ] 3.5 Vitest in `improvements.test.ts` and `summary.test.ts`, under:
+- [x] 3.4 Fix every caller `pnpm typecheck` lists: the year summary's loader (reading `forYearSummary`), the view, the estimate and the test fixtures. The pages and the PDF keep showing what they show now; their new texts come in groups 5 and 6.
+- [x] 3.5 Vitest in `improvements.test.ts` and `summary.test.ts`, under:
   - describe "Ten-year deduction of an improvement", the scenarios after the first:
     - "Ten years and no more"
     - "The tenths of a year are rounded once"
@@ -54,8 +54,8 @@
     - "An improvement deducted in tenths is not on the card"
   - "Checks in the year summary": "An improvement before the first tenancy" and "An improvement during a tenancy is not checked"
   - a former owner's year (`ownDaysOnly`) with a tenth
-- [ ] 3.6 `summary.cpu.test.ts`: the CPU bound still holds with nine years of improvements.
-- [ ] 3.7 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/year-summary`.
+- [x] 3.6 `summary.cpu.test.ts`: the CPU bound still holds with nine years of improvements.
+- [x] 3.7 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/year-summary`.
 
 ## 4. The breakdown of row 2.5
 

@@ -118,6 +118,8 @@ export function chipText(check: Check): string {
       return m.year_summary_chip_share_changed({
         date: formatDayMonth(check.on),
       })
+    case 'improvement_before_letting':
+      return m.year_summary_chip_improvement_before_letting()
   }
 }
 

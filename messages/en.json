@@ -495,6 +495,8 @@
   "flat_tax_case_law": "Deducting capital expenditure charges (financing charges) recorded as revenue has not always been accepted in case law. Check your situation in the Tax Administration's guidance.",
   "flat_tax_check_details_missing_text": "Form 7H asks for the housing company's name, Business ID and apartment number. Add what is missing to the flat's details.",
   "flat_tax_check_details_missing_title": "Housing company details missing",
+  "flat_tax_check_improvement_before_letting_text": "An improvement made before a tenant lives in the flat is added to the acquisition cost and is not deducted even as straight-line depreciation. If no tenant lived in the flat yet, change the entry's deduction to the acquisition cost.",
+  "flat_tax_check_improvement_before_letting_title": "Improvement before letting: {dates}",
   "flat_tax_check_open_amounts": "Open charges",
   "flat_tax_check_open_rent": "Open rent payments",
   "flat_tax_check_partly_paid_month": "{month} ({amount} missing)",
@@ -551,6 +553,8 @@
   "flat_tax_page_title": "Form 7H – Kotivalo",
   "flat_tax_part": "{label} {amount}",
   "flat_tax_part_deposit_damage": "Damage compensated from the deposit",
+  "flat_tax_part_improvement_remainder": "Straight-line depreciation of improvements added to the acquisition cost",
+  "flat_tax_part_improvement_tenths": "Straight-line depreciation of improvements",
   "flat_tax_part_usage": "{kind} (usage charge)",
   "flat_tax_period": "Tenancy period",
   "flat_tax_period_value": "{from}–{to}",
@@ -1502,6 +1506,7 @@
   "welcome_terms_notice": "By continuing you accept the terms of use. The privacy notice explains how your data is processed.",
   "welcome_title": "Welcome!",
   "year_summary_chip_details_missing": "Housing company details missing",
+  "year_summary_chip_improvement_before_letting": "Improvement before letting",
   "year_summary_chip_partly_paid": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

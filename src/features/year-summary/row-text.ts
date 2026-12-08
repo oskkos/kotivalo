@@ -31,6 +31,8 @@ const partLabel: Record<PartKey, () => string> = {
   maintenance_charge: kindLabel.maintenance_charge,
   financing_charge: kindLabel.financing_charge,
   deposit_damage: () => m.flat_tax_part_deposit_damage(),
+  improvement_tenths: () => m.flat_tax_part_improvement_tenths(),
+  improvement_remainder: () => m.flat_tax_part_improvement_remainder(),
   water: usagePart('water'),
   parking: usagePart('parking'),
   sauna: usagePart('sauna'),
@@ -68,6 +70,8 @@ const partFinnish: Partial<Record<PartKey, () => string>> = {
   maintenance_charge: () => m.amounts_maintenance_charge({}, fi),
   financing_charge: () => m.amounts_financing_charge({}, fi),
   annual_repair: () => m.transactions_category_annual_repair({}, fi),
+  improvement_tenths: () => m.flat_tax_part_improvement_tenths({}, fi),
+  improvement_remainder: () => m.flat_tax_part_improvement_remainder({}, fi),
 }
 
 /** A part's name with its original, when the part is a tax term. */

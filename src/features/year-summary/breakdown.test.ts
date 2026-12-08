@@ -75,7 +75,14 @@ const entry = (
   cents: number,
   date: string,
   note: string | null = null,
-): SummaryEntry => ({ id, category, note, amount: cents, date })
+): SummaryEntry => ({
+  id,
+  category,
+  note,
+  amount: cents,
+  date,
+  improvementDeduction: null,
+})
 
 /** The breakdown, after checking every part against the row's own amount. */
 function breakdownOf(

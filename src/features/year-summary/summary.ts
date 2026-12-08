@@ -4,7 +4,7 @@
 // category's row, the split on a date). Every amount counts at the user's
 // share on the date that decides it (the cash basis); a part is rounded to
 // the cent once, from the exact sum.
-import { sharesOn, type Period } from '#/features/ownership/periods'
+import type { Period } from '#/features/ownership/periods'
 import {
   chargeMonth,
   type ChargePeriods,
@@ -22,6 +22,7 @@ import {
 } from '#/features/rent-payments/status'
 import type { FeeOfTenancy } from '#/features/tenancies/fees'
 import { CATEGORIES, type SummaryRow } from '#/features/transactions/categories'
+import { deductionOf } from '#/features/transactions/deduction'
 import {
   usageChargesOfMonth,
   type OccupiedTenancy,
@@ -32,8 +33,13 @@ import { addDays, type IsoDate } from '#/lib/dates'
 import type {
   ChargeKind,
   FinancingTreatment,
+  ImprovementDeduction,
   TransactionCategory,
 } from '#/server/db/schema'
+import { improvementYear } from './improvements'
+import { holderShare, lastDayCounted, shareOn, type Holder } from './shares'
+
+export { holderShare, type Holder } from './shares'
 
 /** The form 7H rows the summary fills, in the order of the form. */
 export const ROW_NUMBERS = ['2.1', '2.2', '2.3', '2.4', '2.5'] as const
@@ -57,6 +63,10 @@ export type PartKey =
   | 'deposit_damage'
   // A usage charge of the kind, as the housing company charges it.
   | ChargeKind
+  // The tenths of the improvements deducted in the year: row 2.5.
+  | 'improvement_tenths'
+  // Tenths not yet deducted when the share fell: the acquisition cost.
+  | 'improvement_remainder'
 
 export interface Part {
   key: PartKey
@@ -84,6 +94,7 @@ export const PART_ORDER: readonly PartKey[] = [
   'deposit_damage',
   'insurance',
   'other_expense',
+  'improvement_tenths',
   'parking',
   'sauna',
   'other',
@@ -103,6 +114,8 @@ export type ItemSource =
       id: string
       category: TransactionCategory
       note: string | null
+      /** Which of an improvement's ten tenths the year is, from 1. */
+      tenth?: number
     }
   | {
       kind: 'month'
@@ -120,15 +133,21 @@ export type ItemSource =
  * date that decides it. Items the holder had no share on are left out.
  */
 export interface Item {
-  /** Null for what is counted in no row: capitalised charges, improvements. */
+  /** Null for what is counted in no row: capitalised charges, the acquisition cost. */
   row: RowNumber | null
   part: PartKey
   /** The whole flat's amount, cents. */
   cents: number
   /** The payment date, entry date, month's first day or return date. */
   date: IsoDate
-  /** The holder's basis points on `date`, above 0. */
+  /**
+   * The holder's basis points on `date`, above 0; for an improvement's
+   * tenth, its counted share.
+   */
   share: number
+  /** Counted as `cents × multiplier ÷ divisor`; both 1 unless set. */
+  multiplier?: number
+  divisor?: number
   source: ItemSource
 }
 
@@ -140,6 +159,8 @@ export interface SummaryEntry {
   /** Positive, cents. */
   amount: number
   date: IsoDate
+  /** An improvement's deduction choice; null for other categories. */
+  improvementDeduction: ImprovementDeduction | null
 }
 
 /** A tenancy as the summary reads it. */
@@ -189,7 +210,10 @@ export interface FlatYearInput {
   tenancies: readonly SummaryTenancy[]
   /** Payments of any month and date; the summary picks by payment date. */
   payments: readonly SummaryPayment[]
-  /** The year's entries. */
+  /**
+   * The year's entries, and the improvements with the ten-year deduction of
+   * the nine years before (their tenths run into the year).
+   */
   entries: readonly SummaryEntry[]
   charges: ChargePeriods
   treatments: readonly ValuePeriod<FinancingTreatment>[]
@@ -222,6 +246,10 @@ export type Check =
   | { kind: 'details_missing'; missing: HousingDetail[] }
   | { kind: 'treatment_not_set'; months: Month[] }
   | { kind: 'share_changed'; on: IsoDate; from: number; to: number }
+  | {
+      kind: 'improvement_before_letting'
+      entries: { id: string; date: IsoDate; note: string | null }[]
+    }
 
 export interface FlatYear {
   propertyId: string
@@ -231,7 +259,10 @@ export interface FlatYear {
   /** Counted in no row, at the user's share (cents). */
   outside: {
     capitalised: number
+    /** The year's improvements added to the acquisition cost by choice. */
     improvements: number
+    /** Tenths not yet deducted, added to the acquisition cost as the share fell. */
+    improvementRemainder: number
     /** Damage compensation over the year's annual repairs. */
     depositDamage: number
   }
@@ -240,30 +271,6 @@ export interface FlatYear {
 }
 
 const WHOLE = 10000
-
-/** Rounds `sum of amount × basis points` to cents, halves up. */
-const toCents = (weighted: number): number =>
-  Math.floor((2 * weighted + WHOLE) / (2 * WHOLE))
-
-/** Whose figures: one owner's share, or the whole flat at every owner's share. */
-export type Holder = { kind: 'owner'; userId: string } | { kind: 'whole' }
-
-/** The holder's basis points in a period: one owner's, or all owners' summed. */
-export function holderShare(
-  period: { shares: readonly { userId: string; share: number }[] },
-  holder: Holder,
-): number {
-  if (holder.kind === 'whole') {
-    return period.shares.reduce((sum, s) => sum + s.share, 0)
-  }
-  return period.shares.find((s) => s.userId === holder.userId)?.share ?? 0
-}
-
-const shareOn = (
-  ownership: readonly Period[],
-  holder: Holder,
-  date: IsoDate,
-): number => holderShare({ shares: sharesOn(ownership, date) }, holder)
 
 const monthIn = (year: number, index: number): Month =>
   `${String(year)}-${String(index + 1).padStart(2, '0')}`
@@ -294,16 +301,29 @@ export function ownedInYear(
   )
 }
 
-/** Sums of amount × basis points by part, then rounded once each. */
-class Weighted {
-  private readonly sums = new Map<PartKey, number>()
+/** Rounds `sum of amount × basis points ÷ divisor` to cents, halves up. */
+const toCents = (weighted: number, divisor = 1): number =>
+  Math.floor((2 * weighted + divisor * WHOLE) / (2 * divisor * WHOLE))
 
-  add(key: PartKey, cents: number, basisPoints: number) {
-    this.sums.set(key, (this.sums.get(key) ?? 0) + cents * basisPoints)
+/**
+ * Sums of amount × basis points by part, then rounded once each, in
+ * integers. A part's items share one divisor (a tenth for an improvement's
+ * tenths).
+ */
+class Weighted {
+  private readonly sums = new Map<PartKey, { sum: number; divisor: number }>()
+
+  add(key: PartKey, cents: number, basisPoints: number, divisor = 1) {
+    const current = this.sums.get(key) ?? { sum: 0, divisor }
+    if (current.divisor !== divisor) {
+      throw new Error(`Part ${key} mixes divisors`)
+    }
+    this.sums.set(key, { sum: current.sum + cents * basisPoints, divisor })
   }
 
   cents(key: PartKey): number {
-    return toCents(this.sums.get(key) ?? 0)
+    const part = this.sums.get(key)
+    return part === undefined ? 0 : toCents(part.sum, part.divisor)
   }
 
   parts(keys: readonly PartKey[]): Part[] {
@@ -410,18 +430,26 @@ function collect(
       continue
     }
     const row = CATEGORIES[entry.category].row
-    const source: ItemSource = {
-      kind: 'entry',
-      id: entry.id,
-      category: entry.category,
-      note: entry.note,
-    }
-    if (row === null) {
-      add(outside, null, 'improvement', entry.amount, entry.date, source)
-    } else {
-      add(items, ROW_OF[row], entry.category, entry.amount, entry.date, source)
+    // An improvement is in no row in full: its tenths and acquisition cost
+    // come from improvementYear() below.
+    if (row !== null) {
+      add(items, ROW_OF[row], entry.category, entry.amount, entry.date, {
+        kind: 'entry',
+        id: entry.id,
+        category: entry.category,
+        note: entry.note,
+      })
     }
   }
+  const improvements = improvementYear(
+    input.entries,
+    ownership,
+    holder,
+    year,
+    today,
+  )
+  items.push(...improvements.tenths)
+  outside.push(...improvements.toAcquisitionCost, ...improvements.remainder)
 
   for (const depositReturn of input.depositReturns ?? []) {
     if (inYear(depositReturn.returnedOn)) {
@@ -514,7 +542,12 @@ export function flatItems(
 function weigh(items: readonly Item[]): Weighted {
   const weighted = new Weighted()
   for (const item of items) {
-    weighted.add(item.part, item.cents, item.share)
+    weighted.add(
+      item.part,
+      item.cents * (item.multiplier ?? 1),
+      item.share,
+      item.divisor,
+    )
   }
   return weighted
 }
@@ -553,7 +586,11 @@ export function flatYear(
   const capitalised = weigh(
     outside.filter((i) => i.part === 'financing_charge'),
   )
-  const improvements = weigh(outside.filter((i) => i.part === 'improvement'))
+  const improvements = weigh(
+    outside.filter(
+      (i) => i.part === 'improvement' || i.part === 'improvement_remainder',
+    ),
+  )
 
   return {
     propertyId: input.propertyId,
@@ -562,6 +599,7 @@ export function flatYear(
     outside: {
       capitalised: capitalised.cents('financing_charge'),
       improvements: improvements.cents('improvement'),
+      improvementRemainder: improvements.cents('improvement_remainder'),
       depositDamage: damage.surplus,
     },
     details: flatDetails(
@@ -581,6 +619,7 @@ export function flatYear(
         ? [{ kind: 'treatment_not_set' as const, months: treatmentNotSet }]
         : []),
       ...shareChanges(ownership, holder, year, today),
+      ...improvementsBeforeLetting(input, holder, year),
     ],
   }
 }
@@ -609,10 +648,6 @@ function depositDamage(
   parts.sort((a, b) => PART_ORDER.indexOf(a.key) - PART_ORDER.indexOf(b.key))
   return { row: rowOf(parts), surplus: compensation - applied }
 }
-
-/** The last day of the year counted: 31 December, or today in the current year. */
-const lastDayCounted = (year: number, today: IsoDate): IsoDate =>
-  `${String(year)}-12-31` < today ? `${String(year)}-12-31` : today
 
 /** The tenancies that ran on some day of the year counted. */
 function tenanciesInYear(
@@ -824,6 +859,36 @@ function paymentChecks(
       ? [{ kind: 'partly_paid' as const, months: partly }]
       : []),
   ]
+}
+
+/**
+ * The year's improvements with the ten-year deduction dated before the
+ * flat's first tenancy, or in a flat with none, on a day with the holder's
+ * share: made before letting, they go to the acquisition cost (openspec:
+ * year-summary, "Checks in the year summary"). Changes no figure.
+ */
+function improvementsBeforeLetting(
+  input: FlatYearInput,
+  holder: Holder,
+  year: number,
+): Check[] {
+  const firstLet = input.tenancies.reduce<IsoDate | null>(
+    (first, t) => (first === null || t.validFrom < first ? t.validFrom : first),
+    null,
+  )
+  const found = input.entries
+    .filter(
+      (entry) =>
+        deductionOf(entry) === 'ten_year' &&
+        entry.date.startsWith(`${String(year)}-`) &&
+        (firstLet === null || entry.date < firstLet) &&
+        shareOn(input.ownership, holder, entry.date) > 0,
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(({ id, date, note }) => ({ id, date, note }))
+  return found.length > 0
+    ? [{ kind: 'improvement_before_letting', entries: found }]
+    : []
 }
 
 function detailsChecks(company: HousingCompany): Check[] {

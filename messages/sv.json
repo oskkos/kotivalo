@@ -495,6 +495,8 @@
   "flat_tax_case_law": "Avdrag för intäktsförda kapitalvederlag (finansieringsvederlag) har inte alltid godkänts i rättspraxis. Kontrollera din situation i Skatteförvaltningens anvisningar.",
   "flat_tax_check_details_missing_text": "Blankett 7H frågar efter husbolagets namn, FO-nummer och lägenhetens nummer. Lägg till det som saknas i bostadens uppgifter.",
   "flat_tax_check_details_missing_title": "Husbolagets uppgifter saknas",
+  "flat_tax_check_improvement_before_letting_text": "En ombyggnad som görs innan en hyresgäst bor i bostaden läggs till anskaffningsutgiften och dras inte av ens genom linjär avskrivning. Om ingen hyresgäst ännu bodde i bostaden, ändra registreringens avdragssätt till anskaffningsutgiften.",
+  "flat_tax_check_improvement_before_letting_title": "Ombyggnad före uthyrningen: {dates}",
   "flat_tax_check_open_amounts": "Öppna vederlagen",
   "flat_tax_check_open_rent": "Öppna hyresbetalningarna",
   "flat_tax_check_partly_paid_month": "{month} ({amount} saknas)",
@@ -551,6 +553,8 @@
   "flat_tax_page_title": "Blankett 7H – Kotivalo",
   "flat_tax_part": "{label} {amount}",
   "flat_tax_part_deposit_damage": "Skador som ersatts ur hyresgarantin",
+  "flat_tax_part_improvement_remainder": "Linjära avskrivningar av ombyggnader till anskaffningsutgiften",
+  "flat_tax_part_improvement_tenths": "Linjära avskrivningar av ombyggnader",
   "flat_tax_part_usage": "{kind} (bruksavgift)",
   "flat_tax_period": "Hyrestid",
   "flat_tax_period_value": "{from}–{to}",
@@ -1502,6 +1506,7 @@
   "welcome_terms_notice": "Genom att fortsätta godkänner du användarvillkoren. Dataskyddsbeskrivningen förklarar hur dina uppgifter behandlas.",
   "welcome_title": "Välkommen!",
   "year_summary_chip_details_missing": "Husbolagets uppgifter saknas",
+  "year_summary_chip_improvement_before_letting": "Ombyggnad före uthyrningen",
   "year_summary_chip_partly_paid": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
