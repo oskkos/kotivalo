@@ -127,6 +127,61 @@ describe('Ten-year deduction of an improvement', () => {
     expect(sold.outside.improvementRemainder).toBe(960000)
   })
 
+  test('Selling the whole share on 31 December', () => {
+    const data = input(
+      [
+        ...ownership([10000, '2024-01-01', '2026-12-31']),
+        {
+          validFrom: '2027-01-01',
+          validTo: null,
+          reason: null,
+          shares: [{ userId: 'buyer', share: 10000 }],
+        },
+      ],
+      [improvement(1200000, '2024-03-10')],
+    )
+    const sold = flatYear(data, ANNIKA, 2026, LATER)
+    // The year's tenth is deducted, the seven after it go with the share.
+    expect(tenths(data, 2026)).toBe(120000)
+    expect(sold.outside.improvementRemainder).toBe(840000)
+    expect(sold.included).toBe(true)
+    expect(flatYear(data, ANNIKA, 2027, LATER).included).toBe(false)
+  })
+
+  test('a partial sale on 31 December shows the remainder once', () => {
+    const data = input(
+      ownership(
+        [10000, '2024-01-01', '2026-12-31'],
+        [5000, '2027-01-01', null],
+      ),
+      [improvement(1200000, '2024-03-10')],
+    )
+    expect(tenths(data, 2026)).toBe(120000)
+    expect(
+      flatYear(data, ANNIKA, 2026, LATER).outside.improvementRemainder,
+    ).toBe(420000)
+    expect(tenths(data, 2027)).toBe(60000)
+    expect(
+      flatYear(data, ANNIKA, 2027, LATER).outside.improvementRemainder,
+    ).toBe(0)
+  })
+
+  test('the turn of the year counts only once it has come', () => {
+    const data = input(
+      ownership(
+        [10000, '2024-01-01', '2026-12-31'],
+        [5000, '2027-01-01', null],
+      ),
+      [improvement(1200000, '2024-03-10')],
+    )
+    expect(
+      flatYear(data, ANNIKA, 2026, '2026-12-31').outside.improvementRemainder,
+    ).toBe(0)
+    expect(
+      flatYear(data, ANNIKA, 2026, '2027-01-01').outside.improvementRemainder,
+    ).toBe(420000)
+  })
+
   test('An improvement before the share is not counted', () => {
     const data = input(ownership([5000, '2025-07-01', null]), [
       improvement(1200000, '2025-03-10'),

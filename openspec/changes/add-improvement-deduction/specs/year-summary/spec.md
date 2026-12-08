@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Ten-year deduction of an improvement
-An improvement entry with the ten-year deduction ("Choosing how an improvement is deducted") SHALL be counted in row 2.5 of each of the ten tax years from the year of its date, the year paid, as a tenth of its amount at the holder's counted share. The counted share SHALL be the holder's share on the date paid, lowered to the holder's share at the end of each year from the year paid on, where it is lower, and never raised: the end of a year is 31 December, or today in the current year. A year's part SHALL be the sum of the year's tenths at their counted shares, rounded to the cent once, half up ("Shares on the cash basis"). In a year in which the counted share falls, the tenths of that share fall not yet deducted, that year's included, SHALL be added to the acquisition cost and shown on the Not on form 7H card, not in a row. An improvement dated on a day the holder had no share SHALL NOT be counted for the holder. The whole flats count it at every owner's share summed. The tenths SHALL be computed, never stored, from the entries as they are now.
+An improvement entry with the ten-year deduction ("Choosing how an improvement is deducted") SHALL be counted in row 2.5 of each of the ten tax years from the year of its date, the year paid, as a tenth of its amount at the holder's counted share. The counted share SHALL be the holder's share on the date paid, lowered to the holder's share at the end of each year from the year paid on, where it is lower, and never raised: the end of a year is 31 December, or today in the current year. A year's part SHALL be the sum of the year's tenths at their counted shares, rounded to the cent once, half up ("Shares on the cash basis"). In a year in which the counted share falls, the tenths of that share fall not yet deducted, that year's included, SHALL be added to the acquisition cost and shown on the Not on form 7H card, not in a row. When the holder's share on 1 January of the next year is lower than the counted share at the end of a year, and that day is not after today, the year's tenth SHALL still be deducted, the counted share SHALL be lowered to that share from the next year on, and the tenths of the fall after that year's SHALL be added to the acquisition cost and shown on that year's Not on form 7H card, not again in the next year. An improvement dated on a day the holder had no share SHALL NOT be counted for the holder. The whole flats count it at every owner's share summed. The tenths SHALL be computed, never stored, from the entries as they are now.
 
 #### Scenario: The tenth in the year paid
 - **WHEN** Annika owns 10000 basis points of `Kuusikuja 3 B 12`, logs an improvement of `12 000,00` today with the ten-year deduction, and opens the flat's form 7H page for this year
@@ -26,6 +26,10 @@ An improvement entry with the ten-year deduction ("Choosing how an improvement i
 #### Scenario: Selling the whole share
 - **WHEN** Annika owns 10000 basis points until `2026-06-30` and none after, and an improvement of 1200000 cents with the ten-year deduction is dated `2024-03-10`
 - **THEN** row 2.5 of 2026 has no tenths part, and the 2026 Not on form 7H card adds 960000 cents to the acquisition cost
+
+#### Scenario: Selling the whole share on 31 December
+- **WHEN** Annika owns 10000 basis points until `2026-12-31` and another owner owns the flat from `2027-01-01`, and an improvement of 1200000 cents with the ten-year deduction is dated `2024-03-10`
+- **THEN** the improvements' tenths part of 2026 is 120000 cents, the 2026 Not on form 7H card adds 840000 cents to the acquisition cost: the seven tenths of 2027–2033, and the flat is not in Annika's 2027 summary
 
 #### Scenario: An improvement before the share is not counted
 - **WHEN** Annika's share of `Rantatie 15 C 21` starts on `2025-07-01`, and an improvement with the ten-year deduction is dated `2025-03-10`

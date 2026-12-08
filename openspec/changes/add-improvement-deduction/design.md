@@ -71,10 +71,11 @@ Both come from one `WHERE` with an `OR`. The query count stays the same, and `pr
 - `remainder`: the tenths moved to the acquisition cost because the share fell, outside any row, part `improvement_remainder`.
 
 **The counted share** of an improvement for the holder, year by year:
-- `c(paid year) = min(share on the payment date, share at the end of the paid year)`
-- `c(y) = min(c(y − 1), share at the end of y)`, up to the asked year
+- `s(paid year) = share on the payment date`; `s(y) = n(y − 1)`, the counted share after the turn of the previous year
+- `c(y) = min(s(y), share at the end of y)`, the counted share of year `y`'s tenth
+- `n(y) = min(c(y), share on 1 January of y + 1)` once that day is not after today, otherwise `c(y)`
 
-"The end of a year" is 31 December, or today in the current year.
+"The end of a year" is 31 December, or today in the current year. A fall from 31 December to 1 January, a sale whose last day is 31 December, belongs to the year that ends: that year's tenth is deducted at `c(y)` and the fall `c(y) − n(y)` takes the tenths after it, so the next year starts from the lowered share and doesn't count the fall again. Without it a seller of the whole share on 31 December would see the remainder only in the next year, in which they have no share and so no card.
 
 The share never goes up after payment. A share bought later doesn't get a tenth of an improvement another owner paid, and a sold share takes its remaining tenths with it (§3.7.2, §3.1).
 
@@ -86,12 +87,12 @@ The share never goes up after payment. A share bought later doesn't get a tenth 
 
 *Alternative:* split the share's cents exactly, with the last year taking the remainder. Rejected, because every other part is rounded once from its exact sum.
 
-**The remainder:** in a year where `c(y) < c(y − 1)` (in the paid year, `c < share on the payment date`), the item is:
+**The remainder:** in a year where `c(y) < s(y)`, the item is:
 - the whole flat's amount
-- at `c(y − 1) − c(y)` basis points
+- at `s(y) − c(y)` basis points
 - with a multiplier of `(10 − k) / 10`, where `k` is the number of tenths before `y`
 
-So when the share falls to 0 in a year, that year's tenth and the later ones go to the acquisition cost.
+So when the share falls to 0 in a year, that year's tenth and the later ones go to the acquisition cost. Where `n(y) < c(y)`, the year also has an item at `c(y) − n(y)` basis points with a multiplier of `(10 − k − 1) / 10`, the tenths after the year's own; none in the tenth year.
 
 *Alternative:* still deduct the tenth of the year of sale. Rejected because the guidance is silent for a flat, the rule for a building says no, and deducting less is the safer side for the owner. This is in Open questions.
 
