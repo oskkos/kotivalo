@@ -1034,7 +1034,7 @@ describe('Ten-year deduction of an improvement', () => {
     expect(within(card).getByText(/Undeducted improvement costs/)).toBeVisible()
     expect(within(card).getByText('€4,800.00')).toBeVisible()
     expect(
-      within(card).getByText(/no longer let or is taken into own use/),
+      within(card).getByText(/no longer let or you start using it yourself/),
     ).toBeVisible()
   })
 
