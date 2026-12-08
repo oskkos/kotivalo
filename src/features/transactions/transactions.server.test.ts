@@ -586,6 +586,80 @@ describe('Editing an entry', () => {
   })
 })
 
+describe('Choosing how an improvement is deducted', () => {
+  const improvement = (
+    improvementDeduction: TransactionFields['improvementDeduction'],
+  ): TransactionFields => ({
+    ...repair,
+    category: 'improvement',
+    amount: 840000,
+    date: '2026-03-12',
+    note: null,
+    improvementDeduction,
+  })
+
+  async function createdImprovement(
+    improvementDeduction: TransactionFields['improvementDeduction'],
+  ) {
+    const result = await createTransaction(
+      deps('annika'),
+      flat,
+      improvement(improvementDeduction),
+      null,
+    )
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+    return result.transactionId
+  }
+
+  test('Saving an improvement to the acquisition cost', async () => {
+    const id = await createdImprovement('acquisition_cost')
+    expect(await details(id)).toMatchObject({
+      type: 'expense',
+      category: 'improvement',
+      amount: 840000,
+      improvementDeduction: 'acquisition_cost',
+    })
+    // The log has ids, never the choice.
+    const line = logLines().find((l) => l.event === 'transaction.created')
+    expect(JSON.stringify(line)).not.toContain('acquisition_cost')
+  })
+
+  test('Changing the choice', async () => {
+    const id = await createdImprovement('ten_year')
+    expect(
+      await updateTransaction(
+        deps('annika'),
+        flat,
+        id,
+        improvement('acquisition_cost'),
+        { action: 'keep' },
+      ),
+    ).toEqual({ ok: true })
+    expect(await details(id)).toMatchObject({
+      ...improvement('acquisition_cost'),
+    })
+    const line = logLines().find((l) => l.event === 'transaction.updated')
+    expect(JSON.stringify(line)).not.toContain('acquisition_cost')
+  })
+
+  test('Another category stores no choice', async () => {
+    const id = await createdImprovement('ten_year')
+    await updateTransaction(
+      deps('annika'),
+      flat,
+      id,
+      { ...improvement('ten_year'), category: 'annual_repair' },
+      { action: 'keep' },
+    )
+    expect(await details(id)).toMatchObject({
+      category: 'annual_repair',
+      improvementDeduction: null,
+    })
+  })
+})
+
 describe('Deleting an entry', () => {
   test('Deleting an entry with its receipt', async () => {
     const id = await created()

@@ -76,6 +76,43 @@ describe('Entry details', () => {
   })
 })
 
+describe('Choosing how an improvement is deducted', () => {
+  test('The details of an improvement deducted in tenths', () => {
+    setup({
+      ...expense,
+      category: 'improvement',
+      improvementDeduction: 'ten_year',
+      amount: 1200000,
+      date: '2026-04-02',
+    })
+    expect(screen.getByText('-€12,000.00')).toBeVisible()
+    expect(screen.getByText('Improvement')).toBeVisible()
+    expect(
+      screen.getByText('Straight-line depreciation over 10 years'),
+    ).toBeVisible()
+    expect(
+      screen.getByText('Tax years 2026–2035 · row 2.5, Other costs'),
+    ).toBeVisible()
+    expect(screen.queryByText(/^2026 · /)).toBeNull()
+  })
+
+  test('The details of an improvement added to the acquisition cost', () => {
+    setup({
+      ...expense,
+      category: 'improvement',
+      improvementDeduction: 'acquisition_cost',
+    })
+    expect(screen.getByText('Add to the acquisition cost')).toBeVisible()
+    expect(screen.getByText('Not on form 7H')).toBeVisible()
+    expect(screen.queryByText(/Tax years/)).toBeNull()
+  })
+
+  test('another category shows no choice', () => {
+    setup(expense)
+    expect(screen.queryByText('How it is deducted')).toBeNull()
+  })
+})
+
 describe('entry details', () => {
   test('an improvement has no form 7H row', () => {
     setup({ ...expense, category: 'improvement' })

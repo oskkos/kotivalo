@@ -43,6 +43,7 @@ export type FieldReason =
   | 'financing_charge_name_taken'
   | 'transaction_amount_invalid'
   | 'transaction_category_invalid'
+  | 'transaction_improvement_deduction_invalid'
   | 'transaction_date_in_future'
   | 'transaction_date_before_ownership'
   | 'transaction_note_too_long'
@@ -219,6 +220,9 @@ const texts: Record<Reason, () => ReasonText> = {
   }),
   transaction_category_invalid: () => ({
     text: m.reason_transaction_category_invalid(),
+  }),
+  transaction_improvement_deduction_invalid: () => ({
+    text: m.reason_transaction_improvement_deduction_invalid(),
   }),
   transaction_date_in_future: () => ({
     text: m.reason_transaction_date_in_future(),

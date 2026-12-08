@@ -192,6 +192,60 @@ test.describe('Entry details', () => {
   })
 })
 
+test.describe('Choosing how an improvement is deducted', () => {
+  test('A new improvement starts on the ten-year deduction', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/transactions/new?propertyId=${id}`)
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Improvement', exact: true }).click()
+
+    const choice = page.getByRole('group', { name: 'How it is deducted' })
+    await expect(
+      choice.getByRole('button', {
+        name: 'Straight-line depreciation over 10 years',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(
+      page.getByText(
+        /Straight-line depreciation is deducted only if you claim it/,
+      ),
+    ).toBeVisible()
+  })
+
+  test('saving and changing the choice through the form', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await logEntry(page, id, {
+      category: 'Improvement',
+      amount: '8 400',
+      date: `12/03/${lastYear}`,
+      note: 'Keittiöremontti',
+      deduction: 'Add to the acquisition cost',
+    })
+    await page.getByRole('listitem').getByRole('link').click()
+    await expect(page.getByText('Add to the acquisition cost')).toBeVisible()
+    await expect(page.getByText('Not on form 7H')).toBeVisible()
+
+    await page.getByRole('link', { name: 'Edit' }).click()
+    await waitForHydration(page)
+    await page
+      .getByRole('group', { name: 'How it is deducted' })
+      .getByRole('button', { name: 'Straight-line depreciation over 10 years' })
+      .click()
+    await page.getByRole('button', { name: 'Save changes' }).click()
+
+    await expect(
+      page.getByText('Straight-line depreciation over 10 years'),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        `Tax years ${lastYear}–${String(thisYear + 8)} · row 2.5, Other costs`,
+      ),
+    ).toBeVisible()
+  })
+})
+
 test.describe('Viewing and downloading a receipt', () => {
   test('Opening a receipt full screen', async ({ page }) => {
     const id = await ownerWithFlat(page)
