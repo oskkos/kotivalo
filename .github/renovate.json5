@@ -11,8 +11,11 @@
     ':semanticCommitTypeAll(chore)',
   ],
   timezone: 'Europe/Helsinki',
-  // One weekly batch. Security updates ignore the schedule (below).
-  schedule: ['before 6am on monday'],
+  // One weekly batch, any time on Monday in Finland. The hosted app runs the
+  // repository every few hours at irregular times, so a window of a few hours
+  // can be missed week after week. Security updates ignore the schedule
+  // (below).
+  schedule: ['on monday'],
   labels: ['dependencies'],
   // Keep package.json in step with the lockfile.
   rangeStrategy: 'bump',
@@ -29,7 +32,7 @@
   // Transitive dependencies too, in the same weekly window.
   lockFileMaintenance: {
     enabled: true,
-    schedule: ['before 6am on monday'],
+    schedule: ['on monday'],
   },
   // Never merged automatically: every merge to develop deploys to production.
   automerge: false,
