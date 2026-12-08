@@ -1,18 +1,18 @@
 ## 1. The column, the migration and the repository
 
-- [ ] 1.1 `src/server/db/schema.ts`: `IMPROVEMENT_DEDUCTIONS = ['ten_year', 'acquisition_cost']` and the nullable `transactions.improvementDeduction` (`improvement_deduction`).
-- [ ] 1.2 Run `pnpm db:generate`. Add to the generated migration, before committing it: `UPDATE transactions SET improvement_deduction = 'ten_year' WHERE category = 'improvement'`. Check that it only adds the column and sets it.
-- [ ] 1.3 `features/transactions/deduction.ts`: a pure `deductionOf(entry)` that gives an improvement's choice, with a null read as `ten_year` (design.md, "The migration sets…"), and null for the other categories. Vitest tests.
-- [ ] 1.4 `transaction.repository.server.ts`:
+- [x] 1.1 `src/server/db/schema.ts`: `IMPROVEMENT_DEDUCTIONS = ['ten_year', 'acquisition_cost']` and the nullable `transactions.improvementDeduction` (`improvement_deduction`).
+- [x] 1.2 Run `pnpm db:generate`. Add to the generated migration, before committing it: `UPDATE transactions SET improvement_deduction = 'ten_year' WHERE category = 'improvement'`. Check that it only adds the column and sets it.
+- [x] 1.3 `features/transactions/deduction.ts`: a pure `deductionOf(entry)` that gives an improvement's choice, with a null read as `ten_year` (design.md, "The migration sets…"), and null for the other categories. Vitest tests.
+- [x] 1.4 `transaction.repository.server.ts`:
   - `create` and `update` store the choice. It is null unless the category is `improvement`.
   - `forPropertiesYear` becomes `forYearSummary(ids, year)`: the year's entries plus the ten-year improvements of the nine years before, in one query, each with `improvementDeduction`.
   - The entry reads used by the details, the form and the export return the choice.
-- [ ] 1.5 Workers tests:
+- [x] 1.5 Workers tests:
   - storing and changing the choice
   - another category stores null
   - `forYearSummary` returns an improvement of nine years back, not one of ten years back, and not an earlier year's other entries or acquisition cost improvements
   - the query bound in `list-reads.server.test.ts` is unchanged
-- [ ] 1.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/transactions src/features/year-summary/list-reads.server.test.ts`.
+- [x] 1.6 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/transactions src/features/year-summary/list-reads.server.test.ts`.
 
 ## 2. The term in the term bank
 

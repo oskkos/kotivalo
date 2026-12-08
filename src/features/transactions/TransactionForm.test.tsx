@@ -195,6 +195,7 @@ const entry = {
   propertyId: 'k',
   type: 'expense' as const,
   category: 'annual_repair' as const,
+  improvementDeduction: null,
   amount: 14550,
   date: '2026-11-12',
   note: 'Putkimies',

@@ -412,6 +412,14 @@ export const TRANSACTION_CATEGORIES = [
 export type TransactionCategory = (typeof TRANSACTION_CATEGORIES)[number]
 
 /**
+ * How an improvement is deducted (openspec: transactions): in equal tenths
+ * over ten tax years at the owner's request, or added to the acquisition
+ * cost. Set only for the category improvement.
+ */
+export const IMPROVEMENT_DEDUCTIONS = ['ten_year', 'acquisition_cost'] as const
+export type ImprovementDeduction = (typeof IMPROVEMENT_DEDUCTIONS)[number]
+
+/**
  * Logged income and expenses of a flat (openspec: transactions). Plain rows,
  * edited and deleted in place; rent and the monthly charges are periods in
  * recurring_amounts, never entries. The amount is positive; the type gives
@@ -430,6 +438,13 @@ export const transactions = sqliteTable(
     amount: cents('amount').notNull(),
     date: isoDate('date').notNull(),
     note: text('note'),
+    /**
+     * The deduction choice of an improvement, null for other categories.
+     * Read a null improvement as ten_year (features/transactions/deduction.ts).
+     */
+    improvementDeduction: text('improvement_deduction', {
+      enum: IMPROVEMENT_DEDUCTIONS,
+    }),
     /** Who logged it; kept when another owner edits it. */
     createdBy: text('created_by')
       .notNull()

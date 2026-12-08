@@ -38,6 +38,7 @@ const entry = (
   id,
   type: 'expense',
   category: 'annual_repair',
+  improvementDeduction: null,
   amount: 14550,
   date,
   note: null,

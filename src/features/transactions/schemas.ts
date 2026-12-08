@@ -6,7 +6,11 @@ import { z } from 'zod'
 import { typedDate } from '#/features/ownership/schemas'
 import { parseDecimal } from '#/lib/decimal'
 import type { FieldReason } from '#/lib/reasons'
-import { TRANSACTION_CATEGORIES, TRANSACTION_TYPES } from '#/server/db/schema'
+import {
+  IMPROVEMENT_DEDUCTIONS,
+  TRANSACTION_CATEGORIES,
+  TRANSACTION_TYPES,
+} from '#/server/db/schema'
 import { categoryFits } from './categories'
 
 const id = z.string().min(1).max(64)
@@ -53,6 +57,12 @@ export const transactionFields = z
     amount: typedTransactionAmount,
     date: typedDate,
     note: typedNote,
+    // Optional until the form asks for it (group 5); the repository stores
+    // it for an improvement only.
+    improvementDeduction: z
+      .enum(IMPROVEMENT_DEDUCTIONS)
+      .nullish()
+      .transform((choice) => choice ?? null),
   })
   .refine((fields) => categoryFits(fields.type, fields.category), {
     path: ['category'],

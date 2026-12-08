@@ -95,7 +95,7 @@ async function loadInputs(
   const ofYear = owners.then(async ([ownership]) => {
     const chosen = year(ownership)
     const [entries, returns] = await Promise.all([
-      deps.transactions.forPropertiesYear(ids, chosen),
+      deps.transactions.forYearSummary(ids, chosen),
       deps.depositReturns.forPropertiesYear(ids, chosen),
     ])
     return { chosen, entries, returns }
