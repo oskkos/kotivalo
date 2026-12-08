@@ -4,7 +4,9 @@
 // 2.5 of the ten tax years from the year paid, at the holder's counted
 // share: the share on the date paid, lowered to the share at the end of each
 // year where that is lower, never raised. When the counted share falls, the
-// tenths of the fall not yet deducted go to the acquisition cost.
+// tenths of the fall not yet deducted go to the acquisition cost. A fall from
+// 31 December to 1 January belongs to the year that ends: its tenth is
+// deducted and the tenths after it go to the acquisition cost.
 import type { Period } from '#/features/ownership/periods'
 import { deductionOf } from '#/features/transactions/deduction'
 import type { IsoDate } from '#/lib/dates'
@@ -76,30 +78,45 @@ export function improvementYear(
     if (year - paid >= TENTHS) {
       continue
     }
-    let previous = onDate
+    // The counted share at the start of each year, at its end, and after
+    // the turn of the year: a fall from 31 December to 1 January belongs to
+    // the year that ends, whose tenth is deducted, so it isn't counted again
+    // in the next year.
+    let start = onDate
     let counted = onDate
+    let next = onDate
     for (let y = paid; y <= year; y++) {
-      previous = counted
+      start = next
       counted = Math.min(
-        counted,
+        start,
         shareOn(ownership, holder, lastDayCounted(y, today)),
       )
+      const newYear = `${String(y + 1)}-01-01`
+      next =
+        newYear <= today
+          ? Math.min(counted, shareOn(ownership, holder, newYear))
+          : counted
     }
     // The tenths before this year are deducted; the rest, this year's
-    // included, go with the share that fell.
+    // included, go with the share that fell in the year, and the rest after
+    // this year's with the share that fell at its end.
     const deducted = year - paid
-    if (counted < previous) {
-      result.remainder.push({
-        row: null,
-        part: 'improvement_remainder',
-        cents: entry.amount,
-        date: entry.date,
-        share: previous - counted,
-        multiplier: TENTHS - deducted,
-        divisor: TENTHS,
-        source: source(),
-      })
+    const remainder = (share: number, multiplier: number) => {
+      if (share > 0 && multiplier > 0) {
+        result.remainder.push({
+          row: null,
+          part: 'improvement_remainder',
+          cents: entry.amount,
+          date: entry.date,
+          share,
+          multiplier,
+          divisor: TENTHS,
+          source: source(),
+        })
+      }
     }
+    remainder(start - counted, TENTHS - deducted)
+    remainder(counted - next, TENTHS - deducted - 1)
     if (counted > 0) {
       result.tenths.push({
         row: '2.5',
