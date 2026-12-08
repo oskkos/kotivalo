@@ -61,7 +61,7 @@ test.describe("Downloading one's data", () => {
       expect(Object.keys(zip.files)).toContain(name)
     }
     expect(zip.text('kirjaukset.csv')).toContain(
-      'Kuusikuja 3 B 12;2026-02-01;Meno;Vakuutus;186,00',
+      'Kuusikuja 3 B 12;2026-02-01;Meno;Vakuutus;;186,00',
     )
     // The byte order mark, so Excel shows ä and ö.
     expect([...(zip.files['tili.csv'] ?? []).slice(0, 3)]).toEqual([

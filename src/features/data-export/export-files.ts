@@ -20,6 +20,7 @@ import type {
   ExportRole,
   ExportTenancy,
 } from './export-data'
+import type { ImprovementDeduction } from '#/server/db/schema'
 
 type Locale = CsvLocale
 
@@ -99,6 +100,13 @@ const CATEGORY_TEXT = {
   insurance: (l: Locale) => m.transactions_category_insurance({}, opts(l)),
   other_expense: (l: Locale) =>
     m.transactions_category_other_expense({}, opts(l)),
+}
+
+/** An improvement's deduction choice, as the entry form names it. */
+const DEDUCTION_TEXT: Record<ImprovementDeduction, (l: Locale) => string> = {
+  ten_year: (l: Locale) => m.transactions_deduction_ten_year({}, opts(l)),
+  acquisition_cost: (l: Locale) =>
+    m.transactions_deduction_acquisition_cost({}, opts(l)),
 }
 
 const DOCUMENT_TEXT = {
@@ -516,6 +524,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         col.date,
         () => m.data_export_col_type({}, opts(locale)),
         () => m.data_export_col_category({}, opts(locale)),
+        () => m.data_export_col_deduction({}, opts(locale)),
         col.amount,
         col.note,
         () => m.data_export_col_receipt({}, opts(locale)),
@@ -525,6 +534,9 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         x.date,
         TYPE_TEXT[x.type](locale),
         CATEGORY_TEXT[x.category](locale),
+        x.improvementDeduction === null
+          ? null
+          : DEDUCTION_TEXT[x.improvementDeduction](locale),
         e(x.amount),
         x.note,
         x.receipt ? (paths.receipts[x.receipt.id] ?? null) : null,

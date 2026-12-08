@@ -56,6 +56,7 @@ const entry = (
   propertyId: 'kuusikuja',
   type: 'expense' as const,
   category: 'insurance' as const,
+  improvementDeduction: null,
   amount: 18600,
   date,
   note: null,
@@ -180,7 +181,40 @@ describe('The export files', () => {
       (s) => s.name === 'kirjaukset.csv',
     )
     expect(entries?.text).toContain(
-      'Kuusikuja 3 B 12;2026-02-01;Meno;Vakuutus;186,00;;kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf',
+      'Kuusikuja 3 B 12;2026-02-01;Meno;Vakuutus;;186,00;;kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf',
+    )
+  })
+
+  test("an improvement's row has its deduction choice in the user's language", () => {
+    const data = {
+      ...empty,
+      flats: [flat],
+      entries: [
+        {
+          ...entry(null),
+          category: 'improvement' as const,
+          improvementDeduction: 'ten_year' as const,
+          amount: 1200000,
+        },
+        {
+          ...entry(null, '2026-03-01'),
+          category: 'improvement' as const,
+          improvementDeduction: 'acquisition_cost' as const,
+          amount: 50000,
+        },
+      ],
+    }
+    const text = (locale: 'fi' | 'en') =>
+      exportFiles(data, locale).find((s) =>
+        s.name.startsWith(locale === 'fi' ? 'kirjaukset' : 'entries'),
+      )?.text ?? ''
+    expect(text('fi')).toContain('Kategoria;Vähennystapa;')
+    expect(text('fi')).toContain(
+      'Kuusikuja 3 B 12;2026-02-01;Meno;Perusparannus;Tasapoisto 10 vuoden aikana;12000,00;;',
+    )
+    expect(text('fi')).toContain(';Perusparannus;Hankintamenoon;500,00;;')
+    expect(text('en')).toContain(
+      ',Improvement,Straight-line depreciation over 10 years,12000.00,',
     )
   })
 

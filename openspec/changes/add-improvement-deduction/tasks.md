@@ -107,9 +107,9 @@
 
 ## 7. The data export
 
-- [ ] 7.1 `export-files.ts`: a column _Vähennystapa_ in the entries file with the choice's text in the user's language, empty for the other categories. The `getExportData` rows carry the choice.
-- [ ] 7.2 Vitest in `export-files.test.ts`, and the scenario "An improvement's deduction choice is included" under "What the data export contains" (in Playwright `e2e/data-export.spec.ts` or Vitest, whichever already holds that requirement's scenarios).
-- [ ] 7.3 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export` and `pnpm check:traceability`.
+- [x] 7.1 `export-files.ts`: a column _Vähennystapa_ in the entries file with the choice's text in the user's language, empty for the other categories. The `getExportData` rows carry the choice.
+- [x] 7.2 Vitest in `export-files.test.ts`, and the scenario "An improvement's deduction choice is included" under "What the data export contains" (in Playwright `e2e/data-export.spec.ts` or Vitest, whichever already holds that requirement's scenarios).
+- [x] 7.3 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/data-export` and `pnpm check:traceability`.
 
 ## 8. The user guide
 

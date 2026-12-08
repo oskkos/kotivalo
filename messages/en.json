@@ -282,6 +282,7 @@
   "data_export_col_created": "Account created",
   "data_export_col_damage_kept": "Kept for damage",
   "data_export_col_date": "Date",
+  "data_export_col_deduction": "How it is deducted",
   "data_export_col_deposit": "Deposit",
   "data_export_col_description": "Description",
   "data_export_col_document_name": "Document name",
