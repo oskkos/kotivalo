@@ -83,5 +83,14 @@ export function checkText(
           : m.flat_tax_check_share_person_text(),
       }
     }
+    case 'improvement_before_letting':
+      return {
+        title: m.flat_tax_check_improvement_before_letting_title({
+          dates: formatList(
+            check.entries.map((entry) => formatDate(entry.date)),
+          ),
+        }),
+        text: m.flat_tax_check_improvement_before_letting_text(),
+      }
   }
 }

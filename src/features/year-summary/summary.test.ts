@@ -85,6 +85,16 @@ const entry = (
   note: null,
   amount: amountCents,
   date,
+  improvementDeduction: null,
+})
+
+const improvement = (
+  amountCents: number,
+  date: string,
+  improvementDeduction: SummaryEntry['improvementDeduction'],
+): SummaryEntry => ({
+  ...entry('improvement', amountCents, date),
+  improvementDeduction,
 })
 
 const rentIn2025 = (paidOnDay = '04') =>
@@ -290,6 +300,23 @@ describe('Form 7H rows of the own share', () => {
     expect(none.outside.depositDamage).toBe(20000)
   })
 
+  test('A tenth of an improvement in row 2.5', () => {
+    const data = input({
+      ownership: always(5000),
+      entries: [
+        entry('insurance', 18600, '2025-03-01'),
+        improvement(1200000, '2024-09-15', 'ten_year'),
+      ],
+    })
+    expect(year(data).rows['2.5']).toEqual({
+      cents: 69300,
+      parts: [
+        { key: 'insurance', cents: 9300 },
+        { key: 'improvement_tenths', cents: 60000 },
+      ],
+    })
+  })
+
   test('The current year counts the months so far', () => {
     const data = input({
       charges: {
@@ -359,6 +386,15 @@ describe('Shares on the cash basis', () => {
     ).toBe(-10000)
   })
 
+  test('a part without a divisor rounds half up as before', () => {
+    const data = input({
+      ownership: always(5000),
+      entries: [entry('insurance', 1, '2025-03-01')],
+    })
+    // 1 × 5000 ÷ 10000 = 0.5, up to 1.
+    expect(year(data).rows['2.5'].cents).toBe(1)
+  })
+
   test('Rounding a part once', () => {
     const data = input({
       ownership: always(3333),
@@ -414,15 +450,29 @@ describe('The Not on form 7H card', () => {
     expect(result.rows['2.3'].cents).toBe(0)
   })
 
-  test('An improvement is shown, not counted', () => {
+  test('An improvement added to the acquisition cost', () => {
     const data = input({
       ownership: always(5000),
-      entries: [entry('improvement', 120000, '2025-04-02')],
+      entries: [improvement(120000, '2025-04-02', 'acquisition_cost')],
     })
     const result = year(data)
     expect(result.outside.improvements).toBe(60000)
+    expect(result.outside.improvementRemainder).toBe(0)
     expect(Object.values(result.rows).map((row) => row.cents)).toEqual([
       0, 0, 0, 0, 0,
+    ])
+  })
+
+  test('An improvement deducted in tenths is not on the card', () => {
+    const data = input({
+      ownership: always(5000),
+      entries: [improvement(120000, '2025-04-02', 'ten_year')],
+    })
+    const result = year(data)
+    expect(result.outside.improvements).toBe(0)
+    expect(result.outside.improvementRemainder).toBe(0)
+    expect(result.rows['2.5'].parts).toEqual([
+      { key: 'improvement_tenths', cents: 6000 },
     ])
   })
 })
@@ -730,6 +780,43 @@ describe('Checks in the year summary', () => {
   test('A share from the start of the year is not a change', () => {
     const data = input({ ownership: ownership([5000, '2025-01-01', null]) })
     expect(year(data).checks.map((c) => c.kind)).not.toContain('share_changed')
+  })
+
+  test('An improvement before the first tenancy', () => {
+    const data = input({
+      tenancies: [tenancy({ validFrom: '2025-06-01' })],
+      entries: [improvement(1200000, '2025-04-20', 'ten_year')],
+    })
+    const result = year(data)
+    expect(result.checks).toContainEqual({
+      kind: 'improvement_before_letting',
+      entries: [{ id: 'entry-2025-04-20', date: '2025-04-20', note: null }],
+    })
+    expect(result.rows['2.5'].cents).toBe(120000)
+  })
+
+  test('An improvement during a tenancy is not checked', () => {
+    const data = input({
+      tenancies: [tenancy({ validFrom: '2025-06-01' })],
+      entries: [improvement(1200000, '2025-08-05', 'ten_year')],
+    })
+    expect(
+      year(data).checks.some((c) => c.kind === 'improvement_before_letting'),
+    ).toBe(false)
+  })
+
+  test('an improvement in a flat without a tenancy is checked, one added to the acquisition cost is not', () => {
+    const data = input({
+      entries: [
+        improvement(1200000, '2025-08-05', 'ten_year'),
+        improvement(50000, '2025-09-05', 'acquisition_cost'),
+        improvement(70000, '2024-09-05', 'ten_year'),
+      ],
+    })
+    expect(year(data).checks).toContainEqual({
+      kind: 'improvement_before_letting',
+      entries: [{ id: 'entry-2025-08-05', date: '2025-08-05', note: null }],
+    })
   })
 
   test('A month with two tenancies is named once', () => {

@@ -49,7 +49,12 @@ const flat = (over: Partial<PdfFlat> = {}): PdfFlat => ({
     '2.4': row([]),
     '2.5': row([]),
   },
-  outside: { capitalised: 0, improvements: 0, depositDamage: 0 },
+  outside: {
+    capitalised: 0,
+    improvements: 0,
+    improvementRemainder: 0,
+    depositDamage: 0,
+  },
   details: {
     name: 'As Oy Kuusikuja 3',
     businessId: '0112038-9',
@@ -423,6 +428,7 @@ describe("A flat's page in the PDF", () => {
             outside: {
               capitalised: 10000,
               improvements: 20000,
+              improvementRemainder: 0,
               depositDamage: 30000,
             },
           }),
@@ -578,7 +584,12 @@ describe("Text the PDF font can't show", () => {
             ...flat().rows,
             '2.3': row([{ key: 'financing_charge', cents: 50000 }]),
           },
-          outside: { capitalised: 1, improvements: 1, depositDamage: 1 },
+          outside: {
+            capitalised: 1,
+            improvements: 1,
+            improvementRemainder: 0,
+            depositDamage: 1,
+          },
         }),
       ],
     })

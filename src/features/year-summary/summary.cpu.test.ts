@@ -31,7 +31,7 @@ const flat = (n: number): FlatYearInput => ({
   },
   ownership: [
     {
-      validFrom: '2025-01-01',
+      validFrom: '2016-01-01',
       validTo: '2025-06-30',
       reason: null,
       shares: [
@@ -84,13 +84,26 @@ const flat = (n: number): FlatYearInput => ({
     amount: 89000,
     paidOn: `${month}-04`,
   })),
-  entries: months.map((month) => ({
-    id: `entry-${month}`,
-    note: null,
-    category: 'other_expense' as const,
-    amount: 1500,
-    date: `${month}-10`,
-  })),
+  entries: [
+    ...months.map((month) => ({
+      id: `entry-${month}`,
+      note: null,
+      category: 'other_expense' as const,
+      amount: 1500,
+      date: `${month}-10`,
+      improvementDeduction: null,
+    })),
+    // Nine years of improvements deducted in tenths, four a year, whose
+    // tenths run into the year.
+    ...Array.from({ length: 36 }, (_, i) => ({
+      id: `improvement-${String(i)}`,
+      note: null,
+      category: 'improvement' as const,
+      amount: 250000,
+      date: `${String(2017 + Math.floor(i / 4))}-0${String((i % 4) + 1)}-15`,
+      improvementDeduction: 'ten_year' as const,
+    })),
+  ],
   charges: {
     exceptions: {},
     maintenance: [amount(19617, '2025-01-01')],
