@@ -261,7 +261,7 @@ Requirements are written in **OpenSpec**: each capability (e.g. flats, tenancies
 - [x] ~~Notice periods. In the sketch: tenant 1 month, landlord 3 months, or 6 months if the tenancy has lasted over a year.~~ Checked against the Act on Residential Leases, which changed on 1.10.2026: see §4.2 (#18). The End tenancy sketch's hint follows the old law and is updated with #30.
 - [x] ~~Capital income tax rate: 30 % applies only up to 30 000 € of capital income and 34 % above it.~~ A fixed 30 %, with the 34 % bracket mentioned in the estimate's note and not modelled; no editable rate in Account (#19, #121). The app sees only rental income, so modelling the bracket would suggest a precision it doesn't have.
 - [x] ~~Taxation of an estate of a deceased person~~: a separate taxpayer until distributed, taxed on the deceased's and its own income for the year of death (TVL 17 §); handled with an account of its own and ownership changes, see §4.4 (#20).
-- [ ] Tax consequences of ownership changes (transfer tax, capital gains)
+- [x] ~~Tax consequences of ownership changes (transfer tax, capital gains)~~: Kotivalo computes neither. Transfer tax is the buyer's one-off payment and capital gains need the purchase and sale price, both outside the rental income; the ownership history is kept. What only Kotivalo knows, the acquisition cost additions (capitalised charges, improvements), is shown per owner (#21, #192).
 
 ## 7. Materials
 
