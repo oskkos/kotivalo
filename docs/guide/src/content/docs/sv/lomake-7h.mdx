@@ -6,19 +6,22 @@ sidebar:
 requirements:
   - spec: year-summary
     name: 'Form 7H rows of the own share'
-    hash: '60aec4a4b756'
+    hash: '7186e3736b56'
   - spec: year-summary
     name: 'The form 7H page of a flat'
     hash: '85ff057d904a'
   - spec: year-summary
     name: 'The breakdown of a form 7H row'
-    hash: '411cea3f6851'
+    hash: 'd9b1fb996e26'
+  - spec: year-summary
+    name: 'Ten-year deduction of an improvement'
+    hash: 'e8511cf8705e'
   - spec: year-summary
     name: 'Flat details for form 7H'
     hash: 'd7ddb73367bc'
   - spec: year-summary
     name: 'The Not on form 7H card'
-    hash: 'd0efbec8f568'
+    hash: '7cd876af4653'
   - spec: year-summary
     name: 'Copying form 7H values'
     hash: '00dbdb4862e5'
@@ -86,19 +89,23 @@ För en tidigare ägare begränsas hyresgästerna och hyrestiden till de dagar d
 - **2.2 <Ui key="transactions_row_maintenance_and_water" /> (Hoitovastikkeet ja vesimaksut):** årets månaders skötselvederlag, vattenavgifter som bruksavgifter och som registreringar.
 - **2.3 <Ui key="flat_tax_row_capital_charges" /> (Yhtiön tulouttamat pääomavastikkeet):** finansieringsvederlag för månader då husbolaget intäktsförde dem. Under raden finns en anmärkning om att avdrag för dem inte alltid har godkänts i rättspraxis.
 - **2.4 <Ui key="transactions_row_annual_repairs" /> (Vuosikorjauskulut):** registrerade årliga reparationer, minus skador som ersatts från hyresgarantin. Raden blir inte negativ.
-- **2.5 <Ui key="transactions_row_other_costs" /> (Muut kulut):** försäkringar, övriga utgifter samt bruksavgifter för bilplats, bastu och annat.
+- **2.5 <Ui key="transactions_row_other_costs" /> (Muut kulut):** försäkringar, övriga utgifter, bruksavgifter för bilplats, bastu och annat samt linjära avskrivningar av ombyggnader.
 
 Kotivalo räknar inte ut hyresinkomsten från hyresbeloppen, utan från de registrerade betalningarna.
 
+### Linjära avskrivningar av ombyggnader
+
+En ombyggnad vars avdragssätt är linjär avskrivning (se [Intäkter och utgifter](/sv/tulot-ja-menot/)) räknas på rad 2.5 som en tiondel vart och ett av de tio skatteåren från betalningsåret. Tiondelen räknas med din andel på betalningsdagen. Om din andel är mindre vid slutet av något år räknas tiondelarna från och med då med den mindre andelen, och andelen ökar inte igen. Under det pågående året räknas dagens datum som årets slut. När andelen minskar läggs de tiondelar som inte dragits av för den andel du förlorade, det årets tiondel medräknad, till anskaffningsutgiften och visas på kortet <Ui key="flat_tax_outside" />. En ombyggnad som registrerats på en dag då du inte hade någon andel räknas inte för dig. Tiondelarna sparas inte, utan räknas ut från registreringarna sådana de är nu.
+
 ### <Ui key="flat_tax_outside" />
 
-Kortet visar din andel av årets belopp som inte hamnar på blanketten: fonderade finansieringsvederlag (läggs till anskaffningsutgiften), ombyggnader (inte avdragna ännu) och skador som ersatts från hyresgarantin till den del de överstiger årets årliga reparationer (skattefritt skadestånd). Belopp på noll tas inte med.
+Kortet visar din andel av årets belopp som inte hamnar på blanketten: fonderade finansieringsvederlag (läggs till anskaffningsutgiften), ombyggnader vars avdragssätt är anskaffningsutgiften, linjära avskrivningar som läggs till anskaffningsutgiften eftersom din andel minskade (med en anmärkning: de linjära avskrivningar som inte dragits av läggs till anskaffningsutgiften också om uthyrningen upphör eller bostaden tas i eget bruk, men det räknar Kotivalo inte ut) och skador som ersatts från hyresgarantin till den del de överstiger årets årliga reparationer (skattefritt skadestånd). Belopp på noll tas inte med.
 
 ## Se vad en rad består av
 
-Välj en rad, så öppnas den och visar varje dels poster: hyresbetalningar (betalningsdag, månad och hyresgäst), registreringar (dag och beskrivning eller kategori), vederlag och bruksavgifter som månadsperioder samt skador som behållits från hyresgarantin. En månad för vilken en avvikande månad har registrerats (se [Vederlag](/sv/vastikkeet/)) är alltid en egen rad bland perioderna och markeras med orden <Ui key="month_exception_title" /> och anmärkningen, även om dess belopp är detsamma som grannmånadens. Så märker du om någon registrering saknas, står på fel rad eller har räknats två gånger. Raderna är stängda från början, och kopieringsknappen öppnar eller stänger inte raden.
+Välj en rad, så öppnas den och visar varje dels poster: hyresbetalningar (betalningsdag, månad och hyresgäst), registreringar (dag och beskrivning eller kategori), vederlag och bruksavgifter som månadsperioder skador som behållits från hyresgarantin samt ombyggnadernas tiondelar (betalningsdag, beskrivning eller kategori, hela beloppet och vilken tiondel året är, till exempel 3/10). En månad för vilken en avvikande månad har registrerats (se [Vederlag](/sv/vastikkeet/)) är alltid en egen rad bland perioderna och markeras med orden <Ui key="month_exception_title" /> och anmärkningen, även om dess belopp är detsamma som grannmånadens. Så märker du om någon registrering saknas, står på fel rad eller har räknats två gånger. Raderna är stängda från början, och kopieringsknappen öppnar eller stänger inte raden.
 
-Beloppen i specifikationen gäller hela bostaden. Under dem syns totalsumman, din andel och radens egen siffra. Om din andel ändrades under året har varje andel en egen delsumma. Dagar då du inte hade någon andel tas inte med. En hyresbetalning och en registrering öppnar sin egen sida, men en tidigare ägares specifikation har inga länkar, och där nämns inte en hyresgäst vars hyresförhållande inte inföll under hens ägartid. Andelen av skador som ersatts från hyresgarantin visas innan den begränsas till årets kostnader för årliga reparationer. Under den berättar specifikationen hur mycket av den som räknas på raden och hur mycket som finns på kortet <Ui key="flat_tax_outside" />. Om året inte har några årliga reparationer räknas ingenting på raden och hela beloppet finns på kortet.
+Beloppen i specifikationen gäller hela bostaden. Under dem syns totalsumman, din andel och radens egen siffra. Om din andel ändrades under året har varje andel en egen delsumma. Dagar då du inte hade någon andel tas inte med. En hyresbetalning och en registrering öppnar sin egen sida, men en tidigare ägares specifikation har inga länkar, och där nämns inte en hyresgäst vars hyresförhållande inte inföll under hens ägartid. Andelen av skador som ersatts från hyresgarantin visas innan den begränsas till årets kostnader för årliga reparationer. Under den berättar specifikationen hur mycket av den som räknas på raden och hur mycket som finns på kortet <Ui key="flat_tax_outside" />. Om året inte har några årliga reparationer räknas ingenting på raden och hela beloppet finns på kortet. I ombyggnadernas del visas en tiondel av totalsumman före andelen, och tiondelarna grupperas efter den andel de räknas med.
 
 <Shot id="form-7h-breakdown" alt="Rad 2.1 öppen: hyresbetalningar och andel" />
 

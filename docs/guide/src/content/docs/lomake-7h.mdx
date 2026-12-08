@@ -6,19 +6,22 @@ sidebar:
 requirements:
   - spec: year-summary
     name: 'Form 7H rows of the own share'
-    hash: '60aec4a4b756'
+    hash: '7186e3736b56'
   - spec: year-summary
     name: 'The form 7H page of a flat'
     hash: '85ff057d904a'
   - spec: year-summary
     name: 'The breakdown of a form 7H row'
-    hash: '411cea3f6851'
+    hash: 'd9b1fb996e26'
+  - spec: year-summary
+    name: 'Ten-year deduction of an improvement'
+    hash: 'e8511cf8705e'
   - spec: year-summary
     name: 'Flat details for form 7H'
     hash: 'd7ddb73367bc'
   - spec: year-summary
     name: 'The Not on form 7H card'
-    hash: 'd0efbec8f568'
+    hash: '7cd876af4653'
   - spec: year-summary
     name: 'Copying form 7H values'
     hash: '00dbdb4862e5'
@@ -84,19 +87,23 @@ Entiselle omistajalle vuokralaiset ja vuokra-aika rajataan niihin päiviin, join
 - **2.2 Hoitovastikkeet ja vesimaksut:** vuoden kuukausien hoitovastikkeet, vesimaksut käyttömaksuina ja kirjauksina.
 - **2.3 Tuloutetut pääomavastikkeet:** rahoitusvastikkeet kuukausilta, joiden käsittely oli tuloutettu. Rivin alla on huomautus, ettei näiden vähentämistä ole oikeuskäytännössä aina hyväksytty.
 - **2.4 Vuosikorjaukset:** vuosikorjauskirjaukset, joista vähennetään vakuudesta korvatut vahingot. Rivi ei mene alle nollan.
-- **2.5 Muut kulut:** vakuutukset, muut menot sekä autopaikka-, sauna- ja muut käyttömaksut.
+- **2.5 Muut kulut:** vakuutukset, muut menot, autopaikka-, sauna- ja muut käyttömaksut sekä perusparannusten tasapoistot.
 
 Kotivalo ei laske vuokratuloa vuokrasummista, vaan kirjatuista maksuista.
 
+### Perusparannusten tasapoistot
+
+Perusparannus, jonka vähennystapa on tasapoisto (katso [Tulot ja menot](/tulot-ja-menot/)), lasketaan riville 2.5 kymmenesosana jokaisena kymmenenä verovuotena maksuvuodesta alkaen. Kymmenesosa lasketaan osuudellasi maksupäivänä. Jos osuutesi on jonkin vuoden lopussa pienempi, kymmenesosat lasketaan siitä lähtien pienemmällä osuudella, eikä osuus enää kasva. Kuluvana vuonna vuoden loppuna pidetään tätä päivää. Kun osuus pienenee, vähentämättömät kymmenesosat siltä osuudelta, jonka menetit, sen vuoden kymmenesosa mukaan lukien, lisätään hankintamenoon ja näkyvät kortissa Ei lomakkeelle 7H. Perusparannusta, joka on kirjattu päivälle, jona sinulla ei ollut osuutta, ei lasketa sinulle. Kymmenesosia ei tallenneta, vaan ne lasketaan kirjauksista sellaisina kuin ne nyt ovat.
+
 ### Ei lomakkeelle 7H
 
-Kortti näyttää osuutesi vuoden summista, jotka eivät mene lomakkeelle: rahastoidut rahoitusvastikkeet (lisätään hankintamenoon), perusparannukset (ei vielä vähennetty) ja vakuudesta korvatut vahingot siltä osin kuin ne ylittävät vuoden vuosikorjaukset (verovapaata vahingonkorvausta). Nollasummat jätetään pois.
+Kortti näyttää osuutesi vuoden summista, jotka eivät mene lomakkeelle: rahastoidut rahoitusvastikkeet (lisätään hankintamenoon), perusparannukset, joiden vähennystapa on hankintameno, tasapoistot, jotka lisätään hankintamenoon, koska osuutesi pieneni (huomautuksineen: vähentämättömät tasapoistot lisätään hankintamenoon myös, jos vuokraus päättyy tai asunto otetaan omaan käyttöön, mutta sitä Kotivalo ei laske), ja vakuudesta korvatut vahingot siltä osin kuin ne ylittävät vuoden vuosikorjaukset (verovapaata vahingonkorvausta). Nollasummat jätetään pois.
 
 ## Katso, mistä rivi koostuu
 
-Valitse rivi, niin se aukeaa ja näyttää jokaisen osan kirjaukset: vuokranmaksut (maksupäivä, kuukausi ja vuokralainen), kirjaukset (päivä ja selite tai luokka), vastikkeet ja käyttömaksut kuukausijaksoina sekä vakuudesta pidätetyt vahingot. Kuukausi, jolle on kirjattu poikkeava kuukausi (katso [Vastikkeet](/vastikkeet/)), on jaksona aina omana rivinään ja merkitty sanoilla <Ui key="month_exception_title" /> ja huomautuksineen, vaikka sen summa olisi sama kuin viereisen kuukauden. Näin huomaat, jos jokin kirjaus puuttuu, on väärällä rivillä tai on laskettu kahdesti. Rivit ovat aluksi kiinni, eikä kopiointipainike avaa tai sulje riviä.
+Valitse rivi, niin se aukeaa ja näyttää jokaisen osan kirjaukset: vuokranmaksut (maksupäivä, kuukausi ja vuokralainen), kirjaukset (päivä ja selite tai luokka), vastikkeet ja käyttömaksut kuukausijaksoina vakuudesta pidätetyt vahingot sekä perusparannusten kymmenesosat (maksupäivä, selite tai luokka, koko summa ja monesko kymmenesosa vuosi on, esimerkiksi 3/10). Kuukausi, jolle on kirjattu poikkeava kuukausi (katso [Vastikkeet](/vastikkeet/)), on jaksona aina omana rivinään ja merkitty sanoilla <Ui key="month_exception_title" /> ja huomautuksineen, vaikka sen summa olisi sama kuin viereisen kuukauden. Näin huomaat, jos jokin kirjaus puuttuu, on väärällä rivillä tai on laskettu kahdesti. Rivit ovat aluksi kiinni, eikä kopiointipainike avaa tai sulje riviä.
 
-Erittelyn summat ovat koko asunnon summia. Niiden alla näkyvät yhteissumma, osuutesi ja rivin oma luku. Jos osuutesi muuttui vuoden aikana, jokaisella osuudella on oma välisumma. Päivät, joina sinulla ei ollut osuutta, jätetään pois. Vuokranmaksu ja kirjaus avaavat oman sivunsa, mutta entisen omistajan erittelyssä ei ole linkkejä, eikä siinä nimetä vuokralaista, jonka vuokrasuhde ei osunut hänen omistusaikaansa. Vakuudesta korvattujen vahinkojen osuus näytetään ennen kuin se rajataan vuoden vuosikorjauskuluihin. Sen alla erittely kertoo, kuinka paljon siitä lasketaan riville ja kuinka paljon on kortissa Ei lomakkeelle 7H. Jos vuodelle ei ole vuosikorjauksia, mitään ei lasketa riville ja koko summa on kortissa.
+Erittelyn summat ovat koko asunnon summia. Niiden alla näkyvät yhteissumma, osuutesi ja rivin oma luku. Jos osuutesi muuttui vuoden aikana, jokaisella osuudella on oma välisumma. Päivät, joina sinulla ei ollut osuutta, jätetään pois. Vuokranmaksu ja kirjaus avaavat oman sivunsa, mutta entisen omistajan erittelyssä ei ole linkkejä, eikä siinä nimetä vuokralaista, jonka vuokrasuhde ei osunut hänen omistusaikaansa. Vakuudesta korvattujen vahinkojen osuus näytetään ennen kuin se rajataan vuoden vuosikorjauskuluihin. Sen alla erittely kertoo, kuinka paljon siitä lasketaan riville ja kuinka paljon on kortissa Ei lomakkeelle 7H. Jos vuodelle ei ole vuosikorjauksia, mitään ei lasketa riville ja koko summa on kortissa. Perusparannusten osassa yhteissumman alla näkyy sen kymmenesosa ennen osuutta, ja kymmenesosat ryhmitellään lasketun osuuden mukaan.
 
 <Shot id="form-7h-breakdown" alt="Rivi 2.1 auki: vuokranmaksut ja osuus" />
 

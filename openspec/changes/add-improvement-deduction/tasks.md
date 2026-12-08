@@ -113,8 +113,8 @@
 
 ## 8. The user guide
 
-- [ ] 8.1 With the `generate-user-guides` skill, update _Tulot ja menot_ (the deduction choice) and _Lomake 7H_ (row 2.5's tenths, the card, the check before letting) in fi, sv and en, citing the new and changed requirements with `pnpm guide:hash`, with their capture scripts.
-- [ ] 8.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 8.1 With the `generate-user-guides` skill, update _Tulot ja menot_ (the deduction choice) and _Lomake 7H_ (row 2.5's tenths, the card, the check before letting) in fi, sv and en, citing the new and changed requirements with `pnpm guide:hash`, with their capture scripts.
+- [x] 8.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 9. Checks, review and archive
 

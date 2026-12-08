@@ -9,13 +9,16 @@ requirements:
     hash: '1fcd076de864'
   - spec: transactions
     name: 'Entry categories'
-    hash: '40e94f83faaa'
+    hash: '99d34f924a2b'
   - spec: transactions
     name: 'The entries page'
     hash: '739c701d5b82'
   - spec: transactions
     name: 'Entry details'
-    hash: '7c160596ea69'
+    hash: '7dc590d2336e'
+  - spec: transactions
+    name: 'Choosing how an improvement is deducted'
+    hash: 'd304f4712466'
   - spec: transactions
     name: 'Attaching a receipt'
     hash: '9e5e63f0dc6c'
@@ -65,7 +68,21 @@ Om du inte äger någon bostad finns en förklaring i stället för formuläret:
 
 Varje registrering har en kategori, som avgör dess rad på blankett 7H. Intäkter är <Ui key="transactions_category_tenant_water_charge" /> och <Ui key="transactions_category_other_income" />. Utgifter är <Ui key="transactions_category_annual_repair" />, <Ui key="transactions_category_improvement" />, <Ui key="transactions_category_water_charge" />, <Ui key="transactions_category_insurance" /> och <Ui key="transactions_category_other_expense" />.
 
-En ombyggnad dras inte av på en gång: för en bostad i ett husbolag dras den av med en tiondel per år under tio år från betalningsåret, eller när bostaden säljs. Därför hamnar den inte som sådan på någon rad.
+En ombyggnad dras inte av på en gång, så den hamnar inte som sådan på någon rad. För den väljs <Ui key="transactions_deduction" />:
+
+- <Ui key="transactions_deduction_ten_year" />: en tiondel dras av på rad 2.5
+  vart och ett av de tio skatteåren från betalningsåret (se [Blankett
+  7H](/sv/lomake-7h/)). För en ny ombyggnad är detta valt från början. Linjär
+  avskrivning görs bara om du yrkar på den.
+- <Ui key="transactions_deduction_acquisition_cost" />: beloppet läggs till
+  bostadens anskaffningsutgift och finns inte på blankett 7H.
+
+Det som inte dragits av genom linjär avskrivning läggs till anskaffningsutgiften när bostaden säljs eller uthyrningen upphör. Valet gäller alla ägare till bostaden, och du kan ändra det genom att redigera registreringen.
+
+<Shot
+  id="entry-form-improvement"
+  alt="En registrerad ombyggnad och valet av avdragssätt"
+/>
 
 ## Sidan med registreringarna
 
@@ -75,7 +92,7 @@ Alla bostadens användare kan öppna registreringarna från de senaste registrer
 
 ## En registrerings uppgifter
 
-En registrering öppnas när du väljer den. Uppgifterna visar beloppet, beskrivningen, kategorin, om det är en skattepliktig intäkt eller en avdragbar utgift, bostaden, dagen, året och raden på blankett 7H, vem som registrerade den och när, samt kvittot.
+En registrering öppnas när du väljer den. Uppgifterna visar beloppet, beskrivningen, kategorin, om det är en skattepliktig intäkt eller en avdragbar utgift, bostaden, dagen, året och raden på blankett 7H, vem som registrerade den och när, samt kvittot. För en ombyggnad står avdragssättet i stället för raden: skatteåren för den linjära avskrivningen och rad 2.5, eller att den läggs till bostadens anskaffningsutgift och inte finns på blankett 7H.
 
 <Shot id="entry-details" alt="En registrerings uppgifter och kvittot" />
 
