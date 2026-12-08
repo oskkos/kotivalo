@@ -93,5 +93,15 @@
     "spec": "plus",
     "name": "Holding Kotivalo Plus",
     "reason": "Until payments land, an operator grants and removes Plus in the database; a user has nothing to do. What Plus gives is described on Kotivalo Plus ja ilmaisversio."
+  },
+  {
+    "spec": "reminders",
+    "name": "Limits of the daily reminder run",
+    "reason": "The scheduled run's cap on emails and its handling of the email provider's failures: a user can't act on them. What a user sees is the one email a day, described on Muistutukset sähköpostiin."
+  },
+  {
+    "spec": "reminders",
+    "name": "The record of sent reminders",
+    "reason": "An internal record that stops a reminder being sent twice; the app doesn't show it. Its retention is in the privacy notice."
   }
 ]
