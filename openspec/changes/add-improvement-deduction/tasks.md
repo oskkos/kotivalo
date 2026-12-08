@@ -16,9 +16,9 @@
 
 ## 2. The term in the term bank
 
-- [ ] 2.1 With the `translate` skill, add the term `straightLineDeduction` to `i18n/terms.json`: fi _tasapoisto_, with sv and en researched and recorded with their sources and statuses, and `match` patterns. Check that `basic_improvement` and `acquisition_cost` fit the new messages.
-- [ ] 2.2 Have the `term-critic` agent review the term bank diff, and fix its findings.
-- [ ] 2.3 Run `pnpm test scripts/terms` and `pnpm terms:report`.
+- [x] 2.1 With the `translate` skill, add the term `straight_line_depreciation` to `i18n/terms.json`: fi _tasapoisto_, with sv and en researched and recorded with their sources and statuses, and `match` patterns. Check that `basic_improvement` and `acquisition_cost` fit the new messages.
+- [x] 2.2 Have the `term-critic` agent review the term bank diff, and fix its findings.
+- [x] 2.3 Run `pnpm test scripts/terms` and `pnpm terms:report`.
 
 ## 3. The tenths, the card and the check
 

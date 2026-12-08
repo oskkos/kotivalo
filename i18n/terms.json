@@ -1824,6 +1824,51 @@
       "status": "proposed"
     }
   },
+  "straight_line_depreciation": {
+    "codeNotes": "No code name of its own: an improvement's `improvement_deduction` value `ten_year`; the other value, `acquisition_cost`, adds it to the acquisition_cost term's acquisition cost",
+    "definition": "The deduction of an improvement of a flat in a housing company in equal tenths over ten tax years from the year paid, claimed by the owner; row 2.5 of form 7H.",
+    "showOriginal": true,
+    "notes": "The deduction of a basic_improvement in tenths; \"from the year paid\" rests on the Tax Administration's worked example, as in basic_improvement's notes. The Swedish page writes \"lika stora avskrivningar (linjära avskrivningar)\": the term is the bracketed one, which names the method, and the match also takes the first wording so a message using it stays checked. The English page says \"straight-line depreciation\", although for the landlord it is a deduction, not accounting depreciation.",
+    "fi": {
+      "term": "tasapoisto",
+      "match": ["tasapoisto\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/vahennykset/remonttikulut/",
+          "quote": "Jos vähennät kulut vuosittain tasapoistoina: kustannukset jaetaan tasaisesti 10 vuodelle."
+        }
+      ]
+    },
+    "sv": {
+      "term": "linjär avskrivning",
+      "match": [
+        "linjär\\p{L}* ?avskrivning\\p{L}*",
+        "lika stora (årliga )?avskrivning\\p{L}*"
+      ],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_sv",
+          "url": "https://www.vero.fi/sv/privatpersoner/egendom/hyresinkomster/avdrag/",
+          "quote": "får du dra av kostnaderna antingen så småningom som lika stora avskrivningar (linjära avskrivningar) eller först i samband med försäljningen av bostaden."
+        }
+      ]
+    },
+    "en": {
+      "term": "straight-line depreciation",
+      "match": ["straight[- ]line depreciations?"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_en",
+          "url": "https://vero.fi/en/individuals/property/rental_income/deductions/renovation-expenses/",
+          "quote": "Lauri can deduct the other €4,000 – the modernisation – in the form of straight-line depreciation across a period of 10 years."
+        }
+      ]
+    }
+  },
   "tax_year": {
     "definition": "The calendar year whose income and expenses a tax return covers.",
     "fi": {

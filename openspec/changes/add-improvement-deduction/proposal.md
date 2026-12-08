@@ -59,6 +59,6 @@ None. The choice belongs to the entry and the deduction to the year summary, so 
   - the form 7H page (row 2.5, its breakdown, the Not on form 7H card, the checks)
   - the year summary page's note
   - The Design canvas has no screen for the choice. It uses the existing `ChoiceField` under the category, as the form's other choices do.
-- **Term bank and messages:** a new term for the ten-year deduction (_tasapoisto_, code `straightLineDeduction`) in fi / sv / en, with the `translate` skill and a `term-critic` review. `basic_improvement` and `acquisition_cost` exist already.
+- **Term bank and messages:** a new term for the ten-year deduction (_tasapoisto_, `straight_line_depreciation`) in fi / sv / en, with the `translate` skill and a `term-critic` review. `basic_improvement` and `acquisition_cost` exist already.
 - **Personal data:** none new. The choice is a code on an entry, so the privacy notice, `PRIVACY_DATE` and `TERMS_VERSION` stay.
 - **User guide:** _Tulot ja menot_ (the choice) and _Lomake 7H_ (row 2.5, the card, the check), in all three languages, with screenshots.
