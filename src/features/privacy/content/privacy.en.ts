@@ -44,8 +44,12 @@ export const privacyEn: LegalDocument = {
           ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Basis: contract.',
         ),
         p(
+          strong('Reminders.'),
+          ' Whether the reminders by email choice is on (it is by default), and a record of the reminders already sent: to whom, about which flat, which kind of reminder and what it was about, and when it was sent. The record makes sure the same reminder is not sent twice. Basis: contract.',
+        ),
+        p(
           strong('Emails.'),
-          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, and invitations to share a flat. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
+          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, invitations to share a flat and the reminders of Kotivalo Plus. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
         p(
           strong('Logs.'),
@@ -83,6 +87,9 @@ export const privacyEn: LegalDocument = {
           ['Expired invitations are deleted within a day.'],
           ['Logs are kept for 7 days.'],
           [
+            'The record of a reminder sent is kept for 60 days from when it was sent.',
+          ],
+          [
             'Backups are kept for 30 days. Data deleted in the app therefore disappears completely after 30 days at the latest.',
           ],
           ['Resend keeps the emails it sends for 30 days.'],
@@ -100,7 +107,7 @@ export const privacyEn: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': sending email. The recipient’s address and the content of the message are stored in the United States.',
+            ': sending email: sign-in and deletion codes, invitations, and reminders with the flat’s address, the tenant’s name, amounts and dates. The recipient’s address and the content of the message are stored in the United States.',
           ],
         ),
         p(

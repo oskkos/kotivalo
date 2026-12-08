@@ -44,6 +44,20 @@ test.describe('The privacy notice', () => {
     await expect(page.getByText(/Onko sinulla Kotivalo Plus/)).toBeVisible()
     await expect(page.getByText(/aktiivinen asunto/)).toBeVisible()
   })
+
+  test('The privacy notice names the reminders', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(/muistutukset sähköpostiin -valinta päällä/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Merkintä lähetetystä muistutuksesta säilyy 60 päivää/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/muistutukset, joissa on asunnon osoite/),
+    ).toBeVisible()
+  })
 })
 
 test.describe('The terms of use', () => {

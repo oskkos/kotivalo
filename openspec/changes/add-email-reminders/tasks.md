@@ -107,20 +107,20 @@
 
 ## 7. Privacy, docs and CONCEPT
 
-- [ ] 7.1 The privacy notice in fi, sv and en (`features/privacy/content/privacy.*.ts`):
+- [x] 7.1 The privacy notice in fi, sv and en (`features/privacy/content/privacy.*.ts`):
   - the reminder setting and the record of sent reminders among the collected data
   - its 60 days among the retention times
   - reminders among Resend's emails, with what they carry
 
   Change `PRIVACY_DATE`, not `TERMS_VERSION`. Then the test for the scenario "The privacy notice names the reminders", where the notice's other scenarios are tested.
-- [ ] 7.2 `docs/privacy/record-of-processing.md`: the setting, the record and the reminder emails.
-- [ ] 7.3 CONCEPT.md: reminders decided (#84), the data model's new column and table. CLAUDE.md:
+- [x] 7.2 `docs/privacy/record-of-processing.md`: the setting, the record and the reminder emails.
+- [x] 7.3 CONCEPT.md: reminders decided (#84), the data model's new column and table. CLAUDE.md:
   - current state
   - the test hook beside the others
   - the e2e helper `reminders.ts`
   - the scheduled handler running two jobs
   - `APP_URL`
-- [ ] 7.4 Run `pnpm lint`, `pnpm test src/features/privacy` and `pnpm test:e2e e2e/privacy.spec.ts`.
+- [x] 7.4 Run `pnpm lint`, `pnpm test src/features/privacy` and `pnpm test:e2e e2e/privacy.spec.ts`.
 
 ## 8. The user guide
 

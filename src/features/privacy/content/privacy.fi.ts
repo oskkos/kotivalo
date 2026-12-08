@@ -44,8 +44,12 @@ export const privacyFi: LegalDocument = {
           ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Peruste: sopimus.',
         ),
         p(
+          strong('Muistutukset.'),
+          ' Se, onko muistutukset sähköpostiin -valinta päällä (oletuksena päällä), sekä merkintä jo lähetetyistä muistutuksista: kenelle, mistä asunnosta, minkä lajin muistutus ja mitä se koski, ja milloin se lähetettiin. Merkinnällä varmistetaan, ettei samaa muistutusta lähetetä kahdesti. Peruste: sopimus.',
+        ),
+        p(
           strong('Sähköpostit.'),
-          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit ja asunnon jakokutsut. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
+          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, asunnon jakokutsut ja Kotivalo Plussan muistutukset. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),
         p(
           strong('Lokit.'),
@@ -83,6 +87,9 @@ export const privacyFi: LegalDocument = {
           ['Vanhentuneet jakokutsut poistetaan vuorokauden kuluessa.'],
           ['Lokit säilyvät 7 päivää.'],
           [
+            'Merkintä lähetetystä muistutuksesta säilyy 60 päivää lähetyksestä.',
+          ],
+          [
             'Varmuuskopiot säilyvät 30 päivää. Sovelluksessa poistetut tiedot poistuvat siis kokonaan viimeistään 30 päivän kuluttua.',
           ],
           ['Resend säilyttää lähetetyt sähköpostit 30 päivää.'],
@@ -100,7 +107,7 @@ export const privacyFi: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': sähköpostien lähetys. Vastaanottajan osoite ja viestin sisältö tallentuvat Yhdysvaltoihin.',
+            ': sähköpostien lähetys: kirjautumis- ja poistokoodit, jakokutsut ja muistutukset, joissa on asunnon osoite, vuokralaisen nimi, summia ja päivämääriä. Vastaanottajan osoite ja viestin sisältö tallentuvat Yhdysvaltoihin.',
           ],
         ),
         p(
