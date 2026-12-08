@@ -85,3 +85,43 @@ export async function testPlusResponse(
   }
   return new Response(null, { status: 204 })
 }
+
+/** What the reminders hook runs: the day and the one account. */
+export interface TestRemindersRun {
+  today: string
+  userId: string
+  /** The app's own origin, for the links. */
+  appUrl: string
+}
+
+/**
+ * POST /api/test/reminders?today=<YYYY-MM-DD>&email=<address>: runs the
+ * daily reminders for that date, limited to that one account so parallel
+ * Playwright tests don't use up each other's cap, with no waits between
+ * sends. Answers the counts as JSON. Open only while capturing. The run is
+ * passed in because the platform may not import features
+ * (src/routes/api/test/reminders.ts).
+ */
+export async function testRemindersResponse(
+  request: Request,
+  run: (run: TestRemindersRun) => Promise<unknown>,
+  mailerEnv: Pick<MailerEnv, 'EMAIL_TRANSPORT'> = env,
+): Promise<Response> {
+  if (!isCapturing(mailerEnv)) {
+    return new Response('Not found', { status: 404 })
+  }
+  const url = new URL(request.url)
+  const email = url.searchParams.get('email')?.toLowerCase()
+  const today = url.searchParams.get('today')
+  if (!email || !today || !/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+    return new Response('Missing email or today', { status: 400 })
+  }
+  const account = await env.DB.prepare('SELECT id FROM user WHERE email = ?')
+    .bind(email)
+    .first<{ id: string }>()
+  if (!account) {
+    return new Response('No such account', { status: 404 })
+  }
+  const result = await run({ today, userId: account.id, appUrl: url.origin })
+  return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
+}

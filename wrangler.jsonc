@@ -45,6 +45,9 @@
   "vars": {
     "EMAIL_TRANSPORT": "capture",
     "EMAIL_FROM": "Kotivalo <noreply@example.com>",
+    // The app's address, for links in emails sent with no request: the
+    // reminders of the scheduled run (platform/scheduled.server.ts).
+    "APP_URL": "http://localhost:3000",
     "BETTER_AUTH_SECRET": "local-development-only-not-a-secret-0123456789",
     // The lowest log level written (src/server/log/log.ts).
     "LOG_LEVEL": "debug",
@@ -105,6 +108,7 @@
       "vars": {
         "EMAIL_TRANSPORT": "resend",
         "EMAIL_FROM": "Kotivalo <noreply@kotivalo.app>",
+        "APP_URL": "https://kotivalo.app",
         // Debug lines would use up the free plan's daily log events.
         "LOG_LEVEL": "info",
       },

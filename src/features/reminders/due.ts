@@ -28,7 +28,10 @@ export interface Recipient {
   role: PropertyRole
   /** The user has archived the flat. */
   archived: boolean
+  /** The account's language. */
   locale: string
+  /** The address the email goes to; not used by the decision. */
+  email: string
 }
 
 /** A reminder already sent. */

@@ -41,6 +41,7 @@ export function reminderRepository(db: Db) {
           role: propertyAccess.role,
           archived: sql<number>`${propertyAccess.archivedAt} is not null`,
           locale: user.locale,
+          email: user.email,
         })
         .from(propertyAccess)
         .innerJoin(user, eq(user.id, propertyAccess.userId))
@@ -156,3 +157,5 @@ export function reminderRepository(db: Db) {
     },
   }
 }
+
+export type ReminderRepository = ReturnType<typeof reminderRepository>

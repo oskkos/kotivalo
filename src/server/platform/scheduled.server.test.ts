@@ -2,7 +2,11 @@ import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { createDb } from './db.server'
 import { createCaptureLogger } from './logger.server'
-import { cleanUpExpired } from './scheduled.server'
+import {
+  cleanUpExpired,
+  runScheduled,
+  type ScheduledJobContext,
+} from './scheduled.server'
 
 const db = createDb(env.DB)
 const now = new Date('2027-01-15T03:00:00Z')
@@ -139,5 +143,66 @@ describe('Sign-in data is kept only as long as it is needed', () => {
         event: 'privacy.cleanup_failed',
       }),
     ])
+  })
+})
+
+describe('The scheduled run', () => {
+  // 03:00 UTC is 05:00 or 06:00 in Finland: the same date all year.
+  const scheduledTime = t('2027-01-15T03:00:00Z')
+
+  test('runs the reminders after the cleanup, for the date in Finland', async () => {
+    await fill({
+      counter: '2027-01-14T02:00:00Z',
+      session: '2027-01-10T00:00:00Z',
+      code: '2027-01-15T02:50:00Z',
+      invitation: '2027-01-01T00:00:00Z',
+    })
+    let context: ScheduledJobContext | undefined
+    let sessionsWhenRun: number | undefined
+
+    await runScheduled(scheduledTime, {
+      reminders: async (given) => {
+        context = given
+        sessionsWhenRun = await count('session')
+      },
+    })
+
+    expect(context?.today).toBe('2027-01-15')
+    expect(context?.appUrl).toBe(env.APP_URL)
+    expect(sessionsWhenRun).toBe(0)
+  })
+
+  test('a reminders failure is not thrown, and the cleanup has run', async () => {
+    await fill({
+      counter: '2027-01-14T02:00:00Z',
+      session: '2027-01-10T00:00:00Z',
+      code: '2027-01-15T02:50:00Z',
+      invitation: '2027-01-01T00:00:00Z',
+    })
+
+    await expect(
+      runScheduled(scheduledTime, {
+        reminders: () => Promise.reject(new Error('reminders are down')),
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(await count('session')).toBe(0)
+  })
+
+  test('a cleanup failure does not stop the reminders', async () => {
+    await env.DB.exec('ALTER TABLE session RENAME TO session_away')
+    let ran = false
+    try {
+      await runScheduled(scheduledTime, {
+        reminders: () => {
+          ran = true
+          return Promise.resolve()
+        },
+      })
+    } finally {
+      await env.DB.exec('ALTER TABLE session_away RENAME TO session')
+    }
+
+    expect(ran).toBe(true)
   })
 })

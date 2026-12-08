@@ -1,7 +1,11 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { addTestUser, emptyTables } from '#/test/users.server'
-import { testPlusResponse, testTermsVersionResponse } from './test-inbox.server'
+import {
+  testPlusResponse,
+  testRemindersResponse,
+  testTermsVersionResponse,
+} from './test-inbox.server'
 
 const post = (query: string) =>
   new Request(`http://localhost/api/test/terms-version?${query}`, {
@@ -86,5 +90,76 @@ describe('Test hook for Kotivalo Plus', () => {
 
     expect(response.status).toBe(404)
     expect(await hasPlus('anna')).toBe(false)
+  })
+})
+
+describe('Test hook for the reminders', () => {
+  const postReminders = (query: string) =>
+    new Request(`http://localhost:3000/api/test/reminders?${query}`, {
+      method: 'POST',
+    })
+  const capture = { EMAIL_TRANSPORT: 'capture' }
+
+  test('runs the reminders of the account for the day and answers the result', async () => {
+    const runs: unknown[] = []
+
+    const response = await testRemindersResponse(
+      postReminders('email=anna@example.com&today=2027-01-06'),
+      (run) => {
+        runs.push(run)
+        return Promise.resolve({ sent: 1, leftOver: 0, failed: 0 })
+      },
+      capture,
+    )
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ sent: 1, leftOver: 0, failed: 0 })
+    expect(runs).toEqual([
+      {
+        today: '2027-01-06',
+        userId: 'anna',
+        appUrl: 'http://localhost:3000',
+      },
+    ])
+  })
+
+  test('is not found unless emails are captured', async () => {
+    let ran = false
+
+    const response = await testRemindersResponse(
+      postReminders('email=anna@example.com&today=2027-01-06'),
+      () => {
+        ran = true
+        return Promise.resolve({})
+      },
+      { EMAIL_TRANSPORT: 'resend' },
+    )
+
+    expect(response.status).toBe(404)
+    expect(ran).toBe(false)
+  })
+
+  test.each([
+    ['no day', 'email=anna@example.com'],
+    ['a day that is not a date', 'email=anna@example.com&today=tomorrow'],
+    ['no address', 'today=2027-01-06'],
+  ])('refuses %s', async (_name, query) => {
+    const response = await testRemindersResponse(
+      postReminders(query),
+      () => Promise.resolve({}),
+      capture,
+    )
+
+    expect(response.status).toBe(400)
+  })
+
+  test('answers 404 for an address with no account', async () => {
+    const response = await testRemindersResponse(
+      postReminders('email=nobody@example.com&today=2027-01-06'),
+      () => Promise.resolve({}),
+      capture,
+    )
+
+    expect(response.status).toBe(404)
   })
 })
