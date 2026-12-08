@@ -190,7 +190,7 @@
     "codeNotes": "Category value `improvement` (expense; its amount fills no form 7H row as such). For a flat in a housing company that the owner pays: a tenth a year in row 2.5 for 10 years from the year paid, or deducted on sale. For a building (form 7K): added to the undepreciated acquisition cost and depreciated at 4 % a year (residential), or deducted on sale.",
     "definition": "An extension, alteration or modernisation of a flat; not deducted at once, but depreciated or deducted on sale.",
     "showOriginal": true,
-    "notes": "The Swedish is \"ombyggnad\", not \"grundförbättring\", which the Tax Administration does not use. \"From the year paid\" rests on the Tax Administration's worked example (paid in 2025, the first tenth deducted from the 2025 rental income), not on a stated rule; the detailed guidance \"Vuokratulojen verotus\" was not checked. Work the housing company commissions comes through charges: deductible in the year paid if the capital charges are income-recognised.",
+    "notes": "The Swedish is \"ombyggnad\", not \"grundförbättring\", which the Tax Administration does not use. \"From the year paid\" is a stated rule in the detailed guidance \"Vuokratulojen verotus\" (3.7.2); see straight_line_depreciation. Work the housing company commissions comes through charges: deductible in the year paid if the capital charges are income-recognised.",
     "fi": {
       "term": "perusparannus",
       "match": ["perusparannu\\p{L}*"],
@@ -1828,7 +1828,7 @@
     "codeNotes": "No code name of its own: an improvement's `improvement_deduction` value `ten_year`; the other value, `acquisition_cost`, adds it to the acquisition_cost term's acquisition cost",
     "definition": "The deduction of an improvement of a flat in a housing company in equal tenths over ten tax years from the year paid, claimed by the owner; row 2.5 of form 7H.",
     "showOriginal": true,
-    "notes": "The deduction of a basic_improvement in tenths; \"from the year paid\" rests on the Tax Administration's worked example, as in basic_improvement's notes. The Swedish page writes \"lika stora avskrivningar (linjära avskrivningar)\": the term is the bracketed one, which names the method, and the match also takes the first wording so a message using it stays checked. The English page says \"straight-line depreciation\", although for the landlord it is a deduction, not accounting depreciation.",
+    "notes": "The deduction of a basic_improvement in tenths. The detailed guidance \"Vuokratulojen verotus\" (3.7.2) states the rules: the deduction is made yearly from the year the costs are paid, and only if the owner claims it. Kotivalo always uses ten years, as the general pages and the 7H filling instructions do; EVL 24 § allows a shorter period when the improvement's probable effect is shorter, which is not supported. The Swedish pages write \"lika stora avskrivningar (linjära avskrivningar)\" and \"jämnstora avskrivningar\": the term is \"linjär avskrivning\", the 7H filling instructions' word, which names the method, and the match also takes the other wordings so a message using them stays checked. The English pages say \"straight-line depreciation\", although for the landlord it is a deduction, not accounting depreciation.",
     "fi": {
       "term": "tasapoisto",
       "match": ["tasapoisto\\p{L}*"],
@@ -1838,6 +1838,16 @@
           "source": "vero_fi",
           "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/vahennykset/remonttikulut/",
           "quote": "Jos vähennät kulut vuosittain tasapoistoina: kustannukset jaetaan tasaisesti 10 vuodelle."
+        },
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/tietoa-verohallinnosta/yhteystiedot-ja-asiointi/lomakkeet/tayttoohjeet/7h-vuokratulot--osakehuoneistot-t%C3%A4ytt%C3%B6ohje/",
+          "quote": "Voit ilmoittaa myös asunnon perusparannusmenot, jos haluat, että ne vähennetään vuokratuloista niin sanottuina tasapoistoina 10 vuoden aikana."
+        },
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/syventavat-vero-ohjeet/ohje-hakusivu/49336/vuokratulojen-verotus8/",
+          "quote": "Jos menot kuitenkin halutaan vähentää kokonaisuudessaan tasapoistoina, poisto on tehtävä vuosittain lähtien siitä vuodesta, jona perusparannusmenot maksetaan."
         }
       ]
     },
@@ -1845,7 +1855,7 @@
       "term": "linjär avskrivning",
       "match": [
         "linjär\\p{L}* ?avskrivning\\p{L}*",
-        "lika stora (årliga )?avskrivning\\p{L}*"
+        "(lika stora|jämnstora) (årliga )?avskrivning\\p{L}*"
       ],
       "status": "verified",
       "sources": [
@@ -1853,6 +1863,11 @@
           "source": "vero_sv",
           "url": "https://www.vero.fi/sv/privatpersoner/egendom/hyresinkomster/avdrag/",
           "quote": "får du dra av kostnaderna antingen så småningom som lika stora avskrivningar (linjära avskrivningar) eller först i samband med försäljningen av bostaden."
+        },
+        {
+          "source": "vero_sv",
+          "url": "https://www.vero.fi/sv/skatteforvaltningen/kontakta-oss/blanketter/deklarationsanvisningar/7h-hyresinkomster--aktiel%C3%A4genheter/",
+          "quote": "Du kan också deklarera kostnaderna för bostadens ombyggnad om du vill att de dras av från hyresinkomsterna som en s.k. linjär avskrivning under 10 års tid"
         }
       ]
     },
@@ -1865,6 +1880,11 @@
           "source": "vero_en",
           "url": "https://vero.fi/en/individuals/property/rental_income/deductions/renovation-expenses/",
           "quote": "Lauri can deduct the other €4,000 – the modernisation – in the form of straight-line depreciation across a period of 10 years."
+        },
+        {
+          "source": "vero_en",
+          "url": "https://www.vero.fi/en/About-us/contact-us/forms/filling-instructions/7h-rental-income-rental-apartments--instructions/",
+          "quote": "You can also report the apartment's modernisation costs if you want them to be deducted from the rental income based on straight-line depreciation over a 10-year period"
         }
       ]
     }
