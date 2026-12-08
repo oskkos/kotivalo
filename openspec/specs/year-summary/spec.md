@@ -4,7 +4,7 @@
 The form 7H figures of the user's own share, flat by flat and year by year: the year summary page, a flat's form 7H page with its details, rows, what is not on form 7H and the checks, and copying the values into MyTax. Computed from the payments, entries and periods, never stored.
 ## Requirements
 ### Requirement: The year summary page
-A signed-in user SHALL be able to open the year summary page `/year-summary` from Taxes in the bottom bar. It SHALL show one year at a time, chosen with previous and next year buttons ("The year the summary opens on"), with the year in the URL (`?year=2025`). It SHALL show the user's own share unless another person or the whole flats are chosen ("Choosing whose figures"). For the own share, the page SHALL show a card for each flat in the summary ("Flats in the year summary"), in address order. Each card SHALL show the address, the housing company's name and Business ID or that they are missing, the user's share, row 2.1 and the sum of rows 2.2–2.5 ("Form 7H rows of the own share"), and a chip for each check ("Checks in the year summary"). Selecting a card SHALL open the flat's form 7H page for the same year. Flats the user can see but which are not in the summary SHALL be named in a "Not included" note, with the reason that the user had no share in them that year. The note SHALL also say that loan interest is not on form 7H and that improvements are not counted yet. For the current year the heading SHALL name the months counted so far, e.g. "tammi–marras". When no flat is in the summary, the page SHALL say that the user had no ownership share in any flat that year, and still offer the selector when the year has owners to choose.
+A signed-in user SHALL be able to open the year summary page `/year-summary` from Taxes in the bottom bar. It SHALL show one year at a time, chosen with previous and next year buttons ("The year the summary opens on"), with the year in the URL (`?year=2025`). It SHALL show the user's own share unless another person or the whole flats are chosen ("Choosing whose figures"). For the own share, the page SHALL show a card for each flat in the summary ("Flats in the year summary"), in address order. Each card SHALL show the address, the housing company's name and Business ID or that they are missing, the user's share, row 2.1 and the sum of rows 2.2–2.5 ("Form 7H rows of the own share"), and a chip for each check ("Checks in the year summary"). Selecting a card SHALL open the flat's form 7H page for the same year. Flats the user can see but which are not in the summary SHALL be named in a "Not included" note, with the reason that the user had no share in them that year. The note SHALL also say that loan interest is not on form 7H. For the current year the heading SHALL name the months counted so far, e.g. "tammi–marras". When no flat is in the summary, the page SHALL say that the user had no ownership share in any flat that year, and still offer the selector when the year has owners to choose.
 
 #### Scenario: The cards of the flats owned in the year
 - **WHEN** Annika owns 5000 basis points of `Kuusikuja 3 B 12` and `Rantatie 15 C 21`, and opens Taxes and the year 2025
@@ -70,9 +70,9 @@ For each flat in the summary and each year, the year summary SHALL compute the r
 - **2.2** (*Hoitovastikkeet ja vesimaksut*): the maintenance charges of the year's months, the water usage charges, and water charge entries
 - **2.3** (*Tuloutetut pääomavastikkeet*): the financing charges of the months whose treatment on the month's first day is income-recognised
 - **2.4** (*Vuosikorjaukset*): annual repair entries, less the damage compensation kept from deposits returned in the year (*Vakuudesta korvatut vahingot*), a negative part of at most the annual repairs part, so the row is never below 0
-- **2.5** (*Muut kulut*): insurance and other expense entries, and the parking, sauna and other usage charges
+- **2.5** (*Muut kulut*): insurance and other expense entries, the parking, sauna and other usage charges, and the tenths of the improvements deducted in tenths (*Perusparannusten tasapoistot*, "Ten-year deduction of an improvement")
 
-A charge or usage charge month SHALL be counted in the year of the month, for the months up to the current one. Each part SHALL be the sum of its amounts at the user's share, rounded to the cent once, half up ("Shares on the cash basis"); the damage compensation part SHALL be capped after rounding. A row is the sum of its parts. Rent computed from the rent periods SHALL NOT be used. Improvement entries and capitalised financing charges SHALL NOT be in any row ("The Not on form 7H card").
+A charge or usage charge month SHALL be counted in the year of the month, for the months up to the current one. Each part SHALL be the sum of its amounts at the user's share, rounded to the cent once, half up ("Shares on the cash basis"); the damage compensation part SHALL be capped after rounding. A row is the sum of its parts. Rent computed from the rent periods SHALL NOT be used. An improvement entry SHALL NOT be in any row in full, and improvements added to the acquisition cost and capitalised financing charges SHALL NOT be in any row ("The Not on form 7H card").
 
 **No Playwright test:** a pure calculation over many periods and dates; the form 7H page's Playwright test shows rows computed by it.
 
@@ -111,6 +111,10 @@ A charge or usage charge month SHALL be counted in the year of the month, for th
 #### Scenario: The current year counts the months so far
 - **WHEN** today is `2026-11-25`, and the maintenance charge is 20000 cents a month all of 2026 with Annika's share 10000 basis points
 - **THEN** row 2.2 of 2026 is 220000 cents, for January to November
+
+#### Scenario: A tenth of an improvement in row 2.5
+- **WHEN** Annika owns 5000 basis points all of 2025, an insurance of 18600 cents is dated in 2025, and an improvement of 1200000 cents with the ten-year deduction is dated `2024-09-15`
+- **THEN** row 2.5 of 2025 is 69300 cents: insurance 9300 and the improvements' tenths 60000
 
 ### Requirement: Shares on the cash basis
 The year summary SHALL count a rent payment at the user's share on its payment date, an entry at the share on its date, a deposit return's damage compensation at the share on the return date, and a charge or usage charge month at the share on the month's first day. On days without a share the amount counts as 0 for the user. A part SHALL be rounded once, from the exact sum of amount × share basis points ÷ 10000 of its amounts, half up.
@@ -193,7 +197,8 @@ The form 7H page SHALL show the flat details form 7H asks for:
 ### Requirement: The Not on form 7H card
 The form 7H page SHALL show, apart from the rows, a card of amounts not reported on form 7H, each at the user's share for the year:
 - the capitalised financing charges: the financing charges of the months whose treatment is capitalised, added to the acquisition cost
-- the improvement entries dated in the year, with a note that they are not deducted yet (#120)
+- the improvement entries dated in the year with the acquisition cost choice ("Choosing how an improvement is deducted"), added to the acquisition cost
+- the tenths of improvements with the ten-year deduction added to the acquisition cost because the counted share fell in the year ("Ten-year deduction of an improvement"), with a note that the tenths not yet deducted also go to the acquisition cost when the flat is no longer let or is taken into own use
 - the damage compensation kept from deposits returned in the year that is more than the year's annual repairs ("Form 7H rows of the own share"), with a note that it is tax-free compensation and that repair costs are deductible only where they exceed it
 
 An amount of 0 SHALL be left out, and the card SHALL be left out when all are 0.
@@ -204,9 +209,13 @@ An amount of 0 SHALL be left out, and the card SHALL be left out when all are 0.
 - **WHEN** Annika owns 5000 basis points, and the financing charge of 7883 cents a month is capitalised all of 2025
 - **THEN** the card shows the capitalised financing charges 47298 cents, and row 2.3 is 0
 
-#### Scenario: An improvement is shown, not counted
-- **WHEN** an improvement entry of 120000 cents is dated `2025-04-02`, and Annika owns 5000 basis points
-- **THEN** the card shows improvements 60000 cents, and no row includes it
+#### Scenario: An improvement added to the acquisition cost
+- **WHEN** an improvement entry of 120000 cents with the acquisition cost choice is dated `2025-04-02`, and Annika owns 5000 basis points
+- **THEN** the card shows improvements added to the acquisition cost 60000 cents, and no row includes it
+
+#### Scenario: An improvement deducted in tenths is not on the card
+- **WHEN** an improvement entry of 120000 cents with the ten-year deduction is dated `2025-04-02`, and Annika owns 5000 basis points all year
+- **THEN** the card shows no improvements, and row 2.5 includes its tenth 6000 cents
 
 #### Scenario: Damage compensation over the repairs is shown
 - **WHEN** Annika owns 10000 basis points, the year's annual repairs are 15000 cents, and a return in the year keeps 20000 cents for damage
@@ -218,6 +227,7 @@ The year summary SHALL show what needs checking, without changing any figure:
 - **Vacant months:** whole calendar months of the year up to the current one in which no tenancy ran on any day, while the user had a share and the month had charges or usage charges. It says that their charges are deducted, but only if the flat was offered for rent.
 - **Missing housing company details:** any of the housing company's name, Business ID or apartment number missing.
 - **Treatment not set:** months with a financing charge above 0 but no treatment. Their financing charges are left out of row 2.3 and of the capitalised sum, and the check opens the charge amounts page.
+- **Improvement before letting:** improvement entries with the ten-year deduction dated in the year, on a day with the user's share, before the start of the flat's first tenancy, or in a flat with no tenancy. It says that an improvement made before the flat is let goes to the acquisition cost and is not deducted even in tenths, and names each entry, opening it.
 - **Share changed:** the user's share changed during the year, with the date and the shares before and after. A share that starts during the year changes from 0 %, and one that ends changes to 0 %.
 
 On the year summary page each check SHALL be a chip on the flat's card; on the form 7H page each SHALL be listed with its explanation.
@@ -245,6 +255,14 @@ On the year summary page each check SHALL be a chip on the flat's card; on the f
 #### Scenario: A share bought during the year
 - **WHEN** Annika's first share of `Rantatie 15 C 21`, 5000 basis points, starts on `2025-10-01`
 - **THEN** the check says her share changed on `1.10.2025` from `0 %` to `50 %`
+
+#### Scenario: An improvement before the first tenancy
+- **WHEN** Annika's first tenancy of `Rantatie 15 C 21` starts on `2025-06-01`, and an improvement with the ten-year deduction is dated `2025-04-20`
+- **THEN** the check names the improvement of `20.4.2025` as made before letting, and row 2.5 still includes its tenth
+
+#### Scenario: An improvement during a tenancy is not checked
+- **WHEN** the first tenancy starts on `2025-06-01`, and an improvement with the ten-year deduction is dated `2025-08-05`
+- **THEN** there is no check for improvements before letting
 
 ### Requirement: Copying form 7H values
 Each value on the form 7H page SHALL have its own copy button, labelled for screen readers with what it copies. It copies the value to the clipboard and shows "Kopioitu: <value>". Amounts SHALL be copied as digits with a decimal comma and two decimals, without spaces, thousand separators or €, in every language (`489500` cents → `4895,00`). The share SHALL be copied as a percentage without the sign, with a decimal comma only when needed (`5000` → `50`, `3333` → `33,33`). Text values are copied as shown. A missing value and the personal identity code row SHALL have no copy button.
@@ -613,6 +631,7 @@ Each row 2.1–2.5 on the form 7H page SHALL open and close its breakdown. The r
 - **entries:** each entry dated in the year, with its date, its note (or its category without a note) and its amount.
 - **charges and usage charges of the months** (maintenance charge, each financing charge, each usage charge): runs of consecutive months with the same monthly amount, each with its months, the monthly amount and the run's total. A month with a one-off charge ("A one-off charge for a month") SHALL be a run of its own, marked *Poikkeava kuukausi* with its note, also when its amount equals a month next to it. A named financing charge or a usage charge with a description shows that name.
 - **damage kept from a deposit:** each deposit return in the year with damage kept, with its return date, the tenant and the amount kept.
+- **the improvements' tenths:** each improvement deducted in the year, with its payment date, its note (or its category without a note), its full amount and which of its ten tenths the year is (`3/10`). Under the items' total, a line SHALL show a tenth of it before the share.
 
 The items SHALL be in full amounts, for the whole flat, oldest first. Under a part's items the breakdown SHALL show:
 - their total
@@ -621,7 +640,7 @@ The items SHALL be in full amounts, for the whole flat, oldest first. Under a pa
 
 When the share changed during the year, the items SHALL be grouped by share, each group with its total and share, and the part's amount shown once under them. The part's amount SHALL be the one counted in the row ("Shares on the cash basis"), so the breakdown never shows an amount that disagrees with the row. When the share is 10000 basis points all year, as for the whole flat, the share SHALL NOT be shown.
 
-**Items left out:** an item dated on a day, or a month whose first day, the person's share was 0 SHALL NOT be listed.
+**Items left out:** an item dated on a day, or a month whose first day, the person's share was 0 SHALL NOT be listed. An improvement's tenth SHALL be grouped by its counted share ("Ten-year deduction of an improvement") and SHALL NOT be listed in a year its counted share is 0.
 
 **Damage kept from a deposit:** the share line of the damage compensation part SHALL end in the compensation at the share, before the cap on the annual repairs. Under it the part SHALL show the row's amount when all of it is counted in the row; when it is over the annual repairs, how much of it is counted in the row and how much is on the Not on form 7H card; and with no annual repairs, that none of it is counted in the row and all of it is on that card.
 
@@ -684,4 +703,47 @@ When the share changed during the year, the items SHALL be grouped by share, eac
 #### Scenario: A one-off month in the charges' runs
 - **WHEN** Annika owns 10000 basis points all of 2025, the maintenance charge is 20000 cents a month from `2024-01-01`, and March 2025 has the one-off amount 0 cents with the note `Vastikevapaa kuukausi`
 - **THEN** row 2.2 is 220000 cents, and its maintenance charge part lists January to February 2025 at `200,00 €` a month, `400,00 €` in all, March 2025 at `0,00 €` with "Poikkeava kuukausi" and `Vastikevapaa kuukausi`, and April to December 2025 at `200,00 €` a month, `1 800,00 €` in all
+
+#### Scenario: The tenths of an improvement in row 2.5
+- **WHEN** Annika owns 5000 basis points from `2020-01-01` on, an improvement of 1200000 cents with the ten-year deduction is dated `2024-09-15` with the note `Keittiöremontti`, and Annika opens row 2.5 for 2026
+- **THEN** the improvements' tenths part lists `15.9.2024`, `Keittiöremontti`, `12 000,00 €` and `3/10`, linking to the entry's page, with the total `12 000,00 €`, a tenth `1 200,00 €`, the share `50 %` and `600,00 €`
+
+### Requirement: Ten-year deduction of an improvement
+An improvement entry with the ten-year deduction ("Choosing how an improvement is deducted") SHALL be counted in row 2.5 of each of the ten tax years from the year of its date, the year paid, as a tenth of its amount at the holder's counted share. The counted share SHALL be the holder's share on the date paid, lowered to the holder's share at the end of each year from the year paid on, where it is lower, and never raised: the end of a year is 31 December, or today in the current year. A year's part SHALL be the sum of the year's tenths at their counted shares, rounded to the cent once, half up ("Shares on the cash basis"). In a year in which the counted share falls, the tenths of that share fall not yet deducted, that year's included, SHALL be added to the acquisition cost and shown on the Not on form 7H card, not in a row. When the holder's share on 1 January of the next year is lower than the counted share at the end of a year, and that day is not after today, the year's tenth SHALL still be deducted, the counted share SHALL be lowered to that share from the next year on, and the tenths of the fall after that year's SHALL be added to the acquisition cost and shown on that year's Not on form 7H card, not again in the next year. An improvement dated on a day the holder had no share SHALL NOT be counted for the holder. The whole flats count it at every owner's share summed. The tenths SHALL be computed, never stored, from the entries as they are now.
+
+#### Scenario: The tenth in the year paid
+- **WHEN** Annika owns 10000 basis points of `Kuusikuja 3 B 12`, logs an improvement of `12 000,00` today with the ten-year deduction, and opens the flat's form 7H page for this year
+- **THEN** row 2.5 is `1 200,00 €`, with the part *Perusparannusten tasapoistot*
+
+#### Scenario: Ten years and no more
+- **WHEN** Annika owns 5000 basis points from `2020-01-01` on, and an improvement of 1200000 cents with the ten-year deduction is dated `2024-09-15`
+- **THEN** the improvements' tenths part of row 2.5 is 60000 cents in each of 2024 to 2033, and 2034 has none
+
+#### Scenario: The tenths of a year are rounded once
+- **WHEN** Annika owns 3333 basis points all of 2025, and two improvements of 10000 cents each with the ten-year deduction are dated in 2025
+- **THEN** the improvements' tenths part of 2025 is 667 cents (20000 × 3333 ÷ 10 ÷ 10000 = 666.6), not twice 333
+
+#### Scenario: A share bought later does not add to the tenth
+- **WHEN** Annika owns 5000 basis points until `2025-06-30` and 10000 from `2025-07-01`, and an improvement of 1200000 cents with the ten-year deduction is dated `2025-03-10`
+- **THEN** the improvements' tenths part is 60000 cents in 2025 and in 2026
+
+#### Scenario: Selling part of the share
+- **WHEN** Annika owns 10000 basis points until `2026-06-30` and 5000 from `2026-07-01`, and an improvement of 1200000 cents with the ten-year deduction is dated `2024-03-10`
+- **THEN** the improvements' tenths part is 120000 cents in 2025 and 60000 cents in 2026, and the 2026 Not on form 7H card adds 480000 cents to the acquisition cost: the eight tenths of 2026–2033 at 5000 basis points
+
+#### Scenario: Selling the whole share
+- **WHEN** Annika owns 10000 basis points until `2026-06-30` and none after, and an improvement of 1200000 cents with the ten-year deduction is dated `2024-03-10`
+- **THEN** row 2.5 of 2026 has no tenths part, and the 2026 Not on form 7H card adds 960000 cents to the acquisition cost
+
+#### Scenario: Selling the whole share on 31 December
+- **WHEN** Annika owns 10000 basis points until `2026-12-31` and another owner owns the flat from `2027-01-01`, and an improvement of 1200000 cents with the ten-year deduction is dated `2024-03-10`
+- **THEN** the improvements' tenths part of 2026 is 120000 cents, the 2026 Not on form 7H card adds 840000 cents to the acquisition cost: the seven tenths of 2027–2033, and the flat is not in Annika's 2027 summary
+
+#### Scenario: An improvement before the share is not counted
+- **WHEN** Annika's share of `Rantatie 15 C 21` starts on `2025-07-01`, and an improvement with the ten-year deduction is dated `2025-03-10`
+- **THEN** none of its tenths is counted for Annika in any year
+
+#### Scenario: The whole flat's tenth
+- **WHEN** Annika and Jussi own 5000 basis points each all of 2025, and an improvement of 1200000 cents with the ten-year deduction is dated in 2025
+- **THEN** the whole flat's improvements' tenths part of 2025 is 120000 cents
 

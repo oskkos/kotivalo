@@ -23,7 +23,7 @@ The export SHALL hold every flat the user has access to, archived ones included,
 - the flat's details and the user's role
 - the ownership periods of every owner, each owner by display name
 - the tenancies with their tenant details, rents, one-off rents, occupants and tenant fees
-- the rent payments, the deposit returns and the entries
+- the rent payments, the deposit returns and the entries, an improvement with its deduction choice
 - the charges with their one-off amounts, the financing charge treatment and the usage charges
 - the documents
 
@@ -69,6 +69,10 @@ The account file SHALL hold:
 #### Scenario: One-off months are included
 - **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has a one-off rent of 60000 cents for December 2026 in `Aino Koski`'s tenancy with the note `Remontti`, and a one-off maintenance charge of 0 cents for March 2026, and she downloads her data
 - **THEN** `poikkeavat-kuukaudet.csv` has a row for each: the flat, the rent of `Aino Koski`'s tenancy or the maintenance charge, the month `2026-12` or `2026-03`, the amount and the note
+
+#### Scenario: An improvement's deduction choice is included
+- **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has an improvement of 840000 cents on 2026-03-12 with the acquisition cost choice and an insurance entry, and she downloads her data
+- **THEN** the improvement's row in `kirjaukset.csv` has the deduction *Hankintamenoon*, and the insurance entry's row leaves it empty
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.
