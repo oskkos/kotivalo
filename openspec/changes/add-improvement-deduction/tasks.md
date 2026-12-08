@@ -59,13 +59,13 @@
 
 ## 4. The breakdown of row 2.5
 
-- [ ] 4.1 `breakdown.ts`:
+- [x] 4.1 `breakdown.ts`:
   - the `improvement_tenths` items, with the payment date, the note or the category, the full amount and `n/10`
   - groups by counted share
   - a group line _a tenth_ between the total and the share
   - the part's amount from the row
-- [ ] 4.2 Vitest in `breakdown.test.ts` under "The breakdown of a form 7H row": "The tenths of an improvement in row 2.5" (the figures; the texts are checked in group 6).
-- [ ] 4.3 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/year-summary/breakdown.test.ts`.
+- [x] 4.2 Vitest in `breakdown.test.ts` under "The breakdown of a form 7H row": "The tenths of an improvement in row 2.5" (the figures; the texts are checked in group 6).
+- [x] 4.3 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/features/year-summary/breakdown.test.ts`.
 
 ## 5. The deduction choice on the entry
 

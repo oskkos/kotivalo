@@ -33,7 +33,10 @@ export type BreakdownLine =
       id: string
       category: TransactionCategory
       note: string | null
+      /** The full amount, cents. */
       cents: number
+      /** An improvement's tenth: which of the ten the year is, from 1. */
+      tenth?: number
     }
   | {
       /** Consecutive months of one charge with the same monthly amount. */
@@ -62,6 +65,11 @@ export interface ShareGroup {
   share: number
   /** The lines' total, cents. */
   cents: number
+  /**
+   * The improvements' tenths: a tenth of the total, before the share, cents
+   * rounded half up. The part's amount is still the row's, rounded once.
+   */
+  tenth?: number
   lines: BreakdownLine[]
 }
 
@@ -170,6 +178,7 @@ function lineOf(item: Item): BreakdownLine[] {
           category: source.category,
           note: source.note,
           cents: item.cents,
+          ...(source.tenth !== undefined && { tenth: source.tenth }),
         },
       ]
     case 'deposit_damage':
@@ -199,11 +208,19 @@ function groupsOf(items: readonly Item[]): ShareGroup[] {
       groups.push({ share: item.share, items: [item] })
     }
   }
-  return groups.map(({ share, items: own }) => ({
-    share,
-    cents: own.reduce((sum, item) => sum + item.cents, 0),
-    lines: [...own.flatMap(lineOf), ...runsOf(own)],
-  }))
+  return groups.map(({ share, items: own }) => {
+    const cents = own.reduce((sum, item) => sum + item.cents, 0)
+    // A part's items share one divisor (summary.ts, `Weighted`).
+    const divisor = own[0]?.divisor ?? 1
+    return {
+      share,
+      cents,
+      ...(divisor !== 1 && {
+        tenth: Math.floor((2 * cents + divisor) / (2 * divisor)),
+      }),
+      lines: [...own.flatMap(lineOf), ...runsOf(own)],
+    }
+  })
 }
 
 /** The row's negative damage part and the surplus, as positive amounts. */

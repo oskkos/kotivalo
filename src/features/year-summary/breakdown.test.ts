@@ -144,6 +144,77 @@ describe('The breakdown of a form 7H row', () => {
     ])
   })
 
+  test('The tenths of an improvement in row 2.5', () => {
+    const result = breakdownOf(
+      input({
+        ownership: ownership([5000, '2020-01-01', null]),
+        entries: [
+          {
+            ...entry(
+              'kitchen',
+              'improvement',
+              1200000,
+              '2024-09-15',
+              'Keittiöremontti',
+            ),
+            improvementDeduction: 'ten_year',
+          },
+        ],
+      }),
+      2026,
+    )
+    expect(result['2.5']).toEqual([
+      {
+        part: 'improvement_tenths',
+        shared: true,
+        cents: 60000,
+        groups: [
+          {
+            share: 5000,
+            cents: 1200000,
+            tenth: 120000,
+            lines: [
+              {
+                kind: 'entry',
+                date: '2024-09-15',
+                id: 'kitchen',
+                category: 'improvement',
+                note: 'Keittiöremontti',
+                cents: 1200000,
+                tenth: 3,
+              },
+            ],
+          },
+        ],
+      },
+    ])
+  })
+
+  test('the tenths are grouped by counted share, never in a year it is 0', () => {
+    const tenYear = (id: string, date: string) => ({
+      ...entry(id, 'improvement', 100000, date),
+      improvementDeduction: 'ten_year' as const,
+    })
+    const data = input({
+      ownership: ownership(
+        [10000, '2020-01-01', '2024-12-31'],
+        [5000, '2025-01-01', null],
+      ),
+      entries: [tenYear('a', '2023-05-01'), tenYear('b', '2025-05-01')],
+    })
+    const [part] = breakdownOf(data, 2025)['2.5']
+    // a's share fell to 5000 at the end of 2025; b was paid at 5000.
+    expect(part.groups.map((g) => [g.share, g.cents, g.tenth])).toEqual([
+      [5000, 200000, 20000],
+    ])
+    expect(part.cents).toBe(10000)
+    const sold = input({
+      ownership: ownership([10000, '2020-01-01', '2024-12-31']),
+      entries: [tenYear('a', '2023-05-01')],
+    })
+    expect(breakdownOf(sold, 2025)['2.5']).toEqual([])
+  })
+
   test('Entries with their notes', () => {
     const result = breakdownOf(
       input({
