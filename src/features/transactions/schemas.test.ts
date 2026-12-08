@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { createTransactionInput, typedTransactionAmount } from './schemas'
+import {
+  createTransactionInput,
+  typedTransactionAmount,
+  updateTransactionInput,
+} from './schemas'
 
 const amount = (text: string) => typedTransactionAmount.safeParse(text)
 
@@ -76,5 +80,48 @@ describe('entry input', () => {
       createTransactionInput.safeParse({ ...base, category: 'rent' }).error
         ?.issues[0]?.message,
     ).toBe('transaction_category_invalid')
+  })
+})
+
+describe('Choosing how an improvement is deducted', () => {
+  const improvement = { ...base, category: 'improvement' }
+
+  test('an improvement keeps its choice', () => {
+    expect(
+      createTransactionInput.safeParse({
+        ...improvement,
+        improvementDeduction: 'acquisition_cost',
+      }).data?.improvementDeduction,
+    ).toBe('acquisition_cost')
+  })
+
+  test('An improvement without a choice is refused', () => {
+    for (const improvementDeduction of [undefined, '', 'later']) {
+      const result = createTransactionInput.safeParse({
+        ...improvement,
+        improvementDeduction,
+      })
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+        'transaction_improvement_deduction_invalid',
+      ])
+      expect(result.error?.issues[0]?.path).toEqual(['improvementDeduction'])
+    }
+  })
+
+  test('another category drops whatever choice is sent', () => {
+    expect(
+      createTransactionInput.safeParse({
+        ...base,
+        improvementDeduction: 'ten_year',
+      }).data?.improvementDeduction,
+    ).toBeNull()
+    expect(
+      updateTransactionInput.safeParse({
+        ...base,
+        transactionId: 'e',
+        receiptAction: 'keep',
+        improvementDeduction: 'later',
+      }).data?.improvementDeduction,
+    ).toBeNull()
   })
 })

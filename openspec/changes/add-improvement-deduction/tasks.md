@@ -69,26 +69,26 @@
 
 ## 5. The deduction choice on the entry
 
-- [ ] 5.1 `schemas.ts`:
+- [x] 5.1 `schemas.ts`:
   - `improvementDeduction` is required for `improvement` (`transaction_improvement_deduction_invalid`) and dropped for the other categories
   - the reason goes in `src/lib/reasons.ts`
   - schema tests
-- [ ] 5.2 The server functions pass the choice to the repository. Logging stays `transaction.created` / `transaction.updated` with ids only, never the choice. Workers tests:
+- [x] 5.2 The server functions pass the choice to the repository. Logging stays `transaction.created` / `transaction.updated` with ids only, never the choice. Workers tests:
   - "Saving an improvement to the acquisition cost"
   - "Changing the choice"
   - "Another category stores no choice"
   - "An improvement without a choice is refused"
-- [ ] 5.3 `TransactionForm.tsx`: a `ChoiceField` _Vähennystapa_ under the category, shown for Improvement only, starting on the ten-year deduction for a new entry and on the stored choice when editing, with its hint. Update the improvement's category hint.
-- [ ] 5.4 The entry details: the choice, with the tax years (`2026–2035`) and row 2.5, or that it is added to the acquisition cost.
-- [ ] 5.5 Messages in fi, sv and en with the `translate` skill (the choice, its options and hint, the details lines, the reason), with the term bank's words.
-- [ ] 5.6 Component tests in `TransactionForm.test.tsx` and `TransactionDetails.test.tsx`:
+- [x] 5.3 `TransactionForm.tsx`: a `ChoiceField` _Vähennystapa_ under the category, shown for Improvement only, starting on the ten-year deduction for a new entry and on the stored choice when editing, with its hint. Update the improvement's category hint.
+- [x] 5.4 The entry details: the choice, with the tax years (`2026–2035`) and row 2.5, or that it is added to the acquisition cost.
+- [x] 5.5 Messages in fi, sv and en with the `translate` skill (the choice, its options and hint, the details lines, the reason), with the term bank's words.
+- [x] 5.6 Component tests in `TransactionForm.test.tsx` and `TransactionDetails.test.tsx`:
   - "The details of an improvement deducted in tenths"
   - "The details of an improvement added to the acquisition cost"
   - the updated "An improvement is not deducted all at once"
-- [ ] 5.7 Playwright in `e2e/transactions.spec.ts`, under "Choosing how an improvement is deducted":
+- [x] 5.7 Playwright in `e2e/transactions.spec.ts`, under "Choosing how an improvement is deducted":
   - "A new improvement starts on the ten-year deduction"
   - saving and editing the choice through the form
-- [ ] 5.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/transactions src/messages.test.ts scripts/terms`, `pnpm test:e2e e2e/transactions.spec.ts` and `pnpm check:traceability`.
+- [x] 5.8 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/transactions src/messages.test.ts scripts/terms`, `pnpm test:e2e e2e/transactions.spec.ts` and `pnpm check:traceability`.
 
 ## 6. The form 7H page, the year summary page and the PDF
 

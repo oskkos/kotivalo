@@ -10,6 +10,9 @@ export interface EntryInput {
   /** dd/mm/yyyy */
   date: string
   note?: string
+  /** An improvement's deduction choice; the form starts on the first. */
+  deduction?:
+    'Straight-line depreciation over 10 years' | 'Add to the acquisition cost'
   receipt?: { name: string; mimeType: string; buffer: Buffer }
 }
 
@@ -29,6 +32,12 @@ export async function fillEntry(page: Page, entry: EntryInput) {
     await page.getByRole('button', { name: entry.type, exact: true }).click()
   }
   await page.getByRole('button', { name: entry.category, exact: true }).click()
+  if (entry.deduction !== undefined) {
+    await page
+      .getByRole('group', { name: 'How it is deducted' })
+      .getByRole('button', { name: entry.deduction })
+      .click()
+  }
   await page.getByRole('textbox', { name: 'Amount' }).fill(entry.amount)
   await page.getByRole('textbox', { name: 'Date' }).fill(entry.date)
   if (entry.note !== undefined) {

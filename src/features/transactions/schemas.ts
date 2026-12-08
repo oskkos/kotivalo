@@ -10,8 +10,16 @@ import {
   IMPROVEMENT_DEDUCTIONS,
   TRANSACTION_CATEGORIES,
   TRANSACTION_TYPES,
+  type ImprovementDeduction,
 } from '#/server/db/schema'
 import { categoryFits } from './categories'
+
+const isImprovementDeduction = (
+  value: string | null | undefined,
+): value is ImprovementDeduction =>
+  (IMPROVEMENT_DEDUCTIONS as readonly (string | null | undefined)[]).includes(
+    value,
+  )
 
 const id = z.string().min(1).max(64)
 
@@ -57,17 +65,31 @@ export const transactionFields = z
     amount: typedTransactionAmount,
     date: typedDate,
     note: typedNote,
-    // Optional until the form asks for it (group 5); the repository stores
-    // it for an improvement only.
-    improvementDeduction: z
-      .enum(IMPROVEMENT_DEDUCTIONS)
-      .nullish()
-      .transform((choice) => choice ?? null),
+    // Any text: only an improvement's is checked, the others' is dropped.
+    improvementDeduction: z.string().max(32).nullish(),
   })
   .refine((fields) => categoryFits(fields.type, fields.category), {
     path: ['category'],
     error: 'transaction_category_invalid' satisfies FieldReason,
   })
+  .refine(
+    (fields) =>
+      fields.category !== 'improvement' ||
+      isImprovementDeduction(fields.improvementDeduction),
+    {
+      path: ['improvementDeduction'],
+      error: 'transaction_improvement_deduction_invalid' satisfies FieldReason,
+    },
+  )
+  // An improvement keeps its choice; any other category stores none.
+  .transform((fields) => ({
+    ...fields,
+    improvementDeduction:
+      fields.category === 'improvement' &&
+      isImprovementDeduction(fields.improvementDeduction)
+        ? fields.improvementDeduction
+        : null,
+  }))
 
 export const createTransactionInput = transactionFields.and(
   z.object({ propertyId: id }),

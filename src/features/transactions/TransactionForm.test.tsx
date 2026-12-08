@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import type { TransactionDetails } from './transaction.repository.server'
 import { TransactionForm } from './TransactionForm'
 
 // jsdom's browser language is English, so the form is in English.
@@ -69,8 +70,11 @@ describe('Entry categories', () => {
     expect(hint()).toHaveTextContent('Not deducted all at once')
     expect(hint()).not.toHaveTextContent('Deductible')
     expect(hint()).toHaveTextContent(
-      'a tenth a year for 10 years from the year paid, or only when the flat is sold.',
+      'choose below whether it is deducted as straight-line depreciation or added to the acquisition cost.',
     )
+    expect(
+      screen.getByRole('group', { name: 'How it is deducted' }),
+    ).toBeVisible()
   })
 
   test('Rent is not a category', async () => {
@@ -190,7 +194,7 @@ describe('New entry from the bottom bar', () => {
   })
 })
 
-const entry = {
+const entry: TransactionDetails = {
   id: 't1',
   propertyId: 'k',
   type: 'expense' as const,
@@ -210,7 +214,7 @@ const entry = {
   },
 }
 
-function setupEdit() {
+function setupEdit(editing: typeof entry = entry) {
   const user = userEvent.setup()
   const onSaved = vi.fn(() => Promise.resolve())
   const onDeleted = vi.fn(() => Promise.resolve())
@@ -220,7 +224,7 @@ function setupEdit() {
       initialFlatId="k"
       pickFlat={false}
       today="2026-11-21"
-      editing={entry}
+      editing={editing}
       onSaved={onSaved}
       onDeleted={onDeleted}
       onClose={vi.fn()}
@@ -289,5 +293,81 @@ describe('Deleting an entry', () => {
     expect(deleteTransaction).toHaveBeenCalledWith({
       data: { propertyId: 'k', transactionId: 't1' },
     })
+  })
+})
+
+describe('Choosing how an improvement is deducted', () => {
+  const choice = (name: string) =>
+    within(screen.getByRole('group', { name: 'How it is deducted' })).getByRole(
+      'button',
+      { name },
+    )
+
+  test('A new improvement starts on the ten-year deduction', async () => {
+    const { user } = setup()
+    expect(
+      screen.queryByRole('group', { name: 'How it is deducted' }),
+    ).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Improvement' }))
+    expect(choice('Straight-line depreciation over 10 years')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(choice('Add to the acquisition cost')).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(
+      screen.getByText(
+        /Straight-line depreciation is deducted only if you claim it/,
+      ),
+    ).toBeVisible()
+  })
+
+  test('the choice is sent with an improvement only', async () => {
+    createTransaction.mockResolvedValue({ ok: true, transactionId: 't1' })
+    const { user, onSaved } = setup()
+    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '8400')
+    await user.click(screen.getByRole('button', { name: 'Improvement' }))
+    await user.click(choice('Add to the acquisition cost'))
+    await user.click(screen.getByRole('button', { name: 'Save expense' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled()
+    })
+    const sent = createTransaction.mock.calls[0]?.[0].data ?? new FormData()
+    expect(sent.get('category')).toBe('improvement')
+    expect(sent.get('improvementDeduction')).toBe('acquisition_cost')
+  })
+
+  test('another category sends no choice', async () => {
+    createTransaction.mockResolvedValue({ ok: true, transactionId: 't1' })
+    const { user, onSaved } = setup()
+    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '84')
+    await user.click(screen.getByRole('button', { name: 'Improvement' }))
+    await user.click(screen.getByRole('button', { name: 'Insurance' }))
+    await user.click(screen.getByRole('button', { name: 'Save expense' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled()
+    })
+    const sent = createTransaction.mock.calls[0]?.[0].data ?? new FormData()
+    expect(sent.has('improvementDeduction')).toBe(false)
+  })
+
+  test('editing starts on the stored choice and a server reason shows under it', async () => {
+    updateTransaction.mockResolvedValue({
+      ok: false,
+      reason: 'transaction_improvement_deduction_invalid',
+    })
+    const { user } = setupEdit({
+      ...entry,
+      category: 'improvement',
+      improvementDeduction: 'acquisition_cost',
+    })
+    expect(choice('Add to the acquisition cost')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Choose how it is deducted.')).toBeVisible()
   })
 })

@@ -18,7 +18,13 @@ import type { PropertyRole } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { CATEGORIES } from './categories'
-import { categoryLabel, receiptUrl, summaryRowLabel } from './labels'
+import { deductionOf } from './deduction'
+import {
+  categoryLabel,
+  deductionLabel,
+  receiptUrl,
+  summaryRowLabel,
+} from './labels'
 import type { TransactionDetails as Entry } from './transaction.repository.server'
 import { signedAmount } from './TransactionsPage'
 import { Page } from '#/components/Page'
@@ -95,6 +101,8 @@ export function TransactionDetails(props: Props) {
     : row
       ? m.transactions_deductible()
       : m.transactions_not_deducted()
+  const deduction = deductionOf(entry)
+  const paid = Number(entry.date.slice(0, 4))
   const receipt = entry.receipt
   const isPdf = receipt?.contentType === 'application/pdf'
   const author = props.loggedByYou
@@ -211,6 +219,26 @@ export function TransactionDetails(props: Props) {
                 row: summaryRowLabel[row](),
               })}
             />
+          )}
+          {deduction && (
+            <>
+              <Row
+                label={m.transactions_deduction()}
+                value={deductionLabel[deduction]()}
+              />
+              <Row
+                label={m.transactions_summary_row()}
+                value={
+                  deduction === 'ten_year'
+                    ? m.transactions_summary_row_tenths({
+                        // Ten tax years from the year paid.
+                        years: `${String(paid)}–${String(paid + 9)}`,
+                        row: summaryRowLabel.other_costs(),
+                      })
+                    : m.transactions_summary_row_acquisition_cost()
+                }
+              />
+            </>
           )}
           <Row
             label={m.transactions_logged_by()}

@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
 import { useId, useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
+import { ChoiceField } from '#/components/form/ChoiceField'
 import { TextField } from '#/components/form/TextField'
 import type { Property } from '#/features/properties/property'
 import { FileField } from '#/components/form/FileField'
@@ -26,13 +27,17 @@ import { failureReason } from '#/lib/network-error'
 import { ImageProblem, prepareUpload } from '#/lib/resize-image'
 import { reasonText, type AlertReason, type FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import type { TransactionCategory } from '#/server/db/schema'
+import {
+  IMPROVEMENT_DEDUCTIONS,
+  type TransactionCategory,
+} from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { CATEGORIES, categoriesOf } from './categories'
 import { DeleteDialog } from './DeleteDialog'
 import { createTransaction, updateTransaction } from './functions'
-import { categoryLabel } from './labels'
+import { deductionOf } from './deduction'
+import { categoryLabel, deductionLabel } from './labels'
 import type { TransactionDetails } from './transaction.repository.server'
 import { typedNote, typedTransactionAmount } from './schemas'
 import { Page } from '#/components/Page'
@@ -73,11 +78,10 @@ function taxTreatment(category: TransactionCategory): string {
   return row ? m.transactions_hint_deductible() : m.transactions_not_deducted()
 }
 
-const FIELD_OF: Partial<
-  Record<FieldReason, 'amount' | 'category' | 'date' | 'note' | 'receipt'>
-> = {
+const FIELD_OF: Partial<Record<FieldReason, FieldName>> = {
   transaction_amount_invalid: 'amount',
   transaction_category_invalid: 'category',
+  transaction_improvement_deduction_invalid: 'improvementDeduction',
   date_invalid: 'date',
   transaction_date_in_future: 'date',
   transaction_date_before_ownership: 'date',
@@ -87,7 +91,8 @@ const FIELD_OF: Partial<
   receipt_unreadable: 'receipt',
 }
 
-type FieldName = 'amount' | 'category' | 'date' | 'note' | 'receipt'
+type FieldName =
+  'amount' | 'category' | 'improvementDeduction' | 'date' | 'note' | 'receipt'
 
 function Icon(props: { path: string; size?: number; width?: number }) {
   const size = props.size ?? 22
@@ -269,6 +274,9 @@ export function TransactionForm(props: Props) {
     defaultValues: {
       type: editing?.type ?? 'expense',
       category: editing?.category ?? 'annual_repair',
+      // A new improvement starts on the ten-year deduction (#120); an edited
+      // one on its own choice. Sent only for an improvement.
+      improvementDeduction: (editing && deductionOf(editing)) ?? 'ten_year',
       amount: editing ? formatAmountInput(editing.amount) : '',
       date: formatDate(editing?.date ?? props.today),
       note: editing?.note ?? '',
@@ -292,6 +300,9 @@ export function TransactionForm(props: Props) {
       data.set('propertyId', flatId)
       data.set('type', value.type)
       data.set('category', value.category)
+      if (value.category === 'improvement') {
+        data.set('improvementDeduction', value.improvementDeduction)
+      }
       data.set('amount', value.amount)
       data.set('date', value.date)
       data.set('note', value.note)
@@ -544,6 +555,38 @@ export function TransactionForm(props: Props) {
             {CATEGORY_HINTS[category]()}
           </Typography>
         </Stack>
+        {category === 'improvement' ? (
+          <Stack sx={{ gap: 0.75 }}>
+            <form.Field
+              name="improvementDeduction"
+              listeners={{
+                onChange: () => {
+                  clearReason('improvementDeduction')
+                },
+              }}
+            >
+              {(field) => (
+                <ChoiceField
+                  field={field}
+                  label={m.transactions_deduction()}
+                  reason={reasons.improvementDeduction}
+                  stacked
+                  choices={IMPROVEMENT_DEDUCTIONS.map((value) => ({
+                    value,
+                    label: deductionLabel[value](),
+                  }))}
+                />
+              )}
+            </form.Field>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ lineHeight: 1.4 }}
+            >
+              {m.transactions_deduction_hint()}
+            </Typography>
+          </Stack>
+        ) : null}
         <Stack
           sx={{
             bgcolor: 'background.paper',
