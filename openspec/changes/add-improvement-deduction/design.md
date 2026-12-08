@@ -150,10 +150,8 @@ Groups by share work as now. A group's total is the full amounts, then a line _K
 
 ## Open Questions
 
-- **The tenth of the year of a sale:** deducted or not? Decided "not" above. The guidance is silent for a flat, and the building rule says no.
-- **A choice per owner:** may co-owners choose differently? The guidance doesn't say. Left out until someone needs it.
-- **A flat-wide acquisition cost total on the flat details page (#120):**
-  - The details page shows the whole flat's capitalised financing charges.
-  - Adding acquisition-cost improvements there would be a flat-wide figure.
-  - The remainders of the ten-year deduction depend on each owner's share history, and the acquisition cost that matters is each owner's on a sale.
-  - Proposed to leave it out of this change and add it with an owner's acquisition cost view later. **Confirm or reject.**
+Settled in the PR review (#190):
+
+- **The tenth of the year of a sale:** not deducted when the share falls during the year. When the last day is 31 December, that year's tenth is deducted and the rest is shown on that year's card (see the counted share above).
+- **A choice per owner:** left out until someone needs it; one choice per entry for all owners.
+- **A flat-wide acquisition cost total on the flat details page:** left out of this change. Each owner's acquisition cost additions come with #192.
