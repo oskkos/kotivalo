@@ -136,6 +136,23 @@ describe('Limits of the daily reminder run', () => {
     )
   })
 
+  test('more covered flats than D1 binds in one query still get their reminders', async () => {
+    // 1 April reads the ownership too, with the flats' data.
+    const id = await landlord(1, 101)
+
+    const { result, lines } = run('2027-04-01')
+
+    expect(await result).toEqual({ sent: 1, leftOver: 0, failed: 0 })
+    expect(lines).not.toContainEqual(
+      expect.objectContaining({ event: 'reminders.run_failed' }),
+    )
+    expect(sentTo()).toEqual([`${id}@example.com`])
+    // The tax season comes from the ownership, the rent late from the data.
+    const kinds = (await records(id)).map((r) => r.kind)
+    expect(kinds.filter((k) => k === 'tax_season')).toHaveLength(101)
+    expect(kinds.filter((k) => k === 'rent_late')).toHaveLength(101)
+  })
+
   test('The quota stops the run', async () => {
     for (let n = 1; n <= 5; n += 1) {
       await landlord(n)
