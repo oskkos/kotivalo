@@ -26,6 +26,7 @@ import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { amountForCopy, shareForCopy } from './copy'
+import { categoryLabel } from '#/features/transactions/labels'
 import { checkText } from './check-text'
 import { personParam } from './holder'
 import { flatRentalIncomeAfterCosts } from './estimate'
@@ -112,6 +113,30 @@ function CheckItem(props: { check: Check; view: Ok }) {
   const link = view.former ? undefined : check.kind === 'unpaid' ||
     check.kind === 'partly_paid' ? (
     rentLink
+  ) : check.kind === 'improvement_before_letting' ? (
+    // Each improvement opens its entry, to change it to the acquisition cost.
+    <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+      {check.entries.map((entry) => (
+        <li key={entry.id}>
+          <TextLink
+            to="/properties/$propertyId/transactions/$transactionId"
+            params={{ propertyId, transactionId: entry.id }}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              minHeight: 44,
+              fontSize: 13,
+              fontWeight: 900,
+            }}
+          >
+            {[
+              formatDate(entry.date),
+              entry.note ?? categoryLabel.improvement(),
+            ].join(' · ')}
+          </TextLink>
+        </li>
+      ))}
+    </Box>
   ) : check.kind === 'treatment_not_set' ? (
     <TextLink
       to="/properties/$propertyId/amounts"
@@ -956,6 +981,7 @@ export function FlatTaxPage(props: Props) {
             </Box>
             {flat.outside.capitalised > 0 ||
             flat.outside.improvements > 0 ||
+            flat.outside.improvementRemainder > 0 ||
             flat.outside.depositDamage > 0 ? (
               <Stack
                 component="section"
@@ -981,6 +1007,13 @@ export function FlatTaxPage(props: Props) {
                     label={outsideTitleOriginal.improvements()}
                     text={m.flat_tax_outside_improvements_text()}
                     amount={flat.outside.improvements}
+                  />
+                ) : null}
+                {flat.outside.improvementRemainder > 0 ? (
+                  <OutsideRow
+                    label={outsideTitleOriginal.improvement_remainder()}
+                    text={m.flat_tax_outside_improvement_remainder_text()}
+                    amount={flat.outside.improvementRemainder}
                   />
                 ) : null}
                 {flat.outside.depositDamage > 0 ? (

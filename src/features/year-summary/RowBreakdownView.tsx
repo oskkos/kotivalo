@@ -68,7 +68,13 @@ function lineText(line: BreakdownLine, year: number): string {
         line.note !== null && line.note !== ''
           ? line.note
           : categoryLabel[line.category](),
-      ].join(dot)
+        // An improvement's tenth: which of the ten the year is.
+        line.tenth === undefined
+          ? null
+          : m.flat_tax_breakdown_tenth_of({ n: line.tenth }),
+      ]
+        .filter((part) => part !== null)
+        .join(dot)
     case 'run':
       return [
         line.name,
@@ -179,25 +185,31 @@ const atShare = (part: PartBreakdown): number =>
 function Footer(props: { part: PartBreakdown; group: ShareGroup }) {
   const { part, group } = props
   const total = formatMoney(group.cents)
+  // The improvements' tenths: a tenth of the total before the share.
+  const tenth = group.tenth === undefined ? null : formatMoney(group.tenth)
   if (!part.shared) {
     return (
       <Typography sx={summary}>
-        {m.flat_tax_breakdown_total({ total })}
+        {tenth === null
+          ? m.flat_tax_breakdown_total({ total })
+          : m.flat_tax_breakdown_tenth_total({ total, tenth })}
       </Typography>
     )
   }
   const share = formatShare(group.share)
-  return (
-    <Typography sx={summary}>
-      {part.groups.length === 1
-        ? m.flat_tax_breakdown_group_result({
-            total,
-            share,
-            amount: formatMoney(atShare(part)),
-          })
-        : m.flat_tax_breakdown_group({ total, share })}
-    </Typography>
-  )
+  const amount = formatMoney(atShare(part))
+  const last = part.groups.length === 1
+  let text: string
+  if (tenth === null) {
+    text = last
+      ? m.flat_tax_breakdown_group_result({ total, share, amount })
+      : m.flat_tax_breakdown_group({ total, share })
+  } else {
+    text = last
+      ? m.flat_tax_breakdown_tenth_group_result({ total, tenth, share, amount })
+      : m.flat_tax_breakdown_tenth_group({ total, tenth, share })
+  }
+  return <Typography sx={summary}>{text}</Typography>
 }
 
 /** How much of the damage kept the row counts, and what is outside it. */

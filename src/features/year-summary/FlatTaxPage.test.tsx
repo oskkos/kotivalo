@@ -962,3 +962,104 @@ describe('The breakdown of a form 7H row', () => {
     })
   })
 })
+
+describe('Ten-year deduction of an improvement', () => {
+  const tenths: RowBreakdown = [
+    {
+      part: 'improvement_tenths',
+      shared: true,
+      cents: 60000,
+      groups: [
+        {
+          share: 5000,
+          cents: 1200000,
+          tenth: 120000,
+          lines: [
+            {
+              kind: 'entry',
+              date: '2024-09-15',
+              id: 'kitchen',
+              category: 'improvement',
+              note: 'Keittiöremontti',
+              cents: 1200000,
+              tenth: 3,
+            },
+          ],
+        },
+      ],
+    },
+  ]
+
+  test('the tenths part lists each improvement with its tenth', async () => {
+    render(<FlatTaxPage view={view(withBreakdown({ '2.5': tenths }))} />)
+    await userEvent.click(
+      within(rowOf('2.5')).getByRole('button', { name: /Other costs/ }),
+    )
+    const panel = screen.getByRole('region', { name: 'Breakdown of row 2.5' })
+    expect(
+      within(panel).getByText(/Straight-line depreciation of improvements/),
+    ).toBeVisible()
+    expect(
+      within(panel).getByRole('link', {
+        name: '15/09/2024 · Keittiöremontti · 3/10',
+      }),
+    ).toHaveAttribute('href', '/properties/kuusikuja/transactions/kitchen')
+    expect(panel).toHaveTextContent(
+      '€12,000.00 in total · a tenth €1,200.00 · share 50% = €600.00',
+    )
+  })
+
+  test('the card shows the improvements and the undeducted tenths with their notes', () => {
+    render(
+      <FlatTaxPage
+        view={view(
+          flat({
+            outside: {
+              capitalised: 0,
+              improvements: 60000,
+              improvementRemainder: 480000,
+              depositDamage: 0,
+            },
+          }),
+        )}
+      />,
+    )
+    const card = screen.getByRole('region', { name: 'Not on form 7H' })
+    expect(within(card).getByText('Improvements')).toBeVisible()
+    expect(
+      within(card).getByText(
+        "Not deducted. Added to the flat's acquisition cost.",
+      ),
+    ).toBeVisible()
+    expect(within(card).getByText(/Undeducted improvement costs/)).toBeVisible()
+    expect(within(card).getByText('€4,800.00')).toBeVisible()
+    expect(
+      within(card).getByText(/no longer let or is taken into own use/),
+    ).toBeVisible()
+  })
+
+  test('the check before letting names each improvement and opens it', () => {
+    const before = flat({
+      checks: [
+        {
+          kind: 'improvement_before_letting',
+          entries: [{ id: 'kitchen', date: '2025-04-20', note: null }],
+        },
+      ],
+    })
+    const { unmount } = render(<FlatTaxPage view={view(before)} />)
+    expect(
+      screen.getByRole('heading', {
+        name: 'Improvement before letting: 20/04/2025',
+      }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: '20/04/2025 · Improvement' }),
+    ).toHaveAttribute('href', '/properties/kuusikuja/transactions/kitchen')
+    unmount()
+    render(<FlatTaxPage view={{ ...view(before), former: true }} />)
+    expect(
+      screen.queryByRole('link', { name: '20/04/2025 · Improvement' }),
+    ).toBeNull()
+  })
+})

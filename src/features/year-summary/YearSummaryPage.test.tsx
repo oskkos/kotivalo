@@ -113,11 +113,16 @@ describe('The year summary page', () => {
                 from: 5000,
                 to: 10000,
               },
+              {
+                kind: 'improvement_before_letting',
+                entries: [{ id: 'e', date: '2025-04-20', note: null }],
+              },
             ],
           }),
         ],
       }),
     )
+    expect(screen.getByText('Improvement before letting')).toBeVisible()
     expect(
       screen.getByText('Housing company and Business ID missing'),
     ).toBeVisible()
@@ -167,6 +172,8 @@ describe('The year summary page', () => {
       ),
     ).toBeVisible()
     expect(screen.getByText(/leave out loan interest/)).toBeVisible()
+    // Improvements are counted now.
+    expect(screen.queryByText(/do not yet include improvements/)).toBeNull()
   })
 
   test('says there was no share in any flat', () => {
