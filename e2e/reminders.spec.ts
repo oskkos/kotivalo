@@ -2,8 +2,11 @@
 // reminder emails themselves further down, through the test hook.
 import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
-import { addFlat, kuusikuja } from './support/flats'
+import { addFlat, flatId, kuusikuja } from './support/flats'
+import { setPlus } from './support/plus'
+import { linkPaths, reminderEmails, runReminders } from './support/reminders'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
+import { addTenant, aino } from './support/tenancies'
 
 const koivupolku = {
   ...kuusikuja,
@@ -59,5 +62,65 @@ test.describe('Turning email reminders on and off', () => {
       page.getByText('Reminders come with Kotivalo Plus.'),
     ).toBeVisible()
     await expect(reminderSwitch(page)).toBeEnabled()
+  })
+})
+
+/** A Plus user with a flat and a tenant whose rent of October 2026 is unpaid. */
+async function landlordWithUnpaidRent(page: Page) {
+  const email = uniqueEmail('muistutus')
+  await signIn(page, email, 'Annika')
+  await setPlus(page.request, email)
+  await addFlat(page, koivupolku)
+  const id = await flatId(page, koivupolku.streetAddress)
+  await addTenant(page, id, {
+    ...aino,
+    start: '01/10/2026',
+    rent: '890',
+    dueDay: '5',
+  })
+  return { email, id }
+}
+
+test.describe('The daily reminder email', () => {
+  test('The email links to turning reminders off', async ({ page }) => {
+    const { email, id } = await landlordWithUnpaidRent(page)
+
+    // The day after the due date, the 5th.
+    const run = await runReminders(page.request, email, '2026-10-06')
+    expect(run).toEqual({ sent: 1, leftOver: 0, failed: 0 })
+
+    const [message] = await reminderEmails(page.request, email)
+    expect(message.subject).toBe('Kotivalo: 1 reminder')
+    expect(message.text).toContain('Koivupolku 7 A 4')
+    expect(message.text).toContain('Aino Koski')
+
+    const paths = linkPaths(message.text)
+    const month = paths.find((path) =>
+      path.startsWith(`/properties/${id}/rent/`),
+    )
+    expect(month).toMatch(/\/2026-10$/)
+    await page.goto(month ?? '')
+    await waitForHydration(page)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'October',
+    )
+
+    const account = paths.find((path) => path === '/account')
+    await page.goto(account ?? '')
+    await waitForHydration(page)
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Notifications' }),
+    ).toBeVisible()
+    await expect(reminderSwitch(page)).toBeChecked()
+  })
+
+  test('No email without reminders', async ({ page }) => {
+    const { email } = await landlordWithUnpaidRent(page)
+
+    // The due date itself: nothing is late yet.
+    const run = await runReminders(page.request, email, '2026-10-05')
+
+    expect(run).toEqual({ sent: 0, leftOver: 0, failed: 0 })
+    expect(await reminderEmails(page.request, email)).toEqual([])
   })
 })

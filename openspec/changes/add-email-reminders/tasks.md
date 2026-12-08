@@ -98,12 +98,12 @@
 
 ## 6. The test hook and the email end to end
 
-- [ ] 6.1 `platform/test-inbox.server.ts`: `POST /api/test/reminders?today=…&email=…` (design.md, decision 10), 404 unless capturing, with Workers tests beside the others.
-- [ ] 6.2 `e2e/support/reminders.ts`: `runReminders(request, email, today)`.
-- [ ] 6.3 Playwright in `e2e/reminders.spec.ts` under "The daily reminder email":
+- [x] 6.1 `platform/test-inbox.server.ts`: `POST /api/test/reminders?today=…&email=…` (design.md, decision 10), 404 unless capturing, with Workers tests beside the others.
+- [x] 6.2 `e2e/support/reminders.ts`: `runReminders(request, email, today)`.
+- [x] 6.3 Playwright in `e2e/reminders.spec.ts` under "The daily reminder email":
   - "The email links to turning reminders off": Plus, a tenancy with an unpaid month, the hook for the day after the due date, the email read from the inbox, its rent month link and its account link opened
   - "No email without reminders"
-- [ ] 6.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/platform`, `pnpm test:e2e e2e/reminders.spec.ts` and `pnpm check:traceability`.
+- [x] 6.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/platform`, `pnpm test:e2e e2e/reminders.spec.ts` and `pnpm check:traceability`.
 
 ## 7. Privacy, docs and CONCEPT
 
