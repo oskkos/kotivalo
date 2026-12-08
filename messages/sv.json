@@ -1074,6 +1074,28 @@
   "reason_unexpected_title": "Något gick fel",
   "reason_usage_charge_not_found": "Bruksavgiften hittades inte för den här bostaden. Ladda om sidan.",
   "reason_usage_charge_not_found_title": "Bruksavgiften hittades inte",
+  "reminder_email_account_link": "Öppna kontosidan",
+  "reminder_email_deposit_return": "{name}: hyresgarantin {amount} är inte återbetald. Tidsfristen för återbetalningen är {deadline}.",
+  "reminder_email_deposit_return_link": "Registrera återbetalningen av hyresgarantin",
+  "reminder_email_heading": "Påminnelser från Kotivalo",
+  "reminder_email_intro": "Du får det här meddelandet eftersom påminnelser till e-post är påslagna. Du kan stänga av dem på kontosidan.",
+  "reminder_email_rent_late": "{name}: {amount} av hyran saknas ({month}). Förfallodagen var {date}.",
+  "reminder_email_rent_late_link": "Öppna månadens hyra",
+  "reminder_email_repeat": "Påminnelse igen: {text}",
+  "reminder_email_subject": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Kotivalo: {count} påminnelse",
+        "countPlural=other": "Kotivalo: {count} påminnelser"
+      }
+    }
+  ],
+  "reminder_email_tax_season": "Siffrorna för {year} på blankett 7H är klara i årssammandraget.",
+  "reminder_email_tax_season_link": "Öppna blankett 7H",
+  "reminder_email_tenancy_ending": "{name}: hyresförhållandets sista hyresdag är {date}.",
+  "reminder_email_tenancy_ending_link": "Öppna hyresförhållandet",
   "rent_month_back_to_payments": "Tillbaka till hyresbetalningarna",
   "rent_month_breakdown": "Specifikation av hyran och avgifterna",
   "rent_month_breakdown_link": "Avgifterna på sidan för hyresförhållandet",

@@ -35,8 +35,8 @@
 
 ## 3. The email
 
-- [ ] 3.1 `server/email/layout.ts`: optional `sections` in `EmailContent` (design.md, decision 7), in HTML and plain text, escaped. Vitest in the layout's tests: escaping, a link only over `http(s)`, a section without links.
-- [ ] 3.2 Finnish messages for the digest:
+- [x] 3.1 `server/email/layout.ts`: optional `sections` in `EmailContent` (design.md, decision 7), in HTML and plain text, escaped. Vitest in the layout's tests: escaping, a link only over `http(s)`, a section without links.
+- [x] 3.2 Finnish messages for the digest:
   - the subject (`plural`)
   - the intro
   - each kind's line and link label
@@ -44,9 +44,9 @@
   - the closing line with the account page link
 
   Then the Swedish and English ones with the `translate` skill, using the term bank's words (vuokra, vuokrasuhde, vakuus, lomake 7H).
-- [ ] 3.3 `features/reminders/digest.ts`: a pure `reminderEmail(user, reminders, appUrl)` that builds the `EmailContent` in the user's locale, grouped by flat with the address as the section heading, with the links of design.md, decision 7.
-- [ ] 3.4 Vitest in `digest.test.ts` for the requirement "The daily reminder email": the scenarios "Two flats in one email" and "The email follows the user's language", the repeat mark, and that the text has no other user's data.
-- [ ] 3.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/email src/features/reminders src/messages.test.ts scripts/terms`.
+- [x] 3.3 `features/reminders/digest.ts`: a pure `reminderEmail(user, reminders, appUrl)` that builds the `EmailContent` in the user's locale, grouped by flat with the address as the section heading, with the links of design.md, decision 7.
+- [x] 3.4 Vitest in `digest.test.ts` for the requirement "The daily reminder email": the scenarios "Two flats in one email" and "The email follows the user's language", the repeat mark, and that the text has no other user's data.
+- [x] 3.5 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/server/email src/features/reminders src/messages.test.ts scripts/terms`.
 
 ## 4. The daily run
 

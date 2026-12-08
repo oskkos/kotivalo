@@ -1074,6 +1074,28 @@
   "reason_unexpected_title": "Jokin meni pieleen",
   "reason_usage_charge_not_found": "Käyttömaksua ei löytynyt tästä asunnosta. Lataa sivu uudelleen.",
   "reason_usage_charge_not_found_title": "Käyttömaksua ei löytynyt",
+  "reminder_email_account_link": "Avaa tilisivu",
+  "reminder_email_deposit_return": "{name}: vakuus {amount} on palauttamatta. Palautuksen määräaika on {deadline}.",
+  "reminder_email_deposit_return_link": "Kirjaa vakuuden palautus",
+  "reminder_email_heading": "Muistutuksia Kotivalosta",
+  "reminder_email_intro": "Saat tämän viestin, koska muistutukset sähköpostiin ovat päällä. Voit sammuttaa ne tilisivulta.",
+  "reminder_email_rent_late": "{name}: vuokraa puuttuu {amount} ({month}). Eräpäivä oli {date}.",
+  "reminder_email_rent_late_link": "Avaa kuukauden vuokra",
+  "reminder_email_repeat": "Muistutus uudelleen: {text}",
+  "reminder_email_subject": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Kotivalo: {count} muistutus",
+        "countPlural=other": "Kotivalo: {count} muistutusta"
+      }
+    }
+  ],
+  "reminder_email_tax_season": "Vuoden {year} lomakkeen 7H luvut ovat valmiina vuosiyhteenvedossa.",
+  "reminder_email_tax_season_link": "Avaa lomake 7H",
+  "reminder_email_tenancy_ending": "{name}: vuokrasuhteen viimeinen vuokrapäivä on {date}.",
+  "reminder_email_tenancy_ending_link": "Avaa vuokrasuhde",
   "rent_month_back_to_payments": "Takaisin vuokranmaksuihin",
   "rent_month_breakdown": "Vuokran ja maksujen erittely",
   "rent_month_breakdown_link": "Maksut vuokrasuhteen sivulla",
