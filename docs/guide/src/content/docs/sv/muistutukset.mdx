@@ -1,0 +1,60 @@
+---
+title: Påminnelser till e-post
+description: Vad Kotivalo påminner om, vem som får påminnelserna och när, och hur man stänger av dem.
+requirements:
+  - spec: reminders
+    name: 'Turning email reminders on and off'
+    hash: '4375c602d73e'
+  - spec: reminders
+    name: "Who gets a flat's reminders"
+    hash: 'ecf94056bf54'
+  - spec: reminders
+    name: 'The rent late email reminder'
+    hash: '93d3b600b271'
+  - spec: reminders
+    name: 'The tenancy ending email reminder'
+    hash: 'e3f3daa7544f'
+  - spec: reminders
+    name: 'The deposit return email reminder'
+    hash: '08ae34e28a09'
+  - spec: reminders
+    name: 'The tax season email reminder'
+    hash: '7c9599d6f040'
+  - spec: reminders
+    name: 'Each reminder is sent once and repeated once'
+    hash: 'b2768ce54808'
+  - spec: reminders
+    name: 'The daily reminder email'
+    hash: 'c0626534a9b4'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalo Plus innehåller påminnelser till e-post (se [Kotivalo Plus och gratisversionen](/sv/kotivalo-plus/)). Kotivalo skickar högst ett meddelande om dagen, och bara när något är nytt.
+
+## Vad man påminns om
+
+- **Sen hyra:** månadens hyra är obetald eller bara delvis betald dagen efter förfallodagen. Meddelandet visar bostaden, hyresgästen, månaden, beloppet som saknas och förfallodagen och länkar till månadens betalningssida. För en månad utan något att betala kommer ingen påminnelse. En månad som förföll för över 30 dagar sedan påminns inte om första gången: när du får Plus eller slår på påminnelserna skickas inga gamla obetalda månader.
+- **Hyresförhållandet tar slut:** hyresförhållandets sista hyresdag är 14 dagar bort eller närmare. Meddelandet visar bostaden, hyresgästen och sista hyresdagen och länkar till hyresförhållandets sida. Om sista hyresdagen ändras får den nya dagen en egen påminnelse.
+- **Hyresgarantin inte återbetald:** ett avslutat hyresförhållande har en hyresgaranti och ingen återbetalning är registrerad. Påminnelsen kommer från dagen efter sista hyresdagen till tidsfristen för återbetalningen, sista hyresdagen plus 14 dagar, och visar hyresgarantin och tidsfristen. Länken går till sidan för återbetalning.
+- **Skattesäsongen:** den första april, när föregående års siffror för blankett 7H är klara. Påminnelsen kommer för varje bostad där du någon dag föregående år hade en andel, också om din andel sedan har upphört. Länken går till bostadens sida för blankett 7H. Efter april skickas den inte längre för första gången.
+
+Varje påminnelse skickas en gång. Om hyran en vecka senare fortfarande är obetald eller återbetalningen av hyresgarantin inte är registrerad påminns du en gång till, och meddelandet markerar den som en upprepning. En tredje gång kommer inte. Om betalningen eller återbetalningen registreras emellan skickas ingen upprepning.
+
+## Vem får dem
+
+Påminnelserna går till varje ägare av en bostad med en andel över 0 % när Plus omfattar bostaden: du behöver inte själv ha Plus om en annan ägares Plus omfattar bostaden. De går inte till en medlem med 0 % andel, och inte för en bostad som Plus inte omfattar, inte heller när bostaden är skrivskyddad. Om du har arkiverat bostaden får du inga påminnelser om den. Skattesäsongens påminnelse följer sin egen regel: den får var och en som hade en andel, när bostaden omfattas av Plus och du har åtkomst till den. En tidigare ägare utan åtkomst får den inte.
+
+## Meddelandet
+
+Det kommer högst ett meddelande om dagen. Det innehåller påminnelserna för alla dina bostäder, bostad för bostad med gatuadressen som rubrik, och efter varje påminnelse en länk till sidan där saken hanteras. Beloppen och datumen är på kontots språk, och meddelandet kommer på kontots språk. I slutet står varför meddelandet kom och en länk till kontosidan, där påminnelserna kan stängas av. Om inget är nytt kommer inget meddelande.
+
+## Stänga av påminnelserna
+
+I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns omkopplaren <Ui key="reminder_switch_label" />. Den är på för varje konto tills du stänger av den. Ändringen sparas direkt och det finns ingen sparaknapp. Omkopplaren stänger av alla påminnelser för alla bostäder. Om ingen av dina bostäder omfattas av Plus säger avsnittet att påminnelser ingår i Kotivalo Plus; omkopplaren fungerar ändå, och påminnelserna börjar när en bostad omfattas av Plus.
+
+<Shot
+  id="account-reminders"
+  alt="Kontosidans avsnitt Aviseringar med omkopplaren"
+/>

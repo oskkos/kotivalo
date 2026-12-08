@@ -1,0 +1,57 @@
+---
+title: Muistutukset sähköpostiin
+description: Mistä Kotivalo muistuttaa, kenelle ja milloin, ja miten muistutukset sammutetaan.
+requirements:
+  - spec: reminders
+    name: 'Turning email reminders on and off'
+    hash: '4375c602d73e'
+  - spec: reminders
+    name: "Who gets a flat's reminders"
+    hash: 'ecf94056bf54'
+  - spec: reminders
+    name: 'The rent late email reminder'
+    hash: '93d3b600b271'
+  - spec: reminders
+    name: 'The tenancy ending email reminder'
+    hash: 'e3f3daa7544f'
+  - spec: reminders
+    name: 'The deposit return email reminder'
+    hash: '08ae34e28a09'
+  - spec: reminders
+    name: 'The tax season email reminder'
+    hash: '7c9599d6f040'
+  - spec: reminders
+    name: 'Each reminder is sent once and repeated once'
+    hash: 'b2768ce54808'
+  - spec: reminders
+    name: 'The daily reminder email'
+    hash: 'c0626534a9b4'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Kotivalo Plus sisältää muistutukset sähköpostiin (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)). Kotivalo lähettää enintään yhden viestin päivässä, ja vain silloin, kun jokin on uutta.
+
+## Mistä muistutetaan
+
+- **Vuokra myöhässä:** kuukauden vuokra on maksamatta tai vain osittain maksettu eräpäivän jälkeisenä päivänä. Viesti kertoo asunnon, vuokralaisen, kuukauden, puuttuvan summan ja eräpäivän ja linkittää kuukauden maksusivulle. Kuukaudelta, jolle ei ole mitään maksettavaa, muistutusta ei tule. Yli 30 päivää sitten erääntynyttä kuukautta ei muistuteta ensimmäistä kertaa: kun saat Plussan tai laitat muistutukset päälle, vanhoja maksamattomia kuukausia ei lähetetä.
+- **Vuokrasuhde päättyy:** vuokrasuhteen viimeinen vuokrapäivä on 14 päivän päässä tai lähempänä. Viesti kertoo asunnon, vuokralaisen ja viimeisen vuokrapäivän ja linkittää vuokrasuhteen sivulle. Jos viimeinen vuokrapäivä muuttuu, uusi päivä saa oman muistutuksensa.
+- **Vakuus palauttamatta:** päättyneellä vuokrasuhteella on vakuus eikä palautusta ole kirjattu. Muistutus tulee viimeistä vuokrapäivää seuraavasta päivästä palautuksen määräaikaan, viimeinen vuokrapäivä plus 14 päivää, ja kertoo vakuuden ja määräajan. Linkki vie vakuuden palautuksen sivulle.
+- **Verokausi:** huhtikuun ensimmäisenä päivänä, kun edellisen vuoden lomakkeen 7H luvut ovat valmiina. Muistutus tulee jokaisesta asunnosta, jossa sinulla oli edellisenä vuonna jonain päivänä osuus, myös silloin, kun osuutesi on sittemmin päättynyt. Linkki vie asunnon lomake 7H -sivulle. Huhtikuun jälkeen sitä ei enää lähetetä ensimmäistä kertaa.
+
+Jokainen muistutus lähetetään kerran. Jos vuokra on viikon päästä yhä maksamatta tai vakuuden palautusta ei ole kirjattu, siitä muistutetaan vielä kerran, ja viestissä se on merkitty uusinnaksi. Kolmatta kertaa ei tule. Jos maksu tai palautus kirjataan välissä, uusintaa ei lähetetä.
+
+## Kenelle
+
+Muistutukset tulevat jokaiselle asunnon omistajalle, jolla on asunnossa yli 0 %:n osuus, kun Plus kattaa asunnon: sinulla ei tarvitse itselläsi olla Plussaa, jos toisen omistajan Plus kattaa asunnon. Ne eivät tule jäsenelle, jolla on 0 %:n osuus, eikä asunnosta, jota Plus ei kata, myös silloin, kun asunto on vain luku -tilassa. Jos olet arkistoinut asunnon, et saa siitä muistutuksia. Verokauden muistutus seuraa omaa sääntöään: sen saa jokainen, jolla oli osuus, kun asunto on Plussan piirissä ja sinulla on siihen pääsy. Entinen omistaja ilman pääsyä ei sitä saa.
+
+## Viesti
+
+Viestejä on päivässä enintään yksi. Siinä ovat kaikkien asuntojesi muistutukset asunnoittain, asunnon katuosoite otsikkona ja jokaisen muistutuksen perässä linkki sivulle, jolla asia hoidetaan. Summat ja päivämäärät ovat tilin kielellä, ja viesti tulee tilin kielellä. Viestin lopussa kerrotaan, miksi se tuli, ja linkki tilisivulle, jolta muistutukset voi sammuttaa. Jos mitään uutta ei ole, viestiä ei tule.
+
+## Muistutusten sammuttaminen
+
+Tilisivun osiossa <Ui key="reminder_section_title" /> on kytkin <Ui key="reminder_switch_label" />. Se on päällä jokaisella tilillä, kunnes sammutat sen. Muutos tallentuu heti, eikä tallennuspainiketta ole. Kytkin sammuttaa kaikki muistutukset kaikista asunnoista. Jos yksikään asuntosi ei ole Plussan piirissä, osio kertoo, että muistutukset kuuluvat Kotivalo Plussaan; kytkin toimii silti, ja muistutukset alkavat, kun asunto on Plussan piirissä.
+
+<Shot id="account-reminders" alt="Tilisivun osio Ilmoitukset ja kytkin" />

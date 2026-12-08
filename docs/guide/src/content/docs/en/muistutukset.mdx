@@ -1,0 +1,60 @@
+---
+title: Email reminders
+description: What Kotivalo reminds you about, who gets the reminders and when, and how to turn them off.
+requirements:
+  - spec: reminders
+    name: 'Turning email reminders on and off'
+    hash: '4375c602d73e'
+  - spec: reminders
+    name: "Who gets a flat's reminders"
+    hash: 'ecf94056bf54'
+  - spec: reminders
+    name: 'The rent late email reminder'
+    hash: '93d3b600b271'
+  - spec: reminders
+    name: 'The tenancy ending email reminder'
+    hash: 'e3f3daa7544f'
+  - spec: reminders
+    name: 'The deposit return email reminder'
+    hash: '08ae34e28a09'
+  - spec: reminders
+    name: 'The tax season email reminder'
+    hash: '7c9599d6f040'
+  - spec: reminders
+    name: 'Each reminder is sent once and repeated once'
+    hash: 'b2768ce54808'
+  - spec: reminders
+    name: 'The daily reminder email'
+    hash: 'c0626534a9b4'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Kotivalo Plus includes email reminders (see [Kotivalo Plus and the free version](/en/kotivalo-plus/)). Kotivalo sends at most one email a day, and only when something is new.
+
+## What you are reminded about
+
+- **Rent late:** a month's rent is unpaid or only partly paid the day after its due date. The email shows the flat, the tenant, the month, the amount outstanding and the due date, and links to the month's payments page. A month with nothing to pay gets no reminder. A month that fell due more than 30 days ago is not reminded about for the first time: when you get Plus or turn reminders on, old unpaid months are not sent.
+- **Tenancy ending:** the tenancy's last rent day is 14 days away or nearer. The email shows the flat, the tenant and the last rent day, and links to the tenancy page. If the last rent day changes, the new day gets a reminder of its own.
+- **Deposit not returned:** an ended tenancy has a deposit and no return is recorded. The reminder comes from the day after the last rent day until the deadline for returning it, the last rent day plus 14 days, and shows the deposit and the deadline. The link goes to the deposit return page.
+- **Tax season:** on the first of April, when the previous year's form 7H figures are ready. The reminder comes for each flat in which you had a share on some day of the previous year, even if your share has since ended. The link goes to the flat's form 7H page. After April it is no longer sent for the first time.
+
+Each reminder is sent once. If the rent is still unpaid a week later, or the deposit return is still not recorded, you are reminded once more, and the email marks it as a repeat. There is no third time. If the payment or the return is recorded in between, no repeat is sent.
+
+## Who gets them
+
+The reminders go to each owner of a flat with a share above 0 % when Plus covers the flat: you don't need Plus yourself if another owner's Plus covers the flat. They don't go to a member with a 0 % share, and not for a flat that Plus doesn't cover, also while the flat is read-only. If you have archived the flat, you get no reminders about it. The tax season reminder follows its own rule: everyone who had a share gets it, when Plus covers the flat and you have access to it. A former owner without access doesn't get it.
+
+## The email
+
+At most one email is sent a day. It holds the reminders of all your flats, flat by flat with the street address as the heading, and after each reminder a link to the page where it is handled. Amounts and dates are in the account's language, and so is the email. At the end it says why the email was sent and links to the account page, where reminders can be turned off. If nothing is new, no email is sent.
+
+## Turning reminders off
+
+The <Ui key="reminder_section_title" /> section of the account page has the switch <Ui key="reminder_switch_label" />. It is on for every account until you turn it off. The change is saved at once, and there is no save button. The switch turns off all reminders for all flats. If none of your flats is covered by Plus, the section says that reminders come with Kotivalo Plus; the switch still works, and reminders start when Plus covers a flat.
+
+<Shot
+  id="account-reminders"
+  alt="The Notifications section of the account page with the switch"
+/>

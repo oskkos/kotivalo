@@ -124,8 +124,8 @@
 
 ## 8. The user guide
 
-- [ ] 8.1 With the `generate-user-guides` skill, add a section or page on email reminders (what is sent, when, to whom, turning them off) and update the account page's guide in fi, sv and en, citing the new and changed requirements with `pnpm guide:hash`, with a capture of the _Ilmoitukset_ section. Add requirements that no page should describe (the run's limits, the record) to `docs/guide/not-in-guide.json` with a reason.
-- [ ] 8.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
+- [x] 8.1 With the `generate-user-guides` skill, add a section or page on email reminders (what is sent, when, to whom, turning them off) and update the account page's guide in fi, sv and en, citing the new and changed requirements with `pnpm guide:hash`, with a capture of the _Ilmoitukset_ section. Add requirements that no page should describe (the run's limits, the record) to `docs/guide/not-in-guide.json` with a reason.
+- [x] 8.2 Run `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build`.
 
 ## 9. Checks, review and archive
 
