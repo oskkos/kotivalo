@@ -1412,7 +1412,7 @@
   "transactions_deductible": "Deductible",
   "transactions_deduction": "How it is deducted",
   "transactions_deduction_acquisition_cost": "Add to the acquisition cost",
-  "transactions_deduction_hint": "Straight-line depreciation is deducted only if you claim it: a tenth a year in row 2.5 from the year paid. If the flat is sold or no longer let before every tenth is deducted, the rest is added to the acquisition cost.",
+  "transactions_deduction_hint": "Straight-line depreciation is deducted only in the years you claim it: a tenth a year in row 2.5 from the year paid. If you don't claim it one year, that year's tenth is added to the acquisition cost. The rest is also added to the acquisition cost if the flat is sold or no longer let before every tenth is deducted.",
   "transactions_deduction_ten_year": "Straight-line depreciation over 10 years",
   "transactions_delete": "Delete entry",
   "transactions_delete_confirm": "Delete",

@@ -1412,7 +1412,7 @@
   "transactions_deductible": "Vähennyskelpoinen",
   "transactions_deduction": "Vähennystapa",
   "transactions_deduction_acquisition_cost": "Hankintamenoon",
-  "transactions_deduction_hint": "Tasapoisto tehdään vain, jos pyydät sitä: kymmenesosa vuodessa rivillä 2.5 maksuvuodesta alkaen. Jos asunto myydään tai sen vuokraus päättyy ennen kuin kaikki kymmenesosat on vähennetty, loput lisätään hankintamenoon.",
+  "transactions_deduction_hint": "Tasapoisto tehdään vain niinä vuosina, joina pyydät sitä: kymmenesosa vuodessa rivillä 2.5 maksuvuodesta alkaen. Jos jätät sen jonain vuonna pyytämättä, kyseisen vuoden kymmenesosa lisätään hankintamenoon. Samoin loput lisätään hankintamenoon, jos asunto myydään tai sen vuokraus päättyy ennen kuin kaikki kymmenesosat on vähennetty.",
   "transactions_deduction_ten_year": "Tasapoisto 10 vuoden aikana",
   "transactions_delete": "Poista kirjaus",
   "transactions_delete_confirm": "Poista",
