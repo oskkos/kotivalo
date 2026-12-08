@@ -5,26 +5,10 @@ import type { IsoDate } from '#/lib/dates'
 import { covered } from '#/server/db/plan'
 import { propertyAccess, sentReminders, user } from '#/server/db/schema'
 import type { Db, Statement } from '#/server/platform/db.server'
-import type { PropertyRole, ReminderKind } from '#/server/db/schema'
+import type { ReminderKind } from '#/server/db/schema'
+import type { Recipient, SentReminder } from './due'
 
-/** A user's access to a flat that Plus covers, with the user's language. */
-export interface Recipient {
-  userId: string
-  propertyId: string
-  role: PropertyRole
-  /** The user has archived the flat. */
-  archived: boolean
-  locale: string
-}
-
-/** A reminder already sent. */
-export interface SentReminder {
-  userId: string
-  kind: ReminderKind
-  subject: string
-  firstSentOn: IsoDate
-  repeatedOn: IsoDate | null
-}
+export type { Recipient, SentReminder }
 
 /** A reminder sent for the first time, to record. */
 export interface FirstSend {
