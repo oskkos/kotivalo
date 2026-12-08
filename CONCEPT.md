@@ -123,7 +123,7 @@ Each flat stores whether the housing company recognises the financing charge (ra
 - A share can be **0 %**, which means visibility only. For example, a spouse can see flats the other owns alone.
 - The year summary's person menu lists everyone the user co-owns something with.
 - Ownership changes (sale, gift, inheritance, division of property / divorce) are kept in the history. When an owner leaves, their access can be removed, but they still see the data for their period of ownership for their own taxes.
-- An **estate of a deceased person** is treated as a single owner until the estate is distributed.
+- An **estate of a deceased person** is a single owner until the estate is distributed, and a taxpayer of its own with its own form 7H (TVL 17 §). Kotivalo has no estate feature: the estate is an account of its own (a shareholder signs up for it), invited to the flat and given the deceased's share from the date of death with the reason inheritance; the distribution is an ownership change to the heirs. An estate with only one shareholder isn't distributed: the share goes to that heir from the date of death, with no estate account. For the year of death the estate is taxed on the deceased's and its own income together, so that year's form 7H adds up the deceased's figures (chosen in _Kenen luvut_) and the estate's. If a flat's only owner dies, nobody can change its ownership: a member can still see and download the data. The user guide's Ownership shares page describes this in a short section (#20).
 
 ### 4.5 Year summary and taxes
 
@@ -260,7 +260,7 @@ Requirements are written in **OpenSpec**: each capability (e.g. flats, tenancies
 - [ ] An ownership share that changes during the year: the 7H instructions have one share field per flat, and the app's rule (the share on each payment date) is an inference.
 - [x] ~~Notice periods. In the sketch: tenant 1 month, landlord 3 months, or 6 months if the tenancy has lasted over a year.~~ Checked against the Act on Residential Leases, which changed on 1.10.2026: see §4.2 (#18). The End tenancy sketch's hint follows the old law and is updated with #30.
 - [x] ~~Capital income tax rate: 30 % applies only up to 30 000 € of capital income and 34 % above it.~~ A fixed 30 %, with the 34 % bracket mentioned in the estimate's note and not modelled; no editable rate in Account (#19, #121). The app sees only rental income, so modelling the bracket would suggest a precision it doesn't have.
-- [ ] Taxation of an estate of a deceased person
+- [x] ~~Taxation of an estate of a deceased person~~: a separate taxpayer until distributed, taxed on the deceased's and its own income for the year of death (TVL 17 §); handled with an account of its own and ownership changes, see §4.4 (#20).
 - [ ] Tax consequences of ownership changes (transfer tax, capital gains)
 
 ## 7. Materials
