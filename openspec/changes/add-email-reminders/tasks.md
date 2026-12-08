@@ -77,16 +77,16 @@
 
 ## 5. The setting and the account page
 
-- [ ] 5.1 `features/reminders/functions.ts`: `setReminderEmails` (session checked, schema in `schemas.ts`, `reminders.setting_changed` logged), and the account view's `reminderEmails` and `hasCoveredFlat`. Workers tests.
-- [ ] 5.2 `features/reminders/ReminderSection.tsx`:
+- [x] 5.1 `features/reminders/functions.ts`: `setReminderEmails` (session checked, schema in `schemas.ts`, `reminders.setting_changed` logged), and the account view's `reminderEmails` and `hasCoveredFlat`. Workers tests.
+- [x] 5.2 `features/reminders/ReminderSection.tsx`:
   - the _Ilmoitukset_ heading and the switch row _Muistutukset sähköpostiin_ with its secondary line
   - the Plus note when no flat is covered
   - rendered by `AccountPage` after the Plus card
 
   Messages in fi, then sv and en with the `translate` skill.
-- [ ] 5.3 `features/plus/PlusCard.tsx`: email reminders in what Plus includes, on both cards. Update `PlusCard.test.tsx`.
-- [ ] 5.4 Component tests in `ReminderSection.test.tsx` and `AccountPage.test.tsx` for the scenarios of "Turning email reminders on and off" and the changed "The account page".
-- [ ] 5.5 Playwright in `e2e/account.spec.ts` (or the spec that holds "The account page"):
+- [x] 5.3 `features/plus/PlusCard.tsx`: email reminders in what Plus includes, on both cards. Update `PlusCard.test.tsx`.
+- [x] 5.4 Component tests in `ReminderSection.test.tsx` and `AccountPage.test.tsx` for the scenarios of "Turning email reminders on and off" and the changed "The account page".
+- [x] 5.5 Playwright in `e2e/account.spec.ts` (or the spec that holds "The account page"):
   - "Reminders are on for a new account"
   - "Turning reminders off"
   - "Without a covered flat the section says reminders come with Plus"
@@ -94,7 +94,7 @@
   - "A Plus user sees Plus" with email reminders
 
   Run `checkAccessibility` on the page with the section.
-- [ ] 5.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders src/features/account src/features/plus src/messages.test.ts`, `pnpm test:e2e e2e/account.spec.ts e2e/plus.spec.ts` and `pnpm check:traceability`.
+- [x] 5.6 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders src/features/account src/features/plus src/messages.test.ts`, `pnpm test:e2e e2e/account.spec.ts e2e/plus.spec.ts` and `pnpm check:traceability`.
 
 ## 6. The test hook and the email end to end
 

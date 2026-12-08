@@ -1,5 +1,6 @@
 // /account (Design canvas: TiliKevyt): the display name and address, the
-// language, the appearance and signing out (openspec: account).
+// language, the appearance, the reminder switch and signing out (openspec:
+// account, reminders).
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
@@ -24,6 +25,7 @@ import { setAccountColorScheme, setAccountLanguage } from './functions'
 import { NameDialog } from './NameDialog'
 import { Page } from '#/components/Page'
 import { DownloadButton } from '#/features/data-export/DownloadButton'
+import { ReminderSection } from '#/features/reminders/ReminderSection'
 
 interface Props {
   name: string
@@ -34,6 +36,10 @@ interface Props {
   bottomNav?: ReactNode
   /** The Kotivalo Plus card, below the profile. */
   plusCard?: ReactNode
+  /** The stored switch for email reminders. */
+  reminderEmails: boolean
+  /** Some flat of the user's is covered by Plus. */
+  hasCoveredFlat: boolean
   onSignOut: () => void
   /** Opens the page that deletes the account. */
   onDeleteAccount: () => void
@@ -372,6 +378,10 @@ export function AccountPage(props: Props) {
         <AppearanceChoice
           current={props.colorScheme}
           onChanged={props.onColorSchemeChanged}
+        />
+        <ReminderSection
+          reminderEmails={props.reminderEmails}
+          hasCoveredFlat={props.hasCoveredFlat}
         />
         <DataSection />
         <DeleteSection onOpen={props.onDeleteAccount} />
