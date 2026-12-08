@@ -22,16 +22,16 @@
 
 ## 2. The decision
 
-- [ ] 2.1 `features/reminders/limits.ts`: `REMINDER_EMAILS_PER_RUN` (40), `REMINDER_SEND_INTERVAL_MS` (600), `SENT_REMINDER_DAYS` (60), the windows, `REPEAT_AFTER_DAYS` (7) and `TAX_SEASON` (1 to 30 April). A test that the record outlives every window plus the repeat, and that 40 stays below the Free plan's 50 outgoing requests and Resend's 100 a day.
-- [ ] 2.2 `features/reminders/due.ts`: the kinds' functions `rentLate`, `tenancyEnding`, `depositReturn` and `taxSeason` over a flat's data, reusing `rentMonths`, `monthStatus`, `pendingReturns` and `returnDeadline`. Then `remindersDue(input)`, which applies the recipients' rule, the windows and the sent records as in design.md, decisions 1 and 2, and returns each user's reminders with the day each arose.
-- [ ] 2.3 Vitest in `due.test.ts`: a `describe` for each requirement whose decision this is, with a `test` per scenario:
+- [x] 2.1 `features/reminders/limits.ts`: `REMINDER_EMAILS_PER_RUN` (40), `REMINDER_SEND_INTERVAL_MS` (600), `SENT_REMINDER_DAYS` (60), the windows, `REPEAT_AFTER_DAYS` (7) and `TAX_SEASON` (1 to 30 April). A test that the record outlives every window plus the repeat, and that 40 stays below the Free plan's 50 outgoing requests and Resend's 100 a day.
+- [x] 2.2 `features/reminders/due.ts`: the kinds' functions `rentLate`, `tenancyEnding`, `depositReturn` and `taxSeason` over a flat's data, reusing `rentMonths`, `monthStatus`, `pendingReturns` and `returnDeadline`. Then `remindersDue(input)`, which applies the recipients' rule, the windows and the sent records as in design.md, decisions 1 and 2, and returns each user's reminders with the day each arose.
+- [x] 2.3 Vitest in `due.test.ts`: a `describe` for each requirement whose decision this is, with a `test` per scenario:
   - "Who gets a flat's reminders"
   - "The rent late email reminder"
   - "The tenancy ending email reminder"
   - "The deposit return email reminder"
   - "The tax season email reminder"
   - "Each reminder is sent once and repeated once"
-- [ ] 2.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders` and `pnpm check:traceability`.
+- [x] 2.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders` and `pnpm check:traceability`.
 
 ## 3. The email
 
