@@ -307,6 +307,39 @@ describe('What the data export contains', () => {
     }
   })
 
+  test("An improvement's deduction choice is included", async () => {
+    const entries = transactionRepository(db)
+    await entries.create(
+      'annika',
+      kuusikuja,
+      {
+        ...insurance('2026-03-12'),
+        category: 'improvement',
+        improvementDeduction: 'acquisition_cost',
+        amount: 840000,
+      },
+      null,
+      now,
+    )
+    await entries.create(
+      'annika',
+      kuusikuja,
+      insurance('2026-02-01'),
+      null,
+      now,
+    )
+    const sheet = exportFiles(await loadExportData(deps()), 'fi').find(
+      (s) => s.name === 'kirjaukset.csv',
+    )
+    const lines = sheet?.text.split('\r\n') ?? []
+    expect(lines.find((l) => l.includes('Perusparannus'))).toContain(
+      ';Perusparannus;Hankintamenoon;8400,00;',
+    )
+    expect(lines.find((l) => l.includes('Vakuutus'))).toContain(
+      ';Vakuutus;;186,00;',
+    )
+  })
+
   test('All years of entries', async () => {
     const entries = transactionRepository(db)
     await entries.create(

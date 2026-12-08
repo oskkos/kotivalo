@@ -15,6 +15,7 @@ import { loadPropertyData } from '#/features/properties/property-data.server'
 import type { RecurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
+import { deductionOf } from '#/features/transactions/deduction'
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import type { ExportData, ExportFlat, ExportOwnership } from './export-data'
@@ -187,6 +188,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       propertyId: e.propertyId,
       type: e.type,
       category: e.category,
+      improvementDeduction: deductionOf(e),
       amount: e.amount,
       date: e.date,
       note: e.note,

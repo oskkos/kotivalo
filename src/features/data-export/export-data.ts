@@ -10,6 +10,7 @@ import type {
   ContractType,
   DocumentKind,
   FinancingTreatment,
+  ImprovementDeduction,
   NoticeGiver,
   OwnershipReason,
   TransactionCategory,
@@ -119,6 +120,8 @@ export interface ExportEntry {
   propertyId: string
   type: TransactionType
   category: TransactionCategory
+  /** An improvement's deduction choice; null for other categories. */
+  improvementDeduction: ImprovementDeduction | null
   /** Cents. */
   amount: number
   date: IsoDate

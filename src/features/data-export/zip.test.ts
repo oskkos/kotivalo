@@ -46,6 +46,7 @@ const data: ExportData = {
       propertyId: 'k',
       type: 'expense',
       category: 'insurance',
+      improvementDeduction: null,
       amount: 18600,
       date: '2026-02-01',
       note: null,
