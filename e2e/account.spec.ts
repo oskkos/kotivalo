@@ -42,6 +42,9 @@ test.describe('The account page', () => {
         .getByRole('button', { name: 'Laitteen mukaan' }),
     ).toHaveAttribute('aria-pressed', 'true')
     await expect(
+      page.getByRole('switch', { name: /Muistutukset sähköpostiin/ }),
+    ).toBeChecked()
+    await expect(
       page.getByRole('button', { name: 'Lataa tiedot' }),
     ).toBeVisible()
     await expect(

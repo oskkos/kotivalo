@@ -517,6 +517,7 @@ test.describe('The Kotivalo Plus card on the account page', () => {
     await expect(card).toContainText('One flat and 100 MB of storage')
     await expect(card).toContainText('Flats 1 of 1')
     await expect(card).toContainText(/Storage used \d+ kB of 100 MB/)
+    await expect(card).toContainText('email reminders')
     await checkAccessibility(page, testInfo, 'Plus card, free')
   })
 
@@ -528,7 +529,9 @@ test.describe('The Kotivalo Plus card on the account page', () => {
     await openPage(page, '/account')
 
     const card = plusCard(page, 'Kotivalo Plus')
-    await expect(card).toContainText('No limit on flats and 5 GB of storage')
+    await expect(card).toContainText(
+      'No limit on flats, 5 GB of storage and email reminders',
+    )
     await expect(card).toContainText('of 5 GB')
     await expect(card).not.toContainText('Flats')
   })

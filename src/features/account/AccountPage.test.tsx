@@ -8,6 +8,9 @@ import { setAccountColorScheme, setAccountLanguage } from './functions'
 // jsdom's browser language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('#/features/data-export/functions', () => ({ getExportData: vi.fn() }))
+vi.mock('#/features/reminders/functions', () => ({
+  setReminderEmails: vi.fn(),
+}))
 vi.mock('./functions', () => ({
   setAccountLanguage: vi.fn(),
   setAccountColorScheme: vi.fn(),
@@ -34,6 +37,8 @@ function setup() {
       email="annika@example.com"
       locale="en"
       colorScheme="system"
+      reminderEmails
+      hasCoveredFlat
       {...props}
     />,
   )
@@ -61,6 +66,17 @@ describe('Account page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(onSignOut).toHaveBeenCalledOnce()
+  })
+
+  test('has the Notifications section with the reminder switch on', () => {
+    setup()
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Notifications' }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('switch', { name: /Reminders by email/ }),
+    ).toBeChecked()
   })
 
   test("has the download of one's data", () => {
