@@ -50,7 +50,7 @@
 
 ## 4. The daily run
 
-- [ ] 4.1 `features/reminders/reminders.server.ts`: `runReminders(deps, today, options)`, as in design.md, decisions 3 and 4:
+- [x] 4.1 `features/reminders/reminders.server.ts`: `runReminders(deps, today, options)`, as in design.md, decisions 3 and 4:
   - delete the old records
   - load with the fixed queries
   - `remindersDue`
@@ -61,19 +61,19 @@
   - log `reminders.sent`, `reminders.send_failed`, `reminders.quota_reached`, `reminders.record_failed`, `reminders.run_completed` and `reminders.run_failed`
 
   The `options` are `appUrl`, an optional single user for the test hook, and an injectable `sleep` for tests.
-- [ ] 4.2 `platform/scheduled.server.ts`:
+- [x] 4.2 `platform/scheduled.server.ts`:
   - `runScheduled(scheduledTime)` runs the cleanup and then the reminders, each catching its own failure
   - the date comes from `isoDateInFinland`
   - `APP_URL` comes from `env`
 
   `src/server.ts` calls it from `scheduled`. Add `APP_URL` to both environments in `wrangler.jsonc`, run `pnpm cf-typegen`, and check production's value in `src/wrangler-config.test.ts`.
-- [ ] 4.3 Workers tests in `reminders.server.test.ts`, with `capturedEmails` and `createCaptureLogger()`:
+- [x] 4.3 Workers tests in `reminders.server.test.ts`, with `capturedEmails` and `createCaptureLogger()`:
   - the scenarios of "Limits of the daily reminder run" and "The record of sent reminders"
   - "A second run on the same day sends nothing new" and "No email without reminders"
   - the query count stays fixed with 1 and 20 flats
   - a CPU fixture of 100 covered flats that reports `remindersDue`'s time
   - `scheduled.server.test.ts`: a reminders failure doesn't stop the cleanup, and the other way round
-- [ ] 4.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders src/server/platform src/wrangler-config.test.ts` and `pnpm check:traceability`.
+- [x] 4.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/reminders src/server/platform src/wrangler-config.test.ts` and `pnpm check:traceability`.
 
 ## 5. The setting and the account page
 

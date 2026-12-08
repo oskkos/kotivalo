@@ -38,6 +38,16 @@ describe('Test inbox for end-to-end tests', () => {
   })
 })
 
+describe('The links of emails sent with no request', () => {
+  // A scheduled run has no request to take the app's address from, so the
+  // reminders' links use APP_URL: production's must be the app's domain.
+  test('Production links to the app’s domain', () => {
+    expect(wranglerConfig().env.production.vars.APP_URL).toBe(
+      'https://kotivalo.app',
+    )
+  })
+})
+
 describe('Workers Issues', () => {
   // A deploy whose config leaves Issues out turns them off, also when they
   // were turned on in the dashboard.

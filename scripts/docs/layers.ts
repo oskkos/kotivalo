@@ -38,6 +38,7 @@ export const LAYERS: Layer[] = [
       'The Worker entry, the server function middleware and the router: they wire the app together.',
     mayUse: [
       'routes',
+      'feature-server',
       'platform',
       'server',
       'components',

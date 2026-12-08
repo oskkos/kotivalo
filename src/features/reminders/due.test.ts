@@ -47,6 +47,7 @@ const owner = (userId: string, archived = false): Recipient => ({
   role: 'owner',
   archived,
   locale: 'fi',
+  email: `${userId}@example.com`,
 })
 const member = (userId: string): Recipient => ({
   userId,
@@ -54,6 +55,7 @@ const member = (userId: string): Recipient => ({
   role: 'member',
   archived: false,
   locale: 'fi',
+  email: `${userId}@example.com`,
 })
 
 function flat(

@@ -35,6 +35,7 @@ import {
   user,
   type PropertyRole,
 } from '#/server/db/schema'
+import { inChunks } from '#/server/db/chunks'
 import { personName } from '#/server/db/person-name'
 import { withinFreeLimit } from '#/server/db/plan'
 import { atomically, type Db } from '#/server/platform/db.server'
@@ -592,6 +593,22 @@ export function propertyRepository(db: Db) {
         .from(properties)
         .where(inArray(properties.id, propertyIds))
       return rows.map((row) => row.id)
+    },
+
+    /**
+     * The street addresses of the flats by id, with no access check: the
+     * caller has decided who may see them (the reminder emails).
+     */
+    async addressesFor(
+      propertyIds: readonly string[],
+    ): Promise<Record<string, string>> {
+      const rows = await inChunks(propertyIds, (chunk) =>
+        db
+          .select({ id: properties.id, address: properties.streetAddress })
+          .from(properties)
+          .where(inArray(properties.id, chunk)),
+      )
+      return Object.fromEntries(rows.map((row) => [row.id, row.address]))
     },
 
     countForUser(userId: string): Promise<number> {

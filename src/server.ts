@@ -7,7 +7,8 @@ import handler from '@tanstack/react-start/server-entry'
 import { paraglideMiddleware } from './paraglide/server.js'
 import { MAX_REQUEST_BYTES, withBodyLimit } from './server/platform/body.server'
 import { handleTraced } from './server/platform/request.server'
-import { runCleanup } from './server/platform/scheduled.server'
+import { runScheduled } from './server/platform/scheduled.server'
+import { runDailyReminders } from './features/reminders/daily.server'
 
 export default {
   fetch(request: Request): Promise<Response> {
@@ -17,12 +18,18 @@ export default {
       ),
     )
   },
-  // The daily cron in wrangler.jsonc: deletes expired sign-in data.
+  // The daily cron in wrangler.jsonc: deletes expired sign-in data, then
+  // sends the day's reminders.
   scheduled(
-    _controller: ScheduledController,
+    controller: ScheduledController,
     _env: unknown,
     ctx: ExecutionContext,
   ) {
-    ctx.waitUntil(runCleanup())
+    ctx.waitUntil(
+      runScheduled(controller.scheduledTime, {
+        reminders: ({ db, sendEmail, log, today, appUrl }) =>
+          runDailyReminders({ db, sendEmail, log, today, options: { appUrl } }),
+      }),
+    )
   },
 }
