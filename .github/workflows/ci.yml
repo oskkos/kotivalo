@@ -81,9 +81,18 @@ jobs:
       # The user guide's pages against the specs (docs/guide); files only.
       - run: pnpm guide:check
 
-  e2e:
+  # Playwright in four shards, each on its own machine with its own server
+  # and local D1, so the run takes about a quarter of the time. Playwright
+  # gives each shard whole files, so a shard's share isn't exactly a quarter.
+  e2e-shard:
+    name: e2e (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      # Every shard runs to the end, so one failure shows them all.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -102,16 +111,29 @@ jobs:
       - name: Install Chromium system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
+
+  # The required status check and the deploy's dependency: passes only when
+  # every shard passed, so the ruleset names one job whatever the shards.
+  e2e:
+    if: always()
+    needs: [e2e-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.e2e-shard.result }}
 
   # Production deploy after every push to develop, once all checks pass.
   # Not a required status check: it doesn't run on pull requests.
