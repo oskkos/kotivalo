@@ -40,6 +40,13 @@ export const user = sqliteTable('user', {
   /** The user's appearance: 'system', 'light' or 'dark'. */
   colorScheme: text('color_scheme').notNull().default('system'),
   /**
+   * Whether the user gets email reminders (openspec: reminders). On until
+   * they turn it off.
+   */
+  reminderEmails: integer('reminder_emails', { mode: 'boolean' })
+    .notNull()
+    .default(true),
+  /**
    * When the user deleted their account. The row stays, anonymised, because
    * other people's records refer to it; null for a live account.
    */
@@ -783,4 +790,41 @@ export const rentPayments = sqliteTable(
     createdAt: instant('created_at').notNull(),
   },
   (t) => [index('rent_payments_tenancy_month_idx').on(t.tenancyId, t.month)],
+)
+
+/** The kinds of email reminder (openspec: reminders). */
+export const REMINDER_KINDS = [
+  'rent_late',
+  'tenancy_ending',
+  'deposit_return',
+  'tax_season',
+] as const
+export type ReminderKind = (typeof REMINDER_KINDS)[number]
+
+/**
+ * The reminders sent to a user, so none is sent twice (openspec: reminders,
+ * "The record of sent reminders"). The subject says what it was about, e.g.
+ * `<tenancyId>:<YYYY-MM>` for a month's rent. Rows older than 60 days are
+ * deleted by the daily run; a flat's rows go with the flat. The user row is
+ * only anonymised, so account deletion deletes the rows explicitly.
+ */
+export const sentReminders = sqliteTable(
+  'sent_reminders',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    propertyId: text('property_id')
+      .notNull()
+      .references(() => properties.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: REMINDER_KINDS }).notNull(),
+    subject: text('subject').notNull(),
+    firstSentOn: isoDate('first_sent_on').notNull(),
+    repeatedOn: isoDate('repeated_on'),
+  },
+  (t) => [
+    uniqueIndex('sent_reminders_unique_idx').on(t.userId, t.kind, t.subject),
+    index('sent_reminders_property_idx').on(t.propertyId),
+  ],
 )

@@ -193,6 +193,7 @@ beforeEach(async () => {
   capturedEmails.clear()
   await emptyTables(
     'rate_limit',
+    'sent_reminders',
     'plus_subscriptions',
     'verification',
     'session',
@@ -614,6 +615,26 @@ describe('The deleted account is anonymised', () => {
     expect(
       await count('verification', "identifier LIKE '%annika@example.com'"),
     ).toBe(0)
+  })
+
+  test('The record of sent reminders goes with the account', async () => {
+    const browser = await signIn('annika')
+    const flat = await addFlat('annika', 'Kuusikuja 3 B 12')
+    await coOwn(flat, 'annika')
+    for (const userId of ['annika', 'jussi']) {
+      await env.DB.prepare(
+        `INSERT INTO sent_reminders (id, user_id, property_id, kind, subject, first_sent_on)
+         VALUES (?, ?, ?, 'rent_late', 'tenancy:2027-01', '2027-01-06')`,
+      )
+        .bind(`sr-${userId}`, userId, flat)
+        .run()
+    }
+    const code = await requestCode('annika', browser)
+
+    await deleteAccount(deps('annika', browser), code)
+
+    expect(await count('sent_reminders', 'user_id = ?', 'annika')).toBe(0)
+    expect(await count('sent_reminders', 'user_id = ?', 'jussi')).toBe(1)
   })
 
   test('the log line of the deletion has no personal data', async () => {
