@@ -92,18 +92,18 @@
 
 ## 6. The form 7H page, the year summary page and the PDF
 
-- [ ] 6.1 `FlatTaxPage.tsx` and `RowBreakdownView.tsx`:
+- [x] 6.1 `FlatTaxPage.tsx` and `RowBreakdownView.tsx`:
   - the part _Perusparannusten tasapoistot_ in row 2.5
   - its items with `n/10` and the line _a tenth_
   - the Not on form 7H card's two improvement lines and the note on letting ending
   - the check _Perusparannus ennen vuokrausta_ with its entries linking to them (no links on a former owner's page)
   - The texts of the part, the card and the check get the Finnish original in sv and en (`row-text.ts`, `original-text.ts`) where the term is marked `showOriginal`.
-- [ ] 6.2 `YearSummaryPage.tsx`: the "Not included" note without "improvements are not counted yet". The check's chip text goes in `check-text.ts`.
-- [ ] 6.3 `pdf-document.ts`: the new part, the card's lines and the check, from `FlatYear`. Vitest in `pdf-document.test.ts`.
-- [ ] 6.4 Messages in fi, sv and en with the `translate` skill.
-- [ ] 6.5 Component tests in `FlatTaxPage.test.tsx` and `YearSummaryPage.test.tsx` for the new texts and the breakdown line.
-- [ ] 6.6 Playwright in `e2e/year-summary.spec.ts`, under "Ten-year deduction of an improvement": "The tenth in the year paid", logging the improvement through the form (`logEntry` gets the deduction option).
-- [ ] 6.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/year-summary src/messages.test.ts scripts/terms`, `pnpm test:e2e e2e/year-summary.spec.ts e2e/accessibility.spec.ts` and `pnpm check:traceability`.
+- [x] 6.2 `YearSummaryPage.tsx`: the "Not included" note without "improvements are not counted yet". The check's chip text goes in `check-text.ts`.
+- [x] 6.3 `pdf-document.ts`: the new part, the card's lines and the check, from `FlatYear`. Vitest in `pdf-document.test.ts`.
+- [x] 6.4 Messages in fi, sv and en with the `translate` skill.
+- [x] 6.5 Component tests in `FlatTaxPage.test.tsx` and `YearSummaryPage.test.tsx` for the new texts and the breakdown line.
+- [x] 6.6 Playwright in `e2e/year-summary.spec.ts`, under "Ten-year deduction of an improvement": "The tenth in the year paid", logging the improvement through the form (`logEntry` gets the deduction option).
+- [x] 6.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/year-summary src/messages.test.ts scripts/terms`, `pnpm test:e2e e2e/year-summary.spec.ts e2e/accessibility.spec.ts` and `pnpm check:traceability`.
 
 ## 7. The data export
 

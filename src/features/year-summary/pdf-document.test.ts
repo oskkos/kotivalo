@@ -428,7 +428,7 @@ describe("A flat's page in the PDF", () => {
             outside: {
               capitalised: 10000,
               improvements: 20000,
-              improvementRemainder: 0,
+              improvementRemainder: 40000,
               depositDamage: 30000,
             },
           }),
@@ -439,7 +439,40 @@ describe("A flat's page in the PDF", () => {
     const rows = find(rich.blocks, 'table', 'Vuokratulot ja kulut')
     expect(rows?.rows[2]?.[1].split('\n')).toHaveLength(3)
     const outside = find(rich.blocks, 'table', 'Ei lomakkeelle 7H')
-    expect(outside?.rows).toHaveLength(3)
+    expect(outside?.rows).toHaveLength(4)
+    expect(outside?.rows[2]?.[0]).toContain(
+      'Poistamatta jääneet perusparannusmenot',
+    )
+    expect(outside?.rows[2]?.[1]).toMatch(/^400,00\s€$/)
+  })
+
+  test('the tenths of improvements and the check before letting', () => {
+    const doc = pdfDocument(
+      view({
+        cards: [card()],
+        flats: [
+          flat({
+            rows: {
+              ...flat().rows,
+              '2.5': row([
+                { key: 'insurance', cents: 9300 },
+                { key: 'improvement_tenths', cents: 60000 },
+              ]),
+            },
+            checks: [
+              {
+                kind: 'improvement_before_letting',
+                entries: [{ id: 'e', date: '2025-04-20', note: null }],
+              },
+            ],
+          }),
+        ],
+      }),
+      now,
+    )
+    const text = strings(doc).join('\n')
+    expect(text).toMatch(/Perusparannusten tasapoistot\s600,00\s€/)
+    expect(text).toContain('Perusparannus ennen vuokrausta: 20.4.2025')
   })
 
   test("The rental income after costs on a flat's page", () => {
@@ -556,6 +589,10 @@ describe("Text the PDF font can't show", () => {
     { kind: 'details_missing', missing: ['name'] },
     { kind: 'treatment_not_set', months: ['2025-02'] },
     { kind: 'share_changed', on: '2025-07-01', from: 5000, to: 10000 },
+    {
+      kind: 'improvement_before_letting',
+      entries: [{ id: 'e', date: '2025-04-20', note: null }],
+    },
   ]
   const full = (holder: YearSummaryPdfView['holder']) =>
     view({
@@ -583,11 +620,12 @@ describe("Text the PDF font can't show", () => {
           rows: {
             ...flat().rows,
             '2.3': row([{ key: 'financing_charge', cents: 50000 }]),
+            '2.5': row([{ key: 'improvement_tenths', cents: 60000 }]),
           },
           outside: {
             capitalised: 1,
             improvements: 1,
-            improvementRemainder: 0,
+            improvementRemainder: 1,
             depositDamage: 1,
           },
         }),

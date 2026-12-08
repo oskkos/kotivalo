@@ -97,6 +97,10 @@ export const outsideTitleOriginal = {
     withOriginal(m.flat_tax_outside_improvements(), () =>
       m.flat_tax_outside_improvements({}, fi),
     ),
+  improvement_remainder: () =>
+    withOriginal(m.flat_tax_outside_improvement_remainder(), () =>
+      m.flat_tax_outside_improvement_remainder({}, fi),
+    ),
   identity_code: () =>
     withOriginal(m.flat_tax_identity_code(), () =>
       m.flat_tax_identity_code({}, fi),

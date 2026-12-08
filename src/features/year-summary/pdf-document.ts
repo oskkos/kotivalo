@@ -391,6 +391,11 @@ function flatPage(view: YearSummaryPdfView, flat: PdfFlat): PdfPage {
       m.flat_tax_outside_improvements_text(),
     ],
     [
+      flat.outside.improvementRemainder,
+      labelWithOriginal(outsideTitleOriginal.improvement_remainder()),
+      m.flat_tax_outside_improvement_remainder_text(),
+    ],
+    [
       flat.outside.depositDamage,
       labelWithOriginal(outsideTitleOriginal.deposit_damage()),
       m.flat_tax_outside_deposit_damage_text(),

@@ -16,6 +16,7 @@ import {
 import { accepted, coOwned, openSharing } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant } from './support/tenancies'
+import { todayInFinland } from './support/data-export'
 import { logEntry } from './support/transactions'
 import {
   chooseHolder,
@@ -647,6 +648,26 @@ test.describe('The breakdown of a form 7H row', () => {
     await panel.getByRole('link', { name: /Lock repair/ }).click()
     await expect(page).toHaveURL(
       new RegExp(`/properties/${id}/transactions/[0-9a-f-]+$`),
+    )
+  })
+})
+
+test.describe('Ten-year deduction of an improvement', () => {
+  test('The tenth in the year paid', async ({ page }) => {
+    const id = await ownedIn2025(page)
+    const [year, month, day] = todayInFinland().split('-')
+    const today = `${day}/${month}/${year}`
+    await logEntry(page, id, {
+      category: 'Improvement',
+      amount: '12 000',
+      date: today,
+      deduction: 'Straight-line depreciation over 10 years',
+    })
+
+    await openFlatYear(page, id, Number(year))
+    const row = page.locator('[data-row="2.5"]')
+    await expect(row).toContainText(
+      'Straight-line depreciation of improvements (perusparannusten tasapoistot) €1,200.00',
     )
   })
 })
