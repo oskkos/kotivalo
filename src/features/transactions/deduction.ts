@@ -1,5 +1,5 @@
-// How an improvement is deducted (openspec: transactions, "Deduction choice
-// of an improvement"). Pure, so the year summary, the details and the export
+// How an improvement is deducted (openspec: transactions, "Choosing how an
+// improvement is deducted"). Pure, so the year summary, the details and the export
 // read the choice the same way.
 import type {
   ImprovementDeduction,

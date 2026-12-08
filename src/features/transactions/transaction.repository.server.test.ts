@@ -232,7 +232,7 @@ describe('The transaction repository', () => {
   })
 })
 
-describe('Deduction choice of an improvement', () => {
+describe('Choosing how an improvement is deducted', () => {
   const improvement = (
     improvementDeduction: TransactionFields['improvementDeduction'],
   ): TransactionFields => ({

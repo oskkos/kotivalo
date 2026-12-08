@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { deductionOf, deductionToStore } from './deduction'
 
-describe('Deduction choice of an improvement', () => {
+describe('Choosing how an improvement is deducted', () => {
   test('an improvement gives its own choice', () => {
     expect(
       deductionOf({
