@@ -207,3 +207,71 @@ describe('The support address in every email', () => {
     expect(renderEmail(content)).not.toHaveProperty('replyTo')
   })
 })
+
+describe('renderEmail sections', () => {
+  const sections = [
+    {
+      heading: 'Kuusikuja 3 <B> 12',
+      items: [
+        {
+          text: 'Vuokra "tammikuu" & muut',
+          link: {
+            label: 'Avaa kuukausi',
+            url: 'https://kotivalo.example/p?a=1&b=2',
+          },
+        },
+        { text: 'Ei linkkiä' },
+      ],
+    },
+  ]
+
+  test('writes each section as a heading and a list, in the text and the HTML', () => {
+    const { html, text } = renderEmail({ ...content, sections })
+
+    expect(text).toContain(
+      'Kuusikuja 3 <B> 12\n- Vuokra "tammikuu" & muut\n  Avaa kuukausi: https://kotivalo.example/p?a=1&b=2\n- Ei linkkiä',
+    )
+    expect(html).toContain('<h2')
+    expect(html).toContain('<li')
+    expect(html.indexOf('<h2')).toBeGreaterThan(html.indexOf('<h1'))
+  })
+
+  test('escapes the headings, the lines and the links', () => {
+    const { html } = renderEmail({ ...content, sections })
+
+    expect(html).toContain('Kuusikuja 3 &lt;B&gt; 12')
+    expect(html).toContain('Vuokra &quot;tammikuu&quot; &amp; muut')
+    expect(html).toContain('href="https://kotivalo.example/p?a=1&amp;b=2"')
+    expect(html).not.toContain('<B>')
+  })
+
+  test('shows a line without a link as plain text', () => {
+    const { html } = renderEmail({
+      ...content,
+      sections: [{ heading: 'Koti', items: [{ text: 'Ei linkkiä' }] }],
+    })
+
+    expect(html).toContain('<li style="margin:0 0 12px">Ei linkkiä</li>')
+  })
+
+  test.each(['javascript:alert(1)', 'data:text/html,hi', 'not a url'])(
+    'refuses a link that is not http(s): %s',
+    (url) => {
+      expect(() =>
+        renderEmail({
+          ...content,
+          sections: [
+            {
+              heading: 'Koti',
+              items: [{ text: 'x', link: { label: 'y', url } }],
+            },
+          ],
+        }),
+      ).toThrow()
+    },
+  )
+
+  test('renders without sections as before', () => {
+    expect(renderEmail(content).html).not.toContain('<h2')
+  })
+})

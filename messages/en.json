@@ -1074,6 +1074,28 @@
   "reason_unexpected_title": "Something went wrong",
   "reason_usage_charge_not_found": "The usage charge wasn't found for this flat. Reload the page.",
   "reason_usage_charge_not_found_title": "The usage charge wasn't found",
+  "reminder_email_account_link": "Open the account page",
+  "reminder_email_deposit_return": "{name}: the deposit of {amount} is not returned. The deadline for returning it is {deadline}.",
+  "reminder_email_deposit_return_link": "Record the deposit return",
+  "reminder_email_heading": "Reminders from Kotivalo",
+  "reminder_email_intro": "You are getting this email because email reminders are on. You can turn them off on the account page.",
+  "reminder_email_rent_late": "{name}: {amount} of the rent is outstanding ({month}). The due date was {date}.",
+  "reminder_email_rent_late_link": "Open the month's rent",
+  "reminder_email_repeat": "Reminder again: {text}",
+  "reminder_email_subject": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Kotivalo: {count} reminder",
+        "countPlural=other": "Kotivalo: {count} reminders"
+      }
+    }
+  ],
+  "reminder_email_tax_season": "The form 7H figures for {year} are ready in the year summary.",
+  "reminder_email_tax_season_link": "Open form 7H",
+  "reminder_email_tenancy_ending": "{name}: the tenancy's last rent day is {date}.",
+  "reminder_email_tenancy_ending_link": "Open the tenancy",
   "rent_month_back_to_payments": "Back to rent payments",
   "rent_month_breakdown": "Breakdown of the rent and fees",
   "rent_month_breakdown_link": "The fees on the tenancy page",

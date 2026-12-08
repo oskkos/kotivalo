@@ -14,6 +14,18 @@ import type { EmailMessage } from './email'
  */
 export type EmailBlock = string | { code: string }
 
+/** A line in a section, with an optional link after it. */
+export interface EmailSectionItem {
+  text: string
+  link?: { label: string; url: string }
+}
+
+/** A headed list after the paragraphs, e.g. a flat's reminders. */
+export interface EmailSection {
+  heading: string
+  items: EmailSectionItem[]
+}
+
 export interface EmailContent {
   to: string
   locale: Locale
@@ -22,6 +34,8 @@ export interface EmailContent {
   subject: string
   heading: string
   paragraphs: EmailBlock[]
+  /** Headed lists between the paragraphs and the button. */
+  sections?: EmailSection[]
   /** A button with a link, e.g. "Sign in". The URL is also shown as text. */
   action?: { label: string; url: string }
   idempotencyKey?: string
@@ -53,11 +67,39 @@ function assertHttpUrl(url: string): void {
   }
 }
 
+function sectionText({ heading, items }: EmailSection): string {
+  return [
+    heading,
+    ...items.map(({ text, link }) =>
+      link ? `- ${text}\n  ${link.label}: ${link.url}` : `- ${text}`,
+    ),
+  ].join('\n')
+}
+
+function sectionHtml({ heading, items }: EmailSection): string {
+  const item = ({ text, link }: EmailSectionItem) =>
+    `<li style="margin:0 0 12px">${escapeHtml(text)}${
+      link
+        ? `<br><a href="${escapeHtml(link.url)}" style="color:${colors.plum};font-weight:800">${escapeHtml(link.label)}</a>`
+        : ''
+    }</li>`
+  return `<h2 style="margin:24px 0 8px;font-size:18px;line-height:1.3">${escapeHtml(heading)}</h2>
+<ul style="margin:0 0 16px;padding-left:20px;font-size:16px;line-height:1.5">${items.map(item).join('')}</ul>`
+}
+
 export function renderEmail(content: EmailContent): EmailMessage {
   const { locale, action } = content
   assertHttpUrl(content.appUrl)
   if (action) {
     assertHttpUrl(action.url)
+  }
+  const sections = content.sections ?? []
+  for (const { items } of sections) {
+    for (const { link } of items) {
+      if (link) {
+        assertHttpUrl(link.url)
+      }
+    }
   }
   const tagline = m.app_tagline({}, { locale })
   const logoUrl = new URL(EMAIL_LOGO.path, content.appUrl).href
@@ -80,6 +122,7 @@ export function renderEmail(content: EmailContent): EmailMessage {
     ...content.paragraphs.map((block) =>
       typeof block === 'string' ? block : block.code,
     ),
+    ...sections.map(sectionText),
     ...(action ? [`${action.label}: ${action.url}`] : []),
     legal.map(({ label, url }) => `${label}: ${url}`).join('\n'),
     supportLine,
@@ -120,6 +163,7 @@ export function renderEmail(content: EmailContent): EmailMessage {
 <p style="margin:4px 0 24px;font-size:14px;font-weight:700;color:${colors.plumMuted}">${escapeHtml(tagline)}</p>
 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2">${escapeHtml(content.heading)}</h1>
 ${content.paragraphs.map(block).join('\n')}
+${sections.map(sectionHtml).join('\n')}
 ${button}
 <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${colors.controlBorder};font-size:13px;line-height:1.5;color:${colors.plumMuted}">${legalHtml}</p>
 <p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:${colors.plumMuted}">${supportHtml}</p>
