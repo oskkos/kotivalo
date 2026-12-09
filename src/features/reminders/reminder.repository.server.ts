@@ -149,7 +149,7 @@ export function reminderRepository(db: Db) {
       return row?.on ?? true
     },
 
-    /** Some flat of the user's is covered by Plus (for the account page). */
+    /** Some flat the user has access to is covered by Plus (for the account page). */
     async hasCoveredFlat(userId: string): Promise<boolean> {
       const row = await db
         .select({ one: sql<number>`1` })
@@ -157,7 +157,6 @@ export function reminderRepository(db: Db) {
         .where(
           and(
             eq(propertyAccess.userId, userId),
-            eq(propertyAccess.role, 'owner'),
             covered(db, sql`${propertyAccess.propertyId}`),
           ),
         )
