@@ -172,15 +172,16 @@ export async function runReminders(
         await sleep(REMINDER_SEND_INTERVAL_MS)
       }
       first = false
-      const message = reminderEmail(
-        {
-          email: emails.get(user.userId) ?? '',
-          locale: isLocale(user.locale) ? user.locale : baseLocale,
-        },
-        user.reminders,
-        options.appUrl,
+      const outcome = await send(deps, sleep, user.userId, () =>
+        reminderEmail(
+          {
+            email: emails.get(user.userId) ?? '',
+            locale: isLocale(user.locale) ? user.locale : baseLocale,
+          },
+          user.reminders,
+          options.appUrl,
+        ),
       )
-      const outcome = await send(deps, sleep, user.userId, message)
       if (outcome === 'quota') {
         log.warn('reminders.quota_reached', { userId: user.userId })
         result.failed += 1
@@ -206,13 +207,23 @@ export async function runReminders(
   return result
 }
 
-/** One send: a rate limit is waited out once, a quota stops the run. */
+/**
+ * One email, built and sent: a rate limit is waited out once, a quota stops
+ * the run, and an email that can't be built fails for this user only.
+ */
 async function send(
   deps: RemindersDeps,
   sleep: (ms: number) => Promise<void>,
   userId: string,
-  message: Parameters<SendEmail>[0],
+  build: () => Parameters<SendEmail>[0],
 ): Promise<'sent' | 'failed' | 'quota'> {
+  let message: Parameters<SendEmail>[0]
+  try {
+    message = build()
+  } catch {
+    deps.log.warn('reminders.send_failed', { userId, failure: 'unexpected' })
+    return 'failed'
+  }
   let retried = false
   for (;;) {
     try {
