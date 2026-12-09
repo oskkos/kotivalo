@@ -1099,6 +1099,22 @@
   "reminder_email_tenancy_ending": "{name}: the tenancy's last rent day is {date}.",
   "reminder_email_tenancy_ending_link": "Open the tenancy",
   "reminder_plus_note": "Reminders come with Kotivalo Plus. They start when Plus covers one of your flats.",
+  "reminder_push_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} reminder",
+        "countPlural=other": "{count} reminders"
+      }
+    }
+  ],
+  "reminder_push_deposit_return": "Deposit not returned",
+  "reminder_push_more": "+{count} more",
+  "reminder_push_rent_late": "Rent late",
+  "reminder_push_repeat": "Second reminder: {text}",
+  "reminder_push_tax_season": "Form 7H figures are ready",
+  "reminder_push_tenancy_ending": "Tenancy ending soon",
   "reminder_section_help": "You get at most one email a day when something needs attention: rent is late, a tenancy is about to end, a deposit is still to be returned or the tax season starts. The choice is saved at once.",
   "reminder_section_title": "Notifications",
   "reminder_switch_label": "Reminders by email",

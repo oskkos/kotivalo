@@ -1099,6 +1099,22 @@
   "reminder_email_tenancy_ending": "{name}: vuokrasuhteen viimeinen vuokrapäivä on {date}.",
   "reminder_email_tenancy_ending_link": "Avaa vuokrasuhde",
   "reminder_plus_note": "Muistutukset kuuluvat Kotivalo Plussaan. Ne alkavat, kun jokin asuntosi on Plussan piirissä.",
+  "reminder_push_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} muistutus",
+        "countPlural=other": "{count} muistutusta"
+      }
+    }
+  ],
+  "reminder_push_deposit_return": "Vakuus palauttamatta",
+  "reminder_push_more": "+{count} muuta",
+  "reminder_push_rent_late": "Vuokra myöhässä",
+  "reminder_push_repeat": "Toinen muistutus: {text}",
+  "reminder_push_tax_season": "Lomakkeen 7H luvut valmiina",
+  "reminder_push_tenancy_ending": "Vuokrasuhde päättymässä",
   "reminder_section_help": "Saat enintään yhden viestin päivässä, kun jokin vaatii huomiota: vuokra on myöhässä, vuokrasuhde on päättymässä, vakuus on palauttamatta tai verokausi alkaa. Valinta tallentuu heti.",
   "reminder_section_title": "Ilmoitukset",
   "reminder_switch_label": "Muistutukset sähköpostiin",

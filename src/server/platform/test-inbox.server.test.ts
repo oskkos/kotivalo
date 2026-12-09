@@ -117,10 +117,26 @@ describe('Test hook for the reminders', () => {
     expect(runs).toEqual([
       {
         today: '2027-01-06',
+        channel: 'email',
         userId: 'anna',
         appUrl: 'http://localhost:3000',
       },
     ])
+  })
+
+  test('runs the push channel with channel=push', async () => {
+    const runs: { channel: string }[] = []
+
+    await testRemindersResponse(
+      postReminders('email=anna@example.com&today=2027-01-06&channel=push'),
+      (run) => {
+        runs.push(run)
+        return Promise.resolve({})
+      },
+      capture,
+    )
+
+    expect(runs.map((run) => run.channel)).toEqual(['push'])
   })
 
   test('is not found unless emails are captured', async () => {
@@ -143,6 +159,10 @@ describe('Test hook for the reminders', () => {
     ['no day', 'email=anna@example.com'],
     ['a day that is not a date', 'email=anna@example.com&today=tomorrow'],
     ['no address', 'today=2027-01-06'],
+    [
+      'an unknown channel',
+      'email=anna@example.com&today=2027-01-06&channel=sms',
+    ],
   ])('refuses %s', async (_name, query) => {
     const response = await testRemindersResponse(
       postReminders(query),

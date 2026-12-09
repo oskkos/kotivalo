@@ -56,6 +56,19 @@ describe('Push reminders in production', () => {
   })
 })
 
+describe('The crons of the reminders', () => {
+  // The email run at 03:00 UTC and the push run at 10:00 UTC, in both
+  // environments: an environment inherits no triggers.
+  test('Both environments run the email and push crons', () => {
+    const config = wranglerConfig()
+    expect(config.triggers?.crons).toEqual(['0 3 * * *', '0 10 * * *'])
+    expect(config.env.production.triggers?.crons).toEqual([
+      '0 3 * * *',
+      '0 10 * * *',
+    ])
+  })
+})
+
 describe('The links of emails sent with no request', () => {
   // A scheduled run has no request to take the app's address from, so the
   // reminders' links use APP_URL: production's must be the app's domain.
@@ -84,8 +97,8 @@ describe('Sign-in data is kept only as long as it is needed', () => {
   // Triggers aren't inherited by an environment: without its own, the
   // deployed Worker never runs the cleanup.
   test('Production runs the daily cleanup', () => {
-    expect(wranglerConfig().env.production.triggers?.crons).toEqual([
+    expect(wranglerConfig().env.production.triggers?.crons).toContain(
       '0 3 * * *',
-    ])
+    )
   })
 })

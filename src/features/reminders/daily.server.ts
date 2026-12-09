@@ -10,8 +10,10 @@ import { tenancyRepository } from '#/features/tenancies/tenancy.repository.serve
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import type { IsoDate } from '#/lib/dates'
 import type { SendEmail } from '#/server/email/email'
+import type { SendPush } from '#/server/push/message'
 import type { Logger } from '#/server/log/log'
 import type { Db } from '#/server/platform/db.server'
+import { pushSubscriptionRepository } from './push-subscription.repository.server'
 import { reminderRepository } from './reminder.repository.server'
 import {
   runReminders,
@@ -23,6 +25,8 @@ import {
 export interface DailyReminders {
   db: Db
   sendEmail: SendEmail
+  /** The push sender, built on use; needed for `options.channel: 'push'`. */
+  createSendPush?: () => SendPush
   log: Logger
   /** The date in Finland. */
   today: IsoDate
@@ -30,8 +34,20 @@ export interface DailyReminders {
 }
 
 /** Sends the day's reminders. Never throws; see `runReminders`. */
-export function runDailyReminders(job: DailyReminders): Promise<RunResult> {
+export async function runDailyReminders(
+  job: DailyReminders,
+): Promise<RunResult> {
   const { db } = job
+  let sendPush: SendPush | undefined
+  if (job.options.channel === 'push') {
+    try {
+      sendPush = job.createSendPush?.()
+    } catch (error) {
+      // A missing or wrong key: the run can't start, email goes on.
+      job.log.error('reminders.push_run_failed', {}, error)
+      return { sent: 0, leftOver: 0, failed: 0, devices: 0 }
+    }
+  }
   return runReminders(
     {
       db,
@@ -44,6 +60,8 @@ export function runDailyReminders(job: DailyReminders): Promise<RunResult> {
       amounts: recurringAmountRepository(db),
       usageCharges: usageChargeRepository(db),
       sendEmail: job.sendEmail,
+      sendPush,
+      pushSubscriptions: pushSubscriptionRepository(db),
       log: job.log,
     },
     job.today,

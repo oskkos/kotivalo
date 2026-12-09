@@ -4,6 +4,8 @@ import { createDb } from './db.server'
 import { createCaptureLogger } from './logger.server'
 import {
   cleanUpExpired,
+  DAILY_CRON,
+  PUSH_CRON,
   runScheduled,
   type ScheduledJobContext,
 } from './scheduled.server'
@@ -146,6 +148,8 @@ describe('Sign-in data is kept only as long as it is needed', () => {
   })
 })
 
+const none = () => Promise.resolve()
+
 describe('The scheduled run', () => {
   // 03:00 UTC is 05:00 or 06:00 in Finland: the same date all year.
   const scheduledTime = t('2027-01-15T03:00:00Z')
@@ -160,11 +164,12 @@ describe('The scheduled run', () => {
     let context: ScheduledJobContext | undefined
     let sessionsWhenRun: number | undefined
 
-    await runScheduled(scheduledTime, {
+    await runScheduled(scheduledTime, DAILY_CRON, {
       reminders: async (given) => {
         context = given
         sessionsWhenRun = await count('session')
       },
+      pushReminders: none,
     })
 
     expect(context?.today).toBe('2027-01-15')
@@ -181,8 +186,9 @@ describe('The scheduled run', () => {
     })
 
     await expect(
-      runScheduled(scheduledTime, {
+      runScheduled(scheduledTime, DAILY_CRON, {
         reminders: () => Promise.reject(new Error('reminders are down')),
+        pushReminders: none,
       }),
     ).resolves.toBeUndefined()
 
@@ -193,16 +199,69 @@ describe('The scheduled run', () => {
     await env.DB.exec('ALTER TABLE session RENAME TO session_away')
     let ran = false
     try {
-      await runScheduled(scheduledTime, {
+      await runScheduled(scheduledTime, DAILY_CRON, {
         reminders: () => {
           ran = true
           return Promise.resolve()
         },
+        pushReminders: none,
       })
     } finally {
       await env.DB.exec('ALTER TABLE session_away RENAME TO session')
     }
 
     expect(ran).toBe(true)
+  })
+})
+
+describe('Limits of the push reminder run', () => {
+  test('The push run at noon', async () => {
+    const ran: string[] = []
+    const jobs = {
+      reminders: (context: ScheduledJobContext) => {
+        ran.push(`email ${context.today}`)
+        return Promise.resolve()
+      },
+      pushReminders: (context: ScheduledJobContext) => {
+        ran.push(`push ${context.today}`)
+        return Promise.resolve()
+      },
+    }
+
+    await runScheduled(t('2027-01-06T10:00:00Z'), PUSH_CRON, jobs)
+    expect(ran).toEqual(['push 2027-01-06'])
+
+    await runScheduled(t('2027-01-06T03:00:00Z'), DAILY_CRON, jobs)
+    expect(ran).toEqual(['push 2027-01-06', 'email 2027-01-06'])
+  })
+
+  test('the push run doesn’t run the cleanup', async () => {
+    await fill({
+      counter: '2027-01-14T02:00:00Z',
+      session: '2027-01-10T00:00:00Z',
+      code: '2027-01-15T02:50:00Z',
+      invitation: '2027-01-01T00:00:00Z',
+    })
+
+    await runScheduled(t('2027-01-15T10:00:00Z'), PUSH_CRON, {
+      reminders: none,
+      pushReminders: none,
+    })
+
+    expect(await count('session')).toBe(1)
+  })
+
+  test('the push sender is built from the environment on use', async () => {
+    let built = false
+    await runScheduled(t('2027-01-06T10:00:00Z'), PUSH_CRON, {
+      reminders: none,
+      pushReminders: (context) => {
+        context.createSendPush()
+        built = true
+        return Promise.resolve()
+      },
+    })
+
+    expect(built).toBe(true)
   })
 })

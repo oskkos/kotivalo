@@ -11,20 +11,25 @@ export const Route = createFileRoute('/api/test/reminders')({
           await import('#/server/platform/context.server')
         const { runDailyReminders } =
           await import('#/features/reminders/daily.server')
-        return testRemindersResponse(request, ({ today, userId, appUrl }) => {
-          const { db, sendEmail, log } = getRequestContext()
-          return runDailyReminders({
-            db,
-            sendEmail,
-            log,
-            today,
-            options: {
-              appUrl,
-              onlyUserId: userId,
-              sleep: () => Promise.resolve(),
-            },
-          })
-        })
+        return testRemindersResponse(
+          request,
+          ({ today, channel, userId, appUrl }) => {
+            const { db, sendEmail, push, log } = getRequestContext()
+            return runDailyReminders({
+              db,
+              sendEmail,
+              createSendPush: () => push.createSend(),
+              log,
+              today,
+              options: {
+                channel,
+                appUrl,
+                onlyUserId: userId,
+                sleep: () => Promise.resolve(),
+              },
+            })
+          },
+        )
       },
     },
   },

@@ -11,6 +11,7 @@ import {
   type EmailSectionItem,
 } from '#/server/email/layout'
 import type { Reminder } from './due'
+import { reminderPath } from './links'
 
 /** What the digest needs of the recipient. */
 export interface DigestRecipient {
@@ -34,11 +35,10 @@ function item(
   locale: Locale,
   appUrl: string,
 ): EmailSectionItem {
-  const { details, propertyId } = reminder
+  const { details } = reminder
   const options = { locale }
   let text: string
   let label: string
-  let path: string
   switch (details.kind) {
     case 'rent_late':
       text = m.reminder_email_rent_late(
@@ -51,7 +51,6 @@ function item(
         options,
       )
       label = m.reminder_email_rent_late_link({}, options)
-      path = `/properties/${propertyId}/rent/${details.tenancyId}/${details.month}`
       break
     case 'tenancy_ending':
       text = m.reminder_email_tenancy_ending(
@@ -62,7 +61,6 @@ function item(
         options,
       )
       label = m.reminder_email_tenancy_ending_link({}, options)
-      path = `/properties/${propertyId}/tenancy`
       break
     case 'deposit_return':
       text = m.reminder_email_deposit_return(
@@ -74,7 +72,6 @@ function item(
         options,
       )
       label = m.reminder_email_deposit_return_link({}, options)
-      path = `/properties/${propertyId}/tenancy/${details.tenancyId}/deposit`
       break
     case 'tax_season':
       text = m.reminder_email_tax_season(
@@ -82,12 +79,11 @@ function item(
         options,
       )
       label = m.reminder_email_tax_season_link({}, options)
-      path = `/year-summary/${propertyId}?year=${String(details.year)}`
       break
   }
   return {
     text: reminder.repeat ? m.reminder_email_repeat({ text }, options) : text,
-    link: { label, url: link(appUrl, path) },
+    link: { label, url: link(appUrl, reminderPath(reminder)) },
   }
 }
 
