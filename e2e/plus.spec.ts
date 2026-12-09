@@ -544,3 +544,125 @@ test.describe('The Kotivalo Plus card on the account page', () => {
     await expect(plusCard(page, 'Free version')).toContainText('Flats 3 of 1')
   })
 })
+
+// The mark is an SVG with the logo's 64-unit box; a line's mark is the span
+// before its text.
+const MARK = 'svg[viewBox="0 0 64 64"]'
+const markBefore = (page: Page, text: string) =>
+  page.getByText(text).locator('xpath=preceding-sibling::*[1]').locator(MARK)
+
+test.describe('The Plus mark in the app', () => {
+  test('The Plus card marks Plus', async ({ page }) => {
+    const email = uniqueEmail('merkki')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+
+    await openPage(page, '/account')
+
+    await expect(
+      plusCard(page, 'Kotivalo Plus').getByRole('img', {
+        name: 'Kotivalo Plus',
+      }),
+    ).toBeVisible()
+  })
+
+  test("The free tier's card marks what Plus includes", async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Annika')
+
+    await openPage(page, '/account')
+
+    await expect(
+      markBefore(page, /Kotivalo Plus has no limit on flats/),
+    ).toBeVisible()
+  })
+
+  test('The reminders note is marked', async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Annika')
+    await addFlat(page, koivupolku)
+
+    await openPage(page, '/account')
+
+    await expect(
+      markBefore(page, /Reminders come with Kotivalo Plus/),
+    ).toBeVisible()
+  })
+
+  test('The new flat page at the limit is marked', async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Annika')
+    await addFlat(page, koivupolku)
+
+    await openPage(page, '/properties/new')
+
+    await expect(
+      markBefore(page, 'Kotivalo Plus has no limit on flats.'),
+    ).toBeVisible()
+  })
+
+  test('The read-only band is marked', async ({ page }) => {
+    const id = await readOnlyKoivupolku(page)
+
+    await openPage(page, `/properties/${id}`)
+
+    await expect(
+      page
+        .getByRole('region', { name: 'Read-only' })
+        .getByText('Kotivalo Plus has no limit on flats.')
+        .locator('xpath=preceding-sibling::*[1]')
+        .locator(MARK),
+    ).toBeVisible()
+  })
+
+  test("A covered flat's chip carries the mark", async ({ page, browser }) => {
+    const { jussi } = await coOwned(page, browser)
+    await setPlusOf(page)
+
+    await flatsOf(jussi)
+
+    const chip = card(jussi, kuusikuja.streetAddress).getByText('Plus', {
+      exact: true,
+    })
+    await expect(chip.locator(MARK)).toBeVisible()
+    await expect(chip.getByRole('img')).toHaveCount(0)
+  })
+
+  test('A refused restore is marked', async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Annika')
+    await addFlat(page, rantatie)
+    const id = await flatId(page, rantatie.streetAddress)
+    await archiveFlat(page, id)
+    await addFlat(page, koivupolku)
+    await openPage(page, `/properties/${id}`)
+
+    await page.getByRole('button', { name: 'Restore to your list' }).click()
+
+    await expect(
+      page
+        .getByRole('alert')
+        .getByText('Kotivalo Plus has no limit on flats.')
+        .locator('xpath=preceding-sibling::*[1]')
+        .locator(MARK),
+    ).toBeVisible()
+  })
+
+  test('The mark is named where it stands alone', async ({ page }) => {
+    const email = uniqueEmail('merkki')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+    await page.goto('/account')
+    await waitForHydration(page)
+    await page
+      .getByRole('group', { name: 'Language' })
+      .getByRole('button', { name: 'Svenska' })
+      .click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Konto' }),
+    ).toBeVisible()
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('region', { name: 'Kotivalo Plus' }).getByRole('img', {
+        name: 'Kotivalo Plus',
+      }),
+    ).toBeVisible()
+  })
+})
