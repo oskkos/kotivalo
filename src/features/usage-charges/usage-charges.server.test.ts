@@ -1,3 +1,5 @@
+import { recordedChanges } from '#/test/changes'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -33,6 +35,7 @@ function deps(userId = 'annika'): UsageChargeDeps {
     ownership: ownershipRepository(db),
     sharing: sharingRepository(db),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -338,5 +341,23 @@ describe('Undoing the latest usage charge change', () => {
       reason: 'sharing_owner_only',
     })
     expect(await chargesOf()).toHaveLength(1)
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('each branch of an amount change and an undo is recorded with the usage charge as subject', async () => {
+    const id = await addWater()
+    await setUsageCharge(deps(), flat, id, { amount: 2400, from: '2027-01-01' })
+    await setUsageCharge(deps(), flat, id, { amount: 2500, from: '2027-01-01' })
+    await undoUsageCharge(deps(), flat, id)
+    await undoUsageCharge(deps(), flat, id)
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['usage_charge.added', id, 'annika'],
+      ['usage_charge.amount_set', id, 'annika'],
+      ['usage_charge.amount_corrected', id, 'annika'],
+      ['usage_charge.change_undone', id, 'annika'],
+      ['usage_charge.removed', id, 'annika'],
+    ])
   })
 })

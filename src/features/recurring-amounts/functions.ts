@@ -2,6 +2,7 @@
 // called by the Rent and charges page and its forms. The logic is in
 // recurring-amounts.server.ts; these validate the input with the shared
 // schemas, check the session and wire in the request context.
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { createServerFn } from '@tanstack/react-start'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -46,6 +47,7 @@ async function recurringAmountDeps(): Promise<RecurringAmountDeps> {
     ownership: ownershipRepository(context.db),
     sharing: sharingRepository(context.db),
     log: context.log,
+    changes: changeRepository(context.db),
     now: () => new Date(),
   }
 }

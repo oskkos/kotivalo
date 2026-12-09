@@ -1,6 +1,8 @@
 // Rent, charges and the financing charge treatment: the logic behind the
 // server functions in functions.ts, with its dependencies passed in so
 // Workers tests can drive it (openspec: recurring-amounts).
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import { recordingCheck } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -32,6 +34,7 @@ export interface RecurringAmountDeps {
   ownership: OwnershipRepository
   sharing: SharingRepository
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -180,7 +183,7 @@ export async function setRecurringAmount(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('recurring_amount.set', {
+  await recordChange(deps, 'recurring_amount.set', {
     propertyId,
     kind: change.kind,
     ...(chargeId === undefined ? {} : { chargeId }),
@@ -221,14 +224,17 @@ export async function undoRecurringAmount(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('recurring_amount.undone', {
+  await recordChange(deps, 'recurring_amount.undone', {
     propertyId,
     kind,
     ...(chargeId === undefined ? {} : { chargeId }),
     from: latest.validFrom,
   })
   if (chargeId !== undefined && previousStart === null) {
-    deps.log.info('financing_charge.removed', { propertyId, chargeId })
+    await recordChange(deps, 'financing_charge.removed', {
+      propertyId,
+      chargeId,
+    })
   }
   return { ok: true }
 }
@@ -269,7 +275,7 @@ export async function addFinancingCharge(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('financing_charge.added', {
+  await recordChange(deps, 'financing_charge.added', {
     propertyId,
     chargeId,
     from: add.from,
@@ -310,7 +316,7 @@ export async function renameFinancingCharge(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('financing_charge.renamed', {
+  await recordChange(deps, 'financing_charge.renamed', {
     propertyId,
     chargeId: rename.chargeId,
   })
@@ -342,7 +348,7 @@ export async function setFinancingTreatment(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('financing_treatment.set', {
+  await recordChange(deps, 'financing_treatment.set', {
     propertyId,
     from: change.from,
     corrected: change.from === latestStart,
@@ -372,7 +378,7 @@ export async function undoFinancingTreatment(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('financing_treatment.undone', {
+  await recordChange(deps, 'financing_treatment.undone', {
     propertyId,
     from: latest.validFrom,
   })
@@ -433,7 +439,7 @@ export async function setChargeException(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('recurring_amount.exception_set', {
+  await recordChange(deps, 'recurring_amount.exception_set', {
     propertyId,
     kind,
     ...(chargeId === undefined ? {} : { chargeId }),
@@ -470,7 +476,7 @@ export async function removeChargeException(
     return { ok: false, reason: 'month_exception_not_found' }
   }
   const { kind, chargeId } = sequenceKey(found.key)
-  deps.log.info('recurring_amount.exception_removed', {
+  await recordChange(deps, 'recurring_amount.exception_removed', {
     propertyId,
     kind,
     ...(chargeId === undefined ? {} : { chargeId }),

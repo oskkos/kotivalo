@@ -1,6 +1,8 @@
 // A flat's usage charges: the logic behind the server functions in
 // functions.ts, with its dependencies passed in so Workers tests can drive it
 // (openspec: usage-charges).
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import { recordingCheck } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
@@ -26,6 +28,7 @@ export interface UsageChargeDeps {
   ownership: OwnershipRepository
   sharing: SharingRepository
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -164,7 +167,11 @@ export async function addUsageCharge(
   if (chargeId === null) {
     return (await roleCheck(deps, propertyId)) ?? notFound
   }
-  deps.log.info('usage_charge.added', { propertyId, usageChargeId: chargeId })
+  await recordChange(deps, 'usage_charge.added', {
+    subjectId: chargeId,
+    propertyId,
+    usageChargeId: chargeId,
+  })
   return { ok: true, chargeId }
 }
 
@@ -219,9 +226,10 @@ export async function setUsageCharge(
   if (!set) {
     return (await roleCheck(deps, propertyId)) ?? changedMeanwhile
   }
-  deps.log.info(
+  await recordChange(
+    deps,
     corrects ? 'usage_charge.amount_corrected' : 'usage_charge.amount_set',
-    { propertyId, usageChargeId: chargeId },
+    { propertyId, usageChargeId: chargeId, subjectId: chargeId },
   )
   return { ok: true }
 }
@@ -258,9 +266,10 @@ export async function undoUsageCharge(
   if (!undone) {
     return (await roleCheck(deps, propertyId)) ?? changedMeanwhile
   }
-  deps.log.info(
+  await recordChange(
+    deps,
     previous ? 'usage_charge.change_undone' : 'usage_charge.removed',
-    { propertyId, usageChargeId: chargeId },
+    { propertyId, usageChargeId: chargeId, subjectId: chargeId },
   )
   return { ok: true }
 }
