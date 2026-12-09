@@ -106,4 +106,20 @@ describe('Turning email reminders on and off', () => {
     await grantPlus('annika')
     expect((await getReminderSettings(deps().given)).hasCoveredFlat).toBe(true)
   })
+
+  test('a member of a covered flat is not told that reminders come with Plus', async () => {
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO properties (id, street_address, postcode, city, room_count, floor_area, created_at, updated_at) VALUES ('f1', 'Koivupolku 7 A 4', '33100', 'Tampere', 2, 485, 0, 0)",
+      ),
+      env.DB.prepare(
+        "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES ('f1', 'annika', 'owner', 0), ('f1', 'jussi', 'member', 0)",
+      ),
+    ])
+    await grantPlus('annika')
+
+    expect(
+      (await getReminderSettings(deps('jussi').given)).hasCoveredFlat,
+    ).toBe(true)
+  })
 })

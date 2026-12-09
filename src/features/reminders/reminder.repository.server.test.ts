@@ -103,6 +103,13 @@ describe('the reminder recipients', () => {
     expect(await reminders.hasCoveredFlat('annika')).toBe(true)
     expect(await reminders.hasCoveredFlat('jussi')).toBe(false)
   })
+
+  test('a member of a covered flat has a covered flat', async () => {
+    await grantPlus('annika')
+    await flat('f1', { annika: 'owner', liisa: 'member' })
+
+    expect(await reminders.hasCoveredFlat('liisa')).toBe(true)
+  })
 })
 
 describe('the record of sent reminders', () => {
