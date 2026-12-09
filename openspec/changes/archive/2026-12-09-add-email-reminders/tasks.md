@@ -129,6 +129,6 @@
 
 ## 9. Checks, review and archive
 
-- [ ] 9.1 Run the whole `pnpm test`, `pnpm test:e2e` and `pnpm check:traceability` once.
-- [ ] 9.2 Run the `pr-review` skill and handle its findings.
-- [ ] 9.3 `openspec archive add-email-reminders` as the PR's last commit.
+- [x] 9.1 Run the whole `pnpm test`, `pnpm test:e2e` and `pnpm check:traceability` once.
+- [x] 9.2 Run the `pr-review` skill and handle its findings.
+- [x] 9.3 `openspec archive add-email-reminders` as the PR's last commit.
