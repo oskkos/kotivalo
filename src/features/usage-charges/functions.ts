@@ -1,6 +1,7 @@
 // Server functions for usage charges, called by the usage charge pages and
 // forms. The logic is in usage-charges.server.ts; these validate the input
 // with the shared schemas, check the session and wire in the request context.
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { createServerFn } from '@tanstack/react-start'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -40,6 +41,7 @@ async function usageChargeDeps(): Promise<UsageChargeDeps> {
     ownership: ownershipRepository(context.db),
     sharing: sharingRepository(context.db),
     log: context.log,
+    changes: changeRepository(context.db),
     now: () => new Date(),
   }
 }

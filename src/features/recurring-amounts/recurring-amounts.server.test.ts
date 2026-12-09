@@ -1,3 +1,5 @@
+import { recordedChanges } from '#/test/changes'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -39,6 +41,7 @@ function deps(userId: string): RecurringAmountDeps {
     ownership: ownershipRepository(db),
     sharing: sharingRepository(db),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -905,5 +908,39 @@ describe('Removing a one-off charge', () => {
       ok: false,
       reason: 'month_exception_not_found',
     })
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('the charges, one-off months and financing charges are recorded with no subject', async () => {
+    await set('maintenance_charge', 21400, '2026-01-01')
+    const added = await addFinancingCharge(deps('annika'), flat, {
+      name: 'Julkisivu',
+      amount: 4200,
+      from: '2026-01-01',
+    })
+    if (!added.ok) {
+      throw new Error(added.reason)
+    }
+    await setChargeException(deps('annika'), flat, {
+      charge: added.chargeId,
+      month: '2026-05',
+      amount: 0,
+      note: null,
+    })
+    await undoRecurringAmount(
+      deps('annika'),
+      flat,
+      'financing_charge',
+      added.chargeId,
+    )
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['recurring_amount.set', null, 'annika'],
+      ['financing_charge.added', null, 'annika'],
+      ['recurring_amount.exception_set', null, 'annika'],
+      ['recurring_amount.undone', null, 'annika'],
+      ['financing_charge.removed', null, 'annika'],
+    ])
   })
 })

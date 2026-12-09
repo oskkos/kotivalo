@@ -21,8 +21,8 @@
 
 ## 4. Recording: charges and usage charges
 
-- [ ] 4.1 The same in `recurring-amounts` (amounts, one-off months, financing charges, the treatment) and `usage-charges`, including the conditional event names
-- [ ] 4.2 Workers tests: a row per feature, and a conditional event recording the branch taken
+- [x] 4.1 The same in `recurring-amounts` (amounts, one-off months, financing charges, the treatment) and `usage-charges`, including the conditional event names
+- [x] 4.2 Workers tests: a row per feature, and a conditional event recording the branch taken
 
 ## 5. Recording: tenancies, and the test that nothing is left out
 
