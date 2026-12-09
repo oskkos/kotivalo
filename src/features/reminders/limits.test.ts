@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   D1_FREE_QUERIES_PER_INVOCATION,
   LONGEST_REMINDER_DAYS,
+  PUSH_MESSAGES_PER_RUN,
   RECORD_EVERY_EMAILS,
   REMINDER_EMAILS_PER_RUN,
   REMINDER_LOAD_QUERIES,
@@ -14,6 +15,10 @@ describe('the limits of the reminders', () => {
   test('the record outlives every window plus the repeat', () => {
     expect(LONGEST_REMINDER_DAYS).toBe(37)
     expect(SENT_REMINDER_DAYS).toBeGreaterThan(LONGEST_REMINDER_DAYS)
+  })
+
+  test('a push run stays below the Free plan’s outgoing requests', () => {
+    expect(PUSH_MESSAGES_PER_RUN).toBeLessThan(WORKERS_FREE_SUBREQUESTS)
   })
 
   test('a run stays below the Free plan’s outgoing requests and Resend’s day', () => {
