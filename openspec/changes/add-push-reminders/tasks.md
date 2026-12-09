@@ -7,11 +7,11 @@
 
 ## 2. Push encryption and the VAPID token (server core)
 
-- [ ] 2.1 Add `server/push/` to the server core layer in `scripts/docs/layers.ts` (and its ESLint layer tests if they list folders)
-- [ ] 2.2 `server/push/encrypt.ts`: `encryptPayload` per RFC 8291 over Web Crypto, with an optional salt and server key pair for tests; Vitest: RFC 8291 §5's example byte for byte, and a round trip decrypted with the browser's private key
-- [ ] 2.3 `server/push/vapid.ts`: `vapidToken` (ES256 JWT, `aud`, `exp` 12 h, `sub` = the app URL) and key import from base64url; Vitest: the token verifies with the public key and carries the claims
-- [ ] 2.4 `server/push/services.ts`: `pushServiceOf(url)` with the known hosts (decision 3); Vitest: each vendor's endpoint, `http:`, a port, credentials, a look-alike host (`fcm.googleapis.com.attacker.example`) and `https://attacker.example/push` refused
-- [ ] 2.5 `server/push/message.ts`: `PushMessage`, `SendPush`, `PushError` with `failure` and the status mapping (`gone`, `rate_limited`, `unavailable`, `rejected`, `unauthorized`); Vitest for the mapping
+- [x] 2.1 Add `server/push/` to the server core layer in `scripts/docs/layers.ts` (and its ESLint layer tests if they list folders)
+- [x] 2.2 `server/push/encrypt.ts`: `encryptPayload` per RFC 8291 over Web Crypto, with an optional salt and server key pair for tests; Vitest: RFC 8291 §5's example byte for byte, and a round trip decrypted with the browser's private key
+- [x] 2.3 `server/push/vapid.ts`: `vapidToken` (ES256 JWT, `aud`, `exp` 12 h, `sub` = the app URL) and key import from base64url; Vitest: the token verifies with the public key and carries the claims
+- [x] 2.4 `server/push/services.ts`: `pushServiceOf(url)` with the known hosts (decision 3); Vitest: each vendor's endpoint, `http:`, a port, credentials, a look-alike host (`fcm.googleapis.com.attacker.example`) and `https://attacker.example/push` refused
+- [x] 2.5 `server/push/message.ts`: `PushMessage`, `SendPush`, `PushError` with `failure` and the status mapping (`gone`, `rate_limited`, `unavailable`, `rejected`, `unauthorized`); Vitest for the mapping
 - [ ] 2.6 The CPU fixture: a Workers test that encrypts and signs 40 messages in workerd and writes the time down (decision 13); if it is near 10 ms, stop and revise the design before going on
 - [ ] 2.7 `scripts/vapid-keys.ts` and `pnpm push:keys`; CLAUDE.md's command list
 
