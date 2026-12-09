@@ -11,12 +11,15 @@ import {
 import {
   capturedPushes,
   createCapturePushSender,
+  createWebPushSender,
 } from '#/server/platform/push.server'
 import { PushError, type SendPush } from '#/server/push/message'
+import { browserKeys } from '#/test/push'
 import { landlord } from '#/test/reminders.server'
 import { emptyTables } from '#/test/users.server'
 import { runDailyReminders } from './daily.server'
 import type { RunResult } from './reminders.server'
+import { newVapidKeys } from '../../../scripts/push/keys'
 
 const db = createDb(env.DB)
 const appUrl = 'https://kotivalo.example'
@@ -470,6 +473,42 @@ describe('Push subscriptions only to known push services', () => {
       }),
     )
     expect(await records()).toEqual([])
+  })
+
+  test("A subscription whose keys can't be used is deleted", async () => {
+    // The run's order puts user-001 first; one slot a run.
+    const annika = await landlord(1)
+    const jussi = await landlord(2)
+    await subscribe(annika)
+    await subscribe(jussi)
+    const sent: string[] = []
+    const sendPush = createWebPushSender({
+      keys: await newVapidKeys(),
+      subject: appUrl,
+      fetch: (input) => {
+        sent.push(input instanceof Request ? input.url : input.toString())
+        return Promise.resolve(new Response(null, { status: 201 }))
+      },
+    })
+    // Jussi's keys are a browser's; Annika's stay as stored, 'key' and 'auth'.
+    const browser = await browserKeys()
+    await env.DB.prepare(
+      'UPDATE push_subscriptions SET p256dh = ?, auth = ? WHERE user_id = ?',
+    )
+      .bind(browser.subscription.p256dh, browser.subscription.auth, jussi)
+      .run()
+
+    const first = await run('2027-01-06', 'push', { sendPush, maxPushes: 1 })
+      .result
+
+    expect(first).toMatchObject({ sent: 0, failed: 1, leftOver: 1 })
+    expect(await subscriptions()).toEqual([endpoint(jussi)])
+
+    const second = await run('2027-01-07', 'push', { sendPush, maxPushes: 1 })
+      .result
+
+    expect(second).toMatchObject({ sent: 1, leftOver: 0 })
+    expect(sent).toEqual([endpoint(jussi)])
   })
 
   test('a gone device doesn’t undo the delivery to another', async () => {

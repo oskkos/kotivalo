@@ -11,6 +11,24 @@ export interface SubscriptionKeys {
   auth: string
 }
 
+/**
+ * Whether the keys have the shape a browser gives: an uncompressed P-256
+ * point (65 bytes, the first `0x04`) and a 16-byte secret. Keys of another
+ * shape can never be encrypted for, so they are refused before storing.
+ */
+export function wellFormedKeys(keys: SubscriptionKeys): boolean {
+  try {
+    const publicKey = fromBase64Url(keys.p256dh)
+    return (
+      publicKey.length === 65 &&
+      publicKey[0] === 0x04 &&
+      fromBase64Url(keys.auth).length === 16
+    )
+  } catch {
+    return false
+  }
+}
+
 export interface EncryptOptions {
   /** The record's 16-byte salt. For tests; production draws a random one. */
   salt?: Uint8Array

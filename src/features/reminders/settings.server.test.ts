@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { toBase64Url } from '#/lib/base64url'
 import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { grantPlus } from '#/test/plus'
@@ -133,9 +134,15 @@ describe('Turning email reminders on and off', () => {
   })
 })
 
+/** Keys of a browser's shape: a 65-byte point from 0x04 and a 16-byte secret. */
+const keysOf = (n: number) => ({
+  p256dh: toBase64Url(new Uint8Array([4, ...new Array<number>(64).fill(n)])),
+  auth: toBase64Url(new Uint8Array(16).fill(n)),
+})
+
 const subscription = (n: number, host = 'fcm.googleapis.com') => ({
   endpoint: `https://${host}/fcm/send/device-${String(n)}`,
-  keys: { p256dh: `key${String(n)}`, auth: `auth${String(n)}` },
+  keys: keysOf(n),
 })
 
 describe('Turning push reminders on for a device', () => {
@@ -202,7 +209,7 @@ describe('Turning push reminders on for a device', () => {
     expect(
       await savePushSubscription(given, {
         ...subscription(1),
-        keys: { p256dh: 'other', auth: 'other' },
+        keys: keysOf(2),
       }),
     ).toEqual({ ok: false, reason: 'unexpected' })
     expect(await getPushDevice(deps().given, subscription(1).endpoint)).toEqual(
@@ -265,6 +272,32 @@ describe('Push subscriptions only to known push services', () => {
         event: 'reminders.push_refused',
       }),
     ])
+  })
+
+  test('A subscription with malformed keys is refused', async () => {
+    const malformed = [
+      { p256dh: 'AAAA', auth: 'AAAA' },
+      { p256dh: keysOf(1).p256dh, auth: 'AAAA' },
+      // 65 bytes, but not an uncompressed point.
+      { p256dh: toBase64Url(new Uint8Array(65).fill(2)), auth: keysOf(1).auth },
+    ]
+    for (const [n, keys] of malformed.entries()) {
+      const { given, lines } = deps()
+      const { endpoint } = subscription(n + 1)
+
+      expect(await savePushSubscription(given, { endpoint, keys })).toEqual({
+        ok: false,
+        reason: 'unexpected',
+      })
+      expect(await getPushDevice(given, endpoint)).toEqual({ on: false })
+      expect(lines).toEqual([
+        expect.objectContaining({
+          level: 'warn',
+          event: 'reminders.push_refused',
+          reason: 'keys_malformed',
+        }),
+      ])
+    }
   })
 
   test('A subscription to a known push service is stored', async () => {

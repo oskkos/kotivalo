@@ -25,7 +25,7 @@ export type SendPush = (message: PushMessage) => Promise<void>
 /**
  * Why a send failed:
  * - `gone`: the push service says the subscription no longer exists (404,
- *   410): delete it.
+ *   410), or its keys can't be encrypted for: delete it.
  * - `rate_limited`: too many requests (429); may succeed later.
  * - `unavailable`: the push service failed or could not be reached (5xx,
  *   network).

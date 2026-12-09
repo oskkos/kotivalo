@@ -165,7 +165,7 @@ A push subscription SHALL belong to the account that was signed in when it was m
 - **THEN** her phone's subscription stays, and `/account` shows _Muistutukset tähän laitteeseen_ on
 
 ### Requirement: Push subscriptions only to known push services
-Kotivalo SHALL store a push subscription only when its address is an `https` address of a known push service: Google's, Mozilla's, Apple's or Microsoft's. Any other subscription SHALL be refused with `push_service_unknown` and nothing stored, so the Worker never sends requests to an address a user chose. A subscription whose push service answers that it is gone (404 or 410) SHALL be deleted and logged as `reminders.push_subscription_gone` with the user id.
+Kotivalo SHALL store a push subscription only when its address is an `https` address of a known push service: Google's, Mozilla's, Apple's or Microsoft's. Any other subscription SHALL be refused with `push_service_unknown` and nothing stored, so the Worker never sends requests to an address a user chose. A subscription whose keys aren't a browser's, an uncompressed P-256 public key (65 bytes, the first `0x04`) and a 16-byte secret, SHALL be refused with `unexpected`, logged as `reminders.push_refused` (`keys_malformed`), and nothing stored. A subscription whose push service answers that it is gone (404 or 410), or whose keys the run can't encrypt for, SHALL be deleted and logged as `reminders.push_subscription_gone` with the user id.
 
 **No Playwright test:** a browser's push service always passes; an unknown address can only be sent to the server function directly, and the push service's answers come from the scheduled run.
 
@@ -180,6 +180,14 @@ Kotivalo SHALL store a push subscription only when its address is an `https` add
 #### Scenario: A gone subscription is deleted
 - **WHEN** the push run sends Annika's phone a notification and its push service answers 410
 - **THEN** the phone's subscription is deleted, `reminders.push_subscription_gone` is logged with her user id, and the reminder counts as not sent by push unless another of her devices accepted it
+
+#### Scenario: A subscription with malformed keys is refused
+- **WHEN** a request to store Annika's subscription on `fcm.googleapis.com` gives a `p256dh` that isn't 65 bytes from `0x04`, or an `auth` that isn't 16 bytes
+- **THEN** it is refused with `unexpected`, `reminders.push_refused` is logged with `keys_malformed`, and no subscription is stored
+
+#### Scenario: A subscription whose keys can't be used is deleted
+- **WHEN** the push run, with room for one push message, comes to Annika's stored device whose keys can't be encrypted for, before Jussi's
+- **THEN** her device's subscription is deleted without a request to its push service, and the next day's run sends Jussi's notification
 
 ### Requirement: The reminder notification
 A push run SHALL send each user at most one notification, to each of their devices with push reminders on: their reminders of the day from every flat, in the language stored on the account. With one reminder, the notification SHALL show its kind and the flat's address. With several, it SHALL show their number and a line for each with its kind and the flat's address. It SHALL show no tenant names and no amounts. A repeated reminder SHALL be marked as a repeat. Selecting the notification SHALL open the page of its first reminder in the app, the same page the email links to. A new notification SHALL replace the previous one on the device. Each notification sent SHALL log `reminders.push_sent` with the user id, the number of reminders and the number of devices, and no names, addresses or amounts.
