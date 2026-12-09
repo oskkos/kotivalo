@@ -1,0 +1,134 @@
+// What the change history records (openspec: change-history): each kind is
+// the log event of a change to a flat's shared data, with the record its
+// `subject_id` points to and the page the change links to. Pure data, shared
+// by the recorder, the view and the test that every logged change is listed
+// (`recorded.test.ts`).
+//
+// The kinds are stored data: a row keeps its kind for 90 days. Renaming a
+// log event therefore keeps the old kind in this list (with its text) until
+// the rows made under it are gone.
+
+/** The kind of record a change's `subject_id` is. `null`: no record. */
+export type ChangeSubject =
+  'entry' | 'payment' | 'document' | 'tenancy' | 'usage_charge' | null
+
+/** The page a change links to, while its subject (if any) still exists. */
+export type ChangePage =
+  | 'entry'
+  | 'payment_month'
+  | 'document'
+  | 'tenancy'
+  | 'deposit_return'
+  | 'usage_charge'
+  | 'amounts'
+  | 'ownership'
+  | 'none'
+
+export interface ChangeKindInfo {
+  subject: ChangeSubject
+  page: ChangePage
+}
+
+const entry: ChangeKindInfo = { subject: 'entry', page: 'entry' }
+const payment: ChangeKindInfo = { subject: 'payment', page: 'payment_month' }
+const document: ChangeKindInfo = { subject: 'document', page: 'document' }
+const tenancy: ChangeKindInfo = { subject: 'tenancy', page: 'tenancy' }
+const depositReturn: ChangeKindInfo = {
+  subject: 'tenancy',
+  page: 'deposit_return',
+}
+const usageCharge: ChangeKindInfo = {
+  subject: 'usage_charge',
+  page: 'usage_charge',
+}
+const amounts: ChangeKindInfo = { subject: null, page: 'amounts' }
+const ownership: ChangeKindInfo = { subject: null, page: 'ownership' }
+const flat: ChangeKindInfo = { subject: null, page: 'none' }
+
+export const CHANGE_KINDS = {
+  'transaction.created': entry,
+  'transaction.updated': entry,
+  'transaction.deleted': entry,
+  'rent_payment.recorded': payment,
+  'rent_payment.deleted': payment,
+  'deposit.return_recorded': depositReturn,
+  'deposit.return_updated': depositReturn,
+  'deposit.return_deleted': depositReturn,
+  'document.added': document,
+  'document.changed': document,
+  'document.deleted': document,
+  'recurring_amount.set': amounts,
+  'recurring_amount.undone': amounts,
+  'recurring_amount.exception_set': amounts,
+  'recurring_amount.exception_removed': amounts,
+  'financing_charge.added': amounts,
+  'financing_charge.renamed': amounts,
+  'financing_charge.removed': amounts,
+  'financing_treatment.set': amounts,
+  'financing_treatment.undone': amounts,
+  'tenancy.created': tenancy,
+  'tenancy.updated': tenancy,
+  'tenancy.ended': tenancy,
+  'tenancy.ending_cancelled': tenancy,
+  'tenancy.removed': tenancy,
+  'tenancy.rent_changed': tenancy,
+  'tenancy.rent_corrected': tenancy,
+  'tenancy.rent_change_undone': tenancy,
+  'tenancy.rent_exception_set': tenancy,
+  'tenancy.rent_exception_removed': tenancy,
+  'tenancy.occupants_changed': tenancy,
+  'tenancy.occupants_corrected': tenancy,
+  'tenancy.occupants_change_undone': tenancy,
+  'tenancy.fee_added': tenancy,
+  'tenancy.fee_amount_set': tenancy,
+  'tenancy.fee_amount_corrected': tenancy,
+  'tenancy.fee_change_undone': tenancy,
+  'tenancy.fee_removed': tenancy,
+  'usage_charge.added': usageCharge,
+  'usage_charge.amount_set': usageCharge,
+  'usage_charge.amount_corrected': usageCharge,
+  'usage_charge.change_undone': usageCharge,
+  'usage_charge.removed': usageCharge,
+  'property.created': flat,
+  'property.updated': flat,
+  'ownership.changed': ownership,
+  'ownership.change_undone': ownership,
+  'ownership.first_date_corrected': ownership,
+  'sharing.invitation_accepted': ownership,
+  'sharing.access_removed': ownership,
+  'sharing.property_left': ownership,
+} as const satisfies Record<string, ChangeKindInfo>
+
+export type ChangeKind = keyof typeof CHANGE_KINDS
+
+export function isChangeKind(kind: string): kind is ChangeKind {
+  return Object.hasOwn(CHANGE_KINDS, kind)
+}
+
+/**
+ * `info` events of the features that are not changes to a flat's shared
+ * data, each with the reason. `recorded.test.ts` fails on an event that is in
+ * neither this list nor `CHANGE_KINDS`, and on an entry nothing logs.
+ */
+export const NOT_RECORDED = {
+  'property.archived': "the user's own choice, not the flat's data",
+  'property.restored': "the user's own choice, not the flat's data",
+  'plus.active_flat_chosen': "the user's own choice, not the flat's data",
+  'property.deleted': 'the history goes with the flat',
+  'sharing.invitation_sent':
+    "a pending invitation isn't a member yet and is shown on the sharing page",
+  'sharing.invitation_cancelled':
+    "a pending invitation isn't a member yet and is shown on the sharing page",
+  'sharing.invitation_declined': 'made by someone without access to the flat',
+} as const satisfies Record<string, string>
+
+/**
+ * Capabilities whose `info` events are never a flat's change: they are about
+ * the account or the app, not a flat's shared data.
+ */
+export const NOT_FLAT_CAPABILITIES = [
+  'account',
+  'authentication',
+  'privacy',
+  'reminders',
+] as const

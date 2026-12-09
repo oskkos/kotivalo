@@ -64,6 +64,34 @@ export function formatDay(instant: Date, locale: Locale = getLocale()) {
   }).format(instant)
 }
 
+const TIME_SEPARATORS = { fi: '.', sv: '.', en: ':' } as const satisfies Record<
+  Locale,
+  string
+>
+const TIME_WORDS = {
+  fi: ' klo ',
+  sv: ' kl. ',
+  en: ', ',
+} as const satisfies Record<Locale, string>
+
+/**
+ * The day and time of a point in time, as it was in Finland: "15.1.2027 klo
+ * 14.30" in Finnish, "15.1.2027 kl. 14.30" in Swedish and "15/01/2027, 14:30"
+ * in English. The time is the 24-hour clock, built from parts so ICU's own
+ * wording of date and time together doesn't change it.
+ */
+export function formatDayTime(instant: Date, locale: Locale = getLocale()) {
+  const parts = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
+    timeZone: 'Europe/Helsinki',
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(instant)
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  const time = `${part('hour')}${TIME_SEPARATORS[locale]}${part('minute')}`
+  return `${formatDay(instant, locale)}${TIME_WORDS[locale]}${time}`
+}
+
 // Plain numbers: ICU formats en-FI numbers the Finnish way ("48,5") but
 // en-FI money the English way ("€1,234.56"), so English uses en-GB here to
 // match the money format's decimal point.

@@ -74,6 +74,55 @@ describe('Log events page', () => {
     ])
   })
 
+  test('finds the changes logged through recordChange as info, without the subject id', () => {
+    const found = findLogCalls([
+      {
+        path: 'src/features/documents/documents.server.ts',
+        text: `
+export async function addDocument(deps) {
+  await recordChange(deps, 'document.added', {
+    propertyId,
+    documentId: id,
+    subjectId: id,
+  })
+}
+`,
+      },
+    ])
+
+    expect(found).toEqual([
+      {
+        event: 'document.added',
+        level: 'info',
+        source: 'server',
+        fields: ['propertyId', 'documentId'],
+        withError: false,
+        file: 'src/features/documents/documents.server.ts',
+        line: 3,
+      },
+    ])
+  })
+
+  test('finds both events of a condition', () => {
+    const found = findLogCalls([
+      {
+        path: 'src/features/tenancies/tenancies.server.ts',
+        text: `
+deps.log.info(corrects ? 'tenancy.rent_corrected' : 'tenancy.rent_changed', { propertyId })
+await recordChange(deps, previous ? 'usage_charge.change_undone' : 'usage_charge.removed', { propertyId })
+log.info(flag ? 'not an event' : 'also not', {})
+`,
+      },
+    ])
+
+    expect(found.map((c) => [c.event, c.level, c.line])).toEqual([
+      ['tenancy.rent_corrected', 'info', 2],
+      ['tenancy.rent_changed', 'info', 2],
+      ['usage_charge.change_undone', 'info', 3],
+      ['usage_charge.removed', 'info', 3],
+    ])
+  })
+
   test('leaves out tests and calls that are not events', () => {
     expect(
       findLogCalls([
