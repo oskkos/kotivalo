@@ -13,7 +13,7 @@
 - [x] 2.4 `PlanChip`: the covered chip as a light chip with the 16 px mark before *Plus*
 - [x] 2.5 `ReasonAlert` and `plusLine(reason)` in `lib/reasons.ts`: the Plus line for `free_flat_limit` and `storage_quota_full`; new message `plus_storage_line`; `reason_free_flat_limit` without its last sentence; fi, sv and en (translate skill for sv/en)
 - [x] 2.6 Component tests for each place (the existing `PlusCard`, `ReminderSection`, `ChooseActiveFlat`, form and `ReasonAlert` tests), the storage alert scenario in Vitest
-- [ ] 2.7 Playwright: `test.describe('The Plus mark in the app')` with the card, the reminders note, the new flat page, the band, the chip, the refused restore and the Swedish name scenarios, in the existing Plus specs' setup (`setPlus`)
+- [x] 2.7 Playwright: `test.describe('The Plus mark in the app')` with the card, the reminders note, the new flat page, the band, the chip, the refused restore and the Swedish name scenarios, in the existing Plus specs' setup (`setPlus`)
 
 ## 3. The guide's mark and check
 
