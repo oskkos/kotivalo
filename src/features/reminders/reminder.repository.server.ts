@@ -1,11 +1,16 @@
 // The reminders' data: who may get them, the record of those sent and the
 // user's switch (openspec: reminders).
-import { and, eq, isNull, lte, sql } from 'drizzle-orm'
+import { and, eq, exists, isNull, lte, sql } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import { covered } from '#/server/db/plan'
-import { propertyAccess, sentReminders, user } from '#/server/db/schema'
+import {
+  propertyAccess,
+  pushSubscriptions,
+  sentReminders,
+  user,
+} from '#/server/db/schema'
 import type { Db, Statement } from '#/server/platform/db.server'
-import type { ReminderKind } from '#/server/db/schema'
+import type { ReminderChannel, ReminderKind } from '#/server/db/schema'
 import type { Recipient, SentReminder } from './due'
 
 export type { Recipient, SentReminder }
@@ -29,11 +34,15 @@ export function reminderRepository(db: Db) {
   return {
     /**
      * The access rows of flats that Plus covers, for accounts that aren't
-     * deleted and have the switch on, in one query. `onlyUserId` limits it
+     * deleted and have the channel on (the email switch, or a push
+     * subscription), in one query. `onlyUserId` limits it
      * to one account (the test hook). Who of them gets which reminder is
      * decided by `remindersDue`.
      */
-    async recipients(onlyUserId?: string): Promise<Recipient[]> {
+    async recipients(
+      channel: ReminderChannel,
+      onlyUserId?: string,
+    ): Promise<Recipient[]> {
       const rows = await db
         .select({
           userId: propertyAccess.userId,
@@ -48,7 +57,14 @@ export function reminderRepository(db: Db) {
         .where(
           and(
             isNull(user.deletedAt),
-            eq(user.reminderEmails, true),
+            channel === 'email'
+              ? eq(user.reminderEmails, true)
+              : exists(
+                  db
+                    .select({ one: sql`1` })
+                    .from(pushSubscriptions)
+                    .where(eq(pushSubscriptions.userId, user.id)),
+                ),
             covered(db, sql`${propertyAccess.propertyId}`),
             onlyUserId === undefined
               ? undefined
@@ -64,6 +80,7 @@ export function reminderRepository(db: Db) {
      * of ids that D1 would cap at 100 bound values.
      */
     async sentFor(
+      channel: ReminderChannel,
       userIds: readonly string[],
       onlyUserId?: string,
     ): Promise<SentReminder[]> {
@@ -78,15 +95,19 @@ export function reminderRepository(db: Db) {
         })
         .from(sentReminders)
         .where(
-          onlyUserId === undefined
-            ? undefined
-            : eq(sentReminders.userId, onlyUserId),
+          and(
+            eq(sentReminders.channel, channel),
+            onlyUserId === undefined
+              ? undefined
+              : eq(sentReminders.userId, onlyUserId),
+          ),
         )
       return rows.filter((row) => wanted.has(row.userId))
     },
 
-    /** The writes that record a user's email, for `atomically()`. */
+    /** The writes that record a user's send on a channel, for `atomically()`. */
     recordStatements(
+      channel: ReminderChannel,
       userId: string,
       firsts: readonly FirstSend[],
       repeats: readonly Repeat[],
@@ -95,6 +116,7 @@ export function reminderRepository(db: Db) {
         ...firsts.map((first) =>
           db.insert(sentReminders).values({
             userId,
+            channel,
             propertyId: first.propertyId,
             kind: first.kind,
             subject: first.subject,
@@ -108,6 +130,7 @@ export function reminderRepository(db: Db) {
             .where(
               and(
                 eq(sentReminders.userId, userId),
+                eq(sentReminders.channel, channel),
                 eq(sentReminders.kind, repeat.kind),
                 eq(sentReminders.subject, repeat.subject),
               ),
@@ -117,14 +140,19 @@ export function reminderRepository(db: Db) {
     },
 
     /**
-     * Deletes the records first sent on `cutoff` or before; only those of
+     * Deletes a channel's records first sent on `cutoff` or before; only those of
      * `onlyUserId` when it is given (the test hook).
      */
-    async deleteOlderThan(cutoff: IsoDate, onlyUserId?: string): Promise<void> {
+    async deleteOlderThan(
+      channel: ReminderChannel,
+      cutoff: IsoDate,
+      onlyUserId?: string,
+    ): Promise<void> {
       await db
         .delete(sentReminders)
         .where(
           and(
+            eq(sentReminders.channel, channel),
             lte(sentReminders.firstSentOn, cutoff),
             onlyUserId === undefined
               ? undefined

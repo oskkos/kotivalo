@@ -27,6 +27,7 @@ async function flat(id: string, owners: Record<string, string>) {
 beforeEach(async () => {
   await emptyTables(
     'sent_reminders',
+    'push_subscriptions',
     'plus_subscriptions',
     'property_access',
     'properties',
@@ -41,14 +42,14 @@ describe('the reminder recipients', () => {
   test('a flat that no one’s Plus covers is left out', async () => {
     await flat('f1', { annika: 'owner' })
 
-    expect(await reminders.recipients()).toEqual([])
+    expect(await reminders.recipients('email')).toEqual([])
   })
 
   test('a covered flat gives its owner without Plus of their own', async () => {
     await grantPlus('annika')
     await flat('f1', { annika: 'owner', jussi: 'owner', liisa: 'member' })
 
-    const rows = await reminders.recipients()
+    const rows = await reminders.recipients('email')
 
     expect(rows.map((row) => `${row.userId}:${row.role}`).sort()).toEqual([
       'annika:owner',
@@ -65,9 +66,9 @@ describe('the reminder recipients', () => {
       .bind('jussi')
       .run()
 
-    expect((await reminders.recipients()).map((row) => row.userId)).toEqual([
-      'annika',
-    ])
+    expect(
+      (await reminders.recipients('email')).map((row) => row.userId),
+    ).toEqual(['annika'])
   })
 
   test('an account with the switch off is left out', async () => {
@@ -75,9 +76,9 @@ describe('the reminder recipients', () => {
     await flat('f1', { annika: 'owner', jussi: 'owner' })
     await reminders.setReminderEmails('jussi', false, now)
 
-    expect((await reminders.recipients()).map((row) => row.userId)).toEqual([
-      'annika',
-    ])
+    expect(
+      (await reminders.recipients('email')).map((row) => row.userId),
+    ).toEqual(['annika'])
     expect(await reminders.reminderEmailsOf('jussi')).toBe(false)
     expect(await reminders.reminderEmailsOf('annika')).toBe(true)
   })
@@ -89,7 +90,7 @@ describe('the reminder recipients', () => {
       "UPDATE property_access SET archived_at = 1 WHERE user_id = 'annika'",
     ).run()
 
-    const rows = await reminders.recipients('annika')
+    const rows = await reminders.recipients('email', 'annika')
 
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ userId: 'annika', archived: true })
@@ -125,25 +126,35 @@ describe('the record of sent reminders', () => {
   })
 
   test('the unique index refuses a second record of the same reminder', async () => {
-    await atomicallyAll(db, reminders.recordStatements('annika', [first], []))
+    await atomicallyAll(
+      db,
+      reminders.recordStatements('email', 'annika', [first], []),
+    )
 
     await expect(
-      atomicallyAll(db, reminders.recordStatements('annika', [first], [])),
+      atomicallyAll(
+        db,
+        reminders.recordStatements('email', 'annika', [first], []),
+      ),
     ).rejects.toThrow()
   })
 
   test('a repeat is written on the first send’s record', async () => {
-    await atomicallyAll(db, reminders.recordStatements('annika', [first], []))
+    await atomicallyAll(
+      db,
+      reminders.recordStatements('email', 'annika', [first], []),
+    )
     await atomicallyAll(
       db,
       reminders.recordStatements(
+        'email',
         'annika',
         [],
         [{ kind: 'rent_late', subject: 't1:2027-01', on: '2027-01-13' }],
       ),
     )
 
-    expect(await reminders.sentFor(['annika'])).toEqual([
+    expect(await reminders.sentFor('email', ['annika'])).toEqual([
       {
         userId: 'annika',
         kind: 'rent_late',
@@ -152,13 +163,14 @@ describe('the record of sent reminders', () => {
         repeatedOn: '2027-01-13',
       },
     ])
-    expect(await reminders.sentFor(['jussi'])).toEqual([])
+    expect(await reminders.sentFor('email', ['jussi'])).toEqual([])
   })
 
   test('deleteOlderThan keeps the record of day 59 and deletes the one of day 60', async () => {
     await atomicallyAll(
       db,
       reminders.recordStatements(
+        'email',
         'annika',
         [
           { ...first, subject: 'a', on: '2027-01-07' },
@@ -169,26 +181,119 @@ describe('the record of sent reminders', () => {
     )
 
     // Run of 2027-03-07: day 60 after the 6th is the cutoff.
-    await reminders.deleteOlderThan('2027-01-06')
+    await reminders.deleteOlderThan('email', '2027-01-06')
 
-    expect((await reminders.sentFor(['annika'])).map((r) => r.subject)).toEqual(
-      ['a'],
-    )
+    expect(
+      (await reminders.sentFor('email', ['annika'])).map((r) => r.subject),
+    ).toEqual(['a'])
   })
 
   test('deleteOlderThan for one account keeps the other accounts’ records', async () => {
     await flat('f2', { jussi: 'owner' })
-    await atomicallyAll(db, reminders.recordStatements('annika', [first], []))
     await atomicallyAll(
       db,
-      reminders.recordStatements('jussi', [{ ...first, propertyId: 'f2' }], []),
+      reminders.recordStatements('email', 'annika', [first], []),
+    )
+    await atomicallyAll(
+      db,
+      reminders.recordStatements(
+        'email',
+        'jussi',
+        [{ ...first, propertyId: 'f2' }],
+        [],
+      ),
     )
 
-    await reminders.deleteOlderThan('2027-01-06', 'annika')
+    await reminders.deleteOlderThan('email', '2027-01-06', 'annika')
 
-    expect(await reminders.sentFor(['annika'])).toEqual([])
-    expect((await reminders.sentFor(['jussi'])).map((r) => r.userId)).toEqual([
-      'jussi',
-    ])
+    expect(await reminders.sentFor('email', ['annika'])).toEqual([])
+    expect(
+      (await reminders.sentFor('email', ['jussi'])).map((r) => r.userId),
+    ).toEqual(['jussi'])
+  })
+})
+
+describe('the push channel', () => {
+  const first = {
+    propertyId: 'f1',
+    kind: 'rent_late' as const,
+    subject: 't1:2027-01',
+    on: '2027-01-06',
+  }
+
+  beforeEach(async () => {
+    await grantPlus('annika')
+    await flat('f1', { annika: 'owner', jussi: 'owner' })
+  })
+
+  async function subscribe(userId: string) {
+    await env.DB.prepare(
+      "INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, created_at) VALUES (?, ?, ?, 'k', 'a', 0)",
+    )
+      .bind(`s-${userId}`, userId, `https://fcm.googleapis.com/${userId}`)
+      .run()
+  }
+
+  test('push recipients are the users with a subscription, whatever their email switch', async () => {
+    await env.DB.prepare(
+      "UPDATE user SET reminder_emails = 0 WHERE id = 'annika'",
+    ).run()
+    await subscribe('annika')
+
+    expect(
+      (await reminders.recipients('push')).map((row) => row.userId),
+    ).toEqual(['annika'])
+    expect(
+      (await reminders.recipients('email')).map((row) => row.userId),
+    ).toEqual(['jussi'])
+  })
+
+  test('a user with two devices is one recipient row a flat', async () => {
+    await subscribe('annika')
+    await env.DB.prepare(
+      "INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, created_at) VALUES ('s2', 'annika', 'https://fcm.googleapis.com/two', 'k', 'a', 0)",
+    ).run()
+
+    expect(await reminders.recipients('push')).toHaveLength(1)
+  })
+
+  test('each channel has its own record', async () => {
+    await atomicallyAll(
+      db,
+      reminders.recordStatements('email', 'annika', [first], []),
+    )
+    await atomicallyAll(
+      db,
+      reminders.recordStatements('push', 'annika', [first], []),
+    )
+    await atomicallyAll(
+      db,
+      reminders.recordStatements(
+        'push',
+        'annika',
+        [],
+        [{ kind: 'rent_late', subject: 't1:2027-01', on: '2027-01-13' }],
+      ),
+    )
+
+    const email = await reminders.sentFor('email', ['annika'])
+    const push = await reminders.sentFor('push', ['annika'])
+
+    expect(email.map((row) => row.repeatedOn)).toEqual([null])
+    expect(push.map((row) => row.repeatedOn)).toEqual(['2027-01-13'])
+  })
+
+  test('deleting old records of one channel leaves the other', async () => {
+    for (const channel of ['email', 'push'] as const) {
+      await atomicallyAll(
+        db,
+        reminders.recordStatements(channel, 'annika', [first], []),
+      )
+    }
+
+    await reminders.deleteOlderThan('push', '2027-01-06')
+
+    expect(await reminders.sentFor('push', ['annika'])).toEqual([])
+    expect(await reminders.sentFor('email', ['annika'])).toHaveLength(1)
   })
 })
