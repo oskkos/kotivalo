@@ -1,7 +1,7 @@
 # data-export Specification
 
 ## Purpose
-TBD - created by archiving change add-data-export. Update Purpose after archive.
+Downloading one's own data from the account page (*Omat tiedot*, *Lataa tiedot*): one ZIP with a spreadsheet per kind of data for every flat the user has access to, archived ones included, and their own ownership periods of former flats, the receipts and documents as files in a folder per flat, spreadsheets in the user's language and number format, built in the browser, and what happens when the connection is lost or a file fails.
 ## Requirements
 ### Requirement: Downloading one's data
 A signed-in user SHALL be able to download their data from the account page: the section _Omat tiedot_ SHALL say what the download holds and SHALL have the button _Lataa tiedot_. Selecting it SHALL save one ZIP file named `kotivalo-<YYYY-MM-DD>.zip`, dated by the day in Finland. The ZIP SHALL hold one spreadsheet file (CSV) per kind of data, named in the user's language, a folder of receipts, a folder of documents and a text file about the export. While the files are fetched, the button SHALL be disabled and SHALL show how many of them have been fetched. Owners and members SHALL both be able to download. A user without flats SHALL get the account file, the text file and spreadsheets with headings only.

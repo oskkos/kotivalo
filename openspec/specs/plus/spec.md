@@ -1,7 +1,7 @@
 # plus Specification
 
 ## Purpose
-TBD - created by archiving change add-plus-entitlements. Update Purpose after archive.
+Kotivalo Plus and the free tier: holding Plus, which covers every flat its holder owns; without Plus, recording on one counted flat (the free tier's flat limit) while the other counted flats are read-only, choosing the active flat, what a read-only flat allows and how read-only and covered flats are shown, the storage quota by plan, and the Kotivalo Plus card on the account page. Plus is granted by hand until payments land (#185); email reminders, which come with Plus, are in reminders.
 ## Requirements
 ### Requirement: Holding Kotivalo Plus
 A user SHALL either have Kotivalo Plus or be on the free tier (*Ilmaisversio*). Until payments land (#185), an operator SHALL grant and remove Plus by hand, one row per user in the database (README, "Granting Plus by hand"). Plus SHALL take effect on the user's next request, without signing in again. Deleting the account ("Deleting one's account") SHALL end the user's Plus.

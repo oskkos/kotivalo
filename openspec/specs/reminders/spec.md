@@ -1,7 +1,7 @@
 # reminders Specification
 
 ## Purpose
-TBD - created by archiving change add-email-reminders. Update Purpose after archive.
+Email reminders for flats covered by Kotivalo Plus (#84): one switch per user on the account page, on by default; four reminders (rent late, tenancy ending, deposit return due, tax season) and who gets each; each sent once inside its window and repeated once a week later while it is open; one daily email per user, grouped by flat, in the user's language with links to the pages that settle each reminder; the daily run's limits within the free plans (emails per run, the email quota, D1's queries); and the record of sent reminders, kept 60 days. Web Push comes later (#193).
 ## Requirements
 ### Requirement: Turning email reminders on and off
 The account page SHALL have an _Ilmoitukset_ section with one switch, _Muistutukset sähköpostiin_, that turns all of the user's email reminders on or off. It SHALL be on for every account until the user turns it off. Changing it SHALL be stored on the account at once, with no save button, and SHALL log `reminders.setting_changed` with the new value. When none of the user's flats is covered by Plus ("Flats covered by Plus"), the section SHALL say that reminders come with Kotivalo Plus, and the switch SHALL still be shown and work.

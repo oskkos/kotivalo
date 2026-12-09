@@ -1,7 +1,7 @@
 # account Specification
 
 ## Purpose
-Each user's own account page: the display name, the language the app and its emails use, and signing out. Reached from the bottom navigation bar.
+Each user's own account page, opened from the navigation: the display name, the language the app and its emails use, and signing out. The page's other sections are in their own specs: the appearance (appearance), the Kotivalo Plus card (plus), email reminders (reminders), downloading one's data (data-export), deleting the account (account-deletion), and help and support (support).
 ## Requirements
 ### Requirement: The account page
 A signed-in user SHALL have an account page at `/account` that shows their display name, their email address, the _Kotivalo Plus_ card ("The Kotivalo Plus card on the account page"), the language choice, the appearance choice ("Choosing the appearance"), the _Ilmoitukset_ section ("Turning email reminders on and off"), the _Omat tiedot_ section with _Lataa tiedot_ ("Downloading one's data"), the _Poista tili_ section ("Deleting one's account") and a Sign out button. The page SHALL be opened from Account in the bottom navigation bar ("The bottom navigation bar"), and SHALL have neither a back button nor an account button in the flats list header. The flats list SHALL NOT show the signed-in address or the Sign out button.

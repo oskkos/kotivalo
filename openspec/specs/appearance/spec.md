@@ -1,7 +1,7 @@
 # appearance Specification
 
 ## Purpose
-TBD - created by archiving change add-dark-theme. Update Purpose after archive.
+The light and dark colour schemes: following the device's dark mode by default, choosing the appearance on the account page, rendering the chosen scheme on the server without a flash, contrast and colours from the scheme's palette roles in both, emails and the year summary PDF staying light, the offline page and the browser bar following the scheme, and the documentation sites' dark mode.
 ## Requirements
 ### Requirement: Following the device's dark mode
 Kotivalo SHALL have a light and a dark colour scheme. When the appearance is `system`, the default for every account and for visitors who are not signed in, the app SHALL use the dark scheme while the device asks for dark mode (`prefers-color-scheme: dark`) and the light scheme otherwise. In the dark scheme the page background SHALL be `#1A1024`, cards `#2B1B3D`, the plum header cards `#3D2A55` and text `#FFF7EA`. In the light scheme the colours SHALL stay as they are today: background `#FFF7EA`, cards `#FFFFFF`, header cards and text `#2B1B3D`.
