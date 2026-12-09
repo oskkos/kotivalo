@@ -1,9 +1,9 @@
 ## 1. The Plus mark component
 
-- [ ] 1.1 `src/components/PlusMark.tsx`: `PlusMark` (`size`, `surface: 'default' | 'hero'`, optional `label`; the heavier drawing under 24 px; colours from `roles`) and `PlusLine` (the mark at 20 px, decorative, beside its text)
-- [ ] 1.2 Message `plus_mark_label` (*Kotivalo Plus*) in fi, sv and en
-- [ ] 1.3 Component tests (`PlusMark.test.tsx`): named with a label, hidden without one, the small drawing under 24 px, the hero roof colour
-- [ ] 1.4 `theme.test.ts`: the mark's pairs at 3:1 in both schemes (scenario "The mark keeps its contrast in both schemes")
+- [x] 1.1 `src/components/PlusMark.tsx`: `PlusMark` (`size`, `surface: 'default' | 'hero'`, optional `label`; the heavier drawing under 24 px; colours from `roles`) and `PlusLine` (the mark at 20 px, decorative, beside its text)
+- [x] 1.2 Message `plus_mark_label` (*Kotivalo Plus*) in fi, sv and en
+- [x] 1.3 Component tests (`PlusMark.test.tsx`): named with a label, hidden without one, the small drawing under 24 px, the hero roof colour
+- [x] 1.4 `theme.test.ts`: the mark's pairs at 3:1 in both schemes (scenario "The mark keeps its contrast in both schemes")
 
 ## 2. The mark in the app
 
