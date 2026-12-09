@@ -4,6 +4,8 @@
 // database write and deleted again if that write doesn't apply, so a refused
 // or failed save leaves no file behind (design.md, "The receipt is uploaded
 // with the save").
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
@@ -35,6 +37,7 @@ export interface TransactionDeps {
   sharing: SharingRepository
   storage: FileStorage
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -410,7 +413,8 @@ export async function createTransaction(
       ? quotaFull(deps, propertyId)
       : ownerOnly
   }
-  deps.log.info('transaction.created', {
+  await recordChange(deps, 'transaction.created', {
+    subjectId: id,
     propertyId,
     transactionId: id,
     type: fields.type,
@@ -480,7 +484,8 @@ export async function updateTransaction(
   }
   await deleteFiles(deps, result.removedKeys)
   const hadReceipt = existing.receipt !== null
-  deps.log.info('transaction.updated', {
+  await recordChange(deps, 'transaction.updated', {
+    subjectId: transactionId,
     propertyId,
     transactionId,
     receiptChange:
@@ -515,6 +520,10 @@ export async function deleteTransaction(
     return entryNotFound
   }
   await deleteFiles(deps, result.removedKeys)
-  deps.log.info('transaction.deleted', { propertyId, transactionId })
+  await recordChange(deps, 'transaction.deleted', {
+    subjectId: transactionId,
+    propertyId,
+    transactionId,
+  })
   return { ok: true }
 }

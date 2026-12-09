@@ -1,6 +1,8 @@
 // Sharing flats: the logic behind the server functions in functions.ts, with
 // its dependencies passed in so Workers tests can drive it (openspec:
 // sharing).
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import { PROPERTY_LIMIT } from '#/features/properties/properties.server'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
@@ -16,6 +18,11 @@ import type {
   SharingRepository,
 } from './sharing.repository.server'
 
+/** What `recordChange` needs: the signed-in user is `deps.user`. */
+function recorder(deps: SharingDeps) {
+  return { ...deps, userId: deps.user.id }
+}
+
 export interface SharingDeps {
   /** The signed-in user. */
   user: { id: string; email: string; name: string }
@@ -23,6 +30,7 @@ export interface SharingDeps {
   properties: PropertyRepository
   sendEmail: SendEmail
   log: Logger
+  changes: ChangeRepository
   now: () => Date
   consumeLimit: (key: string, rule: LimitRule) => Promise<LimitResult>
   /** The inviter's language, for an invitee without an account. */
@@ -237,7 +245,10 @@ export async function acceptInvitation(
   if (propertyId === undefined) {
     return invitationNotFound
   }
-  deps.log.info('sharing.invitation_accepted', { propertyId, invitationId })
+  await recordChange(recorder(deps), 'sharing.invitation_accepted', {
+    propertyId,
+    invitationId,
+  })
   return { ok: true, propertyId }
 }
 
@@ -272,7 +283,7 @@ export async function removeAccess(
       ? ownerOnly
       : { ok: true }
   }
-  deps.log.info('sharing.access_removed', {
+  await recordChange(recorder(deps), 'sharing.access_removed', {
     propertyId,
     removedUserId: userId,
   })
@@ -294,6 +305,6 @@ export async function leaveProperty(
   ) {
     return ownerOnly
   }
-  deps.log.info('sharing.property_left', { propertyId })
+  await recordChange(recorder(deps), 'sharing.property_left', { propertyId })
   return { ok: true }
 }

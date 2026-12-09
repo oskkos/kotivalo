@@ -1,6 +1,8 @@
 // Flat ownership: the logic behind the server functions in functions.ts,
 // with its dependencies passed in so Workers tests can drive it (openspec:
 // ownership).
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import type {
   Person,
   SharingRepository,
@@ -26,6 +28,7 @@ export interface OwnershipDeps {
   ownership: OwnershipRepository
   sharing: SharingRepository
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -139,7 +142,7 @@ export async function changeOwnership(
   if (!applied) {
     return changedMeanwhile
   }
-  deps.log.info('ownership.changed', {
+  await recordChange(deps, 'ownership.changed', {
     propertyId,
     from: change.from,
     owners: change.split.filter((s) => s.share > 0).length,
@@ -173,7 +176,7 @@ export async function undoOwnershipChange(
   ) {
     return changedMeanwhile
   }
-  deps.log.info('ownership.change_undone', {
+  await recordChange(deps, 'ownership.change_undone', {
     propertyId,
     from: latest.validFrom,
   })
@@ -212,6 +215,6 @@ export async function correctFirstOwnershipDate(
   ) {
     return changedMeanwhile
   }
-  deps.log.info('ownership.first_date_corrected', { propertyId })
+  await recordChange(deps, 'ownership.first_date_corrected', { propertyId })
   return { ok: true }
 }

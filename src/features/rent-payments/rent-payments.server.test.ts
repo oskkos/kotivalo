@@ -1,3 +1,6 @@
+import { recordedChanges } from '#/test/changes'
+import { grantPlus } from '#/test/plus'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -34,6 +37,7 @@ function deps(userId = 'annika'): RentPaymentDeps {
     properties: propertyRepository(db),
     sharing: sharingRepository(db),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -336,5 +340,21 @@ describe('The rent summary on the flats list', () => {
     expect(
       (await listRentThisMonth(deps('jussi'))).flats.map((f) => f.propertyId),
     ).toEqual([flat])
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('a payment recorded and deleted is recorded with the payment as subject', async () => {
+    await grantPlus('annika')
+    const result = await recordRentPayment(deps(), flat, november())
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+    await deleteRentPayment(deps(), flat, result.paymentId)
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['rent_payment.recorded', result.paymentId, 'annika'],
+      ['rent_payment.deleted', result.paymentId, 'annika'],
+    ])
   })
 })

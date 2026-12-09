@@ -2,6 +2,7 @@
 // details page, the month's payments page and the rent payments page. The logic is in
 // rent-payments.server.ts; these validate the input with the shared schemas,
 // check the session and wire in the request context.
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { createServerFn } from '@tanstack/react-start'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -40,6 +41,7 @@ async function rentPaymentDeps(): Promise<RentPaymentDeps> {
     properties: propertyRepository(context.db),
     sharing: sharingRepository(context.db),
     log: context.log,
+    changes: changeRepository(context.db),
     now: () => new Date(),
   }
 }

@@ -3,6 +3,8 @@
 // deposits). The rules are checked here first for the reason, and each write
 // checks the owner role and the tenancy again in its statements. Amounts,
 // notes and names are never logged.
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
@@ -38,6 +40,7 @@ export interface DepositDeps {
   properties: PropertyRepository
   sharing: SharingRepository
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -196,7 +199,12 @@ export async function recordDepositReturn(
     // The role, the tenancy or a return recorded meanwhile.
     return (await roleCheck(deps, propertyId)) ?? fail('deposit_return_exists')
   }
-  deps.log.info('deposit.return_recorded', { propertyId, tenancyId, returnId })
+  await recordChange(deps, 'deposit.return_recorded', {
+    subjectId: tenancyId,
+    propertyId,
+    tenancyId,
+    returnId,
+  })
   return { ok: true, returnId }
 }
 
@@ -250,7 +258,8 @@ export async function updateDepositReturn(
   if (!updated) {
     return (await roleCheck(deps, propertyId)) ?? tenancyNotFound
   }
-  deps.log.info('deposit.return_updated', {
+  await recordChange(deps, 'deposit.return_updated', {
+    subjectId: tenancyId,
     propertyId,
     tenancyId,
     returnId: existing.id,
@@ -284,7 +293,8 @@ export async function deleteDepositReturn(
   if (!removed) {
     return (await roleCheck(deps, propertyId)) ?? tenancyNotFound
   }
-  deps.log.info('deposit.return_deleted', {
+  await recordChange(deps, 'deposit.return_deleted', {
+    subjectId: tenancyId,
     propertyId,
     tenancyId,
     returnId: existing.id,

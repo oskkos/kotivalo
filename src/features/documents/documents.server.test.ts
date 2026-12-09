@@ -1,3 +1,5 @@
+import { recordedChanges } from '#/test/changes'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -54,6 +56,7 @@ function deps(
     tenancies: tenancyRepository(db),
     storage,
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -587,5 +590,18 @@ describe('Storage quota by plan', () => {
     expect(results.map((result) => result.ok).sort()).toEqual([false, true])
     expect(results).toContainEqual({ ok: false, reason: 'storage_quota_full' })
     expect(await fileKeys()).toHaveLength(1)
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('a document added is recorded with the document as subject', async () => {
+    const result = await addDocument(deps('annika'), flat, statement, pdf())
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['document.added', result.documentId, 'annika'],
+    ])
   })
 })

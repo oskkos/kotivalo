@@ -1,3 +1,5 @@
+import { recordedChanges } from '#/test/changes'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -54,6 +56,7 @@ function deps(
     sharing: sharingRepository(db),
     storage,
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -890,5 +893,24 @@ describe('Water charge entries are warned about', () => {
         '2026-01-01',
       ),
     ).toEqual({ ok: false, reason: 'property_not_found' })
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('an entry added and deleted on a covered flat is recorded with the entry as subject', async () => {
+    await grantPlus('annika')
+    const id = await created('annika', null)
+    await deleteTransaction(deps('annika'), flat, id)
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['transaction.created', id, 'annika'],
+      ['transaction.deleted', id, 'annika'],
+    ])
+  })
+
+  test('nothing is recorded on a flat Plus does not cover', async () => {
+    await created('annika', null)
+
+    expect(await recordedChanges(flat)).toEqual([])
   })
 })

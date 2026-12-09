@@ -1,6 +1,7 @@
 // Server functions for deposit returns, called by the return page. The logic
 // is in deposits.server.ts; these validate the input with the shared
 // schemas, check the session and wire in the request context.
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { createServerFn } from '@tanstack/react-start'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
@@ -35,6 +36,7 @@ async function depositDeps(): Promise<DepositDeps> {
     properties: propertyRepository(context.db),
     sharing: sharingRepository(context.db),
     log: context.log,
+    changes: changeRepository(context.db),
     now: () => new Date(),
   }
 }

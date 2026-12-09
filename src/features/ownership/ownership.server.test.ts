@@ -1,3 +1,6 @@
+import { recordedChanges } from '#/test/changes'
+import { grantPlus } from '#/test/plus'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -39,6 +42,7 @@ function deps(userId: string): OwnershipDeps {
     ownership: ownershipRepository(db),
     sharing: sharingRepository(db),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -50,6 +54,7 @@ function sharingDeps(userId: string): SharingDeps {
     properties: propertyRepository(db),
     sendEmail: createCaptureSender({ log: false }),
     log: createCaptureLogger().log,
+    changes: changeRepository(db),
     now: () => now,
     consumeLimit: (key, rule) => consumeLimit(db, key, rule, now),
     locale: 'fi',
@@ -387,5 +392,16 @@ describe('Leaving a shared flat', () => {
       ok: false,
       reason: 'sharing_owner_only',
     })
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('an ownership change is recorded with no subject', async () => {
+    await grantPlus('annika')
+    await changeOwnership(deps('annika'), flat, sale(5000, 5000))
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['ownership.changed', null, 'annika'],
+    ])
   })
 })

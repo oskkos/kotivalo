@@ -16,8 +16,8 @@
 
 ## 3. Recording: entries, rent payments, deposits, documents, the flat, ownership and sharing
 
-- [ ] 3.1 Add `changes: ChangeRepository` to the deps of `transactions`, `rent-payments`, `deposits`, `documents`, `properties`, `ownership` and `sharing`, and turn each flat change's `log.info` into `recordChange` with its `subjectId` (design 4); the archive, restore, delete and invitation events stay plain logs
-- [ ] 3.2 Workers tests: one per feature that a change records its row with the right kind and subject, "Archiving is not a change of the flat", and the features' existing log assertions still passing
+- [x] 3.1 Add `changes: ChangeRepository` to the deps of `transactions`, `rent-payments`, `deposits`, `documents`, `properties`, `ownership` and `sharing`, and turn each flat change's `log.info` into `recordChange` with its `subjectId` (design 4); the archive, restore, delete and invitation events stay plain logs
+- [x] 3.2 Workers tests: one per feature that a change records its row with the right kind and subject, "Archiving is not a change of the flat", and the features' existing log assertions still passing
 
 ## 4. Recording: charges and usage charges
 

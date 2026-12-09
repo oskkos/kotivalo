@@ -3,6 +3,8 @@
 // rent-payments). The rules are checked here first for the reason, and each
 // write checks the owner role and the tenancy's months again in its
 // statement. Amounts and names are never logged.
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import type { Property } from '#/features/properties/property'
 import {
   withTenancyPeriods,
@@ -34,6 +36,7 @@ export interface RentPaymentDeps {
   properties: PropertyRepository
   sharing: SharingRepository
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -211,7 +214,8 @@ export async function recordRentPayment(
     // The role or the tenancy changed between the checks and the write.
     return (await roleCheck(deps, propertyId)) ?? outsideTenancy
   }
-  deps.log.info('rent_payment.recorded', {
+  await recordChange(deps, 'rent_payment.recorded', {
+    subjectId: paymentId,
     propertyId,
     tenancyId: payment.tenancyId,
     paymentId,
@@ -238,6 +242,10 @@ export async function deleteRentPayment(
         : fail('rent_payment_not_found'))
     )
   }
-  deps.log.info('rent_payment.deleted', { propertyId, paymentId })
+  await recordChange(deps, 'rent_payment.deleted', {
+    subjectId: paymentId,
+    propertyId,
+    paymentId,
+  })
   return { ok: true }
 }
