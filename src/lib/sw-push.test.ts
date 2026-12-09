@@ -73,7 +73,7 @@ const click = (path: unknown) => ({
 })
 
 describe('the service worker’s push reminders', () => {
-  test('shows the payload’s title, body and tag with the path', async () => {
+  test('shows the payload’s title, body and tag with the path, alerting again', async () => {
     const worker = loadWorker()
 
     await worker.dispatch(
@@ -94,6 +94,7 @@ describe('the service worker’s push reminders', () => {
         options: expect.objectContaining({
           body: 'Koivupolku 7 A 4',
           tag: 'kotivalo-reminders',
+          renotify: true,
           data: { path: '/properties/p1/rent/t1/2027-01' },
         }) as unknown,
       },

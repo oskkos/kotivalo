@@ -132,6 +132,8 @@ self.addEventListener('push', (event) => {
       body: typeof payload.body === 'string' ? payload.body : '',
       // A new notification replaces the previous one on the device.
       tag: typeof payload.tag === 'string' ? payload.tag : 'kotivalo-reminders',
+      // ...and still alerts: without it a replacing one arrives silently.
+      renotify: true,
       icon: '/icons/icon-192.png',
       data: { path: typeof payload.path === 'string' ? payload.path : '/' },
     }),
