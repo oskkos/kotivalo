@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { EmailError, type SendEmail } from '#/server/email/email'
 import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
@@ -10,7 +10,14 @@ import {
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { runDailyReminders } from './daily.server'
+import { reminderEmail } from './digest'
 import type { RunResult } from './reminders.server'
+
+// The real digest, which one test makes fail for one user.
+vi.mock('./digest', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./digest')>()
+  return { ...actual, reminderEmail: vi.fn(actual.reminderEmail) }
+})
 
 const db = createDb(env.DB)
 const appUrl = 'https://kotivalo.example'
@@ -237,6 +244,35 @@ describe('Limits of the daily reminder run', () => {
         : createCaptureSender({ log: false })(message)
 
     const { result, lines } = run('2027-01-06', { sendEmail: rejectSecond })
+
+    expect(await result).toEqual({ sent: 2, leftOver: 0, failed: 1 })
+    expect(sentTo()).toEqual(['user-001@example.com', 'user-003@example.com'])
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: 'reminders.send_failed',
+        level: 'warn',
+        userId: 'user-002',
+      }),
+    )
+    expect((await records()).map((r) => r.user_id)).toEqual([
+      'user-001',
+      'user-003',
+    ])
+  })
+
+  test("an email that can't be built doesn't stop the others", async () => {
+    for (let n = 1; n <= 3; n += 1) {
+      await landlord(n)
+    }
+    const { reminderEmail: real } =
+      await vi.importActual<typeof import('./digest')>('./digest')
+    const build = vi.mocked(reminderEmail)
+    build.mockImplementationOnce(real)
+    build.mockImplementationOnce(() => {
+      throw new Error('Email links must be http(s), got ftp:')
+    })
+
+    const { result, lines } = run('2027-01-06')
 
     expect(await result).toEqual({ sent: 2, leftOver: 0, failed: 1 })
     expect(sentTo()).toEqual(['user-001@example.com', 'user-003@example.com'])
