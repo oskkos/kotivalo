@@ -35,7 +35,7 @@
 ## 5. Device subscriptions on the server
 
 - [x] 5.1 Server functions in `features/reminders/functions.ts`: `getPushDevice({ endpoint })`, `savePushSubscription(subscription)` (schema in `schemas.ts`; the endpoint checked with `pushServiceOf`, refused with the new field reason `push_service_unknown` and its messages), `removePushSubscription({ endpoint })`; `getReminderSettings` also returns `VAPID_PUBLIC_KEY`; logs `reminders.push_subscribed` and `reminders.push_unsubscribed`
-- [x] 5.2 `signOut({ pushEndpoint? })` removes the user's subscription before ending the session; `verifySignInCode` takes `pushEndpoint?`, removes it when another account owns it and answers `pushKept`; both log `reminders.push_unsubscribed` with the reason
+- [x] 5.2 `signOut({ pushEndpoint? })` removes the user's subscription before ending the session; `verifySignInCode` takes `push?` (the endpoint and keys), removes it when another account owns it and the keys match and answers `pushKept`; both log `reminders.push_unsubscribed` with the reason
 - [x] 5.3 Account deletion: `anonymiseStatements` deletes the user's push subscriptions
 - [x] 5.4 Workers tests: "A subscription to another address is refused", "A subscription to a known push service is stored", "A sixth device replaces the oldest", sign-out and sign-in removals ("The same account signs in again" keeps it), and "The push subscriptions go with the account"
 
@@ -44,7 +44,7 @@
 - [ ] 6.1 `public/sw.js`: `push` (show the payload's title, body, tag and path with the app icon; a generic notification when it doesn't parse) and `notificationclick` (a same-origin path only; focus and navigate an open window or open one); update its header comment
 - [ ] 6.2 `lib/push.ts`: support, the current subscription, subscribe with `userVisibleOnly`, unsubscribe
 - [ ] 6.3 The device switch in `ReminderSection.tsx` under the email switch: rendered disabled on the server, then unsupported / denied / off / on after hydration; permission asked only from the tap; a refused save unsubscribes again; messages for the label, the lock-screen help text, unsupported (with the home-screen note) and denied, in fi, sv and en with the translate skill
-- [ ] 6.4 The account page's sign-out passes the endpoint and unsubscribes after; `CodeStep` passes the endpoint with the code and unsubscribes when `pushKept` is false
+- [ ] 6.4 The account page's sign-out passes the endpoint and unsubscribes after; `CodeStep` passes the subscription (endpoint and keys) with the code and unsubscribes when `pushKept` is false
 - [ ] 6.5 `e2e/support/push.ts`: `stubPush(page, { supported, permission })`, `pushNotifications(request, email)`; `runReminders` in `e2e/support/reminders.ts` takes the channel; CLAUDE.md lists the helpers
 - [ ] 6.6 Playwright: "Turning push reminders on", "Another device shows its own state", "Turning push reminders off", "Nothing is asked on page load", "A browser without push", "Notifications denied", "Denying the permission when asked", "Signing out turns the device's push reminders off", "Another account signs in on the device", "The same account signs in again", and the notification scenarios through the test hooks ("One reminder" checks the path), with an axe check of the section in each state
 

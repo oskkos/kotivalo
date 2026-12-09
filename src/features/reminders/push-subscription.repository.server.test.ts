@@ -40,7 +40,7 @@ describe('the push subscription repository', () => {
     expect(await subscriptions.ownerOf(device(1).endpoint)).toBe('annika')
   })
 
-  test('saving an endpoint that another account has moves it', async () => {
+  test('saving an endpoint that another account has, with its keys, moves it', async () => {
     await save('annika', 1)
     await atomicallyAll(
       db,
@@ -102,16 +102,35 @@ describe('the push subscription repository', () => {
     expect(await subscriptions.ownerOf(device(1).endpoint)).toBeUndefined()
   })
 
-  test('removeOfOthers keeps the user’s own and deletes another’s', async () => {
+  test('removeOfOthers keeps the user’s own and deletes another’s with the same keys', async () => {
     await save('annika', 1)
 
+    expect(await subscriptions.removeOfOthers('annika', device(1))).toBe(false)
     expect(
-      await subscriptions.removeOfOthers('annika', device(1).endpoint),
+      await subscriptions.removeOfOthers('jussi', {
+        ...device(1),
+        auth: 'guessed',
+      }),
     ).toBe(false)
-    expect(
-      await subscriptions.removeOfOthers('jussi', device(1).endpoint),
-    ).toBe(true)
+    expect(await subscriptions.ownerOf(device(1).endpoint)).toBe('annika')
+    expect(await subscriptions.removeOfOthers('jussi', device(1))).toBe(true)
     expect(await subscriptions.ownerOf(device(1).endpoint)).toBeUndefined()
+  })
+
+  test('another account can’t take an endpoint without its keys', async () => {
+    await save('annika', 1)
+
+    await atomicallyAll(
+      db,
+      subscriptions.saveStatements(
+        'jussi',
+        { ...device(1), p256dh: 'other', auth: 'other' },
+        at(10),
+      ),
+    )
+
+    expect(await subscriptions.ownerOf(device(1).endpoint)).toBe('annika')
+    expect((await subscriptions.forUsers(['annika']))[0].p256dh).toBe('key-1')
   })
 
   test('deleteGone deletes the given ids only', async () => {

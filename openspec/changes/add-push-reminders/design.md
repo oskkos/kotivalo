@@ -54,7 +54,7 @@ So a new column `channel` (`email` | `push`, not null, default `email`), and the
 | `auth` | text, base64url |
 | `created_at` | `instant()` |
 
-Index on `user_id`. The endpoint is unique: storing a subscription whose endpoint exists for another user moves it (an upsert on `endpoint` that sets `user_id`, the keys and `created_at`); that's what "belongs to the account signed in when it was made" means in storage. At most 5 per user (`MAX_PUSH_DEVICES`): the save is one `atomically()` batch of the upsert and a delete of the user's rows beyond the newest 5, ordered by `created_at`.
+Index on `user_id`. The endpoint is unique: storing a subscription whose endpoint exists for another user moves it (an upsert on `endpoint` that sets `user_id`, the keys and `created_at`), but only when the request carries the stored `p256dh` and `auth`, which only the browser holding the subscription knows; otherwise it is refused and logged as `reminders.push_refused` (`endpoint_taken`); that's what "belongs to the account signed in when it was made" means in storage. At most 5 per user (`MAX_PUSH_DEVICES`): the save is one `atomically()` batch of the upsert and a delete of the user's rows beyond the newest 5, ordered by `created_at`.
 
 The repository is `features/reminders/push-subscription.repository.server.ts`: `save`, `remove(userId, endpoint)`, `ownerOf(endpoint)`, `forUsers()` (read whole and filtered, as `sentFor` is, since the table is small and D1 caps bound values), `deleteGone(ids)` (one statement), `listForExport(userId)`, and the anonymise statement.
 
@@ -140,7 +140,7 @@ Turning on: `Notification.requestPermission()` from the click, then `subscribe(p
 ### 10. A shared device: sign-out and sign-in carry the endpoint
 
 - **Sign-out:** the account page reads the browser's endpoint and passes it to `signOut({ pushEndpoint })`, which deletes it for the signed-in user before ending the session, in the same request, and the page then unsubscribes the browser. One request means a lost connection can't leave the subscription behind after the session ended.
-- **Sign-in:** `CodeStep` passes the browser's endpoint, if any, with `verifySignInCode`. After signing in, the server deletes the subscription if it belongs to another account and answers `pushKept: false`; the page unsubscribes the browser. The same account's subscription stays.
+- **Sign-in:** `CodeStep` passes the browser's subscription, if any (endpoint and keys), with `verifySignInCode`. After signing in, the server deletes the subscription if it belongs to another account and the keys match, so a request can't remove someone else's by an endpoint alone and answers `pushKept: false`; the page unsubscribes the browser. The same account's subscription stays.
 
 `authentication` calls the reminders' subscription repository for this; that's a feature-to-feature import of server code, which the layer model allows.
 

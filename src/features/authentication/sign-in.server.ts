@@ -38,6 +38,12 @@ export const CODE_REQUEST_LIMITS = {
 export type RequestCodeResult =
   { ok: true } | { ok: false; reason: AlertReason }
 
+/** The browser's push subscription, as `PushSubscription.toJSON()` gives it. */
+export interface BrowserPush {
+  endpoint: string
+  keys: { p256dh: string; auth: string }
+}
+
 export type VerifyCodeResult =
   | {
       ok: true
@@ -124,7 +130,7 @@ export async function verifyCode(
   email: string,
   code: string,
   chosenLocale?: Locale,
-  pushEndpoint?: string,
+  push?: BrowserPush,
 ): Promise<VerifyCodeResult> {
   const result = await deps.auth.signInWithCode(
     email,
@@ -138,19 +144,17 @@ export async function verifyCode(
   // The user id is on the line through the log context.
   deps.log.info('authentication.signed_in')
   const { id, locale, colorScheme } = result.user
-  const push =
-    pushEndpoint === undefined
-      ? {}
-      : { pushKept: await keepPushOf(deps, id, pushEndpoint) }
+  const kept =
+    push === undefined ? {} : { pushKept: await keepPushOf(deps, id, push) }
   if (chosenLocale === undefined || chosenLocale === locale) {
-    return { ok: true, locale, colorScheme, ...push }
+    return { ok: true, locale, colorScheme, ...kept }
   }
   await deps.users.setLocale(id, chosenLocale, deps.now())
   deps.log.info('authentication.locale_changed', {
     locale: chosenLocale,
     source: 'sign_in',
   })
-  return { ok: true, locale: chosenLocale, colorScheme, ...push }
+  return { ok: true, locale: chosenLocale, colorScheme, ...kept }
 }
 
 /**
@@ -162,12 +166,17 @@ export async function verifyCode(
 async function keepPushOf(
   deps: SignInDeps,
   userId: string,
-  endpoint: string,
+  push: BrowserPush,
 ): Promise<boolean> {
-  if (await deps.pushSubscriptions.removeOfOthers(userId, endpoint)) {
+  const subscription = {
+    endpoint: push.endpoint,
+    p256dh: push.keys.p256dh,
+    auth: push.keys.auth,
+  }
+  if (await deps.pushSubscriptions.removeOfOthers(userId, subscription)) {
     deps.log.info('reminders.push_unsubscribed', { reason: 'other_account' })
   }
-  return (await deps.pushSubscriptions.ownerOf(endpoint)) === userId
+  return (await deps.pushSubscriptions.ownerOf(push.endpoint)) === userId
 }
 
 /** What signing out needs. */
