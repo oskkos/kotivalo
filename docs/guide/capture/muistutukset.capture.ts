@@ -1,8 +1,10 @@
-// Muistutukset sähköpostiin: the account page's Ilmoitukset section.
-import { test } from '@playwright/test'
+// Muistutukset: the account page's Ilmoitukset section, the email switch and
+// the device switch, with the browser's push service stubbed.
+import { expect, test } from '@playwright/test'
+import { stubPush } from '../../../e2e/support/push'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { shot } from './shot'
-import { ui } from './ui'
+import { ui, uiPattern } from './ui'
 
 test('The reminder switch on the account page', async ({ page }) => {
   await page.goto('/account')
@@ -11,4 +13,23 @@ test('The reminder switch on the account page', async ({ page }) => {
     .getByRole('heading', { name: ui('reminder_section_title') })
     .scrollIntoViewIfNeeded()
   await shot(page, 'account-reminders')
+})
+
+test('Turning push reminders on for this device', async ({ page }) => {
+  await stubPush(page)
+  await page.goto('/account')
+  await waitForHydration(page)
+  const device = page.getByRole('switch', {
+    name: uiPattern('reminder_push_switch_label'),
+  })
+  await expect(device).toBeEnabled()
+  if (!(await device.isChecked())) {
+    await device.click()
+  }
+  await expect(device).toBeChecked()
+  await device.scrollIntoViewIfNeeded()
+  await shot(page, 'account-push-on')
+  // Leave the demo account's devices as they were for the other shots.
+  await device.click()
+  await expect(device).not.toBeChecked()
 })

@@ -1,6 +1,6 @@
 ---
-title: Email reminders
-description: What Kotivalo reminds you about, who gets the reminders and when, and how to turn them off.
+title: Reminders
+description: What Kotivalo reminds you about, who gets the reminders and when, by email and as notifications on your device, and how to turn them off.
 sidebar:
   badge:
     text: Plus
@@ -8,10 +8,10 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: '4375c602d73e'
+    hash: '0af7c0045287'
   - spec: reminders
     name: "Who gets a flat's reminders"
-    hash: 'ecf94056bf54'
+    hash: '7c45f18b11a3'
   - spec: reminders
     name: 'The rent late email reminder'
     hash: '93d3b600b271'
@@ -23,21 +23,38 @@ requirements:
     hash: '08ae34e28a09'
   - spec: reminders
     name: 'The tax season email reminder'
-    hash: '7c9599d6f040'
+    hash: '088c693fd3ff'
   - spec: reminders
     name: 'Each reminder is sent once and repeated once'
-    hash: 'b2768ce54808'
+    hash: 'a54391b0c045'
   - spec: reminders
     name: 'The daily reminder email'
     hash: 'c0626534a9b4'
+  - spec: reminders
+    name: 'Turning push reminders on for a device'
+    hash: 'ae07c64e5011'
+  - spec: reminders
+    name: "A browser that can't receive push reminders"
+    hash: '470bca690856'
+  - spec: reminders
+    name: 'Push reminders on a shared device'
+    hash: '53ed414e003e'
+  - spec: reminders
+    name: 'The reminder notification'
+    hash: '03a1d099196d'
+  - spec: reminders
+    name: 'Limits of the push reminder run'
+    hash: 'e3a8cec10a43'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
-<Plus /> Kotivalo Plus includes email reminders. Kotivalo sends at most one
-email a day, and only when something is new.
+<Plus /> Kotivalo Plus includes reminders by email and as notifications on your
+device. Kotivalo sends at most one email and one notification a day, and only
+when something is new. Email and notifications are turned on and off separately,
+and each sends a reminder on its own, whatever the other did.
 
 ## What you are reminded about
 
@@ -50,15 +67,36 @@ Each reminder is sent once. If the rent is still unpaid a week later, or the dep
 
 ## Who gets them
 
-The reminders go to each owner of a flat with a share above 0 % when Plus covers the flat: you don't need Plus yourself if another owner's Plus covers the flat. They don't go to a member with a 0 % share, and not for a flat that Plus doesn't cover, also while the flat is read-only. If you have archived the flat, you get no reminders about it. The tax season reminder follows its own rule: everyone who had a share gets it, when Plus covers the flat and you have access to it. A former owner without access doesn't get it.
+Reminders come by email if email reminders are on, and as notifications if at least one of your devices has them turned on. They go to each owner of a flat with a share above 0 % when Plus covers the flat: you don't need Plus yourself if another owner's Plus covers the flat. They don't go to a member with a 0 % share, and not for a flat that Plus doesn't cover, also while the flat is read-only. If you have archived the flat, you get no reminders about it. The tax season reminder follows its own rule: everyone who had a share gets it, when Plus covers the flat and you have access to it. A former owner without access doesn't get it.
 
 ## The email
 
 At most one email is sent a day. It holds the reminders of all your flats, flat by flat with the street address as the heading, and after each reminder a link to the page where it is handled. Amounts and dates are in the account's language, and so is the email. At the end it says why the email was sent and links to the account page, where reminders can be turned off. If nothing is new, no email is sent.
 
-## Turning reminders off
+## Reminders as notifications on your device
 
-The <Ui key="reminder_section_title" /> section of the account page has the switch <Ui key="reminder_switch_label" />. It is on for every account until you turn it off. The change is saved at once, and there is no save button. The switch turns off all reminders for all flats. If none of your flats is covered by Plus, the section says that reminders come with Kotivalo Plus; the switch still works, and reminders start when Plus covers a flat.
+Under the email switch is the switch <Ui key="reminder_push_switch_label" />. It applies only to the device and browser the page is open in, and is off until you turn it on on that device. Another of your devices shows its own state.
+
+1. Open the account page on the device you want the notifications on.
+2. Turn on <Ui key="reminder_push_switch_label" />.
+3. The browser asks whether Kotivalo may show notifications. Allow them.
+
+The browser asks only when you tap the switch, never when the page opens. When you turn the switch off, the device gets no more notifications. You can have notifications on at most five devices; turning them on on a sixth drops the oldest device.
+
+<Shot
+  id="account-push-on"
+  alt="The switch Reminders on this device turned on"
+/>
+
+**The notification** shows the kind of reminder and the flat's address, also on the lock screen, but no tenants' names or amounts. With several reminders, it shows their number and a line for each. A repeat starts with _Second reminder_. Opening the notification takes you to the same page as the email's link. A new notification replaces the previous one. Notifications are sent at 12:00 Finnish time (13:00 in summer), in the account's language. When there are many to send, a notification can come the next day.
+
+**If the switch doesn't work:** if the browser can't show notifications, the switch is greyed out and the section says so. On an iPhone or iPad, notifications work once you add Kotivalo to the Home Screen and open it from there. If you have blocked Kotivalo's notifications, the switch is off and greyed out; you can allow notifications in the browser's or the phone's settings. The email switch works in both cases.
+
+**A shared device:** the notifications belong to the account that was signed in when you turned them on. Signing out removes them from the device. If another account signs in on the device, the previous account's notifications stop on that device, and the new account's switch is off.
+
+## Turning email reminders off
+
+The <Ui key="reminder_section_title" /> section of the account page has the switch <Ui key="reminder_switch_label" />. It is on for every account until you turn it off. The change is saved at once, and there is no save button. The switch turns off all email reminders for all flats; it leaves your devices' notifications as they are. If none of your flats is covered by Plus, the section says that reminders come with Kotivalo Plus; the switches still work, and reminders start when Plus covers a flat.
 
 <Shot
   id="account-reminders"

@@ -75,7 +75,7 @@ requirements:
     hash: '1db0198b213d'
   - spec: data-export
     name: 'What the data export contains'
-    hash: '6120366cd1cf'
+    hash: 'f78767858574'
   - spec: data-export
     name: 'Receipts and documents in the data export'
     hash: '3b8cae64ab48'
@@ -96,7 +96,7 @@ requirements:
     hash: 'e08554b80d17'
   - spec: account-deletion
     name: 'The deleted account is anonymised'
-    hash: 'c5c46ddeb708'
+    hash: '18c2b3a2392e'
   - spec: account-deletion
     name: 'A deleted user appears as Poistettu käyttäjä'
     hash: 'd57d5c1d1534'
@@ -165,7 +165,7 @@ Kun olet kirjautunut, kielen voi vaihtaa tilisivulta. Valinta tallentuu heti, ja
 
 ## Tili
 
-Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kortin, joka kertoo tilauksesi ja tallennustilan käytön, kielen valinnan, ulkoasun valinnan, osion <Ui key="reminder_section_title" /> (katso [Muistutukset sähköpostiin](/muistutukset/)), osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" />, osion <Ui key="account_delete_title" /> ja painikkeen <Ui key="sign_out" />.
+Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kortin, joka kertoo tilauksesi ja tallennustilan käytön, kielen valinnan, ulkoasun valinnan, osion <Ui key="reminder_section_title" /> (katso [Muistutukset](/muistutukset/)), osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" />, osion <Ui key="account_delete_title" /> ja painikkeen <Ui key="sign_out" />.
 
 <Plus /> Tilauskortti kertoo, onko sinulla Kotivalo Plus vai ilmaisversio, ja
 kuinka paljon tallennustilaa käytät.
@@ -199,7 +199,7 @@ Osiossa <Ui key="data_export_title" /> valitse <Ui key="data_export_button" />. 
 
 ZIP-tiedostossa on:
 
-- taulukkotiedosto jokaisesta tietolajista (tilin taulukossa on myös hyväksymäsi käyttöehtojen versio ja hyväksymispäivä, tai tyhjä, jos et ole hyväksynyt mitään): tili, asunnot, omistus, vuokrasuhteet, vuokrat, asukkaat, maksut vuokran lisäksi, vuokranmaksut, vakuuksien palautukset, kirjaukset (perusparannuksissa vähennystapa), vastikkeet, poikkeavat kuukaudet, rahoitusvastikkeen käsittely, käyttömaksut ja dokumentit
+- taulukkotiedosto jokaisesta tietolajista (tilin taulukossa on myös hyväksymäsi käyttöehtojen versio ja hyväksymispäivä, tai tyhjä, jos et ole hyväksynyt mitään): tili, ilmoituslaitteet (laitteet, joissa muistutukset tulevat ilmoituksina: käyttöönottopäivä ja ilmoituspalvelu), asunnot, omistus, vuokrasuhteet, vuokrat, asukkaat, maksut vuokran lisäksi, vuokranmaksut, vakuuksien palautukset, kirjaukset (perusparannuksissa vähennystapa), vastikkeet, poikkeavat kuukaudet, rahoitusvastikkeen käsittely, käyttömaksut ja dokumentit
 - kansio kuiteille ja kansio dokumenteille, joissa on asuntokohtaiset kansiot: `kuitit/<katuosoite>/<päivä> <tiedoston nimi>`. Kirjaukset- ja dokumentit-taulukossa on jokaisen rivin tiedoston polku, joten kirjauksen kuitin löytää polun avulla. Jos kaksi tiedostoa saisi saman polun, jälkimmäisen perään tulee (2), (3) ja niin edelleen
 - tekstitiedosto `lue-minut.txt`, joka kertoo latausajan ja mitä taulukot sisältävät
 

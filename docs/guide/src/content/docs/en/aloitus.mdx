@@ -75,7 +75,7 @@ requirements:
     hash: '1db0198b213d'
   - spec: data-export
     name: 'What the data export contains'
-    hash: '6120366cd1cf'
+    hash: 'f78767858574'
   - spec: data-export
     name: 'Receipts and documents in the data export'
     hash: '3b8cae64ab48'
@@ -96,7 +96,7 @@ requirements:
     hash: 'e08554b80d17'
   - spec: account-deletion
     name: 'The deleted account is anonymised'
-    hash: 'c5c46ddeb708'
+    hash: '18c2b3a2392e'
   - spec: account-deletion
     name: 'A deleted user appears as Poistettu käyttäjä'
     hash: 'd57d5c1d1534'
@@ -162,7 +162,7 @@ Once you have signed in, you can change the language on the account page. The ch
 
 ## Account
 
-The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address, a card with your subscription and how much storage you use, the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Email reminders](/en/muistutukset/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
+The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address, a card with your subscription and how much storage you use, the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Reminders](/en/muistutukset/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
 
 <Plus /> The card shows whether you have Kotivalo Plus or the free version, and
 how much storage you use.
@@ -199,7 +199,7 @@ In the section <Ui key="data_export_title" />, choose <Ui key="data_export_butto
 
 The ZIP file has:
 
-- a spreadsheet file for each kind of data (the account's spreadsheet also has the version of the terms of use you accepted and the day you accepted it, or is empty if you have accepted none): the account, the flats, the ownership, the tenancies, the rents, the occupants, the fees on top of the rent, the rent payments, the deposit returns, the entries (how an improvement is deducted), the charges, the one-off months, the financing charge treatment, the usage charges and the documents
+- a spreadsheet file for each kind of data (the account's spreadsheet also has the version of the terms of use you accepted and the day you accepted it, or is empty if you have accepted none): the account, the notification devices (the devices with reminders as notifications: the day they were turned on and the push service), the flats, the ownership, the tenancies, the rents, the occupants, the fees on top of the rent, the rent payments, the deposit returns, the entries (how an improvement is deducted), the charges, the one-off months, the financing charge treatment, the usage charges and the documents
 - a folder for receipts and a folder for documents, with a folder for each flat: `receipts/<street address>/<date> <file name>`. The entries and documents spreadsheets have the path of each row's file, so you find an entry's receipt by its path. If two files would get the same path, the later one gets (2), (3) and so on after its name
 - a text file `read-me.txt` that says when the data was downloaded and what the spreadsheets contain
 

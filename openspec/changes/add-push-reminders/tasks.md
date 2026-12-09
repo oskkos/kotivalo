@@ -57,9 +57,9 @@
 
 ## 8. The user guide
 
-- [ ] 8.1 With the `generate-user-guides` skill, update the reminders section of the account page in fi, sv and en: the device switch, what shows on the lock screen, adding to the home screen on an iPhone, signing out turning it off; cite the new and modified requirements with `pnpm guide:hash`; capture the section with `stubPush` in the capture script
-- [ ] 8.2 List in `docs/guide/not-in-guide.json` what the guide leaves out, with a reason ("Push subscriptions only to known push services", "Limits of the push reminder run")
-- [ ] 8.3 `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass
+- [x] 8.1 With the `generate-user-guides` skill, update the reminders section of the account page in fi, sv and en: the device switch, what shows on the lock screen, adding to the home screen on an iPhone, signing out turning it off; cite the new and modified requirements with `pnpm guide:hash`; capture the section with `stubPush` in the capture script
+- [x] 8.2 List in `docs/guide/not-in-guide.json` what the guide leaves out, with a reason ("Push subscriptions only to known push services"); "Limits of the push reminder run" is cited instead, for the noon run time the page states
+- [x] 8.3 `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass
 
 ## 9. Docs and the full run
 
