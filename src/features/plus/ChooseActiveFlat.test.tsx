@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ChooseActiveFlatCard } from './ChooseActiveFlatCard'
+import { FreeLimitNotice } from './FreeLimitNotice'
 import { PlanChip } from './PlanChip'
 import { ReadOnlyBand } from './ReadOnlyBand'
 
@@ -9,6 +10,9 @@ const navigate = vi.fn()
 const invalidate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ navigate, invalidate }),
+  Link: ({ children }: { children: React.ReactNode }) => (
+    <a href="/">{children}</a>
+  ),
 }))
 
 const functions = vi.hoisted(() => ({ chooseActiveFlat: vi.fn() }))
@@ -99,11 +103,22 @@ describe('Choosing the active flat', () => {
 })
 
 describe('Read-only and covered flats in the app', () => {
+  test('the new flat page at the limit has the Plus line', () => {
+    render(<FreeLimitNotice />)
+
+    const line = screen.getByText('Kotivalo Plus has no limit on flats.')
+    expect(line.previousElementSibling?.querySelector('svg')).not.toBeNull()
+  })
+
   test('the band offers the choice with the flat selected while it is open', () => {
     render(<ReadOnlyBand propertyId="ranta" choices={flats} />)
 
     const band = screen.getByRole('region', { name: 'Read-only' })
     expect(band).toHaveTextContent("This flat's data stays visible")
+    const plusLine = within(band).getByText(
+      'Kotivalo Plus has no limit on flats.',
+    )
+    expect(plusLine.previousElementSibling?.querySelector('svg')).not.toBeNull()
     fireEvent.click(
       within(band).getByRole('button', { name: 'Make it active' }),
     )
@@ -124,7 +139,10 @@ describe('Read-only and covered flats in the app', () => {
     expect(screen.getByText('Read-only')).toBeInTheDocument()
 
     rerender(<PlanChip standing="covered" />)
-    expect(screen.getByText('Plus')).toBeInTheDocument()
+    const chip = screen.getByText('Plus')
+    expect(chip).toBeInTheDocument()
+    // The mark is decorative: the word Plus names the chip.
+    expect(chip.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
 
     for (const standing of ['plus', 'active', 'member'] as const) {
       rerender(<PlanChip standing={standing} />)

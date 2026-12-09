@@ -5,6 +5,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import { PlusLine } from '#/components/PlusMark'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
@@ -36,6 +37,7 @@ export function ReadOnlyBand(props: {
       <Typography variant="body2" color="text.secondary">
         {m.plus_band_text()}
       </Typography>
+      <PlusLine>{m.plus_free_limit_plus()}</PlusLine>
       {canChoose ? (
         <Button
           color="primary"

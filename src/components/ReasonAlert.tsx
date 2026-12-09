@@ -4,7 +4,8 @@
 import Alert from '@mui/material/Alert'
 import AlertTitle from '@mui/material/AlertTitle'
 import Box from '@mui/material/Box'
-import { reasonText, type Reason } from '#/lib/reasons'
+import { PlusLine } from '#/components/PlusMark'
+import { plusLine, reasonText, type Reason } from '#/lib/reasons'
 import { errorReference } from '#/lib/trace'
 import { m } from '#/paraglide/messages.js'
 
@@ -14,11 +15,19 @@ import { m } from '#/paraglide/messages.js'
  */
 export function ReasonAlert({ reason }: { reason: Reason }) {
   const { title, text } = reasonText(reason)
+  const plus = plusLine(reason)
   const reference = reason === 'unexpected' ? errorReference() : undefined
   return (
     <Alert severity="error">
       {title === undefined ? null : <AlertTitle>{title}</AlertTitle>}
       {text}
+      {plus === undefined ? null : (
+        <Box sx={{ mt: 1 }}>
+          <PlusLine variant="body1" color="inherit">
+            {plus}
+          </PlusLine>
+        </Box>
+      )}
       {reference === undefined ? null : (
         <Box
           component="span"

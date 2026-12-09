@@ -3,6 +3,8 @@
 // return codes, never text, so the UI shows every error in the user's
 // language through Paraglide (CLAUDE.md, "Forms and validation").
 import { m } from '#/paraglide/messages.js'
+import { formatFileSize } from './format'
+import { PLUS_STORAGE_BYTES } from './free-tier'
 
 /** Errors shown under the field they belong to. */
 export type FieldReason =
@@ -515,6 +517,21 @@ const texts: Record<Reason, () => ReasonText> = {
 
 export function isReason(value: unknown): value is Reason {
   return typeof value === 'string' && Object.hasOwn(texts, value)
+}
+
+/**
+ * The line on what Kotivalo Plus gives, shown with the Plus mark under the
+ * alert of a reason the free tier causes (openspec: plus, "The Plus mark in
+ * the app"); nothing for other reasons.
+ */
+export function plusLine(reason: Reason): string | undefined {
+  if (reason === 'free_flat_limit') {
+    return m.plus_free_limit_plus()
+  }
+  if (reason === 'storage_quota_full') {
+    return m.plus_storage_line({ storage: formatFileSize(PLUS_STORAGE_BYTES) })
+  }
+  return undefined
 }
 
 /** The text for a reason, in the current language. */
