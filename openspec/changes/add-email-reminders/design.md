@@ -13,6 +13,7 @@
 - Limits that shape the run:
   - **Resend free plan:** 100 emails a day and 3,000 a month, shared with sign-in codes, deletion codes and invitations; 2 requests a second by default.
   - **Workers Free plan:** 50 outgoing requests (`fetch`) per invocation, and 10 ms of CPU per invocation, a cron run included. Waiting on D1 or Resend doesn't count as CPU.
+  - **D1 on the Free plan:** 50 queries per Worker invocation, a cron run included; a batch counts as one query. More fail with `Too many API requests by single Worker invocation`. The run shares them with the cleanup's batch before it.
 
 ## Goals / Non-Goals
 
@@ -94,7 +95,11 @@ Then it calls `remindersDue`. The year summary already uses this pattern (`year-
   - `rate_limited` waits 2 s and tries once more. If it fails again, it is treated as `send_failed`.
   - `quota` stops the run (`reminders.quota_reached`, `warn`).
   - `rejected` and `unavailable` log `reminders.send_failed` (`warn`, user id) and go on.
-- **Send then record.** After a user's email is accepted, that user's records are written in one `atomically()` batch: an insert per first send, and an update of `repeated_on` per repeat. If that write fails, it logs `reminders.record_failed` at `error`, and the next run may send the same reminders again.
+- **Send then record, ten at a time.** Once a user's email is accepted, `reminders.sent` is logged for them and they wait to be recorded. After every 10 accepted emails (`RECORD_EVERY_EMAILS`) and once at the end of the sends, the waiting users' records are written in one `atomically()` batch: an insert per first send, and an update of `repeated_on` per repeat. If a batch fails, it logs `reminders.record_failed` at `error` with each user's id, the run goes on, and the next run may send those users the same reminders again.
+
+  Why not a batch per email: D1's Free plan allows 50 queries an invocation. The cleanup (1), the old records' delete (1) and the load (16 for up to 90 flats in April) leave 32, fewer than 40 record batches, so from about the 25th email the records would fail after the email was accepted and those users would get the same reminder every day. Ten at a time makes at most 4 record batches; `limits.test.ts` checks that the run's queries stay below 50, and a Workers test that the load makes `REMINDER_LOAD_QUERIES`.
+
+  The trade-off: if the run dies between two batches (the Worker is stopped), up to 10 users whose emails were accepted have no record, and get the same reminders again the next day.
 
   Alternative: record first, then send. A failed send would then lose the reminders for good, which is worse than a rare duplicate.
 - **Leftovers.** Users over the cap are logged as a count in `reminders.run_completed`. They go first in tomorrow's order because their reminders arose earlier.
