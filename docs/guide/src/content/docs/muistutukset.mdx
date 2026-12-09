@@ -1,6 +1,10 @@
 ---
 title: Muistutukset sähköpostiin
 description: Mistä Kotivalo muistuttaa, kenelle ja milloin, ja miten muistutukset sammutetaan.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
@@ -30,8 +34,10 @@ requirements:
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
 
-Kotivalo Plus sisältää muistutukset sähköpostiin (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)). Kotivalo lähettää enintään yhden viestin päivässä, ja vain silloin, kun jokin on uutta.
+<Plus /> Kotivalo Plus sisältää muistutukset sähköpostiin. Kotivalo lähettää
+enintään yhden viestin päivässä, ja vain silloin, kun jokin on uutta.
 
 ## Mistä muistutetaan
 

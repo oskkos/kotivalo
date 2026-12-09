@@ -1,0 +1,62 @@
+---
+// The Plus mark in running text (openspec: user-guide, "Plus features are
+// marked in the guide"): the app's mark and the word Plus, as a link to the
+// Kotivalo Plus page in the page's language. Put it after a heading or at
+// the start of a paragraph about a Plus feature or a free tier limit.
+import fi from '../../../../messages/fi.json'
+import sv from '../../../../messages/sv.json'
+import en from '../../../../messages/en.json'
+import { plusPagePath } from '../../lib/plus-link'
+import { uiText, type Messages } from '../../lib/ui-text'
+
+const messages: Record<string, Messages> = { fi, sv, en }
+// A page missing in the visitor's language shows the Finnish one, as `Ui` does.
+const language = Astro.locals.starlightRoute.isFallback
+  ? 'fi'
+  : (Astro.currentLocale ?? 'fi')
+const names = messages[language] ?? fi
+const name = uiText(names, 'plus_mark_label')
+const word = uiText(names, 'plus_covered_chip')
+---
+
+<a class="plus-mark" href={plusPagePath(language)} aria-label={name}>
+  <!-- The drawing is src/components/PlusMark.tsx's heavier one for small sizes; lib/plus.test.ts keeps them the same. -->
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <circle class="sun" cx="32" cy="38" r="22"></circle>
+    <path class="roof" d="M11 31 L32 12 L53 31" stroke-width="8"></path>
+    <path class="plus" d="M32 29 V47 M23 38 H41" stroke-width="7"></path>
+  </svg>
+  <span>{word}</span>
+</a>
+
+<style>
+  .plus-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+  .sun {
+    /* The sun and the plus are the same in both themes (the tokens yellow and
+       plum); lib/plus.test.ts checks them. */
+    fill: #ffb020;
+  }
+  .roof,
+  .plus {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .roof {
+    stroke: var(--sl-color-white);
+  }
+  .plus {
+    stroke: #2b1b3d;
+  }
+</style>

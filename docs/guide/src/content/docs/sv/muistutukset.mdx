@@ -1,6 +1,10 @@
 ---
 title: Påminnelser till e-post
 description: Vad Kotivalo påminner om, vem som får påminnelserna och när, och hur man stänger av dem.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
@@ -30,8 +34,10 @@ requirements:
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
 
-Kotivalo Plus innehåller påminnelser till e-post (se [Kotivalo Plus och gratisversionen](/sv/kotivalo-plus/)). Kotivalo skickar högst ett meddelande om dagen, och bara när något är nytt.
+<Plus /> Kotivalo Plus innehåller påminnelser till e-post. Kotivalo skickar
+högst ett meddelande om dagen, och bara när något är nytt.
 
 ## Vad man påminns om
 

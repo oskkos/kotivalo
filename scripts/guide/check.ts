@@ -24,6 +24,10 @@ export interface GuidePage {
   shots: string[]
   /** The keys of its `<Ui>` tags. */
   uiKeys: string[]
+  /** How many `<Plus />` marks it has (`plusMarksIn`); none when left out. */
+  plusMarks?: number
+  /** Its Markdown links to the Kotivalo Plus page (`plusLinksIn`). */
+  plusLinks?: string[]
 }
 
 export interface Exclusion {
@@ -45,6 +49,8 @@ export type ProblemKind =
   | 'missing_translation'
   | 'no_finnish_page'
   | 'translation_requirements'
+  | 'plus_mark_missing'
+  | 'plus_link'
 
 export interface Problem {
   kind: ProblemKind
@@ -84,6 +90,33 @@ export interface GuideReport {
 }
 
 const HASH = /^[0-9a-f]{12}$/
+
+/** The requirements' specs whose pages describe a Plus feature. */
+const PLUS_SPECS = ['plus', 'reminders']
+
+/**
+ * The pages that present Plus or list the pages, by slug in every language:
+ * the Plus page itself and the front page's list link to it in Markdown.
+ */
+export const PLUS_MARK_EXEMPT = ['kotivalo-plus', 'index']
+
+const PLUS_TAG = /<Plus\b/g
+const PLUS_LINK = /\[[^\]]*\]\((\/(?:(?:sv|en)\/)?kotivalo-plus\/?[^)]*)\)/g
+
+/** How many `<Plus />` marks a page's source has. */
+export function plusMarksIn(source: string): number {
+  return [...source.matchAll(PLUS_TAG)].length
+}
+
+/** The targets of a page's Markdown links to the Kotivalo Plus page. */
+export function plusLinksIn(source: string): string[] {
+  return [...source.matchAll(PLUS_LINK)].map((m) => m[1])
+}
+
+/** A page's slug without its language folder or extension. */
+function slugOf(page: string): string {
+  return page.replace(/^(?:sv|en)[\\/]/, '').replace(/\.mdx?$/, '')
+}
 
 const key = (spec: string, name: string) => `${spec}\u0000${name}`
 
@@ -177,6 +210,7 @@ export function checkGuide(input: GuideInput): GuideReport {
         message: `${page.page} says "${found.word}", which the term bank avoids; use "${found.use}" (term ${found.termId})`,
       })
     }
+    problems.push(...plusMarkProblems(page))
     const saved = new Set(input.savedShots)
     for (const id of page.shots) {
       if (!saved.has(id)) {
@@ -252,6 +286,40 @@ export function checkGuide(input: GuideInput): GuideReport {
   problems.push(...pairingProblems(input.pages, input.translations ?? []))
 
   return { problems, pending }
+}
+
+/**
+ * A page about a Plus feature has the Plus mark, and a link to the Kotivalo
+ * Plus page is the mark, not a Markdown link (openspec: user-guide, "Plus
+ * features are marked in the guide").
+ */
+function plusMarkProblems(page: GuidePage): Problem[] {
+  if (PLUS_MARK_EXEMPT.includes(slugOf(page.page))) {
+    return []
+  }
+  const problems: Problem[] = []
+  const plusCitation = page.requirements.find((c) =>
+    PLUS_SPECS.includes(c.spec),
+  )
+  if (plusCitation !== undefined && (page.plusMarks ?? 0) === 0) {
+    problems.push({
+      kind: 'plus_mark_missing',
+      spec: plusCitation.spec,
+      name: plusCitation.name,
+      page: page.page,
+      message: `${page.page} cites ${plusCitation.spec} "${plusCitation.name}" and has no <Plus /> mark: put one after the heading or at the start of the paragraph about the Plus feature`,
+    })
+  }
+  for (const target of page.plusLinks ?? []) {
+    problems.push({
+      kind: 'plus_link',
+      spec: '',
+      name: target,
+      page: page.page,
+      message: `${page.page} links to the Kotivalo Plus page with a Markdown link (${target}): use <Plus /> in its place`,
+    })
+  }
+  return problems
 }
 
 /**

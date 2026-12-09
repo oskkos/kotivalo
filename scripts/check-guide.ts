@@ -24,6 +24,8 @@ import {
   type Citation,
   type Exclusion,
   type GuidePage,
+  plusLinksIn,
+  plusMarksIn,
 } from './guide/check.ts'
 
 const GUIDE = join(ROOT, 'docs/guide')
@@ -65,6 +67,8 @@ function readPage(file: string): GuidePage {
     requirements: data?.requirements ?? [],
     shots: shotIdsShown(source),
     uiKeys: [...source.matchAll(UI_TAG)].map((m) => m[1]),
+    plusMarks: plusMarksIn(source),
+    plusLinks: plusLinksIn(source),
   }
 }
 
