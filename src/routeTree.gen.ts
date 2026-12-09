@@ -28,6 +28,7 @@ import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documen
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
 import { Route as ApiTestInboxRouteImport } from './routes/api/test/inbox'
 import { Route as ApiTestPlusRouteImport } from './routes/api/test/plus'
+import { Route as ApiTestPushRouteImport } from './routes/api/test/push'
 import { Route as ApiTestRemindersRouteImport } from './routes/api/test/reminders'
 import { Route as ApiTestTermsVersionRouteImport } from './routes/api/test/terms-version'
 import { Route as AuthedPropertiesPropertyIdIndexRouteImport } from './routes/_authed/properties/$propertyId/index'
@@ -156,6 +157,11 @@ const ApiTestInboxRoute = ApiTestInboxRouteImport.update({
 const ApiTestPlusRoute = ApiTestPlusRouteImport.update({
   id: '/api/test/plus',
   path: '/api/test/plus',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTestPushRoute = ApiTestPushRouteImport.update({
+  id: '/api/test/push',
+  path: '/api/test/push',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTestRemindersRoute = ApiTestRemindersRouteImport.update({
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/plus': typeof ApiTestPlusRoute
+  '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary/': typeof AuthedYearSummaryIndexRoute
@@ -433,6 +440,7 @@ export interface FileRoutesByTo {
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/plus': typeof ApiTestPlusRoute
+  '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary': typeof AuthedYearSummaryIndexRoute
@@ -489,6 +497,7 @@ export interface FileRoutesById {
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/plus': typeof ApiTestPlusRoute
+  '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/_authed/year-summary/': typeof AuthedYearSummaryIndexRoute
@@ -545,6 +554,7 @@ export interface FileRouteTypes {
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
     | '/api/test/plus'
+    | '/api/test/push'
     | '/api/test/reminders'
     | '/api/test/terms-version'
     | '/year-summary/'
@@ -599,6 +609,7 @@ export interface FileRouteTypes {
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
     | '/api/test/plus'
+    | '/api/test/push'
     | '/api/test/reminders'
     | '/api/test/terms-version'
     | '/year-summary'
@@ -654,6 +665,7 @@ export interface FileRouteTypes {
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
     | '/api/test/plus'
+    | '/api/test/push'
     | '/api/test/reminders'
     | '/api/test/terms-version'
     | '/_authed/year-summary/'
@@ -702,6 +714,7 @@ export interface RootRouteChildren {
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
   ApiTestInboxRoute: typeof ApiTestInboxRoute
   ApiTestPlusRoute: typeof ApiTestPlusRoute
+  ApiTestPushRoute: typeof ApiTestPushRoute
   ApiTestRemindersRoute: typeof ApiTestRemindersRoute
   ApiTestTermsVersionRoute: typeof ApiTestTermsVersionRoute
 }
@@ -839,6 +852,13 @@ declare module '@tanstack/react-router' {
       path: '/api/test/plus'
       fullPath: '/api/test/plus'
       preLoaderRoute: typeof ApiTestPlusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/test/push': {
+      id: '/api/test/push'
+      path: '/api/test/push'
+      fullPath: '/api/test/push'
+      preLoaderRoute: typeof ApiTestPushRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/test/reminders': {
@@ -1214,6 +1234,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,
   ApiTestInboxRoute: ApiTestInboxRoute,
   ApiTestPlusRoute: ApiTestPlusRoute,
+  ApiTestPushRoute: ApiTestPushRoute,
   ApiTestRemindersRoute: ApiTestRemindersRoute,
   ApiTestTermsVersionRoute: ApiTestTermsVersionRoute,
 }

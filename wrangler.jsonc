@@ -49,6 +49,15 @@
     // reminders of the scheduled run (platform/scheduled.server.ts).
     "APP_URL": "http://localhost:3000",
     "BETTER_AUTH_SECRET": "local-development-only-not-a-secret-0123456789",
+    // Push reminders (platform/push.server.ts). "capture" keeps notifications
+    // in memory, so local development and tests never call a push service;
+    // production sends with "webpush". The VAPID pair (pnpm push:keys) is for
+    // local development and tests only and is public; production has its own
+    // public key below and its own secret:
+    // wrangler secret put VAPID_PRIVATE_KEY --env production
+    "PUSH_TRANSPORT": "capture",
+    "VAPID_PUBLIC_KEY": "BCOA_5jupoLPQVqXYWi0Bf8OAS0W8nrUFaftJ5eWhOACBO1MO0FNdeF1GBvOAJpFkQj5mTWDlda02QUoJwjlREc",
+    "VAPID_PRIVATE_KEY": "Eo9OALAIdB7yUBv3avw8AsWw7zhvzPQPw87dF2Htb3E",
     // The lowest log level written (src/server/log/log.ts).
     "LOG_LEVEL": "debug",
   },
@@ -72,7 +81,7 @@
     // Deployed from develop by CI (.github/workflows/ci.yml, job "deploy").
     // D1 and R2 are in the EU jurisdiction: data is stored and processed
     // only in the EU. Secrets (wrangler secret put <NAME> --env production):
-    // RESEND_API_KEY and BETTER_AUTH_SECRET.
+    // RESEND_API_KEY, BETTER_AUTH_SECRET and VAPID_PRIVATE_KEY.
     "production": {
       "name": "kotivalo",
       "triggers": { "crons": ["0 3 * * *"] },
@@ -109,6 +118,10 @@
         "EMAIL_TRANSPORT": "resend",
         "EMAIL_FROM": "Kotivalo <noreply@kotivalo.app>",
         "APP_URL": "https://kotivalo.app",
+        // The private half is the secret VAPID_PRIVATE_KEY. A new pair turns
+        // every device's push reminders off.
+        "PUSH_TRANSPORT": "webpush",
+        "VAPID_PUBLIC_KEY": "BBj3Ks4p7TCgB1QOw4nUi6HdoxyEPI27VS2tjVSgiSnVAk_IQt8fOkHtSjuoGv9_74rImX3QPeQ2T-dkEfX0ePU",
         // Debug lines would use up the free plan's daily log events.
         "LOG_LEVEL": "info",
       },
