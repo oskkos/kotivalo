@@ -13,7 +13,7 @@
 - [x] 2.4 `server/push/services.ts`: `pushServiceOf(url)` with the known hosts (decision 3); Vitest: each vendor's endpoint, `http:`, a port, credentials, a look-alike host (`fcm.googleapis.com.attacker.example`) and `https://attacker.example/push` refused
 - [x] 2.5 `server/push/message.ts`: `PushMessage`, `SendPush`, `PushError` with `failure` and the status mapping (`gone`, `rate_limited`, `unavailable`, `rejected`, `unauthorized`); Vitest for the mapping
 - [x] 2.6 The CPU fixture: a Workers test that encrypts and signs 40 messages in workerd and writes the time down (decision 13); it took about 7 ms, so the cap is 20 (decision 13)
-- [ ] 2.7 `scripts/vapid-keys.ts` and `pnpm push:keys`; CLAUDE.md's command list
+- [x] 2.7 `scripts/vapid-keys.ts` and `pnpm push:keys`; CLAUDE.md's command list
 
 ## 3. The push sender on the platform
 
