@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
@@ -29,6 +30,7 @@ function deps(userId = 'annika', database = db): ExportDeps {
     userId,
     users: userRepository(database),
     pushSubscriptions: pushSubscriptionRepository(database),
+    changes: changeRepository(database),
     properties: propertyRepository(database),
     ownership: ownershipRepository(database),
     tenancies: tenancyRepository(database),
@@ -223,6 +225,32 @@ describe('What the data export contains', () => {
     expect(all).not.toContain('annika-phone-secret')
     expect(all).not.toContain('browser-public-key')
     expect(all).not.toContain('browser-auth')
+  })
+
+  test("The user's own changes are listed", async () => {
+    const changes = changeRepository(db)
+    await changes.record({
+      propertyId: kuusikuja,
+      actorId: 'annika',
+      kind: 'transaction.created',
+      subjectId: null,
+      at: new Date('2027-01-15T12:30:00Z'),
+    })
+    await changes.record({
+      propertyId: kuusikuja,
+      actorId: 'jussi',
+      kind: 'rent_payment.recorded',
+      subjectId: null,
+      at: new Date('2027-01-15T13:00:00Z'),
+    })
+
+    const sheets = exportFiles(await loadExportData(deps()), 'fi')
+    const sheet = sheets.find((s) => s.name === 'muutokset.csv')
+
+    expect(sheet?.text.split('\r\n').filter(Boolean).slice(1)).toEqual([
+      '2027-01-15 14:30;Kuusikuja 3 B 12;Kirjaus lisätty',
+    ])
+    expect(JSON.stringify(sheets)).not.toContain('Vuokranmaksu')
   })
 
   test('The accepted terms are in the account file', async () => {

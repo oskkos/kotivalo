@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -658,6 +659,31 @@ describe('The deleted account is anonymised', () => {
 
     expect(await count('push_subscriptions', 'user_id = ?', 'annika')).toBe(0)
     expect(await count('push_subscriptions', 'user_id = ?', 'jussi')).toBe(1)
+  })
+
+  test("The deleted account's changes stay", async () => {
+    const browser = await signIn('annika')
+    const flat = await addFlat('annika', 'Kuusikuja 3 B 12')
+    await coOwn(flat, 'annika')
+    const changes = changeRepository(db)
+    await changes.record({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'transaction.created',
+      subjectId: null,
+      at: now,
+    })
+    const code = await requestCode('annika', browser)
+
+    await deleteAccount(deps('annika', browser), code)
+
+    expect(await changes.latest(flat, { limit: 10 })).toEqual([
+      expect.objectContaining({
+        kind: 'transaction.created',
+        actorId: 'annika',
+        actorName: null,
+      }),
+    ])
   })
 
   test('the log line of the deletion has no personal data', async () => {

@@ -18,6 +18,7 @@ import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.
 import { deductionOf } from '#/features/transactions/deduction'
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
 import type { ExportData, ExportFlat, ExportOwnership } from './export-data'
 
 import type { PushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
@@ -35,6 +36,7 @@ export interface ExportDeps {
   usageCharges: UsageChargeRepository
   documents: DocumentRepository
   pushSubscriptions: PushSubscriptionRepository
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -52,16 +54,16 @@ const flatDetails = (flat: Property) => ({
 
 /** Everything the signed-in user's export holds, with a fixed number of queries. */
 export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
-  const [account, active, archived, former, roles, devices] = await Promise.all(
-    [
+  const [account, active, archived, former, roles, devices, changes] =
+    await Promise.all([
       deps.users.accountFor(deps.userId),
       deps.properties.listForUser(deps.userId),
       deps.properties.listArchivedForUser(deps.userId),
       deps.properties.listFormerlyOwnedForUser(deps.userId),
       deps.properties.rolesForUser(deps.userId),
       deps.pushSubscriptions.listForExport(deps.userId),
-    ],
-  )
+      deps.changes.forExport(deps.userId),
+    ])
   if (!account) {
     throw new Error('No such account')
   }
@@ -143,6 +145,11 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
     pushDevices: devices.map((device) => ({
       createdAt: device.createdAt.toISOString(),
       host: device.host,
+    })),
+    changes: changes.map((change) => ({
+      createdAt: change.createdAt.toISOString(),
+      streetAddress: change.streetAddress,
+      kind: change.kind,
     })),
     flats,
     ownership: ownershipRows,

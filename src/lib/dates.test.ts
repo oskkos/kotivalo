@@ -7,6 +7,7 @@ import {
   daysBetween,
   daysInMonth,
   lastDayOfMonth,
+  dayTimeInFinland,
   isoDateInFinland,
   parseFiDate,
 } from './dates'
@@ -32,6 +33,23 @@ describe('parseFiDate', () => {
     'eilen',
   ])('rejects %j', (text) => {
     expect(parseFiDate(text)).toBeUndefined()
+  })
+})
+
+describe('dayTimeInFinland', () => {
+  test('gives the day and the minute in Finnish time, winter and summer', () => {
+    expect(dayTimeInFinland(new Date(Date.UTC(2027, 0, 15, 12, 30)))).toBe(
+      '2027-01-15 14:30',
+    )
+    expect(dayTimeInFinland(new Date(Date.UTC(2027, 6, 1, 6, 5)))).toBe(
+      '2027-07-01 09:05',
+    )
+  })
+
+  test('midnight in Finland is 00:00, not 24:00', () => {
+    expect(dayTimeInFinland(new Date(Date.UTC(2026, 10, 19, 22, 0)))).toBe(
+      '2026-11-20 00:00',
+    )
   })
 })
 

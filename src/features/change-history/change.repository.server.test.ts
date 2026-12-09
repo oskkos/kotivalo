@@ -233,8 +233,6 @@ describe('What the data export contains', () => {
         createdAt: at(2),
         kind: 'document.added',
         streetAddress: 'Kuusikuja 3 B 12',
-        postcode: '33100',
-        city: 'Tampere',
       },
     ])
   })
