@@ -757,6 +757,7 @@
   "plus_free_limit_plus": "Kotivalo Plus har ingen gräns för antalet bostäder.",
   "plus_free_limit_text": "I gratisversionen kan du föra in uppgifter för en bostad, och du har redan en bostad.",
   "plus_free_limit_title": "Gratisversionen har en bostad",
+  "plus_mark_label": "Kotivalo Plus",
   "plus_page_read_only": "Bostaden är skrivskyddad, så du kan inte lägga till eller ändra dess uppgifter.",
   "plus_read_only_chip": "Skrivskyddad",
   "properties_archived": "Arkiverade bostäder ({count})",

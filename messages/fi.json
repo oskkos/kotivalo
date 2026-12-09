@@ -757,6 +757,7 @@
   "plus_free_limit_plus": "Kotivalo Plussassa ei ole asuntorajaa.",
   "plus_free_limit_text": "Ilmaisversiossa voit kirjata yhden asunnon tietoja, ja sinulla on jo asunto.",
   "plus_free_limit_title": "Ilmaisversiossa on yksi asunto",
+  "plus_mark_label": "Kotivalo Plus",
   "plus_page_read_only": "Asunto on vain luku -tilassa, joten et voi lisätä tai muuttaa sen tietoja.",
   "plus_read_only_chip": "Vain luku",
   "properties_archived": "Arkistoidut asunnot ({count})",

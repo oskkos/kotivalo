@@ -757,6 +757,7 @@
   "plus_free_limit_plus": "Kotivalo Plus has no limit on flats.",
   "plus_free_limit_text": "In the free version you can record data for one flat, and you already have a flat.",
   "plus_free_limit_title": "The free version has one flat",
+  "plus_mark_label": "Kotivalo Plus",
   "plus_page_read_only": "The flat is read-only, so you can't add to or change its data.",
   "plus_read_only_chip": "Read-only",
   "properties_archived": "Archived flats ({count})",
