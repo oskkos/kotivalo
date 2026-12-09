@@ -155,10 +155,10 @@ export const LAYERS: Layer[] = [
   {
     id: 'server',
     name: 'Server core',
-    files: 'src/server/{auth,db,email,files,log,pwa}/',
+    files: 'src/server/{auth,db,email,files,log,push,pwa}/',
     match: /^src\/server\//,
     description:
-      'Portable server interfaces and helpers: the schema, period writes, the Auth, FileStorage and Logger interfaces, the email layout. The platform implements them, so they import from it only the type of the database (Db).',
+      'Portable server interfaces and helpers: the schema, period writes, the Auth, FileStorage and Logger interfaces, the email layout, the Web Push encryption and message types. The platform implements them, so they import from it only the type of the database (Db).',
     mayUse: ['lib', 'tokens', 'messages'],
     mayUseTypes: ['platform'],
   },
