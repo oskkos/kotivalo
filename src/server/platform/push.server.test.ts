@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { fromBase64Url } from '#/lib/base64url'
+import { fromBase64Url, toBase64Url } from '#/lib/base64url'
 import { PushError, type PushMessage } from '#/server/push/message'
 import { browserKeys, decryptPayload } from '#/test/push'
 import { newVapidKeys } from '../../../scripts/push/keys'
@@ -144,6 +144,25 @@ describe('the webpush transport', () => {
     await expect(
       send((await message('https://attacker.example/push')).push),
     ).rejects.toMatchObject({ failure: 'rejected' })
+    expect(sent).toEqual([])
+  })
+
+  test('keys that can never be encrypted for are gone, never requested', async () => {
+    const { sent, send } = await setUp()
+    const { push } = await message()
+    // 65 bytes from 0x04, but not a point on the curve.
+    const offCurve = toBase64Url(
+      new Uint8Array([4, ...new Array<number>(64).fill(0)]),
+    )
+
+    for (const keys of [
+      { p256dh: 'AAAA', auth: 'AAAA' },
+      { p256dh: offCurve, auth: push.to.auth },
+    ]) {
+      await expect(
+        send({ ...push, to: { ...push.to, ...keys } }),
+      ).rejects.toMatchObject({ failure: 'gone' })
+    }
     expect(sent).toEqual([])
   })
 })

@@ -3,6 +3,7 @@
 // dependencies passed in so Workers tests can drive them.
 import type { Logger } from '#/server/log/log'
 import { atomicBatch, type Db } from '#/server/platform/db.server'
+import { wellFormedKeys } from '#/server/push/encrypt'
 import { pushServiceOf } from '#/server/push/services'
 import type { PushSubscriptionRepository } from './push-subscription.repository.server'
 import type { ReminderRepository } from './reminder.repository.server'
@@ -73,7 +74,8 @@ export async function getPushDevice(
  * Stores this browser's subscription for the user, moving it from another
  * account when the keys prove it is the same browser, and dropping the
  * user's oldest beyond five. Only a known push
- * service is accepted, so the run never requests an address a user chose.
+ * service is accepted, so the run never requests an address a user chose,
+ * and only keys of a browser's shape, so a device never fails every run.
  */
 export async function savePushSubscription(
   deps: ReminderSettingsDeps,
@@ -84,6 +86,10 @@ export async function savePushSubscription(
   if (pushServiceOf(subscription.endpoint) === undefined) {
     deps.log.warn('reminders.push_refused', { reason: 'push_service_unknown' })
     return { ok: false, reason: 'push_service_unknown' }
+  }
+  if (!wellFormedKeys(subscription.keys)) {
+    deps.log.warn('reminders.push_refused', { reason: 'keys_malformed' })
+    return { ok: false, reason: 'unexpected' }
   }
   const statements = deps.pushSubscriptions.saveStatements(
     deps.userId,

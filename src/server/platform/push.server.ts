@@ -5,7 +5,7 @@
 //   so they never call a push service
 // PUSH_TRANSPORT in wrangler.jsonc picks one, as EMAIL_TRANSPORT does.
 import type { Logger } from '#/server/log/log'
-import { encryptPayload } from '#/server/push/encrypt'
+import { encryptPayload, wellFormedKeys } from '#/server/push/encrypt'
 import {
   failureOfStatus,
   PushError,
@@ -65,10 +65,26 @@ export function createWebPushSender(options: {
         'The endpoint is not a known push service',
       )
     }
-    const body = await encryptPayload(
-      new TextEncoder().encode(message.payload),
-      message.to,
-    )
+    const unusable = (cause?: unknown) =>
+      // Keys that are no browser's never work: the device is as good as gone.
+      new PushError('gone', 'The subscription keys are not usable', { cause })
+    if (!wellFormedKeys(message.to)) {
+      throw unusable()
+    }
+    let body: Uint8Array<ArrayBuffer>
+    try {
+      body = await encryptPayload(
+        new TextEncoder().encode(message.payload),
+        message.to,
+      )
+    } catch (cause) {
+      if (cause instanceof RangeError) {
+        // The payload is too long: our bug, not the device's.
+        throw cause
+      }
+      // A well-formed key that is no point on the curve.
+      throw unusable(cause)
+    }
     const token = await tokenFor(audience)
     let response: Response
     try {
