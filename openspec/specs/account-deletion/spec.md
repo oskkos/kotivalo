@@ -1,7 +1,7 @@
 # account-deletion Specification
 
 ## Purpose
-TBD - created by archiving change add-account-deletion. Update Purpose after archive.
+Deleting one's own account from the account page: what is deleted and what stays, confirming with a code emailed to the account, the flats nobody else has owned with a share above 0 % deleted with their files, the account anonymised so other people's records keep pointing to it, and a deleted user shown as *Poistettu käyttäjä* in the viewer's language. Deleting a single flat is in properties.
 ## Requirements
 ### Requirement: Deleting one's account
 A signed-in user SHALL be able to delete their account from the account page. The section _Poista tili_ SHALL have a button that opens the page _Poista tili_ at `/account/delete`. The page SHALL:

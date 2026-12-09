@@ -1,7 +1,7 @@
 # privacy Specification
 
 ## Purpose
-TBD - created by archiving change add-privacy-notice. Update Purpose after archive.
+The privacy notice (`/privacy`) and the terms of use (`/terms`), public and in the reader's language, linked from the sign-in, welcome and account pages and every email; accepting the terms with the display name and accepting a new version of them; and keeping sign-in data only as long as it is needed (no IP address in sessions, the daily cleanup).
 ## Requirements
 ### Requirement: The privacy notice
 Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone SHALL be able to read it without signing in. It SHALL be in the reader's language (Finnish, Swedish or English) and SHALL show the date it was last updated.

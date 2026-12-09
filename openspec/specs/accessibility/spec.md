@@ -1,7 +1,7 @@
 # accessibility Specification
 
 ## Purpose
-TBD - created by archiving change add-accessibility-checks. Update Purpose after archive.
+Automated accessibility checks: the main pages, forms and dialogs are scanned with axe in Playwright, in the light and the dark scheme, with the data they show in use. Serious and critical findings fail the test; moderate and minor ones are attached to its report to be fixed later. Contrast of the theme's colour pairs is in appearance.
 ## Requirements
 ### Requirement: Automated accessibility check of the pages
 The main pages, forms and dialogs SHALL have no serious or critical violations of axe's default rules (WCAG 2.x A and AA, and axe's best practices), in the light and in the dark scheme. Each page SHALL be scanned once it has loaded and hydrated, with the data it shows when in use (a flat, a tenancy, an entry, a payment). The check runs in Playwright with the other end-to-end tests, at the phone size 390 × 844.

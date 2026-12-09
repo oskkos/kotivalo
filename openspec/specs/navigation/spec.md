@@ -1,7 +1,7 @@
 # navigation Specification
 
 ## Purpose
-The bottom navigation bar on the main pages: Flats, New entry, Taxes and Account; Statistics joins it when its page exists.
+Moving between the main sections: the bottom navigation bar below 900 px on the flats list, the year summary and the account page (Flats, New entry, Taxes and Account), and the side navigation from 900 px on every signed-in page but the welcome page. Statistics joins both when its page exists.
 
 ## Requirements
 
