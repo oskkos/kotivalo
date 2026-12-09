@@ -120,7 +120,7 @@ test.describe("A browser that can't receive push reminders", () => {
     await openAccount(page)
 
     await expect(
-      page.getByText(/can’t show notifications.*Home Screen/),
+      page.getByText(/can't show notifications.*Home Screen/),
     ).toBeVisible()
     await expect(deviceSwitch(page)).toBeDisabled()
     await expect(
