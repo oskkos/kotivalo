@@ -1,3 +1,6 @@
+import { recordedChanges } from '#/test/changes'
+import { grantPlus } from '#/test/plus'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -37,6 +40,7 @@ function deps(userId = 'annika'): DepositDeps {
     properties: propertyRepository(db),
     sharing: sharingRepository(db),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -441,6 +445,7 @@ describe('Deleting a rent payment', () => {
           properties: propertyRepository(db),
           sharing: sharingRepository(db),
           log: capture.log,
+          changes: changeRepository(db),
           now: () => now,
         },
         flat,
@@ -448,5 +453,18 @@ describe('Deleting a rent payment', () => {
       ),
     ).toEqual({ ok: false, reason: 'rent_payment_from_deposit' })
     expect((await payments()).filter((p) => p[3])).toHaveLength(1)
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('a deposit return recorded and deleted is recorded with the tenancy as subject', async () => {
+    await grantPlus('annika')
+    await recordDepositReturn(deps(), flat, tenancy, full)
+    await deleteDepositReturn(deps(), flat, tenancy)
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['deposit.return_recorded', tenancy, 'annika'],
+      ['deposit.return_deleted', tenancy, 'annika'],
+    ])
   })
 })

@@ -3,6 +3,8 @@
 // documents). A file is checked and stored before the database write and
 // deleted again if that write doesn't apply, so a refused or failed save
 // leaves no file behind.
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -38,6 +40,7 @@ export interface DocumentDeps {
   tenancies: TenancyRepository
   storage: FileStorage
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -294,7 +297,8 @@ export async function addDocument(
       (await tenancyProblem(deps, propertyId, fields))
     return again ?? quotaFull(deps, propertyId)
   }
-  deps.log.info('document.added', {
+  await recordChange(deps, 'document.added', {
+    subjectId: id,
     propertyId,
     documentId: id,
     kind: fields.kind,
@@ -331,7 +335,8 @@ export async function updateDocument(
       ? tenancyNotFound
       : documentNotFound
   }
-  deps.log.info('document.changed', {
+  await recordChange(deps, 'document.changed', {
+    subjectId: documentId,
     propertyId,
     documentId,
     kind: fields.kind,
@@ -362,6 +367,10 @@ export async function deleteDocument(
     [key],
     'document.file_delete_failed',
   )
-  deps.log.info('document.deleted', { propertyId, documentId })
+  await recordChange(deps, 'document.deleted', {
+    subjectId: documentId,
+    propertyId,
+    documentId,
+  })
   return { ok: true }
 }

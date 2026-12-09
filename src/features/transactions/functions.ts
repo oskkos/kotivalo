@@ -2,6 +2,7 @@
 // details page and the entry form. The logic is in transactions.server.ts;
 // these check the session, wire in the request context and read the form
 // data. Saving takes FormData, so the receipt file travels with the entry.
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -47,6 +48,7 @@ async function transactionDeps(): Promise<TransactionDeps> {
     sharing: sharingRepository(context.db),
     storage: context.storage,
     log: context.log,
+    changes: changeRepository(context.db),
     now: () => new Date(),
   }
 }

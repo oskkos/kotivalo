@@ -1,3 +1,5 @@
+import { recordedChanges } from '#/test/changes'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import {
@@ -56,6 +58,7 @@ function deps(
     properties: propertyRepository(db),
     sendEmail: createCaptureSender({ log: false }),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
     consumeLimit: (key, rule) => consumeLimit(db, key, rule, now),
     locale: 'fi',
@@ -379,6 +382,7 @@ const propertyDeps = (userId: string) => ({
   properties: propertyRepository(db),
   storage: createR2Storage(env.FILES),
   log: createCaptureLogger().log,
+  changes: changeRepository(db),
   now: () => now,
   collation: 'fi-FI',
 })
@@ -603,6 +607,19 @@ describe('Flats are shown only to users with access', () => {
     expect(result.ok).toBe(true)
     expect(await flatsOf('anna')).toEqual([
       expect.objectContaining({ floorArea: 490 }),
+    ])
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('a member joining is recorded as the member, and an invitation is not recorded', async () => {
+    const id = await inviteJussi()
+    expect(await recordedChanges(flat)).toEqual([])
+
+    await acceptInvitation(deps('jussi'), id)
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['sharing.invitation_accepted', null, 'jussi'],
     ])
   })
 })

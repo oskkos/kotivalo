@@ -1,3 +1,5 @@
+import { recordedChanges } from '#/test/changes'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { createDb } from '#/server/platform/db.server'
@@ -38,6 +40,7 @@ function depsFor(userId: string) {
     properties: propertyRepository(db),
     storage: createR2Storage(env.FILES),
     log,
+    changes: changeRepository(db),
     now: () => now,
     collation: 'fi-FI',
   }
@@ -891,5 +894,26 @@ describe('Confirming the deletion of a flat', () => {
       hasData: true,
       counts: { tenancies: 0, transactions: 0, documents: 1 },
     })
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('a flat added and corrected is recorded with no subject', async () => {
+    const id = await add('anna')
+    await updateProperty(depsFor('anna').deps, id, kuusikuja)
+
+    expect(await recordedChanges(id)).toEqual([
+      ['property.created', null, 'anna'],
+      ['property.updated', null, 'anna'],
+    ])
+  })
+
+  test('Archiving is not a change of the flat', async () => {
+    const id = await add('anna')
+    await archiveProperty(depsFor('anna').deps, id)
+
+    expect(await recordedChanges(id)).toEqual([
+      ['property.created', null, 'anna'],
+    ])
   })
 })

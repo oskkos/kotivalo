@@ -1,6 +1,7 @@
 // Every recording write refused on a read-only flat, through the features'
 // own server logic (openspec: plus, "What a read-only flat allows"). A new
 // recording write gets a row in `writes`.
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
@@ -109,6 +110,7 @@ function deps(userId = 'annika') {
     sharing: sharingRepository(db),
     storage: createR2Storage(env.FILES),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }

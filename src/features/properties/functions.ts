@@ -1,6 +1,7 @@
 // Server functions for flats, called by the flats pages. The logic is in
 // properties.server.ts; these validate the input with the shared schemas,
 // check the session and wire in the request context.
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { createServerFn } from '@tanstack/react-start'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -48,6 +49,7 @@ async function propertyDeps(): Promise<PropertyDeps> {
     properties: propertyRepository(context.db),
     storage: context.storage,
     log: context.log,
+    changes: changeRepository(context.db),
     now: () => new Date(),
     collation: INTL_LOCALES[getLocale()],
   }

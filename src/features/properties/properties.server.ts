@@ -1,5 +1,7 @@
 // Flats: the logic behind the server functions in functions.ts, with its
 // dependencies passed in so Workers tests can drive it (openspec: properties).
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason } from '#/lib/reasons'
 import { deleteStoredFiles } from '#/server/files/delete'
@@ -24,6 +26,7 @@ export interface PropertyDeps {
   /** Where the receipt files are, for deleting a flat. */
   storage: FileStorage
   log: Logger
+  changes: ChangeRepository
   now: () => Date
   /** The Intl locale to sort addresses in. */
   collation: string
@@ -121,7 +124,7 @@ export async function createProperty(
       now,
       ownedSince ?? isoDateInFinland(now),
     )
-    deps.log.info('property.created', { propertyId: id })
+    await recordChange(deps, 'property.created', { propertyId: id })
     return { ok: true, id }
   } catch (error) {
     // Another add got in between the check and the insert.
@@ -152,7 +155,7 @@ export async function updateProperty(
   if (!(await deps.properties.update(deps.userId, id, details, deps.now()))) {
     return notFound
   }
-  deps.log.info('property.updated', { propertyId: id })
+  await recordChange(deps, 'property.updated', { propertyId: id })
   return { ok: true, id }
 }
 
