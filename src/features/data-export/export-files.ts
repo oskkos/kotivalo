@@ -2,7 +2,9 @@
 // data-export): the spreadsheets and their columns, the path of every receipt
 // and document in the ZIP, and the text file. Words come from the app's own
 // messages, rendered with the user's language.
-import { isoDateInFinland } from '#/lib/dates'
+import { isChangeKind } from '#/features/change-history/kinds'
+import { changeText } from '#/features/change-history/texts'
+import { dayTimeInFinland, isoDateInFinland } from '#/lib/dates'
 import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import {
@@ -216,6 +218,7 @@ type Heading = () => string
 const SHEETS = [
   'account',
   'push_devices',
+  'changes',
   'flats',
   'ownership',
   'tenancies',
@@ -237,6 +240,7 @@ function fileName(key: SheetKey | 'read_me', locale: Locale): string {
   const names: Record<SheetKey | 'read_me', string> = {
     account: m.data_export_file_account({}, opts(locale)),
     push_devices: m.data_export_file_push_devices({}, opts(locale)),
+    changes: m.data_export_file_changes({}, opts(locale)),
     flats: m.data_export_file_flats({}, opts(locale)),
     ownership: m.data_export_file_ownership({}, opts(locale)),
     tenancies: m.data_export_file_tenancies({}, opts(locale)),
@@ -261,6 +265,7 @@ function aboutText(key: SheetKey, locale: Locale): string {
   const texts: Record<SheetKey, string> = {
     account: m.data_export_about_account({}, opts(locale)),
     push_devices: m.data_export_about_push_devices({}, opts(locale)),
+    changes: m.data_export_about_changes({}, opts(locale)),
     flats: m.data_export_about_flats({}, opts(locale)),
     ownership: m.data_export_about_ownership({}, opts(locale)),
     tenancies: m.data_export_about_tenancies({}, opts(locale)),
@@ -348,6 +353,20 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         () => m.data_export_col_push_service({}, opts(locale)),
       ),
       data.pushDevices.map((d) => [day(d.createdAt), d.host]),
+      locale,
+    ),
+
+    changes: csvTable(
+      h(
+        () => m.data_export_col_time({}, opts(locale)),
+        col.flat,
+        () => m.data_export_col_change({}, opts(locale)),
+      ),
+      data.changes.map((c) => [
+        dayTimeInFinland(new Date(c.createdAt)),
+        c.streetAddress,
+        isChangeKind(c.kind) ? changeText[c.kind](opts(locale)) : c.kind,
+      ]),
       locale,
     ),
 

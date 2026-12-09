@@ -42,6 +42,24 @@ export function isoDateInFinland(instant: Date): IsoDate {
   }).format(instant)
 }
 
+/**
+ * A point in time in Finland as `YYYY-MM-DD HH:MM`, for files: sorted as text
+ * it is sorted in time, and spreadsheets read it as a date and time.
+ */
+export function dayTimeInFinland(instant: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Helsinki',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(instant)
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')}`
+}
+
 /** The day before an ISO date: `2025-03-01` → `2025-02-28`. */
 export function dayBefore(date: IsoDate): IsoDate {
   const [year, month, day] = date.split('-').map(Number) as [

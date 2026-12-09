@@ -20,6 +20,7 @@ const empty: ExportData = {
     termsAcceptedAt: null,
   },
   pushDevices: [],
+  changes: [],
   flats: [],
   ownership: [],
   tenancies: [],
@@ -73,6 +74,7 @@ describe('The export files', () => {
     expect(sheets.map((s) => s.name)).toEqual([
       'tili.csv',
       'ilmoituslaitteet.csv',
+      'muutokset.csv',
       'asunnot.csv',
       'omistus.csv',
       'vuokrasuhteet.csv',
@@ -94,6 +96,50 @@ describe('The export files', () => {
     for (const sheet of sheets.slice(1)) {
       expect(sheet.text.split('\r\n').filter(Boolean)).toHaveLength(1)
     }
+  })
+
+  test('the changes are listed with the time in Finland, the flat and the kind in the language', () => {
+    const data: ExportData = {
+      ...empty,
+      changes: [
+        {
+          createdAt: '2027-01-15T12:30:00.000Z',
+          streetAddress: 'Kuusikuja 3 B 12',
+          kind: 'transaction.created',
+        },
+        {
+          createdAt: '2027-07-01T06:05:00.000Z',
+          streetAddress: 'Kuusikuja 3 B 12',
+          kind: 'a.kind_of_a_later_version',
+        },
+      ],
+    }
+
+    const text = (locale: 'fi' | 'sv' | 'en') =>
+      exportFiles(data, locale)
+        .find((s) =>
+          s.name.startsWith(
+            locale === 'fi'
+              ? 'muutokset'
+              : locale === 'sv'
+                ? 'ändringar'
+                : 'changes',
+          ),
+        )
+        ?.text.split('\r\n')
+        .filter(Boolean)
+
+    expect(text('fi')).toEqual([
+      '\ufeffAika;Asunto;Muutos',
+      '2027-01-15 14:30;Kuusikuja 3 B 12;Kirjaus lisätty',
+      '2027-07-01 09:05;Kuusikuja 3 B 12;a.kind_of_a_later_version',
+    ])
+    expect(text('sv')?.[1]).toBe(
+      '2027-01-15 14:30;Kuusikuja 3 B 12;Registrering tillagd',
+    )
+    expect(text('en')?.[1]).toBe(
+      '2027-01-15 14:30,Kuusikuja 3 B 12,Entry added',
+    )
   })
 
   test('a device with push reminders gives its day and push service only', () => {

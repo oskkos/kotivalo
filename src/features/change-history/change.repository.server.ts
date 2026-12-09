@@ -40,13 +40,11 @@ export interface ChangeCursor {
   id: string
 }
 
-/** A user's own change with the flat's address, for the data export. */
+/** A user's own change with the flat's street address, for the data export. */
 export interface ExportedChange {
   createdAt: Date
   kind: string
   streetAddress: string
-  postcode: string
-  city: string
 }
 
 export function changeRepository(db: Db) {
@@ -183,8 +181,6 @@ export function changeRepository(db: Db) {
           createdAt: propertyChanges.createdAt,
           kind: propertyChanges.kind,
           streetAddress: properties.streetAddress,
-          postcode: properties.postcode,
-          city: properties.city,
         })
         .from(propertyChanges)
         .innerJoin(properties, eq(properties.id, propertyChanges.propertyId))

@@ -3,8 +3,15 @@
 // moment, run by platform/scheduled.server.ts. Each returns the keys of the
 // rows it deleted, so the caller can count them.
 import { lte } from 'drizzle-orm'
+import { CHANGE_HISTORY_DAYS } from '#/lib/change-history'
 import type { Db } from '#/server/platform/db.server'
-import { propertyInvitations, rateLimit, session, verification } from './schema'
+import {
+  propertyChanges,
+  propertyInvitations,
+  rateLimit,
+  session,
+  verification,
+} from './schema'
 
 /**
  * The longest window any limit in the app uses. The cleanup deletes a
@@ -21,19 +28,24 @@ export interface CleanupCounts {
   sessions: number
   codes: number
   invitations: number
+  changes: number
 }
 
 /**
- * The four deletes, in the order of `CleanupCounts`:
+ * The five deletes, in the order of `CleanupCounts`:
  * - limit counters whose window started more than the longest window ago
  * - sessions, sign-in and deletion codes, and sharing invitations whose
  *   `expires_at` has passed
+ * - a flat's changes recorded more than `CHANGE_HISTORY_DAYS` days ago
  *
  * Nothing that is still valid is deleted.
  */
 export function cleanupStatements(db: Db, now: Date) {
   const windowStart = new Date(
     now.getTime() - LONGEST_LIMIT_WINDOW_SECONDS * 1000,
+  )
+  const changesBefore = new Date(
+    now.getTime() - CHANGE_HISTORY_DAYS * 24 * 60 * 60 * 1000,
   )
   return [
     db
@@ -52,6 +64,10 @@ export function cleanupStatements(db: Db, now: Date) {
       .delete(propertyInvitations)
       .where(lte(propertyInvitations.expiresAt, now))
       .returning({ id: propertyInvitations.id }),
+    db
+      .delete(propertyChanges)
+      .where(lte(propertyChanges.createdAt, changesBefore))
+      .returning({ id: propertyChanges.id }),
   ] as const
 }
 
@@ -61,13 +77,15 @@ export function countsOf(
     readonly unknown[],
     readonly unknown[],
     readonly unknown[],
+    readonly unknown[],
   ],
 ): CleanupCounts {
-  const [limits, sessions, codes, invitations] = results
+  const [limits, sessions, codes, invitations, changes] = results
   return {
     limits: limits.length,
     sessions: sessions.length,
     codes: codes.length,
     invitations: invitations.length,
+    changes: changes.length,
   }
 }

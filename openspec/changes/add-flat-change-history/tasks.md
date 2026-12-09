@@ -32,10 +32,10 @@
 
 ## 6. Texts, the cleanup and the data export
 
-- [ ] 6.1 Messages `change_<kind>` for every kind, `changeText(kind)` as a `Record<ChangeKind, () => string>`, and the section, page, empty state, Plus card and export file name messages, in Finnish, then Swedish and English with the `translate` skill and the `term-critic` review
-- [ ] 6.2 `cleanupStatements` with the fifth delete at `CHANGE_HISTORY_DAYS` = 90 and `CleanupCounts.changes`; update `countsOf`, `platform/scheduled.server.ts` and their tests; Workers test "Changes older than 90 days are deleted"
-- [ ] 6.3 The data export: `muutokset.csv` from `forExport` (time in Finland as `YYYY-MM-DD HH:MM`, address, the kind's text in the user's locale), header only when empty; Vitest for the builder and a Workers test "The user's own changes are listed"
-- [ ] 6.4 Workers test "The deleted account's changes stay": anonymising keeps the rows and `latest` reads the actor's name as null
+- [x] 6.1 Messages `change_<kind>` for every kind, `changeText(kind)` as a `Record<ChangeKind, () => string>`, and the section, page, empty state, Plus card and export file name messages, in Finnish, then Swedish and English with the `translate` skill and the `term-critic` review
+- [x] 6.2 `cleanupStatements` with the fifth delete at `CHANGE_HISTORY_DAYS` = 90 and `CleanupCounts.changes`; update `countsOf`, `platform/scheduled.server.ts` and their tests; Workers test "Changes older than 90 days are deleted"
+- [x] 6.3 The data export: `muutokset.csv` from `forExport` (time in Finland as `YYYY-MM-DD HH:MM`, address, the kind's text in the user's locale), header only when empty; Vitest for the builder and a Workers test "The user's own changes are listed"
+- [x] 6.4 Workers test "The deleted account's changes stay": anonymising keeps the rows and `latest` reads the actor's name as null
 
 ## 7. Server functions
 

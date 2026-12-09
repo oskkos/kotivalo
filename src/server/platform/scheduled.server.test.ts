@@ -265,3 +265,31 @@ describe('Limits of the push reminder run', () => {
     expect(built).toBe(true)
   })
 })
+
+describe('The change history is kept 90 days', () => {
+  test('Changes older than 90 days are deleted', async () => {
+    const created = t('2027-01-01T00:00:00Z')
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO properties (id, street_address, postcode, city, room_count, floor_area, created_at, updated_at) VALUES ('flat', 'Kuusikuja 3 B 12', '33100', 'Tampere', 2, 485, ?, ?)",
+      ).bind(created, created),
+      env.DB.prepare(
+        "INSERT INTO property_changes (id, property_id, actor_id, kind, created_at) VALUES ('old', 'flat', 'anna', 'transaction.created', ?), ('new', 'flat', 'anna', 'transaction.created', ?)",
+      ).bind(t('2027-01-19T12:00:00Z'), t('2027-01-20T12:00:00Z')),
+    ])
+    const { log, lines } = createCaptureLogger()
+
+    await cleanUpExpired(db, log, new Date('2027-04-20T03:00:00Z'))
+
+    const { results } = await env.DB.prepare(
+      'SELECT id FROM property_changes',
+    ).all()
+    expect(results).toEqual([{ id: 'new' }])
+    expect(lines).toEqual([
+      expect.objectContaining({
+        event: 'privacy.expired_data_deleted',
+        changes: 1,
+      }),
+    ])
+  })
+})

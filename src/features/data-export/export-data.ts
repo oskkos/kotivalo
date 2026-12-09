@@ -203,11 +203,21 @@ export interface ExportDocument {
   filename: string
 }
 
+/** One of the user's own changes to a flat (openspec: change-history). */
+export interface ExportChange {
+  /** An instant, ISO 8601. */
+  createdAt: string
+  streetAddress: string
+  /** The change's kind, a `ChangeKind` when this version knows it. */
+  kind: string
+}
+
 export interface ExportData {
   /** When the data was read: an instant, ISO 8601. */
   exportedAt: string
   account: ExportAccount
   pushDevices: ExportPushDevice[]
+  changes: ExportChange[]
   flats: ExportFlat[]
   ownership: ExportOwnership[]
   tenancies: ExportTenancy[]

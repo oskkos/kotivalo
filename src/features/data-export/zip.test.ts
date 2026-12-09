@@ -20,6 +20,7 @@ const data: ExportData = {
     termsAcceptedAt: null,
   },
   pushDevices: [],
+  changes: [],
   flats: [
     {
       id: 'k',
