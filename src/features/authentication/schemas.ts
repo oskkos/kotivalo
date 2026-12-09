@@ -33,11 +33,19 @@ export const requestCodeInput = z.object({
   locale: localeSchema.optional(),
 })
 
+/** A browser's push endpoint, for the shared-device rules of push reminders. */
+const pushEndpointSchema = z.string().min(1).max(2048)
+
 export const verifyCodeInput = z.object({
   email: emailSchema,
   code: codeSchema,
   locale: localeSchema.optional(),
+  pushEndpoint: pushEndpointSchema.optional(),
 })
+
+export const signOutInput = z
+  .object({ pushEndpoint: pushEndpointSchema.optional() })
+  .optional()
 
 /**
  * The name shown to the people a user shares flats with, also in invitation

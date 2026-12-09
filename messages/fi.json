@@ -995,6 +995,7 @@
   "reason_property_limit_reached_title": "Asuntoja on jo 100",
   "reason_property_not_found": "Asunto on voitu poistaa, tai sinulla ei ole siihen pääsyä.",
   "reason_property_not_found_title": "Asuntoa ei löydy",
+  "reason_push_service_unknown": "Tämä selain käyttää ilmoituspalvelua, jota Kotivalo ei tunne. Kokeile toista selainta.",
   "reason_receipt_too_large": "Tiedosto on yli 10 Mt. Ota kuitista kuva tai pienennä PDF-tiedostoa.",
   "reason_receipt_unreadable": "Kuvaa ei voitu käsitellä. Kokeile toista kuvaa tai ota uusi.",
   "reason_receipt_unsupported_type": "Kuitin pitää olla kuva (JPEG, PNG tai WebP) tai PDF.",

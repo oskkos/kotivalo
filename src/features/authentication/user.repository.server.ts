@@ -9,6 +9,7 @@ import {
   propertyAccess,
   plusSubscriptions,
   propertyInvitations,
+  pushSubscriptions,
   sentReminders,
   session,
   user,
@@ -85,6 +86,10 @@ export function userRepository(db: Db) {
         // The `user` row stays, so the cascade never removes the record of
         // reminders sent to them.
         db.delete(sentReminders).where(eq(sentReminders.userId, userId)),
+        // Nor the devices that would get their notifications.
+        db
+          .delete(pushSubscriptions)
+          .where(eq(pushSubscriptions.userId, userId)),
         db
           .update(user)
           .set({

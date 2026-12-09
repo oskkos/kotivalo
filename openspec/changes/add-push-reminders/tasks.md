@@ -34,10 +34,10 @@
 
 ## 5. Device subscriptions on the server
 
-- [ ] 5.1 Server functions in `features/reminders/functions.ts`: `getPushDevice({ endpoint })`, `savePushSubscription(subscription)` (schema in `schemas.ts`; the endpoint checked with `pushServiceOf`, refused with the new field reason `push_service_unknown` and its messages), `removePushSubscription({ endpoint })`; `getReminderSettings` also returns `VAPID_PUBLIC_KEY`; logs `reminders.push_subscribed` and `reminders.push_unsubscribed`
-- [ ] 5.2 `signOut({ pushEndpoint? })` removes the user's subscription before ending the session; `verifySignInCode` takes `pushEndpoint?`, removes it when another account owns it and answers `pushKept`; both log `reminders.push_unsubscribed` with the reason
-- [ ] 5.3 Account deletion: `anonymiseStatements` deletes the user's push subscriptions
-- [ ] 5.4 Workers tests: "A subscription to another address is refused", "A subscription to a known push service is stored", "A sixth device replaces the oldest", sign-out and sign-in removals ("The same account signs in again" keeps it), and "The push subscriptions go with the account"
+- [x] 5.1 Server functions in `features/reminders/functions.ts`: `getPushDevice({ endpoint })`, `savePushSubscription(subscription)` (schema in `schemas.ts`; the endpoint checked with `pushServiceOf`, refused with the new field reason `push_service_unknown` and its messages), `removePushSubscription({ endpoint })`; `getReminderSettings` also returns `VAPID_PUBLIC_KEY`; logs `reminders.push_subscribed` and `reminders.push_unsubscribed`
+- [x] 5.2 `signOut({ pushEndpoint? })` removes the user's subscription before ending the session; `verifySignInCode` takes `pushEndpoint?`, removes it when another account owns it and answers `pushKept`; both log `reminders.push_unsubscribed` with the reason
+- [x] 5.3 Account deletion: `anonymiseStatements` deletes the user's push subscriptions
+- [x] 5.4 Workers tests: "A subscription to another address is refused", "A subscription to a known push service is stored", "A sixth device replaces the oldest", sign-out and sign-in removals ("The same account signs in again" keeps it), and "The push subscriptions go with the account"
 
 ## 6. The device switch, the service worker and the browser
 

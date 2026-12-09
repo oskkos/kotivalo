@@ -8,6 +8,7 @@ import type { Auth } from '#/server/auth/auth'
 import type { LimitRule } from '#/server/platform/limits.server'
 import { EmailError, type SendEmail } from '#/server/email/email'
 import type { Logger } from '#/server/log/log'
+import type { PushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { signInCodeEmail } from './sign-in-email'
 import type { UserRepository } from './user.repository.server'
 
@@ -23,6 +24,8 @@ export interface SignInDeps {
   /** The app's origin, for the logo in the email. */
   appUrl: string
   users: UserRepository
+  /** This browser's push reminders, removed when another account signs in. */
+  pushSubscriptions: PushSubscriptionRepository
   now: () => Date
 }
 
@@ -36,7 +39,16 @@ export type RequestCodeResult =
   { ok: true } | { ok: false; reason: AlertReason }
 
 export type VerifyCodeResult =
-  | { ok: true; locale: Locale; colorScheme: ColorScheme }
+  | {
+      ok: true
+      locale: Locale
+      colorScheme: ColorScheme
+      /**
+       * Given with the browser's push endpoint: whether its subscription is
+       * the signed-in user's. If not, the page unsubscribes the browser.
+       */
+      pushKept?: boolean
+    }
   | { ok: false; reason: FieldReason | AlertReason }
 
 export const EMAIL_REASONS = {
@@ -112,6 +124,7 @@ export async function verifyCode(
   email: string,
   code: string,
   chosenLocale?: Locale,
+  pushEndpoint?: string,
 ): Promise<VerifyCodeResult> {
   const result = await deps.auth.signInWithCode(
     email,
@@ -125,13 +138,64 @@ export async function verifyCode(
   // The user id is on the line through the log context.
   deps.log.info('authentication.signed_in')
   const { id, locale, colorScheme } = result.user
+  const push =
+    pushEndpoint === undefined
+      ? {}
+      : { pushKept: await keepPushOf(deps, id, pushEndpoint) }
   if (chosenLocale === undefined || chosenLocale === locale) {
-    return { ok: true, locale, colorScheme }
+    return { ok: true, locale, colorScheme, ...push }
   }
   await deps.users.setLocale(id, chosenLocale, deps.now())
   deps.log.info('authentication.locale_changed', {
     locale: chosenLocale,
     source: 'sign_in',
   })
-  return { ok: true, locale: chosenLocale, colorScheme }
+  return { ok: true, locale: chosenLocale, colorScheme, ...push }
+}
+
+/**
+ * A shared device (openspec: reminders, "Push reminders on a shared
+ * device"): the browser's subscription of another account is removed, so
+ * the new user never sees the previous one's notifications. Whether the
+ * subscription is the signed-in user's.
+ */
+async function keepPushOf(
+  deps: SignInDeps,
+  userId: string,
+  endpoint: string,
+): Promise<boolean> {
+  if (await deps.pushSubscriptions.removeOfOthers(userId, endpoint)) {
+    deps.log.info('reminders.push_unsubscribed', { reason: 'other_account' })
+  }
+  return (await deps.pushSubscriptions.ownerOf(endpoint)) === userId
+}
+
+/** What signing out needs. */
+export interface SignOutDeps {
+  auth: Auth
+  log: Logger
+  pushSubscriptions: PushSubscriptionRepository
+}
+
+/**
+ * Ends the session, first removing this browser's push subscription of the
+ * user's in the same request, so a lost connection can't leave it behind.
+ */
+export async function signOutUser(
+  deps: SignOutDeps,
+  pushEndpoint?: string,
+): Promise<void> {
+  // Reading the session first puts the user id on the line.
+  const session = await deps.auth.getSession()
+  if (!session) {
+    return
+  }
+  if (
+    pushEndpoint !== undefined &&
+    (await deps.pushSubscriptions.remove(session.user.id, pushEndpoint))
+  ) {
+    deps.log.info('reminders.push_unsubscribed', { reason: 'signed_out' })
+  }
+  await deps.auth.signOut()
+  deps.log.info('authentication.signed_out')
 }

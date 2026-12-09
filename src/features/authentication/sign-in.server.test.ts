@@ -16,7 +16,13 @@ import {
 import { testInboxResponse } from '#/server/platform/test-inbox.server'
 import { testBrowser, type TestBrowser } from '#/test/auth-browser.server'
 import { emailSchema } from './schemas'
-import { requestCode, verifyCode, type SignInDeps } from './sign-in.server'
+import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
+import {
+  requestCode,
+  signOutUser,
+  verifyCode,
+  type SignInDeps,
+} from './sign-in.server'
 import { userRepository } from './user.repository.server'
 
 const db = createDb(env.DB)
@@ -45,6 +51,7 @@ function deps(
     requestLocale: 'fi',
     appUrl: 'https://kotivalo.example',
     users: userRepository(db),
+    pushSubscriptions: pushSubscriptionRepository(db),
     now: () => now,
     ...overrides,
   }
@@ -78,6 +85,7 @@ beforeEach(async () => {
   capturedEmails.clear()
   now = new Date('2026-11-18T10:00:00Z')
   await db.delete(rateLimit)
+  await env.DB.exec('DELETE FROM push_subscriptions')
   await db.delete(session)
   await db.delete(verification)
   await db.delete(user)
@@ -501,5 +509,110 @@ describe('Test inbox for end-to-end tests', () => {
       EMAIL_TRANSPORT: 'resend',
     })
     expect(response.status).toBe(404)
+  })
+})
+
+describe('Push reminders on a shared device', () => {
+  const phone = 'https://fcm.googleapis.com/fcm/send/phone'
+  const pushes = pushSubscriptionRepository(db)
+
+  /** Turns push reminders on for `email`'s account on the phone. */
+  async function turnOn(email: string) {
+    const id = (await db.select().from(user)).find((u) => u.email === email)?.id
+    if (id === undefined) {
+      throw new Error(`No account for ${email}`)
+    }
+    await db.batch(
+      pushes.saveStatements(
+        id,
+        { endpoint: phone, p256dh: 'k', auth: 'a' },
+        now,
+      ),
+    )
+    return id
+  }
+
+  test("Signing out turns the device's push reminders off", async () => {
+    const browser = testBrowser(db)
+    await signIn(browser, 'annika@example.com')
+    await turnOn('annika@example.com')
+    const capture = createCaptureLogger()
+
+    await signOutUser(
+      { auth: browser.auth, log: capture.log, pushSubscriptions: pushes },
+      phone,
+    )
+
+    expect(await pushes.ownerOf(phone)).toBeUndefined()
+    expect(await browser.auth.getSession()).toBeNull()
+    expect(capture.lines.map((line) => line.event)).toEqual([
+      'reminders.push_unsubscribed',
+      'authentication.signed_out',
+    ])
+    expect(capture.lines[0]).toMatchObject({ reason: 'signed_out' })
+  })
+
+  test('signing out without an endpoint leaves the subscriptions', async () => {
+    const browser = testBrowser(db)
+    await signIn(browser, 'annika@example.com')
+    const annika = await turnOn('annika@example.com')
+
+    await signOutUser({
+      auth: browser.auth,
+      log: createCaptureLogger().log,
+      pushSubscriptions: pushes,
+    })
+
+    expect(await pushes.ownerOf(phone)).toBe(annika)
+  })
+
+  test('Another account signs in on the device', async () => {
+    await signIn(testBrowser(db), 'annika@example.com')
+    await turnOn('annika@example.com')
+    const tablet = testBrowser(db)
+    const d = deps(tablet)
+    await requestCode(d, 'jussi@example.com')
+
+    const result = await verifyCode(
+      d,
+      'jussi@example.com',
+      lastCode('jussi@example.com'),
+      undefined,
+      phone,
+    )
+
+    expect(result).toMatchObject({ ok: true, pushKept: false })
+    expect(await pushes.ownerOf(phone)).toBeUndefined()
+    expect(logLines).toContainEqual(
+      expect.objectContaining({
+        event: 'reminders.push_unsubscribed',
+        reason: 'other_account',
+      }),
+    )
+  })
+
+  test('The same account signs in again', async () => {
+    await signIn(testBrowser(db), 'annika@example.com')
+    const annika = await turnOn('annika@example.com')
+    const phoneBrowser = testBrowser(db)
+    const d = deps(phoneBrowser)
+    await requestCode(d, 'annika@example.com')
+
+    const result = await verifyCode(
+      d,
+      'annika@example.com',
+      lastCode('annika@example.com'),
+      undefined,
+      phone,
+    )
+
+    expect(result).toMatchObject({ ok: true, pushKept: true })
+    expect(await pushes.ownerOf(phone)).toBe(annika)
+  })
+
+  test('without an endpoint the answer says nothing of push', async () => {
+    const result = await signIn(testBrowser(db), 'annika@example.com')
+
+    expect(result).not.toHaveProperty('pushKept')
   })
 })
