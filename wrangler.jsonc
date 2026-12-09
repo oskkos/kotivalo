@@ -73,10 +73,11 @@
   // The deployed version (id and tag = git commit) on every log line.
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "upload_source_maps": true,
-  // The daily cleanup of expired sign-in data (platform/scheduled.server.ts).
+  // At 03:00 UTC the cleanup of expired sign-in data and the email reminders,
+  // at 10:00 UTC the push reminders (platform/scheduled.server.ts).
   // Cron triggers count against the account: Free allows 5, the backup
   // Worker uses 2. Triggers aren't inherited by an environment.
-  "triggers": { "crons": ["0 3 * * *"] },
+  "triggers": { "crons": ["0 3 * * *", "0 10 * * *"] },
   "env": {
     // Deployed from develop by CI (.github/workflows/ci.yml, job "deploy").
     // D1 and R2 are in the EU jurisdiction: data is stored and processed
@@ -84,7 +85,7 @@
     // RESEND_API_KEY, BETTER_AUTH_SECRET and VAPID_PRIVATE_KEY.
     "production": {
       "name": "kotivalo",
-      "triggers": { "crons": ["0 3 * * *"] },
+      "triggers": { "crons": ["0 3 * * *", "0 10 * * *"] },
       // No per-version preview URLs: they would be public and use the
       // production database, bucket and email.
       "preview_urls": false,

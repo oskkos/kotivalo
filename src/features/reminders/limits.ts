@@ -82,3 +82,9 @@ export const MAX_PUSH_DEVICES = 5
  * so 20; read the real CPU time after a deploy before raising it.
  */
 export const PUSH_MESSAGES_PER_RUN = 20
+
+/**
+ * How long a push service holds an undelivered notification: 20 hours, so it
+ * is gone before the next day's run sends a new one.
+ */
+export const PUSH_TTL_SECONDS = 20 * 60 * 60

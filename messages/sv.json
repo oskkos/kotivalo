@@ -1099,6 +1099,22 @@
   "reminder_email_tenancy_ending": "{name}: hyresförhållandets sista hyresdag är {date}.",
   "reminder_email_tenancy_ending_link": "Öppna hyresförhållandet",
   "reminder_plus_note": "Påminnelser ingår i Kotivalo Plus. De börjar när någon av dina bostäder omfattas av Plus.",
+  "reminder_push_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} påminnelse",
+        "countPlural=other": "{count} påminnelser"
+      }
+    }
+  ],
+  "reminder_push_deposit_return": "Hyresgarantin inte återbetald",
+  "reminder_push_more": "+{count} till",
+  "reminder_push_rent_late": "Hyran försenad",
+  "reminder_push_repeat": "Andra påminnelsen: {text}",
+  "reminder_push_tax_season": "Siffrorna på blankett 7H är klara",
+  "reminder_push_tenancy_ending": "Hyresförhållandet upphör snart",
   "reminder_section_help": "Du får högst ett meddelande om dagen när något kräver din uppmärksamhet: hyran är sen, ett hyresförhållande upphör snart, hyresgarantin är inte återbetald eller skattesäsongen börjar. Valet sparas direkt.",
   "reminder_section_title": "Aviseringar",
   "reminder_switch_label": "Påminnelser till e-post",

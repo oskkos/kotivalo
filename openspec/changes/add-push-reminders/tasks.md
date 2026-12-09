@@ -25,12 +25,12 @@
 
 ## 4. The push reminder run
 
-- [ ] 4.1 Move the email's per-reminder page paths from `digest.ts` into `features/reminders/links.ts`, used by both; the digest tests stay green
-- [ ] 4.2 `features/reminders/notification.ts`: `pushPayload(reminders, locale)` taking only kind, address, repeat and path (decision 7); messages `reminder_push_<kind>`, `reminder_push_count`, `reminder_push_repeat`, `reminder_push_more` in fi, then sv and en with the translate skill; Vitest: "One reminder", "Two flats in one notification", "The notification follows the user's language", the 4-line cap and the size bound
-- [ ] 4.3 `runReminders` with a `channel`: the push channel reads the users' subscriptions once, caps at `PUSH_MESSAGES_PER_RUN` = 20 devices with all of a user's devices or none, counts a user as sent when one device accepted, deletes gone subscriptions in one statement at the end, and logs `reminders.push_sent`, `reminders.push_failed` (`warn` or `error` by failure), `reminders.push_subscription_gone`, `reminders.push_run_completed` and `reminders.push_run_failed`
-- [ ] 4.4 `runScheduled(scheduledTime, cron, jobs)`: `0 3 * * *` runs the cleanup and the email reminders, `0 10 * * *` the push reminders; `src/server.ts` passes `controller.cron`; the second cron in both environments of `wrangler.jsonc`
-- [ ] 4.5 `POST /api/test/reminders` takes `channel=push`
-- [ ] 4.6 Workers tests: "Push without email", "Both channels", "A device turned on later still gets the reminder by push", "Every device gets the notification", "No notification without reminders", "Twenty push messages a run", "A failed push doesn't stop the others", "A gone subscription is deleted", "The push run at noon", and the existing scenarios of "Who gets a flat's reminders" and "Each reminder is sent once and repeated once" on the push channel where they differ
+- [x] 4.1 Move the email's per-reminder page paths from `digest.ts` into `features/reminders/links.ts`, used by both; the digest tests stay green
+- [x] 4.2 `features/reminders/notification.ts`: `pushPayload(reminders, locale)` taking only kind, address, repeat and path (decision 7); messages `reminder_push_<kind>`, `reminder_push_count`, `reminder_push_repeat`, `reminder_push_more` in fi, then sv and en with the translate skill; Vitest: "One reminder", "Two flats in one notification", "The notification follows the user's language", the 4-line cap and the size bound
+- [x] 4.3 `runReminders` with a `channel`: the push channel reads the users' subscriptions once, caps at `PUSH_MESSAGES_PER_RUN` = 20 devices with all of a user's devices or none, counts a user as sent when one device accepted, deletes gone subscriptions in one statement at the end, and logs `reminders.push_sent`, `reminders.push_failed` (`warn` or `error` by failure), `reminders.push_subscription_gone`, `reminders.push_run_completed` and `reminders.push_run_failed`
+- [x] 4.4 `runScheduled(scheduledTime, cron, jobs)`: `0 3 * * *` runs the cleanup and the email reminders, `0 10 * * *` the push reminders; `src/server.ts` passes `controller.cron`; the second cron in both environments of `wrangler.jsonc`
+- [x] 4.5 `POST /api/test/reminders` takes `channel=push`
+- [x] 4.6 Workers tests: "Push without email", "Both channels", "A device turned on later still gets the reminder by push", "Every device gets the notification", "No notification without reminders", "Twenty push messages a run", "A failed push doesn't stop the others", "A gone subscription is deleted", "The push run at noon", and the existing scenarios of "Who gets a flat's reminders" and "Each reminder is sent once and repeated once" on the push channel where they differ
 
 ## 5. Device subscriptions on the server
 

@@ -18,17 +18,33 @@ export default {
       ),
     )
   },
-  // The daily cron in wrangler.jsonc: deletes expired sign-in data, then
-  // sends the day's reminders.
+  // The crons in wrangler.jsonc: at 03:00 UTC the cleanup of expired sign-in
+  // data and the email reminders, at 10:00 UTC the push reminders.
   scheduled(
     controller: ScheduledController,
     _env: unknown,
     ctx: ExecutionContext,
   ) {
     ctx.waitUntil(
-      runScheduled(controller.scheduledTime, {
+      runScheduled(controller.scheduledTime, controller.cron, {
         reminders: ({ db, sendEmail, log, today, appUrl }) =>
           runDailyReminders({ db, sendEmail, log, today, options: { appUrl } }),
+        pushReminders: ({
+          db,
+          sendEmail,
+          createSendPush,
+          log,
+          today,
+          appUrl,
+        }) =>
+          runDailyReminders({
+            db,
+            sendEmail,
+            createSendPush,
+            log,
+            today,
+            options: { appUrl, channel: 'push' },
+          }),
       }),
     )
   },

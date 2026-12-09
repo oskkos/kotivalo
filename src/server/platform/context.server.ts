@@ -4,9 +4,11 @@ import type { Auth } from '#/server/auth/auth'
 import type { SendEmail } from '#/server/email/email'
 import type { FileStorage } from '#/server/files/storage'
 import type { Logger } from '#/server/log/log'
+import type { SendPush } from '#/server/push/message'
 import { createAuth } from './auth.server'
 import { createDb, type Db } from './db.server'
 import { createSendEmail, isCapturing } from './mailer.server'
+import { createSendPush } from './push.server'
 import { createR2Storage } from './storage.server'
 import { createRequestLogger } from './version.server'
 
@@ -15,6 +17,13 @@ export interface RequestContext {
   db: Db
   /** Sends one email; see src/server/email/email.ts. */
   sendEmail: SendEmail
+  /** Web Push; see src/server/push/message.ts. */
+  push: {
+    /** The VAPID public key the browser subscribes with (base64url). */
+    publicKey: string
+    /** The sender; throws when the environment lacks its key. */
+    createSend(): SendPush
+  }
   /** Private files; see src/server/files/storage.ts. */
   storage: FileStorage
   /** Structured logs; see src/server/log/log.ts. */
@@ -39,6 +48,10 @@ export function getRequestContext(): RequestContext {
   return {
     db,
     sendEmail: createSendEmail(env, log),
+    push: {
+      publicKey: env.VAPID_PUBLIC_KEY,
+      createSend: () => createSendPush(env, log),
+    },
     storage: createR2Storage(env.FILES),
     log,
     get auth() {
