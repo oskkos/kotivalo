@@ -6,7 +6,7 @@
   - `pendingReturns` and `returnDeadline` in `features/deposits/deposit.ts`
   - the tenancy's `validTo` (a fixed term's end or the recorded last rent day)
   - the ownership periods for the tax season
-- `loadPropertyData` (`features/properties/property-data.server.ts`) reads a list of flats' tenancies with their periods, payments and charges with a fixed number of queries.
+- `loadPropertyData` (`features/properties/property-data.server.ts`) reads a list of flats' tenancies with their periods, payments and charges with a fixed number of queries per 90 flats: each read by a list of ids runs in chunks of 90 (`MAX_IDS_PER_QUERY`), because D1 binds at most 100 parameters a statement.
 - Plus coverage is SQL (`covered()` in `server/db/plan.ts`): a flat is covered when an owner of it has a row in `plus_subscriptions`.
 - The app's Worker has one Cron Trigger, `0 3 * * *` (05:00 or 06:00 in Finland), whose `scheduled` handler runs the cleanup (`platform/scheduled.server.ts`). The account's Free plan allows 5 triggers, and the backup Worker uses 2.
 - Email goes through `sendEmail()` and `renderEmail()`. `EmailError.failure` is `quota`, `rate_limited`, `rejected` or `unavailable`. `renderEmail` needs the app's origin (`appUrl`), which today always comes from a request.
@@ -20,7 +20,7 @@
 **Goals:**
 - The four reminders of the spec, sent once with at most one repeat, as one email a day at most per user.
 - The run decides with one pure function over loaded data, testable in Vitest with no database, as the year summary does.
-- A fixed number of queries per run, whatever the number of flats and users.
+- A fixed number of queries per run for each chunk of 90 flats, whatever the number of users.
 - Sign-in codes keep working on a day with many reminders.
 
 **Non-Goals:**
@@ -74,7 +74,7 @@ Alternative: store each situation as a row when it arises and mark it done when 
 
 The coverage condition stays the single SQL rule from `plan.ts`, not a copy.
 
-### 3. Loading with a fixed number of queries
+### 3. Loading with a fixed number of queries per 90 flats
 
 `runReminders(deps, today)` in `reminders.server.ts` reads:
 1. the recipients
@@ -85,6 +85,8 @@ The coverage condition stays the single SQL rule from `plan.ts`, not a copy.
 6. the sent records of the recipients
 
 Then it calls `remindersDue`. The year summary already uses this pattern (`year-summary.server.ts`).
+
+Each read by a list of flats, tenancies or users runs in chunks of 90 ids (`inChunks`, `MAX_IDS_PER_QUERY`), because D1 binds at most 100 parameters a statement, so the load makes its fixed number of queries once per 90 flats. Up to 90 flats with a tenancy each, in April, it is 16 queries (`REMINDER_LOAD_QUERIES`); a Workers test counts them.
 
 ### 4. Sending: paced, capped, send then record
 
