@@ -1,7 +1,9 @@
 // The daily reminder run (openspec: reminders; design.md, decisions 3 and 4):
 // loads what the reminders are decided from with a fixed number of queries,
 // asks `remindersDue` who gets what, sends one email a user within the
-// provider's limits and records each email once it is accepted. The
+// provider's limits and records the accepted emails in a batch after every
+// `RECORD_EVERY_EMAILS` of them and at the end, within D1's queries per
+// invocation. The
 // dependencies are passed in so Workers tests can drive it; the scheduled
 // handler builds them.
 import type { DepositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
@@ -26,6 +28,7 @@ import {
   type UserReminders,
 } from './due'
 import {
+  RECORD_EVERY_EMAILS,
   REMINDER_EMAILS_PER_RUN,
   REMINDER_RETRY_WAIT_MS,
   REMINDER_SEND_INTERVAL_MS,
@@ -166,6 +169,9 @@ export async function runReminders(
     const due = inOrder(remindersDue({ today, recipients, flats, sent }))
     result.leftOver = Math.max(0, due.length - max)
 
+    // The accepted users not yet recorded: written together, so the run's
+    // record writes stay within D1's queries per invocation.
+    const accepted: UserReminders[] = []
     let first = true
     for (const user of due.slice(0, max)) {
       if (!first) {
@@ -198,8 +204,12 @@ export async function runReminders(
         userId: user.userId,
         count: user.reminders.length,
       })
-      await record(deps, user, today)
+      accepted.push(user)
+      if (accepted.length >= RECORD_EVERY_EMAILS) {
+        await record(deps, accepted.splice(0), today)
+      }
     }
+    await record(deps, accepted.splice(0), today)
     log.info('reminders.run_completed', { ...result })
   } catch (error) {
     log.error('reminders.run_failed', {}, error)
@@ -246,19 +256,26 @@ async function send(
   }
 }
 
-/** Records the user's accepted email. A failure is logged: the next run may repeat it. */
+/**
+ * Records the accepted emails of `users` in one batch. A failure is logged
+ * for each of them: the next run may repeat their reminders.
+ */
 async function record(
   deps: RemindersDeps,
-  user: UserReminders,
+  users: readonly UserReminders[],
   today: IsoDate,
 ): Promise<void> {
-  const { firsts, repeats } = recordOf(user.reminders, today)
   try {
     await atomicallyAll(
       deps.db,
-      deps.reminders.recordStatements(user.userId, firsts, repeats),
+      users.flatMap((user) => {
+        const { firsts, repeats } = recordOf(user.reminders, today)
+        return deps.reminders.recordStatements(user.userId, firsts, repeats)
+      }),
     )
   } catch (error) {
-    deps.log.error('reminders.record_failed', { userId: user.userId }, error)
+    for (const user of users) {
+      deps.log.error('reminders.record_failed', { userId: user.userId }, error)
+    }
   }
 }

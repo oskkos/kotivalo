@@ -11,6 +11,26 @@ export const REMINDER_EMAILS_PER_RUN = 40
 /** The Workers Free plan's outgoing requests per invocation. */
 export const WORKERS_FREE_SUBREQUESTS = 50
 
+/**
+ * D1's queries per Worker invocation on the Free plan; a batch counts as
+ * one. The cron run shares it with the cleanup.
+ */
+export const D1_FREE_QUERIES_PER_INVOCATION = 50
+
+/**
+ * The accepted emails whose records are written in one batch: at most
+ * `REMINDER_EMAILS_PER_RUN / RECORD_EVERY_EMAILS` record batches a run. If
+ * the run dies midway, at most this many people get a reminder twice.
+ */
+export const RECORD_EVERY_EMAILS = 10
+
+/**
+ * The queries a run's load makes for up to 90 flats (`MAX_IDS_PER_QUERY`)
+ * in April, when it reads the ownership too: the old records' delete is not
+ * in it. Checked against a real run in reminders.server.test.ts.
+ */
+export const REMINDER_LOAD_QUERIES = 16
+
 /** Resend's free plan: emails a day, shared with every other email. */
 export const RESEND_FREE_EMAILS_PER_DAY = 100
 

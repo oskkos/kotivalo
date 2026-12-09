@@ -11,6 +11,7 @@ import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { runDailyReminders } from './daily.server'
 import { reminderEmail } from './digest'
+import { REMINDER_LOAD_QUERIES } from './limits'
 import type { RunResult } from './reminders.server'
 
 // The real digest, which one test makes fail for one user.
@@ -98,6 +99,27 @@ const records = async (userId?: string) =>
       repeated_on: string | null
     }>()
   ).results
+
+/**
+ * A database that counts what reaches D1: each statement run alone, and each
+ * batch as one (Drizzle prepares a batch's statements, then batches them).
+ */
+function countingDb() {
+  const counter = { prepared: 0, batches: 0, batched: 0 }
+  const d1 = Object.assign(Object.create(env.DB) as D1Database, {
+    prepare: (query: string) => {
+      counter.prepared += 1
+      return env.DB.prepare(query)
+    },
+    batch: <T>(statements: D1PreparedStatement[]) => {
+      counter.batches += 1
+      counter.batched += statements.length
+      return env.DB.batch<T>(statements)
+    },
+  })
+  const queries = () => counter.prepared - counter.batched + counter.batches
+  return { database: createDb(d1), counter, queries }
+}
 
 beforeEach(async () => {
   capturedEmails.clear()
@@ -201,6 +223,79 @@ describe('Limits of the daily reminder run', () => {
     const kinds = (await records(id)).map((r) => r.kind)
     expect(kinds.filter((k) => k === 'tax_season')).toHaveLength(101)
     expect(kinds.filter((k) => k === 'rent_late')).toHaveLength(101)
+  })
+
+  test('a run of 25 emails records them in 3 batches', async () => {
+    for (let n = 1; n <= 25; n += 1) {
+      await landlord(n)
+    }
+    const { database, counter } = countingDb()
+
+    const { result, lines } = run('2027-01-06', { database })
+
+    expect(await result).toEqual({ sent: 25, leftOver: 0, failed: 0 })
+    // 10, 10 and the last 5; nothing else in the run is a batch.
+    expect(counter.batches).toBe(3)
+    expect((await records()).map((r) => r.user_id)).toEqual(
+      Array.from(
+        { length: 25 },
+        (_, i) => `user-${String(i + 1).padStart(3, '0')}`,
+      ),
+    )
+    expect(
+      lines.filter((line) => line.event === 'reminders.sent'),
+    ).toHaveLength(25)
+  })
+
+  test('a run stays within D1’s queries per invocation', async () => {
+    // 1 April reads the ownership too; 90 flats fill one chunk of every read.
+    const id = await landlord(1, 90)
+    const { database, queries } = countingDb()
+
+    expect(await run('2027-04-01', { database }).result).toEqual({
+      sent: 1,
+      leftOver: 0,
+      failed: 0,
+    })
+    // The old records' delete, the load and one record batch.
+    expect(queries()).toBe(1 + REMINDER_LOAD_QUERIES + 1)
+    expect((await records(id)).length).toBe(180)
+  })
+
+  test('a failed record batch is logged and the run goes on', async () => {
+    for (let n = 1; n <= 12; n += 1) {
+      await landlord(n)
+    }
+    let batches = 0
+    const failFirst = createDb(
+      Object.assign(Object.create(env.DB) as D1Database, {
+        prepare: (query: string) => env.DB.prepare(query),
+        batch: <T>(statements: D1PreparedStatement[]) => {
+          batches += 1
+          return batches === 1
+            ? Promise.reject(new Error('D1 is busy'))
+            : env.DB.batch<T>(statements)
+        },
+      }),
+    )
+
+    const { result, lines } = run('2027-01-06', { database: failFirst })
+
+    expect(await result).toEqual({ sent: 12, leftOver: 0, failed: 0 })
+    const failed = lines.filter(
+      (line) => line.event === 'reminders.record_failed',
+    )
+    expect(failed).toHaveLength(10)
+    expect(failed[0]).toEqual(
+      expect.objectContaining({ level: 'error', userId: 'user-001' }),
+    )
+    expect(lines).toContainEqual(
+      expect.objectContaining({ event: 'reminders.run_completed', sent: 12 }),
+    )
+    expect((await records()).map((r) => r.user_id)).toEqual([
+      'user-011',
+      'user-012',
+    ])
   })
 
   test('The quota stops the run', async () => {
@@ -487,21 +582,6 @@ describe('The record of sent reminders', () => {
 })
 
 describe('The reminder run reads with a fixed number of queries', () => {
-  function countingDb() {
-    const counter = { queries: 0 }
-    const d1 = Object.assign(Object.create(env.DB) as D1Database, {
-      prepare: (query: string) => {
-        counter.queries += 1
-        return env.DB.prepare(query)
-      },
-      batch: <T>(statements: D1PreparedStatement[]) => {
-        counter.queries += 1
-        return env.DB.batch<T>(statements)
-      },
-    })
-    return { database: createDb(d1), counter }
-  }
-
   test('the same number of queries for 1 and 20 flats', async () => {
     await landlord(1, 1)
     const one = countingDb()
@@ -522,7 +602,7 @@ describe('The reminder run reads with a fixed number of queries', () => {
     const twenty = countingDb()
     await run('2027-01-05', { database: twenty.database }).result
 
-    expect(one.counter.queries).toBeGreaterThan(0)
-    expect(twenty.counter.queries).toBe(one.counter.queries)
+    expect(one.queries()).toBeGreaterThan(0)
+    expect(twenty.queries()).toBe(one.queries())
   })
 })
