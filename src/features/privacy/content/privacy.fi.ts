@@ -48,6 +48,10 @@ export const privacyFi: LegalDocument = {
           ' Se, onko muistutukset sähköpostiin -valinta päällä (oletuksena päällä), sekä merkintä jo lähetetyistä muistutuksista: kenelle, mistä asunnosta, minkä lajin muistutus ja mitä se koski, ja milloin se lähetettiin. Merkinnällä varmistetaan, ettei samaa muistutusta lähetetä kahdesti. Peruste: sopimus.',
         ),
         p(
+          strong('Muistutukset ilmoituksina.'),
+          ' Kun otat muistutukset käyttöön laitteessa, tallennamme selaimen ilmoituspalvelun antaman tilauksen: osoitteen, jolla ilmoitus toimitetaan laitteeseen, sen salausavaimet ja käyttöönoton ajan. Lähetetyistä ilmoituksista pidetään samanlainen merkintä kuin sähköpostimuistutuksista. Peruste: sopimus.',
+        ),
+        p(
           strong('Sähköpostit.'),
           ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, asunnon jakokutsut ja Kotivalo Plussan muistutukset. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),
@@ -90,6 +94,9 @@ export const privacyFi: LegalDocument = {
             'Merkintä lähetetystä muistutuksesta säilyy 60 päivää lähetyksestä.',
           ],
           [
+            'Laitteen ilmoitustilaus säilyy, kunnes poistat muistutukset käytöstä laitteessa, kirjaudut ulos laitteessa, ilmoituspalvelu kertoo tilauksen päättyneen tai poistat tilisi.',
+          ],
+          [
             'Varmuuskopiot säilyvät 30 päivää. Sovelluksessa poistetut tiedot poistuvat siis kokonaan viimeistään 30 päivän kuluttua.',
           ],
           ['Resend säilyttää lähetetyt sähköpostit 30 päivää.'],
@@ -119,6 +126,10 @@ export const privacyFi: LegalDocument = {
           '). Kopion vakiosopimuslausekkeista saat pyytämällä osoitteesta ',
           support,
           '.',
+        ),
+        p(
+          strong('Selaimen ilmoituspalvelu.'),
+          ' Jos otat muistutukset käyttöön laitteessa, ilmoitus kulkee selaimesi valmistajan ilmoituspalvelun kautta (Google, Apple, Mozilla tai Microsoft). Ilmoitus on salattu niin, ettei palvelu voi lukea sitä. Ilmoituksessa näkyy laitteella, myös sen lukitusnäytöllä, muistutuksen laji ja asunnon osoite, ei nimiä eikä summia.',
         ),
         p(
           'Asunnon tiedot näkyvät kaikille, joiden kanssa olet jakanut asunnon. Tietoja ei myydä eikä luovuteta muille.',

@@ -20,6 +20,7 @@ import type { TransactionRepository } from '#/features/transactions/transaction.
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import type { ExportData, ExportFlat, ExportOwnership } from './export-data'
 
+import type { PushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 export interface ExportDeps {
   /** The signed-in user. */
   userId: string
@@ -33,6 +34,7 @@ export interface ExportDeps {
   amounts: RecurringAmountRepository
   usageCharges: UsageChargeRepository
   documents: DocumentRepository
+  pushSubscriptions: PushSubscriptionRepository
   now: () => Date
 }
 
@@ -50,13 +52,16 @@ const flatDetails = (flat: Property) => ({
 
 /** Everything the signed-in user's export holds, with a fixed number of queries. */
 export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
-  const [account, active, archived, former, roles] = await Promise.all([
-    deps.users.accountFor(deps.userId),
-    deps.properties.listForUser(deps.userId),
-    deps.properties.listArchivedForUser(deps.userId),
-    deps.properties.listFormerlyOwnedForUser(deps.userId),
-    deps.properties.rolesForUser(deps.userId),
-  ])
+  const [account, active, archived, former, roles, devices] = await Promise.all(
+    [
+      deps.users.accountFor(deps.userId),
+      deps.properties.listForUser(deps.userId),
+      deps.properties.listArchivedForUser(deps.userId),
+      deps.properties.listFormerlyOwnedForUser(deps.userId),
+      deps.properties.rolesForUser(deps.userId),
+      deps.pushSubscriptions.listForExport(deps.userId),
+    ],
+  )
   if (!account) {
     throw new Error('No such account')
   }
@@ -135,6 +140,10 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       termsVersion: account.termsVersion,
       termsAcceptedAt: account.termsAcceptedAt?.toISOString() ?? null,
     },
+    pushDevices: devices.map((device) => ({
+      createdAt: device.createdAt.toISOString(),
+      host: device.host,
+    })),
     flats,
     ownership: ownershipRows,
     tenancies: [...tenancies]

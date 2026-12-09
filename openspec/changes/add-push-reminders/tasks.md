@@ -50,10 +50,10 @@
 
 ## 7. The Plus card, the data export and the privacy notice
 
-- [ ] 7.1 `PlusCard.tsx` and its messages: reminders by email and as notifications; update its component and Playwright tests ("A free user sees the free tier and their use", "A Plus user sees Plus")
-- [ ] 7.2 The data export: the sheet `ilmoituslaitteet.csv` (date turned on, push service host; its file name message in fi, sv and en) through `listForExport`, the header only when empty; Vitest for the builder and a Workers test for "Devices with push reminders are listed"
-- [ ] 7.3 The privacy notice in `features/privacy/content/privacy.{fi,sv,en}.ts`: the push subscriptions and how long they're kept, the push services as recipients with what shows on the lock screen; `PRIVACY_DATE`; the structure test across languages; Playwright "The privacy notice names the push notifications"
-- [ ] 7.4 `docs/privacy/record-of-processing.md`: the push subscriptions, the push record and the push services as recipients
+- [x] 7.1 `PlusCard.tsx` and its messages: reminders by email and as notifications; update its component and Playwright tests ("A free user sees the free tier and their use", "A Plus user sees Plus")
+- [x] 7.2 The data export: the sheet `ilmoituslaitteet.csv` (date turned on, push service host; its file name message in fi, sv and en) through `listForExport`, the header only when empty; Vitest for the builder and a Workers test for "Devices with push reminders are listed"
+- [x] 7.3 The privacy notice in `features/privacy/content/privacy.{fi,sv,en}.ts`: the push subscriptions and how long they're kept, the push services as recipients with what shows on the lock screen; `PRIVACY_DATE`; the structure test across languages; Playwright "The privacy notice names the push notifications"
+- [x] 7.4 `docs/privacy/record-of-processing.md`: the push subscriptions, the push record and the push services as recipients
 
 ## 8. The user guide
 

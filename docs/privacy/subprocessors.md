@@ -21,3 +21,7 @@ opening the app to people outside the team.
 - GitHub: holds the code and CI, no user data. CI runs tests against local
   databases only.
 - The guide's demo accounts use example addresses, not real people.
+- The browsers' push services (Google FCM, Apple, Mozilla, Microsoft WNS):
+  recipients of push reminders, not processors. The browser picks the
+  service; the payload is encrypted end to end (RFC 8291), so the service
+  can't read it. See the record of processing, 1.8.

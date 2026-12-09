@@ -48,6 +48,10 @@ export const privacyEn: LegalDocument = {
           ' Whether the reminders by email choice is on (it is by default), and a record of the reminders already sent: to whom, about which flat, which kind of reminder and what it was about, and when it was sent. The record makes sure the same reminder is not sent twice. Basis: contract.',
         ),
         p(
+          strong('Reminders as notifications.'),
+          ' When you turn reminders on on a device, we store the subscription your browser’s push service gives: the address a notification is delivered to, its encryption keys and when it was turned on. The notifications sent are recorded in the same way as the email reminders. Basis: contract.',
+        ),
+        p(
           strong('Emails.'),
           ' Kotivalo sends sign-in codes, codes that confirm deleting an account, invitations to share a flat and the reminders of Kotivalo Plus. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
@@ -90,6 +94,9 @@ export const privacyEn: LegalDocument = {
             'The record of a reminder sent is kept for 60 days from when it was sent.',
           ],
           [
+            'A device’s push subscription is kept until you turn reminders off on the device, sign out on the device, the push service reports the subscription gone or you delete your account.',
+          ],
+          [
             'Backups are kept for 30 days. Data deleted in the app therefore disappears completely after 30 days at the latest.',
           ],
           ['Resend keeps the emails it sends for 30 days.'],
@@ -119,6 +126,10 @@ export const privacyEn: LegalDocument = {
           '). For a copy of the standard contractual clauses, write to ',
           support,
           '.',
+        ),
+        p(
+          strong('Your browser’s push service.'),
+          ' If you turn reminders on on a device, a notification goes through the push service of your browser’s maker (Google, Apple, Mozilla or Microsoft). It is encrypted so that the service can’t read it. On the device, also on its lock screen, the notification shows the kind of reminder and the flat’s address, no names or amounts.',
         ),
         p(
           'A flat’s data is visible to everyone you have shared the flat with. Data is not sold or given to others.',

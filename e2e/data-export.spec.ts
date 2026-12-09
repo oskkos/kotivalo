@@ -31,6 +31,7 @@ const textFiles = (zip: Downloaded) =>
 
 const SHEETS = [
   'tili.csv',
+  'ilmoituslaitteet.csv',
   'asunnot.csv',
   'omistus.csv',
   'vuokrasuhteet.csv',

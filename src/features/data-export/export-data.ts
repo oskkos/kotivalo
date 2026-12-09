@@ -35,6 +35,16 @@ export interface ExportAccount {
   termsAcceptedAt: string | null
 }
 
+/**
+ * A device with push reminders on: the day it was turned on and its push
+ * service's host. Never the subscription's address or keys.
+ */
+export interface ExportPushDevice {
+  /** An instant, ISO 8601. */
+  createdAt: string
+  host: string
+}
+
 export interface ExportFlat {
   id: string
   streetAddress: string
@@ -197,6 +207,7 @@ export interface ExportData {
   /** When the data was read: an instant, ISO 8601. */
   exportedAt: string
   account: ExportAccount
+  pushDevices: ExportPushDevice[]
   flats: ExportFlat[]
   ownership: ExportOwnership[]
   tenancies: ExportTenancy[]
