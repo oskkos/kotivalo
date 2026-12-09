@@ -371,7 +371,7 @@ describe('Each reminder is sent once and repeated once', () => {
 
     await run('2027-01-13').result
     expect(capturedEmails.all()).toHaveLength(1)
-    expect(capturedEmails.last()?.text).toContain('Muistutus uudelleen')
+    expect(capturedEmails.last()?.text).toContain('Toinen muistutus')
     expect(await records()).toEqual([
       expect.objectContaining({
         subject: 't-user-001-flat-0:2027-01',

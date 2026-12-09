@@ -129,7 +129,7 @@ describe('The daily reminder email', () => {
   test('marks a repeat', () => {
     const email = reminderEmail(annika, [{ ...rentLate, repeat: true }], appUrl)
 
-    expect(plain(email.text)).toContain('Muistutus uudelleen: Mikko Lehtinen')
+    expect(plain(email.text)).toContain('Toinen muistutus: Mikko Lehtinen')
   })
 
   test('has no other user’s data and no email address in the text', () => {

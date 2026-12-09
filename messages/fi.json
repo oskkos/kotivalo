@@ -1075,13 +1075,13 @@
   "reason_usage_charge_not_found": "Käyttömaksua ei löytynyt tästä asunnosta. Lataa sivu uudelleen.",
   "reason_usage_charge_not_found_title": "Käyttömaksua ei löytynyt",
   "reminder_email_account_link": "Avaa tilisivu",
-  "reminder_email_deposit_return": "{name}: vakuus {amount} on palauttamatta. Palautuksen määräaika on {deadline}.",
+  "reminder_email_deposit_return": "{name}: vakuus {amount} on palauttamatta. Se palautetaan yleensä viimeistään {deadline}.",
   "reminder_email_deposit_return_link": "Kirjaa vakuuden palautus",
   "reminder_email_heading": "Muistutuksia Kotivalosta",
   "reminder_email_intro": "Saat tämän viestin, koska muistutukset sähköpostiin ovat päällä. Voit sammuttaa ne tilisivulta.",
   "reminder_email_rent_late": "{name}: vuokraa puuttuu {amount} ({month}). Eräpäivä oli {date}.",
   "reminder_email_rent_late_link": "Avaa kuukauden vuokra",
-  "reminder_email_repeat": "Muistutus uudelleen: {text}",
+  "reminder_email_repeat": "Toinen muistutus: {text}",
   "reminder_email_subject": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
