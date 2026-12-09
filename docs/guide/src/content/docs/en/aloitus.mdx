@@ -113,6 +113,7 @@ requirements:
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
 
 You sign in to Kotivalo with a code sent to your email. You need no password and no separate registration: the first sign-in creates the account.
 
@@ -161,7 +162,10 @@ Once you have signed in, you can change the language on the account page. The ch
 
 ## Account
 
-The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address, a card with your subscription and how much storage you use (see [Kotivalo Plus and the free version](/en/kotivalo-plus/)), the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Email reminders](/en/muistutukset/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
+The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address, a card with your subscription and how much storage you use, the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Email reminders](/en/muistutukset/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
+
+<Plus /> The card shows whether you have Kotivalo Plus or the free version, and
+how much storage you use.
 
 <Shot id="account" alt="The account page" />
 

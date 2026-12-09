@@ -1,6 +1,10 @@
 ---
 title: Email reminders
 description: What Kotivalo reminds you about, who gets the reminders and when, and how to turn them off.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
@@ -30,8 +34,10 @@ requirements:
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
 
-Kotivalo Plus includes email reminders (see [Kotivalo Plus and the free version](/en/kotivalo-plus/)). Kotivalo sends at most one email a day, and only when something is new.
+<Plus /> Kotivalo Plus includes email reminders. Kotivalo sends at most one
+email a day, and only when something is new.
 
 ## What you are reminded about
 

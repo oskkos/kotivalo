@@ -279,25 +279,6 @@ describe('Contrast in both colour schemes', () => {
     ).toEqual([])
   })
 
-  test('The mark keeps its contrast in both schemes', () => {
-    // The roof and the plus of the Plus mark; the sun is decoration.
-    expect(
-      below(
-        [
-          ['roof on the light page', colors.plum, colors.cream],
-          ['roof on the light card', colors.plum, colors.white],
-          ['roof on the light header card', colors.cream, colors.plum],
-          ['plus on the light sun', colors.plum, colors.yellow],
-          ['roof on the dark page', darkColors.text, darkColors.background],
-          ['roof on the dark card', darkColors.text, darkColors.paper],
-          ['roof on the dark header card', darkColors.onHero, darkColors.hero],
-          ['plus on the dark sun', colors.plum, colors.yellow],
-        ],
-        3,
-      ),
-    ).toEqual([])
-  })
-
   test('The light scheme keeps its checks', () => {
     expect(below(textPairs, 4.5)).toEqual([])
   })
@@ -342,5 +323,31 @@ describe('Theme layout', () => {
       borderTopRightRadius: 28,
     })
     expect(style('left')).toEqual({})
+  })
+})
+
+describe('The Plus mark in the app', () => {
+  const below = (pairs: [string, string, string][], ratio: number) =>
+    pairs
+      .filter(([, text, surface]) => getContrastRatio(text, surface) < ratio)
+      .map(([name]) => name)
+
+  test('The mark keeps its contrast in both schemes', () => {
+    // The roof and the plus of the Plus mark; the sun is decoration.
+    expect(
+      below(
+        [
+          ['roof on the light page', colors.plum, colors.cream],
+          ['roof on the light card', colors.plum, colors.white],
+          ['roof on the light header card', colors.cream, colors.plum],
+          ['plus on the light sun', colors.plum, colors.yellow],
+          ['roof on the dark page', darkColors.text, darkColors.background],
+          ['roof on the dark card', darkColors.text, darkColors.paper],
+          ['roof on the dark header card', darkColors.onHero, darkColors.hero],
+          ['plus on the dark sun', colors.plum, colors.yellow],
+        ],
+        3,
+      ),
+    ).toEqual([])
   })
 })

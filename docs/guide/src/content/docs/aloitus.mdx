@@ -113,6 +113,7 @@ requirements:
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
 
 Kotivaloon kirjaudutaan sähköpostiin lähetettävällä koodilla. Salasanaa ei tarvita, eikä erillistä rekisteröitymistä: ensimmäinen kirjautuminen luo tilin.
 
@@ -164,7 +165,10 @@ Kun olet kirjautunut, kielen voi vaihtaa tilisivulta. Valinta tallentuu heti, ja
 
 ## Tili
 
-Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kortin, joka kertoo tilauksesi ja tallennustilan käytön (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)), kielen valinnan, ulkoasun valinnan, osion <Ui key="reminder_section_title" /> (katso [Muistutukset sähköpostiin](/muistutukset/)), osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" />, osion <Ui key="account_delete_title" /> ja painikkeen <Ui key="sign_out" />.
+Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi, kortin, joka kertoo tilauksesi ja tallennustilan käytön, kielen valinnan, ulkoasun valinnan, osion <Ui key="reminder_section_title" /> (katso [Muistutukset sähköpostiin](/muistutukset/)), osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" />, osion <Ui key="account_delete_title" /> ja painikkeen <Ui key="sign_out" />.
+
+<Plus /> Tilauskortti kertoo, onko sinulla Kotivalo Plus vai ilmaisversio, ja
+kuinka paljon tallennustilaa käytät.
 
 <Shot id="account" alt="Tilisivu" />
 

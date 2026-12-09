@@ -40,3 +40,34 @@
   --sl-color-black: #1a1024; /* darkColors.background */
   --sl-color-text-accent: #e9ddf2; /* darkColors.onHeroMuted */
 }
+
+/*
+ * The Plus badge in the sidebar (frontmatter `sidebar.badge` with the class
+ * `plus-badge`): the mark drawn as a background image in front of the word,
+ * with the roof in the theme's text colour. The same drawing as
+ * src/components/Plus.astro.
+ */
+.sl-badge.plus-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding-inline-start: 0.35em;
+  border: 1px solid var(--sl-color-gray-5);
+  /* The page's own colours, so the badge reads on the current page's dark
+     highlight too. */
+  background-color: var(--sl-color-black);
+  color: var(--sl-color-white);
+  font-weight: 800;
+}
+.sl-badge.plus-badge::before {
+  content: '';
+  width: 1.3em;
+  height: 1.3em;
+  background: var(--plus-badge-mark) center / contain no-repeat;
+}
+:root[data-theme='light'] {
+  --plus-badge-mark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='38' r='22' fill='%23ffb020'/><path d='M11 31 L32 12 L53 31' fill='none' stroke='%232b1b3d' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/><path d='M32 29 V47 M23 38 H41' fill='none' stroke='%232b1b3d' stroke-width='7' stroke-linecap='round'/></svg>");
+}
+:root[data-theme='dark'] {
+  --plus-badge-mark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='38' r='22' fill='%23ffb020'/><path d='M11 31 L32 12 L53 31' fill='none' stroke='%23fff7ea' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/><path d='M32 29 V47 M23 38 H41' fill='none' stroke='%232b1b3d' stroke-width='7' stroke-linecap='round'/></svg>");
+}

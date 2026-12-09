@@ -113,6 +113,7 @@ requirements:
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
 
 Du loggar in i Kotivalo med en kod som skickas till din e-post. Du behöver inget lösenord och ingen separat registrering: den första inloggningen skapar kontot.
 
@@ -158,7 +159,10 @@ När du har loggat in kan du byta språk på kontosidan. Valet sparas genast, oc
 
 ## Konto
 
-Kontosidan öppnas från <Ui key="account_title" /> i den nedre raden. Den visar ditt namn, din e-postadress, ett kort med ditt abonnemang och hur mycket lagringsutrymme du använder (se [Kotivalo Plus och gratisversionen](/sv/kotivalo-plus/)), valet av språk, valet av utseende, avsnittet <Ui key="reminder_section_title" /> (se [Påminnelser till e-post](/sv/muistutukset/)), avsnittet <Ui key="data_export_title" />, avsnittet <Ui key="account_support_title" />, avsnittet <Ui key="account_delete_title" /> och knappen <Ui key="sign_out" />.
+Kontosidan öppnas från <Ui key="account_title" /> i den nedre raden. Den visar ditt namn, din e-postadress, ett kort med ditt abonnemang och hur mycket lagringsutrymme du använder, valet av språk, valet av utseende, avsnittet <Ui key="reminder_section_title" /> (se [Påminnelser till e-post](/sv/muistutukset/)), avsnittet <Ui key="data_export_title" />, avsnittet <Ui key="account_support_title" />, avsnittet <Ui key="account_delete_title" /> och knappen <Ui key="sign_out" />.
+
+<Plus /> Kortet visar om du har Kotivalo Plus eller gratisversionen och hur
+mycket lagringsutrymme du använder.
 
 <Shot id="account" alt="Kontosidan" />
 

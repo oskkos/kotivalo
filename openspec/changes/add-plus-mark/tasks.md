@@ -17,11 +17,11 @@
 
 ## 3. The guide's mark and check
 
-- [ ] 3.1 `docs/guide/src/components/Plus.astro`: the mark, the word Plus and the link to the Plus page in the page's language, the name from the messages through `uiText()`
-- [ ] 3.2 The sidebar badge's CSS in `src/styles/theme.css` (`.plus-badge`), light and dark
-- [ ] 3.3 A test in `docs/guide/lib/` that `Plus.astro`'s paths equal `PlusMark`'s, and one for the link per language
-- [ ] 3.4 `scripts/guide/check.ts`: `plusMarks()` with `plus-mark-missing`, `plus-link` and `PLUS_MARK_EXEMPT`; Vitest in `check.test.ts` per scenario of "Plus features are marked in the guide", the sidebar scenario on the frontmatter
-- [ ] 3.5 Pages in fi, sv and en (generate-user-guides skill): `<Plus />` in place of the Markdown links in *Asunnot*, *Tulot ja menot*, *Dokumentit*, *Muistutukset* and *Aloitus*, a mark on the refused restore in *Asunnot*, the sidebar badge on *Muistutukset*; texts that described the yellow chip updated; `pnpm guide:check`, `pnpm guide:capture`, `GUIDE_STRICT=1 pnpm guide:build`
+- [x] 3.1 `docs/guide/src/components/Plus.astro`: the mark, the word Plus and the link to the Plus page in the page's language, the name from the messages through `uiText()`
+- [x] 3.2 The sidebar badge's CSS in `src/styles/theme.css` (`.plus-badge`), light and dark
+- [x] 3.3 A test in `docs/guide/lib/` that `Plus.astro`'s paths equal `PlusMark`'s, and one for the link per language
+- [x] 3.4 `scripts/guide/check.ts`: `plusMarks()` with `plus-mark-missing`, `plus-link` and `PLUS_MARK_EXEMPT`; Vitest in `check.test.ts` per scenario of "Plus features are marked in the guide", the sidebar scenario on the frontmatter
+- [x] 3.5 Pages in fi, sv and en (generate-user-guides skill): `<Plus />` in place of the Markdown links in *Asunnot*, *Tulot ja menot*, *Dokumentit*, *Muistutukset* and *Aloitus*, a mark on the refused restore in *Asunnot*, the sidebar badge on *Muistutukset*; texts that described the yellow chip updated; `pnpm guide:check`, `pnpm guide:capture`, `GUIDE_STRICT=1 pnpm guide:build`
 
 ## 4. Finish
 

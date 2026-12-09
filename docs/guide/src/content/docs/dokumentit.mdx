@@ -38,6 +38,7 @@ requirements:
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
 
 Asunnon paperit, kuten vuokrasopimuksen, taloyhtiön tilinpäätöksen, vastikeilmoituksen ja pöytäkirjat, voi tallentaa Kotivaloon asunnon dokumenteiksi. Kaikki asunnon käyttäjät näkevät ne ja voivat ladata ne.
 
@@ -64,7 +65,10 @@ Lomake muistuttaa, että dokumentit näkyvät kaikille, joilla on pääsy asunto
 
 <Shot id="document-form" alt="Dokumentin lisäyslomake tilinpäätökselle" />
 
-Tallennuksen jälkeen avautuvat dokumentin tiedot. Kuva pienennetään puhelimessa ennen lähetystä, ja PDF lähetetään sellaisenaan. Muun tyyppinen tai liian suuri tiedosto hylätään. Dokumentit ja kuitit jakavat saman tallennustilan, jonka koko riippuu Kotivalo Plussasta (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)). Jos tiedosto ei mahdu, mitään ei tallenneta.
+Tallennuksen jälkeen avautuvat dokumentin tiedot. Kuva pienennetään puhelimessa ennen lähetystä, ja PDF lähetetään sellaisenaan. Muun tyyppinen tai liian suuri tiedosto hylätään.
+
+<Plus /> Dokumentit ja kuitit jakavat saman tallennustilan, jonka koko riippuu
+Kotivalo Plussasta. Jos tiedosto ei mahdu, mitään ei tallenneta.
 
 ### Vuokrasopimus ja vuokrasuhde
 

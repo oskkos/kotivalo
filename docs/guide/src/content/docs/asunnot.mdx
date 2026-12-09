@@ -50,6 +50,7 @@ requirements:
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
 
 Asunnot ovat Kotivalon perusta: jokaiselle asunnolle kirjataan vuokralaiset, vastikkeet, tulot ja menot. Tällä sivulla lisäät asunnon, katsot sen tiedot, muokkaat niitä ja tarvittaessa arkistoit tai poistat asunnon.
 
@@ -118,7 +119,10 @@ Valitse sivun yläreunasta kynäkuvake tai valikosta muokkaus. Lomake aukeaa asu
 
 ## Asunnon arkistointi
 
-Arkistointi piilottaa asunnon vain sinulta. Asunto, sen tiedot, kenenkään pääsy tai rooli eivät muutu, eikä muiden asuntolista muutu. Arkistoitu asunto ei näy listassasi, tämän kuun vuokrayhteenvedossa eikä uuden kirjauksen asuntovalinnassa. Sen voi silti avata, ja se lasketaan edelleen asuntojesi määrään. Arkistoitua asuntoa ei lasketa ilmaisversion rajaan, mutta ilman Kotivalo Plussaa siihen ei voi kirjata, ellei jonkun Kotivalo Plus kata sitä (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)).
+Arkistointi piilottaa asunnon vain sinulta. Asunto, sen tiedot, kenenkään pääsy tai rooli eivät muutu, eikä muiden asuntolista muutu. Arkistoitu asunto ei näy listassasi, tämän kuun vuokrayhteenvedossa eikä uuden kirjauksen asuntovalinnassa. Sen voi silti avata, ja se lasketaan edelleen asuntojesi määrään.
+
+<Plus /> Arkistoitua asuntoa ei lasketa ilmaisversion rajaan, mutta ilman
+Kotivalo Plussaa siihen ei voi kirjata, ellei jonkun Kotivalo Plus kata sitä.
 
 1. Avaa asunnon tiedot ja valikko <Ui key="flat_details_menu" />.
 2. Valitse <Ui key="property_archive" />.
@@ -143,7 +147,10 @@ Jos olet arkistoinut asuntoja, listan lopussa on osio **Arkistoidut asunnot**, j
 
 Valitse arkistoidun asunnon kehyksestä tai valikosta <Ui key="property_restore" />. Vahvistusta ei kysytä. Asunto palaa listaan, vuokrayhteenvetoon ja kirjauksen asuntovalintaan, ja siitä tulee aktiivinen asuntosi.
 
-Ilmaisversiossa palautus hylätään, jos omistat asunnon ja sinulla on jo ilmaisversion rajan verran asuntoja, joihin kirjaat. Kehykseen tulee silloin selitys, ja asunto pysyy arkistoituna. Asunto, jonka jäsen olet tai jonka jonkun Kotivalo Plus kattaa, palautuu aina.
+<Plus /> Ilmaisversiossa palautus hylätään, jos omistat asunnon ja sinulla on jo
+ilmaisversion rajan verran asuntoja, joihin kirjaat. Kehykseen tulee silloin
+selitys, ja asunto pysyy arkistoituna. Asunto, jonka jäsen olet tai jonka jonkun
+Kotivalo Plus kattaa, palautuu aina.
 
 ## Asunnon poistaminen
 

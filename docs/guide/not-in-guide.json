@@ -103,5 +103,10 @@
     "spec": "reminders",
     "name": "The record of sent reminders",
     "reason": "An internal record that stops a reminder being sent twice; the app doesn't show it. Its retention is in the privacy notice."
+  },
+  {
+    "spec": "user-guide",
+    "name": "Plus features are marked in the guide",
+    "reason": "A rule about how the guide itself is written and checked by `pnpm guide:check`; a reader sees only the marks, which Kotivalo Plus ja ilmaisversio describes under Plus-merkki."
   }
 ]

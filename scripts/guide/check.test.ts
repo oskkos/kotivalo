@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'vitest'
 import { parse } from 'yaml'
 import { proseOf, type AvoidBank, type GuideLanguage } from './avoided.ts'
-import { checkGuide, type GuideInput, type GuidePage } from './check.ts'
+import {
+  checkGuide,
+  plusLinksIn,
+  plusMarksIn,
+  type GuideInput,
+  type GuidePage,
+} from './check.ts'
 import { requirementHash } from './hash.ts'
 import {
   applyDelta,
@@ -526,6 +532,100 @@ The page SHALL remind.
         at('vakuus.mdx', 'fi'),
         at('sv/vakuus.mdx', 'sv'),
         at('en/vakuus.mdx', 'en'),
+      ]),
+    ).toEqual([])
+  })
+})
+
+describe('Plus features are marked in the guide', () => {
+  const reminders = requirements(
+    `## Requirements
+### Requirement: Turning email reminders on and off
+The user SHALL turn reminders off.
+
+#### Scenario: Turning reminders off
+- **WHEN** the user turns them off
+- **THEN** none are sent
+`,
+    'reminders',
+  )
+  const storage = requirements(
+    `## Requirements
+### Requirement: Storage quota by plan
+Storage SHALL depend on the plan.
+
+#### Scenario: Free storage
+- **WHEN** the user has no Plus
+- **THEN** the quota is 100 MB
+`,
+    'plus',
+  )
+
+  // A page of `source` in a folder, citing `cited`, as check-guide.ts reads it.
+  const pageOf = (name: string, source: string, cited: Requirement[]) => ({
+    ...page(cited),
+    page: name,
+    language: name.startsWith('sv/') ? ('sv' as const) : ('fi' as const),
+    plusMarks: plusMarksIn(source),
+    plusLinks: plusLinksIn(source),
+  })
+  const problemsOf = (pages: GuidePage[]) =>
+    checkGuide(
+      input({
+        main: [...reminders, ...storage],
+        pages,
+      }),
+    ).problems.filter((p) => p.kind.startsWith('plus_'))
+
+  test('A reminders page without the mark', () => {
+    const problems = problemsOf([
+      pageOf(
+        'sv/muistutukset.mdx',
+        'Kotivalo Plus innehåller påminnelser.',
+        reminders,
+      ),
+    ])
+
+    expect(problems.map((p) => [p.kind, p.page])).toEqual([
+      ['plus_mark_missing', 'sv/muistutukset.mdx'],
+    ])
+    expect(problems[0]?.message).toContain('<Plus />')
+  })
+
+  test('A marked page passes', () => {
+    expect(
+      problemsOf([
+        pageOf(
+          'muistutukset.mdx',
+          '<Plus /> Kotivalo Plus sisältää muistutukset.',
+          reminders,
+        ),
+      ]),
+    ).toEqual([])
+  })
+
+  test('A Markdown link to the Plus page', () => {
+    const source =
+      'Tallennustila (katso [Kotivalo Plus ja ilmaisversio](/kotivalo-plus/)).'
+    const problems = problemsOf([pageOf('dokumentit.mdx', source, [])])
+
+    expect(problems.map((p) => [p.kind, p.page, p.name])).toEqual([
+      ['plus_link', 'dokumentit.mdx', '/kotivalo-plus/'],
+    ])
+    expect(problems[0]?.message).toContain('use <Plus />')
+    expect(
+      plusLinksIn('[a](/sv/kotivalo-plus/) [b](/en/kotivalo-plus/)'),
+    ).toEqual(['/sv/kotivalo-plus/', '/en/kotivalo-plus/'])
+    expect(plusLinksIn('[x](/muistutukset/)')).toEqual([])
+  })
+
+  test('The Plus page and the front page are exempt', () => {
+    expect(
+      problemsOf([
+        pageOf('kotivalo-plus.mdx', 'Tallennustila.', storage),
+        pageOf('sv/kotivalo-plus.mdx', 'Lagring.', storage),
+        pageOf('index.mdx', '- [Plus](/kotivalo-plus/): rajat', []),
+        pageOf('en/index.mdx', '- [Plus](/en/kotivalo-plus/): limits', []),
       ]),
     ).toEqual([])
   })
