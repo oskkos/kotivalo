@@ -97,6 +97,7 @@ export async function addDocument(deps) {
         source: 'server',
         fields: ['propertyId', 'documentId'],
         withError: false,
+        recorded: true,
         file: 'src/features/documents/documents.server.ts',
         line: 3,
       },
@@ -115,11 +116,11 @@ log.info(flag ? 'not an event' : 'also not', {})
       },
     ])
 
-    expect(found.map((c) => [c.event, c.level, c.line])).toEqual([
-      ['tenancy.rent_corrected', 'info', 2],
-      ['tenancy.rent_changed', 'info', 2],
-      ['usage_charge.change_undone', 'info', 3],
-      ['usage_charge.removed', 'info', 3],
+    expect(found.map((c) => [c.event, c.level, c.line, c.recorded])).toEqual([
+      ['tenancy.rent_corrected', 'info', 2, undefined],
+      ['tenancy.rent_changed', 'info', 2, undefined],
+      ['usage_charge.change_undone', 'info', 3, true],
+      ['usage_charge.removed', 'info', 3, true],
     ])
   })
 

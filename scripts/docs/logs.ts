@@ -23,6 +23,8 @@ export interface LogCall {
   fields: string[]
   /** Whether an error object is passed as the third argument. */
   withError: boolean
+  /** Logged through `recordChange`, which also records it in the change history. */
+  recorded?: true
   file: string
   line: number
 }
@@ -97,6 +99,7 @@ export function findLogCalls(files: SourceFile[]): LogCall[] {
           source: receiver === 'clientLog' ? 'client' : 'server',
           fields: change ? fields.filter((f) => f !== 'subjectId') : fields,
           withError: !change && node.arguments.length > 2,
+          ...(change ? { recorded: true as const } : {}),
           file: file.path,
           line: lineOf(node, tree),
         })
