@@ -217,7 +217,7 @@ describe('Database schema page', () => {
     for (const t of real) {
       expect(t.columns.length).toBeGreaterThan(0)
       for (const c of t.columns) {
-        expect(c.name).toMatch(/^[a-z_]+$/)
+        expect(c.name).toMatch(/^[a-z][a-z0-9_]*$/)
       }
     }
   })
