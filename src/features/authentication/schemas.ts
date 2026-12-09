@@ -36,11 +36,27 @@ export const requestCodeInput = z.object({
 /** A browser's push endpoint, for the shared-device rules of push reminders. */
 const pushEndpointSchema = z.string().min(1).max(2048)
 
+const base64url = (max: number) =>
+  z
+    .string()
+    .min(1)
+    .max(max)
+    .regex(/^[A-Za-z0-9_-]+$/)
+
+/**
+ * The browser's push subscription at sign-in: its keys prove it holds the
+ * subscription, so a request can't remove someone else's by its endpoint.
+ */
+const pushSubscriptionSchema = z.object({
+  endpoint: pushEndpointSchema,
+  keys: z.object({ p256dh: base64url(128), auth: base64url(64) }),
+})
+
 export const verifyCodeInput = z.object({
   email: emailSchema,
   code: codeSchema,
   locale: localeSchema.optional(),
-  pushEndpoint: pushEndpointSchema.optional(),
+  push: pushSubscriptionSchema.optional(),
 })
 
 export const signOutInput = z

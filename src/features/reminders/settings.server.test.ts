@@ -195,6 +195,39 @@ describe('Turning push reminders on for a device', () => {
     expect(lines).toEqual([])
   })
 
+  test('an endpoint of another account with other keys is refused', async () => {
+    await savePushSubscription(deps().given, subscription(1))
+    const { given, lines } = deps('jussi')
+
+    expect(
+      await savePushSubscription(given, {
+        ...subscription(1),
+        keys: { p256dh: 'other', auth: 'other' },
+      }),
+    ).toEqual({ ok: false, reason: 'unexpected' })
+    expect(await getPushDevice(deps().given, subscription(1).endpoint)).toEqual(
+      { on: true },
+    )
+    expect(lines).toEqual([
+      expect.objectContaining({
+        level: 'warn',
+        event: 'reminders.push_refused',
+        reason: 'endpoint_taken',
+      }),
+    ])
+  })
+
+  test('the same browser moves to the account that turns it on', async () => {
+    await savePushSubscription(deps().given, subscription(1))
+
+    expect(
+      await savePushSubscription(deps('jussi').given, subscription(1)),
+    ).toEqual({ ok: true })
+    expect(
+      await getPushDevice(deps('jussi').given, subscription(1).endpoint),
+    ).toEqual({ on: true })
+  })
+
   test('A sixth device replaces the oldest', async () => {
     for (let n = 1; n <= 6; n += 1) {
       const at = new Date(Date.UTC(2027, 0, n))

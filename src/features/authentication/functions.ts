@@ -56,7 +56,7 @@ export const verifySignInCode = createServerFn({ method: 'POST' })
       data.email,
       data.code,
       data.locale,
-      data.pushEndpoint,
+      data.push,
     )
     if (result.ok) {
       setLocaleCookie(result.locale)

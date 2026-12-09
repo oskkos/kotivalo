@@ -2,7 +2,7 @@
 // on and off" and "Turning push reminders on for a device"), with their
 // dependencies passed in so Workers tests can drive them.
 import type { Logger } from '#/server/log/log'
-import { atomically, type Db } from '#/server/platform/db.server'
+import { atomicBatch, type Db } from '#/server/platform/db.server'
 import { pushServiceOf } from '#/server/push/services'
 import type { PushSubscriptionRepository } from './push-subscription.repository.server'
 import type { ReminderRepository } from './reminder.repository.server'
@@ -71,29 +71,35 @@ export async function getPushDevice(
 
 /**
  * Stores this browser's subscription for the user, moving it from another
- * account and dropping the user's oldest beyond five. Only a known push
+ * account when the keys prove it is the same browser, and dropping the
+ * user's oldest beyond five. Only a known push
  * service is accepted, so the run never requests an address a user chose.
  */
 export async function savePushSubscription(
   deps: ReminderSettingsDeps,
   subscription: PushSubscriptionInput,
-): Promise<{ ok: true } | { ok: false; reason: 'push_service_unknown' }> {
+): Promise<
+  { ok: true } | { ok: false; reason: 'push_service_unknown' | 'unexpected' }
+> {
   if (pushServiceOf(subscription.endpoint) === undefined) {
     deps.log.warn('reminders.push_refused', { reason: 'push_service_unknown' })
     return { ok: false, reason: 'push_service_unknown' }
   }
-  await atomically(
-    deps.db,
-    deps.pushSubscriptions.saveStatements(
-      deps.userId,
-      {
-        endpoint: subscription.endpoint,
-        p256dh: subscription.keys.p256dh,
-        auth: subscription.keys.auth,
-      },
-      deps.now(),
-    ),
+  const statements = deps.pushSubscriptions.saveStatements(
+    deps.userId,
+    {
+      endpoint: subscription.endpoint,
+      p256dh: subscription.keys.p256dh,
+      auth: subscription.keys.auth,
+    },
+    deps.now(),
   )
+  const outcome = await atomicBatch(deps.db, statements)
+  if (!outcome.applied(statements[0])) {
+    // Another account's endpoint with other keys: not this browser's.
+    deps.log.warn('reminders.push_refused', { reason: 'endpoint_taken' })
+    return { ok: false, reason: 'unexpected' }
+  }
   deps.log.info('reminders.push_subscribed', {})
   return { ok: true }
 }

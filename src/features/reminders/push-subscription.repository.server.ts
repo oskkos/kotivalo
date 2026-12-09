@@ -1,7 +1,7 @@
 // The browsers' Web Push subscriptions (openspec: reminders, "Turning push
 // reminders on for a device"). An endpoint is unique: saving one that another
 // account has moves it, and a user keeps at most `MAX_PUSH_DEVICES`.
-import { and, desc, eq, inArray, notInArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, ne, notInArray, or } from 'drizzle-orm'
 import { pushSubscriptions } from '#/server/db/schema'
 import type { Db, Statement } from '#/server/platform/db.server'
 import { MAX_PUSH_DEVICES } from './limits'
@@ -25,9 +25,12 @@ export interface NewPushSubscription {
 export function pushSubscriptionRepository(db: Db) {
   return {
     /**
-     * The writes that store a subscription for a user, for `atomically()`:
-     * an upsert on the endpoint (moving it from another account) and the
-     * delete of everything beyond the user's newest `MAX_PUSH_DEVICES`.
+     * The writes that store a subscription for a user, for `atomicBatch()`:
+     * an upsert on the endpoint and the delete of everything beyond the
+     * user's newest `MAX_PUSH_DEVICES`. The upsert moves an endpoint from
+     * another account only when the keys match, which only the browser
+     * holding the subscription knows; read whether it applied from the
+     * first statement.
      */
     saveStatements(
       userId: string,
@@ -53,7 +56,15 @@ export function pushSubscriptionRepository(db: Db) {
               auth: values.auth,
               createdAt: now,
             },
-          }),
+            setWhere: or(
+              eq(pushSubscriptions.userId, userId),
+              and(
+                eq(pushSubscriptions.p256dh, values.p256dh),
+                eq(pushSubscriptions.auth, values.auth),
+              ),
+            ),
+          })
+          .returning({ id: pushSubscriptions.id }),
         db
           .delete(pushSubscriptions)
           .where(
@@ -98,17 +109,24 @@ export function pushSubscriptionRepository(db: Db) {
     },
 
     /**
-     * Removes the endpoint if it belongs to someone but `userId` (a device
-     * another account signs in on); whether it did.
+     * Removes the subscription if it belongs to someone but `userId` (a
+     * device another account signs in on) and the keys match, so only the
+     * browser that holds it can have it removed; whether it did.
      */
-    async removeOfOthers(userId: string, endpoint: string): Promise<boolean> {
-      const owner = await this.ownerOf(endpoint)
-      if (owner === undefined || owner === userId) {
-        return false
-      }
+    async removeOfOthers(
+      userId: string,
+      subscription: NewPushSubscription,
+    ): Promise<boolean> {
       const rows = await db
         .delete(pushSubscriptions)
-        .where(eq(pushSubscriptions.endpoint, endpoint))
+        .where(
+          and(
+            eq(pushSubscriptions.endpoint, subscription.endpoint),
+            ne(pushSubscriptions.userId, userId),
+            eq(pushSubscriptions.p256dh, subscription.p256dh),
+            eq(pushSubscriptions.auth, subscription.auth),
+          ),
+        )
         .returning({ id: pushSubscriptions.id })
       return rows.length > 0
     },

@@ -514,6 +514,7 @@ describe('Test inbox for end-to-end tests', () => {
 
 describe('Push reminders on a shared device', () => {
   const phone = 'https://fcm.googleapis.com/fcm/send/phone'
+  const phonePush = { endpoint: phone, keys: { p256dh: 'k', auth: 'a' } }
   const pushes = pushSubscriptionRepository(db)
 
   /** Turns push reminders on for `email`'s account on the phone. */
@@ -578,7 +579,7 @@ describe('Push reminders on a shared device', () => {
       'jussi@example.com',
       lastCode('jussi@example.com'),
       undefined,
-      phone,
+      phonePush,
     )
 
     expect(result).toMatchObject({ ok: true, pushKept: false })
@@ -603,10 +604,28 @@ describe('Push reminders on a shared device', () => {
       'annika@example.com',
       lastCode('annika@example.com'),
       undefined,
-      phone,
+      phonePush,
     )
 
     expect(result).toMatchObject({ ok: true, pushKept: true })
+    expect(await pushes.ownerOf(phone)).toBe(annika)
+  })
+
+  test('another account’s subscription stays without its keys', async () => {
+    await signIn(testBrowser(db), 'annika@example.com')
+    const annika = await turnOn('annika@example.com')
+    const d = deps(testBrowser(db))
+    await requestCode(d, 'jussi@example.com')
+
+    const result = await verifyCode(
+      d,
+      'jussi@example.com',
+      lastCode('jussi@example.com'),
+      undefined,
+      { endpoint: phone, keys: { p256dh: 'guess', auth: 'guess' } },
+    )
+
+    expect(result).toMatchObject({ ok: true, pushKept: false })
     expect(await pushes.ownerOf(phone)).toBe(annika)
   })
 
