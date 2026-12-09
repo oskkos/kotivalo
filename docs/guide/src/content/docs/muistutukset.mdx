@@ -1,6 +1,6 @@
 ---
-title: Muistutukset sähköpostiin
-description: Mistä Kotivalo muistuttaa, kenelle ja milloin, ja miten muistutukset sammutetaan.
+title: Muistutukset
+description: Mistä Kotivalo muistuttaa, kenelle ja milloin, sähköpostiin ja ilmoituksina laitteeseen, ja miten muistutukset sammutetaan.
 sidebar:
   badge:
     text: Plus
@@ -8,10 +8,10 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: '4375c602d73e'
+    hash: '0af7c0045287'
   - spec: reminders
     name: "Who gets a flat's reminders"
-    hash: 'ecf94056bf54'
+    hash: '7c45f18b11a3'
   - spec: reminders
     name: 'The rent late email reminder'
     hash: '93d3b600b271'
@@ -23,21 +23,39 @@ requirements:
     hash: '08ae34e28a09'
   - spec: reminders
     name: 'The tax season email reminder'
-    hash: '7c9599d6f040'
+    hash: '088c693fd3ff'
   - spec: reminders
     name: 'Each reminder is sent once and repeated once'
-    hash: 'b2768ce54808'
+    hash: 'a54391b0c045'
   - spec: reminders
     name: 'The daily reminder email'
     hash: 'c0626534a9b4'
+  - spec: reminders
+    name: 'Turning push reminders on for a device'
+    hash: 'ae07c64e5011'
+  - spec: reminders
+    name: "A browser that can't receive push reminders"
+    hash: '470bca690856'
+  - spec: reminders
+    name: 'Push reminders on a shared device'
+    hash: '53ed414e003e'
+  - spec: reminders
+    name: 'The reminder notification'
+    hash: '03a1d099196d'
+  - spec: reminders
+    name: 'Limits of the push reminder run'
+    hash: 'e3a8cec10a43'
 ---
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
 import Plus from '../../components/Plus.astro'
 
-<Plus /> Kotivalo Plus sisältää muistutukset sähköpostiin. Kotivalo lähettää
-enintään yhden viestin päivässä, ja vain silloin, kun jokin on uutta.
+<Plus /> Kotivalo Plus sisältää muistutukset sähköpostiin ja ilmoituksina
+laitteeseen. Kotivalo lähettää päivässä enintään yhden sähköpostin ja yhden
+ilmoituksen, ja vain silloin, kun jokin on uutta. Sähköposti ja ilmoitukset
+kytketään päälle ja pois erikseen, ja kumpikin lähettää muistutuksen omanaan,
+toisesta riippumatta.
 
 ## Mistä muistutetaan
 
@@ -50,14 +68,32 @@ Jokainen muistutus lähetetään kerran. Jos vuokra on viikon päästä yhä mak
 
 ## Kenelle
 
-Muistutukset tulevat jokaiselle asunnon omistajalle, jolla on asunnossa yli 0 %:n osuus, kun Plus kattaa asunnon: sinulla ei tarvitse itselläsi olla Plussaa, jos toisen omistajan Plus kattaa asunnon. Ne eivät tule jäsenelle, jolla on 0 %:n osuus, eikä asunnosta, jota Plus ei kata, myös silloin, kun asunto on vain luku -tilassa. Jos olet arkistoinut asunnon, et saa siitä muistutuksia. Verokauden muistutus seuraa omaa sääntöään: sen saa jokainen, jolla oli osuus, kun asunto on Plussan piirissä ja sinulla on siihen pääsy. Entinen omistaja ilman pääsyä ei sitä saa.
+Muistutukset tulevat sähköpostiin, jos sähköpostimuistutukset ovat päällä, ja ilmoituksina, jos ne ovat päällä ainakin yhdessä laitteessasi. Ne tulevat jokaiselle asunnon omistajalle, jolla on asunnossa yli 0 %:n osuus, kun Plus kattaa asunnon: sinulla ei tarvitse itselläsi olla Plussaa, jos toisen omistajan Plus kattaa asunnon. Ne eivät tule jäsenelle, jolla on 0 %:n osuus, eikä asunnosta, jota Plus ei kata, myös silloin, kun asunto on vain luku -tilassa. Jos olet arkistoinut asunnon, et saa siitä muistutuksia. Verokauden muistutus seuraa omaa sääntöään: sen saa jokainen, jolla oli osuus, kun asunto on Plussan piirissä ja sinulla on siihen pääsy. Entinen omistaja ilman pääsyä ei sitä saa.
 
 ## Viesti
 
 Viestejä on päivässä enintään yksi. Siinä ovat kaikkien asuntojesi muistutukset asunnoittain, asunnon katuosoite otsikkona ja jokaisen muistutuksen perässä linkki sivulle, jolla asia hoidetaan. Summat ja päivämäärät ovat tilin kielellä, ja viesti tulee tilin kielellä. Viestin lopussa kerrotaan, miksi se tuli, ja linkki tilisivulle, jolta muistutukset voi sammuttaa. Jos mitään uutta ei ole, viestiä ei tule.
 
-## Muistutusten sammuttaminen
+## Muistutukset ilmoituksina laitteeseen
 
-Tilisivun osiossa <Ui key="reminder_section_title" /> on kytkin <Ui key="reminder_switch_label" />. Se on päällä jokaisella tilillä, kunnes sammutat sen. Muutos tallentuu heti, eikä tallennuspainiketta ole. Kytkin sammuttaa kaikki muistutukset kaikista asunnoista. Jos yksikään asuntosi ei ole Plussan piirissä, osio kertoo, että muistutukset kuuluvat Kotivalo Plussaan; kytkin toimii silti, ja muistutukset alkavat, kun asunto on Plussan piirissä.
+Sähköpostikytkimen alla on kytkin <Ui key="reminder_push_switch_label" />. Se koskee vain sitä laitetta ja selainta, jossa sivu on auki, ja on pois päältä, kunnes kytket sen päälle siinä laitteessa. Toinen laitteesi näyttää oman tilansa.
+
+1. Avaa tilisivu siinä laitteessa, johon haluat ilmoitukset.
+2. Kytke <Ui key="reminder_push_switch_label" /> päälle.
+3. Selain kysyy, saako Kotivalo näyttää ilmoituksia. Salli ne.
+
+Selain kysyy lupaa vasta, kun napautat kytkintä, ei koskaan sivun avautuessa. Kun kytket kytkimen pois päältä, laite ei enää saa ilmoituksia. Ilmoitukset voivat olla päällä enintään viidessä laitteessa; kun kytket ne kuudennessa päälle, vanhin laite putoaa pois.
+
+<Shot id="account-push-on" alt="Kytkin Muistutukset tähän laitteeseen päällä" />
+
+**Ilmoitus** näyttää muistutuksen lajin ja asunnon osoitteen, myös lukitusnäytöllä, mutta ei vuokralaisten nimiä eikä summia. Jos muistutuksia on useita, ilmoitus kertoo niiden määrän ja rivin kustakin. Toistettu muistutus alkaa sanoilla _Toinen muistutus_. Ilmoituksen avaaminen vie samalle sivulle kuin sähköpostin linkki. Uusi ilmoitus korvaa edellisen. Ilmoitukset lähetetään kello 12 Suomen aikaa (kesäaikaan kello 13), ja ne tulevat tilin kielellä. Jos lähetettävää on paljon, ilmoitus voi tulla seuraavana päivänä.
+
+**Jos kytkin ei toimi:** jos selain ei voi näyttää ilmoituksia, kytkin on harmaa ja osio kertoo sen. iPhonessa ja iPadissa ilmoitukset toimivat, kun lisäät Kotivalon Koti-valikkoon ja avaat sen sieltä. Jos olet estänyt Kotivalon ilmoitukset, kytkin on pois päältä ja harmaa; voit sallia ilmoitukset selaimen tai puhelimen asetuksista. Sähköpostikytkin toimii kummassakin tapauksessa.
+
+**Yhteinen laite:** ilmoitukset kuuluvat tilille, jolla olit kirjautuneena, kun kytkit ne päälle. Uloskirjautuminen poistaa ne laitteesta. Jos laitteeseen kirjautuu toinen tili, edellisen tilin ilmoitukset loppuvat siinä laitteessa, ja uuden tilin kytkin on pois päältä.
+
+## Sähköpostimuistutusten sammuttaminen
+
+Tilisivun osiossa <Ui key="reminder_section_title" /> on kytkin <Ui key="reminder_switch_label" />. Se on päällä jokaisella tilillä, kunnes sammutat sen. Muutos tallentuu heti, eikä tallennuspainiketta ole. Kytkin sammuttaa kaikki sähköpostimuistutukset kaikista asunnoista; laitteiden ilmoitukset se jättää ennalleen. Jos yksikään asuntosi ei ole Plussan piirissä, osio kertoo, että muistutukset kuuluvat Kotivalo Plussaan; kytkimet toimivat silti, ja muistutukset alkavat, kun asunto on Plussan piirissä.
 
 <Shot id="account-reminders" alt="Tilisivun osio Ilmoitukset ja kytkin" />

@@ -1,6 +1,6 @@
 ---
-title: Påminnelser till e-post
-description: Vad Kotivalo påminner om, vem som får påminnelserna och när, och hur man stänger av dem.
+title: Påminnelser
+description: Vad Kotivalo påminner om, vem som får påminnelserna och när, till e-post och som aviseringar på enheten, och hur man stänger av dem.
 sidebar:
   badge:
     text: Plus
@@ -8,10 +8,10 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: '4375c602d73e'
+    hash: '0af7c0045287'
   - spec: reminders
     name: "Who gets a flat's reminders"
-    hash: 'ecf94056bf54'
+    hash: '7c45f18b11a3'
   - spec: reminders
     name: 'The rent late email reminder'
     hash: '93d3b600b271'
@@ -23,21 +23,38 @@ requirements:
     hash: '08ae34e28a09'
   - spec: reminders
     name: 'The tax season email reminder'
-    hash: '7c9599d6f040'
+    hash: '088c693fd3ff'
   - spec: reminders
     name: 'Each reminder is sent once and repeated once'
-    hash: 'b2768ce54808'
+    hash: 'a54391b0c045'
   - spec: reminders
     name: 'The daily reminder email'
     hash: 'c0626534a9b4'
+  - spec: reminders
+    name: 'Turning push reminders on for a device'
+    hash: 'ae07c64e5011'
+  - spec: reminders
+    name: "A browser that can't receive push reminders"
+    hash: '470bca690856'
+  - spec: reminders
+    name: 'Push reminders on a shared device'
+    hash: '53ed414e003e'
+  - spec: reminders
+    name: 'The reminder notification'
+    hash: '03a1d099196d'
+  - spec: reminders
+    name: 'Limits of the push reminder run'
+    hash: 'e3a8cec10a43'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
-<Plus /> Kotivalo Plus innehåller påminnelser till e-post. Kotivalo skickar
-högst ett meddelande om dagen, och bara när något är nytt.
+<Plus /> Kotivalo Plus innehåller påminnelser till e-post och som aviseringar på
+enheten. Kotivalo skickar högst ett e-postmeddelande och en avisering om dagen,
+och bara när något är nytt. E-post och aviseringar slås på och av var för sig,
+och vardera skickar påminnelsen för sig, oberoende av den andra.
 
 ## Vad man påminns om
 
@@ -50,15 +67,36 @@ Varje påminnelse skickas en gång. Om hyran en vecka senare fortfarande är obe
 
 ## Vem får dem
 
-Påminnelserna går till varje ägare av en bostad med en andel över 0 % när Plus omfattar bostaden: du behöver inte själv ha Plus om en annan ägares Plus omfattar bostaden. De går inte till en medlem med 0 % andel, och inte för en bostad som Plus inte omfattar, inte heller när bostaden är skrivskyddad. Om du har arkiverat bostaden får du inga påminnelser om den. Skattesäsongens påminnelse följer sin egen regel: den får var och en som hade en andel, när bostaden omfattas av Plus och du har åtkomst till den. En tidigare ägare utan åtkomst får den inte.
+Påminnelserna kommer till e-post om e-postpåminnelserna är på, och som aviseringar om de är påslagna på minst en av dina enheter. De går till varje ägare av en bostad med en andel över 0 % när Plus omfattar bostaden: du behöver inte själv ha Plus om en annan ägares Plus omfattar bostaden. De går inte till en medlem med 0 % andel, och inte för en bostad som Plus inte omfattar, inte heller när bostaden är skrivskyddad. Om du har arkiverat bostaden får du inga påminnelser om den. Skattesäsongens påminnelse följer sin egen regel: den får var och en som hade en andel, när bostaden omfattas av Plus och du har åtkomst till den. En tidigare ägare utan åtkomst får den inte.
 
 ## Meddelandet
 
 Det kommer högst ett meddelande om dagen. Det innehåller påminnelserna för alla dina bostäder, bostad för bostad med gatuadressen som rubrik, och efter varje påminnelse en länk till sidan där saken hanteras. Beloppen och datumen är på kontots språk, och meddelandet kommer på kontots språk. I slutet står varför meddelandet kom och en länk till kontosidan, där påminnelserna kan stängas av. Om inget är nytt kommer inget meddelande.
 
-## Stänga av påminnelserna
+## Påminnelser som aviseringar på enheten
 
-I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns omkopplaren <Ui key="reminder_switch_label" />. Den är på för varje konto tills du stänger av den. Ändringen sparas direkt och det finns ingen sparaknapp. Omkopplaren stänger av alla påminnelser för alla bostäder. Om ingen av dina bostäder omfattas av Plus säger avsnittet att påminnelser ingår i Kotivalo Plus; omkopplaren fungerar ändå, och påminnelserna börjar när en bostad omfattas av Plus.
+Under e-postomkopplaren finns omkopplaren <Ui key="reminder_push_switch_label" />. Den gäller bara den enhet och webbläsare där sidan är öppen, och är av tills du slår på den på den enheten. En annan av dina enheter visar sitt eget läge.
+
+1. Öppna kontosidan på den enhet där du vill ha aviseringarna.
+2. Slå på <Ui key="reminder_push_switch_label" />.
+3. Webbläsaren frågar om Kotivalo får visa aviseringar. Tillåt dem.
+
+Webbläsaren frågar först när du trycker på omkopplaren, aldrig när sidan öppnas. När du slår av omkopplaren får enheten inga fler aviseringar. Aviseringar kan vara påslagna på högst fem enheter; när du slår på dem på en sjätte faller den äldsta enheten bort.
+
+<Shot
+  id="account-push-on"
+  alt="Omkopplaren Påminnelser till den här enheten påslagen"
+/>
+
+**Aviseringen** visar påminnelsens typ och bostadens adress, också på låsskärmen, men inga hyresgästers namn eller belopp. Om det finns flera påminnelser visar aviseringen antalet och en rad för var och en. En upprepning börjar med _Andra påminnelsen_. Att öppna aviseringen leder till samma sida som länken i e-postmeddelandet. En ny avisering ersätter den förra. Aviseringarna skickas kl. 12 finsk tid (kl. 13 sommartid), och de kommer på kontots språk. Om det finns många att skicka kan aviseringen komma följande dag.
+
+**Om omkopplaren inte fungerar:** om webbläsaren inte kan visa aviseringar är omkopplaren grå och avsnittet säger det. På iPhone och iPad fungerar aviseringar när du lägger till Kotivalo på hemskärmen och öppnar den därifrån. Om du har blockerat Kotivalos aviseringar är omkopplaren av och grå; du kan tillåta aviseringar i webbläsarens eller telefonens inställningar. E-postomkopplaren fungerar i båda fallen.
+
+**Delad enhet:** aviseringarna hör till det konto som var inloggat när du slog på dem. Utloggning tar bort dem från enheten. Om ett annat konto loggar in på enheten upphör det förra kontots aviseringar på den enheten, och det nya kontots omkopplare är av.
+
+## Stänga av påminnelserna till e-post
+
+I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns omkopplaren <Ui key="reminder_switch_label" />. Den är på för varje konto tills du stänger av den. Ändringen sparas direkt och det finns ingen sparaknapp. Omkopplaren stänger av alla påminnelser till e-post för alla bostäder; enheternas aviseringar lämnar den som de är. Om ingen av dina bostäder omfattas av Plus säger avsnittet att påminnelser ingår i Kotivalo Plus; omkopplarna fungerar ändå, och påminnelserna börjar när en bostad omfattas av Plus.
 
 <Shot
   id="account-reminders"

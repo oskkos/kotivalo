@@ -108,5 +108,10 @@
     "spec": "user-guide",
     "name": "Plus features are marked in the guide",
     "reason": "A rule about how the guide itself is written and checked by `pnpm guide:check`; a reader sees only the marks, which Kotivalo Plus ja ilmaisversio describes under Plus-merkki."
+  },
+  {
+    "spec": "reminders",
+    "name": "Push subscriptions only to known push services",
+    "reason": "A browser hands Kotivalo its own push service's address; a user never chooses it, and an unknown one is refused only for a forged request."
   }
 ]
