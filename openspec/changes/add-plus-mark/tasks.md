@@ -25,6 +25,6 @@
 
 ## 4. Finish
 
-- [ ] 4.1 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e`
+- [x] 4.1 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e`
 - [ ] 4.2 Review with the `pr-review` skill
 - [ ] 4.3 `openspec archive add-plus-mark` as the PR's last commit
