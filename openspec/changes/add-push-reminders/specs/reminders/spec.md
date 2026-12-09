@@ -205,13 +205,13 @@ A push run SHALL send each user at most one notification, to each of their devic
 - **THEN** the push run of `2027-01-06` sends the notification to both, and logs `reminders.push_sent` with 1 reminder and 2 devices
 
 ### Requirement: Limits of the push reminder run
-The push reminders SHALL be sent once a day by a scheduled job of their own at 12:00 Finnish time (10:00 UTC, so 13:00 in summer), on the date in Finland. A run SHALL send at most 40 push messages, one per device, the users whose earliest reminder arose first going first, and SHALL send all of a user's devices or none of them; the users left over SHALL get theirs on the next run while the reminders are in their windows. The run SHALL delete the push records older than 60 days ("The record of sent reminders"). A message the push service refuses as too many requests or with a server error SHALL be logged as `reminders.push_failed` at `warn`; a message refused as malformed or unauthorised SHALL be logged as `reminders.push_failed` at `error`, because it is a bug or a wrong key. Neither SHALL stop the run. The run SHALL log `reminders.push_run_completed` with the numbers of notifications sent, devices and users left over. A failure of the run itself SHALL be logged as `reminders.push_run_failed` at `error`.
+The push reminders SHALL be sent once a day by a scheduled job of their own at 12:00 Finnish time (10:00 UTC, so 13:00 in summer), on the date in Finland. A run SHALL send at most 20 push messages, one per device, the users whose earliest reminder arose first going first, and SHALL send all of a user's devices or none of them; the users left over SHALL get theirs on the next run while the reminders are in their windows. The run SHALL delete the push records older than 60 days ("The record of sent reminders"). A message the push service refuses as too many requests or with a server error SHALL be logged as `reminders.push_failed` at `warn`; a message refused as malformed or unauthorised SHALL be logged as `reminders.push_failed` at `error`, because it is a bug or a wrong key. Neither SHALL stop the run. The run SHALL log `reminders.push_run_completed` with the numbers of notifications sent, devices and users left over. A failure of the run itself SHALL be logged as `reminders.push_run_failed` at `error`.
 
 **No Playwright test:** the scheduled job and the push services' answers aren't reachable from a browser.
 
-#### Scenario: Forty push messages a run
-- **WHEN** 39 users with one device each and one user with two devices have reminders on `2027-01-06`, the user with two devices arising last
-- **THEN** the push run of `2027-01-06` sends 39 notifications, leaves the user with two devices over, and the run of `2027-01-07` sends theirs to both devices
+#### Scenario: Twenty push messages a run
+- **WHEN** 19 users with one device each and one user with two devices have reminders on `2027-01-06`, the user with two devices arising last
+- **THEN** the push run of `2027-01-06` sends 19 notifications, leaves the user with two devices over, and the run of `2027-01-07` sends theirs to both devices
 
 #### Scenario: A failed push doesn't stop the others
 - **WHEN** the push service answers 503 to the second of three users' notifications

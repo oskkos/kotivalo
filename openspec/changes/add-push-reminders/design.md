@@ -100,9 +100,9 @@ The capture transport doesn't encrypt, so the encryption is covered by Vitest (t
 - **Load and decision:** unchanged.
 - **Send:** a `Channel` object per run gives `send(user, reminders)` and the per-run cap. For email it is today's code. For push it reads the user's subscriptions (one query per run with `forUsers`), builds the payload once (decision 7), and sends it to each device in turn.
 
-The cap: `PUSH_MESSAGES_PER_RUN` = 40 messages (devices), counted before a user is started; a user whose devices don't fit is left over with everyone after them, so a user never gets the notification on some devices only. No pacing between pushes (no provider limit like Resend's 2 a second).
+The cap: `PUSH_MESSAGES_PER_RUN` = 20 messages (decision 13) (devices), counted before a user is started; a user whose devices don't fit is left over with everyone after them, so a user never gets the notification on some devices only. No pacing between pushes (no provider limit like Resend's 2 a second).
 
-A user's reminders count as sent by push when at least one device's push service accepted (201). `gone` collects the subscription id for one delete statement at the end of the run (`reminders.push_subscription_gone` per user), `rate_limited` and `unavailable` log `reminders.push_failed` at `warn`, `rejected` and `unauthorized` at `error` (a wrong key or a bug, which should raise an issue). An `unauthorized` from a push service means every message to it will fail; the run goes on regardless, since 40 failed requests cost nothing.
+A user's reminders count as sent by push when at least one device's push service accepted (201). `gone` collects the subscription id for one delete statement at the end of the run (`reminders.push_subscription_gone` per user), `rate_limited` and `unavailable` log `reminders.push_failed` at `warn`, `rejected` and `unauthorized` at `error` (a wrong key or a bug, which should raise an issue). An `unauthorized` from a push service means every message to it will fail; the run goes on regardless, since 20 failed requests cost nothing.
 
 D1 per push run: delete old records 1, recipients 1, load ≤ 16, subscriptions 1, records ≤ 4, gone 1: about 24 of 50. The cleanup doesn't run in this invocation.
 
@@ -163,24 +163,30 @@ Turning on: `Notification.requestPermission()` from the click, then `subscribe(p
 
 ### 13. CPU first
 
-The first task of the push code group is a Workers test that encrypts and signs 40 messages in workerd and writes the time down, as `due.server.test.ts` does for the decision. ECDH, HKDF and AES-GCM are native, so the expectation is well under 1 ms a message, but it isn't measured yet. If it isn't, the cap drops and the run is split over a second cron before anything else is built.
+The first task of the push code group is a Workers test that encrypts and signs 40 messages in workerd and writes the time down, as `due.server.test.ts` does for the decision. Measured (2026-12-09): about 7 ms for 40 messages in the test runner (0.17 ms a message warm, mostly the per-message ECDH key pair and derivation), plus about 1 ms for the token, on a clock that moves in whole milliseconds. That leaves too little of the 10 ms for the D1 queries, the decision and 40 `fetch` calls, so:
+
+- `PUSH_MESSAGES_PER_RUN` is **20**, about 3.5 ms of encryption. Leftovers wait a day, inside the 14–30-day windows.
+- The test runner isn't a Worker isolate, so after the first production deploy the push run's CPU time is read in the Workers dashboard (README). If it is well under the limit the cap can rise; if it is near it, the run splits over a third cron.
+
+*Rejected:* one server key pair for the whole run, which would halve the cost: RFC 8291 expects a fresh one per message. A second push cron now: it spends a Cron Trigger before the need is measured.
 
 ## Risks / Trade-offs
 
-- **[10 ms CPU per invocation]** → Measured first (decision 13). The push run has its own invocation, so the email run's CPU isn't shared.
+- **[10 ms CPU per invocation]** → Measured first (decision 13): about 7 ms for 40 messages, so the cap is 20 and the real CPU time is checked after the deploy. The push run has its own invocation, so the email run's CPU isn't shared.
 - **[iOS only after adding to the home screen]** → The switch says so where `PushManager` is missing; the guide shows how to add to the home screen.
 - **[The address on a lock screen]** → Decided in #193: the kind and address are useful enough to justify it; no names or amounts. The help text and the privacy notice say what shows.
 - **[A subscription that changes silently]** → Browsers rarely rotate endpoints; the old one answers 410 and is deleted, the device shows off on the next visit, and the user turns it on again. `pushsubscriptionchange` can be added later.
 - **[A session that expires without sign-out keeps the device's subscription]** → It's the same user's device until someone else signs in on it, and that sign-in removes it.
 - **[The VAPID private key leaks]** → A leaked key lets someone send to the subscriptions only if they also have the endpoints and keys, which are only in D1. Rotation means every user turns push on again.
 - **[Push services in the United States]** → They carry an encrypted payload they can't read; the endpoint itself identifies a browser to its vendor, who already knows it. Named in the notice as recipients.
-- **[Up to 40 devices a day]** → Enough for many times today's users, and leftovers wait a day inside 14–30-day windows, as for email.
+- **[Up to 20 devices a day]** → Enough for many times today's users, and leftovers wait a day inside 14–30-day windows, as for email.
 
 ## Migration Plan
 
 1. The migration adds `push_subscriptions` and `sent_reminders.channel` and swaps the unique index. It runs before the deploy, and the previous version keeps working (decision 1).
 2. Before the first production deploy of the push run, `wrangler secret put VAPID_PRIVATE_KEY --env production` with a key from `pnpm push:keys`, and its public half in `env.production.vars.VAPID_PUBLIC_KEY`. A missing secret makes the push run log `reminders.push_run_failed` and the device switch refuse to turn on; email is unaffected.
-3. The second cron goes live with the deploy. If the code is rolled back, the old `scheduled` handler runs on both crons, so the cleanup and the email run happen again at 10:00 UTC; that is harmless, because the second email run of a day sends nothing already recorded.
+3. After the first push run in production, read its CPU time in the Workers dashboard (decision 13) and raise or keep the cap.
+4. The second cron goes live with the deploy. If the code is rolled back, the old `scheduled` handler runs on both crons, so the cleanup and the email run happen again at 10:00 UTC; that is harmless, because the second email run of a day sends nothing already recorded.
 
 ## Open Questions
 

@@ -75,3 +75,10 @@ export const LONGEST_REMINDER_DAYS =
 
 /** Devices with push reminders a user keeps; a sixth replaces the oldest. */
 export const MAX_PUSH_DEVICES = 5
+
+/**
+ * Push messages (devices) one run sends at most. Encrypting 40 took about
+ * 7 ms of the Free plan's 10 ms of CPU in workerd (design.md, decision 13),
+ * so 20; read the real CPU time after a deploy before raising it.
+ */
+export const PUSH_MESSAGES_PER_RUN = 20

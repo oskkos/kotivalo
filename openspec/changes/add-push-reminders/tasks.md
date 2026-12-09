@@ -12,7 +12,7 @@
 - [x] 2.3 `server/push/vapid.ts`: `vapidToken` (ES256 JWT, `aud`, `exp` 12 h, `sub` = the app URL) and key import from base64url; Vitest: the token verifies with the public key and carries the claims
 - [x] 2.4 `server/push/services.ts`: `pushServiceOf(url)` with the known hosts (decision 3); Vitest: each vendor's endpoint, `http:`, a port, credentials, a look-alike host (`fcm.googleapis.com.attacker.example`) and `https://attacker.example/push` refused
 - [x] 2.5 `server/push/message.ts`: `PushMessage`, `SendPush`, `PushError` with `failure` and the status mapping (`gone`, `rate_limited`, `unavailable`, `rejected`, `unauthorized`); Vitest for the mapping
-- [ ] 2.6 The CPU fixture: a Workers test that encrypts and signs 40 messages in workerd and writes the time down (decision 13); if it is near 10 ms, stop and revise the design before going on
+- [x] 2.6 The CPU fixture: a Workers test that encrypts and signs 40 messages in workerd and writes the time down (decision 13); it took about 7 ms, so the cap is 20 (decision 13)
 - [ ] 2.7 `scripts/vapid-keys.ts` and `pnpm push:keys`; CLAUDE.md's command list
 
 ## 3. The push sender on the platform
@@ -21,16 +21,16 @@
 - [ ] 3.2 `wrangler.jsonc`: `PUSH_TRANSPORT` (`capture` at the top level, `webpush` in production), `VAPID_PUBLIC_KEY` in both, a public development `VAPID_PRIVATE_KEY` at the top level; `pnpm cf-typegen`; `src/wrangler-config.test.ts` checks production uses `webpush` and has no private key in its vars
 - [ ] 3.3 The test hook `GET /api/test/push?to=<email>` (`platform/test-push.server.ts` and its route), 404 unless capturing; Workers tests for both
 - [ ] 3.4 Workers tests of the `webpush` transport against a stubbed `fetch`: the headers, the encrypted body's header, and each status's `PushError`
-- [ ] 3.5 README: generating the key pair and `wrangler secret put VAPID_PRIVATE_KEY --env production`; CLAUDE.md: the push sender and the test hook
+- [ ] 3.5 README: generating the key pair and `wrangler secret put VAPID_PRIVATE_KEY --env production`, and the check after the first deploy: the push run's CPU time in the Workers dashboard (decision 13); CLAUDE.md: the push sender and the test hook
 
 ## 4. The push reminder run
 
 - [ ] 4.1 Move the email's per-reminder page paths from `digest.ts` into `features/reminders/links.ts`, used by both; the digest tests stay green
 - [ ] 4.2 `features/reminders/notification.ts`: `pushPayload(reminders, locale)` taking only kind, address, repeat and path (decision 7); messages `reminder_push_<kind>`, `reminder_push_count`, `reminder_push_repeat`, `reminder_push_more` in fi, then sv and en with the translate skill; Vitest: "One reminder", "Two flats in one notification", "The notification follows the user's language", the 4-line cap and the size bound
-- [ ] 4.3 `runReminders` with a `channel`: the push channel reads the users' subscriptions once, caps at `PUSH_MESSAGES_PER_RUN` = 40 devices with all of a user's devices or none, counts a user as sent when one device accepted, deletes gone subscriptions in one statement at the end, and logs `reminders.push_sent`, `reminders.push_failed` (`warn` or `error` by failure), `reminders.push_subscription_gone`, `reminders.push_run_completed` and `reminders.push_run_failed`
+- [ ] 4.3 `runReminders` with a `channel`: the push channel reads the users' subscriptions once, caps at `PUSH_MESSAGES_PER_RUN` = 20 devices with all of a user's devices or none, counts a user as sent when one device accepted, deletes gone subscriptions in one statement at the end, and logs `reminders.push_sent`, `reminders.push_failed` (`warn` or `error` by failure), `reminders.push_subscription_gone`, `reminders.push_run_completed` and `reminders.push_run_failed`
 - [ ] 4.4 `runScheduled(scheduledTime, cron, jobs)`: `0 3 * * *` runs the cleanup and the email reminders, `0 10 * * *` the push reminders; `src/server.ts` passes `controller.cron`; the second cron in both environments of `wrangler.jsonc`
 - [ ] 4.5 `POST /api/test/reminders` takes `channel=push`
-- [ ] 4.6 Workers tests: "Push without email", "Both channels", "A device turned on later still gets the reminder by push", "Every device gets the notification", "No notification without reminders", "Forty push messages a run", "A failed push doesn't stop the others", "A gone subscription is deleted", "The push run at noon", and the existing scenarios of "Who gets a flat's reminders" and "Each reminder is sent once and repeated once" on the push channel where they differ
+- [ ] 4.6 Workers tests: "Push without email", "Both channels", "A device turned on later still gets the reminder by push", "Every device gets the notification", "No notification without reminders", "Twenty push messages a run", "A failed push doesn't stop the others", "A gone subscription is deleted", "The push run at noon", and the existing scenarios of "Who gets a flat's reminders" and "Each reminder is sent once and repeated once" on the push channel where they differ
 
 ## 5. Device subscriptions on the server
 
