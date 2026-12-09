@@ -38,7 +38,9 @@ describe('Turning email reminders on and off', () => {
   test('Without a covered flat the section says reminders come with Plus', () => {
     render(<ReminderSection reminderEmails hasCoveredFlat={false} />)
 
-    expect(screen.getByText(/Reminders come with Kotivalo Plus/)).toBeVisible()
+    const note = screen.getByText(/Reminders come with Kotivalo Plus/)
+    expect(note).toBeVisible()
+    expect(note.previousElementSibling?.querySelector('svg')).not.toBeNull()
     // The switch still works.
     expect(reminderSwitch()).toBeEnabled()
   })

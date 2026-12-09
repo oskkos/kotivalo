@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 import { useId, useState } from 'react'
+import { PlusLine } from '#/components/PlusMark'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
@@ -80,9 +81,7 @@ export function ReminderSection(props: Props) {
         />
       </Box>
       {props.hasCoveredFlat ? null : (
-        <Typography variant="body2" color="text.secondary">
-          {m.reminder_plus_note()}
-        </Typography>
+        <PlusLine>{m.reminder_plus_note()}</PlusLine>
       )}
       {alert === undefined ? null : <ReasonAlert reason={alert} />}
     </Stack>

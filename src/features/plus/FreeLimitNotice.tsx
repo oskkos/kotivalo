@@ -5,6 +5,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link } from '@tanstack/react-router'
 import { Page } from '#/components/Page'
+import { PlusLine } from '#/components/PlusMark'
 import { m } from '#/paraglide/messages.js'
 
 export function FreeLimitNotice() {
@@ -16,9 +17,7 @@ export function FreeLimitNotice() {
         <Typography color="text.secondary">
           {m.plus_free_limit_not_counted()}
         </Typography>
-        <Typography color="text.secondary">
-          {m.plus_free_limit_plus()}
-        </Typography>
+        <PlusLine variant="body1">{m.plus_free_limit_plus()}</PlusLine>
         <Button
           component={Link}
           to="/"

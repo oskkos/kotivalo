@@ -4,6 +4,7 @@
 // the storage use. No buy button yet (#185).
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { PlusLine, PlusMark } from '#/components/PlusMark'
 import { formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
@@ -32,14 +33,19 @@ export function PlusCard(props: { status: PlanStatus }) {
       >
         {m.plus_card_label()}
       </Typography>
-      <Typography
-        id="plus-card-title"
-        variant="h3"
-        component="h2"
-        sx={{ fontSize: 22, fontWeight: 900 }}
-      >
-        {status.hasPlus ? 'Kotivalo Plus' : m.plus_card_free_title()}
-      </Typography>
+      <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+        {status.hasPlus ? (
+          <PlusMark size={30} surface="hero" label={m.plus_mark_label()} />
+        ) : null}
+        <Typography
+          id="plus-card-title"
+          variant="h3"
+          component="h2"
+          sx={{ fontSize: 22, fontWeight: 900 }}
+        >
+          {status.hasPlus ? 'Kotivalo Plus' : m.plus_card_free_title()}
+        </Typography>
+      </Stack>
       <Typography variant="body2" sx={{ fontWeight: 800 }}>
         {status.hasPlus
           ? m.plus_card_plus_includes({ storage: plusStorage })
@@ -62,9 +68,9 @@ export function PlusCard(props: { status: PlanStatus }) {
         })}
       </Typography>
       {status.hasPlus ? null : (
-        <Typography variant="body2" sx={{ color: 'hero.muted', mt: 0.5 }}>
+        <PlusLine surface="hero" color="hero.muted">
           {m.plus_card_upgrade({ storage: plusStorage })}
-        </Typography>
+        </PlusLine>
       )}
     </Stack>
   )

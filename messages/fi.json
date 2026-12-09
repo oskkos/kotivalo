@@ -760,6 +760,7 @@
   "plus_mark_label": "Kotivalo Plus",
   "plus_page_read_only": "Asunto on vain luku -tilassa, joten et voi lisätä tai muuttaa sen tietoja.",
   "plus_read_only_chip": "Vain luku",
+  "plus_storage_line": "Kotivalo Plussassa tallennustilaa on {storage}.",
   "properties_archived": "Arkistoidut asunnot ({count})",
   "properties_count": [
     {
@@ -948,7 +949,7 @@
   "reason_flat_read_only": "Ilmaisversiossa voit kirjata yhden asunnon tietoja. Tämän asunnon tiedot voi katsoa, mutta niitä ei voi muuttaa.",
   "reason_flat_read_only_title": "Asunto on vain luku -tilassa",
   "reason_floor_area_invalid": "Kirjoita pinta-ala neliömetreinä, esimerkiksi 48,5.",
-  "reason_free_flat_limit": "Ilmaisversiossa voit kirjata yhden asunnon tietoja. Arkistoituja asuntoja ja asuntoja, jotka Kotivalo Plus kattaa, ei lasketa. Kotivalo Plussassa ei ole asuntorajaa.",
+  "reason_free_flat_limit": "Ilmaisversiossa voit kirjata yhden asunnon tietoja. Arkistoituja asuntoja ja asuntoja, jotka Kotivalo Plus kattaa, ei lasketa.",
   "reason_free_flat_limit_title": "Ilmaisversiossa on yksi asunto",
   "reason_invitation_already_member": "Tällä osoitteella on jo pääsy asuntoon.",
   "reason_invitation_already_pending": "Tähän osoitteeseen on jo lähetetty kutsu. Peru se ensin, jos haluat lähettää uuden.",

@@ -5,11 +5,9 @@
 // write (`server/db/storage-usage.ts`). There is no limit on the number of
 // files.
 
-/** 100 MB on the free tier. */
-export const FREE_STORAGE_BYTES = 100 * 1024 * 1024
+import { FREE_STORAGE_BYTES, PLUS_STORAGE_BYTES } from '#/lib/free-tier'
 
-/** 5 GB with Kotivalo Plus. */
-export const PLUS_STORAGE_BYTES = 5 * 1024 * 1024 * 1024
+export { FREE_STORAGE_BYTES, PLUS_STORAGE_BYTES }
 
 /** The quota of a user with or without Plus. */
 export function storageLimit(hasPlus: boolean): number {

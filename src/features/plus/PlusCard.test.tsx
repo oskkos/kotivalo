@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { PlusCard } from './PlusCard'
 
@@ -49,5 +49,35 @@ describe('The Kotivalo Plus card on the account page', () => {
     render(<PlusCard status={{ ...free, counted: 3 }} />)
 
     expect(screen.getByRole('region')).toHaveTextContent('Flats 3 of 1')
+  })
+})
+
+describe('The Plus mark on the Plus card', () => {
+  test('a Plus user has a named mark before the title', () => {
+    render(
+      <PlusCard
+        status={{
+          hasPlus: true,
+          counted: 0,
+          limit: 1,
+          usedBytes: 0,
+          limitBytes: 5_368_709_120,
+        }}
+      />,
+    )
+
+    const card = screen.getByRole('region', { name: 'Kotivalo Plus' })
+    expect(
+      within(card).getByRole('img', { name: 'Kotivalo Plus' }),
+    ).toBeVisible()
+  })
+
+  test('a free user has a decorative mark on the line on what Plus includes', () => {
+    render(<PlusCard status={free} />)
+
+    const card = screen.getByRole('region', { name: 'Free version' })
+    expect(within(card).queryByRole('img')).toBeNull()
+    const line = within(card).getByText(/Kotivalo Plus has no limit on flats/)
+    expect(line.previousElementSibling?.querySelector('svg')).not.toBeNull()
   })
 })
