@@ -13,8 +13,19 @@ import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import { setDisplayName as setName } from './display-name.server'
 import { setLocaleCookie } from './locale-cookie.server'
-import { displayNameInput, requestCodeInput, verifyCodeInput } from './schemas'
-import { requestCode, verifyCode, type SignInDeps } from './sign-in.server'
+import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
+import {
+  displayNameInput,
+  requestCodeInput,
+  signOutInput,
+  verifyCodeInput,
+} from './schemas'
+import {
+  requestCode,
+  signOutUser,
+  verifyCode,
+  type SignInDeps,
+} from './sign-in.server'
 import { userRepository } from './user.repository.server'
 
 function signInDeps(): SignInDeps {
@@ -28,6 +39,7 @@ function signInDeps(): SignInDeps {
     requestLocale: getLocale(),
     appUrl: new URL(getRequest().url).origin,
     users: userRepository(context.db),
+    pushSubscriptions: pushSubscriptionRepository(context.db),
     now: () => new Date(),
   }
 }
@@ -44,6 +56,7 @@ export const verifySignInCode = createServerFn({ method: 'POST' })
       data.email,
       data.code,
       data.locale,
+      data.pushEndpoint,
     )
     if (result.ok) {
       setLocaleCookie(result.locale)
@@ -104,11 +117,13 @@ export const setDisplayName = createServerFn({ method: 'POST' })
     )
   })
 
-export const signOut = createServerFn({ method: 'POST' }).handler(async () => {
-  const { auth, log } = getRequestContext()
-  // Reading the session first puts the user id on the line.
-  if (await auth.getSession()) {
-    await auth.signOut()
-    log.info('authentication.signed_out')
-  }
-})
+/** Signs out, turning off this browser's push reminders if it gives its endpoint. */
+export const signOut = createServerFn({ method: 'POST' })
+  .validator(signOutInput)
+  .handler(async ({ data }) => {
+    const { auth, log, db } = getRequestContext()
+    await signOutUser(
+      { auth, log, pushSubscriptions: pushSubscriptionRepository(db) },
+      data?.pushEndpoint,
+    )
+  })

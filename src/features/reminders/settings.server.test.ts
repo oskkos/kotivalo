@@ -4,9 +4,13 @@ import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
+import { pushSubscriptionRepository } from './push-subscription.repository.server'
 import { reminderRepository } from './reminder.repository.server'
 import {
+  getPushDevice,
   getReminderSettings,
+  removePushSubscription,
+  savePushSubscription,
   setReminderEmails,
   type ReminderSettingsDeps,
 } from './settings.server'
@@ -14,19 +18,23 @@ import {
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2027, 0, 6, 12, 0, 0))
 
-function deps(userId = 'annika') {
+function deps(userId = 'annika', at = now) {
   const { log, lines } = createCaptureLogger()
   const given: ReminderSettingsDeps = {
     userId,
     reminders: reminderRepository(db),
+    pushSubscriptions: pushSubscriptionRepository(db),
+    db,
+    pushPublicKey: 'public-key',
     log,
-    now: () => now,
+    now: () => at,
   }
   return { given, lines }
 }
 
 beforeEach(async () => {
   await emptyTables(
+    'push_subscriptions',
     'plus_subscriptions',
     'property_access',
     'properties',
@@ -43,6 +51,7 @@ describe('Turning email reminders on and off', () => {
     expect(await getReminderSettings(given)).toEqual({
       reminderEmails: true,
       hasCoveredFlat: false,
+      pushPublicKey: 'public-key',
     })
   })
 
@@ -121,5 +130,118 @@ describe('Turning email reminders on and off', () => {
     expect(
       (await getReminderSettings(deps('jussi').given)).hasCoveredFlat,
     ).toBe(true)
+  })
+})
+
+const subscription = (n: number, host = 'fcm.googleapis.com') => ({
+  endpoint: `https://${host}/fcm/send/device-${String(n)}`,
+  keys: { p256dh: `key${String(n)}`, auth: `auth${String(n)}` },
+})
+
+describe('Turning push reminders on for a device', () => {
+  test('turning on stores the subscription and logs it', async () => {
+    const { given, lines } = deps()
+
+    expect(await savePushSubscription(given, subscription(1))).toEqual({
+      ok: true,
+    })
+
+    expect(await getPushDevice(given, subscription(1).endpoint)).toEqual({
+      on: true,
+    })
+    expect(lines).toEqual([
+      expect.objectContaining({ event: 'reminders.push_subscribed' }),
+    ])
+    expect(JSON.stringify(lines)).not.toContain('fcm')
+  })
+
+  test('another device shows off, and another account’s device too', async () => {
+    await savePushSubscription(deps().given, subscription(1))
+
+    expect(await getPushDevice(deps().given, subscription(2).endpoint)).toEqual(
+      { on: false },
+    )
+    expect(
+      await getPushDevice(deps('jussi').given, subscription(1).endpoint),
+    ).toEqual({ on: false })
+  })
+
+  test('turning off removes it and logs it', async () => {
+    await savePushSubscription(deps().given, subscription(1))
+    const { given, lines } = deps()
+
+    await removePushSubscription(given, subscription(1).endpoint)
+
+    expect(await getPushDevice(given, subscription(1).endpoint)).toEqual({
+      on: false,
+    })
+    expect(lines).toEqual([
+      expect.objectContaining({
+        event: 'reminders.push_unsubscribed',
+        reason: 'turned_off',
+      }),
+    ])
+  })
+
+  test('turning off another account’s device does nothing', async () => {
+    await savePushSubscription(deps().given, subscription(1))
+    const { given, lines } = deps('jussi')
+
+    await removePushSubscription(given, subscription(1).endpoint)
+
+    expect(await getPushDevice(deps().given, subscription(1).endpoint)).toEqual(
+      { on: true },
+    )
+    expect(lines).toEqual([])
+  })
+
+  test('A sixth device replaces the oldest', async () => {
+    for (let n = 1; n <= 6; n += 1) {
+      const at = new Date(Date.UTC(2027, 0, n))
+      await savePushSubscription(deps('annika', at).given, subscription(n))
+    }
+
+    const on = await Promise.all(
+      [1, 2, 3, 4, 5, 6].map(
+        async (n) =>
+          (await getPushDevice(deps().given, subscription(n).endpoint)).on,
+      ),
+    )
+
+    expect(on).toEqual([false, true, true, true, true, true])
+  })
+})
+
+describe('Push subscriptions only to known push services', () => {
+  test('A subscription to another address is refused', async () => {
+    const { given, lines } = deps()
+
+    expect(
+      await savePushSubscription(given, {
+        endpoint: 'https://attacker.example/push',
+        keys: subscription(1).keys,
+      }),
+    ).toEqual({ ok: false, reason: 'push_service_unknown' })
+
+    expect(await getPushDevice(given, 'https://attacker.example/push')).toEqual(
+      { on: false },
+    )
+    expect(lines).toEqual([
+      expect.objectContaining({
+        level: 'warn',
+        event: 'reminders.push_refused',
+      }),
+    ])
+  })
+
+  test('A subscription to a known push service is stored', async () => {
+    const { given } = deps()
+
+    expect(await savePushSubscription(given, subscription(1))).toEqual({
+      ok: true,
+    })
+    expect(await getPushDevice(given, subscription(1).endpoint)).toEqual({
+      on: true,
+    })
   })
 })

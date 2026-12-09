@@ -995,6 +995,7 @@
   "reason_property_limit_reached_title": "You already have 100 flats",
   "reason_property_not_found": "It may have been deleted, or you don't have access to it.",
   "reason_property_not_found_title": "Flat not found",
+  "reason_push_service_unknown": "This browser uses a push service Kotivalo doesn't recognise. Try another browser.",
   "reason_receipt_too_large": "The file is larger than 10 MB. Take a photo of the receipt or make the PDF smaller.",
   "reason_receipt_unreadable": "The image couldn't be processed. Try another image or take a new one.",
   "reason_receipt_unsupported_type": "The receipt must be an image (JPEG, PNG or WebP) or a PDF.",

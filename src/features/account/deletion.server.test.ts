@@ -193,6 +193,7 @@ beforeEach(async () => {
   capturedEmails.clear()
   await emptyTables(
     'rate_limit',
+    'push_subscriptions',
     'sent_reminders',
     'plus_subscriptions',
     'verification',
@@ -635,6 +636,28 @@ describe('The deleted account is anonymised', () => {
 
     expect(await count('sent_reminders', 'user_id = ?', 'annika')).toBe(0)
     expect(await count('sent_reminders', 'user_id = ?', 'jussi')).toBe(1)
+  })
+
+  test('The push subscriptions go with the account', async () => {
+    const browser = await signIn('annika')
+    for (const [id, userId] of [
+      ['annika-phone', 'annika'],
+      ['annika-laptop', 'annika'],
+      ['jussi-phone', 'jussi'],
+    ]) {
+      await env.DB.prepare(
+        `INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, created_at)
+         VALUES (?, ?, ?, 'k', 'a', 0)`,
+      )
+        .bind(id, userId, `https://fcm.googleapis.com/fcm/send/${id}`)
+        .run()
+    }
+    const code = await requestCode('annika', browser)
+
+    await deleteAccount(deps('annika', browser), code)
+
+    expect(await count('push_subscriptions', 'user_id = ?', 'annika')).toBe(0)
+    expect(await count('push_subscriptions', 'user_id = ?', 'jussi')).toBe(1)
   })
 
   test('the log line of the deletion has no personal data', async () => {

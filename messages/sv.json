@@ -995,6 +995,7 @@
   "reason_property_limit_reached_title": "Du har redan 100 bostäder",
   "reason_property_not_found": "Bostaden kan ha tagits bort, eller så har du inte åtkomst till den.",
   "reason_property_not_found_title": "Bostaden hittades inte",
+  "reason_push_service_unknown": "Den här webbläsaren använder en aviseringstjänst som Kotivalo inte känner till. Försök med en annan webbläsare.",
   "reason_receipt_too_large": "Filen är större än 10 MB. Fotografera kvittot eller gör PDF-filen mindre.",
   "reason_receipt_unreadable": "Bilden kunde inte behandlas. Försök med en annan bild eller ta en ny.",
   "reason_receipt_unsupported_type": "Kvittot måste vara en bild (JPEG, PNG eller WebP) eller en PDF.",

@@ -83,6 +83,7 @@ export type FieldReason =
   | 'deposit_kept_required'
   | 'deposit_note_too_long'
   | 'description_required'
+  | 'push_service_unknown'
 
 /** Errors about the whole action, shown as an alert with a title. */
 export type AlertReason =
@@ -252,6 +253,7 @@ const texts: Record<Reason, () => ReasonText> = {
   deposit_return_before_end: () => ({
     text: m.reason_deposit_return_before_end(),
   }),
+  push_service_unknown: () => ({ text: m.reason_push_service_unknown() }),
   deposit_return_date_in_future: () => ({
     text: m.reason_deposit_return_date_in_future(),
   }),

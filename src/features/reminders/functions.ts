@@ -1,10 +1,18 @@
-// Server functions for the reminder setting (openspec: reminders).
+// Server functions for the reminder settings (openspec: reminders).
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestContext } from '#/server/platform/context.server'
+import { pushSubscriptionRepository } from './push-subscription.repository.server'
 import { reminderRepository } from './reminder.repository.server'
-import { reminderEmailsInput } from './schemas'
 import {
+  pushEndpointInput,
+  pushSubscriptionInput,
+  reminderEmailsInput,
+} from './schemas'
+import {
+  getPushDevice as pushDevice,
   getReminderSettings as settings,
+  removePushSubscription as removePush,
+  savePushSubscription as savePush,
   setReminderEmails as set,
   type ReminderSettingsDeps,
 } from './settings.server'
@@ -19,6 +27,9 @@ async function settingsDeps(): Promise<ReminderSettingsDeps> {
   return {
     userId: session.user.id,
     reminders: reminderRepository(context.db),
+    pushSubscriptions: pushSubscriptionRepository(context.db),
+    db: context.db,
+    pushPublicKey: context.push.publicKey,
     log: context.log,
     now: () => new Date(),
   }
@@ -33,3 +44,18 @@ export const getReminderSettings = createServerFn({ method: 'GET' }).handler(
 export const setReminderEmails = createServerFn({ method: 'POST' })
   .validator(reminderEmailsInput)
   .handler(async ({ data }) => set(await settingsDeps(), data.on))
+
+/** Whether this browser has push reminders on for the signed-in user. */
+export const getPushDevice = createServerFn({ method: 'POST' })
+  .validator(pushEndpointInput)
+  .handler(async ({ data }) => pushDevice(await settingsDeps(), data.endpoint))
+
+/** Turns push reminders on for this browser. */
+export const savePushSubscription = createServerFn({ method: 'POST' })
+  .validator(pushSubscriptionInput)
+  .handler(async ({ data }) => savePush(await settingsDeps(), data))
+
+/** Turns push reminders off for this browser. */
+export const removePushSubscription = createServerFn({ method: 'POST' })
+  .validator(pushEndpointInput)
+  .handler(async ({ data }) => removePush(await settingsDeps(), data.endpoint))
