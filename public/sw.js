@@ -5,6 +5,8 @@
 //    installed app starts fast. Their names change with their content, so
 //    a cached copy is never stale.
 // 2. Shows the offline page (/offline) when a page can't be loaded.
+// 3. Shows push reminders (openspec: reminders, "The reminder
+//    notification") and opens the reminder's page when one is selected.
 //
 // It never caches pages, server function responses, /api/* or files: those
 // may hold a signed-in user's data, which must not outlive sign-out on a
@@ -112,3 +114,63 @@ async function keep(cache, request, response) {
     await cache.delete(key)
   }
 }
+
+/**
+ * A push reminder. The subscription is made with `userVisibleOnly`, so every
+ * push must show a notification: one that doesn't parse shows a plain one.
+ */
+self.addEventListener('push', (event) => {
+  let payload
+  try {
+    payload = (event.data && event.data.json()) || {}
+  } catch {
+    payload = {}
+  }
+  const title = typeof payload.title === 'string' ? payload.title : 'Kotivalo'
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof payload.body === 'string' ? payload.body : '',
+      // A new notification replaces the previous one on the device.
+      tag: typeof payload.tag === 'string' ? payload.tag : 'kotivalo-reminders',
+      icon: '/icons/icon-192.png',
+      data: { path: typeof payload.path === 'string' ? payload.path : '/' },
+    }),
+  )
+})
+
+/** A path of this app only: `/…`, never `//host` or another origin. */
+function samePath(path) {
+  return typeof path === 'string' &&
+    path.startsWith('/') &&
+    !path.startsWith('//')
+    ? path
+    : '/'
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL(
+    samePath(event.notification.data && event.notification.data.path),
+    self.location.origin,
+  )
+  if (url.origin !== self.location.origin) {
+    return
+  }
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      })
+      const open = windows.find(
+        (client) => new URL(client.url).origin === self.location.origin,
+      )
+      if (open) {
+        await open.focus()
+        await open.navigate(url.href)
+        return
+      }
+      await self.clients.openWindow(url.href)
+    })(),
+  )
+})

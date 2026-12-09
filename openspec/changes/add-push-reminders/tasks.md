@@ -41,12 +41,12 @@
 
 ## 6. The device switch, the service worker and the browser
 
-- [ ] 6.1 `public/sw.js`: `push` (show the payload's title, body, tag and path with the app icon; a generic notification when it doesn't parse) and `notificationclick` (a same-origin path only; focus and navigate an open window or open one); update its header comment
-- [ ] 6.2 `lib/push.ts`: support, the current subscription, subscribe with `userVisibleOnly`, unsubscribe
-- [ ] 6.3 The device switch in `ReminderSection.tsx` under the email switch: rendered disabled on the server, then unsupported / denied / off / on after hydration; permission asked only from the tap; a refused save unsubscribes again; messages for the label, the lock-screen help text, unsupported (with the home-screen note) and denied, in fi, sv and en with the translate skill
-- [ ] 6.4 The account page's sign-out passes the endpoint and unsubscribes after; `CodeStep` passes the subscription (endpoint and keys) with the code and unsubscribes when `pushKept` is false
-- [ ] 6.5 `e2e/support/push.ts`: `stubPush(page, { supported, permission })`, `pushNotifications(request, email)`; `runReminders` in `e2e/support/reminders.ts` takes the channel; CLAUDE.md lists the helpers
-- [ ] 6.6 Playwright: "Turning push reminders on", "Another device shows its own state", "Turning push reminders off", "Nothing is asked on page load", "A browser without push", "Notifications denied", "Denying the permission when asked", "Signing out turns the device's push reminders off", "Another account signs in on the device", "The same account signs in again", and the notification scenarios through the test hooks ("One reminder" checks the path), with an axe check of the section in each state
+- [x] 6.1 `public/sw.js`: `push` (show the payload's title, body, tag and path with the app icon; a generic notification when it doesn't parse) and `notificationclick` (a same-origin path only; focus and navigate an open window or open one); update its header comment
+- [x] 6.2 `lib/push.ts`: support, the current subscription, subscribe with `userVisibleOnly`, unsubscribe
+- [x] 6.3 The device switch in `ReminderSection.tsx` under the email switch: rendered disabled on the server, then unsupported / denied / off / on after hydration; permission asked only from the tap; a refused save unsubscribes again; messages for the label, the lock-screen help text, unsupported (with the home-screen note) and denied, in fi, sv and en with the translate skill
+- [x] 6.4 The account page's sign-out passes the endpoint and unsubscribes after; `CodeStep` passes the subscription (endpoint and keys) with the code and unsubscribes when `pushKept` is false
+- [x] 6.5 `e2e/support/push.ts`: `stubPush(page, { supported, permission })`, `pushNotifications(request, email)`; `runReminders` in `e2e/support/reminders.ts` takes the channel; CLAUDE.md lists the helpers
+- [x] 6.6 Playwright: "Turning push reminders on", "Another device shows its own state", "Turning push reminders off", "Nothing is asked on page load", "A browser without push", "Notifications denied", "Denying the permission when asked", "Signing out turns the device's push reminders off", "Another account signs in on the device", "The same account signs in again", and the notification scenarios through the test hooks ("One reminder" checks the path), with an axe check of the section in each state
 
 ## 7. The Plus card, the data export and the privacy notice
 

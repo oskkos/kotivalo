@@ -40,6 +40,8 @@ interface Props {
   reminderEmails: boolean
   /** Some flat of the user's is covered by Plus. */
   hasCoveredFlat: boolean
+  /** The VAPID public key for the device switch. */
+  pushPublicKey: string
   onSignOut: () => void
   /** Opens the page that deletes the account. */
   onDeleteAccount: () => void
@@ -382,6 +384,7 @@ export function AccountPage(props: Props) {
         <ReminderSection
           reminderEmails={props.reminderEmails}
           hasCoveredFlat={props.hasCoveredFlat}
+          pushPublicKey={props.pushPublicKey}
         />
         <DataSection />
         <DeleteSection onOpen={props.onDeleteAccount} />

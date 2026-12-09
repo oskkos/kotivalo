@@ -1110,12 +1110,16 @@
       }
     }
   ],
+  "reminder_push_denied": "Notifications are blocked. You can allow them in the browser’s or the phone’s settings.",
   "reminder_push_deposit_return": "Deposit not returned",
   "reminder_push_more": "+{count} more",
   "reminder_push_rent_late": "Rent late",
   "reminder_push_repeat": "Second reminder: {text}",
+  "reminder_push_switch_help": "The notification shows the reminder and the flat’s address, also on the lock screen, but no names or amounts. Signing out turns them off on this device.",
+  "reminder_push_switch_label": "Reminders on this device",
   "reminder_push_tax_season": "Form 7H figures are ready",
   "reminder_push_tenancy_ending": "Tenancy ending soon",
+  "reminder_push_unsupported": "This browser can’t show notifications. On an iPhone or iPad they work once you add Kotivalo to the Home Screen and open it from there.",
   "reminder_section_help": "You get at most one email a day when something needs attention: rent is late, a tenancy is about to end, a deposit is still to be returned or the tax season starts. The choice is saved at once.",
   "reminder_section_title": "Notifications",
   "reminder_switch_label": "Reminders by email",

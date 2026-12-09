@@ -5,21 +5,27 @@ import { expect, type APIRequestContext } from '@playwright/test'
 import { inbox } from './sign-in'
 
 export interface ReminderRun {
-  /** Emails the provider accepted. */
+  /** Emails the provider accepted, or users a push reached. */
   sent: number
   /** Users with reminders left for the next run by the cap. */
   leftOver: number
-  /** Users whose email failed. */
+  /** Users whose email or push failed. */
   failed: number
+  /** Push only: devices the push services accepted. */
+  devices?: number
 }
 
-/** Runs the reminders of `email`'s account for `today` (`YYYY-MM-DD`). */
+/**
+ * Runs the reminders of `email`'s account for `today` (`YYYY-MM-DD`), by
+ * email unless `channel` is `push`.
+ */
 export async function runReminders(
   request: APIRequestContext,
   email: string,
   today: string,
+  channel: 'email' | 'push' = 'email',
 ): Promise<ReminderRun> {
-  const query = new URLSearchParams({ email, today })
+  const query = new URLSearchParams({ email, today, channel })
   const response = await request.post(`/api/test/reminders?${query}`)
   expect(response.ok()).toBe(true)
   return (await response.json()) as ReminderRun

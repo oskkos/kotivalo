@@ -13,6 +13,7 @@ import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { SIGN_IN_CODE } from '#/server/auth/auth'
 import { chosenLocale, forgetChosenLocale } from '#/lib/chosen-locale'
+import { currentSubscription, unsubscribe } from '#/lib/push'
 import { CodeField } from './CodeField'
 import { requestSignInCode, verifySignInCode } from './functions'
 import { Page } from '#/components/Page'
@@ -103,10 +104,21 @@ export function CodeStep(props: Props) {
     setFieldReason(undefined)
     setAlert(undefined)
     try {
+      // A shared device: the server removes another account's subscription
+      // of this browser, and this browser then unsubscribes.
+      const push = await currentSubscription().catch(() => undefined)
       const result = await verifySignInCode({
-        data: { email, code: value, locale: chosenLocale() },
+        data: {
+          email,
+          code: value,
+          locale: chosenLocale(),
+          ...(push === undefined ? {} : { push }),
+        },
       })
       if (result.ok) {
+        if (result.pushKept === false) {
+          await unsubscribe().catch(() => undefined)
+        }
         forgetChosenLocale()
         props.onSignedIn()
         return

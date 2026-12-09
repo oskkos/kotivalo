@@ -39,6 +39,7 @@ function setup() {
       colorScheme="system"
       reminderEmails
       hasCoveredFlat
+      pushPublicKey="key"
       {...props}
     />,
   )
