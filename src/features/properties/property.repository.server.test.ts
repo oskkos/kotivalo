@@ -235,6 +235,7 @@ describe('propertyRepository', () => {
         'transaction_id IN (SELECT id FROM transactions WHERE property_id',
       property_documents: 'property_id',
       sent_reminders: 'property_id',
+      property_changes: 'property_id',
     } as const
 
     async function rowsOf(table: keyof typeof CHILD_TABLES, id: string) {
@@ -375,6 +376,14 @@ describe('propertyRepository', () => {
         userId,
         id,
         `t-${id}:2025-04`,
+      )
+      await exec(
+        `INSERT INTO property_changes (id, property_id, actor_id, kind, subject_id, created_at)
+         VALUES (?, ?, ?, 'transaction.created', ?, 0)`,
+        `pc-${id}`,
+        id,
+        userId,
+        `t-${id}`,
       )
     }
 
