@@ -58,7 +58,7 @@
   - send sequentially with the pacing
   - record the accepted emails in one batch after every 10 (`RECORD_EVERY_EMAILS`) and at the end, within D1's 50 queries per invocation
   - handle each failure
-  - log `reminders.sent`, `reminders.send_failed`, `reminders.quota_reached`, `reminders.record_failed`, `reminders.run_completed` and `reminders.run_failed`
+  - log `reminders.sent`, `reminders.send_failed`, `reminders.build_failed`, `reminders.quota_reached`, `reminders.record_failed`, `reminders.run_completed` and `reminders.run_failed`
 
   The `options` are `appUrl`, an optional single user for the test hook, and an injectable `sleep` for tests.
 - [x] 4.2 `platform/scheduled.server.ts`:

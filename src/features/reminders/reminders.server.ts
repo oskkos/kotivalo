@@ -230,8 +230,9 @@ async function send(
   let message: Parameters<SendEmail>[0]
   try {
     message = build()
-  } catch {
-    deps.log.warn('reminders.send_failed', { userId, failure: 'unexpected' })
+  } catch (error) {
+    // A bug, not the provider: an error raises an issue.
+    deps.log.error('reminders.build_failed', { userId }, error)
     return 'failed'
   }
   let retried = false

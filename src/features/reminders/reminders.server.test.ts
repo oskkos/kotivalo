@@ -373,10 +373,14 @@ describe('Limits of the daily reminder run', () => {
     expect(sentTo()).toEqual(['user-001@example.com', 'user-003@example.com'])
     expect(lines).toContainEqual(
       expect.objectContaining({
-        event: 'reminders.send_failed',
-        level: 'warn',
+        event: 'reminders.build_failed',
+        level: 'error',
         userId: 'user-002',
+        errorMessage: 'Email links must be http(s), got ftp:',
       }),
+    )
+    expect(lines).not.toContainEqual(
+      expect.objectContaining({ event: 'reminders.send_failed' }),
     )
     expect((await records()).map((r) => r.user_id)).toEqual([
       'user-001',

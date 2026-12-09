@@ -95,6 +95,7 @@ Then it calls `remindersDue`. The year summary already uses this pattern (`year-
   - `rate_limited` waits 2 s and tries once more. If it fails again, it is treated as `send_failed`.
   - `quota` stops the run (`reminders.quota_reached`, `warn`).
   - `rejected` and `unavailable` log `reminders.send_failed` (`warn`, user id) and go on.
+  - An email that can't be built is a bug, not the provider: it logs `reminders.build_failed` at `error` with the user id and the error, so it raises a Workers Issue, and goes on.
 - **Send then record, ten at a time.** Once a user's email is accepted, `reminders.sent` is logged for them and they wait to be recorded. After every 10 accepted emails (`RECORD_EVERY_EMAILS`) and once at the end of the sends, the waiting users' records are written in one `atomically()` batch: an insert per first send, and an update of `repeated_on` per repeat. If a batch fails, it logs `reminders.record_failed` at `error` with each user's id, the run goes on, and the next run may send those users the same reminders again.
 
   Why not a batch per email: D1's Free plan allows 50 queries an invocation. The cleanup (1), the old records' delete (1) and the load (16 for up to 90 flats in April) leave 32, fewer than 40 record batches, so from about the 25th email the records would fail after the email was accepted and those users would get the same reminder every day. Ten at a time makes at most 4 record batches; `limits.test.ts` checks that the run's queries stay below 50, and a Workers test that the load makes `REMINDER_LOAD_QUERIES`.
