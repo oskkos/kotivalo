@@ -129,17 +129,9 @@ describe("Who gets a flat's reminders", () => {
     expect(users(input)).toEqual(['annika', 'jussi'])
   })
 
-  test("A flat Plus doesn't cover gets no reminders", () => {
-    expect(remindersDue(due('2027-01-06', [], unpaid))).toEqual([])
-  })
-
-  test('An owner who turned reminders off gets none', () => {
-    // The switch is read with the recipients: an account with it off is not
-    // one of them.
-    const input = due('2027-01-06', [owner('annika')], unpaid)
-
-    expect(users(input)).toEqual(['annika'])
-  })
+  // "A flat Plus doesn't cover gets no reminders" and "An owner who turned
+  // reminders off gets none" are decided by who the recipients are, so they
+  // are tested through a run in reminders.server.test.ts.
 
   test('An archived flat gets no reminders for the user who archived it', () => {
     const input = due(

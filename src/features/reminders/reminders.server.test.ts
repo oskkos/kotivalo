@@ -107,6 +107,49 @@ beforeEach(async () => {
   )
 })
 
+/** Jussi, without Plus, owns 4000 of Annika's flat with a tenant. */
+async function withJussi(flatId: string) {
+  await addTestUser('jussi')
+  await env.DB.batch([
+    env.DB.prepare(
+      'UPDATE ownership_periods SET share = 6000 WHERE property_id = ?',
+    ).bind(flatId),
+    env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'jussi', 'owner', 0)",
+    ).bind(flatId),
+    env.DB.prepare(
+      "INSERT INTO ownership_periods (id, property_id, user_id, share, valid_from) VALUES (?, ?, 'jussi', 4000, '2020-01-01')",
+    ).bind(`op-jussi-${flatId}`, flatId),
+  ])
+}
+
+describe("Who gets a flat's reminders", () => {
+  test("A flat Plus doesn't cover gets no reminders", async () => {
+    await addTestUser('annika')
+    await flatWithTenant('annika', 'koivupolku')
+    await withJussi('koivupolku')
+
+    const result = await run('2027-01-06').result
+
+    expect(result).toEqual({ sent: 0, leftOver: 0, failed: 0 })
+    expect(capturedEmails.all()).toEqual([])
+  })
+
+  test('An owner who turned reminders off gets none', async () => {
+    await addTestUser('annika')
+    await grantPlus('annika')
+    await flatWithTenant('annika', 'koivupolku')
+    await withJussi('koivupolku')
+    await env.DB.prepare(
+      "UPDATE user SET reminder_emails = 0 WHERE id = 'jussi'",
+    ).run()
+
+    await run('2027-01-06').result
+
+    expect(sentTo()).toEqual(['annika@example.com'])
+  })
+})
+
 describe('Limits of the daily reminder run', () => {
   test('Forty emails a run', async () => {
     for (let n = 1; n <= 45; n += 1) {
