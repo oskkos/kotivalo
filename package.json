@@ -43,6 +43,7 @@
     "i18n:compile": "paraglide-js compile --silent",
     "screenshots:generate": "playwright test --config docs/guide/playwright.manifest.config.ts",
     "icons:generate": "node scripts/generate-icons.ts",
+    "push:keys": "node scripts/vapid-keys.ts",
     "prepare": "lefthook install && pnpm run i18n:compile"
   },
   "dependencies": {
