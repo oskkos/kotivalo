@@ -1,5 +1,6 @@
 // What a list of flats holds over time, read with a fixed number of queries
-// whatever the number of flats: each flat's tenancies with their periods
+// per 90 flats (`MAX_IDS_PER_QUERY`: each read by ids runs in chunks, D1
+// binding at most 100 parameters): each flat's tenancies with their periods
 // (rent, one-off rent months, occupants, tenant fees), its rent payments,
 // charges and usage charges. The year summary, the data export and the
 // pages of a flat read them here. A tenancy's periods are read together by
@@ -54,7 +55,7 @@ export interface PropertyDataDeps extends TenancyPeriodDeps {
 
 /**
  * The tenancies with their periods (`tenancyRepository.periodsFor`), in the
- * order given, with the same queries whatever their number.
+ * order given, with a fixed number of queries per 90 tenancies.
  */
 export async function withTenancyPeriods<T extends { id: string }>(
   deps: TenancyPeriodDeps,
@@ -64,7 +65,7 @@ export async function withTenancyPeriods<T extends { id: string }>(
   return tenancies.map((tenancy) => ({ ...tenancy, ...periods[tenancy.id] }))
 }
 
-/** Each flat's data by its id, with the same queries whatever the number of flats. */
+/** Each flat's data by its id, with a fixed number of queries per 90 flats. */
 export async function loadPropertyData(
   deps: PropertyDataDeps,
   propertyIds: readonly string[],

@@ -1,11 +1,10 @@
 // The daily reminder run (openspec: reminders; design.md, decisions 3 and 4):
-// loads what the reminders are decided from with a fixed number of queries,
-// asks `remindersDue` who gets what, sends one email a user within the
-// provider's limits and records the accepted emails in a batch after every
-// `RECORD_EVERY_EMAILS` of them and at the end, within D1's queries per
-// invocation. The
-// dependencies are passed in so Workers tests can drive it; the scheduled
-// handler builds them.
+// loads what the reminders are decided from with a fixed number of queries
+// per 90 flats, asks `remindersDue` who gets what, sends one email a user
+// within the provider's limits and records the accepted emails in a batch
+// after every `RECORD_EVERY_EMAILS` of them and at the end, within D1's
+// queries per invocation. The dependencies are passed in so Workers tests can
+// drive it; the scheduled handler builds them.
 import type { DepositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Period } from '#/features/ownership/periods'
@@ -79,7 +78,7 @@ const wait = (ms: number) =>
 /** The first day in April up to the last: the tax season reads ownership. */
 const inApril = (today: IsoDate) => today.slice(5, 7) === '04'
 
-/** What the decision is made of, read with a fixed number of queries. */
+/** What the decision is made of, read with a fixed number of queries per 90 flats. */
 async function load(deps: RemindersDeps, today: IsoDate, onlyUserId?: string) {
   const recipients = await deps.reminders.recipients(onlyUserId)
   const propertyIds = [...new Set(recipients.map((r) => r.propertyId))]
