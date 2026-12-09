@@ -644,7 +644,7 @@ describe('The deposit return reminder', () => {
     const card = screen.getByRole('region', { name: 'Deposit not returned' })
     expect(
       within(card).getByText(
-        /Aino Koski: the deposit of €1,780.00 is not returned/,
+        /Aino Koski: the deposit of €1,780.00 has not been returned/,
       ),
     ).toBeVisible()
     expect(within(card).getByText(/that is 14\/01\/2027/)).toBeVisible()

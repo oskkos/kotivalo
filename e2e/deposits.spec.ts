@@ -274,7 +274,7 @@ test.describe('The deposit return reminder', () => {
     const id = await ownerWithFlat(page)
     await addEndedTenancy(page, id)
     await expect(reminder(page)).toContainText(
-      'Aino Koski: the deposit of €1,780.00 is not returned',
+      'Aino Koski: the deposit of €1,780.00 has not been returned',
     )
     await expect(reminder(page)).toContainText('that is 14/01/2026')
     await expect(
