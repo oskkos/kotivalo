@@ -83,6 +83,7 @@ Deleting the account SHALL erase the user's name and email address and mark the 
 - the invitations they sent
 - the pending invitations to their email address
 - the record of reminders sent to them ("The record of sent reminders")
+- the push subscriptions of their devices ("Turning push reminders on for a device")
 
 The records that stay in other people's flats SHALL keep pointing to the deleted account: ownership periods, entries, receipts, documents, tenancies, rent payments and deposit returns. A deleted account SHALL NOT get a session. Signing in later with the same email address SHALL create a new, empty account, which SHALL have none of the deleted account's flats.
 
@@ -105,6 +106,10 @@ The records that stay in other people's flats SHALL keep pointing to the deleted
 #### Scenario: The record of sent reminders goes with the account
 - **WHEN** Annika was sent a rent late reminder about `Kuusikuja 3 B 12`, which Jussi also owns, and deletes her account
 - **THEN** no record of a reminder sent to her remains, and Jussi's records stay
+
+#### Scenario: The push subscriptions go with the account
+- **WHEN** Annika has push reminders on on her phone and her laptop, Jussi on his phone, and Annika deletes her account
+- **THEN** no push subscription of Annika's remains, and Jussi's stays
 
 ### Requirement: A deleted user appears as Poistettu käyttäjä
 Everywhere another person's name is shown, a deleted user SHALL appear as _Poistettu käyttäjä_ (sv _Raderad användare_, en _Deleted user_), in the viewer's language. This covers:
