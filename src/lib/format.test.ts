@@ -6,6 +6,7 @@ import {
   formatArea,
   formatDate,
   formatDay,
+  formatDayTime,
   formatDayMonth,
   formatEuros,
   formatFileSize,
@@ -98,6 +99,30 @@ describe('formatDay', () => {
     expect(formatDay(instant, 'fi')).toBe('20.11.2026')
     expect(formatDay(instant, 'sv')).toBe('20.11.2026')
     expect(formatDay(instant, 'en')).toBe('20/11/2026')
+  })
+})
+
+describe('formatDayTime', () => {
+  test('formats the day and the time in Finnish time', () => {
+    // 12.30 UTC in January is 14.30 in Finland (UTC+2).
+    const instant = new Date(Date.UTC(2027, 0, 15, 12, 30))
+    expect(formatDayTime(instant, 'fi')).toBe('15.1.2027 klo 14.30')
+    expect(formatDayTime(instant, 'sv')).toBe('15.1.2027 kl. 14.30')
+    expect(formatDayTime(instant, 'en')).toBe('15/01/2027, 14:30')
+  })
+
+  test('follows summer time and keeps the minutes two digits', () => {
+    // 6.05 UTC in July is 9.05 in Finland (UTC+3).
+    const instant = new Date(Date.UTC(2027, 6, 1, 6, 5))
+    expect(formatDayTime(instant, 'fi')).toBe('1.7.2027 klo 9.05')
+  })
+
+  test('a point just before midnight UTC is already the next day in Finland', () => {
+    const instant = new Date(Date.UTC(2026, 10, 19, 23, 30))
+    expect(formatDayTime(instant, 'fi')).toBe('20.11.2026 klo 1.30')
+    expect(formatDayTime(new Date(Date.UTC(2026, 10, 19, 22, 0)), 'fi')).toBe(
+      '20.11.2026 klo 0.00',
+    )
   })
 })
 

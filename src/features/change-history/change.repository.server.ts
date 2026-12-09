@@ -15,11 +15,11 @@ import {
   transactions,
   usageCharges,
   user,
-  type DocumentKind,
-  type TransactionCategory,
-  type TransactionType,
 } from '#/server/db/schema'
 import type { Db } from '#/server/platform/db.server'
+import type { ChangeRow } from './change'
+
+export type { ChangeRow }
 
 /** A change to record. `at` is the moment the change was made. */
 export interface NewChange {
@@ -38,29 +38,6 @@ export interface NewChange {
 export interface ChangeCursor {
   createdAt: Date
   id: string
-}
-
-/**
- * A recorded change with its subject's current details, each of which is
- * `null` when the change's subject isn't of that kind or has been deleted.
- */
-export interface ChangeRow {
-  id: string
-  kind: string
-  subjectId: string | null
-  createdAt: Date
-  actorId: string
-  /** `null` for a deleted account. */
-  actorName: string | null
-  entry: {
-    type: TransactionType
-    category: TransactionCategory
-    amount: number
-  } | null
-  payment: { tenancyId: string; month: string; amount: number } | null
-  document: { name: string; kind: DocumentKind } | null
-  tenancy: { tenantName: string } | null
-  usageCharge: { kind: string; description: string | null } | null
 }
 
 /** A user's own change with the flat's address, for the data export. */

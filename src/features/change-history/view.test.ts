@@ -1,0 +1,180 @@
+import { describe, expect, test } from 'vitest'
+import type { ChangeRow } from './change'
+import { changeLink, changeView } from './view'
+
+const base: ChangeRow = {
+  id: 'c1',
+  kind: 'transaction.created',
+  subjectId: 'e1',
+  createdAt: new Date(Date.UTC(2027, 0, 15, 12, 30)),
+  actorId: 'anna',
+  actorName: 'Anna',
+  entry: null,
+  payment: null,
+  document: null,
+  tenancy: null,
+  usageCharge: null,
+}
+
+describe('How a change reads', () => {
+  test('An added entry reads with its current details', () => {
+    const view = changeView(
+      {
+        ...base,
+        entry: { type: 'expense', category: 'annual_repair', amount: 12050 },
+      },
+      'bertta',
+    )
+
+    expect(view).toMatchObject({
+      kind: 'transaction.created',
+      own: false,
+      actorName: 'Anna',
+      details: {
+        type: 'entry',
+        entryType: 'expense',
+        category: 'annual_repair',
+        amount: 12050,
+      },
+    })
+    expect(changeLink(view, 'flat')).toEqual({
+      to: '/properties/$propertyId/transactions/$transactionId',
+      params: { propertyId: 'flat', transactionId: 'e1' },
+    })
+  })
+
+  test('A deleted entry shows only its kind', () => {
+    const view = changeView({ ...base, kind: 'transaction.deleted' }, 'anna')
+
+    expect(view.details).toBeNull()
+    expect(changeLink(view, 'flat')).toBeNull()
+  })
+
+  test("a viewer's own change is own, and a deleted account has no name", () => {
+    expect(changeView(base, 'anna').own).toBe(true)
+    expect(changeView({ ...base, actorName: null }, 'bertta')).toMatchObject({
+      own: false,
+      actorName: null,
+    })
+  })
+
+  test('A rent payment opens its month', () => {
+    const view = changeView(
+      {
+        ...base,
+        kind: 'rent_payment.recorded',
+        subjectId: 'p1',
+        payment: { tenancyId: 't1', month: '2027-01', amount: 89000 },
+      },
+      'anna',
+    )
+
+    expect(changeLink(view, 'flat')).toEqual({
+      to: '/properties/$propertyId/rent/$tenancyId/$month',
+      params: { propertyId: 'flat', tenancyId: 't1', month: '2027-01' },
+    })
+  })
+
+  test('each subject links to its page while it exists', () => {
+    const tenancy = { tenantName: 'Aino Koski' }
+    expect(
+      changeLink(
+        changeView(
+          { ...base, kind: 'tenancy.ended', subjectId: 't1', tenancy },
+          'a',
+        ),
+        'flat',
+      ),
+    ).toEqual({
+      to: '/properties/$propertyId/tenancy',
+      params: { propertyId: 'flat' },
+    })
+    expect(
+      changeLink(
+        changeView(
+          {
+            ...base,
+            kind: 'deposit.return_recorded',
+            subjectId: 't1',
+            tenancy,
+          },
+          'a',
+        ),
+        'flat',
+      ),
+    ).toEqual({
+      to: '/properties/$propertyId/tenancy/$tenancyId/deposit',
+      params: { propertyId: 'flat', tenancyId: 't1' },
+    })
+    expect(
+      changeLink(
+        changeView(
+          {
+            ...base,
+            kind: 'document.added',
+            subjectId: 'd1',
+            document: { name: 'Vuokrasopimus', kind: 'lease' },
+          },
+          'a',
+        ),
+        'flat',
+      ),
+    ).toEqual({
+      to: '/properties/$propertyId/documents/$documentId',
+      params: { propertyId: 'flat', documentId: 'd1' },
+    })
+    expect(
+      changeLink(
+        changeView(
+          {
+            ...base,
+            kind: 'usage_charge.added',
+            subjectId: 'u1',
+            usageCharge: { kind: 'water', description: null },
+          },
+          'a',
+        ),
+        'flat',
+      ),
+    ).toEqual({
+      to: '/properties/$propertyId/usage-charges/$usageChargeId',
+      params: { propertyId: 'flat', usageChargeId: 'u1' },
+    })
+  })
+
+  test('a deleted tenancy, document or usage charge has no link', () => {
+    for (const kind of [
+      'tenancy.removed',
+      'deposit.return_deleted',
+      'document.deleted',
+      'usage_charge.removed',
+    ] as const) {
+      expect(
+        changeLink(changeView({ ...base, kind, subjectId: 'x' }, 'a'), 'flat'),
+      ).toBeNull()
+    }
+  })
+
+  test("the flat's own pages need no subject, and a flat change links nowhere", () => {
+    const link = (kind: string) =>
+      changeLink(changeView({ ...base, kind, subjectId: null }, 'a'), 'flat')
+
+    expect(link('recurring_amount.set')?.to).toBe(
+      '/properties/$propertyId/amounts',
+    )
+    expect(link('ownership.changed')?.to).toBe(
+      '/properties/$propertyId/sharing',
+    )
+    expect(link('sharing.property_left')?.to).toBe(
+      '/properties/$propertyId/sharing',
+    )
+    expect(link('property.updated')).toBeNull()
+  })
+
+  test('a kind of a later version reads as unknown and has no link', () => {
+    const view = changeView({ ...base, kind: 'future.thing' }, 'a')
+
+    expect(view.kind).toBeNull()
+    expect(changeLink(view, 'flat')).toBeNull()
+  })
+})

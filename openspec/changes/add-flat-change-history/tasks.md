@@ -8,11 +8,11 @@
 
 ## 2. Kinds, the helper and the log event finder
 
-- [ ] 2.1 `features/change-history/kinds.ts`: `CHANGE_KINDS` with each kind's subject and page (design 4), `NOT_RECORDED` with reasons, `ChangeKind`; Vitest: every kind has a subject, no kind in both lists
-- [ ] 2.2 `features/change-history/record.server.ts`: `recordChange(deps, kind, fields)` logging `info` then recording, catching a failure as `change_history.record_failed` at `warn`; Workers tests for both paths, with "A failed record doesn't fail the save" at the helper level
-- [ ] 2.3 `features/change-history/view.ts`: the pure `changeView(row, viewerId)` (the person or *Sinä*, the details, the link target or none) and `changeLink(view, propertyId)`; Vitest per subject kind, a deleted subject, a deleted account
-- [ ] 2.4 `scripts/docs/logs.ts`: `recordChange(…)` calls as `info`, and both branches of a conditional event name; Vitest in `scripts/docs/logs.test.ts`
-- [ ] 2.5 `formatDayTime(instant)` in `src/lib/format.ts` with Vitest in all three languages
+- [x] 2.1 `features/change-history/kinds.ts`: `CHANGE_KINDS` with each kind's subject and page (design 4), `NOT_RECORDED` with reasons, `ChangeKind`; Vitest: every kind has a subject, no kind in both lists
+- [x] 2.2 `features/change-history/record.server.ts`: `recordChange(deps, kind, fields)` logging `info` then recording, catching a failure as `change_history.record_failed` at `warn`; Workers tests for both paths, with "A failed record doesn't fail the save" at the helper level
+- [x] 2.3 `features/change-history/view.ts`: the pure `changeView(row, viewerId)` (the person or *Sinä*, the details, the link target or none) and `changeLink(view, propertyId)`; Vitest per subject kind, a deleted subject, a deleted account
+- [x] 2.4 `scripts/docs/logs.ts`: `recordChange(…)` calls as `info`, and both branches of a conditional event name; Vitest in `scripts/docs/logs.test.ts`
+- [x] 2.5 `formatDayTime(instant)` in `src/lib/format.ts` with Vitest in all three languages
 
 ## 3. Recording: entries, rent payments, deposits, documents, the flat, ownership and sharing
 

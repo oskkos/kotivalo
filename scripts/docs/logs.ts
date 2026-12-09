@@ -43,38 +43,64 @@ function fieldNames(argument: ts.Expression | undefined): string[] {
   })
 }
 
-/** The log calls in some files, in file and line order. */
+/**
+ * The event names an expression can be: a string literal, or a condition of
+ * two (`corrects ? 'tenancy.rent_corrected' : 'tenancy.rent_changed'`), each
+ * logged by its own branch.
+ */
+function eventNames(expression: ts.Expression | undefined): string[] {
+  if (!expression) {
+    return []
+  }
+  if (ts.isStringLiteral(expression)) {
+    return EVENT.test(expression.text) ? [expression.text] : []
+  }
+  if (ts.isConditionalExpression(expression)) {
+    return [
+      ...eventNames(expression.whenTrue),
+      ...eventNames(expression.whenFalse),
+    ]
+  }
+  return []
+}
+
+/**
+ * The log calls in some files, in file and line order. Besides
+ * `<logger>.<level>('<event>', fields)`, a call `recordChange(deps,
+ * '<event>', fields)` (features/change-history/record.server.ts) logs the
+ * event at `info`, without its `subjectId`, which is recorded, not logged.
+ */
 export function findLogCalls(files: SourceFile[]): LogCall[] {
   const calls: LogCall[] = []
   for (const file of files.filter((f) => isAppSource(f.path))) {
     const tree = syntaxTree(file)
     for (const node of nodes(tree)) {
-      if (
-        !ts.isCallExpression(node) ||
-        !ts.isPropertyAccessExpression(node.expression)
-      ) {
+      if (!ts.isCallExpression(node)) {
         continue
       }
-      const level = calleeName(node)
-      const first = node.arguments.at(0)
-      if (
-        !LEVELS.has(level) ||
-        !first ||
-        !ts.isStringLiteral(first) ||
-        !EVENT.test(first.text)
-      ) {
+      const callee = calleeName(node)
+      const change =
+        ts.isIdentifier(node.expression) && callee === 'recordChange'
+      const logger = ts.isPropertyAccessExpression(node.expression)
+      if (!change && !(logger && LEVELS.has(callee))) {
         continue
       }
-      const receiver = node.expression.expression.getText(tree)
-      calls.push({
-        event: first.text,
-        level: level as Level,
-        source: receiver === 'clientLog' ? 'client' : 'server',
-        fields: fieldNames(node.arguments.at(1)),
-        withError: node.arguments.length > 2,
-        file: file.path,
-        line: lineOf(node, tree),
-      })
+      const events = eventNames(node.arguments.at(change ? 1 : 0))
+      const fields = fieldNames(node.arguments.at(change ? 2 : 1))
+      const receiver = ts.isPropertyAccessExpression(node.expression)
+        ? node.expression.expression.getText(tree)
+        : ''
+      for (const event of events) {
+        calls.push({
+          event,
+          level: change ? 'info' : (callee as Level),
+          source: receiver === 'clientLog' ? 'client' : 'server',
+          fields: change ? fields.filter((f) => f !== 'subjectId') : fields,
+          withError: !change && node.arguments.length > 2,
+          file: file.path,
+          line: lineOf(node, tree),
+        })
+      }
     }
   }
   return calls.sort((a, b) =>
