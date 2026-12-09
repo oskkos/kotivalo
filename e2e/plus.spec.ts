@@ -548,7 +548,7 @@ test.describe('The Kotivalo Plus card on the account page', () => {
 // The mark is an SVG with the logo's 64-unit box; a line's mark is the span
 // before its text.
 const MARK = 'svg[viewBox="0 0 64 64"]'
-const markBefore = (page: Page, text: string) =>
+const markBefore = (page: Page, text: string | RegExp) =>
   page.getByText(text).locator('xpath=preceding-sibling::*[1]').locator(MARK)
 
 test.describe('The Plus mark in the app', () => {
