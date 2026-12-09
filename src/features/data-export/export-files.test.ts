@@ -109,7 +109,7 @@ describe('The export files', () => {
     )
 
     expect(sheet?.text.split('\r\n').filter(Boolean)).toEqual([
-      '\ufeffOtettu käyttöön;Ilmoituspalvelu',
+      '\ufeffKäyttöönottopäivä;Ilmoituspalvelu',
       '2027-01-10;fcm.googleapis.com',
     ])
   })

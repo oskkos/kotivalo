@@ -252,7 +252,7 @@ describe("A browser that can't receive push reminders", () => {
     render(section())
 
     expect(
-      await screen.findByText(/can’t show notifications.*Home Screen/),
+      await screen.findByText(/can't show notifications.*Home Screen/),
     ).toBeVisible()
     expect(deviceSwitch()).toBeDisabled()
     expect(reminderSwitch()).toBeEnabled()
