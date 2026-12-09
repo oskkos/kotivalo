@@ -42,6 +42,8 @@ The account file SHALL hold:
 - the date the account was created
 - the version of the terms of use the user accepted and the date, or empty when none was accepted
 
+A file of the user's devices with push reminders on (`ilmoituslaitteet.csv` in Finnish) SHALL list each device with the date it was turned on and its push service's host name, and SHALL NOT hold the subscription's address or keys. It SHALL be in the export with only its header when the user has none.
+
 #### Scenario: An archived flat is included
 - **WHEN** `Annika` has archived `Koivupolku 7 A 4` and downloads her data
 - **THEN** `asunnot.csv` has `Koivupolku 7 A 4` marked as archived, with its data in the other files
@@ -73,6 +75,10 @@ The account file SHALL hold:
 #### Scenario: An improvement's deduction choice is included
 - **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has an improvement of 840000 cents on 2026-03-12 with the acquisition cost choice and an insurance entry, and she downloads her data
 - **THEN** the improvement's row in `kirjaukset.csv` has the deduction *Hankintamenoon*, and the insurance entry's row leaves it empty
+
+#### Scenario: Devices with push reminders are listed
+- **WHEN** `Annika` turned push reminders on on her phone on `2027-01-10`, its subscription on `fcm.googleapis.com`, and downloads her data
+- **THEN** `ilmoituslaitteet.csv` has one row with `2027-01-10` and `fcm.googleapis.com`, and no file holds the subscription's address or keys
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.
