@@ -4,6 +4,7 @@ import { AccountPage } from '#/features/account/AccountPage'
 import { signOut } from '#/features/authentication/functions'
 import { getPlanStatus } from '#/features/plus/functions'
 import { getReminderSettings } from '#/features/reminders/functions'
+import { currentSubscription, unsubscribe } from '#/lib/push'
 import { PlusCard } from '#/features/plus/PlusCard'
 import { m } from '#/paraglide/messages.js'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
@@ -35,11 +36,12 @@ function AccountRoute() {
       plusCard={<PlusCard status={planStatus} />}
       reminderEmails={reminders.reminderEmails}
       hasCoveredFlat={reminders.hasCoveredFlat}
+      pushPublicKey={reminders.pushPublicKey}
       onDeleteAccount={() => {
         void router.navigate({ to: '/account/delete' })
       }}
       onSignOut={() => {
-        void signOut().then(() => {
+        void signOutDevice().then(() => {
           window.location.assign('/sign-in')
         })
       }}
@@ -58,4 +60,18 @@ function AccountRoute() {
       }}
     />
   )
+}
+
+/**
+ * Signs out, turning off this browser's push reminders first in the same
+ * request, then unsubscribing the browser, so a shared device gets no more
+ * notifications for this account.
+ */
+async function signOutDevice(): Promise<void> {
+  const subscription = await currentSubscription().catch(() => undefined)
+  await signOut({
+    data:
+      subscription === undefined ? {} : { pushEndpoint: subscription.endpoint },
+  })
+  await unsubscribe().catch(() => undefined)
 }
