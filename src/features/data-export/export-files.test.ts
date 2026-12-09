@@ -19,6 +19,7 @@ const empty: ExportData = {
     termsVersion: null,
     termsAcceptedAt: null,
   },
+  pushDevices: [],
   flats: [],
   ownership: [],
   tenancies: [],
@@ -71,6 +72,7 @@ describe('The export files', () => {
     const sheets = exportFiles(empty, 'fi')
     expect(sheets.map((s) => s.name)).toEqual([
       'tili.csv',
+      'ilmoituslaitteet.csv',
       'asunnot.csv',
       'omistus.csv',
       'vuokrasuhteet.csv',
@@ -92,6 +94,24 @@ describe('The export files', () => {
     for (const sheet of sheets.slice(1)) {
       expect(sheet.text.split('\r\n').filter(Boolean)).toHaveLength(1)
     }
+  })
+
+  test('a device with push reminders gives its day and push service only', () => {
+    const data: ExportData = {
+      ...empty,
+      pushDevices: [
+        { createdAt: '2027-01-10T08:00:00.000Z', host: 'fcm.googleapis.com' },
+      ],
+    }
+
+    const sheet = exportFiles(data, 'fi').find(
+      (s) => s.name === 'ilmoituslaitteet.csv',
+    )
+
+    expect(sheet?.text.split('\r\n').filter(Boolean)).toEqual([
+      '\ufeffOtettu käyttöön;Ilmoituspalvelu',
+      '2027-01-10;fcm.googleapis.com',
+    ])
   })
 
   test('One-off months are included', () => {

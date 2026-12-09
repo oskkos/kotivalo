@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers'
+import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
@@ -27,6 +28,7 @@ function deps(userId = 'annika', database = db): ExportDeps {
   return {
     userId,
     users: userRepository(database),
+    pushSubscriptions: pushSubscriptionRepository(database),
     properties: propertyRepository(database),
     ownership: ownershipRepository(database),
     tenancies: tenancyRepository(database),
@@ -105,6 +107,7 @@ let rantatie = ''
 
 beforeEach(async () => {
   await emptyTables(
+    'push_subscriptions',
     'property_documents',
     'deposit_returns',
     'usage_charge_amounts',
@@ -202,6 +205,26 @@ beforeEach(async () => {
 })
 
 describe('What the data export contains', () => {
+  test('Devices with push reminders are listed', async () => {
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/annika-phone-secret'
+    await env.DB.prepare(
+      "INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, created_at) VALUES ('s1', 'annika', ?, 'browser-public-key', 'browser-auth', ?)",
+    )
+      .bind(endpoint, Date.parse('2027-01-10T08:00:00Z'))
+      .run()
+
+    const sheets = exportFiles(await loadExportData(deps()), 'fi')
+    const devices = sheets.find((s) => s.name === 'ilmoituslaitteet.csv')
+
+    expect(devices?.text.split('\r\n').filter(Boolean).slice(1)).toEqual([
+      '2027-01-10;fcm.googleapis.com',
+    ])
+    const all = JSON.stringify(sheets)
+    expect(all).not.toContain('annika-phone-secret')
+    expect(all).not.toContain('browser-public-key')
+    expect(all).not.toContain('browser-auth')
+  })
+
   test('The accepted terms are in the account file', async () => {
     await userRepository(db).acceptTerms(
       'annika',

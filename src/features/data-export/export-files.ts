@@ -215,6 +215,7 @@ type Heading = () => string
 /** The keys of the spreadsheets, in the order of the spec. */
 const SHEETS = [
   'account',
+  'push_devices',
   'flats',
   'ownership',
   'tenancies',
@@ -235,6 +236,7 @@ export type SheetKey = (typeof SHEETS)[number]
 function fileName(key: SheetKey | 'read_me', locale: Locale): string {
   const names: Record<SheetKey | 'read_me', string> = {
     account: m.data_export_file_account({}, opts(locale)),
+    push_devices: m.data_export_file_push_devices({}, opts(locale)),
     flats: m.data_export_file_flats({}, opts(locale)),
     ownership: m.data_export_file_ownership({}, opts(locale)),
     tenancies: m.data_export_file_tenancies({}, opts(locale)),
@@ -258,6 +260,7 @@ function fileName(key: SheetKey | 'read_me', locale: Locale): string {
 function aboutText(key: SheetKey, locale: Locale): string {
   const texts: Record<SheetKey, string> = {
     account: m.data_export_about_account({}, opts(locale)),
+    push_devices: m.data_export_about_push_devices({}, opts(locale)),
     flats: m.data_export_about_flats({}, opts(locale)),
     ownership: m.data_export_about_ownership({}, opts(locale)),
     tenancies: m.data_export_about_tenancies({}, opts(locale)),
@@ -336,6 +339,15 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
             : day(data.account.termsAcceptedAt),
         ],
       ],
+      locale,
+    ),
+
+    push_devices: csvTable(
+      h(
+        () => m.data_export_col_turned_on({}, opts(locale)),
+        () => m.data_export_col_push_service({}, opts(locale)),
+      ),
+      data.pushDevices.map((d) => [day(d.createdAt), d.host]),
       locale,
     ),
 

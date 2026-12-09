@@ -1,5 +1,6 @@
 // The server function of the data export (openspec: data-export). The rows
 // are read here; the browser fetches the files and builds the ZIP.
+import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { createServerFn } from '@tanstack/react-start'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
@@ -29,6 +30,7 @@ export const getExportData = createServerFn({ method: 'GET' }).handler(
     return loadExportData({
       userId: session.user.id,
       users: userRepository(db),
+      pushSubscriptions: pushSubscriptionRepository(db),
       properties: propertyRepository(db),
       ownership: ownershipRepository(db),
       tenancies: tenancyRepository(db),

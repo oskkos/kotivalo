@@ -48,6 +48,10 @@ export const privacySv: LegalDocument = {
           ' Om valet påminnelser till e-post är påslaget (förvalt) och en post över redan skickade påminnelser: till vem, om vilken bostad, vilken sorts påminnelse och vad den gällde, och när den skickades. Posten ser till att samma påminnelse inte skickas två gånger. Grund: avtal.',
         ),
         p(
+          strong('Påminnelser som aviseringar.'),
+          ' När du slår på påminnelser på en enhet sparar vi prenumerationen som webbläsarens aviseringstjänst ger: adressen som aviseringen levereras till, dess krypteringsnycklar och när den slogs på. Över skickade aviseringar förs en likadan post som över påminnelser per e-post. Grund: avtal.',
+        ),
+        p(
           strong('E-post.'),
           ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, inbjudningar att dela en bostad och påminnelser inom Kotivalo Plus. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),
@@ -90,6 +94,9 @@ export const privacySv: LegalDocument = {
             'Posten över en skickad påminnelse sparas i 60 dagar från utskicket.',
           ],
           [
+            'En enhets aviseringsprenumeration sparas tills du stänger av påminnelserna på enheten, loggar ut på enheten, aviseringstjänsten meddelar att prenumerationen har upphört eller du raderar ditt konto.',
+          ],
+          [
             'Säkerhetskopior sparas i 30 dagar. Uppgifter som raderats i appen försvinner alltså helt senast efter 30 dagar.',
           ],
           ['Resend sparar skickade e-postmeddelanden i 30 dagar.'],
@@ -121,6 +128,10 @@ export const privacySv: LegalDocument = {
           '). En kopia av standardavtalsklausulerna får du genom att skriva till ',
           support,
           '.',
+        ),
+        p(
+          strong('Webbläsarens aviseringstjänst.'),
+          ' Om du slår på påminnelser på en enhet går aviseringen via aviseringstjänsten hos din webbläsares tillverkare (Google, Apple, Mozilla eller Microsoft). Aviseringen är krypterad så att tjänsten inte kan läsa den. På enheten, också på dess låsskärm, visar aviseringen påminnelsens typ och bostadens adress, inga namn eller belopp.',
         ),
         p(
           'Bostadens uppgifter syns för alla som du har delat bostaden med. Uppgifterna säljs inte och lämnas inte ut till andra.',

@@ -1,6 +1,7 @@
 // Every recording write refused on a read-only flat, through the features'
 // own server logic (openspec: plus, "What a read-only flat allows"). A new
 // recording write gets a row in `writes`.
+import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { userRepository } from '#/features/authentication/user.repository.server'
@@ -93,6 +94,7 @@ function deps(userId = 'annika') {
     userId,
     transactions: transactionRepository(db),
     documents: documentRepository(db),
+    pushSubscriptions: pushSubscriptionRepository(db),
     payments: rentPaymentRepository(db),
     deposits: depositReturnRepository(db),
     depositReturns: depositReturnRepository(db),

@@ -58,6 +58,21 @@ test.describe('The privacy notice', () => {
       page.getByText(/muistutukset, joissa on asunnon osoite/),
     ).toBeVisible()
   })
+
+  test('The privacy notice names the push notifications', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(/tallennamme selaimen ilmoituspalvelun antaman tilauksen/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Laitteen ilmoitustilaus säilyy, kunnes/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Ilmoitus on salattu niin, ettei palvelu voi lukea sitä/),
+    ).toBeVisible()
+    await expect(page.getByText(/lukitusnäytöllä/)).toBeVisible()
+  })
 })
 
 test.describe('The terms of use', () => {
