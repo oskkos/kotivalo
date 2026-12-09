@@ -63,8 +63,8 @@
 
 ## 9. Docs and the full run
 
-- [ ] 9.1 CLAUDE.md: the current state (push reminders, `server/push/`, the second cron, the device switch, sign-in and sign-out removals), and `openspec/config.yaml` if its summary of reminders changes
-- [ ] 9.2 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e` pass
+- [x] 9.1 CLAUDE.md: the current state (push reminders, `server/push/`, the second cron, the device switch, sign-in and sign-out removals), and `openspec/config.yaml` if its summary of reminders changes
+- [x] 9.2 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e` pass
 
 ## 10. Archive
 
