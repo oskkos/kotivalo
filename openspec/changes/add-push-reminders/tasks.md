@@ -17,11 +17,11 @@
 
 ## 3. The push sender on the platform
 
-- [ ] 3.1 `platform/push.server.ts`: `createSendPush(env, log)` with `PUSH_TRANSPORT` `webpush` (encrypt, VAPID header with one token per push service origin, `TTL` 20 h, `Topic: reminders`, `Urgency: normal`, status to `PushError`) and `capture` (plaintext kept per user, `capturedPushes` for Workers tests)
-- [ ] 3.2 `wrangler.jsonc`: `PUSH_TRANSPORT` (`capture` at the top level, `webpush` in production), `VAPID_PUBLIC_KEY` in both, a public development `VAPID_PRIVATE_KEY` at the top level; `pnpm cf-typegen`; `src/wrangler-config.test.ts` checks production uses `webpush` and has no private key in its vars
-- [ ] 3.3 The test hook `GET /api/test/push?to=<email>` (`platform/test-push.server.ts` and its route), 404 unless capturing; Workers tests for both
-- [ ] 3.4 Workers tests of the `webpush` transport against a stubbed `fetch`: the headers, the encrypted body's header, and each status's `PushError`
-- [ ] 3.5 README: generating the key pair and `wrangler secret put VAPID_PRIVATE_KEY --env production`, and the check after the first deploy: the push run's CPU time in the Workers dashboard (decision 13); CLAUDE.md: the push sender and the test hook
+- [x] 3.1 `platform/push.server.ts`: `createSendPush(env, log)` with `PUSH_TRANSPORT` `webpush` (encrypt, VAPID header with one token per push service origin, `TTL` 20 h, `Topic: reminders`, `Urgency: normal`, status to `PushError`) and `capture` (plaintext kept per user, `capturedPushes` for Workers tests)
+- [x] 3.2 `wrangler.jsonc`: `PUSH_TRANSPORT` (`capture` at the top level, `webpush` in production), `VAPID_PUBLIC_KEY` in both, a public development `VAPID_PRIVATE_KEY` at the top level; `pnpm cf-typegen`; `src/wrangler-config.test.ts` checks production uses `webpush` and has no private key in its vars
+- [x] 3.3 The test hook `GET /api/test/push?to=<email>` (`platform/test-push.server.ts` and its route), 404 unless capturing; Workers tests for both
+- [x] 3.4 Workers tests of the `webpush` transport against a stubbed `fetch`: the headers, the encrypted body's header, and each status's `PushError`
+- [x] 3.5 README: generating the key pair and `wrangler secret put VAPID_PRIVATE_KEY --env production`, and the check after the first deploy: the push run's CPU time in the Workers dashboard (decision 13); CLAUDE.md: the push sender and the test hook
 
 ## 4. The push reminder run
 

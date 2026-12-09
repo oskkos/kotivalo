@@ -38,6 +38,24 @@ describe('Test inbox for end-to-end tests', () => {
   })
 })
 
+describe('Push reminders in production', () => {
+  // The capture transport and the test hooks it opens must never reach
+  // production, and its private key is a secret, never a var.
+  test('Production sends push messages', () => {
+    expect(wranglerConfig().env.production.vars.PUSH_TRANSPORT).toBe('webpush')
+  })
+
+  test('Production has its own public key and no private key in its vars', () => {
+    const { vars } = wranglerConfig().env.production
+    const local = (
+      wranglerConfig() as unknown as { vars: Record<string, string> }
+    ).vars
+    expect(vars.VAPID_PUBLIC_KEY).toMatch(/^B[A-Za-z0-9_-]{86}$/)
+    expect(vars.VAPID_PUBLIC_KEY).not.toBe(local.VAPID_PUBLIC_KEY)
+    expect(vars).not.toHaveProperty('VAPID_PRIVATE_KEY')
+  })
+})
+
 describe('The links of emails sent with no request', () => {
   // A scheduled run has no request to take the app's address from, so the
   // reminders' links use APP_URL: production's must be the app's domain.

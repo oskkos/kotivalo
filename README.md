@@ -130,6 +130,21 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
 
 Check who has Plus: `SELECT u.email, p.granted_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
 
+## Push reminders
+
+Push reminders are signed with a VAPID key pair (RFC 8292). The public key is `VAPID_PUBLIC_KEY` in `wrangler.jsonc`; the private key is a Worker secret in production (the top-level `vars` hold a public pair for local development and tests).
+
+Set the production secret once, before the first deploy that sends push messages:
+
+```sh
+pnpm push:keys   # prints VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY
+pnpm exec wrangler secret put VAPID_PRIVATE_KEY --env production
+```
+
+The public half goes in `env.production.vars.VAPID_PUBLIC_KEY`. Browsers bind each subscription to the public key, so a new pair turns every device's push reminders off: make one only if the private key leaks. Without the secret the push run logs `reminders.push_run_failed` and email reminders go on as before.
+
+**After the first push run** (12:00 Finnish time), read its CPU time in the Cloudflare dashboard (Workers & Pages → `kotivalo` → Metrics, the invocation of the `0 10 * * *` cron). The Free plan allows 10 ms; a run is capped at 20 devices (`PUSH_MESSAGES_PER_RUN`) because encrypting 40 took about 7 ms in tests. Raise the cap if the real time is well below the limit; split the run over another cron if it is near it.
+
 ## License
 
 [MIT](LICENSE)
