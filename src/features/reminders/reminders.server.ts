@@ -153,7 +153,10 @@ export async function runReminders(
   const max = options.maxEmails ?? REMINDER_EMAILS_PER_RUN
   const result: RunResult = { sent: 0, leftOver: 0, failed: 0 }
   try {
-    await deps.reminders.deleteOlderThan(addDays(today, -SENT_REMINDER_DAYS))
+    await deps.reminders.deleteOlderThan(
+      addDays(today, -SENT_REMINDER_DAYS),
+      options.onlyUserId,
+    )
     const { recipients, flats, sent } = await load(
       deps,
       today,
