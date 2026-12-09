@@ -3,6 +3,8 @@
 // rent and charges, rent payments and latest entries. Statuses and amounts
 // are computed from these by the page with the pure functions of each
 // feature, as the other pages do.
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { changeView, type ChangeView } from '#/features/change-history/view'
 import type {
   DocumentRepository,
   DocumentRow,
@@ -34,6 +36,7 @@ import type {
 } from '#/features/transactions/transaction.repository.server'
 import type { UsageChargePeriods } from '#/features/usage-charges/months'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
+import { historySince } from '#/lib/change-history'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { PropertyRole } from '#/server/db/schema'
 import type { CardOwner } from './ownership-line'
@@ -42,6 +45,9 @@ import type { PropertyRepository } from './property.repository.server'
 
 /** How many entries the page lists. */
 export const LATEST_ENTRIES = 3
+
+/** How many changes the page lists. */
+export const LATEST_CHANGES = 5
 
 /** How many documents the page lists. */
 export const LATEST_DOCUMENTS = 3
@@ -58,6 +64,7 @@ export interface FlatDetailsDeps {
   transactions: TransactionRepository
   documents: DocumentRepository
   usageCharges: UsageChargeRepository
+  changes: ChangeRepository
   plans: PlanRepository
   now: () => Date
 }
@@ -92,6 +99,11 @@ export interface FlatDetails extends RecurringAmounts {
   latestEntries: TransactionRow[]
   /** The latest documents by date, newest first, and how many there are. */
   documents: { latest: DocumentRow[]; count: number }
+  /**
+   * The change history (openspec: change-history): whether Plus covers the
+   * flat, and its latest changes, which are none when it doesn't.
+   */
+  changes: { covered: boolean; latest: ChangeView[] }
 }
 
 const notFound = { ok: false, reason: 'property_not_found' } as const
@@ -121,6 +133,8 @@ export async function getFlatDetails(
     usageCharges,
     latestDocuments,
     documentCount,
+    changesCovered,
+    latestChanges,
   ] = await Promise.all([
     deps.ownership.currentForUser(deps.userId),
     deps.tenancies.forProperty(propertyId),
@@ -130,6 +144,11 @@ export async function getFlatDetails(
     deps.usageCharges.forProperty(propertyId),
     deps.documents.latestForProperty(propertyId, LATEST_DOCUMENTS),
     deps.documents.countForProperty(propertyId),
+    deps.changes.covered(propertyId),
+    deps.changes.latest(propertyId, {
+      limit: LATEST_CHANGES,
+      since: historySince(deps.now()),
+    }),
   ])
   const today = isoDateInFinland(deps.now())
   return {
@@ -174,5 +193,13 @@ export async function getFlatDetails(
     payments,
     latestEntries,
     documents: { latest: latestDocuments, count: documentCount },
+    // What was recorded while Plus covered the flat stays hidden while it
+    // doesn't.
+    changes: {
+      covered: changesCovered,
+      latest: changesCovered
+        ? latestChanges.map((row) => changeView(row, deps.userId))
+        : [],
+    },
   }
 }

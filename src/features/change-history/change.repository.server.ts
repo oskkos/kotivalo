@@ -2,7 +2,7 @@
 // change to a covered flat, and the reads of the latest ones and of a user's
 // own. The row holds only ids and the kind; the subject's details are read
 // from the current data, by joining on its id.
-import { and, desc, eq, lt, or, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, lt, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { covered } from '#/server/db/plan'
 import { personName } from '#/server/db/person-name'
@@ -73,15 +73,15 @@ export function changeRepository(db: Db) {
 
     /**
      * The flat's latest changes, newest first, `limit` of them, after the
-     * cursor when there is one. The subject is found by its id alone (ids are
+     * cursor when there is one, and only those made after `since`. The subject is found by its id alone (ids are
      * UUIDs, unique across tables), and only inside this flat.
      */
     async latest(
       propertyId: string,
-      options: { limit: number; before?: ChangeCursor },
+      options: { limit: number; before?: ChangeCursor; since?: Date },
     ): Promise<ChangeRow[]> {
       const paymentTenancy = alias(tenancies, 'payment_tenancy')
-      const { before } = options
+      const { before, since } = options
       return db
         .select({
           id: propertyChanges.id,
@@ -152,6 +152,7 @@ export function changeRepository(db: Db) {
         .where(
           and(
             eq(propertyChanges.propertyId, propertyId),
+            since ? gt(propertyChanges.createdAt, since) : undefined,
             before
               ? or(
                   lt(propertyChanges.createdAt, before.createdAt),

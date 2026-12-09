@@ -239,6 +239,15 @@ describe('What the data export contains', () => {
 })
 
 describe('The change history is kept 90 days', () => {
+  test('the latest changes leave out those made before the given time', async () => {
+    await repository.record(change('transaction.created', null, 1))
+    await repository.record(change('transaction.deleted', null, 5))
+
+    const rows = await repository.latest('flat', { limit: 10, since: at(3) })
+
+    expect(rows.map((row) => row.kind)).toEqual(['transaction.deleted'])
+  })
+
   test("A deleted flat's changes go with it", async () => {
     await repository.record(change('transaction.created', null))
 

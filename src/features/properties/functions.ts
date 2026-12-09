@@ -116,6 +116,7 @@ export const getFlatDetails = createServerFn({ method: 'GET' })
         transactions: transactionRepository(db),
         documents: documentRepository(db),
         usageCharges: usageChargeRepository(db),
+        changes: changeRepository(db),
         now: () => new Date(),
       },
       data.id,
