@@ -116,11 +116,21 @@ export function reminderRepository(db: Db) {
       ]
     },
 
-    /** Deletes the records first sent on `cutoff` or before. */
-    async deleteOlderThan(cutoff: IsoDate): Promise<void> {
+    /**
+     * Deletes the records first sent on `cutoff` or before; only those of
+     * `onlyUserId` when it is given (the test hook).
+     */
+    async deleteOlderThan(cutoff: IsoDate, onlyUserId?: string): Promise<void> {
       await db
         .delete(sentReminders)
-        .where(lte(sentReminders.firstSentOn, cutoff))
+        .where(
+          and(
+            lte(sentReminders.firstSentOn, cutoff),
+            onlyUserId === undefined
+              ? undefined
+              : eq(sentReminders.userId, onlyUserId),
+          ),
+        )
     },
 
     async setReminderEmails(userId: string, on: boolean, now: Date) {

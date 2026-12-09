@@ -350,6 +350,20 @@ describe('The daily reminder email', () => {
     expect(sentTo()).toEqual(['user-002@example.com'])
     expect((await records()).map((r) => r.user_id)).toEqual(['user-002'])
   })
+
+  test('the test hook’s run deletes old records of its own account only', async () => {
+    await landlord(1)
+    await landlord(2)
+    await run('2027-01-06').result
+
+    await run('2027-03-07', { onlyUserId: 'user-002' }).result
+
+    expect(
+      (await records())
+        .filter((r) => r.subject.endsWith(':2027-01'))
+        .map((r) => r.user_id),
+    ).toEqual(['user-001'])
+  })
 })
 
 describe('The record of sent reminders', () => {

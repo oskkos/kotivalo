@@ -168,4 +168,20 @@ describe('the record of sent reminders', () => {
       ['a'],
     )
   })
+
+  test('deleteOlderThan for one account keeps the other accounts’ records', async () => {
+    await flat('f2', { jussi: 'owner' })
+    await atomicallyAll(db, reminders.recordStatements('annika', [first], []))
+    await atomicallyAll(
+      db,
+      reminders.recordStatements('jussi', [{ ...first, propertyId: 'f2' }], []),
+    )
+
+    await reminders.deleteOlderThan('2027-01-06', 'annika')
+
+    expect(await reminders.sentFor(['annika'])).toEqual([])
+    expect((await reminders.sentFor(['jussi'])).map((r) => r.userId)).toEqual([
+      'jussi',
+    ])
+  })
 })
