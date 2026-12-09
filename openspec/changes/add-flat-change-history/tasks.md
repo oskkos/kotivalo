@@ -1,10 +1,10 @@
 ## 1. Schema and the change repository
 
-- [ ] 1.1 Add `property_changes` (`id()`, `property_id` → `properties` cascade, `actor_id` → `user`, `kind`, `subject_id` nullable, `created_at` `instant()`, indexes on (`property_id`, `created_at`) and `created_at`) to `src/server/db/schema.ts`; `pnpm db:generate` and commit the migration
-- [ ] 1.2 Add `property_changes` to `CHILD_TABLES` and `fill` of the flat deletion cascade test (`property.repository.server.test.ts`)
-- [ ] 1.3 `features/change-history/change.repository.server.ts`: `record({ propertyId, actorId, kind, subjectId, at })` as one `INSERT … SELECT … WHERE covered()` (design 3), `covered(propertyId)`, `latest(propertyId, { limit, before? })` with the actor through `personName()` and the subjects left-joined by id (design 5), `forExport(userId)` with the flat's address, and `deleteOlderThan(cutoff)` as a statement for the cleanup
-- [ ] 1.4 Add `features/change-history/` to the layer model if a new kind of file needs it (`scripts/docs/layers.ts`)
-- [ ] 1.5 Workers tests: a row on a covered flat, none on an uncovered one ("A change on a covered flat is recorded" at the repository level, "A change on a flat Plus doesn't cover is not recorded"), `latest` newest first with keyset paging, a subject found and a deleted one not, a deleted actor's name null, `forExport` only the user's rows, "A deleted flat's changes go with it"
+- [x] 1.1 Add `property_changes` (`id()`, `property_id` → `properties` cascade, `actor_id` → `user`, `kind`, `subject_id` nullable, `created_at` `instant()`, indexes on (`property_id`, `created_at`) and `created_at`) to `src/server/db/schema.ts`; `pnpm db:generate` and commit the migration
+- [x] 1.2 Add `property_changes` to `CHILD_TABLES` and `fill` of the flat deletion cascade test (`property.repository.server.test.ts`)
+- [x] 1.3 `features/change-history/change.repository.server.ts`: `record({ propertyId, actorId, kind, subjectId, at })` as one `INSERT … SELECT … WHERE covered()` (design 3), `covered(propertyId)`, `latest(propertyId, { limit, before? })` with the actor through `personName()` and the subjects left-joined by id (design 5), `forExport(userId)` with the flat's address, and `deleteOlderThan(cutoff)` as a statement for the cleanup (done in `cleanup.ts` like the other deletes, task 6.2, not as a repository method)
+- [x] 1.4 Add `features/change-history/` to the layer model if a new kind of file needs it (`scripts/docs/layers.ts`) (no new kind of file; the model matches by glob)
+- [x] 1.5 Workers tests: a row on a covered flat, none on an uncovered one ("A change on a covered flat is recorded" at the repository level, "A change on a flat Plus doesn't cover is not recorded"), `latest` newest first with keyset paging, a subject found and a deleted one not, a deleted actor's name null, `forExport` only the user's rows, "A deleted flat's changes go with it"
 
 ## 2. Kinds, the helper and the log event finder
 

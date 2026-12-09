@@ -842,6 +842,35 @@ export const sentReminders = sqliteTable(
 )
 
 /**
+ * A change to a flat's shared data, kept 90 days on flats that Plus covers
+ * (openspec: change-history). Only ids and the kind: the amounts and names
+ * are read from the current data when the history is shown. `kind` is the
+ * change's log event (`transaction.created`); `subject_id` is the record the
+ * change's page shows and is no foreign key, as the record may be deleted
+ * while its changes stay. A flat's rows go with the flat; a deleted account
+ * is only anonymised, so `actor_id` has no cascade.
+ */
+export const propertyChanges = sqliteTable(
+  'property_changes',
+  {
+    id: id(),
+    propertyId: text('property_id')
+      .notNull()
+      .references(() => properties.id, { onDelete: 'cascade' }),
+    actorId: text('actor_id')
+      .notNull()
+      .references(() => user.id),
+    kind: text('kind').notNull(),
+    subjectId: text('subject_id'),
+    createdAt: instant('created_at').notNull(),
+  },
+  (t) => [
+    index('property_changes_property_idx').on(t.propertyId, t.createdAt),
+    index('property_changes_created_idx').on(t.createdAt),
+  ],
+)
+
+/**
  * A browser's Web Push subscription, one row a device that has push reminders
  * on (openspec: reminders, "Turning push reminders on for a device"). The
  * endpoint and keys are capabilities to send to the device: never logged and
