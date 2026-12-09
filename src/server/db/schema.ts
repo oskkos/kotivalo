@@ -801,6 +801,10 @@ export const REMINDER_KINDS = [
 ] as const
 export type ReminderKind = (typeof REMINDER_KINDS)[number]
 
+/** The channels a reminder goes through; each keeps its own record. */
+export const REMINDER_CHANNELS = ['email', 'push'] as const
+export type ReminderChannel = (typeof REMINDER_CHANNELS)[number]
+
 /**
  * The reminders sent to a user, so none is sent twice (openspec: reminders,
  * "The record of sent reminders"). The subject says what it was about, e.g.
@@ -818,13 +822,43 @@ export const sentReminders = sqliteTable(
     propertyId: text('property_id')
       .notNull()
       .references(() => properties.id, { onDelete: 'cascade' }),
+    channel: text('channel', { enum: REMINDER_CHANNELS })
+      .notNull()
+      .default('email'),
     kind: text('kind', { enum: REMINDER_KINDS }).notNull(),
     subject: text('subject').notNull(),
     firstSentOn: isoDate('first_sent_on').notNull(),
     repeatedOn: isoDate('repeated_on'),
   },
   (t) => [
-    uniqueIndex('sent_reminders_unique_idx').on(t.userId, t.kind, t.subject),
+    uniqueIndex('sent_reminders_unique_idx').on(
+      t.userId,
+      t.channel,
+      t.kind,
+      t.subject,
+    ),
     index('sent_reminders_property_idx').on(t.propertyId),
   ],
+)
+
+/**
+ * A browser's Web Push subscription, one row a device that has push reminders
+ * on (openspec: reminders, "Turning push reminders on for a device"). The
+ * endpoint and keys are capabilities to send to the device: never logged and
+ * never sent back to the browser. A user has at most 5; an endpoint that
+ * another account saves moves to it.
+ */
+export const pushSubscriptions = sqliteTable(
+  'push_subscriptions',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    endpoint: text('endpoint').notNull().unique(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    createdAt: instant('created_at').notNull(),
+  },
+  (t) => [index('push_subscriptions_user_idx').on(t.userId)],
 )

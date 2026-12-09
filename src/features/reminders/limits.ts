@@ -72,3 +72,6 @@ export const LONGEST_REMINDER_DAYS =
     TENANCY_ENDING_DAYS,
     TAX_SEASON.to.day - TAX_SEASON.from.day,
   ) + REPEAT_AFTER_DAYS
+
+/** Devices with push reminders a user keeps; a sixth replaces the oldest. */
+export const MAX_PUSH_DEVICES = 5

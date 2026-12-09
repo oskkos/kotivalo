@@ -80,7 +80,7 @@ const inApril = (today: IsoDate) => today.slice(5, 7) === '04'
 
 /** What the decision is made of, read with a fixed number of queries per 90 flats. */
 async function load(deps: RemindersDeps, today: IsoDate, onlyUserId?: string) {
-  const recipients = await deps.reminders.recipients(onlyUserId)
+  const recipients = await deps.reminders.recipients('email', onlyUserId)
   const propertyIds = [...new Set(recipients.map((r) => r.propertyId))]
   if (propertyIds.length === 0) {
     return { recipients, flats: {}, sent: [] }
@@ -93,6 +93,7 @@ async function load(deps: RemindersDeps, today: IsoDate, onlyUserId?: string) {
       ? deps.ownership.rowsFor(propertyIds)
       : Promise.resolve<Partial<Record<string, Period[]>>>({}),
     deps.reminders.sentFor(
+      'email',
       [...new Set(recipients.map((r) => r.userId))],
       onlyUserId,
     ),
@@ -156,6 +157,7 @@ export async function runReminders(
   const result: RunResult = { sent: 0, leftOver: 0, failed: 0 }
   try {
     await deps.reminders.deleteOlderThan(
+      'email',
       addDays(today, -SENT_REMINDER_DAYS),
       options.onlyUserId,
     )
@@ -270,7 +272,12 @@ async function record(
       deps.db,
       users.flatMap((user) => {
         const { firsts, repeats } = recordOf(user.reminders, today)
-        return deps.reminders.recordStatements(user.userId, firsts, repeats)
+        return deps.reminders.recordStatements(
+          'email',
+          user.userId,
+          firsts,
+          repeats,
+        )
       }),
     )
   } catch (error) {
