@@ -3,6 +3,8 @@
 // tenancies). The rules are checked here first for the reason, and each
 // write checks the owner role and the overlap again in its statement. The
 // tenant's details are never logged.
+import type { ChangeRepository } from '#/features/change-history/change.repository.server'
+import { recordChange } from '#/features/change-history/record.server'
 import {
   recordingCheck,
   type RecordingRefusal,
@@ -64,6 +66,7 @@ export interface TenancyDeps {
   ownership: OwnershipRepository
   sharing: SharingRepository
   log: Logger
+  changes: ChangeRepository
   now: () => Date
 }
 
@@ -346,7 +349,8 @@ export async function createTenancy(
   if (created.outcome === 'overlaps') {
     return refusal(deps, propertyId, fail('tenancy_overlaps'))
   }
-  deps.log.info('tenancy.created', {
+  await recordChange(deps, 'tenancy.created', {
+    subjectId: created.id,
     propertyId,
     tenancyId: created.id,
     contractType: fields.contractType,
@@ -464,7 +468,11 @@ export async function updateTenancy(
           : tenancyNotFound,
     )
   }
-  deps.log.info('tenancy.updated', { propertyId, tenancyId })
+  await recordChange(deps, 'tenancy.updated', {
+    subjectId: tenancyId,
+    propertyId,
+    tenancyId,
+  })
   return { ok: true }
 }
 
@@ -526,7 +534,8 @@ export async function endTenancy(
           : fail('tenancy_already_ending'),
     )
   }
-  deps.log.info('tenancy.ended', {
+  await recordChange(deps, 'tenancy.ended', {
+    subjectId: tenancyId,
     propertyId,
     tenancyId,
     noticeGivenBy: ending.noticeGivenBy,
@@ -576,7 +585,11 @@ export async function removeTenancy(
           : fail('tenancy_already_started'),
     )
   }
-  deps.log.info('tenancy.removed', { propertyId, tenancyId })
+  await recordChange(deps, 'tenancy.removed', {
+    subjectId: tenancyId,
+    propertyId,
+    tenancyId,
+  })
   return { ok: true }
 }
 
@@ -623,7 +636,11 @@ export async function cancelTenancyEnding(
   if (!cancelled) {
     return refusal(deps, propertyId, fail('tenancy_cancel_later_tenancy'))
   }
-  deps.log.info('tenancy.ending_cancelled', { propertyId, tenancyId })
+  await recordChange(deps, 'tenancy.ending_cancelled', {
+    subjectId: tenancyId,
+    propertyId,
+    tenancyId,
+  })
   return { ok: true }
 }
 
@@ -669,10 +686,11 @@ export async function setTenancyRent(
   if (!set) {
     return refusal(deps, propertyId, changedMeanwhile)
   }
-  deps.log.info(corrects ? 'tenancy.rent_corrected' : 'tenancy.rent_changed', {
-    propertyId,
-    tenancyId,
-  })
+  await recordChange(
+    deps,
+    corrects ? 'tenancy.rent_corrected' : 'tenancy.rent_changed',
+    { subjectId: tenancyId, propertyId, tenancyId },
+  )
   return { ok: true }
 }
 
@@ -717,7 +735,8 @@ export async function setTenancyRentException(
   if (!applied) {
     return refusal(deps, propertyId, changedMeanwhile)
   }
-  deps.log.info('tenancy.rent_exception_set', {
+  await recordChange(deps, 'tenancy.rent_exception_set', {
+    subjectId: tenancyId,
     propertyId,
     tenancyId,
     month: set.month,
@@ -756,7 +775,8 @@ export async function removeTenancyRentException(
   if (!removed) {
     return notFoundException
   }
-  deps.log.info('tenancy.rent_exception_removed', {
+  await recordChange(deps, 'tenancy.rent_exception_removed', {
+    subjectId: tenancyId,
     propertyId,
     tenancyId,
     month: found.month,
@@ -798,7 +818,11 @@ export async function undoTenancyRent(
   if (!undone) {
     return refusal(deps, propertyId, changedMeanwhile)
   }
-  deps.log.info('tenancy.rent_change_undone', { propertyId, tenancyId })
+  await recordChange(deps, 'tenancy.rent_change_undone', {
+    subjectId: tenancyId,
+    propertyId,
+    tenancyId,
+  })
   return { ok: true }
 }
 
@@ -850,9 +874,10 @@ export async function setTenancyOccupants(
   if (!set) {
     return refusal(deps, propertyId, changedMeanwhile)
   }
-  deps.log.info(
+  await recordChange(
+    deps,
     corrects ? 'tenancy.occupants_corrected' : 'tenancy.occupants_changed',
-    { propertyId, tenancyId },
+    { subjectId: tenancyId, propertyId, tenancyId },
   )
   return { ok: true }
 }
@@ -892,7 +917,11 @@ export async function undoTenancyOccupants(
   if (!undone) {
     return refusal(deps, propertyId, changedMeanwhile)
   }
-  deps.log.info('tenancy.occupants_change_undone', { propertyId, tenancyId })
+  await recordChange(deps, 'tenancy.occupants_change_undone', {
+    subjectId: tenancyId,
+    propertyId,
+    tenancyId,
+  })
   return { ok: true }
 }
 
@@ -959,7 +988,12 @@ export async function addTenantFee(
   if (feeId === null) {
     return refusal(deps, propertyId, tenancyNotFound)
   }
-  deps.log.info('tenancy.fee_added', { propertyId, tenancyId, feeId })
+  await recordChange(deps, 'tenancy.fee_added', {
+    subjectId: tenancyId,
+    propertyId,
+    tenancyId,
+    feeId,
+  })
   return { ok: true, feeId }
 }
 
@@ -1038,9 +1072,10 @@ export async function setTenantFee(
   if (!set) {
     return refusal(deps, propertyId, changedMeanwhile)
   }
-  deps.log.info(
+  await recordChange(
+    deps,
     corrects ? 'tenancy.fee_amount_corrected' : 'tenancy.fee_amount_set',
-    { propertyId, tenancyId, feeId },
+    { subjectId: tenancyId, propertyId, tenancyId, feeId },
   )
   return { ok: true }
 }
@@ -1079,13 +1114,10 @@ export async function undoTenantFee(
   if (!undone) {
     return refusal(deps, propertyId, changedMeanwhile)
   }
-  deps.log.info(
+  await recordChange(
+    deps,
     previous ? 'tenancy.fee_change_undone' : 'tenancy.fee_removed',
-    {
-      propertyId,
-      tenancyId,
-      feeId,
-    },
+    { subjectId: tenancyId, propertyId, tenancyId, feeId },
   )
   return { ok: true }
 }

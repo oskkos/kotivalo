@@ -26,9 +26,9 @@
 
 ## 5. Recording: tenancies, and the test that nothing is left out
 
-- [ ] 5.1 The same in `tenancies` (tenants, corrections, endings, removal, rent, one-off rents, occupants, fees), each with the tenancy as the subject
-- [ ] 5.2 `src/features/change-history/recorded.test.ts` (design 7): "Every flat change is recorded", failing on an unlisted `info` event, a kind logged with plain `log.info`, or a stale `NOT_RECORDED` entry
-- [ ] 5.3 Workers tests: a tenancy change records a row; check the queries of the heaviest save (ending a tenancy) stay within D1's limit with the extra statement (design, risks)
+- [x] 5.1 The same in `tenancies` (tenants, corrections, endings, removal, rent, one-off rents, occupants, fees), each with the tenancy as the subject
+- [x] 5.2 `src/features/change-history/recorded.test.ts` (design 7): "Every flat change is recorded", failing on an unlisted `info` event, a kind logged with plain `log.info`, or a stale `NOT_RECORDED` entry
+- [x] 5.3 Workers tests: a tenancy change records a row; check the queries of the heaviest save (ending a tenancy) stay within D1's limit with the extra statement (design, risks)
 
 ## 6. Texts, the cleanup and the data export
 

@@ -1,3 +1,5 @@
+import { recordedChanges } from '#/test/changes'
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { documentRepository } from '#/features/documents/document.repository.server'
@@ -53,6 +55,7 @@ function deps(userId = 'annika'): TenancyDeps {
     ownership: ownershipRepository(db),
     sharing: sharingRepository(db),
     log: capture.log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -2214,5 +2217,84 @@ describe('Removing a one-off rent', () => {
       await removeTenancyRentException(deps('jussi'), flat, id, await idOf()),
     ).toEqual({ ok: false, reason: 'sharing_owner_only' })
     expect(await rentExceptions(id)).toHaveLength(1)
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('a tenant added, its rent changed and its ending are recorded with the tenancy as subject', async () => {
+    const id = await addId(aino)
+    await setTenancyRent(deps(), flat, id, {
+      amount: 91000,
+      from: '2026-12-01',
+    })
+    await endTenancy(deps(), flat, id, tenantNotice)
+    await cancelTenancyEnding(deps(), flat, id)
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['tenancy.created', id, 'annika'],
+      ['tenancy.rent_changed', id, 'annika'],
+      ['tenancy.ended', id, 'annika'],
+      ['tenancy.ending_cancelled', id, 'annika'],
+    ])
+  })
+
+  test("the heaviest saves stay within D1's 50 queries an invocation with the record", async () => {
+    // Every statement the app prepares counts, in a batch or not.
+    let queries = 0
+    const counting = new Proxy(env.DB, {
+      get(target, property) {
+        const value: unknown = Reflect.get(target, property, target)
+        if (typeof value !== 'function') {
+          return value
+        }
+        return (...args: unknown[]) => {
+          if (property === 'prepare') {
+            queries += 1
+          }
+          return (value as (...a: unknown[]) => unknown).apply(target, args)
+        }
+      },
+    })
+    const countedDb = createDb(counting)
+    const counted: TenancyDeps = {
+      ...deps(),
+      tenancies: tenancyRepository(countedDb),
+      depositReturns: depositReturnRepository(countedDb),
+      documents: documentRepository(countedDb),
+      properties: propertyRepository(countedDb),
+      ownership: ownershipRepository(countedDb),
+      sharing: sharingRepository(countedDb),
+      changes: changeRepository(countedDb),
+    }
+    const id = await addId(aino)
+    const measured: Record<string, number> = {}
+    const measure = async (name: string, run: () => Promise<unknown>) => {
+      queries = 0
+      await run()
+      measured[name] = queries
+    }
+
+    await measure('end', () => endTenancy(counted, flat, id, tenantNotice))
+    await measure('cancel the ending', () =>
+      cancelTenancyEnding(counted, flat, id),
+    )
+    await endTenancy(counted, flat, id, tenantNotice)
+    await measure('create', () =>
+      createTenancy(
+        counted,
+        flat,
+        fixedTerm('2027-01-01', '2027-12-31'),
+        91000,
+        2,
+      ),
+    )
+
+    expect(Object.keys(measured)).toHaveLength(3)
+    for (const count of Object.values(measured)) {
+      expect(count).toBeLessThanOrEqual(49)
+    }
+    // Every save recorded its change: the tenant, the ending, its
+    // cancelling, the ending again and the new tenant.
+    expect(await recordedChanges(flat)).toHaveLength(5)
   })
 })

@@ -1,3 +1,4 @@
+import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { documentRepository } from '#/features/documents/document.repository.server'
@@ -35,6 +36,7 @@ function deps(userId = 'annika'): TenancyDeps {
     ownership: ownershipRepository(db),
     sharing: sharingRepository(db),
     log: createCaptureLogger().log,
+    changes: changeRepository(db),
     now: () => now,
   }
 }
