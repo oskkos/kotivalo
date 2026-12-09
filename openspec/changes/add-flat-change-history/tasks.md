@@ -39,8 +39,8 @@
 
 ## 7. Server functions
 
-- [ ] 7.1 `getFlatDetails` reads `covered` and the five latest changes beside its other reads and returns `changes: { covered, latest }`; Workers tests for a covered and an uncovered flat, and for a member
-- [ ] 7.2 `features/change-history/functions.ts`: `getChangeHistory({ propertyId, before? })` checking access and coverage (not found otherwise), 50 rows and whether more exist; Workers tests "A user without access", an uncovered flat, and paging
+- [x] 7.1 `getFlatDetails` reads `covered` and the five latest changes beside its other reads and returns `changes: { covered, latest }`; Workers tests for a covered and an uncovered flat, and for a member
+- [x] 7.2 `features/change-history/functions.ts`: `getChangeHistory({ propertyId, before? })` checking access and coverage (not found otherwise), 50 rows and whether more exist; Workers tests "A user without access", an uncovered flat, and paging
 
 ## 8. The UI
 

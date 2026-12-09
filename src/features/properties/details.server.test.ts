@@ -12,6 +12,8 @@ import { tenancyRepository } from '#/features/tenancies/tenancy.repository.serve
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { createDb } from '#/server/platform/db.server'
+import { changeRepository } from '#/features/change-history/change.repository.server'
+import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { getFlatDetails, type FlatDetailsDeps } from './details.server'
@@ -34,6 +36,7 @@ function deps(userId = 'annika'): FlatDetailsDeps {
     transactions: transactionRepository(db),
     documents: documentRepository(db),
     usageCharges: usageChargeRepository(db),
+    changes: changeRepository(db),
     now: () => now,
   }
 }
@@ -266,5 +269,77 @@ describe('The flat details page', () => {
   test('a flat without documents has none', async () => {
     const result = await getFlatDetails(deps(), flat)
     expect(result.ok && result.documents).toEqual({ latest: [], count: 0 })
+  })
+})
+
+describe('The latest changes on the flat details page', () => {
+  const record = (actorId: string, kind: string, minutes: number, days = 0) =>
+    changeRepository(db).record({
+      propertyId: flat,
+      actorId,
+      kind,
+      subjectId: null,
+      at: new Date(now.getTime() - days * 86_400_000 - minutes * 60_000),
+    })
+
+  test('The five latest changes', async () => {
+    await grantPlus('annika')
+    for (let i = 1; i <= 7; i += 1) {
+      await record('annika', 'transaction.created', 10 - i)
+    }
+
+    const result = await getFlatDetails(deps('jussi'), flat)
+
+    expect(result.ok && result.changes.covered).toBe(true)
+    expect(result.ok && result.changes.latest).toHaveLength(5)
+    expect(
+      result.ok && result.changes.latest.map((c) => c.createdAt.getTime()),
+    ).toEqual(
+      [3, 4, 5, 6, 7].reverse().map((i) => now.getTime() - (10 - i) * 60_000),
+    )
+  })
+
+  test('A member sees the changes, and their own as their own', async () => {
+    await grantPlus('annika')
+    await record('annika', 'rent_payment.recorded', 1)
+    await record('jussi', 'property.updated', 0)
+
+    const result = await getFlatDetails(deps('jussi'), flat)
+
+    expect(
+      result.ok && result.changes.latest.map((c) => [c.kind, c.own]),
+    ).toEqual([
+      ['property.updated', true],
+      ['rent_payment.recorded', false],
+    ])
+    expect(result.ok && result.changes.latest[1]?.actorName).toBe('Annika')
+  })
+
+  test("a flat Plus doesn't cover has no changes, and has them again with Plus", async () => {
+    await grantPlus('annika')
+    await record('annika', 'transaction.created', 1)
+    await removePlus('annika')
+
+    const without = await getFlatDetails(deps('annika'), flat)
+    expect(without.ok && without.changes).toEqual({
+      covered: false,
+      latest: [],
+    })
+
+    await grantPlus('annika')
+    const again = await getFlatDetails(deps('annika'), flat)
+    expect(again.ok && again.changes.latest).toHaveLength(1)
+  })
+
+  test('changes older than 90 days are not shown before the cleanup deletes them', async () => {
+    await grantPlus('annika')
+    await record('annika', 'transaction.created', 0, 91)
+    await record('annika', 'transaction.deleted', 0, 89)
+
+    const result = await getFlatDetails(deps('annika'), flat)
+
+    expect(result.ok && result.changes.latest.map((c) => c.kind)).toEqual([
+      'transaction.deleted',
+    ])
   })
 })
