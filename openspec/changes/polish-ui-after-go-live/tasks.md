@@ -1,9 +1,9 @@
 ## 1. Sign-in: an empty email address
 
-- [ ] 1.1 Add `email_required` to `FieldReason` in `src/lib/reasons.ts` and `reason_email_required` ("Kirjoita sähköpostiosoite.") in Finnish, then Swedish and English with the `translate` skill
-- [ ] 1.2 `emailSchema` in `features/authentication/schemas.ts`: `.trim().min(1, reason('email_required'))` before the length and format checks (design 6)
-- [ ] 1.3 Vitest in `schemas.test.ts`: "An empty address asks for one" (`''` and `'   '` give `email_required`) and "A malformed address is refused" (`annika@` gives `email_invalid`), in `describe('Sign in with an emailed code')`; adjust the existing `email_invalid` cases that used an empty string; check the sharing invitation's tests still pass
-- [ ] 1.4 Playwright in `e2e/sign-in.spec.ts` (or the spec that holds "Sign in with an emailed code"): an empty field shows "Kirjoita sähköpostiosoite." and no code is requested
+- [x] 1.1 Add `email_required` to `FieldReason` in `src/lib/reasons.ts` and `reason_email_required` ("Kirjoita sähköpostiosoite.") in Finnish, then Swedish and English with the `translate` skill
+- [x] 1.2 `emailSchema` in `features/authentication/schemas.ts`: `.trim().min(1, reason('email_required'))` before the length and format checks (design 6)
+- [x] 1.3 Vitest in `schemas.test.ts`: "An empty address asks for one" (`''` and `'   '` give `email_required`) and "A malformed address is refused" (`annika@` gives `email_invalid`), in `describe('Sign in with an emailed code')`; adjust the existing `email_invalid` cases that used an empty string; check the sharing invitation's tests still pass
+- [x] 1.4 Playwright in `e2e/sign-in.spec.ts` (or the spec that holds "Sign in with an emailed code"): an empty field shows "Kirjoita sähköpostiosoite." and no code is requested
 
 ## 2. The year summary: the company line and the empty page
 

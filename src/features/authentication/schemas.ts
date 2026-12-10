@@ -10,6 +10,7 @@ const reason = (code: FieldReason) => ({ error: code })
 export const emailSchema = z
   .string(reason('email_invalid'))
   .trim()
+  .min(1, reason('email_required'))
   .toLowerCase()
   .max(254, reason('email_invalid'))
   .pipe(z.email(reason('email_invalid')))
