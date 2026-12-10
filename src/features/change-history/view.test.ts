@@ -76,7 +76,7 @@ describe('How a change reads', () => {
   })
 
   test('each subject links to its page while it exists', () => {
-    const tenancy = { tenantName: 'Aino Koski' }
+    const tenancy = { tenantName: 'Aino Koski', depositReturned: true }
     expect(
       changeLink(
         changeView(
@@ -140,6 +140,28 @@ describe('How a change reads', () => {
       to: '/properties/$propertyId/usage-charges/$usageChargeId',
       params: { propertyId: 'flat', usageChargeId: 'u1' },
     })
+  })
+
+  test('a deposit return deleted since has no link, though its tenancy stays', () => {
+    for (const kind of [
+      'deposit.return_recorded',
+      'deposit.return_deleted',
+    ] as const) {
+      expect(
+        changeLink(
+          changeView(
+            {
+              ...base,
+              kind,
+              subjectId: 't1',
+              tenancy: { tenantName: 'Aino Koski', depositReturned: false },
+            },
+            'a',
+          ),
+          'flat',
+        ),
+      ).toBeNull()
+    }
   })
 
   test('a deleted tenancy, document or usage charge has no link', () => {

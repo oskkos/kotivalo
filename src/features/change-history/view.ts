@@ -20,7 +20,7 @@ export type ChangeDetails =
     }
   | { type: 'payment'; month: string; amount: number }
   | { type: 'document'; name: string; documentKind: DocumentKind }
-  | { type: 'tenancy'; tenantName: string }
+  | { type: 'tenancy'; tenantName: string; depositReturned: boolean }
   | { type: 'usage_charge'; chargeKind: ChargeKind; description: string | null }
 
 export interface ChangeView {
@@ -63,7 +63,11 @@ function detailsOf(row: ChangeRow): ChangeDetails | null {
     }
   }
   if (row.tenancy) {
-    return { type: 'tenancy', tenantName: row.tenancy.tenantName }
+    return {
+      type: 'tenancy',
+      tenantName: row.tenancy.tenantName,
+      depositReturned: row.tenancy.depositReturned,
+    }
   }
   if (row.usageCharge) {
     return {
@@ -157,7 +161,8 @@ export function changeLink(
         ? { to: '/properties/$propertyId/tenancy', params: { propertyId } }
         : null
     case 'deposit_return':
-      return subjectId && details?.type === 'tenancy'
+      // The deposit return's page, only while the return exists.
+      return subjectId && details?.type === 'tenancy' && details.depositReturned
         ? {
             to: '/properties/$propertyId/tenancy/$tenancyId/deposit',
             params: { propertyId, tenancyId: subjectId },
