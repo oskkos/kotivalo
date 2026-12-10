@@ -24,7 +24,7 @@ requirements:
     hash: '9764a275b489'
   - spec: rent-payments
     name: 'The rent payments page'
-    hash: 'bf993616f332'
+    hash: 'd158b402f6f9'
   - spec: rent-payments
     name: 'Payments stay inside their tenancy'
     hash: 'ab3bf92b85e9'
@@ -60,7 +60,7 @@ A month's status is worked out from the payments and the due day, and it is not 
 - **nothing to pay** when the expected rent is €0
 - **rent not set** when the rent is not known
 
-The due day is the tenancy's due day in that month, in a shorter month the month's last day, but never before the tenancy's start.
+The due day is the tenancy's due day in that month, in a shorter month the month's last day, but never before the tenancy's start. On a row of the rent payments page, the due day of a month that is not due yet appears only in the status, and the row's text gives the expected rent and says no payments are recorded.
 
 ## Record a payment
 
