@@ -72,6 +72,17 @@ describe('end tenancy form', () => {
       'aria-pressed',
       'true',
     )
+    // The chosen way shows a check mark, not its colour alone (#157).
+    expect(
+      screen
+        .getByRole('button', { name: 'Tenant' })
+        .querySelector('[data-check-mark]'),
+    ).not.toBeNull()
+    expect(
+      screen
+        .getByRole('button', { name: 'Landlord' })
+        .querySelector('[data-check-mark]'),
+    ).toBeNull()
     expect(lastDay()).toHaveValue('31/12/2026')
     expect(screen.getByRole('status')).toHaveTextContent(
       "By law, the tenant's notice period is 1 month from the end of the month notice was given: 31/12/2026.",

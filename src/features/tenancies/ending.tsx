@@ -12,6 +12,7 @@ import { formatDate } from '#/lib/format'
 import type { FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import type { ContractType, NoticeGiver } from '#/server/db/schema'
+import { CheckMark } from '#/components/CheckMark'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import {
@@ -129,6 +130,7 @@ export function EndingWayPicker(props: {
             key={way}
             type="button"
             aria-pressed={props.value === way}
+            startIcon={props.value === way ? <CheckMark /> : undefined}
             onClick={() => {
               props.onChange(way)
             }}

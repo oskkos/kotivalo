@@ -91,6 +91,19 @@ describe('Entry categories', () => {
 })
 
 describe('entry form', () => {
+  test('the chosen type shows a check mark, not colour alone', async () => {
+    const { user } = setup()
+    const checked = (name: string) =>
+      screen
+        .getByRole('button', { name })
+        .querySelector('[data-check-mark]') !== null
+    expect(checked('Expense')).toBe(true)
+    expect(checked('Income')).toBe(false)
+    await user.click(screen.getByRole('button', { name: 'Income' }))
+    expect(checked('Income')).toBe(true)
+    expect(checked('Expense')).toBe(false)
+  })
+
   test('saves the entry as form data and reports where it went', async () => {
     createTransaction.mockResolvedValue({ ok: true, transactionId: 't1' })
     const { user, onSaved } = setup()
