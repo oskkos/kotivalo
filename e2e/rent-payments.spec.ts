@@ -6,6 +6,7 @@ import {
 } from './support/rent-payments'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
+import { todayInFinland } from './support/data-export'
 import { addFee, addTenant, aino, setOccupants } from './support/tenancies'
 
 // The browser's language is English, so the app is in English. The month
@@ -258,6 +259,30 @@ test.describe('The rent payments page', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  test('A month not due yet gives its due date once', async ({ page }) => {
+    const [year, month, day] = todayInFinland().split('-')
+    // The month is due only until the due day, which can't be after the 28th.
+    // eslint-disable-next-line playwright/no-skipped-test
+    test.skip(Number(day) > 28, 'the due day 28 has passed')
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/${month}/${year}`,
+      start: `01/${month}/${year}`,
+      dueDay: '28',
+    })
+    await page.goto(`/properties/${id}/rent?year=${year}`)
+    await waitForHydration(page)
+    const current = page
+      .getByRole('list', { name: 'Months' })
+      .getByRole('listitem')
+      .first()
+    await expect(current).toContainText('Due 28/')
+    await expect(current).toContainText('€890.00 · no payments recorded')
+    // The due date is in the chip only.
+    await expect(current.getByText('28/')).toHaveCount(1)
   })
 
   test('Rent is received in the year it is paid', async ({ page }) => {

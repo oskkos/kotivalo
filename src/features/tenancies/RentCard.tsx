@@ -133,13 +133,13 @@ export function RentCard(props: Props) {
           })}
         </Box>
       ) : null}
-      {rents.length > 0 ? (
+      {rents.length > 1 ? (
         <Box
           sx={{
             borderTop: `1px solid ${roles.line.card}`,
             bgcolor: 'background.default',
             px: 2,
-            pb: props.onUndo && rents.length > 1 ? 0.5 : 0,
+            pb: props.onUndo ? 0.5 : 0,
           }}
         >
           <Box
@@ -168,9 +168,7 @@ export function RentCard(props: Props) {
               </Box>
             ))}
           </Box>
-          {props.onUndo && rents.length > 1 ? (
-            <UndoButton onClick={props.onUndo} />
-          ) : null}
+          {props.onUndo ? <UndoButton onClick={props.onUndo} /> : null}
         </Box>
       ) : null}
       {oneOffs.length > 0 || props.exceptionAdd ? (

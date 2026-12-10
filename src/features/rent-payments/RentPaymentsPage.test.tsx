@@ -93,6 +93,29 @@ describe('The rent payments page', () => {
     expect(screen.getByRole('note')).toHaveTextContent('January 2026')
   })
 
+  test('A month not due yet gives its due date once', () => {
+    render(
+      <RentPaymentsPage
+        view={{ ...view, today: '2026-01-03', payments: [view.payments[0]] }}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={undefined}
+        onBack={vi.fn()}
+        onYear={vi.fn()}
+      />,
+    )
+    const january = within(screen.getByRole('list', { name: 'Months' }))
+      .getByText('January')
+      .closest('li')
+    if (january === null) {
+      throw new Error('no January row')
+    }
+    expect(january).toHaveTextContent('€890.00 · no payments recorded')
+    expect(january.textContent.match(/05\/01|5\.1|5 Jan/g) ?? []).toHaveLength(
+      1,
+    )
+  })
+
   test('the previous year shows its months and its unpaid month', () => {
     renderPage(2025)
     const items = within(

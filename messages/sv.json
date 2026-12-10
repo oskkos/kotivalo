@@ -1265,7 +1265,7 @@
     }
   ],
   "rent_payments_year": "År",
-  "rent_row_due": "Förfallodag {date}",
+  "rent_row_due": "{amount} · inga registrerade betalningar",
   "rent_row_late": "Förfallodag {date} · inga registrerade betalningar",
   "rent_row_nothing_to_pay": "Månadens hyra är {amount}",
   "rent_row_paid": "{amount} · betald {date}",

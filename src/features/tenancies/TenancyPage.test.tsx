@@ -218,6 +218,21 @@ describe('The tenancy page', () => {
     expect(onUndoRent).toHaveBeenCalled()
   })
 
+  test('The rent card with one rent', () => {
+    setup({
+      rents: {
+        [aino.id]: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
+      },
+    })
+    const card = screen.getByRole('region', { name: 'Rent' })
+    expect(card).toHaveTextContent('€890.00 a month')
+    expect(card).toHaveTextContent('From 01/03/2025')
+    expect(
+      within(card).queryByRole('list', { name: 'Rent changes' }),
+    ).toBeNull()
+    expect(within(card).getByRole('link', { name: 'Change' })).toBeVisible()
+  })
+
   test('an upcoming change shows below the rent', () => {
     setup({
       rents: {

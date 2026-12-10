@@ -14,10 +14,10 @@
 
 ## 3. The rent payments row and the rent card
 
-- [ ] 3.1 `rent_row_due` becomes "{amount} · ei kirjattuja maksuja" with the month's expected rent (`formatMoney(row.expected)`) in `RentPaymentsPage.tsx`, in all three languages (design 2)
-- [ ] 3.2 `RentCard.tsx`: the list of rent periods only when `rents.length > 1` (design 3)
-- [ ] 3.3 Component tests: "A month not due yet gives its due date once" (`RentPaymentsPage.test.tsx`) and "The rent card with one rent" (`RentCard.test.tsx` or the Tenancy page's test)
-- [ ] 3.4 Playwright: the rent payments spec checks the due month's line, and the tenancies spec the rent card with one rent; update assertions of "Eräpäivä" on a due row and of the one-period list
+- [x] 3.1 `rent_row_due` becomes "{amount} · ei kirjattuja maksuja" with the month's expected rent (`formatMoney(row.expected)`) in `RentPaymentsPage.tsx`, in all three languages (design 2)
+- [x] 3.2 `RentCard.tsx`: the list of rent periods only when `rents.length > 1` (design 3)
+- [x] 3.3 Component tests: "A month not due yet gives its due date once" (`RentPaymentsPage.test.tsx`) and "The rent card with one rent" (`RentCard.test.tsx` or the Tenancy page's test)
+- [x] 3.4 Playwright: the rent payments spec checks the due month's line, and the tenancies spec the rent card with one rent; update assertions of "Eräpäivä" on a due row and of the one-period list
 
 ## 4. Documents and the usage charges link
 
