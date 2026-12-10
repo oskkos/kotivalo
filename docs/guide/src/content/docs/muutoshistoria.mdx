@@ -1,0 +1,81 @@
+---
+title: Muutoshistoria
+description: Mitä asunnon muutoshistoria näyttää, kuka sen näkee, kuinka kauan muutokset säilyvät ja miksi se kuuluu Kotivalo Plussaan.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: change-history
+    name: "Recording a flat's changes"
+    hash: 'a26f6260698c'
+  - spec: change-history
+    name: 'The latest changes on the flat details page'
+    hash: 'de4f853eb992'
+  - spec: change-history
+    name: 'How a change reads'
+    hash: '7a31a8550f81'
+  - spec: change-history
+    name: 'The change history page'
+    hash: 'd4d53911101c'
+  - spec: change-history
+    name: "The change history on a flat Plus doesn't cover"
+    hash: 'f651394f96ea'
+  - spec: change-history
+    name: 'The change history is kept 90 days'
+    hash: 'e43f28a6f912'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
+
+<Plus /> Kotivalo Plus sisältää asunnon muutoshistorian: näet, kuka on muuttanut
+asunnon tietoja, mitä hän muutti ja milloin. Historia toimii asunnoissa, jotka
+jonkun Kotivalo Plus kattaa.
+
+## Mitä historiaan tallentuu
+
+Kun joku muuttaa Plussan kattaman asunnon yhteisiä tietoja, Kotivalo tallentaa muutoksen lajin, tekijän ja ajan. Muutoksia ovat kirjausten, vuokranmaksujen, vakuuden palautusten ja dokumenttien lisääminen, muokkaaminen ja poistaminen, vastikkeiden ja käyttömaksujen muutokset, vuokrasuhteiden muutokset (vuokralainen, vuokra, asukasmäärä ja maksut vuokran lisäksi), asunnon tietojen muokkaaminen ja omistuksen muutokset sekä se, kun jäsen liittyy asuntoon, poistetaan siitä tai lähtee siitä.
+
+Oma valintasi ei ole asunnon muutos: arkistointi, palauttaminen ja aktiivisen asunnon valinta eivät näy historiassa, eikä asunnon poistaminen.
+
+Historia alkaa siitä, kun Plus alkaa kattaa asunnon. Sitä ennen tehdyistä muutoksista ei ole tietoa. Summia, nimiä tai muuta tekstiä ei tallenneta: ne luetaan asunnon nykyisistä tiedoista, kun muutos näytetään.
+
+## Viimeisimmät muutokset asunnon sivulla
+
+Asunnon sivulla osio <Ui key="change_section_title" /> on osion <Ui key="documents_title" /> alla. Se näyttää viisi uusinta muutosta, uusin ensin. Valinta <Ui key="change_show_all" /> avaa koko historian. Jos muutoksia ei ole, osio kertoo, ettei muutoksia ole vielä.
+
+<Shot
+  id="changes-section"
+  alt="Asunnon sivun osio Viimeisimmät muutokset kolmella muutoksella"
+/>
+
+Osion näkevät kaikki, joilla on pääsy asuntoon, myös jäsenet, joilla on 0 %:n osuus. Kaikki näkevät samat muutokset, omansa mukaan lukien.
+
+## Miltä muutos näyttää
+
+Jokaisessa rivissä on:
+
+- mitä muuttui, esimerkiksi "Kirjaus lisätty" tai "Vuokranmaksu poistettu"
+- kirjauksen, vuokranmaksun, dokumentin, vuokrasuhteen tai käyttömaksun nykyiset tiedot: kirjauksen luokka ja summa, vuokranmaksun kuukausi ja summa, dokumentin nimi, vuokralaisen nimi tai käyttömaksun nimi
+- tekijä nimellä, omat muutoksesi nimellä <Ui key="sharing_you" /> ja poistetun tilin tekemät nimellä <Ui key="deleted_user" />
+- päivä ja kellonaika Suomen aikaa
+
+Rivi avaa muutetun asian sivun, jos se vielä on olemassa: kirjauksen, kuukauden maksusivun, dokumentin, vuokrasuhteen sivun, vakuuden palautuksen, käyttömaksun, vastikkeiden sivun tai sivun <Ui key="ownership_title" />. Asunnon omien tietojen muutos ei avaa mitään, koska tiedot näkyvät asunnon sivulla.
+
+Tiedot luetaan, kun muutos näytetään, joten muutos näyttää asian sellaisena kuin se on nyt: jos kirjauksen summaa on korjattu, sekä lisäys että korjaus näyttävät uuden summan. Jos asia on sittemmin poistettu, rivi näyttää vain muutoksen lajin, tekijän ja ajan, eikä avaa mitään.
+
+## Koko historia
+
+Valinta <Ui key="change_show_all" /> avaa sivun <Ui key="change_page_title" />. Se näyttää viimeisen 90 päivän muutokset uusin ensin, 50 kerrallaan, ja <Ui key="change_show_more" /> lataa seuraavat. Sivun takaisin-painike vie asunnon sivulle. Sivun voi avata jokainen, jolla on pääsy asuntoon, niin kauan kuin Plus kattaa asunnon. Muille sivu kertoo, ettei asuntoa löydy.
+
+<Shot id="changes-page" alt="Muutoshistoria-sivu" />
+
+## Asunto, jota Plus ei kata
+
+Asunnon sivulla on osion paikalla kortti, jossa on Plus-merkki ja joka kertoo, että muutoshistoria kuuluu Kotivalo Plussaan, kun asunnon omistajalla on se. Muutoksia ei tallenneta eikä näytetä. Kun Plus päättyy, aiemmin tallennetut muutokset piiloutuvat, ja ne näkyvät taas, jos Plus alkaa kattaa asunnon uudelleen 90 päivän kuluessa muutoksesta.
+
+## Kuinka kauan muutokset säilyvät
+
+Muutokset säilyvät 90 päivää, ja vanhemmat poistetaan päivittäin. Poistetun asunnon muutokset poistetaan asunnon mukana. Jos tekijä poistaa tilinsä, hänen tekemänsä muutokset jäävät asunnon historiaan nimellä <Ui key="deleted_user" />, kunnes 90 päivää on kulunut.

@@ -1,0 +1,85 @@
+---
+title: Change history
+description: What a flat’s change history shows, who sees it, how long the changes are kept and why it comes with Kotivalo Plus.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: change-history
+    name: "Recording a flat's changes"
+    hash: 'a26f6260698c'
+  - spec: change-history
+    name: 'The latest changes on the flat details page'
+    hash: 'de4f853eb992'
+  - spec: change-history
+    name: 'How a change reads'
+    hash: '7a31a8550f81'
+  - spec: change-history
+    name: 'The change history page'
+    hash: 'd4d53911101c'
+  - spec: change-history
+    name: "The change history on a flat Plus doesn't cover"
+    hash: 'f651394f96ea'
+  - spec: change-history
+    name: 'The change history is kept 90 days'
+    hash: 'e43f28a6f912'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+<Plus /> Kotivalo Plus includes the flat’s change history: you see who changed
+the flat’s data, what they changed and when. The history works for flats that
+someone’s Kotivalo Plus covers.
+
+## What the history records
+
+When someone changes the shared data of a flat that Plus covers, Kotivalo records the kind of change, who made it and when. The changes are adding, editing and deleting entries, rent payments, deposit returns and documents, changes to charges and usage charges, changes to tenancies (the tenant, the rent, the number of occupants and the fees on top of the rent), editing the flat’s details and changes to ownership, and a member joining the flat, being removed from it or leaving it.
+
+Your own choices are not changes to the flat: archiving, restoring and choosing the active flat don’t show in the history, and neither does deleting the flat.
+
+The history starts when Plus starts to cover the flat. There is nothing about changes made before that. Amounts, names and other text are not recorded: they are read from the flat’s current data when the change is shown.
+
+## The latest changes on the flat’s page
+
+The flat’s page has the section <Ui key="change_section_title" /> below the section <Ui key="documents_title" />. It shows the five latest changes, newest first. <Ui key="change_show_all" /> opens the whole history. When there are no changes, the section says there are none yet.
+
+<Shot
+  id="changes-section"
+  alt="A flat’s page with the section Latest changes and three changes"
+/>
+
+Everyone with access to the flat sees the section, members with a 0 % share included. Everyone sees the same changes, their own included.
+
+## How a change reads
+
+Each row shows:
+
+- what changed, for example “Entry added” or “Rent payment deleted”
+- the current details of an entry, a rent payment, a document, a tenancy or a usage charge: the entry’s category and amount, the rent payment’s month and amount, the document’s name, the tenant’s name or the usage charge’s name
+- the person who made it by name, your own changes as <Ui key="sharing_you" /> and a deleted account’s changes as <Ui key="deleted_user" />
+- the day and the time in Finland
+
+A row opens the page of what it changed, while that still exists: the entry, the month’s payments page, the document, the tenancy page, the deposit return, the usage charge, the charges page or the page <Ui key="ownership_title" />. A change to the flat’s own details opens nothing, because the details are on the flat’s page.
+
+The details are read when the change is shown, so a change shows the thing as it is now: if an entry’s amount was corrected, both the addition and the correction show the new amount. If the thing has been deleted since, the row shows only the kind of change, the person and the time, and opens nothing.
+
+## The whole history
+
+<Ui key="change_show_all" /> opens the page <Ui key="change_page_title" />. It
+shows the changes of the last 90 days, newest first, 50 at a time, and
+<Ui key="change_show_more" /> loads the next ones. The page’s back button leads
+to the flat’s page. Everyone with access to the flat can open it as long as Plus
+covers the flat. For anyone else the page says that the flat was not found.
+
+<Shot id="changes-page" alt="The Change history page" />
+
+## A flat that Plus doesn’t cover
+
+In place of the section, the flat’s page has a card with the Plus mark saying that the change history comes with Kotivalo Plus when an owner of the flat has it. Changes are not recorded or shown. When Plus ends, the changes recorded earlier are hidden, and they show again if Plus covers the flat again within 90 days of the change.
+
+## How long the changes are kept
+
+The changes are kept for 90 days, and older ones are deleted every day. A deleted flat’s changes are deleted with the flat. If the person who made a change deletes their account, their changes stay in the flat’s history as <Ui key="deleted_user" /> until 90 days have passed.
