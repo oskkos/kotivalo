@@ -41,6 +41,7 @@ import { categoryLabel, deductionLabel } from './labels'
 import type { TransactionDetails } from './transaction.repository.server'
 import { typedNote, typedTransactionAmount } from './schemas'
 import { Page } from '#/components/Page'
+import { CheckMark } from '#/components/CheckMark'
 
 interface Props {
   /** The flats the entry can be for; one means it's fixed. */
@@ -412,6 +413,7 @@ export function TransactionForm(props: Props) {
                     key={option}
                     type="button"
                     aria-pressed={pressed}
+                    startIcon={pressed ? <CheckMark /> : undefined}
                     disabled={submitting}
                     onClick={() => {
                       field.handleChange(option)
