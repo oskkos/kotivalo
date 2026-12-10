@@ -14,6 +14,7 @@ test.describe('Telling the user when the connection fails', () => {
   }) => {
     await useOwnClientIp(page)
     await page.goto('/sign-in')
+    await waitForHydration(page)
     await page
       .getByRole('textbox', { name: 'Email' })
       .fill(uniqueEmail('offline'))
