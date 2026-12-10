@@ -7,7 +7,7 @@ use (`terms.*.ts`): a new kind of personal data changes all three.
 Not legal advice. Check against the Finnish Data Protection Ombudsman's
 guidance (tietosuoja.fi) before opening the app to people outside the team.
 
-Last reviewed: 2026-12-09.
+Last reviewed: 2026-12-10.
 
 ## Who
 
@@ -129,6 +129,19 @@ and the appearance. No analytics or advertising, so no consent is asked
 | Transfers     | The push services may be outside the EU; they receive no readable personal data beyond the endpoint they issued themselves                                                                                                                                                                                                                                                                                                                                                                             |
 | Retention     | A subscription: until the user turns it off on the device, signs out on it, another account signs in on it, the push service answers 404 or 410, or the account is deleted (`anonymiseStatements`). The record: 60 days, as in 1.7                                                                                                                                                                                                                                                                     |
 | Security      | Moving a subscription to another account or removing another account's requires its keys; the logs hold the user id and counts, never the endpoint or keys                                                                                                                                                                                                                                                                                                                                             |
+
+### 1.9 Change history
+
+|               |                                                                                                                                                                                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Co-owners and members following who changed what in a flat, on the flat details page and its history page (`features/change-history/`)                                                                                                                                                                                                |
+| Legal basis   | Contract: a feature of Kotivalo Plus; the data is recorded only while some owner's Plus covers the flat                                                                                                                                                                                                                               |
+| Data subjects | Users who change a flat that Plus covers, and everyone with access to the flat who sees the history. A change may concern a tenant (a Part 2 data subject), shown by name from the current data                                                                                                                                       |
+| Data          | One row a change (`property_changes`): the flat, the user who made it, the kind (the log event, e.g. `transaction.created`), the id of the record it concerned and the time. No amounts, names or other text are stored; they are read from the flat's current data when the change is shown, so a deleted record shows only its kind |
+| Recipients    | Everyone with access to the flat, members with a 0 % share included, see the same changes. No processor beyond the hosting of Part 1                                                                                                                                                                                                  |
+| Transfers     | None: the data stays in the EU database                                                                                                                                                                                                                                                                                               |
+| Retention     | 90 days, deleted by the daily run (`CHANGE_HISTORY_DAYS`); rows older than that are also left out of every read. A flat's rows go with the flat. A deleted account is anonymised, not removed, so its rows stay as _Poistettu käyttäjä_ for the 90 days. Rows made while Plus covered the flat stay when it stops, hidden, until then |
+| Security      | Rows are read only through the flat's access check and Plus coverage; the logs hold ids and the kind (the same line as before the history), never names or amounts. The data export has the user's own changes (`muutokset.csv`)                                                                                                      |
 
 ## Part 2: Kotivalo as a processor
 

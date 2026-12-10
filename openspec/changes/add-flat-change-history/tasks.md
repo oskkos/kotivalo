@@ -50,9 +50,9 @@
 
 ## 9. The Plus card and privacy
 
-- [ ] 9.1 `PlusCard.tsx` and its messages list the change history; update its component and Playwright tests ("A free user sees the free tier and their use", "A Plus user sees Plus")
-- [ ] 9.2 The privacy notice in `features/privacy/content/privacy.{fi,sv,en}.ts` (the change history, who sees it, 90 days), `PRIVACY_DATE`, the structure test; Playwright "The privacy notice names the change history"
-- [ ] 9.3 `docs/privacy/record-of-processing.md`: the change history as a processing activity
+- [x] 9.1 `PlusCard.tsx` and its messages list the change history; update its component and Playwright tests ("A free user sees the free tier and their use", "A Plus user sees Plus")
+- [x] 9.2 The privacy notice in `features/privacy/content/privacy.{fi,sv,en}.ts` (the change history, who sees it, 90 days), `PRIVACY_DATE`, the structure test; Playwright "The privacy notice names the change history"
+- [x] 9.3 `docs/privacy/record-of-processing.md`: the change history as a processing activity
 
 ## 10. The user guide
 

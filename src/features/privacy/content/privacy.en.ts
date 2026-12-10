@@ -52,6 +52,10 @@ export const privacyEn: LegalDocument = {
           ' When you turn reminders on on a device, we store the subscription your browser’s push service gives: the address a notification is delivered to, its encryption keys and when it was turned on. The notifications sent are recorded in the same way as the email reminders. Basis: contract.',
         ),
         p(
+          strong('Change history.'),
+          ' When a flat that Kotivalo Plus covers is changed, we store who made the change, what kind of change it was, which record it concerned (as an id) and when. Amounts, names and other text are not stored: they are read from the flat’s current data when the change is shown. The changes are seen by everyone with access to the flat, under the name of the person who made them or as You. Basis: contract (a feature of Kotivalo Plus).',
+        ),
+        p(
           strong('Emails.'),
           ' Kotivalo sends sign-in codes, codes that confirm deleting an account, invitations to share a flat and the reminders of Kotivalo Plus. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
@@ -95,6 +99,9 @@ export const privacyEn: LegalDocument = {
           ],
           [
             'A device’s push subscription is kept until you turn reminders off on the device, sign out on the device, the push service reports the subscription gone or you delete your account.',
+          ],
+          [
+            'The change history is kept for 90 days. Changes made by a deleted account stay in the flats’ history as Deleted user for that time.',
           ],
           [
             'Backups are kept for 30 days. Data deleted in the app therefore disappears completely after 30 days at the latest.',

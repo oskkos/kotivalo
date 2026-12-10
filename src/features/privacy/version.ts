@@ -10,4 +10,4 @@ export const TERMS_VERSION = 2
 export const TERMS_DATE = '2026-12-07'
 
 /** When the privacy notice was last updated (ISO date). */
-export const PRIVACY_DATE = '2026-12-09'
+export const PRIVACY_DATE = '2026-12-10'

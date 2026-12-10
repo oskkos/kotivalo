@@ -73,6 +73,20 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
     await expect(page.getByText(/lukitusnäytöllä/)).toBeVisible()
   })
+
+  test('The privacy notice names the change history', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(/Kun jonkun Kotivalo Plussan kattamaa asuntoa muutetaan/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Muutokset näkyvät kaikille, joilla on pääsy asuntoon/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Muutoshistoria säilyy 90 päivää/),
+    ).toBeVisible()
+  })
 })
 
 test.describe('The terms of use', () => {
