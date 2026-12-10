@@ -296,7 +296,7 @@ function UndoDialog(props: {
       </DialogTitle>
       <DialogContent>
         <Stack sx={{ gap: 1.5 }}>
-          <DialogContentText>
+          <DialogContentText sx={{ overflowWrap: 'anywhere' }}>
             {m.ownership_undo_text({
               split: splitText(props.previous.shares, props.names, props.you),
               date: formatDate(props.previous.validFrom),
