@@ -231,6 +231,9 @@ describe('The tenancy page', () => {
       within(card).queryByRole('list', { name: 'Rent changes' }),
     ).toBeNull()
     expect(within(card).getByRole('link', { name: 'Change' })).toBeVisible()
+    expect(
+      within(card).queryByRole('button', { name: 'Undo the latest change' }),
+    ).toBeNull()
   })
 
   test('an upcoming change shows below the rent', () => {
