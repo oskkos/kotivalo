@@ -92,6 +92,19 @@ describe('The documents page', () => {
     expect(statements).toHaveTextContent('Financial statement · 28/04/2026')
   })
 
+  test('A document named as its kind', () => {
+    setup({
+      documents: [
+        document('l1', 'lease', 'Lease', '2025-03-01'),
+        document('l2', 'lease', 'Lease Aino Koski', '2025-02-20'),
+      ],
+    })
+    const rows = screen.getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent(/^Lease(?!.*·.*·)/)
+    expect(rows[0]).not.toHaveTextContent('Lease · ')
+    expect(rows[1]).toHaveTextContent('Lease Aino KoskiLease · ')
+  })
+
   test('Filtering by kind', async () => {
     const user = setup()
     await user.click(screen.getByRole('button', { name: 'Minutes' }))

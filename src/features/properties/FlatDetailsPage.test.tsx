@@ -174,10 +174,37 @@ describe('The flat details page', () => {
     renderPage(details())
     const usage = screen.getByRole('region', { name: 'Usage charges' })
     expect(usage).toHaveTextContent('The flat has no usage charges.')
+    expect(
+      within(usage).queryByRole('link', { name: /Usage charges by month/ }),
+    ).toBeNull()
     expect(within(usage).getByRole('link', { name: 'Change' })).toHaveAttribute(
       'href',
       expect.stringContaining('/usage-charges'),
     )
+  })
+
+  test('An ended usage charge keeps the months link', () => {
+    renderPage(
+      details({
+        today: '2026-11-24',
+        usageCharges: [
+          {
+            id: 'parking',
+            kind: 'parking',
+            basis: 'fixed',
+            description: null,
+            periods: [
+              { validFrom: '2025-02-01', validTo: '2025-12-31', value: 1500 },
+              { validFrom: '2026-01-01', validTo: '2026-01-31', value: 0 },
+            ],
+          },
+        ],
+      }),
+    )
+    const usage = screen.getByRole('region', { name: 'Usage charges' })
+    expect(
+      within(usage).getByRole('link', { name: /Usage charges by month/ }),
+    ).toHaveAttribute('href', expect.stringContaining('/usage-charges/months'))
   })
 
   test('The rent card includes the tenant fees', () => {

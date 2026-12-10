@@ -825,40 +825,46 @@ function UsageCharges(props: { view: FlatDetails }) {
             ))}
           </Box>
         )}
-        <TextLink
-          to="/properties/$propertyId/usage-charges/months"
-          params={{ propertyId: view.property.id }}
-          underline="none"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            minHeight: 60,
-            pl: 2,
-            pr: 1.5,
-            py: 1,
-            borderTop: `1px solid ${roles.line.card}`,
-            color: 'text.primary',
-          }}
-        >
-          <Stack sx={{ flex: 1, minWidth: 0 }}>
-            <Box component="span" sx={{ fontSize: 15, fontWeight: 900 }}>
-              {m.usage_charges_months_title()}
-            </Box>
-            {soFar > 0 ? (
-              <Box
-                component="span"
-                sx={{ fontSize: 12, fontWeight: 700, color: 'text.secondary' }}
-              >
-                {m.flat_details_charges_so_far({
-                  year: String(year),
-                  amount: formatMoney(soFar),
-                })}
+        {view.usageCharges.length > 0 ? (
+          <TextLink
+            to="/properties/$propertyId/usage-charges/months"
+            params={{ propertyId: view.property.id }}
+            underline="none"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              minHeight: 60,
+              pl: 2,
+              pr: 1.5,
+              py: 1,
+              borderTop: `1px solid ${roles.line.card}`,
+              color: 'text.primary',
+            }}
+          >
+            <Stack sx={{ flex: 1, minWidth: 0 }}>
+              <Box component="span" sx={{ fontSize: 15, fontWeight: 900 }}>
+                {m.usage_charges_months_title()}
               </Box>
-            ) : null}
-          </Stack>
-          <Icon path={NEXT} size={18} />
-        </TextLink>
+              {soFar > 0 ? (
+                <Box
+                  component="span"
+                  sx={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: 'text.secondary',
+                  }}
+                >
+                  {m.flat_details_charges_so_far({
+                    year: String(year),
+                    amount: formatMoney(soFar),
+                  })}
+                </Box>
+              ) : null}
+            </Stack>
+            <Icon path={NEXT} size={18} />
+          </TextLink>
+        ) : null}
       </Box>
     </Stack>
   )

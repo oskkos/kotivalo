@@ -185,6 +185,31 @@ test.describe("A lease's tenancy", () => {
 })
 
 test.describe('The documents page', () => {
+  test('A document named as its kind', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addDocument(page, flat, {
+      file: pdfFile('sopimus.pdf'),
+      kind: 'Lease',
+      name: 'Lease',
+      date: '01/03/2025',
+    })
+    await addDocument(page, flat, {
+      file: pdfFile('aino.pdf'),
+      kind: 'Lease',
+      name: 'Lease Aino Koski',
+      date: '20/02/2025',
+    })
+    await openDocuments(page, flat)
+    const rows = page
+      .getByRole('region', { name: 'Leases' })
+      .getByRole('listitem')
+    await expect(rows.nth(0)).toContainText('Lease01/03/2025')
+    await expect(rows.nth(0)).not.toContainText('Lease · ')
+    await expect(rows.nth(1)).toContainText(
+      'Lease Aino KoskiLease · 20/02/2025',
+    )
+  })
+
   test('Documents are grouped by kind, newest first', async ({ page }) => {
     const flat = await ownerWithFlat(page)
     await addDocument(page, flat, {
