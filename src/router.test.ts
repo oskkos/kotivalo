@@ -20,6 +20,7 @@ vi.mock('#/features/data-export/functions', () => ({}))
 vi.mock('#/features/privacy/functions', () => ({}))
 vi.mock('#/features/plus/functions', () => ({}))
 vi.mock('#/features/reminders/functions', () => ({}))
+vi.mock('#/features/change-history/functions', () => ({}))
 
 describe('Router', () => {
   test('registers the year summary behind the signed-in layout', () => {
@@ -44,6 +45,12 @@ describe('Router', () => {
     )
     expect(routesById).toHaveProperty(
       '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/new',
+    )
+  })
+
+  test('registers the change history page behind the signed-in layout', () => {
+    expect(getRouter().routesById).toHaveProperty(
+      '/_authed/properties/$propertyId/changes',
     )
   })
 
