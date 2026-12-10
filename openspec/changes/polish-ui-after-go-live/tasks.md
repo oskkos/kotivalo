@@ -34,8 +34,8 @@
 
 ## 6. The user guide
 
-- [ ] 6.1 With the `generate-user-guides` skill: rehash the citations of the seven changed requirements (`pnpm guide:hash`) in Finnish, Swedish and English, and correct any sentence that describes the old detail (the account page's order, the empty year summary, the rent card's list, the due month's line)
-- [ ] 6.2 `pnpm guide:check`, `pnpm guide:capture` for the touched pages, and `GUIDE_STRICT=1 pnpm guide:build`
+- [x] 6.1 With the `generate-user-guides` skill: rehash the citations of the seven changed requirements (`pnpm guide:hash`) in Finnish, Swedish and English, and correct any sentence that describes the old detail (the account page's order, the empty year summary, the rent card's list, the due month's line)
+- [x] 6.2 `pnpm guide:check`, `pnpm guide:capture` for the touched pages, and `GUIDE_STRICT=1 pnpm guide:build`
 
 ## 7. Full runs
 
