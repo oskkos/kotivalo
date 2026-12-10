@@ -5,6 +5,7 @@
 // stored.
 import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
@@ -87,7 +88,8 @@ export function monthsSoFar(year: number, today: string): string | null {
   })
 }
 
-function companyLine(card: FlatCard): string {
+/** The card's housing company line; none when neither detail is given (the chip says so). */
+function companyLine(card: FlatCard): string | null {
   const { housingCompanyName: name, businessId } = card
   if (name && businessId) {
     return m.year_summary_company({ name, businessId })
@@ -98,7 +100,7 @@ function companyLine(card: FlatCard): string {
   if (businessId) {
     return m.year_summary_company_no_name({ businessId })
   }
-  return m.year_summary_company_missing()
+  return null
 }
 
 /** A check as a chip's text. */
@@ -331,6 +333,7 @@ function EstimateCard(props: {
 }
 
 const CardLink = createLink(ButtonBase)
+const AddFlatLink = createLink(Button)
 
 /** The share line of a card: the holder's, or each owner's on a whole flat. */
 function shareLine(card: FlatCard, holder: YearSummaryView['holder']): string {
@@ -355,7 +358,7 @@ function Card(props: {
   holder: YearSummaryView['holder']
 }) {
   const { card } = props
-  const missing = card.housingCompanyName === null && card.businessId === null
+  const company = companyLine(card)
   return (
     <CardLink
       to="/year-summary/$propertyId"
@@ -383,17 +386,18 @@ function Card(props: {
           <Typography component="h2" sx={{ fontSize: 16, fontWeight: 900 }}>
             {card.streetAddress}
           </Typography>
-          <Typography
-            component="span"
-            sx={{
-              fontSize: 12,
-              fontWeight: 700,
-              color: 'text.secondary',
-              fontStyle: missing ? 'italic' : 'normal',
-            }}
-          >
-            {companyLine(card)}
-          </Typography>
+          {company === null ? null : (
+            <Typography
+              component="span"
+              sx={{
+                fontSize: 12,
+                fontWeight: 700,
+                color: 'text.secondary',
+              }}
+            >
+              {company}
+            </Typography>
+          )}
           <Typography
             component="span"
             sx={{ fontSize: 12, fontWeight: 800, color: 'text.secondary' }}
@@ -574,6 +578,11 @@ export function YearSummaryPage(props: Props) {
                 ? ` ${m.year_summary_empty_seen({ count: notIncluded.length, year })}`
                 : null}
             </Typography>
+            {view.holder.kind === 'own' && notIncluded.length === 0 ? (
+              <AddFlatLink to="/properties/new" color="accent" sx={{ mt: 1 }}>
+                {m.property_add()}
+              </AddFlatLink>
+            ) : null}
           </Stack>
         ) : (
           <>

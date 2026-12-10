@@ -7,10 +7,10 @@
 
 ## 2. The year summary: the company line and the empty page
 
-- [ ] 2.1 `YearSummaryPage.tsx`: leave the company line out when neither the name nor the Business ID is given (design 1); the PDF is unchanged
-- [ ] 2.2 The empty page offers *Lisää asunto* (`property_add`, accent, link to `/properties/new`) when the own share is chosen and the user sees no flat (no cards, nothing not included) (design 9)
-- [ ] 2.3 Component tests in `YearSummaryPage.test.tsx`: "A card without housing company details", "A card with only the housing company's name", "A user without flats is offered to add one", and no *Lisää asunto* for Jussi in "No share in any flat"
-- [ ] 2.4 Playwright in the year summary spec: a new user without flats opens Taxes, selects *Lisää asunto* and lands on the add flat form; update any assertion of *Taloyhtiö ja Y-tunnus puuttuvat* on a card
+- [x] 2.1 `YearSummaryPage.tsx`: leave the company line out when neither the name nor the Business ID is given (design 1); the PDF is unchanged
+- [x] 2.2 The empty page offers *Lisää asunto* (`property_add`, accent, link to `/properties/new`) when the own share is chosen and the user sees no flat (no cards, nothing not included) (design 9)
+- [x] 2.3 Component tests in `YearSummaryPage.test.tsx`: "A card without housing company details", "A card with only the housing company's name", "A user without flats is offered to add one", and no *Lisää asunto* for Jussi in "No share in any flat"
+- [x] 2.4 Playwright in the year summary spec: a new user without flats opens Taxes, selects *Lisää asunto* and lands on the add flat form; update any assertion of *Taloyhtiö ja Y-tunnus puuttuvat* on a card
 
 ## 3. The rent payments row and the rent card
 

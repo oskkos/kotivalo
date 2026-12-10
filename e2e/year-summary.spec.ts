@@ -82,6 +82,8 @@ test.describe('The year summary page', () => {
       jussi.getByRole('heading', { name: 'No ownership share in 2025' }),
     ).toBeVisible()
     await expect(summaryCard(jussi, kuusikuja.streetAddress)).toHaveCount(0)
+    // He has a flat in view, so there is nothing to add.
+    await expect(jussi.getByRole('link', { name: 'Add flat' })).toHaveCount(0)
     // He still sees the owner's figures and the whole flats.
     await holderButton(jussi).click()
     const sheet = jussi.getByRole('dialog')
@@ -89,6 +91,13 @@ test.describe('The year summary page', () => {
     await expect(
       sheet.getByRole('radio', { name: /Whole flats/ }),
     ).toBeVisible()
+  })
+
+  test('A user without flats is offered to add one', async ({ page }) => {
+    await signIn(page, uniqueEmail('tyhja'), 'Tyhjä')
+    await openYearSummary(page, 2025)
+    await page.getByRole('link', { name: 'Add flat' }).click()
+    await expect(page).toHaveURL('/properties/new')
   })
 
   test('Moving to the previous year', async ({ page }) => {
