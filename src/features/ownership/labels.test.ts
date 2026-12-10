@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { splitText } from './labels'
 
-describe('Showing a flat’s ownership history', () => {
+describe("Showing a flat's ownership history", () => {
   test('An owner’s name and share stay together on a line', () => {
     const text = splitText(
       [
