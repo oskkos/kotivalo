@@ -1265,7 +1265,7 @@
     }
   ],
   "rent_payments_year": "Vuosi",
-  "rent_row_due": "Eräpäivä {date}",
+  "rent_row_due": "{amount} · ei kirjattuja maksuja",
   "rent_row_late": "Eräpäivä {date} · ei kirjattuja maksuja",
   "rent_row_nothing_to_pay": "Kuukauden vuokra on {amount}",
   "rent_row_paid": "{amount} · maksettu {date}",

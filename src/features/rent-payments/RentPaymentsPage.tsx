@@ -144,7 +144,7 @@ function rowDetail(row: RentMonth): string {
     case 'late':
       return m.rent_row_late({ date: formatDayMonth(row.dueDate) })
     case 'due':
-      return m.rent_row_due({ date: formatDayMonth(row.dueDate) })
+      return m.rent_row_due({ amount: formatMoney(row.expected ?? 0) })
     case 'nothing_to_pay':
       return m.rent_row_nothing_to_pay({ amount: formatMoney(0) })
     case 'rent_not_set':

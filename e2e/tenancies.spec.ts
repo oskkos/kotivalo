@@ -89,6 +89,18 @@ test.describe('Adding a tenant', () => {
 })
 
 test.describe('The tenancy page', () => {
+  test('The rent card with one rent', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    const card = page.getByRole('region', { name: 'Rent', exact: true })
+    await expect(card).toContainText('€890.00 a month')
+    await expect(card).toContainText('From 01/03/2025')
+    await expect(card.getByRole('list', { name: 'Rent changes' })).toHaveCount(
+      0,
+    )
+    await expect(card.getByRole('link', { name: 'Change' })).toBeVisible()
+  })
+
   test('A tenancy without fees', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await addTenant(page, id, aino)
@@ -320,9 +332,9 @@ test.describe('A one-off rent for a month', () => {
     const card = page.getByRole('region', { name: 'Rent', exact: true })
     // The rent period is untouched: one rent, from the tenancy's start.
     await expect(card).toContainText('From 01/03/2025')
-    await expect(
-      card.getByRole('list', { name: 'Rent changes' }).getByRole('listitem'),
-    ).toHaveCount(1)
+    await expect(card.getByRole('list', { name: 'Rent changes' })).toHaveCount(
+      0,
+    )
     await expect(
       card.getByRole('list', { name: 'One-off months' }),
     ).toContainText(`December ${String(lastYear)}€600.00`)

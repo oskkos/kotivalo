@@ -1265,7 +1265,7 @@
     }
   ],
   "rent_payments_year": "Year",
-  "rent_row_due": "Due {date}",
+  "rent_row_due": "{amount} · no payments recorded",
   "rent_row_late": "Due {date} · no payments recorded",
   "rent_row_nothing_to_pay": "The month's rent is {amount}",
   "rent_row_paid": "{amount} · paid {date}",
