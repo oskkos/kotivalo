@@ -31,6 +31,18 @@ test.describe('Sign in with an emailed code', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('An empty address asks for one', async ({ page }) => {
+    await page.goto('/sign-in')
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Lähetä koodi' }).click()
+    await expect(page.getByText('Kirjoita sähköpostiosoite.')).toBeVisible()
+    await expect(page.getByText('Tarkista sähköpostiosoite')).toHaveCount(0)
+    // No code was requested: still on the email step.
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(
+      /syötä koodi/i,
+    )
+  })
+
   test('An existing user signs in to the same account', async ({
     page,
     browser,

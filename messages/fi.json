@@ -1010,6 +1010,7 @@
   "reason_email_invalid": "Tarkista sähköpostiosoite, esimerkiksi nimi@esimerkki.fi.",
   "reason_email_quota": "Päivän lähetysmäärä on täynnä. Kokeile uudelleen huomenna.",
   "reason_email_quota_title": "Koodeja ei voi lähettää juuri nyt",
+  "reason_email_required": "Kirjoita sähköpostiosoite.",
   "reason_financing_charge_name_required": "Anna rahoitusvastikkeelle nimi, esimerkiksi Putkiremontti.",
   "reason_financing_charge_name_taken": "Asunnolla on jo tämän niminen rahoitusvastike.",
   "reason_financing_charge_name_too_long": "Nimi on liian pitkä. Enintään 60 merkkiä.",

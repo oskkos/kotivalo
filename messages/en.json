@@ -1010,6 +1010,7 @@
   "reason_email_invalid": "Check the email address, for example name@example.com.",
   "reason_email_quota": "Today's sending limit is used up. Try again tomorrow.",
   "reason_email_quota_title": "Codes can't be sent right now",
+  "reason_email_required": "Enter an email address.",
   "reason_financing_charge_name_required": "Give the financing charge a name, for example Pipe renovation.",
   "reason_financing_charge_name_taken": "The flat already has a financing charge with this name.",
   "reason_financing_charge_name_too_long": "The name is too long. Use at most 60 characters.",

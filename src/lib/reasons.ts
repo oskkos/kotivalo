@@ -9,6 +9,7 @@ import { PLUS_STORAGE_BYTES } from './free-tier'
 /** Errors shown under the field they belong to. */
 export type FieldReason =
   | 'email_invalid'
+  | 'email_required'
   | 'code_invalid'
   | 'code_wrong'
   | 'text_too_long'
@@ -156,6 +157,7 @@ export interface ReasonText {
 // messages.test.ts checks every key exists in every language.
 const texts: Record<Reason, () => ReasonText> = {
   email_invalid: () => ({ text: m.reason_email_invalid() }),
+  email_required: () => ({ text: m.reason_email_required() }),
   code_invalid: () => ({ text: m.reason_code_invalid() }),
   code_wrong: () => ({ text: m.reason_code_wrong() }),
   text_too_long: () => ({ text: m.reason_text_too_long() }),

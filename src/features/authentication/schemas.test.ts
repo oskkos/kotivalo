@@ -17,12 +17,16 @@ describe('emailSchema', () => {
     )
   })
 
-  test.each(['', 'mikko@esimerkki', 'ei osoite', 'a@b@c.fi', 42])(
+  test.each(['mikko@esimerkki', 'ei osoite', 'a@b@c.fi', 'annika@', 42])(
     'rejects %j with email_invalid',
     (value) => {
       expect(issue(emailSchema.safeParse(value))).toBe('email_invalid')
     },
   )
+
+  test.each(['', '   '])('rejects %j with email_required', (value) => {
+    expect(issue(emailSchema.safeParse(value))).toBe('email_required')
+  })
 
   test('rejects an address longer than 254 characters', () => {
     const long = `${'a'.repeat(250)}@x.fi`
@@ -91,5 +95,16 @@ describe('Asking for a display name', () => {
       expect(issue(displayNameSchema.safeParse(value))).toBe('name_invalid')
     }
     expect(displayNameSchema.parse('A. Virtanen')).toBe('A. Virtanen')
+  })
+})
+
+describe('Sign in with an emailed code', () => {
+  test('An empty address asks for one', () => {
+    expect(issue(emailSchema.safeParse(''))).toBe('email_required')
+    expect(issue(emailSchema.safeParse('   '))).toBe('email_required')
+  })
+
+  test('A malformed address is refused', () => {
+    expect(issue(emailSchema.safeParse('annika@'))).toBe('email_invalid')
   })
 })
