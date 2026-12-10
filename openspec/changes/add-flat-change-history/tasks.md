@@ -56,9 +56,9 @@
 
 ## 10. The user guide
 
-- [ ] 10.1 With the `generate-user-guides` skill, add the change history to the flat details page's guide in fi, sv and en (what shows, *Sinä*, the 90 days, that it comes with Plus), cite the requirements with `pnpm guide:hash`, and capture the section and the page in the capture script
-- [ ] 10.2 List in `docs/guide/not-in-guide.json` what the guide leaves out, with a reason (e.g. "Recording a flat's changes" if the page doesn't describe it)
-- [ ] 10.3 `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass
+- [x] 10.1 With the `generate-user-guides` skill, add the change history to the flat details page's guide in fi, sv and en (what shows, *Sinä*, the 90 days, that it comes with Plus), cite the requirements with `pnpm guide:hash`, and capture the section and the page in the capture script
+- [x] 10.2 List in `docs/guide/not-in-guide.json` what the guide leaves out, with a reason (e.g. "Recording a flat's changes" if the page doesn't describe it). Nothing is left out: the page cites all six requirements
+- [x] 10.3 `pnpm guide:check`, `pnpm guide:capture` and `GUIDE_STRICT=1 pnpm guide:build` pass
 
 ## 11. Docs and the full run
 

@@ -75,7 +75,7 @@ requirements:
     hash: '1db0198b213d'
   - spec: data-export
     name: 'What the data export contains'
-    hash: 'f78767858574'
+    hash: '0109e2dd2295'
   - spec: data-export
     name: 'Receipts and documents in the data export'
     hash: '3b8cae64ab48'
@@ -96,7 +96,7 @@ requirements:
     hash: 'e08554b80d17'
   - spec: account-deletion
     name: 'The deleted account is anonymised'
-    hash: '18c2b3a2392e'
+    hash: '5e971cd2ccf0'
   - spec: account-deletion
     name: 'A deleted user appears as Poistettu käyttäjä'
     hash: 'd57d5c1d1534'
@@ -199,7 +199,7 @@ In the section <Ui key="data_export_title" />, choose <Ui key="data_export_butto
 
 The ZIP file has:
 
-- a spreadsheet file for each kind of data (the account's spreadsheet also has the version of the terms of use you accepted and the day you accepted it, or is empty if you have accepted none): the account, the notification devices (the devices with reminders as notifications: the day they were turned on and the push service), the flats, the ownership, the tenancies, the rents, the occupants, the fees on top of the rent, the rent payments, the deposit returns, the entries (how an improvement is deducted), the charges, the one-off months, the financing charge treatment, the usage charges and the documents
+- a spreadsheet file for each kind of data (the account's spreadsheet also has the version of the terms of use you accepted and the day you accepted it, or is empty if you have accepted none): the account, the notification devices (the devices with reminders as notifications: the day they were turned on and the push service), the changes (your own changes to the flats that are still kept: the time, the flat and the kind of change), the flats, the ownership, the tenancies, the rents, the occupants, the fees on top of the rent, the rent payments, the deposit returns, the entries (how an improvement is deducted), the charges, the one-off months, the financing charge treatment, the usage charges and the documents
 - a folder for receipts and a folder for documents, with a folder for each flat: `receipts/<street address>/<date> <file name>`. The entries and documents spreadsheets have the path of each row's file, so you find an entry's receipt by its path. If two files would get the same path, the later one gets (2), (3) and so on after its name
 - a text file `read-me.txt` that says when the data was downloaded and what the spreadsheets contain
 
@@ -226,7 +226,7 @@ The button in the section <Ui key="account_delete_title" /> opens a page where y
 Before the deletion the page shows two things by street address, archived flats included. A list with no flats is left out.
 
 - **Flats that are deleted.** A flat is deleted if nobody else has ever owned a share of it: you own it alone now and always have. It is deleted with all its data and files, and the flat's members lose their access to it. A flat that has or has ever had another owner is not deleted.
-- **Flats that stay with others.** Your access to them ends, but your ownership periods and everything you have recorded in them stay. Others see you there as _Deleted user_ (in Finnish _Poistettu käyttäjä_, in Swedish _Raderad användare_) in their own language: in the ownership history, as the one who made an entry, a document or a rent payment, in the year summary's choice of person and its list of owners, and in the year summary PDF and the data download. Another owner can save a new ownership split without you.
+- **Flats that stay with others.** Your access to them ends, but your ownership periods and everything you have recorded in them stay. Others see you there as _Deleted user_ (in Finnish _Poistettu käyttäjä_, in Swedish _Raderad användare_) in their own language: in the ownership history, as the one who made an entry, a document or a rent payment, in the change history (for 90 days), in the year summary's choice of person and its list of owners, and in the year summary PDF and the data download. Another owner can save a new ownership split without you.
 
 The page also tells you that the backups keep the deleted data for another 30 days.
 

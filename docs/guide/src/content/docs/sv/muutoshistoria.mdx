@@ -1,0 +1,81 @@
+---
+title: Ändringshistorik
+description: Vad bostadens ändringshistorik visar, vem som ser den, hur länge ändringarna sparas och varför den ingår i Kotivalo Plus.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: change-history
+    name: "Recording a flat's changes"
+    hash: 'a26f6260698c'
+  - spec: change-history
+    name: 'The latest changes on the flat details page'
+    hash: 'de4f853eb992'
+  - spec: change-history
+    name: 'How a change reads'
+    hash: '7a31a8550f81'
+  - spec: change-history
+    name: 'The change history page'
+    hash: 'd4d53911101c'
+  - spec: change-history
+    name: "The change history on a flat Plus doesn't cover"
+    hash: 'f651394f96ea'
+  - spec: change-history
+    name: 'The change history is kept 90 days'
+    hash: 'e43f28a6f912'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+<Plus /> Kotivalo Plus innehåller bostadens ändringshistorik: du ser vem som har
+ändrat bostadens uppgifter, vad hen ändrade och när. Historiken finns för
+bostäder som någons Kotivalo Plus täcker.
+
+## Vad som sparas i historiken
+
+När någon ändrar de gemensamma uppgifterna i en bostad som Plus täcker sparar Kotivalo vilken sorts ändring det var, vem som gjorde den och när. Ändringar är att lägga till, redigera och ta bort registreringar, hyresbetalningar, återbetalningar av hyresgarantin och dokument, ändringar av vederlag och bruksavgifter, ändringar av hyresförhållanden (hyresgäst, hyra, antal boende och avgifter utöver hyran), redigering av bostadens uppgifter och ändringar av ägandet, samt när en medlem ansluter sig till bostaden, tas bort från den eller lämnar den.
+
+Dina egna val är inte ändringar av bostaden: att arkivera, återställa och välja aktiv bostad syns inte i historiken, och inte heller att radera bostaden.
+
+Historiken börjar när Plus börjar täcka bostaden. Ändringar som gjordes före det finns inte med. Belopp, namn och annan text sparas inte: de läses ur bostadens nuvarande uppgifter när ändringen visas.
+
+## De senaste ändringarna på bostadens sida
+
+På bostadens sida finns avsnittet <Ui key="change_section_title" /> under avsnittet <Ui key="documents_title" />. Det visar de fem senaste ändringarna, den senaste först. Valet <Ui key="change_show_all" /> öppnar hela historiken. Om det inte finns några ändringar säger avsnittet att det inte finns några ännu.
+
+<Shot
+  id="changes-section"
+  alt="Bostadens sida med avsnittet Senaste ändringarna och tre ändringar"
+/>
+
+Avsnittet syns för alla som har åtkomst till bostaden, också medlemmar med 0 % andel. Alla ser samma ändringar, också sina egna.
+
+## Hur en ändring ser ut
+
+Varje rad har:
+
+- vad som ändrades, till exempel "Registrering tillagd" eller "Hyresbetalning borttagen"
+- de nuvarande uppgifterna för en registrering, en hyresbetalning, ett dokument, ett hyresförhållande eller en bruksavgift: registreringens kategori och belopp, hyresbetalningens månad och belopp, dokumentets namn, hyresgästens namn eller bruksavgiftens namn
+- vem som gjorde ändringen med namn, dina egna ändringar som <Ui key="sharing_you" /> och ett raderat kontos ändringar som <Ui key="deleted_user" />
+- dag och klockslag i Finlands tid
+
+Raden öppnar sidan för det som ändrades, om det finns kvar: registreringen, månadens betalningssida, dokumentet, hyresförhållandets sida, återbetalningen av hyresgarantin, bruksavgiften, sidan för vederlagen eller sidan <Ui key="ownership_title" />. En ändring av bostadens egna uppgifter öppnar ingenting, eftersom uppgifterna syns på bostadens sida.
+
+Uppgifterna läses när ändringen visas, så en ändring visar saken som den är nu: om en registrerings belopp har rättats visar både tillägget och rättelsen det nya beloppet. Om saken har tagits bort sedan dess visar raden bara ändringens sort, vem som gjorde den och när, och öppnar ingenting.
+
+## Hela historiken
+
+Valet <Ui key="change_show_all" /> öppnar sidan <Ui key="change_page_title" />. Den visar ändringarna under de senaste 90 dagarna, de senaste först, 50 åt gången, och <Ui key="change_show_more" /> hämtar nästa. Sidans tillbaka-knapp leder till bostadens sida. Sidan kan öppnas av alla som har åtkomst till bostaden så länge Plus täcker den. För andra säger sidan att bostaden inte hittas.
+
+<Shot id="changes-page" alt="Sidan Ändringshistorik" />
+
+## En bostad som Plus inte täcker
+
+På bostadens sida finns i avsnittets ställe ett kort med Plus-märket som säger att ändringshistoriken ingår i Kotivalo Plus när en av bostadens ägare har det. Ändringar varken sparas eller visas. När Plus upphör döljs tidigare sparade ändringar, och de syns igen om Plus börjar täcka bostaden på nytt inom 90 dagar från ändringen.
+
+## Hur länge ändringarna sparas
+
+Ändringarna sparas i 90 dagar, och äldre tas bort varje dag. En raderad bostads ändringar tas bort med bostaden. Om den som gjorde en ändring raderar sitt konto finns ändringarna kvar i bostadens historik som <Ui key="deleted_user" /> tills 90 dagar har gått.

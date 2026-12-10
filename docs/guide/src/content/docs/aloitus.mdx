@@ -75,7 +75,7 @@ requirements:
     hash: '1db0198b213d'
   - spec: data-export
     name: 'What the data export contains'
-    hash: 'f78767858574'
+    hash: '0109e2dd2295'
   - spec: data-export
     name: 'Receipts and documents in the data export'
     hash: '3b8cae64ab48'
@@ -96,7 +96,7 @@ requirements:
     hash: 'e08554b80d17'
   - spec: account-deletion
     name: 'The deleted account is anonymised'
-    hash: '18c2b3a2392e'
+    hash: '5e971cd2ccf0'
   - spec: account-deletion
     name: 'A deleted user appears as Poistettu käyttäjä'
     hash: 'd57d5c1d1534'
@@ -199,7 +199,7 @@ Osiossa <Ui key="data_export_title" /> valitse <Ui key="data_export_button" />. 
 
 ZIP-tiedostossa on:
 
-- taulukkotiedosto jokaisesta tietolajista (tilin taulukossa on myös hyväksymäsi käyttöehtojen versio ja hyväksymispäivä, tai tyhjä, jos et ole hyväksynyt mitään): tili, ilmoituslaitteet (laitteet, joissa muistutukset tulevat ilmoituksina: käyttöönottopäivä ja ilmoituspalvelu), asunnot, omistus, vuokrasuhteet, vuokrat, asukkaat, maksut vuokran lisäksi, vuokranmaksut, vakuuksien palautukset, kirjaukset (perusparannuksissa vähennystapa), vastikkeet, poikkeavat kuukaudet, rahoitusvastikkeen käsittely, käyttömaksut ja dokumentit
+- taulukkotiedosto jokaisesta tietolajista (tilin taulukossa on myös hyväksymäsi käyttöehtojen versio ja hyväksymispäivä, tai tyhjä, jos et ole hyväksynyt mitään): tili, ilmoituslaitteet (laitteet, joissa muistutukset tulevat ilmoituksina: käyttöönottopäivä ja ilmoituspalvelu), muutokset (omat muutoksesi asunnoissa, jotka ovat vielä tallessa: aika, asunto ja muutoksen laji), asunnot, omistus, vuokrasuhteet, vuokrat, asukkaat, maksut vuokran lisäksi, vuokranmaksut, vakuuksien palautukset, kirjaukset (perusparannuksissa vähennystapa), vastikkeet, poikkeavat kuukaudet, rahoitusvastikkeen käsittely, käyttömaksut ja dokumentit
 - kansio kuiteille ja kansio dokumenteille, joissa on asuntokohtaiset kansiot: `kuitit/<katuosoite>/<päivä> <tiedoston nimi>`. Kirjaukset- ja dokumentit-taulukossa on jokaisen rivin tiedoston polku, joten kirjauksen kuitin löytää polun avulla. Jos kaksi tiedostoa saisi saman polun, jälkimmäisen perään tulee (2), (3) ja niin edelleen
 - tekstitiedosto `lue-minut.txt`, joka kertoo latausajan ja mitä taulukot sisältävät
 
@@ -226,7 +226,7 @@ Osion <Ui key="account_delete_title" /> painike avaa sivun, jolla tilin voi pois
 Sivu kertoo ennen poistoa kaksi asiaa katuosoitteittain, myös arkistoitujen asuntojen osalta. Lista jätetään pois, jos siinä ei ole asuntoja.
 
 - **Asunnot, jotka poistetaan.** Asunto poistetaan, jos kukaan muu ei ole koskaan omistanut siitä osuutta: omistat sen yksin nyt ja olet aina omistanut. Se poistetaan kaikkine tietoineen ja tiedostoineen, ja asunnon jäsenet menettävät pääsyn siihen. Asunto, jolla on nyt tai on joskus ollut toinen omistaja, ei poistu.
-- **Asunnot, jotka jäävät muille.** Pääsysi niihin päättyy, mutta omistusjaksosi ja kaikki, mitä olet niihin kirjannut, säilyvät. Muut näkevät sinut niissä nimellä _Poistettu käyttäjä_ (ruotsiksi _Raderad användare_, englanniksi _Deleted user_) omalla kielellään: omistushistoriassa, kirjauksen, dokumentin ja vuokranmaksun tekijänä, vuosiyhteenvedon henkilövalinnassa ja omistajien luettelossa sekä vuosiyhteenvedon PDF:ssä ja tietojen latauksessa. Toinen omistaja voi tallentaa uuden omistusjaon ilman sinua.
+- **Asunnot, jotka jäävät muille.** Pääsysi niihin päättyy, mutta omistusjaksosi ja kaikki, mitä olet niihin kirjannut, säilyvät. Muut näkevät sinut niissä nimellä _Poistettu käyttäjä_ (ruotsiksi _Raderad användare_, englanniksi _Deleted user_) omalla kielellään: omistushistoriassa, kirjauksen, dokumentin ja vuokranmaksun tekijänä, muutoshistoriassa (90 päivän ajan), vuosiyhteenvedon henkilövalinnassa ja omistajien luettelossa sekä vuosiyhteenvedon PDF:ssä ja tietojen latauksessa. Toinen omistaja voi tallentaa uuden omistusjaon ilman sinua.
 
 Sivu kertoo myös, että varmuuskopiot säilyttävät poistetut tiedot vielä 30 päivää.
 
