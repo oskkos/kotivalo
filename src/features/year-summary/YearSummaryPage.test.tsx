@@ -199,8 +199,22 @@ describe('The year summary page', () => {
 
   test('A card without housing company details', () => {
     renderPage(
-      view({ flats: [card({ housingCompanyName: null, businessId: null })] }),
+      view({
+        flats: [
+          card({
+            housingCompanyName: null,
+            businessId: null,
+            checks: [
+              {
+                kind: 'details_missing',
+                missing: ['name', 'business_id', 'apartment_number'],
+              },
+            ],
+          }),
+        ],
+      }),
     )
+    expect(screen.getByText('Housing company details missing')).toBeVisible()
     expect(
       screen.queryByText('Housing company and Business ID missing'),
     ).toBeNull()
@@ -210,13 +224,18 @@ describe('The year summary page', () => {
     renderPage(
       view({
         flats: [
-          card({ housingCompanyName: 'As Oy Kuusikuja 3', businessId: null }),
+          card({
+            housingCompanyName: 'As Oy Kuusikuja 3',
+            businessId: null,
+            checks: [{ kind: 'details_missing', missing: ['business_id'] }],
+          }),
         ],
       }),
     )
     expect(
       screen.getByText('As Oy Kuusikuja 3 · Business ID missing'),
     ).toBeVisible()
+    expect(screen.getByText('Housing company details missing')).toBeVisible()
   })
 
   test('A user without flats is offered to add one', () => {
