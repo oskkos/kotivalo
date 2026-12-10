@@ -4,7 +4,7 @@
 The form 7H figures, flat by flat and year by year, computed from the payments, entries and periods and never stored: the year summary page and a flat's form 7H page with its details, rows and their breakdown, what is not on form 7H and the checks, and copying the values into MyTax. Shares on the cash basis and an improvement's ten-year deduction. Whose figures: the user's own share by default, another owner's, or the whole flats for checking. The year summary as a PDF, a former owner's year summary for the days of their share, the rental income after costs with the capital income tax estimate, and the Finnish originals of the tax terms in Swedish and English. The tax season email reminder is in reminders.
 ## Requirements
 ### Requirement: The year summary page
-A signed-in user SHALL be able to open the year summary page `/year-summary` from Taxes in the bottom bar. It SHALL show one year at a time, chosen with previous and next year buttons ("The year the summary opens on"), with the year in the URL (`?year=2025`). It SHALL show the user's own share unless another person or the whole flats are chosen ("Choosing whose figures"). For the own share, the page SHALL show a card for each flat in the summary ("Flats in the year summary"), in address order. Each card SHALL show the address, the housing company's name and Business ID or that they are missing, the user's share, row 2.1 and the sum of rows 2.2–2.5 ("Form 7H rows of the own share"), and a chip for each check ("Checks in the year summary"). Selecting a card SHALL open the flat's form 7H page for the same year. Flats the user can see but which are not in the summary SHALL be named in a "Not included" note, with the reason that the user had no share in them that year. The note SHALL also say that loan interest is not on form 7H. For the current year the heading SHALL name the months counted so far, e.g. "tammi–marras". When no flat is in the summary, the page SHALL say that the user had no ownership share in any flat that year, and still offer the selector when the year has owners to choose.
+A signed-in user SHALL be able to open the year summary page `/year-summary` from Taxes in the bottom bar. It SHALL show one year at a time, chosen with previous and next year buttons ("The year the summary opens on"), with the year in the URL (`?year=2025`). It SHALL show the user's own share unless another person or the whole flats are chosen ("Choosing whose figures"). For the own share, the page SHALL show a card for each flat in the summary ("Flats in the year summary"), in address order. Each card SHALL show the address, the housing company's name and Business ID, or the one of them that is given (with neither, the card SHALL leave the line out, because the chip *Taloyhtiön tiedot puuttuvat* says so), the user's share, row 2.1 and the sum of rows 2.2–2.5 ("Form 7H rows of the own share"), and a chip for each check ("Checks in the year summary"). Selecting a card SHALL open the flat's form 7H page for the same year. Flats the user can see but which are not in the summary SHALL be named in a "Not included" note, with the reason that the user had no share in them that year. The note SHALL also say that loan interest is not on form 7H. For the current year the heading SHALL name the months counted so far, e.g. "tammi–marras". When no flat is in the summary, the page SHALL say that the user had no ownership share in any flat that year, and still offer the selector when the year has owners to choose. When the user sees no flat at all, the empty page SHALL also offer *Lisää asunto*, opening the add flat form ("Adding a flat").
 
 #### Scenario: The cards of the flats owned in the year
 - **WHEN** Annika owns 5000 basis points of `Kuusikuja 3 B 12` and `Rantatie 15 C 21`, and opens Taxes and the year 2025
@@ -16,11 +16,23 @@ A signed-in user SHALL be able to open the year summary page `/year-summary` fro
 
 #### Scenario: No share in any flat
 - **WHEN** Jussi, a member of `Kuusikuja 3 B 12` without a share, opens Taxes for 2025, and Annika owned all of it that year
-- **THEN** the page says he had no ownership share in any flat that year, shows no cards, and offers the selector with Annika and the whole flats
+- **THEN** the page says he had no ownership share in any flat that year, shows no cards, offers the selector with Annika and the whole flats, and offers no *Lisää asunto*
 
 #### Scenario: Moving to the previous year
 - **WHEN** Annika has owned `Kuusikuja 3 B 12` since `2024-05-01`, and selects the previous year on 2025
 - **THEN** the page shows 2024 with the card of `Kuusikuja 3 B 12`, and the URL has `?year=2024`
+
+#### Scenario: A card without housing company details
+- **WHEN** Annika owns 5000 basis points of `Rantatie 15 C 21`, which has no housing company name, Business ID or apartment number, and opens Taxes for 2025
+- **THEN** its card shows the chip *Taloyhtiön tiedot puuttuvat* and no line that the housing company and its Business ID are missing
+
+#### Scenario: A card with only the housing company's name
+- **WHEN** `Rantatie 15 C 21` has the housing company `As Oy Rantatie 15` and no Business ID
+- **THEN** its card shows "As Oy Rantatie 15 · Y-tunnus puuttuu" and the chip *Taloyhtiön tiedot puuttuvat*
+
+#### Scenario: A user without flats is offered to add one
+- **WHEN** a user who sees no flat and never owned one opens Taxes
+- **THEN** the page says they had no ownership share in any flat that year, and *Lisää asunto* opens the add flat form
 
 ### Requirement: The year the summary opens on
 Without a year in the URL, the year summary SHALL open on the previous year from January to June and on the current year from July to December, in Finland's time. The years SHALL range from the first year in which the chosen holder had a share above 0 in a flat the user has access to, up to the current year: the user for the own share, the chosen person for another owner, and any owner for the whole flats. When the own share has no years, the years SHALL be those of the whole flats, so a member without a share can still move between years. Before the first of them the previous year button SHALL be disabled, and on the current year the next year button. When the year it would open on is before the first year, the summary SHALL open on the first year. A year outside the range in the URL SHALL open the nearest year in the range.

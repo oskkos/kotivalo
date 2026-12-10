@@ -4,7 +4,7 @@
 Each user's own account page, opened from the navigation: the display name, the language the app and its emails use, and signing out. The page's other sections are in their own specs: the appearance (appearance), the Kotivalo Plus card (plus), email reminders (reminders), downloading one's data (data-export), deleting the account (account-deletion), and help and support (support).
 ## Requirements
 ### Requirement: The account page
-A signed-in user SHALL have an account page at `/account` that shows their display name, their email address, the _Kotivalo Plus_ card ("The Kotivalo Plus card on the account page"), the language choice, the appearance choice ("Choosing the appearance"), the _Ilmoitukset_ section ("Turning email reminders on and off"), the _Omat tiedot_ section with _Lataa tiedot_ ("Downloading one's data"), the _Poista tili_ section ("Deleting one's account") and a Sign out button. The page SHALL be opened from Account in the bottom navigation bar ("The bottom navigation bar"), and SHALL have neither a back button nor an account button in the flats list header. The flats list SHALL NOT show the signed-in address or the Sign out button.
+A signed-in user SHALL have an account page at `/account` that shows their display name, their email address, the _Kotivalo Plus_ card ("The Kotivalo Plus card on the account page"), the language choice, the appearance choice ("Choosing the appearance"), the _Ilmoitukset_ section ("Turning email reminders on and off"), the _Omat tiedot_ section with _Lataa tiedot_ ("Downloading one's data"), the _Ohje ja tuki_ card ("Help and support on the account page"), the _Poista tili_ section ("Deleting one's account") and a Sign out button, in this order. _Lataa tiedot_ SHALL be an outlined button, so that it doesn't stand out over the page's other actions, and _Poista tili_ SHALL come after help and support. The page SHALL be opened from Account in the bottom navigation bar ("The bottom navigation bar"), and SHALL have neither a back button nor an account button in the flats list header. The flats list SHALL NOT show the signed-in address or the Sign out button.
 
 #### Scenario: Opening the account page from the flats list
 - **WHEN** the signed-in user named `Annika` with the address `annika@example.com` selects Account in the bottom bar on `/`
@@ -13,6 +13,10 @@ A signed-in user SHALL have an account page at `/account` that shows their displ
 #### Scenario: The account page needs a signed-in user
 - **WHEN** a visitor who is not signed in opens `/account`
 - **THEN** they are redirected to `/sign-in`
+
+#### Scenario: Deleting the account comes after help and support
+- **WHEN** Annika opens `/account`
+- **THEN** the sections _Omat tiedot_, _Ohje ja tuki_ and _Poista tili_ follow each other in this order, and _Lataa tiedot_ is an outlined button
 
 ### Requirement: Changing the display name
 On the account page the user SHALL be able to change their display name in a dialog. The name SHALL follow the same rules as when it is first asked ("Asking for a display name"): 1–50 characters after trimming, without `@`, `/`, `:`, `<` or `>`. After saving, the dialog SHALL close and the page SHALL show the new name. A refused name SHALL show its reason under the field and SHALL NOT be saved. Cancelling SHALL keep the old name.

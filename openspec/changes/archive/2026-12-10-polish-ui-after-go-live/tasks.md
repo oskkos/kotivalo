@@ -40,8 +40,8 @@
 ## 7. Full runs
 
 - [x] 7.1 `pnpm check:traceability`, the whole `pnpm test` and `pnpm test:e2e`, `pnpm lint` and `pnpm typecheck`
-- [ ] 7.2 Review with the `pr-review` skill
+- [x] 7.2 Review with the `pr-review` skill
 
 ## 8. Archive
 
-- [ ] 8.1 `openspec archive polish-ui-after-go-live` as the PR's last commit (`docs(openspec): archive polish-ui-after-go-live`)
+- [x] 8.1 `openspec archive polish-ui-after-go-live` as the PR's last commit (`docs(openspec): archive polish-ui-after-go-live`)

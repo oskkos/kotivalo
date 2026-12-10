@@ -111,7 +111,7 @@ Everyone with access to a flat SHALL be able to open its details page, the flat'
 - the tenancy card: the tenant's name with the contract type, start, occupants and due day, and the tenancy's rent in effect today ("The rent of a tenancy"), or its first rent when it starts later, with the next upcoming change and the sum of its fees this month when it has any, opening the Tenancy page
 - the charges: the maintenance charge in effect today, or that it is not set; each financing charge in effect today with its name ("Adding a financing charge"), or that none is, with the treatment once; and the accumulated capitalised financing charges when above zero ("Accumulated capitalised financing charges"), under the heading *Vastikkeet*, opening the charge amounts page ("The charge amounts page")
 - below them, *Vastikkeet kuukausittain*, opening the charges page ("The charges page"), with this year's charges so far ("Charges of a month") when above zero
-- below the charges and apart from them, the usage charges under the heading *Käyttömaksut*: each usage charge in effect today with its name and its amount this month ("Usage charges of a month"), for a per-occupant charge with the amount per occupant and the occupants, or that there are none, opening the usage charges page ("The usage charges page"); and below them *Käyttömaksut kuukausittain*, opening the usage charges by month page ("The usage charges by month page"), with this year's usage charges so far when above zero
+- below the charges and apart from them, the usage charges under the heading *Käyttömaksut*: each usage charge in effect today with its name and its amount this month ("Usage charges of a month"), for a per-occupant charge with the amount per occupant and the occupants, or that there are none, opening the usage charges page ("The usage charges page"); and below them, when the flat has a usage charge, in effect today or not, *Käyttömaksut kuukausittain*, opening the usage charges by month page ("The usage charges by month page"), with this year's usage charges so far when above zero
 - the three latest entries by date ("The entries page"), each opening its details, and a link to the Entries page; or that there are no entries yet
 - below the entries, the *Dokumentit* section: the three latest documents by date ("The documents page"), each opening its details, with *Kaikki* and their number opening the documents page; or that there are no documents yet; and for owners *Lisää dokumentti* ("Adding a document")
 - in the header, a back link to the flats list, Edit, and a menu with Edit flat, Charges (*Vastikkeet*), Rent payments, Entries, Documents (*Dokumentit*) and Ownership and sharing for everyone, and for owners End tenancy while the current tenancy runs without a recorded ending and Add tenant; and below them, apart from the others, *Arkistoi asunto* for everyone (*Palauta listalle* when the user has archived the flat, "Archiving a flat") and, for owners, *Poista asunto* ("Deleting a flat")
@@ -181,7 +181,7 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 
 #### Scenario: A flat without usage charges on the details page
 - **WHEN** the flat has no usage charges
-- **THEN** the *Käyttömaksut* section says that there are none and opens the usage charges page
+- **THEN** the *Käyttömaksut* section says that there are none, opens the usage charges page, and shows no *Käyttömaksut kuukausittain*
 
 #### Scenario: The latest documents
 - **WHEN** the flat has the documents `Yhtiökokous 2026` dated `2026-05-15`, `Tilinpäätös 2025` dated `2026-04-28`, `Vastikkeet 2026` dated `2026-01-02` and `Isännöitsijäntodistus` dated `2025-01-10`
@@ -190,6 +190,10 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 #### Scenario: A flat without documents on the details page
 - **WHEN** the flat has no documents, and Annika, an owner, opens the details page
 - **THEN** the *Dokumentit* section says that there are no documents yet and shows *Lisää dokumentti*
+
+#### Scenario: An ended usage charge keeps the months link
+- **WHEN** today is `2026-11-24`, and the flat's only usage charge, `Vesimaksu`, was 2200 cents from `2026-01-01` and 0 cents from `2026-06-01`
+- **THEN** the *Käyttömaksut* section says that there are none, and *Käyttömaksut kuukausittain* opens the usage charges by month page
 
 ### Requirement: Archiving a flat
 Everyone with access to a flat, owners and members alike, SHALL be able to archive it for themselves with *Arkistoi asunto* in the details page's menu ("The flat details page"), after a confirmation. The confirmation SHALL name the flat and say:
