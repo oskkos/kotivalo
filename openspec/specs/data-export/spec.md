@@ -44,6 +44,8 @@ The account file SHALL hold:
 
 A file of the user's devices with push reminders on (`ilmoituslaitteet.csv` in Finnish) SHALL list each device with the date it was turned on and its push service's host name, and SHALL NOT hold the subscription's address or keys. It SHALL be in the export with only its header when the user has none.
 
+A file of the user's own changes (`muutokset.csv` in Finnish, "Recording a flat's changes") SHALL list each change the user made that is still kept, in the flats the user has access to or formerly did, with the time in Finland as `YYYY-MM-DD HH:MM`, the flat's address and the kind of change in the user's language. It SHALL NOT hold other people's changes. It SHALL be in the export with only its header when the user has none.
+
 #### Scenario: An archived flat is included
 - **WHEN** `Annika` has archived `Koivupolku 7 A 4` and downloads her data
 - **THEN** `asunnot.csv` has `Koivupolku 7 A 4` marked as archived, with its data in the other files
@@ -79,6 +81,10 @@ A file of the user's devices with push reminders on (`ilmoituslaitteet.csv` in F
 #### Scenario: Devices with push reminders are listed
 - **WHEN** `Annika` turned push reminders on on her phone on `2027-01-10`, its subscription on `fcm.googleapis.com`, and downloads her data
 - **THEN** `ilmoituslaitteet.csv` has one row with `2027-01-10` and `fcm.googleapis.com`, and no file holds the subscription's address or keys
+
+#### Scenario: The user's own changes are listed
+- **WHEN** Annika's Plus covers `Kuusikuja 3 B 12`, Annika added an entry to it on `2027-01-15T12:30:00Z` and Jussi recorded a rent payment, and Annika downloads her data
+- **THEN** `muutokset.csv` has one row with `2027-01-15 14:30`, `Kuusikuja 3 B 12` and *Kirjaus lisätty*, and no row for Jussi's payment
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.

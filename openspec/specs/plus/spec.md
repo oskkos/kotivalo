@@ -266,19 +266,19 @@ The quota SHALL be checked before a file is stored, and again in the write, from
 
 ### Requirement: The Kotivalo Plus card on the account page
 The account page ("The account page") SHALL show a *Kotivalo Plus* card below the profile, following the plum *Tilaus* card of the canvas's Account sketch:
-- With Plus, the card SHALL show *Kotivalo Plus* and what it includes: no flat limit, 5 GB of storage and reminders by email and as notifications ("Turning email reminders on and off", "Turning push reminders on for a device").
-- Without Plus, the card SHALL show *Ilmaisversio*, its limits (one flat, 100 MB), the number of the user's counted flats against the limit ("The free tier's flat limit"), and that Kotivalo Plus has no flat limit, 5 GB of storage and reminders by email and as notifications.
+- With Plus, the card SHALL show *Kotivalo Plus* and what it includes: no flat limit, 5 GB of storage, reminders by email and as notifications ("Turning email reminders on and off", "Turning push reminders on for a device") and the change history of the flats it covers ("The latest changes on the flat details page").
+- Without Plus, the card SHALL show *Ilmaisversio*, its limits (one flat, 100 MB), the number of the user's counted flats against the limit ("The free tier's flat limit"), and that Kotivalo Plus has no flat limit, 5 GB of storage, reminders by email and as notifications and the change history.
 - Both SHALL show how much of the quota is used, counted as in "Storage quota by plan".
 
 Buying Plus SHALL NOT be offered yet (#185).
 
 #### Scenario: A free user sees the free tier and their use
 - **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, has uploaded receipts of 31 457 280 bytes and documents of 12 582 912 bytes, and opens `/account`
-- **THEN** the card shows *Ilmaisversio*, 1 of 1 flat, that 42 MB of 100 MB is used, and that Kotivalo Plus includes reminders by email and as notifications
+- **THEN** the card shows *Ilmaisversio*, 1 of 1 flat, that 42 MB of 100 MB is used, and that Kotivalo Plus includes reminders by email and as notifications and the change history
 
 #### Scenario: A Plus user sees Plus
 - **WHEN** Annika has Plus, has uploaded 1 073 741 824 bytes, and opens `/account`
-- **THEN** the card shows *Kotivalo Plus*, no flat limit, reminders by email and as notifications, and that 1 GB of 5 GB is used
+- **THEN** the card shows *Kotivalo Plus*, no flat limit, reminders by email and as notifications, the change history, and that 1 GB of 5 GB is used
 
 #### Scenario: Being over the limit shows on the card
 - **WHEN** Annika, without Plus, has three counted flats and opens `/account`
@@ -293,6 +293,7 @@ The mark SHALL be shown:
 - on the new flat page at the free tier's limit and on the *Vain luku* band ("Read-only and covered flats in the app"), on a line saying that Kotivalo Plus has no flat limit
 - on the alert of the reason `free_flat_limit`, on a line saying that Kotivalo Plus has no flat limit, and on the alert of the reason `storage_quota_full`, on a line saying how much storage Kotivalo Plus has
 - on the *Plus* chip of a covered flat's card, before the word Plus, as a light chip
+- on the flat details page's card saying that the change history comes with Kotivalo Plus ("The change history on a flat Plus doesn't cover")
 
 #### Scenario: The Plus card marks Plus
 - **WHEN** Annika has Plus and opens `/account`
@@ -333,4 +334,8 @@ The mark SHALL be shown:
 #### Scenario: The mark keeps its contrast in both schemes
 - **WHEN** the mark is drawn on the page, a card, the plum header card or the dark scheme's page and cards
 - **THEN** its roof and its plus each have a contrast of at least 3:1 against their background
+
+#### Scenario: The change history card is marked
+- **WHEN** Pekka, without Plus, opens the details page of `Rantatie 15 C 21`, which no one's Plus covers
+- **THEN** the card saying that the change history comes with Kotivalo Plus starts with the Plus mark
 
