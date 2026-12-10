@@ -99,6 +99,9 @@ test.describe('The tenancy page', () => {
       0,
     )
     await expect(card.getByRole('link', { name: 'Change' })).toBeVisible()
+    await expect(
+      card.getByRole('button', { name: 'Undo the latest change' }),
+    ).toHaveCount(0)
   })
 
   test('A tenancy without fees', async ({ page }) => {
