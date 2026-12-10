@@ -387,8 +387,8 @@ export function AccountPage(props: Props) {
           pushPublicKey={props.pushPublicKey}
         />
         <DataSection />
-        <DeleteSection onOpen={props.onDeleteAccount} />
         <SupportCard />
+        <DeleteSection onOpen={props.onDeleteAccount} />
         <Button
           variant="text"
           onClick={props.onSignOut}

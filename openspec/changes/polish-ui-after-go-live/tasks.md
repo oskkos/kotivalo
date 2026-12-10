@@ -28,9 +28,9 @@
 
 ## 5. The account page and the ownership line
 
-- [ ] 5.1 `AccountPage.tsx`: `DataSection`, `SupportCard`, `DeleteSection`, then *Kirjaudu ulos*; `DownloadButton` as `variant="outlined"` in the primary colour (design 7)
-- [ ] 5.2 `splitText` in `features/ownership/labels.ts`: non-breaking spaces inside each owner's part (design 8); `overflowWrap: 'anywhere'` on the history row's split as the fallback for a long name
-- [ ] 5.3 Tests: a component test "Deleting the account comes after help and support" (`AccountPage.test.tsx`), Vitest that `splitText` joins parts with ordinary spaces and keeps each part unbroken; Playwright in the account spec for the order and the outlined button
+- [x] 5.1 `AccountPage.tsx`: `DataSection`, `SupportCard`, `DeleteSection`, then *Kirjaudu ulos*; `DownloadButton` as `variant="outlined"` in the primary colour (design 7)
+- [x] 5.2 `splitText` in `features/ownership/labels.ts`: non-breaking spaces inside each owner's part (design 8); `overflowWrap: 'anywhere'` on the history row's split as the fallback for a long name
+- [x] 5.3 Tests: a component test "Deleting the account comes after help and support" (`AccountPage.test.tsx`), Vitest that `splitText` joins parts with ordinary spaces and keeps each part unbroken; Playwright in the account spec for the order and the outlined button
 
 ## 6. The user guide
 

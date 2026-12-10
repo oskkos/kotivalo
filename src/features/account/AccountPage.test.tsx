@@ -206,6 +206,25 @@ describe('Changing the display name', () => {
   })
 })
 
+describe('The account page', () => {
+  test('Deleting the account comes after help and support', () => {
+    setup()
+    const data = screen.getByRole('region', { name: 'Your data' })
+    const support = screen.getByRole('region', { name: 'Help and support' })
+    const remove = screen.getByRole('region', { name: 'Delete account' })
+    const signOut = screen.getByRole('button', { name: 'Sign out' })
+    const follows = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(follows(data, support)).toBe(true)
+    expect(follows(support, remove)).toBe(true)
+    expect(follows(remove, signOut)).toBe(true)
+    // The download is outlined, so the yellow accent isn't the page's loudest.
+    expect(
+      screen.getByRole('button', { name: 'Download your data' }),
+    ).toHaveClass('MuiButton-outlined')
+  })
+})
+
 describe('Help and support on the account page', () => {
   test('The account page shows Help and support', () => {
     setup()

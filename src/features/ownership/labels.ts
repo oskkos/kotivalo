@@ -40,10 +40,13 @@ export function splitText(
     .filter((s) => s.share > 0)
     .sort((a, b) => b.share - a.share)
     .map((s) =>
-      m.property_card_owner({
-        name: displayName(s.userId, names, you),
-        share: formatShare(s.share),
-      }),
+      // Non-breaking spaces keep an owner's name and share on one line.
+      m
+        .property_card_owner({
+          name: displayName(s.userId, names, you),
+          share: formatShare(s.share),
+        })
+        .replaceAll(' ', '\u00a0'),
     )
     .join(' · ')
 }
