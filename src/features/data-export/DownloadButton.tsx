@@ -114,8 +114,7 @@ export function DownloadButton(props: Props) {
   return (
     <Stack sx={{ gap: 1 }}>
       <Button
-        variant="contained"
-        color="accent"
+        variant="outlined"
         disabled={busy}
         onClick={() => {
           void download()

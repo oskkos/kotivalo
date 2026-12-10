@@ -196,7 +196,7 @@ export function OwnershipHistory({
                     date: formatDate(period.validFrom),
                   })}
                 </Typography>
-                <Typography sx={{ fontWeight: 800 }}>
+                <Typography sx={{ fontWeight: 800, overflowWrap: 'anywhere' }}>
                   {splitText(period.shares, names, you)}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">

@@ -53,6 +53,31 @@ test.describe('The account page', () => {
     await nav.getByRole('link', { name: 'Asunnot' }).click()
     await expect(page).toHaveURL('/')
   })
+
+  test('Deleting the account comes after help and support', async ({
+    page,
+  }) => {
+    await signIn(page, uniqueEmail('jarjestys'), 'Annika')
+    await openAccount(page)
+    // The sections in page order: help and support, then deleting.
+    await expect(
+      page.getByRole('heading', { level: 2 }).filter({
+        hasText: /^(Ohje ja tuki|Poista tili)$/,
+      }),
+    ).toHaveText(['Ohje ja tuki', 'Poista tili'])
+    // Signing out is the last thing on the page.
+    const remove = await page
+      .getByRole('button', { name: 'Poista tili' })
+      .boundingBox()
+    const signOut = await page
+      .getByRole('button', { name: 'Kirjaudu ulos' })
+      .boundingBox()
+    expect(remove?.y).toBeLessThan(signOut?.y ?? 0)
+    // The download is an outlined button, not the yellow accent.
+    await expect(
+      page.getByRole('button', { name: 'Lataa tiedot' }),
+    ).toHaveClass(/MuiButton-outlined/)
+  })
 })
 
 test.describe('Changing the display name', () => {
