@@ -52,6 +52,10 @@ export const privacySv: LegalDocument = {
           ' När du slår på påminnelser på en enhet sparar vi prenumerationen som webbläsarens aviseringstjänst ger: adressen som aviseringen levereras till, dess krypteringsnycklar och när den slogs på. Över skickade aviseringar förs en likadan post som över påminnelser per e-post. Grund: avtal.',
         ),
         p(
+          strong('Ändringshistorik.'),
+          ' När en bostad som Kotivalo Plus täcker ändras sparar vi vem som gjorde ändringen, vilken sorts ändring det var, vilken post den gällde (som ett id) och när. Belopp, namn eller annan text sparas inte: de läses ur bostadens nuvarande uppgifter när ändringen visas. Ändringarna syns för alla som har åtkomst till bostaden, med namnet på den som gjorde dem eller som Du. Grund: avtal (en funktion i Kotivalo Plus).',
+        ),
+        p(
           strong('E-post.'),
           ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, inbjudningar att dela en bostad och påminnelser inom Kotivalo Plus. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),
@@ -95,6 +99,9 @@ export const privacySv: LegalDocument = {
           ],
           [
             'En enhets aviseringsprenumeration sparas tills du stänger av påminnelserna på enheten, loggar ut på enheten, aviseringstjänsten meddelar att prenumerationen har upphört eller du raderar ditt konto.',
+          ],
+          [
+            'Ändringshistoriken sparas i 90 dagar. Ändringar som ett raderat konto har gjort finns kvar i bostädernas historik som Raderad användare under den tiden.',
           ],
           [
             'Säkerhetskopior sparas i 30 dagar. Uppgifter som raderats i appen försvinner alltså helt senast efter 30 dagar.',

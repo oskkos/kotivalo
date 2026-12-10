@@ -52,6 +52,10 @@ export const privacyFi: LegalDocument = {
           ' Kun otat muistutukset käyttöön laitteessa, tallennamme selaimen ilmoituspalvelun antaman tilauksen: osoitteen, jolla ilmoitus toimitetaan laitteeseen, sen salausavaimet ja käyttöönoton ajan. Lähetetyistä ilmoituksista pidetään samanlainen merkintä kuin sähköpostimuistutuksista. Peruste: sopimus.',
         ),
         p(
+          strong('Muutoshistoria.'),
+          ' Kun jonkun Kotivalo Plussan kattamaa asuntoa muutetaan, tallennamme, kuka muutoksen teki, minkä lajin muutos oli, mitä tietuetta se koski (tunnuksena) ja milloin. Summia, nimiä tai muuta tekstiä ei tallenneta: ne luetaan asunnon nykyisistä tiedoista, kun muutos näytetään. Muutokset näkyvät kaikille, joilla on pääsy asuntoon, tekijän nimellä tai merkinnällä Sinä. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
+        ),
+        p(
           strong('Sähköpostit.'),
           ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, asunnon jakokutsut ja Kotivalo Plussan muistutukset. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),
@@ -95,6 +99,9 @@ export const privacyFi: LegalDocument = {
           ],
           [
             'Laitteen ilmoitustilaus säilyy, kunnes poistat muistutukset käytöstä laitteessa, kirjaudut ulos laitteessa, ilmoituspalvelu kertoo tilauksen päättyneen tai poistat tilisi.',
+          ],
+          [
+            'Muutoshistoria säilyy 90 päivää. Poistetun tilin tekemät muutokset säilyvät asuntojen historiassa nimellä Poistettu käyttäjä tämän ajan.',
           ],
           [
             'Varmuuskopiot säilyvät 30 päivää. Sovelluksessa poistetut tiedot poistuvat siis kokonaan viimeistään 30 päivän kuluttua.',

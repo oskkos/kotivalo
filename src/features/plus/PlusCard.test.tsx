@@ -20,7 +20,7 @@ describe('The Kotivalo Plus card on the account page', () => {
     expect(card).toHaveTextContent('Flats 1 of 1')
     expect(card).toHaveTextContent('Storage used 42 MB of 100 MB')
     expect(card).toHaveTextContent(
-      'Kotivalo Plus has no limit on flats, 5 GB of storage and reminders by email and as notifications.',
+      'Kotivalo Plus has no limit on flats, 5 GB of storage, reminders by email and as notifications and the change history.',
     )
   })
 
@@ -39,7 +39,7 @@ describe('The Kotivalo Plus card on the account page', () => {
 
     const card = screen.getByRole('region', { name: 'Kotivalo Plus' })
     expect(card).toHaveTextContent(
-      'No limit on flats, 5 GB of storage and reminders by email and as notifications',
+      'No limit on flats, 5 GB of storage, reminders by email and as notifications and the change history',
     )
     expect(card).toHaveTextContent('Storage used 1 GB of 5 GB')
     expect(card).not.toHaveTextContent('Flats')
