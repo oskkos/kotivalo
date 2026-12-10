@@ -15,11 +15,15 @@ vi.mock('@tanstack/react-router', () => ({
     (props: {
       children: ReactNode
       to: string
-      params: { propertyId: string }
-      search: { year: number; person?: string }
+      params?: { propertyId: string }
+      search?: { year: number; person?: string }
     }) => (
       <a
-        href={`${props.to.replace('$propertyId', props.params.propertyId)}?year=${String(props.search.year)}${props.search.person ? `&person=${props.search.person}` : ''}`}
+        href={
+          props.params === undefined || props.search === undefined
+            ? props.to
+            : `${props.to.replace('$propertyId', props.params.propertyId)}?year=${String(props.search.year)}${props.search.person ? `&person=${props.search.person}` : ''}`
+        }
       >
         {props.children}
       </a>
@@ -124,8 +128,8 @@ describe('The year summary page', () => {
     )
     expect(screen.getByText('Improvement before letting')).toBeVisible()
     expect(
-      screen.getByText('Housing company and Business ID missing'),
-    ).toBeVisible()
+      screen.queryByText('Housing company and Business ID missing'),
+    ).toBeNull()
     for (const text of [
       'Rent not recorded for 1 month',
       'Vacant 3 months',
@@ -188,8 +192,39 @@ describe('The year summary page', () => {
       screen.getByRole('heading', { name: 'No ownership share in 2025' }),
     ).toBeVisible()
     expect(screen.queryAllByRole('link')).toEqual([])
+    expect(screen.queryByRole('link', { name: 'Add flat' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Previous year' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Next year' })).toBeDisabled()
+  })
+
+  test('A card without housing company details', () => {
+    renderPage(
+      view({ flats: [card({ housingCompanyName: null, businessId: null })] }),
+    )
+    expect(
+      screen.queryByText('Housing company and Business ID missing'),
+    ).toBeNull()
+  })
+
+  test("A card with only the housing company's name", () => {
+    renderPage(
+      view({
+        flats: [
+          card({ housingCompanyName: 'As Oy Kuusikuja 3', businessId: null }),
+        ],
+      }),
+    )
+    expect(
+      screen.getByText('As Oy Kuusikuja 3 · Business ID missing'),
+    ).toBeVisible()
+  })
+
+  test('A user without flats is offered to add one', () => {
+    renderPage(view({ years: [], flats: [], notIncluded: [] }))
+    expect(screen.getByRole('link', { name: 'Add flat' })).toHaveAttribute(
+      'href',
+      '/properties/new',
+    )
   })
 
   test('moves between years and disables the buttons at the ends', async () => {
