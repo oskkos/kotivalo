@@ -8,12 +8,13 @@ Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone
 
 The notice SHALL state:
 - the controller, Oskari Kosonen, with the support address in the reader's language as the contact
-- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether email reminders are on, the push subscriptions of the devices with reminders on, sessions, logs, the emails and notifications sent and the record of reminders sent, and the flats' data the user records
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether email reminders are on, the push subscriptions of the devices with reminders on, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
   - a device's push subscription until the user turns it off, signs out on the device, the push service reports it gone, or the account is deleted
   - logs 7 days
   - the record of reminders sent 60 days
+  - the change history 90 days; a deleted account's changes stay in the flats' history as *Poistettu käyttäjä* until then
   - backups 30 days, including data deleted in the app
 - the recipients:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
@@ -45,6 +46,10 @@ The notice SHALL state:
 #### Scenario: The privacy notice names the push notifications
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
 - **THEN** the collected data includes the devices' push subscriptions with how long they are kept, and the recipients include the browser's push service with the encrypted notification and what it shows on the lock screen
+
+#### Scenario: The privacy notice names the change history
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the collected data includes the change history, who sees it, and that it is kept 90 days
 
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.

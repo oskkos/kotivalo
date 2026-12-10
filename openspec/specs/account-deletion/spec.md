@@ -85,7 +85,7 @@ Deleting the account SHALL erase the user's name and email address and mark the 
 - the record of reminders sent to them ("The record of sent reminders")
 - the push subscriptions of their devices ("Turning push reminders on for a device")
 
-The records that stay in other people's flats SHALL keep pointing to the deleted account: ownership periods, entries, receipts, documents, tenancies, rent payments and deposit returns. A deleted account SHALL NOT get a session. Signing in later with the same email address SHALL create a new, empty account, which SHALL have none of the deleted account's flats.
+The records that stay in other people's flats SHALL keep pointing to the deleted account: ownership periods, entries, receipts, documents, tenancies, rent payments, deposit returns and the changes they made ("Recording a flat's changes"). A deleted account SHALL NOT get a session. Signing in later with the same email address SHALL create a new, empty account, which SHALL have none of the deleted account's flats.
 
 #### Scenario: Every device is signed out
 - **WHEN** Annika is signed in on two devices and deletes her account on one
@@ -110,6 +110,10 @@ The records that stay in other people's flats SHALL keep pointing to the deleted
 #### Scenario: The push subscriptions go with the account
 - **WHEN** Annika has push reminders on on her phone and her laptop, Jussi on his phone, and Annika deletes her account
 - **THEN** no push subscription of Annika's remains, and Jussi's stays
+
+#### Scenario: The deleted account's changes stay
+- **WHEN** Annika added an entry to `Kuusikuja 3 B 12`, which Jussi owns with her and his Plus covers, and Annika deletes her account
+- **THEN** Jussi's change history of `Kuusikuja 3 B 12` still has the change, with *Poistettu käyttäjä* as the person
 
 ### Requirement: A deleted user appears as Poistettu käyttäjä
 Everywhere another person's name is shown, a deleted user SHALL appear as _Poistettu käyttäjä_ (sv _Raderad användare_, en _Deleted user_), in the viewer's language. This covers:
