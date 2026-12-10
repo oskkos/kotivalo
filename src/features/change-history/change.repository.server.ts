@@ -7,6 +7,7 @@ import { alias } from 'drizzle-orm/sqlite-core'
 import { covered } from '#/server/db/plan'
 import { personName } from '#/server/db/person-name'
 import {
+  depositReturns,
   properties,
   propertyChanges,
   propertyDocuments,
@@ -105,6 +106,7 @@ export function changeRepository(db: Db) {
             kind: propertyDocuments.kind,
           },
           paymentTenancyId: paymentTenancy.id,
+          depositReturnId: depositReturns.id,
           tenancy: { tenantName: tenancies.tenantName },
           usageCharge: {
             kind: usageCharges.kind,
@@ -142,6 +144,7 @@ export function changeRepository(db: Db) {
             eq(tenancies.propertyId, propertyChanges.propertyId),
           ),
         )
+        .leftJoin(depositReturns, eq(depositReturns.tenancyId, tenancies.id))
         .leftJoin(
           usageCharges,
           and(
@@ -167,10 +170,17 @@ export function changeRepository(db: Db) {
         .orderBy(desc(propertyChanges.createdAt), desc(propertyChanges.id))
         .limit(options.limit)
         .then((rows) =>
-          rows.map(({ paymentTenancyId, ...row }) => ({
+          rows.map(({ paymentTenancyId, depositReturnId, ...row }) => ({
             ...row,
             // A payment counts only when its tenancy is in this flat.
             payment: paymentTenancyId === null ? null : row.payment,
+            tenancy:
+              row.tenancy === null
+                ? null
+                : {
+                    tenantName: row.tenancy.tenantName,
+                    depositReturned: depositReturnId !== null,
+                  },
           })),
         )
     },

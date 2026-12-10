@@ -50,6 +50,7 @@ beforeEach(async () => {
   await emptyTables(
     'property_changes',
     'rent_payments',
+    'deposit_returns',
     'transactions',
     'tenancies',
     'property_access',
@@ -123,12 +124,37 @@ describe('How a change reads', () => {
       'transaction.created',
     ])
     expect(rows[0]).toMatchObject({ entry: null, tenancy: null })
-    expect(rows[1]?.tenancy).toEqual({ tenantName: 'Aino Koski' })
+    expect(rows[1]?.tenancy).toEqual({
+      tenantName: 'Aino Koski',
+      depositReturned: false,
+    })
     expect(rows[2]?.entry).toBeNull()
     expect(rows[3]?.entry).toEqual({
       type: 'expense',
       category: 'repairs',
       amount: 12050,
+    })
+  })
+
+  test("reads whether a tenancy's deposit return exists now", async () => {
+    await addTenancy('t1', 'flat')
+    await repository.record(change('deposit.return_recorded', 't1', 1))
+    await exec(
+      `INSERT INTO deposit_returns (id, tenancy_id, returned_on, rent_kept, damage_kept, created_by, created_at, updated_at)
+       VALUES ('r1', 't1', '2027-02-01', 0, 0, 'anna', 0, 0)`,
+    )
+
+    const [recorded] = await repository.latest('flat', { limit: 10 })
+    expect(recorded.tenancy).toEqual({
+      tenantName: 'Aino Koski',
+      depositReturned: true,
+    })
+
+    await exec(`DELETE FROM deposit_returns WHERE id = 'r1'`)
+    const [afterDelete] = await repository.latest('flat', { limit: 10 })
+    expect(afterDelete.tenancy).toEqual({
+      tenantName: 'Aino Koski',
+      depositReturned: false,
     })
   })
 

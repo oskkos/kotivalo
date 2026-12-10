@@ -88,7 +88,11 @@ describe('How a change reads', () => {
         ...base,
         id: 'c3',
         kind: 'tenancy.ended',
-        details: { type: 'tenancy', tenantName: 'Aino Koski' },
+        details: {
+          type: 'tenancy',
+          tenantName: 'Aino Koski',
+          depositReturned: false,
+        },
       },
     )
 

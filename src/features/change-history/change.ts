@@ -26,6 +26,7 @@ export interface ChangeRow {
   } | null
   payment: { tenancyId: string; month: string; amount: number } | null
   document: { name: string; kind: DocumentKind } | null
-  tenancy: { tenantName: string } | null
+  /** `depositReturned`: the tenancy's deposit return exists now. */
+  tenancy: { tenantName: string; depositReturned: boolean } | null
   usageCharge: { kind: ChargeKind; description: string | null } | null
 }
