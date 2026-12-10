@@ -43,8 +43,12 @@ export const pending = (page: Page) =>
  * Annika invites a new user, who signs in as Jussi in their own browser.
  * Returns the flat's id and Jussi's page, on `/` with the invitation.
  */
-export async function invited(page: Page, browser: Browser) {
-  const id = await ownerWithFlat(page)
+export async function invited(
+  page: Page,
+  browser: Browser,
+  options: { plus?: boolean } = {},
+) {
+  const id = await ownerWithFlat(page, options)
   await openSharing(page, id)
   const email = uniqueEmail('jussi')
   await invite(page, email)
@@ -60,8 +64,12 @@ export const invitationCard = (page: Page) =>
   page.getByRole('list', { name: 'Invitations' }).getByRole('listitem')
 
 /** Jussi accepts, and the flat is on his list. */
-export async function accepted(page: Page, browser: Browser) {
-  const { id, jussi, jussiEmail } = await invited(page, browser)
+export async function accepted(
+  page: Page,
+  browser: Browser,
+  options: { plus?: boolean } = {},
+) {
+  const { id, jussi, jussiEmail } = await invited(page, browser, options)
   await invitationCard(jussi).getByRole('button', { name: 'Accept' }).click()
   await expect(card(jussi, kuusikuja.streetAddress)).toBeVisible()
   return { id, jussi, jussiEmail }
@@ -71,13 +79,17 @@ export async function accepted(page: Page, browser: Browser) {
  * Annika and Jussi own the flat with 50 % each from 1 March 2025: Jussi
  * accepts, and Annika splits the ownership equally.
  */
-export async function coOwned(page: Page, browser: Browser) {
-  const { id, jussi } = await accepted(page, browser)
+export async function coOwned(
+  page: Page,
+  browser: Browser,
+  options: { plus?: boolean } = {},
+) {
+  const { id, jussi, jussiEmail } = await accepted(page, browser, options)
   await openSharing(page, id)
   await page.getByRole('button', { name: 'Change ownership' }).click()
   await page.getByRole('button', { name: 'Equal shares' }).click()
   await page.getByRole('textbox', { name: 'From' }).fill('01/03/2025')
   await page.getByRole('button', { name: 'Save ownership change' }).click()
   await expect(page.getByText('You 50% · Jussi 50%').first()).toBeVisible()
-  return { id, jussi }
+  return { id, jussi, jussiEmail }
 }

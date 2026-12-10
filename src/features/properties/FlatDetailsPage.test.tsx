@@ -589,3 +589,45 @@ describe('Restoring from the actions panel', () => {
     expect(restore).toHaveAttribute('aria-disabled', 'true')
   })
 })
+
+describe('The latest changes on the flat details page', () => {
+  test('a covered flat shows the changes section below the documents', () => {
+    renderPage(
+      details({
+        changes: {
+          covered: true,
+          latest: [
+            {
+              id: 'c1',
+              kind: 'document.added',
+              createdAt: new Date(Date.UTC(2027, 0, 15, 12, 30)),
+              own: true,
+              actorName: 'Annika',
+              details: null,
+              subjectId: 'd1',
+              paymentTenancyId: null,
+            },
+          ],
+        },
+      }),
+    )
+
+    const documents = screen.getByRole('region', { name: 'Documents' })
+    const changes = screen.getByRole('region', { name: 'Latest changes' })
+    expect(
+      documents.compareDocumentPosition(changes) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(changes).toHaveTextContent('Document added')
+    expect(changes).toHaveTextContent('You')
+  })
+
+  test("a flat Plus doesn't cover shows the Plus card and no changes", () => {
+    renderPage(details({ changes: { covered: false, latest: [] } }))
+
+    expect(screen.queryByRole('region', { name: 'Latest changes' })).toBeNull()
+    expect(
+      screen.getByRole('region', { name: 'Change history' }),
+    ).toHaveTextContent('comes with Kotivalo Plus')
+  })
+})

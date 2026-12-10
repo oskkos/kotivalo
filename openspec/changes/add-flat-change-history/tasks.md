@@ -44,9 +44,9 @@
 
 ## 8. The UI
 
-- [ ] 8.1 `ChangeList.tsx` (rows with the text and details, the person and `formatDayTime`, a link when there is a target), `LatestChanges.tsx` on the details page below *Dokumentit* with *Näytä kaikki* and the empty state, and `ChangeHistoryPlusCard.tsx` with `PlusLine` on an uncovered flat; component tests
-- [ ] 8.2 The route `properties/$propertyId/changes.tsx` and `ChangeHistoryPage.tsx` with the back link and *Näytä lisää*
-- [ ] 8.3 `e2e/support/changes.ts` if helpers are needed; Playwright for "The five latest changes", "A member sees the changes", "Own changes are shown as Sinä", "No changes yet", "An added entry reads with its current details", "A deleted entry shows only its kind", "A corrected entry shows its current amount", "A deleted account's change", "A rent payment opens its month", "The whole history", "A flat Plus doesn't cover", "Plus ends", "Changes before Plus are not shown later", "A change on a covered flat is recorded" and "The change history card is marked", with an axe check of the section and the page
+- [x] 8.1 `ChangeList.tsx` (rows with the text and details, the person and `formatDayTime`, a link when there is a target), `LatestChanges.tsx` on the details page below *Dokumentit* with *Näytä kaikki* and the empty state, and `ChangeHistoryPlusCard.tsx` with `PlusLine` on an uncovered flat; component tests
+- [x] 8.2 The route `properties/$propertyId/changes.tsx` and `ChangeHistoryPage.tsx` with the back link and *Näytä lisää*
+- [x] 8.3 `e2e/support/changes.ts` if helpers are needed; Playwright for "The five latest changes", "A member sees the changes", "Own changes are shown as Sinä", "No changes yet", "An added entry reads with its current details", "A deleted entry shows only its kind", "A corrected entry shows its current amount", "A deleted account's change", "A rent payment opens its month", "The whole history", "A flat Plus doesn't cover", "Plus ends", "Changes before Plus are not shown later", "A change on a covered flat is recorded" and "The change history card is marked", with an axe check of the section and the page
 
 ## 9. The Plus card and privacy
 

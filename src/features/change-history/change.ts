@@ -1,5 +1,6 @@
 // A recorded change as the repository reads it (openspec: change-history),
 // a type of its own so the pure view can use it without the repository.
+import type { ChargeKind } from '#/lib/charges'
 import type {
   DocumentKind,
   TransactionCategory,
@@ -26,5 +27,5 @@ export interface ChangeRow {
   payment: { tenancyId: string; month: string; amount: number } | null
   document: { name: string; kind: DocumentKind } | null
   tenancy: { tenantName: string } | null
-  usageCharge: { kind: string; description: string | null } | null
+  usageCharge: { kind: ChargeKind; description: string | null } | null
 }
