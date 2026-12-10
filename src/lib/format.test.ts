@@ -115,6 +115,8 @@ describe('formatDayTime', () => {
     // 6.05 UTC in July is 9.05 in Finland (UTC+3).
     const instant = new Date(Date.UTC(2027, 6, 1, 6, 5))
     expect(formatDayTime(instant, 'fi')).toBe('1.7.2027 klo 9.05')
+    expect(formatDayTime(instant, 'sv')).toBe('1.7.2027 kl. 09.05')
+    expect(formatDayTime(instant, 'en')).toBe('01/07/2027, 09:05')
   })
 
   test('a point just before midnight UTC is already the next day in Finland', () => {

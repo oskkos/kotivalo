@@ -1,6 +1,7 @@
 // How a recorded change reads (openspec: change-history, "How a change
 // reads"): the person, the details of its subject as the data is now, and
 // the page it links to. Pure: the texts come from messages in the components.
+import type { ChargeKind } from '#/lib/charges'
 import type {
   DocumentKind,
   TransactionCategory,
@@ -20,7 +21,7 @@ export type ChangeDetails =
   | { type: 'payment'; month: string; amount: number }
   | { type: 'document'; name: string; documentKind: DocumentKind }
   | { type: 'tenancy'; tenantName: string }
-  | { type: 'usage_charge'; chargeKind: string; description: string | null }
+  | { type: 'usage_charge'; chargeKind: ChargeKind; description: string | null }
 
 export interface ChangeView {
   id: string

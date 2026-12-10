@@ -587,6 +587,21 @@ test.describe('The Plus mark in the app', () => {
     ).toBeVisible()
   })
 
+  test('The change history card is marked', async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Pekka')
+    await addFlat(page, { ...kuusikuja, ownedSince: '12/06/2022' })
+    const id = await flatId(page, kuusikuja.streetAddress)
+
+    await openPage(page, `/properties/${id}`)
+
+    await expect(
+      markBefore(
+        page,
+        /The change history comes with Kotivalo Plus when an owner/,
+      ),
+    ).toBeVisible()
+  })
+
   test('The new flat page at the limit is marked', async ({ page }) => {
     await signIn(page, uniqueEmail('merkki'), 'Annika')
     await addFlat(page, koivupolku)

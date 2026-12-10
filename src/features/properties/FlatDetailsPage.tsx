@@ -30,6 +30,10 @@ import { StatusChip } from '#/features/rent-payments/StatusChip'
 import { currentTenancy, flatStatus } from '#/features/tenancies/status'
 import { TenancyCard } from '#/features/tenancies/TenancyCard'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
+import {
+  ChangeHistoryPlusCard,
+  LatestChanges,
+} from '#/features/change-history/LatestChanges'
 import { DocumentRowItem } from '#/features/documents/DocumentsPage'
 import { EntryRow } from '#/features/transactions/TransactionsPage'
 import { clientLog } from '#/lib/client-log'
@@ -1144,6 +1148,14 @@ export function FlatDetailsPage(props: Props) {
             <UsageCharges view={view} />
             <Latest view={view} />
             <Documents view={view} />
+            {view.changes.covered ? (
+              <LatestChanges
+                propertyId={view.property.id}
+                changes={view.changes.latest}
+              />
+            ) : (
+              <ChangeHistoryPlusCard />
+            )}
           </Stack>
         </Stack>
         <FlatActionsPanel

@@ -32,6 +32,7 @@ import { Route as ApiTestPushRouteImport } from './routes/api/test/push'
 import { Route as ApiTestRemindersRouteImport } from './routes/api/test/reminders'
 import { Route as ApiTestTermsVersionRouteImport } from './routes/api/test/terms-version'
 import { Route as AuthedPropertiesPropertyIdIndexRouteImport } from './routes/_authed/properties/$propertyId/index'
+import { Route as AuthedPropertiesPropertyIdChangesRouteImport } from './routes/_authed/properties/$propertyId/changes'
 import { Route as AuthedPropertiesPropertyIdChargesRouteImport } from './routes/_authed/properties/$propertyId/charges'
 import { Route as AuthedPropertiesPropertyIdEditRouteImport } from './routes/_authed/properties/$propertyId/edit'
 import { Route as AuthedPropertiesPropertyIdSharingRouteImport } from './routes/_authed/properties/$propertyId/sharing'
@@ -178,6 +179,12 @@ const AuthedPropertiesPropertyIdIndexRoute =
   AuthedPropertiesPropertyIdIndexRouteImport.update({
     id: '/properties/$propertyId/',
     path: '/properties/$propertyId/',
+    getParentRoute: () => AuthedRoute,
+  } as any)
+const AuthedPropertiesPropertyIdChangesRoute =
+  AuthedPropertiesPropertyIdChangesRouteImport.update({
+    id: '/properties/$propertyId/changes',
+    path: '/properties/$propertyId/changes',
     getParentRoute: () => AuthedRoute,
   } as any)
 const AuthedPropertiesPropertyIdChargesRoute =
@@ -389,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary/': typeof AuthedYearSummaryIndexRoute
+  '/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
   '/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
@@ -444,6 +452,7 @@ export interface FileRoutesByTo {
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/year-summary': typeof AuthedYearSummaryIndexRoute
+  '/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
   '/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
@@ -501,6 +510,7 @@ export interface FileRoutesById {
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
   '/_authed/year-summary/': typeof AuthedYearSummaryIndexRoute
+  '/_authed/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/_authed/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/_authed/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
   '/_authed/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
@@ -558,6 +568,7 @@ export interface FileRouteTypes {
     | '/api/test/reminders'
     | '/api/test/terms-version'
     | '/year-summary/'
+    | '/properties/$propertyId/changes'
     | '/properties/$propertyId/charges'
     | '/properties/$propertyId/edit'
     | '/properties/$propertyId/sharing'
@@ -613,6 +624,7 @@ export interface FileRouteTypes {
     | '/api/test/reminders'
     | '/api/test/terms-version'
     | '/year-summary'
+    | '/properties/$propertyId/changes'
     | '/properties/$propertyId/charges'
     | '/properties/$propertyId/edit'
     | '/properties/$propertyId/sharing'
@@ -669,6 +681,7 @@ export interface FileRouteTypes {
     | '/api/test/reminders'
     | '/api/test/terms-version'
     | '/_authed/year-summary/'
+    | '/_authed/properties/$propertyId/changes'
     | '/_authed/properties/$propertyId/charges'
     | '/_authed/properties/$propertyId/edit'
     | '/_authed/properties/$propertyId/sharing'
@@ -880,6 +893,13 @@ declare module '@tanstack/react-router' {
       path: '/properties/$propertyId'
       fullPath: '/properties/$propertyId/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/properties/$propertyId/changes': {
+      id: '/_authed/properties/$propertyId/changes'
+      path: '/properties/$propertyId/changes'
+      fullPath: '/properties/$propertyId/changes'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdChangesRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/properties/$propertyId/charges': {
@@ -1112,6 +1132,7 @@ interface AuthedRouteChildren {
   AuthedTransactionsNewRoute: typeof AuthedTransactionsNewRoute
   AuthedYearSummaryPropertyIdRoute: typeof AuthedYearSummaryPropertyIdRoute
   AuthedYearSummaryIndexRoute: typeof AuthedYearSummaryIndexRoute
+  AuthedPropertiesPropertyIdChangesRoute: typeof AuthedPropertiesPropertyIdChangesRoute
   AuthedPropertiesPropertyIdChargesRoute: typeof AuthedPropertiesPropertyIdChargesRoute
   AuthedPropertiesPropertyIdEditRoute: typeof AuthedPropertiesPropertyIdEditRoute
   AuthedPropertiesPropertyIdSharingRoute: typeof AuthedPropertiesPropertyIdSharingRoute
@@ -1156,6 +1177,8 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedTransactionsNewRoute: AuthedTransactionsNewRoute,
   AuthedYearSummaryPropertyIdRoute: AuthedYearSummaryPropertyIdRoute,
   AuthedYearSummaryIndexRoute: AuthedYearSummaryIndexRoute,
+  AuthedPropertiesPropertyIdChangesRoute:
+    AuthedPropertiesPropertyIdChangesRoute,
   AuthedPropertiesPropertyIdChargesRoute:
     AuthedPropertiesPropertyIdChargesRoute,
   AuthedPropertiesPropertyIdEditRoute: AuthedPropertiesPropertyIdEditRoute,

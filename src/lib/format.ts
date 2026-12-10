@@ -83,7 +83,8 @@ const TIME_WORDS = {
 export function formatDayTime(instant: Date, locale: Locale = getLocale()) {
   const parts = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
     timeZone: 'Europe/Helsinki',
-    hour: 'numeric',
+    // Finnish writes "klo 9.05"; Swedish and English pad the hour.
+    hour: locale === 'fi' ? 'numeric' : '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(instant)
