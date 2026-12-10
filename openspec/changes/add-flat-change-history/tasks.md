@@ -63,7 +63,7 @@
 ## 11. Docs and the full run
 
 - [x] 11.1 CLAUDE.md: the current state (the change history, `recordChange` as the way a flat change is logged, the table, the cleanup's fifth delete, the export sheet) and the rule that a new flat change goes through `recordChange`; `openspec/config.yaml` if its summary changes
-- [ ] 11.2 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e` pass
+- [x] 11.2 `pnpm check:traceability`, the full `pnpm test` and `pnpm test:e2e` pass
 
 ## 12. Archive
 
