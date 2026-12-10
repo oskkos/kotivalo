@@ -1010,7 +1010,7 @@
   "reason_email_invalid": "Kontrollera e-postadressen, till exempel namn@exempel.fi.",
   "reason_email_quota": "Dagens utskicksgräns är nådd. Försök igen i morgon.",
   "reason_email_quota_title": "Koder kan inte skickas just nu",
-  "reason_email_required": "Skriv in en e-postadress.",
+  "reason_email_required": "Skriv en e-postadress.",
   "reason_financing_charge_name_required": "Ge finansieringsvederlaget ett namn, till exempel Rörrenovering.",
   "reason_financing_charge_name_taken": "Bostaden har redan ett finansieringsvederlag med det här namnet.",
   "reason_financing_charge_name_too_long": "Namnet är för långt. Högst 60 tecken.",
