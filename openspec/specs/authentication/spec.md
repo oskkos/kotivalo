@@ -4,7 +4,7 @@
 Who the user is: signing in with a one-time code sent by email (which also creates the account), limits that protect the email quota, sessions and signing out, pages for signed-in users only, the language stored on the account, and the display name asked after the first sign-in. Passkeys come later (#58).
 ## Requirements
 ### Requirement: Sign in with an emailed code
-A user SHALL sign in by entering their email address and then the 6-digit code emailed to that address, in the same tab. Signing in with an address that has no account SHALL create the account; there is no separate sign-up. Email addresses SHALL be compared case-insensitively. The code email SHALL be in the language the request resolved to for a new account, and in the user's stored language for an existing one.
+A user SHALL sign in by entering their email address and then the 6-digit code emailed to that address, in the same tab. Signing in with an address that has no account SHALL create the account; there is no separate sign-up. Email addresses SHALL be compared case-insensitively. An empty address SHALL be refused with the reason `email_required` and an address that is not one with `email_invalid`, under the field and without requesting a code; the same reasons SHALL apply to the address of a sharing invitation. The code email SHALL be in the language the request resolved to for a new account, and in the user's stored language for an existing one.
 
 #### Scenario: A new address creates an account and signs in
 - **WHEN** a visitor enters `uusi@example.com` on `/sign-in`, then the code from the email sent to that address, then the name `Uusi`
@@ -21,6 +21,14 @@ A user SHALL sign in by entering their email address and then the 6-digit code e
 #### Scenario: The code email is in the user's language
 - **WHEN** the user whose stored language is `sv` requests a code from a browser whose language is Finnish
 - **THEN** the email's subject and text are the Swedish messages
+
+#### Scenario: An empty address asks for one
+- **WHEN** a visitor leaves the address empty, or types only spaces, on `/sign-in` and continues
+- **THEN** the field says "Kirjoita sähköpostiosoite." and no code is requested
+
+#### Scenario: A malformed address is refused
+- **WHEN** a visitor enters `annika@` on `/sign-in` and continues
+- **THEN** the field says that the address should be checked, with the reason `email_invalid`, and no code is requested
 
 ### Requirement: Rejecting wrong and expired codes
 A code SHALL be valid for 10 minutes and for one successful sign-in. A wrong code SHALL show an error and keep the user on the code step. After 5 wrong attempts the code SHALL stop working, and the user SHALL request a new one. Requesting a new code SHALL make the previous code invalid.

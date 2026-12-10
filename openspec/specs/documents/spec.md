@@ -67,7 +67,7 @@ A document of the kind *Vuokrasopimus* SHALL be able to name one tenancy of the 
 - **THEN** the lease is still on the documents page, without a tenancy
 
 ### Requirement: The documents page
-Everyone with access to a flat SHALL be able to open its documents page from the *Dokumentit* section of the details page or the menu ("The flat details page"). It SHALL list the documents grouped by kind in the order lease, financial statement, charge notice, minutes, other, under the headings *Vuokrasopimukset*, *Tilinpäätökset*, *Vastikeilmoitukset*, *Pöytäkirjat* and *Muut*, newest first by date within a kind, each with its name, kind, date and file size, opening its details. Kinds without documents SHALL be left out. Filter buttons *Kaikki* and one per kind that has documents SHALL show only that kind. A flat without documents SHALL show an explanation of what documents are for instead.
+Everyone with access to a flat SHALL be able to open its documents page from the *Dokumentit* section of the details page or the menu ("The flat details page"). It SHALL list the documents grouped by kind in the order lease, financial statement, charge notice, minutes, other, under the headings *Vuokrasopimukset*, *Tilinpäätökset*, *Vastikeilmoitukset*, *Pöytäkirjat* and *Muut*, newest first by date within a kind, each with its name, kind, date and file size, opening its details. A document whose name is its kind's name in the viewer's language, ignoring case and surrounding spaces (a lease named `Vuokrasopimus`), SHALL show the kind only once, as its name; the same rows SHALL be used in the *Dokumentit* section of the details page. Kinds without documents SHALL be left out. Filter buttons *Kaikki* and one per kind that has documents SHALL show only that kind. A flat without documents SHALL show an explanation of what documents are for instead.
 
 Owners who can record on the flat ("What a read-only flat allows") SHALL see *Lisää dokumentti*. Owners of a flat that is read-only for them SHALL see the documents with a line that the flat is read-only. Members SHALL see the documents with a note that only owners add and delete them. The storage use SHALL be shown on the account page ("The Kotivalo Plus card on the account page"), not here.
 
@@ -94,6 +94,10 @@ Owners who can record on the flat ("What a read-only flat allows") SHALL see *Li
 #### Scenario: Another user can't open the documents page
 - **WHEN** a user without access opens the documents page of `Kuusikuja 3 B 12`
 - **THEN** they see that the flat was not found
+
+#### Scenario: A document named as its kind
+- **WHEN** the flat has the lease `Vuokrasopimus` dated `2025-03-01` and the lease `Vuokrasopimus Aino Koski` dated `2025-02-20`
+- **THEN** the row of `Vuokrasopimus` shows its name, `1.3.2025` and its file size without the kind, and the row of `Vuokrasopimus Aino Koski` shows the kind *Vuokrasopimus*
 
 ### Requirement: Document details
 Selecting a document SHALL open its details page with a preview (the image, or a PDF's file type), its name, kind and date, the file's name and size, who added it and on which day, and for a lease its tenancy, if it has one. Everyone with access SHALL get Download; owners SHALL also get Edit and *Poista dokumentti*. A document that doesn't exist, or one of a flat the user has no access to, SHALL show that the document was not found.

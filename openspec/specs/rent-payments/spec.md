@@ -195,7 +195,7 @@ Everyone with access to a flat SHALL be able to open a month's payments page for
 - **THEN** December's payments page opens again with the expected `600,00 €`, the rent `600,00 €` with "Poikkeava kuukausi", "tavallisesti 890,00 €" and `Remontti`, and "Merkitse maksetuksi" offers `600,00`
 
 ### Requirement: The rent payments page
-Everyone with access to a flat SHALL be able to open its rent payments page from the flat details page. It SHALL show one year at a time, the current year first, with a choice of the current year and the earlier years in which a tenancy of the flat ran or rent was paid. For the chosen year it SHALL show the rent received in the year: the total of the payments of the flat's tenancies whose payment date is in that year, whatever month they are for. It SHALL list the months up to the current one in which a tenancy ran, newest first, each with its status and opening its payments page, whose Back returns to the chosen year; a month in which two tenancies ran SHALL be listed once per tenancy with the tenant's name. It SHALL warn about the year's months not fully paid ("Months not fully paid"), and say that the year summary does not assume them paid.
+Everyone with access to a flat SHALL be able to open its rent payments page from the flat details page. It SHALL show one year at a time, the current year first, with a choice of the current year and the earlier years in which a tenancy of the flat ran or rent was paid. For the chosen year it SHALL show the rent received in the year: the total of the payments of the flat's tenancies whose payment date is in that year, whatever month they are for. It SHALL list the months up to the current one in which a tenancy ran, newest first, each with its status and a line about its payments, opening its payments page, whose Back returns to the chosen year; a month in which two tenancies ran SHALL be listed once per tenancy with the tenant's name. It SHALL warn about the year's months not fully paid ("Months not fully paid"), and say that the year summary does not assume them paid. A month that is not due yet SHALL give its due date once, in its status; its line SHALL give the month's expected rent ("Expected rent of a month") and that no payments are recorded.
 
 #### Scenario: Months newest first with their statuses
 - **WHEN** today is `2026-11-22`, `Aino Koski`'s tenancy runs from `2025-03-01` with the due day 5, every month to September 2026 is paid, October has no payments and November has 50000 cents
@@ -216,6 +216,10 @@ Everyone with access to a flat SHALL be able to open its rent payments page from
 #### Scenario: A flat without tenancies
 - **WHEN** a user opens the rent payments page of a flat that has never had a tenancy
 - **THEN** the page says that rent payments are recorded once the flat has a tenant
+
+#### Scenario: A month not due yet gives its due date once
+- **WHEN** today is `2026-12-03`, `Aino Koski`'s tenancy runs from `2025-03-01` with the due day 5 and the rent 89000 cents, and December has no payments
+- **THEN** December shows "Erääntyy 5.12." and "890,00 € · ei kirjattuja maksuja", and no "Eräpäivä 5.12."
 
 ### Requirement: Payments stay inside their tenancy
 Recorded payments SHALL stay within the months of their tenancy. Correcting a tenancy's start or end ("Correcting a tenancy"), ending it ("Ending a tenancy", "Ending a fixed-term tenancy early") so that a month with payments would fall outside it SHALL be refused with the reason `tenancy_has_payments_outside`, and removing a tenancy that hasn't started but has payments ("Removing a tenancy that hasn't started") SHALL be refused with the reason `tenancy_has_payments`. Nothing SHALL change. The owner deletes those payments first.
