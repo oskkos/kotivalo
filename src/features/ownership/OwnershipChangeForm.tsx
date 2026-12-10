@@ -356,7 +356,7 @@ export function OwnershipChangeForm({
             borderRadius: `${String(radii.input)}px`,
           }}
         >
-          <Typography sx={{ fontWeight: 900 }}>
+          <Typography sx={{ fontWeight: 900, overflowWrap: 'anywhere' }}>
             {m.ownership_preview({
               date: formatDate(fromDate),
               split: splitText(parsed, names, you),
