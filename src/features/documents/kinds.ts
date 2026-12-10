@@ -1,5 +1,6 @@
 // The kinds of a flat's document, with their words (openspec: documents).
 // The order is the documents page's group order.
+import { formatDate, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { DOCUMENT_KINDS, type DocumentKind } from '#/server/db/schema'
 
@@ -37,4 +38,25 @@ export function groupByKind<T extends { kind: DocumentKind }>(
     kind,
     documents: documents.filter((document) => document.kind === kind),
   })).filter((group) => group.documents.length > 0)
+}
+
+/**
+ * The parts of a document's row under its name: the kind, the date and the
+ * size. The kind is left out when the name is the kind's own name (a lease
+ * named "Vuokrasopimus"), ignoring case and spaces, so it isn't said twice.
+ */
+export function documentLine(document: {
+  name: string
+  kind: DocumentKind
+  date: string
+  size: number
+}): string[] {
+  const kind = kindLabel[document.kind]()
+  const sameName =
+    document.name.trim().toLocaleLowerCase() === kind.toLocaleLowerCase()
+  return [
+    ...(sameName ? [] : [kind]),
+    formatDate(document.date),
+    formatFileSize(document.size),
+  ]
 }

@@ -71,6 +71,9 @@ test.describe('The flat details page', () => {
     await openDetails(page, id)
     const usage = page.getByRole('region', { name: 'Usage charges' })
     await expect(usage).toContainText('The flat has no usage charges.')
+    await expect(
+      usage.getByRole('link', { name: /Usage charges by month/ }),
+    ).toHaveCount(0)
     await usage.getByRole('link', { name: 'Change' }).click()
     await expect(page).toHaveURL(/\/usage-charges$/)
   })

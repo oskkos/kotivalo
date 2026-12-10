@@ -9,14 +9,13 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
 import { useState } from 'react'
-import { formatDate, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { DocumentKind } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import type { DocumentRow } from './document.repository.server'
 import type { DocumentsView } from './documents.server'
-import { groupByKind, kindHeading, kindLabel } from './kinds'
+import { documentLine, groupByKind, kindHeading } from './kinds'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -103,11 +102,7 @@ export function DocumentRowItem(props: {
             {document.name}
           </Typography>
           <Typography variant="body2" color="text.secondary" noWrap>
-            {[
-              kindLabel[document.kind](),
-              formatDate(document.date),
-              formatFileSize(document.size),
-            ].join(' · ')}
+            {documentLine(document).join(' · ')}
           </Typography>
         </Stack>
       </RowLink>

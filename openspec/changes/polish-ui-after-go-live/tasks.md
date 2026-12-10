@@ -21,10 +21,10 @@
 
 ## 4. Documents and the usage charges link
 
-- [ ] 4.1 `documentLine(document)` in `features/documents/kinds.ts`: the row's parts, leaving out the kind when the trimmed name equals `kindLabel[kind]()` in the viewer's language, ignoring case (design 4); `DocumentRowItem` uses it
-- [ ] 4.2 `FlatDetailsPage.tsx`: *Käyttömaksut kuukausittain* only when `view.usageCharges.length > 0` (design 5)
-- [ ] 4.3 Vitest for `documentLine` ("A document named as its kind", case and spaces, another kind's name); component tests in `FlatDetailsPage.test.tsx`: "A flat without usage charges on the details page" without the link and "An ended usage charge keeps the months link"
-- [ ] 4.4 Playwright: the documents spec adds a lease named `Vuokrasopimus` and checks its row; the details page spec checks that a flat without usage charges has no *Käyttömaksut kuukausittain*
+- [x] 4.1 `documentLine(document)` in `features/documents/kinds.ts`: the row's parts, leaving out the kind when the trimmed name equals `kindLabel[kind]()` in the viewer's language, ignoring case (design 4); `DocumentRowItem` uses it
+- [x] 4.2 `FlatDetailsPage.tsx`: *Käyttömaksut kuukausittain* only when `view.usageCharges.length > 0` (design 5)
+- [x] 4.3 Vitest for `documentLine` ("A document named as its kind", case and spaces, another kind's name); component tests in `FlatDetailsPage.test.tsx`: "A flat without usage charges on the details page" without the link and "An ended usage charge keeps the months link"
+- [x] 4.4 Playwright: the documents spec adds a lease named `Vuokrasopimus` and checks its row; the details page spec checks that a flat without usage charges has no *Käyttömaksut kuukausittain*
 
 ## 5. The account page and the ownership line
 
