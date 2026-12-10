@@ -39,7 +39,7 @@
 
 ## 7. Full runs
 
-- [ ] 7.1 `pnpm check:traceability`, the whole `pnpm test` and `pnpm test:e2e`, `pnpm lint` and `pnpm typecheck`
+- [x] 7.1 `pnpm check:traceability`, the whole `pnpm test` and `pnpm test:e2e`, `pnpm lint` and `pnpm typecheck`
 - [ ] 7.2 Review with the `pr-review` skill
 
 ## 8. Archive
