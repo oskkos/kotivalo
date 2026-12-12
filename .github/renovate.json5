@@ -48,5 +48,25 @@
       matchDepNames: ['node', '@types/node'],
       allowedVersions: '<25',
     },
+    {
+      description: 'Gitleaks in its own PR: its checksum in ci.yml is updated by hand, so the PR fails the secrets job until then and must not hold back the weekly batch',
+      matchDepNames: ['gitleaks/gitleaks'],
+      groupName: 'gitleaks',
+      groupSlug: 'gitleaks',
+    },
+  ],
+  // Versions Renovate's own managers don't see.
+  customManagers: [
+    {
+      // The Gitleaks release binary of CI's secrets job. Renovate bumps the
+      // version only: take the new GITLEAKS_SHA256 for the linux_x64 archive
+      // from the release's checksums.txt and push it to the PR.
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/workflows/ci\\.yml$/'],
+      matchStrings: ['GITLEAKS_VERSION: (?<currentValue>\\S+)'],
+      depNameTemplate: 'gitleaks/gitleaks',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>.+)$',
+    },
   ],
 }
