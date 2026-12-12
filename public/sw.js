@@ -168,9 +168,14 @@ self.addEventListener('notificationclick', (event) => {
         (client) => new URL(client.url).origin === self.location.origin,
       )
       if (open) {
-        await open.focus()
-        await open.navigate(url.href)
-        return
+        try {
+          await open.focus()
+          await open.navigate(url.href)
+          return
+        } catch {
+          // A window the service worker doesn't control can't be navigated:
+          // open the page in a new one instead.
+        }
       }
       await self.clients.openWindow(url.href)
     })(),
