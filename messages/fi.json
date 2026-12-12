@@ -812,7 +812,7 @@
   "plus_card_label": "Tilaus",
   "plus_card_plus_includes": "Ei asuntorajaa, {storage} tallennustilaa, muistutukset sähköpostiin ja ilmoituksina sekä muutoshistoria",
   "plus_card_storage": "Tallennustilaa käytetty {used} / {limit}",
-  "plus_card_upgrade": "Kotivalo Plussassa ei ole asuntorajaa, tallennustilaa on {storage}, muistutukset saat sähköpostiin ja ilmoituksina ja asunnoilla on muutoshistoria.",
+  "plus_card_upgrade": "Kotivalo Plussassa ei ole asuntorajaa. Saat {storage} tallennustilaa, muistutukset sähköpostiin ja ilmoituksina sekä asuntojen muutoshistorian.",
   "plus_choose_cancel": "Peru",
   "plus_choose_confirm": "Vahvista valinta",
   "plus_choose_final": "Valintaa ei voi muuttaa myöhemmin.",
