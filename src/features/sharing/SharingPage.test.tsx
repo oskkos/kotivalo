@@ -148,6 +148,21 @@ describe('Sharing page as the owner', () => {
     expect(screen.getByRole('textbox', { name: 'Email' })).toHaveValue('')
   })
 
+  test('asks for an address when the field is empty', async () => {
+    const { user } = setup(ownerView)
+
+    await user.click(screen.getByRole('button', { name: 'Send invitation' }))
+
+    expect(
+      await screen.findByText('Enter an email address.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(inviteToProperty).not.toHaveBeenCalled()
+  })
+
   test('shows a refused address under the field', async () => {
     vi.mocked(inviteToProperty).mockResolvedValue({
       ok: false,
