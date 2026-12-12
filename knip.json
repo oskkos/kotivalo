@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/test/worker-entry.ts",
+        "project.inlang/paraglide.config.ts",
+        ".claude/hooks/*.mjs"
+      ],
+      "ignoreDependencies": [
+        "@inlang/plugin-m-function-matcher",
+        "@inlang/plugin-message-format"
+      ]
+    },
+    "docs/guide": {
+      "entry": [
+        "capture/*.capture.ts",
+        "capture/*.setup.ts",
+        "capture/manifest.screens.ts"
+      ],
+      "ignoreDependencies": ["@fontsource-variable/nunito"]
+    },
+    "docs/developer": {
+      "ignoreDependencies": ["@fontsource-variable/nunito"]
+    }
+  }
+}
