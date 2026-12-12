@@ -256,7 +256,7 @@ test.describe('Setting a charge', () => {
       .getByRole('button', { name: 'Change: Maintenance charge' })
       .click()
     const history = page
-      .getByRole('list', { name: 'Change history' })
+      .getByRole('list', { name: 'History' })
       .getByRole('listitem')
     await expect(history.nth(0)).toHaveText(
       `From 01/01/${String(nextYear)}€226.00`,

@@ -101,14 +101,14 @@ describe('Setting a charge', () => {
     ).toBeVisible()
     await enter(user, '205', '01/03/2025')
     expect(screen.queryByRole('status')).toBeNull()
-    expect(screen.queryByRole('list', { name: 'Change history' })).toBeNull()
+    expect(screen.queryByRole('list', { name: 'History' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Save amount' })).toBeVisible()
   })
 
   test('the history lists the periods, newest first', () => {
     setup('maintenance_charge')
     const rows = within(
-      screen.getByRole('list', { name: 'Change history' }),
+      screen.getByRole('list', { name: 'History' }),
     ).getAllByRole('listitem')
     expect(rows.map((row) => row.textContent)).toEqual([
       'From 01/01/2026€214.00',

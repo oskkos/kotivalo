@@ -169,7 +169,7 @@
   "amounts_form_hint_charge": "Vuosiyhteenveto laskee vastikkeen kuukausittain alkupäivästä lähtien.",
   "amounts_form_hint_first": "Alkupäivä on yleensä vuokrasopimuksen tai omistuksen alku. Summa muuttuu aina kuukauden alusta.",
   "amounts_form_hint_rent": "Tarkista vuokrankorotuksen ehto ja ilmoitusaika vuokrasopimuksesta.",
-  "amounts_form_history": "Muutoshistoria",
+  "amounts_form_history": "Historia",
   "amounts_form_latest_upcoming": "Tuleva",
   "amounts_form_new": "Uusi summa (€/kk)",
   "amounts_form_page_title": "{title} – Kotivalo",
