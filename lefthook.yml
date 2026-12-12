@@ -18,6 +18,16 @@ pre-commit:
     prettier:
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
+    # Secrets in the staged changes, before they are in a commit. gitleaks is
+    # a Go binary, not an npm package: without it the check is skipped here
+    # and CI's `secrets` job still scans every commit.
+    gitleaks:
+      run: |
+        if ! command -v gitleaks >/dev/null; then
+          echo "gitleaks not installed, skipped (CI scans every commit)"
+          exit 0
+        fi
+        gitleaks git --pre-commit --staged --redact --no-banner .
 
 pre-push:
   parallel: true

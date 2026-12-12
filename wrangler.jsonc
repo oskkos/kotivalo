@@ -57,7 +57,7 @@
     // wrangler secret put VAPID_PRIVATE_KEY --env production
     "PUSH_TRANSPORT": "capture",
     "VAPID_PUBLIC_KEY": "BCOA_5jupoLPQVqXYWi0Bf8OAS0W8nrUFaftJ5eWhOACBO1MO0FNdeF1GBvOAJpFkQj5mTWDlda02QUoJwjlREc",
-    "VAPID_PRIVATE_KEY": "Eo9OALAIdB7yUBv3avw8AsWw7zhvzPQPw87dF2Htb3E",
+    "VAPID_PRIVATE_KEY": "Eo9OALAIdB7yUBv3avw8AsWw7zhvzPQPw87dF2Htb3E", // gitleaks:allow (public development key, see above)
     // The lowest log level written (src/server/log/log.ts).
     "LOG_LEVEL": "debug",
   },
