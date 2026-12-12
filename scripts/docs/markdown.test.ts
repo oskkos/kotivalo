@@ -30,6 +30,20 @@ describe('Developer reference Markdown', () => {
     expect(code('')).toBe('')
   })
 
+  // A table cell reads backslashes before a pipe in pairs (checked against
+  // Sätteri, the site's Markdown processor): `a\\|b` splits the cell after
+  // `a\`, while `a\\\|b` shows `a\|b` in one cell.
+  test('a backslash before a pipe keeps the pipe in its cell', () => {
+    expect(cell('a\\|b')).toBe('a\\\\\\|b')
+    expect(cell('a\\\\|b')).toBe('a\\\\\\\\\\|b')
+    expect(code('x\\|y')).toBe('`x\\\\\\|y`')
+  })
+
+  test('backslashes elsewhere are left as written', () => {
+    expect(cell('`\\d+` matches a\\b')).toBe('`\\d+` matches a\\b')
+    expect(cell('ends with \\')).toBe('ends with \\')
+  })
+
   test('a table has a header and a separator', () => {
     expect(table(['A', 'B'], [['1', '2']])).toBe(
       '| A | B |\n| --- | --- |\n| 1 | 2 |',
