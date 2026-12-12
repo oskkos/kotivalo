@@ -15,3 +15,18 @@ overrides:
   # 0.18 (GHSA-67mh-4wv8-2f99, in esbuild's dev server). Drop this when
   # drizzle-kit stops depending on @esbuild-kit.
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
+# Supply chain: a version published less than three days ago is not
+# resolved, also for a `pnpm add` by hand (Renovate waits the same three days
+# for its own PRs). A compromised release is usually pulled within that time.
+# An explicit value makes the check strict: an urgent security fix younger
+# than this goes in `minimumReleaseAgeExclude` by name and version.
+minimumReleaseAge: 4320
+# Refuse a version published with weaker provenance than an earlier one
+# (e.g. without trusted publishing after it was used), a sign of a hijacked
+# maintainer account.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Published by hand with provenance on only some versions (7.1.0 has it,
+  # 6.21.0 and 7.2.0 don't), so it reads as a downgrade. Pulled in by
+  # @types/node 22.
+  - undici-types@6.21.0
