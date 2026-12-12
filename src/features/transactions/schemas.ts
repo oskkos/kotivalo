@@ -110,5 +110,3 @@ export const transactionRefInput = z.object({
   propertyId: id,
   transactionId: id,
 })
-
-export type TransactionFieldsInput = z.input<typeof transactionFields>

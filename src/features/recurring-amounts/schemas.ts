@@ -126,8 +126,3 @@ export const setTreatmentInput = z.object({
   treatment: z.enum(FINANCING_TREATMENTS),
   from: monthStartDate,
 })
-
-export type SetAmountInput = z.input<typeof setAmountInput>
-export type SetChargeExceptionInput = z.input<typeof setChargeExceptionInput>
-export type SetTreatmentInput = z.input<typeof setTreatmentInput>
-export type AddFinancingChargeInput = z.input<typeof addFinancingChargeInput>

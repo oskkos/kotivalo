@@ -92,8 +92,6 @@ const source = z.strictObject({
   /** What the source is good for. */
   useFor: z.string().min(1),
 })
-export type Source = z.infer<typeof source>
-
 export const sourcesSchema = z.record(termId, source)
 export type Sources = z.infer<typeof sourcesSchema>
 

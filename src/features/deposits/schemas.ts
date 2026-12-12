@@ -51,5 +51,3 @@ export const depositReturnRefInput = z.object({
 })
 
 export const depositReturnInput = depositReturnRefInput.and(depositReturnFields)
-
-export type DepositReturnInput = z.input<typeof depositReturnInput>
