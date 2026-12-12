@@ -1,0 +1,8 @@
+# Gitleaks findings checked and accepted, by fingerprint (commit:file:rule:line).
+# Each is a public development value, a test value or an RFC example key;
+# the lines in the current tree carry a gitleaks:allow comment instead.
+18898d0ea34855b671b6d06abf6192a36832a7c5:e2e/support/push.ts:generic-api-key:48
+4774f11fb43ae665d4f9f462e9ac1af6d4c9bf47:wrangler.jsonc:generic-api-key:60
+8cb472fdc0c650ed0f89ed0751b68406e3989bf1:src/server/platform/auth.server.test.ts:generic-api-key:15
+93b806f8b1a70437d51feb7b78d48b41a4cf5f07:src/test/auth-browser.server.ts:generic-api-key:17
+bf06291a6f97befce7e3e41590a2fbae2b94de8c:src/server/push/encrypt.test.ts:generic-api-key:16

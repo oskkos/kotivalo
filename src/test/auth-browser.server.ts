@@ -20,7 +20,7 @@ export function testBrowser(
   const jar = new Map<string, string>()
   const auth = createAuth({
     db,
-    secret: 'test-secret-that-is-at-least-32-characters-long',
+    secret: 'test-secret-that-is-at-least-32-characters-long', // gitleaks:allow (test value)
     baseURL: 'http://localhost:3000',
     ...(log === undefined ? {} : { log }),
     headers: () =>
