@@ -15,8 +15,6 @@ import { COLOR_SCHEME_COOKIE } from '#/lib/color-scheme'
 import { THEME_COLOR } from '#/theme/theme-color'
 import { colors, darkColors, fontFamily, radii } from '#/theme/tokens'
 
-export const OFFLINE_PATH = '/offline'
-
 function section(locale: Locale): string {
   const text = (value: string) => escapeHtml(value)
   return (

@@ -69,11 +69,6 @@ function scheduledLogger(): Logger {
   })
 }
 
-/** The cleanup alone, as the `scheduled` handler used to run it. */
-export function runCleanup(now: Date = new Date()): Promise<void> {
-  return cleanUpExpired(createDb(env.DB), scheduledLogger(), now)
-}
-
 /**
  * The `scheduled` handler's work, by the cron that fired. At 03:00 UTC the
  * cleanup, then the email reminders; at 10:00 UTC the push reminders. Each
