@@ -36,3 +36,5 @@ pre-push:
       run: pnpm typecheck
     unit:
       run: pnpm exec vitest run --project unit
+    knip:
+      run: pnpm knip
