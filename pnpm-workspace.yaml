@@ -25,8 +25,3 @@ minimumReleaseAge: 4320
 # (e.g. without trusted publishing after it was used), a sign of a hijacked
 # maintainer account.
 trustPolicy: no-downgrade
-trustPolicyExclude:
-  # Published by hand with provenance on only some versions (7.1.0 has it,
-  # 6.21.0 and 7.2.0 don't), so it reads as a downgrade. Pulled in by
-  # @types/node 22.
-  - undici-types@6.21.0
