@@ -434,6 +434,27 @@
       "status": "proposed"
     }
   },
+  "change_history": {
+    "code": "changeHistory",
+    "codeNotes": "Table property_changes (one row per change to the shared data of a flat Plus covers, kept CHANGE_HISTORY_DAYS); features/change-history/",
+    "definition": "The record of who changed what in a flat's shared data and when, shown to everyone with access to the flat; part of Kotivalo Plus.",
+    "notes": "A UI concept with no tax or legal source. Only the Plus feature: a list of a period sequence's past amounts (the charge amounts form) is plain Historia / Historik / History, not this term.",
+    "fi": {
+      "term": "muutoshistoria",
+      "match": ["muutoshistori\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "ändringshistorik",
+      "match": ["ändringshistorik\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "change history",
+      "match": ["change histor(?:y|ies)"],
+      "status": "proposed"
+    }
+  },
   "charge": {
     "code": "charge",
     "definition": "A monthly payment the housing company collects from a flat's owner; the general word for the maintenance charge and the financing charge together.",

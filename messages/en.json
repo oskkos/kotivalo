@@ -169,7 +169,7 @@
   "amounts_form_hint_charge": "The year summary counts the charge month by month from the start date.",
   "amounts_form_hint_first": "The start date is usually when the lease or the ownership began. Amounts always change from the start of a month.",
   "amounts_form_hint_rent": "Check the lease for when and how the rent may be raised.",
-  "amounts_form_history": "Change history",
+  "amounts_form_history": "History",
   "amounts_form_latest_upcoming": "Upcoming",
   "amounts_form_new": "New amount (€/month)",
   "amounts_form_page_title": "{title} – Kotivalo",

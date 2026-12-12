@@ -169,7 +169,7 @@
   "amounts_form_hint_charge": "Årssammandraget räknar vederlaget månad för månad från startdatumet.",
   "amounts_form_hint_first": "Startdatumet är oftast början av hyresavtalet eller ägandet. Beloppet ändras alltid från början av en månad.",
   "amounts_form_hint_rent": "Kontrollera villkoret för hyreshöjning och när den ska meddelas i hyresavtalet.",
-  "amounts_form_history": "Ändringshistorik",
+  "amounts_form_history": "Historik",
   "amounts_form_latest_upcoming": "Kommande",
   "amounts_form_new": "Nytt belopp (€/mån.)",
   "amounts_form_page_title": "{title} – Kotivalo",
