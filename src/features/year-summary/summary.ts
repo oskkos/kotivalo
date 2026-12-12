@@ -39,7 +39,7 @@ import type {
 import { improvementYear } from './improvements'
 import { holderShare, lastDayCounted, shareOn, type Holder } from './shares'
 
-export { holderShare, type Holder } from './shares'
+export { type Holder } from './shares'
 
 /** The form 7H rows the summary fills, in the order of the form. */
 export const ROW_NUMBERS = ['2.1', '2.2', '2.3', '2.4', '2.5'] as const

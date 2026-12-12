@@ -76,11 +76,6 @@ function countedFlats(db: Db, userId: unknown, keptOnly = false) {
     )
 }
 
-/** How many flats count toward the user's limit, as a scalar. */
-export function counted(db: Db, userId: unknown) {
-  return sql<number>`(${countedFlats(db, userId)})`
-}
-
 /**
  * The actor may record on the flat: the condition that goes into every write
  * of a flat's tenancies and money, in place of an owner check.

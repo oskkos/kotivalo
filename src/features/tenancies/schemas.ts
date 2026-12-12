@@ -200,5 +200,3 @@ export const setTenantFeeInput = tenancyRefInput.extend({
 export const tenantFeeRefInput = tenancyRefInput.extend({ feeId: id })
 
 export const propertyRefInput = z.object({ propertyId: id })
-
-export type TenancyFieldsInput = z.input<typeof tenancyFields>

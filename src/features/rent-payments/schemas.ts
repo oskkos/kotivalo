@@ -40,8 +40,6 @@ export const recordRentPaymentInput = z.object({
   paidOn: typedDate,
 })
 
-export type RecordRentPaymentInput = z.input<typeof recordRentPaymentInput>
-
 export const deleteRentPaymentInput = z.object({
   propertyId: id,
   paymentId: id,

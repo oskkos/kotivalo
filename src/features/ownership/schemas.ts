@@ -43,8 +43,6 @@ export const changeOwnershipInput = z.object({
   removeAccess: z.array(id).max(100),
 })
 
-export type ChangeOwnershipInput = z.input<typeof changeOwnershipInput>
-
 export const correctFirstDateInput = z.object({
   propertyId: id,
   date: typedDate,
