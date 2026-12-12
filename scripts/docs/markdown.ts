@@ -27,12 +27,24 @@ export function page(meta: PageMeta, body: string): string {
   ].join('\n')
 }
 
-/** Text for a table cell: one line, with `|` escaped. */
+/**
+ * Text for a table cell: one line, with `|` escaped. A GFM table reads
+ * backslashes before a pipe in pairs, so the pipe stays in its cell only
+ * after an odd number of them: the backslashes before a pipe are doubled
+ * and one is added. Other backslashes stay as written, since the text may
+ * hold Markdown (a doc comment's inline code).
+ */
 export function cell(text: string): string {
-  return text.replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|')
+  return text
+    .replace(/\s*\n\s*/g, ' ')
+    .replace(/(\\*)\|/g, (_, slashes: string) => `${slashes}${slashes}\\|`)
 }
 
-/** Inline code, safe in a table cell. */
+/**
+ * Inline code, safe in a table cell. A backslash right before a pipe shows
+ * doubled: a GFM table's inline code can't show `\|` at all, and the cell
+ * staying whole matters more.
+ */
 export function code(text: string): string {
   return text === '' ? '' : `\`${cell(text)}\``
 }
