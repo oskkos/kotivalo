@@ -35,7 +35,7 @@
 - [x] 5.1 Replace `role === 'owner' && canRecord` with `canRecord` in `TransactionsPage`, `DocumentsPage`, `TenancyPage` (and its cards), `RentMonthPage`, `RecurringAmountsPage`, `ChargesPage`, `UsageChargesPage`, `UsageChargesByMonthPage`, `FlatDetailsPage` and `flatActions()`; owner-only actions keep `role`
 - [x] 5.2 One member note for a member without the right (`member_no_recording_note`: you can't record on this flat; an owner can give you recording rights), replacing `transactions_member_note`, `documents_member_note`, `tenancy_member_note`, `rent_month_member_note`, `amounts_member_note` and the usage charges' note; the read-only line for `'recorderReadOnly'`; the bottom bar's only-shared text reworded; messages in fi, sv, en with the `translate` skill
 - [x] 5.3 Component tests where the pages have them; update the e2e tests that read the old member notes
-- [ ] 5.4 (done with group 7, whose switch grants the right; the server function `setMemberRecording` lands there too, since nothing uses it earlier) Playwright `e2e/member-recording.spec.ts` (`test.describe('What a member with recording rights may do')`): the six scenarios, the right granted through the server function or a test helper until the switch lands in group 7 (`e2e/support/sharing.ts` `grantRecording`); "A member's flat with recording rights is offered" and "A member of shared flats only can't add entries" in the new entry spec
+- [x] 5.4 (done with group 7, whose switch grants the right; the server function `setMemberRecording` lands there too, since nothing uses it earlier) Playwright `e2e/member-recording.spec.ts` (`test.describe('What a member with recording rights may do')`): the six scenarios, the right granted through the server function or a test helper until the switch lands in group 7 (`e2e/support/sharing.ts` `grantRecording`); "A member's flat with recording rights is offered" and "A member of shared flats only can't add entries" in the new entry spec
 - [x] 5.5 `pnpm test:e2e` on the touched specs, `pnpm check:traceability`, `pnpm lint`, `pnpm typecheck`
 
 ## 6. The *Vain luku* chip and band for every flat the user can't record on
@@ -43,15 +43,15 @@
 - [x] 6.1 `PlanChip`: *Vain luku* for `'readOnly'`, `'member'` and `'recorderReadOnly'`, *Plus* for a covered flat the user can record on without Plus of their own; one chip, *Vain luku* first (design, decision 7)
 - [x] 6.2 `ReadOnlyBand` takes the reason (`plan`, `noRight`, `owners`) with its texts; `FlatDetailsPage` shows it for those standings; messages in fi, sv, en
 - [x] 6.3 Component tests for the chip and the band by standing
-- [ ] 6.4 (the two without the right here; the two with it in group 7, which grants it through the switch) Playwright in the Plus spec under "Read-only and covered flats in the app": "A member's flat without the right is marked read-only", "A member with the right sees no read-only chip", "The band for a member without recording rights", "The band when the owners can't record"; the existing scenarios still pass
+- [x] 6.4 (the two without the right here; the two with it in group 7, which grants it through the switch) Playwright in the Plus spec under "Read-only and covered flats in the app": "A member's flat without the right is marked read-only", "A member with the right sees no read-only chip", "The band for a member without recording rights", "The band when the owners can't record"; the existing scenarios still pass
 - [x] 6.5 `pnpm test:e2e` on the Plus spec, `pnpm check:traceability`, `pnpm lint`
 
 ## 7. The *Saa kirjata* switch on the Ownership and sharing page
 
-- [ ] 7.1 `SharingPage.tsx`: on each member's row a `Switch` *Saa kirjata* for owners (label with the member's name, 44 px target, busy state, alert on refusal), *Jäsen · saa kirjata* for everyone; messages in fi, sv, en; the term *kirjausoikeus* (recording rights) added to `i18n/terms.json` with the `translate` skill and reviewed by the `term-critic` agent
-- [ ] 7.2 Component test in `SharingPage.test.tsx` (switch for owners only, the mark for everyone)
-- [ ] 7.3 Playwright `test.describe('Granting recording rights to a member')` in the sharing spec: grant, revoke, another owner revokes, a member sees the right but no switch; `grantRecording` in `e2e/support/sharing.ts` goes through the switch now
-- [ ] 7.4 `pnpm test:e2e e2e/sharing.spec.ts e2e/member-recording.spec.ts`, `pnpm check:traceability`, `pnpm lint`
+- [x] 7.1 `SharingPage.tsx`: on each member's row a `Switch` *Saa kirjata* for owners (label with the member's name, 44 px target, busy state, alert on refusal), *Jäsen · saa kirjata* for everyone; messages in fi, sv, en; the term *kirjausoikeus* (recording rights) added to `i18n/terms.json` with the `translate` skill and reviewed by the `term-critic` agent
+- [x] 7.2 Component test in `SharingPage.test.tsx` (switch for owners only, the mark for everyone)
+- [x] 7.3 Playwright `test.describe('Granting recording rights to a member')` in the sharing spec: grant, revoke, another owner revokes, a member sees the right but no switch; `grantRecording` in `e2e/support/sharing.ts` goes through the switch now
+- [x] 7.4 `pnpm test:e2e e2e/sharing.spec.ts e2e/member-recording.spec.ts`, `pnpm check:traceability`, `pnpm lint`
 
 ## 8. Reminders and the data export
 

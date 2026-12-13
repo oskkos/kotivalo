@@ -93,3 +93,24 @@ export async function coOwned(
   await expect(page.getByText('You 50% · Jussi 50%').first()).toBeVisible()
   return { id, jussi, jussiEmail }
 }
+
+/**
+ * An owner turns the member's *Can record* switch on (or off with
+ * `granted = false`) on the Ownership and sharing page.
+ */
+export async function grantRecording(
+  page: Page,
+  id: string,
+  { name = 'Jussi', granted = true }: { name?: string; granted?: boolean } = {},
+) {
+  await openSharing(page, id)
+  const toggle = page.getByRole('switch', { name: `${name} can record` })
+  if ((await toggle.isChecked()) !== granted) {
+    await toggle.click()
+  }
+  if (granted) {
+    await expect(toggle).toBeChecked()
+  } else {
+    await expect(toggle).not.toBeChecked()
+  }
+}

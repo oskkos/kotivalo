@@ -6,6 +6,7 @@ import {
   inviteToProperty,
   leaveProperty,
   removeAccess,
+  setMemberRecording,
 } from './functions'
 import type { OwnershipView } from '#/features/ownership/ownership.server'
 import type { SharingView } from './sharing.server'
@@ -20,6 +21,7 @@ vi.mock('./functions', () => ({
   inviteToProperty: vi.fn(),
   leaveProperty: vi.fn(),
   removeAccess: vi.fn(),
+  setMemberRecording: vi.fn(),
 }))
 
 const day = (d: number) => new Date(Date.UTC(2026, 10, d, 10))
@@ -103,6 +105,7 @@ beforeEach(() => {
   vi.mocked(cancelInvitation).mockResolvedValue({ ok: true })
   vi.mocked(removeAccess).mockResolvedValue({ ok: true })
   vi.mocked(leaveProperty).mockResolvedValue({ ok: true })
+  vi.mocked(setMemberRecording).mockResolvedValue({ ok: true })
 })
 
 afterEach(() => {
@@ -315,5 +318,61 @@ describe('Sharing page as a member', () => {
       'Only the owner can do this',
     )
     expect(onLeft).not.toHaveBeenCalled()
+  })
+})
+
+describe('Granting recording rights to a member', () => {
+  const recordingView = (view: SharingView): SharingView => ({
+    ...view,
+    people: view.people.map((p) =>
+      p.userId === 'jussi' ? { ...p, recording: true } : p,
+    ),
+  })
+
+  test('an owner turns the switch on, and the page reloads', async () => {
+    const { user, onChanged } = setup(ownerView)
+
+    const toggle = screen.getByRole('switch', { name: 'Jussi can record' })
+    expect(toggle).not.toBeChecked()
+    await user.click(toggle)
+
+    expect(setMemberRecording).toHaveBeenCalledWith({
+      data: { propertyId: 'flat', memberId: 'jussi', granted: true },
+    })
+    expect(onChanged).toHaveBeenCalled()
+  })
+
+  test('an owner sees the right as on, with the mark', () => {
+    setup(recordingView(ownerView))
+
+    expect(
+      screen.getByRole('switch', { name: 'Jussi can record' }),
+    ).toBeChecked()
+    expect(
+      screen.getByText('Member who can record, since 12/11/2026'),
+    ).toBeInTheDocument()
+  })
+
+  test('a refusal is shown as an alert', async () => {
+    vi.mocked(setMemberRecording).mockResolvedValue({
+      ok: false,
+      reason: 'recording_rights_member_only',
+    })
+    const { user } = setup(ownerView)
+
+    await user.click(screen.getByRole('switch', { name: 'Jussi can record' }))
+
+    expect(
+      await screen.findByText('Only a member needs recording rights'),
+    ).toBeInTheDocument()
+  })
+
+  test('A member sees the right but no switch', () => {
+    setup(recordingView(memberView))
+
+    expect(
+      screen.getByText('Member who can record, since 12/11/2026'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('switch')).toBeNull()
   })
 })
