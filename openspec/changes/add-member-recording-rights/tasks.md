@@ -32,11 +32,11 @@
 
 ## 5. Pages follow `canRecord`; the member note
 
-- [ ] 5.1 Replace `role === 'owner' && canRecord` with `canRecord` in `TransactionsPage`, `DocumentsPage`, `TenancyPage` (and its cards), `RentMonthPage`, `RecurringAmountsPage`, `ChargesPage`, `UsageChargesPage`, `UsageChargesByMonthPage`, `FlatDetailsPage` and `flatActions()`; owner-only actions keep `role`
-- [ ] 5.2 One member note for a member without the right (`member_no_recording_note`: you can't record on this flat; an owner can give you recording rights), replacing `transactions_member_note`, `documents_member_note`, `tenancy_member_note`, `rent_month_member_note`, `amounts_member_note` and the usage charges' note; the read-only line for `'recorderReadOnly'`; the bottom bar's only-shared text reworded; messages in fi, sv, en with the `translate` skill
-- [ ] 5.3 Component tests where the pages have them; update the e2e tests that read the old member notes
-- [ ] 5.4 Playwright `e2e/member-recording.spec.ts` (`test.describe('What a member with recording rights may do')`): the six scenarios, the right granted through the server function or a test helper until the switch lands in group 7 (`e2e/support/sharing.ts` `grantRecording`); "A member's flat with recording rights is offered" and "A member of shared flats only can't add entries" in the new entry spec
-- [ ] 5.5 `pnpm test:e2e` on the touched specs, `pnpm check:traceability`, `pnpm lint`, `pnpm typecheck`
+- [x] 5.1 Replace `role === 'owner' && canRecord` with `canRecord` in `TransactionsPage`, `DocumentsPage`, `TenancyPage` (and its cards), `RentMonthPage`, `RecurringAmountsPage`, `ChargesPage`, `UsageChargesPage`, `UsageChargesByMonthPage`, `FlatDetailsPage` and `flatActions()`; owner-only actions keep `role`
+- [x] 5.2 One member note for a member without the right (`member_no_recording_note`: you can't record on this flat; an owner can give you recording rights), replacing `transactions_member_note`, `documents_member_note`, `tenancy_member_note`, `rent_month_member_note`, `amounts_member_note` and the usage charges' note; the read-only line for `'recorderReadOnly'`; the bottom bar's only-shared text reworded; messages in fi, sv, en with the `translate` skill
+- [x] 5.3 Component tests where the pages have them; update the e2e tests that read the old member notes
+- [ ] 5.4 (done with group 7, whose switch grants the right; the server function `setMemberRecording` lands there too, since nothing uses it earlier) Playwright `e2e/member-recording.spec.ts` (`test.describe('What a member with recording rights may do')`): the six scenarios, the right granted through the server function or a test helper until the switch lands in group 7 (`e2e/support/sharing.ts` `grantRecording`); "A member's flat with recording rights is offered" and "A member of shared flats only can't add entries" in the new entry spec
+- [x] 5.5 `pnpm test:e2e` on the touched specs, `pnpm check:traceability`, `pnpm lint`, `pnpm typecheck`
 
 ## 6. The *Vain luku* chip and band for every flat the user can't record on
 

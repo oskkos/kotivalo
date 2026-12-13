@@ -2,6 +2,7 @@
 // maksut; openspec: rent-payments, "The month's rent payments page"): the
 // status, expected, paid and missing amounts, and the payments. Owners add
 // and delete payments.
+import { recordingNote } from '#/features/plus/recording-note'
 import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -27,6 +28,8 @@ import { Page } from '#/components/Page'
 export interface RentMonthView {
   role: 'owner' | 'member'
   /** The user may record on the flat: an owner within their plan (plus). */
+  /** A member with recording rights (openspec: sharing). */
+  recording: boolean
   canRecord: boolean
   today: string
   /** The tenancy with its periods. */
@@ -109,7 +112,7 @@ export function PaidBar(props: { paid: number; expected: number }) {
 export function RentMonthPage(props: Props) {
   const { view } = props
   // An owner of a read-only flat sees the payments but records nothing.
-  const owner = view.role === 'owner' && view.canRecord
+  const owner = view.canRecord
   const row = rentMonth(view.tenancy, view.month, {
     payments: view.payments,
     today: view.today,
@@ -400,11 +403,7 @@ export function RentMonthPage(props: Props) {
             </Box>
           )}
           <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-            {owner
-              ? m.rent_month_note()
-              : view.role === 'owner'
-                ? m.plus_page_read_only()
-                : m.rent_month_member_note()}
+            {owner ? m.rent_month_note() : recordingNote(view)}
           </Typography>
         </Stack>
       </Stack>

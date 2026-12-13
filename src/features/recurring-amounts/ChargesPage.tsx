@@ -239,7 +239,7 @@ export function ChargesPage(props: Props) {
             <Typography variant="body2" color="text.secondary">
               {m.charges_empty_text()}
             </Typography>
-            {view.role === 'owner' && view.canRecord ? (
+            {view.canRecord ? (
               <ButtonLink
                 to="/properties/$propertyId/amounts"
                 params={{ propertyId: props.propertyId }}

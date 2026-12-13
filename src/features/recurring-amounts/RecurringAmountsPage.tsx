@@ -3,6 +3,7 @@
 // any upcoming change, the financing charges in one card with the treatment
 // that applies to all of them, and the charges capitalised so far (openspec:
 // recurring-amounts). Owners get the buttons to change and add them.
+import { recordingNote } from '#/features/plus/recording-note'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -622,7 +623,7 @@ const endedRow = {
 export function RecurringAmountsPage(props: Props) {
   const { view } = props
   // An owner of a read-only flat sees the amounts but changes nothing.
-  const canEdit = view.role === 'owner' && view.canRecord
+  const canEdit = view.canRecord
   return (
     <Page width="page">
       <Box
@@ -702,7 +703,7 @@ export function RecurringAmountsPage(props: Props) {
           </Box>
         ) : null}
         <Typography variant="body2" color="text.secondary">
-          {canEdit ? m.amounts_footnote() : m.amounts_member_note()}{' '}
+          {canEdit ? m.amounts_footnote() : recordingNote(view)}{' '}
           {m.amounts_rent_note()}
         </Typography>
       </Stack>

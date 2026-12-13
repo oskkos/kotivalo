@@ -36,7 +36,8 @@ export interface FlatActionsInput {
   /** The user owns a share of the flat (a member doesn't). */
   owner: boolean
   /**
-   * The user may record on the flat's tenancies and money: an owner within
+   * The user may record on the flat's tenancies and money: an owner, or a
+   * member with recording rights, within
    * their plan (openspec: plus). Ownership, sharing, archiving and deleting
    * follow `owner` only.
    */

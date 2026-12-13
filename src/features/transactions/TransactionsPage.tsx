@@ -1,6 +1,7 @@
 // A flat's Entries page (Design canvas: Kirjaukset): one year's entries by
 // month, newest first, with the year's income and expenses (openspec:
 // transactions, "The entries page"). Owners get New entry.
+import { recordingNote } from '#/features/plus/recording-note'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -189,9 +190,8 @@ export function EntryRow(props: {
 
 export function TransactionsPage(props: Props) {
   const { view } = props
-  const isOwner = view.role === 'owner'
   // An owner of a read-only flat sees the data but adds nothing (plus).
-  const canRecord = isOwner && view.canRecord
+  const canRecord = view.canRecord
   const months = byMonth(view.entries)
   return (
     <Page width="page">
@@ -342,14 +342,9 @@ export function TransactionsPage(props: Props) {
             )
           })
         )}
-        {isOwner ? null : (
+        {recordingNote(view) ? (
           <Typography variant="body2" color="text.secondary">
-            {m.transactions_member_note()}
-          </Typography>
-        )}
-        {isOwner && !canRecord ? (
-          <Typography variant="body2" color="text.secondary">
-            {m.plus_page_read_only()}
+            {recordingNote(view)}
           </Typography>
         ) : null}
       </Stack>
