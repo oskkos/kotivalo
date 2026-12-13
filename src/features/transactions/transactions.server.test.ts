@@ -740,7 +740,52 @@ describe('The entries page', () => {
   })
 })
 
+/** Matti, the flat's member, gets the right to record on it. */
+const giveMattiTheRight = () =>
+  env.DB.prepare(
+    "UPDATE property_access SET recording_granted_at = 1 WHERE user_id = 'matti'",
+  ).run()
+
+describe('A member with recording rights on the views', () => {
+  test('The Entries view carries the right and whether the user can record', async () => {
+    await grantPlus('annika')
+    await grantPlus('jussi')
+    const without = await getTransactions(deps('matti'), flat, 2026)
+    await giveMattiTheRight()
+    const withRight = await getTransactions(deps('matti'), flat, 2026)
+
+    expect(without).toMatchObject({
+      role: 'member',
+      recording: false,
+      canRecord: false,
+    })
+    expect(withRight).toMatchObject({
+      role: 'member',
+      recording: true,
+      canRecord: true,
+    })
+  })
+})
+
 describe('New entry from the bottom bar', () => {
+  test("A member's flat with recording rights is offered", async () => {
+    await grantPlus('annika')
+    await giveMattiTheRight()
+
+    const options = await getNewTransactionOptions(deps('matti'))
+
+    expect(options.owned.map((o) => o.id)).toEqual([flat])
+  })
+
+  test('A member without the right is not offered the flat', async () => {
+    await grantPlus('annika')
+
+    expect(await getNewTransactionOptions(deps('matti'))).toMatchObject({
+      owned: [],
+      hasFlats: true,
+    })
+  })
+
   test('only owned flats are offered', async () => {
     const options = await getNewTransactionOptions(deps('matti'))
     expect(options).toMatchObject({ owned: [], hasFlats: true })

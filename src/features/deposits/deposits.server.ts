@@ -66,6 +66,8 @@ const roleCheck = recordingCheck
 export interface DepositReturnView {
   role: PropertyRole
   /** The user may record on the flat: an owner within their plan (plus). */
+  /** A member with recording rights (openspec: sharing). */
+  recording: boolean
   canRecord: boolean
   property: Property
   /** Today in Finland. */
@@ -122,7 +124,7 @@ export async function getDepositReturn(
   if (!access || !property) {
     return notFound
   }
-  const { role, canRecord } = access
+  const { role, recording, canRecord } = access
   if (tenancy?.propertyId !== propertyId) {
     return tenancyNotFound
   }
@@ -130,6 +132,7 @@ export async function getDepositReturn(
   return {
     ok: true,
     role,
+    recording,
     canRecord,
     property,
     today: today(deps),
