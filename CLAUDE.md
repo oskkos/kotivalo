@@ -45,7 +45,7 @@ Package manager is **pnpm** (pinned in `package.json` via `packageManager`; enab
 - `pnpm db:generate`: generate a SQL migration in `migrations/` from changes to `src/server/db/schema.ts` (drizzle-kit). Commit it; never edit an applied migration
 - `pnpm db:migrate:local`: apply migrations to the local D1 database (`.wrangler/state`, shared with `pnpm dev`). Vitest Workers tests apply them to their own database automatically
 - `pnpm i18n:compile`: compile `messages/*.json` into `src/paraglide/` (typed message functions). Runs on `pnpm install`, and `dev`, `build` and Vitest recompile on their own; run it by hand only if `tsc` or ESLint can't find `#/paraglide/*`
-- `pnpm screenshots:generate`: builds the app and takes the install dialog's screenshots (`docs/guide/playwright.manifest.config.ts`, `capture/manifest.screens.ts`) with the guide's demo accounts into `public/screenshots/`; same demo setup and `GUIDE_DEMO_TAG` as `pnpm guide:capture`, but it never touches the guide's shots. Commit the PNGs; run it when the flats list, a flat's details, the Tenancy page or the year summary change look, and when the desktop layout (#74) lands
+- `pnpm screenshots:generate`: builds the app and takes the install dialog's screenshots (`docs/guide/playwright.manifest.config.ts`, `capture/manifest.screens.ts`) with the guide's demo accounts into `public/screenshots/`; same demo setup and `GUIDE_DEMO_TAG` as `pnpm guide:capture`, but it never touches the guide's shots. Commit the PNGs; run it when the flats list, a flat's details, the Tenancy page, the year summary or the desktop layout change look
 - `pnpm icons:generate`: redraw the app icons, favicon and email logo in `public/` from the logo mark and theme colours (Playwright's Chromium). Commit the output; run it only when the mark or colours change
 - `pnpm push:keys`: print a new VAPID key pair for push reminders (`scripts/vapid-keys.ts`): the public key goes in `VAPID_PUBLIC_KEY` in `wrangler.jsonc`, the private key in the production secret `VAPID_PRIVATE_KEY`. Rotating it turns every device's push reminders off, so only if the key leaks
 - `pnpm cf-typegen`: regenerate `worker-configuration.d.ts` after changing `wrangler.jsonc` (bindings, compatibility date)
@@ -58,7 +58,7 @@ Generated files that are committed: `src/routeTree.gen.ts` (TanStack Router, reg
 
 `wrangler.jsonc` enables `nodejs_compat` because TanStack Start needs it. It is a partial polyfill, so the "Workers is not Node" rule below still applies.
 
-## Stack (planned, per CONCEPT.md §5)
+## Stack (per CONCEPT.md §5)
 
 TanStack Start (React, SSR, server functions) · MUI · Paraglide JS (i18n) · Cloudflare Workers + D1 (via Drizzle) + R2 · Better Auth · Resend (email) · Vitest + Testing Library · `@cloudflare/vitest-plugin` (Miniflare) · Playwright.
 
