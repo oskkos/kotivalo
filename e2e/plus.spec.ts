@@ -547,6 +547,31 @@ test.describe('New entry from the bottom bar', () => {
     await page.getByRole('link', { name: 'Back to flats' }).click()
     await expect(chooseCard(page)).toBeVisible()
   })
+
+  test('A member whose flat is read-only for its owners is told why', async ({
+    page,
+    browser,
+  }) => {
+    // With Plus Annika adds a second flat; when Plus ends she has to choose,
+    // so Kuusikuja is read-only for her, and Jussi has the right on it.
+    const { id, jussi } = await accepted(page, browser, { plus: true })
+    await addFlat(page, koivupolku)
+    await grantRecording(page, id)
+    await setPlusOf(page, false)
+
+    await jussi.goto('/transactions/new')
+    await waitForHydration(jussi)
+
+    await expect(
+      jussi.getByRole('heading', { name: 'Read-only' }),
+    ).toBeVisible()
+    await expect(
+      jussi.getByText(
+        'The flat is read-only for its owners in the free version',
+      ),
+    ).toBeVisible()
+    await expect(jussi.getByRole('textbox', { name: 'Amount' })).toHaveCount(0)
+  })
 })
 
 const plusCard = (page: Page, name: string) =>
