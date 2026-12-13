@@ -61,11 +61,11 @@
 
 ## 9. Terms, privacy notice and docs
 
-- [ ] 9.1 The processor bullet in `features/privacy/content/terms.{fi,sv,en}.ts`; `TERMS_VERSION` 3 and `TERMS_DATE`; the recording right in the data list of `privacy.{fi,sv,en}.ts` and `PRIVACY_DATE`; the structure test of the three languages passes
-- [ ] 9.2 Playwright "The terms state the members' recording rights" and "The privacy notice names the recording rights" in the privacy spec
-- [ ] 9.3 `docs/privacy/record-of-processing.md`: the new column, who sees it, how long it is kept
-- [ ] 9.4 CONCEPT.md §4.4 (a 0 % share with recording rights) and §4.6 (whose plan counts), CLAUDE.md "Current state" (the right, `ownerMayRecord`, the standings), `openspec/config.yaml` if it names the rule
-- [ ] 9.5 `pnpm test src/features/privacy`, `pnpm test:e2e e2e/privacy.spec.ts`, `pnpm lint`
+- [x] 9.1 The processor bullet in `features/privacy/content/terms.{fi,sv,en}.ts`; `TERMS_VERSION` 3 and `TERMS_DATE`; the recording right in the data list of `privacy.{fi,sv,en}.ts` and `PRIVACY_DATE`; the structure test of the three languages passes
+- [x] 9.2 Playwright "The terms state the members' recording rights" and "The privacy notice names the recording rights" in the privacy spec
+- [x] 9.3 `docs/privacy/record-of-processing.md`: the new column, who sees it, how long it is kept
+- [x] 9.4 CONCEPT.md §4.4 (a 0 % share with recording rights) and §4.6 (whose plan counts), CLAUDE.md "Current state" (the right, `ownerMayRecord`, the standings), `openspec/config.yaml` if it names the rule
+- [x] 9.5 `pnpm test src/features/privacy`, `pnpm test:e2e e2e/privacy.spec.ts`, `pnpm lint`
 
 ## 10. User guide
 

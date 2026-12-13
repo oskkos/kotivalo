@@ -87,6 +87,17 @@ test.describe('The privacy notice', () => {
       page.getByText(/Muutoshistoria säilyy 90 päivää/),
     ).toBeVisible()
   })
+
+  test('The privacy notice names the recording rights', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(/Onko sinulla jäsenenä kirjausoikeus/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Se näkyy kaikille, joilla on pääsy asuntoon\./),
+    ).toBeVisible()
+  })
 })
 
 test.describe('The terms of use', () => {
@@ -97,7 +108,7 @@ test.describe('The terms of use', () => {
       page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
     ).toBeVisible()
     await expect(
-      page.getByText(/^Versio 2, voimassa \d+\.\d+\.\d+ alkaen$/),
+      page.getByText(/^Versio 3, voimassa \d+\.\d+\.\d+ alkaen$/),
     ).toBeVisible()
     await expect(
       page.getByRole('heading', {
@@ -131,6 +142,16 @@ test.describe('The terms of use', () => {
       ),
     ).toBeVisible()
     await expect(page.getByText(/Mitään ei poisteta\./)).toBeVisible()
+  })
+
+  test("The terms state the members' recording rights", async ({ page }) => {
+    await page.goto('/terms')
+
+    await expect(
+      page.getByText(
+        /kirjaa asunnon tietoja, myös vuokralaisten tietoja, omistajien puolesta, ja rekisterinpitäjinä pysyvät omistajat/,
+      ),
+    ).toBeVisible()
   })
 })
 

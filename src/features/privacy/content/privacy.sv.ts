@@ -44,6 +44,10 @@ export const privacySv: LegalDocument = {
           ' Om du har Kotivalo Plus och när det beviljades, samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Grund: avtal.',
         ),
         p(
+          strong('Registreringsrätt.'),
+          ' Om du som medlem har registreringsrätt för en bostad som delats med dig och när den gavs. Den avgör om du kan registrera bostadens uppgifter. Den syns för alla som har åtkomst till bostaden. Grund: avtal.',
+        ),
+        p(
           strong('Påminnelser.'),
           ' Om valet påminnelser till e-post är påslaget (förvalt) och en post över redan skickade påminnelser: till vem, om vilken bostad, vilken sorts påminnelse och vad den gällde, och när den skickades. Posten ser till att samma påminnelse inte skickas två gånger. Grund: avtal.',
         ),

@@ -44,6 +44,10 @@ export const privacyEn: LegalDocument = {
           ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Basis: contract.',
         ),
         p(
+          strong('Recording rights.'),
+          ' Whether you, as a member, have recording rights on a flat shared with you and when they were given. They decide whether you can record the flat’s data. They are visible to everyone with access to the flat. Basis: contract.',
+        ),
+        p(
           strong('Reminders.'),
           ' Whether the reminders by email choice is on (it is by default), and a record of the reminders already sent: to whom, about which flat, which kind of reminder and what it was about, and when it was sent. The record makes sure the same reminder is not sent twice. Basis: contract.',
         ),

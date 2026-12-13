@@ -82,6 +82,10 @@ export const termsFi: LegalDocument = {
             ' Asunnon tiedot ja dokumentit näkyvät kaikille, joiden kanssa asunto on jaettu, myös jäsenille, joiden omistusosuus on 0 %.',
           ],
           [
+            strong('Kirjausoikeus.'),
+            ' Omistaja voi antaa jäsenelle kirjausoikeuden. Tällainen jäsen kirjaa asunnon tietoja, myös vuokralaisten tietoja, omistajien puolesta, ja rekisterinpitäjinä pysyvät omistajat.',
+          ],
+          [
             strong('Kotivalo käsittelee tietoja'),
             ' vain palvelun tarjoamiseksi sinulle ja kirjallisten ohjeidesi mukaisesti, joita nämä ehdot ja sovelluksen toiminnot ovat. Ylläpitäjä on sitoutunut pitämään tiedot luottamuksellisina.',
           ],

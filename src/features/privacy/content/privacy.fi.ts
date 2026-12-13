@@ -44,6 +44,10 @@ export const privacyFi: LegalDocument = {
           ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Peruste: sopimus.',
         ),
         p(
+          strong('Kirjausoikeus.'),
+          ' Onko sinulla jäsenenä kirjausoikeus sinulle jaettuun asuntoon ja milloin se annettiin. Sillä ratkaistaan, voitko kirjata asunnon tietoja. Se näkyy kaikille, joilla on pääsy asuntoon. Peruste: sopimus.',
+        ),
+        p(
           strong('Muistutukset.'),
           ' Se, onko muistutukset sähköpostiin -valinta päällä (oletuksena päällä), sekä merkintä jo lähetetyistä muistutuksista: kenelle, mistä asunnosta, minkä lajin muistutus ja mitä se koski, ja milloin se lähetettiin. Merkinnällä varmistetaan, ettei samaa muistutusta lähetetä kahdesti. Peruste: sopimus.',
         ),
