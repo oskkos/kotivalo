@@ -16,12 +16,12 @@
 
 ## 3. Granting and revoking on the server
 
-- [ ] 3.1 `sharingRepository.setRecording()` (one guarded `UPDATE … RETURNING`, design, decision 8) and `recording` per person in `listPeople()`
-- [ ] 3.2 Schema `setRecordingSchema` (`propertyId`, `memberId`, `granted`) in `features/sharing/schemas.ts`; server function `setMemberRecording` in `sharing.server.ts` / `functions.ts` with the refusals `sharing_owner_only` and `recording_rights_member_only` (new `AlertReason` in `src/lib/reasons.ts` with its `reason_…` and `_title` messages in fi, sv, en)
-- [ ] 3.3 `recordChange()` with `sharing.recording_granted` / `sharing.recording_revoked` (subject: the member's user id): add both to `CHANGE_KINDS` in `change-history/kinds.ts`, `change_sharing_recording_granted` / `_revoked` messages in three languages, `changeLink()` to the Ownership and sharing page
-- [ ] 3.4 Workers tests in `sharing.server.test.ts`: every scenario of "Granting recording rights to a member" that the server decides (grant, revoke, another owner revokes, a member can't grant, only for members, invited again starts without it) with the log events; "Granting recording rights is recorded" in the change history tests
-- [ ] 3.5 Workers tests of "What a member with recording rights may do" on the server: an entry, a rent payment and the financing charge treatment saved for a member with the right; ownership change and invitation refused with `sharing_owner_only`
-- [ ] 3.6 `pnpm test src/features/sharing src/features/change-history`, `pnpm check:traceability`, `pnpm lint`, `pnpm typecheck`
+- [x] 3.1 `sharingRepository.setRecording()` (one guarded `UPDATE … RETURNING`, design, decision 8) and `recording` per person in `listPeople()`
+- [x] 3.2 Schema `setRecordingSchema` (`propertyId`, `memberId`, `granted`) in `features/sharing/schemas.ts`; server function `setMemberRecording` in `sharing.server.ts` / `functions.ts` with the refusals `sharing_owner_only` and `recording_rights_member_only` (new `AlertReason` in `src/lib/reasons.ts` with its `reason_…` and `_title` messages in fi, sv, en)
+- [x] 3.3 `recordChange()` with `sharing.recording_granted` / `sharing.recording_revoked` (subject: the member's user id): add both to `CHANGE_KINDS` in `change-history/kinds.ts`, `change_sharing_recording_granted` / `_revoked` messages in three languages, `changeLink()` to the Ownership and sharing page
+- [x] 3.4 Workers tests in `sharing.server.test.ts`: every scenario of "Granting recording rights to a member" that the server decides (grant, revoke, another owner revokes, a member can't grant, only for members, invited again starts without it) with the log events; "Granting recording rights is recorded" in the change history tests
+- [x] 3.5 Workers tests of "What a member with recording rights may do" on the server: an entry, a rent payment and the financing charge treatment saved for a member with the right; ownership change and invitation refused with `sharing_owner_only`
+- [x] 3.6 `pnpm test src/features/sharing src/features/change-history`, `pnpm check:traceability`, `pnpm lint`, `pnpm typecheck`
 
 ## 4. Views carry the standing; the bottom bar's new entry flats
 

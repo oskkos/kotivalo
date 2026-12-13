@@ -97,6 +97,8 @@ export const CHANGE_KINDS = {
   'sharing.invitation_accepted': ownership,
   'sharing.access_removed': ownership,
   'sharing.property_left': ownership,
+  'sharing.recording_granted': ownership,
+  'sharing.recording_revoked': ownership,
 } as const satisfies Record<string, ChangeKindInfo>
 
 export type ChangeKind = keyof typeof CHANGE_KINDS

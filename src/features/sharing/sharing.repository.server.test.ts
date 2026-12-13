@@ -205,10 +205,46 @@ describe('Sharing repository', () => {
     await repo.accept('jussi', 'jussi@example.com', id, later(DAY))
 
     expect(await repo.listPeople('flat')).toEqual([
-      { userId: 'anna', name: 'Annika', role: 'owner', since: now },
-      { userId: 'jussi', name: '', role: 'member', since: later(DAY) },
+      {
+        userId: 'anna',
+        name: 'Annika',
+        role: 'owner',
+        since: now,
+        recording: false,
+      },
+      {
+        userId: 'jussi',
+        name: '',
+        role: 'member',
+        since: later(DAY),
+        recording: false,
+      },
     ])
     expect(await repo.roleOf('anna', 'flat')).toBe('owner')
     expect(await repo.roleOf('jussi', 'flat')).toBe('member')
+  })
+
+  test('setRecording is for an owner acting on a member only', async () => {
+    const { id } = await invite('jussi@example.com')
+    await repo.accept('jussi', 'jussi@example.com', id, now)
+
+    expect(await repo.setRecording('jussi', 'flat', 'jussi', true, now)).toBe(
+      false,
+    )
+    expect(await repo.setRecording('anna', 'flat', 'anna', true, now)).toBe(
+      false,
+    )
+    expect(await repo.setRecording('anna', 'flat', 'jussi', true, now)).toBe(
+      true,
+    )
+    expect(
+      (await repo.listPeople('flat')).map((p) => [p.userId, p.recording]),
+    ).toEqual([
+      ['anna', false],
+      ['jussi', true],
+    ])
+    expect(await repo.setRecording('anna', 'flat', 'jussi', false, now)).toBe(
+      true,
+    )
   })
 })

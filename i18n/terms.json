@@ -1636,6 +1636,26 @@
       "status": "proposed"
     }
   },
+  "recording_right": {
+    "code": "recordingRight",
+    "codeNotes": "Stored as property_access.recording_granted_at, set on a member's row and null without the right. Whether the member can record follows the Plus and free-tier rule for the owners. Own term so the compound isn't read as the entry (kirjaus); wording from #218, no source",
+    "definition": "A member's right to record a flat's tenancies, rents, entries, documents and charges as an owner does, given and taken away by an owner; it works when an owner could record under their plan.",
+    "fi": {
+      "term": "kirjausoikeus",
+      "match": ["kirjausoikeu\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "registreringsrätt",
+      "match": ["registreringsrätt\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "recording rights",
+      "match": ["recording rights?"],
+      "status": "proposed"
+    }
+  },
   "recurring_amount": {
     "code": "recurringAmount",
     "codeNotes": "Rent and charges over time, as validity periods",

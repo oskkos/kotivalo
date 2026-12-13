@@ -81,6 +81,7 @@ export interface SharingView {
     name: string
     role: PropertyRole
     since: Date
+    recording: boolean
     isYou: boolean
   }[]
   invitations: PendingInvitation[]
@@ -287,6 +288,57 @@ export async function removeAccess(
     propertyId,
     removedUserId: userId,
   })
+  return { ok: true }
+}
+
+/**
+ * An owner gives a member the right to record on the flat, or takes it away
+ * (openspec: sharing, "Granting recording rights to a member"). Granting what
+ * is granted, or revoking what isn't, succeeds with no change and no log.
+ */
+export async function setMemberRecording(
+  deps: SharingDeps,
+  propertyId: string,
+  memberId: string,
+  granted: boolean,
+): Promise<
+  | { ok: true }
+  | typeof propertyNotFound
+  | typeof ownerOnly
+  | Failure<'recording_rights_member_only'>
+> {
+  const role = await deps.sharing.roleOf(deps.user.id, propertyId)
+  if (!role) {
+    return propertyNotFound
+  }
+  if (role !== 'owner') {
+    return ownerOnly
+  }
+  const people = await deps.sharing.listPeople(propertyId)
+  const member = people.find((p) => p.userId === memberId)
+  if (member?.role !== 'member') {
+    return { ok: false, reason: 'recording_rights_member_only' }
+  }
+  if (member.recording === granted) {
+    return { ok: true }
+  }
+  if (
+    !(await deps.sharing.setRecording(
+      deps.user.id,
+      propertyId,
+      memberId,
+      granted,
+      deps.now(),
+    ))
+  ) {
+    // The member became an owner or left while this was sent.
+    return { ok: false, reason: 'recording_rights_member_only' }
+  }
+  await recordChange(
+    recorder(deps),
+    granted ? 'sharing.recording_granted' : 'sharing.recording_revoked',
+    { propertyId, subjectId: memberId },
+  )
   return { ok: true }
 }
 
