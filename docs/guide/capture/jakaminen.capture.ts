@@ -1,4 +1,5 @@
-// Jakaminen: inviting a user to a flat, accepting, and what a member sees.
+// Jakaminen: inviting a user to a flat, accepting, what a member sees, and
+// giving the member recording rights.
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { demoEmails } from './demo'
@@ -47,11 +48,23 @@ test('Inviting and accepting', async ({ page, browser }) => {
     jussi.getByRole('listitem').filter({ hasText: 'Lehtotie 4 C 8' }).first(),
   ).toBeVisible()
   await shot(jussi, 'flat-shared')
+  // Without recording rights the flat's page starts with the band that says
+  // how to get them.
+  await jussi.goto(`/properties/${id}`)
+  await expect(
+    jussi.getByRole('region', { name: ui('plus_band_title') }),
+  ).toBeVisible()
+  await shot(jussi, 'member-no-right-band')
   await context.close()
 
   await page.goto(`/properties/${id}/sharing`)
   await waitForHydration(page)
   await shot(page, 'sharing-members', { fullPage: true })
+
+  const recording = page.getByRole('switch')
+  await recording.click()
+  await expect(recording).toBeChecked()
+  await shot(page, 'sharing-recording', { fullPage: true })
 
   // The flat goes, so it doesn't show on the other pages (the year summary's
   // note of flats not included, for one).

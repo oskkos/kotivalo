@@ -19,7 +19,7 @@ requirements:
     hash: '9f1a97c2167a'
   - spec: plus
     name: 'Read-only and covered flats in the app'
-    hash: '861595ea66bb'
+    hash: 'bcd30ca5e2cc'
   - spec: plus
     name: 'Storage quota by plan'
     hash: '857f43bb2b5e'
@@ -78,7 +78,7 @@ Valintaa ei voi vaihtaa. Se avautuu uudelleen vasta, kun aktiivista asuntoa ei e
 
 ## Vain luku -tilassa oleva asunto
 
-Asuntolistan kortissa on merkki <Ui key="plus_read_only_chip" />, ja asunnon sivun alussa on kehys, joka kertoo syyn.
+Asuntolistan kortissa on merkki <Ui key="plus_read_only_chip" /> jokaisessa asunnossa, johon et voi kirjata: asunnossa, joka on sinulle vain luku -tilassa, asunnossa, jossa olet jäsen ilman kirjausoikeutta, ja asunnossa, jossa olet jäsen kirjausoikeudella mutta yksikään omistaja ei voi kirjata. Asunnon sivun alussa on kehys, joka kertoo syyn. Kirjausoikeudesta kerrotaan sivulla [Jakaminen](/jakaminen/).
 
 <Shot
   id="plus-read-only-cards"
@@ -92,6 +92,8 @@ Vain luku -tilassa olevaan asuntoon et voi lisätä, muuttaa etkä poistaa vuokr
 Voit silti katsoa kaikki tiedot, avata ja ladata kuitit ja dokumentit, saada lomakkeen 7H luvut ja PDF:n, ladata tietosi, muokata asunnon tietoja, arkistoida ja poistaa asunnon sekä muuttaa omistusta ja jakaa asunnon.
 
 Ilman Plussaa myös arkistoitu asunto on vain luku -tilassa, ellei jonkun Plus kata sitä.
+
+Jäsen, jolla on kirjausoikeus, kirjaa omistajien tilauksen mukaan: hän voi kirjata, kun ainakin yksi omistaja voi. Kun yksikään omistaja ei voi, kehys kertoo, että asunto on omistajilleen vain luku -tilassa ilmaisversiossa, joten kirjaaminen on suljettu myös jäseneltä.
 
 ## Tallennustila
 

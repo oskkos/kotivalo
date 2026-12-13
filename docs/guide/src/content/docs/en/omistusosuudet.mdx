@@ -15,7 +15,7 @@ requirements:
     hash: 'adb02cdcce88'
   - spec: ownership
     name: 'Roles follow the current shares'
-    hash: 'f39bdfcf5bd5'
+    hash: 'd208bad36735'
   - spec: ownership
     name: 'Undoing the latest ownership change'
     hash: '6e08d820d3fe'
@@ -58,6 +58,8 @@ An owner can record a new ownership split.
 <Shot id="ownership-form" alt="The form for a new ownership split" />
 
 A share above 0% makes the user an owner, and 0% makes them a member. The roles thus always follow the current shares. Every owner can invite, cancel invitations, remove members and change the ownership.
+
+When an owner becomes a member through an ownership change, its undoing or a correction, their recording rights end, also rights given before they became an owner. A member who becomes an owner records as an owner, and doesn't get recording rights back if their share drops to 0% again. An owner can give them anew. See [Sharing](/en/jakaminen/).
 
 If the day you give is the current period's start day, the change corrects that period's split and reason and starts no new period. That way a flat bought together is recorded from the day of purchase, without a one-day period in which only one person owns it.
 

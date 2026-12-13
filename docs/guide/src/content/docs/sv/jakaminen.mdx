@@ -28,10 +28,20 @@ requirements:
   - spec: sharing
     name: 'Limiting invitations'
     hash: 'c0410ee3c40d'
+  - spec: sharing
+    name: 'Granting recording rights to a member'
+    hash: 'd694640fa8ef'
+  - spec: sharing
+    name: 'What a member with recording rights may do'
+    hash: '7a8aa6c5e528'
+  - spec: plus
+    name: 'Recording on a flat shared with a member'
+    hash: 'e8bab6b09f6c'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
 
 Du kan dela en bostad med en annan person, till exempel din partner eller en delägare. Delningen sker en bostad i taget: den inbjudna ser bara den bostad hen har bjudits in till.
 
@@ -84,6 +94,39 @@ Alla som har åtkomst till bostaden kan öppna dess sida för ägande och delnin
   id="sharing-members"
   alt="Sidan för ägande och delning med en ägare och en medlem"
 />
+
+## Registreringsrätt
+
+En medlem med 0 % andel ser bostadens uppgifter men kan inte registrera. En ägare kan ge medlemmen registreringsrätt. Då registrerar medlemmen i bostaden på samma sätt som en ägare: samma sidor, funktioner och kontroller, till exempel registreringar och kvitton, hyresbetalningar, hyresförhållanden, vederlag, bruksavgifter och dokument.
+
+1. Öppna bostadens sida för ägande och delning.
+2. Slå på reglaget <Ui key="sharing_recording_switch" /> på medlemmens rad.
+
+Med samma reglage tar du bort rätten. Vilken ägare som helst kan ge och ta bort registreringsrätten, också en som en annan ägare har gett. Alla som har åtkomst till bostaden ser på sidan vilka medlemmar som har registreringsrätt, men bara ägarna ser reglaget. Ändringen gäller från medlemmens nästa åtgärd.
+
+<Shot
+  id="sharing-recording"
+  alt="Medlemmens rad med reglaget Får registrera påslaget"
+/>
+
+Registreringsrätten ger inte medlemmen ägarens övriga rättigheter: hen kan inte ändra ägandet, bjuda in, återkalla inbjudningar, ta bort medlemmar, radera bostaden eller ge eller ta bort registreringsrätter.
+
+<Plus /> Medlemmen kan registrera när minst en av bostadens ägare kan: när
+Kotivalo Plus omfattar bostaden eller när bostaden är en ägares aktiva bostad i
+gratisversionen. När ingen ägare kan registrera är bostaden skrivskyddad också
+för medlemmen. Medlemmens eget Plus öppnar inte bostaden för registrering,
+eftersom Plus bara omfattar bostäder som innehavaren äger. Bostaden räknas inte
+heller mot medlemmens gräns i gratisversionen, och att medlemmen arkiverar den
+ändrar inte om hen kan registrera.
+
+En medlem utan registreringsrätt ser överst på bostadens sida en banderoll som berättar att hen kan se bostadens uppgifter och att en ägare kan ge hen registreringsrätt på sidan för ägande och delning. På sidorna där en ägare lägger till uppgifter står det i stället för tilläggsknappen att hen inte kan registrera i bostaden och att en ägare kan ge hen registreringsrätt.
+
+<Shot
+  id="member-no-right-band"
+  alt="Banderollen på bostadens sida för en medlem utan registreringsrätt"
+/>
+
+Registreringsrätten upphör när medlemmens åtkomst till bostaden upphör, och en medlem som bjuds in på nytt börjar utan den. Den upphör också när en ägare blir medlem (se [Ägarandelar](/sv/omistusosuudet/)).
 
 ## Ta bort åtkomst och lämna en bostad
 

@@ -28,10 +28,20 @@ requirements:
   - spec: sharing
     name: 'Limiting invitations'
     hash: 'c0410ee3c40d'
+  - spec: sharing
+    name: 'Granting recording rights to a member'
+    hash: 'd694640fa8ef'
+  - spec: sharing
+    name: 'What a member with recording rights may do'
+    hash: '7a8aa6c5e528'
+  - spec: plus
+    name: 'Recording on a flat shared with a member'
+    hash: 'e8bab6b09f6c'
 ---
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
 
 Asunnon voi jakaa toisen ihmisen kanssa, esimerkiksi puolison tai kanssaomistajan. Jakaminen tapahtuu asunto kerrallaan: kutsuttu näkee vain sen asunnon, johon hänet on kutsuttu.
 
@@ -77,6 +87,39 @@ Jokainen, jolla on pääsy asuntoon, voi avata sen Omistus ja jakaminen -sivun. 
   id="sharing-members"
   alt="Omistus ja jakaminen -sivu, jolla on omistaja ja jäsen"
 />
+
+## Kirjausoikeus
+
+Jäsen, jonka osuus on 0 %, näkee asunnon tiedot mutta ei voi kirjata. Omistaja voi antaa jäsenelle kirjausoikeuden. Silloin jäsen kirjaa asuntoon samoin kuin omistaja: samat sivut, toiminnot ja tarkistukset, esimerkiksi kirjaukset ja kuitit, vuokranmaksut, vuokrasuhteet, vastikkeet, käyttömaksut ja dokumentit.
+
+1. Avaa asunnon Omistus ja jakaminen -sivu.
+2. Laita jäsenen rivillä päälle kytkin <Ui key="sharing_recording_switch" />.
+
+Samalla kytkimellä otat oikeuden pois. Kuka tahansa omistaja voi antaa ja ottaa pois kirjausoikeuden, myös toisen omistajan antaman. Kaikki, joilla on pääsy asuntoon, näkevät sivulla, kenellä jäsenellä on kirjausoikeus, mutta kytkimen näkevät vain omistajat. Muutos on voimassa jäsenen seuraavasta toiminnosta alkaen.
+
+<Shot
+  id="sharing-recording"
+  alt="Jäsenen rivi, jossa Saa kirjata -kytkin on päällä"
+/>
+
+Kirjausoikeus ei anna jäsenelle omistajan muita oikeuksia: hän ei voi muuttaa omistusta, kutsua, perua kutsuja, poistaa jäseniä, poistaa asuntoa eikä antaa tai ottaa pois kirjausoikeuksia.
+
+<Plus /> Jäsen voi kirjata, kun ainakin yksi asunnon omistajista voi: kun
+Kotivalo Plus kattaa asunnon tai kun asunto on omistajan aktiivinen asunto
+ilmaisversiossa. Kun yksikään omistaja ei voi kirjata, asunto on vain luku
+-tilassa myös jäsenelle. Jäsenen oma Plus ei avaa asuntoa kirjaamiselle, koska
+Plus kattaa vain haltijansa omistamat asunnot. Asuntoa ei myöskään lasketa
+jäsenen ilmaisversion rajaan, eikä jäsenen arkistointi muuta sitä, voiko hän
+kirjata.
+
+Jäsen ilman kirjausoikeutta näkee asunnon sivun alussa kehyksen, joka kertoo, että hän voi katsoa asunnon tietoja ja että omistaja voi antaa hänelle kirjausoikeuden Omistus ja jakaminen -sivulla. Sivuilla, joilla omistaja lisää tietoja, on lisäyspainikkeen paikalla huomautus, ettei hän voi kirjata asuntoon ja että omistaja voi antaa hänelle kirjausoikeuden.
+
+<Shot
+  id="member-no-right-band"
+  alt="Asunnon sivun kehys jäsenelle, jolla ei ole kirjausoikeutta"
+/>
+
+Kirjausoikeus päättyy, kun jäsenen pääsy asuntoon päättyy, ja uudelleen kutsuttu jäsen aloittaa ilman sitä. Se päättyy myös, kun omistajasta tulee jäsen (katso [Omistusosuudet](/omistusosuudet/)).
 
 ## Pääsyn poistaminen ja asunnosta poistuminen
 
