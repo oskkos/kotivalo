@@ -34,7 +34,7 @@ describe('The plan standing', () => {
     expect(planStanding({ hasPlus: false, flats: [] }).limit).toBe(1)
   })
 
-  test('only plus, covered and active flats can be recorded on', () => {
+  test('only plus, covered, active and recorder flats can be recorded on', () => {
     expect(
       (
         [
@@ -44,9 +44,11 @@ describe('The plan standing', () => {
           'readOnly',
           'archivedReadOnly',
           'member',
+          'recorder',
+          'recorderReadOnly',
         ] as const
       ).map(canRecordIn),
-    ).toEqual([true, true, true, false, false, false])
+    ).toEqual([true, true, true, false, false, false, true, false])
   })
 })
 
@@ -114,6 +116,40 @@ describe("Flats over the free tier's limit", () => {
 
   test('Two flats kept active ask for a choice', () => {
     const c = scenario('Two flats kept active ask for a choice')
+    expect(answer(c)).toEqual(c.expected)
+  })
+})
+
+describe('Recording on a flat shared with a member', () => {
+  test('A member records on a covered flat', () => {
+    const c = scenario('A member records on a covered flat')
+    expect(answer(c)).toEqual(c.expected)
+  })
+
+  test("A member records on the owner's active flat", () => {
+    const c = scenario("A member records on the owner's active flat")
+    expect(answer(c)).toEqual(c.expected)
+  })
+
+  test('A flat read-only for its owner is read-only for the member', () => {
+    const c = scenario(
+      'A flat read-only for its owner is read-only for the member',
+    )
+    expect(answer(c)).toEqual(c.expected)
+  })
+
+  test("The member's own Plus doesn't open the flat", () => {
+    const c = scenario("The member's own Plus doesn't open the flat")
+    expect(answer(c)).toEqual(c.expected)
+  })
+
+  test('One owner who can record is enough', () => {
+    const c = scenario('One owner who can record is enough')
+    expect(answer(c)).toEqual(c.expected)
+  })
+
+  test("The flat doesn't count toward the member's limit", () => {
+    const c = scenario("The flat doesn't count toward the member's limit")
     expect(answer(c)).toEqual(c.expected)
   })
 })

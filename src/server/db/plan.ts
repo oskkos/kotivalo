@@ -14,6 +14,9 @@
 //   - F is covered
 //   - F is counted, and either there are no more counted flats than the
 //     limit, or F is kept and between one and the limit flats are kept
+// - a member of F with recording rights (`recording_granted_at`) may record
+//   on F when some owner of F may ("ownerMayRecord" for that owner): the
+//   owners' plan decides, never the member's own Plus
 //
 // `features/plus/standing.ts` is the same rule in TypeScript for the pages;
 // both run the cases of `features/plus/standing.cases.ts`.
@@ -60,8 +63,8 @@ export function covered(db: Db, propertyId: unknown) {
 }
 
 /** The user's flats that count toward the limit, as a subquery. */
-function countedFlats(db: Db, userId: unknown, keptOnly = false) {
-  const rows = alias(propertyAccess, 'counted_access')
+function countedFlats(db: Db, userId: unknown, keptOnly = false, scope = '') {
+  const rows = alias(propertyAccess, `${scope}counted_access`)
   return db
     .select({ n: count() })
     .from(rows)
@@ -76,11 +79,8 @@ function countedFlats(db: Db, userId: unknown, keptOnly = false) {
     )
 }
 
-/**
- * The actor may record on the flat: the condition that goes into every write
- * of a flat's tenancies and money, in place of an owner check.
- */
-export function mayRecord(db: Db, actorId: unknown, propertyId: unknown) {
+/** The actor owns the flat and may record on it: the owner rule. */
+function ownerMayRecord(db: Db, actorId: unknown, propertyId: unknown) {
   const mine = alias(propertyAccess, 'my_access')
   const all = countedFlats(db, actorId)
   const kept = countedFlats(db, actorId, true)
@@ -102,6 +102,60 @@ export function mayRecord(db: Db, actorId: unknown, propertyId: unknown) {
         ),
       ),
   )
+}
+
+/**
+ * Some owner of the flat may record on it: the owners' plan, which decides
+ * for a member with recording rights. It is the owner rule for each owner
+ * with the parts that hold for every owner taken out: an owner with Plus
+ * means the flat is covered, so Plus is read once as `covered`, not per owner.
+ * (SQLite refuses an expression nested more than 100 deep, and the nested
+ * subqueries of a write's guard add up, so this stays shallow.)
+ */
+export function someOwnerMayRecord(db: Db, propertyId: unknown) {
+  const owners = alias(propertyAccess, 'member_owner_access')
+  const all = countedFlats(db, sql`${owners.userId}`)
+  const kept = countedFlats(db, sql`${owners.userId}`, true)
+  return sql`(${covered(db, propertyId)}
+    or ${exists(
+      db
+        .select({ one: sql`1` })
+        .from(owners)
+        .where(
+          and(
+            sql`${owners.propertyId} = ${propertyId}`,
+            eq(owners.role, 'owner'),
+            isNull(owners.archivedAt),
+            sql`((${all}) <= ${FREE_FLAT_LIMIT}
+              or (${owners.keptActiveAt} is not null
+                and (${kept}) between 1 and ${FREE_FLAT_LIMIT}))`,
+          ),
+        ),
+    )})`
+}
+
+/**
+ * The actor may record on the flat: the condition that goes into every write
+ * of a flat's tenancies and money, in place of an owner check. An owner by
+ * the owner rule, a member with recording rights when some owner may.
+ */
+export function mayRecord(db: Db, actorId: unknown, propertyId: unknown) {
+  const member = alias(propertyAccess, 'recording_member_access')
+  return sql`(${ownerMayRecord(db, actorId, propertyId)}
+    or ${exists(
+      db
+        .select({ one: sql`1` })
+        .from(member)
+        .where(
+          and(
+            sql`${member.propertyId} = ${propertyId}`,
+            sql`${member.userId} = ${actorId}`,
+            eq(member.role, 'member'),
+            isNotNull(member.recordingGrantedAt),
+            someOwnerMayRecord(db, propertyId),
+          ),
+        ),
+    )})`
 }
 
 declare const recordingGuardBrand: unique symbol

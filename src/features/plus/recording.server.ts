@@ -13,9 +13,10 @@ export type RecordingRefusal =
   typeof notFound | typeof ownerOnly | typeof readOnly
 
 /**
- * `property_not_found` without access, `sharing_owner_only` for a member,
- * `flat_read_only` for an owner whose plan doesn't let them record on the
- * flat, or nothing when they may.
+ * `property_not_found` without access, `sharing_owner_only` for a member
+ * without recording rights, `flat_read_only` for anyone else whose plan (a
+ * member's: the owners') doesn't let them record on the flat, or nothing when
+ * they may.
  */
 export async function recordingCheck(
   deps: {
@@ -29,7 +30,7 @@ export async function recordingCheck(
   if (!access) {
     return notFound
   }
-  if (access.role !== 'owner') {
+  if (access.role !== 'owner' && !access.recording) {
     return ownerOnly
   }
   if (!access.canRecord) {

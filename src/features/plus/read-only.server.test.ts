@@ -612,6 +612,57 @@ describe('What a read-only flat allows', () => {
   })
 })
 
+describe('Recording on a flat shared with a member', () => {
+  /** Adds a member to Koivupolku, with or without the right to record. */
+  async function addMember(userId: string, recording: boolean) {
+    await addTestUser(userId)
+    await env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at, recording_granted_at) VALUES (?, ?, 'member', 0, ?)",
+    )
+      .bind(koivupolku, userId, recording ? 1 : null)
+      .run()
+  }
+
+  test('A member without the right is refused', async () => {
+    await grantPlus('annika')
+    await addMember('liisa', false)
+    const before = await snapshot()
+
+    expect(
+      await createTransaction(deps('liisa'), koivupolku, repair, null),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect(await snapshot()).toEqual(before)
+  })
+
+  test('A member with the right records when the owner has Plus', async () => {
+    await grantPlus('annika')
+    await addMember('jussi', true)
+
+    expect(
+      (await createTransaction(deps('jussi'), koivupolku, repair, null)).ok,
+    ).toBe(true)
+  })
+
+  test("A member with the right is refused when the owners can't record", async () => {
+    await addMember('jussi', true)
+    const before = await snapshot()
+
+    expect(
+      await createTransaction(deps('jussi'), koivupolku, repair, null),
+    ).toEqual({ ok: false, reason: 'flat_read_only' })
+    expect(await snapshot()).toEqual(before)
+  })
+
+  test("A member's own Plus doesn't open a flat read-only for its owners", async () => {
+    await addMember('jussi', true)
+    await grantPlus('jussi')
+
+    expect(
+      await createTransaction(deps('jussi'), koivupolku, repair, null),
+    ).toEqual({ ok: false, reason: 'flat_read_only' })
+  })
+})
+
 /**
  * Whether a repository write changed anything, from its answer: `true`, an
  * id, `applied` or a created tenancy.

@@ -2,7 +2,13 @@
 // on, and the state the pages show (openspec: plus). The writes' own rule is
 // `mayRecord` in `server/db/plan.ts`; this reads the same rule for pages.
 import { and, eq, sql } from 'drizzle-orm'
-import { countsToward, covered, mayRecord, mustChoose } from '#/server/db/plan'
+import {
+  countsToward,
+  covered,
+  mayRecord,
+  mustChoose,
+  someOwnerMayRecord,
+} from '#/server/db/plan'
 import {
   plusSubscriptions,
   properties,
@@ -30,7 +36,8 @@ export function planRepository(db: Db) {
 
     /**
      * The user's standing for each flat they have access to, in two
-     * queries: their access rows with whether each flat is covered, and
+     * queries: their access rows with whether each flat is covered and, for a
+     * member with recording rights, whether some owner may record, and
      * whether they have Plus.
      */
     async standing(userId: string): Promise<PlanStanding> {
@@ -42,6 +49,9 @@ export function planRepository(db: Db) {
             archived: sql<number>`${propertyAccess.archivedAt} is not null`,
             kept: sql<number>`${propertyAccess.keptActiveAt} is not null`,
             covered: sql<number>`${covered(db, propertyAccess.propertyId)}`,
+            recording: sql<number>`${propertyAccess.recordingGrantedAt} is not null`,
+            // Only a member with the right needs the owners' answer.
+            ownersRecord: sql<number>`case when ${propertyAccess.role} = 'member' and ${propertyAccess.recordingGrantedAt} is not null then ${someOwnerMayRecord(db, propertyAccess.propertyId)} else 0 end`,
           })
           .from(propertyAccess)
           .where(eq(propertyAccess.userId, userId)),
@@ -55,6 +65,8 @@ export function planRepository(db: Db) {
           archived: Boolean(row.archived),
           kept: Boolean(row.kept),
           covered: Boolean(row.covered),
+          recording: Boolean(row.recording),
+          ownersRecord: Boolean(row.ownersRecord),
         })),
       })
     },
