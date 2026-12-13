@@ -130,6 +130,23 @@ describe("Who gets a flat's reminders", () => {
     expect(capturedEmails.all()).toEqual([])
   })
 
+  test('a member with recording rights is a recipient, one without is not', async () => {
+    await addTestUser('annika')
+    await grantPlus('annika')
+    await flatWithTenant('annika', 'koivupolku')
+    await addTestUser('liisa')
+    await addTestUser('matti')
+    await env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at, recording_granted_at) VALUES (?, 'liisa', 'member', 0, 1), (?, 'matti', 'member', 0, NULL)",
+    )
+      .bind('koivupolku', 'koivupolku')
+      .run()
+
+    await run('2027-01-06').result
+
+    expect(sentTo().sort()).toEqual(['annika@example.com', 'liisa@example.com'])
+  })
+
   test('An owner who turned reminders off gets none', async () => {
     await addTestUser('annika')
     await grantPlus('annika')

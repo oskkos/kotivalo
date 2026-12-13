@@ -55,9 +55,9 @@
 
 ## 8. Reminders and the data export
 
-- [ ] 8.1 `reminderRepository.recipients()` selects owners and members with the right and returns `recording`; `due.ts` treats a recipient with the right as an owner for the flat's reminders, the tax season reminder unchanged; Workers and unit tests for "A member with recording rights gets the reminders" and the changed first scenario
-- [ ] 8.2 The export's access rows carry the right; the role reads *Jäsen, saa kirjata* (`data_export_role_member_recording` in three languages); unit test of the CSV and Playwright "A member's recording rights are in the export" in the data export spec
-- [ ] 8.3 `pnpm test src/features/reminders src/features/data-export`, `pnpm test:e2e e2e/data-export.spec.ts`, `pnpm check:traceability`
+- [x] 8.1 `reminderRepository.recipients()` selects owners and members with the right and returns `recording`; `due.ts` treats a recipient with the right as an owner for the flat's reminders, the tax season reminder unchanged; Workers and unit tests for "A member with recording rights gets the reminders" and the changed first scenario
+- [x] 8.2 The export's access rows carry the right; the role reads *Jäsen, saa kirjata* (`data_export_role_member_recording` in three languages); unit test of the CSV and Playwright "A member's recording rights are in the export" in the data export spec
+- [x] 8.3 `pnpm test src/features/reminders src/features/data-export`, `pnpm test:e2e e2e/data-export.spec.ts`, `pnpm check:traceability`
 
 ## 9. Terms, privacy notice and docs
 

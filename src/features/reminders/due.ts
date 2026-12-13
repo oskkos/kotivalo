@@ -26,6 +26,11 @@ export interface Recipient {
   userId: string
   propertyId: string
   role: PropertyRole
+  /**
+   * A member with recording rights: gets the flat's reminders as an owner
+   * does (openspec: reminders, "Who gets a flat's reminders").
+   */
+  recording: boolean
   /** The user has archived the flat. */
   archived: boolean
   /** The account's language. */
@@ -286,7 +291,7 @@ export function remindersDue(input: DueInput): UserReminders[] {
     for (const situation of situationsOf(recipient.propertyId, flat)) {
       const wanted = situation.holders
         ? situation.holders.has(recipient.userId)
-        : recipient.role === 'owner'
+        : recipient.role === 'owner' || recipient.recording
       if (!wanted || today < situation.arose) {
         continue
       }

@@ -45,14 +45,16 @@ const owner = (userId: string, archived = false): Recipient => ({
   userId,
   propertyId: FLAT,
   role: 'owner',
+  recording: false,
   archived,
   locale: 'fi',
   email: `${userId}@example.com`,
 })
-const member = (userId: string): Recipient => ({
+const member = (userId: string, recording = false): Recipient => ({
   userId,
   propertyId: FLAT,
   role: 'member',
+  recording,
   archived: false,
   locale: 'fi',
   email: `${userId}@example.com`,
@@ -127,6 +129,16 @@ describe("Who gets a flat's reminders", () => {
     )
 
     expect(users(input)).toEqual(['annika', 'jussi'])
+  })
+
+  test('A member with recording rights gets the reminders', () => {
+    const input = due(
+      '2027-01-06',
+      [owner('annika'), member('liisa', true)],
+      unpaid,
+    )
+
+    expect(users(input)).toEqual(['annika', 'liisa'])
   })
 
   // "A flat Plus doesn't cover gets no reminders" and "An owner who turned

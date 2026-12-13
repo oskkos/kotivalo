@@ -42,6 +42,7 @@ const YES_NO = (value: boolean, locale: Locale) =>
 const ROLE_TEXT: Record<ExportRole, (locale: Locale) => string> = {
   owner: (l) => m.data_export_role_owner({}, opts(l)),
   member: (l) => m.data_export_role_member({}, opts(l)),
+  member_recording: (l) => m.data_export_role_member_recording({}, opts(l)),
   former: (l) => m.data_export_role_former({}, opts(l)),
 }
 

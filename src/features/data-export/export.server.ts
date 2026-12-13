@@ -19,7 +19,12 @@ import { deductionOf } from '#/features/transactions/deduction'
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import type { ExportData, ExportFlat, ExportOwnership } from './export-data'
+import type {
+  ExportData,
+  ExportFlat,
+  ExportOwnership,
+  ExportRole,
+} from './export-data'
 
 import type { PushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 export interface ExportDeps {
@@ -89,7 +94,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
   const flats: ExportFlat[] = [
     ...accessible.map((flat) => ({
       ...flatDetails(flat),
-      role: roles[flat.id] ?? 'member',
+      role: exportRole(roles[flat.id]),
       archived: archivedIds.has(flat.id),
     })),
     // A former flat gives its address only: its other details are the
@@ -296,4 +301,14 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       filename: d.filename,
     })),
   }
+}
+
+/** A member's role carries the recording right (openspec: data-export). */
+function exportRole(
+  access: { role: 'owner' | 'member'; recording: boolean } | undefined,
+): ExportRole {
+  if (access?.role === 'owner') {
+    return 'owner'
+  }
+  return access?.recording ? 'member_recording' : 'member'
 }
