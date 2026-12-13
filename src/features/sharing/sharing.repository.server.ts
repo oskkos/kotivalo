@@ -18,6 +18,8 @@ export interface Person {
   name: string
   role: PropertyRole
   since: Date
+  /** A member with recording rights; false for an owner. */
+  recording: boolean
 }
 
 export interface PendingInvitation {
@@ -125,14 +127,47 @@ export function sharingRepository(db: Db) {
           name: user.name,
           role: propertyAccess.role,
           since: propertyAccess.createdAt,
+          recordingGrantedAt: propertyAccess.recordingGrantedAt,
         })
         .from(propertyAccess)
         .innerJoin(user, eq(user.id, propertyAccess.userId))
         .where(eq(propertyAccess.propertyId, propertyId))
         .orderBy(asc(propertyAccess.createdAt))
-      return rows.sort(
-        (a, b) => Number(b.role === 'owner') - Number(a.role === 'owner'),
-      )
+      return rows
+        .map(({ recordingGrantedAt, ...person }) => ({
+          ...person,
+          recording: recordingGrantedAt !== null,
+        }))
+        .sort((a, b) => Number(b.role === 'owner') - Number(a.role === 'owner'))
+    },
+
+    /**
+     * Gives a member the right to record, or takes it away, in one guarded
+     * statement: the actor is an owner of the flat and the target a member of
+     * it (the right is only ever on a member's row). Returns whether a row
+     * matched; granting what is granted matches too, so the caller reads the
+     * member's row first to leave it alone.
+     */
+    async setRecording(
+      actorId: string,
+      propertyId: string,
+      memberId: string,
+      granted: boolean,
+      now: Date,
+    ): Promise<boolean> {
+      const changed = await db
+        .update(propertyAccess)
+        .set({ recordingGrantedAt: granted ? now : null })
+        .where(
+          and(
+            eq(propertyAccess.propertyId, propertyId),
+            eq(propertyAccess.userId, memberId),
+            eq(propertyAccess.role, 'member'),
+            inArray(propertyAccess.propertyId, owned(actorId)),
+          ),
+        )
+        .returning({ userId: propertyAccess.userId })
+      return changed.length > 0
     },
 
     /** Newest first. Expired invitations are left out. */

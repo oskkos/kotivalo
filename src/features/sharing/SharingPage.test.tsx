@@ -33,6 +33,7 @@ const ownerView: SharingView = {
       name: 'Annika',
       role: 'owner',
       since: day(1),
+      recording: false,
       isYou: true,
     },
     {
@@ -40,6 +41,7 @@ const ownerView: SharingView = {
       name: 'Jussi',
       role: 'member',
       since: day(12),
+      recording: false,
       isYou: false,
     },
   ],
@@ -67,6 +69,7 @@ const ownership = (view: SharingView): OwnershipView => ({
     name: p.name,
     role: p.role,
     since: p.since,
+    recording: p.recording,
   })),
   periods: [
     {

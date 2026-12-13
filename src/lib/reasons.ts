@@ -106,6 +106,7 @@ export type AlertReason =
   | 'invitation_email_quota'
   | 'invitation_email_failed'
   | 'sharing_owner_only'
+  | 'recording_rights_member_only'
   | 'ownership_nothing_to_undo'
   | 'ownership_invalid'
   | 'amount_nothing_to_undo'
@@ -384,6 +385,10 @@ const texts: Record<Reason, () => ReasonText> = {
   sharing_owner_only: () => ({
     title: m.reason_sharing_owner_only_title(),
     text: m.reason_sharing_owner_only(),
+  }),
+  recording_rights_member_only: () => ({
+    title: m.reason_recording_rights_member_only_title(),
+    text: m.reason_recording_rights_member_only(),
   }),
   ownership_nothing_to_undo: () => ({
     title: m.reason_ownership_nothing_to_undo_title(),

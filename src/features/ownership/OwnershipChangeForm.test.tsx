@@ -10,8 +10,20 @@ vi.mock('./functions', () => ({ changeOwnership: vi.fn() }))
 
 const since = new Date(Date.UTC(2026, 10, 1))
 const people = [
-  { userId: 'jussi', name: 'Jussi', role: 'member' as const, since },
-  { userId: 'annika', name: 'Annika', role: 'owner' as const, since },
+  {
+    userId: 'jussi',
+    name: 'Jussi',
+    role: 'member' as const,
+    since,
+    recording: false,
+  },
+  {
+    userId: 'annika',
+    name: 'Annika',
+    role: 'owner' as const,
+    since,
+    recording: false,
+  },
 ]
 const names = { annika: 'Annika', jussi: 'Jussi' }
 

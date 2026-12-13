@@ -97,4 +97,8 @@ export const changeText: Record<
     m.change_sharing_access_removed({}, options),
   'sharing.property_left': (options) =>
     m.change_sharing_property_left({}, options),
+  'sharing.recording_granted': (options) =>
+    m.change_sharing_recording_granted({}, options),
+  'sharing.recording_revoked': (options) =>
+    m.change_sharing_recording_revoked({}, options),
 }

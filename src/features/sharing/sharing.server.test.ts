@@ -32,6 +32,7 @@ import {
   leaveProperty,
   listMyInvitations,
   removeAccess,
+  setMemberRecording,
   type SharingDeps,
 } from './sharing.server'
 
@@ -611,7 +612,146 @@ describe('Flats are shown only to users with access', () => {
   })
 })
 
+/** Whether Jussi has the right to record on the flat, from the table. */
+const jussiRecords = async () =>
+  (
+    await env.DB.prepare(
+      "SELECT recording_granted_at AS at FROM property_access WHERE property_id = ? AND user_id = 'jussi'",
+    )
+      .bind(flat)
+      .first<{ at: number | null }>()
+  )?.at != null
+
+/** Toinen is a second owner of the flat, straight into the table. */
+const toinenOwns = () =>
+  env.DB.prepare(
+    "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'toinen', 'owner', 0)",
+  )
+    .bind(flat)
+    .run()
+
+describe('Granting recording rights to a member', () => {
+  test('An owner grants recording rights', async () => {
+    await shareWithJussi(flat)
+
+    expect(await setMemberRecording(deps('anna'), flat, 'jussi', true)).toEqual(
+      { ok: true },
+    )
+
+    expect(await jussiRecords()).toBe(true)
+    expect(
+      (await sharing.listPeople(flat)).find((p) => p.userId === 'jussi')
+        ?.recording,
+    ).toBe(true)
+    expect(logLines).toEqual([
+      expect.objectContaining({
+        event: 'sharing.recording_granted',
+        propertyId: flat,
+      }),
+    ])
+  })
+
+  test('An owner revokes recording rights', async () => {
+    await shareWithJussi(flat)
+    await setMemberRecording(deps('anna'), flat, 'jussi', true)
+
+    expect(
+      await setMemberRecording(deps('anna'), flat, 'jussi', false),
+    ).toEqual({ ok: true })
+
+    expect(await jussiRecords()).toBe(false)
+    expect(logLines).toEqual([
+      expect.objectContaining({
+        event: 'sharing.recording_revoked',
+        propertyId: flat,
+      }),
+    ])
+  })
+
+  test('Another owner revokes the right', async () => {
+    await shareWithJussi(flat)
+    await toinenOwns()
+    await setMemberRecording(deps('anna'), flat, 'jussi', true)
+
+    expect(
+      await setMemberRecording(deps('toinen'), flat, 'jussi', false),
+    ).toEqual({ ok: true })
+
+    expect(await jussiRecords()).toBe(false)
+  })
+
+  test("A member can't grant recording rights", async () => {
+    await shareWithJussi(flat)
+    await env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'toinen', 'member', 0)",
+    )
+      .bind(flat)
+      .run()
+
+    expect(
+      await setMemberRecording(deps('jussi'), flat, 'toinen', true),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect(
+      await env.DB.prepare(
+        "SELECT recording_granted_at AS at FROM property_access WHERE user_id = 'toinen'",
+      ).first<{ at: number | null }>(),
+    ).toEqual({ at: null })
+  })
+
+  test('Recording rights are only for members', async () => {
+    await toinenOwns()
+
+    expect(
+      await setMemberRecording(deps('anna'), flat, 'toinen', true),
+    ).toEqual({ ok: false, reason: 'recording_rights_member_only' })
+    expect(
+      await env.DB.prepare(
+        "SELECT recording_granted_at AS at FROM property_access WHERE user_id = 'toinen'",
+      ).first<{ at: number | null }>(),
+    ).toEqual({ at: null })
+  })
+
+  test('Granting to a user without access is refused', async () => {
+    expect(await setMemberRecording(deps('anna'), flat, 'jussi', true)).toEqual(
+      { ok: false, reason: 'recording_rights_member_only' },
+    )
+  })
+
+  test('Granting what is granted changes nothing and logs nothing', async () => {
+    await shareWithJussi(flat)
+    await setMemberRecording(deps('anna'), flat, 'jussi', true)
+
+    expect(await setMemberRecording(deps('anna'), flat, 'jussi', true)).toEqual(
+      { ok: true },
+    )
+    expect(logLines).toEqual([])
+  })
+
+  test('A member invited again starts without the right', async () => {
+    await shareWithJussi(flat)
+    await setMemberRecording(deps('anna'), flat, 'jussi', true)
+    await removeAccess(deps('anna'), flat, 'jussi')
+
+    await shareWithJussi(flat)
+
+    expect(await jussiRecords()).toBe(false)
+    expect(await sharing.roleOf('jussi', flat)).toBe('member')
+  })
+})
+
 describe("Recording a flat's changes", () => {
+  test('Granting recording rights is recorded', async () => {
+    await shareWithJussi(flat)
+
+    await setMemberRecording(deps('anna'), flat, 'jussi', true)
+
+    expect(await recordedChanges(flat)).toContainEqual([
+      'sharing.recording_granted',
+      'jussi',
+      'anna',
+    ])
+  })
+
   test('a member joining is recorded as the member, and an invitation is not recorded', async () => {
     const id = await inviteJussi()
     expect(await recordedChanges(flat)).toEqual([])
