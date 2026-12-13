@@ -8,7 +8,7 @@ Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone
 
 The notice SHALL state:
 - the controller, Oskari Kosonen, with the support address in the reader's language as the contact
-- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether email reminders are on, the push subscriptions of the devices with reminders on, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, the push subscriptions of the devices with reminders on, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
   - a device's push subscription until the user turns it off, signs out on the device, the push service reports it gone, or the account is deleted
@@ -51,6 +51,10 @@ The notice SHALL state:
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
 - **THEN** the collected data includes the change history, who sees it, and that it is kept 90 days
 
+#### Scenario: The privacy notice names the recording rights
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the collected data includes whether a member has recording rights on a flat, and who sees it
+
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
 
@@ -66,6 +70,7 @@ The terms SHALL include processor terms for the personal data a user records abo
 - the user is the controller
 - Kotivalo processes the data only to provide the service, through the subprocessors named in the privacy notice
 - a flat's data and documents are visible to everyone with access to the flat, members with a 0 % share included
+- an owner may give a member recording rights; such a member records the tenants' data on the owners' behalf, and the owners stay the controllers
 - the user decides what to store and for how long, with a suggested retention of about six years after a tenancy ends, for tax audits
 - Kotivalo keeps the data until the user deletes it, the flat or the account
 
@@ -80,6 +85,10 @@ The terms SHALL include processor terms for the personal data a user records abo
 #### Scenario: The terms state the free tier's limits
 - **WHEN** a visitor with Finnish as the language opens `/terms`
 - **THEN** the terms state that the free tier records on one flat with 100 MB of storage, and that nothing is deleted over the limits
+
+#### Scenario: The terms state the members' recording rights
+- **WHEN** a visitor with Finnish as the language opens `/terms`
+- **THEN** the processor terms state that a member with recording rights records the tenants' data on the owners' behalf and that the owners stay the controllers
 
 ### Requirement: Links to the privacy notice and the terms
 The privacy notice and the terms SHALL be linked:

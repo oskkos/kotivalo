@@ -20,7 +20,7 @@ A signed-in user SHALL be able to download their data from the account page: the
 
 ### Requirement: What the data export contains
 The export SHALL hold every flat the user has access to, archived ones included, with all of its data:
-- the flat's details and the user's role
+- the flat's details and the user's role, a member's with whether they have recording rights (*Jäsen, saa kirjata* in Finnish)
 - the ownership periods of every owner, each owner by display name
 - the tenancies with their tenant details, rents, one-off rents, occupants and tenant fees
 - the rent payments, the deposit returns and the entries, an improvement with its deduction choice
@@ -85,6 +85,10 @@ A file of the user's own changes (`muutokset.csv` in Finnish, "Recording a flat'
 #### Scenario: The user's own changes are listed
 - **WHEN** Annika's Plus covers `Kuusikuja 3 B 12`, Annika added an entry to it on `2027-01-15T12:30:00Z` and Jussi recorded a rent payment, and Annika downloads her data
 - **THEN** `muutokset.csv` has one row with `2027-01-15 14:30`, `Kuusikuja 3 B 12` and *Kirjaus lisätty*, and no row for Jussi's payment
+
+#### Scenario: A member's recording rights are in the export
+- **WHEN** `Jussi` is a member of `Kuusikuja 3 B 12` with recording rights and downloads his data, with Finnish as his language
+- **THEN** `asunnot.csv` has `Kuusikuja 3 B 12` with the role *Jäsen, saa kirjata*
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.
