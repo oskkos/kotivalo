@@ -337,7 +337,7 @@ export async function setMemberRecording(
   await recordChange(
     recorder(deps),
     granted ? 'sharing.recording_granted' : 'sharing.recording_revoked',
-    { propertyId, subjectId: memberId },
+    { propertyId, subjectId: memberId, memberId },
   )
   return { ok: true }
 }
