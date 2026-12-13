@@ -85,15 +85,19 @@ export function sharingRepository(db: Db) {
 
     /**
      * The user's role on the flat and whether they may record on it within
-     * their plan (openspec: plus), in one query; undefined without access.
+     * their plan (openspec: plus), and for a member whether they have
+     * recording rights, in one query; undefined without access.
      */
     async recordingAccess(
       userId: string,
       propertyId: string,
-    ): Promise<{ role: PropertyRole; canRecord: boolean } | undefined> {
+    ): Promise<
+      { role: PropertyRole; recording: boolean; canRecord: boolean } | undefined
+    > {
       const row = await db
         .select({
           role: propertyAccess.role,
+          recording: sql<number>`${propertyAccess.recordingGrantedAt} is not null`,
           canRecord: sql<number>`${mayRecord(db, userId, propertyId)}`,
         })
         .from(propertyAccess)
@@ -104,7 +108,13 @@ export function sharingRepository(db: Db) {
           ),
         )
         .get()
-      return row && { role: row.role, canRecord: Boolean(row.canRecord) }
+      return (
+        row && {
+          role: row.role,
+          recording: Boolean(row.recording),
+          canRecord: Boolean(row.canRecord),
+        }
+      )
     },
 
     /** The users with access: the owner first, then in the order they joined. */
@@ -307,6 +317,10 @@ export function sharingRepository(db: Db) {
                 createdAt: sql<Date>`${now.getTime()}`.as('created_at'),
                 archivedAt: sql<Date | null>`NULL`.as('archived_at'),
                 keptActiveAt: sql<Date | null>`NULL`.as('kept_active_at'),
+                // An invited member starts without recording rights.
+                recordingGrantedAt: sql<Date | null>`NULL`.as(
+                  'recording_granted_at',
+                ),
               })
               .from(propertyInvitations)
               .where(acceptable(invitationId, email, now)),

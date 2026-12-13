@@ -15,6 +15,13 @@ export interface StandingFlat {
   covered: boolean
   /** The user's `kept_active_at` is set. */
   kept: boolean
+  /** A member whose `recording_granted_at` is set; false for an owner. */
+  recording: boolean
+  /**
+   * Some owner of the flat may record on it. Read only for a member with
+   * recording rights: the owners' plan decides for them.
+   */
+  ownersRecord: boolean
 }
 
 export type FlatStanding =
@@ -28,8 +35,12 @@ export type FlatStanding =
   | 'readOnly'
   /** Archived without Plus, and no Plus covers it. */
   | 'archivedReadOnly'
-  /** A 0 % share: visibility only, and nothing to record. */
+  /** A 0 % share without recording rights: visibility only. */
   | 'member'
+  /** A member with recording rights, and some owner may record. */
+  | 'recorder'
+  /** A member with recording rights, but no owner may record. */
+  | 'recorderReadOnly'
 
 export interface PlanStanding {
   flats: ReadonlyMap<string, FlatStanding>
@@ -42,7 +53,12 @@ export interface PlanStanding {
 
 /** Whether the user may record on a flat in this standing. */
 export function canRecordIn(standing: FlatStanding): boolean {
-  return standing === 'plus' || standing === 'covered' || standing === 'active'
+  return (
+    standing === 'plus' ||
+    standing === 'covered' ||
+    standing === 'active' ||
+    standing === 'recorder'
+  )
 }
 
 export function planStanding(input: {
@@ -68,7 +84,10 @@ export function planStanding(input: {
 
   function standingOf(flat: StandingFlat): FlatStanding {
     if (flat.role !== 'owner') {
-      return 'member'
+      if (!flat.recording) {
+        return 'member'
+      }
+      return flat.ownersRecord ? 'recorder' : 'recorderReadOnly'
     }
     if (input.hasPlus) {
       return 'plus'

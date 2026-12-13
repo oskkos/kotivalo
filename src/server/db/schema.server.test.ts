@@ -67,6 +67,7 @@ describe('Properties tables', () => {
         createdAt: now,
         archivedAt: null,
         keptActiveAt: null,
+        recordingGrantedAt: null,
       },
     ])
   })

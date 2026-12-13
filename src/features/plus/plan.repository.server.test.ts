@@ -6,7 +6,7 @@ import { createDb } from '#/server/platform/db.server'
 import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { planRepository } from './plan.repository.server'
-import { canRecordIn } from './standing'
+import { canRecordIn, type StandingFlat } from './standing'
 import { standingCases, type StandingCase } from './standing.cases'
 
 const db = createDb(env.DB)
@@ -38,7 +38,7 @@ async function setUp(c: StandingCase) {
       .bind(flat.id)
       .run()
     await env.DB.prepare(
-      'INSERT INTO property_access (property_id, user_id, role, created_at, archived_at, kept_active_at) VALUES (?, ?, ?, 0, ?, ?)',
+      'INSERT INTO property_access (property_id, user_id, role, created_at, archived_at, kept_active_at, recording_granted_at) VALUES (?, ?, ?, 0, ?, ?, ?)',
     )
       .bind(
         flat.id,
@@ -46,6 +46,7 @@ async function setUp(c: StandingCase) {
         flat.role,
         flat.archived ? 1 : null,
         flat.kept ? 1 : null,
+        flat.recording ? 1 : null,
       )
       .run()
     if (flat.covered) {
@@ -56,6 +57,41 @@ async function setUp(c: StandingCase) {
         .bind(flat.id)
         .run()
     }
+    if (flat.role === 'member' && !flat.covered) {
+      await addOwners(c, flat)
+    }
+  }
+}
+
+/** Gives a member flat the owners the case describes (see `StandingCase`). */
+async function addOwners(c: StandingCase, flat: StandingFlat) {
+  const ownerOf = (userId: string, propertyId: string) =>
+    env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, ?, 'owner', 0)",
+    )
+      .bind(propertyId, userId)
+      .run()
+  const addFlat = (id: string) =>
+    env.DB.prepare(
+      "INSERT INTO properties (id, street_address, postcode, city, room_count, floor_area, created_at, updated_at) VALUES (?, 'Rantatie 12 C 30', '33100', 'Tampere', 2, 485, 0, 0)",
+    )
+      .bind(id)
+      .run()
+  // Two counted flats and none kept make this flat read-only for its owner.
+  const readOnlyOwner = async (userId: string) => {
+    await addTestUser(userId)
+    await ownerOf(userId, flat.id)
+    await addFlat(`${userId}-other`)
+    await ownerOf(userId, `${userId}-other`)
+  }
+  if (flat.ownersRecord) {
+    await addTestUser('owner1')
+    await ownerOf('owner1', flat.id)
+  } else {
+    await readOnlyOwner('owner1')
+  }
+  if (c.readOnlyCoOwner) {
+    await readOnlyOwner('owner2')
   }
 }
 
@@ -338,6 +374,58 @@ describe("Flats over the free tier's limit", () => {
 
   test('Two flats kept active ask for a choice', async () => {
     const c = scenario('Two flats kept active ask for a choice')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+})
+
+describe('Recording on a flat shared with a member', () => {
+  test('A member records on a covered flat', async () => {
+    const c = scenario('A member records on a covered flat')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test("A member records on the owner's active flat", async () => {
+    const c = scenario("A member records on the owner's active flat")
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test('A flat read-only for its owner is read-only for the member', async () => {
+    const c = scenario(
+      'A flat read-only for its owner is read-only for the member',
+    )
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test("The member's own Plus doesn't open the flat", async () => {
+    const c = scenario("The member's own Plus doesn't open the flat")
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test('One owner who can record is enough', async () => {
+    const c = scenario('One owner who can record is enough')
+    const result = await answer(c)
+
+    expect(result.standing).toEqual(c.expected)
+    expect(result.recordable).toEqual(recordableIn(c))
+  })
+
+  test("The flat doesn't count toward the member's limit", async () => {
+    const c = scenario("The flat doesn't count toward the member's limit")
     const result = await answer(c)
 
     expect(result.standing).toEqual(c.expected)

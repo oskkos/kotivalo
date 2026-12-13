@@ -7,12 +7,12 @@
 
 ## 2. The plan rule for a member with the right
 
-- [ ] 2.1 `plan.ts`: rename today's body to `ownerMayRecord()`; `mayRecord()` adds the member branch with aliases of its own (design, decision 3); update the header comment
-- [ ] 2.2 `standing.ts`: `StandingFlat.recording` and `ownersRecord`, standings `'recorder'` and `'recorderReadOnly'`, `canRecordIn()` (design, decision 4)
-- [ ] 2.3 `standing.cases.ts`: member cases for each scenario of "Recording on a flat shared with a member" (covered, owner's active flat, owner read-only, member's own Plus, one of two owners, not counted toward the member's limit, no right) with their `scenario` names
-- [ ] 2.4 `plan.repository.server.ts`: `standing()` reads `recording` and `ownersRecord` for the user's member flats in the same query; the table test's SQL side builds the owner user for each member case (Plus, single active flat, or two counted flats with none kept)
-- [ ] 2.5 `sharing.repository.server.ts` `recordingAccess()` returns `recording`; `recordingCheck` refuses `sharing_owner_only` only for a member without the right (design, decision 5); tests in `read-only.server.test.ts` for "A member without the right is refused" and the `flat_read_only` refusal of a member whose owners can't record
-- [ ] 2.6 `pnpm test src/features/plus src/server/db`, `pnpm lint`, `pnpm typecheck`
+- [x] 2.1 `plan.ts`: rename today's body to `ownerMayRecord()`; `mayRecord()` adds the member branch with aliases of its own (design, decision 3); update the header comment
+- [x] 2.2 `standing.ts`: `StandingFlat.recording` and `ownersRecord`, standings `'recorder'` and `'recorderReadOnly'`, `canRecordIn()` (design, decision 4)
+- [x] 2.3 `standing.cases.ts`: member cases for each scenario of "Recording on a flat shared with a member" (covered, owner's active flat, owner read-only, member's own Plus, one of two owners, not counted toward the member's limit, no right) with their `scenario` names
+- [x] 2.4 `plan.repository.server.ts`: `standing()` reads `recording` and `ownersRecord` for the user's member flats in the same query; the table test's SQL side builds the owner user for each member case (Plus, single active flat, or two counted flats with none kept)
+- [x] 2.5 `sharing.repository.server.ts` `recordingAccess()` returns `recording`; `recordingCheck` refuses `sharing_owner_only` only for a member without the right (design, decision 5); tests in `read-only.server.test.ts` for "A member without the right is refused" and the `flat_read_only` refusal of a member whose owners can't record
+- [x] 2.6 `pnpm test src/features/plus src/server/db`, `pnpm lint`, `pnpm typecheck`
 
 ## 3. Granting and revoking on the server
 
