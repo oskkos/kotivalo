@@ -12,3 +12,9 @@ export const inviteInput = z.object({ propertyId: id, email: emailSchema })
 export const invitationIdInput = z.object({ invitationId: id })
 
 export const removeAccessInput = z.object({ propertyId: id, userId: id })
+
+export const setRecordingInput = z.object({
+  propertyId: id,
+  memberId: id,
+  granted: z.boolean(),
+})

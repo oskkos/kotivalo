@@ -13,6 +13,7 @@ import {
   inviteInput,
   propertyRefInput,
   removeAccessInput,
+  setRecordingInput,
 } from './schemas'
 import { sharingRepository } from './sharing.repository.server'
 import {
@@ -24,6 +25,7 @@ import {
   leaveProperty as leave,
   listMyInvitations as listMine,
   removeAccess as remove,
+  setMemberRecording as setRecording,
   type SharingDeps,
 } from './sharing.server'
 
@@ -87,3 +89,14 @@ export const removeAccess = createServerFn({ method: 'POST' })
 export const leaveProperty = createServerFn({ method: 'POST' })
   .validator(propertyRefInput)
   .handler(async ({ data }) => leave(await sharingDeps(), data.propertyId))
+
+export const setMemberRecording = createServerFn({ method: 'POST' })
+  .validator(setRecordingInput)
+  .handler(async ({ data }) =>
+    setRecording(
+      await sharingDeps(),
+      data.propertyId,
+      data.memberId,
+      data.granted,
+    ),
+  )

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { card, kuusikuja } from './support/flats'
 import {
   accepted,
+  grantRecording,
   invitationCard,
   invite,
   invited,
@@ -251,5 +252,34 @@ test.describe('Listing flats', () => {
       'Annika 100% · shared with you',
     )
     await jussi.close()
+  })
+})
+
+test.describe('Granting recording rights to a member', () => {
+  test('An owner grants recording rights', async ({ page, browser }) => {
+    const { id } = await accepted(page, browser)
+
+    await grantRecording(page, id)
+
+    await expect(page.getByText(/^Member who can record, since/)).toBeVisible()
+  })
+
+  test('An owner revokes recording rights', async ({ page, browser }) => {
+    const { id } = await accepted(page, browser)
+    await grantRecording(page, id)
+
+    await grantRecording(page, id, { granted: false })
+
+    await expect(page.getByText(/^Member since/)).toBeVisible()
+  })
+
+  test('A member sees the right but no switch', async ({ page, browser }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await grantRecording(page, id)
+
+    await openSharing(jussi, id)
+
+    await expect(jussi.getByText(/^Member who can record, since/)).toBeVisible()
+    await expect(jussi.getByRole('switch')).toHaveCount(0)
   })
 })

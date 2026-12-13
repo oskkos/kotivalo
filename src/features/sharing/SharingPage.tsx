@@ -8,9 +8,11 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogTitle from '@mui/material/DialogTitle'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
+import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 import { useForm } from '@tanstack/react-form'
 import { useState, type ReactNode } from 'react'
@@ -32,6 +34,7 @@ import {
   inviteToProperty,
   leaveProperty,
   removeAccess,
+  setMemberRecording,
 } from './functions'
 import type { SharingView } from './sharing.server'
 import { OwnershipChangeForm } from '#/features/ownership/OwnershipChangeForm'
@@ -106,6 +109,8 @@ function Row(props: {
   title: string
   meta: string
   action?: ReactNode
+  /** Under the text, e.g. a switch. */
+  extra?: ReactNode
 }) {
   return (
     <Box
@@ -130,6 +135,7 @@ function Row(props: {
         <Typography variant="body2" component="span" color="text.secondary">
           {props.meta}
         </Typography>
+        {props.extra}
       </Stack>
       {props.action}
     </Box>
@@ -259,9 +265,47 @@ export function SharingPage({
                     key={person.userId}
                     icon={<Initial name={name} you={person.isYou} />}
                     title={name}
-                    meta={m.sharing_member_since({
-                      date: formatDay(person.since),
-                    })}
+                    meta={
+                      person.recording
+                        ? m.sharing_member_recording_since({
+                            date: formatDay(person.since),
+                          })
+                        : m.sharing_member_since({
+                            date: formatDay(person.since),
+                          })
+                    }
+                    extra={
+                      isOwner ? (
+                        <FormControlLabel
+                          label={m.sharing_recording_switch()}
+                          disabled={busy}
+                          sx={{ minHeight: 44, ml: 0, alignSelf: 'flex-start' }}
+                          control={
+                            <Switch
+                              checked={person.recording}
+                              onChange={(event) => {
+                                const granted = event.target.checked
+                                void change('sharing.recording_failed', () =>
+                                  setMemberRecording({
+                                    data: {
+                                      propertyId: view.property.id,
+                                      memberId: person.userId,
+                                      granted,
+                                    },
+                                  }),
+                                )
+                              }}
+                              slotProps={{
+                                input: {
+                                  'aria-label':
+                                    m.sharing_recording_switch_label({ name }),
+                                },
+                              }}
+                            />
+                          }
+                        />
+                      ) : undefined
+                    }
                     action={
                       isOwner ? (
                         <Button
