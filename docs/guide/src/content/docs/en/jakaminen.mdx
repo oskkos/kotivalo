@@ -28,10 +28,20 @@ requirements:
   - spec: sharing
     name: 'Limiting invitations'
     hash: 'c0410ee3c40d'
+  - spec: sharing
+    name: 'Granting recording rights to a member'
+    hash: 'd694640fa8ef'
+  - spec: sharing
+    name: 'What a member with recording rights may do'
+    hash: '7a8aa6c5e528'
+  - spec: plus
+    name: 'Recording on a flat shared with a member'
+    hash: 'e8bab6b09f6c'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
 
 You can share a flat with another person, for example your partner or a co-owner. Sharing goes one flat at a time: the invited person sees only the flat they were invited to.
 
@@ -84,6 +94,39 @@ Everyone with access to the flat can open its ownership and sharing page. The pa
   id="sharing-members"
   alt="The ownership and sharing page with an owner and a member"
 />
+
+## Recording rights
+
+A member with a 0% share sees the flat's data but can't record. An owner can give the member recording rights. The member then records on the flat as an owner does: the same pages, actions and checks, such as entries and receipts, rent payments, tenancies, charges, usage charges and documents.
+
+1. Open the flat's ownership and sharing page.
+2. Turn on the switch <Ui key="sharing_recording_switch" /> on the member's row.
+
+The same switch takes the rights away. Any owner can give and take away recording rights, also rights another owner gave. Everyone with access to the flat sees on the page which members have recording rights, but only owners see the switch. The change applies from the member's next action.
+
+<Shot
+  id="sharing-recording"
+  alt="A member's row with the Can record switch turned on"
+/>
+
+Recording rights don't give the member an owner's other rights: they can't change the ownership, invite, cancel invitations, remove members, delete the flat, or give or take away recording rights.
+
+<Plus /> The member can record when at least one of the flat's owners can: when
+Kotivalo Plus covers the flat, or when the flat is an owner's active flat in the
+free version. When no owner can record, the flat is read-only for the member
+too. The member's own Plus doesn't open the flat for recording, because Plus
+covers only flats its holder owns. Nor does the flat count towards the member's
+free version limit, and the member archiving it doesn't change whether they can
+record.
+
+A member without recording rights sees a band at the start of the flat's page that says they can see the flat's data and that an owner can give them recording rights on the ownership and sharing page. On the pages where an owner adds data, the place of the add button has a note that they can't record on the flat and that an owner can give them recording rights.
+
+<Shot
+  id="member-no-right-band"
+  alt="The band on a flat's page for a member without recording rights"
+/>
+
+Recording rights end when the member's access to the flat ends, and a member invited again starts without them. They also end when an owner becomes a member (see [Ownership shares](/en/omistusosuudet/)).
 
 ## Removing access and leaving a flat
 

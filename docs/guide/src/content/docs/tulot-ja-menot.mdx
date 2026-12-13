@@ -33,7 +33,7 @@ requirements:
     hash: 'dfa1419af28b'
   - spec: transactions
     name: 'New entry from the bottom bar'
-    hash: '5fe2316399ee'
+    hash: '8ed5e20933a0'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -44,9 +44,9 @@ Vuokra ja vastikkeet lasketaan niille asetetuista summista. Kaikki muut tulot ja
 
 ## Uusi kirjaus
 
-Vain omistaja voi kirjata. Voit aloittaa kahdesta paikasta:
+Kirjata voivat omistajat ja jäsenet, joille omistaja on antanut kirjausoikeuden ([Jakaminen](/jakaminen/)). Voit aloittaa kahdesta paikasta:
 
-- alapalkin keskeltä, jolloin valitset asunnon. Listalla ovat omistamasi asunnot, joita et ole arkistoinut ja jotka eivät ole sinulle vain luku -tilassa. Jos sinulla on yksi asunto, se on valittu valmiiksi. Muuten valittuna on tällä laitteella viimeksi käytetty asunto tai ensimmäinen osoitteen mukaan
+- alapalkin keskeltä, jolloin valitset asunnon. Listalla ovat asunnot, joita et ole arkistoinut ja joihin voit kirjata: omistamasi asunnot, jotka eivät ole sinulle vain luku -tilassa, ja asunnot, joissa olet jäsen kirjausoikeudella ja jotka ovat auki kirjaamiselle. Jos sinulla on yksi asunto, se on valittu valmiiksi. Muuten valittuna on tällä laitteella viimeksi käytetty asunto tai ensimmäinen osoitteen mukaan
 - asunnon kirjauksista, jolloin asunto on jo valittu
 
 1. Valitse <Ui key="transactions_income_title" /> tai <Ui key="transactions_expense_title" />.
@@ -63,7 +63,7 @@ Vain omistaja voi kirjata. Voit aloittaa kahdesta paikasta:
   alt="Täytetty menon kirjaus kategorian ohjeineen"
 />
 
-Jos et omista yhtään asuntoa, lomakkeen tilalla on selitys: ilman asuntoja toiminto asunnon lisäämiseen, pelkästään jaettujen asuntojen kanssa tieto, että kirjaukset tekevät omistajat, kun kaikki omistamasi asunnot on arkistoitu, tieto siitä, ja kun kaikki arkistoimattomat asuntosi ovat vain luku -tilassa, tieto ilmaisversiosta ja linkki asuntolistalle, jolla valitset aktiivisen asunnon.
+Jos sinulla ei ole asuntoa, johon voit kirjata, lomakkeen tilalla on selitys: ilman asuntoja toiminto asunnon lisäämiseen; pelkästään jaettujen asuntojen kanssa tieto, että kirjaukset tekevät omistajat ja jäsenet, joille omistaja on antanut kirjausoikeuden; kun kaikki omistamasi asunnot on arkistoitu, tieto siitä; ja kun kaikki arkistoimattomat asuntosi ovat vain luku -tilassa, tieto ilmaisversiosta ja linkki asuntolistalle, jolla valitset aktiivisen asunnon.
 
 ## Kategoriat
 
@@ -111,6 +111,6 @@ tallentaa ilman kuittia.
 
 ## Muokkaa ja poista
 
-Omistaja voi muokata mitä tahansa asunnon kirjausta, myös toisen omistajan kirjaamaa: valitse kirjauksen tiedoista <Ui key="transactions_edit" />. Samat säännöt pätevät kuin kirjatessa. Kuitin voi poistaa tai vaihtaa, ja vanha tiedosto poistetaan.
+Omistaja ja kirjausoikeuden saanut jäsen voivat muokata mitä tahansa asunnon kirjausta, myös jonkun muun kirjaamaa: valitse kirjauksen tiedoista <Ui key="transactions_edit" />. Samat säännöt pätevät kuin kirjatessa. Kuitin voi poistaa tai vaihtaa, ja vanha tiedosto poistetaan.
 
-Muokkauslomakkeen <Ui key="transactions_delete" /> poistaa kirjauksen ja sen kuitin pysyvästi vahvistuksen jälkeen. Jäsen ei voi muokata eikä poistaa.
+Muokkauslomakkeen <Ui key="transactions_delete" /> poistaa kirjauksen ja sen kuitin pysyvästi vahvistuksen jälkeen. Jäsen ilman kirjausoikeutta ei voi muokata eikä poistaa.

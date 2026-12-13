@@ -19,7 +19,7 @@ requirements:
     hash: '9f1a97c2167a'
   - spec: plus
     name: 'Read-only and covered flats in the app'
-    hash: '861595ea66bb'
+    hash: 'bcd30ca5e2cc'
   - spec: plus
     name: 'Storage quota by plan'
     hash: '857f43bb2b5e'
@@ -78,7 +78,7 @@ The choice can't be changed. It opens again only when the active flat no longer 
 
 ## A read-only flat
 
-The flat's card on the flats list has the mark <Ui key="plus_read_only_chip" />, and the flat's page starts with a band that explains why.
+The card on the flats list has the mark <Ui key="plus_read_only_chip" /> on every flat you can't record on: a flat that is read-only for you, a flat you are a member of without recording rights, and a flat you are a member of with recording rights but none of its owners can record on. The flat's page starts with a band that explains why. Recording rights are explained on the page [Sharing](/en/jakaminen/).
 
 <Shot
   id="plus-read-only-cards"
@@ -92,6 +92,8 @@ For a read-only flat you can't add, change or delete tenancies, rents, rent paym
 You can still see all the data, open and download the receipts and documents, get the form 7H figures and the PDF, download your data, edit the flat's details, archive and delete the flat, and change its ownership and share it.
 
 Without Plus, an archived flat is read-only too, unless someone's Plus covers it.
+
+A member with recording rights follows the owners' plans: they can record when at least one owner can. When no owner can, the band says that the flat is read-only for its owners on the free version, so recording is closed for the member too.
 
 ## Storage
 

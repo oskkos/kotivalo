@@ -75,7 +75,7 @@ requirements:
     hash: '1db0198b213d'
   - spec: data-export
     name: 'What the data export contains'
-    hash: '0109e2dd2295'
+    hash: '4e6921e1e9ab'
   - spec: data-export
     name: 'Receipts and documents in the data export'
     hash: '3b8cae64ab48'
@@ -203,7 +203,7 @@ The ZIP file has:
 - a folder for receipts and a folder for documents, with a folder for each flat: `receipts/<street address>/<date> <file name>`. The entries and documents spreadsheets have the path of each row's file, so you find an entry's receipt by its path. If two files would get the same path, the later one gets (2), (3) and so on after its name
 - a text file `read-me.txt` that says when the data was downloaded and what the spreadsheets contain
 
-It includes every flat you have access to, archived ones too, with all their data. Owners are shown by name, not by email address. For a flat you have owned but no longer have access to, only the address (street address, postcode and city) and your own ownership periods are included. Other people's flats, sessions, sign-in codes and invitations are not included, and neither are computed figures such as the year summary. You get that as a PDF file from the year summary.
+It includes every flat you have access to, archived ones too, with all their data. Each flat has your role, and a member's role shows whether they have recording rights. Owners are shown by name, not by email address. For a flat you have owned but no longer have access to, only the address (street address, postcode and city) and your own ownership periods are included. Other people's flats, sessions, sign-in codes and invitations are not included, and neither are computed figures such as the year summary. You get that as a PDF file from the year summary.
 
 The spreadsheets open in Excel. They are in the page's language: in Finnish and Swedish the columns are separated by a semicolon and the decimal mark is a comma, in English a comma and a point. Amounts are in euros with two decimals, dates in the form `2026-02-01` and shares as percentages. If the columns show up in one column in Excel, the text file says how to open the file.
 

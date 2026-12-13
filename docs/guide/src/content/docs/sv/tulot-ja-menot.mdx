@@ -33,7 +33,7 @@ requirements:
     hash: 'dfa1419af28b'
   - spec: transactions
     name: 'New entry from the bottom bar'
-    hash: '5fe2316399ee'
+    hash: '8ed5e20933a0'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -44,9 +44,9 @@ Hyran och vederlagen räknas ut från de belopp som angetts för dem. Alla andra
 
 ## Ny registrering
 
-Bara en ägare kan registrera. Du kan börja på två ställen:
+Ägarna och de medlemmar som en ägare har gett registreringsrätt kan registrera ([Delning](/sv/jakaminen/)). Du kan börja på två ställen:
 
-- i mitten av den nedre raden, och då väljer du bostad. I listan finns bostäderna som du äger, som du inte har arkiverat och som inte är skrivskyddade för dig. Om du har en bostad är den redan vald. Annars är den bostad du senast använde på den här enheten vald, eller den första i adressordning
+- i mitten av den nedre raden, och då väljer du bostad. I listan finns bostäderna som du inte har arkiverat och där du kan registrera: bostäder du äger som inte är skrivskyddade för dig, och bostäder där du är medlem med registreringsrätt och som är öppna för registrering. Om du har en bostad är den redan vald. Annars är den bostad du senast använde på den här enheten vald, eller den första i adressordning
 - från bostadens registreringar, och då är bostaden redan vald
 
 1. Välj <Ui key="transactions_income_title" /> eller <Ui key="transactions_expense_title" />.
@@ -63,7 +63,7 @@ Bara en ägare kan registrera. Du kan börja på två ställen:
   alt="En ifylld registrering av en utgift med kategorins förklaring"
 />
 
-Om du inte äger någon bostad finns en förklaring i stället för formuläret: utan bostäder en funktion för att lägga till en bostad, med enbart delade bostäder att ägarna gör registreringarna, när alla bostäder du äger är arkiverade ett meddelande om det, och när alla dina bostäder som inte är arkiverade är skrivskyddade ett meddelande om gratisversionen och en länk till bostadslistan, där du väljer den aktiva bostaden.
+Om du inte har någon bostad där du kan registrera finns en förklaring i stället för formuläret: utan bostäder en funktion för att lägga till en bostad; med enbart delade bostäder att registreringarna görs av ägarna och de medlemmar som en ägare har gett registreringsrätt; när alla bostäder du äger är arkiverade ett meddelande om det; och när alla dina bostäder som inte är arkiverade är skrivskyddade ett meddelande om gratisversionen och en länk till bostadslistan, där du väljer den aktiva bostaden.
 
 ## Kategorier
 
@@ -111,7 +111,8 @@ sparas utan kvitto.
 
 ## Ändra och radera
 
-En ägare kan ändra vilken registrering som helst i bostaden, också en som en annan ägare har gjort: välj <Ui key="transactions_edit" /> i registreringens uppgifter. Samma regler gäller som när du registrerar. Kvittot kan tas bort eller bytas, och den gamla filen raderas.
+En ägare och en medlem med registreringsrätt kan ändra vilken registrering som helst i bostaden, också en som någon annan har gjort: välj <Ui key="transactions_edit" /> i registreringens uppgifter. Samma regler gäller som när du registrerar. Kvittot kan tas bort eller bytas, och den gamla filen raderas.
 
 <Ui key="transactions_delete" /> i formuläret raderar registreringen och dess
-kvitto permanent efter en bekräftelse. En medlem kan inte ändra eller radera.
+kvitto permanent efter en bekräftelse. En medlem utan registreringsrätt kan inte
+ändra eller radera.
