@@ -79,6 +79,24 @@ const sale = (
 const role = async (userId: string) =>
   sharingRepository(db).roleOf(userId, flat)
 
+/** Gives Jussi, a member, the right to record, straight into the database. */
+const grantJussi = () =>
+  env.DB.prepare(
+    "UPDATE property_access SET recording_granted_at = ? WHERE property_id = ? AND user_id = 'jussi'",
+  )
+    .bind(now.getTime(), flat)
+    .run()
+
+/** Who has the right to record on the flat: the user ids, in order. */
+const recorders = async () =>
+  (
+    await env.DB.prepare(
+      'SELECT user_id, role FROM property_access WHERE property_id = ? AND recording_granted_at IS NOT NULL ORDER BY user_id',
+    )
+      .bind(flat)
+      .all<{ user_id: string; role: string }>()
+  ).results
+
 /** Reads the page's data without replacing the test's log lines. */
 const view = async (userId: string) => {
   const lines = logLines
@@ -295,6 +313,53 @@ describe('Roles follow the current shares', () => {
         sale(5000, 5000, '2026-01-01'),
       ),
     ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+  })
+
+  test("A former owner doesn't keep recording rights", async () => {
+    await grantJussi()
+    await changeOwnership(deps('annika'), flat, sale(5000, 5000, '2026-01-01'))
+    expect(await role('jussi')).toBe('owner')
+    expect(await recorders()).toEqual([])
+
+    await changeOwnership(deps('annika'), flat, sale(10000, 0, '2026-06-01'))
+
+    expect(await role('jussi')).toBe('member')
+    expect(await recorders()).toEqual([])
+  })
+
+  test('Undoing a share ends the right', async () => {
+    await grantJussi()
+    await changeOwnership(deps('annika'), flat, sale(5000, 5000))
+
+    expect(await undoOwnershipChange(deps('annika'), flat)).toEqual({
+      ok: true,
+    })
+
+    expect(await role('jussi')).toBe('member')
+    expect(await recorders()).toEqual([])
+  })
+
+  test('A member keeps the right when the shares change between two owners', async () => {
+    await addTestUser('liisa')
+    await env.DB.prepare(
+      "INSERT INTO property_access (property_id, user_id, role, created_at, recording_granted_at) VALUES (?, 'liisa', 'member', ?, ?)",
+    )
+      .bind(flat, now.getTime(), now.getTime())
+      .run()
+    await changeOwnership(deps('annika'), flat, sale(5000, 5000, '2026-01-01'))
+    await changeOwnership(deps('annika'), flat, sale(3000, 7000, '2026-06-01'))
+
+    expect(await recorders()).toEqual([{ user_id: 'liisa', role: 'member' }])
+  })
+
+  test('The right is never on an owner after a change, an undo and a correction', async () => {
+    await grantJussi()
+    await changeOwnership(deps('annika'), flat, sale(5000, 5000, '2026-01-01'))
+    expect(await recorders()).toEqual([])
+    await correctFirstOwnershipDate(deps('annika'), flat, '2022-01-01')
+    expect(await recorders()).toEqual([])
+    await undoOwnershipChange(deps('annika'), flat)
+    expect(await recorders()).toEqual([])
   })
 })
 

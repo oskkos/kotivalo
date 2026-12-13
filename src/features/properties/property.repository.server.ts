@@ -229,6 +229,9 @@ export function propertyRepository(db: Db) {
               // Adding a flat keeps it active, also with Plus, so it stays
               // the active flat if Plus ends (design decision 3).
               keptActiveAt: sql<number>`${now.getTime()}`.as('kept_active_at'),
+              recordingGrantedAt: sql<number | null>`NULL`.as(
+                'recording_granted_at',
+              ),
             })
             .from(properties)
             .where(eq(properties.id, id)),

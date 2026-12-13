@@ -178,6 +178,13 @@ export const propertyAccess = sqliteTable(
      * it for every owner row that existed.
      */
     keptActiveAt: instant('kept_active_at'),
+    /**
+     * When an owner gave this member the right to record on the flat; null
+     * without it. Set only on a row whose role is `member`: `setRoles()`
+     * clears it when the role changes (openspec: sharing; design.md
+     * decision 1).
+     */
+    recordingGrantedAt: instant('recording_granted_at'),
   },
   (t) => [
     primaryKey({ columns: [t.propertyId, t.userId] }),

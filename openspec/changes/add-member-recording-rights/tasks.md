@@ -1,9 +1,9 @@
 ## 1. Schema, migration and the right's lifecycle in roles
 
-- [ ] 1.1 Add `recordingGrantedAt: instant('recording_granted_at')` to `propertyAccess` in `src/server/db/schema.ts`, with a comment on the invariant (set only on a member's row); `pnpm db:generate` and commit the migration; `pnpm db:migrate:local`
-- [ ] 1.2 `setRoles()` in `ownership.repository.server.ts`: the update to `owner` clears `recording_granted_at`; the update to `member` is limited to rows whose role is `owner` now and clears it (design, decision 2)
-- [ ] 1.3 Workers tests in `ownership.repository.server.test.ts` (the right set directly in the fixture): "A former owner doesn't keep recording rights" and "Undoing a share ends the right" (roles and column), a member's right surviving a change between two owners, and the invariant (no owner row with the right) after a change, an undo and a first-date correction
-- [ ] 1.4 Add the table's new column to the flat deletion cascade fixture if `fill` sets columns explicitly; `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/ownership`
+- [x] 1.1 Add `recordingGrantedAt: instant('recording_granted_at')` to `propertyAccess` in `src/server/db/schema.ts`, with a comment on the invariant (set only on a member's row); `pnpm db:generate` and commit the migration; `pnpm db:migrate:local`
+- [x] 1.2 `setRoles()` in `ownership.repository.server.ts`: the update to `owner` clears `recording_granted_at`; the update to `member` is limited to rows whose role is `owner` now and clears it (design, decision 2)
+- [x] 1.3 Workers tests in `ownership.repository.server.test.ts` (the right set directly in the fixture): "A former owner doesn't keep recording rights" and "Undoing a share ends the right" (roles and column), a member's right surviving a change between two owners, and the invariant (no owner row with the right) after a change, an undo and a first-date correction
+- [x] 1.4 Add the table's new column to the flat deletion cascade fixture if `fill` sets columns explicitly; `pnpm lint`, `pnpm typecheck`, `pnpm test src/features/ownership`
 
 ## 2. The plan rule for a member with the right
 
