@@ -783,6 +783,37 @@ describe('New entry from the bottom bar', () => {
     expect(await getNewTransactionOptions(deps('matti'))).toMatchObject({
       owned: [],
       hasFlats: true,
+      recordsReadOnly: false,
+    })
+  })
+
+  test('A member whose flat is read-only for its owners is told why', async () => {
+    // Annika, the flat's only owner, has two flats and no Plus: both are
+    // read-only for her, so the flat is for Matti too.
+    await env.DB.prepare(
+      "DELETE FROM property_access WHERE user_id = 'jussi'",
+    ).run()
+    await grantPlus('annika')
+    await propertyRepository(db).create(
+      'annika',
+      {
+        streetAddress: 'Koivupolku 7 A 4',
+        postcode: '00100',
+        city: 'Helsinki',
+        roomCount: 1,
+        floorArea: 310,
+      },
+      now,
+      '2025-03-01',
+    )
+    await removePlus('annika')
+    await giveMattiTheRight()
+
+    expect(await getNewTransactionOptions(deps('matti'))).toMatchObject({
+      owned: [],
+      hasFlats: true,
+      ownsReadOnly: false,
+      recordsReadOnly: true,
     })
   })
 
