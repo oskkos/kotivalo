@@ -18,7 +18,7 @@ import type {
 } from '#/server/db/schema'
 
 /** How the user is tied to a flat in the export. */
-export type ExportRole = 'owner' | 'member' | 'former'
+export type ExportRole = 'owner' | 'member' | 'member_recording' | 'former'
 
 export interface ExportAccount {
   name: string

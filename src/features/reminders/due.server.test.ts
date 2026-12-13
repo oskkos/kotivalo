@@ -48,6 +48,7 @@ describe('The cost of the reminders’ decision', () => {
       userId: `u${String(n % 50)}`,
       propertyId,
       role: 'owner',
+      recording: false,
       archived: false,
       locale: 'fi',
       email: `u${String(n % 50)}@example.com`,

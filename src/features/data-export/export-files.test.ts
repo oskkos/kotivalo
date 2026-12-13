@@ -313,6 +313,18 @@ describe('The export files', () => {
     )
   })
 
+  test("a member's recording rights are in the role", () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [{ ...flat, role: 'member_recording' }],
+    }
+    const fi = exportFiles(data, 'fi').find((s) => s.name === 'asunnot.csv')
+    const en = exportFiles(data, 'en').find((s) => s.name === 'flats.csv')
+
+    expect(fi?.text).toContain(';Jäsen, saa kirjata;')
+    expect(en?.text).toContain(',"Member, can record",')
+  })
+
   test('a share of a third is written with two decimals', () => {
     const data: ExportData = {
       ...empty,

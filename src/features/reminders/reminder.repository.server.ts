@@ -48,6 +48,7 @@ export function reminderRepository(db: Db) {
           userId: propertyAccess.userId,
           propertyId: propertyAccess.propertyId,
           role: propertyAccess.role,
+          recording: sql<number>`${propertyAccess.recordingGrantedAt} is not null`,
           archived: sql<number>`${propertyAccess.archivedAt} is not null`,
           locale: user.locale,
           email: user.email,
@@ -71,7 +72,11 @@ export function reminderRepository(db: Db) {
               : eq(propertyAccess.userId, onlyUserId),
           ),
         )
-      return rows.map((row) => ({ ...row, archived: Boolean(row.archived) }))
+      return rows.map((row) => ({
+        ...row,
+        recording: Boolean(row.recording),
+        archived: Boolean(row.archived),
+      }))
     },
 
     /**

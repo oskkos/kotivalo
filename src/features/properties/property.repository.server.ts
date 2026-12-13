@@ -344,16 +344,27 @@ export function propertyRepository(db: Db) {
       return rows.map(toProperty)
     },
 
-    /** The user's role in each flat they have access to, by flat id. */
-    async rolesForUser(userId: string): Promise<Record<string, PropertyRole>> {
+    /**
+     * The user's role in each flat they have access to, by flat id, and for
+     * a member whether they have recording rights.
+     */
+    async rolesForUser(
+      userId: string,
+    ): Promise<Record<string, { role: PropertyRole; recording: boolean }>> {
       const rows = await db
         .select({
           propertyId: propertyAccess.propertyId,
           role: propertyAccess.role,
+          recordingGrantedAt: propertyAccess.recordingGrantedAt,
         })
         .from(propertyAccess)
         .where(eq(propertyAccess.userId, userId))
-      return Object.fromEntries(rows.map((row) => [row.propertyId, row.role]))
+      return Object.fromEntries(
+        rows.map((row) => [
+          row.propertyId,
+          { role: row.role, recording: row.recordingGrantedAt !== null },
+        ]),
+      )
     },
 
     /** Whether the user may add one more flat that counts (openspec: plus). */

@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { signIn, uniqueEmail } from './support/sign-in'
-import { accepted, coOwned, ownerWithFlat } from './support/sharing'
+import {
+  accepted,
+  coOwned,
+  grantRecording,
+  ownerWithFlat,
+} from './support/sharing'
 import { openAmounts, setAmount, setOneOffCharge } from './support/amounts'
 import { addFlat, kuusikuja } from './support/flats'
 import { addDocument, pdfFile } from './support/documents'
@@ -101,6 +106,20 @@ test.describe("Downloading one's data", () => {
 })
 
 test.describe('What the data export contains', () => {
+  test("A member's recording rights are in the export", async ({
+    page,
+    browser,
+  }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await grantRecording(page, id)
+    await useFinnish(jussi)
+
+    const zip = await downloadExport(jussi)
+
+    expect(zip.text('asunnot.csv')).toContain('Kuusikuja 3 B 12')
+    expect(zip.text('asunnot.csv')).toContain('Jäsen, saa kirjata')
+  })
+
   test('Co-owners appear by name only', async ({ page, browser }) => {
     await coOwned(page, browser)
     await useFinnish(page)
