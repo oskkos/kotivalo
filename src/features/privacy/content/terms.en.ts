@@ -82,6 +82,10 @@ export const termsEn: LegalDocument = {
             ' A flat’s data and documents are visible to everyone the flat is shared with, including members whose ownership share is 0 %.',
           ],
           [
+            strong('Recording rights.'),
+            ' An owner can give a member recording rights. Such a member records the flat’s data, the tenants’ data included, on the owners’ behalf, and the owners stay the controllers.',
+          ],
+          [
             strong('Kotivalo processes the data'),
             ' only to provide the service to you and on your written instructions, which are these terms and the app’s functions. The administrator is committed to keeping the data confidential.',
           ],

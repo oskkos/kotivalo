@@ -82,6 +82,10 @@ export const termsSv: LegalDocument = {
             ' Bostadens uppgifter och dokument syns för alla som bostaden har delats med, också för medlemmar med 0 % ägarandel.',
           ],
           [
+            strong('Registreringsrätt.'),
+            ' En ägare kan ge en medlem registreringsrätt. En sådan medlem registrerar bostadens uppgifter, också hyresgästernas uppgifter, för ägarnas räkning, och ägarna förblir personuppgiftsansvariga.',
+          ],
+          [
             strong('Kotivalo behandlar uppgifterna'),
             ' bara för att tillhandahålla tjänsten åt dig och enligt dina skriftliga instruktioner, som är dessa villkor och appens funktioner. Administratören har förbundit sig att hålla uppgifterna konfidentiella.',
           ],
