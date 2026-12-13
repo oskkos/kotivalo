@@ -192,7 +192,7 @@ describe("The month's rent payments page", () => {
     ).toBeNull()
     expect(
       screen.getByText(
-        "You can't record on this flat. An owner can give you recording rights.",
+        "You can't record anything for this flat. An owner can give you recording rights.",
       ),
     ).toBeVisible()
   })

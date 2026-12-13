@@ -1138,7 +1138,7 @@
   "member": {
     "code": "member",
     "codeNotes": "property_access role; a 0 % share",
-    "definition": "Someone with access to a flat but no ownership share: sees the flat and can edit its details.",
+    "definition": "Someone with access to a flat but no ownership share: sees the flat and can edit its details; records on it only with recording rights from an owner.",
     "fi": {
       "term": "jäsen",
       "match": ["jäsen\\p{L}*"],

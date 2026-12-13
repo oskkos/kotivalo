@@ -131,7 +131,7 @@ describe('The documents page', () => {
     expect(screen.queryByText(/Storage used/)).toBeNull()
     expect(
       screen.getByText(
-        "You can't record on this flat. An owner can give you recording rights.",
+        "You can't record anything for this flat. An owner can give you recording rights.",
       ),
     ).toBeInTheDocument()
   })

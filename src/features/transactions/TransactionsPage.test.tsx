@@ -135,7 +135,9 @@ describe('The entries page', () => {
   test("A member sees the entries but can't add them", () => {
     setup(view({ role: 'member' }))
     expect(screen.getByText('Annual repair')).toBeVisible()
-    expect(screen.getByText(/You can't record on this flat\./)).toBeVisible()
+    expect(
+      screen.getByText(/You can't record anything for this flat\./),
+    ).toBeVisible()
     expect(screen.queryByRole('link', { name: /New entry/ })).toBeNull()
   })
 

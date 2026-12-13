@@ -261,7 +261,7 @@ test.describe('Granting recording rights to a member', () => {
 
     await grantRecording(page, id)
 
-    await expect(page.getByText(/^Member who can record, since/)).toBeVisible()
+    await expect(page.getByText(/^Member · can record · since/)).toBeVisible()
   })
 
   test('An owner revokes recording rights', async ({ page, browser }) => {
@@ -279,7 +279,7 @@ test.describe('Granting recording rights to a member', () => {
 
     await openSharing(jussi, id)
 
-    await expect(jussi.getByText(/^Member who can record, since/)).toBeVisible()
+    await expect(jussi.getByText(/^Member · can record · since/)).toBeVisible()
     await expect(jussi.getByRole('switch')).toHaveCount(0)
   })
 })
