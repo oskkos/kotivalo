@@ -40,11 +40,11 @@
 
 ## 6. The *Vain luku* chip and band for every flat the user can't record on
 
-- [ ] 6.1 `PlanChip`: *Vain luku* for `'readOnly'`, `'member'` and `'recorderReadOnly'`, *Plus* for a covered flat the user can record on without Plus of their own; one chip, *Vain luku* first (design, decision 7)
-- [ ] 6.2 `ReadOnlyBand` takes the reason (`plan`, `noRight`, `owners`) with its texts; `FlatDetailsPage` shows it for those standings; messages in fi, sv, en
-- [ ] 6.3 Component tests for the chip and the band by standing
-- [ ] 6.4 Playwright in the Plus spec under "Read-only and covered flats in the app": "A member's flat without the right is marked read-only", "A member with the right sees no read-only chip", "The band for a member without recording rights", "The band when the owners can't record"; the existing scenarios still pass
-- [ ] 6.5 `pnpm test:e2e` on the Plus spec, `pnpm check:traceability`, `pnpm lint`
+- [x] 6.1 `PlanChip`: *Vain luku* for `'readOnly'`, `'member'` and `'recorderReadOnly'`, *Plus* for a covered flat the user can record on without Plus of their own; one chip, *Vain luku* first (design, decision 7)
+- [x] 6.2 `ReadOnlyBand` takes the reason (`plan`, `noRight`, `owners`) with its texts; `FlatDetailsPage` shows it for those standings; messages in fi, sv, en
+- [x] 6.3 Component tests for the chip and the band by standing
+- [ ] 6.4 (the two without the right here; the two with it in group 7, which grants it through the switch) Playwright in the Plus spec under "Read-only and covered flats in the app": "A member's flat without the right is marked read-only", "A member with the right sees no read-only chip", "The band for a member without recording rights", "The band when the owners can't record"; the existing scenarios still pass
+- [x] 6.5 `pnpm test:e2e` on the Plus spec, `pnpm check:traceability`, `pnpm lint`
 
 ## 7. The *Saa kirjata* switch on the Ownership and sharing page
 

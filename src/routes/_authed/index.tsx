@@ -83,7 +83,12 @@ function HomeRoute() {
         planChips={Object.fromEntries(
           lists.properties.map((flat) => [
             flat.id,
-            <PlanChip key={flat.id} standing={plan.flats[flat.id]} />,
+            <PlanChip
+              key={flat.id}
+              standing={plan.flats[flat.id]}
+              covered={plan.covered.includes(flat.id)}
+              hasPlus={plan.hasPlus}
+            />,
           ]),
         )}
         bottomNav={<BottomNav current="flats" />}

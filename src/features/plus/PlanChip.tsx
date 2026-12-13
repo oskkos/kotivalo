@@ -1,14 +1,50 @@
 // A flat's plan on its card on the flats list (openspec: plus, "Read-only and
-// covered flats in the app"): Vain luku on a read-only flat, Plus on a flat
-// someone else's Plus covers. Nothing otherwise.
+// covered flats in the app"): Vain luku on a flat the user can't record on
+// (read-only by their plan, a member's without recording rights, or one its
+// owners can't record on), Plus on a covered flat the user records on without
+// Plus of their own. Nothing otherwise, and Vain luku wins.
 import Box from '@mui/material/Box'
 import { PlusMark } from '#/components/PlusMark'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import type { FlatStanding } from './standing'
 
-export function PlanChip(props: { standing: FlatStanding | undefined }) {
-  if (props.standing === 'readOnly') {
+/** The chip a flat's card shows, if any. */
+export function planChip(props: {
+  standing: FlatStanding | undefined
+  /** Some Plus covers the flat. */
+  covered: boolean
+  /** The user has Plus of their own. */
+  hasPlus: boolean
+}): 'readOnly' | 'plus' | null {
+  const { standing } = props
+  if (
+    standing === 'readOnly' ||
+    standing === 'member' ||
+    standing === 'recorderReadOnly'
+  ) {
+    return 'readOnly'
+  }
+  if (
+    standing === 'covered' ||
+    (standing === 'recorder' && props.covered && !props.hasPlus)
+  ) {
+    return 'plus'
+  }
+  return null
+}
+
+export function PlanChip(props: {
+  standing: FlatStanding | undefined
+  covered?: boolean
+  hasPlus?: boolean
+}) {
+  const chip = planChip({
+    standing: props.standing,
+    covered: props.covered ?? false,
+    hasPlus: props.hasPlus ?? false,
+  })
+  if (chip === 'readOnly') {
     return (
       <Box
         component="span"
@@ -26,7 +62,7 @@ export function PlanChip(props: { standing: FlatStanding | undefined }) {
       </Box>
     )
   }
-  if (props.standing === 'covered') {
+  if (chip === 'plus') {
     return (
       <Box
         component="span"

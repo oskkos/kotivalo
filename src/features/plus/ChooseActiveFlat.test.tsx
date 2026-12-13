@@ -111,7 +111,7 @@ describe('Read-only and covered flats in the app', () => {
   })
 
   test('the band offers the choice with the flat selected while it is open', () => {
-    render(<ReadOnlyBand propertyId="ranta" choices={flats} />)
+    render(<ReadOnlyBand reason="plan" propertyId="ranta" choices={flats} />)
 
     const band = screen.getByRole('region', { name: 'Read-only' })
     expect(band).toHaveTextContent("This flat's data stays visible")
@@ -129,7 +129,7 @@ describe('Read-only and covered flats in the app', () => {
   })
 
   test('the band offers no choice once it is made', () => {
-    render(<ReadOnlyBand propertyId="koivu" choices={[]} />)
+    render(<ReadOnlyBand reason="plan" propertyId="koivu" choices={[]} />)
 
     expect(screen.queryByRole('button', { name: 'Make it active' })).toBeNull()
   })
@@ -144,10 +144,46 @@ describe('Read-only and covered flats in the app', () => {
     // The mark is decorative: the word Plus names the chip.
     expect(chip.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
 
-    for (const standing of ['plus', 'active', 'member'] as const) {
+    for (const standing of ['plus', 'active', 'recorder'] as const) {
       rerender(<PlanChip standing={standing} />)
       expect(screen.queryByText('Plus')).toBeNull()
       expect(screen.queryByText('Read-only')).toBeNull()
     }
+  })
+
+  test("a member's flats: read-only without the right or the owners' plan, Plus on a covered one", () => {
+    const { rerender } = render(<PlanChip standing="member" covered />)
+    expect(screen.getByText('Read-only')).toBeInTheDocument()
+    expect(screen.queryByText('Plus')).toBeNull()
+
+    rerender(<PlanChip standing="recorderReadOnly" />)
+    expect(screen.getByText('Read-only')).toBeInTheDocument()
+
+    rerender(<PlanChip standing="recorder" covered />)
+    expect(screen.getByText('Plus')).toBeInTheDocument()
+
+    rerender(<PlanChip standing="recorder" covered hasPlus />)
+    expect(screen.queryByText('Plus')).toBeNull()
+
+    rerender(<PlanChip standing="recorder" />)
+    expect(screen.queryByText('Plus')).toBeNull()
+    expect(screen.queryByText('Read-only')).toBeNull()
+  })
+
+  test("the band says why: no recording rights, or the owners can't record", () => {
+    const { rerender } = render(
+      <ReadOnlyBand reason="noRight" propertyId="ranta" choices={flats} />,
+    )
+    expect(
+      screen.getByText(/An owner can give you recording rights/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make it active' })).toBeNull()
+    expect(screen.queryByText(/no limit on flats/)).toBeNull()
+
+    rerender(
+      <ReadOnlyBand reason="owners" propertyId="ranta" choices={flats} />,
+    )
+    expect(screen.getByText(/read-only for its owners/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make it active' })).toBeNull()
   })
 })

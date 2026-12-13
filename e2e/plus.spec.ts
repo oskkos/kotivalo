@@ -5,7 +5,7 @@ import { checkAccessibility } from './support/axe'
 import { addDocument, openDocuments, pdfFile } from './support/documents'
 import { addFlat, archiveFlat, card, flatId, kuusikuja } from './support/flats'
 import { setPlus, setPlusOf } from './support/plus'
-import { coOwned } from './support/sharing'
+import { accepted, coOwned } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
 import { currentTenancyId } from './support/rent-payments'
@@ -238,6 +238,33 @@ test.describe('Read-only and covered flats in the app', () => {
     ).toBeVisible()
     await flatsOf(page)
     await expect(page.getByText('Plus', { exact: true })).toHaveCount(0)
+  })
+
+  test("A member's flat without the right is marked read-only", async ({
+    page,
+    browser,
+  }) => {
+    const { jussi } = await accepted(page, browser, { plus: true })
+
+    await flatsOf(jussi)
+    await expect(readOnlyChip(jussi, kuusikuja.streetAddress)).toBeVisible()
+    await expect(
+      card(jussi, kuusikuja.streetAddress).getByText('Plus', { exact: true }),
+    ).toHaveCount(0)
+  })
+
+  test('The band for a member without recording rights', async ({
+    page,
+    browser,
+  }) => {
+    const { id, jussi } = await accepted(page, browser, { plus: true })
+
+    await jussi.goto(`/properties/${id}`)
+    const band = jussi.getByRole('region', { name: 'Read-only' })
+    await expect(band).toContainText('An owner can give you recording rights')
+    await expect(
+      jussi.getByRole('button', { name: 'Mark as paid' }),
+    ).toHaveCount(0)
   })
 
   test('The details page of a read-only flat', async ({ page }, testInfo) => {
