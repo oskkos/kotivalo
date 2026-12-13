@@ -3,6 +3,7 @@
 // with their amount today, the per-occupant detail, the start and the next
 // change, the ended ones apart, or that there are none. Owners get the add
 // and change links from the route.
+import { recordingNote } from '#/features/plus/recording-note'
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
@@ -22,7 +23,7 @@ import { Page } from '#/components/Page'
 interface Props {
   view: Pick<
     UsageChargesView,
-    'role' | 'canRecord' | 'today' | 'charges' | 'tenancies'
+    'role' | 'recording' | 'canRecord' | 'today' | 'charges' | 'tenancies'
   >
   address: string
   onBack: () => void
@@ -65,7 +66,7 @@ export function unitAmount(
 export function UsageChargesPage(props: Props) {
   const { view } = props
   // An owner of a read-only flat sees the charges but changes nothing.
-  const owner = view.role === 'owner' && view.canRecord
+  const owner = view.canRecord
   // This month's occupants: those on its first day, as the charges count.
   const persons = occupantsOn(view.tenancies, `${view.today.slice(0, 7)}-01`)
   const active = view.charges.filter((c) => !isEnded(c.periods, view.today))
@@ -237,9 +238,9 @@ export function UsageChargesPage(props: Props) {
         <Typography variant="body2" color="text.secondary">
           {m.usage_charges_occupants_note()}
         </Typography>
-        {view.role === 'owner' && !view.canRecord ? (
+        {recordingNote(view) ? (
           <Typography variant="body2" color="text.secondary">
-            {m.plus_page_read_only()}
+            {recordingNote(view)}
           </Typography>
         ) : null}
       </Stack>

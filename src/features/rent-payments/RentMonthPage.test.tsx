@@ -37,6 +37,7 @@ const view = (
   periods: Partial<TenancyPeriods> = {},
 ): RentMonthView => ({
   role: 'owner',
+  recording: false,
   canRecord: true,
   today: '2026-11-22',
   tenancy: {
@@ -179,7 +180,7 @@ describe("The month's rent payments page", () => {
   })
 
   test("A member sees the payments but can't change them", () => {
-    renderPage(view({ role: 'member' }))
+    renderPage(view({ role: 'member', canRecord: false }))
     expect(
       screen.getByText('Paid 04/11/2026 · recorded by Annika'),
     ).toBeVisible()
@@ -190,7 +191,9 @@ describe("The month's rent payments page", () => {
       screen.queryByRole('button', { name: /Delete the payment/ }),
     ).toBeNull()
     expect(
-      screen.getByText('Only owners can record and delete payments.'),
+      screen.getByText(
+        "You can't record on this flat. An owner can give you recording rights.",
+      ),
     ).toBeVisible()
   })
 
@@ -367,7 +370,7 @@ describe('The month rent with a one-off rent', () => {
   })
 
   test('A member sees the payments but can not set a one-off rent', () => {
-    renderPage(december({ role: 'member' }))
+    renderPage(december({ role: 'member', canRecord: false }))
     expect(
       screen.getByRole('list', { name: 'Breakdown of the rent and fees' }),
     ).toHaveTextContent('Remontti')

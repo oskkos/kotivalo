@@ -33,6 +33,7 @@ function setup(
     <UsageChargesPage
       view={{
         role,
+        recording: false,
         canRecord: role === 'owner',
         today: '2026-11-24',
         charges,
@@ -70,6 +71,7 @@ describe('The usage charges page', () => {
       <UsageChargesPage
         view={{
           role: 'owner',
+          recording: false,
           canRecord: true,
           today: '2026-11-24',
           charges: [water],

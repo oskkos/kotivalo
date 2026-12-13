@@ -140,7 +140,7 @@ describe('The charge amounts page', () => {
   })
 
   test("A member sees the amounts but can't change them", () => {
-    setup({ ...several, role: 'member' })
+    setup({ ...several, role: 'member', canRecord: false })
     expect(
       within(section('Maintenance charge')).getByText('€214.00/month'),
     ).toBeVisible()
@@ -151,9 +151,7 @@ describe('The charge amounts page', () => {
     expect(
       screen.queryByRole('button', { name: 'Add financing charge' }),
     ).toBeNull()
-    expect(
-      screen.getByText(/^Only owners can change the amounts\./),
-    ).toBeVisible()
+    expect(screen.getByText(/^You can't record on this flat\./)).toBeVisible()
   })
 
   test('the treatment and the capitalised charges are shown', () => {
@@ -320,7 +318,7 @@ describe('The charge amounts page with one-off months', () => {
   })
 
   test("A member sees the amounts but can't change them: the one-off months don't open a form", () => {
-    setup({ ...withOneOffs, role: 'member' })
+    setup({ ...withOneOffs, role: 'member', canRecord: false })
     const card = section('One-off months')
     expect(within(card).getAllByRole('listitem')).toHaveLength(2)
     expect(within(card).queryByRole('button')).toBeNull()

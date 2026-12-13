@@ -130,7 +130,7 @@ export function UsageChargesByMonthPage(props: Props) {
             >
               {m.usage_charges_none()}
             </Typography>
-            {view.role === 'owner' && view.canRecord ? (
+            {view.canRecord ? (
               <ButtonLink
                 to="/properties/$propertyId/usage-charges"
                 params={{ propertyId: props.propertyId }}

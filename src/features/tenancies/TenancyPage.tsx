@@ -3,6 +3,7 @@
 // contact links and contract details, its rent card, the flat's other
 // tenancies with their latest rent, or the vacant prompt (openspec:
 // tenancies, "The tenancy page"). Owners get the actions from the route.
+import { recordingNote } from '#/features/plus/recording-note'
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
@@ -35,6 +36,8 @@ import { Page } from '#/components/Page'
 export interface TenancyPageView {
   role: 'owner' | 'member'
   /** The user may record on the flat: an owner within their plan (plus). */
+  /** A member with recording rights (openspec: sharing). */
+  recording: boolean
   canRecord: boolean
   today: string
   /** Newest first, each with its periods. */
@@ -345,7 +348,7 @@ const latestRent = (rents: readonly Period<number>[] | undefined) =>
 export function TenancyPage(props: Props) {
   const { view } = props
   // An owner of a read-only flat sees the tenancy but changes nothing.
-  const owner = view.role === 'owner' && view.canRecord
+  const owner = view.canRecord
   const current = currentTenancy(view.tenancies, view.today)
   const status = flatStatus(view.tenancies, view.today)
   const others = view.tenancies.filter((t) => t !== current)
@@ -568,14 +571,9 @@ export function TenancyPage(props: Props) {
           </Stack>
         ) : null}
         {owner && current ? props.earlierAction : null}
-        {view.role === 'owner' ? null : (
+        {recordingNote(view) ? (
           <Typography variant="body2" color="text.secondary">
-            {m.tenancy_member_note()}
-          </Typography>
-        )}
-        {view.role === 'owner' && !view.canRecord ? (
-          <Typography variant="body2" color="text.secondary">
-            {m.plus_page_read_only()}
+            {recordingNote(view)}
           </Typography>
         ) : null}
       </Stack>

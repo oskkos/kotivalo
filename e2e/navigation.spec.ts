@@ -130,7 +130,9 @@ test.describe('New entry from the bottom bar', () => {
     await nav(jussi).getByRole('link', { name: 'New entry' }).click()
 
     await expect(
-      jussi.getByRole('heading', { name: 'Entries are added by the owners' }),
+      jussi.getByRole('heading', {
+        name: 'Entries are added by the owners and by members with recording rights',
+      }),
     ).toBeVisible()
     await expect(jussi.getByRole('textbox', { name: 'Amount' })).toHaveCount(0)
   })

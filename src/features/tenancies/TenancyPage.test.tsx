@@ -75,6 +75,7 @@ function setup(view: Partial<TestView>) {
     <TenancyPage
       view={pageView({
         role: 'owner',
+        recording: false,
         canRecord: true,
         today: '2026-11-22',
         tenancies: [aino],
@@ -163,10 +164,12 @@ describe('tenancy page', () => {
   })
 
   test('a member sees no actions', () => {
-    setup({ role: 'member' })
+    setup({ role: 'member', canRecord: false })
     expect(screen.queryByText('End tenancy')).toBeNull()
     expect(
-      screen.getByText('Only the owners can add, edit and end tenancies.'),
+      screen.getByText(
+        "You can't record on this flat. An owner can give you recording rights.",
+      ),
     ).toBeVisible()
   })
 
@@ -307,6 +310,7 @@ describe('The tenancy page', () => {
   test('a member sees the one-off months without a way to open or add them', () => {
     setup({
       role: 'member',
+      recording: false,
       canRecord: false,
       rentExceptions: {
         [aino.id]: [{ id: 'e1', month: '2026-12', amount: 60000, note: null }],
@@ -318,7 +322,7 @@ describe('The tenancy page', () => {
   })
 
   test('a member sees the rent card without the change and undo', () => {
-    setup({ role: 'member', rents: { [aino.id]: rents } })
+    setup({ role: 'member', canRecord: false, rents: { [aino.id]: rents } })
     const card = screen.getByRole('region', { name: 'Rent' })
     expect(card).toHaveTextContent('€890.00 a month')
     expect(within(card).queryByRole('link')).toBeNull()
@@ -360,7 +364,7 @@ describe('the occupants on the tenancy page', () => {
   })
 
   test("a member sees the occupants but can't change them", () => {
-    setup({ role: 'member', occupants: { [aino.id]: two } })
+    setup({ role: 'member', canRecord: false, occupants: { [aino.id]: two } })
     expect(screen.getByRole('region', { name: 'Occupants' })).toBeVisible()
     expect(
       screen.queryByRole('button', { name: 'Change the number of occupants' }),
@@ -433,6 +437,7 @@ describe('the fees on the tenancy page', () => {
       <TenancyPage
         view={pageView({
           role: 'owner',
+          recording: false,
           canRecord: true,
           today: '2026-11-24',
           tenancies: [aino],
@@ -474,6 +479,7 @@ describe('The deposit on the tenancy page', () => {
       <TenancyPage
         view={pageView({
           role: 'owner',
+          recording: false,
           canRecord: true,
           today: '2026-11-22',
           tenancies: [aino],
@@ -496,6 +502,7 @@ describe('The deposit on the tenancy page', () => {
       <TenancyPage
         view={pageView({
           role: 'member',
+          recording: false,
           canRecord: false,
           today: '2026-11-22',
           tenancies: [{ ...aino, deposit: 178000 }],
@@ -531,6 +538,7 @@ describe('The deposit on the tenancy page', () => {
       <TenancyPage
         view={pageView({
           role: 'owner',
+          recording: false,
           canRecord: true,
           today: '2027-01-10',
           tenancies: [mikko, ended],
@@ -582,6 +590,7 @@ describe('The lease on the tenancy page', () => {
       <TenancyPage
         view={pageView({
           role: 'owner',
+          recording: false,
           canRecord: true,
           today: '2026-11-22',
           tenancies: [aino],
@@ -603,6 +612,7 @@ describe('The lease on the tenancy page', () => {
       <TenancyPage
         view={pageView({
           role: 'member',
+          recording: false,
           canRecord: false,
           today: '2026-11-22',
           tenancies: [aino],
@@ -641,6 +651,7 @@ describe('The deposit return reminder', () => {
       <TenancyPage
         view={pageView({
           role,
+          recording: false,
           canRecord: role === 'owner',
           today: '2027-01-10',
           tenancies: [ended],

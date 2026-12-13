@@ -130,7 +130,9 @@ describe('The documents page', () => {
     expect(screen.queryByRole('link', { name: /Add document/ })).toBeNull()
     expect(screen.queryByText(/Storage used/)).toBeNull()
     expect(
-      screen.getByText('Only owners add and delete documents.'),
+      screen.getByText(
+        "You can't record on this flat. An owner can give you recording rights.",
+      ),
     ).toBeInTheDocument()
   })
 
