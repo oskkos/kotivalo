@@ -161,6 +161,16 @@ function NewTransactionRoute() {
         />
       )
     }
+    if (options.recordsReadOnly) {
+      // The member has the right; the owners' plan is what blocks them.
+      return (
+        <Explanation
+          noFlats={false}
+          title={m.plus_band_title()}
+          text={m.plus_band_owners_text()}
+        />
+      )
+    }
     return options.hasFlats ? (
       <Explanation
         noFlats={false}

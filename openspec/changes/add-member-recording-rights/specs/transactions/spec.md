@@ -5,7 +5,7 @@ The new entry form opened from the bottom bar (`/transactions/new`) SHALL ask fo
 
 A user who has no such flat SHALL see an explanation instead of the form:
 - with no flats at all: an "Add flat" action
-- with only shared flats: that entries are added by the owners and by members an owner has given recording rights
+- with only shared flats: that entries are added by the owners and by members an owner has given recording rights; but when they have recording rights on a flat that is read-only for its owners ("Recording on a flat shared with a member"), that the flat is read-only for its owners on the free tier
 - when every flat they own is archived: that their flats are archived and can be restored to the list from the flats list's archived flats, with a link to the flats list
 - when every flat they own and haven't archived is read-only: that the free tier records on one flat, with a link to the flats list, where they choose the active flat when the choice is open ("Choosing the active flat")
 
@@ -28,6 +28,10 @@ A user who has no such flat SHALL see an explanation instead of the form:
 #### Scenario: A member of shared flats only can't add entries
 - **WHEN** Jussi is only a member of `Kuusikuja 3 B 12`, without recording rights, and opens New entry from the bottom bar
 - **THEN** the page says that entries are added by the flat's owners and by members with recording rights, and shows no form
+
+#### Scenario: A member whose flat is read-only for its owners is told why
+- **WHEN** Jussi owns no flat and is a member of `Kuusikuja 3 B 12` with recording rights, the flat is read-only for Annika, its only owner, and he opens New entry from the bottom bar
+- **THEN** the page says that the flat is read-only for its owners on the free tier, and shows no form
 
 #### Scenario: An archived flat is not offered
 - **WHEN** Annika has Plus, owns `Koivupolku 7 A 4` and `Kuusikuja 3 B 12`, has archived `Koivupolku 7 A 4`, and opens New entry from the bottom bar

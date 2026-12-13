@@ -327,6 +327,11 @@ export async function getNewTransactionOptions(
    * for them (openspec: plus).
    */
   ownsReadOnly: boolean
+  /**
+   * The user is a member with recording rights on a flat that is read-only
+   * for its owners (openspec: plus).
+   */
+  recordsReadOnly: boolean
   today: IsoDate
 }> {
   const [flats, fixed] = await Promise.all([
@@ -345,6 +350,9 @@ export async function getNewTransactionOptions(
     fixed,
     hasFlats: flats.length > 0,
     ownsReadOnly: ownsAny && owned.length === 0 && fixed === null,
+    recordsReadOnly: access.some(
+      (a) => a?.role === 'member' && a.recording && !a.canRecord,
+    ),
     // Asked only when there is nothing to offer: it explains why.
     ownsArchived:
       !ownsAny &&

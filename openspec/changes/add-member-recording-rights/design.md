@@ -81,7 +81,7 @@ Each view that carries `role` and `canRecord` also carries `recording: boolean` 
 
 `flatActions()` (`flat-actions.ts`) already takes the details view; its recording items follow `canRecord`.
 
-The bottom bar's new entry form lists the flats whose standing allows recording and which the user hasn't archived, instead of owned flats; its "only shared flats" explanation is shown when the user has flats but every one is `'member'` or `'recorderReadOnly'`.
+The bottom bar's new entry form lists the flats whose standing allows recording and which the user hasn't archived, instead of owned flats; its "only shared flats" explanation is shown when the user has flats but every one is `'member'`; when one is `'recorderReadOnly'`, the page shows the band's *Vain luku* title and its `owners` text instead, since that member has the right and the owners' plan is what blocks them.
 
 ### 7. The chip and the band by standing
 
