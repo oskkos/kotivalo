@@ -74,6 +74,6 @@
 
 ## 11. Full checks, review and archive
 
-- [ ] 11.1 `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability`, `pnpm knip` all pass
-- [ ] 11.2 Review with the `pr-review` skill and fix its findings
-- [ ] 11.3 `openspec archive add-member-recording-rights` as the PR's last commit
+- [x] 11.1 `pnpm test`, `pnpm test:e2e`, `pnpm check:traceability`, `pnpm knip` all pass
+- [x] 11.2 Review with the `pr-review` skill and fix its findings
+- [x] 11.3 `openspec archive add-member-recording-rights` as the PR's last commit

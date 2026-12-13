@@ -18,7 +18,7 @@ The changes recorded SHALL be every change to the flat's shared data:
 - usage charges: added, an amount set or corrected, a change undone, or the charge removed
 - the flat: added, and its details corrected
 - ownership: shares changed, a change undone, and the first date corrected
-- members: an invitation accepted, a member removed, and a member leaving the flat
+- members: an invitation accepted, a member removed, a member leaving the flat, and a member's recording rights granted or revoked
 
 A user's own choices about a flat (archiving it, restoring it, choosing the active flat on the free tier) and the flat's deletion SHALL NOT be recorded as its changes.
 
@@ -39,6 +39,10 @@ The change SHALL be recorded after it succeeded, and SHALL NOT be undone when re
 #### Scenario: Every flat change is recorded
 - **WHEN** the server code logs a change of a flat's data at `info`
 - **THEN** it records the change through the same helper, or the event is listed as not a change of the flat with a reason
+
+#### Scenario: Granting recording rights is recorded
+- **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and grants Jussi, its member, recording rights
+- **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `sharing.recording_granted` and Jussi's user id, and it opens the Ownership and sharing page
 
 #### Scenario: Archiving is not a change of the flat
 - **WHEN** Jussi archives `Kuusikuja 3 B 12`, which Annika's Plus covers, and restores it
