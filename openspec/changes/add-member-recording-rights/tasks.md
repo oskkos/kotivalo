@@ -25,10 +25,10 @@
 
 ## 4. Views carry the standing; the bottom bar's new entry flats
 
-- [ ] 4.1 Each view that carries `role` and `canRecord` (entries, documents, Tenancy, month's payments, rent payments by year, charge amounts, charges by year, usage charges and by month, flat details) carries `standing` from `planStanding()`; the server functions read it with the fixed number of queries they have
-- [ ] 4.2 The new entry form's flats (`transactions.server.ts`): flats the user hasn't archived whose standing allows recording; the explanation for only shared flats when every flat is `'member'` or `'recorderReadOnly'`
-- [ ] 4.3 Workers tests for the views' standing of a member with and without the right, and for the new entry flats ("A member's flat with recording rights is offered")
-- [ ] 4.4 `pnpm test` on the touched server tests, `pnpm lint`, `pnpm typecheck`
+- [x] 4.1 Each view that carries `role` and `canRecord` (entries, documents, Tenancy, month's payments, rent payments by year, charge amounts, charges by year, usage charges and by month, flat details) carries `recording` from `recordingAccess()` (design, decision 6), with the queries it has
+- [x] 4.2 The new entry form's flats (`transactions.server.ts`): flats the user hasn't archived whose standing allows recording; the explanation for only shared flats when every flat is `'member'` or `'recorderReadOnly'`
+- [x] 4.3 Workers tests for the views' standing of a member with and without the right, and for the new entry flats ("A member's flat with recording rights is offered")
+- [x] 4.4 `pnpm test` on the touched server tests, `pnpm lint`, `pnpm typecheck`
 
 ## 5. Pages follow `canRecord`; the member note
 

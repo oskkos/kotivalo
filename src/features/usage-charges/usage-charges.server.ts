@@ -49,6 +49,8 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 export interface UsageChargesView {
   role: PropertyRole
   /** The user may record on the flat: an owner within their plan (plus). */
+  /** A member with recording rights (openspec: sharing). */
+  recording: boolean
   canRecord: boolean
   property: Property
   /** Today in Finland. */
@@ -95,7 +97,7 @@ export async function getUsageCharges(
   if (!access || !property || start === undefined) {
     return notFound
   }
-  const { role, canRecord } = access
+  const { role, recording, canRecord } = access
   const [charges, tenancies] = await Promise.all([
     deps.charges.forProperty(propertyId),
     occupiedTenancies(deps.tenancies, propertyId),
@@ -103,6 +105,7 @@ export async function getUsageCharges(
   return {
     ok: true,
     role,
+    recording,
     canRecord,
     property,
     today: isoDateInFinland(deps.now()),

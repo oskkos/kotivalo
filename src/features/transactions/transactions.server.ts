@@ -175,6 +175,8 @@ function deleteFiles(
 export interface TransactionsView {
   role: PropertyRole
   /** The user may add, edit and delete entries (openspec: plus). */
+  /** A member with recording rights (openspec: sharing). */
+  recording: boolean
   canRecord: boolean
   property: Property
   year: number
@@ -209,7 +211,7 @@ export async function getTransactions(
   if (!access || !property) {
     return notFound
   }
-  const { role, canRecord } = access
+  const { role, recording, canRecord } = access
   const currentYear = Number(isoDateInFinland(deps.now()).slice(0, 4))
   const year = requestedYear ?? currentYear
   const [entries, withEntries] = await Promise.all([
@@ -223,6 +225,7 @@ export async function getTransactions(
   return {
     ok: true,
     role,
+    recording,
     canRecord,
     property,
     year,
@@ -266,6 +269,8 @@ export async function getTransaction(
       ok: true
       role: PropertyRole
       /** The user may edit and delete the entry (openspec: plus). */
+      /** A member with recording rights (openspec: sharing). */
+      recording: boolean
       canRecord: boolean
       property: Property
       entry: TransactionDetails
@@ -291,6 +296,7 @@ export async function getTransaction(
   return {
     ok: true,
     role: access.role,
+    recording: access.recording,
     canRecord: access.canRecord,
     property,
     entry,

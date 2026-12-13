@@ -73,7 +73,7 @@ The pure function can't see other users' flats, so the plan repository computes,
 
 ### 6. Pages decide by standing, not by role
 
-Each view that carries `role` and `canRecord` also carries `standing: FlatStanding` (the details page already has `plan.standing`). Pages:
+Each view that carries `role` and `canRecord` also carries `recording: boolean` (the member's right, from `recordingAccess()`); with `role` and `canRecord` it tells a member without the right (`role` member, no `recording`), a member with the right whose owners can't record (`recording`, not `canRecord`) and a read-only owner apart, so no view needs a second plan query. The details page already has `plan.standing`. Pages:
 
 - show recording actions when `canRecord` (instead of `role === 'owner' && canRecord`);
 - in place of a missing add button show: the read-only line for `'readOnly'`, `'archivedReadOnly'` and `'recorderReadOnly'`, and one shared note for `'member'` ("you can't record on this flat; an owner can give you recording rights"), replacing the per-page `*_member_note` messages (`ownership_member_note` on the Sharing page stays, since those actions stay owner-only);

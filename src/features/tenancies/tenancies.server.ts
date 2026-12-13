@@ -91,6 +91,8 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 export interface TenancyView {
   role: PropertyRole
   /** The user may record on the flat: an owner within their plan (plus). */
+  /** A member with recording rights (openspec: sharing). */
+  recording: boolean
   canRecord: boolean
   property: Property
   /** Today in Finland. */
@@ -137,9 +139,10 @@ async function loadView(
   if (!access || !property) {
     return undefined
   }
-  const { role, canRecord } = access
+  const { role, recording, canRecord } = access
   return {
     role,
+    recording,
     canRecord,
     property,
     today: today(deps),
@@ -199,6 +202,7 @@ export async function getNewTenancyOptions(
   return {
     ok: true,
     role: view.role,
+    recording: view.recording,
     canRecord: view.canRecord,
     property: view.property,
     today: view.today,
@@ -217,6 +221,8 @@ export async function getTenancy(
       ok: true
       role: PropertyRole
       /** The user may record on the flat: an owner within their plan. */
+      /** A member with recording rights (openspec: sharing). */
+      recording: boolean
       canRecord: boolean
       property: Property
       today: IsoDate
@@ -247,7 +253,7 @@ export async function getTenancy(
   if (!access || !property || start === undefined) {
     return notFound
   }
-  const { role, canRecord } = access
+  const { role, recording, canRecord } = access
   const tenancy = tenancies.find((t) => t.id === tenancyId)
   if (!tenancy) {
     return tenancyNotFound
@@ -259,6 +265,7 @@ export async function getTenancy(
   return {
     ok: true,
     role,
+    recording,
     canRecord,
     property,
     today: today(deps),

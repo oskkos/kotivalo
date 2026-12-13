@@ -65,6 +65,7 @@ function setup(over: Partial<DocumentsView> = {}) {
     property,
     documents,
     ...over,
+    recording: over.recording ?? false,
     canRecord: over.canRecord ?? (over.role ?? 'owner') === 'owner',
   }
   render(<DocumentsPage view={view} onBack={vi.fn()} />)

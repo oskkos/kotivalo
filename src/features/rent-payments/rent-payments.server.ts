@@ -60,6 +60,8 @@ const today = (deps: RentPaymentDeps) => isoDateInFinland(deps.now())
 export interface RentPaymentsView {
   role: PropertyRole
   /** The user may record on the flat: an owner within their plan (plus). */
+  /** A member with recording rights (openspec: sharing). */
+  recording: boolean
   canRecord: boolean
   property: Property
   /** Today in Finland. */
@@ -84,10 +86,11 @@ export async function getRentPayments(
   if (!access || !property) {
     return notFound
   }
-  const { role, canRecord } = access
+  const { role, recording, canRecord } = access
   return {
     ok: true,
     role,
+    recording,
     canRecord,
     property,
     today: today(deps),

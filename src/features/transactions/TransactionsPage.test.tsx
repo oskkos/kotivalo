@@ -74,6 +74,7 @@ const view = (fields: Partial<TransactionsView> = {}): TransactionsView => ({
   entries,
   totals: { income: 4000, expense: 33150 },
   ...fields,
+  recording: fields.recording ?? false,
   canRecord: fields.canRecord ?? (fields.role ?? 'owner') === 'owner',
 })
 
