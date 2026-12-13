@@ -1,0 +1,1 @@
+ALTER TABLE `property_access` ADD `recording_granted_at` integer;

@@ -74,11 +74,17 @@ export function ownershipRepository(db: Db) {
         ),
       )
 
-  /** Sets `owner` for `owners` and `member` for everyone else with access. */
+  /**
+   * Sets `owner` for `owners` and `member` for everyone else with access.
+   * A recording right belongs to a member only: it is cleared where the role
+   * changes (a new owner carries none, a former owner keeps none), and a row
+   * that already is a member is left alone so its right stays (openspec:
+   * ownership; design.md decision 2).
+   */
   const setRoles = (propertyId: string, owners: string[], when: SQL) => [
     db
       .update(propertyAccess)
-      .set({ role: 'owner' })
+      .set({ role: 'owner', recordingGrantedAt: null })
       .where(
         and(
           eq(propertyAccess.propertyId, propertyId),
@@ -88,10 +94,11 @@ export function ownershipRepository(db: Db) {
       ),
     db
       .update(propertyAccess)
-      .set({ role: 'member' })
+      .set({ role: 'member', recordingGrantedAt: null })
       .where(
         and(
           eq(propertyAccess.propertyId, propertyId),
+          eq(propertyAccess.role, 'owner'),
           notInArray(propertyAccess.userId, owners),
           when,
         ),
