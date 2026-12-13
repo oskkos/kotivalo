@@ -49,6 +49,8 @@ export interface PlanStanding {
   /** How many flats count toward the limit: owned, not archived, not covered. */
   counted: number
   limit: number
+  /** The user's flats some Plus covers, by id. */
+  covered: ReadonlySet<string>
 }
 
 /** Whether the user may record on a flat in this standing. */
@@ -80,7 +82,10 @@ export function planStanding(input: {
   for (const flat of input.flats) {
     flats.set(flat.id, standingOf(flat))
   }
-  return { flats, mustChoose, counted: counted.length, limit }
+  const covered = new Set(
+    input.flats.filter((flat) => flat.covered).map((flat) => flat.id),
+  )
+  return { flats, mustChoose, counted: counted.length, limit, covered }
 
   function standingOf(flat: StandingFlat): FlatStanding {
     if (flat.role !== 'owner') {
@@ -114,6 +119,8 @@ export interface PlanSummary {
   mustChoose: boolean
   counted: number
   limit: number
+  /** The ids of the user's flats some Plus covers. */
+  covered: string[]
 }
 
 export function planSummary(
@@ -126,6 +133,7 @@ export function planSummary(
     mustChoose: standing.mustChoose,
     counted: standing.counted,
     limit: standing.limit,
+    covered: [...standing.covered],
   }
 }
 

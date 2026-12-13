@@ -1,6 +1,9 @@
-// The band at the top of a read-only flat's details page (openspec: plus,
-// "Read-only and covered flats in the app"): why it is read-only, and the
-// choice of the active flat while it is open.
+// The band at the top of the details page of a flat the user can't record on
+// (openspec: plus, "Read-only and covered flats in the app"): why, and the
+// choice of the active flat while it is open. `plan`: read-only by the user's
+// own plan; `noRight`: a member without recording rights; `owners`: a member
+// with the right whose owners can't record. The member's own Plus wouldn't
+// help, so only `plan` has the Plus line.
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -12,7 +15,16 @@ import { roles } from '#/theme/roles'
 import { ChooseActiveFlatDialog } from './ChooseActiveFlatDialog'
 import type { ChoiceFlat } from './standing'
 
+export type ReadOnlyReason = 'plan' | 'noRight' | 'owners'
+
+const bandText: Record<ReadOnlyReason, () => string> = {
+  plan: () => m.plus_band_text(),
+  noRight: () => m.plus_band_no_right_text(),
+  owners: () => m.plus_band_owners_text(),
+}
+
 export function ReadOnlyBand(props: {
+  reason: ReadOnlyReason
   propertyId: string
   /** The flats to choose from; empty when the choice is closed. */
   choices: readonly ChoiceFlat[]
@@ -35,10 +47,12 @@ export function ReadOnlyBand(props: {
         {m.plus_band_title()}
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        {m.plus_band_text()}
+        {bandText[props.reason]()}
       </Typography>
-      <PlusLine>{m.plus_free_limit_plus()}</PlusLine>
-      {canChoose ? (
+      {props.reason === 'plan' ? (
+        <PlusLine>{m.plus_free_limit_plus()}</PlusLine>
+      ) : null}
+      {props.reason === 'plan' && canChoose ? (
         <Button
           color="primary"
           onClick={() => {

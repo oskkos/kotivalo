@@ -55,7 +55,8 @@ import { FlatActionsPanel } from './FlatActionsPanel'
 import { flatActions, type FlatAction, type FlatCommand } from './flat-actions'
 import { DeleteFlatDialog } from './DeleteFlatDialog'
 import type { FlatDetails } from './details.server'
-import { ReadOnlyBand } from '#/features/plus/ReadOnlyBand'
+import { ReadOnlyBand, type ReadOnlyReason } from '#/features/plus/ReadOnlyBand'
+import type { FlatStanding } from '#/features/plus/standing'
 import { restoreProperty } from './functions'
 import { housingCompanyParts } from './housing-company-line'
 import { ownershipLine } from './ownership-line'
@@ -1002,6 +1003,20 @@ function Documents(props: { view: FlatDetails }) {
   )
 }
 
+/** Why the band shows on the flat, if it does. */
+function readOnlyReason(standing: FlatStanding): ReadOnlyReason | null {
+  switch (standing) {
+    case 'readOnly':
+      return 'plan'
+    case 'member':
+      return 'noRight'
+    case 'recorderReadOnly':
+      return 'owners'
+    default:
+      return null
+  }
+}
+
 export function FlatDetailsPage(props: Props) {
   const { view } = props
   const owner = view.role === 'owner'
@@ -1103,8 +1118,9 @@ export function FlatDetailsPage(props: Props) {
             component="main"
             sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1, pb: 3 }}
           >
-            {view.plan.standing === 'readOnly' ? (
+            {readOnlyReason(view.plan.standing) ? (
               <ReadOnlyBand
+                reason={readOnlyReason(view.plan.standing) ?? 'plan'}
                 propertyId={view.property.id}
                 choices={view.plan.choices}
               />

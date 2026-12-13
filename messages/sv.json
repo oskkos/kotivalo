@@ -805,6 +805,8 @@
   "pdf_tenants": "Hyresgäster",
   "pdf_title": "Årssammandrag {year}",
   "plus_archived_read_only": "En arkiverad bostad är skrivskyddad i gratisversionen.",
+  "plus_band_no_right_text": "Du ser bostadens uppgifter men kan inte lägga till eller ändra dem. En ägare kan ge dig registreringsrätt på bostadens sida Ägande och delning.",
+  "plus_band_owners_text": "Bostaden är skrivskyddad för sina ägare i gratisversionen, så du kan inte registrera för den. Uppgifterna förblir synliga.",
   "plus_band_text": "I gratisversionen kan du föra in uppgifter för en bostad. Den här bostadens uppgifter finns kvar att se, men du kan inte lägga till eller ändra dem.",
   "plus_band_title": "Skrivskyddad",
   "plus_card_flats": "Bostäder {count} av {limit}",
