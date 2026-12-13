@@ -647,6 +647,7 @@ describe('Granting recording rights to a member', () => {
       expect.objectContaining({
         event: 'sharing.recording_granted',
         propertyId: flat,
+        memberId: 'jussi',
       }),
     ])
   })
@@ -664,6 +665,7 @@ describe('Granting recording rights to a member', () => {
       expect.objectContaining({
         event: 'sharing.recording_revoked',
         propertyId: flat,
+        memberId: 'jussi',
       }),
     ])
   })
