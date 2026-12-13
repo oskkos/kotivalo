@@ -70,7 +70,7 @@
 ## 10. User guide
 
 - [x] 10.1 With the `generate-user-guides` skill: the sharing page (granting and revoking *Saa kirjata*, what a member with the right may do, how it ends) and the Plus page (the *Vain luku* chip on members' flats, whose plan counts) in fi, sv and en, citing the changed and added requirements with `pnpm guide:hash`; capture scripts for the switch and the member's band
-- [ ] 10.2 `pnpm guide:check`; `pnpm guide:capture` with a fresh `GUIDE_DEMO_TAG` (the terms changed) and `GUIDE_STRICT=1 pnpm guide:build`
+- [x] 10.2 `pnpm guide:check`; `pnpm guide:capture` with a fresh `GUIDE_DEMO_TAG` (the terms changed) and `GUIDE_STRICT=1 pnpm guide:build`
 
 ## 11. Full checks, review and archive
 
