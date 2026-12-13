@@ -97,7 +97,7 @@ test.describe('The charge amounts page', () => {
       section(jussi, 'Maintenance charge').getByText('Not set'),
     ).toBeVisible()
     await expect(
-      jussi.getByText(/^You can't record on this flat\./),
+      jussi.getByText(/^You can't record anything for this flat\./),
     ).toBeVisible()
     await expect(
       jussi.getByRole('button', { name: /^(Set|Change):/ }),

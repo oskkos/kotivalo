@@ -33,7 +33,7 @@ test.describe('What a member with recording rights may do', () => {
 
     await expect(
       jussi.getByText(
-        "You can't record on this flat. An owner can give you recording rights.",
+        "You can't record anything for this flat. An owner can give you recording rights.",
       ),
     ).toBeVisible()
     await expect(jussi.getByRole('link', { name: 'New entry' })).toHaveCount(0)

@@ -151,7 +151,9 @@ describe('The charge amounts page', () => {
     expect(
       screen.queryByRole('button', { name: 'Add financing charge' }),
     ).toBeNull()
-    expect(screen.getByText(/^You can't record on this flat\./)).toBeVisible()
+    expect(
+      screen.getByText(/^You can't record anything for this flat\./),
+    ).toBeVisible()
   })
 
   test('the treatment and the capitalised charges are shown', () => {

@@ -275,7 +275,7 @@ test.describe('The documents page', () => {
     )
     await expect(
       jussi.getByText(
-        "You can't record on this flat. An owner can give you recording rights.",
+        "You can't record anything for this flat. An owner can give you recording rights.",
       ),
     ).toBeVisible()
   })

@@ -349,7 +349,7 @@ describe('Granting recording rights to a member', () => {
       screen.getByRole('switch', { name: 'Jussi can record' }),
     ).toBeChecked()
     expect(
-      screen.getByText('Member who can record, since 12/11/2026'),
+      screen.getByText('Member · can record · since 12/11/2026'),
     ).toBeInTheDocument()
   })
 
@@ -371,7 +371,7 @@ describe('Granting recording rights to a member', () => {
     setup(recordingView(memberView))
 
     expect(
-      screen.getByText('Member who can record, since 12/11/2026'),
+      screen.getByText('Member · can record · since 12/11/2026'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('switch')).toBeNull()
   })

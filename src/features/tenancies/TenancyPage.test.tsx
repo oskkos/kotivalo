@@ -168,7 +168,7 @@ describe('tenancy page', () => {
     expect(screen.queryByText('End tenancy')).toBeNull()
     expect(
       screen.getByText(
-        "You can't record on this flat. An owner can give you recording rights.",
+        "You can't record anything for this flat. An owner can give you recording rights.",
       ),
     ).toBeVisible()
   })
