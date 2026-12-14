@@ -57,7 +57,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Aviseringar om ändringar.'),
-          ' Om valet meddela när någon annan ändrar bostadens uppgifter är påslaget (förvalt). Aviseringen skickas till de enheter där aviseringar är på. Över skickade aviseringar om ändringar förs ingen post. Grund: avtal.',
+          ' Om valet meddela mig när någon annan ändrar en bostads uppgifter är påslaget (förvalt). Aviseringen skickas till de enheter där aviseringar är på. Över skickade aviseringar om ändringar förs ingen post. Grund: avtal.',
         ),
         p(
           strong('Ändringshistorik.'),
