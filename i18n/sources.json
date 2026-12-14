@@ -1,4 +1,11 @@
 {
+  "apple_support": {
+    "name": "Apple Support: iPhone User Guide",
+    "url": "https://support.apple.com/guide/iphone/",
+    "languages": ["fi", "sv", "en"],
+    "authority": "authoritative",
+    "useFor": "Apple's own labels in iOS (Safari's menus, the Home Screen), in the languages iOS is shipped in. Apple has one Swedish localisation, sv-se, which Finland-Swedish iPhones show."
+  },
   "finlex": {
     "name": "Finlex: Finnish legislation in Finnish and Swedish",
     "url": "https://www.finlex.fi/",

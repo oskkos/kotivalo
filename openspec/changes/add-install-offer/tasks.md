@@ -9,10 +9,10 @@
 
 ## 2. The instructions dialog and the QR code
 
-- [ ] 2.1 Messages in fi first, then sv and en with the translate skill: the dialog title and steps, the in-app variant, the "sign in once more" line, _Sulje_, the link and card texts, _Asenna_, _Näytä ohje_, _Ei nyt_, the account section's states, _Asenna tälle tietokoneelle_, the QR text and its accessible name, _Näin asennat Kotivalon_. Apple's own labels (_Jaa_, _Lisää Koti-valikkoon_, _Avaa Safarissa_) and the Android menu labels get a term bank entry each with a source; term-critic review of the term bank diff
-- [ ] 2.2 `src/features/install/InstallInstructionsDialog.tsx` (MUI `IosShare` and `AddBoxOutlined` icons, the in-app variant, the guide link from `src/lib/guide.ts` with a page path per language) and its component tests: "The instructions in Safari", "The instructions in an in-app browser", "Closing the instructions"
-- [ ] 2.3 Add `uqr`; `src/features/install/QrCode.tsx` encoding `location.origin + '/'` only, colours from palette roles with a light quiet zone in both schemes, `role="img"` and its name; component tests "The QR code holds only the address" (decode or compare the rendered data against `uqr`'s encoding of the string) and "The QR code has a name"
-- [ ] 2.4 Lint (including the no-hard-coded-text rule), typecheck, the component tests, `pnpm test src/messages.test.ts scripts/terms`, `pnpm knip`; commit `feat(installable-app): install instructions and the QR code`
+- [x] 2.1 Messages in fi first, then sv and en with the translate skill: the dialog title and steps, the in-app variant, the "sign in once more" line, _Sulje_, the link and card texts, _Asenna_, _Näytä ohje_, _Ei nyt_, the account section's states, _Asenna tälle tietokoneelle_, the QR text and its accessible name, _Näin asennat Kotivalon_. Apple's own labels (_Jaa_, _Lisää Koti-valikkoon_, _Avaa Safarissa_) and the Android menu labels get a term bank entry each with a source; term-critic review of the term bank diff
+- [x] 2.2 `src/features/install/InstallInstructionsDialog.tsx` (share, add and home screen icons drawn with `NavIcon`, the in-app variant, the guide link from `src/lib/guide.ts` with a page path per language) and its component tests: "The instructions in Safari", "The instructions in an in-app browser", "Closing the instructions"
+- [x] 2.3 Add `uqr`; `src/features/install/QrCode.tsx` encoding `location.origin + '/'` only, colours from palette roles with a light quiet zone in both schemes, `role="img"` and its name; component tests "The QR code holds only the address" (decode or compare the rendered data against `uqr`'s encoding of the string) and "The QR code has a name"
+- [x] 2.4 Lint (including the no-hard-coded-text rule), typecheck, the component tests, `pnpm test src/messages.test.ts scripts/terms`, `pnpm knip`; commit `feat(installable-app): install instructions and the QR code`
 
 ## 3. The sign-in link and the flats list card
 

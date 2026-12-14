@@ -13,3 +13,8 @@ const GUIDE_PATH: Record<Locale, string> = {
 export function guideUrl(locale: Locale): string {
   return `${GUIDE_ORIGIN}${GUIDE_PATH[locale]}`
 }
+
+/** The guide page on installing Kotivalo, in the user's language. */
+export function installGuideUrl(locale: Locale): string {
+  return `${guideUrl(locale)}asenna-kotivalo/`
+}
