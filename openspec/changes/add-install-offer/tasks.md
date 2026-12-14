@@ -1,11 +1,11 @@
 ## 1. The install store and the device model
 
-- [ ] 1.1 `src/lib/install-platform.ts`: `platformOf(userAgent, maxTouchPoints)` → `{ platform: 'ios' | 'android' | 'computer', inAppBrowser }`, with a unit test table of real user agents (Safari iPhone, iPadOS desktop mode with 5 touch points, Mac without touch, Chrome iOS `CriOS`, Facebook `FBAN`/`FBAV`, Instagram, Google app `GSA`, Chrome/Firefox/Samsung Android, Chrome/Edge/Firefox Windows and macOS)
-- [ ] 1.2 The inline head script in `__root.tsx` that keeps `beforeinstallprompt` (with `preventDefault()`) and `appinstalled` on `window.__kotivaloInstall`, typed in a `.d.ts`
-- [ ] 1.3 `src/lib/install.ts`: the external store (`installed`, `platform`, `inAppBrowser`, `canPrompt`) read with `useSyncExternalStore` and `undefined` on the server; adopts the head script's event, listens for later ones and for `(display-mode: standalone)` changes, `navigator.standalone`; `prompt()` uses the event up; unit tests with stubbed events ("How Kotivalo can be installed on a device" scenarios that don't need a page)
-- [ ] 1.4 Logging in the store: `pwa.install_prompt_answered` with `outcome` and `pwa.installed`, no other fields, nothing when an offer is only shown; tests named after "Install outcomes in the logs" asserting the `clientLog` calls
-- [ ] 1.5 `src/features/install/offer.ts`: `offerFor(state, place)` for `sign-in`, `flats`, `account`, `push-note` (the matrix in design.md decision 3), and `dismissalOver(dismissedIso, todayIso)` with the 28-day rule (27 days hidden, 28 shown: 2026-12-14 → 2027-01-11); unit tests
-- [ ] 1.6 Lint, typecheck, `pnpm test src/lib/install* src/features/install`, `pnpm knip`; commit `feat(installable-app): the install store and the device model`
+- [x] 1.1 `src/lib/install-platform.ts`: `platformOf(userAgent, maxTouchPoints)` → `{ platform: 'ios' | 'android' | 'computer', inAppBrowser }`, with a unit test table of real user agents (Safari iPhone, iPadOS desktop mode with 5 touch points, Mac without touch, Chrome iOS `CriOS`, Facebook `FBAN`/`FBAV`, Instagram, Google app `GSA`, Chrome/Firefox/Samsung Android, Chrome/Edge/Firefox Windows and macOS)
+- [x] 1.2 The inline head script in `__root.tsx` that keeps `beforeinstallprompt` (with `preventDefault()`) and `appinstalled` on `window.__kotivaloInstall`, typed in a `.d.ts`
+- [x] 1.3 `src/lib/install.ts`: the external store (`installed`, `platform`, `inAppBrowser`, `canPrompt`) read with `useSyncExternalStore` and `undefined` on the server; adopts the head script's event, listens for later ones and for `(display-mode: standalone)` changes, `navigator.standalone`; `prompt()` uses the event up; unit tests with stubbed events ("How Kotivalo can be installed on a device" scenarios that don't need a page)
+- [x] 1.4 Logging in the store: `pwa.install_prompt_answered` with `outcome` and `pwa.installed`, no other fields, nothing when an offer is only shown; tests named after "Install outcomes in the logs" asserting the `clientLog` calls
+- [x] 1.5 `src/features/install/offer.ts`: `offerFor(state, place)` for `sign-in`, `flats`, `account`, `push-note` (the matrix in design.md decision 3), and `dismissalOver(dismissedIso, todayIso)` with the 28-day rule (27 days hidden, 28 shown: 2026-12-14 → 2027-01-11); unit tests
+- [x] 1.6 Lint, typecheck, `pnpm test src/lib/install* src/features/install`, `pnpm knip`; commit `feat(installable-app): the install store and the device model`
 
 ## 2. The instructions dialog and the QR code
 
