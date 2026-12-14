@@ -41,6 +41,7 @@ import {
   THIS_YEAR,
   typed,
 } from './demo.ts'
+import { dismissInstallCardIn } from './install-card.ts'
 import { authFiles, FILLED } from './paths.ts'
 import { language, ui } from './ui.ts'
 
@@ -139,6 +140,7 @@ test('The demo accounts and their data', async ({ page, browser }) => {
     if (filled === undefined) {
       throw staleData(filled)
     }
+    keepInstallCardAway()
     return
   }
 
@@ -165,7 +167,15 @@ test('The demo accounts and their data', async ({ page, browser }) => {
   await jussi.context().storageState({ path: files().jussi })
   writeFileSync(files().accounts, emails().annika)
   await jussi.close()
+  keepInstallCardAway()
 })
+
+/** The install card stays out of the other pages' shots (install-card.ts). */
+function keepInstallCardAway(): void {
+  const origin = test.info().project.use.baseURL ?? ''
+  dismissInstallCardIn(files().annika, origin)
+  dismissInstallCardIn(files().jussi, origin)
+}
 
 async function fillInDemoData(page: Page, jussi: Page): Promise<void> {
   // Annika's first flat, owned since the start of last year.
