@@ -3,6 +3,7 @@
 // in the request context and read the form data. Adding takes FormData, so
 // the file travels with the document.
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -47,6 +48,7 @@ async function documentDeps(): Promise<DocumentDeps> {
     storage: context.storage,
     log: context.log,
     changes: changeRepository(context.db),
+    notify: changeNotifier(context),
     now: () => new Date(),
   }
 }

@@ -4,7 +4,10 @@
 // write checks the owner role and the overlap again in its statement. The
 // tenant's details are never logged.
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import { recordChange } from '#/features/change-history/record.server'
+import {
+  recordChange,
+  type ChangeNotifier,
+} from '#/features/change-history/record.server'
 import {
   recordingCheck,
   type RecordingRefusal,
@@ -67,6 +70,8 @@ export interface TenancyDeps {
   sharing: SharingRepository
   log: Logger
   changes: ChangeRepository
+  /** Tells the others of a recorded change (openspec: change-notifications). */
+  notify: ChangeNotifier
   now: () => Date
 }
 

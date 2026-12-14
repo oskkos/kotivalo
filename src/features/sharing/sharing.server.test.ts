@@ -1,3 +1,4 @@
+import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { recordedChanges } from '#/test/changes'
 import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
@@ -60,6 +61,7 @@ function deps(
     sendEmail: createCaptureSender({ log: false }),
     log: capture.log,
     changes: changeRepository(db),
+    notify: ignoreChangeNotifications,
     now: () => now,
     consumeLimit: (key, rule) => consumeLimit(db, key, rule, now),
     locale: 'fi',
@@ -384,6 +386,7 @@ const propertyDeps = (userId: string) => ({
   storage: createR2Storage(env.FILES),
   log: createCaptureLogger().log,
   changes: changeRepository(db),
+  notify: ignoreChangeNotifications,
   now: () => now,
   collation: 'fi-FI',
 })

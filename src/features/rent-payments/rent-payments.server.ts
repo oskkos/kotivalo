@@ -4,7 +4,10 @@
 // write checks the owner role and the tenancy's months again in its
 // statement. Amounts and names are never logged.
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import { recordChange } from '#/features/change-history/record.server'
+import {
+  recordChange,
+  type ChangeNotifier,
+} from '#/features/change-history/record.server'
 import type { Property } from '#/features/properties/property'
 import {
   withTenancyPeriods,
@@ -37,6 +40,8 @@ export interface RentPaymentDeps {
   sharing: SharingRepository
   log: Logger
   changes: ChangeRepository
+  /** Tells the others of a recorded change (openspec: change-notifications). */
+  notify: ChangeNotifier
   now: () => Date
 }
 

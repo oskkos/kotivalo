@@ -4,7 +4,10 @@
 // checks the owner role and the tenancy again in its statements. Amounts,
 // notes and names are never logged.
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import { recordChange } from '#/features/change-history/record.server'
+import {
+  recordChange,
+  type ChangeNotifier,
+} from '#/features/change-history/record.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
@@ -41,6 +44,8 @@ export interface DepositDeps {
   sharing: SharingRepository
   log: Logger
   changes: ChangeRepository
+  /** Tells the others of a recorded change (openspec: change-notifications). */
+  notify: ChangeNotifier
   now: () => Date
 }
 

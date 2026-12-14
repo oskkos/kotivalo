@@ -1,7 +1,10 @@
 // Flats: the logic behind the server functions in functions.ts, with its
 // dependencies passed in so Workers tests can drive it (openspec: properties).
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import { recordChange } from '#/features/change-history/record.server'
+import {
+  recordChange,
+  type ChangeNotifier,
+} from '#/features/change-history/record.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason } from '#/lib/reasons'
 import { deleteStoredFiles } from '#/server/files/delete'
@@ -27,6 +30,8 @@ export interface PropertyDeps {
   storage: FileStorage
   log: Logger
   changes: ChangeRepository
+  /** Tells the others of a recorded change (openspec: change-notifications). */
+  notify: ChangeNotifier
   now: () => Date
   /** The Intl locale to sort addresses in. */
   collation: string

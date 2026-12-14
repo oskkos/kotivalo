@@ -1,3 +1,4 @@
+import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { recordedChanges } from '#/test/changes'
 import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
@@ -42,6 +43,7 @@ function deps(userId: string): RecurringAmountDeps {
     sharing: sharingRepository(db),
     log: capture.log,
     changes: changeRepository(db),
+    notify: ignoreChangeNotifications,
     now: () => now,
   }
 }

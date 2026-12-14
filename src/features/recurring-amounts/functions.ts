@@ -3,6 +3,7 @@
 // recurring-amounts.server.ts; these validate the input with the shared
 // schemas, check the session and wire in the request context.
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -48,6 +49,7 @@ async function recurringAmountDeps(): Promise<RecurringAmountDeps> {
     sharing: sharingRepository(context.db),
     log: context.log,
     changes: changeRepository(context.db),
+    notify: changeNotifier(context),
     now: () => new Date(),
   }
 }

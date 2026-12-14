@@ -3,6 +3,7 @@
 // these check the session, wire in the request context and read the form
 // data. Saving takes FormData, so the receipt file travels with the entry.
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -49,6 +50,7 @@ async function transactionDeps(): Promise<TransactionDeps> {
     storage: context.storage,
     log: context.log,
     changes: changeRepository(context.db),
+    notify: changeNotifier(context),
     now: () => new Date(),
   }
 }

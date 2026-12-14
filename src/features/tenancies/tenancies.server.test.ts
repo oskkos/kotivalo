@@ -1,3 +1,4 @@
+import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { recordedChanges } from '#/test/changes'
 import { changeRepository } from '#/features/change-history/change.repository.server'
 import { env } from 'cloudflare:workers'
@@ -56,6 +57,7 @@ function deps(userId = 'annika'): TenancyDeps {
     sharing: sharingRepository(db),
     log: capture.log,
     changes: changeRepository(db),
+    notify: ignoreChangeNotifications,
     now: () => now,
   }
 }
@@ -2265,6 +2267,7 @@ describe("Recording a flat's changes", () => {
       ownership: ownershipRepository(countedDb),
       sharing: sharingRepository(countedDb),
       changes: changeRepository(countedDb),
+      notify: ignoreChangeNotifications,
     }
     const id = await addId(aino)
     const measured: Record<string, number> = {}

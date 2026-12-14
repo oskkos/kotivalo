@@ -2,7 +2,10 @@
 // server functions in functions.ts, with its dependencies passed in so
 // Workers tests can drive it (openspec: recurring-amounts).
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import { recordChange } from '#/features/change-history/record.server'
+import {
+  recordChange,
+  type ChangeNotifier,
+} from '#/features/change-history/record.server'
 import { recordingCheck } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -35,6 +38,8 @@ export interface RecurringAmountDeps {
   sharing: SharingRepository
   log: Logger
   changes: ChangeRepository
+  /** Tells the others of a recorded change (openspec: change-notifications). */
+  notify: ChangeNotifier
   now: () => Date
 }
 

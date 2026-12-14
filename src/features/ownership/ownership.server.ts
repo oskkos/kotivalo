@@ -2,7 +2,10 @@
 // with its dependencies passed in so Workers tests can drive it (openspec:
 // ownership).
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import { recordChange } from '#/features/change-history/record.server'
+import {
+  recordChange,
+  type ChangeNotifier,
+} from '#/features/change-history/record.server'
 import type {
   Person,
   SharingRepository,
@@ -29,6 +32,8 @@ export interface OwnershipDeps {
   sharing: SharingRepository
   log: Logger
   changes: ChangeRepository
+  /** Tells the others of a recorded change (openspec: change-notifications). */
+  notify: ChangeNotifier
   now: () => Date
 }
 

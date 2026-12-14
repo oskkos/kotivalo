@@ -1,3 +1,4 @@
+import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { recordedChanges } from '#/test/changes'
 import { grantPlus } from '#/test/plus'
 import { changeRepository } from '#/features/change-history/change.repository.server'
@@ -38,6 +39,7 @@ function deps(userId = 'annika'): RentPaymentDeps {
     sharing: sharingRepository(db),
     log: capture.log,
     changes: changeRepository(db),
+    notify: ignoreChangeNotifications,
     now: () => now,
   }
 }

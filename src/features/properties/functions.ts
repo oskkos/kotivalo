@@ -2,6 +2,7 @@
 // properties.server.ts; these validate the input with the shared schemas,
 // check the session and wire in the request context.
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -50,6 +51,7 @@ async function propertyDeps(): Promise<PropertyDeps> {
     storage: context.storage,
     log: context.log,
     changes: changeRepository(context.db),
+    notify: changeNotifier(context),
     now: () => new Date(),
     collation: INTL_LOCALES[getLocale()],
   }
