@@ -1,6 +1,6 @@
 ---
 title: Påminnelser
-description: Vad Kotivalo påminner om, vem som får påminnelserna och när, till e-post och som aviseringar på enheten, och hur man stänger av dem.
+description: Vad Kotivalo påminner om, vem som får påminnelserna och när, till e-post och som aviseringar på enheten, aviseringar om andras ändringar och hur man stänger av dem.
 sidebar:
   badge:
     text: Plus
@@ -8,10 +8,10 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: '0af7c0045287'
+    hash: 'd39ceba43146'
   - spec: reminders
     name: "Who gets a flat's reminders"
-    hash: '4594722d8953'
+    hash: '7d2c4bdd61f3'
   - spec: reminders
     name: 'The rent late email reminder'
     hash: '93d3b600b271'
@@ -26,25 +26,37 @@ requirements:
     hash: '088c693fd3ff'
   - spec: reminders
     name: 'Each reminder is sent once and repeated once'
-    hash: 'a54391b0c045'
+    hash: '8fe8b687ea7c'
   - spec: reminders
     name: 'The daily reminder email'
     hash: 'c0626534a9b4'
   - spec: reminders
     name: 'Turning push reminders on for a device'
-    hash: 'ae07c64e5011'
+    hash: 'e1faa7ee3a6a'
   - spec: reminders
     name: "A browser that can't receive push reminders"
-    hash: '470bca690856'
+    hash: 'a35d24850549'
   - spec: reminders
     name: 'Push reminders on a shared device'
-    hash: '53ed414e003e'
+    hash: '0f3604351e82'
   - spec: reminders
     name: 'The reminder notification'
     hash: '03a1d099196d'
   - spec: reminders
     name: 'Limits of the push reminder run'
     hash: 'e3a8cec10a43'
+  - spec: change-notifications
+    name: 'Turning change notifications on and off'
+    hash: '40e0fb0460ff'
+  - spec: change-notifications
+    name: 'Who gets a change notification'
+    hash: '72fc819a855f'
+  - spec: change-notifications
+    name: 'The change notification'
+    hash: '49101dc86d09'
+  - spec: change-notifications
+    name: "Grouping a person's changes into one notification"
+    hash: '78ed6e1018eb'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -54,7 +66,9 @@ import Plus from '../../../components/Plus.astro'
 <Plus /> Kotivalo Plus innehåller påminnelser till e-post och som aviseringar på
 enheten. Kotivalo skickar högst ett e-postmeddelande och en avisering om dagen,
 och bara när något är nytt. E-post och aviseringar slås på och av var för sig,
-och vardera skickar påminnelsen för sig, oberoende av den andra.
+och vardera skickar påminnelsen för sig, oberoende av den andra. Dessutom
+meddelar Kotivalo när någon annan ändrar en bostads uppgifter (se [Aviseringar
+om ändringar](#aviseringar-om-ändringar)).
 
 ## Vad man påminns om
 
@@ -75,7 +89,7 @@ Det kommer högst ett meddelande om dagen. Det innehåller påminnelserna för a
 
 ## Påminnelser som aviseringar på enheten
 
-Under e-postomkopplaren finns omkopplaren <Ui key="reminder_push_switch_label" />. Den gäller bara den enhet och webbläsare där sidan är öppen, och är av tills du slår på den på den enheten. En annan av dina enheter visar sitt eget läge.
+Under e-postomkopplaren och omkopplaren för aviseringar om ändringar finns omkopplaren <Ui key="reminder_push_switch_label" />. Samma omkopplare ger enheten både påminnelser och aviseringar om ändringar. Den gäller bara den enhet och webbläsare där sidan är öppen, och är av tills du slår på den på den enheten. En annan av dina enheter visar sitt eget läge.
 
 1. Öppna kontosidan på den enhet där du vill ha aviseringarna.
 2. Slå på <Ui key="reminder_push_switch_label" />.
@@ -85,7 +99,7 @@ Webbläsaren frågar först när du trycker på omkopplaren, aldrig när sidan �
 
 <Shot
   id="account-push-on"
-  alt="Omkopplaren Påminnelser till den här enheten påslagen"
+  alt="Omkopplaren Aviseringar till den här enheten påslagen"
 />
 
 **Aviseringen** visar påminnelsens typ och bostadens adress, också på låsskärmen, men inga hyresgästers namn eller belopp. Om det finns flera påminnelser visar aviseringen antalet och en rad för var och en. En upprepning börjar med _Andra påminnelsen_. Att öppna aviseringen leder till samma sida som länken i e-postmeddelandet. En ny avisering ersätter den förra. Aviseringarna skickas kl. 12 finsk tid (kl. 13 sommartid), och de kommer på kontots språk. Om det finns många att skicka kan aviseringen komma följande dag.
@@ -94,9 +108,24 @@ Webbläsaren frågar först när du trycker på omkopplaren, aldrig när sidan �
 
 **Delad enhet:** aviseringarna hör till det konto som var inloggat när du slog på dem. Utloggning tar bort dem från enheten. Om ett annat konto loggar in på enheten upphör det förra kontots aviseringar på den enheten, och det nya kontots omkopplare är av.
 
+## Aviseringar om ändringar
+
+<Plus /> När någon annan registrerar en ändring i en bostad som Plus omfattar
+skickar Kotivalo en avisering om den till de andra som har åtkomst till
+bostaden. Ändringarna är desamma som syns i bostadens ändringshistorik (se
+[Ändringshistorik](/sv/muutoshistoria/)).
+
+I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns under e-postomkopplaren omkopplaren <Ui key="change_notifications_switch_label" />. Den är på för varje konto, också för konton som skapades före den här funktionen, tills du stänger av den. Ändringen sparas direkt. Omkopplaren gäller alla dina bostäder, och aviseringen kommer bara till de enheter där <Ui key="reminder_push_switch_label" /> är på.
+
+**Vem får aviseringen:** var och en som har åtkomst till bostaden, som ägare med vilken andel som helst eller som medlem, också en medlem med 0 % andel och utan registreringsrätt. Den som gjorde ändringen får ingen avisering om sin egen ändring. Ingen avisering får heller den som har arkiverat bostaden, har omkopplaren av eller saknar en enhet med aviseringar på. En tidigare ägare som inte längre har åtkomst till bostaden får inga aviseringar. För en ändring i en bostad som Plus inte omfattar skickas ingen avisering. Aviseringen kommer till varje enhet hos mottagaren där aviseringar är på.
+
+**Aviseringen** visar ändringen som rubrik på samma sätt som ändringshistoriken, till exempel _Registrering tillagd_, och under den namnet på den som gjorde ändringen och bostadens gatuadress. Den visar inga belopp och inga hyresgästers namn. Aviseringen kommer på ditt kontos språk, och att öppna den leder till bostadens ändringshistorik. En avisering om en ändring ersätter inte en påminnelses avisering, och inte heller en avisering om en annan bostad eller en annan person.
+
+**Flera ändringar i rad:** varje bostad och person som gör ändringar har en avisering på din enhet. En ändring larmar om samma person inte har gjort någon annan ändring i samma bostad under de 10 minuterna före den. Annars uppdaterar den samma avisering utan att larma: rubriken visar hur många ändringar personen har gjort i bostaden (till exempel _Jussi gjorde 3 ändringar_), och under den står bostadens gatuadress. Om du har stängt aviseringen kommer den tillbaka med nästa ändring.
+
 ## Stänga av påminnelserna till e-post
 
-I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns omkopplaren <Ui key="reminder_switch_label" />. Den är på för varje konto tills du stänger av den. Ändringen sparas direkt och det finns ingen sparaknapp. Omkopplaren stänger av alla påminnelser till e-post för alla bostäder; enheternas aviseringar lämnar den som de är. Om ingen av dina bostäder omfattas av Plus säger avsnittet att påminnelser ingår i Kotivalo Plus; omkopplarna fungerar ändå, och påminnelserna börjar när en bostad omfattas av Plus.
+I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns omkopplaren <Ui key="reminder_switch_label" />. Den är på för varje konto tills du stänger av den. Ändringen sparas direkt och det finns ingen sparaknapp. Omkopplaren stänger av alla påminnelser till e-post för alla bostäder; enheternas aviseringar lämnar den som de är. Om ingen av dina bostäder omfattas av Plus säger avsnittet att påminnelser och aviseringar om ändringar ingår i Kotivalo Plus; alla tre omkopplarna fungerar ändå, och påminnelserna börjar när en bostad omfattas av Plus.
 
 <Shot
   id="account-reminders"
