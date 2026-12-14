@@ -17,8 +17,9 @@ export interface RecordedChange {
 
 /**
  * Tells the others with access to the flat of a recorded change (openspec:
- * change-notifications). It only schedules the work, after the response, so
- * it returns at once and never throws. `changeNotifier(context)` from
+ * change-notifications). It starts the work and hands it to `afterResponse`,
+ * which lets it finish after the response, so it returns at once and never
+ * throws. `changeNotifier(context)` from
  * `features/change-notifications/send.server.ts` builds the real one.
  */
 export type ChangeNotifier = (change: RecordedChange) => void

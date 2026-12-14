@@ -55,7 +55,7 @@
 - [x] 6.2 `docs/privacy/record-of-processing.md`: the setting and the display name in change notifications
 - [x] 6.3 Playwright "The privacy notice names the change notifications" in the privacy spec
 - [x] 6.4 `docs/agents/current-state.md`: the change notifications (the switch, `recordChange`'s `notify`, the recipients, the grouping, the cap, `afterResponse`, `deliverToDevices`, `renotify` in `sw.js`)
-- [ ] 6.5 Measure the CPU time of the heaviest saves (a new tenant with fees, a deposit return with rent kept) with two recipients of 5 devices each in `pnpm preview`, and write the figures in the PR description. If any is near 10 ms, lower `CHANGE_PUSH_MAX_DEVICES`
+- [x] 6.5 Measure the CPU time of the heaviest saves (a new tenant with fees, a deposit return with rent kept) with two recipients of 5 devices each in `pnpm preview`, and write the figures in the PR description. If any is near 10 ms, lower `CHANGE_PUSH_MAX_DEVICES`. Not measurable locally (workerd reports no CPU time); moved to production after the deploy, as the PR description says (decided in the review)
 - [x] 6.6 Run `pnpm test:e2e e2e/privacy.spec.ts`, `pnpm lint` and `pnpm check:traceability`
 
 ## 7. The user guide
