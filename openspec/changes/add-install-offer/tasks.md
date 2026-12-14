@@ -32,9 +32,9 @@
 
 ## 5. The privacy notice
 
-- [ ] 5.1 The cookies paragraph in `privacy.fi.ts`, `privacy.sv.ts`, `privacy.en.ts`: the dismissed install card and the last chosen flat kept in the browser on the device, not sent to Kotivalo, still no analytics or advertising; `PRIVACY_DATE`; `TERMS_VERSION` unchanged
-- [ ] 5.2 `docs/privacy/record-of-processing.md`: a note on device storage (not processed by Kotivalo) and on the two install log lines under logs
-- [ ] 5.3 Playwright scenario "The notice names the device storage" with the privacy notice tests; lint, typecheck, the privacy tests; commit `docs(privacy): what the browser keeps on the device`
+- [x] 5.1 The cookies paragraph in `privacy.fi.ts`, `privacy.sv.ts`, `privacy.en.ts`: the dismissed install card and the last chosen flat kept in the browser on the device, not sent to Kotivalo, still no analytics or advertising; `PRIVACY_DATE`; `TERMS_VERSION` unchanged
+- [x] 5.2 `docs/privacy/record-of-processing.md`: a note on device storage (not processed by Kotivalo) and on the two install log lines under logs
+- [x] 5.3 Playwright scenario "The notice names the device storage" with the privacy notice tests; lint, typecheck, the privacy tests; commit `docs(privacy): what the browser keeps on the device`
 
 ## 6. The user guide
 

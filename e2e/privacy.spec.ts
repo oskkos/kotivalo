@@ -117,6 +117,18 @@ test.describe('The privacy notice', () => {
   })
 })
 
+test.describe('The privacy notice names what the browser keeps on the device', () => {
+  test('The notice names the device storage', async ({ page }) => {
+    await page.goto('/privacy')
+
+    const cookies = page.locator('p', { hasText: /^Evästeet\./ })
+    await expect(cookies).toContainText('suljit asennuskortin')
+    await expect(cookies).toContainText('valitsit viimeksi uuden kirjauksen')
+    await expect(cookies).toContainText('joita ei lähetetä Kotivalolle')
+    await expect(cookies).toContainText('Analytiikkaa tai mainontaa ei ole.')
+  })
+})
+
 test.describe('The terms of use', () => {
   test('Reading the terms without signing in', async ({ page }, testInfo) => {
     await page.goto('/terms')
