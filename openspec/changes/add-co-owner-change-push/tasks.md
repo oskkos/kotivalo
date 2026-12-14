@@ -60,8 +60,8 @@
 
 ## 7. The user guide
 
-- [ ] 7.1 Update the reminders page (`muistutukset.mdx`, `sv/` and `en/`) with the `generate-user-guides` skill: the change notifications switch, what a change notification shows, the grouping, that it opens the change history, and the renamed device switch. It cites the new requirements with `pnpm guide:hash change-notifications`, or lists one that isn't a user's concern (the limits) in `docs/guide/not-in-guide.json` with a reason. Plus mark and badge as on the page today
-- [ ] 7.2 Update the capture script for the new switch, then run `pnpm guide:check` and `pnpm guide:capture docs/guide/capture/muistutukset.capture.ts` to look at the shots
+- [x] 7.1 Update the reminders page (`muistutukset.mdx`, `sv/` and `en/`) with the `generate-user-guides` skill: the change notifications switch, what a change notification shows, the grouping, that it opens the change history, and the renamed device switch. It cites the new requirements with `pnpm guide:hash change-notifications`, or lists one that isn't a user's concern (the limits) in `docs/guide/not-in-guide.json` with a reason. Plus mark and badge as on the page today
+- [x] 7.2 Update the capture script for the new switch, then run `pnpm guide:check` and `pnpm guide:capture docs/guide/capture/muistutukset.capture.ts` to look at the shots
 
 ## 8. Review and archive
 

@@ -1,6 +1,6 @@
 ---
 title: Reminders
-description: What Kotivalo reminds you about, who gets the reminders and when, by email and as notifications on your device, and how to turn them off.
+description: What Kotivalo reminds you about, who gets the reminders and when, by email and as notifications on your device, notifications of others' changes, and how to turn them off.
 sidebar:
   badge:
     text: Plus
@@ -8,10 +8,10 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: '0af7c0045287'
+    hash: 'd39ceba43146'
   - spec: reminders
     name: "Who gets a flat's reminders"
-    hash: '4594722d8953'
+    hash: '7d2c4bdd61f3'
   - spec: reminders
     name: 'The rent late email reminder'
     hash: '93d3b600b271'
@@ -26,25 +26,37 @@ requirements:
     hash: '088c693fd3ff'
   - spec: reminders
     name: 'Each reminder is sent once and repeated once'
-    hash: 'a54391b0c045'
+    hash: '8fe8b687ea7c'
   - spec: reminders
     name: 'The daily reminder email'
     hash: 'c0626534a9b4'
   - spec: reminders
     name: 'Turning push reminders on for a device'
-    hash: 'ae07c64e5011'
+    hash: 'e1faa7ee3a6a'
   - spec: reminders
     name: "A browser that can't receive push reminders"
-    hash: '470bca690856'
+    hash: 'a35d24850549'
   - spec: reminders
     name: 'Push reminders on a shared device'
-    hash: '53ed414e003e'
+    hash: '0f3604351e82'
   - spec: reminders
     name: 'The reminder notification'
     hash: '03a1d099196d'
   - spec: reminders
     name: 'Limits of the push reminder run'
     hash: 'e3a8cec10a43'
+  - spec: change-notifications
+    name: 'Turning change notifications on and off'
+    hash: '40e0fb0460ff'
+  - spec: change-notifications
+    name: 'Who gets a change notification'
+    hash: '72fc819a855f'
+  - spec: change-notifications
+    name: 'The change notification'
+    hash: '49101dc86d09'
+  - spec: change-notifications
+    name: "Grouping a person's changes into one notification"
+    hash: '78ed6e1018eb'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -54,7 +66,9 @@ import Plus from '../../../components/Plus.astro'
 <Plus /> Kotivalo Plus includes reminders by email and as notifications on your
 device. Kotivalo sends at most one email and one notification a day, and only
 when something is new. Email and notifications are turned on and off separately,
-and each sends a reminder on its own, whatever the other did.
+and each sends a reminder on its own, whatever the other did. Kotivalo also
+tells you when someone else changes a flat's details (see [Change
+notifications](#change-notifications)).
 
 ## What you are reminded about
 
@@ -75,7 +89,7 @@ At most one email is sent a day. It holds the reminders of all your flats, flat 
 
 ## Reminders as notifications on your device
 
-Under the email switch is the switch <Ui key="reminder_push_switch_label" />. It applies only to the device and browser the page is open in, and is off until you turn it on on that device. Another of your devices shows its own state.
+Under the email and change notifications switches is the switch <Ui key="reminder_push_switch_label" />. The same switch brings both reminders and change notifications to the device. It applies only to the device and browser the page is open in, and is off until you turn it on on that device. Another of your devices shows its own state.
 
 1. Open the account page on the device you want the notifications on.
 2. Turn on <Ui key="reminder_push_switch_label" />.
@@ -85,7 +99,7 @@ The browser asks only when you tap the switch, never when the page opens. When y
 
 <Shot
   id="account-push-on"
-  alt="The switch Reminders on this device turned on"
+  alt="The switch Notifications on this device turned on"
 />
 
 **The notification** shows the kind of reminder and the flat's address, also on the lock screen, but no tenants' names or amounts. With several reminders, it shows their number and a line for each. A repeat starts with _Second reminder_. Opening the notification takes you to the same page as the email's link. A new notification replaces the previous one. Notifications are sent at 12:00 Finnish time (13:00 in summer), in the account's language. When there are many to send, a notification can come the next day.
@@ -94,9 +108,24 @@ The browser asks only when you tap the switch, never when the page opens. When y
 
 **A shared device:** the notifications belong to the account that was signed in when you turned them on. Signing out removes them from the device. If another account signs in on the device, the previous account's notifications stop on that device, and the new account's switch is off.
 
+## Change notifications
+
+<Plus /> When someone else records a change on a flat that Plus covers, Kotivalo
+sends a notification of it to the others with access to the flat. The changes
+are the ones the flat's change history shows (see [Change
+history](/en/muutoshistoria/)).
+
+In the <Ui key="reminder_section_title" /> section of the account page, under the email switch, is the switch <Ui key="change_notifications_switch_label" />. It is on for every account, also those made before this feature, until you turn it off. The change is saved at once. The switch covers all your flats, and the notification comes only to the devices where <Ui key="reminder_push_switch_label" /> is on.
+
+**Who gets it:** everyone with access to the flat, as an owner of any share or as a member, also a member with a 0 % share and without recording rights. The person who made the change gets no notification of their own change, and neither does anyone who has archived the flat, has the switch off or has no device with notifications on. A former owner who no longer has access to the flat gets none. A change to a flat that Plus doesn't cover sends no notification. The notification goes to each of the recipient's devices with notifications on.
+
+**The notification** shows the change as its title, as the change history does, for example _Entry added_, and under it the name of the person who made the change and the flat's street address. It shows no amounts and no tenants' names. It comes in your account's language, and opening it takes you to the flat's change history. A change notification doesn't replace a reminder's notification, nor one about another flat or another person.
+
+**Changes in a row:** each flat and person making changes has one notification on your device. A change alerts you if the same person made no other change on the same flat in the 10 minutes before it. Otherwise it updates the same notification without alerting: the title says how many changes the person has made on the flat (for example _Jussi made 3 changes_), and under it is the flat's street address. If you have dismissed the notification, the next change brings it back.
+
 ## Turning email reminders off
 
-The <Ui key="reminder_section_title" /> section of the account page has the switch <Ui key="reminder_switch_label" />. It is on for every account until you turn it off. The change is saved at once, and there is no save button. The switch turns off all email reminders for all flats; it leaves your devices' notifications as they are. If none of your flats is covered by Plus, the section says that reminders come with Kotivalo Plus; the switches still work, and reminders start when Plus covers a flat.
+The <Ui key="reminder_section_title" /> section of the account page has the switch <Ui key="reminder_switch_label" />. It is on for every account until you turn it off. The change is saved at once, and there is no save button. The switch turns off all email reminders for all flats; it leaves your devices' notifications as they are. If none of your flats is covered by Plus, the section says that reminders and change notifications come with Kotivalo Plus; all three switches still work, and reminders start when Plus covers a flat.
 
 <Shot
   id="account-reminders"

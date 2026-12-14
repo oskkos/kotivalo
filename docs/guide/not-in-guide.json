@@ -113,5 +113,10 @@
     "spec": "reminders",
     "name": "Push subscriptions only to known push services",
     "reason": "A browser hands Kotivalo its own push service's address; a user never chooses it, and an unknown one is refused only for a forged request."
+  },
+  {
+    "spec": "change-notifications",
+    "name": "Limits of sending a change notification",
+    "reason": "How the server sends a change notification: after the save's response, at most 10 push messages a change, the push services' answers and how long they hold a message. A user can't act on any of it; what they see is the notification, covered by Ilmoitukset muutoksista on the Muistutukset page."
   }
 ]

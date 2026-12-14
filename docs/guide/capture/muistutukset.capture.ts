@@ -10,9 +10,12 @@ import { ui, uiPattern } from './ui'
 test('The reminder switch on the account page', async ({ page }) => {
   await page.goto('/account')
   await waitForHydration(page)
+  // The section's heading at the top, so its switches fit below it.
   await page
     .getByRole('heading', { name: ui('reminder_section_title') })
-    .scrollIntoViewIfNeeded()
+    .evaluate((heading) => {
+      heading.scrollIntoView({ block: 'start' })
+    })
   await shot(page, 'account-reminders')
 })
 

@@ -1,6 +1,6 @@
 ---
 title: Muistutukset
-description: Mistä Kotivalo muistuttaa, kenelle ja milloin, sähköpostiin ja ilmoituksina laitteeseen, ja miten muistutukset sammutetaan.
+description: Mistä Kotivalo muistuttaa, kenelle ja milloin, sähköpostiin ja ilmoituksina laitteeseen, ilmoitukset muiden tekemistä muutoksista ja miten ne sammutetaan.
 sidebar:
   badge:
     text: Plus
@@ -8,10 +8,10 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: '0af7c0045287'
+    hash: 'd39ceba43146'
   - spec: reminders
     name: "Who gets a flat's reminders"
-    hash: '4594722d8953'
+    hash: '7d2c4bdd61f3'
   - spec: reminders
     name: 'The rent late email reminder'
     hash: '93d3b600b271'
@@ -26,25 +26,37 @@ requirements:
     hash: '088c693fd3ff'
   - spec: reminders
     name: 'Each reminder is sent once and repeated once'
-    hash: 'a54391b0c045'
+    hash: '8fe8b687ea7c'
   - spec: reminders
     name: 'The daily reminder email'
     hash: 'c0626534a9b4'
   - spec: reminders
     name: 'Turning push reminders on for a device'
-    hash: 'ae07c64e5011'
+    hash: 'e1faa7ee3a6a'
   - spec: reminders
     name: "A browser that can't receive push reminders"
-    hash: '470bca690856'
+    hash: 'a35d24850549'
   - spec: reminders
     name: 'Push reminders on a shared device'
-    hash: '53ed414e003e'
+    hash: '0f3604351e82'
   - spec: reminders
     name: 'The reminder notification'
     hash: '03a1d099196d'
   - spec: reminders
     name: 'Limits of the push reminder run'
     hash: 'e3a8cec10a43'
+  - spec: change-notifications
+    name: 'Turning change notifications on and off'
+    hash: '40e0fb0460ff'
+  - spec: change-notifications
+    name: 'Who gets a change notification'
+    hash: '72fc819a855f'
+  - spec: change-notifications
+    name: 'The change notification'
+    hash: '49101dc86d09'
+  - spec: change-notifications
+    name: "Grouping a person's changes into one notification"
+    hash: '78ed6e1018eb'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -55,7 +67,8 @@ import Plus from '../../components/Plus.astro'
 laitteeseen. Kotivalo lähettää päivässä enintään yhden sähköpostin ja yhden
 ilmoituksen, ja vain silloin, kun jokin on uutta. Sähköposti ja ilmoitukset
 kytketään päälle ja pois erikseen, ja kumpikin lähettää muistutuksen omanaan,
-toisesta riippumatta.
+toisesta riippumatta. Lisäksi Kotivalo ilmoittaa, kun joku muu muuttaa asunnon
+tietoja (katso [Ilmoitukset muutoksista](#ilmoitukset-muutoksista)).
 
 ## Mistä muistutetaan
 
@@ -76,7 +89,7 @@ Viestejä on päivässä enintään yksi. Siinä ovat kaikkien asuntojesi muistu
 
 ## Muistutukset ilmoituksina laitteeseen
 
-Sähköpostikytkimen alla on kytkin <Ui key="reminder_push_switch_label" />. Se koskee vain sitä laitetta ja selainta, jossa sivu on auki, ja on pois päältä, kunnes kytket sen päälle siinä laitteessa. Toinen laitteesi näyttää oman tilansa.
+Sähköpostikytkimen ja muutosilmoitusten kytkimen alla on kytkin <Ui key="reminder_push_switch_label" />. Sama kytkin tuo laitteeseen sekä muistutukset että ilmoitukset muutoksista. Se koskee vain sitä laitetta ja selainta, jossa sivu on auki, ja on pois päältä, kunnes kytket sen päälle siinä laitteessa. Toinen laitteesi näyttää oman tilansa.
 
 1. Avaa tilisivu siinä laitteessa, johon haluat ilmoitukset.
 2. Kytke <Ui key="reminder_push_switch_label" /> päälle.
@@ -84,7 +97,7 @@ Sähköpostikytkimen alla on kytkin <Ui key="reminder_push_switch_label" />. Se 
 
 Selain kysyy lupaa vasta, kun napautat kytkintä, ei koskaan sivun avautuessa. Kun kytket kytkimen pois päältä, laite ei enää saa ilmoituksia. Ilmoitukset voivat olla päällä enintään viidessä laitteessa; kun kytket ne kuudennessa päälle, vanhin laite putoaa pois.
 
-<Shot id="account-push-on" alt="Kytkin Muistutukset tähän laitteeseen päällä" />
+<Shot id="account-push-on" alt="Kytkin Ilmoitukset tähän laitteeseen päällä" />
 
 **Ilmoitus** näyttää muistutuksen lajin ja asunnon osoitteen, myös lukitusnäytöllä, mutta ei vuokralaisten nimiä eikä summia. Jos muistutuksia on useita, ilmoitus kertoo niiden määrän ja rivin kustakin. Toistettu muistutus alkaa sanoilla _Toinen muistutus_. Ilmoituksen avaaminen vie samalle sivulle kuin sähköpostin linkki. Uusi ilmoitus korvaa edellisen. Ilmoitukset lähetetään kello 12 Suomen aikaa (kesäaikaan kello 13), ja ne tulevat tilin kielellä. Jos lähetettävää on paljon, ilmoitus voi tulla seuraavana päivänä.
 
@@ -92,8 +105,23 @@ Selain kysyy lupaa vasta, kun napautat kytkintä, ei koskaan sivun avautuessa. K
 
 **Yhteinen laite:** ilmoitukset kuuluvat tilille, jolla olit kirjautuneena, kun kytkit ne päälle. Uloskirjautuminen poistaa ne laitteesta. Jos laitteeseen kirjautuu toinen tili, edellisen tilin ilmoitukset loppuvat siinä laitteessa, ja uuden tilin kytkin on pois päältä.
 
+## Ilmoitukset muutoksista
+
+<Plus /> Kun joku muu kirjaa muutoksen asuntoon, jonka Plus kattaa, Kotivalo
+lähettää siitä ilmoituksen muille, joilla on pääsy asuntoon. Muutokset ovat
+samat, jotka näkyvät asunnon muutoshistoriassa (katso
+[Muutoshistoria](/muutoshistoria/)).
+
+Tilisivun osiossa <Ui key="reminder_section_title" /> on sähköpostikytkimen alla kytkin <Ui key="change_notifications_switch_label" />. Se on päällä jokaisella tilillä, myös ennen tätä toimintoa tehdyillä, kunnes sammutat sen. Muutos tallentuu heti. Kytkin koskee kaikkia asuntojasi, ja ilmoitus tulee vain laitteisiin, joissa <Ui key="reminder_push_switch_label" /> on päällä.
+
+**Kuka saa ilmoituksen:** jokainen, jolla on pääsy asuntoon, omistajana millä tahansa osuudella tai jäsenenä, myös jäsen, jolla on 0 %:n osuus eikä kirjausoikeutta. Muutoksen tekijä ei saa ilmoitusta omasta muutoksestaan. Ilmoitusta ei saa myöskään se, joka on arkistoinut asunnon, eikä se, jolla kytkin on pois päältä tai jolla ei ole yhtään laitetta, jossa ilmoitukset ovat päällä. Entinen omistaja, jolla ei enää ole pääsyä asuntoon, ei saa ilmoituksia. Muutoksesta asuntoon, jota Plus ei kata, ei lähetetä ilmoitusta. Ilmoitus tulee jokaiseen vastaanottajan laitteeseen, jossa ilmoitukset ovat päällä.
+
+**Ilmoitus** näyttää otsikkona muutoksen samoin kuin muutoshistoria, esimerkiksi _Kirjaus lisätty_, ja sen alla muutoksen tekijän nimen ja asunnon katuosoitteen. Siinä ei näy summia eikä vuokralaisten nimiä. Ilmoitus tulee tilisi kielellä, ja sen avaaminen vie asunnon muutoshistoriaan. Ilmoitus muutoksesta ei korvaa muistutuksen ilmoitusta eikä toisen asunnon tai toisen henkilön ilmoitusta.
+
+**Peräkkäiset muutokset:** kullakin asunnolla ja muutoksen tekijällä on laitteessasi yksi ilmoitus. Muutos hälyttää, jos sama henkilö ei ole tehnyt samaan asuntoon muuta muutosta 10 minuuttiin. Muuten se päivittää saman ilmoituksen hälyttämättä: otsikko kertoo, montako muutosta henkilö on tehnyt asuntoon (esimerkiksi _Jussi teki 3 muutosta_), ja alla on asunnon katuosoite. Jos olet sulkenut ilmoituksen, seuraava muutos tuo sen takaisin.
+
 ## Sähköpostimuistutusten sammuttaminen
 
-Tilisivun osiossa <Ui key="reminder_section_title" /> on kytkin <Ui key="reminder_switch_label" />. Se on päällä jokaisella tilillä, kunnes sammutat sen. Muutos tallentuu heti, eikä tallennuspainiketta ole. Kytkin sammuttaa kaikki sähköpostimuistutukset kaikista asunnoista; laitteiden ilmoitukset se jättää ennalleen. Jos yksikään asuntosi ei ole Plussan piirissä, osio kertoo, että muistutukset kuuluvat Kotivalo Plussaan; kytkimet toimivat silti, ja muistutukset alkavat, kun asunto on Plussan piirissä.
+Tilisivun osiossa <Ui key="reminder_section_title" /> on kytkin <Ui key="reminder_switch_label" />. Se on päällä jokaisella tilillä, kunnes sammutat sen. Muutos tallentuu heti, eikä tallennuspainiketta ole. Kytkin sammuttaa kaikki sähköpostimuistutukset kaikista asunnoista; laitteiden ilmoitukset se jättää ennalleen. Jos yksikään asuntosi ei ole Plussan piirissä, osio kertoo, että muistutukset ja ilmoitukset muutoksista kuuluvat Kotivalo Plussaan; kaikki kolme kytkintä toimivat silti, ja muistutukset alkavat, kun asunto on Plussan piirissä.
 
 <Shot id="account-reminders" alt="Tilisivun osio Ilmoitukset ja kytkin" />
