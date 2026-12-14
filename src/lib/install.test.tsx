@@ -67,7 +67,7 @@ describe('How Kotivalo can be installed on a device', () => {
     expect(store.getSnapshot().canPrompt).toBe(true)
   })
 
-  it('Installing with the browser prompt', async () => {
+  it("Installing with the browser's prompt", async () => {
     const { win } = fakeWindow({ userAgent: ANDROID, touchPoints: 5 })
     const store = createInstallStore(win)
     const event = promptEvent('accepted')
@@ -112,6 +112,15 @@ describe('How Kotivalo can be installed on a device', () => {
     expect(store.getSnapshot().installed).toBe(true)
   })
 
+  it('An iPad in desktop mode', () => {
+    const { win } = fakeWindow({
+      userAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.1 Safari/605.1.15',
+      touchPoints: 5,
+    })
+    expect(createInstallStore(win).getSnapshot().platform).toBe('ios')
+  })
+
   it('A computer', () => {
     const { win } = fakeWindow({ userAgent: FIREFOX_WINDOWS })
     const state = createInstallStore(win).getSnapshot()
@@ -137,7 +146,7 @@ describe('Install outcomes in the logs', () => {
     )
   })
 
-  it('Dismissing the browser dialog is logged', async () => {
+  it("Dismissing the browser's dialog is logged", async () => {
     const { win } = fakeWindow({ userAgent: ANDROID })
     const store = createInstallStore(win)
     win.dispatchEvent(promptEvent('dismissed'))
