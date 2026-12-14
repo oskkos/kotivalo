@@ -2,6 +2,7 @@
 // reads (spec: "How Kotivalo can be installed on a device"). A small external
 // store over the browser's own signals, read with `useSyncExternalStore`; the
 // server's snapshot is `undefined`, so no offer is rendered on the server.
+import { useSyncExternalStore } from 'react'
 import type { BeforeInstallPromptEvent } from './install-global'
 import { platformOf, type InstallPlatform } from './install-platform'
 import { clientLog } from './client-log'
@@ -34,7 +35,11 @@ export function createInstallStore(
   if (appInstalled) {
     clientLog.info('pwa.installed')
   }
-  const standalone = win.matchMedia('(display-mode: standalone)')
+  // Every browser has it; jsdom in component tests doesn't.
+  const standalone =
+    typeof win.matchMedia === 'function'
+      ? win.matchMedia('(display-mode: standalone)')
+      : undefined
   const device = platformOf(
     win.navigator.userAgent,
     win.navigator.maxTouchPoints,
@@ -45,7 +50,9 @@ export function createInstallStore(
   function compute(): InstallState {
     return {
       installed:
-        appInstalled || standalone.matches || win.navigator.standalone === true,
+        appInstalled ||
+        standalone?.matches === true ||
+        win.navigator.standalone === true,
       platform: device.platform,
       inAppBrowser: device.inAppBrowser,
       canPrompt: event !== null,
@@ -76,7 +83,7 @@ export function createInstallStore(
     clientLog.info('pwa.installed')
     changed()
   })
-  standalone.addEventListener('change', changed)
+  standalone?.addEventListener('change', changed)
 
   return {
     subscribe(listener) {
@@ -99,4 +106,23 @@ export function createInstallStore(
       return outcome
     },
   }
+}
+let store: InstallStore | undefined
+
+function appStore(): InstallStore {
+  store ??= createInstallStore(window)
+  return store
+}
+
+/** The device's install state; `undefined` on the server and until hydrated. */
+export function useInstall(): InstallState | undefined {
+  return useSyncExternalStore(
+    (listener) => appStore().subscribe(listener),
+    () => appStore().getSnapshot(),
+    () => undefined,
+  )
+}
+
+export function promptInstall(): Promise<InstallOutcome | undefined> {
+  return appStore().prompt()
 }

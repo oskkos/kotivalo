@@ -7,6 +7,7 @@ import type { CardOwner } from '#/features/properties/ownership-line'
 import { ChooseActiveFlatCard } from '#/features/plus/ChooseActiveFlatCard'
 import { getPlanStanding } from '#/features/plus/functions'
 import { PlanChip } from '#/features/plus/PlanChip'
+import { InstallCard } from '#/features/install/InstallCard'
 import { PropertyList } from '#/features/properties/PropertyList'
 import { CardRentChip } from '#/features/rent-payments/CardRentChip'
 import { listRentThisMonth } from '#/features/rent-payments/functions'
@@ -92,6 +93,7 @@ function HomeRoute() {
           ]),
         )}
         bottomNav={<BottomNav current="flats" />}
+        install={<InstallCard />}
         notices={
           <>
             {choices.length > 0 ? (
