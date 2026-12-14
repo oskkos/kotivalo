@@ -27,6 +27,13 @@
     "authority": "reference",
     "useFor": "Where Finland-Swedish differs from Sweden's Swedish: which words are Finland-Swedish, which are Sweden-only, and which are finlandisms to avoid."
   },
+  "google_chrome_help": {
+    "name": "Google Chrome Help",
+    "url": "https://support.google.com/chrome/",
+    "languages": ["fi", "sv", "en"],
+    "authority": "authoritative",
+    "useFor": "Chrome's own wording on Android and desktop (installing web apps, the home screen), in the languages Chrome is shipped in."
+  },
   "iate": {
     "name": "IATE, the EU's terminology database",
     "url": "https://iate.europa.eu/",

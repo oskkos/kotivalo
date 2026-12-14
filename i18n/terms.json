@@ -106,21 +106,42 @@
   },
   "android_home_screen": {
     "definition": "An Android phone's home screen, where Chrome's install puts Kotivalo's icon.",
-    "notes": "Chrome's menu wording on Android changes between versions (Google's Chrome Help now names Install and create shortcut); no source cited. In English the word is the same as ios_home_screen's. Checked on a real Android phone in the change's device check (add-install-offer, task 7.1).",
+    "notes": "Google's Chrome Help (\"Use web apps\") backs the noun; its install steps now say Install and create shortcut, so the menu labels in install_app_menu_hint (Asenna sovellus, Lisää aloitusnäytölle) are left to the change's device check (add-install-offer, task 7.1). In English the word is the same as ios_home_screen's, so the English check can't tell the two apart; Google writes home screen, Apple Home Screen.",
     "fi": {
       "term": "aloitusnäyttö",
       "match": ["aloitusnäyt\\p{L}*"],
-      "status": "proposed"
+      "status": "verified",
+      "sources": [
+        {
+          "source": "google_chrome_help",
+          "url": "https://support.google.com/chrome/answer/9658361?hl=fi",
+          "quote": "…käyttää sitä tietokoneella tai mobiililaitteilla käynnistysohjelman tai aloitusnäytön kautta."
+        }
+      ]
     },
     "sv": {
       "term": "startskärm",
       "match": ["startskärm\\p{L}*"],
-      "status": "proposed"
+      "status": "verified",
+      "sources": [
+        {
+          "source": "google_chrome_help",
+          "url": "https://support.google.com/chrome/answer/9658361?hl=sv",
+          "quote": "Sedan kan du komma åt dem på datorer eller mobila enheter via Appstartaren eller startskärmen."
+        }
+      ]
     },
     "en": {
       "term": "home screen",
       "match": ["home screen"],
-      "status": "proposed"
+      "status": "verified",
+      "sources": [
+        {
+          "source": "google_chrome_help",
+          "url": "https://support.google.com/chrome/answer/9658361?hl=en-GB",
+          "quote": "…access it on your computer or mobile devices through the Launcher or home screen."
+        }
+      ]
     }
   },
   "annual_repair": {
@@ -1074,21 +1095,42 @@
   },
   "ios_share_button": {
     "definition": "The Share button in Safari on an iPhone or iPad, the first step of adding Kotivalo to the Home Screen. Apple's own label.",
-    "notes": "Apple's iPhone User Guide (apple_support, iph42ab2f3a7) for iOS 27 says to tap ⋯ and then Share, or the share icon when the tabs layout is Bottom or Top; its Finnish page leaves the label in English (\"napauta sitten Share\"), so Jaa is not confirmed there. Checked on a real iPhone in the change's device check (add-install-offer, task 7.1).",
+    "notes": "Apple's iPhone User Guide (iOS 27) says to tap ⋯ and then Share, or the share icon when the tabs layout is Bottom or Top. The quotes are the page's image captions; its Finnish step text leaves the menu item in English (\"napauta sitten Share\"). In Swedish the button is delningsknappen and the menu item Dela. Checked on a real iPhone in the change's device check (add-install-offer, task 7.1).",
     "fi": {
       "term": "Jaa-painike",
       "match": ["jaa-painik\\p{L}*"],
-      "status": "proposed"
+      "status": "verified",
+      "sources": [
+        {
+          "source": "apple_support",
+          "url": "https://support.apple.com/fi-fi/guide/iphone/iph42ab2f3a7/ios",
+          "quote": "Safarissa on napautettu Jaa-painiketta verkkosivustossa ja näkyviin on tullut luettelo, jossa on eri vaihtoehtoja, kuten Lisää Koti-valikkoon."
+        }
+      ]
     },
     "sv": {
-      "term": "knappen Dela",
-      "match": ["knappen dela"],
-      "status": "proposed"
+      "term": "delningsknappen",
+      "match": ["delningsknapp\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "apple_support",
+          "url": "https://support.apple.com/sv-se/guide/iphone/iph42ab2f3a7/ios",
+          "quote": "Delningsknappen på en webbplats i Safari har blivit tryckt på och en lista med alternativ visas, inklusive Lägg till på hemskärmen."
+        }
+      ]
     },
     "en": {
       "term": "Share button",
       "match": ["share button"],
-      "status": "proposed"
+      "status": "verified",
+      "sources": [
+        {
+          "source": "apple_support",
+          "url": "https://support.apple.com/en-gb/guide/iphone/iph42ab2f3a7/ios",
+          "quote": "In Safari, the Share button on a website has been tapped, displaying a list of options, including Add to Home Screen."
+        }
+      ]
     }
   },
   "landlord": {

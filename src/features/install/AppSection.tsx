@@ -53,7 +53,7 @@ function Body(props: { offer: Offer; onInstructions: () => void }) {
       return (
         <>
           <Typography variant="body2" color="text.secondary">
-            {m.install_app_text()}
+            {m.install_app_text_ios()}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {m.install_app_ios_note()}
