@@ -234,6 +234,20 @@
   "change_plus_line": "Muutoshistoria kuuluu Kotivalo Plussaan, kun asunnon omistajalla on se.",
   "change_property_created": "Asunto lisätty",
   "change_property_updated": "Asunnon tiedot muokattu",
+  "change_push_count": [
+    {
+      "declarations": [
+        "input name",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} teki {count} muutoksen",
+        "countPlural=other": "{name} teki {count} muutosta"
+      }
+    }
+  ],
   "change_recurring_amount_exception_removed": "Vastikkeen poikkeava kuukausi poistettu",
   "change_recurring_amount_exception_set": "Vastikkeen poikkeava kuukausi asetettu",
   "change_recurring_amount_set": "Vastike muutettu",

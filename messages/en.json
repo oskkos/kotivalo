@@ -234,6 +234,20 @@
   "change_plus_line": "The change history comes with Kotivalo Plus when an owner of the flat has it.",
   "change_property_created": "Flat added",
   "change_property_updated": "Flat details edited",
+  "change_push_count": [
+    {
+      "declarations": [
+        "input name",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} made {count} change",
+        "countPlural=other": "{name} made {count} changes"
+      }
+    }
+  ],
   "change_recurring_amount_exception_removed": "One-off month removed from a charge",
   "change_recurring_amount_exception_set": "One-off month set for a charge",
   "change_recurring_amount_set": "Charge changed",
