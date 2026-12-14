@@ -109,7 +109,9 @@ function ChangeNotificationsSwitch({ stored }: { stored: boolean }) {
     <>
       <SwitchRow
         label={m.change_notifications_switch_label()}
-        help={m.change_notifications_switch_help()}
+        help={m.change_notifications_switch_help({
+          device: m.reminder_push_switch_label(),
+        })}
         checked={on}
         disabled={saving}
         onChange={(next) => {

@@ -226,7 +226,7 @@
   "change_financing_treatment_set": "Financing charge treatment changed",
   "change_financing_treatment_undone": "Change to the financing charge treatment undone",
   "change_meta": "{person} · {time}",
-  "change_notifications_switch_help": "The notification comes to the devices where Notifications on this device is on. It shows who changed what and the flat's address, but no amounts.",
+  "change_notifications_switch_help": "The notification comes to the devices where the switch “{device}” is on. It shows who changed what and the flat's address, but no amounts.",
   "change_notifications_switch_label": "Notify me when someone else changes a flat's details",
   "change_ownership_change_undone": "Ownership change undone",
   "change_ownership_changed": "Ownership changed",
