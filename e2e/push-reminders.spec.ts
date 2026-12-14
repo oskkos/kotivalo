@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, flatId, kuusikuja } from './support/flats'
 import { setPlus } from './support/plus'
+import { USER_AGENTS } from './support/install'
 import { pushNotifications, stubPush } from './support/push'
 import { runReminders } from './support/reminders'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
@@ -153,6 +154,38 @@ test.describe("A browser that can't receive push reminders", () => {
     expect(
       await page.evaluate(() => localStorage.getItem('test-push-subscription')),
     ).toBeNull()
+  })
+
+  test('No install link in the note on a computer', async ({ page }) => {
+    await stubPush(page, { supported: false })
+    await signIn(page, uniqueEmail('push'), 'Annika')
+    await openAccount(page)
+
+    await expect(page.getByText(/can't show notifications/)).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'How to install Kotivalo' }),
+    ).toHaveCount(0)
+  })
+
+  test.describe('an iPhone', () => {
+    test.use({ userAgent: USER_AGENTS.iphone })
+
+    test('The note links to the install instructions on an iPhone', async ({
+      page,
+    }) => {
+      await stubPush(page, { supported: false })
+      await signIn(page, uniqueEmail('push'), 'Annika')
+      await openAccount(page)
+
+      await page
+        .getByRole('button', { name: 'How to install Kotivalo' })
+        .click()
+      await expect(
+        page.getByRole('dialog', {
+          name: 'Install Kotivalo on an iPhone or iPad',
+        }),
+      ).toBeVisible()
+    })
   })
 })
 

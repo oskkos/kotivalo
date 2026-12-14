@@ -25,6 +25,7 @@ import { setAccountColorScheme, setAccountLanguage } from './functions'
 import { NameDialog } from './NameDialog'
 import { Page } from '#/components/Page'
 import { DownloadButton } from '#/features/data-export/DownloadButton'
+import { AppSection } from '#/features/install/AppSection'
 import { ReminderSection } from '#/features/reminders/ReminderSection'
 
 interface Props {
@@ -389,6 +390,7 @@ export function AccountPage(props: Props) {
           hasCoveredFlat={props.hasCoveredFlat}
           pushPublicKey={props.pushPublicKey}
         />
+        <AppSection />
         <DataSection />
         <SupportCard />
         <DeleteSection onOpen={props.onDeleteAccount} />

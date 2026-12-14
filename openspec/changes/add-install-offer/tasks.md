@@ -24,11 +24,11 @@
 
 ## 4. The account page's app section and the push note
 
-- [ ] 4.1 `AppSection.tsx` on the account page after `ReminderSection`, before _Omat tiedot_, with every state of "The app section on the account page"
-- [ ] 4.2 The iOS link in `ReminderSection.tsx`'s unsupported note, opening the same dialog; `ReminderSection.test.tsx` for the iPhone and computer cases
-- [ ] 4.3 Playwright in `e2e/install.spec.ts`: "The app section on the account page" scenarios, a "Continuing on the phone with a QR code" describe with "The QR code has a name" (the address scenario stays in Vitest), "A browser that can't receive push reminders" new scenarios (in the spec file that holds that describe now), and "The app section comes after the notifications" with the account page's tests
-- [ ] 4.4 `docs/agents/current-state.md`: the install offers (store, offers, where they are)
-- [ ] 4.5 Lint, typecheck, `pnpm test src/features/account src/features/reminders src/features/install`, the touched Playwright specs, `pnpm check:traceability`; commit `feat(installable-app): the app section on the account page`
+- [x] 4.1 `AppSection.tsx` on the account page after `ReminderSection`, before _Omat tiedot_, with every state of "The app section on the account page"
+- [x] 4.2 The iOS link in `ReminderSection.tsx`'s unsupported note, opening the same dialog; `ReminderSection.test.tsx` for the iPhone and computer cases
+- [x] 4.3 Playwright in `e2e/install.spec.ts`: "The app section on the account page" scenarios, a "Continuing on the phone with a QR code" describe with "The QR code has a name" (the address scenario stays in Vitest), "A browser that can't receive push reminders" new scenarios (in the spec file that holds that describe now), and "The app section comes after the notifications" with the account page's tests
+- [x] 4.4 `docs/agents/current-state.md`: the install offers (store, offers, where they are)
+- [x] 4.5 Lint, typecheck, `pnpm test src/features/account src/features/reminders src/features/install`, the touched Playwright specs, `pnpm check:traceability`; commit `feat(installable-app): the app section on the account page`
 
 ## 5. The privacy notice
 

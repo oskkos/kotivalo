@@ -22,6 +22,7 @@ import {
 } from '#/lib/push'
 import type { Reason } from '#/lib/reasons'
 import { setChangeNotifications } from '#/features/change-notifications/functions'
+import { InstallHowLink } from '#/features/install/InstallHowLink'
 import { m } from '#/paraglide/messages.js'
 import {
   getPushDevice,
@@ -229,6 +230,8 @@ function DeviceSwitch({ publicKey }: { publicKey: string }) {
         }}
         note={note}
       />
+      {/* Outside the switch's label, so it is a control of its own. */}
+      {state === 'unsupported' ? <InstallHowLink /> : null}
       {alert === undefined ? null : <ReasonAlert reason={alert} />}
     </>
   )
