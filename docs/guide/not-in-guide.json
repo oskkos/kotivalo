@@ -56,6 +56,11 @@
   },
   {
     "spec": "installable-app",
+    "name": "Install outcomes in the logs",
+    "reason": "What the browser logs when the user answers the install dialog; the user does nothing with it, and the privacy notice covers the logs."
+  },
+  {
+    "spec": "installable-app",
     "name": "Screenshots and a description for the install dialog",
     "reason": "The browser shows the pictures and the description in its install dialog and the user does nothing with them; the guide's install steps don't change."
   },

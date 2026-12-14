@@ -1,0 +1,76 @@
+---
+title: Asenna Kotivalo puhelimeen
+description: Miten Kotivalo asennetaan sovellukseksi Android-puhelimeen, iPhoneen tai iPadiin ja miten jatkat tietokoneelta puhelimeen.
+requirements:
+  - spec: installable-app
+    name: 'How Kotivalo can be installed on a device'
+    hash: 'f16f188fb087'
+  - spec: installable-app
+    name: 'Install instructions for iPhone and iPad'
+    hash: 'a071b4b6ee3f'
+  - spec: installable-app
+    name: 'Offering to install on the sign-in page'
+    hash: 'b3d00116b4f3'
+  - spec: installable-app
+    name: 'The install card on the flats list'
+    hash: '009b2190cd8a'
+  - spec: installable-app
+    name: 'The app section on the account page'
+    hash: '20d0ed116129'
+  - spec: installable-app
+    name: 'Continuing on the phone with a QR code'
+    hash: '7f8449aae745'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Kotivalon voi asentaa puhelimeen sovellukseksi. Asennettuna se on aloitusnäytöllä omalla kuvakkeellaan ja aukeaa ilman selaimen palkkeja. iPhonessa ja iPadissa ilmoitukset toimivat vain asennetussa sovelluksessa. Asennettukin Kotivalo tarvitsee verkkoyhteyden.
+
+Kotivalo tarjoaa asentamista kolmessa paikassa: kirjautumissivulla linkkinä <Ui key="install_link" /> lomakkeen alla, asuntolistalla korttina <Ui key="install_card_title" /> asuntojesi jälkeen ja tilisivulla osiossa <Ui key="install_app_title" />. Kun käytät Kotivaloa asennettuna, Kotivalo ei tarjoa asentamista, ja tilisivu kertoo: <Ui key="install_app_installed" />
+
+## Android-puhelimessa
+
+1. Valitse asuntolistan kortista <Ui key="install_start" />, kirjautumissivulta linkki <Ui key="install_link" /> tai tilisivulta <Ui key="install_app_button" />.
+2. Selain avaa oman asennusikkunansa. Hyväksy asennus.
+
+<Shot
+  id="install-card-android"
+  alt="Asuntolistan kortti Kotivalo sovelluksena ja painike Asenna"
+/>
+
+Kotivalo ilmestyy aloitusnäytölle. Jos selain ei tarjoa omaa asennusikkunaa (esimerkiksi Firefox), tilisivun osio <Ui key="install_app_title" /> neuvoo etsimään selaimen valikosta kohtaa Asenna sovellus tai Lisää aloitusnäytölle.
+
+## iPhonessa ja iPadissa
+
+Safarissa ei ole asennusikkunaa, joten Kotivalo näyttää ohjeen. Avaa se kirjautumissivun linkistä <Ui key="install_link" />, asuntolistan kortin painikkeesta <Ui key="install_show_steps" /> tai tilisivun osiosta <Ui key="install_app_title" />.
+
+1. Napauta Safarissa ⋯-painiketta ja sitten Jaa. Jos Jaa-painike näkyy työkalupalkissa, napauta sitä.
+2. Valitse Lisää Koti-valikkoon ja napauta sitten Lisää.
+3. Avaa Kotivalo Koti-valikosta.
+
+<Shot
+  id="install-ios-instructions"
+  alt="Ohje Kotivalon asentamiseen iPhoneen tai iPadiin"
+/>
+
+Asennetussa sovelluksessa kirjaudutaan erikseen, joten kirjaudu siinä sisään vielä kerran. Siksi asentaminen kannattaa jo kirjautumissivulla, ennen kuin kirjaudut.
+
+Jos avasit Kotivalon linkistä toisessa sovelluksessa, esimerkiksi sähköpostissa tai Facebookissa, sivu on auki sen sovelluksen omassa selaimessa. Ohje neuvoo silloin avaamaan sivun ensin Safarissa sovelluksen valikosta.
+
+## Tietokoneelta puhelimeen
+
+Kuitit kuvataan puhelimella, joten tietokoneella asuntolistan kortti ja tilisivun osio <Ui key="install_app_title" /> näyttävät QR-koodin. Skannaa koodi puhelimen kameralla, niin Kotivalo aukeaa puhelimessa ja voit kirjautua sisään ja asentaa sen. Koodissa on vain Kotivalon osoite.
+
+<Shot id="install-card-computer" alt="Asuntolistan kortti, jossa on QR-koodi" />
+
+Jos tietokoneen selain osaa asentaa sovelluksia, tilisivulla on myös painike <Ui key="install_app_button_computer" />.
+
+<Shot
+  id="install-account-computer"
+  alt="Tilisivun osio Sovellus, jossa on QR-koodi"
+/>
+
+## Kortin sulkeminen
+
+Valitse kortista <Ui key="install_not_now" />. Kortti ei näy tällä laitteella 28 päivään, minkä jälkeen se näkyy taas. Valinta tallentuu vain selaimeen, ei Kotivaloon. Asuntolistalla, jolla ei vielä ole asuntoja, korttia ei näytetä.

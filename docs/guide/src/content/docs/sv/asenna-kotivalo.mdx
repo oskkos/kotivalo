@@ -1,0 +1,76 @@
+---
+title: Installera Kotivalo på telefonen
+description: Hur Kotivalo installeras som app på en Android-telefon, iPhone eller iPad och hur du fortsätter från datorn till telefonen.
+requirements:
+  - spec: installable-app
+    name: 'How Kotivalo can be installed on a device'
+    hash: 'f16f188fb087'
+  - spec: installable-app
+    name: 'Install instructions for iPhone and iPad'
+    hash: 'a071b4b6ee3f'
+  - spec: installable-app
+    name: 'Offering to install on the sign-in page'
+    hash: 'b3d00116b4f3'
+  - spec: installable-app
+    name: 'The install card on the flats list'
+    hash: '009b2190cd8a'
+  - spec: installable-app
+    name: 'The app section on the account page'
+    hash: '20d0ed116129'
+  - spec: installable-app
+    name: 'Continuing on the phone with a QR code'
+    hash: '7f8449aae745'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Du kan installera Kotivalo som app på telefonen. När Kotivalo är installerad ligger appen på startskärmen med sin egen ikon och öppnas utan webbläsarens fält. På iPhone och iPad fungerar aviseringar bara i den installerade appen. Kotivalo behöver en nätverksanslutning även när appen är installerad.
+
+Kotivalo erbjuder installation på tre ställen: på inloggningssidan som länken <Ui key="install_link" /> under formuläret, i bostadslistan som kortet <Ui key="install_card_title" /> efter dina bostäder och på kontosidan i avsnittet <Ui key="install_app_title" />. När du använder Kotivalo som installerad app erbjuder Kotivalo inte installation, och kontosidan säger: <Ui key="install_app_installed" />
+
+## På en Android-telefon
+
+1. Välj <Ui key="install_start" /> på kortet i bostadslistan, länken <Ui key="install_link" /> på inloggningssidan eller <Ui key="install_app_button" /> på kontosidan.
+2. Webbläsaren öppnar sin egen installationsdialog. Godkänn installationen.
+
+<Shot
+  id="install-card-android"
+  alt="Kortet Kotivalo som app i bostadslistan med knappen Installera"
+/>
+
+Kotivalo dyker upp på startskärmen. Om webbläsaren inte har en egen installationsdialog (till exempel Firefox), säger avsnittet <Ui key="install_app_title" /> på kontosidan att du ska leta efter Installera app eller Lägg till på startskärmen i webbläsarens meny.
+
+## På iPhone och iPad
+
+Safari har ingen installationsdialog, så Kotivalo visar en anvisning. Öppna den med länken <Ui key="install_link" /> på inloggningssidan, knappen <Ui key="install_show_steps" /> på kortet i bostadslistan eller i avsnittet <Ui key="install_app_title" /> på kontosidan.
+
+1. Tryck på ⋯ i Safari och sedan på Dela. Om knappen Dela syns i verktygsfältet trycker du på den.
+2. Välj Lägg till på hemskärmen och tryck sedan på Lägg till.
+3. Öppna Kotivalo från hemskärmen.
+
+<Shot
+  id="install-ios-instructions"
+  alt="Anvisning för att installera Kotivalo på iPhone eller iPad"
+/>
+
+Den installerade appen har en egen inloggning, så logga in där en gång till. Därför lönar det sig att installera redan på inloggningssidan, innan du loggar in.
+
+Om du öppnade Kotivalo från en länk i en annan app, till exempel e-posten eller Facebook, är sidan öppen i den appens egen webbläsare. Anvisningen säger då att du först ska öppna sidan i Safari från appens meny.
+
+## Från datorn till telefonen
+
+Kvitton fotograferas med telefonen, så på en dator visar kortet i bostadslistan och avsnittet <Ui key="install_app_title" /> på kontosidan en QR-kod. Skanna koden med telefonens kamera så öppnas Kotivalo på telefonen och du kan logga in och installera appen. Koden innehåller bara Kotivalos adress.
+
+<Shot id="install-card-computer" alt="Kortet i bostadslistan med en QR-kod" />
+
+Om datorns webbläsare kan installera appar har kontosidan också knappen <Ui key="install_app_button_computer" />.
+
+<Shot
+  id="install-account-computer"
+  alt="Avsnittet App på kontosidan med en QR-kod"
+/>
+
+## Stänga kortet
+
+Välj <Ui key="install_not_now" /> på kortet. Kortet visas inte på den här enheten på 28 dagar, sedan visas det igen. Valet sparas bara i webbläsaren, inte i Kotivalo. I en bostadslista utan bostäder visas kortet inte.

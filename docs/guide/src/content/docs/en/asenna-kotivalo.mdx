@@ -1,0 +1,76 @@
+---
+title: Install Kotivalo on your phone
+description: How to install Kotivalo as an app on an Android phone, an iPhone or an iPad, and how to continue from a computer to your phone.
+requirements:
+  - spec: installable-app
+    name: 'How Kotivalo can be installed on a device'
+    hash: 'f16f188fb087'
+  - spec: installable-app
+    name: 'Install instructions for iPhone and iPad'
+    hash: 'a071b4b6ee3f'
+  - spec: installable-app
+    name: 'Offering to install on the sign-in page'
+    hash: 'b3d00116b4f3'
+  - spec: installable-app
+    name: 'The install card on the flats list'
+    hash: '009b2190cd8a'
+  - spec: installable-app
+    name: 'The app section on the account page'
+    hash: '20d0ed116129'
+  - spec: installable-app
+    name: 'Continuing on the phone with a QR code'
+    hash: '7f8449aae745'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+You can install Kotivalo on your phone as an app. Installed, it sits on the home screen with its own icon and opens without the browser's bars. On an iPhone or iPad, notifications work only in the installed app. Installed or not, Kotivalo needs a network connection.
+
+Kotivalo offers to install in three places: on the sign-in page as the link <Ui key="install_link" /> under the form, on the flats list as the card <Ui key="install_card_title" /> after your flats, and on the account page in the section <Ui key="install_app_title" />. When you use Kotivalo installed, Kotivalo doesn't offer to install, and the account page says: <Ui key="install_app_installed" />
+
+## On an Android phone
+
+1. Select <Ui key="install_start" /> on the flats list's card, the link <Ui key="install_link" /> on the sign-in page, or <Ui key="install_app_button" /> on the account page.
+2. The browser opens its own install dialog. Accept the install.
+
+<Shot
+  id="install-card-android"
+  alt="The flats list's card Kotivalo as an app with the button Install"
+/>
+
+Kotivalo appears on the home screen. If the browser has no install dialog of its own (Firefox, for example), the section <Ui key="install_app_title" /> on the account page tells you to look for Install app or Add to Home screen in the browser's menu.
+
+## On an iPhone or iPad
+
+Safari has no install dialog, so Kotivalo shows instructions. Open them from the link <Ui key="install_link" /> on the sign-in page, the button <Ui key="install_show_steps" /> on the flats list's card, or the section <Ui key="install_app_title" /> on the account page.
+
+1. In Safari, tap ⋯ and then Share. If the Share button is in the toolbar, tap it.
+2. Choose Add to Home Screen, then tap Add.
+3. Open Kotivalo from your Home Screen.
+
+<Shot
+  id="install-ios-instructions"
+  alt="Instructions for installing Kotivalo on an iPhone or iPad"
+/>
+
+The installed app has its own sign-in, so sign in there once more. So it's worth installing from the sign-in page, before you sign in.
+
+If you opened Kotivalo from a link in another app, such as your email or Facebook, the page is open in that app's own browser. The instructions then tell you to open the page in Safari first, from the app's menu.
+
+## From a computer to your phone
+
+Receipts are photographed with the phone, so on a computer the flats list's card and the account page's section <Ui key="install_app_title" /> show a QR code. Scan the code with your phone's camera and Kotivalo opens on the phone, where you can sign in and install it. The code holds only Kotivalo's address.
+
+<Shot id="install-card-computer" alt="The flats list's card with a QR code" />
+
+If the computer's browser can install apps, the account page also has the button <Ui key="install_app_button_computer" />.
+
+<Shot
+  id="install-account-computer"
+  alt="The account page's section App with a QR code"
+/>
+
+## Closing the card
+
+Select <Ui key="install_not_now" /> on the card. The card isn't shown on this device for 28 days, after which it is shown again. The choice is kept only in the browser, not in Kotivalo. On a flats list with no flats yet, the card isn't shown.

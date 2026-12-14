@@ -38,10 +38,10 @@
 
 ## 6. The user guide
 
-- [ ] 6.1 With the `generate-user-guides` skill: a page _Asenna Kotivalo puhelimeen_ (fi) with sv and en, citing the install requirements (`pnpm guide:hash installable-app`): Android, iPhone (the share button may be behind "…"), a computer with the QR code, signing in once more on an iPhone, and that the installed app needs a connection
-- [ ] 6.2 Its capture script: the account section and the card as a computer and as Android with a stubbed prompt, the iOS instructions with an iPhone user agent; the demo setup and `manifest.screens.ts` dismiss the card so other shots don't change
-- [ ] 6.3 The guide link of the instructions dialog and the account section points at the new page in each language; `"Install outcomes in the logs"` and the device model requirement go in `docs/guide/not-in-guide.json` if the page doesn't cite them, with a reason
-- [ ] 6.4 `pnpm guide:check`; capture the page locally (`pnpm guide:capture docs/guide/capture/<page>.capture.ts`) and look at the shots in all three languages; commit `docs(guide): installing Kotivalo`
+- [x] 6.1 With the `generate-user-guides` skill: a page _Asenna Kotivalo puhelimeen_ (fi) with sv and en, citing the install requirements (`pnpm guide:hash installable-app`): Android, iPhone (the share button may be behind "…"), a computer with the QR code, signing in once more on an iPhone, and that the installed app needs a connection
+- [x] 6.2 Its capture script: the account section and the card as a computer and as Android with a stubbed prompt, the iOS instructions with an iPhone user agent; the demo setup and `manifest.screens.ts` dismiss the card so other shots don't change
+- [x] 6.3 The guide link of the instructions dialog and the account section points at the new page in each language; `"Install outcomes in the logs"` and the device model requirement go in `docs/guide/not-in-guide.json` if the page doesn't cite them, with a reason
+- [x] 6.4 `pnpm guide:check`; capture the page locally (`pnpm guide:capture docs/guide/capture/<page>.capture.ts`) and look at the shots in all three languages; commit `docs(guide): installing Kotivalo`
 
 ## 7. Checking on real devices
 
