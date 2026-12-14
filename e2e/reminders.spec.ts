@@ -59,7 +59,9 @@ test.describe('Turning email reminders on and off', () => {
     await openAccount(page)
 
     await expect(
-      page.getByText('Reminders come with Kotivalo Plus.'),
+      page.getByText(
+        'Reminders and change notifications come with Kotivalo Plus.',
+      ),
     ).toBeVisible()
     await expect(reminderSwitch(page)).toBeEnabled()
   })

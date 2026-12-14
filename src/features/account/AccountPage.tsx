@@ -38,6 +38,8 @@ interface Props {
   plusCard?: ReactNode
   /** The stored switch for email reminders. */
   reminderEmails: boolean
+  /** The stored switch for change notifications. */
+  changeNotifications: boolean
   /** Some flat of the user's is covered by Plus. */
   hasCoveredFlat: boolean
   /** The VAPID public key for the device switch. */
@@ -383,6 +385,7 @@ export function AccountPage(props: Props) {
         />
         <ReminderSection
           reminderEmails={props.reminderEmails}
+          changeNotifications={props.changeNotifications}
           hasCoveredFlat={props.hasCoveredFlat}
           pushPublicKey={props.pushPublicKey}
         />

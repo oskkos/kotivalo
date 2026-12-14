@@ -21,6 +21,7 @@ vi.mock('#/features/privacy/functions', () => ({}))
 vi.mock('#/features/plus/functions', () => ({}))
 vi.mock('#/features/reminders/functions', () => ({}))
 vi.mock('#/features/change-history/functions', () => ({}))
+vi.mock('#/features/change-notifications/functions', () => ({}))
 
 describe('Router', () => {
   test('registers the year summary behind the signed-in layout', () => {
