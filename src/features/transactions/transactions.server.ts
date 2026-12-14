@@ -174,9 +174,9 @@ function deleteFiles(
 
 export interface TransactionsView {
   role: PropertyRole
-  /** The user may add, edit and delete entries (openspec: plus). */
   /** A member with recording rights (openspec: sharing). */
   recording: boolean
+  /** The user may add, edit and delete entries (openspec: plus). */
   canRecord: boolean
   property: Property
   year: number
@@ -268,9 +268,9 @@ export async function getTransaction(
   | {
       ok: true
       role: PropertyRole
-      /** The user may edit and delete the entry (openspec: plus). */
       /** A member with recording rights (openspec: sharing). */
       recording: boolean
+      /** The user may edit and delete the entry (openspec: plus). */
       canRecord: boolean
       property: Property
       entry: TransactionDetails

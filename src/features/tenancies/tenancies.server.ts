@@ -90,9 +90,12 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 
 export interface TenancyView {
   role: PropertyRole
-  /** The user may record on the flat: an owner within their plan (plus). */
   /** A member with recording rights (openspec: sharing). */
   recording: boolean
+  /**
+   * The user may record on the flat: an owner within their plan, or a member
+   * with recording rights within the owners' plan (plus).
+   */
   canRecord: boolean
   property: Property
   /** Today in Finland. */
@@ -220,9 +223,12 @@ export async function getTenancy(
   | {
       ok: true
       role: PropertyRole
-      /** The user may record on the flat: an owner within their plan. */
       /** A member with recording rights (openspec: sharing). */
       recording: boolean
+      /**
+       * The user may record on the flat: an owner within their plan, or a
+       * member with recording rights within the owners' plan.
+       */
       canRecord: boolean
       property: Property
       today: IsoDate
