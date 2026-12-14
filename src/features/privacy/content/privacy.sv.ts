@@ -73,7 +73,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Kakor.'),
-          ' Kotivalo använder bara kakor som är nödvändiga för funktionen: inloggning, språk och utseende. Det finns ingen analys eller reklam.',
+          ' Kotivalo använder bara kakor som är nödvändiga för funktionen: inloggning, språk och utseende. Dessutom sparar webbläsaren två saker på din enhet som inte skickas till Kotivalo: dagen då du stängde installationskortet och bostaden du senast valde i formuläret för en ny registrering. Det finns ingen analys eller reklam.',
         ),
         p(
           strong('Obligatoriska uppgifter.'),

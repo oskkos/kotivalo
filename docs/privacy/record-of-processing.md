@@ -85,11 +85,24 @@ Last reviewed: 2026-12-14.
 | Transfers     | Cloudflare's logging may run outside the EU; covered by Cloudflare's DPA (DPF, SCCs)                                          |
 | Retention     | 7 days (Workers Logs, Free plan)                                                                                              |
 
+Installing the app logs two browser lines, `pwa.install_prompt_answered`
+(with `accepted` or `dismissed`) and `pwa.installed`, with the user id of a
+signed-in user like every line. No page views, visits or offers shown are
+logged.
+
 ### Cookies
 
 Only strictly necessary cookies: the session, the language (`kotivalo_locale`)
 and the appearance. No analytics or advertising, so no consent is asked
 (ePrivacy, Finnish Act on Electronic Communications Services §205).
+
+The browser's own storage (`localStorage`) on the user's device also keeps
+the day the install card on the flats list was dismissed
+(`kotivalo.installCardDismissed`) and the flat last chosen in the new entry
+form. Neither is sent to Kotivalo, so Kotivalo doesn't process them; the
+privacy notice names them in its cookies paragraph. Both are needed for what
+the user asked (not showing the card again, keeping their choice), so no
+consent is asked.
 
 ### 1.6 Kotivalo Plus and the active flat
 

@@ -73,7 +73,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Cookies.'),
-          ' Kotivalo uses only cookies that are strictly necessary: for signing in, language and appearance. There is no analytics or advertising.',
+          ' Kotivalo uses only cookies that are strictly necessary: for signing in, language and appearance. The browser also keeps two things on your device that are not sent to Kotivalo: the day you closed the install card, and the flat you last chose in the new entry form. There is no analytics or advertising.',
         ),
         p(
           strong('Required data.'),
