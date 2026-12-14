@@ -9,6 +9,7 @@ import { getLocale } from '#/paraglide/runtime.js'
 import { ErrorView } from '#/components/ErrorView'
 import { NotFoundView } from '#/components/NotFoundView'
 import { installClientLogging } from '#/lib/client-log'
+import { INSTALL_HEAD_SCRIPT } from '#/lib/install-head-script'
 import { registerServiceWorker } from '#/lib/service-worker'
 import { renderedColorScheme } from '#/lib/rendered-color-scheme'
 import { themeColorMeta } from '#/theme/theme-color'
@@ -74,6 +75,9 @@ function RootDocument({ children }: { children: ReactNode }) {
           <meta key={meta.media ?? 'chosen'} {...meta} />
         ))}
         <HeadContent />
+        {/* Keeps `beforeinstallprompt` from before hydration (src/lib/install.ts). */}
+        {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- a fixed string, no user data */}
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_HEAD_SCRIPT }} />
       </head>
       <body>
         {scheme === 'system' ? (
