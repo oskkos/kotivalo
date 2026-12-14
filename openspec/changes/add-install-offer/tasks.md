@@ -50,5 +50,5 @@
 ## 8. Review and archive
 
 - [ ] 8.1 Full `pnpm test`, `pnpm check:traceability`, CI green on the last push
-- [ ] 8.2 The `pr-review` skill; fixes as `fix(...)` commits
+- [x] 8.2 The `pr-review` skill; fixes as `fix(...)` commits
 - [ ] 8.3 `openspec archive add-install-offer` as the last commit: `docs(openspec): archive add-install-offer`
