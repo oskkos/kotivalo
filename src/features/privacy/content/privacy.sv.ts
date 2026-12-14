@@ -56,6 +56,10 @@ export const privacySv: LegalDocument = {
           ' När du slår på påminnelser på en enhet sparar vi prenumerationen som webbläsarens aviseringstjänst ger: adressen som aviseringen levereras till, dess krypteringsnycklar och när den slogs på. Över skickade aviseringar förs en likadan post som över påminnelser per e-post. Grund: avtal.',
         ),
         p(
+          strong('Aviseringar om ändringar.'),
+          ' Om valet meddela när någon annan ändrar bostadens uppgifter är påslaget (förvalt). Aviseringen skickas till de enheter där aviseringar är på. Över skickade aviseringar om ändringar förs ingen post. Grund: avtal.',
+        ),
+        p(
           strong('Ändringshistorik.'),
           ' När en bostad som Kotivalo Plus täcker ändras sparar vi vem som gjorde ändringen, vilken sorts ändring det var, vilken post den gällde (som ett id) och när. Belopp, namn eller annan text sparas inte: de läses ur bostadens nuvarande uppgifter när ändringen visas. Ändringarna syns för alla som har åtkomst till bostaden, med namnet på den som gjorde dem eller som Du. Grund: avtal (en funktion i Kotivalo Plus).',
         ),
@@ -142,7 +146,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Webbläsarens aviseringstjänst.'),
-          ' Om du slår på påminnelser på en enhet går aviseringen via aviseringstjänsten hos din webbläsares tillverkare (Google, Apple, Mozilla eller Microsoft). Aviseringen är krypterad så att tjänsten inte kan läsa den. På enheten, också på dess låsskärm, visar aviseringen påminnelsens typ och bostadens adress, inga namn eller belopp.',
+          ' Om du slår på aviseringar på en enhet går aviseringen via aviseringstjänsten hos din webbläsares tillverkare (Google, Apple, Mozilla eller Microsoft). Aviseringen är krypterad så att tjänsten inte kan läsa den. På enheten, också på dess låsskärm, visar en påminnelse påminnelsens typ och bostadens adress, inga namn eller belopp. När du ändrar en bostads uppgifter får de andra som har tillgång till bostaden en avisering om ändringen: den visar ditt namn, ändringens typ och bostadens adress, också på deras låsskärm, men inga belopp och inte hyresgästens namn.',
         ),
         p(
           'Bostadens uppgifter syns för alla som du har delat bostaden med. Uppgifterna säljs inte och lämnas inte ut till andra.',

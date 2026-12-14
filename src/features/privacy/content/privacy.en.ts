@@ -56,6 +56,10 @@ export const privacyEn: LegalDocument = {
           ' When you turn reminders on on a device, we store the subscription your browser’s push service gives: the address a notification is delivered to, its encryption keys and when it was turned on. The notifications sent are recorded in the same way as the email reminders. Basis: contract.',
         ),
         p(
+          strong('Change notifications.'),
+          ' Whether the notify me when someone else changes a flat’s details choice is on (it is by default). The notification goes to the devices that have notifications on. The change notifications sent are not recorded. Basis: contract.',
+        ),
+        p(
           strong('Change history.'),
           ' When a flat that Kotivalo Plus covers is changed, we store who made the change, what kind of change it was, which record it concerned (as an id) and when. Amounts, names and other text are not stored: they are read from the flat’s current data when the change is shown. The changes are seen by everyone with access to the flat, under the name of the person who made them or as You. Basis: contract (a feature of Kotivalo Plus).',
         ),
@@ -140,7 +144,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Your browser’s push service.'),
-          ' If you turn reminders on on a device, a notification goes through the push service of your browser’s maker (Google, Apple, Mozilla or Microsoft). It is encrypted so that the service can’t read it. On the device, also on its lock screen, the notification shows the kind of reminder and the flat’s address, no names or amounts.',
+          ' If you turn notifications on on a device, a notification goes through the push service of your browser’s maker (Google, Apple, Mozilla or Microsoft). It is encrypted so that the service can’t read it. On the device, also on its lock screen, a reminder shows the kind of reminder and the flat’s address, no names or amounts. When you change a flat’s details, the others with access to the flat get a change notification: it shows your name, the kind of change and the flat’s address, also on their lock screens, but no amounts and not the tenant’s name.',
         ),
         p(
           'A flat’s data is visible to everyone you have shared the flat with. Data is not sold or given to others.',

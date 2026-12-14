@@ -51,12 +51,12 @@
 
 ## 6. Privacy notice, record of processing and the docs
 
-- [ ] 6.1 `features/privacy/content/privacy.{fi,sv,en}.ts`: the change notifications setting in the collected data, and the push service entry with the change notification and the actor's display name on the others' lock screens. Raise `PRIVACY_DATE`. The structure test still passes
-- [ ] 6.2 `docs/privacy/record-of-processing.md`: the setting and the display name in change notifications
-- [ ] 6.3 Playwright "The privacy notice names the change notifications" in the privacy spec
-- [ ] 6.4 `docs/agents/current-state.md`: the change notifications (the switch, `recordChange`'s `notify`, the recipients, the grouping, the cap, `afterResponse`, `deliverToDevices`, `renotify` in `sw.js`)
+- [x] 6.1 `features/privacy/content/privacy.{fi,sv,en}.ts`: the change notifications setting in the collected data, and the push service entry with the change notification and the actor's display name on the others' lock screens. Raise `PRIVACY_DATE`. The structure test still passes
+- [x] 6.2 `docs/privacy/record-of-processing.md`: the setting and the display name in change notifications
+- [x] 6.3 Playwright "The privacy notice names the change notifications" in the privacy spec
+- [x] 6.4 `docs/agents/current-state.md`: the change notifications (the switch, `recordChange`'s `notify`, the recipients, the grouping, the cap, `afterResponse`, `deliverToDevices`, `renotify` in `sw.js`)
 - [ ] 6.5 Measure the CPU time of the heaviest saves (a new tenant with fees, a deposit return with rent kept) with two recipients of 5 devices each in `pnpm preview`, and write the figures in the PR description. If any is near 10 ms, lower `CHANGE_PUSH_MAX_DEVICES`
-- [ ] 6.6 Run `pnpm test:e2e e2e/privacy.spec.ts`, `pnpm lint` and `pnpm check:traceability`
+- [x] 6.6 Run `pnpm test:e2e e2e/privacy.spec.ts`, `pnpm lint` and `pnpm check:traceability`
 
 ## 7. The user guide
 
