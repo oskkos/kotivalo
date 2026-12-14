@@ -61,7 +61,7 @@ A pure function `offerFor(state, place)` (`features/install/offer.ts`) returns w
 
 ### 4. Components in `src/features/install/`
 
-- `InstallInstructionsDialog.tsx`: the iOS steps with MUI's `IosShare` and `AddBoxOutlined` icons, the in-app variant, the "sign in once more" line, the guide link; closes with _Sulje_. Dialog width from the theme (form).
+- `InstallInstructionsDialog.tsx`: the iOS steps with share, add and home screen icons drawn inline like the navigation's (`NavIcon`; `@mui/icons-material` is not a dependency), the in-app variant, the "sign in once more" line, the guide link; closes with _Sulje_. Dialog width from the theme (form).
 - `InstallLink.tsx`: the sign-in page's text link, rendered by `EmailStep.tsx` under the form.
 - `InstallCard.tsx`: the flats list card, passed to `PropertyList` as a slot (like `summary` and `notices`) and rendered after the flats, before `ArchivedSection`, so it never pushes the list down when it appears after hydration.
 - `AppSection.tsx`: the account page's _Sovellus_ section, after `ReminderSection`.

@@ -104,6 +104,25 @@
       "status": "proposed"
     }
   },
+  "android_home_screen": {
+    "definition": "An Android phone's home screen, where Chrome's install puts Kotivalo's icon.",
+    "notes": "Chrome's menu wording on Android changes between versions (Google's Chrome Help now names Install and create shortcut); no source cited. In English the word is the same as ios_home_screen's. Checked on a real Android phone in the change's device check (add-install-offer, task 7.1).",
+    "fi": {
+      "term": "aloitusnäyttö",
+      "match": ["aloitusnäyt\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "startskärm",
+      "match": ["startskärm\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "home screen",
+      "match": ["home screen"],
+      "status": "proposed"
+    }
+  },
   "annual_repair": {
     "definition": "A repair that restores a flat to its original condition; deductible in the year it is paid.",
     "showOriginal": true,
@@ -1010,6 +1029,65 @@
     "en": {
       "term": "invitation",
       "match": ["invit\\p{L}*"],
+      "status": "proposed"
+    }
+  },
+  "ios_home_screen": {
+    "definition": "The iPhone's or iPad's Home Screen, where Add to Home Screen puts Kotivalo's icon. Apple's own label.",
+    "notes": "Apple's Finnish says Koti-valikko, not aloitusnäyttö (the Android word, android_home_screen). In English both are \"home screen\", so the check can't tell the two apart in English; the Finnish and Swedish words differ by platform, so they stay two terms.",
+    "fi": {
+      "term": "Koti-valikko",
+      "match": ["koti-valik\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "apple_support",
+          "url": "https://support.apple.com/fi-fi/guide/iphone/iph42ab2f3a7/ios",
+          "quote": "Vieritä vaihtoehtojen luetteloa alaspäin ja napauta Lisää Koti-valikkoon."
+        }
+      ]
+    },
+    "sv": {
+      "term": "hemskärm",
+      "match": ["hemskärm\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "apple_support",
+          "url": "https://support.apple.com/sv-se/guide/iphone/iph42ab2f3a7/ios",
+          "quote": "Rulla nedåt i listan med alternativ och tryck sedan på Lägg till på hemskärmen."
+        }
+      ]
+    },
+    "en": {
+      "term": "Home Screen",
+      "match": ["home screen"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "apple_support",
+          "url": "https://support.apple.com/en-gb/guide/iphone/iph42ab2f3a7/ios",
+          "quote": "Go to the website you want to add to your Home Screen."
+        }
+      ]
+    }
+  },
+  "ios_share_button": {
+    "definition": "The Share button in Safari on an iPhone or iPad, the first step of adding Kotivalo to the Home Screen. Apple's own label.",
+    "notes": "Apple's iPhone User Guide (apple_support, iph42ab2f3a7) for iOS 27 says to tap ⋯ and then Share, or the share icon when the tabs layout is Bottom or Top; its Finnish page leaves the label in English (\"napauta sitten Share\"), so Jaa is not confirmed there. Checked on a real iPhone in the change's device check (add-install-offer, task 7.1).",
+    "fi": {
+      "term": "Jaa-painike",
+      "match": ["jaa-painik\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "knappen Dela",
+      "match": ["knappen dela"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "Share button",
+      "match": ["share button"],
       "status": "proposed"
     }
   },
