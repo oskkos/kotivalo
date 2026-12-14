@@ -664,6 +664,7 @@
   "install_app_ios_note": "iPhonessa ja iPadissa ilmoitukset toimivat vain asennetussa sovelluksessa.",
   "install_app_menu_hint": "Etsi selaimen valikosta kohtaa Asenna sovellus tai Lisää aloitusnäytölle.",
   "install_app_text": "Asennettuna Kotivalo on puhelimen aloitusnäytöllä omalla kuvakkeellaan ja aukeaa ilman selaimen palkkeja.",
+  "install_app_text_ios": "Asennettuna Kotivalo on iPhonen tai iPadin Koti-valikossa omalla kuvakkeellaan ja aukeaa ilman selaimen palkkeja.",
   "install_app_title": "Sovellus",
   "install_card_text_computer": "Kuitit kuvataan puhelimella. Skannaa koodi puhelimen kameralla, niin Kotivalo aukeaa siellä.",
   "install_card_text_ios": "Asennettuna Kotivalo aukeaa omalla kuvakkeellaan, ja ilmoitukset toimivat iPhonessa vain asennetussa sovelluksessa.",
