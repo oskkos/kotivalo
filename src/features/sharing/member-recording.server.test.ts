@@ -10,7 +10,11 @@ import { propertyRepository } from '#/features/properties/property.repository.se
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { setFinancingTreatment } from '#/features/recurring-amounts/recurring-amounts.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
-import { recordRentPayment } from '#/features/rent-payments/rent-payments.server'
+import {
+  getRentMonth,
+  recordRentPayment,
+} from '#/features/rent-payments/rent-payments.server'
+import { rentMonth } from '#/features/rent-payments/status'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import { createTransaction } from '#/features/transactions/transactions.server'
@@ -153,6 +157,14 @@ describe('What a member with recording rights may do', () => {
     })
 
     expect(result.ok).toBe(true)
+    const january = await getRentMonth(deps('jussi'), flat, tenancy, '2027-01')
+    if (!january.ok) {
+      throw new Error('January 2027 was not found')
+    }
+    expect(rentMonth(january.tenancy, '2027-01', january).status).toEqual({
+      kind: 'paid',
+      on: '2027-01-03',
+    })
   })
 
   test('A member with recording rights sets the financing charge treatment', async () => {
