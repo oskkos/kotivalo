@@ -7,7 +7,7 @@ use (`terms.*.ts`): a new kind of personal data changes all three.
 Not legal advice. Check against the Finnish Data Protection Ombudsman's
 guidance (tietosuoja.fi) before opening the app to people outside the team.
 
-Last reviewed: 2026-12-10.
+Last reviewed: 2026-12-14.
 
 ## Who
 
@@ -24,16 +24,16 @@ Last reviewed: 2026-12-10.
 
 ### 1.1 User accounts
 
-|               |                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Purpose       | Signing in, and showing a user's name to the people they share a flat with                                                                                                                  |
-| Legal basis   | Contract (art. 6(1)(b)): providing the service under the terms of use                                                                                                                       |
-| Data subjects | Users                                                                                                                                                                                       |
-| Data          | Email address, display name, language, appearance, whether email reminders are on (`reminder_emails`, on by default), account creation time, accepted terms version and time (`user`)       |
-| Recipients    | Co-owners and members of the user's flats see the name. Subprocessors: Cloudflare (hosting), Resend (email)                                                                                 |
-| Transfers     | Resend: USA, under the EU–US Data Privacy Framework, the 2021 SCCs as a fallback                                                                                                            |
-| Retention     | Until the user deletes the account. Deletion keeps the row anonymised (no name, `deleted-<id>@deleted.invalid`, `deleted_at`), because other people's records refer to it. Backups: 30 days |
-| Security      | See "Security measures"                                                                                                                                                                     |
+|               |                                                                                                                                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Purpose       | Signing in, and showing a user's name to the people they share a flat with                                                                                                                                                                                         |
+| Legal basis   | Contract (art. 6(1)(b)): providing the service under the terms of use                                                                                                                                                                                              |
+| Data subjects | Users                                                                                                                                                                                                                                                              |
+| Data          | Email address, display name, language, appearance, whether email reminders are on (`reminder_emails`, on by default), whether change notifications are on (`change_notifications`, on by default), account creation time, accepted terms version and time (`user`) |
+| Recipients    | Co-owners and members of the user's flats see the name. Subprocessors: Cloudflare (hosting), Resend (email)                                                                                                                                                        |
+| Transfers     | Resend: USA, under the EU–US Data Privacy Framework, the 2021 SCCs as a fallback                                                                                                                                                                                   |
+| Retention     | Until the user deletes the account. Deletion keeps the row anonymised (no name, `deleted-<id>@deleted.invalid`, `deleted_at`), because other people's records refer to it. Backups: 30 days                                                                        |
+| Security      | See "Security measures"                                                                                                                                                                                                                                            |
 
 ### 1.2 Signing in and sessions
 
@@ -142,6 +142,19 @@ and the appearance. No analytics or advertising, so no consent is asked
 | Transfers     | None: the data stays in the EU database                                                                                                                                                                                                                                                                                               |
 | Retention     | 90 days, deleted by the daily run (`CHANGE_HISTORY_DAYS`); rows older than that are also left out of every read. A flat's rows go with the flat. A deleted account is anonymised, not removed, so its rows stay as _Poistettu käyttäjä_ for the 90 days. Rows made while Plus covered the flat stay when it stops, hidden, until then |
 | Security      | Rows are read only through the flat's access check and Plus coverage; the logs hold ids and the kind (the same line as before the history), never names or amounts. The data export has the user's own changes (`muutokset.csv`)                                                                                                      |
+
+### 1.10 Change notifications
+
+|               |                                                                                                                                                                                                                                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Telling co-owners and members, within seconds, that someone else changed a flat they have access to (`features/change-notifications/`), sent from the saving request after its response                                                                                                                    |
+| Legal basis   | Contract: a feature of Kotivalo Plus, sent only for a change recorded in the change history (1.9); each user can turn it off on the account page (`user.change_notifications`)                                                                                                                             |
+| Data subjects | The user who made the change (their display name is shown), and the recipients: everyone else with access to the flat who has the switch on and a device with notifications on (1.8)                                                                                                                       |
+| Data          | The switch on the account (`user.change_notifications`, on by default). The notification carries the change's kind, the actor's display name and the flat's street address, or the number of the actor's changes in a session; no amounts and no tenant names. Nothing about a sent notification is stored |
+| Recipients    | The push services of 1.8, as for push reminders. The others with access to the flat see the actor's display name on their devices, also on the lock screen; the name was already shown to them in the app, so `TERMS_VERSION` was not raised (#198)                                                        |
+| Transfers     | As 1.8                                                                                                                                                                                                                                                                                                     |
+| Retention     | The switch: while the account exists. A push service holds an undelivered notification at most 24 hours                                                                                                                                                                                                    |
+| Security      | As 1.8. The push `Topic` is a hash of the flat and actor ids, not the ids; the logs hold ids and counts, never names, addresses or endpoints                                                                                                                                                               |
 
 ## Part 2: Kotivalo as a processor
 

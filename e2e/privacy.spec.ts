@@ -88,6 +88,23 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
   })
 
+  test('The privacy notice names the change notifications', async ({
+    page,
+  }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(
+        /ilmoita, kun joku muu muuttaa asunnon tietoja -valinta päällä/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /muut, joilla on pääsy asuntoon, saavat ilmoituksen muutoksesta: siinä näkyy nimesi.*lukitusnäytöllään/,
+      ),
+    ).toBeVisible()
+  })
+
   test('The privacy notice names the recording rights', async ({ page }) => {
     await page.goto('/privacy')
 

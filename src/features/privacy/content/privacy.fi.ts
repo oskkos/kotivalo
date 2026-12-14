@@ -56,6 +56,10 @@ export const privacyFi: LegalDocument = {
           ' Kun otat muistutukset käyttöön laitteessa, tallennamme selaimen ilmoituspalvelun antaman tilauksen: osoitteen, jolla ilmoitus toimitetaan laitteeseen, sen salausavaimet ja käyttöönoton ajan. Lähetetyistä ilmoituksista pidetään samanlainen merkintä kuin sähköpostimuistutuksista. Peruste: sopimus.',
         ),
         p(
+          strong('Ilmoitukset muutoksista.'),
+          ' Se, onko ilmoita, kun joku muu muuttaa asunnon tietoja -valinta päällä (oletuksena päällä). Ilmoitus lähetetään laitteisiin, joissa ilmoitukset ovat käytössä. Lähetetyistä ilmoituksista muutoksista ei pidetä merkintää. Peruste: sopimus.',
+        ),
+        p(
           strong('Muutoshistoria.'),
           ' Kun jonkun Kotivalo Plussan kattamaa asuntoa muutetaan, tallennamme, kuka muutoksen teki, minkä lajin muutos oli, mitä tietuetta se koski (tunnuksena) ja milloin. Summia, nimiä tai muuta tekstiä ei tallenneta: ne luetaan asunnon nykyisistä tiedoista, kun muutos näytetään. Muutokset näkyvät kaikille, joilla on pääsy asuntoon, tekijän nimellä tai merkinnällä Sinä. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
         ),
@@ -140,7 +144,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Selaimen ilmoituspalvelu.'),
-          ' Jos otat muistutukset käyttöön laitteessa, ilmoitus kulkee selaimesi valmistajan ilmoituspalvelun kautta (Google, Apple, Mozilla tai Microsoft). Ilmoitus on salattu niin, ettei palvelu voi lukea sitä. Ilmoituksessa näkyy laitteella, myös sen lukitusnäytöllä, muistutuksen laji ja asunnon osoite, ei nimiä eikä summia.',
+          ' Jos otat ilmoitukset käyttöön laitteessa, ilmoitus kulkee selaimesi valmistajan ilmoituspalvelun kautta (Google, Apple, Mozilla tai Microsoft). Ilmoitus on salattu niin, ettei palvelu voi lukea sitä. Muistutuksen ilmoituksessa näkyy laitteella, myös sen lukitusnäytöllä, muistutuksen laji ja asunnon osoite, ei nimiä eikä summia. Kun muutat asunnon tietoja, muut, joilla on pääsy asuntoon, saavat ilmoituksen muutoksesta: siinä näkyy nimesi, muutoksen laji ja asunnon osoite, myös heidän lukitusnäytöllään, mutta ei summia eikä vuokralaisen nimeä.',
         ),
         p(
           'Asunnon tiedot näkyvät kaikille, joiden kanssa olet jakanut asunnon. Tietoja ei myydä eikä luovuteta muille.',
