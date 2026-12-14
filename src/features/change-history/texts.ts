@@ -31,10 +31,10 @@ export const changeText: Record<
     m.change_recurring_amount_set({}, options),
   'recurring_amount.undone': (options) =>
     m.change_recurring_amount_undone({}, options),
-  'recurring_amount.exception_set': () =>
-    m.change_recurring_amount_exception_set(),
-  'recurring_amount.exception_removed': () =>
-    m.change_recurring_amount_exception_removed(),
+  'recurring_amount.exception_set': (options) =>
+    m.change_recurring_amount_exception_set({}, options),
+  'recurring_amount.exception_removed': (options) =>
+    m.change_recurring_amount_exception_removed({}, options),
   'financing_charge.added': (options) =>
     m.change_financing_charge_added({}, options),
   'financing_charge.renamed': (options) =>
@@ -59,14 +59,14 @@ export const changeText: Record<
     m.change_tenancy_rent_change_undone({}, options),
   'tenancy.rent_exception_set': (options) =>
     m.change_tenancy_rent_exception_set({}, options),
-  'tenancy.rent_exception_removed': () =>
-    m.change_tenancy_rent_exception_removed(),
+  'tenancy.rent_exception_removed': (options) =>
+    m.change_tenancy_rent_exception_removed({}, options),
   'tenancy.occupants_changed': (options) =>
     m.change_tenancy_occupants_changed({}, options),
   'tenancy.occupants_corrected': (options) =>
     m.change_tenancy_occupants_corrected({}, options),
-  'tenancy.occupants_change_undone': () =>
-    m.change_tenancy_occupants_change_undone(),
+  'tenancy.occupants_change_undone': (options) =>
+    m.change_tenancy_occupants_change_undone({}, options),
   'tenancy.fee_added': (options) => m.change_tenancy_fee_added({}, options),
   'tenancy.fee_amount_set': (options) =>
     m.change_tenancy_fee_amount_set({}, options),
@@ -78,8 +78,8 @@ export const changeText: Record<
   'usage_charge.added': (options) => m.change_usage_charge_added({}, options),
   'usage_charge.amount_set': (options) =>
     m.change_usage_charge_amount_set({}, options),
-  'usage_charge.amount_corrected': () =>
-    m.change_usage_charge_amount_corrected(),
+  'usage_charge.amount_corrected': (options) =>
+    m.change_usage_charge_amount_corrected({}, options),
   'usage_charge.change_undone': (options) =>
     m.change_usage_charge_change_undone({}, options),
   'usage_charge.removed': (options) =>
@@ -89,8 +89,8 @@ export const changeText: Record<
   'ownership.changed': (options) => m.change_ownership_changed({}, options),
   'ownership.change_undone': (options) =>
     m.change_ownership_change_undone({}, options),
-  'ownership.first_date_corrected': () =>
-    m.change_ownership_first_date_corrected(),
+  'ownership.first_date_corrected': (options) =>
+    m.change_ownership_first_date_corrected({}, options),
   'sharing.invitation_accepted': (options) =>
     m.change_sharing_invitation_accepted({}, options),
   'sharing.access_removed': (options) =>

@@ -7,11 +7,11 @@
 
 ## 2. Shared push delivery, `renotify` and the locale of change texts
 
-- [ ] 2.1 Add `deliverToDevices(sendPush, devices, message)` in `src/server/push/deliver.ts`, returning delivered count, gone ids and the failures (design, decision 4), with unit tests per failure kind (gone, rate limited, unavailable, rejected, unauthorized, a thrown non-`PushError`)
-- [ ] 2.2 Refactor the push reminder run (`runPushReminders`) onto it, with the same events and levels; the existing `push-run.server.test.ts` and `reminders.server.test.ts` pass unchanged
-- [ ] 2.3 `public/sw.js`: `renotify: payload.renotify !== false`, and the header comment names change notifications
-- [ ] 2.4 `change-history/texts.ts`: the six entries that ignore `options` pass them (design, decision 9), with a unit test in `texts.test.ts` that renders every kind with `{ locale: 'sv' }` while the request's locale is `fi` and finds no Finnish text
-- [ ] 2.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/server/push src/features/reminders src/features/change-history`
+- [x] 2.1 Add `deliverToDevices(sendPush, devices, message)` in `src/server/push/deliver.ts`, returning delivered count, gone ids and the failures (design, decision 4), with unit tests per failure kind (gone, rate limited, unavailable, rejected, unauthorized, a thrown non-`PushError`)
+- [x] 2.2 Refactor the push reminder run (`runPushReminders`) onto it, with the same events and levels; the existing `push-run.server.test.ts` and `reminders.server.test.ts` pass unchanged
+- [x] 2.3 `public/sw.js`: `renotify: payload.renotify !== false`, and the header comment names change notifications
+- [x] 2.4 `change-history/texts.ts`: the six entries that ignore `options` pass them (design, decision 9), with a unit test in `texts.test.ts` that renders every kind with `{ locale: 'sv' }` while the request's locale is `fi` and finds no Finnish text
+- [x] 2.5 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/server/push src/features/reminders src/features/change-history`
 
 ## 3. The change notification on the server
 

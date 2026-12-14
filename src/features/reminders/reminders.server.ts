@@ -20,7 +20,8 @@ import type { ReminderChannel } from '#/server/db/schema'
 import { EmailError, type SendEmail } from '#/server/email/email'
 import type { Logger } from '#/server/log/log'
 import { atomicallyAll, type Db } from '#/server/platform/db.server'
-import { PushError, type SendPush } from '#/server/push/message'
+import { deliverToDevices } from '#/server/push/deliver'
+import type { SendPush } from '#/server/push/message'
 import { reminderEmail } from './digest'
 import {
   remindersDue,
@@ -385,38 +386,25 @@ async function runPushReminders(
         result.failed += 1
         continue
       }
-      let delivered = 0
-      let userGone = false
-      for (const device of devices) {
-        try {
-          await sendPush({
-            to: device,
-            payload,
-            ttlSeconds: PUSH_TTL_SECONDS,
-            topic: 'reminders',
-            urgency: 'normal',
-          })
-          delivered += 1
-        } catch (error) {
-          const failure =
-            error instanceof PushError ? error.failure : 'unavailable'
-          if (failure === 'gone') {
-            gone.push(device.id)
-            userGone = true
-          } else if (failure === 'rejected' || failure === 'unauthorized') {
-            // A bug or a wrong key: an error raises an issue.
-            log.error('reminders.push_failed', {
-              userId: user.userId,
-              failure,
-            })
-          } else {
-            log.warn('reminders.push_failed', { userId: user.userId, failure })
-          }
+      const outcome = await deliverToDevices(sendPush, devices, {
+        payload,
+        ttlSeconds: PUSH_TTL_SECONDS,
+        topic: 'reminders',
+        urgency: 'normal',
+      })
+      for (const { failure } of outcome.failures) {
+        if (failure === 'rejected' || failure === 'unauthorized') {
+          // A bug or a wrong key: an error raises an issue.
+          log.error('reminders.push_failed', { userId: user.userId, failure })
+        } else {
+          log.warn('reminders.push_failed', { userId: user.userId, failure })
         }
       }
-      if (userGone) {
+      gone.push(...outcome.gone)
+      if (outcome.gone.length > 0) {
         log.info('reminders.push_subscription_gone', { userId: user.userId })
       }
+      const { delivered } = outcome
       if (delivered === 0) {
         result.failed += 1
         continue

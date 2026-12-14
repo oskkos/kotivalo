@@ -11,4 +11,23 @@ describe('How a change reads', () => {
       expect(text()).not.toBe('')
     }
   })
+
+  test('every kind follows the locale it is given, not the request locale', () => {
+    // The request's language is Finnish (the base locale); a text that
+    // ignored its options would come out Finnish for a Swedish reader.
+    // Compared as kind-to-text maps, so a failure names the kind.
+    const texts = (locale?: 'fi' | 'sv' | 'en') =>
+      Object.entries(changeText).map(([kind, text]) => [
+        kind,
+        text(locale && { locale }),
+      ])
+    const finnish = texts('fi')
+    expect(texts()).toEqual(finnish)
+    for (const locale of ['sv', 'en'] as const) {
+      const same = texts(locale).filter(
+        ([kind, text]) => finnish.find(([k]) => k === kind)?.[1] === text,
+      )
+      expect(same).toEqual([])
+    }
+  })
 })
