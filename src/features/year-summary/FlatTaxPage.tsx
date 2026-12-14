@@ -628,7 +628,7 @@ export function FlatTaxPage(props: Props) {
                     m: '-1px',
                     p: 0,
                     overflow: 'hidden',
-                    clip: 'rect(0 0 0 0)',
+                    clipPath: 'inset(50%)',
                     whiteSpace: 'nowrap',
                   }}
                 >
