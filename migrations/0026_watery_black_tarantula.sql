@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `change_notifications` integer DEFAULT true NOT NULL;

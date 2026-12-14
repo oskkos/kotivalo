@@ -1,9 +1,9 @@
 ## 1. The setting's column and sending after the response
 
-- [ ] 1.1 Add `changeNotifications: integer('change_notifications', { mode: 'boolean' }).notNull().default(true)` to `user` in `src/server/db/schema.ts`, with a comment (openspec: change-notifications; on until the user turns it off), then run `pnpm db:generate`, commit the migration and run `pnpm db:migrate:local`
-- [ ] 1.2 Add `changeNotifications` as a Better Auth additional field beside `reminderEmails` in `platform/auth.server.ts` (`input: false`, default `true`)
-- [ ] 1.3 Add `afterResponse(promise)` to `RequestContext` in `platform/context.server.ts`, over `waitUntil` from `cloudflare:workers` (design, decision 2), with its doc comment and a mention under "Cloudflare stays inside `src/server/platform/`" in CLAUDE.md
-- [ ] 1.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/server` (the auth and context tests the column touches)
+- [x] 1.1 Add `changeNotifications: integer('change_notifications', { mode: 'boolean' }).notNull().default(true)` to `user` in `src/server/db/schema.ts`, with a comment (openspec: change-notifications; on until the user turns it off), then run `pnpm db:generate`, commit the migration and run `pnpm db:migrate:local`
+- [x] 1.2 Add `changeNotifications` as a Better Auth additional field beside `reminderEmails` in `platform/auth.server.ts` (`input: false`, default `true`)
+- [x] 1.3 Add `afterResponse(promise)` to `RequestContext` in `platform/context.server.ts`, over `waitUntil` from `cloudflare:workers` (design, decision 2), with its doc comment and a mention under "Cloudflare stays inside `src/server/platform/`" in CLAUDE.md
+- [x] 1.4 Run `pnpm lint`, `pnpm typecheck` and `pnpm test src/server` (the auth and context tests the column touches)
 
 ## 2. Shared push delivery, `renotify` and the locale of change texts
 

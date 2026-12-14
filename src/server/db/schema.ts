@@ -47,6 +47,14 @@ export const user = sqliteTable('user', {
     .notNull()
     .default(true),
   /**
+   * Whether the user gets a push notification when someone else changes a
+   * flat they have access to (openspec: change-notifications). On until they
+   * turn it off; it only takes effect on a device that has push on.
+   */
+  changeNotifications: integer('change_notifications', { mode: 'boolean' })
+    .notNull()
+    .default(true),
+  /**
    * When the user deleted their account. The row stays, anonymised, because
    * other people's records refer to it; null for a live account.
    */
