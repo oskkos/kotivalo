@@ -6,7 +6,8 @@
 //    a cached copy is never stale.
 // 2. Shows the offline page (/offline) when a page can't be loaded.
 // 3. Shows push reminders (openspec: reminders, "The reminder
-//    notification") and opens the reminder's page when one is selected.
+//    notification") and change notifications (openspec: change-notifications,
+//    "The change notification"), and opens their page when one is selected.
 //
 // It never caches pages, server function responses, /api/* or files: those
 // may hold a signed-in user's data, which must not outlive sign-out on a
@@ -116,7 +117,7 @@ async function keep(cache, request, response) {
 }
 
 /**
- * A push reminder. The subscription is made with `userVisibleOnly`, so every
+ * A push reminder or change notification. The subscription is made with `userVisibleOnly`, so every
  * push must show a notification: one that doesn't parse shows a plain one.
  */
 self.addEventListener('push', (event) => {
@@ -133,7 +134,9 @@ self.addEventListener('push', (event) => {
       // A new notification replaces the previous one on the device.
       tag: typeof payload.tag === 'string' ? payload.tag : 'kotivalo-reminders',
       // ...and still alerts: without it a replacing one arrives silently.
-      renotify: true,
+      // A change notification that continues a person's session sends
+      // `renotify: false` and replaces the earlier one quietly.
+      renotify: payload.renotify !== false,
       icon: '/icons/icon-192.png',
       data: { path: typeof payload.path === 'string' ? payload.path : '/' },
     }),
