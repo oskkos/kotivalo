@@ -8,7 +8,7 @@ Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone
 
 The notice SHALL state:
 - the controller, Oskari Kosonen, with the support address in the reader's language as the contact
-- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, the push subscriptions of the devices with reminders on, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders and change notifications are on, the push subscriptions of the devices with notifications on, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
   - a device's push subscription until the user turns it off, signs out on the device, the push service reports it gone, or the account is deleted
@@ -19,7 +19,7 @@ The notice SHALL state:
 - the recipients:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
   - Resend, for the app's emails: sign-in and deletion codes, sharing invitations with the inviter's name and address and the invitee's address, and reminders with the flat's address, the tenant's name, amounts and dates, stored in the United States for 30 days
-  - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder notification encrypted so that it can't read it; the notification shows the reminder's kind and the flat's address on the device, also on its lock screen
+  - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder or change notification encrypted so that it can't read it; a reminder notification shows the reminder's kind and the flat's address, and a change notification the display name of the person who changed the flat's data, the kind of change and the flat's address, on the devices of the others with access to the flat, also on their lock screens
 - the basis of the transfer to the United States: the EU–US Data Privacy Framework, with the standard contractual clauses as a fallback
 - the user's rights:
   - _Lataa tiedot_ and _Poista tili_ on the account page
@@ -54,6 +54,10 @@ The notice SHALL state:
 #### Scenario: The privacy notice names the recording rights
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
 - **THEN** the collected data includes whether a member has recording rights on a flat, and who sees it
+
+#### Scenario: The privacy notice names the change notifications
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the collected data includes whether change notifications are on, and the push service's recipient entry says that a change notification shows the display name of the person who made the change to the others with access to the flat, also on their lock screens
 
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.

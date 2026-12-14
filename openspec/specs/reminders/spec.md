@@ -4,7 +4,7 @@
 Email reminders for flats covered by Kotivalo Plus (#84): one switch per user on the account page, on by default; four reminders (rent late, tenancy ending, deposit return due, tax season) and who gets each; each sent once inside its window and repeated once a week later while it is open; one daily email per user, grouped by flat, in the user's language with links to the pages that settle each reminder; the daily run's limits within the free plans (emails per run, the email quota, D1's queries); and the record of sent reminders, kept 60 days. Web Push comes later (#193).
 ## Requirements
 ### Requirement: Turning email reminders on and off
-The account page SHALL have an _Ilmoitukset_ section with a switch, _Muistutukset sähköpostiin_, that turns all of the user's email reminders on or off, and under it the device switch ("Turning push reminders on for a device"). The email switch SHALL be on for every account until the user turns it off. Changing it SHALL be stored on the account at once, with no save button, and SHALL log `reminders.setting_changed` with the new value. When none of the user's flats is covered by Plus ("Flats covered by Plus"), the section SHALL say that reminders come with Kotivalo Plus, and both switches SHALL still be shown and work.
+The account page SHALL have an _Ilmoitukset_ section with a switch, _Muistutukset sähköpostiin_, that turns all of the user's email reminders on or off, under it the change notifications switch ("Turning change notifications on and off"), and under that the device switch ("Turning push reminders on for a device"). The email switch SHALL be on for every account until the user turns it off. Changing it SHALL be stored on the account at once, with no save button, and SHALL log `reminders.setting_changed` with the new value. When none of the user's flats is covered by Plus ("Flats covered by Plus"), the section SHALL say that reminders and change notifications come with Kotivalo Plus, and all three switches SHALL still be shown and work.
 
 #### Scenario: Reminders are on for a new account
 - **WHEN** Annika, who has never changed the setting, opens `/account`
@@ -16,10 +16,10 @@ The account page SHALL have an _Ilmoitukset_ section with a switch, _Muistutukse
 
 #### Scenario: Without a covered flat the section says reminders come with Plus
 - **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, which no one's Plus covers, and opens `/account`
-- **THEN** the _Ilmoitukset_ section says that reminders come with Kotivalo Plus
+- **THEN** the _Ilmoitukset_ section says that reminders and change notifications come with Kotivalo Plus
 
 ### Requirement: Who gets a flat's reminders
-Reminders SHALL go by two channels: email, to a user with _Muistutukset sähköpostiin_ on, and push, to a user with at least one device whose _Muistutukset tähän laitteeseen_ is on. Each channel SHALL decide on its own. A flat's rent late, tenancy ending and deposit return reminders SHALL go by a channel to each user who, on the day of the channel's run:
+Reminders SHALL go by two channels: email, to a user with _Muistutukset sähköpostiin_ on, and push, to a user with at least one device whose _Ilmoitukset tähän laitteeseen_ is on. Each channel SHALL decide on its own. A flat's rent late, tenancy ending and deposit return reminders SHALL go by a channel to each user who, on the day of the channel's run:
 - owns the flat with a share above 0 %, or is its member with recording rights ("Granting recording rights to a member"),
 - has not archived it,
 - has the channel on,
@@ -50,7 +50,7 @@ when the flat is covered by Plus on that day ("Flats covered by Plus"). A member
 - **THEN** the run of `2027-01-06` sends the reminder to Jussi only
 
 #### Scenario: Push without email
-- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4`, has turned _Muistutukset sähköpostiin_ off and has her phone's _Muistutukset tähän laitteeseen_ on, and its rent of January 2027 is late on `2027-01-06`
+- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4`, has turned _Muistutukset sähköpostiin_ off and has her phone's _Ilmoitukset tähän laitteeseen_ on, and its rent of January 2027 is late on `2027-01-06`
 - **THEN** the email run of `2027-01-06` sends her nothing, and the push run of `2027-01-06` sends her phone the rent late reminder
 
 #### Scenario: Both channels
@@ -155,7 +155,7 @@ A reminder SHALL be sent by a channel on the first run of that channel, within t
 - **THEN** the run of `2027-01-11` sends her the rent late reminder for January 2027
 
 #### Scenario: A device turned on later still gets the reminder by push
-- **WHEN** the email run of `2027-01-06` sent Annika the rent late reminder for January 2027, and she turns her phone's _Muistutukset tähän laitteeseen_ on on `2027-01-08` while the month is unpaid
+- **WHEN** the email run of `2027-01-06` sent Annika the rent late reminder for January 2027, and she turns her phone's _Ilmoitukset tähän laitteeseen_ on on `2027-01-08` while the month is unpaid
 - **THEN** the push run of `2027-01-08` sends it to her phone, as a first send, and the email run of `2027-01-08` doesn't send it
 
 ### Requirement: The daily reminder email
@@ -212,18 +212,18 @@ Kotivalo SHALL record each reminder sent, per channel: the user, the flat, the c
 - **THEN** there is one record for email and one for push, each first sent on `2027-01-06`
 
 ### Requirement: Turning push reminders on for a device
-Under the email switch, the _Ilmoitukset_ section SHALL have a switch _Muistutukset tähän laitteeseen_ for the browser the page is open in. It SHALL be off until the user turns it on on that device. Turning it on SHALL first ask the browser for permission to show notifications, only after the user's tap and never on page load, and, once permitted, SHALL store the browser's push subscription for the signed-in user and log `reminders.push_subscribed` with the user id. Turning it off SHALL remove the subscription from the server and the browser and log `reminders.push_unsubscribed`. The switch's help text SHALL say that the notification shows the reminder and the flat's address on the lock screen. A user SHALL have at most 5 devices with push reminders on; turning on a sixth SHALL remove the oldest.
+Under the email and change notifications switches, the _Ilmoitukset_ section SHALL have a switch _Ilmoitukset tähän laitteeseen_ for the browser the page is open in. One device's switch SHALL carry both push reminders and change notifications ("Who gets a change notification"). It SHALL be off until the user turns it on on that device. Turning it on SHALL first ask the browser for permission to show notifications, only after the user's tap and never on page load, and, once permitted, SHALL store the browser's push subscription for the signed-in user and log `reminders.push_subscribed` with the user id. Turning it off SHALL remove the subscription from the server and the browser and log `reminders.push_unsubscribed`. The switch's help text SHALL say that a notification shows on the lock screen the reminder and the flat's address, or the name of the person who changed the flat's data, the kind of change and the flat's address, but no amounts. A user SHALL have at most 5 devices with push reminders on; turning on a sixth SHALL remove the oldest.
 
 #### Scenario: Turning push reminders on
-- **WHEN** Annika, with Plus, opens `/account` on her phone, switches _Muistutukset tähän laitteeseen_ on and allows notifications
+- **WHEN** Annika, with Plus, opens `/account` on her phone, switches _Ilmoitukset tähän laitteeseen_ on and allows notifications
 - **THEN** the switch is on, her phone's subscription is stored for her, `reminders.push_subscribed` is logged with her user id, and loading `/account` again on the phone shows the switch on
 
 #### Scenario: Another device shows its own state
 - **WHEN** Annika has turned push reminders on on her phone and opens `/account` on her laptop
-- **THEN** the laptop shows _Muistutukset tähän laitteeseen_ off
+- **THEN** the laptop shows _Ilmoitukset tähän laitteeseen_ off
 
 #### Scenario: Turning push reminders off
-- **WHEN** Annika switches _Muistutukset tähän laitteeseen_ off on her phone
+- **WHEN** Annika switches _Ilmoitukset tähän laitteeseen_ off on her phone
 - **THEN** her phone's subscription is removed from the server and the browser, and `reminders.push_unsubscribed` is logged
 
 #### Scenario: Nothing is asked on page load
@@ -239,14 +239,14 @@ When the browser can't receive push notifications, the device switch SHALL be di
 
 #### Scenario: A browser without push
 - **WHEN** Annika opens `/account` in a browser that has no push notifications
-- **THEN** _Muistutukset tähän laitteeseen_ is disabled, and the section says the browser can't show notifications and that on an iPhone or iPad they work once Kotivalo is added to the home screen
+- **THEN** _Ilmoitukset tähän laitteeseen_ is disabled, and the section says the browser can't show notifications and that on an iPhone or iPad they work once Kotivalo is added to the home screen
 
 #### Scenario: Notifications denied
 - **WHEN** Annika has denied notifications for Kotivalo in the browser and opens `/account`
-- **THEN** _Muistutukset tähän laitteeseen_ is off and disabled, and the section says notifications are blocked and can be allowed in the settings
+- **THEN** _Ilmoitukset tähän laitteeseen_ is off and disabled, and the section says notifications are blocked and can be allowed in the settings
 
 #### Scenario: Denying the permission when asked
-- **WHEN** Annika switches _Muistutukset tähän laitteeseen_ on and denies the browser's permission request
+- **WHEN** Annika switches _Ilmoitukset tähän laitteeseen_ on and denies the browser's permission request
 - **THEN** the switch stays off, no subscription is stored, and the section says notifications are blocked
 
 ### Requirement: Push reminders on a shared device
@@ -258,11 +258,11 @@ A push subscription SHALL belong to the account that was signed in when it was m
 
 #### Scenario: Another account signs in on the device
 - **WHEN** Annika's session on a tablet with push reminders on has expired, and Jussi signs in on the tablet
-- **THEN** Annika's subscription on the tablet is removed, and Jussi's `/account` on the tablet shows _Muistutukset tähän laitteeseen_ off
+- **THEN** Annika's subscription on the tablet is removed, and Jussi's `/account` on the tablet shows _Ilmoitukset tähän laitteeseen_ off
 
 #### Scenario: The same account signs in again
 - **WHEN** Annika's session on her phone with push reminders on has expired, and she signs in again on the phone
-- **THEN** her phone's subscription stays, and `/account` shows _Muistutukset tähän laitteeseen_ on
+- **THEN** her phone's subscription stays, and `/account` shows _Ilmoitukset tähän laitteeseen_ on
 
 ### Requirement: Push subscriptions only to known push services
 Kotivalo SHALL store a push subscription only when its address is an `https` address of a known push service: Google's, Mozilla's, Apple's or Microsoft's. Any other subscription SHALL be refused with `push_service_unknown` and nothing stored, so the Worker never sends requests to an address a user chose. A subscription whose keys aren't a browser's, an uncompressed P-256 public key (65 bytes, the first `0x04`) and a 16-byte secret, SHALL be refused with `unexpected`, logged as `reminders.push_refused` (`keys_malformed`), and nothing stored. A subscription whose push service answers that it is gone (404 or 410), or whose keys the run can't encrypt for, SHALL be deleted and logged as `reminders.push_subscription_gone` with the user id.

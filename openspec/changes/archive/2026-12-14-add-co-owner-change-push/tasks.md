@@ -65,6 +65,6 @@
 
 ## 8. Review and archive
 
-- [ ] 8.1 Run the full `pnpm test` and `pnpm check:traceability` locally, push, and confirm CI is green
-- [ ] 8.2 Run the `pr-review` skill (reviewer, fixer and one re-review), with questions and spec decisions going to the user
-- [ ] 8.3 `openspec archive add-co-owner-change-push` as the last commit (`docs(openspec): archive add-co-owner-change-push`)
+- [x] 8.1 Run the full `pnpm test` and `pnpm check:traceability` locally, push, and confirm CI is green
+- [x] 8.2 Run the `pr-review` skill (reviewer, fixer and one re-review), with questions and spec decisions going to the user
+- [x] 8.3 `openspec archive add-co-owner-change-push` as the last commit (`docs(openspec): archive add-co-owner-change-push`)
