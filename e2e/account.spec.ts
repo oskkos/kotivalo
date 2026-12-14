@@ -78,6 +78,16 @@ test.describe('The account page', () => {
       page.getByRole('button', { name: 'Lataa tiedot' }),
     ).toHaveClass(/MuiButton-outlined/)
   })
+
+  test('The app section comes after the notifications', async ({ page }) => {
+    await signIn(page, uniqueEmail('sovellus'), 'Annika')
+    await openAccount(page)
+    await expect(
+      page.getByRole('heading', { level: 2 }).filter({
+        hasText: /^(Ilmoitukset|Sovellus|Omat tiedot)$/,
+      }),
+    ).toHaveText(['Ilmoitukset', 'Sovellus', 'Omat tiedot'])
+  })
 })
 
 test.describe('Changing the display name', () => {

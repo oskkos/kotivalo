@@ -27,6 +27,15 @@ vi.mock('./functions', () => ({
 vi.mock('#/features/change-notifications/functions', () => ({
   setChangeNotifications: vi.fn(),
 }))
+const device = vi.hoisted(() => ({ platform: 'computer' }))
+vi.mock('#/lib/install', () => ({
+  useInstall: () => ({
+    installed: false,
+    platform: device.platform,
+    inAppBrowser: false,
+    canPrompt: false,
+  }),
+}))
 vi.mock('#/lib/push', () => ({
   pushSupport: vi.fn(),
   currentSubscription: vi.fn(),
@@ -55,6 +64,7 @@ function browser(
 
 afterEach(() => {
   vi.clearAllMocks()
+  device.platform = 'computer'
 })
 
 const reminderSwitch = () =>
@@ -295,6 +305,32 @@ describe("A browser that can't receive push reminders", () => {
     ).toBeVisible()
     expect(deviceSwitch()).toBeDisabled()
     expect(reminderSwitch()).toBeEnabled()
+  })
+
+  test('The note links to the install instructions on an iPhone', async () => {
+    browser('unsupported')
+    device.platform = 'ios'
+    const user = userEvent.setup()
+    render(section())
+
+    await user.click(
+      await screen.findByRole('button', { name: 'How to install Kotivalo' }),
+    )
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Install Kotivalo on an iPhone or iPad',
+      }),
+    ).toBeVisible()
+  })
+
+  test('No install link in the note on a computer', async () => {
+    browser('unsupported')
+    render(section())
+
+    expect(await screen.findByText(/can't show notifications/)).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: 'How to install Kotivalo' }),
+    ).not.toBeInTheDocument()
   })
 
   test('Notifications denied', async () => {

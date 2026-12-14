@@ -300,3 +300,142 @@ test.describe('The install card on the flats list', () => {
     })
   })
 })
+
+test.describe('Install instructions for iPhone and iPad', () => {
+  test.describe('an iPhone', () => {
+    test.use({ userAgent: USER_AGENTS.iphone })
+
+    test('The instructions in Safari', async ({ page }, testInfo) => {
+      await openSignIn(page)
+      await installLink(page).click()
+      const dialog = instructions(page)
+      await expect(dialog.getByRole('listitem')).toHaveText([
+        /tap ⋯ and then Share/,
+        /Add to Home Screen/,
+        /Open Kotivalo from your Home Screen/,
+      ])
+      await expect(dialog).toContainText('sign in there once more')
+      await expect(
+        dialog.getByRole('link', { name: /Install Kotivalo on your phone/ }),
+      ).toHaveAttribute('href', /\/en\/asenna-kotivalo\/$/)
+      await checkAccessibility(page, testInfo, 'install instructions')
+    })
+
+    test('Closing the instructions', async ({ page }) => {
+      await openSignIn(page)
+      await installLink(page).click()
+      await instructions(page).getByRole('button', { name: 'Close' }).click()
+      await expect(instructions(page)).toBeHidden()
+      await expect(
+        page.getByRole('button', { name: 'Send code' }),
+      ).toBeVisible()
+    })
+  })
+
+  test.describe('Facebook on an iPhone', () => {
+    test.use({ userAgent: USER_AGENTS.facebookIphone })
+
+    test('The instructions in an in-app browser', async ({ page }) => {
+      await openSignIn(page)
+      await installLink(page).click()
+      await expect(instructions(page)).toContainText('Open it in Safari first')
+    })
+  })
+})
+
+const appSection = (page: Page) =>
+  page.getByRole('region', { name: 'App', exact: true })
+
+async function openAccount(page: Page) {
+  await signIn(page, uniqueEmail('install'), 'Annika')
+  await page.goto('/account')
+  await waitForHydration(page)
+}
+
+test.describe('The app section on the account page', () => {
+  test.describe('installed', () => {
+    test.use({ userAgent: USER_AGENTS.chromeAndroid })
+
+    test('The section when installed', async ({ page }) => {
+      await runInstalled(page)
+      await openAccount(page)
+      await expect(appSection(page)).toContainText(
+        "You're using Kotivalo as an app.",
+      )
+      await expect(appSection(page).getByRole('button')).toHaveCount(0)
+    })
+  })
+
+  test.describe('Chrome on Android', () => {
+    test.use({ userAgent: USER_AGENTS.chromeAndroid })
+
+    test('The section with an install prompt', async ({ page }) => {
+      await stubInstallPrompt(page, 'dismissed')
+      await openAccount(page)
+      await appSection(page)
+        .getByRole('button', { name: 'Install Kotivalo' })
+        .click()
+      await expect.poll(() => promptCalls(page)).toBe(1)
+    })
+  })
+
+  test.describe('an iPhone', () => {
+    test.use({ userAgent: USER_AGENTS.iphone })
+
+    test('The section on an iPhone', async ({ page }) => {
+      await openAccount(page)
+      await appSection(page)
+        .getByRole('button', { name: 'Show instructions' })
+        .click()
+      await expect(instructions(page)).toBeVisible()
+    })
+  })
+
+  test.describe('Chrome on Windows', () => {
+    test.use({ userAgent: USER_AGENTS.chromeWindows })
+
+    test('The section on a computer that can install', async ({
+      page,
+    }, testInfo) => {
+      await stubInstallPrompt(page)
+      await openAccount(page)
+      const section = appSection(page)
+      await expect(
+        section.getByRole('img', {
+          name: 'QR code that opens Kotivalo on your phone',
+        }),
+      ).toBeVisible()
+      await expect(
+        section.getByRole('button', { name: 'Install on this computer' }),
+      ).toBeVisible()
+      await checkAccessibility(page, testInfo, 'account with the app section')
+    })
+  })
+
+  test.describe('Firefox on Android', () => {
+    test.use({ userAgent: USER_AGENTS.firefoxAndroid })
+
+    test('The section in Firefox on Android', async ({ page }) => {
+      await openAccount(page)
+      const section = appSection(page)
+      await expect(section).toContainText("in the browser's menu")
+      await expect(section.getByRole('button')).toHaveCount(0)
+      await expect(
+        section.getByRole('link', { name: /Install Kotivalo on your phone/ }),
+      ).toBeVisible()
+    })
+  })
+})
+
+test.describe('Continuing on the phone with a QR code', () => {
+  test.use({ userAgent: USER_AGENTS.firefoxWindows })
+
+  test('The QR code has a name', async ({ page }) => {
+    await openAccount(page)
+    await expect(
+      appSection(page).getByRole('img', {
+        name: 'QR code that opens Kotivalo on your phone',
+      }),
+    ).toBeVisible()
+  })
+})
