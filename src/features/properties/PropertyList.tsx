@@ -38,6 +38,8 @@ interface Props {
   notices?: ReactNode
   /** The flats the user has archived, in a section after the list. */
   archived?: readonly ArchivedProperty[]
+  /** After the flats, before the archived ones; never on the empty list. */
+  install?: ReactNode
 }
 
 function PlusIcon() {
@@ -297,6 +299,7 @@ export function PropertyList({
   bottomNav,
   notices,
   archived = [],
+  install,
 }: Props) {
   return (
     <Page width="list">
@@ -332,6 +335,7 @@ export function PropertyList({
             ))}
           </Stack>
         )}
+        {properties.length === 0 ? null : install}
         {archived.length === 0 ? null : <ArchivedSection flats={archived} />}
       </Stack>
       {bottomNav}

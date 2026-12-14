@@ -16,11 +16,11 @@
 
 ## 3. The sign-in link and the flats list card
 
-- [ ] 3.1 `e2e/support/install.ts`: user agents per platform, a stubbed `beforeinstallprompt` with a chosen outcome (and `appinstalled` on `accepted`), standalone by overriding `matchMedia`, setting the dismissal date in `localStorage`; listed in `e2e/support/README.md`
-- [ ] 3.2 `InstallLink.tsx` under the form in `EmailStep.tsx`; component test for its absence on the code step
-- [ ] 3.3 `InstallCard.tsx` as a `PropertyList` slot after the flats and before the archived section, from `routes/_authed/index.tsx`; _Ei nyt_ stores the day; client-only render
-- [ ] 3.4 `e2e/install.spec.ts`: describes "How Kotivalo can be installed on a device", "Offering to install on the sign-in page" and "The install card on the flats list" with their scenarios (the 28-day one with `page.clock`), plus an axe scan of `/` with the card
-- [ ] 3.5 Lint, typecheck, the touched component tests, `pnpm test:e2e e2e/install.spec.ts`, `pnpm check:traceability`; commit `feat(installable-app): offer installing on the sign-in page and the flats list`
+- [x] 3.1 `e2e/support/install.ts`: user agents per platform, a stubbed `beforeinstallprompt` with a chosen outcome (and `appinstalled` on `accepted`), standalone by overriding `matchMedia`, setting the dismissal date in `localStorage`; listed in `e2e/support/README.md`
+- [x] 3.2 `InstallLink.tsx` under the form in `EmailStep.tsx`; component test for its absence on the code step
+- [x] 3.3 `InstallCard.tsx` as a `PropertyList` slot after the flats and before the archived section, from `routes/_authed/index.tsx`; _Ei nyt_ stores the day; client-only render
+- [x] 3.4 `e2e/install.spec.ts`: describes "How Kotivalo can be installed on a device", "Offering to install on the sign-in page" and "The install card on the flats list" with their scenarios (the 28-day one with `page.clock`), plus an axe scan of `/` with the card
+- [x] 3.5 Lint, typecheck, the touched component tests, `pnpm test:e2e e2e/install.spec.ts`, `pnpm check:traceability`; commit `feat(installable-app): offer installing on the sign-in page and the flats list`
 
 ## 4. The account page's app section and the push note
 

@@ -19,6 +19,7 @@ import { requestSignInCode } from './functions'
 import { emailSchema, requestCodeInput } from './schemas'
 import { Page } from '#/components/Page'
 import { LegalLinks } from '#/features/privacy/LegalLinks'
+import { InstallLink } from '#/features/install/InstallLink'
 
 interface Props {
   defaultEmail: string
@@ -130,6 +131,7 @@ export function EmailStep({ defaultEmail, onSent }: Props) {
             )}
           </form.Subscribe>
         </Stack>
+        <InstallLink />
         <LegalLinks from="/sign-in" centered />
       </Stack>
     </Page>

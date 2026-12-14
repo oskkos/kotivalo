@@ -19,5 +19,6 @@ Shared Playwright helpers for `e2e/*.spec.ts` and the guide's capture scripts (`
 - `sharing.ts` (`ownerWithFlat`, `openSharing`, `invite`, `pending`, `invited`, `invitationCard`, `accepted`, `coOwned`: inviting and accepting a co-owner)
 - `year-summary.ts` (`openYearSummary`, `summaryCard`, `openFlatYear`, `holderButton`, `chooseHolder`)
 - `changes.ts` (`openDetails`, `openChangeHistory`, `latestChanges`, `changeHistoryCard`: the flat's change history)
+- `install.ts` (`USER_AGENTS` to play an iPhone, an in-app browser, Android or a computer with `test.use({ userAgent })`; before the page loads: `stubInstallPrompt(page, outcome)` fires `beforeinstallprompt` with a stubbed `prompt()`, and `appinstalled` on `accepted`, counted by `promptCalls`; `runInstalled(page)` makes the display mode `standalone`; `dismissInstallCard(page, day)` stores the card's dismissal in `localStorage`)
 - `axe.ts` (`checkAccessibility(page, testInfo, label)`: an axe scan of the page, serious and critical findings fail the test softly and the others are attached)
 - `sign-in.ts`: `signIn(page, email, name?)` signs in and gives a name to a new account; `waitForHydration(page)` before submitting a form on a freshly loaded page, or the browser submits it without the app

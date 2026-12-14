@@ -8,6 +8,16 @@ import { SignInPage } from './SignInPage'
 // The server functions are replaced: these tests drive the page's states.
 // jsdom's browser language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
+// An iPhone in Safari, so the email step offers installing.
+vi.mock('#/lib/install', () => ({
+  useInstall: () => ({
+    installed: false,
+    platform: 'ios',
+    inAppBrowser: false,
+    canPrompt: false,
+  }),
+  promptInstall: vi.fn(),
+}))
 vi.mock('./functions', () => ({
   requestSignInCode: vi.fn(),
   verifySignInCode: vi.fn(),
@@ -284,5 +294,18 @@ describe('Help when the sign-in code does not arrive', () => {
     setup()
 
     expect(screen.queryByText('support@kotivalo.app')).toBeNull()
+  })
+})
+
+describe('Offering to install on the sign-in page', () => {
+  test('the link is on the email step and not on the code step', async () => {
+    const { user } = setup()
+    expect(
+      screen.getByRole('button', { name: 'Use Kotivalo as an app' }),
+    ).toBeInTheDocument()
+    await toCodeStep(user)
+    expect(
+      screen.queryByRole('button', { name: 'Use Kotivalo as an app' }),
+    ).not.toBeInTheDocument()
   })
 })
