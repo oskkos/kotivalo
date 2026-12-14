@@ -234,6 +234,20 @@
   "change_plus_line": "Ändringshistoriken ingår i Kotivalo Plus när en av bostadens ägare har det.",
   "change_property_created": "Bostad tillagd",
   "change_property_updated": "Bostadens uppgifter redigerade",
+  "change_push_count": [
+    {
+      "declarations": [
+        "input name",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} gjorde {count} ändring",
+        "countPlural=other": "{name} gjorde {count} ändringar"
+      }
+    }
+  ],
   "change_recurring_amount_exception_removed": "Avvikande månad för vederlaget borttagen",
   "change_recurring_amount_exception_set": "Avvikande månad för vederlaget angiven",
   "change_recurring_amount_set": "Vederlag ändrat",
