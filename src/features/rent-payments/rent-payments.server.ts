@@ -59,9 +59,12 @@ const today = (deps: RentPaymentDeps) => isoDateInFinland(deps.now())
 /** What the rent pages compute the months and statuses from. */
 export interface RentPaymentsView {
   role: PropertyRole
-  /** The user may record on the flat: an owner within their plan (plus). */
   /** A member with recording rights (openspec: sharing). */
   recording: boolean
+  /**
+   * The user may record on the flat: an owner within their plan, or a member
+   * with recording rights within the owners' plan (plus).
+   */
   canRecord: boolean
   property: Property
   /** Today in Finland. */

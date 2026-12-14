@@ -54,9 +54,12 @@ const changedMeanwhile = {
 
 export interface RecurringAmountsView extends RecurringAmounts {
   role: PropertyRole
-  /** The user may record on the flat: an owner within their plan (plus). */
   /** A member with recording rights (openspec: sharing). */
   recording: boolean
+  /**
+   * The user may record on the flat: an owner within their plan, or a member
+   * with recording rights within the owners' plan (plus).
+   */
   canRecord: boolean
   /** Today in Finland, so the page and the server agree on "current". */
   today: IsoDate

@@ -140,9 +140,9 @@ async function storeFile(
 
 export interface DocumentsView {
   role: PropertyRole
-  /** The user may add documents (openspec: plus). */
   /** A member with recording rights (openspec: sharing). */
   recording: boolean
+  /** The user may add documents (openspec: plus). */
   canRecord: boolean
   property: Property
   /** Newest first. */
@@ -223,9 +223,9 @@ export async function getNewDocument(
 
 export interface DocumentView {
   role: PropertyRole
-  /** The user may edit and delete the document (openspec: plus). */
   /** A member with recording rights (openspec: sharing). */
   recording: boolean
+  /** The user may edit and delete the document (openspec: plus). */
   canRecord: boolean
   property: Property
   document: DocumentDetails

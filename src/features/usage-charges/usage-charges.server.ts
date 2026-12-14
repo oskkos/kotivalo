@@ -48,9 +48,12 @@ const fail = <R extends FieldReason | AlertReason>(reason: R): Failure<R> => ({
 /** What the usage charge pages compute from. */
 export interface UsageChargesView {
   role: PropertyRole
-  /** The user may record on the flat: an owner within their plan (plus). */
   /** A member with recording rights (openspec: sharing). */
   recording: boolean
+  /**
+   * The user may record on the flat: an owner within their plan, or a member
+   * with recording rights within the owners' plan (plus).
+   */
   canRecord: boolean
   property: Property
   /** Today in Finland. */

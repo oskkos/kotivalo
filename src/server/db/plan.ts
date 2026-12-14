@@ -63,8 +63,8 @@ export function covered(db: Db, propertyId: unknown) {
 }
 
 /** The user's flats that count toward the limit, as a subquery. */
-function countedFlats(db: Db, userId: unknown, keptOnly = false, scope = '') {
-  const rows = alias(propertyAccess, `${scope}counted_access`)
+function countedFlats(db: Db, userId: unknown, keptOnly = false) {
+  const rows = alias(propertyAccess, 'counted_access')
   return db
     .select({ n: count() })
     .from(rows)
