@@ -1,8 +1,10 @@
 // The account page's _Ilmoitukset_ section (openspec: reminders, "Turning
 // email reminders on and off" and "Turning push reminders on for a
-// device"): one switch for all of the user's email reminders, stored on the
-// account, and under it one for this browser's push reminders, stored with
-// its subscription. Both are stored at once with no save button.
+// device"; change-notifications, "Turning change notifications on and
+// off"): one switch for all of the user's email reminders and one for their
+// change notifications, both stored on the account, and under them one for
+// this browser's notifications, stored with its subscription. All are stored
+// at once with no save button.
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
@@ -19,6 +21,7 @@ import {
   unsubscribe,
 } from '#/lib/push'
 import type { Reason } from '#/lib/reasons'
+import { setChangeNotifications } from '#/features/change-notifications/functions'
 import { m } from '#/paraglide/messages.js'
 import {
   getPushDevice,
@@ -28,8 +31,10 @@ import {
 } from './functions'
 
 interface Props {
-  /** The stored switch. */
+  /** The stored email switch. */
   reminderEmails: boolean
+  /** The stored change notifications switch. */
+  changeNotifications: boolean
   /** Some flat of the user's is covered by Plus. */
   hasCoveredFlat: boolean
   /** The VAPID public key the browser subscribes with. */
@@ -71,11 +76,48 @@ export function ReminderSection(props: Props) {
         }}
       />
       {alert === undefined ? null : <ReasonAlert reason={alert} />}
+      <ChangeNotificationsSwitch stored={props.changeNotifications} />
       <DeviceSwitch publicKey={props.pushPublicKey} />
       {props.hasCoveredFlat ? null : (
         <PlusLine>{m.reminder_plus_note()}</PlusLine>
       )}
     </Stack>
+  )
+}
+
+/** The switch for all of the user's change notifications, stored on the account. */
+function ChangeNotificationsSwitch({ stored }: { stored: boolean }) {
+  const [on, setOn] = useState(stored)
+  const [saving, setSaving] = useState(false)
+  const [alert, setAlert] = useState<Reason>()
+
+  async function change(next: boolean) {
+    setAlert(undefined)
+    setSaving(true)
+    try {
+      await setChangeNotifications({ data: { on: next } })
+      setOn(next)
+    } catch (error) {
+      clientLog.error('change_notifications.setting_save_failed', {}, error)
+      setAlert(failureReason(error))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <>
+      <SwitchRow
+        label={m.change_notifications_switch_label()}
+        help={m.change_notifications_switch_help()}
+        checked={on}
+        disabled={saving}
+        onChange={(next) => {
+          void change(next)
+        }}
+      />
+      {alert === undefined ? null : <ReasonAlert reason={alert} />}
+    </>
   )
 }
 

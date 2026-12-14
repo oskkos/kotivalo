@@ -5,6 +5,7 @@
 // browser context (one context is one device). The server stores it; the
 // capture transport keeps what a run sends, read with `pushNotifications`.
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { waitForHydration } from './sign-in'
 
 export interface PushStub {
   /** The browser has the Push API; `false` plays iOS Safari in a tab. */
@@ -79,15 +80,17 @@ export async function stubPush(page: Page, stub: PushStub = {}): Promise<void> {
   )
 }
 
-/** The payload of a push reminder, as the service worker shows it. */
+/** The payload of a push reminder or change notification, as the service worker shows it. */
 export interface PushNotification {
   title: string
   body: string
   path: string
   tag: string
+  /** Change notifications only: whether replacing the earlier one alerts. */
+  renotify?: boolean
 }
 
-/** The notifications sent to the devices `email`'s account has push reminders on. */
+/** The notifications sent to the devices `email`'s account has push on, oldest first. */
 export async function pushNotifications(
   request: APIRequestContext,
   email: string,
@@ -97,4 +100,20 @@ export async function pushNotifications(
   )
   expect(response.ok()).toBe(true)
   return (await response.json()) as PushNotification[]
+}
+
+/** The account page's device switch, _Notifications on this device_. */
+export const deviceSwitch = (page: Page) =>
+  page.getByRole('switch', { name: /^Notifications on this device/ })
+
+/**
+ * Opens the account page and turns this device's notifications on. Call
+ * `stubPush(page)` before, so the page loads with the stub.
+ */
+export async function turnOnPush(page: Page): Promise<void> {
+  await page.goto('/account')
+  await waitForHydration(page)
+  await expect(deviceSwitch(page)).toBeEnabled()
+  await deviceSwitch(page).click()
+  await expect(deviceSwitch(page)).toBeChecked()
 }

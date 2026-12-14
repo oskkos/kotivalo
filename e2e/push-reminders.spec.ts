@@ -22,7 +22,7 @@ async function openAccount(page: Page): Promise<void> {
 }
 
 const deviceSwitch = (page: Page) =>
-  page.getByRole('switch', { name: /Reminders on this device/ })
+  page.getByRole('switch', { name: /^Notifications on this device/ })
 
 /** Opens the account page and waits until the browser's state is known. */
 async function openDeviceSwitch(page: Page) {

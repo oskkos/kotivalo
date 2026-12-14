@@ -36,18 +36,18 @@
 
 ## 5. The switches on the account page and the Plus card
 
-- [ ] 5.1 `ReminderSection.tsx`: the switch _Ilmoita, kun joku muu muuttaa asunnon tietoja_ between the email and device switches (`SwitchRow`, busy state, alert on failure). The device switch is renamed _Ilmoitukset tähän laitteeseen_ with its new help, and the Plus note covers change notifications. The messages go in fi, sv and en through the `translate` skill, ending with the `term-critic` review of any term bank change, and the account route passes the setting
-- [ ] 5.2 The Plus card (`PlusCard`) lists change notifications among what Plus includes, with and without Plus, in fi, sv and en
-- [ ] 5.3 Component tests in `ReminderSection.test.tsx` (the order of the switches, the stored state, the Plus note) and in the Plus card's test
-- [ ] 5.4 Playwright `e2e/change-notifications.spec.ts`:
+- [x] 5.1 `ReminderSection.tsx`: the switch _Ilmoita, kun joku muu muuttaa asunnon tietoja_ between the email and device switches (`SwitchRow`, busy state, alert on failure). The device switch is renamed _Ilmoitukset tähän laitteeseen_ with its new help, and the Plus note covers change notifications. The messages go in fi, sv and en through the `translate` skill, ending with the `term-critic` review of any term bank change, and the account route passes the setting
+- [x] 5.2 The Plus card (`PlusCard`) lists change notifications among what Plus includes, with and without Plus, in fi, sv and en
+- [x] 5.3 Component tests in `ReminderSection.test.tsx` (the order of the switches, the stored state, the Plus note) and in the Plus card's test
+- [x] 5.4 Playwright `e2e/change-notifications.spec.ts`:
   - `test.describe('Turning change notifications on and off')`, with its three scenarios
   - `test.describe('Who gets a change notification')`, "A co-owner gets a notification of an entry": two accounts, Annika's device through `stubPush`, Jussi adds an entry, and `pushNotifications(request, annika)` has it while Jussi's has none
   - `test.describe('The change notification')`, "An entry added by a co-owner" and "A new tenant without the tenant's name", with the payload's title, body and path, then opening the path shows the change history page
   - `test.describe('Grouping a person's changes into one notification')`, two entries in a row giving `renotify: false` and `Jussi teki 2 muutosta`
 
   Add any new helper to `e2e/support/` and its README.
-- [ ] 5.5 Update the e2e specs and capture scripts that name the device switch or the Plus card's includes (`push-reminders.spec.ts`, `reminders.spec.ts`, the Plus spec, `docs/guide/capture/muistutukset.capture.ts`) by message key
-- [ ] 5.6 Run `pnpm test:e2e e2e/change-notifications.spec.ts e2e/push-reminders.spec.ts e2e/reminders.spec.ts` and the Plus spec, then `pnpm check:traceability`, `pnpm lint` and `pnpm typecheck`
+- [x] 5.5 Update the e2e specs and capture scripts that name the device switch or the Plus card's includes (`push-reminders.spec.ts`, `reminders.spec.ts`, the Plus spec, `docs/guide/capture/muistutukset.capture.ts`) by message key
+- [x] 5.6 Run `pnpm test:e2e e2e/change-notifications.spec.ts e2e/push-reminders.spec.ts e2e/reminders.spec.ts` and the Plus spec, then `pnpm check:traceability`, `pnpm lint` and `pnpm typecheck`
 
 ## 6. Privacy notice, record of processing and the docs
 
