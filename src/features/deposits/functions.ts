@@ -2,6 +2,7 @@
 // is in deposits.server.ts; these validate the input with the shared
 // schemas, check the session and wire in the request context.
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
@@ -37,6 +38,7 @@ async function depositDeps(): Promise<DepositDeps> {
     sharing: sharingRepository(context.db),
     log: context.log,
     changes: changeRepository(context.db),
+    notify: changeNotifier(context),
     now: () => new Date(),
   }
 }

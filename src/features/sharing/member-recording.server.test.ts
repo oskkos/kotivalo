@@ -23,6 +23,7 @@ import { createCaptureLogger } from '#/server/platform/logger.server'
 import { createCaptureSender } from '#/server/platform/mailer.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import { createR2Storage } from '#/server/platform/storage.server'
+import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { recordedChanges } from '#/test/changes'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
@@ -50,6 +51,7 @@ function deps(userId: string) {
     storage: createR2Storage(env.FILES),
     log: createCaptureLogger().log,
     changes: changeRepository(db),
+    notify: ignoreChangeNotifications,
     now: () => now,
   }
 }
@@ -61,6 +63,7 @@ const sharingDeps = (userId: string): SharingDeps => ({
   sendEmail: createCaptureSender({ log: false }),
   log: createCaptureLogger().log,
   changes: changeRepository(db),
+  notify: ignoreChangeNotifications,
   now: () => now,
   consumeLimit: (key, rule) => consumeLimit(db, key, rule, now),
   locale: 'fi',

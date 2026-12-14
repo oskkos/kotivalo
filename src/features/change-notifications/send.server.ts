@@ -2,7 +2,10 @@
 // decisions 2 to 5): from the request that recorded the change, after its
 // response. Two reads, at most `CHANGE_PUSH_MAX_DEVICES` messages, one
 // delete of the gone devices. Never throws.
-import type { ChangeKind } from '#/features/change-history/kinds'
+import type {
+  ChangeNotifier,
+  RecordedChange,
+} from '#/features/change-history/record.server'
 import {
   pushSubscriptionRepository,
   type PushSubscriptionRepository,
@@ -21,14 +24,6 @@ import {
   type RecipientRepository,
 } from './recipient.repository.server'
 import { changeTopic } from './topic'
-
-/** A change that was recorded in the flat's change history. */
-export interface RecordedChange {
-  propertyId: string
-  actorId: string
-  kind: ChangeKind
-  at: Date
-}
 
 export interface ChangeNotificationDeps {
   recipients: RecipientRepository
@@ -166,7 +161,7 @@ function capped(devices: readonly RecipientDevice[]): {
  */
 export function changeNotifier(
   context: Pick<RequestContext, 'db' | 'push' | 'log' | 'afterResponse'>,
-): (change: RecordedChange) => void {
+): ChangeNotifier {
   return (change) => {
     context.afterResponse(
       sendChangeNotification(

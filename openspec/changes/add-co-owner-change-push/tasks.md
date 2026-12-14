@@ -26,13 +26,13 @@
 
 ## 4. Every recorded change notifies; the setting's server functions
 
-- [ ] 4.1 `record.server.ts`: the `ChangeNotifier` type and the required `notify` dep. `recordChange` calls it after `record()` returns `true`, outside the record's `try`, and never when it returns `false` or throws. Tests in `record.server.test.ts` for "A failed record sends no notification" and "A flat Plus doesn't cover sends none"
-- [ ] 4.2 Each of the 13 `functions.ts` that builds `changes: changeRepository(context.db)` for a recording feature also builds `notify: changeNotifier(context)`. `SharingDeps` adapts as it does for `changes`
-- [ ] 4.3 `src/test/change-notifications.ts`: `ignoreChangeNotifications` and `collectChangeNotifications()`. The 29 Workers test files that build deps pass one of them
+- [x] 4.1 `record.server.ts`: the `ChangeNotifier` type and the required `notify` dep. `recordChange` calls it after `record()` returns `true`, outside the record's `try`, and never when it returns `false` or throws. Tests in `record.server.test.ts` for "A failed record sends no notification" and "A flat Plus doesn't cover sends none"
+- [x] 4.2 Each of the 13 `functions.ts` that builds `changes: changeRepository(context.db)` for a recording feature also builds `notify: changeNotifier(context)`. `SharingDeps` adapts as it does for `changes`
+- [x] 4.3 `src/test/change-notifications.ts`: `ignoreChangeNotifications` and `collectChangeNotifications()`. The 29 Workers test files that build deps pass one of them
 - [x] 4.4 Add `change_notifications` to `NOT_FLAT_CAPABILITIES` in `change-history/kinds.ts` with the reason, so `recorded.test.ts` passes
-- [ ] 4.5 Server functions in `features/change-notifications/` (`settings.server.ts`, `functions.ts`, `schemas.ts`): the setting read folded into the account page's `getReminderSettings` result, and `setChangeNotifications({ on })`, which logs `change_notifications.setting_changed`. Workers tests for "Turning change notifications off" and "An account made before the switch has it on" (a row inserted without the column), with the `vi.mock` in `src/router.test.ts` if a route reaches the new `functions.ts`
-- [ ] 4.6 One end-to-end Workers test through a real feature: Jussi adds an entry through `transactions.server.ts` with the real `changeNotifier`, and Annika's device gets the payload
-- [ ] 4.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm knip`, `pnpm test` on the touched features and `pnpm check:traceability`
+- [x] 4.5 Server functions in `features/change-notifications/` (`settings.server.ts`, `functions.ts`, `schemas.ts`): the setting read folded into the account page's `getReminderSettings` result, and `setChangeNotifications({ on })`, which logs `change_notifications.setting_changed`. Workers tests for "Turning change notifications off" and "An account made before the switch has it on" (a row inserted without the column), with the `vi.mock` in `src/router.test.ts` if a route reaches the new `functions.ts`
+- [x] 4.6 One end-to-end Workers test through a real feature: Jussi adds an entry through `transactions.server.ts` with the real `changeNotifier`, and Annika's device gets the payload
+- [x] 4.7 Run `pnpm lint`, `pnpm typecheck`, `pnpm knip`, `pnpm test` on the touched features and `pnpm check:traceability`
 
 ## 5. The switches on the account page and the Plus card
 

@@ -79,6 +79,7 @@ import {
   type LogLine,
 } from '#/server/platform/logger.server'
 import { createR2Storage } from '#/server/platform/storage.server'
+import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 
@@ -111,6 +112,7 @@ function deps(userId = 'annika') {
     storage: createR2Storage(env.FILES),
     log: capture.log,
     changes: changeRepository(db),
+    notify: ignoreChangeNotifications,
     now: () => now,
   }
 }

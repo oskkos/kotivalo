@@ -2,7 +2,8 @@ import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { createDb } from '#/server/platform/db.server'
-import { grantPlus } from '#/test/plus'
+import { collectChangeNotifications } from '#/test/change-notifications'
+import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { changeRepository } from './change.repository.server'
 import { recordChange, type ChangeRecorderDeps } from './record.server'
@@ -26,13 +27,15 @@ async function addFlat(id: string, ownerId: string) {
 
 function deps(changes = changeRepository(db)) {
   const { log, lines } = createCaptureLogger()
+  const { notify, notified } = collectChangeNotifications()
   const value: ChangeRecorderDeps = {
     userId: 'anna',
     log,
     changes,
+    notify,
     now: () => now,
   }
-  return { deps: value, lines }
+  return { deps: value, lines, notified }
 }
 
 beforeEach(async () => {
@@ -103,5 +106,47 @@ describe("Recording a flat's changes", () => {
 
     const [row] = await changeRepository(db).latest('flat', { limit: 5 })
     expect(row.subjectId).toBeNull()
+  })
+})
+
+describe('Who gets a change notification', () => {
+  test('a recorded change is told to the others', async () => {
+    const { deps: value, notified } = deps()
+
+    await recordChange(value, 'transaction.created', {
+      propertyId: 'flat',
+      subjectId: 'e1',
+    })
+
+    expect(notified).toEqual([
+      {
+        propertyId: 'flat',
+        actorId: 'anna',
+        kind: 'transaction.created',
+        at: now,
+      },
+    ])
+  })
+
+  test('A failed record sends no notification', async () => {
+    const failing = {
+      ...changeRepository(db),
+      record: () => Promise.reject(new Error('D1 refused')),
+    }
+    const { deps: value, notified } = deps(failing)
+
+    await recordChange(value, 'transaction.created', { propertyId: 'flat' })
+
+    expect(notified).toEqual([])
+  })
+
+  test("A flat Plus doesn't cover sends none", async () => {
+    await removePlus('anna')
+    const { deps: value, notified } = deps()
+
+    await recordChange(value, 'rent_payment.recorded', { propertyId: 'flat' })
+
+    expect(await changeRepository(db).latest('flat', { limit: 5 })).toEqual([])
+    expect(notified).toEqual([])
   })
 })

@@ -2,7 +2,10 @@
 // its dependencies passed in so Workers tests can drive it (openspec:
 // sharing).
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
-import { recordChange } from '#/features/change-history/record.server'
+import {
+  recordChange,
+  type ChangeNotifier,
+} from '#/features/change-history/record.server'
 import { PROPERTY_LIMIT } from '#/features/properties/properties.server'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
@@ -31,6 +34,8 @@ export interface SharingDeps {
   sendEmail: SendEmail
   log: Logger
   changes: ChangeRepository
+  /** Tells the others of a recorded change (openspec: change-notifications). */
+  notify: ChangeNotifier
   now: () => Date
   consumeLimit: (key: string, rule: LimitRule) => Promise<LimitResult>
   /** The inviter's language, for an invitee without an account. */

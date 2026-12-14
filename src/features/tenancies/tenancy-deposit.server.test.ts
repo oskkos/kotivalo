@@ -8,6 +8,7 @@ import { propertyRepository } from '#/features/properties/property.repository.se
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
+import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   cancelTenancyEnding,
@@ -37,6 +38,7 @@ function deps(userId = 'annika'): TenancyDeps {
     sharing: sharingRepository(db),
     log: createCaptureLogger().log,
     changes: changeRepository(db),
+    notify: ignoreChangeNotifications,
     now: () => now,
   }
 }

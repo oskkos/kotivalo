@@ -1,6 +1,7 @@
 // The user's reminder settings (openspec: reminders, "Turning email reminders
 // on and off" and "Turning push reminders on for a device"), with their
 // dependencies passed in so Workers tests can drive them.
+import type { ChangeNotificationSettingRepository } from '#/features/change-notifications/setting.repository.server'
 import type { Logger } from '#/server/log/log'
 import { atomicBatch, type Db } from '#/server/platform/db.server'
 import { wellFormedKeys } from '#/server/push/encrypt'
@@ -14,6 +15,8 @@ export interface ReminderSettingsDeps {
   userId: string
   reminders: ReminderRepository
   pushSubscriptions: PushSubscriptionRepository
+  /** The change notifications switch, shown in the same section. */
+  changeNotifications: ChangeNotificationSettingRepository
   db: Db
   /** The VAPID public key the browser subscribes with. */
   pushPublicKey: string
@@ -25,6 +28,8 @@ export interface ReminderSettingsDeps {
 export interface ReminderSettings {
   /** The switch _Muistutukset sähköpostiin_. */
   reminderEmails: boolean
+  /** The switch _Ilmoita, kun joku muu muuttaa asunnon tietoja_ (openspec: change-notifications). */
+  changeNotifications: boolean
   /** Some flat of the user's is covered by Plus; if not, the section says reminders come with Plus. */
   hasCoveredFlat: boolean
   /** The VAPID public key for `PushManager.subscribe` (base64url). */
@@ -34,11 +39,18 @@ export interface ReminderSettings {
 export async function getReminderSettings(
   deps: ReminderSettingsDeps,
 ): Promise<ReminderSettings> {
-  const [reminderEmails, hasCoveredFlat] = await Promise.all([
-    deps.reminders.reminderEmailsOf(deps.userId),
-    deps.reminders.hasCoveredFlat(deps.userId),
-  ])
-  return { reminderEmails, hasCoveredFlat, pushPublicKey: deps.pushPublicKey }
+  const [reminderEmails, changeNotifications, hasCoveredFlat] =
+    await Promise.all([
+      deps.reminders.reminderEmailsOf(deps.userId),
+      deps.changeNotifications.of(deps.userId),
+      deps.reminders.hasCoveredFlat(deps.userId),
+    ])
+  return {
+    reminderEmails,
+    changeNotifications,
+    hasCoveredFlat,
+    pushPublicKey: deps.pushPublicKey,
+  }
 }
 
 /**
