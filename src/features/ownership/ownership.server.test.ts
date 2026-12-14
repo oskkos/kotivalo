@@ -10,7 +10,10 @@ import {
   removeAccess,
   type SharingDeps,
 } from '#/features/sharing/sharing.server'
+import { transactionRepository } from '#/features/transactions/transaction.repository.server'
+import { createTransaction } from '#/features/transactions/transactions.server'
 import { createDb } from '#/server/platform/db.server'
+import { createR2Storage } from '#/server/platform/storage.server'
 import {
   createCaptureLogger,
   type LogLine,
@@ -325,6 +328,26 @@ describe('Roles follow the current shares', () => {
 
     expect(await role('jussi')).toBe('member')
     expect(await recorders()).toEqual([])
+    expect(
+      await createTransaction(
+        {
+          ...deps('jussi'),
+          transactions: transactionRepository(db),
+          properties: propertyRepository(db),
+          storage: createR2Storage(env.FILES),
+        },
+        flat,
+        {
+          type: 'expense',
+          category: 'water_charge',
+          improvementDeduction: null,
+          amount: 4500,
+          date: '2026-11-10',
+          note: null,
+        },
+        null,
+      ),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
   })
 
   test('Undoing a share ends the right', async () => {
