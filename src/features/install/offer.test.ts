@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { InstallState } from '#/lib/install'
+import { DISMISSED_FOR_GOOD } from '../../../docs/guide/capture/install-card'
 import { dismissalOver, offerFor, type Offer, type OfferPlace } from './offer'
 
 function state(
@@ -64,5 +65,10 @@ describe('The install card on the flats list', () => {
     expect(dismissalOver('2026-12-14', '2027-01-10')).toBe(false)
     expect(dismissalOver('2026-12-14', '2027-01-11')).toBe(true)
     expect(dismissalOver('2026-12-14', '2027-03-01')).toBe(true)
+  })
+
+  it("keeps the guide's demo accounts' card dismissed", () => {
+    expect(dismissalOver(DISMISSED_FOR_GOOD, '2026-12-14')).toBe(false)
+    expect(dismissalOver(DISMISSED_FOR_GOOD, '2100-01-01')).toBe(false)
   })
 })

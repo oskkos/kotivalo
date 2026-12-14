@@ -7,6 +7,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 export const INSTALL_CARD_KEY = 'kotivalo.installCardDismissed'
 
+/**
+ * A dismissal day far enough ahead that the card stays hidden. Its 28 days
+ * later must still be a four-digit year: past 9999 `toISOString()` writes
+ * `+010000-…`, which every real date sorts after.
+ */
+export const DISMISSED_FOR_GOOD = '9000-01-01'
+
 interface StorageState {
   cookies: unknown[]
   origins: { origin: string; localStorage: { name: string; value: string }[] }[]
@@ -22,7 +29,7 @@ export function dismissInstallCardIn(path: string, origin: string): void {
   }
   entry.localStorage = [
     ...entry.localStorage.filter((item) => item.name !== INSTALL_CARD_KEY),
-    { name: INSTALL_CARD_KEY, value: '9999-12-31' },
+    { name: INSTALL_CARD_KEY, value: DISMISSED_FOR_GOOD },
   ]
   writeFileSync(path, JSON.stringify(state, null, 2))
 }
