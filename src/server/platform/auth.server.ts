@@ -117,6 +117,12 @@ export function createAuth(options: AuthOptions): Auth {
           input: false,
           defaultValue: true,
         },
+        changeNotifications: {
+          type: 'boolean',
+          required: true,
+          input: false,
+          defaultValue: true,
+        },
         termsVersion: {
           type: 'number',
           required: false,

@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers'
+import { env, waitUntil } from 'cloudflare:workers'
 import { getRequest } from '@tanstack/react-start/server'
 import type { Auth } from '#/server/auth/auth'
 import type { SendEmail } from '#/server/email/email'
@@ -35,6 +35,13 @@ export interface RequestContext {
   readonly auth: Auth
   /** The client's IP address, for abuse limits; "unknown" without one. */
   clientIp(): string
+  /**
+   * Lets work finish after the response has been sent, so it doesn't slow
+   * the request down (a push notification, say). The work still counts
+   * against the same invocation's CPU and D1 limits, and nothing retries it:
+   * the promise must catch its own failures, because nobody awaits it.
+   */
+  afterResponse(promise: Promise<unknown>): void
 }
 
 /**
@@ -65,6 +72,9 @@ export function getRequestContext(): RequestContext {
       return auth
     },
     clientIp: () => clientIp(getRequest().headers, isCapturing(env)),
+    afterResponse: (promise) => {
+      waitUntil(promise)
+    },
   }
 }
 
