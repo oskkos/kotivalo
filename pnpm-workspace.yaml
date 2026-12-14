@@ -14,7 +14,7 @@ overrides:
   # drizzle-kit loads its config through @esbuild-kit, which pins esbuild
   # 0.18 (GHSA-67mh-4wv8-2f99, in esbuild's dev server). Drop this when
   # drizzle-kit stops depending on @esbuild-kit.
-  '@esbuild-kit/core-utils>esbuild': ^0.25.12
+  '@esbuild-kit/core-utils>esbuild': ^0.28.2
 # Supply chain: a version published less than three days ago is not
 # resolved, also for a `pnpm add` by hand (Renovate waits the same three days
 # for its own PRs). A compromised release is usually pulled within that time.
