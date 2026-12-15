@@ -53,11 +53,11 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Muistutukset ilmoituksina.'),
-          ' Kun otat muistutukset käyttöön laitteessa, tallennamme selaimen ilmoituspalvelun antaman tilauksen: osoitteen, jolla ilmoitus toimitetaan laitteeseen, sen salausavaimet ja käyttöönoton ajan. Lähetetyistä ilmoituksista pidetään samanlainen merkintä kuin sähköpostimuistutuksista. Peruste: sopimus.',
+          ' Kun otat ilmoitukset käyttöön laitteessa, tallennamme selaimen ilmoituspalvelun antaman tilauksen: osoitteen, jolla ilmoitus toimitetaan laitteeseen, sen salausavaimet ja käyttöönoton ajan. Lähetetyistä muistutusilmoituksista pidetään samanlainen merkintä kuin sähköpostimuistutuksista. Peruste: sopimus.',
         ),
         p(
           strong('Ilmoitukset muutoksista.'),
-          ' Se, onko ilmoita, kun joku muu muuttaa asunnon tietoja -valinta päällä (oletuksena päällä). Ilmoitus lähetetään laitteisiin, joissa ilmoitukset ovat käytössä. Lähetetyistä ilmoituksista muutoksista ei pidetä merkintää. Peruste: sopimus.',
+          ' Ilmoitus muutoksesta lähetetään laitteisiin, joissa ilmoitukset ovat käytössä. Lähetetyistä ilmoituksista muutoksista ei pidetä merkintää. Peruste: sopimus.',
         ),
         p(
           strong('Muutoshistoria.'),
@@ -106,7 +106,7 @@ export const privacyFi: LegalDocument = {
             'Merkintä lähetetystä muistutuksesta säilyy 60 päivää lähetyksestä.',
           ],
           [
-            'Laitteen ilmoitustilaus säilyy, kunnes poistat muistutukset käytöstä laitteessa, kirjaudut ulos laitteessa, ilmoituspalvelu kertoo tilauksen päättyneen tai poistat tilisi.',
+            'Laitteen ilmoitustilaus säilyy, kunnes poistat ilmoitukset käytöstä laitteessa, kirjaudut ulos laitteessa, ilmoituspalvelu kertoo tilauksen päättyneen tai poistat tilisi.',
           ],
           [
             'Muutoshistoria säilyy 90 päivää. Poistetun tilin tekemät muutokset säilyvät asuntojen historiassa nimellä Poistettu käyttäjä tämän ajan.',

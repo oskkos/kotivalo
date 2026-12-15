@@ -11,9 +11,9 @@
 
 ## 2. The privacy notice
 
-- [ ] 2.1 `privacy.fi.ts` first, then `sv` and `en` with the `translate` skill. The paragraph on change notifications says that they go to the devices with notifications on and that the ones sent are not recorded, without the setting. The paragraph and the retention line on a device's subscription say "notifications" where they now say "reminders" for what is turned on and off on the device; the record of the ones sent stays about reminders. Update `PRIVACY_DATE`; leave `TERMS_VERSION` unchanged
-- [ ] 2.2 `docs/privacy/record-of-processing.md`: 1.1 (the account's data), 1.8 (the subscription carries both kinds) and 1.10 (legal basis: turned on per device and can be turned off at any time; data subjects; data; retention). Say that the old setting's values stay in the database, unused, until the follow-up drops the column
-- [ ] 2.3 `e2e/privacy.spec.ts`: "The privacy notice names the change notifications" asserts the new text. Lint, typecheck, `pnpm test src/features/privacy`, `pnpm test:e2e e2e/privacy.spec.ts`; commit `docs(privacy): change notifications follow the device switch`
+- [x] 2.1 `privacy.fi.ts` first, then `sv` and `en` with the `translate` skill. The paragraph on change notifications says that they go to the devices with notifications on and that the ones sent are not recorded, without the setting. The paragraph and the retention line on a device's subscription say "notifications" where they now say "reminders" for what is turned on and off on the device; the record of the ones sent stays about reminders. Update `PRIVACY_DATE`; leave `TERMS_VERSION` unchanged
+- [x] 2.2 `docs/privacy/record-of-processing.md`: 1.1 (the account's data), 1.8 (the subscription carries both kinds) and 1.10 (legal basis: turned on per device and can be turned off at any time; data subjects; data; retention). Say that the old setting's values stay in the database, unused, until the follow-up drops the column
+- [x] 2.3 `e2e/privacy.spec.ts`: "The privacy notice names the change notifications" asserts the new text. Lint, typecheck, `pnpm test src/features/privacy`, `pnpm test:e2e e2e/privacy.spec.ts`; commit `docs(privacy): change notifications follow the device switch`
 
 ## 3. The user guide
 

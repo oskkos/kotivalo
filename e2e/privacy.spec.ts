@@ -95,7 +95,7 @@ test.describe('The privacy notice', () => {
 
     await expect(
       page.getByText(
-        /ilmoita, kun joku muu muuttaa asunnon tietoja -valinta päällä/,
+        /Ilmoitus muutoksesta lähetetään laitteisiin, joissa ilmoitukset ovat käytössä\. Lähetetyistä ilmoituksista muutoksista ei pidetä merkintää/,
       ),
     ).toBeVisible()
     await expect(
