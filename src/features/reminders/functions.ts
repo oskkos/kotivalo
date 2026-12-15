@@ -1,6 +1,5 @@
 // Server functions for the reminder settings (openspec: reminders).
 import { createServerFn } from '@tanstack/react-start'
-import { changeNotificationSettingRepository } from '#/features/change-notifications/setting.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
 import { pushSubscriptionRepository } from './push-subscription.repository.server'
 import { reminderRepository } from './reminder.repository.server'
@@ -29,7 +28,6 @@ async function settingsDeps(): Promise<ReminderSettingsDeps> {
     userId: session.user.id,
     reminders: reminderRepository(context.db),
     pushSubscriptions: pushSubscriptionRepository(context.db),
-    changeNotifications: changeNotificationSettingRepository(context.db),
     db: context.db,
     pushPublicKey: context.push.publicKey,
     log: context.log,

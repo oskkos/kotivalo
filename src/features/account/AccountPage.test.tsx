@@ -8,9 +8,6 @@ import { setAccountColorScheme, setAccountLanguage } from './functions'
 // jsdom's browser language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('#/features/data-export/functions', () => ({ getExportData: vi.fn() }))
-vi.mock('#/features/change-notifications/functions', () => ({
-  setChangeNotifications: vi.fn(),
-}))
 vi.mock('#/features/reminders/functions', () => ({
   setReminderEmails: vi.fn(),
 }))
@@ -41,7 +38,6 @@ function setup() {
       locale="en"
       colorScheme="system"
       reminderEmails
-      changeNotifications
       hasCoveredFlat
       pushPublicKey="key"
       {...props}

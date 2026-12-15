@@ -35,7 +35,6 @@ function AccountRoute() {
       bottomNav={<BottomNav current="account" />}
       plusCard={<PlusCard status={planStatus} />}
       reminderEmails={reminders.reminderEmails}
-      changeNotifications={reminders.changeNotifications}
       hasCoveredFlat={reminders.hasCoveredFlat}
       pushPublicKey={reminders.pushPublicKey}
       onDeleteAccount={() => {

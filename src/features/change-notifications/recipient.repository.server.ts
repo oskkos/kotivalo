@@ -37,7 +37,7 @@ export function recipientRepository(db: Db) {
   return {
     /**
      * The devices of everyone but the actor who has access to the flat, has
-     * not archived it, has change notifications on and a live account. A
+     * not archived it, has a device with push on and a live account. A
      * user's devices come together, newest first, and the users in the
      * order they got access to the flat.
      */
@@ -62,7 +62,6 @@ export function recipientRepository(db: Db) {
             eq(propertyAccess.propertyId, propertyId),
             ne(propertyAccess.userId, actorId),
             isNull(propertyAccess.archivedAt),
-            eq(user.changeNotifications, true),
             isNull(user.deletedAt),
           ),
         )
