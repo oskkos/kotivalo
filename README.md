@@ -78,6 +78,16 @@ In the Cloudflare dashboard, open **Workers & Pages → kotivalo**:
 
 Refused requests (`authentication.limit_reached`) are `warn` lines: look for them in the logs when abuse is suspected. Resend's own dashboard shows each email, tagged with `trace_id`.
 
+## When a deploy fails
+
+The `deploy` job (`.github/workflows/ci.yml`) checks production after each deploy:
+
+- **A required secret is missing:** the deploy stops before the new version is live and names the secret. Set it with `wrangler secret put <NAME> --env production` and run the job again.
+- **The smoke test finds the new version broken:** the job rolls back to the previous version and stays red. The database keeps the new migrations. Fix the bug in a new PR; running the job again deploys the broken version again.
+- **The smoke test can't tell** (no connection, a bot check): nothing is rolled back. Open https://kotivalo.app yourself. By hand, the previous version comes back with `pnpm exec wrangler rollback -c wrangler.jsonc --env production`.
+
+In the last two cases the backup Worker is not deployed; the next deploy does it.
+
 ## Backups and restore
 
 Two layers protect production data:

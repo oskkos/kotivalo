@@ -9,9 +9,11 @@ interface Observability {
 interface WranglerConfig {
   observability?: Observability
   triggers?: { crons?: string[] }
+  vars: Record<string, string>
   env: {
     production: {
       vars: Record<string, string>
+      secrets?: { required?: string[] }
       observability?: Observability
       triggers?: { crons?: string[] }
     }
@@ -47,12 +49,31 @@ describe('Push reminders in production', () => {
 
   test('Production has its own public key and no private key in its vars', () => {
     const { vars } = wranglerConfig().env.production
-    const local = (
-      wranglerConfig() as unknown as { vars: Record<string, string> }
-    ).vars
+    const local = wranglerConfig().vars
     expect(vars.VAPID_PUBLIC_KEY).toMatch(/^B[A-Za-z0-9_-]{86}$/)
     expect(vars.VAPID_PUBLIC_KEY).not.toBe(local.VAPID_PUBLIC_KEY)
     expect(vars).not.toHaveProperty('VAPID_PRIVATE_KEY')
+  })
+})
+
+describe('Secrets in production', () => {
+  // `wrangler deploy` refuses a deploy when a required secret isn't set.
+  // Without the list it deploys fine and the feature breaks silently.
+  test('A development value that production lacks is a required secret', () => {
+    const { vars, env } = wranglerConfig()
+    const { vars: production, secrets } = env.production
+    const missing = Object.keys(vars).filter((name) => !(name in production))
+    expect(missing).not.toEqual([])
+    expect(secrets?.required).toEqual(expect.arrayContaining(missing))
+  })
+
+  test('The secrets with no development value are required too', () => {
+    expect(wranglerConfig().env.production.secrets?.required).toContain(
+      'RESEND_API_KEY',
+    )
+    expect(
+      wranglerConfig('wrangler.backup.jsonc').env.production.secrets?.required,
+    ).toEqual(['D1_EXPORT_TOKEN'])
   })
 })
 
