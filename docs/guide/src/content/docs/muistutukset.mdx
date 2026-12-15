@@ -8,7 +8,7 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: 'd39ceba43146'
+    hash: '0100d2d8a412'
   - spec: reminders
     name: "Who gets a flat's reminders"
     hash: '7d2c4bdd61f3'
@@ -32,7 +32,7 @@ requirements:
     hash: 'c0626534a9b4'
   - spec: reminders
     name: 'Turning push reminders on for a device'
-    hash: 'e1faa7ee3a6a'
+    hash: 'fa6aa2fb4267'
   - spec: reminders
     name: "A browser that can't receive push reminders"
     hash: 'c515c50756f5'
@@ -46,11 +46,8 @@ requirements:
     name: 'Limits of the push reminder run'
     hash: 'e3a8cec10a43'
   - spec: change-notifications
-    name: 'Turning change notifications on and off'
-    hash: '40e0fb0460ff'
-  - spec: change-notifications
     name: 'Who gets a change notification'
-    hash: '72fc819a855f'
+    hash: 'f41c74fab348'
   - spec: change-notifications
     name: 'The change notification'
     hash: '49101dc86d09'
@@ -89,7 +86,7 @@ Viestejä on päivässä enintään yksi. Siinä ovat kaikkien asuntojesi muistu
 
 ## Muistutukset ilmoituksina laitteeseen
 
-Sähköpostikytkimen ja muutosilmoitusten kytkimen alla on kytkin <Ui key="reminder_push_switch_label" />. Sama kytkin tuo laitteeseen sekä muistutukset että ilmoitukset muutoksista. Se koskee vain sitä laitetta ja selainta, jossa sivu on auki, ja on pois päältä, kunnes kytket sen päälle siinä laitteessa. Toinen laitteesi näyttää oman tilansa.
+Sähköpostikytkimen alla on kytkin <Ui key="reminder_push_switch_label" />. Sama kytkin tuo laitteeseen sekä muistutukset että ilmoitukset muutoksista. Se koskee vain sitä laitetta ja selainta, jossa sivu on auki, ja on pois päältä, kunnes kytket sen päälle siinä laitteessa. Toinen laitteesi näyttää oman tilansa.
 
 1. Avaa tilisivu siinä laitteessa, johon haluat ilmoitukset.
 2. Kytke <Ui key="reminder_push_switch_label" /> päälle.
@@ -112,9 +109,9 @@ lähettää siitä ilmoituksen muille, joilla on pääsy asuntoon. Muutokset ova
 samat, jotka näkyvät asunnon muutoshistoriassa (katso
 [Muutoshistoria](/muutoshistoria/)).
 
-Tilisivun osiossa <Ui key="reminder_section_title" /> on sähköpostikytkimen alla kytkin <Ui key="change_notifications_switch_label" />. Se on päällä jokaisella tilillä, myös ennen tätä toimintoa tehdyillä, kunnes sammutat sen. Muutos tallentuu heti. Kytkin koskee kaikkia asuntojasi, ja ilmoitus tulee vain laitteisiin, joissa <Ui key="reminder_push_switch_label" /> on päällä.
+Ilmoitukset muutoksista kytketään päälle ja pois samalla kytkimellä kuin muistutukset ilmoituksina: <Ui key="reminder_push_switch_label" /> tilisivun osiossa <Ui key="reminder_section_title" />. Laite ei voi saada vain toista. Ilmoitus tulee vain laitteisiin, joissa kytkin on päällä. Jos et halua ilmoituksia muutoksista, kytke kytkin pois päältä siinä laitteessa; muistutukset tulevat silti sähköpostiin, kunhan sähköpostikytkin on päällä.
 
-**Kuka saa ilmoituksen:** jokainen, jolla on pääsy asuntoon, omistajana millä tahansa osuudella tai jäsenenä, myös jäsen, jolla on 0 %:n osuus eikä kirjausoikeutta. Muutoksen tekijä ei saa ilmoitusta omasta muutoksestaan. Ilmoitusta ei saa myöskään se, joka on arkistoinut asunnon, eikä se, jolla kytkin on pois päältä tai jolla ei ole yhtään laitetta, jossa ilmoitukset ovat päällä. Entinen omistaja, jolla ei enää ole pääsyä asuntoon, ei saa ilmoituksia. Muutoksesta asuntoon, jota Plus ei kata, ei lähetetä ilmoitusta. Ilmoitus tulee jokaiseen vastaanottajan laitteeseen, jossa ilmoitukset ovat päällä.
+**Kuka saa ilmoituksen:** jokainen, jolla on pääsy asuntoon, omistajana millä tahansa osuudella tai jäsenenä, myös jäsen, jolla on 0 %:n osuus eikä kirjausoikeutta. Muutoksen tekijä ei saa ilmoitusta omasta muutoksestaan. Ilmoitusta ei saa myöskään se, joka on arkistoinut asunnon, eikä se, jolla ei ole yhtään laitetta, jossa ilmoitukset ovat päällä. Entinen omistaja, jolla ei enää ole pääsyä asuntoon, ei saa ilmoituksia. Muutoksesta asuntoon, jota Plus ei kata, ei lähetetä ilmoitusta. Ilmoitus tulee jokaiseen vastaanottajan laitteeseen, jossa ilmoitukset ovat päällä.
 
 **Ilmoitus** näyttää otsikkona muutoksen samoin kuin muutoshistoria, esimerkiksi _Kirjaus lisätty_, ja sen alla muutoksen tekijän nimen ja asunnon katuosoitteen. Siinä ei näy summia eikä vuokralaisten nimiä. Ilmoitus tulee tilisi kielellä, ja sen avaaminen vie asunnon muutoshistoriaan. Ilmoitus muutoksesta ei korvaa muistutuksen ilmoitusta eikä toisen asunnon tai toisen henkilön ilmoitusta.
 
@@ -122,6 +119,6 @@ Tilisivun osiossa <Ui key="reminder_section_title" /> on sähköpostikytkimen al
 
 ## Sähköpostimuistutusten sammuttaminen
 
-Tilisivun osiossa <Ui key="reminder_section_title" /> on kytkin <Ui key="reminder_switch_label" />. Se on päällä jokaisella tilillä, kunnes sammutat sen. Muutos tallentuu heti, eikä tallennuspainiketta ole. Kytkin sammuttaa kaikki sähköpostimuistutukset kaikista asunnoista; laitteiden ilmoitukset se jättää ennalleen. Jos yksikään asuntosi ei ole Plussan piirissä, osio kertoo, että muistutukset ja ilmoitukset muutoksista kuuluvat Kotivalo Plussaan; kaikki kolme kytkintä toimivat silti, ja muistutukset alkavat, kun asunto on Plussan piirissä.
+Tilisivun osiossa <Ui key="reminder_section_title" /> on kytkin <Ui key="reminder_switch_label" />. Se on päällä jokaisella tilillä, kunnes sammutat sen. Muutos tallentuu heti, eikä tallennuspainiketta ole. Kytkin sammuttaa kaikki sähköpostimuistutukset kaikista asunnoista; laitteiden ilmoitukset se jättää ennalleen. Jos yksikään asuntosi ei ole Plussan piirissä, osio kertoo, että muistutukset ja ilmoitukset muutoksista kuuluvat Kotivalo Plussaan; molemmat kytkimet toimivat silti, ja muistutukset alkavat, kun asunto on Plussan piirissä.
 
 <Shot id="account-reminders" alt="Tilisivun osio Ilmoitukset ja kytkin" />

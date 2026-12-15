@@ -1,6 +1,5 @@
-// Muistutukset: the account page's Ilmoitukset section, the email switch, the
-// change notifications switch and the device switch, with the browser's push
-// service stubbed.
+// Muistutukset: the account page's Ilmoitukset section, the email switch and
+// the device switch, with the browser's push service stubbed.
 import { expect, test } from '@playwright/test'
 import { stubPush } from '../../../e2e/support/push'
 import { waitForHydration } from '../../../e2e/support/sign-in'
@@ -23,8 +22,7 @@ test('Turning push reminders on for this device', async ({ page }) => {
   await stubPush(page)
   await page.goto('/account')
   await waitForHydration(page)
-  // Anchored: the change notifications switch's help names this switch, and
-  // each row's help is part of its switch's name.
+  // Anchored: each row's help is part of its switch's name.
   const device = page.getByRole('switch', {
     name: new RegExp(`^${uiPattern('reminder_push_switch_label').source}`),
   })

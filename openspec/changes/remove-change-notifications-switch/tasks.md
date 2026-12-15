@@ -17,9 +17,9 @@
 
 ## 3. The user guide
 
-- [ ] 3.1 With the `generate-user-guides` skill, `muistutukset.mdx` in fi, sv and en: _Ilmoitukset muutoksista_ says that the device switch turns them on and off and no longer describes a switch of their own, _Kuka saa ilmoituksen_ loses the switch, the device switch is under the email switch, and "all three switches" becomes both. Say that a device can't take one kind without the other, and that reminders can still come by email. Remove the citation of the removed requirement and update the hashes of the changed ones (`pnpm guide:hash reminders`, `change-notifications`)
-- [ ] 3.2 `tietosuoja.mdx` in fi, sv and en: take out the setting if the page lists it, and update the hash of "The privacy notice" (`pnpm guide:hash privacy`)
-- [ ] 3.3 `docs/guide/capture/muistutukset.capture.ts`: the comments on the removed switch, and find the device switch without the workaround for its help text if it is no longer needed. `pnpm guide:check`, then `pnpm guide:capture docs/guide/capture/muistutukset.capture.ts` and look at the shots in all three languages; commit `docs(guide): one notification switch per device`
+- [x] 3.1 With the `generate-user-guides` skill, `muistutukset.mdx` in fi, sv and en: _Ilmoitukset muutoksista_ says that the device switch turns them on and off and no longer describes a switch of their own, _Kuka saa ilmoituksen_ loses the switch, the device switch is under the email switch, and "all three switches" becomes both. Say that a device can't take one kind without the other, and that reminders can still come by email. Remove the citation of the removed requirement and update the hashes of the changed ones (`pnpm guide:hash reminders`, `change-notifications`)
+- [x] 3.2 `tietosuoja.mdx` in fi, sv and en: take out the setting if the page lists it, and update the hash of "The privacy notice" (`pnpm guide:hash privacy`)
+- [x] 3.3 `docs/guide/capture/muistutukset.capture.ts`: the comments on the removed switch, and find the device switch without the workaround for its help text if it is no longer needed. `pnpm guide:check`, then `pnpm guide:capture docs/guide/capture/muistutukset.capture.ts` and look at the shots in all three languages; commit `docs(guide): one notification switch per device`
 
 ## 4. Review and archive
 
