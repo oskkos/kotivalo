@@ -3,46 +3,26 @@
 ## Purpose
 TBD - created by archiving change add-co-owner-change-push. Update Purpose after archive.
 ## Requirements
-### Requirement: Turning change notifications on and off
-The account page's _Ilmoitukset_ section SHALL have a switch, _Ilmoita, kun joku muu muuttaa asunnon tietoja_, under the email reminders switch and above the device switch ("Turning push reminders on for a device"). It turns on or off all of the user's change notifications ("Who gets a change notification"). The switch SHALL be on for every account until the user turns it off, accounts made before this change included. Changing it SHALL be stored on the account at once, with no save button, and SHALL log `change_notifications.setting_changed` with the user id and the new value. Its help text SHALL say that the notification comes to the devices whose _Ilmoitukset tähän laitteeseen_ is on and that it shows who changed what and the flat's address, but no amounts. When none of the user's flats is covered by Plus, the switch SHALL still be shown and work, and the section's Plus note SHALL cover it ("Turning email reminders on and off").
-
-#### Scenario: Change notifications are on for a new account
-- **WHEN** Annika, who has never changed the setting, opens `/account`
-- **THEN** the _Ilmoitukset_ section shows _Ilmoita, kun joku muu muuttaa asunnon tietoja_ switched on
-
-#### Scenario: Turning change notifications off
-- **WHEN** Annika switches _Ilmoita, kun joku muu muuttaa asunnon tietoja_ off and loads `/account` again
-- **THEN** the switch is off, and `change_notifications.setting_changed` is logged with her user id and `false`
-
-#### Scenario: An account made before the switch has it on
-- **WHEN** Jussi's account was made before this change and he opens `/account`
-- **THEN** _Ilmoita, kun joku muu muuttaa asunnon tietoja_ is on
-
 ### Requirement: Who gets a change notification
 When a change to a flat is recorded in its change history ("Recording a flat's changes"), Kotivalo SHALL send a change notification to each user who, at that moment:
 - has access to the flat, as an owner of any share or as a member, members with a 0 % share and without recording rights included,
 - is not the person who made the change,
 - has not archived the flat,
-- has _Ilmoita, kun joku muu muuttaa asunnon tietoja_ on,
-- has at least one device with _Ilmoitukset tähän laitteeseen_ on,
+- has at least one device with _Ilmoitukset tähän laitteeseen_ on ("Turning push reminders on for a device"),
 - and whose account is not deleted.
 
-It SHALL go to every such device of theirs, within the limits of "Limits of sending a change notification". A change that is not recorded, because the flat is not covered by Plus or because recording it failed, SHALL send no notification. A former owner, who has no access to the flat, SHALL get none. The recipients SHALL be read with a fixed number of queries per change, however many people have access to the flat.
+No other setting SHALL decide it. It SHALL go to every such device of theirs, within the limits of "Limits of sending a change notification". A change that is not recorded, because the flat is not covered by Plus or because recording it failed, SHALL send no notification. A former owner, who has no access to the flat, SHALL get none. The recipients SHALL be read with a fixed number of queries per change, however many people have access to the flat.
 
 #### Scenario: A co-owner gets a notification of an entry
-- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4` with Jussi 50 % each, both have change notifications on, Annika has push on on her phone, and Jussi adds an entry to the flat
+- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4` with Jussi 50 % each, Annika has push on on her phone, and Jussi adds an entry to the flat
 - **THEN** Annika's phone gets a change notification, and Jussi's devices get none
 
 #### Scenario: A member with a 0 % share gets it
-- **WHEN** Annika has Plus and owns `Koivupolku 7 A 4` alone, Liisa is its member with a 0 % share and without recording rights, has change notifications on and push on on her phone, and Annika records a rent payment
+- **WHEN** Annika has Plus and owns `Koivupolku 7 A 4` alone, Liisa is its member with a 0 % share and without recording rights, has push on on her phone, and Annika records a rent payment
 - **THEN** Liisa's phone gets a change notification
 
-#### Scenario: A user with the switch off gets none
-- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4` with Jussi, has push on on her phone but has turned _Ilmoita, kun joku muu muuttaa asunnon tietoja_ off, and Jussi adds an entry
-- **THEN** Annika gets no change notification
-
 #### Scenario: A user without a push device gets none
-- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4` with Jussi, has change notifications on and no device with push on, and Jussi adds an entry
+- **WHEN** Annika has Plus, owns `Koivupolku 7 A 4` with Jussi, has no device with push on, and Jussi adds an entry
 - **THEN** no change notification is sent
 
 #### Scenario: A flat Plus doesn't cover sends none

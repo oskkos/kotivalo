@@ -8,7 +8,7 @@ Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone
 
 The notice SHALL state:
 - the controller, Oskari Kosonen, with the support address in the reader's language as the contact
-- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders and change notifications are on, the push subscriptions of the devices with notifications on, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, the push subscriptions of the devices with notifications on, which get both reminders and change notifications, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
   - a device's push subscription until the user turns it off, signs out on the device, the push service reports it gone, or the account is deleted
@@ -57,7 +57,7 @@ The notice SHALL state:
 
 #### Scenario: The privacy notice names the change notifications
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
-- **THEN** the collected data includes whether change notifications are on, and the push service's recipient entry says that a change notification shows the display name of the person who made the change to the others with access to the flat, also on their lock screens
+- **THEN** the notice says that change notifications go to the devices with notifications on and that the ones sent are not recorded, and the push service's recipient entry says that a change notification shows the display name of the person who made the change to the others with access to the flat, also on their lock screens
 
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
