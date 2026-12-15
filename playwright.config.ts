@@ -14,7 +14,13 @@ export default defineConfig({
   testDir: './e2e',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: process.env.CI
+    ? [
+        ['list'],
+        ['html', { open: 'never' }],
+        ['./scripts/ci/flaky-reporter.ts'],
+      ]
+    : 'list',
   use: {
     baseURL,
     trace: 'on-first-retry',
