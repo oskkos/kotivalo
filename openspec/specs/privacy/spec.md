@@ -11,18 +11,19 @@ The notice SHALL state:
 - the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, the push subscriptions of the devices with notifications on, which get both reminders and change notifications, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
-  - a device's push subscription until the user turns it off, signs out on the device, the push service reports it gone, or the account is deleted
+  - a device's push subscription until the user turns it off, signs out on the device, changes the account's email address on another device, the push service reports it gone, or the account is deleted
   - logs 7 days
   - the record of reminders sent 60 days
   - the change history 90 days; a deleted account's changes stay in the flats' history as *Poistettu käyttäjä* until then
   - backups 30 days, including data deleted in the app
 - the recipients:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
-  - Resend, for the app's emails: sign-in and deletion codes, sharing invitations with the inviter's name and address and the invitee's address, and reminders with the flat's address, the tenant's name, amounts and dates, stored in the United States for 30 days
+  - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, and reminders with the flat's address, the tenant's name, amounts and dates, stored in the United States for 30 days
   - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder or change notification encrypted so that it can't read it; a reminder notification shows the reminder's kind and the flat's address, and a change notification the display name of the person who changed the flat's data, the kind of change and the flat's address, on the devices of the others with access to the flat, also on their lock screens
 - the basis of the transfer to the United States: the EU–US Data Privacy Framework, with the standard contractual clauses as a fallback
 - the user's rights:
   - _Lataa tiedot_ and _Poista tili_ on the account page
+  - changing one's name and email address on the account page
   - other requests by email to the support address
   - the right to complain to the Data Protection Ombudsman
 - the tenants' data: the landlord is its controller, and a tenant's request goes to the landlord
@@ -58,6 +59,10 @@ The notice SHALL state:
 #### Scenario: The privacy notice names the change notifications
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
 - **THEN** the notice says that change notifications go to the devices with notifications on and that the ones sent are not recorded, and the push service's recipient entry says that a change notification shows the display name of the person who made the change to the others with access to the flat, also on their lock screens
+
+#### Scenario: The privacy notice names the email address change
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the notice says that the email address can be changed on the account page, and the emails sent include the email change codes and the notice to the old address, which names the new one
 
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
@@ -117,7 +122,7 @@ A session SHALL NOT store the client's IP address. The limit on code requests pe
 Once a day, a scheduled job SHALL delete:
 - every limit counter whose window started more than a day before the run. A day is the longest window any limit uses; a counter doesn't store its own window.
 - every session that expired before the run
-- every sign-in or deletion code that expired before the run
+- every sign-in, deletion or email change code that expired before the run
 - every sharing invitation that expired before the run
 
 It SHALL NOT delete anything that is still valid. It SHALL log `privacy.expired_data_deleted` with the number of rows of each kind, and a failure as `privacy.cleanup_failed` at `error`.
@@ -170,9 +175,10 @@ A signed-in user with a display name who hasn't accepted the current terms versi
 - users who signed up before terms existed
 - users who accepted an earlier version
 
-There are two exceptions, so a user who doesn't accept can still use their data rights:
+There are three exceptions, so a user who doesn't accept can still use their data rights:
 - the account page `/account`
 - the page `/account/delete`
+- the page `/account/email`
 
 The acceptance page SHALL:
 - say that the terms have changed
@@ -201,6 +207,10 @@ Accepting SHALL store the current version and the time, and SHALL take the user 
 #### Scenario: A user who has accepted is not asked again
 - **WHEN** Annika has accepted the current version and opens `/accept-terms`
 - **THEN** she is redirected to `/`
+
+#### Scenario: The email address can be changed without accepting
+- **WHEN** Annika hasn't accepted the current version and opens `/account/email`
+- **THEN** the page _Vaihda sähköpostiosoite_ opens, and she isn't sent to `/accept-terms`
 
 ### Requirement: The privacy notice names what the browser keeps on the device
 The privacy notice's paragraph on cookies SHALL also say what Kotivalo keeps in the browser's own storage on the device. Two things are kept there and not sent to Kotivalo: the day the install card was dismissed ("The install card on the flats list") and the flat last chosen in the new entry form. A language chosen before signing in is kept until the user signs in or closes the tab, and the notice SHALL say that it is sent to Kotivalo with the sign-in. It SHALL still say that there is no analytics or advertising.

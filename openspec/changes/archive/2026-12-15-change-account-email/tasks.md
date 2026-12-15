@@ -43,6 +43,6 @@
 
 ## 6. Review and archive
 
-- [ ] 6.1 Full `pnpm test`, `pnpm check:traceability` and `pnpm guide:check` locally, and CI green on the last push
-- [ ] 6.2 The `pr-review` skill; fixes as `fix(...)` commits
-- [ ] 6.3 `openspec archive change-account-email` as the last commit: `docs(openspec): archive change-account-email`
+- [x] 6.1 Full `pnpm test`, `pnpm check:traceability` and `pnpm guide:check` locally, and CI green on the last push
+- [x] 6.2 The `pr-review` skill; fixes as `fix(...)` commits
+- [x] 6.3 `openspec archive change-account-email` as the last commit: `docs(openspec): archive change-account-email`
