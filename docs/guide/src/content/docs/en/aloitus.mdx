@@ -33,7 +33,7 @@ requirements:
     hash: 'c80375fed88d'
   - spec: account
     name: 'The account page'
-    hash: 'ec64cf7797db'
+    hash: 'd83887bfc7d7'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
@@ -96,7 +96,7 @@ requirements:
     hash: 'e08554b80d17'
   - spec: account-deletion
     name: 'The deleted account is anonymised'
-    hash: '5e971cd2ccf0'
+    hash: 'cb483bdfcf49'
   - spec: account-deletion
     name: 'A deleted user appears as Poistettu käyttäjä'
     hash: 'd57d5c1d1534'
@@ -109,6 +109,30 @@ requirements:
   - spec: error-reporting
     name: 'Showing that a page was not found'
     hash: '93a6f685f475'
+  - spec: account-email
+    name: "Changing the account's email address"
+    hash: 'c01d69ec886d'
+  - spec: account-email
+    name: 'Confirming an email change from the current address'
+    hash: '5da8e1217bae'
+  - spec: account-email
+    name: 'Confirming the new email address'
+    hash: '3380e2a6fafb'
+  - spec: account-email
+    name: 'A new email address that already has an account'
+    hash: 'e4b8bf997fa9'
+  - spec: account-email
+    name: 'Other devices are signed out after an email change'
+    hash: '763f6233e2c6'
+  - spec: account-email
+    name: 'The notice to the old email address'
+    hash: '07b46b3688e6'
+  - spec: account-email
+    name: 'Invitations when the email address changes'
+    hash: '40208d9eb6e1'
+  - spec: account-email
+    name: 'Limiting email change codes'
+    hash: 'd11a8411cb76'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -162,7 +186,7 @@ Once you have signed in, you can change the language on the account page. The ch
 
 ## Account
 
-The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address, a card with your subscription and how much storage you use, the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Reminders](/en/muistutukset/)), the section <Ui key="install_app_title" /> (see [Install Kotivalo on your phone](/en/asenna-kotivalo/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
+The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address with the choice <Ui key="account_email_change_link" /> under it, a card with your subscription and how much storage you use, the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Reminders](/en/muistutukset/)), the section <Ui key="install_app_title" /> (see [Install Kotivalo on your phone](/en/asenna-kotivalo/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
 
 <Plus /> The card shows whether you have Kotivalo Plus or the free version, and
 how much storage you use.
@@ -174,6 +198,27 @@ how much storage you use.
 Choose <Ui key="account_change_name" />, type the new name and choose <Ui key="account_save" />. The same rules apply as the first time. If the name is not accepted, you see why under the field and the name is not saved. <Ui key="account_cancel" /> keeps the old name.
 
 <Shot id="account-change-name" alt="Changing the name in a dialog" />
+
+### Changing the email address
+
+On the account page, select <Ui key="account_email_change_link" /> under your address. The address is the only thing that identifies your account, so the change is confirmed with two codes: first a code to the current address, so that nobody can take over your account with just a signed-in browser, and then a code to the new address.
+
+1. The page says that your other devices are signed out after the change and that you sign in with the new address from then on. Select <Ui key="account_email_send_current" />. The code goes to your current address in your account's language.
+2. Enter the code in the field <Ui key="account_email_current_code_label" /> and select <Ui key="account_email_continue" />.
+3. Enter the new address in the field <Ui key="account_email_address_label" /> and select <Ui key="account_email_address_send" />. If the address is already your account's address or isn't an email address, you see the reason under the field and no code is sent.
+4. Enter the code that came to the new address in the field <Ui key="account_email_new_code_label" /> and select <Ui key="account_email_confirm" />. If you mistyped the address, select <Ui key="account_email_correct" /> and type it again.
+
+<Shot id="account-email" alt="The first step of changing the email address" />
+
+<Shot id="account-email-address" alt="Entering the new address" />
+
+The address changes only in the last step. After that you are back on the account page, which shows the new address, and you stay signed in on this device. Your flats, shares, subscription and everything you have recorded stay as they were. The new address signs in to the same account. Signing in with the old address creates a new, empty account. <Ui key="account_cancel" /> returns to the account page at any step without changing anything.
+
+- **The codes:** both codes have 6 digits, are valid for 10 minutes and stop working after five wrong tries, like the sign-in code. They are codes of their own: a sign-in or deletion code doesn't change the address, and an email change code doesn't sign in. If the current address's code expires during the change, the page goes back to the first step and the new address you typed is kept. <Ui key="sign_in_resend" /> sends a new code. You can ask for at most three codes an hour to the current address and five an hour to new addresses, and the codes to a new address count toward that address's five sign-in codes an hour.
+- **An address that already has an account:** the change is stopped only after you have entered the code from the new address, so that nobody can find out whether an address has an account without access to its mailbox. The page then says that the address has a Kotivalo account of its own. You can free the address by signing in with it and deleting that account. This easily happens if you sign in with the new address before the change: it creates an empty account.
+- **Other devices and invitations:** after the change all your other devices are signed out and their notifications stop, and this device's notifications continue. A notice goes to the old address, which names the new address and the support address and has no code or button. If your address has pending invitations, the page says so before the change: invitations stay with the old address, so answer them before the change. Invitations sent to the new address show on the flats list after the change.
+
+If you can no longer open the mailbox of the current address, you can't confirm the change yourself. Write to support: the page shows the support address.
 
 ### Appearance
 

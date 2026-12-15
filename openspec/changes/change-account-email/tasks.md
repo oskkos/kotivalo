@@ -37,9 +37,9 @@
 
 ## 5. The user guide
 
-- [ ] 5.1 With the `generate-user-guides` skill, `aloitus.mdx` in fi, sv and en: a section on changing the address after the one on changing the name, citing the requirements of `account-email`, with the lost mailbox, the address that already has an account, the other devices and the invitations. Update the hashes of "The account page" and "The deleted account is anonymised"
-- [ ] 5.2 `tietosuoja.mdx` in fi, sv and en: the new emails, the page that stays open without accepting the terms, and the hashes. Also take out the mention of a setting for change notifications, which #246 removed
-- [ ] 5.3 `docs/guide/capture/aloitus.capture.ts`: the page's first step and the new address step, with an account of its own so the demo accounts keep their addresses. `pnpm guide:check`, then `GUIDE_DEMO_TAG=$(date +%m%d%H%M) pnpm guide:capture docs/guide/capture/aloitus.capture.ts` and look at the shots in all three languages; commit `docs(guide): changing the email address`
+- [x] 5.1 With the `generate-user-guides` skill, `aloitus.mdx` in fi, sv and en: a section on changing the address after the one on changing the name, citing the requirements of `account-email`, with the lost mailbox, the address that already has an account, the other devices and the invitations. Update the hashes of "The account page" and "The deleted account is anonymised"
+- [x] 5.2 `tietosuoja.mdx` in fi, sv and en: the new emails, the page that stays open without accepting the terms, and the hashes. Also take out the mention of a setting for change notifications, which #246 removed
+- [x] 5.3 `docs/guide/capture/aloitus.capture.ts`: the page's first step and the new address step, with an account of its own so the demo accounts keep their addresses. `pnpm guide:check`, then `GUIDE_DEMO_TAG=$(date +%m%d%H%M) pnpm guide:capture docs/guide/capture/aloitus.capture.ts` and look at the shots in all three languages; commit `docs(guide): changing the email address`
 
 ## 6. Review and archive
 
