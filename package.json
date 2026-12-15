@@ -22,6 +22,7 @@
     "backup:deploy": "wrangler deploy -c wrangler.backup.jsonc --env production",
     "backup:order-dump": "node scripts/order-dump.ts",
     "check:traceability": "node scripts/check-traceability.ts",
+    "check:worker-size": "node scripts/check-worker-size.ts",
     "docs:generate": "node scripts/generate-docs.ts",
     "docs:dev": "pnpm --filter kotivalo-developer dev",
     "docs:build": "pnpm --filter kotivalo-developer build",

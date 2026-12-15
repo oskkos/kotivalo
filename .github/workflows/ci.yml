@@ -56,6 +56,14 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm typecheck
+      # The Worker's size against its budget: over the plan's limit it fails
+      # only at deploy. In this job rather than one of its own, because each
+      # job is a required check in the ruleset.
+      - name: Production build
+        run: pnpm build
+        env:
+          CLOUDFLARE_ENV: production
+      - run: pnpm check:worker-size
 
   test:
     runs-on: ubuntu-latest
