@@ -235,7 +235,7 @@ Under the email and change notifications switches, the _Ilmoitukset_ section SHA
 - **THEN** she has 5 devices with push reminders on, and the one turned on `2027-01-01` is no longer among them
 
 ### Requirement: A browser that can't receive push reminders
-When the browser can't receive push notifications, the device switch SHALL be disabled and the section SHALL say so, adding that on an iPhone or iPad they work once Kotivalo is added to the home screen. When the user has denied notifications for Kotivalo, the switch SHALL be off and disabled, and the section SHALL say that notifications are blocked and can be allowed in the browser's or the phone's settings. The email switch SHALL work in both cases.
+When the browser can't receive push notifications, the device switch SHALL be disabled and the section SHALL say so, adding that on an iPhone or iPad they work once Kotivalo is added to the home screen. On an iPhone or iPad (the platform iOS of "How Kotivalo can be installed on a device"), the note SHALL end with a link, _Näin asennat Kotivalon_, that opens the install instructions ("Install instructions for iPhone and iPad"). When the user has denied notifications for Kotivalo, the switch SHALL be off and disabled, and the section SHALL say that notifications are blocked and can be allowed in the browser's or the phone's settings. The email switch SHALL work in both cases.
 
 #### Scenario: A browser without push
 - **WHEN** Annika opens `/account` in a browser that has no push notifications
@@ -248,6 +248,14 @@ When the browser can't receive push notifications, the device switch SHALL be di
 #### Scenario: Denying the permission when asked
 - **WHEN** Annika switches _Ilmoitukset tähän laitteeseen_ on and denies the browser's permission request
 - **THEN** the switch stays off, no subscription is stored, and the section says notifications are blocked
+
+#### Scenario: The note links to the install instructions on an iPhone
+- **WHEN** Annika opens `/account` on an iPhone in Safari, which has no push notifications, and selects _Näin asennat Kotivalon_ in the note
+- **THEN** the install instructions open
+
+#### Scenario: No install link in the note on a computer
+- **WHEN** Annika opens `/account` in a browser on a computer that has no push notifications
+- **THEN** the note has no _Näin asennat Kotivalon_ link
 
 ### Requirement: Push reminders on a shared device
 A push subscription SHALL belong to the account that was signed in when it was made. Signing out SHALL remove the browser's subscription from the server and the browser before the session ends. Signing in on a browser whose subscription belongs to another account SHALL remove that subscription, so the browser gets no notifications for the previous account, and the new account's device switch SHALL be off.

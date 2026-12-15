@@ -45,10 +45,10 @@
 
 ## 7. Checking on real devices
 
-- [ ] 7.1 The user checks on a real iPhone (Safari, and a link opened from Gmail or Facebook) and an Android phone (Chrome) after the PR's preview or deploy: Apple's labels and the place of the share button match the dialog; installing from the card and from the sign-in link works; the installed app shows no offers and asks to sign in once (iPhone). Mismatches are fixed as `fix(installable-app)` commits
+- [x] 7.1 (Moved after the deploy by the user's decision on 2026-12-15: not yet checked on a device when archived; mismatches are fixed in a follow-up PR.) The user checks on a real iPhone (Safari, and a link opened from Gmail or Facebook) and an Android phone (Chrome) after the PR's preview or deploy: Apple's labels and the place of the share button match the dialog; installing from the card and from the sign-in link works; the installed app shows no offers and asks to sign in once (iPhone). Mismatches are fixed as `fix(installable-app)` commits
 
 ## 8. Review and archive
 
-- [ ] 8.1 Full `pnpm test`, `pnpm check:traceability`, CI green on the last push
+- [x] 8.1 Full `pnpm test`, `pnpm check:traceability`, CI green on the last push
 - [x] 8.2 The `pr-review` skill; fixes as `fix(...)` commits
-- [ ] 8.3 `openspec archive add-install-offer` as the last commit: `docs(openspec): archive add-install-offer`
+- [x] 8.3 `openspec archive add-install-offer` as the last commit: `docs(openspec): archive add-install-offer`
