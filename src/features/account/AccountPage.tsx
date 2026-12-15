@@ -39,7 +39,6 @@ interface Props {
   plusCard?: ReactNode
   /** The stored switch for email reminders. */
   reminderEmails: boolean
-  /** The stored switch for change notifications. */
   /** Some flat of the user's is covered by Plus. */
   hasCoveredFlat: boolean
   /** The VAPID public key for the device switch. */

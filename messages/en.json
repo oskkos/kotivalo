@@ -334,7 +334,7 @@
   "data_export_about_month_exceptions": "The one-off months: the rent of a tenancy or a flat's charge in a month with a one-off amount, with the notes.",
   "data_export_about_occupants": "The number of occupants of each tenancy as periods.",
   "data_export_about_ownership": "Every owner's ownership periods and shares.",
-  "data_export_about_push_devices": "The devices with reminders as notifications: the day they were turned on and the push service.",
+  "data_export_about_push_devices": "The devices with notifications on: the day they were turned on and the push service.",
   "data_export_about_rent_payments": "The recorded rent payments.",
   "data_export_about_rents": "The rent of each tenancy as periods.",
   "data_export_about_tenancies": "The tenancies with the tenant's details.",

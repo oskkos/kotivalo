@@ -334,7 +334,7 @@
   "data_export_about_month_exceptions": "Avvikande månader: ett hyresförhållandes hyra eller bostadens vederlag för en månad med ett avvikande belopp, med anmärkningar.",
   "data_export_about_occupants": "Hyresförhållandenas antal boende som perioder.",
   "data_export_about_ownership": "Alla ägares ägarperioder och andelar.",
-  "data_export_about_push_devices": "Enheterna som får påminnelser som aviseringar: dagen de slogs på och aviseringstjänsten.",
+  "data_export_about_push_devices": "Enheterna där aviseringar är på: dagen de slogs på och aviseringstjänsten.",
   "data_export_about_rent_payments": "De registrerade hyresbetalningarna.",
   "data_export_about_rents": "Hyresförhållandenas hyror som perioder.",
   "data_export_about_tenancies": "Hyresförhållandena med hyresgästens uppgifter.",

@@ -334,7 +334,7 @@
   "data_export_about_month_exceptions": "Poikkeavat kuukaudet: vuokrasuhteen vuokra tai asunnon vastike kuukaudelle, jolle on kirjattu poikkeava summa, huomautuksineen.",
   "data_export_about_occupants": "Vuokrasuhteiden asukasmäärät jaksoina.",
   "data_export_about_ownership": "Kaikkien omistajien omistusjaksot ja osuudet.",
-  "data_export_about_push_devices": "Laitteet, joissa muistutukset ovat ilmoituksina: käyttöönottopäivä ja ilmoituspalvelu.",
+  "data_export_about_push_devices": "Laitteet, joissa ilmoitukset ovat käytössä: käyttöönottopäivä ja ilmoituspalvelu.",
   "data_export_about_rent_payments": "Kirjatut vuokranmaksut.",
   "data_export_about_rents": "Vuokrasuhteiden vuokrat jaksoina.",
   "data_export_about_tenancies": "Vuokrasuhteet vuokralaisen tietoineen.",
