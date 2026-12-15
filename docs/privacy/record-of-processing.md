@@ -7,7 +7,7 @@ use (`terms.*.ts`): a new kind of personal data changes all three.
 Not legal advice. Check against the Finnish Data Protection Ombudsman's
 guidance (tietosuoja.fi) before opening the app to people outside the team.
 
-Last reviewed: 2026-12-14.
+Last reviewed: 2026-12-15.
 
 ## Who
 
@@ -103,6 +103,11 @@ form. Neither is sent to Kotivalo, so Kotivalo doesn't process them; the
 privacy notice names them in its cookies paragraph. Both are needed for what
 the user asked (not showing the card again, keeping their choice), so no
 consent is asked.
+
+A language chosen before signing in is kept in `sessionStorage`
+(`kotivalo_locale_chosen`) until the user signs in or closes the tab. It is
+sent with the sign-in and becomes the account's language; the privacy notice
+says so in the same paragraph. It too is needed for what the user asked.
 
 ### 1.6 Kotivalo Plus and the active flat
 

@@ -125,6 +125,9 @@ test.describe('The privacy notice names what the browser keeps on the device', (
     await expect(cookies).toContainText('suljit asennuskortin')
     await expect(cookies).toContainText('valitsit viimeksi uuden kirjauksen')
     await expect(cookies).toContainText('joita ei lähetetä Kotivalolle')
+    await expect(cookies).toContainText(
+      'valinta lähetetään Kotivalolle kirjautuessasi',
+    )
     await expect(cookies).toContainText('Analytiikkaa tai mainontaa ei ole.')
   })
 })
