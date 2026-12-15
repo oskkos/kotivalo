@@ -28,6 +28,36 @@
   "account_delete_stays_title": "De här bostäderna blir kvar hos andra",
   "account_delete_title": "Radera konto",
   "account_deleted_notice": "Ditt konto har raderats.",
+  "account_email_address_label": "Ny e-postadress",
+  "account_email_address_send": "Skicka kod till den nya adressen",
+  "account_email_back": "Tillbaka till kontot",
+  "account_email_change_link": "Byt e-postadress",
+  "account_email_changed_notice": "E-postadressen byttes.",
+  "account_email_confirm": "Byt adress",
+  "account_email_continue": "Fortsätt",
+  "account_email_correct": "Rätta adressen",
+  "account_email_current_code_label": "Kod till den nuvarande adressen",
+  "account_email_current_code_sent": "Vi skickade en kod till {email}. Koden gäller i {minutes} minuter.",
+  "account_email_current_is": "E-postadressen till ditt konto är {email}.",
+  "account_email_devices": "När adressen har bytts loggar du in med den nya adressen. Dina andra enheter loggas ut och deras aviseringar upphör. Den här enheten förblir inloggad och behåller sina aviseringar.",
+  "account_email_invitations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Du har en väntande inbjudan till din nuvarande adress.",
+        "countPlural=other": "Du har {count} väntande inbjudningar till din nuvarande adress."
+      }
+    }
+  ],
+  "account_email_invitations_hint": "Svara på inbjudningarna före bytet: de stannar kvar på den gamla adressen och syns inte längre efter bytet.",
+  "account_email_invitations_link": "Öppna bostadslistan",
+  "account_email_lost": "Kommer du inte längre åt den nuvarande adressens brevlåda? Skriv till oss:",
+  "account_email_new_code_label": "Kod till den nya adressen",
+  "account_email_new_code_sent": "Vi skickade en kod till {email}. Koden gäller i {minutes} minuter.",
+  "account_email_page_title": "Byt e-postadress – Kotivalo",
+  "account_email_send_current": "Skicka bekräftelsekod",
+  "account_email_title": "Byt e-postadress",
   "account_guide_link": "Bruksanvisning",
   "account_language": "Språk",
   "account_language_help": "Appen och e-posten från Kotivalo är på det här språket. Valet sparas direkt.",

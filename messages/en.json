@@ -28,6 +28,36 @@
   "account_delete_stays_title": "These flats stay with other people",
   "account_delete_title": "Delete account",
   "account_deleted_notice": "Your account has been deleted.",
+  "account_email_address_label": "New email address",
+  "account_email_address_send": "Send a code to the new address",
+  "account_email_back": "Back to account",
+  "account_email_change_link": "Change email address",
+  "account_email_changed_notice": "The email address was changed.",
+  "account_email_confirm": "Change address",
+  "account_email_continue": "Continue",
+  "account_email_correct": "Correct the address",
+  "account_email_current_code_label": "Code for the current address",
+  "account_email_current_code_sent": "We sent a code to {email}. The code is valid for {minutes} minutes.",
+  "account_email_current_is": "The email address of your account is {email}.",
+  "account_email_devices": "Once the address is changed, you sign in with the new address. Your other devices are signed out and their notifications stop. This device stays signed in and keeps its notifications.",
+  "account_email_invitations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "You have one pending invitation to your current address.",
+        "countPlural=other": "You have {count} pending invitations to your current address."
+      }
+    }
+  ],
+  "account_email_invitations_hint": "Answer the invitations before the change: they stay with the old address and no longer show after the change.",
+  "account_email_invitations_link": "Open the flats list",
+  "account_email_lost": "Can't open the mailbox of the current address any more? Write to us:",
+  "account_email_new_code_label": "Code for the new address",
+  "account_email_new_code_sent": "We sent a code to {email}. The code is valid for {minutes} minutes.",
+  "account_email_page_title": "Change email address – Kotivalo",
+  "account_email_send_current": "Send confirmation code",
+  "account_email_title": "Change email address",
   "account_guide_link": "User guide",
   "account_language": "Language",
   "account_language_help": "The app and emails from Kotivalo are in this language. Your choice is saved at once.",

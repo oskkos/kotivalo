@@ -23,6 +23,7 @@ import { AccountAvatar } from './AccountAvatar'
 import { DATA_SECTION_ID } from './data-section-id'
 import { setAccountColorScheme, setAccountLanguage } from './functions'
 import { NameDialog } from './NameDialog'
+import { TOUCH_TARGET } from '#/theme/theme'
 import { Page } from '#/components/Page'
 import { DownloadButton } from '#/features/data-export/DownloadButton'
 import { AppSection } from '#/features/install/AppSection'
@@ -46,6 +47,8 @@ interface Props {
   onSignOut: () => void
   /** Opens the page that deletes the account. */
   onDeleteAccount: () => void
+  /** Opens the page for changing the email address. */
+  onChangeEmail: () => void
   /** Reloads the signed-in user after the name was changed. */
   onNameSaved: () => Promise<void>
   /** Loads the app again in the new language; it is already stored. */
@@ -361,6 +364,19 @@ export function AccountPage(props: Props) {
             >
               {props.email}
             </Typography>
+            <Button
+              variant="text"
+              size="small"
+              onClick={props.onChangeEmail}
+              sx={{
+                alignSelf: 'flex-start',
+                minHeight: TOUCH_TARGET,
+                px: 0,
+                textDecoration: 'underline',
+              }}
+            >
+              {m.account_email_change_link()}
+            </Button>
           </Stack>
           <Button
             variant="outlined"

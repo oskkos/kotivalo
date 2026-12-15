@@ -35,7 +35,7 @@ export const requestCodeInput = z.object({
 })
 
 /** A browser's push endpoint, for the shared-device rules of push reminders. */
-const pushEndpointSchema = z.string().min(1).max(2048)
+export const pushEndpointSchema = z.string().min(1).max(2048)
 
 const base64url = (max: number) =>
   z

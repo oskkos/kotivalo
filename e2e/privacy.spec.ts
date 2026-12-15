@@ -297,6 +297,22 @@ test.describe('Accepting a new version of the terms', () => {
     ).toBeVisible()
   })
 
+  test('The email address can be changed without accepting', async ({
+    page,
+    request,
+  }) => {
+    const email = uniqueEmail('osoite')
+    await signIn(page, email, 'Annika')
+    await setAcceptedTermsVersion(request, email)
+
+    await page.goto('/account/email')
+
+    await expect(page).toHaveURL(/\/account\/email$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Vaihda sähköpostiosoite' }),
+    ).toBeVisible()
+  })
+
   test('A user who has accepted is not asked again', async ({ page }) => {
     await signIn(page, uniqueEmail('hyvaksynyt'), 'Annika')
 

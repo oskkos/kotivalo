@@ -19,15 +19,15 @@
 
 ## 3. The page
 
-- [ ] 3.1 `features/account/schemas.ts` and `functions.ts`: server functions for the four steps and for the number of pending invitations, with `emailSchema` and `codeSchema`. Each checks the session
-- [ ] 3.2 `ChangeEmailPage.tsx` and `routes/_authed/account_.email.tsx`: the three steps, what happens to other devices, the support address for a lost mailbox, the pending invitations, requesting a new code, going back to correct the address, and the return to step one when the current code has expired. Messages in fi, sv and en. After the change, `/account` with the notice (`noticeState`) and the new address. Failures go through `clientLog` and `failureReason`
-- [ ] 3.3 The link _Vaihda sähköpostiosoite_ in the account page's profile card, at least 44 px high, and `/account/email` in `TERMS_FREE_PATHS`
-- [ ] 3.4 Component tests of the page: "A wrong current code stops the change", the two field reasons under the address, the step that follows each result, and the typed address kept when the current code expires
-- [ ] 3.5 `e2e/support/account-email.ts` (opening the page, confirming with each address's code from the test inbox, the whole change), listed in `e2e/support/README.md`
-- [ ] 3.6 `e2e/account-email.spec.ts`: a describe for each requirement of `account-email`, with the scenarios not covered in Vitest. Each requirement has at least one: for the limits "The fourth code to the current address is refused", for the devices "The other device is signed out" with a second browser context. An axe scan of each step
-- [ ] 3.7 "Opening the email change from the account page" in `e2e/account.spec.ts`, and "The email address can be changed without accepting" in `e2e/privacy.spec.ts`
-- [ ] 3.8 `docs/agents/current-state.md`: the change, its codes and what it cleans up
-- [ ] 3.9 Lint, typecheck, `pnpm knip`, `pnpm test src/features/account src/router.test.ts src/messages.test.ts`, `pnpm test:e2e e2e/account-email.spec.ts e2e/account.spec.ts e2e/account-deletion.spec.ts e2e/privacy.spec.ts`, `pnpm check:traceability`; commit `feat(account): a page for changing the email address`
+- [x] 3.1 `features/account/schemas.ts` and `functions.ts`: server functions for the four steps and for the number of pending invitations, with `emailSchema` and `codeSchema`. Each checks the session
+- [x] 3.2 `ChangeEmailPage.tsx` and `routes/_authed/account_.email.tsx`: the three steps, what happens to other devices, the support address for a lost mailbox, the pending invitations, requesting a new code, going back to correct the address, and the return to step one when the current code has expired. Messages in fi, sv and en. After the change, `/account` with the notice (`noticeState`) and the new address. Failures go through `clientLog` and `failureReason`
+- [x] 3.3 The link _Vaihda sähköpostiosoite_ in the account page's profile card, at least 44 px high, and `/account/email` in `TERMS_FREE_PATHS`
+- [x] 3.4 Component tests of the page: "A wrong current code stops the change", the two field reasons under the address, the step that follows each result, and the typed address kept when the current code expires
+- [x] 3.5 `e2e/support/account-email.ts` (opening the page, confirming with each address's code from the test inbox, the whole change), listed in `e2e/support/README.md`
+- [x] 3.6 `e2e/account-email.spec.ts`: a describe for each requirement of `account-email`, with the scenarios not covered in Vitest. Each requirement has at least one: for the limits "The fourth code to the current address is refused", for the devices "The other device is signed out" with a second browser context. An axe scan of each step
+- [x] 3.7 "Opening the email change from the account page" in `e2e/account.spec.ts`, and "The email address can be changed without accepting" in `e2e/privacy.spec.ts`
+- [x] 3.8 `docs/agents/current-state.md`: the change, its codes and what it cleans up
+- [x] 3.9 Lint, typecheck, `pnpm knip`, `pnpm test src/features/account src/router.test.ts src/messages.test.ts`, `pnpm test:e2e e2e/account-email.spec.ts e2e/account.spec.ts e2e/account-deletion.spec.ts e2e/privacy.spec.ts`, `pnpm check:traceability`; commit `feat(account): a page for changing the email address`
 
 ## 4. The privacy notice
 
