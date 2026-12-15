@@ -131,7 +131,7 @@ export const NOT_RECORDED = {
 export const NOT_FLAT_CAPABILITIES = [
   'account',
   'authentication',
-  // Telling others of a change already recorded, and the user's own switch.
+  // Telling others of a change already recorded.
   'change_notifications',
   'privacy',
   'reminders',

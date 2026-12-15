@@ -13,7 +13,6 @@ import {
   savePushSubscription,
   setReminderEmails,
 } from './functions'
-import { setChangeNotifications } from '#/features/change-notifications/functions'
 import { ReminderSection } from './ReminderSection'
 
 // jsdom's browser language is English.
@@ -23,9 +22,6 @@ vi.mock('./functions', () => ({
   getPushDevice: vi.fn(),
   savePushSubscription: vi.fn(),
   removePushSubscription: vi.fn(),
-}))
-vi.mock('#/features/change-notifications/functions', () => ({
-  setChangeNotifications: vi.fn(),
 }))
 const device = vi.hoisted(() => ({ platform: 'computer' }))
 vi.mock('#/lib/install', () => ({
@@ -69,19 +65,12 @@ afterEach(() => {
 
 const reminderSwitch = () =>
   screen.getByRole('switch', { name: /Reminders by email/ })
-const changeSwitch = () =>
-  screen.getByRole('switch', {
-    name: /Notify me when someone else changes a flat's details/,
-  })
 const deviceSwitch = () =>
   screen.getByRole('switch', { name: /^Notifications on this device/ })
 
-const section = (
-  props: { reminderEmails?: boolean; changeNotifications?: boolean } = {},
-) => (
+const section = (props: { reminderEmails?: boolean } = {}) => (
   <ReminderSection
     reminderEmails={props.reminderEmails ?? true}
-    changeNotifications={props.changeNotifications ?? true}
     hasCoveredFlat
     pushPublicKey="public-key"
   />
@@ -90,12 +79,7 @@ const section = (
 describe('Turning email reminders on and off', () => {
   test('Reminders are on for a new account', () => {
     render(
-      <ReminderSection
-        reminderEmails
-        changeNotifications
-        hasCoveredFlat
-        pushPublicKey="key"
-      />,
+      <ReminderSection reminderEmails hasCoveredFlat pushPublicKey="key" />,
     )
 
     expect(screen.getByRole('heading', { name: 'Notifications' })).toBeVisible()
@@ -106,12 +90,7 @@ describe('Turning email reminders on and off', () => {
     save.mockResolvedValue({ ok: true, changed: true })
     const user = userEvent.setup()
     render(
-      <ReminderSection
-        reminderEmails
-        changeNotifications
-        hasCoveredFlat
-        pushPublicKey="key"
-      />,
+      <ReminderSection reminderEmails hasCoveredFlat pushPublicKey="key" />,
     )
 
     await user.click(reminderSwitch())
@@ -124,7 +103,6 @@ describe('Turning email reminders on and off', () => {
     render(
       <ReminderSection
         reminderEmails
-        changeNotifications
         hasCoveredFlat={false}
         pushPublicKey="key"
       />,
@@ -141,12 +119,7 @@ describe('Turning email reminders on and off', () => {
 
   test('a covered flat has no Plus note', () => {
     render(
-      <ReminderSection
-        reminderEmails
-        changeNotifications
-        hasCoveredFlat
-        pushPublicKey="key"
-      />,
+      <ReminderSection reminderEmails hasCoveredFlat pushPublicKey="key" />,
     )
 
     expect(
@@ -162,7 +135,6 @@ describe('Turning email reminders on and off', () => {
     render(
       <ReminderSection
         reminderEmails={false}
-        changeNotifications
         hasCoveredFlat
         pushPublicKey="key"
       />,
@@ -178,18 +150,23 @@ describe('Turning email reminders on and off', () => {
     save.mockRejectedValue(new Error('offline'))
     const user = userEvent.setup()
     render(
-      <ReminderSection
-        reminderEmails
-        changeNotifications
-        hasCoveredFlat
-        pushPublicKey="key"
-      />,
+      <ReminderSection reminderEmails hasCoveredFlat pushPublicKey="key" />,
     )
 
     await user.click(reminderSwitch())
 
     expect(reminderSwitch()).toBeChecked()
     expect(screen.getByRole('alert')).toBeVisible()
+  })
+
+  test('The section has an email switch and a device switch', () => {
+    browser('available')
+    render(section())
+
+    expect(screen.getAllByRole('switch')).toEqual([
+      reminderSwitch(),
+      deviceSwitch(),
+    ])
   })
 })
 
@@ -357,82 +334,5 @@ describe("A browser that can't receive push reminders", () => {
     expect(savePushSubscription).not.toHaveBeenCalled()
     expect(deviceSwitch()).not.toBeChecked()
     expect(screen.getByText(/Notifications are blocked/)).toBeVisible()
-  })
-})
-
-describe('Turning change notifications on and off', () => {
-  test('Change notifications are on for a new account', () => {
-    browser('available')
-    render(section())
-
-    expect(changeSwitch()).toBeChecked()
-    expect(changeSwitch()).toHaveAccessibleDescription(
-      /Notifications on this device.*who changed what.*no amounts/,
-    )
-  })
-
-  test('the switch sits between the email switch and the device switch', () => {
-    browser('available')
-    render(section())
-
-    expect(screen.getAllByRole('switch')).toEqual([
-      reminderSwitch(),
-      changeSwitch(),
-      deviceSwitch(),
-    ])
-  })
-
-  test('Turning change notifications off', async () => {
-    browser('available')
-    vi.mocked(setChangeNotifications).mockResolvedValue({
-      ok: true,
-      changed: true,
-    })
-    const user = userEvent.setup()
-    render(section())
-
-    await user.click(changeSwitch())
-
-    expect(setChangeNotifications).toHaveBeenCalledWith({ data: { on: false } })
-    expect(changeSwitch()).not.toBeChecked()
-    expect(save).not.toHaveBeenCalled()
-  })
-
-  test('shows the stored state', () => {
-    browser('available')
-    render(section({ changeNotifications: false }))
-
-    expect(changeSwitch()).not.toBeChecked()
-  })
-
-  test('a failed save keeps the switch and shows an alert', async () => {
-    browser('available')
-    vi.mocked(setChangeNotifications).mockRejectedValue(new Error('offline'))
-    const user = userEvent.setup()
-    render(section())
-
-    await user.click(changeSwitch())
-
-    expect(changeSwitch()).toBeChecked()
-    expect(screen.getByRole('alert')).toBeVisible()
-  })
-
-  test('without a covered flat it still works, and the Plus note covers it', () => {
-    browser('available')
-    render(
-      <ReminderSection
-        reminderEmails
-        changeNotifications
-        hasCoveredFlat={false}
-        pushPublicKey="key"
-      />,
-    )
-
-    expect(changeSwitch()).toBeEnabled()
-    expect(
-      screen.getByText(
-        /Reminders and change notifications come with Kotivalo Plus/,
-      ),
-    ).toBeVisible()
   })
 })

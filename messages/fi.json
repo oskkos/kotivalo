@@ -226,8 +226,6 @@
   "change_financing_treatment_set": "Rahoitusvastikkeen käsittely muutettu",
   "change_financing_treatment_undone": "Rahoitusvastikkeen käsittelyn muutos peruttu",
   "change_meta": "{person} · {time}",
-  "change_notifications_switch_help": "Ilmoitus tulee laitteisiin, joissa kytkin ”{device}” on päällä. Se näyttää, kuka muutti mitä, ja asunnon osoitteen, mutta ei summia.",
-  "change_notifications_switch_label": "Ilmoita, kun joku muu muuttaa asunnon tietoja",
   "change_ownership_change_undone": "Omistuksen muutos peruttu",
   "change_ownership_changed": "Omistus muutettu",
   "change_ownership_first_date_corrected": "Omistuksen alkupäivä muokattu",

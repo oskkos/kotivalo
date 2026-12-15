@@ -6,21 +6,14 @@ import { addTestUser } from '#/test/users.server'
 export const deviceEndpoint = (userId: string, n = 1) =>
   `https://fcm.googleapis.com/fcm/send/${userId}-${String(n)}`
 
-/** A person with a display name and, by default, the switch on. */
+/** A person with a display name and a language. */
 export async function person(
   id: string,
-  options: { locale?: string; changeNotifications?: boolean } = {},
+  options: { locale?: string } = {},
 ): Promise<string> {
   await addTestUser(id)
-  await env.DB.prepare(
-    'UPDATE user SET name = ?, locale = ?, change_notifications = ? WHERE id = ?',
-  )
-    .bind(
-      id.charAt(0).toUpperCase() + id.slice(1),
-      options.locale ?? 'fi',
-      options.changeNotifications === false ? 0 : 1,
-      id,
-    )
+  await env.DB.prepare('UPDATE user SET name = ?, locale = ? WHERE id = ?')
+    .bind(id.charAt(0).toUpperCase() + id.slice(1), options.locale ?? 'fi', id)
     .run()
   return id
 }

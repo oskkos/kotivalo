@@ -1,6 +1,5 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
-import { changeNotificationSettingRepository } from '#/features/change-notifications/setting.repository.server'
 import { toBase64Url } from '#/lib/base64url'
 import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
@@ -26,7 +25,6 @@ function deps(userId = 'annika', at = now) {
     userId,
     reminders: reminderRepository(db),
     pushSubscriptions: pushSubscriptionRepository(db),
-    changeNotifications: changeNotificationSettingRepository(db),
     db,
     pushPublicKey: 'public-key',
     log,
@@ -53,7 +51,6 @@ describe('Turning email reminders on and off', () => {
 
     expect(await getReminderSettings(given)).toEqual({
       reminderEmails: true,
-      changeNotifications: true,
       hasCoveredFlat: false,
       pushPublicKey: 'public-key',
     })

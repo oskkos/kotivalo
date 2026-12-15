@@ -45,16 +45,6 @@ describe('recipientRepository.recipients', () => {
     expect(await recipientsOf()).toEqual(['liisa:liisa-1'])
   })
 
-  test('leaves out a user with the switch off', async () => {
-    await person('liisa', { changeNotifications: false })
-    await sharedFlat(flat, 'Koivupolku 7 A 4', [
-      { userId: 'jussi' },
-      { userId: 'liisa' },
-    ])
-    await devices('liisa')
-    expect(await recipientsOf()).toEqual([])
-  })
-
   test('leaves out a user without a device', async () => {
     await sharedFlat(flat, 'Koivupolku 7 A 4', [
       { userId: 'jussi' },

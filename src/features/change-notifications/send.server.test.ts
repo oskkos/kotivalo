@@ -116,16 +116,6 @@ describe('Who gets a change notification', () => {
     expect(payloadsTo(phone)).toHaveLength(1)
   })
 
-  test('A user with the switch off gets none', async () => {
-    await env.DB.prepare(
-      "UPDATE user SET change_notifications = 0 WHERE id = 'annika'",
-    ).run()
-    await annikaAndJussi()
-    await devices('annika')
-    await setup().change('jussi', '10:00:00')
-    expect(capturedPushes.all()).toEqual([])
-  })
-
   test('A user without a push device gets none', async () => {
     await annikaAndJussi()
     const { change, lines } = setup()

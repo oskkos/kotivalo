@@ -65,6 +65,24 @@ test.describe('Turning email reminders on and off', () => {
     ).toBeVisible()
     await expect(reminderSwitch(page)).toBeEnabled()
   })
+
+  test('The section has an email switch and a device switch', async ({
+    page,
+  }, testInfo) => {
+    await signIn(page, uniqueEmail('muistutus'), 'Annika')
+
+    await openAccount(page)
+
+    const section = page.getByRole('region', { name: 'Notifications' })
+    await expect(section.getByRole('switch')).toHaveCount(2)
+    await expect(section.getByRole('switch').first()).toHaveAccessibleName(
+      /Reminders by email/,
+    )
+    await expect(section.getByRole('switch').last()).toHaveAccessibleName(
+      /^Notifications on this device/,
+    )
+    await checkAccessibility(page, testInfo, 'notifications section')
+  })
 })
 
 /** A Plus user with a flat and a tenant whose rent of October 2026 is unpaid. */
