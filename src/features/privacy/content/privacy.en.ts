@@ -53,11 +53,11 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Reminders as notifications.'),
-          ' When you turn reminders on on a device, we store the subscription your browser’s push service gives: the address a notification is delivered to, its encryption keys and when it was turned on. The notifications sent are recorded in the same way as the email reminders. Basis: contract.',
+          ' When you turn notifications on on a device, we store the subscription your browser’s push service gives: the address a notification is delivered to, its encryption keys and when it was turned on. The reminder notifications sent are recorded in the same way as the email reminders. Basis: contract.',
         ),
         p(
           strong('Change notifications.'),
-          ' Whether the notify me when someone else changes a flat’s details choice is on (it is by default). The notification goes to the devices that have notifications on. The change notifications sent are not recorded. Basis: contract.',
+          ' The notification of a change goes to the devices that have notifications on. The change notifications sent are not recorded. Basis: contract.',
         ),
         p(
           strong('Change history.'),
@@ -106,7 +106,7 @@ export const privacyEn: LegalDocument = {
             'The record of a reminder sent is kept for 60 days from when it was sent.',
           ],
           [
-            'A device’s push subscription is kept until you turn reminders off on the device, sign out on the device, the push service reports the subscription gone or you delete your account.',
+            'A device’s push subscription is kept until you turn notifications off on the device, sign out on the device, the push service reports the subscription gone or you delete your account.',
           ],
           [
             'The change history is kept for 90 days. Changes made by a deleted account stay in the flats’ history as Deleted user for that time.',

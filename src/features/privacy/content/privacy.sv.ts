@@ -53,11 +53,11 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Påminnelser som aviseringar.'),
-          ' När du slår på påminnelser på en enhet sparar vi prenumerationen som webbläsarens aviseringstjänst ger: adressen som aviseringen levereras till, dess krypteringsnycklar och när den slogs på. Över skickade aviseringar förs en likadan post som över påminnelser per e-post. Grund: avtal.',
+          ' När du slår på aviseringar på en enhet sparar vi prenumerationen som webbläsarens aviseringstjänst ger: adressen som aviseringen levereras till, dess krypteringsnycklar och när den slogs på. Över skickade påminnelseaviseringar förs en likadan post som över påminnelser per e-post. Grund: avtal.',
         ),
         p(
           strong('Aviseringar om ändringar.'),
-          ' Om valet meddela mig när någon annan ändrar en bostads uppgifter är påslaget (förvalt). Aviseringen skickas till de enheter där aviseringar är på. Över skickade aviseringar om ändringar förs ingen post. Grund: avtal.',
+          ' Aviseringen om en ändring skickas till de enheter där aviseringar är på. Över skickade aviseringar om ändringar förs ingen post. Grund: avtal.',
         ),
         p(
           strong('Ändringshistorik.'),
@@ -106,7 +106,7 @@ export const privacySv: LegalDocument = {
             'Posten över en skickad påminnelse sparas i 60 dagar från utskicket.',
           ],
           [
-            'En enhets aviseringsprenumeration sparas tills du stänger av påminnelserna på enheten, loggar ut på enheten, aviseringstjänsten meddelar att prenumerationen har upphört eller du raderar ditt konto.',
+            'En enhets aviseringsprenumeration sparas tills du stänger av aviseringarna på enheten, loggar ut på enheten, aviseringstjänsten meddelar att prenumerationen har upphört eller du raderar ditt konto.',
           ],
           [
             'Ändringshistoriken sparas i 90 dagar. Ändringar som ett raderat konto har gjort finns kvar i bostädernas historik som Raderad användare under den tiden.',
