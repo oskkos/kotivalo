@@ -81,10 +81,18 @@
   "env": {
     // Deployed from develop by CI (.github/workflows/ci.yml, job "deploy").
     // D1 and R2 are in the EU jurisdiction: data is stored and processed
-    // only in the EU. Secrets (wrangler secret put <NAME> --env production):
-    // RESEND_API_KEY, BETTER_AUTH_SECRET and VAPID_PRIVATE_KEY.
+    // only in the EU.
     "production": {
       "name": "kotivalo",
+      // Set with: wrangler secret put <NAME> --env production. A deploy fails
+      // when one of these is missing, before the new version is live.
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET",
+          "RESEND_API_KEY",
+          "VAPID_PRIVATE_KEY",
+        ],
+      },
       "triggers": { "crons": ["0 3 * * *", "0 10 * * *"] },
       // No per-version preview URLs: they would be public and use the
       // production database, bucket and email.

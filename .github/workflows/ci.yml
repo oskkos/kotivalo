@@ -204,7 +204,17 @@ jobs:
       # or drop in the same deploy).
       - run: pnpm db:migrate:production
       # The commit as the version tag: log lines carry it (CF_VERSION_METADATA).
+      # Fails when a secret in `secrets.required` (wrangler.jsonc) isn't set.
       - run: pnpm run deploy --tag "${{ github.sha }}"
+      - name: Smoke test
+        id: smoke
+        run: node scripts/smoke-test.ts https://kotivalo.app "${{ github.sha }}"
+      # Only when the new version itself is broken, not when the test couldn't
+      # reach it. The previous version works with the migrated database, as it
+      # did while this one was being deployed. The job stays red.
+      - name: Roll back to the previous version
+        if: failure() && steps.smoke.outputs.broken == 'true'
+        run: pnpm exec wrangler rollback -c wrangler.jsonc --env production --yes --message "Smoke test failed for ${{ github.sha }}"
       # The backup Worker (README, "Backups and restore"). Its own secret,
       # D1_EXPORT_TOKEN, is set once by hand.
       - run: pnpm backup:deploy --tag "${{ github.sha }}" --var "ACCOUNT_ID:${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"

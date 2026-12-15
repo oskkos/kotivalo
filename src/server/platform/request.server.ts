@@ -1,6 +1,7 @@
 // Starts each request's trace: the trace id from the browser's traceparent
 // header (src/lib/trace.ts), or a new one, goes into the log context for
 // every line of the request and back to the browser as x-trace-id.
+import { env } from 'cloudflare:workers'
 import { newTraceId, traceIdFrom } from '#/lib/trace'
 import { runWithLogContext } from './log-context.server'
 import { createRequestLogger } from './version.server'
@@ -34,6 +35,11 @@ export function handleTraced(
     }
     const headers = new Headers(response.headers)
     headers.set('x-trace-id', traceId)
+    // The deployed commit, for CI's smoke test (scripts/ci/smoke.ts).
+    const { tag } = env.CF_VERSION_METADATA
+    if (tag) {
+      headers.set('x-app-commit', tag)
+    }
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

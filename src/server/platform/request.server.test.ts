@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { describe, expect, test, vi } from 'vitest'
 import { addLogContext, currentLogContext } from './log-context.server'
 import { createCaptureLogger } from './logger.server'
@@ -29,6 +30,19 @@ describe('Request tracing', () => {
       Promise.resolve(new Response('ok')),
     )
     expect(response.headers.get('x-trace-id')).toMatch(/^[0-9a-f]{32}$/)
+  })
+
+  test('names the deployed commit, and nothing without one', async () => {
+    const answer = () =>
+      handleTraced(request(), () => Promise.resolve(new Response('ok')))
+    expect((await answer()).headers.has('x-app-commit')).toBe(false)
+
+    const version = env.CF_VERSION_METADATA
+    const tagged = vi
+      .spyOn(env, 'CF_VERSION_METADATA', 'get')
+      .mockReturnValue({ ...version, tag: 'abc123' })
+    expect((await answer()).headers.get('x-app-commit')).toBe('abc123')
+    tagged.mockRestore()
   })
 
   test('puts the trace id, the user id and the version on every line', async () => {
