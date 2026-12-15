@@ -33,7 +33,7 @@ requirements:
     hash: 'c80375fed88d'
   - spec: account
     name: 'The account page'
-    hash: 'ec64cf7797db'
+    hash: 'd83887bfc7d7'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
@@ -96,7 +96,7 @@ requirements:
     hash: 'e08554b80d17'
   - spec: account-deletion
     name: 'The deleted account is anonymised'
-    hash: '5e971cd2ccf0'
+    hash: 'cb483bdfcf49'
   - spec: account-deletion
     name: 'A deleted user appears as Poistettu käyttäjä'
     hash: 'd57d5c1d1534'
@@ -109,6 +109,30 @@ requirements:
   - spec: error-reporting
     name: 'Showing that a page was not found'
     hash: '93a6f685f475'
+  - spec: account-email
+    name: "Changing the account's email address"
+    hash: 'c01d69ec886d'
+  - spec: account-email
+    name: 'Confirming an email change from the current address'
+    hash: '5da8e1217bae'
+  - spec: account-email
+    name: 'Confirming the new email address'
+    hash: '3380e2a6fafb'
+  - spec: account-email
+    name: 'A new email address that already has an account'
+    hash: 'e4b8bf997fa9'
+  - spec: account-email
+    name: 'Other devices are signed out after an email change'
+    hash: '763f6233e2c6'
+  - spec: account-email
+    name: 'The notice to the old email address'
+    hash: '07b46b3688e6'
+  - spec: account-email
+    name: 'Invitations when the email address changes'
+    hash: '40208d9eb6e1'
+  - spec: account-email
+    name: 'Limiting email change codes'
+    hash: 'd11a8411cb76'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -159,7 +183,7 @@ När du har loggat in kan du byta språk på kontosidan. Valet sparas genast, oc
 
 ## Konto
 
-Kontosidan öppnas från <Ui key="account_title" /> i den nedre raden. Den visar ditt namn, din e-postadress, ett kort med ditt abonnemang och hur mycket lagringsutrymme du använder, valet av språk, valet av utseende, avsnittet <Ui key="reminder_section_title" /> (se [Påminnelser](/sv/muistutukset/)), avsnittet <Ui key="install_app_title" /> (se [Installera Kotivalo på telefonen](/sv/asenna-kotivalo/)), avsnittet <Ui key="data_export_title" />, avsnittet <Ui key="account_support_title" />, avsnittet <Ui key="account_delete_title" /> och knappen <Ui key="sign_out" />.
+Kontosidan öppnas från <Ui key="account_title" /> i den nedre raden. Den visar ditt namn, din e-postadress med valet <Ui key="account_email_change_link" /> under, ett kort med ditt abonnemang och hur mycket lagringsutrymme du använder, valet av språk, valet av utseende, avsnittet <Ui key="reminder_section_title" /> (se [Påminnelser](/sv/muistutukset/)), avsnittet <Ui key="install_app_title" /> (se [Installera Kotivalo på telefonen](/sv/asenna-kotivalo/)), avsnittet <Ui key="data_export_title" />, avsnittet <Ui key="account_support_title" />, avsnittet <Ui key="account_delete_title" /> och knappen <Ui key="sign_out" />.
 
 <Plus /> Kortet visar om du har Kotivalo Plus eller gratisversionen och hur
 mycket lagringsutrymme du använder.
@@ -171,6 +195,27 @@ mycket lagringsutrymme du använder.
 Välj <Ui key="account_change_name" />, skriv det nya namnet och välj <Ui key="account_save" />. Samma regler gäller för namnet som första gången. Om namnet inte duger ser du orsaken under fältet och namnet sparas inte. <Ui key="account_cancel" /> behåller det gamla namnet.
 
 <Shot id="account-change-name" alt="Byta namn i en dialogruta" />
+
+### Byta e-postadress
+
+Välj <Ui key="account_email_change_link" /> under din adress på kontosidan. Adressen är kontots enda identifierare, så bytet bekräftas med två koder: först en kod till den nuvarande adressen, så att ingen kan ta över ditt konto med bara en inloggad webbläsare, och sedan en kod till den nya adressen.
+
+1. Sidan berättar att dina andra enheter loggas ut efter bytet och att du loggar in med den nya adressen framöver. Välj <Ui key="account_email_send_current" />. Koden skickas till din nuvarande adress på kontots språk.
+2. Skriv koden i fältet <Ui key="account_email_current_code_label" /> och välj <Ui key="account_email_continue" />.
+3. Skriv den nya adressen i fältet <Ui key="account_email_address_label" /> och välj <Ui key="account_email_address_send" />. Om adressen redan är kontots adress eller inte är en e-postadress ser du orsaken under fältet och ingen kod skickas.
+4. Skriv koden som kom till den nya adressen i fältet <Ui key="account_email_new_code_label" /> och välj <Ui key="account_email_confirm" />. Om du skrev adressen fel väljer du <Ui key="account_email_correct" /> och skriver den på nytt.
+
+<Shot id="account-email" alt="Första steget i bytet av e-postadress" />
+
+<Shot id="account-email-address" alt="Att skriva den nya adressen" />
+
+Adressen byts först i det sista steget. Därefter är du tillbaka på kontosidan, där den nya adressen syns, och du är kvar inloggad på den här enheten. Dina bostäder, andelar, abonnemang och uppgifter förblir som de var. Med den nya adressen loggar du in på samma konto. Om du loggar in med den gamla adressen skapas ett nytt, tomt konto. <Ui key="account_cancel" /> för dig tillbaka till kontosidan i vilket steg som helst utan ändring.
+
+- **Koderna:** båda koderna har 6 siffror, gäller i 10 minuter och slutar fungera efter fem felaktiga försök, som inloggningskoden. De är koder för sig: en inloggnings- eller raderingskod byter inte adress, och en kod för adressbyte loggar inte in. Om koden till den nuvarande adressen förfaller under bytet återgår sidan till det första steget och den nya adress du skrev finns kvar. <Ui key="sign_in_resend" /> skickar en ny kod. Till den nuvarande adressen kan du begära högst tre koder per timme och till nya adresser fem per timme, och koderna till en ny adress räknas med i den adressens fem inloggningskoder per timme.
+- **En adress som redan har ett konto:** bytet stoppas först när du har skrivit koden till den nya adressen, så att ingen kan få veta om en adress har ett konto utan åtkomst till dess brevlåda. Sidan berättar då att adressen har ett eget Kotivalo-konto. Du kan frigöra adressen genom att logga in med den och radera det kontot. Det är lätt hänt om du loggar in med den nya adressen före bytet: det skapar ett tomt konto.
+- **Andra enheter och inbjudningar:** efter bytet loggas alla dina andra enheter ut och deras aviseringar upphör, medan den här enhetens aviseringar fortsätter. Till den gamla adressen skickas ett meddelande som nämner den nya adressen och supportadressen och som inte innehåller någon kod eller knapp. Om det finns väntande inbjudningar till din adress berättar sidan om det före bytet: inbjudningarna stannar kvar på den gamla adressen, så svara på dem före bytet. Inbjudningar som skickats till den nya adressen syns på bostadslistan efter bytet.
+
+Om du inte längre kommer åt brevlådan för den nuvarande adressen kan du inte bekräfta bytet själv. Skriv till supporten: supportadressen finns på sidan.
 
 ### Utseende
 

@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 import {
   codeFor,
   giveName,
+  inbox,
+  signIn,
   useOwnClientIp,
   waitForHydration,
 } from '../../../e2e/support/sign-in'
@@ -70,5 +72,38 @@ test.describe('The account page', () => {
       page.getByRole('button', { name: ui('account_delete_send_code') }),
     ).toBeVisible()
     await shot(page, 'account-delete')
+  })
+})
+
+// An account of its own, so that the demo accounts keep their addresses: the
+// script goes as far as the new address and changes nothing.
+test.describe('Changing the email address', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('The steps up to the new address', async ({ page }) => {
+    const email = newAddress('osoite.vaihtaja')
+    await useOwnClientIp(page)
+    await signIn(page, email, 'Annika')
+    await page.goto('/account/email')
+    await waitForHydration(page)
+    await shot(page, 'account-email')
+
+    const earlier = (await inbox(page.request, email)).length
+    await page
+      .getByRole('button', { name: ui('account_email_send_current') })
+      .click()
+    await page
+      .getByLabel(ui('account_email_current_code_label'))
+      .fill(await codeFor(page.request, email, earlier + 1))
+    await page
+      .getByRole('button', { name: ui('account_email_continue') })
+      .click()
+    await expect(
+      page.getByLabel(ui('account_email_address_label')),
+    ).toBeVisible()
+    await page
+      .getByLabel(ui('account_email_address_label'))
+      .fill(newAddress('uusi.osoite'))
+    await shot(page, 'account-email-address')
   })
 })
