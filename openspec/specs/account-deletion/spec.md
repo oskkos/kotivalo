@@ -78,7 +78,7 @@ Deleting the account SHALL delete each flat the user has access to in which nobo
 ### Requirement: The deleted account is anonymised
 Deleting the account SHALL erase the user's name and email address and mark the account deleted, and SHALL remove:
 - every session, so the user is signed out on every device
-- the user's sign-in and deletion codes
+- the user's sign-in, deletion and email change codes, also a code sent to a new address they haven't taken into use ("Confirming the new email address")
 - their access to every flat
 - the invitations they sent
 - the pending invitations to their email address
@@ -114,6 +114,10 @@ The records that stay in other people's flats SHALL keep pointing to the deleted
 #### Scenario: The deleted account's changes stay
 - **WHEN** Annika added an entry to `Kuusikuja 3 B 12`, which Jussi owns with her and his Plus covers, and Annika deletes her account
 - **THEN** Jussi's change history of `Kuusikuja 3 B 12` still has the change, with *Poistettu käyttäjä* as the person
+
+#### Scenario: An unfinished email change goes with the account
+- **WHEN** Annika has requested an email change code to `annika.uusi@example.com`, doesn't finish the change and deletes her account
+- **THEN** no stored code refers to `annika.uusi@example.com`
 
 ### Requirement: A deleted user appears as Poistettu käyttäjä
 Everywhere another person's name is shown, a deleted user SHALL appear as _Poistettu käyttäjä_ (sv _Raderad användare_, en _Deleted user_), in the viewer's language. This covers:
