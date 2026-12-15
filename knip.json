@@ -6,7 +6,8 @@
       "entry": [
         "src/test/worker-entry.ts",
         "project.inlang/paraglide.config.ts",
-        ".claude/hooks/*.mjs"
+        ".claude/hooks/*.mjs",
+        "scripts/ci/flaky-reporter.ts"
       ],
       "ignoreDependencies": [
         "@inlang/plugin-m-function-matcher",
