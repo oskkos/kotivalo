@@ -23,7 +23,7 @@
 
 ## 4. Review and archive
 
-- [ ] 4.1 Full `pnpm test`, `pnpm check:traceability` and `pnpm guide:check` locally, and CI green on the last push
-- [ ] 4.2 The `pr-review` skill; fixes as `fix(...)` commits
-- [ ] 4.3 Open the follow-up issue: drop `user.change_notifications` with a custom migration once this change is deployed, and remove it from the record of processing (design.md, decision 2)
-- [ ] 4.4 `openspec archive remove-change-notifications-switch` as the last commit: `docs(openspec): archive remove-change-notifications-switch`
+- [x] 4.1 Full `pnpm test`, `pnpm check:traceability` and `pnpm guide:check` locally, and CI green on the last push
+- [x] 4.2 The `pr-review` skill; fixes as `fix(...)` commits
+- [x] 4.3 Open the follow-up issue: drop `user.change_notifications` with a custom migration once this change is deployed, and remove it from the record of processing (design.md, decision 2)
+- [x] 4.4 `openspec archive remove-change-notifications-switch` as the last commit: `docs(openspec): archive remove-change-notifications-switch`
