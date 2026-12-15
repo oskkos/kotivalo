@@ -65,7 +65,7 @@ export const EMAIL_REASONS = {
 } as const satisfies Record<EmailError['failure'], AlertReason>
 
 /** A key without the address in it: the table keeps no email addresses. */
-async function emailKey(email: string): Promise<string> {
+export async function emailKey(email: string): Promise<string> {
   const digest = await crypto.subtle.digest(
     'SHA-256',
     new TextEncoder().encode(email),

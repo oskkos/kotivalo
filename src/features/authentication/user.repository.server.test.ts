@@ -90,6 +90,45 @@ describe('userRepository terms of use', () => {
   })
 })
 
+describe('userRepository.afterEmailChangeStatements', () => {
+  test('removes codes under a UUID-long prefix, which LIKE would refuse', async () => {
+    const id = '0b5f3c1e-7a42-4d6b-9c1d-2f8e5a6b7c90'
+    const other = '1c6a4d2f-8b53-4e7c-8d2e-3a9f6b7c8da1'
+    await emptyTables('verification', 'session')
+    const t = now.getTime()
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO verification (id, identifier, value, expires_at, created_at, updated_at) VALUES ('v1', ?, 'x', ?, ?, ?), ('v2', ?, 'x', ?, ?, ?), ('v3', 'change-email-otp-annika@example.com', 'x', ?, ?, ?)",
+      ).bind(
+        `change-email-otp-${id}:uusi@example.com`,
+        t + 1000,
+        t,
+        t,
+        `change-email-otp-${other}:uusi@example.com`,
+        t + 1000,
+        t,
+        t,
+        t + 1000,
+        t,
+        t,
+      ),
+    ])
+
+    await atomicallyAll(
+      createDb(env.DB),
+      users.afterEmailChangeStatements(
+        id,
+        'keep',
+        ['change-email-otp-annika@example.com'],
+        `change-email-otp-${id}:`,
+      ),
+    )
+
+    const left = await env.DB.prepare('SELECT id FROM verification').all()
+    expect(left.results).toEqual([{ id: 'v2' }])
+  })
+})
+
 describe('userRepository.anonymiseStatements', () => {
   const count = async (table: string, where: string, ...values: string[]) =>
     (

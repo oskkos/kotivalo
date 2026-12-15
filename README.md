@@ -140,6 +140,24 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
 
 Check who has Plus: `SELECT u.email, p.granted_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
 
+## Changing an address by hand
+
+A user who can't open the mailbox of their account's address can't use the app's email change (`/account/email`), which needs a code sent there. They write to support, and an operator changes the address:
+
+1. Ask them to change their display name in the app to a word you give in your reply. It shows they hold a signed-in session. A user whose session has ended can't be told apart from a stranger: refuse the change.
+2. Write to the **old** address that a change of the account's address was asked for, and wait 7 days for an objection. A borrowed session passes step 1, so this is what protects the owner.
+3. Find the user's id, check that the new address has no account (the first query returns no rows for it), then change the address and remove what is bound to the old one. Replace the addresses and the id, and run them against production (without `--env production --remote` they change the local database):
+
+```sh
+pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
+  "SELECT id, name FROM user WHERE email IN ('old@example.com', 'new@example.com')"
+
+pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
+  "UPDATE user SET email = 'new@example.com', updated_at = unixepoch() * 1000 WHERE id = '<id>' AND NOT EXISTS (SELECT 1 FROM user WHERE email = 'new@example.com'); DELETE FROM session WHERE user_id = '<id>'; DELETE FROM push_subscriptions WHERE user_id = '<id>'; DELETE FROM verification WHERE identifier LIKE '%old@example.com' OR identifier LIKE '%<id>:%'"
+```
+
+The `UPDATE` changes nothing if the new address has an account. Invitations stay with the address they were sent to, as with the app's change. Tell the user to sign in with the new address.
+
 ## Push reminders
 
 Push reminders are signed with a VAPID key pair (RFC 8292). The public key is `VAPID_PUBLIC_KEY` in `wrangler.jsonc`; the private key is a Worker secret in production (the top-level `vars` hold a public pair for local development and tests).

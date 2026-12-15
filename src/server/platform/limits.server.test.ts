@@ -1,3 +1,4 @@
+import { EMAIL_CHANGE_LIMITS } from '#/features/account/email-change.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { rateLimit } from '#/server/db/schema'
@@ -68,6 +69,7 @@ describe('LONGEST_LIMIT_WINDOW_SECONDS', () => {
       ...Object.values(CODE_REQUEST_LIMITS),
       CLIENT_LOG_LIMITS.perIp,
       DELETION_CODE_LIMIT,
+      ...Object.values(EMAIL_CHANGE_LIMITS),
       INVITATION_LIMITS.perUserPerDay,
     ].map((rule) => rule.windowSeconds)
 
