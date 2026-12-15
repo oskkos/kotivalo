@@ -31,7 +31,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Kirjautuminen.'),
-          ' Kertakäyttöiset kirjautumis- ja poistokoodit sekä istunnot. Istuntoon tallentuu selaimen tunniste, ei IP-osoitetta. IP-osoitetta käytetään koodipyyntöjen ja selaimen virheraporttien rajoittamiseen. Peruste: sopimus sekä oikeutettu etu palvelun suojaamiseen väärinkäytöltä.',
+          ' Kertakäyttöiset kirjautumis-, poisto- ja osoitteenvaihtokoodit sekä istunnot. Kun vaihdat sähköpostiosoitteen, uuden osoitteen koodi tallennetaan osoitteineen, kunnes se vanhenee. Istuntoon tallentuu selaimen tunniste, ei IP-osoitetta. IP-osoitetta käytetään koodipyyntöjen ja selaimen virheraporttien rajoittamiseen. Peruste: sopimus sekä oikeutettu etu palvelun suojaamiseen väärinkäytöltä.',
         ),
         p(
           strong('Asuntojen tiedot.'),
@@ -65,7 +65,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Sähköpostit.'),
-          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, asunnon jakokutsut ja Kotivalo Plussan muistutukset. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
+          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, sähköpostiosoitteen vaihdon koodit, ilmoituksen vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), asunnon jakokutsut ja Kotivalo Plussan muistutukset. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),
         p(
           strong('Lokit.'),
@@ -95,7 +95,7 @@ export const privacyFi: LegalDocument = {
             '.',
           ],
           [
-            'Istunto päättyy 30 päivän käyttämättömyyden jälkeen tai kun kirjaudut ulos. Kirjautumiskoodi on voimassa 10 minuuttia. Vanhentuneet istunnot ja koodit poistetaan vuorokauden kuluessa.',
+            'Istunto päättyy 30 päivän käyttämättömyyden jälkeen tai kun kirjaudut ulos. Koodit ovat voimassa 10 minuuttia. Vanhentuneet istunnot ja koodit poistetaan vuorokauden kuluessa.',
           ],
           [
             'Rajoittamiseen käytetyt IP-osoitteet poistetaan viimeistään kahden vuorokauden kuluttua.',
@@ -106,7 +106,7 @@ export const privacyFi: LegalDocument = {
             'Merkintä lähetetystä muistutuksesta säilyy 60 päivää lähetyksestä.',
           ],
           [
-            'Laitteen ilmoitustilaus säilyy, kunnes poistat ilmoitukset käytöstä laitteessa, kirjaudut ulos laitteessa, ilmoituspalvelu kertoo tilauksen päättyneen tai poistat tilisi.',
+            'Laitteen ilmoitustilaus säilyy, kunnes poistat ilmoitukset käytöstä laitteessa, kirjaudut ulos laitteessa, vaihdat tilin sähköpostiosoitteen toisessa laitteessa, ilmoituspalvelu kertoo tilauksen päättyneen tai poistat tilisi.',
           ],
           [
             'Muutoshistoria säilyy 90 päivää. Poistetun tilin tekemät muutokset säilyvät asuntojen historiassa nimellä Poistettu käyttäjä tämän ajan.',
@@ -129,7 +129,7 @@ export const privacyFi: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': sähköpostien lähetys: kirjautumis- ja poistokoodit, jakokutsut ja muistutukset, joissa on asunnon osoite, vuokralaisen nimi, summia ja päivämääriä. Vastaanottajan osoite ja viestin sisältö tallentuvat Yhdysvaltoihin.',
+            ': sähköpostien lähetys: kirjautumis-, poisto- ja osoitteenvaihtokoodit, ilmoitus vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), jakokutsut ja muistutukset, joissa on asunnon osoite, vuokralaisen nimi, summia ja päivämääriä. Vastaanottajan osoite ja viestin sisältö tallentuvat Yhdysvaltoihin.',
           ],
         ),
         p(
@@ -171,7 +171,7 @@ export const privacyFi: LegalDocument = {
           ],
           [
             strong('Oikaiseminen:'),
-            ' voit muuttaa nimeäsi ja tallentamiasi tietoja sovelluksessa.',
+            ' voit muuttaa nimeäsi ja sähköpostiosoitettasi tilisivulla sekä tallentamiasi tietoja sovelluksessa.',
           ],
           [
             strong('Poistaminen:'),

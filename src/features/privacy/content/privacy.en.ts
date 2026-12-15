@@ -31,7 +31,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Signing in.'),
-          ' One-time sign-in and deletion codes, and sessions. A session stores a browser identifier, not an IP address. The IP address is used to limit code requests and the browser’s error reports. Basis: contract, and the legitimate interest of protecting the service from abuse.',
+          ' One-time codes for signing in, deleting the account and changing the email address, and sessions. When you change your email address, the code sent to the new address is stored with that address until it expires. A session stores a browser identifier, not an IP address. The IP address is used to limit code requests and the browser’s error reports. Basis: contract, and the legitimate interest of protecting the service from abuse.',
         ),
         p(
           strong('Flat data.'),
@@ -65,7 +65,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Emails.'),
-          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, invitations to share a flat and the reminders of Kotivalo Plus. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
+          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, codes for changing the email address, a notice to the old address that the email address was changed (which shows the new address), invitations to share a flat and the reminders of Kotivalo Plus. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
         p(
           strong('Logs.'),
@@ -95,7 +95,7 @@ export const privacyEn: LegalDocument = {
             '.',
           ],
           [
-            'A session ends after 30 days of inactivity or when you sign out. A sign-in code is valid for 10 minutes. Expired sessions and codes are deleted within a day.',
+            'A session ends after 30 days of inactivity or when you sign out. The codes are valid for 10 minutes. Expired sessions and codes are deleted within a day.',
           ],
           [
             'IP addresses used for limiting are deleted after two days at the latest.',
@@ -106,7 +106,7 @@ export const privacyEn: LegalDocument = {
             'The record of a reminder sent is kept for 60 days from when it was sent.',
           ],
           [
-            'A device’s push subscription is kept until you turn notifications off on the device, sign out on the device, the push service reports the subscription gone or you delete your account.',
+            'A device’s push subscription is kept until you turn notifications off on the device, sign out on the device, change the account’s email address on another device, the push service reports the subscription gone or you delete your account.',
           ],
           [
             'The change history is kept for 90 days. Changes made by a deleted account stay in the flats’ history as Deleted user for that time.',
@@ -129,7 +129,7 @@ export const privacyEn: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': sending email: sign-in and deletion codes, invitations, and reminders with the flat’s address, the tenant’s name, amounts and dates. The recipient’s address and the content of the message are stored in the United States.',
+            ': sending email: sign-in, deletion and email change codes, a notice to the old address that the email address was changed (which shows the new address), invitations, and reminders with the flat’s address, the tenant’s name, amounts and dates. The recipient’s address and the content of the message are stored in the United States.',
           ],
         ),
         p(
@@ -171,7 +171,7 @@ export const privacyEn: LegalDocument = {
           ],
           [
             strong('Rectification:'),
-            ' you can change your name and the data you have recorded in the app.',
+            ' you can change your name and email address on the account page and the data you have recorded in the app.',
           ],
           [
             strong('Erasure:'),

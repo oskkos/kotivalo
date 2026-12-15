@@ -31,7 +31,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Inloggning.'),
-          ' Engångskoder för inloggning och radering samt sessioner. I en session lagras en webbläsaridentifierare, inte en IP-adress. IP-adressen används för att begränsa kodbegäranden och webbläsarens felrapporter. Grund: avtal samt berättigat intresse av att skydda tjänsten mot missbruk.',
+          ' Engångskoder för inloggning, radering och byte av e-postadress samt sessioner. När du byter e-postadress sparas koden till den nya adressen tillsammans med adressen tills koden förfaller. I en session lagras en webbläsaridentifierare, inte en IP-adress. IP-adressen används för att begränsa kodbegäranden och webbläsarens felrapporter. Grund: avtal samt berättigat intresse av att skydda tjänsten mot missbruk.',
         ),
         p(
           strong('Bostädernas uppgifter.'),
@@ -65,7 +65,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('E-post.'),
-          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, inbjudningar att dela en bostad och påminnelser inom Kotivalo Plus. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
+          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, koder för byte av e-postadress, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar att dela en bostad och påminnelser inom Kotivalo Plus. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),
         p(
           strong('Loggar.'),
@@ -95,7 +95,7 @@ export const privacySv: LegalDocument = {
             '.',
           ],
           [
-            'En session upphör efter 30 dagars inaktivitet eller när du loggar ut. En inloggningskod gäller i 10 minuter. Föråldrade sessioner och koder raderas inom ett dygn.',
+            'En session upphör efter 30 dagars inaktivitet eller när du loggar ut. Koderna gäller i 10 minuter. Föråldrade sessioner och koder raderas inom ett dygn.',
           ],
           [
             'IP-adresser som används för begränsning raderas senast efter två dygn.',
@@ -106,7 +106,7 @@ export const privacySv: LegalDocument = {
             'Posten över en skickad påminnelse sparas i 60 dagar från utskicket.',
           ],
           [
-            'En enhets aviseringsprenumeration sparas tills du stänger av aviseringarna på enheten, loggar ut på enheten, aviseringstjänsten meddelar att prenumerationen har upphört eller du raderar ditt konto.',
+            'En enhets aviseringsprenumeration sparas tills du stänger av aviseringarna på enheten, loggar ut på enheten, byter kontots e-postadress på en annan enhet, aviseringstjänsten meddelar att prenumerationen har upphört eller du raderar ditt konto.',
           ],
           [
             'Ändringshistoriken sparas i 90 dagar. Ändringar som ett raderat konto har gjort finns kvar i bostädernas historik som Raderad användare under den tiden.',
@@ -131,7 +131,7 @@ export const privacySv: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': utskick av e-post: inloggnings- och raderingskoder, inbjudningar och påminnelser med bostadens adress, hyresgästens namn, belopp och datum. Mottagarens adress och meddelandets innehåll lagras i USA.',
+            ': utskick av e-post: inloggnings-, raderings- och e-postbytskoder, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar och påminnelser med bostadens adress, hyresgästens namn, belopp och datum. Mottagarens adress och meddelandets innehåll lagras i USA.',
           ],
         ),
         p(
@@ -173,7 +173,7 @@ export const privacySv: LegalDocument = {
           ],
           [
             strong('Rättelse:'),
-            ' du kan ändra ditt namn och de uppgifter du har sparat i appen.',
+            ' du kan ändra ditt namn och din e-postadress på kontosidan och de uppgifter du har sparat i appen.',
           ],
           [
             strong('Radering:'),
