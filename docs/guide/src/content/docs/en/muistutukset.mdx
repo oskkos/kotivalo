@@ -8,7 +8,7 @@ sidebar:
 requirements:
   - spec: reminders
     name: 'Turning email reminders on and off'
-    hash: 'd39ceba43146'
+    hash: '0100d2d8a412'
   - spec: reminders
     name: "Who gets a flat's reminders"
     hash: '7d2c4bdd61f3'
@@ -32,7 +32,7 @@ requirements:
     hash: 'c0626534a9b4'
   - spec: reminders
     name: 'Turning push reminders on for a device'
-    hash: 'e1faa7ee3a6a'
+    hash: 'fa6aa2fb4267'
   - spec: reminders
     name: "A browser that can't receive push reminders"
     hash: 'c515c50756f5'
@@ -46,11 +46,8 @@ requirements:
     name: 'Limits of the push reminder run'
     hash: 'e3a8cec10a43'
   - spec: change-notifications
-    name: 'Turning change notifications on and off'
-    hash: '40e0fb0460ff'
-  - spec: change-notifications
     name: 'Who gets a change notification'
-    hash: '72fc819a855f'
+    hash: 'f41c74fab348'
   - spec: change-notifications
     name: 'The change notification'
     hash: '49101dc86d09'
@@ -89,7 +86,7 @@ At most one email is sent a day. It holds the reminders of all your flats, flat 
 
 ## Reminders as notifications on your device
 
-Under the email and change notifications switches is the switch <Ui key="reminder_push_switch_label" />. The same switch brings both reminders and change notifications to the device. It applies only to the device and browser the page is open in, and is off until you turn it on on that device. Another of your devices shows its own state.
+Under the email switch is the switch <Ui key="reminder_push_switch_label" />. The same switch brings both reminders and change notifications to the device. It applies only to the device and browser the page is open in, and is off until you turn it on on that device. Another of your devices shows its own state.
 
 1. Open the account page on the device you want the notifications on.
 2. Turn on <Ui key="reminder_push_switch_label" />.
@@ -115,9 +112,9 @@ sends a notification of it to the others with access to the flat. The changes
 are the ones the flat's change history shows (see [Change
 history](/en/muutoshistoria/)).
 
-In the <Ui key="reminder_section_title" /> section of the account page, under the email switch, is the switch <Ui key="change_notifications_switch_label" />. It is on for every account, also those made before this feature, until you turn it off. The change is saved at once. The switch covers all your flats, and the notification comes only to the devices where <Ui key="reminder_push_switch_label" /> is on.
+Change notifications are turned on and off with the same switch as reminders as notifications: <Ui key="reminder_push_switch_label" /> in the <Ui key="reminder_section_title" /> section of the account page. A device can't get only one of the two. The notification comes only to the devices where the switch is on. If you don't want change notifications, turn the switch off on that device; reminders still come by email, as long as the email switch is on.
 
-**Who gets it:** everyone with access to the flat, as an owner of any share or as a member, also a member with a 0 % share and without recording rights. The person who made the change gets no notification of their own change, and neither does anyone who has archived the flat, has the switch off or has no device with notifications on. A former owner who no longer has access to the flat gets none. A change to a flat that Plus doesn't cover sends no notification. The notification goes to each of the recipient's devices with notifications on.
+**Who gets it:** everyone with access to the flat, as an owner of any share or as a member, also a member with a 0 % share and without recording rights. The person who made the change gets no notification of their own change, and neither does anyone who has archived the flat or has no device with notifications on. A former owner who no longer has access to the flat gets none. A change to a flat that Plus doesn't cover sends no notification. The notification goes to each of the recipient's devices with notifications on.
 
 **The notification** shows the change as its title, as the change history does, for example _Entry added_, and under it the name of the person who made the change and the flat's street address. It shows no amounts and no tenants' names. It comes in your account's language, and opening it takes you to the flat's change history. A change notification doesn't replace a reminder's notification, nor one about another flat or another person.
 
@@ -125,7 +122,7 @@ In the <Ui key="reminder_section_title" /> section of the account page, under th
 
 ## Turning email reminders off
 
-The <Ui key="reminder_section_title" /> section of the account page has the switch <Ui key="reminder_switch_label" />. It is on for every account until you turn it off. The change is saved at once, and there is no save button. The switch turns off all email reminders for all flats; it leaves your devices' notifications as they are. If none of your flats is covered by Plus, the section says that reminders and change notifications come with Kotivalo Plus; all three switches still work, and reminders start when Plus covers a flat.
+The <Ui key="reminder_section_title" /> section of the account page has the switch <Ui key="reminder_switch_label" />. It is on for every account until you turn it off. The change is saved at once, and there is no save button. The switch turns off all email reminders for all flats; it leaves your devices' notifications as they are. If none of your flats is covered by Plus, the section says that reminders and change notifications come with Kotivalo Plus; both switches still work, and reminders start when Plus covers a flat.
 
 <Shot
   id="account-reminders"
