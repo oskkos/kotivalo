@@ -3,9 +3,12 @@
 // is handled. Better Auth's HTTP handler (/api/auth/*) is not mounted; the
 // app calls these methods from server functions, which apply our own limits
 // (openspec/changes/add-email-sign-in/design.md, decision 1).
-import { betterAuth } from 'better-auth'
+//
+// `minimal` is Better Auth without Kysely, which the Drizzle adapter doesn't
+// need: it keeps Kysely and its database dialects out of the Worker's bundle.
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { isAPIError } from 'better-auth/api'
+import { betterAuth } from 'better-auth/minimal'
 import { emailOTP } from 'better-auth/plugins/email-otp'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { eq } from 'drizzle-orm'

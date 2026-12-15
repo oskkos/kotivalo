@@ -8,6 +8,7 @@ import AlertTitle from '@mui/material/AlertTitle'
 import Button from '@mui/material/Button'
 import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
+import { createClientOnlyFn } from '@tanstack/react-start'
 import { useState } from 'react'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
@@ -35,8 +36,12 @@ interface Props {
 const loadView = (input: { year: number; person: string | undefined }) =>
   getYearSummaryPdf({ data: input })
 
+// Client only, so the Worker's bundle leaves out jsPDF and what it loads
+// (about 1.4 MB): the server never draws the PDF.
+const loadRenderer = createClientOnlyFn(() => import('./pdf-render'))
+
 async function buildPdf(view: YearSummaryPdfView, now: Date): Promise<Blob> {
-  const { renderYearSummaryPdf } = await import('./pdf-render')
+  const { renderYearSummaryPdf } = await loadRenderer()
   return renderYearSummaryPdf(view, now)
 }
 
