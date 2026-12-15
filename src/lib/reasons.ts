@@ -10,6 +10,7 @@ import { PLUS_STORAGE_BYTES } from './free-tier'
 export type FieldReason =
   | 'email_invalid'
   | 'email_required'
+  | 'email_unchanged'
   | 'code_invalid'
   | 'code_wrong'
   | 'text_too_long'
@@ -94,6 +95,7 @@ export type AlertReason =
   | 'email_quota'
   | 'email_busy'
   | 'email_failed'
+  | 'email_in_use'
   | 'property_not_found'
   | 'property_limit_reached'
   | 'free_flat_limit'
@@ -159,6 +161,7 @@ export interface ReasonText {
 const texts: Record<Reason, () => ReasonText> = {
   email_invalid: () => ({ text: m.reason_email_invalid() }),
   email_required: () => ({ text: m.reason_email_required() }),
+  email_unchanged: () => ({ text: m.reason_email_unchanged() }),
   code_invalid: () => ({ text: m.reason_code_invalid() }),
   code_wrong: () => ({ text: m.reason_code_wrong() }),
   text_too_long: () => ({ text: m.reason_text_too_long() }),
@@ -321,6 +324,10 @@ const texts: Record<Reason, () => ReasonText> = {
   email_failed: () => ({
     title: m.reason_email_failed_title(),
     text: m.reason_email_failed(),
+  }),
+  email_in_use: () => ({
+    title: m.reason_email_in_use_title(),
+    text: m.reason_email_in_use(),
   }),
   deposit_not_set: () => ({
     title: m.reason_deposit_not_set_title(),

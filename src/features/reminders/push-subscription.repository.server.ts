@@ -98,6 +98,24 @@ export function pushSubscriptionRepository(db: Db) {
       return rows.length > 0
     },
 
+    /**
+     * The write that removes a user's subscriptions but the one at
+     * `keptEndpoint` (this browser's), for `atomically()`. Without an
+     * endpoint they all go.
+     */
+    removeOthersStatement(userId: string, keptEndpoint?: string): Statement {
+      return db
+        .delete(pushSubscriptions)
+        .where(
+          and(
+            eq(pushSubscriptions.userId, userId),
+            keptEndpoint === undefined
+              ? undefined
+              : ne(pushSubscriptions.endpoint, keptEndpoint),
+          ),
+        )
+    },
+
     /** The account an endpoint is stored for, if any. */
     async ownerOf(endpoint: string): Promise<string | undefined> {
       const row = await db

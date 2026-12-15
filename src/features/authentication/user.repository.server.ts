@@ -1,6 +1,6 @@
 // The account's own details that the app changes itself; Better Auth owns
 // the rest of the user table (openspec: authentication).
-import { and, eq, inArray, like, or } from 'drizzle-orm'
+import { and, eq, gte, inArray, lt, ne, or } from 'drizzle-orm'
 import { TERMS_VERSION } from '#/features/privacy/version'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
@@ -26,6 +26,15 @@ export interface AccountDetails {
   createdAt: Date
   termsVersion: number | null
   termsAcceptedAt: Date | null
+}
+
+/**
+ * Rows whose text starts with `prefix`, which ends in `:`. A range, not
+ * `LIKE`: D1 refuses a `LIKE` pattern over 50 bytes, and this prefix holds a
+ * user's UUID. `;` is the character after `:`.
+ */
+function startsWith(column: typeof verification.identifier, prefix: string) {
+  return and(gte(column, prefix), lt(column, `${prefix.slice(0, -1)};`))
 }
 
 export function userRepository(db: Db) {
@@ -81,7 +90,7 @@ export function userRepository(db: Db) {
         // Codes sent to new addresses hold an address that isn't the user's.
         db
           .delete(verification)
-          .where(like(verification.identifier, `${newEmailCodePrefix}%`)),
+          .where(startsWith(verification.identifier, newEmailCodePrefix)),
         db.delete(session).where(eq(session.userId, userId)),
         // The `user` row stays, so the cascade never ends Plus.
         db
@@ -106,6 +115,33 @@ export function userRepository(db: Db) {
             updatedAt: now,
           })
           .where(eq(user.id, userId)),
+      ]
+    },
+
+    /**
+     * The writes that follow a changed address, for `atomically()`: ends the
+     * user's sessions but `keptSessionId` (the one it was changed in) and
+     * removes the codes of the old address and the ones sent to new
+     * addresses, which hold an address that isn't the user's.
+     */
+    afterEmailChangeStatements(
+      userId: string,
+      keptSessionId: string,
+      codeIdentifiers: string[],
+      newEmailCodePrefix: string,
+    ): Statement[] {
+      return [
+        db
+          .delete(session)
+          .where(
+            and(eq(session.userId, userId), ne(session.id, keptSessionId)),
+          ),
+        db
+          .delete(verification)
+          .where(inArray(verification.identifier, codeIdentifiers)),
+        db
+          .delete(verification)
+          .where(startsWith(verification.identifier, newEmailCodePrefix)),
       ]
     },
 
