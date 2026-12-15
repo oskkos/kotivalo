@@ -39,7 +39,7 @@
   "account_email_current_code_label": "Nykyisen osoitteen koodi",
   "account_email_current_code_sent": "Lähetimme koodin osoitteeseen {email}. Koodi on voimassa {minutes} minuuttia.",
   "account_email_current_is": "Tilisi sähköpostiosoite on {email}.",
-  "account_email_devices": "Kun osoite on vaihdettu, kirjaudut jatkossa sisään uudella osoitteella. Muut laitteesi kirjataan ulos ja niiden ilmoitukset loppuvat. Tämän laitteen kirjautuminen ja ilmoitukset jatkuvat.",
+  "account_email_devices": "Kun osoite on vaihdettu, kirjaudut jatkossa sisään uudella osoitteella. Muut laitteesi kirjataan ulos ja niiden ilmoitukset loppuvat. Tämä laite pysyy kirjautuneena ja sen ilmoitukset jatkuvat.",
   "account_email_invitations": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

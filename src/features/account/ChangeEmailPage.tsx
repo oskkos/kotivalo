@@ -87,9 +87,9 @@ export function ChangeEmailPage(props: Props) {
     setCurrentCode('')
     setNewCode('')
     setStep('start')
-    if (!isFieldReason(reason)) {
-      setAlert(reason)
-    }
+    // A code that was right at step one and is wrong now was replaced, e.g. by
+    // a request in another tab. The field is gone, so it is told as expired.
+    setAlert(isFieldReason(reason) ? 'code_expired' : reason)
   }
 
   const sendCurrent = () =>
