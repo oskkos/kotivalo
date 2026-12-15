@@ -105,6 +105,23 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
   })
 
+  test('The privacy notice names the email address change', async ({
+    page,
+  }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(
+        /voit muuttaa nimeäsi ja sähköpostiosoitettasi tilisivulla/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /sähköpostiosoitteen vaihdon koodit, ilmoituksen vanhaan osoitteeseen sähköpostiosoitteen vaihdosta \(siinä näkyy uusi osoite\)/,
+      ),
+    ).toBeVisible()
+  })
+
   test('The privacy notice names the recording rights', async ({ page }) => {
     await page.goto('/privacy')
 

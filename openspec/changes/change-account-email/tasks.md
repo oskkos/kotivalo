@@ -31,9 +31,9 @@
 
 ## 4. The privacy notice
 
-- [ ] 4.1 `privacy.fi.ts` first, then `sv` and `en` with the `translate` skill: the codes and the notice among the emails and in Resend's entry, changing the address on the account page among the rights, and a device's push subscription ending when the address is changed on another device. Update `PRIVACY_DATE`; leave `TERMS_VERSION` unchanged
-- [ ] 4.2 `docs/privacy/record-of-processing.md`: 1.1 (the address can be changed), 1.2 (the codes, and where a new address is stored until its code expires), 1.4 (the emails) and 1.8 (when a subscription ends)
-- [ ] 4.3 `e2e/privacy.spec.ts`: "The privacy notice names the email address change". Lint, typecheck, `pnpm test src/features/privacy`, `pnpm test:e2e e2e/privacy.spec.ts`; commit `docs(privacy): changing the account's email address`
+- [x] 4.1 `privacy.fi.ts` first, then `sv` and `en` with the `translate` skill: the codes and the notice among the emails and in Resend's entry, changing the address on the account page among the rights, and a device's push subscription ending when the address is changed on another device. Update `PRIVACY_DATE`; leave `TERMS_VERSION` unchanged
+- [x] 4.2 `docs/privacy/record-of-processing.md`: 1.1 (the address can be changed), 1.2 (the codes, and where a new address is stored until its code expires), 1.4 (the emails) and 1.8 (when a subscription ends)
+- [x] 4.3 `e2e/privacy.spec.ts`: "The privacy notice names the email address change". Lint, typecheck, `pnpm test src/features/privacy`, `pnpm test:e2e e2e/privacy.spec.ts`; commit `docs(privacy): changing the account's email address`
 
 ## 5. The user guide
 
