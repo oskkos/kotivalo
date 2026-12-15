@@ -34,6 +34,10 @@ export default defineConfig({
       ],
       reporter: ['text-summary', 'html', 'json-summary'],
       reportsDirectory: './coverage',
+      // A floor just under the level of December 2026 (80.3, 81.8, 75.9 and
+      // 80.0 %), so coverage can't slide unnoticed. Raise it as coverage
+      // grows; lower it only with a reason.
+      thresholds: { statements: 79, branches: 80, functions: 74, lines: 79 },
     },
     projects: [
       {
