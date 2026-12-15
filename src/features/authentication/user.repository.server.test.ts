@@ -123,8 +123,24 @@ describe('userRepository.anonymiseStatements', () => {
         "INSERT INTO account (id, account_id, provider_id, user_id, created_at, updated_at) VALUES ('a1', 'anna', 'credential', 'anna', ?, ?)",
       ).bind(t, t),
       env.DB.prepare(
-        "INSERT INTO verification (id, identifier, value, expires_at, created_at, updated_at) VALUES ('v1', 'sign-in-otp-anna@example.com', 'x', ?, ?, ?), ('v2', 'email-verification-otp-anna@example.com', 'x', ?, ?, ?), ('v3', 'sign-in-otp-bertta@example.com', 'x', ?, ?, ?)",
-      ).bind(t + 1000, t, t, t + 1000, t, t, t + 1000, t, t),
+        "INSERT INTO verification (id, identifier, value, expires_at, created_at, updated_at) VALUES ('v1', 'sign-in-otp-anna@example.com', 'x', ?, ?, ?), ('v2', 'email-verification-otp-anna@example.com', 'x', ?, ?, ?), ('v3', 'sign-in-otp-bertta@example.com', 'x', ?, ?, ?), ('v4', 'change-email-otp-anna:uusi@example.com', 'x', ?, ?, ?), ('v5', 'change-email-otp-bertta:uusi@example.com', 'x', ?, ?, ?)",
+      ).bind(
+        t + 1000,
+        t,
+        t,
+        t + 1000,
+        t,
+        t,
+        t + 1000,
+        t,
+        t,
+        t + 1000,
+        t,
+        t,
+        t + 1000,
+        t,
+        t,
+      ),
     ])
   }
 
@@ -143,10 +159,16 @@ describe('userRepository.anonymiseStatements', () => {
 
     await atomicallyAll(
       createDb(env.DB),
-      users.anonymiseStatements('anna', 'Anna@example.com', now, [
-        'sign-in-otp-anna@example.com',
-        'email-verification-otp-anna@example.com',
-      ]),
+      users.anonymiseStatements(
+        'anna',
+        'Anna@example.com',
+        now,
+        [
+          'sign-in-otp-anna@example.com',
+          'email-verification-otp-anna@example.com',
+        ],
+        'change-email-otp-anna:',
+      ),
     )
 
     expect(await count('property_access', 'user_id = ?', 'anna')).toBe(0)
@@ -155,7 +177,7 @@ describe('userRepository.anonymiseStatements', () => {
     expect(await count('session', 'user_id = ?', 'anna')).toBe(0)
     expect(await count('session', 'user_id = ?', 'bertta')).toBe(1)
     expect(await count('account', '1 = 1')).toBe(0)
-    expect(await count('verification', '1 = 1')).toBe(1)
+    expect(await count('verification', '1 = 1')).toBe(2)
     expect(await count('ownership_periods', 'user_id = ?', 'anna')).toBe(1)
     expect(await count('transactions', 'created_by = ?', 'anna')).toBe(1)
     expect(

@@ -146,6 +146,7 @@ export async function deleteAccount(
       deps.email,
       deps.now(),
       deps.auth.codeIdentifiers(deps.email),
+      deps.auth.newEmailCodePrefix(deps.userId),
     ),
   ]
   await atomicallyAll(deps.db, statements)

@@ -25,6 +25,8 @@ export interface AuthUser {
 }
 
 export interface AuthSession {
+  /** The session's row id (not its token). */
+  id: string
   user: AuthUser
   expiresAt: Date
 }
@@ -40,6 +42,12 @@ export type SignInFailure = 'code_wrong' | 'code_expired' | 'code_attempts_used'
 export type SignInResult =
   { ok: true; user: AuthUser } | { ok: false; failure: SignInFailure }
 
+export type CodeCheck = { ok: true } | { ok: false; failure: SignInFailure }
+
+/** Why the address did not change: a code's failure, or an address that has an account. */
+export type ChangeEmailResult =
+  { ok: true } | { ok: false; failure: SignInFailure | 'email_in_use' }
+
 export interface Auth {
   /**
    * Creates a 6-digit sign-in code for the address and returns it, so the
@@ -54,15 +62,41 @@ export interface Auth {
    */
   createDeletionCode(email: string): Promise<string>
   /** Checks a deletion code; the same failures as a sign-in code. */
-  checkDeletionCode(
-    email: string,
-    code: string,
-  ): Promise<{ ok: true } | { ok: false; failure: SignInFailure }>
+  checkDeletionCode(email: string, code: string): Promise<CodeCheck>
   /**
-   * The identifiers under which the address's sign-in and deletion codes are
-   * stored, so deleting the account can remove them.
+   * Creates the code that confirms an email change from the account's current
+   * address (a code of its own: it signs nobody in and deletes nothing) and
+   * returns it, so the caller can email it. A new code replaces any earlier.
+   */
+  createEmailChangeCode(email: string): Promise<string>
+  /**
+   * Checks the current address's change code without using it up, so the
+   * caller can check it again at each step; a wrong one counts as a try.
+   */
+  checkEmailChangeCode(email: string, code: string): Promise<CodeCheck>
+  /**
+   * Creates the code that is emailed to a new address and returns it. It is
+   * bound to the account and the address, and never looks up whether the
+   * address has an account.
+   */
+  createNewEmailCode(userId: string, newEmail: string): Promise<string>
+  /**
+   * Changes the signed-in user's address with the code sent to the new one.
+   * Needs the session of the current request. `email_in_use` when the address
+   * has an account, also when it got one after the code was sent.
+   */
+  changeEmail(newEmail: string, code: string): Promise<ChangeEmailResult>
+  /**
+   * The identifiers under which the address's sign-in, deletion and email
+   * change codes are stored, so deleting the account or changing the address
+   * can remove them.
    */
   codeIdentifiers(email: string): string[]
+  /**
+   * The start of the identifiers of every code sent to a new address on the
+   * user's behalf (it holds that address), for removing them by prefix.
+   */
+  newEmailCodePrefix(userId: string): string
   /**
    * Signs in with a code and sets the session cookie. An address without an
    * account gets one, with `newUserLocale` as its language.

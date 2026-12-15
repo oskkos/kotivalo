@@ -18,6 +18,8 @@ import {
   SIGN_IN_CODE,
   type Auth,
   type AuthUser,
+  type ChangeEmailResult,
+  type CodeCheck,
   type SignInFailure,
   type SignInResult,
 } from '#/server/auth/auth'
@@ -56,12 +58,21 @@ const FAILURES: Record<string, SignInFailure> = {
 const CODE_TYPES = {
   signIn: 'sign-in',
   deletion: 'email-verification',
+  emailChange: 'change-email',
 } as const
 
 /** The `verification` identifiers of an address's sign-in and deletion codes. */
 export function codeIdentifiers(email: string): string[] {
   const address = email.toLowerCase()
   return Object.values(CODE_TYPES).map((type) => `${type}-otp-${address}`)
+}
+
+/**
+ * The identifier of the codes sent to new addresses for a user: Better Auth's
+ * own change call looks for `change-email-otp-<userId>:<new address>`.
+ */
+export function newEmailCodePrefix(userId: string): string {
+  return `${CODE_TYPES.emailChange}-otp-${userId}:`
 }
 
 function failureOf(error: unknown): SignInFailure | undefined {
@@ -158,6 +169,8 @@ export function createAuth(options: AuthOptions): Auth {
     },
     plugins: [
       emailOTP({
+        // Only the server-side call changeEmailEmailOTP; no endpoint is open.
+        changeEmail: { enabled: true },
         otpLength: SIGN_IN_CODE.length,
         expiresIn: SIGN_IN_CODE.validSeconds,
         allowedAttempts: SIGN_IN_CODE.attempts,
@@ -193,6 +206,26 @@ export function createAuth(options: AuthOptions): Auth {
     termsVersion: typeof u.termsVersion === 'number' ? u.termsVersion : null,
   })
 
+  /** Checks a code of an address that has an account, without using it up. */
+  async function checkCode(
+    email: string,
+    type: (typeof CODE_TYPES)[keyof typeof CODE_TYPES],
+    code: string,
+  ): Promise<CodeCheck> {
+    try {
+      await auth.api.checkVerificationOTP({
+        body: { email: email.toLowerCase(), type, otp: code },
+      })
+      return { ok: true }
+    } catch (error) {
+      const failure = failureOf(error)
+      if (failure === undefined) {
+        throw error
+      }
+      return { ok: false, failure }
+    }
+  }
+
   return {
     createSignInCode: (email) =>
       auth.api.createVerificationOTP({
@@ -204,26 +237,58 @@ export function createAuth(options: AuthOptions): Auth {
         body: { email: email.toLowerCase(), type: CODE_TYPES.deletion },
       }),
 
-    async checkDeletionCode(email, code) {
+    checkDeletionCode: (email, code) =>
+      checkCode(email, CODE_TYPES.deletion, code),
+
+    createEmailChangeCode: (email) =>
+      auth.api.createVerificationOTP({
+        body: { email: email.toLowerCase(), type: CODE_TYPES.emailChange },
+      }),
+
+    checkEmailChangeCode: (email, code) =>
+      checkCode(email, CODE_TYPES.emailChange, code),
+
+    createNewEmailCode: (userId, newEmail) =>
+      auth.api.createVerificationOTP({
+        body: {
+          email: `${userId}:${newEmail.toLowerCase()}`,
+          type: CODE_TYPES.emailChange,
+        },
+      }),
+
+    async changeEmail(newEmail, code): Promise<ChangeEmailResult> {
+      const address = newEmail.toLowerCase()
       try {
-        await auth.api.checkVerificationOTP({
-          body: {
-            email: email.toLowerCase(),
-            type: CODE_TYPES.deletion,
-            otp: code,
-          },
+        const { headers } = await auth.api.changeEmailEmailOTP({
+          body: { newEmail: address, otp: code },
+          headers: options.headers(),
+          returnHeaders: true,
         })
+        options.onResponseHeaders?.(headers)
         return { ok: true }
       } catch (error) {
         const failure = failureOf(error)
-        if (failure === undefined) {
-          throw error
+        if (failure !== undefined) {
+          return { ok: false, failure }
         }
-        return { ok: false, failure }
+        // Better Auth's refusal of a taken address has a message and no code,
+        // and a taken address that appears between its check and its write is
+        // a constraint error. Neither is matched by its text: ask instead.
+        const taken = await options.db
+          .select({ id: user.id })
+          .from(user)
+          .where(eq(user.email, address))
+          .limit(1)
+        if (taken.length > 0) {
+          return { ok: false, failure: 'email_in_use' }
+        }
+        throw error
       }
     },
 
     codeIdentifiers,
+
+    newEmailCodePrefix,
 
     async signInWithCode(email, code, locale): Promise<SignInResult> {
       newUserLocale = locale
@@ -257,6 +322,7 @@ export function createAuth(options: AuthOptions): Auth {
       // Every later line of this request names the user.
       addLogContext({ userId: response.user.id })
       return {
+        id: response.session.id,
         user: toUser(response.user),
         expiresAt: response.session.expiresAt,
       }
