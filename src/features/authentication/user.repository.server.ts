@@ -1,6 +1,6 @@
 // The account's own details that the app changes itself; Better Auth owns
 // the rest of the user table (openspec: authentication).
-import { and, eq, inArray, or } from 'drizzle-orm'
+import { and, eq, inArray, like, or } from 'drizzle-orm'
 import { TERMS_VERSION } from '#/features/privacy/version'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
@@ -63,6 +63,7 @@ export function userRepository(db: Db) {
       email: string,
       now: Date,
       codeIdentifiers: string[],
+      newEmailCodePrefix: string,
     ): Statement[] {
       return [
         db.delete(propertyAccess).where(eq(propertyAccess.userId, userId)),
@@ -77,6 +78,10 @@ export function userRepository(db: Db) {
         db
           .delete(verification)
           .where(inArray(verification.identifier, codeIdentifiers)),
+        // Codes sent to new addresses hold an address that isn't the user's.
+        db
+          .delete(verification)
+          .where(like(verification.identifier, `${newEmailCodePrefix}%`)),
         db.delete(session).where(eq(session.userId, userId)),
         // The `user` row stays, so the cascade never ends Plus.
         db

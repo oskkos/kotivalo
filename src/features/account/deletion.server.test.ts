@@ -619,6 +619,22 @@ describe('The deleted account is anonymised', () => {
     ).toBe(0)
   })
 
+  test('An unfinished email change goes with the account', async () => {
+    const browser = await signIn('annika')
+    const other = await signIn('jussi')
+    await browser.auth.createEmailChangeCode('annika@example.com')
+    await browser.auth.createNewEmailCode('annika', 'annika.uusi@example.com')
+    await other.auth.createNewEmailCode('jussi', 'jussi.uusi@example.com')
+    const code = await requestCode('annika', browser)
+
+    await deleteAccount(deps('annika', browser), code)
+
+    expect(await count('verification', "identifier LIKE '%annika%'")).toBe(0)
+    expect(
+      await count('verification', "identifier LIKE 'change-email-otp-jussi:%'"),
+    ).toBe(1)
+  })
+
   test('The record of sent reminders goes with the account', async () => {
     const browser = await signIn('annika')
     const flat = await addFlat('annika', 'Kuusikuja 3 B 12')

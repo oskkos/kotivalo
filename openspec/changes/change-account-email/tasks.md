@@ -1,10 +1,10 @@
 ## 1. The codes and the change in `Auth`
 
-- [ ] 1.1 `server/auth/auth.ts` and `platform/auth.server.ts`: `createEmailChangeCode`, `checkEmailChangeCode`, `createNewEmailCode`, `changeEmail` with `changeEmail: { enabled: true }` in the plugin's options, and `AuthSession.id` (design.md, decisions 3 and 4). The shared part of `checkDeletionCode` and `checkEmailChangeCode` goes in one helper
-- [ ] 1.2 `codeIdentifiers(email)` also gives the current address's change code, and `newEmailCodePrefix(userId)` is new. `anonymiseStatements` in `user.repository.server.ts` deletes the codes under the prefix as well
-- [ ] 1.3 Workers tests in `auth.server.test.ts`: the change itself, a code bound to its address and account, a taken address, an account created between the code and the change, expiry and 5 tries. Named after the spec where they match: "Other codes don't confirm the change", "The current code does nothing else", "A new code works only for its own address and account", "The new code doesn't sign in", "The address gets an account in the meantime"
-- [ ] 1.4 `deletion.server.test.ts`: "An unfinished email change goes with the account"
-- [ ] 1.5 Lint, typecheck, `pnpm knip`, `pnpm test src/server/platform/auth.server.test.ts src/features/account src/features/authentication`; commit `feat(auth): codes for changing the account's email address`
+- [x] 1.1 `server/auth/auth.ts` and `platform/auth.server.ts`: `createEmailChangeCode`, `checkEmailChangeCode`, `createNewEmailCode`, `changeEmail` with `changeEmail: { enabled: true }` in the plugin's options, and `AuthSession.id` (design.md, decisions 3 and 4). The shared part of `checkDeletionCode` and `checkEmailChangeCode` goes in one helper
+- [x] 1.2 `codeIdentifiers(email)` also gives the current address's change code, and `newEmailCodePrefix(userId)` is new. `anonymiseStatements` in `user.repository.server.ts` deletes the codes under the prefix as well
+- [x] 1.3 Workers tests in `auth.server.test.ts`: the change itself, a code bound to its address and account, a taken address, an account created between the code and the change, expiry and 5 tries. Named after the spec where they match: "Other codes don't confirm the change", "The current code does nothing else", "A new code works only for its own address and account", "The new code doesn't sign in", "The address gets an account in the meantime"
+- [x] 1.4 `deletion.server.test.ts`: "An unfinished email change goes with the account"
+- [x] 1.5 Lint, typecheck, `pnpm knip`, `pnpm test src/server/platform/auth.server.test.ts src/features/account src/features/authentication`; commit `feat(auth): codes for changing the account's email address`
 
 ## 2. The change's logic and its emails
 
