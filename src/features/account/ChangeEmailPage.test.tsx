@@ -286,6 +286,26 @@ describe('The page for changing the email address', () => {
     )
   })
 
+  test('a current code replaced in another tab returns to the first step with an alert', async () => {
+    change.mockResolvedValue({
+      ok: false,
+      code: 'current',
+      reason: 'code_wrong',
+    })
+    const { user } = setup()
+    await toNewCode(user)
+
+    await user.type(screen.getByLabelText('Code for the new address'), '135790')
+    await user.click(screen.getByRole('button', { name: 'Change address' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      reasonText('code_expired').text,
+    )
+    expect(
+      screen.getByRole('button', { name: 'Send confirmation code' }),
+    ).toBeVisible()
+  })
+
   test('a lost connection is an alert, not a change', async () => {
     change.mockRejectedValue(new TypeError('Failed to fetch'))
     const { user, onChanged } = setup()
