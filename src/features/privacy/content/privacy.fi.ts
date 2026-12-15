@@ -73,7 +73,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Evästeet.'),
-          ' Kotivalo käyttää vain toiminnan kannalta välttämättömiä evästeitä: kirjautumisen, kielen ja ulkoasun. Lisäksi selain säilyttää laitteellasi kaksi asiaa, joita ei lähetetä Kotivalolle: päivän, jolloin suljit asennuskortin, ja asunnon, jonka valitsit viimeksi uuden kirjauksen lomakkeella. Analytiikkaa tai mainontaa ei ole.',
+          ' Kotivalo käyttää vain toiminnan kannalta välttämättömiä evästeitä: kirjautumisen, kielen ja ulkoasun. Lisäksi selain säilyttää laitteellasi kaksi asiaa, joita ei lähetetä Kotivalolle: päivän, jolloin suljit asennuskortin, ja asunnon, jonka valitsit viimeksi uuden kirjauksen lomakkeella. Jos valitset kielen ennen kirjautumista, selain muistaa valinnan, kunnes kirjaudut tai suljet välilehden, ja valinta lähetetään Kotivalolle kirjautuessasi. Analytiikkaa tai mainontaa ei ole.',
         ),
         p(
           strong('Pakolliset tiedot.'),

@@ -73,7 +73,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Cookies.'),
-          ' Kotivalo uses only cookies that are strictly necessary: for signing in, language and appearance. The browser also keeps two things on your device that are not sent to Kotivalo: the day you closed the install card, and the flat you last chose in the new entry form. There is no analytics or advertising.',
+          ' Kotivalo uses only cookies that are strictly necessary: for signing in, language and appearance. The browser also keeps two things on your device that are not sent to Kotivalo: the day you closed the install card, and the flat you last chose in the new entry form. If you choose a language before signing in, the browser remembers the choice until you sign in or close the tab, and the choice is sent to Kotivalo when you sign in. There is no analytics or advertising.',
         ),
         p(
           strong('Required data.'),
