@@ -153,7 +153,7 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
   "SELECT id, name FROM user WHERE email IN ('old@example.com', 'new@example.com')"
 
 pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
-  "UPDATE user SET email = 'new@example.com', updated_at = unixepoch() * 1000 WHERE id = '<id>' AND NOT EXISTS (SELECT 1 FROM user WHERE email = 'new@example.com'); DELETE FROM session WHERE user_id = '<id>'; DELETE FROM push_subscriptions WHERE user_id = '<id>'; DELETE FROM verification WHERE identifier LIKE '%old@example.com' OR identifier LIKE '%<id>:%'"
+  "UPDATE user SET email = 'new@example.com', updated_at = unixepoch() * 1000 WHERE id = '<id>' AND NOT EXISTS (SELECT 1 FROM user WHERE email = 'new@example.com'); DELETE FROM session WHERE user_id = '<id>'; DELETE FROM push_subscriptions WHERE user_id = '<id>'; DELETE FROM verification WHERE identifier IN ('sign-in-otp-old@example.com', 'email-verification-otp-old@example.com', 'change-email-otp-old@example.com') OR instr(identifier, '<id>:') > 0"
 ```
 
 The `UPDATE` changes nothing if the new address has an account. Invitations stay with the address they were sent to, as with the app's change. Tell the user to sign in with the new address.
