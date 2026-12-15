@@ -6,6 +6,7 @@ Shared Playwright helpers for `e2e/*.spec.ts` and the guide's capture scripts (`
 - `transactions.ts` (`logEntry` through the form, `jpegPhoto` and `pdfReceipt` receipt files)
 - `tenancies.ts` (`addTenant` through the form, 890 € when no rent is suggested, with `occupants` and `keepFees`, `aino` as a tenant, `changeRent` on the rent card, `setOneOffRent` through the one-off form, `setOccupants` on the occupants card, `addFee` and `openFee` on the fees card)
 - `account-deletion.ts` (`openDeleteAccount`, `requestDeletionCode`, `deleteAccount(page, email)` through the page, the code read from the test inbox)
+- `account-email.ts` (`openChangeEmail`, `confirmWithCurrentAddress(page, email)` step 1 with the code read from the test inbox, `giveNewAddress`, `enterNewAddressCode`, `changeEmail(page, email, newEmail)` the whole change through the page)
 - `data-export.ts` (`downloadExport` selects _Lataa tiedot_ and gives the ZIP's file name and entries unzipped with fflate, `useFinnish`, `todayInFinland`)
 - `documents.ts` (`addDocument` through the form, `pdfFile`, `openDocuments`)
 - `usage-charges.ts` (`addUsageCharge`, `openUsageCharges`, `openUsageCharge`)

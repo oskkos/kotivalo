@@ -54,6 +54,17 @@ test.describe('The account page', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('Opening the email change from the account page', async ({ page }) => {
+    await signIn(page, uniqueEmail('osoite'), 'Annika')
+    await openAccount(page)
+
+    await page.getByRole('button', { name: 'Vaihda sähköpostiosoite' }).click()
+
+    await expect(page).toHaveURL('/account/email')
+    await page.getByRole('button', { name: 'Takaisin tilille' }).click()
+    await expect(page).toHaveURL('/account')
+  })
+
   test('Deleting the account comes after help and support', async ({
     page,
   }) => {

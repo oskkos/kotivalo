@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { BottomNav } from '#/components/BottomNav'
+import { NavigationNotice } from '#/components/NavigationNotice'
 import { AccountPage } from '#/features/account/AccountPage'
 import { signOut } from '#/features/authentication/functions'
 import { getPlanStatus } from '#/features/plus/functions'
@@ -27,38 +28,44 @@ function AccountRoute() {
   const router = useRouter()
   const applyColorScheme = useApplyColorScheme()
   return (
-    <AccountPage
-      name={user.name}
-      email={user.email}
-      locale={user.locale}
-      colorScheme={user.colorScheme}
-      bottomNav={<BottomNav current="account" />}
-      plusCard={<PlusCard status={planStatus} />}
-      reminderEmails={reminders.reminderEmails}
-      hasCoveredFlat={reminders.hasCoveredFlat}
-      pushPublicKey={reminders.pushPublicKey}
-      onDeleteAccount={() => {
-        void router.navigate({ to: '/account/delete' })
-      }}
-      onSignOut={() => {
-        void signOutDevice().then(() => {
-          window.location.assign('/sign-in')
-        })
-      }}
-      // The server stored the language and set the cookie, so a reload
-      // renders the page in it. Not Paraglide's setLocale(): it reads the
-      // already-changed cookie as the current language and skips the reload.
-      onNameSaved={() => router.invalidate()}
-      onLanguageChanged={() => {
-        window.location.reload()
-      }}
-      // Stored and in the cookie already: switch the open page, then reload
-      // the signed-in user so the layout keeps the new appearance.
-      onColorSchemeChanged={(scheme) => {
-        applyColorScheme(scheme)
-        void router.invalidate()
-      }}
-    />
+    <>
+      <NavigationNotice />
+      <AccountPage
+        name={user.name}
+        email={user.email}
+        locale={user.locale}
+        colorScheme={user.colorScheme}
+        bottomNav={<BottomNav current="account" />}
+        plusCard={<PlusCard status={planStatus} />}
+        reminderEmails={reminders.reminderEmails}
+        hasCoveredFlat={reminders.hasCoveredFlat}
+        pushPublicKey={reminders.pushPublicKey}
+        onChangeEmail={() => {
+          void router.navigate({ to: '/account/email' })
+        }}
+        onDeleteAccount={() => {
+          void router.navigate({ to: '/account/delete' })
+        }}
+        onSignOut={() => {
+          void signOutDevice().then(() => {
+            window.location.assign('/sign-in')
+          })
+        }}
+        // The server stored the language and set the cookie, so a reload
+        // renders the page in it. Not Paraglide's setLocale(): it reads the
+        // already-changed cookie as the current language and skips the reload.
+        onNameSaved={() => router.invalidate()}
+        onLanguageChanged={() => {
+          window.location.reload()
+        }}
+        // Stored and in the cookie already: switch the open page, then reload
+        // the signed-in user so the layout keeps the new appearance.
+        onColorSchemeChanged={(scheme) => {
+          applyColorScheme(scheme)
+          void router.invalidate()
+        }}
+      />
+    </>
   )
 }
 

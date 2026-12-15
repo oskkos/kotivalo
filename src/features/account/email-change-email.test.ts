@@ -32,24 +32,6 @@ describe('The email change emails', () => {
   )
 
   test.each(LOCALES)(
-    'The email to the new address names nobody (%s)',
-    (locale) => {
-      const email = newAddressCodeEmail({
-        ...base,
-        to: 'annika.usi@example.com',
-        code: '482913',
-        locale,
-      })
-
-      for (const text of [email.subject, email.text, email.html]) {
-        expect(text).not.toContain('Annika')
-        expect(text).not.toContain('annika@example.com')
-      }
-      expect(email.text).toContain('\n\n482913\n\n')
-    },
-  )
-
-  test.each(LOCALES)(
     'The notice (%s) names the new address and the support address, with no code or button',
     (locale) => {
       const email = emailChangedNoticeEmail({
@@ -65,4 +47,23 @@ describe('The email change emails', () => {
       expect(email.html).not.toContain('display:inline-block')
     },
   )
+})
+
+describe('Confirming the new email address', () => {
+  test('The email to the new address names nobody', () => {
+    for (const locale of LOCALES) {
+      const email = newAddressCodeEmail({
+        ...base,
+        to: 'annika.usi@example.com',
+        code: '482913',
+        locale,
+      })
+
+      for (const text of [email.subject, email.text, email.html]) {
+        expect(text).not.toContain('Annika')
+        expect(text).not.toContain('annika@example.com')
+      }
+      expect(email.text).toContain('\n\n482913\n\n')
+    }
+  })
 })

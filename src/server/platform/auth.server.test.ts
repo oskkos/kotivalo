@@ -258,7 +258,7 @@ describe('Sign-in data is kept only as long as it is needed', () => {
   })
 })
 
-describe('The email change codes', () => {
+describe('Confirming an email change from the current address', () => {
   const wrongOf = (code: string) => (code === '000000' ? '111111' : '000000')
 
   /** A signed-in browser of an account with the address; its user id. */
@@ -357,6 +357,27 @@ describe('The email change codes', () => {
       await auth.checkEmailChangeCode('annika@example.com', fresh),
     ).toEqual({ ok: false, failure: 'code_attempts_used' })
   })
+})
+
+describe('Confirming the new email address', () => {
+  const wrongOf = (code: string) => (code === '000000' ? '111111' : '000000')
+
+  /** A signed-in browser of an account with the address; its user id. */
+  async function account(email: string) {
+    const { auth } = browser()
+    const signedIn = await auth.signInWithCode(
+      email,
+      await auth.createSignInCode(email),
+      'fi',
+    )
+    if (!signedIn.ok) {
+      throw new Error('sign-in failed')
+    }
+    return { auth, id: signedIn.user.id }
+  }
+
+  const emailOf = async (id: string) =>
+    (await db.select().from(user).where(eq(user.id, id)).get())?.email
 
   test('A new code works only for its own address and account', async () => {
     const annika = await account('annika@example.com')
@@ -391,35 +412,6 @@ describe('The email change codes', () => {
     ).toEqual({ ok: false, failure: 'code_wrong' })
     expect(await db.select().from(user)).toHaveLength(1)
   })
-
-  test('A taken address is refused after the right code', async () => {
-    const annika = await account('annika@example.com')
-    const jussi = await account('jussi@example.com')
-    const code = await annika.auth.createNewEmailCode(
-      annika.id,
-      'jussi@example.com',
-    )
-
-    expect(await annika.auth.changeEmail('jussi@example.com', code)).toEqual({
-      ok: false,
-      failure: 'email_in_use',
-    })
-    expect(await emailOf(annika.id)).toBe('annika@example.com')
-    expect(await emailOf(jussi.id)).toBe('jussi@example.com')
-  })
-
-  test('The address gets an account in the meantime', async () => {
-    const { auth, id } = await account('annika@example.com')
-    const code = await auth.createNewEmailCode(id, 'annika.uusi@example.com')
-    await account('annika.uusi@example.com')
-
-    expect(await auth.changeEmail('annika.uusi@example.com', code)).toEqual({
-      ok: false,
-      failure: 'email_in_use',
-    })
-    expect(await emailOf(id)).toBe('annika@example.com')
-  })
-
   test('A wrong new code changes nothing', async () => {
     const { auth, id } = await account('annika@example.com')
     const code = await auth.createNewEmailCode(id, 'annika.uusi@example.com')
@@ -455,5 +447,52 @@ describe('The email change codes', () => {
     const prefix = auth.newEmailCodePrefix(id)
     expect(stored.filter((i) => i.startsWith(prefix))).toHaveLength(2)
     expect(stored).toContain(auth.codeIdentifiers('annika@example.com')[2])
+  })
+})
+
+describe('A new email address that already has an account', () => {
+  /** A signed-in browser of an account with the address; its user id. */
+  async function account(email: string) {
+    const { auth } = browser()
+    const signedIn = await auth.signInWithCode(
+      email,
+      await auth.createSignInCode(email),
+      'fi',
+    )
+    if (!signedIn.ok) {
+      throw new Error('sign-in failed')
+    }
+    return { auth, id: signedIn.user.id }
+  }
+
+  const emailOf = async (id: string) =>
+    (await db.select().from(user).where(eq(user.id, id)).get())?.email
+
+  test('A taken address is refused after the right code', async () => {
+    const annika = await account('annika@example.com')
+    const jussi = await account('jussi@example.com')
+    const code = await annika.auth.createNewEmailCode(
+      annika.id,
+      'jussi@example.com',
+    )
+
+    expect(await annika.auth.changeEmail('jussi@example.com', code)).toEqual({
+      ok: false,
+      failure: 'email_in_use',
+    })
+    expect(await emailOf(annika.id)).toBe('annika@example.com')
+    expect(await emailOf(jussi.id)).toBe('jussi@example.com')
+  })
+
+  test('The address gets an account in the meantime', async () => {
+    const { auth, id } = await account('annika@example.com')
+    const code = await auth.createNewEmailCode(id, 'annika.uusi@example.com')
+    await account('annika.uusi@example.com')
+
+    expect(await auth.changeEmail('annika.uusi@example.com', code)).toEqual({
+      ok: false,
+      failure: 'email_in_use',
+    })
+    expect(await emailOf(id)).toBe('annika@example.com')
   })
 })

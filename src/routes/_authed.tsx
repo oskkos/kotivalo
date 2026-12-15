@@ -13,7 +13,12 @@ import { getSignedInUser } from '#/features/authentication/functions'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
 /** Pages a user can open without having accepted the current terms. */
-const TERMS_FREE_PATHS = ['/accept-terms', '/account', '/account/delete']
+const TERMS_FREE_PATHS = [
+  '/accept-terms',
+  '/account',
+  '/account/delete',
+  '/account/email',
+]
 
 export const Route = createFileRoute('/_authed')({
   beforeLoad: async ({ location }) => {

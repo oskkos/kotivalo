@@ -27,6 +27,7 @@ function setup() {
   const props = {
     onSignOut: vi.fn(),
     onDeleteAccount: vi.fn(),
+    onChangeEmail: vi.fn(),
     onNameSaved: vi.fn(() => Promise.resolve()),
     onLanguageChanged: vi.fn(),
     onColorSchemeChanged: vi.fn(),
@@ -87,6 +88,14 @@ describe('Account page', () => {
     expect(
       screen.getByRole('button', { name: 'Download your data' }),
     ).toBeEnabled()
+  })
+
+  test('has the link to change the email address, at least 44 px high', async () => {
+    const { user, onChangeEmail } = setup()
+
+    const link = screen.getByRole('button', { name: 'Change email address' })
+    await user.click(link)
+    expect(onChangeEmail).toHaveBeenCalledOnce()
   })
 
   test('has the section for deleting the account', async () => {

@@ -4,6 +4,8 @@ import { getRequest } from '@tanstack/react-start/server'
 import { setLocaleCookie } from '#/features/authentication/locale-cookie.server'
 import { localeInput } from '#/features/authentication/schemas'
 import { userRepository } from '#/features/authentication/user.repository.server'
+import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
+import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
@@ -15,7 +17,20 @@ import {
   requestDeletionCode,
   type AccountDeletionDeps,
 } from './deletion.server'
-import { colorSchemeInput, deleteAccountInput } from './schemas'
+import {
+  changeEmailInput,
+  colorSchemeInput,
+  currentCodeInput,
+  deleteAccountInput,
+  newEmailCodeInput,
+} from './schemas'
+import {
+  changeAccountEmail,
+  checkCurrentCode,
+  requestCurrentCode,
+  requestNewCode,
+  type EmailChangeDeps,
+} from './email-change.server'
 
 /** Stores the language on the account and in the language cookie. */
 export const setAccountLanguage = createServerFn({ method: 'POST' })
@@ -102,3 +117,68 @@ export const requestAccountDeletionCode = createServerFn({
 export const deleteOwnAccount = createServerFn({ method: 'POST' })
   .validator(deleteAccountInput)
   .handler(async ({ data }) => deleteAccount(await deletionDeps(), data.code))
+
+/** The email change's dependencies for the signed-in user; throws when signed out. */
+async function emailChangeDeps(): Promise<EmailChangeDeps> {
+  const context = getRequestContext()
+  const session = await context.auth.getSession()
+  if (!session) {
+    throw new Error('Not signed in')
+  }
+  return {
+    userId: session.user.id,
+    email: session.user.email,
+    locale: session.user.locale,
+    sessionId: session.id,
+    auth: context.auth,
+    sendEmail: context.sendEmail,
+    log: context.log,
+    consumeLimit: (key, rule) => consumeLimit(context.db, key, rule),
+    appUrl: new URL(getRequest().url).origin,
+    db: context.db,
+    users: userRepository(context.db),
+    pushSubscriptions: pushSubscriptionRepository(context.db),
+  }
+}
+
+/** The number of invitations to the account's current address. */
+export const getPendingInvitationCount = createServerFn({
+  method: 'GET',
+}).handler(async () => {
+  const context = getRequestContext()
+  const session = await context.auth.getSession()
+  if (!session) {
+    throw new Error('Not signed in')
+  }
+  const pending = await sharingRepository(context.db).listForInvitee(
+    session.user.email,
+    new Date(),
+  )
+  return pending.length
+})
+
+/** Emails the current address the code that confirms an email change. */
+export const requestEmailChangeCurrentCode = createServerFn({
+  method: 'POST',
+}).handler(async () => requestCurrentCode(await emailChangeDeps()))
+
+/** Checks the current address's code, so the page can ask for the new address. */
+export const checkEmailChangeCurrentCode = createServerFn({ method: 'POST' })
+  .validator(currentCodeInput)
+  .handler(async ({ data }) =>
+    checkCurrentCode(await emailChangeDeps(), data.currentCode),
+  )
+
+/** Emails a code to the new address. */
+export const requestEmailChangeNewCode = createServerFn({ method: 'POST' })
+  .validator(newEmailCodeInput)
+  .handler(async ({ data }) =>
+    requestNewCode(await emailChangeDeps(), data.currentCode, data.newEmail),
+  )
+
+/** Changes the address when both codes are right. */
+export const changeOwnEmail = createServerFn({ method: 'POST' })
+  .validator(changeEmailInput)
+  .handler(async ({ data }) =>
+    changeAccountEmail(await emailChangeDeps(), data),
+  )

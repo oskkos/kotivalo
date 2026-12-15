@@ -28,6 +28,36 @@
   "account_delete_stays_title": "Nämä asunnot jäävät muille",
   "account_delete_title": "Poista tili",
   "account_deleted_notice": "Tilisi on poistettu.",
+  "account_email_address_label": "Uusi sähköpostiosoite",
+  "account_email_address_send": "Lähetä koodi uuteen osoitteeseen",
+  "account_email_back": "Takaisin tilille",
+  "account_email_change_link": "Vaihda sähköpostiosoite",
+  "account_email_changed_notice": "Sähköpostiosoite vaihdettiin.",
+  "account_email_confirm": "Vaihda osoite",
+  "account_email_continue": "Jatka",
+  "account_email_correct": "Korjaa osoite",
+  "account_email_current_code_label": "Nykyisen osoitteen koodi",
+  "account_email_current_code_sent": "Lähetimme koodin osoitteeseen {email}. Koodi on voimassa {minutes} minuuttia.",
+  "account_email_current_is": "Tilisi sähköpostiosoite on {email}.",
+  "account_email_devices": "Kun osoite on vaihdettu, kirjaudut jatkossa sisään uudella osoitteella. Muut laitteesi kirjataan ulos ja niiden ilmoitukset loppuvat. Tämän laitteen kirjautuminen ja ilmoitukset jatkuvat.",
+  "account_email_invitations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Sinulla on yksi odottava kutsu nykyiseen osoitteeseesi.",
+        "countPlural=other": "Sinulla on {count} odottavaa kutsua nykyiseen osoitteeseesi."
+      }
+    }
+  ],
+  "account_email_invitations_hint": "Vastaa kutsuihin ennen vaihtoa: ne pysyvät vanhalla osoitteella, eikä niitä näy enää vaihdon jälkeen.",
+  "account_email_invitations_link": "Avaa asuntolista",
+  "account_email_lost": "Etkö pääse enää nykyisen osoitteen postilaatikkoon? Kirjoita meille:",
+  "account_email_new_code_label": "Uuden osoitteen koodi",
+  "account_email_new_code_sent": "Lähetimme koodin osoitteeseen {email}. Koodi on voimassa {minutes} minuuttia.",
+  "account_email_page_title": "Vaihda sähköpostiosoite – Kotivalo",
+  "account_email_send_current": "Lähetä vahvistuskoodi",
+  "account_email_title": "Vaihda sähköpostiosoite",
   "account_guide_link": "Käyttöohje",
   "account_language": "Kieli",
   "account_language_help": "Sovellus ja Kotivalon sähköpostit tulevat tällä kielellä. Valinta tallentuu heti.",
