@@ -222,6 +222,83 @@ describe('The statistics page', () => {
     ).toBeVisible()
   })
 
+  test('This month is a one-off month', () => {
+    renderPage(
+      baseView({
+        flats: [
+          {
+            ...flat('Kuusikuja 3 B 12', [month()], '2027-02'),
+            trend: {
+              from: '2027-01',
+              to: '2027-03',
+              steps: [
+                { month: '2027-01', rent: 89000, charges: 20000 },
+                {
+                  month: '2027-03',
+                  rent: 60000,
+                  charges: 20000,
+                  rentOneOff: true,
+                },
+              ],
+              rent: { cents: 60000, usual: 89000, change: undefined },
+              charges: { cents: 20000, change: undefined },
+            },
+          },
+        ],
+      }),
+    )
+    expect(screen.getByTestId('rent-now')).toHaveTextContent(
+      'Rent now€600.00One-off month, usually €890.00',
+    )
+    expect(screen.getByTestId('charges-now')).toHaveTextContent(
+      'Charges now€200.00',
+    )
+  })
+
+  test('A one-off month in the table', async () => {
+    renderPage(
+      baseView({
+        today: '2027-01-15',
+        flats: [
+          {
+            ...flat('Kuusikuja 3 B 12', [month()]),
+            trend: {
+              from: '2026-11',
+              to: '2027-01',
+              steps: [
+                { month: '2026-11', rent: 89000, charges: 20000 },
+                {
+                  month: '2026-12',
+                  rent: 60000,
+                  charges: 20000,
+                  rentOneOff: true,
+                },
+                { month: '2027-01', rent: 89000, charges: 20000 },
+              ],
+              rent: { cents: 89000, change: undefined },
+              charges: { cents: 20000, change: undefined },
+            },
+          },
+        ],
+      }),
+    )
+    const section = screen.getByRole('region', { name: 'Rent and charges' })
+    await userEvent.click(
+      within(section).getByRole('button', {
+        name: 'Show the figures as a table',
+      }),
+    )
+    const rows = within(section)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.textContent)
+    expect(rows).toEqual([
+      'January 2027€890.00€200.00',
+      'December 2026€600.00One-off month€200.00',
+      'November 2026€890.00€200.00',
+    ])
+  })
+
   test('the view is chosen with the toggle', async () => {
     const { onMode } = renderPage(baseView())
     await userEvent.click(screen.getByRole('button', { name: 'By year' }))

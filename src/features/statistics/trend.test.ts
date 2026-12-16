@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import type { Period } from '#/features/recurring-amounts/periods'
+import type {
+  MonthException,
+  Period,
+} from '#/features/recurring-amounts/periods'
 import { rentAndCharges, type TrendInput, type TrendTenancy } from './trend'
 
 const amount = (
@@ -8,6 +11,13 @@ const amount = (
   validTo: string | null = null,
 ): Period<number> => ({ validFrom, validTo, value })
 
+const oneOff = (month: string, cents: number): MonthException => ({
+  id: `one-off-${month}`,
+  month,
+  amount: cents,
+  note: null,
+})
+
 const tenancy = (over: Partial<TrendTenancy> = {}): TrendTenancy => ({
   validFrom: '2025-01-01',
   validTo: null,
@@ -15,6 +25,7 @@ const tenancy = (over: Partial<TrendTenancy> = {}): TrendTenancy => ({
     amount(89000, '2025-01-01', '2025-12-31'),
     amount(92000, '2026-01-01'),
   ],
+  rentExceptions: [],
   ...over,
 })
 
@@ -26,6 +37,7 @@ const input = (over: Partial<TrendInput> = {}): TrendInput => ({
       amount(19600, '2026-07-01'),
     ],
     financing: [],
+    exceptions: {},
   },
   ...over,
 })
@@ -104,7 +116,7 @@ describe('The rent and charges of a flat over time', () => {
     expect(trend?.rent?.cents).toBe(95000)
   })
 
-  test('financing charges are part of the charges, one-off months are not', () => {
+  test('financing charges are part of the charges', () => {
     const trend = rentAndCharges(
       input({
         charges: {
@@ -112,11 +124,157 @@ describe('The rent and charges of a flat over time', () => {
           financing: [
             { id: 'f', name: null, periods: [amount(6000, '2025-01-01')] },
           ],
+          exceptions: {},
         },
       }),
       '2026-12-16',
     )
     expect(trend?.charges?.cents).toBe(24000)
+  })
+
+  test('A one-off rent in the line', () => {
+    const trend = rentAndCharges(
+      input({
+        tenancies: [
+          tenancy({
+            validFrom: '2026-01-01',
+            rent: [amount(89000, '2026-01-01')],
+            rentExceptions: [oneOff('2026-12', 60000)],
+          }),
+        ],
+        charges: { maintenance: [], financing: [], exceptions: {} },
+      }),
+      '2027-03-15',
+    )
+    expect(trend?.steps).toEqual([
+      { month: '2026-01', rent: 89000, charges: undefined },
+      {
+        month: '2026-12',
+        rent: 60000,
+        charges: undefined,
+        rentOneOff: true,
+      },
+      { month: '2027-01', rent: 89000, charges: undefined },
+    ])
+    expect(trend?.rent).toEqual({ cents: 89000, change: 0 })
+  })
+
+  test('A one-off charge in the line', () => {
+    const trend = rentAndCharges(
+      {
+        tenancies: [],
+        charges: {
+          maintenance: [amount(18000, '2026-01-01')],
+          financing: [
+            { id: 'f', name: null, periods: [amount(6000, '2026-01-01')] },
+          ],
+          exceptions: { maintenance: [oneOff('2026-11', 36000)] },
+        },
+      },
+      '2026-12-16',
+    )
+    expect(trend?.steps).toEqual([
+      { month: '2026-01', rent: undefined, charges: 24000 },
+      {
+        month: '2026-11',
+        rent: undefined,
+        charges: 42000,
+        chargesOneOff: true,
+      },
+      { month: '2026-12', rent: undefined, charges: 24000 },
+    ])
+  })
+
+  test('a one-off financing charge is found by its id', () => {
+    const trend = rentAndCharges(
+      {
+        tenancies: [],
+        charges: {
+          maintenance: [amount(18000, '2026-01-01')],
+          financing: [
+            { id: 'f', name: null, periods: [amount(6000, '2026-01-01')] },
+          ],
+          exceptions: { f: [oneOff('2026-12', 0)] },
+        },
+      },
+      '2026-12-16',
+    )
+    expect(trend?.charges).toEqual({
+      cents: 18000,
+      usual: 24000,
+      change: undefined,
+    })
+  })
+
+  test("A one-off month doesn't change the comparison", () => {
+    const yearAgo = rentAndCharges(
+      input({
+        tenancies: [tenancy({ rentExceptions: [oneOff('2025-12', 0)] })],
+      }),
+      '2026-12-16',
+    )
+    expect(yearAgo?.rent).toEqual({ cents: 92000, change: 3000 })
+    const now = rentAndCharges(
+      input({
+        tenancies: [tenancy({ rentExceptions: [oneOff('2026-12', 60000)] })],
+      }),
+      '2026-12-16',
+    )
+    expect(now?.rent).toEqual({ cents: 60000, usual: 92000, change: 3000 })
+  })
+
+  test("a one-off rent in a tenancy's first month", () => {
+    const trend = rentAndCharges(
+      input({
+        tenancies: [
+          tenancy({
+            validFrom: '2026-10-15',
+            rent: [amount(92000, '2026-10-15')],
+            rentExceptions: [oneOff('2026-10', 46000)],
+          }),
+        ],
+        charges: { maintenance: [], financing: [], exceptions: {} },
+      }),
+      '2026-12-16',
+    )
+    expect(trend?.steps).toEqual([
+      {
+        month: '2026-10',
+        rent: 46000,
+        charges: undefined,
+        rentOneOff: true,
+      },
+      { month: '2026-11', rent: 92000, charges: undefined },
+    ])
+  })
+
+  test('two one-off months in a row', () => {
+    const steps = (second: number) =>
+      rentAndCharges(
+        input({
+          tenancies: [
+            tenancy({
+              rentExceptions: [oneOff('2026-08', 0), oneOff('2026-09', second)],
+            }),
+          ],
+          charges: { maintenance: [], financing: [], exceptions: {} },
+        }),
+        '2026-12-16',
+      )?.steps.map((step) => [step.month, step.rent, step.rentOneOff])
+    expect(steps(50000)).toEqual([
+      ['2025-01', 89000, undefined],
+      ['2026-01', 92000, undefined],
+      ['2026-08', 0, true],
+      ['2026-09', 50000, true],
+      ['2026-10', 92000, undefined],
+    ])
+    // The same amount twice is one step.
+    expect(steps(0)).toEqual([
+      ['2025-01', 89000, undefined],
+      ['2026-01', 92000, undefined],
+      ['2026-08', 0, true],
+      ['2026-10', 92000, undefined],
+    ])
   })
 
   test('no change is shown without an amount a year earlier', () => {
@@ -130,7 +288,10 @@ describe('The rent and charges of a flat over time', () => {
   test('nothing is drawn without a rent or a charge', () => {
     expect(
       rentAndCharges(
-        { tenancies: [], charges: { maintenance: [], financing: [] } },
+        {
+          tenancies: [],
+          charges: { maintenance: [], financing: [], exceptions: {} },
+        },
         '2026-12-16',
       ),
     ).toBeNull()
