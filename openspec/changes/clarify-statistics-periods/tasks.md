@@ -21,8 +21,8 @@
 
 ## 4. The user guide
 
-- [ ] 4.1 With the `generate-user-guides` skill, `tilasto` in fi, sv and en: the table's periods, the partial years under both charts, and the hashes of the three changed requirements
-- [ ] 4.2 `pnpm guide:check` passes, and the page is captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
+- [x] 4.1 With the `generate-user-guides` skill, `tilasto` in fi, sv and en: the table's periods, the partial years under both charts, and the hashes of the three changed requirements
+- [x] 4.2 `pnpm guide:check` passes, and the page is captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
 
 ## 5. The full run and the archive
 

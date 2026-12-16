@@ -23,7 +23,7 @@ requirements:
     hash: '45c1f6cebd59'
   - spec: statistics
     name: 'Income and costs by category'
-    hash: 'b49d94a00dd8'
+    hash: '4d2ade2c97cf'
   - spec: statistics
     name: 'The comparison with the period before'
     hash: 'baf08884ac6b'
@@ -32,7 +32,7 @@ requirements:
     hash: '3049b98ccbd9'
   - spec: statistics
     name: 'The rent and charges of a flat over time'
-    hash: '14709aed5ea7'
+    hash: 'eb8b80fd28c2'
   - spec: statistics
     name: 'Choosing whose statistics'
     hash: 'd56d9240f933'
@@ -41,7 +41,7 @@ requirements:
     hash: 'ed661bc28e58'
   - spec: statistics
     name: 'The figures of a chart as a table'
-    hash: 'fe52c573cca8'
+    hash: '657aadc569cd'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -87,7 +87,7 @@ A rent payment counts at the share on its payment date, an entry at the share on
 
 ## Months and years
 
-You choose the view at the top of the page. The choice applies to the net result, the income and costs, the occupancy rate and costs as a share of income. With <Ui key="statistics_view_month" /> you see the 12 latest full months as bars and their sum. With <Ui key="statistics_view_year" /> you see a bar for each calendar year and the sum of the latest year. A year of which only some months count is marked with those months. With fewer than 12 months the sum names the months that are in.
+You choose the view at the top of the page. The choice applies to the net result, the income and costs, the occupancy rate and costs as a share of income. With <Ui key="statistics_view_month" /> you see the 12 latest full months as bars and their sum. With <Ui key="statistics_view_year" /> you see a bar for each calendar year and the sum of the latest year. A year of which only some months count is marked with those months, under both the net result chart and the income and costs chart. The names of the yearly charts cover the months of all the bars, from the first to the last. With fewer than 12 months the sum names the months that are in.
 
 <Shot id="statistics-year" alt="The net result by year" />
 
@@ -116,6 +116,8 @@ The two rates are for the same period as the net result’s sum. <Ui key="statis
 
 When one flat is chosen, or the statistics have only one flat, the page shows the flat’s monthly rent and monthly charges as two lines over time. The lines come from the recorded periods, also when no payments have been recorded. The rent is that of the tenancy running in the month, without fees on top of the rent, and the charges are the maintenance charge and the financing charges together, without usage charges. Above the chart are the current rent and the current charges, with their change from a year earlier if there was an amount then too. A month without a tenancy or a rent is a gap in the line.
 
+The time axis marks each year where it starts, at its January. It also names the first and the last month with their year (for example 10/2025), unless the name would touch a year or the other month.
+
 A one-off month shows in the line with its own amount, as a step one month wide. If the current month is a one-off month, the page says so and gives the usual amount. The change from a year earlier is always between the usual amounts, so a single one-off month doesn’t look like a rent increase.
 
 With several flats and none chosen, the page asks you to choose a flat.
@@ -132,6 +134,6 @@ When the chosen person has had a share in more than one flat, the page has the <
 
 ## The figures as a table
 
-Each chart has a name that says what it shows and the button <Ui key="statistics_table_show" />, which opens the chart’s figures as a table under it. The net result’s table has each month or year shown, newest first, with its income, costs and net result. The table for income and costs has the same months or years and the amount of each category named under the chart. The table for rent and charges has each month in which either changed, newest first, with both amounts, and a one-off amount is marked with the text <Ui key="month_exception_title" />.
+Each chart has a name that says what it shows and the button <Ui key="statistics_table_show" />, which opens the chart’s figures as a table under it. The net result’s table has each month or year shown, newest first, with its income, costs and net result. The table for income and costs has the same months or years and the amount of each category named under the chart. The table for rent and charges has each period in which both amounts stayed the same, newest first, with both amounts. A row names the period’s first and last month, or the month alone when it is one, and a period that still holds starts with “From” (for example _From February 2026_). A one-off month has a row of its own, also when it is the current month, and its amount is marked with the text <Ui key="month_exception_title" />.
 
 <Shot id="statistics-table" alt="The net result’s figures as a table" />
