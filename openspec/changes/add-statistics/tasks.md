@@ -6,9 +6,9 @@
 
 ## 2. Periods, comparison, rates and the trend
 
-- [ ] 2.1 `features/statistics/figures.ts`: from the flats' months, the chosen flats and the view: the period, the bars with a partial year's months, the sum, the comparison or why there is none, the two rates (design 5)
-- [ ] 2.2 `features/statistics/trend.ts`: the rent and charge steps, the current amounts and their change from a year earlier (design 10)
-- [ ] 2.3 Vitest: "The latest 12 months", "January opens on the previous year", every scenario of "The comparison with the period before", "A vacancy between two tenancies", "Two flats by days", "Days before the first tenancy don't count", "Costs as a share of income", "Costs over the income", "The rent and charges now and a year ago", "A vacancy is a gap"
+- [x] 2.1 `features/statistics/figures.ts`: from the flats' months, the chosen flats and the view: the period, the bars with a partial year's months, the sum, the comparison or why there is none, the two rates (design 5)
+- [x] 2.2 `features/statistics/trend.ts`: the rent and charge steps, the current amounts and their change from a year earlier (design 10)
+- [x] 2.3 Vitest: "The latest 12 months", "January opens on the previous year", every scenario of "The comparison with the period before", "A vacancy between two tenancies", "Two flats by days", "Days before the first tenancy don't count", "Costs as a share of income", "Costs over the income", "The rent and charges now and a year ago", "A vacancy is a gap"
 
 ## 3. The server function
 
