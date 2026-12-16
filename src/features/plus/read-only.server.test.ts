@@ -1260,6 +1260,7 @@ const recordingRepositories = {
 const notRecording = [
   'transactions.forPropertyYear',
   'transactions.forYearSummary',
+  'transactions.forStatistics',
   'transactions.forProperties',
   'transactions.latest',
   'transactions.categoryTotalSince',

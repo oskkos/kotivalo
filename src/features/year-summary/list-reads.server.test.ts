@@ -159,6 +159,47 @@ describe('Reads by a list of flats', () => {
     expect(rows.filter((e) => e.propertyId === other)).toHaveLength(1)
   })
 
+  test("the statistics' read has every year's entries from a date, without notes, for each flat", async () => {
+    const add = (propertyId: string, over: Partial<TransactionFields>) =>
+      entries.create(
+        'annika',
+        propertyId,
+        { ...repair, note: 'Salainen', ...over },
+        null,
+        now,
+      )
+    await add(flat, { date: '2017-12-31' })
+    await add(flat, { date: '2018-01-01', amount: 1000 })
+    await add(flat, {
+      type: 'expense',
+      category: 'improvement',
+      improvementDeduction: 'ten_year',
+      date: '2021-05-05',
+      amount: 800000,
+    })
+    await add(flat, { date: '2026-11-12', amount: 2000 })
+    await add(other, { date: '2025-02-02', amount: 3000 })
+    const rows = await entries.forStatistics([flat, other], '2018-01-01')
+    expect(
+      rows
+        .map((e) => [e.propertyId === flat ? 'flat' : 'other', e.date])
+        .sort(),
+    ).toEqual([
+      ['flat', '2018-01-01'],
+      ['flat', '2021-05-05'],
+      ['flat', '2026-11-12'],
+      ['other', '2025-02-02'],
+    ])
+    expect(rows.find((e) => e.date === '2021-05-05')).toEqual({
+      propertyId: flat,
+      category: 'improvement',
+      amount: 800000,
+      date: '2021-05-05',
+    })
+    expect(await entries.forStatistics([], '2018-01-01')).toEqual([])
+    expect(await entries.forStatistics([empty], '2018-01-01')).toEqual([])
+  })
+
   test("the year summary's read adds the ten-year improvements of the nine years before, and nothing else of them", async () => {
     const add = (fields: Partial<TransactionFields>) =>
       entries.create('annika', flat, { ...repair, ...fields }, null, now)

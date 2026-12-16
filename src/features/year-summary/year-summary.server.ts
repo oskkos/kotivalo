@@ -18,6 +18,7 @@ import type { UsageChargeRepository } from '#/features/usage-charges/usage-charg
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import { loadPropertyData } from '#/features/properties/property-data.server'
 import { rowBreakdown } from './breakdown'
+import { holderOf, holderView } from './holder'
 import {
   clampYear,
   flatItems,
@@ -36,7 +37,6 @@ import type {
   FlatCard,
   FlatOwner,
   FlatYearView,
-  HolderView,
   PdfFlat,
   YearSummaryPdfView,
   YearSummaryView,
@@ -156,28 +156,6 @@ const periodsOf = (ownership: Partial<Record<string, Period[]>>): Period[] =>
   Object.values(ownership).flat() as Period[]
 
 /**
- * Whose figures to compute: the own share unless `person` is `whole` or
- * another user with a share above 0 in these flats in some year. Any other
- * id gives the own share, so a guessed id shows nothing.
- */
-function holderOf(
-  deps: YearSummaryDeps,
-  periods: readonly Period[],
-  person: string | undefined,
-): Holder {
-  if (person === 'whole') {
-    return { kind: 'whole' }
-  }
-  const known =
-    person !== undefined &&
-    person !== deps.userId &&
-    periods.some((p) =>
-      p.shares.some((s) => s.userId === person && s.share > 0),
-    )
-  return { kind: 'owner', userId: known ? person : deps.userId }
-}
-
-/**
  * The years of the holder's shares across the flats, oldest first. An own
  * share without any (a member with no share) uses the whole flats' years,
  * of `visible` (the flats with access) when given.
@@ -192,24 +170,6 @@ function yearsOf(
   return years.length > 0
     ? years
     : summaryYears(visible, { kind: 'whole' }, day)
-}
-
-/** The holder as the view names them. */
-function holderView(
-  deps: YearSummaryDeps,
-  holder: Holder,
-  names: Record<string, string | null>,
-): HolderView {
-  if (holder.kind === 'whole') {
-    return { kind: 'whole' }
-  }
-  return holder.userId === deps.userId
-    ? { kind: 'own' }
-    : {
-        kind: 'person',
-        userId: holder.userId,
-        name: names[holder.userId] ?? null,
-      }
 }
 
 const isYou = (deps: YearSummaryDeps, userId: string) => userId === deps.userId
@@ -269,7 +229,7 @@ async function summarise(
     // A former flat never makes someone a known person, and only the own
     // share's years count it.
     const visible = periodsOf(pick(ownership, accessibleIds))
-    holder = holderOf(deps, visible, person)
+    holder = holderOf(deps.userId, visible, person)
     const own = holder.kind === 'owner' && holder.userId === deps.userId
     years = yearsOf(own ? periodsOf(ownership) : visible, holder, day, visible)
     return year === undefined ? openingYear(years, day) : clampYear(years, year)
@@ -349,7 +309,7 @@ async function summarise(
     today: day,
     year: loaded.year,
     years,
-    holder: holderView(deps, holder, loaded.names),
+    holder: holderView(deps.userId, holder, loaded.names),
     people,
     counts: { own: count(me, true), whole: count({ kind: 'whole' }) },
     flats: cards,
@@ -459,7 +419,7 @@ export async function loadFlatYear(
   const isFormer = !accessible.some((f) => f.id === propertyId)
   // Another owner is known from all the user's flats, as in the summary, so
   // an owner of another flat gets this flat's no-share state with their name.
-  let holder = holderOf(deps, [], isFormer ? undefined : person)
+  let holder = holderOf(deps.userId, [], isFormer ? undefined : person)
   let names: Record<string, string | null> = {}
   if (!isFormer && holder.kind === 'owner' && person !== undefined) {
     const ids = accessible.map((f) => f.id)
@@ -467,7 +427,7 @@ export async function loadFlatYear(
       deps.ownership.rowsFor(ids),
       deps.ownership.namesFor(ids),
     ])
-    holder = holderOf(deps, periodsOf(ownership), person)
+    holder = holderOf(deps.userId, periodsOf(ownership), person)
     names = allNames
   }
   const loaded = await loadInputs(deps, [flat], (ownership) => {
@@ -500,7 +460,7 @@ export async function loadFlatYear(
       postcode: flat.postcode,
       city: flat.city,
     },
-    holder: holderView(deps, holder, { ...names, ...loaded.names }),
+    holder: holderView(deps.userId, holder, { ...names, ...loaded.names }),
     owners,
     former: isFormer,
     flat: included ? { rows, outside, details, checks, breakdown } : null,

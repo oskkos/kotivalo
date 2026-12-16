@@ -63,6 +63,14 @@ export interface FlatTransaction extends TransactionFields {
   propertyId: string
 }
 
+/** An entry as the statistics read it: no note, receipt or deduction choice. */
+export interface StatisticsEntry {
+  propertyId: string
+  category: TransactionCategory
+  amount: number
+  date: IsoDate
+}
+
 /** An entry of the data export, with its receipt's details if it has one. */
 export interface ExportTransaction extends FlatTransaction {
   receipt: {
@@ -177,6 +185,33 @@ export function transactionRepository(db: Db) {
         ...row,
         hasReceipt: receiptId !== null,
       }))
+    },
+
+    /**
+     * The entries of the flats dated from `from` on, all years, without notes
+     * and receipts (openspec: statistics). One query per chunk of flats, so
+     * the number of queries doesn't grow with the years.
+     */
+    async forStatistics(
+      propertyIds: string[],
+      from: IsoDate,
+    ): Promise<StatisticsEntry[]> {
+      return inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            propertyId: transactions.propertyId,
+            category: transactions.category,
+            amount: transactions.amount,
+            date: transactions.date,
+          })
+          .from(transactions)
+          .where(
+            and(
+              inArray(transactions.propertyId, chunk),
+              gte(transactions.date, from),
+            ),
+          ),
+      )
     },
 
     /**
