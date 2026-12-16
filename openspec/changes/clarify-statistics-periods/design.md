@@ -41,7 +41,7 @@ A pure function `timeAxis(from, to)` gives the labels with their months, and the
 
 The years win: a month's label is left out when it would touch a year's or the other end's. The widths are estimated from the number of characters at the chart's fixed font size, since the drawing is server-rendered and can't measure text. When the first month is a January, its label is the year alone. A range inside one year has only the month labels; one month has one label.
 
-Ten years are ten labels of four digits in 292 units, which fits with about 29 units for each.
+Ten years are ten labels of four digits in 282 units, which fits with about 28 units for each. The plot's right margin is 22 units, so that a year that starts in the last month of ten years has its name at its January too, without moving it over the year before.
 
 *Alternative:* only moving the last year's label to its January. The first label would then still say "2025" for a line that starts in October.
 

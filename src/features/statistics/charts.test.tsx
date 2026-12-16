@@ -255,8 +255,8 @@ describe('The rent and charges chart', () => {
     const year = screen
       .getAllByText('2026')
       .find((text) => text.closest('[data-testid="axis-year"]'))
-    // 3 months of 15, from the plot's left edge at 56 in a plot 292 wide.
-    expect(Number(year?.getAttribute('x'))).toBeCloseTo(56 + (3 / 15) * 292)
+    // 3 months of 15, from the plot's left edge at 56 in a plot 282 wide.
+    expect(Number(year?.getAttribute('x'))).toBeCloseTo(56 + (3 / 15) * 282)
   })
 
   test('is named, with both lines named beside it', () => {
