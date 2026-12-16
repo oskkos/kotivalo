@@ -393,7 +393,8 @@ describe('Limits of the daily reminder run', () => {
     const { result, lines } = run('2027-01-06')
     await result
 
-    const text = JSON.stringify(lines)
+    // Without the time, whose milliseconds can be the amount's digits.
+    const text = JSON.stringify(lines.map((line) => ({ ...line, time: '' })))
     expect(text).not.toContain('@example.com')
     expect(text).not.toContain('Mikko')
     expect(text).not.toContain('890')

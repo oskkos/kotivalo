@@ -335,7 +335,9 @@ describe('The reminder notification', () => {
     const { result, lines } = run('2027-01-06')
     await result
 
-    expect(JSON.stringify(lines)).not.toMatch(/fcm|Koivupolku|Mikko|890|Vuokra/)
+    // Without the time, whose milliseconds can be the amount's digits.
+    const text = JSON.stringify(lines.map((line) => ({ ...line, time: '' })))
+    expect(text).not.toMatch(/fcm|Koivupolku|Mikko|890|Vuokra/)
   })
 })
 
