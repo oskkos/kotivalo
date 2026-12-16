@@ -488,6 +488,11 @@ test.describe('The figures of a chart as a table', () => {
     await flatWithRent(page, { months: 1 })
     await openStatistics(page)
     const table = await openTable(rentAndCharges(page))
+    const since = monthAgo(2)
+    await expect(table.getByRole('columnheader').first()).toHaveText('Period')
+    await expect(table.getByRole('row').nth(1)).toContainText(
+      `From ${since.name} ${String(since.year)}`,
+    )
     await expect(table.getByRole('row').nth(1)).toContainText('€890.00')
     await expect(table.getByRole('row').nth(1)).toContainText('No amount')
   })
@@ -531,12 +536,18 @@ test.describe('The figures of a chart as a table', () => {
     })
     await openStatistics(page)
     const table = await openTable(rentAndCharges(page))
+    const now = monthAgo(0)
+    const before = monthAgo(2)
     const current = table.getByRole('row').nth(1)
+    await expect(current).toContainText(`From ${now.name} ${String(now.year)}`)
     await expect(current).toContainText('€890.00')
     await expect(current).not.toContainText('One-off month')
     const oneOff = table.getByRole('row').nth(2)
     await expect(oneOff).toContainText(`${last.name} ${String(last.year)}`)
     await expect(oneOff).toContainText('€600.00')
     await expect(oneOff).toContainText('One-off month')
+    await expect(table.getByRole('row').nth(3)).toContainText(
+      `${before.name} ${String(before.year)}`,
+    )
   })
 })

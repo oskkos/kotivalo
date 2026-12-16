@@ -207,3 +207,44 @@ export function rentAndCharges(
     charges: current(now.charges, earlier?.charges),
   }
 }
+
+/** A row of the rent and charges table: the months in which both amounts stayed the same. */
+export interface TrendPeriod extends Pick<
+  TrendPoint,
+  'rent' | 'charges' | 'rentOneOff' | 'chargesOneOff'
+> {
+  from: Month
+  /** The last month; undefined for the period that still holds. */
+  to: Month | undefined
+}
+
+const previousMonth = (month: Month): Month => {
+  const [year, m] = month.split('-').map(Number) as [number, number]
+  return m === 1
+    ? `${String(year - 1)}-12`
+    : `${String(year)}-${String(m - 1).padStart(2, '0')}`
+}
+
+/**
+ * The table's rows, newest first (openspec: statistics, "The figures of a
+ * chart as a table"). A step lasts until the month before the next one, and
+ * the last one still holds. A one-off month is a row of its own and never
+ * open-ended: it is marked in the singular, and a one-off amount of the
+ * current month doesn't go on.
+ */
+export function trendPeriods(trend: Trend): TrendPeriod[] {
+  const periods: TrendPeriod[] = []
+  trend.steps.forEach((step, i) => {
+    const holds = i === trend.steps.length - 1
+    const last = holds ? trend.to : previousMonth(trend.steps[i + 1].month)
+    const { month, ...amounts } = step
+    if (step.rentOneOff || step.chargesOneOff) {
+      for (let at = month; at <= last; at = nextMonth(at)) {
+        periods.push({ ...amounts, from: at, to: at })
+      }
+      return
+    }
+    periods.push({ ...amounts, from: month, to: holds ? undefined : last })
+  })
+  return periods.reverse()
+}

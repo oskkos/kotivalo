@@ -6,7 +6,9 @@ import {
 } from '@tanstack/react-router'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { m } from '#/paraglide/messages.js'
+import { overwriteGetLocale, type Locale } from '#/paraglide/runtime.js'
 import { amountsOf } from '#/test/statistics'
 import type { MonthFigures } from './months'
 import { StatisticsPage } from './StatisticsPage'
@@ -302,7 +304,7 @@ describe('The statistics page', () => {
       .slice(1)
       .map((row) => row.textContent)
     expect(rows).toEqual([
-      'January 2027€890.00€200.00',
+      'From January 2027€890.00€200.00',
       'December 2026€600.00One-off month€200.00',
       'November 2026€890.00€200.00',
     ])
@@ -313,4 +315,54 @@ describe('The statistics page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'By year' }))
     expect(onMode).toHaveBeenLastCalledWith('year')
   })
+})
+
+describe('The rent and charges as a table', () => {
+  afterEach(() => {
+    overwriteGetLocale(() => 'en')
+  })
+
+  test.each([
+    ['fi', 'Tammikuu 2026 alkaen', 'Tammikuu–joulukuu 2025'],
+    ['sv', 'Från januari 2026', 'Januari–december 2025'],
+    ['en', 'From January 2026', 'January–December 2025'],
+  ] as const satisfies readonly (readonly [Locale, string, string])[])(
+    'the period that still holds is open-ended in %s',
+    async (locale, open, closed) => {
+      overwriteGetLocale(() => locale)
+      renderPage(
+        baseView({
+          today: '2026-12-16',
+          flats: [
+            {
+              ...flat('Kuusikuja 3 B 12', [month()]),
+              trend: {
+                from: '2025-01',
+                to: '2026-12',
+                steps: [
+                  { month: '2025-01', rent: 89000, charges: 18000 },
+                  { month: '2026-01', rent: 92000, charges: 18000 },
+                ],
+                rent: { cents: 92000, change: 3000 },
+                charges: { cents: 18000, change: 0 },
+              },
+            },
+          ],
+        }),
+      )
+      const section = screen.getByRole('region', {
+        name: m.statistics_trend_title(),
+      })
+      await userEvent.click(
+        within(section).getByRole('button', {
+          name: m.statistics_table_show(),
+        }),
+      )
+      const rows = within(section)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.querySelector('th')?.textContent)
+      expect(rows).toEqual([open, closed])
+    },
+  )
 })

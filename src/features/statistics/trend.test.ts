@@ -3,7 +3,12 @@ import type {
   MonthException,
   Period,
 } from '#/features/recurring-amounts/periods'
-import { rentAndCharges, type TrendInput, type TrendTenancy } from './trend'
+import {
+  rentAndCharges,
+  trendPeriods,
+  type TrendInput,
+  type TrendTenancy,
+} from './trend'
 
 const amount = (
   value: number,
@@ -310,5 +315,125 @@ describe('The rent and charges of a flat over time', () => {
       '2026-12-16',
     )
     expect(trend?.from).toBe('2017-01')
+  })
+})
+
+const periodsOf = (over: Partial<TrendInput>, today: string) => {
+  const trend = rentAndCharges(input(over), today)
+  return trend === null
+    ? []
+    : trendPeriods(trend).map((p) => [p.from, p.to, p.rent, p.charges])
+}
+
+describe('The figures of a chart as a table', () => {
+  test('The rent and charges as a table', () => {
+    expect(
+      periodsOf(
+        {
+          charges: {
+            maintenance: [amount(18000, '2025-01-01')],
+            financing: [],
+            exceptions: {},
+          },
+        },
+        '2026-12-16',
+      ),
+    ).toEqual([
+      ['2026-01', undefined, 92000, 18000],
+      ['2025-01', '2025-12', 89000, 18000],
+    ])
+  })
+
+  test('a single period that still holds', () => {
+    expect(
+      periodsOf(
+        {
+          tenancies: [tenancy({ rent: [amount(89000, '2025-01-01')] })],
+          charges: { maintenance: [], financing: [], exceptions: {} },
+        },
+        '2026-12-16',
+      ),
+    ).toEqual([['2025-01', undefined, 89000, undefined]])
+  })
+
+  test('A one-off month in the table', () => {
+    const rows = periodsOf(
+      {
+        tenancies: [
+          tenancy({
+            rent: [amount(89000, '2026-01-01')],
+            rentExceptions: [oneOff('2026-12', 60000)],
+          }),
+        ],
+        charges: { maintenance: [], financing: [], exceptions: {} },
+      },
+      '2027-03-15',
+    )
+    expect(rows).toEqual([
+      ['2027-01', undefined, 89000, undefined],
+      ['2026-12', '2026-12', 60000, undefined],
+      ['2026-01', '2026-11', 89000, undefined],
+    ])
+  })
+
+  test('The current month is one-off in the table', () => {
+    const rows = periodsOf(
+      {
+        tenancies: [
+          tenancy({
+            rent: [amount(89000, '2026-01-01')],
+            rentExceptions: [oneOff('2027-03', 60000)],
+          }),
+        ],
+        charges: { maintenance: [], financing: [], exceptions: {} },
+      },
+      '2027-03-15',
+    )
+    expect(rows[0]).toEqual(['2027-03', '2027-03', 60000, undefined])
+  })
+
+  test('Two one-off months with the same amount', () => {
+    const rows = periodsOf(
+      {
+        tenancies: [
+          tenancy({
+            rent: [amount(89000, '2026-01-01')],
+            rentExceptions: [oneOff('2027-01', 0), oneOff('2027-02', 0)],
+          }),
+        ],
+        charges: { maintenance: [], financing: [], exceptions: {} },
+      },
+      '2027-03-15',
+    )
+    expect(rows.map((row) => row.slice(0, 3))).toEqual([
+      ['2027-03', undefined, 89000],
+      ['2027-02', '2027-02', 0],
+      ['2027-01', '2027-01', 0],
+      ['2026-01', '2026-12', 89000],
+    ])
+  })
+
+  test('A vacancy in the table', () => {
+    const rows = periodsOf(
+      {
+        tenancies: [
+          tenancy({
+            validTo: '2026-06-30',
+            rent: [amount(89000, '2025-01-01')],
+          }),
+          tenancy({
+            validFrom: '2026-09-15',
+            rent: [amount(92000, '2026-09-15')],
+          }),
+        ],
+        charges: { maintenance: [], financing: [], exceptions: {} },
+      },
+      '2026-12-16',
+    )
+    expect(rows.map((row) => row.slice(0, 3))).toContainEqual([
+      '2026-07',
+      '2026-08',
+      undefined,
+    ])
   })
 })
