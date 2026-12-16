@@ -44,7 +44,7 @@ export function FiguresTable({
       </Button>
       <div id={id} hidden={!open}>
         {open && (
-          <TableContainer>
+          <TableContainer tabIndex={0} role="region" aria-label={caption}>
             <Table size="small">
               <caption style={{ position: 'absolute', left: -10000 }}>
                 {caption}

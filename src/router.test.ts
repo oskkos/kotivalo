@@ -15,6 +15,7 @@ vi.mock('#/features/tenancies/functions', () => ({}))
 vi.mock('#/features/rent-payments/functions', () => ({}))
 vi.mock('#/features/usage-charges/functions', () => ({}))
 vi.mock('#/features/year-summary/functions', () => ({}))
+vi.mock('#/features/statistics/functions', () => ({}))
 vi.mock('#/features/deposits/functions', () => ({}))
 vi.mock('#/features/data-export/functions', () => ({}))
 vi.mock('#/features/privacy/functions', () => ({}))
@@ -28,6 +29,10 @@ describe('Router', () => {
     const { routesById } = getRouter()
     expect(routesById).toHaveProperty('/_authed/year-summary/')
     expect(routesById).toHaveProperty('/_authed/year-summary/$propertyId')
+  })
+
+  test('registers the statistics page behind the signed-in layout', () => {
+    expect(getRouter().routesById).toHaveProperty('/_authed/statistics')
   })
 
   test('registers the home and sign-in pages', () => {

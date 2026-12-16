@@ -16,12 +16,12 @@ import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { personParam } from './holder'
-import type { YearSummaryView } from './view'
+import type { HolderView } from './view'
 
 interface Props {
-  holder: YearSummaryView['holder']
-  people: YearSummaryView['people']
-  counts: YearSummaryView['counts']
+  holder: HolderView
+  people: { userId: string; name: string | null; flats: number }[]
+  counts: { own: number; whole: number }
   /** The chosen `person` parameter; undefined for the own share. */
   onChoose: (person: string | undefined) => void
 }

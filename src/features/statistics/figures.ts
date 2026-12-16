@@ -8,7 +8,7 @@ import type { IsoDate } from '#/lib/dates'
 import { lastFullMonth, type FlatStatistics, type MonthFigures } from './months'
 
 /** *Kuukausittain* (the default) or *Vuosittain*. */
-export type StatisticsView = 'month' | 'year'
+export type ViewMode = 'month' | 'year'
 
 /** The 12 latest full months are shown and compared. */
 export const MONTHS_SHOWN = 12
@@ -54,7 +54,7 @@ export type Rate =
   | { kind: 'none'; reason: 'no_days' | 'no_income' }
 
 export interface Figures {
-  view: StatisticsView
+  view: ViewMode
   /** Oldest first. */
   bars: Bar[]
   /** The period the sum, the comparison and the rates are for. */
@@ -119,7 +119,7 @@ const percentOf = (part: number, whole: number): number =>
  */
 export function statisticsFigures(
   flats: readonly FlatStatistics[],
-  view: StatisticsView,
+  view: ViewMode,
   today: IsoDate,
 ): Figures | null {
   const counted = flats.filter((flat) => flat.start !== null)

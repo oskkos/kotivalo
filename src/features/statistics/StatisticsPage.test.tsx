@@ -1,0 +1,230 @@
+import {
+  RouterContextProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from '@tanstack/react-router'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
+import type { MonthFigures } from './months'
+import { StatisticsPage } from './StatisticsPage'
+import type { StatisticsFlat, StatisticsView } from './view'
+
+const router = createRouter({
+  routeTree: createRootRoute(),
+  history: createMemoryHistory(),
+})
+
+const month = (over: Partial<MonthFigures> = {}): MonthFigures => ({
+  income: 89000,
+  costs: 26000,
+  days: 30,
+  occupied: 30,
+  ...over,
+})
+
+const flat = (
+  streetAddress: string,
+  months: MonthFigures[],
+  start: string | null = '2026-12',
+): StatisticsFlat => ({
+  propertyId: streetAddress,
+  streetAddress,
+  statistics: { start, months },
+  trend: null,
+})
+
+const baseView = (over: Partial<StatisticsView> = {}): StatisticsView => ({
+  today: '2027-03-15',
+  hasPlus: true,
+  accessible: 1,
+  covered: 1,
+  holder: { kind: 'own' },
+  people: [],
+  counts: { own: 1, whole: 1 },
+  flats: [flat('Kuusikuja 3 B 12', [month(), month(), month()])],
+  leftOut: [],
+  ...over,
+})
+
+function renderPage(
+  view: StatisticsView,
+  props: Partial<Parameters<typeof StatisticsPage>[0]> = {},
+) {
+  const handlers = {
+    onPerson: vi.fn(),
+    onFlat: vi.fn(),
+    onMode: vi.fn(),
+  }
+  render(
+    <RouterContextProvider router={router}>
+      <StatisticsPage
+        view={view}
+        flat={undefined}
+        mode="month"
+        {...handlers}
+        {...props}
+      />
+    </RouterContextProvider>,
+  )
+  return handlers
+}
+
+describe('The statistics page', () => {
+  test('The page of a flat with recorded months', () => {
+    renderPage(baseView())
+    // Three months of 890 − 260 = 630 €.
+    expect(screen.getByTestId('net-sum')).toHaveTextContent('1,890.00')
+    expect(
+      screen.getByRole('img', { name: /Net result by month/ }),
+    ).toBeVisible()
+    expect(screen.getByText('Occupancy rate')).toBeVisible()
+    expect(screen.getByText('Costs as a share of income')).toBeVisible()
+    expect(screen.getByTestId('statistics-note')).toBeVisible()
+  })
+
+  test('Nothing recorded yet', () => {
+    renderPage(
+      baseView({
+        flats: [flat('Kuusikuja 3 B 12', [], null)],
+        leftOut: [
+          {
+            propertyId: 'Kuusikuja 3 B 12',
+            streetAddress: 'Kuusikuja 3 B 12',
+            reason: 'nothing_recorded',
+          },
+        ],
+      }),
+    )
+    expect(screen.getByTestId('no-figures')).toBeVisible()
+    expect(screen.queryByTestId('net-sum')).not.toBeInTheDocument()
+    expect(screen.getByText('Not in the figures')).toBeVisible()
+  })
+
+  test('A Plus user without flats', () => {
+    renderPage(baseView({ accessible: 0, covered: 0, flats: [] }))
+    expect(screen.getByRole('link', { name: 'Add a flat' })).toBeVisible()
+  })
+
+  test('A free user sees the introduction', () => {
+    renderPage(
+      baseView({
+        hasPlus: false,
+        covered: 0,
+        flats: [],
+        leftOut: [
+          {
+            propertyId: 'a',
+            streetAddress: 'Koivupolku 7 A 4',
+            reason: 'no_plus',
+          },
+        ],
+      }),
+    )
+    expect(screen.getByText('See how your letting is doing')).toBeVisible()
+    expect(
+      screen.getByText('The statistics come with Kotivalo Plus.'),
+    ).toBeVisible()
+    expect(screen.queryByTestId('net-sum')).not.toBeInTheDocument()
+  })
+
+  test('the flats left out are named with the reason', () => {
+    renderPage(
+      baseView({
+        leftOut: [
+          {
+            propertyId: 'b',
+            streetAddress: 'Rantatie 12 C 30',
+            reason: 'no_plus',
+          },
+        ],
+      }),
+    )
+    const list = screen.getByRole('region', { name: 'Not in the figures' })
+    expect(within(list).getByText('Rantatie 12 C 30')).toBeVisible()
+    expect(
+      within(list).getByText('No Plus subscription covers the flat.'),
+    ).toBeVisible()
+  })
+
+  test("A member looks at the owner's figures", async () => {
+    const { onPerson } = renderPage(
+      baseView({
+        flats: [],
+        people: [{ userId: 'annika', name: 'Annika', flats: 1 }],
+        counts: { own: 0, whole: 1 },
+      }),
+    )
+    expect(screen.getByTestId('no-share')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: /Whose figures/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /Annika/ }))
+    expect(onPerson).toHaveBeenLastCalledWith('annika')
+  })
+
+  test('No income in the period', () => {
+    renderPage(
+      baseView({
+        flats: [
+          flat(
+            'Kuusikuja 3 B 12',
+            [month({ income: 0, costs: 4000 })],
+            '2027-02',
+          ),
+        ],
+      }),
+    )
+    expect(screen.getByText('The period has no income.')).toBeVisible()
+    expect(
+      screen.queryByText('Costs divided by income'),
+    ).not.toBeInTheDocument()
+  })
+
+  test('a rate without days shows a dash and says why', () => {
+    renderPage(
+      baseView({
+        flats: [
+          flat(
+            'Kuusikuja 3 B 12',
+            [month({ days: 0, occupied: 0 })],
+            '2027-02',
+          ),
+        ],
+      }),
+    )
+    expect(screen.getByText('The period has no days to count.')).toBeVisible()
+  })
+
+  test('two flats have a selector, one flat has none', async () => {
+    const { onFlat } = renderPage(
+      baseView({
+        flats: [
+          flat('Kuusikuja 3 B 12', [month()], '2027-02'),
+          flat('Rantatie 12 C 30', [month()], '2027-02'),
+        ],
+      }),
+    )
+    expect(
+      screen.getByText('Choose a flat to see its rent and charges over time.'),
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: /Flat/ }))
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Rantatie 12 C 30' }),
+    )
+    expect(onFlat).toHaveBeenLastCalledWith('Rantatie 12 C 30')
+  })
+
+  test('no flat selector for one flat', () => {
+    renderPage(baseView())
+    expect(screen.queryByText('All flats')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('The flat has no rent or charge set yet.'),
+    ).toBeVisible()
+  })
+
+  test('the view is chosen with the toggle', async () => {
+    const { onMode } = renderPage(baseView())
+    await userEvent.click(screen.getByRole('button', { name: 'By year' }))
+    expect(onMode).toHaveBeenLastCalledWith('year')
+  })
+})

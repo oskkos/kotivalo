@@ -16,7 +16,7 @@ import { createDb } from '#/server/platform/db.server'
 import { grantPlus, removePlus } from '#/test/plus'
 import { setTestRequest } from '#/test/tanstack-start-server'
 import { addTestUser, emptyTables } from '#/test/users.server'
-import { statisticsDeps } from './functions'
+import { statisticsDeps } from './deps.server'
 import { loadStatistics, type StatisticsDeps } from './statistics.server'
 
 const db = createDb(env.DB)

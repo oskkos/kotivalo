@@ -1,0 +1,489 @@
+// The statistics page (Design canvas: Tilasto; openspec: statistics): the
+// selectors, the net result with its comparison, the two rates, the rent and
+// charges of one flat over time, a note and the flats left out. Everything is
+// computed from the months the server sent, here and on the server alike, so
+// changing the view or the flat needs no request.
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
+import Typography from '@mui/material/Typography'
+import { createLink } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { Page } from '#/components/Page'
+import { PlusLine } from '#/components/PlusMark'
+import { HolderChoice } from '#/features/year-summary/HolderChoice'
+import {
+  formatMoney,
+  formatMoneyChange,
+  formatMonth,
+  formatMonthRange,
+  formatShare,
+} from '#/lib/format'
+import { m } from '#/paraglide/messages.js'
+import { roles } from '#/theme/roles'
+import { radii } from '#/theme/tokens'
+import { FiguresTable } from './FiguresTable'
+import { FlatChoice } from './FlatChoice'
+import { NetResultChart } from './NetResultChart'
+import { RentChargesChart } from './RentChargesChart'
+import {
+  statisticsFigures,
+  type Bar,
+  type Figures,
+  type Rate,
+  type ViewMode,
+} from './figures'
+import type { LeftOutReason, StatisticsView } from './view'
+
+const AddFlatLink = createLink(Button)
+
+interface Props {
+  view: StatisticsView
+  /** The chosen flat's id, if it is one of the choices. */
+  flat: string | undefined
+  mode: ViewMode
+  onPerson: (person: string | undefined) => void
+  onFlat: (propertyId: string | undefined) => void
+  onMode: (mode: ViewMode) => void
+  bottomNav?: ReactNode
+}
+
+const cardSx = {
+  bgcolor: 'background.paper',
+  border: `1px solid ${roles.line.card}`,
+  borderRadius: `${String(radii.tile)}px`,
+  p: 2,
+  gap: 1,
+} as const
+
+const monthLabel = (month: string) =>
+  formatMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)))
+
+const rangeLabel = (range: { from: string; to: string }) =>
+  formatMonthRange(range.from, range.to)
+
+function barHeading(bar: Bar, mode: ViewMode): string {
+  if (mode === 'month') {
+    return monthLabel(bar.key)
+  }
+  return bar.partial
+    ? m.statistics_partial_year({ year: bar.key, months: rangeLabel(bar) })
+    : bar.key
+}
+
+function RateCard(props: {
+  id: string
+  title: string
+  hint: string
+  rate: Rate
+  none: string
+}) {
+  return (
+    <Stack
+      component="section"
+      aria-labelledby={props.id}
+      sx={{ ...cardSx, flex: 1 }}
+    >
+      <Typography
+        id={props.id}
+        component="h3"
+        sx={{ fontSize: 13, fontWeight: 800, color: 'text.secondary' }}
+      >
+        {props.title}
+      </Typography>
+      <Typography sx={{ fontSize: 28, fontWeight: 900 }}>
+        {props.rate.kind === 'percent'
+          ? formatShare(props.rate.percent * 100)
+          : '–'}
+      </Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {props.rate.kind === 'percent' ? props.hint : props.none}
+      </Typography>
+    </Stack>
+  )
+}
+
+function NetResult(props: {
+  figures: Figures
+  mode: ViewMode
+  onMode: (mode: ViewMode) => void
+}) {
+  const { figures, mode } = props
+  const period = rangeLabel(figures.period)
+  const partial = figures.bars.filter((bar) => bar.partial)
+  const rows = [...figures.bars].reverse().map((bar) => ({
+    key: bar.key,
+    heading: barHeading(bar, mode),
+    cells: [
+      formatMoney(bar.income),
+      formatMoney(bar.costs),
+      formatMoney(bar.net),
+    ],
+  }))
+  const { comparison } = figures
+  return (
+    <Stack component="section" aria-labelledby="statistics-net" sx={cardSx}>
+      <Stack
+        direction="row"
+        sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+      >
+        <Typography
+          id="statistics-net"
+          component="h2"
+          sx={{ fontSize: 17, fontWeight: 900 }}
+        >
+          {m.statistics_net_title()}
+        </Typography>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          aria-label={m.statistics_view_label()}
+          value={mode}
+          onChange={(_event, value: ViewMode | null) => {
+            if (value !== null) {
+              props.onMode(value)
+            }
+          }}
+        >
+          <ToggleButton value="month">{m.statistics_view_month()}</ToggleButton>
+          <ToggleButton value="year">{m.statistics_view_year()}</ToggleButton>
+        </ToggleButtonGroup>
+      </Stack>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {period}
+      </Typography>
+      <Typography
+        data-testid="net-sum"
+        sx={{ fontSize: 32, fontWeight: 900, letterSpacing: '-0.02em' }}
+      >
+        {formatMoney(figures.net)}
+      </Typography>
+      <Typography
+        data-testid="net-comparison"
+        variant="body2"
+        sx={{ color: 'text.secondary' }}
+      >
+        {comparison.kind === 'difference'
+          ? m.statistics_comparison({
+              difference: formatMoneyChange(comparison.cents),
+              period: rangeLabel(comparison.against),
+            })
+          : m.statistics_comparison_missing()}
+      </Typography>
+      <NetResultChart
+        bars={figures.bars}
+        label={
+          mode === 'month'
+            ? m.statistics_net_chart_months({ period })
+            : m.statistics_net_chart_years({ period })
+        }
+      />
+      {partial.map((bar) => (
+        <Typography
+          key={bar.key}
+          variant="caption"
+          sx={{ color: 'text.secondary' }}
+        >
+          {`${bar.key}: ${m.statistics_net_partial({ months: rangeLabel(bar) })}`}
+        </Typography>
+      ))}
+      <FiguresTable
+        caption={m.statistics_net_table_caption()}
+        headings={[
+          mode === 'month'
+            ? m.statistics_column_month()
+            : m.statistics_column_year(),
+          m.statistics_income(),
+          m.statistics_costs(),
+          m.statistics_net_title(),
+        ]}
+        rows={rows}
+      />
+    </Stack>
+  )
+}
+
+function Trend(props: { flat: StatisticsView['flats'][number] | undefined }) {
+  const trend = props.flat?.trend
+  const heading = (
+    <Typography
+      id="statistics-trend"
+      component="h2"
+      sx={{ fontSize: 17, fontWeight: 900 }}
+    >
+      {m.statistics_trend_title()}
+    </Typography>
+  )
+  if (props.flat === undefined) {
+    return (
+      <Stack component="section" aria-labelledby="statistics-trend" sx={cardSx}>
+        {heading}
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {m.statistics_choose_flat()}
+        </Typography>
+      </Stack>
+    )
+  }
+  if (trend === null || trend === undefined) {
+    return (
+      <Stack component="section" aria-labelledby="statistics-trend" sx={cardSx}>
+        {heading}
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {m.statistics_trend_none()}
+        </Typography>
+      </Stack>
+    )
+  }
+  const now = (
+    title: string,
+    value: typeof trend.rent,
+    testId: string,
+  ): ReactNode => (
+    <Stack sx={{ flex: 1 }} data-testid={testId}>
+      <Typography
+        component="span"
+        sx={{ fontSize: 12, fontWeight: 800, color: 'text.secondary' }}
+      >
+        {title}
+      </Typography>
+      <Typography component="span" sx={{ fontSize: 20, fontWeight: 900 }}>
+        {value === undefined ? '–' : formatMoney(value.cents)}
+      </Typography>
+      {value?.change !== undefined && (
+        <Typography
+          component="span"
+          variant="caption"
+          sx={{ color: 'text.secondary' }}
+        >
+          {m.statistics_change_year({
+            change: formatMoneyChange(value.change),
+          })}
+        </Typography>
+      )}
+    </Stack>
+  )
+  const rows = [...trend.steps].reverse().map((step) => ({
+    key: step.month,
+    heading: monthLabel(step.month),
+    cells: [step.rent, step.charges].map((value) =>
+      value === undefined ? m.statistics_no_amount() : formatMoney(value),
+    ),
+  }))
+  return (
+    <Stack component="section" aria-labelledby="statistics-trend" sx={cardSx}>
+      {heading}
+      <Stack direction="row" sx={{ gap: 2 }}>
+        {now(m.statistics_rent_now(), trend.rent, 'rent-now')}
+        {now(m.statistics_charges_now(), trend.charges, 'charges-now')}
+      </Stack>
+      <RentChargesChart
+        trend={trend}
+        label={m.statistics_trend_chart({
+          period: formatMonthRange(trend.from, trend.to),
+        })}
+        names={{
+          rent: m.statistics_column_rent(),
+          charges: m.statistics_column_charges(),
+        }}
+      />
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {m.statistics_whole_flat_note()}
+      </Typography>
+      <FiguresTable
+        caption={m.statistics_trend_table_caption()}
+        headings={[
+          m.statistics_column_month(),
+          m.statistics_column_rent(),
+          m.statistics_column_charges(),
+        ]}
+        rows={rows}
+      />
+    </Stack>
+  )
+}
+
+const reasonText = (reason: LeftOutReason): string => {
+  switch (reason) {
+    case 'no_plus':
+      return m.statistics_left_out_no_plus()
+    case 'no_share':
+      return m.statistics_left_out_no_share()
+    case 'nothing_recorded':
+      return m.statistics_left_out_nothing()
+  }
+}
+
+function Introduction() {
+  return (
+    <Stack
+      component="section"
+      aria-labelledby="statistics-intro"
+      sx={{ ...cardSx, bgcolor: 'tint.yellow' }}
+    >
+      <Typography
+        id="statistics-intro"
+        component="h2"
+        sx={{ fontSize: 19, fontWeight: 900 }}
+      >
+        {m.statistics_intro_title()}
+      </Typography>
+      <Typography variant="body2">{m.statistics_intro_text()}</Typography>
+      <PlusLine variant="body2" color="text.primary">
+        {m.statistics_intro_plus()}
+      </PlusLine>
+    </Stack>
+  )
+}
+
+export function StatisticsPage(props: Props) {
+  const { view, mode } = props
+  const choices = view.flats
+  const chosen = choices.find((flat) => flat.propertyId === props.flat)
+  const shown = chosen === undefined ? choices : [chosen]
+  const figures = statisticsFigures(
+    shown.map((flat) => flat.statistics),
+    mode,
+    view.today,
+  )
+  const introduction =
+    view.covered === 0 && !(view.hasPlus && view.accessible === 0)
+  const noFlats = view.accessible === 0 && view.hasPlus
+
+  let body: ReactNode
+  if (introduction) {
+    body = <Introduction />
+  } else if (noFlats) {
+    body = (
+      <Stack sx={cardSx}>
+        <Typography variant="body2">{m.statistics_add_flat_text()}</Typography>
+        <AddFlatLink to="/properties/new" color="accent">
+          {m.statistics_add_flat()}
+        </AddFlatLink>
+      </Stack>
+    )
+  } else {
+    body = (
+      <>
+        {view.people.length > 0 || view.holder.kind !== 'own' ? (
+          <HolderChoice
+            holder={view.holder}
+            people={view.people}
+            counts={view.counts}
+            onChoose={props.onPerson}
+          />
+        ) : null}
+        {choices.length > 1 ? (
+          <FlatChoice
+            flats={choices}
+            chosen={chosen?.propertyId}
+            onChoose={props.onFlat}
+          />
+        ) : null}
+        {choices.length === 0 ? (
+          <Typography variant="body2" data-testid="no-share">
+            {m.statistics_no_share()}
+          </Typography>
+        ) : figures === null ? (
+          <Stack component="section" sx={cardSx} data-testid="no-figures">
+            <Typography component="h2" sx={{ fontSize: 17, fontWeight: 900 }}>
+              {m.statistics_empty_title()}
+            </Typography>
+            <Typography variant="body2">{m.statistics_empty_text()}</Typography>
+          </Stack>
+        ) : (
+          <>
+            <NetResult figures={figures} mode={mode} onMode={props.onMode} />
+            <Stack direction="row" sx={{ gap: 1.5 }}>
+              <RateCard
+                id="statistics-occupancy"
+                title={m.statistics_occupancy_title()}
+                hint={m.statistics_occupancy_hint()}
+                rate={figures.occupancy}
+                none={m.statistics_occupancy_none()}
+              />
+              <RateCard
+                id="statistics-costs-share"
+                title={m.statistics_costs_share_title()}
+                hint={m.statistics_costs_share_hint()}
+                rate={figures.costsShare}
+                none={m.statistics_costs_share_none()}
+              />
+            </Stack>
+          </>
+        )}
+        {choices.length > 0 ? (
+          <Trend flat={shown.length === 1 ? shown[0] : undefined} />
+        ) : null}
+        {choices.length > 0 ? (
+          <Typography
+            variant="caption"
+            sx={{ color: 'text.secondary' }}
+            data-testid="statistics-note"
+          >
+            {m.statistics_note()}
+          </Typography>
+        ) : null}
+        {view.leftOut.length > 0 ? (
+          <Stack
+            component="section"
+            aria-labelledby="statistics-left-out"
+            sx={cardSx}
+          >
+            <Typography
+              id="statistics-left-out"
+              component="h2"
+              sx={{ fontSize: 15, fontWeight: 900 }}
+            >
+              {m.statistics_left_out_title()}
+            </Typography>
+            <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+              {view.leftOut.map((flat) => (
+                <Box
+                  component="li"
+                  key={`${flat.propertyId}-${flat.reason}`}
+                  sx={{ py: 0.5 }}
+                >
+                  <Typography sx={{ fontWeight: 900 }}>
+                    {flat.streetAddress}
+                  </Typography>
+                  {flat.reason === 'no_plus' ? (
+                    <PlusLine variant="body2">
+                      {reasonText(flat.reason)}
+                    </PlusLine>
+                  ) : (
+                    <Typography
+                      variant="body2"
+                      sx={{ color: 'text.secondary' }}
+                    >
+                      {reasonText(flat.reason)}
+                    </Typography>
+                  )}
+                </Box>
+              ))}
+            </Box>
+          </Stack>
+        ) : null}
+      </>
+    )
+  }
+
+  return (
+    <Page width="page">
+      <Box component="header" sx={{ px: 2.5, pt: 2.5, pb: 0.5 }}>
+        <Typography
+          variant="h3"
+          component="h1"
+          sx={{ fontSize: 22, letterSpacing: '-0.02em' }}
+        >
+          {m.statistics_title()}
+        </Typography>
+      </Box>
+      <Stack component="main" sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1, pb: 2 }}>
+        {body}
+      </Stack>
+      {props.bottomNav}
+    </Page>
+  )
+}

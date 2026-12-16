@@ -17,6 +17,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedAcceptTermsRouteImport } from './routes/_authed/accept-terms'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
+import { Route as AuthedStatisticsRouteImport } from './routes/_authed/statistics'
 import { Route as AuthedWelcomeRouteImport } from './routes/_authed/welcome'
 import { Route as ApiLogRouteImport } from './routes/api/log'
 import { Route as AuthedAccountDeleteRouteImport } from './routes/_authed/account_.delete'
@@ -103,6 +104,11 @@ const AuthedAcceptTermsRoute = AuthedAcceptTermsRouteImport.update({
 const AuthedAccountRoute = AuthedAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedStatisticsRoute = AuthedStatisticsRouteImport.update({
+  id: '/statistics',
+  path: '/statistics',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedWelcomeRoute = AuthedWelcomeRouteImport.update({
@@ -388,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
+  '/statistics': typeof AuthedStatisticsRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/account/delete': typeof AuthedAccountDeleteRoute
@@ -444,6 +451,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
+  '/statistics': typeof AuthedStatisticsRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/': typeof AuthedIndexRoute
@@ -503,6 +511,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authed/accept-terms': typeof AuthedAcceptTermsRoute
   '/_authed/account': typeof AuthedAccountRoute
+  '/_authed/statistics': typeof AuthedStatisticsRoute
   '/_authed/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/_authed/': typeof AuthedIndexRoute
@@ -563,6 +572,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/accept-terms'
     | '/account'
+    | '/statistics'
     | '/welcome'
     | '/api/log'
     | '/account/delete'
@@ -619,6 +629,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/accept-terms'
     | '/account'
+    | '/statistics'
     | '/welcome'
     | '/api/log'
     | '/'
@@ -677,6 +688,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authed/accept-terms'
     | '/_authed/account'
+    | '/_authed/statistics'
     | '/_authed/welcome'
     | '/api/log'
     | '/_authed/'
@@ -800,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AuthedAccountRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/statistics': {
+      id: '/_authed/statistics'
+      path: '/statistics'
+      fullPath: '/statistics'
+      preLoaderRoute: typeof AuthedStatisticsRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/welcome': {
@@ -1144,6 +1163,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedAcceptTermsRoute: typeof AuthedAcceptTermsRoute
   AuthedAccountRoute: typeof AuthedAccountRoute
+  AuthedStatisticsRoute: typeof AuthedStatisticsRoute
   AuthedWelcomeRoute: typeof AuthedWelcomeRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
@@ -1190,6 +1210,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAcceptTermsRoute: AuthedAcceptTermsRoute,
   AuthedAccountRoute: AuthedAccountRoute,
+  AuthedStatisticsRoute: AuthedStatisticsRoute,
   AuthedWelcomeRoute: AuthedWelcomeRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedAccountDeleteRoute: AuthedAccountDeleteRoute,
