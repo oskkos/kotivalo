@@ -1,0 +1,294 @@
+## ADDED Requirements
+
+### Requirement: The statistics page
+The app SHALL have a statistics page `/statistics` (*Tilasto*) for signed-in users. It SHALL cover the flats the user has access to that Plus covers ("Statistics come with Kotivalo Plus"), flats the user has archived included. Flats the user formerly owned and has no access to SHALL NOT be on it.
+
+The page SHALL show, from top to bottom:
+- the selectors, when there is something to choose ("Choosing whose statistics", "Choosing the flat in the statistics")
+- the net result ("The net result chart") with its comparison ("The comparison with the period before")
+- the occupancy rate and the costs as a share of income ("Occupancy rate and costs as a share of income")
+- the rent and the charges over time ("The rent and charges of a flat over time")
+- a note that the net result is the income minus the costs before loan interest, principal and taxes, that rent counts in the month it is for, and that the sums can therefore differ from the Taxes page
+- the flats that are not in the figures, by street address with the reason: no Plus covers the flat, the chosen person has had no share in it, or it has no recorded rent payments or entries yet
+
+When no flat has a full month of statistics, the page SHALL say that the figures show once a rent payment or an entry has been recorded and its month has ended, in place of the net result and the rates. A user whose Plus covers no flat because they have none SHALL be offered to add one.
+
+#### Scenario: The page of a flat with recorded months
+- **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12` alone, has recorded its rent payments for the last three full months, and opens `/statistics`
+- **THEN** the page shows the net result of those months, the occupancy rate, the costs as a share of income, and the flat's rent and charges over time
+
+#### Scenario: Nothing recorded yet
+- **WHEN** Annika has Plus and adds `Kuusikuja 3 B 12` with a tenant and a maintenance charge, without rent payments or entries, and opens `/statistics`
+- **THEN** the page says when the figures show, shows no net result, and shows the flat's rent and charges over time
+
+#### Scenario: A Plus user without flats
+- **WHEN** Annika has Plus, has no flats, and opens `/statistics`
+- **THEN** the page offers to add a flat
+
+#### Scenario: An archived flat is in the statistics
+- **WHEN** Annika has Plus and has archived `Rantatie 12 C 30`, which has recorded rent payments
+- **THEN** its figures are in her statistics
+
+#### Scenario: A former owner's flat is not in the statistics
+- **WHEN** Jussi has Plus, owned 5000 basis points of `Kuusikuja 3 B 12` until `2026-06-30`, and his access to it was removed
+- **THEN** his statistics have no figures from `Kuusikuja 3 B 12`, and its address is nowhere on the page
+
+### Requirement: Statistics come with Kotivalo Plus
+The statistics SHALL count only flats that someone's Plus covers ("Flats covered by Plus"), for everyone with access to them, owners and members alike. The server SHALL leave out the figures of every other flat. A flat no Plus covers SHALL be named in the list of flats that are not in the figures, on a line with the Plus mark.
+
+When the user has access to flats and Plus covers none of them, or has no flats and no Plus, the page SHALL show an introduction in place of the figures: what the statistics show and, with the Plus mark, that they come with Kotivalo Plus. The navigation SHALL show Statistics to every user.
+
+#### Scenario: A free user sees the introduction
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, which no Plus covers, and opens Statistics from the bottom bar
+- **THEN** the page shows the introduction with the Plus mark and no figures
+
+#### Scenario: A co-owner's Plus opens the statistics
+- **WHEN** Annika's Plus covers `Kuusikuja 3 B 12`, which she owns with Jussi, and Jussi, without Plus, also owns `Rantatie 12 C 30` alone and opens `/statistics`
+- **THEN** the figures are of `Kuusikuja 3 B 12` only, and `Rantatie 12 C 30` is named with the Plus mark as not in the figures
+
+#### Scenario: The server leaves out a flat without Plus
+- **WHEN** Jussi's statistics are requested from the server and no Plus covers `Rantatie 12 C 30`
+- **THEN** the answer has the flat's address and the reason, and no amounts or tenancy data of it
+
+#### Scenario: The statistics close when Plus ends
+- **WHEN** Annika's Plus was the only one covering her flats and it ends
+- **THEN** `/statistics` shows the introduction, and nothing recorded is deleted
+
+### Requirement: The start of a flat's statistics
+A flat's statistics SHALL start from the first month with a recorded rent payment (the month the rent is for) or an entry other than an improvement (the month of its date), counting only those on whose payment or entry date the chosen person had a share above 0. Nothing from earlier months SHALL count, neither charges nor improvements. An improvement alone SHALL NOT start the statistics, because one can be recorded years later for its ten-year deduction. The statistics SHALL go back at most to January nine years before the current year.
+
+**No Playwright test:** the cases need years of history; the start is a pure function covered by Vitest.
+
+#### Scenario: Charges before the first rent payment don't count
+- **WHEN** `Kuusikuja 3 B 12` has a maintenance charge of 20000 cents a month from `2022-01-01`, and its first recorded rent payment is for `2026-11`
+- **THEN** its statistics start from `2026-11`, and the year 2026 counts the maintenance charges of November and December only, 40000 cents
+
+#### Scenario: An old improvement doesn't start the statistics
+- **WHEN** a flat has an improvement of 800000 cents dated `2019-05-10`, and its next record is a rent payment for `2026-11`
+- **THEN** its statistics start from `2026-11`, and the improvement is in no figure
+
+#### Scenario: An expense before the first tenancy starts the statistics
+- **WHEN** a flat has an annual repair of 120000 cents dated `2026-02-14`, and its first rent payment is for `2026-04`
+- **THEN** its statistics start from `2026-02`
+
+#### Scenario: A buyer's statistics start from their share
+- **WHEN** a flat has rent payments for every month from `2025-01`, each paid on the 3rd of its month, and Annika's share starts on `2026-03-01`
+- **THEN** the statistics of Annika's share start from `2026-03`
+
+#### Scenario: At most ten calendar years
+- **WHEN** today is `2027-03-15` and a flat has rent payments from `2015-01`
+- **THEN** its statistics start from `2018-01`
+
+### Requirement: The net result of a month
+A month's net result SHALL be its income minus its costs, in integer cents, at the chosen person's share.
+
+Income SHALL be:
+- rent payments for the month, whenever they were paid, rent kept from a deposit included
+- income entries dated in the month
+- the damage compensation of deposit returns dated in the month
+
+Costs SHALL be:
+- the month's maintenance charge and financing charges, one-off months included, whatever the financing charges' treatment, also when it is not set
+- the month's usage charges ("Usage charges of a month")
+- expense entries dated in the month, improvements in full
+
+Each amount SHALL count at the share the year summary uses ("Shares on the cash basis"): a rent payment at the share on its payment date, an entry or a deposit return at the share on its date, a charge at the share on the month's first day. A flat's income and its costs of a month SHALL each be rounded once to the cent, half up, and every sum on the page SHALL be the sum of these. Only full months SHALL count: the current month and later ones SHALL be left out, and so SHALL rent paid in advance for them.
+
+**No Playwright test:** the cases need share changes and dates in the past; the calculation is covered by Vitest, and the browser tests of "The net result chart" show its figures.
+
+#### Scenario: Rent counts in the month it is for
+- **WHEN** today is `2027-03-15`, Annika owns 10000 basis points, the rent of 89000 cents for `2027-02` is paid on `2027-01-29`, and February's maintenance charge is 20000 and financing charge 6000 cents
+- **THEN** February's income is 89000, its costs 26000 and its net result 63000 cents, and January has no income from that payment
+
+#### Scenario: An improvement counts in full in its month
+- **WHEN** the same February also has an improvement of 300000 cents to be deducted in ten years
+- **THEN** its net result is −237000 cents
+
+#### Scenario: A financing charge counts whatever its treatment
+- **WHEN** a month's financing charge of 6000 cents is capitalised, and another month's has no treatment set
+- **THEN** each month's costs include 6000 cents
+
+#### Scenario: The share on the payment date
+- **WHEN** Annika's share changes from 5000 to 10000 basis points on `2027-02-01`, the rent of 89000 cents for `2027-02` is paid on `2027-01-29`, and February's maintenance charge is 20000 cents
+- **THEN** February's income is 44500 cents and its costs 20000 cents
+
+#### Scenario: Damage kept from a deposit is income
+- **WHEN** Annika owns 10000 basis points, and a deposit return dated `2027-02-10` keeps 20000 cents for damage and 89000 cents for the unpaid rent of `2027-01`
+- **THEN** January's income includes 89000 cents and February's 20000 cents
+
+#### Scenario: The current month is left out
+- **WHEN** today is `2027-03-15`, and the rents of `2027-03` and `2027-04` are paid
+- **THEN** the latest month in the statistics is `2027-02`
+
+#### Scenario: A month is rounded once
+- **WHEN** Annika owns 3333 basis points, and a month has two income entries of 44500 cents
+- **THEN** the month's income is 29664 cents (89000 × 3333 ÷ 10000 = 29663.7)
+
+### Requirement: The net result chart
+The page SHALL show the net result in one of two views, chosen with *Kuukausittain* and *Vuosittain*:
+- *Kuukausittain*, the default: one bar for each of the 12 latest full months from the start of the statistics, and the sum of these months
+- *Vuosittain*: one bar for each calendar year from the start of the statistics, and the sum of the latest year that has a full month
+
+With several flats, the statistics SHALL start from the earliest start among them. A year of which only some months count SHALL be marked with those months. The figures SHALL name their period. The bars SHALL rise and fall from a zero line, so a month or a year with a negative net result is below it, and the amounts SHALL be on an axis with the zero marked. Values SHALL NOT be smoothed or interpolated. The view SHALL be in the URL, `?view=year` for *Vuosittain*.
+
+#### Scenario: The latest 12 months
+- **WHEN** today is `2027-03-15`, the statistics of `Kuusikuja 3 B 12` start from `2025-01`, every month's rent of 89000 cents is recorded, and the charges are 26000 cents a month
+- **THEN** the monthly view has bars from `2026-03` to `2027-02` and the sum `7 560,00 €`
+
+#### Scenario: Fewer than 12 months
+- **WHEN** the statistics started from the month three months before the current one
+- **THEN** the monthly view has three bars, and the sum names the three months as its period
+
+#### Scenario: A month below zero
+- **WHEN** a month has a rent of 89000 cents and an improvement of 300000 cents
+- **THEN** its bar goes down from the zero line, and the table shows `−2 110,00 €`
+
+#### Scenario: The years
+- **WHEN** Annika selects *Vuosittain* and the statistics started in the year before the previous one
+- **THEN** the URL has `view=year`, and there is a bar for each year, the current year marked with the months counted when it has a full month
+
+#### Scenario: January opens on the previous year
+- **WHEN** today is `2027-01-20` and the statistics started from `2025-06`
+- **THEN** the yearly view has bars for 2025, marked with June–December, and 2026, and the sum is the net result of 2026
+
+### Requirement: The comparison with the period before
+Beside the sum of the net result, the page SHALL show how much it differs, in euros, from the sum of the period before:
+- in the monthly view, the 12 months before the 12 shown
+- in the yearly view, the same months of the year before
+
+The difference SHALL have a plus or minus sign and say what it is compared with. The comparison SHALL be shown only when the statistics of every flat in the figures started no later than the first month compared with, and the monthly view has 12 months. Otherwise the page SHALL say that the comparison shows once there is data for the whole earlier period.
+
+#### Scenario: A better year than the one before
+- **WHEN** today is `2027-03-15`, the statistics started from `2025-01`, the charges are 26000 cents a month, and the recorded rent is 87000 cents for every month until `2026-02` and 89000 from `2026-03`
+- **THEN** the monthly view shows `7 560,00 €` and a difference of `+240,00 €` from the 12 months before
+
+#### Scenario: The current year against the same months
+- **WHEN** today is `2027-03-15` and the statistics started from `2025-01`
+- **THEN** the yearly view compares January–February 2027 with January–February 2026, not with the whole of 2026
+
+#### Scenario: Not enough data to compare
+- **WHEN** today is `2027-03-15` and the statistics started from `2025-06`
+- **THEN** the monthly view shows no difference and says that the comparison shows once there is data for the whole earlier period
+
+#### Scenario: A new flat without the earlier period
+- **WHEN** today is `2027-03-15`, the statistics of `Kuusikuja 3 B 12` started from `2024-01` and those of `Koivupolku 7 A 4` from `2026-09`
+- **THEN** all flats together show no difference, and `Kuusikuja 3 B 12` chosen alone does
+
+### Requirement: Occupancy rate and costs as a share of income
+The page SHALL show two rates for the period of the net result's sum:
+- *Käyttöaste*: the days on which a tenancy ran, as a share of the days counted. A flat's days SHALL count from the start of its statistics or from the first day of its first tenancy, whichever is later, on the days the chosen person had a share above 0. With several flats, the days SHALL be summed before dividing. A day with two tenancies SHALL count once.
+- *Kulut tuloista*: the period's costs as a share of its income, counted as in "The net result of a month".
+
+Both SHALL be rounded to a whole percent, half up. The costs' share MAY be over 100 %. A rate without days or income to divide by SHALL show a dash and say why.
+
+#### Scenario: A vacancy between two tenancies
+- **WHEN** today is `2027-03-15`, the statistics started from `2025-01`, one tenancy ended on `2026-08-31` and the next started on `2026-10-01`
+- **THEN** the monthly view's occupancy rate is 92 % (335 of 365 days)
+
+#### Scenario: Two flats by days
+- **WHEN** today is `2027-03-15`, one flat has been let without a break since `2025-01-01`, and another's statistics and first tenancy started on `2026-09-01`, that tenancy ended on `2026-10-31` and the next started on `2027-01-01`
+- **THEN** the occupancy rate of both is 89 % (485 of 546 days)
+
+#### Scenario: Days before the first tenancy don't count
+- **WHEN** a flat's statistics start from `2026-02` with an annual repair, and its first tenancy starts on `2026-04-10` and still runs
+- **THEN** its occupancy rate is 100 %
+
+#### Scenario: Costs as a share of income
+- **WHEN** the period's income is 1068000 cents and its costs 312000 cents
+- **THEN** the costs' share is 29 %
+
+#### Scenario: Costs over the income
+- **WHEN** the same period also has an improvement of 800000 cents
+- **THEN** the costs' share is 104 %
+
+#### Scenario: No income in the period
+- **WHEN** Annika has Plus and the only record of her flat is an insurance expense of the previous month
+- **THEN** the costs' share shows a dash and says that the period has no income
+
+### Requirement: The rent and charges of a flat over time
+When one flat is chosen, or the statistics have only one flat, the page SHALL show its monthly rent and its monthly charges over time as two lines, from the recorded periods, whether or not payments have been recorded:
+- the rent: the rent of the tenancy running in the month, the one that started last when two ran, without tenant fees and one-off months. A month without a tenancy or a rent SHALL be a gap in the line.
+- the charges: the maintenance charge and the financing charges together, without usage charges and one-off months
+
+The lines SHALL go from the first month with a rent or a charge, at most from January nine years before the current year, to the current month, and SHALL step at each change. The amounts SHALL be the whole flat's, whoever's figures are chosen, and the page SHALL say so. Beside the chart, the page SHALL show the current rent and the current charges, each with its change in euros from the same month a year earlier when both months have an amount. The lines SHALL be told apart by more than colour and named on or beside the chart.
+
+With all of several flats chosen, the page SHALL say that choosing a flat shows its rent and charges over time.
+
+#### Scenario: The rent and charges now and a year ago
+- **WHEN** today is `2026-12-16`, the rent is 89000 cents from `2025-01-01` and 92000 from `2026-01-01`, and the maintenance charge 18000 cents from `2025-01-01` and 19600 from `2026-07-01`
+- **THEN** the page shows the rent `920,00 €` with `+30,00 €` and the charges `196,00 €` with `+16,00 €` from a year earlier
+
+#### Scenario: The lines without recorded payments
+- **WHEN** Annika has Plus and adds a flat with a tenant, a rent and a maintenance charge, without recording a payment
+- **THEN** the chart shows both lines
+
+#### Scenario: A vacancy is a gap
+- **WHEN** one tenancy ended on `2026-06-30` and the next started on `2026-09-15`
+- **THEN** the rent has no amount for July and August, and the charges do
+
+#### Scenario: The whole flat's amounts for a co-owner
+- **WHEN** Annika owns 5000 basis points of a flat with a rent of 89000 cents and looks at her own share
+- **THEN** the rent is shown as `890,00 €`, with a note that the amounts are the whole flat's
+
+#### Scenario: All flats together
+- **WHEN** Annika has two covered flats and no flat is chosen
+- **THEN** the page has no rent and charges chart and says that choosing a flat shows it
+
+### Requirement: Choosing whose statistics
+The page SHALL have the *Kenen luvut* selector of the year summary ("Choosing whose figures") when someone other than the user has had a share above 0 in a covered flat the user has access to, since January nine years before the current year. Its sheet SHALL list *Oma osuutesi* (the default), every such person and *Koko asunnot (100 %)*, each with the number of covered flats in which they have had a share in that time. Everyone with access to a flat SHALL be able to choose, members with a 0 % share included.
+
+The choice SHALL be in the URL, `?person=<user id>` or `?person=whole`, and be kept when the view or the flat changes. A `person` who is no owner of any of these flats SHALL show the own share. When the chosen person has had no share in any of the flats, the page SHALL say so, show no figures and keep the selector.
+
+#### Scenario: A co-owner's share and the whole flats
+- **WHEN** Annika and Jussi own 5000 basis points each of `Kuusikuja 3 B 12`, a month's rent of 89000 cents is its only record, and Annika chooses *Koko asunnot (100 %)*
+- **THEN** the net result changes from `445,00 €` to `890,00 €`, and the URL has `person=whole`
+
+#### Scenario: A member looks at the owner's figures
+- **WHEN** Liisa, a member of `Kuusikuja 3 B 12` with a 0 % share, opens `/statistics`, and Annika's Plus covers the flat
+- **THEN** the page says that she has had no share in the flats, and choosing Annika shows Annika's figures
+
+#### Scenario: No selector for a sole owner's statistics
+- **WHEN** Annika alone has owned all her flats
+- **THEN** the statistics page has no *Kenen luvut* selector
+
+#### Scenario: An unknown person in the statistics URL
+- **WHEN** Annika opens `/statistics?person=someone-else`, and that id has no share in her flats
+- **THEN** the page shows her own share
+
+#### Scenario: A flat the user can't see is not in a co-owner's figures
+- **WHEN** Jussi also owns `Pyynikintie 5 A 3`, which Annika has no access to, and Annika chooses Jussi
+- **THEN** the figures count only the flats Annika has access to, and the sheet's count for Jussi leaves `Pyynikintie 5 A 3` out
+
+### Requirement: Choosing the flat in the statistics
+When the chosen person has had a share in more than one covered flat, the page SHALL have a flat selector with *Kaikki asunnot* (the default) and each of these flats by street address. The choice SHALL apply to everything on the page and be in the URL, `?flat=<flat id>`; *Kaikki asunnot* SHALL remove it. A `flat` that is not among the choices SHALL show all flats. Changing the flat or the view SHALL NOT fetch the figures again.
+
+#### Scenario: One of two flats
+- **WHEN** Annika has Plus and recorded months in `Koivupolku 7 A 4` and `Kuusikuja 3 B 12`, and chooses `Kuusikuja 3 B 12`
+- **THEN** the net result is that flat's alone, its rent and charges over time are shown, and the URL has its id as `flat`
+
+#### Scenario: No flat selector for one flat
+- **WHEN** the statistics have only `Kuusikuja 3 B 12`
+- **THEN** there is no flat selector, and the flat's rent and charges over time are shown
+
+#### Scenario: A flat in the URL that isn't a choice
+- **WHEN** Annika opens `/statistics?flat=someone-elses-flat`
+- **THEN** the page shows all her flats
+
+### Requirement: The figures of a chart as a table
+Each chart on the statistics page SHALL have an accessible name that says what it shows, and a button that opens its figures as a table under it, closed at first:
+- the net result: each month or year shown, newest first, with its income, costs and net result
+- the rent and the charges: each month in which either changed, newest first, with both amounts
+
+The charts SHALL be readable in both colour schemes: bars, lines and the zero line with a contrast of at least 3:1 against their background, and text at least 4.5:1.
+
+#### Scenario: The net result as a table
+- **WHEN** Annika opens the table of the net result, and the previous month has an income of 89000 and costs of 20000 cents
+- **THEN** its row shows `890,00 €`, `200,00 €` and `690,00 €`
+
+#### Scenario: The rent and charges as a table
+- **WHEN** the rent is 89000 cents from `2025-01-01` and 92000 from `2026-01-01`, the maintenance charge is 18000 cents from `2025-01-01`, and Annika opens the table of the rent and charges
+- **THEN** it has a row for January 2026 with `920,00 €` and `180,00 €`, and one for January 2025 with `890,00 €` and `180,00 €`
+
+#### Scenario: The charts' colours in both schemes
+- **WHEN** the colours of the bars, the two lines and the zero line are compared with the card behind them in the light and the dark scheme
+- **THEN** each has a contrast of at least 3:1
