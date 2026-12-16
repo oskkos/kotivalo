@@ -44,7 +44,13 @@ export const SIDEBAR: SidebarGroup[] = [
   },
   {
     label: { fi: 'Asunnot', sv: 'Bostäder', en: 'Flats' },
-    items: ['asunnot', 'jakaminen', 'omistusosuudet', 'muutoshistoria'],
+    items: [
+      'asunnot',
+      'jakaminen',
+      'omistusosuudet',
+      'muutoshistoria',
+      'tilasto',
+    ],
   },
   {
     label: {

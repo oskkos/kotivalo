@@ -42,9 +42,9 @@
 
 ## 7. The user guide
 
-- [ ] 7.1 With the `generate-user-guides` skill, a page `tilasto` in fi, sv and en with the Plus badge: what the figures count, where they start, why a year can differ from the Taxes page, the comparison, the rates, the rent and charges, the selectors; its capture script, and its place in `docs/guide/lib/sidebar.ts` (Asunnot) and the front page's list
-- [ ] 7.2 Update what the change makes stale: the front page's navigation and the Kotivalo Plus page in three languages
-- [ ] 7.3 `pnpm guide:check` passes, and the touched pages are captured and looked at in all three languages
+- [x] 7.1 With the `generate-user-guides` skill, a page `tilasto` in fi, sv and en with the Plus badge: what the figures count, where they start, why a year can differ from the Taxes page, the comparison, the rates, the rent and charges, the selectors; its capture script, and its place in `docs/guide/lib/sidebar.ts` (Asunnot) and the front page's list
+- [x] 7.2 Update what the change makes stale: the front page's navigation and the Kotivalo Plus page in three languages
+- [x] 7.3 `pnpm guide:check` passes, and the touched pages are captured and looked at in all three languages
 
 ## 8. The full run and the archive
 

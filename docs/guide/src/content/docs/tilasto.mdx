@@ -1,0 +1,116 @@
+---
+title: Tilasto
+description: Nettotulos kuukausittain ja vuosittain, käyttöaste, kulut tuloista sekä vuokran ja vastikkeiden kehitys.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: statistics
+    name: 'The statistics page'
+    hash: '18a715ea03d2'
+  - spec: statistics
+    name: 'Statistics come with Kotivalo Plus'
+    hash: '324b5467076d'
+  - spec: statistics
+    name: "The start of a flat's statistics"
+    hash: '38fb593903ea'
+  - spec: statistics
+    name: 'The net result of a month'
+    hash: '19f83209c44f'
+  - spec: statistics
+    name: 'The net result chart'
+    hash: '45c1f6cebd59'
+  - spec: statistics
+    name: 'The comparison with the period before'
+    hash: 'baf08884ac6b'
+  - spec: statistics
+    name: 'Occupancy rate and costs as a share of income'
+    hash: '3049b98ccbd9'
+  - spec: statistics
+    name: 'The rent and charges of a flat over time'
+    hash: '766a69ba2a64'
+  - spec: statistics
+    name: 'Choosing whose statistics'
+    hash: 'd56d9240f933'
+  - spec: statistics
+    name: 'Choosing the flat in the statistics'
+    hash: 'ed661bc28e58'
+  - spec: statistics
+    name: 'The figures of a chart as a table'
+    hash: '7b2805aa4630'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
+
+<Plus /> Tilasto kuuluu Kotivalo Plussaan. Se näyttää, miten vuokraus on
+kehittynyt: nettotuloksen kuukausittain ja vuosittain, käyttöasteen, kulut
+tuloista sekä asunnon vuokran ja vastikkeiden muutokset. Tilasto laskee vain
+asunnot, jotka jonkun Kotivalo Plus kattaa, omistajille ja jäsenille. Mikään ei
+tallennu: luvut lasketaan, kun avaat sivun.
+
+## Avaa tilasto
+
+Valitse alapalkista <Ui key="nav_statistics" />. Sivulla on ylhäältä alas nettotulos, käyttöaste ja <Ui key="statistics_costs_share_title" />, asunnon <Ui key="statistics_trend_title" /> ja alimpana lista asunnoista, jotka eivät ole mukana luvuissa.
+
+<Shot
+  id="statistics"
+  alt="Tilasto: nettotulos, käyttöaste ja kulut tuloista sekä vuokra ja vastikkeet"
+/>
+
+Jos mikään Plus ei kata yhtäkään asuntoasi, sivu näyttää esittelyn lukujen sijaan ja kertoo, että tilasto kuuluu Kotivalo Plussaan. Valinta <Ui key="nav_statistics" /> näkyy kaikille.
+
+<Shot id="statistics-intro" alt="Tilaston esittely ilman Plussaa" />
+
+Asunto, jota mikään Plus ei kata, mainitaan listassa <Ui key="statistics_left_out_title" />, samoin asunto, jossa valitulla henkilöllä ei ole osuutta, ja asunto, johon ei ole vielä tallennettu vuokranmaksuja tai kirjauksia.
+
+## Mistä tilasto alkaa
+
+Asunnon tilasto alkaa kuukaudesta, jolle on ensimmäinen tallennettu vuokranmaksu, tai kuukaudesta, jolle on ensimmäinen kirjaus, joka ei ole perusparannus. Aiemmilta kuukausilta ei lasketa mitään. Pelkkä perusparannus ei aloita tilastoa, koska sen voi kirjata vuosia jälkeenpäin. Tilasto kattaa enintään yhdeksän edellistä vuotta, ja mukaan tulevat vain kokonaiset kuukaudet: kuluvaa kuukautta ei lasketa.
+
+## Nettotulos
+
+Kuukauden nettotulos on tulot miinus kulut valitun henkilön osuudella.
+
+- **Tulot:** kuukaudelle maksetut vuokrat milloin tahansa maksettuina, vuokravakuudesta pidätetty vuokra mukaan lukien, kuukauden päivämäärällä kirjatut tulot sekä vuokravakuuden palautuksen vahingonkorvaus.
+- **Kulut:** kuukauden hoitovastike ja rahoitusvastikkeet käsittelystä riippumatta, käyttömaksut ja kuukauden päivämäärällä kirjatut menot, perusparannukset kokonaan.
+
+Vuokranmaksu lasketaan osuudella maksupäivänä, kirjaus osuudella kirjauksen päivänä ja vastike osuudella kuukauden ensimmäisenä päivänä, kuten [vuosiyhteenvedossa](/vuosiyhteenveto/). Siksi tilaston summat voivat poiketa Verot-sivun luvuista.
+
+## Kuukaudet ja vuodet
+
+Valinnalla <Ui key="statistics_view_month" /> näet 12 viimeisintä kokonaista kuukautta pylväinä ja niiden summan. Valinnalla <Ui key="statistics_view_year" /> näet pylvään jokaiselta kalenterivuodelta ja viimeisimmän vuoden summan. Jos vuodesta lasketaan vain osa kuukausista, vuosi on merkitty niillä kuukausilla. Jos kuukausia on alle 12, summa nimeää ne kuukaudet, jotka ovat mukana.
+
+<Shot id="statistics-year" alt="Nettotulos vuosittain" />
+
+Pylväät nousevat ja laskevat nollaviivalta, joten negatiivisen nettotuloksen kuukausi on viivan alapuolella. Arvoja ei tasoiteta eikä arvioida. Näkymä on sivun osoitteessa, joten voit tallentaa tai jakaa sen.
+
+### Vertailu edelliseen jaksoon
+
+Summan vieressä näkyy, kuinka paljon se poikkeaa edellisen jakson summasta euroina: kuukausinäkymässä edelliset 12 kuukautta, vuosinäkymässä saman vuoden kuukaudet edellisenä vuonna. Vertailu näkyy vasta, kun tilastossa on tietoja koko aiemmalta jaksolta.
+
+### Käyttöaste ja kulut tuloista
+
+Kahden luvun jakso on sama kuin nettotuloksen summan. <Ui key="statistics_occupancy_title" /> on päivät, joina vuokrasuhde oli voimassa, osuutena lasketuista päivistä. Päivät lasketaan tilaston alusta tai asunnon ensimmäisen vuokrasuhteen ensimmäisestä päivästä, sen mukaan kumpi on myöhemmin, ja vain päiviltä, joina valitulla henkilöllä oli osuus. Usean asunnon päivät lasketaan yhteen ennen jakamista. <Ui key="statistics_costs_share_title" /> on jakson kulut osuutena sen tuloista. Jos jaksolla ei ole tuloja, sivu kertoo sen.
+
+## Vuokra ja vastikkeet ajan yli
+
+Kun valittuna on yksi asunto tai tilastossa on vain yksi asunto, sivu näyttää asunnon kuukausivuokran ja kuukausivastikkeet kahtena viivana ajan yli. Viivat tulevat tallennetuista jaksoista, vaikka maksuja ei olisi kirjattu. Vuokra on kuukauden voimassa olevan vuokrasuhteen vuokra ilman vuokralaisen maksuja ja kertaluonteisia kuukausia, ja vastikkeet ovat hoitovastike ja rahoitusvastikkeet yhteensä ilman käyttömaksuja. Kuukausi ilman vuokrasuhdetta tai vuokraa on viivassa katko. Kun asuntoja on useita ja yhtäkään ei ole valittu, sivu pyytää valitsemaan asunnon.
+
+## Kenen luvut
+
+Jos jollakin muulla on tai on ollut osuus Plussan kattamassa asunnossasi, sivulla on sama <Ui key="year_summary_holder_label" /> -valinta kuin [vuosiyhteenvedossa](/vuosiyhteenveto/): oma osuutesi, jokainen osuudellinen ja koko asunnot. Valinnan voi tehdä jokainen, jolla on pääsy asuntoon, myös jäsen, jonka osuus on 0 %. Valinta on sivun osoitteessa ja säilyy, kun vaihdat näkymää tai asuntoa. Jos valitulla henkilöllä ei ole ollut osuutta missään asunnossa, sivu kertoo sen eikä näytä lukuja. Vuokran ja vastikkeiden summat ovat aina koko asunnon.
+
+## Asunnon valinta
+
+Kun valitulla henkilöllä on ollut osuus useammassa kuin yhdessä asunnossa, sivulla on <Ui key="statistics_flat_label" /> -valinta: <Ui key="statistics_flat_all" /> tai yksittäinen asunto osoitteella. Valinta koskee koko sivua ja on sivun osoitteessa. Näkymän tai asunnon vaihtaminen ei hae lukuja uudelleen.
+
+<Shot id="statistics-flat-sheet" alt="Asunnon valinta" />
+
+## Luvut taulukkona
+
+Kummallakin kaaviolla on nimi, joka kertoo mitä se näyttää, ja painike <Ui key="statistics_table_show" />, joka avaa kaavion luvut taulukkona kaavion alle. Nettotuloksen taulukossa on jokainen näytetty kuukausi tai vuosi uusin ensin tuloineen, kuluineen ja nettotuloksineen. Vuokran ja vastikkeiden taulukossa on jokainen kuukausi, jona jompikumpi muuttui, uusin ensin molempine summineen.
+
+<Shot id="statistics-table" alt="Nettotuloksen luvut taulukkona" />

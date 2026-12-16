@@ -1483,7 +1483,7 @@
   "statistics_comparison": "{difference} jämfört med föregående period ({period})",
   "statistics_comparison_missing": "Jämförelsen visas när statistiken har uppgifter för hela den tidigare perioden.",
   "statistics_costs": "Kostnader",
-  "statistics_costs_share_hint": "Kostnadernas andel av intäkterna",
+  "statistics_costs_share_hint": "Kostnader delat med intäkter",
   "statistics_costs_share_none": "Perioden har inga intäkter.",
   "statistics_costs_share_title": "Kostnadernas andel av intäkterna",
   "statistics_empty_text": "Siffrorna visas när en hyresbetalning eller registrering har sparats och dess månad har gått till ända.",

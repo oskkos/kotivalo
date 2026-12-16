@@ -6,16 +6,16 @@ sidebar:
 requirements:
   - spec: navigation
     name: 'The bottom navigation bar'
-    hash: 'f08be08bb2f7'
+    hash: 'a17717f599f6'
   - spec: navigation
     name: 'The side navigation on wide screens'
-    hash: '0b93a091ba42'
+    hash: '4b9baa3449af'
   - spec: layout
     name: 'The phone layout below 600 px'
     hash: '89cd19b3d2d6'
   - spec: layout
     name: 'The content column on wide screens'
-    hash: '09314d2a2020'
+    hash: 'b5b90b700c56'
   - spec: layout
     name: 'The flats grid on wide screens'
     hash: '01ef96c082c9'
@@ -35,9 +35,10 @@ Kotivalo works in the browser at kotivalo.app, and you can install it on your ph
 
 ## The bottom bar
 
-The flats list, the year summary and the account page have a bar at the bottom:
+The flats list, the statistics, the year summary and the account page have a bar at the bottom:
 
 - <Ui key="properties_title" />: the flats list
+- <Ui key="nav_statistics" />: the statistics
 - in the middle, a new entry
 - <Ui key="nav_taxes" />: the year summary
 - <Ui key="account_title" />: the account page
@@ -48,7 +49,7 @@ Forms and a flat's own pages have no bottom bar: you go back from them with the 
 
 On a phone the pages fill the width of the screen. You can also use Kotivalo in the browser of a computer or tablet: there the pages sit in the middle of the window, forms and dialogs narrow and the flats list and the year summary widest, and on them the flats stand side by side, two on a tablet and three on a computer. On a computer, <Ui key="flat_tax_details" /> and <Ui key="flat_tax_rows" /> stand side by side on a flat's form 7H page.
 
-In a wide window, such as on a laptop, a side bar on the left edge of the window takes the place of the bottom bar. From top to bottom it has the logo, a new entry, <Ui key="properties_title" />, <Ui key="nav_taxes" /> and <Ui key="account_title" />. The side bar is on every page, also on forms and a flat's own pages, and the section you are in is highlighted. Forms and a flat's pages are still closed with the button in the top corner.
+In a wide window, such as on a laptop, a side bar on the left edge of the window takes the place of the bottom bar. From top to bottom it has the logo, a new entry, <Ui key="properties_title" />, <Ui key="nav_taxes" />, <Ui key="nav_statistics" /> and <Ui key="account_title" />. The side bar is on every page, also on forms and a flat's own pages, and the section you are in is highlighted. Forms and a flat's pages are still closed with the button in the top corner.
 
 In a narrower window, such as on a tablet held upright, there is a bottom bar as on a phone.
 
@@ -68,6 +69,7 @@ In a narrower window, such as on a tablet held upright, there is a bottom bar as
 - [Sharing a flat](/en/jakaminen/): invitations and access
 - [Ownership shares](/en/omistusosuudet/): the shares and how they change
 - [Change history](/en/muutoshistoria/): who changed a flat’s data and when
+- [Statistics](/en/tilasto/): net result, occupancy rate, and how rent and charges have changed
 
 **Costs and papers**
 

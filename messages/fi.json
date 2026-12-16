@@ -1483,7 +1483,7 @@
   "statistics_comparison": "{difference} verrattuna edelliseen jaksoon ({period})",
   "statistics_comparison_missing": "Vertailu näkyy, kun tilastossa on tietoja koko aiemmalta jaksolta.",
   "statistics_costs": "Kulut",
-  "statistics_costs_share_hint": "Kulujen osuus tuloista",
+  "statistics_costs_share_hint": "Kulut jaettuna tuloilla",
   "statistics_costs_share_none": "Jaksolla ei ole tuloja.",
   "statistics_costs_share_title": "Kulut tuloista",
   "statistics_empty_text": "Luvut näkyvät, kun vuokranmaksu tai kirjaus on tallennettu ja sen kuukausi on päättynyt.",

@@ -1483,7 +1483,7 @@
   "statistics_comparison": "{difference} compared with the period before ({period})",
   "statistics_comparison_missing": "The comparison shows once the statistics have data for the whole earlier period.",
   "statistics_costs": "Costs",
-  "statistics_costs_share_hint": "Share of income spent on costs",
+  "statistics_costs_share_hint": "Costs divided by income",
   "statistics_costs_share_none": "The period has no income.",
   "statistics_costs_share_title": "Costs as a share of income",
   "statistics_empty_text": "The figures show once a rent payment or an entry has been recorded and its month has ended.",
