@@ -26,6 +26,10 @@ The main pages, forms and dialogs SHALL have no serious or critical violations o
 - **WHEN** the year summary page, its _Kenen luvut_ sheet opened, a flat's form 7H page and the account page are scanned in both schemes
 - **THEN** none has a serious or critical violation
 
+#### Scenario: The statistics page passes axe
+- **WHEN** the statistics page with the figures of a flat, both tables opened, in the monthly and the yearly view, and its introduction without Plus are scanned in both schemes
+- **THEN** none has a serious or critical violation
+
 ### Requirement: Which axe findings fail the check
 A violation with the impact `serious` or `critical` SHALL fail the check and name the rule, the page and the elements. A violation with the impact `moderate` or `minor` SHALL NOT fail it; it SHALL be attached to the test's report with the rule, the page and the elements, so it can be fixed later.
 
