@@ -13,7 +13,7 @@ import {
   type Month,
 } from '#/features/recurring-amounts/periods'
 import { tenancyMonth, type TenancyPeriods } from '#/features/tenancies/month'
-import { lastDayOfMonth, type IsoDate } from '#/lib/dates'
+import type { IsoDate } from '#/lib/dates'
 import { windowStart } from './months'
 
 /** What the trend reads of a tenancy. */
@@ -83,13 +83,13 @@ function rentIn(
   tenancies: readonly TrendTenancy[],
   month: Month,
 ): MonthAmount | undefined {
-  const first = `${month}-01`
-  const last = lastDayOfMonth(month)
+  // Months are compared as text: this runs for every month of every flat, and
+  // the last day of a month would need a `Date` each time (months.cpu.test.ts).
   let running: TrendTenancy | undefined
   for (const tenancy of tenancies) {
     if (
-      tenancy.validFrom <= last &&
-      (tenancy.validTo === null || tenancy.validTo >= first) &&
+      monthOf(tenancy.validFrom) <= month &&
+      (tenancy.validTo === null || monthOf(tenancy.validTo) >= month) &&
       (running === undefined || tenancy.validFrom > running.validFrom)
     ) {
       running = tenancy
