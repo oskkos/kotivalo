@@ -232,6 +232,33 @@ const trend: Trend = {
 }
 
 describe('The rent and charges chart', () => {
+  test('a year is named at its January, the ends by their months', () => {
+    const { container } = render(
+      <RentChargesChart
+        trend={{
+          ...trend,
+          from: '2025-10',
+          to: '2026-12',
+          steps: [{ month: '2025-10', rent: 89000, charges: 18000 }],
+        }}
+        label="x"
+        names={{ rent: 'Vuokra', charges: 'Vastikkeet' }}
+      />,
+    )
+    const texts = Array.from(container.querySelectorAll('svg text')).map(
+      (text) => text.textContent,
+    )
+    expect(texts).toEqual(
+      expect.arrayContaining(['10/2025', '2026', '12/2026']),
+    )
+    expect(texts).not.toContain('2025')
+    const year = screen
+      .getAllByText('2026')
+      .find((text) => text.closest('[data-testid="axis-year"]'))
+    // 3 months of 15, from the plot's left edge at 56 in a plot 292 wide.
+    expect(Number(year?.getAttribute('x'))).toBeCloseTo(56 + (3 / 15) * 292)
+  })
+
   test('is named, with both lines named beside it', () => {
     render(
       <RentChargesChart

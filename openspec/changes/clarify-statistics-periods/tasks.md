@@ -8,8 +8,8 @@
 
 ## 2. The time axis
 
-- [ ] 2.1 `timeAxis(from, to)`: the years at their Januaries, the first and the last month, and which month labels are left out (design 3); Vitest for the three time axis scenarios, a range that starts in December, one that ends in January, and one month
-- [ ] 2.2 `RentChargesChart.tsx` draws the labels and the ticks in place of the two years; component test that a year's label is at its January
+- [x] 2.1 `timeAxis(from, to)`: the years at their Januaries, the first and the last month, and which month labels are left out (design 3); Vitest for the three time axis scenarios, a range that starts in December, one that ends in January, and one month
+- [x] 2.2 `RentChargesChart.tsx` draws the labels and the ticks in place of the two years; component test that a year's label is at its January
 - [ ] 2.3 Look at the chart at 390 px and 1280 px in both schemes with a few months, 15 months and ten years
 
 ## 3. The yearly charts

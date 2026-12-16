@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import { formatEuros } from '#/lib/format'
 import { roles } from '#/theme/roles'
 import { euroScale } from './scale'
+import { timeAxis } from './time-axis'
 import type { Trend } from './trend'
 
 const WIDTH = 360
@@ -108,23 +109,28 @@ export function RentChargesChart({
             </text>
           </g>
         ))}
-        <text
-          x={LEFT}
-          y={HEIGHT - 8}
-          fontSize={10}
-          style={{ fill: roles.text.secondary }}
-        >
-          {trend.from.slice(0, 4)}
-        </text>
-        <text
-          x={WIDTH - RIGHT}
-          y={HEIGHT - 8}
-          textAnchor="end"
-          fontSize={10}
-          style={{ fill: roles.text.secondary }}
-        >
-          {trend.to.slice(0, 4)}
-        </text>
+        {timeAxis(trend.from, trend.to, plotWidth, RIGHT).map((label) => (
+          <g key={label.text} data-testid={`axis-${label.kind}`}>
+            {label.kind === 'year' && (
+              <line
+                x1={LEFT + label.x}
+                x2={LEFT + label.x}
+                y1={HEIGHT - BOTTOM}
+                y2={HEIGHT - BOTTOM + 4}
+                style={{ stroke: roles.text.secondary }}
+              />
+            )}
+            <text
+              x={LEFT + label.x}
+              y={HEIGHT - 8}
+              textAnchor={label.anchor}
+              fontSize={10}
+              style={{ fill: roles.text.secondary }}
+            >
+              {label.text}
+            </text>
+          </g>
+        ))}
         <path
           data-testid="rent-line"
           d={pathOf(trend, 'charges', x, y, WIDTH - RIGHT)}
