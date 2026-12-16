@@ -3,9 +3,7 @@
 ## Purpose
 
 How pages adapt to the window width: the phone layout is the reference, and on tablets and laptops the same pages sit in a centred column of a fitting width, with the flats list as a grid.
-
 ## Requirements
-
 ### Requirement: The phone layout below 600 px
 In a window narrower than 600 px, every page SHALL keep the phone layout: the content spans the window with the page's own margins, the flats list is one column, and the bottom navigation bar shows as described in "The bottom navigation bar". No page SHALL scroll sideways at 390 px or wider.
 
@@ -16,7 +14,7 @@ In a window narrower than 600 px, every page SHALL keep the phone layout: the co
 ### Requirement: The content column on wide screens
 In a window 600 px or wider, each page's content SHALL sit in a column centred in the window on the cream background, at most:
 - 560 px wide for forms, the account page, sign-in, the welcome page and dialogs
-- 720 px wide for a flat's details page and its other pages, and a flat's form 7H page in a window narrower than 900 px
+- 720 px wide for a flat's details page and its other pages, the statistics page, and a flat's form 7H page in a window narrower than 900 px
 - 1040 px wide for the flats list, the year summary page and, in a window 900 px or wider, a flat's form 7H page
 
 No page SHALL scroll sideways. A bar fixed to the bottom of a form or page, such as the save button, SHALL be as wide as the column.
@@ -36,6 +34,10 @@ No page SHALL scroll sideways. A bar fixed to the bottom of a form or page, such
 #### Scenario: A dialog in a laptop window
 - **WHEN** an owner of `Kuusikuja 3 B 12` selects *Arkistoi asunto* on its details page in a window of 1280 × 800 px
 - **THEN** the confirmation dialog is at most 560 px wide
+
+#### Scenario: The statistics page in a laptop window
+- **WHEN** a signed-in user with statistics opens `/statistics` in a window of 1280 × 800 px
+- **THEN** the page's column is at most 720 px wide and centred in the space beside the side navigation, and the page does not scroll sideways
 
 ### Requirement: The flats grid on wide screens
 In a window 600 px or wider, the flats list and the year summary page SHALL show the flat cards in a grid of equal columns, each at least 300 px wide, as many as fit the column: two in a window of 820 px and three in a window of 1280 px. On the flats list, the archived flats section and the empty state SHALL span the whole column; on the year summary page, the year, the intro card, the PDF button, the rental income after costs card and the note SHALL. The cards of a row SHALL be as tall as the tallest of them, with their content at the top. The cards SHALL keep their phone content and order (by street address).
@@ -62,3 +64,4 @@ In a window 900 px or wider, a flat's form 7H page SHALL show the flat's details
 #### Scenario: The details and the rows side by side on a laptop
 - **WHEN** a signed-in owner of `Kuusikuja 3 B 12` opens its form 7H page in a window of 1280 × 800 px
 - **THEN** _Asunnon tiedot_ is on the left and _Vuokratulot ja kulut_ on the right, both starting at the same height, and the page does not scroll sideways
+
