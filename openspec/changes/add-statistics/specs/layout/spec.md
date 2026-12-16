@@ -1,0 +1,29 @@
+## MODIFIED Requirements
+
+### Requirement: The content column on wide screens
+In a window 600 px or wider, each page's content SHALL sit in a column centred in the window on the cream background, at most:
+- 560 px wide for forms, the account page, sign-in, the welcome page and dialogs
+- 720 px wide for a flat's details page and its other pages, the statistics page, and a flat's form 7H page in a window narrower than 900 px
+- 1040 px wide for the flats list, the year summary page and, in a window 900 px or wider, a flat's form 7H page
+
+No page SHALL scroll sideways. A bar fixed to the bottom of a form or page, such as the save button, SHALL be as wide as the column.
+
+#### Scenario: A form in a laptop window
+- **WHEN** a signed-in user opens the new flat form `/properties/new` in a window of 1280 × 800 px
+- **THEN** the form's column is 560 px wide and centred in the space beside the side navigation, "Tallenna asunto" is no wider than the column, and the page does not scroll sideways
+
+#### Scenario: The flat details page in a laptop window
+- **WHEN** a signed-in user opens the details page of `Kuusikuja 3 B 12` in a window of 1280 × 800 px
+- **THEN** the page's main column is at most 720 px wide, and the page does not scroll sideways
+
+#### Scenario: Sign-in in a laptop window
+- **WHEN** a signed-out user opens `/sign-in` in a window of 1280 × 800 px
+- **THEN** the sign-in form is at most 560 px wide and centred in the window
+
+#### Scenario: A dialog in a laptop window
+- **WHEN** an owner of `Kuusikuja 3 B 12` selects *Arkistoi asunto* on its details page in a window of 1280 × 800 px
+- **THEN** the confirmation dialog is at most 560 px wide
+
+#### Scenario: The statistics page in a laptop window
+- **WHEN** a signed-in user with statistics opens `/statistics` in a window of 1280 × 800 px
+- **THEN** the page's column is at most 720 px wide and centred in the space beside the side navigation, and the page does not scroll sideways
