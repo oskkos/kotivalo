@@ -40,6 +40,16 @@ export const colors = {
   divider: '#F3EADB',
   dashed: '#B9A9C9', // empty states, "attach receipt"
   switchTrack: '#9484A3', // 3:1 on white and cream
+
+  // The categories of the statistics' income and costs: 3:1 on white, and
+  // neighbours in a bar told apart also with a colour vision deficiency.
+  chartOtherIncome: '#008A17',
+  chartMaintenanceCharge: '#257DE0',
+  chartFinancingCharges: '#D4580F',
+  chartUsageCharges: '#008F75',
+  chartAnnualRepairs: '#6A4CE2',
+  chartImprovements: '#A87400',
+  chartOtherCosts: '#D6457F',
 } as const
 
 // The dark scheme (spec: "Following the device's dark mode"), by role rather
@@ -84,6 +94,15 @@ export const darkColors = {
   error: '#FF9B8C',
   errorSurface: '#45202A',
   errorBorder: '#8A4048',
+
+  // The statistics' categories: 3:1 on the card.
+  chartOtherIncome: '#0AAC23',
+  chartMaintenanceCharge: '#338CED',
+  chartFinancingCharges: '#E76624',
+  chartUsageCharges: '#00A888',
+  chartAnnualRepairs: '#9887EF',
+  chartImprovements: '#D28E05',
+  chartOtherCosts: '#E24D8B',
 } as const
 
 export const shadows = {

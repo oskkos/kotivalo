@@ -4,21 +4,25 @@ import { signIn, uniqueEmail } from './support/sign-in'
 import { setPlus } from './support/plus'
 import { accepted, coOwned } from './support/sharing'
 import {
+  category,
   chooseFlat,
   flatButton,
   flatWithRent,
+  incomeAndCosts,
   monthAgo,
   netResult,
   openStatistics,
   openTable,
   recordRecentRent,
   rentAndCharges,
+  showYears,
 } from './support/statistics'
 import { setOneOffRent } from './support/tenancies'
 import { todayInFinland } from './support/data-export'
 import { logEntry } from './support/transactions'
 import { holderButton, chooseHolder } from './support/year-summary'
-import { openAmounts, setAmount } from './support/amounts'
+import { addFinancingCharge, openAmounts, setAmount } from './support/amounts'
+import { addUsageCharge } from './support/usage-charges'
 
 // The browser's language is English, so the app is in English.
 
@@ -48,6 +52,12 @@ test.describe('The statistics page', () => {
     await expect(
       netResult(page).getByRole('img', { name: /^Net result by month/ }),
     ).toBeVisible()
+    await expect(
+      incomeAndCosts(page).getByRole('img', {
+        name: /^Income and costs by month/,
+      }),
+    ).toBeVisible()
+    await expect(category(page, 'Rent payments')).toContainText('€2,670.00')
     await expect(page.getByText('Occupancy rate')).toBeVisible()
     await expect(page.getByText('Costs as a share of income')).toBeVisible()
     await expect(
@@ -67,6 +77,7 @@ test.describe('The statistics page', () => {
       page.getByRole('heading', { name: 'No figures yet' }),
     ).toBeVisible()
     await expect(page.getByTestId('net-sum')).toHaveCount(0)
+    await expect(incomeAndCosts(page)).toHaveCount(0)
     await expect(
       rentAndCharges(page).getByRole('img', {
         name: /^Rent and charges a month/,
@@ -150,8 +161,7 @@ test.describe('The net result chart', () => {
       date: `10/01/${String(year - 2)}`,
     })
     await openStatistics(page)
-    await netResult(page).getByRole('button', { name: 'By year' }).click()
-    await expect(page).toHaveURL(/view=year/)
+    await showYears(page)
     await expect(
       netResult(page).getByRole('img', { name: /^Net result by year/ }),
     ).toBeVisible()
@@ -161,6 +171,110 @@ test.describe('The net result chart', () => {
     await expect(
       netResult(page).getByText(new RegExp(`^${String(year)}: .* only$`)),
     ).toHaveCount(currentYear)
+  })
+})
+
+test.describe('Income and costs by category', () => {
+  test('A month by category', async ({ page }) => {
+    await plusOwner(page)
+    const id = await flatWithRent(page, { months: 1 })
+    const last = monthAgo(1)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '200', last.typed(1))
+    await addFinancingCharge(page, 'Putkiremontti', '60', last.typed(1))
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '25',
+      from: last.typed(1),
+    })
+    await logEntry(page, id, {
+      category: 'Annual repair',
+      amount: '120',
+      date: last.typed(10),
+    })
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '15',
+      date: last.typed(12),
+    })
+    await openStatistics(page)
+    const section = incomeAndCosts(page)
+    await expect(section.getByTestId('income-bar')).toHaveCount(1)
+    await expect(section.getByTestId('costs-bar')).toHaveCount(1)
+    await expect(section.getByRole('listitem')).toHaveText([
+      'Rent payments€890.00',
+      'Maintenance charge€200.00',
+      'Financing charges€60.00',
+      'Usage charges€25.00',
+      'Annual repairs€120.00',
+      'Other expenses€15.00',
+    ])
+    await expect(section.getByTestId('costs-sums')).toContainText(
+      'Costs€420.00',
+    )
+  })
+
+  test('A category without amounts is left out', async ({ page }) => {
+    await plusOwner(page)
+    await flatWithRent(page, { months: 1 })
+    await openStatistics(page)
+    await expect(category(page, 'Rent payments')).toBeVisible()
+    await expect(category(page, 'Improvements')).toHaveCount(0)
+    await expect(category(page, 'Usage charges')).toHaveCount(0)
+  })
+
+  test('The categories of the years', async ({ page }) => {
+    await plusOwner(page)
+    const [year, month] = todayInFinland().split('-').map(Number)
+    const first = String(year - 2)
+    await addFlat(page, { ...kuusikuja, ownedSince: `01/01/${first}` })
+    const id = await flatId(page, kuusikuja.streetAddress)
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '40',
+      date: `10/01/${first}`,
+    })
+    await logEntry(page, id, {
+      category: 'Improvement',
+      amount: '3000',
+      date: `10/05/${first}`,
+    })
+    // In the latest year with a full month.
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '45',
+      date: monthAgo(1).typed(10),
+    })
+    await openStatistics(page)
+    await showYears(page)
+    const section = incomeAndCosts(page)
+    // In January the current year has no full month, so it has no bars.
+    const years = 2 + Number(month > 1)
+    await expect(section.getByTestId('income-bar')).toHaveCount(years)
+    await expect(section.getByTestId('costs-bar')).toHaveCount(years)
+    await expect(category(page, 'Improvements')).toHaveText('Improvements€0.00')
+    await expect(category(page, 'Other expenses')).toContainText('€45.00')
+  })
+
+  test('The categories of one flat', async ({ page }) => {
+    await plusOwner(page)
+    await flatWithRent(page, { months: 1 })
+    const other = await flatWithRent(page, {
+      flat: rantatie,
+      months: 1,
+      rent: '700',
+    })
+    await logEntry(page, other, {
+      category: 'Annual repair',
+      amount: '120',
+      date: monthAgo(1).typed(10),
+    })
+    await openStatistics(page)
+    await expect(category(page, 'Rent payments')).toContainText('€1,590.00')
+    await expect(category(page, 'Annual repairs')).toBeVisible()
+    await chooseFlat(page, kuusikuja.streetAddress)
+    await expect(category(page, 'Rent payments')).toContainText('€890.00')
+    await expect(category(page, 'Annual repairs')).toHaveCount(0)
   })
 })
 
@@ -376,6 +490,33 @@ test.describe('The figures of a chart as a table', () => {
     const table = await openTable(rentAndCharges(page))
     await expect(table.getByRole('row').nth(1)).toContainText('€890.00')
     await expect(table.getByRole('row').nth(1)).toContainText('No amount')
+  })
+
+  test('The income and costs as a table', async ({ page }) => {
+    await plusOwner(page)
+    const id = await flatWithRent(page, { months: 1 })
+    const last = monthAgo(1)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '200', last.typed(1))
+    await logEntry(page, id, {
+      category: 'Annual repair',
+      amount: '120',
+      date: last.typed(10),
+    })
+    await openStatistics(page)
+    const table = await openTable(incomeAndCosts(page))
+    await expect(table.getByRole('columnheader')).toHaveText([
+      'Month',
+      'Rent payments',
+      'Maintenance charge',
+      'Annual repairs',
+    ])
+    const row = table.getByRole('row').nth(1)
+    await expect(row.getByRole('cell')).toHaveText([
+      '€890.00',
+      '€200.00',
+      '€120.00',
+    ])
   })
 
   test('A one-off month in the table', async ({ page }) => {

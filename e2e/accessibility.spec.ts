@@ -20,10 +20,12 @@ import { analyzeAccessibility, checkAccessibility } from './support/axe'
 import { setPlus } from './support/plus'
 import {
   flatWithRent,
+  incomeAndCosts,
   netResult,
   openStatistics,
   openTable,
   rentAndCharges,
+  showYears,
 } from './support/statistics'
 
 // Pages made in the test: no app and no sign-in, so these test the helper's
@@ -229,10 +231,10 @@ test.describe('Automated accessibility check of the pages', () => {
       await openStatistics(page)
       await scan('statistics')
       await openTable(netResult(page))
+      await openTable(incomeAndCosts(page))
       await openTable(rentAndCharges(page))
       await scan('statistics with the tables open')
-      await netResult(page).getByRole('button', { name: 'By year' }).click()
-      await expect(page).toHaveURL(/view=year/)
+      await showYears(page)
       await scan('statistics by year')
     })
     // The introduction without Plus.

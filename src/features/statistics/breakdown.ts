@@ -48,3 +48,21 @@ export const sideTotal = (amounts: Amounts, side: Side): number =>
     (sum, category, i) => (category.side === side ? sum + amounts[i] : sum),
     0,
   )
+
+/** One category's part of a stacked bar, in cents from zero. */
+export interface Segment {
+  key: BreakdownKey
+  from: number
+  to: number
+}
+
+/** One side's categories with an amount, stacked from zero in their order. */
+export function segmentsOf(amounts: Amounts, side: Side): Segment[] {
+  return BREAKDOWN.reduce<Segment[]>((segments, category, i) => {
+    if (category.side === side && amounts[i] > 0) {
+      const from = segments.at(-1)?.to ?? 0
+      segments.push({ key: category.key, from, to: from + amounts[i] })
+    }
+    return segments
+  }, [])
+}

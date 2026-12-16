@@ -16,13 +16,13 @@
 
 ## 3. The income and costs chart
 
-- [ ] 3.1 The palette role `chart` in both schemes (design 5) in `tokens.ts`, `theme.ts` and `roles.ts`, and every category in `theme.test.ts` ("The charts' colours in both schemes"); run the `dataviz` skill's palette check on the final values
-- [ ] 3.2 `IncomeCostsChart.tsx` with its legend (design 5); component tests: the stacking order, a missing category, a month without income, one month and twelve
-- [ ] 3.3 The card *Tulot ja kulut* with its table (design 6), and the view choice on its own row above the net result (design 7), with messages in three languages (the `translate` skill and its review); the introduction's text names the new chart
-- [ ] 3.4 Playwright in `e2e/statistics.spec.ts`: "The page of a flat with recorded months", "Nothing recorded yet", "A month by category", "A category without amounts is left out", "The categories of the years", "The categories of one flat", "The income and costs as a table"; helpers in `e2e/support/statistics.ts`
-- [ ] 3.5 "The statistics page passes axe" with three tables, within its time limit, and "The statistics page in a laptop window" still passes
-- [ ] 3.6 Look at the chart at 390 px and 1280 px in both schemes, with twelve months and with several years: thin segments, labels, a big improvement
-- [ ] 3.7 `docs/agents/current-state.md` and the Statistics row in `CONCEPT.md`
+- [x] 3.1 The palette role `chart` in both schemes (design 5) in `tokens.ts`, `theme.ts` and `roles.ts`, and every category in `theme.test.ts` ("The charts' colours in both schemes"); run the `dataviz` skill's palette check on the final values
+- [x] 3.2 `IncomeCostsChart.tsx` with its legend (design 5); component tests: the stacking order, a missing category, a month without income, one month and twelve
+- [x] 3.3 The card *Tulot ja kulut* with its table (design 6), and the view choice on its own row above the net result (design 7), with messages in three languages (the `translate` skill and its review); the introduction's text names the new chart
+- [x] 3.4 Playwright in `e2e/statistics.spec.ts`: "The page of a flat with recorded months", "Nothing recorded yet", "A month by category", "A category without amounts is left out", "The categories of the years", "The categories of one flat", "The income and costs as a table"; helpers in `e2e/support/statistics.ts`
+- [x] 3.5 "The statistics page passes axe" with three tables, within its time limit, and "The statistics page in a laptop window" still passes
+- [x] 3.6 Look at the chart at 390 px and 1280 px in both schemes, with twelve months and with several years: thin segments, labels, a big improvement
+- [x] 3.7 `docs/agents/current-state.md` and the Statistics row in `CONCEPT.md`
 
 ## 4. The user guide
 

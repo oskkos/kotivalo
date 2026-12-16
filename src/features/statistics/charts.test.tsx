@@ -2,7 +2,13 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { amountsOf } from '#/test/statistics'
+import { sideTotal, type BreakdownKey } from './breakdown'
 import { FiguresTable } from './FiguresTable'
+import {
+  categoriesIn,
+  IncomeCostsChart,
+  IncomeCostsLegend,
+} from './IncomeCostsChart'
 import { NetResultChart } from './NetResultChart'
 import { RentChargesChart } from './RentChargesChart'
 import type { Bar } from './figures'
@@ -54,6 +60,153 @@ describe('The net result chart', () => {
     expect(container.querySelectorAll('[data-testid="net-bar"]')).toHaveLength(
       1,
     )
+  })
+})
+
+const monthOf = (
+  key: string,
+  cents: Partial<Record<BreakdownKey, number>>,
+): Bar => {
+  const amounts = amountsOf(cents)
+  const income = sideTotal(amounts, 'income')
+  const costs = sideTotal(amounts, 'costs')
+  return {
+    key,
+    from: key,
+    to: key,
+    amounts,
+    income,
+    costs,
+    net: income - costs,
+    partial: false,
+  }
+}
+
+const february = monthOf('2027-02', {
+  rent_payments: 89000,
+  other_income: 5000,
+  maintenance_charge: 20000,
+  annual_repairs: 12000,
+  other_costs: 1500,
+})
+
+/** The categories of a bar from zero up, and each segment's lower and upper edge. */
+const stackOf = (container: HTMLElement, testId: string, i = 0) =>
+  Array.from(
+    container
+      .querySelectorAll(`[data-testid="${testId}"]`)
+      [i].querySelectorAll('path'),
+  ).map((path) => {
+    const [, bottom, top] =
+      /^M[\d.]+ ([\d.]+) V([\d.]+)/.exec(path.getAttribute('d') ?? '') ?? []
+    return {
+      key: path.getAttribute('data-category'),
+      bottom: Number(bottom),
+      top: Number(top),
+    }
+  })
+
+describe('Income and costs by category', () => {
+  test('the segments are stacked from zero in the order of the categories', () => {
+    const { container } = render(
+      <IncomeCostsChart label="Tulot ja kulut" bars={[february]} />,
+    )
+    expect(
+      screen.getByRole('img', { name: 'Tulot ja kulut' }),
+    ).toBeInTheDocument()
+    const zero = Number(
+      container.querySelector('svg > line')?.getAttribute('y1'),
+    )
+    const income = stackOf(container, 'income-bar')
+    const costs = stackOf(container, 'costs-bar')
+    expect(income.map(({ key }) => key)).toEqual([
+      'rent_payments',
+      'other_income',
+    ])
+    // Financing charges, usage charges and improvements have no amount.
+    expect(costs.map(({ key }) => key)).toEqual([
+      'maintenance_charge',
+      'annual_repairs',
+      'other_costs',
+    ])
+    for (const stack of [income, costs]) {
+      expect(stack[0].bottom).toBeCloseTo(zero)
+      stack.slice(1).forEach((segment, i) => {
+        // Above the one before, with the card showing between them.
+        expect(segment.bottom).toBeLessThanOrEqual(stack[i].top)
+      })
+    }
+  })
+
+  test('a month without income has a costs bar only', () => {
+    const { container } = render(
+      <IncomeCostsChart
+        label="x"
+        bars={[monthOf('2027-01', { maintenance_charge: 20000 }), february]}
+      />,
+    )
+    expect(stackOf(container, 'income-bar', 0)).toEqual([])
+    expect(stackOf(container, 'costs-bar', 0)).toHaveLength(1)
+  })
+
+  test.each([1, 12])('%i months each have two bars that fit', (count) => {
+    const { container } = render(
+      <IncomeCostsChart
+        label="x"
+        bars={Array.from({ length: count }, (_, i) => ({
+          ...february,
+          key: `2026-${String(i + 1).padStart(2, '0')}`,
+        }))}
+      />,
+    )
+    const starts = ['income-bar', 'costs-bar'].map((testId) =>
+      Array.from(
+        container.querySelectorAll(
+          `[data-testid="${testId}"] path:first-child`,
+        ),
+      ).map((path) => {
+        const d = path.getAttribute('d') ?? ''
+        const [, x] = /^M([\d.]+) /.exec(d) ?? []
+        const [, right] = /H([\d.]+)/.exec(d) ?? []
+        return { x: Number(x), right: Number(right) }
+      }),
+    )
+    const [income, costs] = starts
+    expect(income).toHaveLength(count)
+    expect(costs).toHaveLength(count)
+    income.forEach((bar, i) => {
+      expect(bar.right).toBeLessThan(costs[i].x)
+      const next = i + 1 < count ? income[i + 1].x : 352
+      expect(costs[i].right).toBeLessThan(next)
+    })
+  })
+
+  test('the legend names the categories of any bar, with the sums of the period', () => {
+    const year = monthOf('2026', { rent_payments: 89000, improvements: 300000 })
+    const categories = categoriesIn([year, february])
+    expect(categories).toEqual([
+      'rent_payments',
+      'other_income',
+      'maintenance_charge',
+      'annual_repairs',
+      'improvements',
+      'other_costs',
+    ])
+    render(
+      <IncomeCostsLegend categories={categories} amounts={february.amounts} />,
+    )
+    expect(
+      screen.getAllByRole('listitem').map((item) => item.textContent),
+    ).toEqual([
+      'Rent payments€890.00',
+      'Other income€50.00',
+      'Maintenance charge€200.00',
+      'Annual repairs€120.00',
+      'Improvements€0.00',
+      'Other expenses€15.00',
+    ])
+    expect(screen.getByTestId('income-sums')).toHaveTextContent('Income€940.00')
+    expect(screen.getByTestId('costs-sums')).toHaveTextContent('Costs€335.00')
   })
 })
 

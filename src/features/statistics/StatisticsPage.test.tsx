@@ -79,6 +79,9 @@ describe('The statistics page', () => {
     expect(
       screen.getByRole('img', { name: /Net result by month/ }),
     ).toBeVisible()
+    expect(
+      screen.getByRole('img', { name: /Income and costs by month/ }),
+    ).toBeVisible()
     expect(screen.getByText('Occupancy rate')).toBeVisible()
     expect(screen.getByText('Costs as a share of income')).toBeVisible()
     expect(screen.getByTestId('statistics-note')).toBeVisible()
@@ -99,6 +102,12 @@ describe('The statistics page', () => {
     )
     expect(screen.getByTestId('no-figures')).toBeVisible()
     expect(screen.queryByTestId('net-sum')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('region', { name: 'Income and costs' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'By year' }),
+    ).not.toBeInTheDocument()
     expect(screen.getByText('Not in the figures')).toBeVisible()
   })
 

@@ -98,6 +98,19 @@ export const netResult = (page: Page) =>
 export const rentAndCharges = (page: Page) =>
   page.getByRole('region', { name: 'Rent and charges', exact: true })
 
+export const incomeAndCosts = (page: Page) =>
+  page.getByRole('region', { name: 'Income and costs', exact: true })
+
+/** A category under the income and costs chart, with its sum: `Annual repairs`. */
+export const category = (page: Page, name: string) =>
+  incomeAndCosts(page).getByRole('listitem').filter({ hasText: name })
+
+/** Shows the figures by year. */
+export async function showYears(page: Page) {
+  await page.getByRole('button', { name: 'By year' }).click()
+  await expect(page).toHaveURL(/view=year/)
+}
+
 /** The flat selector's button under the person selector. */
 export const flatButton = (page: Page) =>
   page.getByRole('button', { name: /^Flat/ })
