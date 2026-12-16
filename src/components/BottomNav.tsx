@@ -1,8 +1,7 @@
 // The bottom navigation bar on the main pages (Design canvas: "Alapalkki",
 // VerotAsunnot; openspec: navigation): Flats · Statistics · New entry · Taxes ·
-// Account. Forms, a flat's subpages and a
-// flat's form 7H page don't show it. From 900 px the side navigation
-// (SideNav.tsx) takes its place.
+// Account. Forms, a flat's subpages and a flat's form 7H page don't show it.
+// From 900 px the side navigation (SideNav.tsx) takes its place.
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'

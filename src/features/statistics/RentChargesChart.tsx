@@ -21,20 +21,22 @@ const index = (month: string) =>
 
 type Key = 'rent' | 'charges'
 
-/** The path of one line: a flat run for each step, joined to the next one, broken at a gap. */
+/**
+ * The path of one line: a flat run for each step up to the next one, the last
+ * up to `end`, joined together and broken at a gap.
+ */
 function pathOf(
   trend: Trend,
   key: Key,
   x: (month: string) => number,
   y: (cents: number) => number,
+  end: number,
 ): string {
   const parts: string[] = []
   let previous = undefined as number | undefined
   trend.steps.forEach((step, i) => {
     const value = step[key]
-    const toX = x(
-      i + 1 < trend.steps.length ? trend.steps[i + 1].month : trend.to,
-    )
+    const toX = i + 1 < trend.steps.length ? x(trend.steps[i + 1].month) : end
     if (value === undefined) {
       previous = undefined
       return
@@ -67,9 +69,11 @@ export function RentChargesChart({
   const plotWidth = WIDTH - LEFT - RIGHT
   const plotHeight = HEIGHT - TOP - BOTTOM
   const first = index(trend.from)
-  const span = Math.max(index(trend.to) - first, 1)
+  // Each month has a width of its own, so an amount that starts in the last
+  // month is a line too, not a point.
+  const months = index(trend.to) - first + 1
   const x = (month: string) =>
-    LEFT + ((index(month) - first) / span) * plotWidth
+    LEFT + ((index(month) - first) / months) * plotWidth
   const y = (cents: number) =>
     TOP + ((scale.max - cents) / (scale.max - scale.min)) * plotHeight
   return (
@@ -123,7 +127,7 @@ export function RentChargesChart({
         </text>
         <path
           data-testid="rent-line"
-          d={pathOf(trend, 'charges', x, y)}
+          d={pathOf(trend, 'charges', x, y, WIDTH - RIGHT)}
           fill="none"
           strokeWidth={2}
           strokeDasharray="6 4"
@@ -131,7 +135,7 @@ export function RentChargesChart({
         />
         <path
           data-testid="rent-line"
-          d={pathOf(trend, 'rent', x, y)}
+          d={pathOf(trend, 'rent', x, y, WIDTH - RIGHT)}
           fill="none"
           strokeWidth={2.5}
           style={{ stroke: roles.primary.main }}
