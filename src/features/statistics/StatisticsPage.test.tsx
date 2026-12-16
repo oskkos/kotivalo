@@ -366,3 +366,83 @@ describe('The rent and charges as a table', () => {
     },
   )
 })
+
+describe('The figures of a chart as a table', () => {
+  test('The name of a yearly chart', () => {
+    renderPage(
+      baseView({
+        today: '2026-12-16',
+        flats: [
+          flat(
+            'Kuusikuja 3 B 12',
+            Array.from({ length: 18 }, () => month()),
+            '2025-06',
+          ),
+        ],
+      }),
+      { mode: 'year' },
+    )
+    expect(
+      screen.getByRole('img', {
+        name: 'Net result by year, June 2025–November 2026',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', {
+        name: 'Income and costs by year, June 2025–November 2026',
+      }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('Income and costs by category', () => {
+  test('A partial year by category', () => {
+    renderPage(
+      baseView({
+        today: '2026-12-16',
+        flats: [
+          flat(
+            'Kuusikuja 3 B 12',
+            Array.from({ length: 18 }, () => month()),
+            '2025-06',
+          ),
+        ],
+      }),
+      { mode: 'year' },
+    )
+    const section = screen.getByRole('region', {
+      name: 'Income and costs',
+    })
+    expect(
+      within(section).getByText('2025: June–December 2025 only'),
+    ).toBeInTheDocument()
+    expect(
+      within(section).getByText('2026: January–November 2026 only'),
+    ).toBeInTheDocument()
+  })
+
+  test.each([
+    ['fi', '2025: Vain kesäkuu–joulukuu 2025'],
+    ['sv', '2025: Endast juni–december 2025'],
+  ] as const)('the first month is in lower case in %s', (locale, text) => {
+    overwriteGetLocale(() => locale)
+    try {
+      renderPage(
+        baseView({
+          today: '2026-12-16',
+          flats: [
+            flat(
+              'Kuusikuja 3 B 12',
+              Array.from({ length: 18 }, () => month()),
+              '2025-06',
+            ),
+          ],
+        }),
+        { mode: 'year' },
+      )
+      expect(screen.getAllByText(text)).toHaveLength(2)
+    } finally {
+      overwriteGetLocale(() => 'en')
+    }
+  })
+})

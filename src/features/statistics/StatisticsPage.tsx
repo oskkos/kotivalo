@@ -85,6 +85,33 @@ function periodLabel(period: TrendPeriod): string {
   })
 }
 
+/** The months all the bars cover, from the first bar's first to the last bar's last. */
+function barsPeriod(figures: Figures): string {
+  return rangeLabel({
+    from: figures.bars[0].from,
+    to: figures.bars[figures.bars.length - 1].to,
+  })
+}
+
+/** Under a yearly chart: which years have only some of their months. */
+function PartialYears(props: { bars: Bar[] }) {
+  const lower = (text: string) =>
+    getLocale() === 'en'
+      ? text
+      : text.charAt(0).toLocaleLowerCase('fi-FI') + text.slice(1)
+  return props.bars
+    .filter((bar) => bar.partial)
+    .map((bar) => (
+      <Typography
+        key={bar.key}
+        variant="caption"
+        sx={{ color: 'text.secondary' }}
+      >
+        {`${bar.key}: ${m.statistics_net_partial({ months: lower(rangeLabel(bar)) })}`}
+      </Typography>
+    ))
+}
+
 function barHeading(bar: Bar, mode: ViewMode): string {
   if (mode === 'month') {
     return monthLabel(bar.key)
@@ -153,7 +180,6 @@ function ViewChoice(props: {
 function NetResult(props: { figures: Figures; mode: ViewMode }) {
   const { figures, mode } = props
   const period = rangeLabel(figures.period)
-  const partial = figures.bars.filter((bar) => bar.partial)
   const rows = [...figures.bars].reverse().map((bar) => ({
     key: bar.key,
     heading: barHeading(bar, mode),
@@ -199,18 +225,10 @@ function NetResult(props: { figures: Figures; mode: ViewMode }) {
         label={
           mode === 'month'
             ? m.statistics_net_chart_months({ period })
-            : m.statistics_net_chart_years({ period })
+            : m.statistics_net_chart_years({ period: barsPeriod(figures) })
         }
       />
-      {partial.map((bar) => (
-        <Typography
-          key={bar.key}
-          variant="caption"
-          sx={{ color: 'text.secondary' }}
-        >
-          {`${bar.key}: ${m.statistics_net_partial({ months: rangeLabel(bar) })}`}
-        </Typography>
-      ))}
+      <PartialYears bars={figures.bars} />
       <FiguresTable
         caption={m.statistics_net_table_caption()}
         headings={[
@@ -249,9 +267,12 @@ function IncomeAndCosts(props: { figures: Figures; mode: ViewMode }) {
         label={
           mode === 'month'
             ? m.statistics_breakdown_chart_months({ period })
-            : m.statistics_breakdown_chart_years({ period })
+            : m.statistics_breakdown_chart_years({
+                period: barsPeriod(figures),
+              })
         }
       />
+      <PartialYears bars={figures.bars} />
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {period}
       </Typography>
