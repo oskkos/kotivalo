@@ -7,6 +7,7 @@ import {
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
+import { amountsOf } from '#/test/statistics'
 import type { MonthFigures } from './months'
 import { StatisticsPage } from './StatisticsPage'
 import type { StatisticsFlat, StatisticsView } from './view'
@@ -17,8 +18,7 @@ const router = createRouter({
 })
 
 const month = (over: Partial<MonthFigures> = {}): MonthFigures => ({
-  income: 89000,
-  costs: 26000,
+  amounts: amountsOf({ rent_payments: 89000, maintenance_charge: 26000 }),
   days: 30,
   occupied: 30,
   ...over,
@@ -168,7 +168,7 @@ describe('The statistics page', () => {
         flats: [
           flat(
             'Kuusikuja 3 B 12',
-            [month({ income: 0, costs: 4000 })],
+            [month({ amounts: amountsOf({ other_costs: 4000 }) })],
             '2027-02',
           ),
         ],

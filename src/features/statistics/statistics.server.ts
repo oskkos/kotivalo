@@ -144,7 +144,6 @@ export async function loadStatistics(
         financing: own.amounts.financingCharges,
         exceptions: own.amounts.exceptions,
       },
-      treatments: own.amounts.treatments,
       usageCharges: own.usageCharges,
     }
     const statistics = flatStatistics(input, holder, day)

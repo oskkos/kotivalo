@@ -16,6 +16,7 @@ import { createDb } from '#/server/platform/db.server'
 import { grantPlus, removePlus } from '#/test/plus'
 import { setTestRequest } from '#/test/tanstack-start-server'
 import { addTestUser, emptyTables } from '#/test/users.server'
+import { INDEX } from './breakdown'
 import { statisticsDeps } from './deps.server'
 import { loadStatistics, type StatisticsDeps } from './statistics.server'
 
@@ -130,6 +131,12 @@ const split = (
     removeAccess,
   })
 
+/** A month's rent payments and financing charges, in cents. */
+const rentOf = (month: { amounts: readonly number[] } | undefined) =>
+  month?.amounts[INDEX.rent_payments]
+const financingOf = (month: { amounts: readonly number[] } | undefined) =>
+  month?.amounts[INDEX.financing_charges]
+
 let kuusikuja = ''
 let rantatie = ''
 
@@ -215,7 +222,7 @@ describe('Statistics come with Kotivalo Plus', () => {
     expect(view).toMatchObject({ hasPlus: false, accessible: 2, covered: 1 })
     expect(view.flats[0]?.statistics.start).toBe('2026-12')
     // Jussi's half of three rents against his half of the charges.
-    expect(view.flats[0]?.statistics.months.map((m) => m.income)).toEqual([
+    expect(view.flats[0]?.statistics.months.map(rentOf)).toEqual([
       44500, 44500, 44500,
     ])
   })
@@ -303,11 +310,37 @@ describe('The statistics page', () => {
   })
 })
 
+describe('The net result of a month', () => {
+  test('A financing charge counts whatever its treatment', async () => {
+    const amounts = recurringAmountRepository(db)
+    await amounts.addFinancingCharge({
+      propertyId: kuusikuja,
+      actorId: 'annika',
+      chargeId: crypto.randomUUID(),
+      name: 'Putkiremontti',
+      amount: 6000,
+      from: '2025-01-01',
+    })
+    // December has no treatment; the later months are capitalised.
+    await amounts.setTreatment({
+      propertyId: kuusikuja,
+      actorId: 'annika',
+      treatment: 'capitalised',
+      from: '2027-01-01',
+      latestStart: null,
+    })
+    const view = await loadStatistics(deps('annika'), 'whole')
+    expect(view.flats[0]?.statistics.months.map(financingOf)).toEqual([
+      6000, 6000, 6000,
+    ])
+  })
+})
+
 describe('Choosing whose statistics', () => {
   test('An unknown person in the statistics URL', async () => {
     const view = await loadStatistics(deps('annika'), 'someone-else')
     expect(view.holder).toEqual({ kind: 'own' })
-    expect(view.flats[0]?.statistics.months[0]?.income).toBe(44500)
+    expect(rentOf(view.flats[0]?.statistics.months[0])).toBe(44500)
   })
 
   test("A co-owner's share and the whole flats", async () => {
@@ -317,7 +350,7 @@ describe('Choosing whose statistics', () => {
       { userId: 'jussi', name: 'Jussi Laine', flats: 1 },
     ])
     expect(whole.holder).toEqual({ kind: 'whole' })
-    expect(whole.flats[0]?.statistics.months[0]?.income).toBe(89000)
+    expect(rentOf(whole.flats[0]?.statistics.months[0])).toBe(89000)
     expect(own.counts).toEqual({ own: 1, whole: 1 })
   })
 
@@ -348,7 +381,7 @@ describe('Choosing whose statistics', () => {
       'jussi',
     ])
     const annika = await loadStatistics(deps('liisa'), 'annika')
-    expect(annika.flats[0]?.statistics.months[0]?.income).toBe(44500)
+    expect(rentOf(annika.flats[0]?.statistics.months[0])).toBe(44500)
   })
 })
 

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
+import { amountsOf } from '#/test/statistics'
 import { FiguresTable } from './FiguresTable'
 import { NetResultChart } from './NetResultChart'
 import { RentChargesChart } from './RentChargesChart'
@@ -11,6 +12,10 @@ const bar = (key: string, net: number): Bar => ({
   key,
   from: key,
   to: key,
+  amounts: amountsOf({
+    rent_payments: Math.max(net, 0),
+    maintenance_charge: Math.max(-net, 0),
+  }),
   income: Math.max(net, 0),
   costs: Math.max(-net, 0),
   net,

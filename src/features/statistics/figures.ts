@@ -5,6 +5,7 @@
 // this same function, so changing the view or the flat needs no request.
 import type { Month } from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
+import { noAmounts, sideTotal, type Amounts } from './breakdown'
 import { lastFullMonth, type FlatStatistics, type MonthFigures } from './months'
 
 /** *Kuukausittain* (the default) or *Vuosittain*. */
@@ -31,6 +32,8 @@ export interface MonthRange {
 export interface Bar extends MonthRange {
   /** `YYYY-MM` for a month, `YYYY` for a year. */
   key: string
+  /** Cents of each category, which the income and the costs add up. */
+  amounts: Amounts
   income: number
   costs: number
   /** Income minus costs, cents. */
@@ -59,6 +62,8 @@ export interface Figures {
   bars: Bar[]
   /** The period the sum, the comparison and the rates are for. */
   period: MonthRange
+  /** The period's cents of each category. */
+  amounts: Amounts
   income: number
   costs: number
   net: number
@@ -67,7 +72,27 @@ export interface Figures {
   costsShare: Rate
 }
 
-const NONE: MonthFigures = { income: 0, costs: 0, days: 0, occupied: 0 }
+/** Months added up, with the totals of the categories. */
+interface Sum {
+  amounts: number[]
+  income: number
+  costs: number
+  days: number
+  occupied: number
+}
+
+const none = () => ({ amounts: noAmounts(), days: 0, occupied: 0 })
+
+function addTo(
+  sum: { amounts: number[]; days: number; occupied: number },
+  month: MonthFigures,
+) {
+  month.amounts.forEach((cents, i) => {
+    sum.amounts[i] += cents
+  })
+  sum.days += month.days
+  sum.occupied += month.occupied
+}
 
 /** The flats' months added up for each month of the range. */
 function monthTotals(
@@ -76,9 +101,7 @@ function monthTotals(
   to: Month,
 ): MonthFigures[] {
   const first = monthIndex(from)
-  const totals = Array.from({ length: monthIndex(to) - first + 1 }, () => ({
-    ...NONE,
-  }))
+  const totals = Array.from({ length: monthIndex(to) - first + 1 }, none)
   for (const flat of flats) {
     if (flat.start === null) {
       continue
@@ -87,27 +110,24 @@ function monthTotals(
     flat.months.forEach((month, i) => {
       // Months before the range or after it are not counted.
       if (offset + i >= 0 && offset + i < totals.length) {
-        const total = totals[offset + i]
-        total.income += month.income
-        total.costs += month.costs
-        total.days += month.days
-        total.occupied += month.occupied
+        addTo(totals[offset + i], month)
       }
     })
   }
   return totals
 }
 
-const sumOf = (months: readonly MonthFigures[]): MonthFigures =>
-  months.reduce(
-    (sum, m) => ({
-      income: sum.income + m.income,
-      costs: sum.costs + m.costs,
-      days: sum.days + m.days,
-      occupied: sum.occupied + m.occupied,
-    }),
-    { ...NONE },
-  )
+function sumOf(months: readonly MonthFigures[]): Sum {
+  const sum = none()
+  for (const month of months) {
+    addTo(sum, month)
+  }
+  return {
+    ...sum,
+    income: sideTotal(sum.amounts, 'income'),
+    costs: sideTotal(sum.amounts, 'costs'),
+  }
+}
 
 /** A share in whole percent, halves up. */
 const percentOf = (part: number, whole: number): number =>
@@ -208,6 +228,7 @@ export function statisticsFigures(
     view,
     bars,
     period,
+    amounts: total.amounts,
     income: total.income,
     costs: total.costs,
     net,
