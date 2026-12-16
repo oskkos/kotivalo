@@ -3,8 +3,9 @@
 // stands still while code runs. This measures the calculation in Node (V8,
 // like workerd) with 10 flats and 10 years of payments, entries and charges,
 // on the fastest of ten runs, as `summary.cpu.test.ts` does. The figures
-// Measured on a laptop (2026-12-16): 5.2 ms, down from about 10 ms when the
-// days were counted with date strings (`daysBetween`); the limit is the
+// Measured on a laptop (2026-12-16), six runs each: 5.0 ms with the income and
+// the costs as two sums, 3.9 ms with eight categories and the charges from
+// `amountInMonth` instead of `chargeMonth`. The limit is the
 // assertion, on the fastest of ten runs, to stay stable on slower CI runners.
 // The aim is under 5 ms, because reading the rows and writing the answer use
 // the same budget; the production CPU time is checked after the deploy.
@@ -88,9 +89,6 @@ const flat = (): FlatStatisticsInput => ({
       { id: 'r', name: 'Putkiremontti', periods: [amount(6050, '2022-01-01')] },
     ],
   },
-  treatments: [
-    { validFrom: '2018-01-01', validTo: null, value: 'income_recognised' },
-  ],
   usageCharges: (['water', 'parking', 'sauna'] as const).map((kind) => ({
     id: kind,
     kind,

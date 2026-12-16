@@ -1,10 +1,10 @@
 ## 1. The months by category
 
-- [ ] 1.1 Before any code, ask the user for the CPU time of `/statistics` in production (Cloudflare dashboard, Workers, `kotivalo`). If it is already near 10 ms, stop and agree on the window first (design, Risks)
-- [ ] 1.2 `features/statistics/breakdown.ts`: the eight categories in order with their side, and the category of each entry category (design 1); Vitest that every entry category has one
-- [ ] 1.3 `months.ts`: `amounts` by category in place of `income` and `costs`, rounded once each, and the charges from `amountInMonth()` (design 2, 3); `figures.ts` sums the totals and carries the amounts in the bars and the period
-- [ ] 1.4 Vitest: every scenario of "The net result of a month" with "The categories add up to the costs" and "One-off amounts in the net result"; of "Income and costs by category": "Financing charges together", "Other income and other costs", "A one-off charge by category"; the earlier tests pass with no other changed figures
-- [ ] 1.5 `months.cpu.test.ts` run before and after on the same machine, both times written in the file; no slower than before
+- [x] 1.1 Before any code, ask the user for the CPU time of `/statistics` in production (Cloudflare dashboard, Workers, `kotivalo`). If it is already near 10 ms, stop and agree on the window first (design, Risks)
+- [x] 1.2 `features/statistics/breakdown.ts`: the eight categories in order with their side, and the category of each entry category (design 1); Vitest that every entry category has one
+- [x] 1.3 `months.ts`: `amounts` by category in place of `income` and `costs`, rounded once each, and the charges from `amountInMonth()` (design 2, 3); `figures.ts` sums the totals and carries the amounts in the bars and the period
+- [x] 1.4 Vitest: every scenario of "The net result of a month" with "The categories add up to the costs" and "One-off amounts in the net result"; of "Income and costs by category": "Financing charges together", "Other income and other costs", "A one-off charge by category"; the earlier tests pass with no other changed figures
+- [x] 1.5 `months.cpu.test.ts` run before and after on the same machine, both times written in the file; no slower than before
 
 ## 2. One-off months in the rent and charges
 

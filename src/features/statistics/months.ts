@@ -5,13 +5,12 @@
 // of the charges and usage charges, but the counting differs on purpose: rent
 // counts in the month it is for, and improvements and financing charges in
 // full in the month paid, because the page shows money, not tax.
-import { chargeMonth } from '#/features/recurring-amounts/charges'
 import {
+  amountInMonth,
   monthOf,
   nextMonth,
   type Month,
 } from '#/features/recurring-amounts/periods'
-import { CATEGORIES } from '#/features/transactions/categories'
 import { usageChargesOfMonth } from '#/features/usage-charges/months'
 import {
   holderShare,
@@ -25,14 +24,22 @@ import type {
   SummaryTenancy,
 } from '#/features/year-summary/summary'
 import type { IsoDate } from '#/lib/dates'
+import {
+  ENTRY_BREAKDOWN,
+  INDEX,
+  noAmounts,
+  type Amounts,
+  type BreakdownKey,
+} from './breakdown'
 
 /**
  * What the statistics read of a flat: the year summary's input, narrowed to
- * what is counted (no tenant names, notes or deduction choices).
+ * what is counted (no tenant names, notes or deduction choices, and no
+ * treatments: a financing charge counts whatever its treatment).
  */
 export type FlatStatisticsInput = Pick<
   FlatYearInput,
-  'ownership' | 'charges' | 'treatments' | 'usageCharges' | 'depositReturns'
+  'ownership' | 'charges' | 'usageCharges' | 'depositReturns'
 > & {
   tenancies: readonly Pick<
     SummaryTenancy,
@@ -47,10 +54,8 @@ export const YEARS_BACK = 9
 
 /** One full month at the holder's share. */
 export interface MonthFigures {
-  /** Cents, rounded once. */
-  income: number
-  /** Cents, rounded once. */
-  costs: number
+  /** Cents of each category, each rounded once: every sum is made of these. */
+  amounts: Amounts
   /** The days counted for the occupancy rate. */
   days: number
   /** Of those, the days a tenancy ran. */
@@ -137,17 +142,21 @@ function mergedTenancySpans(input: FlatStatisticsInput): Span[] {
   return merged
 }
 
-/** Sums of amount × basis points by month. */
+/** Sums of amount × basis points by month and category. */
 class Monthly {
-  private readonly sums = new Map<Month, number>()
+  private readonly sums = new Map<Month, number[]>()
 
-  add(month: Month, cents: number, basisPoints: number) {
-    this.sums.set(month, (this.sums.get(month) ?? 0) + cents * basisPoints)
+  add(month: Month, key: BreakdownKey, cents: number, basisPoints: number) {
+    let sums = this.sums.get(month)
+    if (sums === undefined) {
+      sums = noAmounts()
+      this.sums.set(month, sums)
+    }
+    sums[INDEX[key]] += cents * basisPoints
   }
 
-  cents(month: Month): number {
-    const sum = this.sums.get(month)
-    return sum === undefined ? 0 : toCents(sum)
+  cents(month: Month): Amounts {
+    return this.sums.get(month)?.map(toCents) ?? noAmounts()
   }
 }
 
@@ -167,8 +176,7 @@ export function flatStatistics(
   const shareAt = (date: IsoDate) => shareOn(input.ownership, holder, date)
 
   // Entries of each month are found once, by the month of their date.
-  const income = new Monthly()
-  const costs = new Monthly()
+  const sums = new Monthly()
   let first = null as Month | null
   const startsAt = (month: Month) => {
     if (first === null || month < first) {
@@ -179,7 +187,7 @@ export function flatStatistics(
   for (const payment of input.payments) {
     const share = shareAt(payment.paidOn)
     if (share > 0) {
-      income.add(payment.month, payment.amount, share)
+      sums.add(payment.month, 'rent_payments', payment.amount, share)
       startsAt(payment.month)
     }
   }
@@ -189,23 +197,19 @@ export function flatStatistics(
       continue
     }
     const month = monthOf(entry.date)
-    if (CATEGORIES[entry.category].type === 'income') {
-      income.add(month, entry.amount, share)
+    sums.add(month, ENTRY_BREAKDOWN[entry.category], entry.amount, share)
+    // An improvement can be recorded years later for its deduction: it
+    // doesn't start the statistics.
+    if (entry.category !== 'improvement') {
       startsAt(month)
-    } else {
-      costs.add(month, entry.amount, share)
-      // An improvement can be recorded years later for its deduction: it
-      // doesn't start the statistics.
-      if (entry.category !== 'improvement') {
-        startsAt(month)
-      }
     }
   }
   for (const depositReturn of input.depositReturns ?? []) {
     const share = shareAt(depositReturn.returnedOn)
     if (share > 0 && depositReturn.damageKept > 0) {
-      income.add(
+      sums.add(
         monthOf(depositReturn.returnedOn),
+        'other_income',
         depositReturn.damageKept,
         share,
       )
@@ -237,14 +241,30 @@ export function flatStatistics(
     const following = nextMonth(month)
     const nextStart = dayNumber(`${following}-01`)
     const share = shareAt(firstDay)
-    let monthCosts = 0
-    monthCosts +=
-      chargeMonth(input.charges, input.treatments, month)?.total ?? 0
-    monthCosts +=
-      usageChargesOfMonth(input.usageCharges, input.tenancies, month)?.total ??
-      0
     if (share > 0) {
-      costs.add(month, monthCosts, share)
+      const { maintenance, financing, exceptions } = input.charges
+      sums.add(
+        month,
+        'maintenance_charge',
+        amountInMonth(maintenance, exceptions.maintenance ?? [], month)
+          ?.cents ?? 0,
+        share,
+      )
+      for (const { id, periods } of financing) {
+        sums.add(
+          month,
+          'financing_charges',
+          amountInMonth(periods, exceptions[id] ?? [], month)?.cents ?? 0,
+          share,
+        )
+      }
+      sums.add(
+        month,
+        'usage_charges',
+        usageChargesOfMonth(input.usageCharges, input.tenancies, month)
+          ?.total ?? 0,
+        share,
+      )
     }
 
     let days = 0
@@ -269,8 +289,7 @@ export function flatStatistics(
       }
     }
     months.push({
-      income: income.cents(month),
-      costs: costs.cents(month),
+      amounts: sums.cents(month),
       days,
       occupied,
     })

@@ -5,15 +5,21 @@ import type {
   SummaryEntry,
   SummaryTenancy,
 } from '#/features/year-summary/summary'
+import { amountsOf } from '#/test/statistics'
+import { sideTotal } from './breakdown'
 import {
   flatStatistics,
   lastFullMonth,
   windowStart,
   type FlatStatisticsInput,
+  type MonthFigures,
 } from './months'
 
 const TODAY = '2027-03-15'
 const ANNIKA = { kind: 'owner', userId: 'annika' } as const
+
+const incomeOf = (month: MonthFigures) => sideTotal(month.amounts, 'income')
+const costsOf = (month: MonthFigures) => sideTotal(month.amounts, 'costs')
 
 const ownership = (...spans: [number, string, string | null][]): Period[] =>
   spans.map(([share, validFrom, validTo]) => ({
@@ -37,7 +43,6 @@ const input = (
   payments: [],
   entries: [],
   charges: { exceptions: {}, maintenance: [], financing: [] },
-  treatments: [],
   usageCharges: [],
   ...over,
 })
@@ -103,7 +108,7 @@ describe("The start of a flat's statistics", () => {
     expect(stats.start).toBe('2026-11')
     expect(stats.months).toHaveLength(1)
     // The year 2026 counts November's charge only: December is not over.
-    expect(stats.months[0]?.costs).toBe(20000)
+    expect(costsOf(stats.months[0])).toBe(20000)
     const sameWithDecember = flatStatistics(
       input({
         tenancies: [tenancy()],
@@ -113,7 +118,7 @@ describe("The start of a flat's statistics", () => {
       ANNIKA,
       '2027-01-10',
     )
-    expect(sameWithDecember.months.map((m) => m.costs)).toEqual([20000, 20000])
+    expect(sameWithDecember.months.map(costsOf)).toEqual([20000, 20000])
   })
 
   test("An old improvement doesn't start the statistics", () => {
@@ -134,7 +139,7 @@ describe("The start of a flat's statistics", () => {
       TODAY,
     )
     expect(stats.start).toBe('2026-11')
-    expect(stats.months.every((m) => m.costs === 0)).toBe(true)
+    expect(stats.months.every((m) => costsOf(m) === 0)).toBe(true)
   })
 
   test('An expense before the first tenancy starts the statistics', () => {
@@ -154,7 +159,7 @@ describe("The start of a flat's statistics", () => {
       TODAY,
     )
     expect(stats.start).toBe('2026-02')
-    expect(stats.months[0]?.costs).toBe(120000)
+    expect(costsOf(stats.months[0])).toBe(120000)
   })
 
   test("A buyer's statistics start from their share", () => {
@@ -252,7 +257,15 @@ describe('The net result of a month', () => {
     const stats = february()
     expect(stats.start).toBe('2027-02')
     expect(stats.months).toEqual([
-      { income: 89000, costs: 26000, days: 28, occupied: 28 },
+      {
+        amounts: amountsOf({
+          rent_payments: 89000,
+          maintenance_charge: 20000,
+          financing_charges: 6000,
+        }),
+        days: 28,
+        occupied: 28,
+      },
     ])
   })
 
@@ -268,18 +281,7 @@ describe('The net result of a month', () => {
       ],
     })
     const month = stats.months[0]
-    expect(month.income - month.costs).toBe(-237000)
-  })
-
-  test('A financing charge counts whatever its treatment', () => {
-    const capitalised = february({
-      treatments: [
-        { validFrom: '2020-01-01', validTo: null, value: 'capitalised' },
-      ],
-    })
-    const notSet = february()
-    expect(capitalised.months[0]?.costs).toBe(26000)
-    expect(notSet.months[0]?.costs).toBe(26000)
+    expect(incomeOf(month) - costsOf(month)).toBe(-237000)
   })
 
   test('The share on the payment date', () => {
@@ -290,8 +292,8 @@ describe('The net result of a month', () => {
       ),
     })
     // Paid on 29 January at 50 %; the charge on 1 February at 100 %.
-    expect(stats.months[0]?.income).toBe(44500)
-    expect(stats.months[0]?.costs).toBe(26000)
+    expect(incomeOf(stats.months[0])).toBe(44500)
+    expect(costsOf(stats.months[0])).toBe(26000)
   })
 
   test('Damage kept from a deposit is income', () => {
@@ -310,7 +312,7 @@ describe('The net result of a month', () => {
       ANNIKA,
       TODAY,
     )
-    expect(stats.months.map((m) => m.income)).toEqual([
+    expect(stats.months.map(incomeOf)).toEqual([
       89000, // 2026-12
       89000, // 2027-01
       20000, // 2027-02
@@ -349,7 +351,7 @@ describe('The net result of a month', () => {
       ANNIKA,
       TODAY,
     )
-    expect(stats.months[0]?.income).toBe(29664)
+    expect(incomeOf(stats.months[0])).toBe(29664)
   })
 
   test('usage charges and expense entries are costs', () => {
@@ -371,25 +373,177 @@ describe('The net result of a month', () => {
       ANNIKA,
       TODAY,
     )
-    expect(stats.months[0]?.costs).toBe(6200)
+    expect(costsOf(stats.months[0])).toBe(6200)
   })
 
-  test('a one-off charge month replaces the usual one', () => {
+  test('The categories add up to the costs', () => {
+    const month = february({
+      ownership: ownership([3333, '2015-01-01', null]),
+      charges: {
+        exceptions: {},
+        maintenance: [amount(10050)],
+        financing: [{ id: 'f', name: null, periods: [amount(10050)] }],
+      },
+    }).months[0]
+    expect(month.amounts).toEqual(
+      amountsOf({
+        rent_payments: 29664,
+        maintenance_charge: 3350,
+        financing_charges: 3350,
+      }),
+    )
+    expect(costsOf(month)).toBe(6700)
+  })
+
+  test('One-off amounts in the net result', () => {
+    // The one-off rent shows in what was paid; the charge comes as such.
+    const month = february({
+      payments: [payment('2027-02', 60000)],
+      charges: {
+        exceptions: {
+          maintenance: [
+            { id: 'x', month: '2027-02', amount: 35000, note: null },
+          ],
+        },
+        maintenance: [amount(20000)],
+        financing: [],
+      },
+    }).months[0]
+    expect(incomeOf(month)).toBe(60000)
+    expect(costsOf(month)).toBe(35000)
+    expect(incomeOf(month) - costsOf(month)).toBe(25000)
+  })
+})
+
+describe('Income and costs by category', () => {
+  test('Financing charges together', () => {
     const stats = flatStatistics(
       input({
         payments: [payment('2027-02')],
         charges: {
+          exceptions: {},
+          maintenance: [],
+          financing: [
+            { id: 'p', name: 'Putkiremontti', periods: [amount(6000)] },
+            { id: 'j', name: 'Julkisivu', periods: [amount(4000)] },
+          ],
+        },
+      }),
+      ANNIKA,
+      TODAY,
+    )
+    expect(stats.months[0].amounts).toEqual(
+      amountsOf({ rent_payments: 89000, financing_charges: 10000 }),
+    )
+  })
+
+  test('Other income and other costs', () => {
+    const february = (
+      category: SummaryEntry['category'],
+      cents: number,
+    ): SummaryEntry => entry({ category, amount: cents, date: '2027-02-12' })
+    const stats = flatStatistics(
+      input({
+        entries: [
+          february('tenant_water_charge', 2200),
+          february('other_income', 5000),
+          february('water_charge', 3000),
+          february('other_expense', 1000),
+        ],
+        depositReturns: [
+          { tenancyId: 't', returnedOn: '2027-02-10', damageKept: 20000 },
+        ],
+      }),
+      ANNIKA,
+      TODAY,
+    )
+    expect(stats.months[0].amounts).toEqual(
+      amountsOf({ other_income: 27200, other_costs: 4000 }),
+    )
+  })
+
+  test('A one-off charge by category', () => {
+    const stats = flatStatistics(
+      input({
+        payments: [payment('2026-10')],
+        charges: {
           exceptions: {
-            maintenance: [{ id: 'x', month: '2027-02', amount: 0, note: null }],
+            maintenance: [
+              { id: 'x', month: '2026-11', amount: 35000, note: null },
+            ],
           },
           maintenance: [amount(20000)],
           financing: [],
         },
       }),
       ANNIKA,
+      '2027-01-15',
+    )
+    expect(stats.months.map((month) => month.amounts)).toEqual([
+      amountsOf({ rent_payments: 89000, maintenance_charge: 20000 }),
+      amountsOf({ maintenance_charge: 35000 }),
+      amountsOf({ maintenance_charge: 20000 }),
+    ])
+  })
+
+  test('a one-off financing charge replaces the usual one, 0 € included', () => {
+    const stats = flatStatistics(
+      input({
+        payments: [payment('2027-02')],
+        charges: {
+          exceptions: {
+            f: [{ id: 'x', month: '2027-02', amount: 0, note: null }],
+          },
+          maintenance: [amount(20000)],
+          financing: [{ id: 'f', name: null, periods: [amount(6000)] }],
+        },
+      }),
+      ANNIKA,
       TODAY,
     )
-    expect(stats.months[0]?.costs).toBe(0)
+    expect(stats.months[0].amounts).toEqual(
+      amountsOf({ rent_payments: 89000, maintenance_charge: 20000 }),
+    )
+  })
+
+  test('repairs, improvements and usage charges are apart', () => {
+    const stats = flatStatistics(
+      input({
+        entries: [
+          entry({
+            category: 'annual_repair',
+            amount: 12000,
+            date: '2027-02-05',
+          }),
+          entry({
+            category: 'improvement',
+            amount: 300000,
+            date: '2027-02-10',
+            improvementDeduction: 'ten_year',
+          }),
+          entry({ category: 'insurance', amount: 1500, date: '2027-02-11' }),
+        ],
+        usageCharges: [
+          {
+            id: 'u',
+            kind: 'parking',
+            basis: 'fixed',
+            description: null,
+            periods: [amount(2500)],
+          },
+        ],
+      }),
+      ANNIKA,
+      TODAY,
+    )
+    expect(stats.months[0].amounts).toEqual(
+      amountsOf({
+        usage_charges: 2500,
+        annual_repairs: 12000,
+        improvements: 300000,
+        other_costs: 1500,
+      }),
+    )
   })
 })
 

@@ -1,25 +1,35 @@
 import { describe, expect, test } from 'vitest'
 import { statisticsFigures } from './figures'
 import { addMonths, daysInMonth } from '#/lib/dates'
+import { amountsOf } from '#/test/statistics'
 import type { FlatStatistics, MonthFigures } from './months'
 
 const TODAY = '2027-03-15'
 
+interface MonthInput {
+  /** Rent payments. */
+  income?: number
+  /** The maintenance charge. */
+  costs?: number
+  days?: number
+  occupied?: number
+}
+
 /** A flat's months from `start` to the latest full month before `today`. */
 const flat = (
   start: string,
-  figures: (month: string) => Partial<MonthFigures> = () => ({}),
+  figures: (month: string) => MonthInput = () => ({}),
   today = TODAY,
 ): FlatStatistics => {
   const months: MonthFigures[] = []
   const last = addMonths(today.slice(0, 7), -1)
   for (let month = start; month <= last; month = addMonths(month, 1)) {
+    const { income = 89000, costs = 26000, ...days } = figures(month)
     months.push({
-      income: 89000,
-      costs: 26000,
+      amounts: amountsOf({ rent_payments: income, maintenance_charge: costs }),
       days: daysInMonth(month),
       occupied: daysInMonth(month),
-      ...figures(month),
+      ...days,
     })
   }
   return { start, months }
@@ -216,5 +226,29 @@ describe('Occupancy rate and costs as a share of income', () => {
       flat('2027-02', () => ({ income: 0, costs: 4000 })),
     ])
     expect(result.costsShare).toEqual({ kind: 'none', reason: 'no_income' })
+  })
+})
+
+describe('Income and costs by category', () => {
+  test('the bars and the period carry the sums of each category', () => {
+    const a = flat('2027-01')
+    const b = flat('2027-02', () => ({ income: 50000, costs: 10000 }))
+    const result = figuresOf([a, b])
+    expect(result.bars.map((bar) => bar.amounts)).toEqual([
+      amountsOf({ rent_payments: 89000, maintenance_charge: 26000 }),
+      amountsOf({ rent_payments: 139000, maintenance_charge: 36000 }),
+    ])
+    expect(result.amounts).toEqual(
+      amountsOf({ rent_payments: 228000, maintenance_charge: 62000 }),
+    )
+    expect(result).toMatchObject({ income: 228000, costs: 62000, net: 166000 })
+  })
+
+  test('the sums of the years are those of the latest one', () => {
+    const result = figuresOf([flat('2026-01')], 'year')
+    expect(result.bars[0]?.amounts).toEqual(
+      amountsOf({ rent_payments: 12 * 89000, maintenance_charge: 12 * 26000 }),
+    )
+    expect(result.amounts).toEqual(result.bars[1]?.amounts)
   })
 })
