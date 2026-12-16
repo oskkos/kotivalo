@@ -48,6 +48,6 @@
 
 ## 8. The full run and the archive
 
-- [ ] 8.1 `pnpm check:traceability`, `pnpm check:worker-size` after a production build, and the full `pnpm test` pass locally; CI is green on the last push
+- [x] 8.1 `pnpm check:traceability`, `pnpm check:worker-size` after a production build, and the full `pnpm test` pass locally; CI is green on the last push
 - [ ] 8.2 The `pr-review` skill, and its findings handled
 - [ ] 8.3 `openspec archive add-statistics` as the PR's last commit, with the purpose of the `statistics` and `navigation` specs written
