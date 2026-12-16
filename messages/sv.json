@@ -1519,7 +1519,7 @@
   "statistics_occupancy_none": "Perioden har inga dagar att räkna.",
   "statistics_occupancy_title": "Uthyrningsgrad",
   "statistics_partial_year": "{year} ({months})",
-  "statistics_period_from": "Från {month}",
+  "statistics_period_from": "Från {month} {year}",
   "statistics_rent_now": "Hyra nu",
   "statistics_table_hide": "Dölj tabellen",
   "statistics_table_show": "Visa siffrorna som tabell",

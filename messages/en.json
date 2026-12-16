@@ -1519,7 +1519,7 @@
   "statistics_occupancy_none": "The period has no days to count.",
   "statistics_occupancy_title": "Occupancy rate",
   "statistics_partial_year": "{year} ({months})",
-  "statistics_period_from": "From {month}",
+  "statistics_period_from": "From {month} {year}",
   "statistics_rent_now": "Rent now",
   "statistics_table_hide": "Hide the table",
   "statistics_table_show": "Show the figures as a table",
