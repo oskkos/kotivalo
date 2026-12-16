@@ -99,6 +99,28 @@ describe('The rent and charges chart', () => {
     ).map((path) => path.getAttribute('stroke-dasharray'))
     expect(dashes).toEqual(['6 4', null])
   })
+
+  test('an amount that starts in the last month is a line, not a point', () => {
+    const { container } = render(
+      <RentChargesChart
+        trend={{
+          ...trend,
+          from: '2027-03',
+          to: '2027-03',
+          steps: [{ month: '2027-03', rent: 89000, charges: 26000 }],
+        }}
+        label="x"
+        names={{ rent: 'Vuokra', charges: 'Vastikkeet' }}
+      />,
+    )
+    for (const path of container.querySelectorAll(
+      '[data-testid="rent-line"]',
+    )) {
+      const [, from, to] =
+        /^M([\d.]+) [\d.]+ H([\d.]+)$/.exec(path.getAttribute('d') ?? '') ?? []
+      expect(Number(to)).toBeGreaterThan(Number(from))
+    }
+  })
 })
 
 describe('The figures of a chart as a table', () => {
