@@ -16,13 +16,14 @@ vi.mock('@tanstack/react-router', () => ({
 // jsdom's window is 1024 px wide, where CSS hides the bar (the side
 // navigation takes its place), so the queries include hidden elements.
 describe('bottom navigation', () => {
-  test('marks the current page and links the four items', () => {
+  test('marks the current page and links the five items', () => {
     render(<BottomNav current="account" />)
     const nav = screen.getByLabelText('Main navigation')
     expect(nav.tagName).toBe('NAV')
     const links = within(nav).getAllByRole('link', { hidden: true })
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/',
+      '/statistics',
       '/transactions/new',
       '/year-summary',
       '/account',
@@ -36,6 +37,13 @@ describe('bottom navigation', () => {
     expect(
       within(nav).getByRole('link', { name: 'New entry', hidden: true }),
     ).toBeInTheDocument()
+  })
+
+  test('marks Statistics on the statistics page', () => {
+    render(<BottomNav current="statistics" />)
+    expect(
+      screen.getByRole('link', { name: 'Statistics', hidden: true }),
+    ).toHaveAttribute('aria-current', 'page')
   })
 
   test('marks Taxes on the year summary', () => {

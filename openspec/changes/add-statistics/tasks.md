@@ -34,11 +34,11 @@
 
 ## 6. The navigation and the Plus card
 
-- [ ] 6.1 The Statistics icon and section in `nav-items.tsx`, the fifth item in `BottomNav.tsx` and the item in `SideNav.tsx` (design 11), and the bottom bar on the statistics page; update their component tests and comments
-- [ ] 6.2 Playwright: "The bottom bar opens the statistics" with no label cut at 390 px in any language, "The side navigation opens the statistics", "A free user sees the introduction", "The statistics introduction is marked"
-- [ ] 6.3 The Plus card's messages list the statistics in three languages; update "A free user sees the free tier and their use" and "A Plus user sees Plus"
-- [ ] 6.4 `pnpm screenshots:generate` with a fresh `GUIDE_DEMO_TAG`, as the bottom bar and the desktop layout change look; commit the PNGs
-- [ ] 6.5 CONCEPT.md: the navigation as built, the Statistics row, and the open question on ownership shares closed; `docs/agents/current-state.md`: the statistics; `openspec/config.yaml` if its summary changes
+- [x] 6.1 The Statistics icon and section in `nav-items.tsx`, the fifth item in `BottomNav.tsx` and the item in `SideNav.tsx` (design 11), and the bottom bar on the statistics page; update their component tests and comments
+- [x] 6.2 Playwright: "The bottom bar opens the statistics" with no label cut at 390 px in any language, "The side navigation opens the statistics", "A free user sees the introduction", "The statistics introduction is marked"
+- [x] 6.3 The Plus card's messages list the statistics in three languages; update "A free user sees the free tier and their use" and "A Plus user sees Plus"
+- [x] 6.4 `pnpm screenshots:generate` with a fresh `GUIDE_DEMO_TAG`, as the bottom bar and the desktop layout change look; commit the PNGs
+- [x] 6.5 CONCEPT.md: the navigation as built, the Statistics row, and the open question on ownership shares closed; `docs/agents/current-state.md`: the statistics; `openspec/config.yaml` if its summary changes
 
 ## 7. The user guide
 

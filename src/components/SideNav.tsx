@@ -1,6 +1,6 @@
 // The side navigation on wide screens (Design canvas: "Leveä näyttö (#74)";
 // openspec: navigation, "The side navigation on wide screens"): the logo, New
-// entry, Flats, Taxes and Account in a column at the left edge, on every
+// entry, Flats, Taxes, Statistics and Account in a column at the left edge, on every
 // signed-in page but the welcome page. Shown from 900 px only, by CSS, so the
 // server and the browser render the same page and narrower windows have one
 // navigation (the bottom bar) in the accessibility tree.
@@ -18,11 +18,12 @@ import {
   FlatsIcon,
   newEntryButtonSx,
   sectionFor,
+  StatisticsIcon,
   TaxesIcon,
 } from './nav-items'
 
 function Item(props: {
-  to: '/' | '/year-summary' | '/account'
+  to: '/' | '/statistics' | '/year-summary' | '/account'
   current: boolean
   label: string
   icon: React.ReactNode
@@ -113,6 +114,12 @@ export function SideNav({ pathname }: { pathname: string }) {
         current={section === 'year-summary'}
         label={m.nav_taxes()}
         icon={<TaxesIcon />}
+      />
+      <Item
+        to="/statistics"
+        current={section === 'statistics'}
+        label={m.nav_statistics()}
+        icon={<StatisticsIcon />}
       />
       <Item
         to="/account"

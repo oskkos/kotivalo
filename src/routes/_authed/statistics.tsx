@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { BottomNav } from '#/components/BottomNav'
 import { getStatistics } from '#/features/statistics/functions'
 import { statisticsSearch } from '#/features/statistics/schemas'
 import { StatisticsPage } from '#/features/statistics/StatisticsPage'
@@ -46,6 +47,7 @@ function StatisticsRoute() {
       onFlat={(flat) => {
         void go({ flat })
       }}
+      bottomNav={<BottomNav current="statistics" />}
       onMode={(mode) => {
         void go({ view: mode === 'year' ? 'year' : undefined })
       }}

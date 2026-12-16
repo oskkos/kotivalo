@@ -67,6 +67,48 @@ test.describe('The bottom navigation bar', () => {
     ).toHaveAttribute('aria-current', 'page')
   })
 
+  test('The bottom bar opens the statistics', async ({ page }) => {
+    await signIn(page, uniqueEmail('nav'), 'Annika')
+    await waitForHydration(page)
+
+    await nav(page).getByRole('link', { name: 'Statistics' }).click()
+
+    await expect(page).toHaveURL(/\/statistics(\?|$)/)
+    await expect(
+      nav(page).getByRole('link', { name: 'Statistics' }),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
+  for (const locale of ['fi-FI', 'sv-FI', 'en-FI']) {
+    test.describe(`in ${locale}`, () => {
+      test.use({ locale })
+
+      test('No label is cut at 390 px', async ({ page }) => {
+        await signIn(page, uniqueEmail('nav'), 'Annika')
+        await waitForHydration(page)
+
+        // The bar's name is in the page's language: the only navigation
+        // in the accessibility tree at this width.
+        const labels = page
+          .getByRole('navigation')
+          .getByRole('link')
+          .locator('span')
+        await expect(labels).toHaveCount(4)
+        const count = await labels.count()
+        for (let index = 0; index < count; index++) {
+          const fits = await labels
+            .nth(index)
+            .evaluate((label) => label.scrollWidth <= label.clientWidth)
+          expect(fits).toBe(true)
+        }
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        )
+        expect(overflow).toBeLessThanOrEqual(0)
+      })
+    })
+  }
+
   test("Forms don't show the bottom bar", async ({ page }) => {
     await signIn(page, uniqueEmail('nav'), 'Annika')
     await page.goto('/properties/new')
