@@ -18,21 +18,29 @@ import {
   shareOn,
   type Holder,
 } from '#/features/year-summary/shares'
-import type { FlatYearInput } from '#/features/year-summary/summary'
+import type {
+  FlatYearInput,
+  SummaryEntry,
+  SummaryPayment,
+  SummaryTenancy,
+} from '#/features/year-summary/summary'
 import type { IsoDate } from '#/lib/dates'
 
-/** What the statistics read of a flat: the year summary's input, in full. */
+/**
+ * What the statistics read of a flat: the year summary's input, narrowed to
+ * what is counted (no tenant names, notes or deduction choices).
+ */
 export type FlatStatisticsInput = Pick<
   FlatYearInput,
-  | 'ownership'
-  | 'tenancies'
-  | 'payments'
-  | 'entries'
-  | 'charges'
-  | 'treatments'
-  | 'usageCharges'
-  | 'depositReturns'
->
+  'ownership' | 'charges' | 'treatments' | 'usageCharges' | 'depositReturns'
+> & {
+  tenancies: readonly Pick<
+    SummaryTenancy,
+    'validFrom' | 'validTo' | 'occupants'
+  >[]
+  payments: readonly Pick<SummaryPayment, 'month' | 'amount' | 'paidOn'>[]
+  entries: readonly Pick<SummaryEntry, 'category' | 'amount' | 'date'>[]
+}
 
 /** The statistics go back at most to January this many years before the current year. */
 export const YEARS_BACK = 9

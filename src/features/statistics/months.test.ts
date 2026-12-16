@@ -300,7 +300,7 @@ describe('The net result of a month', () => {
         tenancies: [tenancy({ validFrom: '2026-12-01' })],
         payments: [
           // Rent kept from the deposit, recorded with the return.
-          { ...payment('2027-01', 89000, '2027-02-10'), fromDeposit: true },
+          payment('2027-01', 89000, '2027-02-10'),
           payment('2026-12'),
         ],
         depositReturns: [

@@ -12,10 +12,10 @@
 
 ## 3. The server function
 
-- [ ] 3.1 `transactionRepository.forStatistics(ids, from)` (design 7) with Workers tests
-- [ ] 3.2 Move `holderOf()` and `holderView()` to `features/year-summary/holder.ts` as pure functions; the year summary's tests pass unchanged
-- [ ] 3.3 `features/statistics/schemas.ts` (`person`, `flat`, `view`, each left out when invalid), `view.ts`, `statistics.server.ts` (`loadStatistics(deps, person)`: covered flats only, the people with counts, the flats left out with reasons, design 5 and 6) and `functions.ts`
-- [ ] 3.4 Workers tests: "The server leaves out a flat without Plus", "An archived flat is in the statistics", "A former owner's flat is not in the statistics", "The statistics close when Plus ends", "An unknown person in the statistics URL", "A flat the user can't see is not in a co-owner's figures", a user without a session refused, and the same number of queries for one flat and three
+- [x] 3.1 `transactionRepository.forStatistics(ids, from)` (design 7) with Workers tests
+- [x] 3.2 Move `holderOf()` and `holderView()` to `features/year-summary/holder.ts` as pure functions; the year summary's tests pass unchanged
+- [x] 3.3 `features/statistics/schemas.ts` (`person`, `flat`, `view`, each left out when invalid), `view.ts`, `statistics.server.ts` (`loadStatistics(deps, person)`: covered flats only, the people with counts, the flats left out with reasons, design 5 and 6) and `functions.ts`
+- [x] 3.4 Workers tests: "The server leaves out a flat without Plus", "An archived flat is in the statistics", "A former owner's flat is not in the statistics", "The statistics close when Plus ends", "An unknown person in the statistics URL", "A flat the user can't see is not in a co-owner's figures", a user without a session refused, and the same number of queries for one flat and three
 
 ## 4. Messages and the charts
 
