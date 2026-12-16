@@ -41,33 +41,23 @@ const touches = (a: AxisLabel, b: AxisLabel): boolean => {
 }
 
 /**
- * The labels of the months `from` to `to`, drawn over `width` units. `margin`
- * is the room beyond the plot's right edge a year's label may use.
+ * The labels of the months `from` to `to`, drawn over `width` units. A year
+ * that starts in the last months runs past the plot's right edge: the chart
+ * leaves room for it there.
  */
-export function timeAxis(
-  from: Month,
-  to: Month,
-  width = 292,
-  margin = 12,
-): AxisLabel[] {
+export function timeAxis(from: Month, to: Month, width = 282): AxisLabel[] {
   const first = index(from)
   const months = index(to) - first + 1
   const at = (month: Month) => ((index(month) - first) / months) * width
   const years: AxisLabel[] = []
   for (let i = first; i < first + months; i++) {
     if (i % 12 === 0) {
-      const label: AxisLabel = {
+      years.push({
         text: String(i / 12),
         kind: 'year',
         x: ((i - first) / months) * width,
         anchor: 'start',
-      }
-      // A year that starts in the last month may not fit to its right.
-      years.push(
-        extent(label)[1] > width + margin
-          ? { ...label, x: width, anchor: 'end' }
-          : label,
-      )
+      })
     }
   }
   const labels = [...years]

@@ -13,7 +13,8 @@ import type { Trend } from './trend'
 const WIDTH = 360
 const HEIGHT = 180
 const LEFT = 56
-const RIGHT = 12
+// Room for the name of a year that starts in the last month of ten years.
+const RIGHT = 22
 const TOP = 8
 const BOTTOM = 24
 
@@ -109,7 +110,7 @@ export function RentChargesChart({
             </text>
           </g>
         ))}
-        {timeAxis(trend.from, trend.to, plotWidth, RIGHT).map((label) => (
+        {timeAxis(trend.from, trend.to, plotWidth).map((label) => (
           <g key={label.text} data-testid={`axis-${label.kind}`}>
             {label.kind === 'year' && (
               <line
