@@ -17,6 +17,14 @@ import { logEntry } from './support/transactions'
 import { addUsageCharge } from './support/usage-charges'
 import { setAmount, setOneOffCharge } from './support/amounts'
 import { analyzeAccessibility, checkAccessibility } from './support/axe'
+import { setPlus } from './support/plus'
+import {
+  flatWithRent,
+  netResult,
+  openStatistics,
+  openTable,
+  rentAndCharges,
+} from './support/statistics'
 
 // Pages made in the test: no app and no sign-in, so these test the helper's
 // sorting and nothing else.
@@ -209,6 +217,32 @@ test.describe('Automated accessibility check of the pages', () => {
         await scan('documents', `${flat}/documents`)
         await scan('new document form', `${flat}/documents/new`)
       })
+    })
+  })
+
+  test('The statistics page passes axe', async ({ page }, testInfo) => {
+    const email = uniqueEmail('tilasto')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+    await flatWithRent(page, { months: 2 })
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await openStatistics(page)
+      await scan('statistics')
+      await openTable(netResult(page))
+      await openTable(rentAndCharges(page))
+      await scan('statistics with the tables open')
+      await netResult(page).getByRole('button', { name: 'By year' }).click()
+      await expect(page).toHaveURL(/view=year/)
+      await scan('statistics by year')
+    })
+    // The introduction without Plus.
+    await setPlus(page.request, email, false)
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await openStatistics(page)
+      await expect(
+        page.getByRole('heading', { name: 'See how your letting is doing' }),
+      ).toBeVisible()
+      await scan('statistics introduction')
     })
   })
 

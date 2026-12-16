@@ -26,11 +26,11 @@
 
 ## 5. The page
 
-- [ ] 5.1 `HolderChoice` typed by `HolderView`; a flat selector in the same look
-- [ ] 5.2 `StatisticsPage.tsx` and the route `src/routes/_authed/statistics.tsx` (`<Page width="page">`, `loaderDeps` with `person` only, `shouldReload`): the figures, the note, the flats left out, the empty states and the introduction with `PlusLine`; component tests for the states, "No income in the period" and the dash of a rate
-- [ ] 5.3 `e2e/support/statistics.ts` (opening the page, a month relative to today, the selectors, the tables) and its line in the support README
-- [ ] 5.4 `e2e/statistics.spec.ts`, opening the page by its address: "The page of a flat with recorded months", "Nothing recorded yet", "A Plus user without flats", "A co-owner's Plus opens the statistics", "Fewer than 12 months", "A month below zero", "The years", "No income in the period", "The lines without recorded payments", "The whole flat's amounts for a co-owner", "All flats together", every scenario of "Choosing whose statistics" and "Choosing the flat in the statistics" not covered above (with no request on changing the flat or the view), "The net result as a table", "The rent and charges as a table"; and one browser test each for "The comparison with the period before" ("Not enough data to compare") and "Occupancy rate and costs as a share of income"
-- [ ] 5.5 "The statistics page passes axe" in `e2e/accessibility.spec.ts` as a test of its own (the money pages' test is near its time limit), and "The statistics page in a laptop window" in `e2e/wide-screen.spec.ts`
+- [x] 5.1 `HolderChoice` typed by `HolderView`; a flat selector in the same look
+- [x] 5.2 `StatisticsPage.tsx` and the route `src/routes/_authed/statistics.tsx` (`<Page width="page">`, `loaderDeps` with `person` only, `shouldReload`): the figures, the note, the flats left out, the empty states and the introduction with `PlusLine`; component tests for the states, "No income in the period" and the dash of a rate
+- [x] 5.3 `e2e/support/statistics.ts` (opening the page, a month relative to today, the selectors, the tables) and its line in the support README
+- [x] 5.4 `e2e/statistics.spec.ts`, opening the page by its address: "The page of a flat with recorded months", "Nothing recorded yet", "A Plus user without flats", "A co-owner's Plus opens the statistics", "Fewer than 12 months", "A month below zero", "The years", "No income in the period", "The lines without recorded payments", "The whole flat's amounts for a co-owner", "All flats together", every scenario of "Choosing whose statistics" and "Choosing the flat in the statistics" not covered above (with no request on changing the flat or the view), "The net result as a table", "The rent and charges as a table"; and one browser test each for "The comparison with the period before" ("Not enough data to compare") and "Occupancy rate and costs as a share of income"
+- [x] 5.5 "The statistics page passes axe" in `e2e/accessibility.spec.ts` as a test of its own (the money pages' test is near its time limit), and "The statistics page in a laptop window" in `e2e/wide-screen.spec.ts`
 
 ## 6. The navigation and the Plus card
 
