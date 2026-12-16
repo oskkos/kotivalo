@@ -6,16 +6,16 @@ sidebar:
 requirements:
   - spec: navigation
     name: 'The bottom navigation bar'
-    hash: 'f08be08bb2f7'
+    hash: 'a17717f599f6'
   - spec: navigation
     name: 'The side navigation on wide screens'
-    hash: '0b93a091ba42'
+    hash: '4b9baa3449af'
   - spec: layout
     name: 'The phone layout below 600 px'
     hash: '89cd19b3d2d6'
   - spec: layout
     name: 'The content column on wide screens'
-    hash: '09314d2a2020'
+    hash: 'b5b90b700c56'
   - spec: layout
     name: 'The flats grid on wide screens'
     hash: '01ef96c082c9'
@@ -35,9 +35,10 @@ Kotivalo toimii selaimessa osoitteessa kotivalo.app, ja sen voi asentaa puhelime
 
 ## Alapalkki
 
-Asuntolistalla, vuosiyhteenvedossa ja tilisivulla on alapalkki:
+Asuntolistalla, tilastossa, vuosiyhteenvedossa ja tilisivulla on alapalkki:
 
 - <Ui key="properties_title" />: asuntolista
+- <Ui key="nav_statistics" />: tilasto
 - keskellä uusi kirjaus
 - <Ui key="nav_taxes" />: vuosiyhteenveto
 - <Ui key="account_title" />: tilisivu
@@ -48,7 +49,7 @@ Lomakkeilla ja asunnon omilla sivuilla alapalkkia ei ole: niiltä palataan yläk
 
 Puhelimessa sivut täyttävät näytön leveyden. Kotivaloa voi käyttää myös tietokoneen tai tabletin selaimessa: siellä sivut asettuvat ikkunan keskelle, lomakkeet ja ikkunat kapeina ja asuntolista ja vuosiyhteenveto leveimpinä, ja niillä asunnot ovat rinnakkain, tabletilla kaksi ja tietokoneella kolme vierekkäin. Tietokoneella asunnon lomake 7H -sivulla <Ui key="flat_tax_details" /> ja <Ui key="flat_tax_rows" /> ovat vierekkäin.
 
-Leveässä ikkunassa, kuten kannettavalla tietokoneella, alapalkin paikalla on sivupalkki ikkunan vasemmassa reunassa. Siinä ovat ylhäältä alas logo, uusi kirjaus, <Ui key="properties_title" />, <Ui key="nav_taxes" /> ja <Ui key="account_title" />. Sivupalkki näkyy kaikilla sivuilla, myös lomakkeilla ja asunnon omilla sivuilla, ja siinä on korostettuna se osio, jossa olet. Lomakkeet ja asunnon sivut suljetaan edelleen yläkulman painikkeella.
+Leveässä ikkunassa, kuten kannettavalla tietokoneella, alapalkin paikalla on sivupalkki ikkunan vasemmassa reunassa. Siinä ovat ylhäältä alas logo, uusi kirjaus, <Ui key="properties_title" />, <Ui key="nav_taxes" />, <Ui key="nav_statistics" /> ja <Ui key="account_title" />. Sivupalkki näkyy kaikilla sivuilla, myös lomakkeilla ja asunnon omilla sivuilla, ja siinä on korostettuna se osio, jossa olet. Lomakkeet ja asunnon sivut suljetaan edelleen yläkulman painikkeella.
 
 Kapeammassa ikkunassa, kuten tabletilla pystyasennossa, on alapalkki kuten puhelimessa.
 
@@ -68,6 +69,7 @@ Kapeammassa ikkunassa, kuten tabletilla pystyasennossa, on alapalkki kuten puhel
 - [Asunnon jakaminen](/jakaminen/): kutsut ja pääsy
 - [Omistusosuudet](/omistusosuudet/): osuudet ja niiden muutokset
 - [Muutoshistoria](/muutoshistoria/): kuka on muuttanut asunnon tietoja ja milloin
+- [Tilasto](/tilasto/): nettotulos, käyttöaste sekä vuokran ja vastikkeiden kehitys
 
 **Kulut ja paperit**
 

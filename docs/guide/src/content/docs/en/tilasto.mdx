@@ -1,0 +1,116 @@
+---
+title: Statistics
+description: The net result by month and year, the occupancy rate, costs as a share of income, and how rent and charges have changed.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: statistics
+    name: 'The statistics page'
+    hash: '18a715ea03d2'
+  - spec: statistics
+    name: 'Statistics come with Kotivalo Plus'
+    hash: '324b5467076d'
+  - spec: statistics
+    name: "The start of a flat's statistics"
+    hash: '38fb593903ea'
+  - spec: statistics
+    name: 'The net result of a month'
+    hash: '19f83209c44f'
+  - spec: statistics
+    name: 'The net result chart'
+    hash: '45c1f6cebd59'
+  - spec: statistics
+    name: 'The comparison with the period before'
+    hash: 'baf08884ac6b'
+  - spec: statistics
+    name: 'Occupancy rate and costs as a share of income'
+    hash: '3049b98ccbd9'
+  - spec: statistics
+    name: 'The rent and charges of a flat over time'
+    hash: '766a69ba2a64'
+  - spec: statistics
+    name: 'Choosing whose statistics'
+    hash: 'd56d9240f933'
+  - spec: statistics
+    name: 'Choosing the flat in the statistics'
+    hash: 'ed661bc28e58'
+  - spec: statistics
+    name: 'The figures of a chart as a table'
+    hash: '7b2805aa4630'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+<Plus /> The statistics come with Kotivalo Plus. They show how your letting has
+developed: the net result by month and year, the occupancy rate, costs as a
+share of income, and how a flat’s rent and charges have changed. The statistics
+count only flats that someone’s Kotivalo Plus covers, for owners and members
+alike. Nothing is stored: the figures are calculated when you open the page.
+
+## Open the statistics
+
+Select <Ui key="nav_statistics" /> in the bottom bar. From top to bottom the page shows the net result, the occupancy rate and <Ui key="statistics_costs_share_title" />, the flat’s <Ui key="statistics_trend_title" /> and, at the bottom, a list of the flats that are not in the figures.
+
+<Shot
+  id="statistics"
+  alt="The statistics: net result, occupancy rate and costs as a share of income, and rent and charges"
+/>
+
+If no Plus covers any of your flats, the page shows an introduction in place of the figures and says that the statistics come with Kotivalo Plus. <Ui key="nav_statistics" /> is shown to everyone.
+
+<Shot id="statistics-intro" alt="The statistics introduction without Plus" />
+
+A flat that no Plus covers is named in the list <Ui key="statistics_left_out_title" />, and so is a flat in which the chosen person has no share, and a flat with no rent payments or entries recorded yet.
+
+## Where the statistics start
+
+A flat’s statistics start from the month of its first recorded rent payment, or the month of its first entry that is not an improvement. Nothing from earlier months counts. An improvement alone does not start the statistics, because one can be recorded years later. The statistics go back at most nine years, and only full months count: the current month is left out.
+
+## The net result
+
+A month’s net result is its income minus its costs at the chosen person’s share.
+
+- **Income:** the rent for the month whenever it was paid, rent kept from a deposit included, income entries dated in the month, and the damage compensation of a deposit return.
+- **Costs:** the month’s maintenance charge and financing charges whatever their treatment, usage charges and expense entries dated in the month, improvements in full.
+
+A rent payment counts at the share on its payment date, an entry at the share on its date and a charge at the share on the month’s first day, as in the [year summary](/en/vuosiyhteenveto/). The statistics’ sums can therefore differ from the figures on the Taxes page.
+
+## Months and years
+
+With <Ui key="statistics_view_month" /> you see the 12 latest full months as bars and their sum. With <Ui key="statistics_view_year" /> you see a bar for each calendar year and the sum of the latest year. A year of which only some months count is marked with those months. With fewer than 12 months the sum names the months that are in.
+
+<Shot id="statistics-year" alt="The net result by year" />
+
+The bars rise and fall from a zero line, so a month with a negative net result is below it. Values are not smoothed or estimated. The view is in the page’s address, so you can save or share it.
+
+### The comparison with the period before
+
+Beside the sum you see how much it differs, in euros, from the sum of the period before: in the monthly view the 12 months before, in the yearly view the same months of the year before. The comparison shows once the statistics have data for the whole earlier period.
+
+### Occupancy rate and costs as a share of income
+
+The two rates are for the same period as the net result’s sum. <Ui key="statistics_occupancy_title" /> is the days on which a tenancy ran, as a share of the days counted. The days count from the start of the statistics or from the first day of the flat’s first tenancy, whichever is later, and only on the days the chosen person had a share. With several flats the days are summed before dividing. <Ui key="statistics_costs_share_title" /> is the period’s costs as a share of its income. If the period has no income, the page says so.
+
+## Rent and charges over time
+
+When one flat is chosen, or the statistics have only one flat, the page shows the flat’s monthly rent and monthly charges as two lines over time. The lines come from the recorded periods, also when no payments have been recorded. The rent is that of the tenancy running in the month, without tenant fees and one-off months, and the charges are the maintenance charge and the financing charges together, without usage charges. A month without a tenancy or a rent is a gap in the line. With several flats and none chosen, the page asks you to choose a flat.
+
+## Whose statistics
+
+If someone else has or has had a share in a flat that Plus covers and you have access to, the page has the same <Ui key="year_summary_holder_label" /> selector as the [year summary](/en/vuosiyhteenveto/): your own share, each person with a share, and the whole flats. Everyone with access to the flat can choose, also a member with a 0 % share. The choice is in the page’s address and is kept when you change the view or the flat. If the chosen person has had no share in any flat, the page says so and shows no figures. The rent and charges amounts are always for the whole flat.
+
+## Choosing the flat
+
+When the chosen person has had a share in more than one flat, the page has the <Ui key="statistics_flat_label" /> selector: <Ui key="statistics_flat_all" /> or a flat by its address. The choice applies to the whole page and is in the page’s address. Changing the view or the flat does not fetch the figures again.
+
+<Shot id="statistics-flat-sheet" alt="Choosing the flat" />
+
+## The figures as a table
+
+Each chart has a name that says what it shows and the button <Ui key="statistics_table_show" />, which opens the chart’s figures as a table under it. The net result’s table has each month or year shown, newest first, with its income, costs and net result. The table for rent and charges has each month in which either changed, newest first, with both amounts.
+
+<Shot id="statistics-table" alt="The net result’s figures as a table" />
