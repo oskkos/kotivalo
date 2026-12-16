@@ -8,14 +8,18 @@ import TableCell from '@mui/material/TableCell'
 import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
+import Typography from '@mui/material/Typography'
 import { useId, useState } from 'react'
 import { m } from '#/paraglide/messages.js'
+
+/** A cell's text, with a note under it when there is something to say of it. */
+export type TableCellData = string | { text: string; note: string }
 
 export interface TableRowData {
   key: string
   /** The row's heading, then one text for each column. */
   heading: string
-  cells: string[]
+  cells: TableCellData[]
 }
 
 export function FiguresTable({
@@ -66,7 +70,19 @@ export function FiguresTable({
                     </TableCell>
                     {row.cells.map((cell, i) => (
                       <TableCell key={headings[i + 1]} align="right">
-                        {cell}
+                        {typeof cell === 'string' ? (
+                          cell
+                        ) : (
+                          <>
+                            {cell.text}
+                            <Typography
+                              variant="caption"
+                              sx={{ display: 'block', color: 'text.secondary' }}
+                            >
+                              {cell.note}
+                            </Typography>
+                          </>
+                        )}
                       </TableCell>
                     ))}
                   </TableRow>

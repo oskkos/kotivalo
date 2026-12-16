@@ -83,8 +83,9 @@ const addAccess = (propertyId: string, userId: string, role = 'member') =>
     .run()
 
 /**
- * A flat of `owner` with a maintenance charge and a rent of 89000 cents from
- * 1 January 2026, and the rent payments for December 2026 to February 2027.
+ * A flat of `owner` with a maintenance charge, a tenancy from 1 January 2026
+ * without rent periods, and rent payments of 89000 cents for December 2026 to
+ * February 2027.
  */
 async function seedFlat(owner: string, address: string) {
   const id = (
@@ -333,6 +334,54 @@ describe('The net result of a month', () => {
     expect(view.flats[0]?.statistics.months.map(financingOf)).toEqual([
       6000, 6000, 6000,
     ])
+  })
+})
+
+describe('The rent and charges of a flat over time', () => {
+  test('a one-off rent and a one-off charge are in the data', async () => {
+    const tenancies = tenancyRepository(db)
+    const [tenancy] = await tenancies.forProperties([kuusikuja])
+    await tenancies.setRent({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      tenancyId: tenancy.id,
+      amount: 89000,
+      from: '2026-01-01',
+      latestStart: null,
+    })
+    const common = {
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      month: '2027-02',
+      note: 'Salainen',
+    }
+    expect(
+      await tenancies.setRentException({
+        ...common,
+        tenancyId: tenancy.id,
+        amount: 60000,
+      }),
+    ).toBe(true)
+    expect(
+      await recurringAmountRepository(db).setException({
+        ...common,
+        kind: 'maintenance_charge',
+        amount: 35000,
+      }),
+    ).toBe(true)
+    const view = await loadStatistics(deps('annika'))
+    expect(view.flats[0]?.trend?.steps.slice(-2)).toEqual([
+      {
+        month: '2027-02',
+        rent: 60000,
+        charges: 35000,
+        rentOneOff: true,
+        chargesOneOff: true,
+      },
+      { month: '2027-03', rent: 89000, charges: 20000 },
+    ])
+    // The note of a one-off month is not sent.
+    expect(JSON.stringify(view)).not.toContain('Salainen')
   })
 })
 

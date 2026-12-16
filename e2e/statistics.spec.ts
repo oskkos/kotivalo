@@ -14,6 +14,7 @@ import {
   recordRecentRent,
   rentAndCharges,
 } from './support/statistics'
+import { setOneOffRent } from './support/tenancies'
 import { todayInFinland } from './support/data-export'
 import { logEntry } from './support/transactions'
 import { holderButton, chooseHolder } from './support/year-summary'
@@ -232,6 +233,22 @@ test.describe('The rent and charges of a flat over time', () => {
     ).toBeVisible()
   })
 
+  test('This month is a one-off month', async ({ page }) => {
+    await plusOwner(page)
+    const id = await flatWithRent(page, { months: 0 })
+    const now = monthAgo(0)
+    await page.goto(`/properties/${id}/tenancy`)
+    await setOneOffRent(page, {
+      month: now.name,
+      year: now.year,
+      amount: '600',
+    })
+    await openStatistics(page)
+    const rent = rentAndCharges(page).getByTestId('rent-now')
+    await expect(rent).toContainText('€600.00')
+    await expect(rent).toContainText('One-off month, usually €890.00')
+  })
+
   test('All flats together', async ({ page }) => {
     await plusOwner(page)
     await flatWithRent(page, { months: 1 })
@@ -359,5 +376,26 @@ test.describe('The figures of a chart as a table', () => {
     const table = await openTable(rentAndCharges(page))
     await expect(table.getByRole('row').nth(1)).toContainText('€890.00')
     await expect(table.getByRole('row').nth(1)).toContainText('No amount')
+  })
+
+  test('A one-off month in the table', async ({ page }) => {
+    await plusOwner(page)
+    const id = await flatWithRent(page, { months: 1 })
+    const last = monthAgo(1)
+    await page.goto(`/properties/${id}/tenancy`)
+    await setOneOffRent(page, {
+      month: last.name,
+      year: last.year,
+      amount: '600',
+    })
+    await openStatistics(page)
+    const table = await openTable(rentAndCharges(page))
+    const current = table.getByRole('row').nth(1)
+    await expect(current).toContainText('€890.00')
+    await expect(current).not.toContainText('One-off month')
+    const oneOff = table.getByRole('row').nth(2)
+    await expect(oneOff).toContainText(`${last.name} ${String(last.year)}`)
+    await expect(oneOff).toContainText('€600.00')
+    await expect(oneOff).toContainText('One-off month')
   })
 })

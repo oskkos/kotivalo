@@ -8,11 +8,11 @@
 
 ## 2. One-off months in the rent and charges
 
-- [ ] 2.1 `trend.ts`: the rent through `tenancyMonth()` with the tenancy's one-off rents, the charges through `amountInMonth()`, the one-off marks in the steps, the usual amount of the current month, and the change from the usual amounts (design 4); `statistics.server.ts` passes the one-off months
-- [ ] 2.2 Vitest: "A one-off rent in the line", "A one-off charge in the line", "A one-off month doesn't change the comparison", a one-off rent in a tenancy's first month, two one-off months in a row; replace the test that expects one-off months to be left out
-- [ ] 2.3 A Workers test that a one-off rent and a one-off charge reach the page's data
-- [ ] 2.4 `StatisticsPage.tsx`: the usual amount under a one-off current amount and the mark in the table, with messages in three languages (the `translate` skill; the term *poikkeava kuukausi* is in the bank); component tests
-- [ ] 2.5 Playwright: "This month is a one-off month", "A one-off month in the table"
+- [x] 2.1 `trend.ts`: the rent through `tenancyMonth()` with the tenancy's one-off rents, the charges through `amountInMonth()`, the one-off marks in the steps, the usual amount of the current month, and the change from the usual amounts (design 4); `statistics.server.ts` passes the one-off months
+- [x] 2.2 Vitest: "A one-off rent in the line", "A one-off charge in the line", "A one-off month doesn't change the comparison", a one-off rent in a tenancy's first month, two one-off months in a row; replace the test that expects one-off months to be left out
+- [x] 2.3 A Workers test that a one-off rent and a one-off charge reach the page's data
+- [x] 2.4 `StatisticsPage.tsx`: the usual amount under a one-off current amount and the mark in the table, with messages in three languages (the `translate` skill; the term *poikkeava kuukausi* is in the bank); component tests
+- [x] 2.5 Playwright: "This month is a one-off month", "A one-off month in the table"
 
 ## 3. The income and costs chart
 

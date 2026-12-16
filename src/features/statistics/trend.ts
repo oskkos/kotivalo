@@ -1,44 +1,67 @@
 // The rent and the charges of a flat over time (openspec: statistics, "The
 // rent and charges of a flat over time"): from the recorded periods alone,
 // so it shows something from the first day, before any payment is recorded.
-// The usual level is drawn: tenant fees, usage charges and one-off months are
-// left out. Amounts are the whole flat's, whoever's figures are chosen.
+// Tenant fees and usage charges are left out. A one-off month is drawn with
+// its own amount and marked, but changes are compared between the usual
+// amounts, so one exceptional month doesn't look like a raise. Amounts are
+// the whole flat's, whoever's figures are chosen.
 import type { ChargePeriods } from '#/features/recurring-amounts/charges'
 import {
+  amountInMonth,
   monthOf,
   nextMonth,
-  periodOn,
-  valueInMonth,
   type Month,
-  type Period,
 } from '#/features/recurring-amounts/periods'
+import { tenancyMonth, type TenancyPeriods } from '#/features/tenancies/month'
 import { lastDayOfMonth, type IsoDate } from '#/lib/dates'
 import { windowStart } from './months'
 
 /** What the trend reads of a tenancy. */
-export interface TrendTenancy {
+export interface TrendTenancy extends Pick<
+  TenancyPeriods,
+  'rent' | 'rentExceptions'
+> {
   validFrom: IsoDate
   /** The last day; null while an open-ended tenancy runs. */
   validTo: IsoDate | null
-  rent: readonly Period<number>[]
 }
 
 export interface TrendInput {
   tenancies: readonly TrendTenancy[]
-  charges: Pick<ChargePeriods, 'maintenance' | 'financing'>
+  charges: ChargePeriods
 }
 
-/** A month's usual amounts; undefined where there is none (a gap). */
+/** A month's amounts; undefined where there is none (a gap). */
 export interface TrendPoint {
   month: Month
   rent: number | undefined
   charges: number | undefined
+  /** Set when a one-off rent replaced the usual one. */
+  rentOneOff?: true
+  /** Set when a one-off charge replaced at least one of the usual ones. */
+  chargesOneOff?: true
 }
 
-/** The amount now and, when both months have one, its change from a year earlier. */
+/** The amount now. */
 export interface Current {
   cents: number
+  /** The usual amount, when the current month is a one-off month. */
+  usual?: number
+  /** From the usual amount a year earlier to the usual amount now, when both months have one. */
   change: number | undefined
+}
+
+/** One line's amount in a month. */
+interface MonthAmount {
+  cents: number
+  usual: number
+  oneOff: boolean
+}
+
+interface MonthAmounts {
+  month: Month
+  rent: MonthAmount | undefined
+  charges: MonthAmount | undefined
 }
 
 export interface Trend {
@@ -46,14 +69,20 @@ export interface Trend {
   from: Month
   /** The current month: the lines go on to here. */
   to: Month
-  /** Oldest first: the first month, and each month either amount differs from the month before. */
+  /**
+   * Oldest first: the first month, and each month in which an amount or its
+   * one-off mark differs from the month before.
+   */
   steps: TrendPoint[]
   rent: Current | undefined
   charges: Current | undefined
 }
 
 /** The rent of the tenancy running in the month, the one that started last when two ran. */
-function rentIn(tenancies: readonly TrendTenancy[], month: Month) {
+function rentIn(
+  tenancies: readonly TrendTenancy[],
+  month: Month,
+): MonthAmount | undefined {
   const first = `${month}-01`
   const last = lastDayOfMonth(month)
   let running: TrendTenancy | undefined
@@ -69,32 +98,53 @@ function rentIn(tenancies: readonly TrendTenancy[], month: Month) {
   if (running === undefined) {
     return undefined
   }
-  return (
-    valueInMonth(running.rent, month) ??
-    // A tenancy that starts in the month has no rent on the 1st yet.
-    (monthOf(running.validFrom) === month
-      ? periodOn(running.rent, running.validFrom)?.value
-      : undefined)
+  const { rent, oneOff } = tenancyMonth(
+    running,
+    {
+      rent: running.rent,
+      rentExceptions: running.rentExceptions,
+      occupants: [],
+      fees: [],
+    },
+    month,
   )
+  return rent === undefined
+    ? undefined
+    : {
+        cents: rent,
+        usual: oneOff?.usual ?? rent,
+        oneOff: oneOff !== undefined,
+      }
 }
 
 /** The maintenance charge and the financing charges together. */
 function chargesIn(
-  charges: TrendInput['charges'],
+  charges: ChargePeriods,
   month: Month,
-): number | undefined {
-  let sum: number | undefined
-  for (const periods of [
-    charges.maintenance,
-    ...charges.financing.map((charge) => charge.periods),
-  ]) {
-    const value = valueInMonth(periods, month)
-    if (value !== undefined) {
-      sum = (sum ?? 0) + value
+): MonthAmount | undefined {
+  let sum: MonthAmount | undefined
+  const add = (
+    periods: ChargePeriods['maintenance'],
+    exceptions: ChargePeriods['exceptions'][string],
+  ) => {
+    const amount = amountInMonth(periods, exceptions ?? [], month)
+    if (amount === undefined) {
+      return
     }
+    sum ??= { cents: 0, usual: 0, oneOff: false }
+    sum.cents += amount.cents
+    sum.usual += amount.oneOff?.usual ?? amount.cents
+    sum.oneOff ||= amount.oneOff !== undefined
+  }
+  add(charges.maintenance, charges.exceptions.maintenance)
+  for (const { id, periods } of charges.financing) {
+    add(periods, charges.exceptions[id])
   }
   return sum
 }
+
+const sameAmount = (a: MonthAmount | undefined, b: MonthAmount | undefined) =>
+  a?.cents === b?.cents && a?.oneOff === b?.oneOff
 
 const yearEarlier = (month: Month): Month =>
   `${String(Number(month.slice(0, 4)) - 1)}${month.slice(4)}`
@@ -106,12 +156,12 @@ export function rentAndCharges(
 ): Trend | null {
   const to = monthOf(today)
   const floor = windowStart(today)
-  const at = (month: Month): TrendPoint => ({
+  const at = (month: Month): MonthAmounts => ({
     month,
     rent: rentIn(input.tenancies, month),
     charges: chargesIn(input.charges, month),
   })
-  const series: TrendPoint[] = []
+  const series: MonthAmounts[] = []
   for (let month = floor; month <= to; month = nextMonth(month)) {
     series.push(at(month))
   }
@@ -122,23 +172,32 @@ export function rentAndCharges(
     return null
   }
   const shown = series.slice(first)
-  const steps = shown.filter(
-    (point, i) =>
-      i === 0 ||
-      point.rent !== shown[i - 1]?.rent ||
-      point.charges !== shown[i - 1]?.charges,
-  )
+  const steps = shown
+    .filter(
+      (point, i) =>
+        i === 0 ||
+        !sameAmount(point.rent, shown[i - 1].rent) ||
+        !sameAmount(point.charges, shown[i - 1].charges),
+    )
+    .map(({ month, rent, charges }): TrendPoint => ({
+      month,
+      rent: rent?.cents,
+      charges: charges?.cents,
+      ...(rent?.oneOff && { rentOneOff: true }),
+      ...(charges?.oneOff && { chargesOneOff: true }),
+    }))
   const now = shown[shown.length - 1]
   const earlier = series.find((point) => point.month === yearEarlier(to))
   const current = (
-    value: number | undefined,
-    before: number | undefined,
+    value: MonthAmount | undefined,
+    before: MonthAmount | undefined,
   ): Current | undefined =>
     value === undefined
       ? undefined
       : {
-          cents: value,
-          change: before === undefined ? undefined : value - before,
+          cents: value.cents,
+          ...(value.oneOff && { usual: value.usual }),
+          change: before === undefined ? undefined : value.usual - before.usual,
         }
   return {
     from: shown[0]?.month,

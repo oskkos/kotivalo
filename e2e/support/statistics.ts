@@ -8,10 +8,13 @@ import { currentTenancyId, openRentMonth, recordPayment } from './rent-payments'
 import { waitForHydration } from './sign-in'
 import { addTenant } from './tenancies'
 
-/** The month `ago` months before the current one (Finland): 1 is the last full month. */
+/** The month `ago` months before the current one (Finland): 0 is the current month, 1 the last full one. */
 export function monthAgo(ago: number): {
   /** `YYYY-MM` */
   month: string
+  /** As in the month lists: `March`, 2026. */
+  name: string
+  year: number
   /** The day of the month as typed, `dd/mm/yyyy`. */
   typed: (day: number) => string
 } {
@@ -24,6 +27,11 @@ export function monthAgo(ago: number): {
   const m = String((index % 12) + 1).padStart(2, '0')
   return {
     month: `${y}-${m}`,
+    name: new Intl.DateTimeFormat('en', {
+      month: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(`${y}-${m}-01`)),
+    year: Number(y),
     typed: (day) => `${String(day).padStart(2, '0')}/${m}/${y}`,
   }
 }

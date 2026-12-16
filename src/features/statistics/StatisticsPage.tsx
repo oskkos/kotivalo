@@ -24,7 +24,7 @@ import {
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
-import { FiguresTable } from './FiguresTable'
+import { FiguresTable, type TableCellData } from './FiguresTable'
 import { FlatChoice } from './FlatChoice'
 import { NetResultChart } from './NetResultChart'
 import { RentChargesChart } from './RentChargesChart'
@@ -205,6 +205,16 @@ function NetResult(props: {
   )
 }
 
+/** An amount of the rent and charges table, a one-off one marked. */
+function amountCell(cents: number | undefined, oneOff?: true): TableCellData {
+  if (cents === undefined) {
+    return m.statistics_no_amount()
+  }
+  return oneOff
+    ? { text: formatMoney(cents), note: m.month_exception_title() }
+    : formatMoney(cents)
+}
+
 function Trend(props: { flat: StatisticsView['flats'][number] | undefined }) {
   const trend = props.flat?.trend
   const heading = (
@@ -251,6 +261,15 @@ function Trend(props: { flat: StatisticsView['flats'][number] | undefined }) {
       <Typography component="span" sx={{ fontSize: 20, fontWeight: 900 }}>
         {value === undefined ? '–' : formatMoney(value.cents)}
       </Typography>
+      {value?.usual !== undefined && (
+        <Typography
+          component="span"
+          variant="caption"
+          sx={{ color: 'text.secondary' }}
+        >
+          {m.month_exception_detail({ amount: formatMoney(value.usual) })}
+        </Typography>
+      )}
       {value?.change !== undefined && (
         <Typography
           component="span"
@@ -267,9 +286,10 @@ function Trend(props: { flat: StatisticsView['flats'][number] | undefined }) {
   const rows = [...trend.steps].reverse().map((step) => ({
     key: step.month,
     heading: monthLabel(step.month),
-    cells: [step.rent, step.charges].map((value) =>
-      value === undefined ? m.statistics_no_amount() : formatMoney(value),
-    ),
+    cells: [
+      amountCell(step.rent, step.rentOneOff),
+      amountCell(step.charges, step.chargesOneOff),
+    ],
   }))
   return (
     <Stack component="section" aria-labelledby="statistics-trend" sx={cardSx}>
