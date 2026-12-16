@@ -2,13 +2,13 @@
 // the icons, the New entry button's look and the current section by path.
 import { roles } from '#/theme/roles'
 
-export type NavPage = 'flats' | 'year-summary' | 'account'
+export type NavPage = 'flats' | 'statistics' | 'year-summary' | 'account'
 export type NavSection = NavPage | 'new-entry'
 
 /**
  * The section a path is in (spec: "The side navigation on wide screens"):
- * New entry, Taxes (the year summary and a flat's form 7H page), Account,
- * and Flats for everything else.
+ * New entry, Taxes (the year summary and a flat's form 7H page), Statistics,
+ * Account, and Flats for everything else.
  */
 export function sectionFor(pathname: string): NavSection {
   if (pathname === '/transactions/new') {
@@ -16,6 +16,9 @@ export function sectionFor(pathname: string): NavSection {
   }
   if (pathname === '/year-summary' || pathname.startsWith('/year-summary/')) {
     return 'year-summary'
+  }
+  if (pathname === '/statistics') {
+    return 'statistics'
   }
   if (pathname === '/account') {
     return 'account'
@@ -57,6 +60,15 @@ export function TaxesIcon() {
       <path d="M7 3 H14 L19 8 V21 H7 Z" />
       <path d="M14 3 V8 H19" />
       <path d="M10 13 H16 M10 17 H14" />
+    </NavIcon>
+  )
+}
+
+export function StatisticsIcon() {
+  return (
+    <NavIcon>
+      <path d="M4 20 H20" />
+      <path d="M7 20 V12 M12 20 V5 M17 20 V9" />
     </NavIcon>
   )
 }

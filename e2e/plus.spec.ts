@@ -598,7 +598,7 @@ test.describe('The Kotivalo Plus card on the account page', () => {
     await expect(card).toContainText('Flats 1 of 1')
     await expect(card).toContainText(/Storage used \d+ kB of 100 MB/)
     await expect(card).toContainText(
-      "reminders by email and as notifications, the change history and notifications of others' changes",
+      "reminders by email and as notifications, the change history, the statistics and notifications of others' changes",
     )
     await checkAccessibility(page, testInfo, 'Plus card, free')
   })
@@ -612,7 +612,7 @@ test.describe('The Kotivalo Plus card on the account page', () => {
 
     const card = plusCard(page, 'Kotivalo Plus')
     await expect(card).toContainText(
-      "No limit on flats, 5 GB of storage, reminders by email and as notifications, the change history and notifications of others' changes",
+      "No limit on flats, 5 GB of storage, reminders by email and as notifications, the change history, the statistics and notifications of others' changes",
     )
     await expect(card).toContainText('of 5 GB')
     await expect(card).not.toContainText('Flats')
@@ -684,6 +684,17 @@ test.describe('The Plus mark in the app', () => {
         page,
         /The change history comes with Kotivalo Plus when an owner/,
       ),
+    ).toBeVisible()
+  })
+
+  test('The statistics introduction is marked', async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Annika')
+    await addFlat(page, koivupolku)
+
+    await openPage(page, '/statistics')
+
+    await expect(
+      markBefore(page, 'The statistics come with Kotivalo Plus.'),
     ).toBeVisible()
   })
 

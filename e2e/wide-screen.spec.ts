@@ -299,6 +299,16 @@ test.describe('The side navigation on wide screens', () => {
     await checkAccessibility(page, testInfo, 'account page, laptop')
   })
 
+  test('The side navigation opens the statistics', async ({ page }) => {
+    await signIn(page, uniqueEmail('sivupalkki'))
+    await waitForHydration(page)
+
+    await sideNav(page).getByRole('link', { name: 'Statistics' }).click()
+
+    await expect(page).toHaveURL(/\/statistics(\?|$)/)
+    await expect(currentItem(page)).toHaveAccessibleName('Statistics')
+  })
+
   test('The side navigation on a form', async ({ page }) => {
     await signIn(page, uniqueEmail('sivupalkki'))
     await page.goto('/properties/new')

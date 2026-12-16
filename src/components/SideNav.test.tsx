@@ -20,7 +20,7 @@ const current = () =>
     .map((link) => link.getAttribute('aria-label') ?? link.textContent)
 
 describe('side navigation', () => {
-  test('links the four items in order, and the logo to the flats list', () => {
+  test('links the five items in order, and the logo to the flats list', () => {
     render(<SideNav pathname="/" />)
     const links = within(
       screen.getByRole('navigation', { name: 'Main navigation' }),
@@ -29,6 +29,7 @@ describe('side navigation', () => {
       '/transactions/new',
       '/',
       '/year-summary',
+      '/statistics',
       '/account',
     ])
     expect(
@@ -44,6 +45,7 @@ describe('side navigation', () => {
     ['/transactions/new', 'New entry'],
     ['/year-summary', 'Taxes'],
     ['/year-summary/x', 'Taxes'],
+    ['/statistics', 'Statistics'],
     ['/account', 'Account'],
   ])('marks the section of %s', (pathname, label) => {
     render(<SideNav pathname={pathname} />)

@@ -1,6 +1,6 @@
 // The bottom navigation bar on the main pages (Design canvas: "Alapalkki",
-// VerotAsunnot; openspec: navigation): Flats · New entry · Taxes · Account.
-// Statistics joins it when its page exists. Forms, a flat's subpages and a
+// VerotAsunnot; openspec: navigation): Flats · Statistics · New entry · Taxes ·
+// Account. Forms, a flat's subpages and a
 // flat's form 7H page don't show it. From 900 px the side navigation
 // (SideNav.tsx) takes its place.
 import Box from '@mui/material/Box'
@@ -15,6 +15,7 @@ import {
   EntryIcon,
   FlatsIcon,
   newEntryButtonSx,
+  StatisticsIcon,
   TaxesIcon,
   type NavPage,
 } from './nav-items'
@@ -22,7 +23,7 @@ import {
 export type { NavPage }
 
 function Tab(props: {
-  to: '/' | '/year-summary' | '/account'
+  to: '/' | '/statistics' | '/year-summary' | '/account'
   current: boolean
   label: string
   icon: React.ReactNode
@@ -69,12 +70,12 @@ export function BottomNav({ current }: { current: NavPage }) {
         pb: 3.25,
       }}
     >
-      {/* The bar is as wide as the page; on a tablet its four items stay
+      {/* The bar is as wide as the page; on a tablet its five items stay
           together in the middle, within the form column's width. */}
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+          gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
           alignItems: 'center',
           maxWidth: layout.column.form,
           mx: 'auto',
@@ -85,6 +86,12 @@ export function BottomNav({ current }: { current: NavPage }) {
           current={current === 'flats'}
           label={m.properties_title()}
           icon={<FlatsIcon />}
+        />
+        <Tab
+          to="/statistics"
+          current={current === 'statistics'}
+          label={m.nav_statistics()}
+          icon={<StatisticsIcon />}
         />
         <ButtonBase
           component={Link}

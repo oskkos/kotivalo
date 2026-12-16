@@ -60,7 +60,7 @@ All screens are sketched on the [Design canvas](https://claude.ai/artifact/DGX1p
 | **Year summary** (Vuosiyhteenveto)                    | Menus: flat and person (own share / other owners / whole flats). Form 7H breakdown, loan interest, capitalised charges, capital income tax estimate, PDF and copy.                                              |
 | **Account** (Tili)                                    | Profile, subscription, notifications, tax settings, bank connection, data export.                                                                                                                               |
 
-Navigation: bottom bar _Flats · Statistics · [new entry] · Taxes · Account_. The receipt icon in the middle opens a new entry. Built so far: _Flats · [new entry] · Account_ on the flats list and the account page (#32); Statistics and Taxes join it with their pages.
+Navigation: bottom bar _Flats · Statistics · [new entry] · Taxes · Account_. The receipt icon in the middle opens a new entry. Built: all five items, on the flats list, the statistics, the year summary and the account page.
 
 ## 4. Logic and decisions
 
@@ -240,7 +240,7 @@ Requirements are written in **OpenSpec**: each capability (e.g. flats, tenancies
 
 **Product**
 
-- [ ] The Statistics screen does not yet account for ownership shares. It needs the same person selector as the year summary.
+- [x] The Statistics screen accounts for ownership shares: it has the same person selector as the year summary (#37).
 - [x] ~~The ownership change form in the sketch supports only two owners; it needs to become a free list.~~ It lists everyone with access to the flat (Design canvas: "Omistus ja omistusmuutokset").
 - [x] ~~Bank connection and the Kotivalo Plus subscription are suggestions, not decisions.~~ Kotivalo Plus is decided (#89): see §4.6. Pricing and payments come in #185. A bank connection is still a suggestion.
 - [x] ~~Swedish and English translations: who translates, and a glossary for tax terms.~~ The term bank `i18n/terms.json` with its sources, the `translate` skill and the `term-critic` agent (#57). Tax terms come from the Tax Administration's Swedish and English pages and the 7H form. No native reviewer is available, so the skill and the critic are the review.
