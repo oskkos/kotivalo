@@ -1,9 +1,9 @@
 ## 1. The rent and charges table by period
 
-- [ ] 1.1 `trendPeriods(trend)` in `features/statistics/`: the rows newest first with `from`, `to` (undefined for the one that still holds) and the amounts; each one-off month a row of its own and never open-ended (design 1)
-- [ ] 1.2 Vitest: "The current month is one-off in the table", "Two one-off months with the same amount", "A vacancy in the table", a single period that still holds, and the rows of "The rent and charges as a table" and "A one-off month in the table"
-- [ ] 1.3 `StatisticsPage.tsx`: the period as the row's heading with `formatMonthRange()` and the open-ended message, the column *Aika*, the hidden caption by period (design 2); messages in three languages with the `translate` skill and its review
-- [ ] 1.4 Component tests in Finnish, Swedish and English for the open-ended row; Playwright: "The rent and charges as a table" and "A one-off month in the table" updated to the periods
+- [x] 1.1 `trendPeriods(trend)` in `features/statistics/`: the rows newest first with `from`, `to` (undefined for the one that still holds) and the amounts; each one-off month a row of its own and never open-ended (design 1)
+- [x] 1.2 Vitest: "The current month is one-off in the table", "Two one-off months with the same amount", "A vacancy in the table", a single period that still holds, and the rows of "The rent and charges as a table" and "A one-off month in the table"
+- [x] 1.3 `StatisticsPage.tsx`: the period as the row's heading with `formatMonthRange()` and the open-ended message, the column *Aika*, the hidden caption by period (design 2); messages in three languages with the `translate` skill and its review
+- [x] 1.4 Component tests in Finnish, Swedish and English for the open-ended row; Playwright: "The rent and charges as a table" and "A one-off month in the table" updated to the periods
 - [ ] 1.5 Look at the table at 390 px in all three languages, with a period across two years
 
 ## 2. The time axis

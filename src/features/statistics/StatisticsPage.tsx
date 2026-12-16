@@ -23,6 +23,7 @@ import {
   formatShare,
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
+import { getLocale } from '#/paraglide/runtime.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
 import { INDEX } from './breakdown'
@@ -43,6 +44,7 @@ import {
   type Rate,
   type ViewMode,
 } from './figures'
+import { trendPeriods, type TrendPeriod } from './trend'
 import type { LeftOutReason, StatisticsView } from './view'
 
 const AddFlatLink = createLink(Button)
@@ -71,6 +73,17 @@ const monthLabel = (month: string) =>
 
 const rangeLabel = (range: { from: string; to: string }) =>
   formatMonthRange(range.from, range.to)
+
+/** "Lokakuu–joulukuu 2025", or "Helmikuu 2026 alkaen" for the period that still holds. */
+function periodLabel(period: TrendPeriod): string {
+  if (period.to !== undefined) {
+    return rangeLabel({ from: period.from, to: period.to })
+  }
+  const month = monthLabel(period.from)
+  return m.statistics_period_from({
+    month: getLocale() === 'sv' ? month.toLocaleLowerCase('sv-FI') : month,
+  })
+}
 
 function barHeading(bar: Bar, mode: ViewMode): string {
   if (mode === 'month') {
@@ -339,12 +352,12 @@ function Trend(props: { flat: StatisticsView['flats'][number] | undefined }) {
       )}
     </Stack>
   )
-  const rows = [...trend.steps].reverse().map((step) => ({
-    key: step.month,
-    heading: monthLabel(step.month),
+  const rows = trendPeriods(trend).map((period) => ({
+    key: period.from,
+    heading: periodLabel(period),
     cells: [
-      amountCell(step.rent, step.rentOneOff),
-      amountCell(step.charges, step.chargesOneOff),
+      amountCell(period.rent, period.rentOneOff),
+      amountCell(period.charges, period.chargesOneOff),
     ],
   }))
   return (
@@ -370,7 +383,7 @@ function Trend(props: { flat: StatisticsView['flats'][number] | undefined }) {
       <FiguresTable
         caption={m.statistics_trend_table_caption()}
         headings={[
-          m.statistics_column_month(),
+          m.statistics_column_period(),
           m.statistics_column_rent(),
           m.statistics_column_charges(),
         ]}
