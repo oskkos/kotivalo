@@ -356,6 +356,22 @@ describe('The figures of a chart as a table', () => {
     ).toEqual([['2025-01', undefined, 89000, undefined]])
   })
 
+  // The rows' months with the one-off mark of the rent.
+  const marksOf = (exceptions: MonthException[]) => {
+    const trend = rentAndCharges(
+      input({
+        tenancies: [
+          tenancy({
+            rent: [amount(89000, '2026-01-01')],
+            rentExceptions: exceptions,
+          }),
+        ],
+      }),
+      '2027-03-15',
+    )
+    return trend && trendPeriods(trend).map((p) => [p.from, p.rentOneOff])
+  }
+
   test('A one-off month in the table', () => {
     const rows = periodsOf(
       {
@@ -390,6 +406,7 @@ describe('The figures of a chart as a table', () => {
       '2027-03-15',
     )
     expect(rows[0]).toEqual(['2027-03', '2027-03', 60000, undefined])
+    expect(marksOf([oneOff('2027-03', 60000)])?.[0]).toEqual(['2027-03', true])
   })
 
   test('Two one-off months with the same amount', () => {
@@ -410,6 +427,13 @@ describe('The figures of a chart as a table', () => {
       ['2027-02', '2027-02', 0],
       ['2027-01', '2027-01', 0],
       ['2026-01', '2026-12', 89000],
+    ])
+    expect(
+      marksOf([oneOff('2027-01', 0), oneOff('2027-02', 0)])?.slice(0, 3),
+    ).toEqual([
+      ['2027-03', undefined],
+      ['2027-02', true],
+      ['2027-01', true],
     ])
   })
 
