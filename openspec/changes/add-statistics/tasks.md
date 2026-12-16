@@ -1,8 +1,8 @@
 ## 1. The monthly figures of a flat
 
-- [ ] 1.1 `features/statistics/months.ts`: the pure `flatStatistics(input, holder, today)` (design 1–3): the start, and each full month's income, costs, days counted and days occupied, at most from January nine years back
-- [ ] 1.2 Vitest for every scenario of "The start of a flat's statistics" and "The net result of a month", and the days behind "Occupancy rate and costs as a share of income" (the vacancy, days before the first tenancy, two tenancies on one day, days without a share)
-- [ ] 1.3 `months.cpu.test.ts`: ten flats and ten years under 10 ms in the fastest of ten runs, aiming under 5 ms (design 4); write the measured time in the file. If it is over, stop and tell the user before shortening the window
+- [x] 1.1 `features/statistics/months.ts`: the pure `flatStatistics(input, holder, today)` (design 1–3): the start, and each full month's income, costs, days counted and days occupied, at most from January nine years back
+- [x] 1.2 Vitest for every scenario of "The start of a flat's statistics" and "The net result of a month", and the days behind "Occupancy rate and costs as a share of income" (the vacancy, days before the first tenancy, two tenancies on one day, days without a share)
+- [x] 1.3 `months.cpu.test.ts`: ten flats and ten years under 10 ms in the fastest of ten runs, aiming under 5 ms (design 4); write the measured time in the file. If it is over, stop and tell the user before shortening the window
 
 ## 2. Periods, comparison, rates and the trend
 
