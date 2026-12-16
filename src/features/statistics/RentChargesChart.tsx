@@ -1,0 +1,169 @@
+// The rent and the charges of a flat as two stepped lines (openspec:
+// statistics, "The rent and charges of a flat over time"): the rent solid,
+// the charges dashed, named in a legend, so colour is never the only
+// difference. A month without an amount is a gap in the line.
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { formatEuros } from '#/lib/format'
+import { roles } from '#/theme/roles'
+import { euroScale } from './scale'
+import type { Trend } from './trend'
+
+const WIDTH = 360
+const HEIGHT = 180
+const LEFT = 56
+const RIGHT = 12
+const TOP = 8
+const BOTTOM = 24
+
+const index = (month: string) =>
+  Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1
+
+type Key = 'rent' | 'charges'
+
+/** The path of one line: a flat run for each step, joined to the next one, broken at a gap. */
+function pathOf(
+  trend: Trend,
+  key: Key,
+  x: (month: string) => number,
+  y: (cents: number) => number,
+): string {
+  const parts: string[] = []
+  let previous = undefined as number | undefined
+  trend.steps.forEach((step, i) => {
+    const value = step[key]
+    const toX = x(
+      i + 1 < trend.steps.length ? trend.steps[i + 1].month : trend.to,
+    )
+    if (value === undefined) {
+      previous = undefined
+      return
+    }
+    const fromX = x(step.month)
+    parts.push(
+      previous === undefined
+        ? `M${String(fromX)} ${String(y(value))}`
+        : `V${String(y(value))}`,
+    )
+    parts.push(`H${String(toX)}`)
+    previous = value
+  })
+  return parts.join(' ')
+}
+
+export function RentChargesChart({
+  trend,
+  label,
+  names,
+}: {
+  trend: Trend
+  label: string
+  names: { rent: string; charges: string }
+}) {
+  const values = trend.steps.flatMap((step) =>
+    [step.rent, step.charges].filter((v): v is number => v !== undefined),
+  )
+  const scale = euroScale(values)
+  const plotWidth = WIDTH - LEFT - RIGHT
+  const plotHeight = HEIGHT - TOP - BOTTOM
+  const first = index(trend.from)
+  const span = Math.max(index(trend.to) - first, 1)
+  const x = (month: string) =>
+    LEFT + ((index(month) - first) / span) * plotWidth
+  const y = (cents: number) =>
+    TOP + ((scale.max - cents) / (scale.max - scale.min)) * plotHeight
+  return (
+    <Stack sx={{ gap: 1 }}>
+      <svg
+        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+        role="img"
+        aria-label={label}
+        style={{ width: '100%', height: 'auto', display: 'block' }}
+      >
+        {scale.ticks.map((tick) => (
+          <g key={tick}>
+            <line
+              x1={LEFT}
+              x2={WIDTH - RIGHT}
+              y1={y(tick)}
+              y2={y(tick)}
+              style={{
+                stroke: tick === 0 ? roles.text.secondary : roles.line.divider,
+              }}
+              strokeWidth={tick === 0 ? 1.5 : 1}
+            />
+            <text
+              x={LEFT - 6}
+              y={y(tick)}
+              textAnchor="end"
+              dominantBaseline="middle"
+              fontSize={10}
+              style={{ fill: roles.text.secondary }}
+            >
+              {formatEuros(tick)}
+            </text>
+          </g>
+        ))}
+        <text
+          x={LEFT}
+          y={HEIGHT - 8}
+          fontSize={10}
+          style={{ fill: roles.text.secondary }}
+        >
+          {trend.from.slice(0, 4)}
+        </text>
+        <text
+          x={WIDTH - RIGHT}
+          y={HEIGHT - 8}
+          textAnchor="end"
+          fontSize={10}
+          style={{ fill: roles.text.secondary }}
+        >
+          {trend.to.slice(0, 4)}
+        </text>
+        <path
+          data-testid="rent-line"
+          d={pathOf(trend, 'charges', x, y)}
+          fill="none"
+          strokeWidth={2}
+          strokeDasharray="6 4"
+          style={{ stroke: roles.text.secondary }}
+        />
+        <path
+          data-testid="rent-line"
+          d={pathOf(trend, 'rent', x, y)}
+          fill="none"
+          strokeWidth={2.5}
+          style={{ stroke: roles.primary.main }}
+        />
+      </svg>
+      <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap' }}>
+        {(
+          [
+            ['rent', names.rent, undefined, roles.primary.main],
+            ['charges', names.charges, '6 4', roles.text.secondary],
+          ] as const
+        ).map(([key, name, dash, colour]) => (
+          <Stack
+            key={key}
+            direction="row"
+            sx={{ gap: 0.75, alignItems: 'center' }}
+          >
+            <svg width={24} height={8} aria-hidden="true">
+              <line
+                x1={0}
+                x2={24}
+                y1={4}
+                y2={4}
+                strokeWidth={2.5}
+                strokeDasharray={dash}
+                style={{ stroke: colour }}
+              />
+            </svg>
+            <Typography variant="body2">{name}</Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </Stack>
+  )
+}

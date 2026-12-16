@@ -1296,6 +1296,27 @@
     },
     "notes": "The app's own concept, so no authoritative source uses it; all three words are proposals for a fluent speaker to check. The short form in lists and buttons may be poikkeus / avvikelse / exception, which this term's patterns do not match. Open for a fluent speaker: the month is not what is unusual, its amount is, so poikkeava summa / avvikande belopp / exceptional month may read better; avvikande is also the word of a statistical outlier, and undantagsmånad is an alternative."
   },
+  "net_result": {
+    "code": "netResult",
+    "codeNotes": "Computed per month in features/statistics/months.ts as income minus costs, in cents",
+    "definition": "A month's or a period's income minus its costs, before loan interest, principal and taxes. Money in and out, not a tax figure.",
+    "notes": "The canvas sketch says Nettotuotto, which in Finnish is also a yield in percent; the page shows euros, so Nettotulos. The flat details page's Vuokratulot kulujen jälkeen is the tax-side figure and stays a different thing. Net result over net income: income here already means money in, and the tax side says net income differently. Unchecked by a fluent speaker.",
+    "fi": {
+      "term": "nettotulos",
+      "match": ["nettotulo(s|ks)\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "nettoresultat",
+      "match": ["nettoresultat\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "net result",
+      "match": ["net results?"],
+      "status": "proposed"
+    }
+  },
   "notice": {
     "code": "notice",
     "codeNotes": "noticeDate, noticeGivenBy",
@@ -1377,6 +1398,27 @@
       "status": "proposed"
     },
     "code": "noticePeriod"
+  },
+  "occupancy_rate": {
+    "code": "occupancyRate",
+    "codeNotes": "Computed in features/statistics/months.ts from the days a tenancy ran; not stored",
+    "definition": "The share of the days counted on which a tenancy ran, in whole percent. Counted from the flat's first tenancy.",
+    "notes": "Swedish uthyrningsgrad is the Finland-Swedish real-estate word; beläggningsgrad is more usual for hotels. Unchecked by a fluent speaker.",
+    "fi": {
+      "term": "käyttöaste",
+      "match": ["käyttöaste\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "uthyrningsgrad",
+      "match": ["uthyrningsgrad\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "occupancy rate",
+      "match": ["occupancy rates?"],
+      "status": "proposed"
+    }
   },
   "occupants": {
     "code": "occupants",
@@ -1961,6 +2003,27 @@
     "en": {
       "term": "sharing",
       "match": ["sharing"],
+      "status": "proposed"
+    }
+  },
+  "statistics": {
+    "code": "statistics",
+    "codeNotes": "Feature folder features/statistics/, the route /statistics",
+    "definition": "The page that shows how a landlord's rental is doing over time: net result, occupancy rate, costs as a share of income, and the rent and charges of a flat.",
+    "notes": "The page's name in the navigation (Tilasto / Statistik / Statistics). A UI concept with no tax or legal source.",
+    "fi": {
+      "term": "tilasto",
+      "match": ["tilasto\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "statistik",
+      "match": ["statistik\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "statistics",
+      "match": ["statistics"],
       "status": "proposed"
     }
   },
