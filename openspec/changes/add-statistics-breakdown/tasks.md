@@ -26,8 +26,8 @@
 
 ## 4. The user guide
 
-- [ ] 4.1 With the `generate-user-guides` skill, `tilasto` in fi, sv and en: the income and costs by category, the view choice, one-off months in the rent and charges (with the app's word *poikkeava kuukausi* in place of *kertaluonteinen kuukausi*), the third table, and a screenshot of the new chart in the capture script
-- [ ] 4.2 `pnpm guide:check` passes, and the page is captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
+- [x] 4.1 With the `generate-user-guides` skill, `tilasto` in fi, sv and en: the income and costs by category, the view choice, one-off months in the rent and charges (with the app's word *poikkeava kuukausi* in place of *kertaluonteinen kuukausi*), the third table, and a screenshot of the new chart in the capture script
+- [x] 4.2 `pnpm guide:check` passes, and the page is captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
 
 ## 5. The full run and the archive
 
