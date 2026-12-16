@@ -23,7 +23,7 @@ requirements:
     hash: '45c1f6cebd59'
   - spec: statistics
     name: 'Income and costs by category'
-    hash: 'b49d94a00dd8'
+    hash: '4d2ade2c97cf'
   - spec: statistics
     name: 'The comparison with the period before'
     hash: 'baf08884ac6b'
@@ -32,7 +32,7 @@ requirements:
     hash: '3049b98ccbd9'
   - spec: statistics
     name: 'The rent and charges of a flat over time'
-    hash: '14709aed5ea7'
+    hash: 'eb8b80fd28c2'
   - spec: statistics
     name: 'Choosing whose statistics'
     hash: 'd56d9240f933'
@@ -41,7 +41,7 @@ requirements:
     hash: 'ed661bc28e58'
   - spec: statistics
     name: 'The figures of a chart as a table'
-    hash: 'fe52c573cca8'
+    hash: '657aadc569cd'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -87,7 +87,7 @@ En hyresbetalning räknas med andelen på betalningsdagen, en registrering med a
 
 ## Månader och år
 
-Högst upp på sidan väljer du vy. Valet gäller nettoresultatet, intäkterna och kostnaderna samt uthyrningsgraden och kostnadernas andel av intäkterna. Med <Ui key="statistics_view_month" /> ser du de 12 senaste hela månaderna som staplar och deras summa. Med <Ui key="statistics_view_year" /> ser du en stapel för varje kalenderår och summan för det senaste året. Om bara en del av årets månader räknas är året markerat med dessa månader. Om det finns färre än 12 månader nämner summan de månader som är med.
+Högst upp på sidan väljer du vy. Valet gäller nettoresultatet, intäkterna och kostnaderna samt uthyrningsgraden och kostnadernas andel av intäkterna. Med <Ui key="statistics_view_month" /> ser du de 12 senaste hela månaderna som staplar och deras summa. Med <Ui key="statistics_view_year" /> ser du en stapel för varje kalenderår och summan för det senaste året. Om bara en del av årets månader räknas är året markerat med dessa månader under både nettoresultatets och intäkternas och kostnadernas diagram. Årsvyns diagramnamn omfattar alla staplars månader, från den första till den sista. Om det finns färre än 12 månader nämner summan de månader som är med.
 
 <Shot id="statistics-year" alt="Nettoresultat per år" />
 
@@ -116,6 +116,8 @@ De två siffrorna gäller samma period som nettoresultatets summa. <Ui key="stat
 
 När en bostad är vald, eller statistiken har bara en bostad, visar sidan bostadens månadshyra och månadsvederlag som två linjer över tid. Linjerna kommer från de sparade perioderna också när inga betalningar har registrerats. Hyran är hyran i det hyresförhållande som löper under månaden, utan avgifter utöver hyran, och vederlagen är skötselvederlaget och finansieringsvederlagen tillsammans utan bruksavgifter. Ovanför diagrammet finns den nuvarande hyran och de nuvarande vederlagen med förändringen från ett år tidigare, om det fanns ett belopp också då. En månad utan hyresförhållande eller hyra är ett uppehåll i linjen.
 
+Tidsaxeln markerar varje år där det börjar, vid januari. Axeln nämner också den första och den sista månaden med år (till exempel 10/2025), om inte namnet skulle ligga över ett år eller den andra månaden.
+
 En avvikande månad syns i linjen med sitt eget belopp som ett steg som är en månad brett. Om den pågående månaden är avvikande säger sidan det och visar det vanliga beloppet. Förändringen från ett år tidigare räknas alltid från de vanliga beloppen, så en enda avvikande månad ser inte ut som en hyreshöjning.
 
 När det finns flera bostäder och ingen är vald ber sidan dig välja en bostad.
@@ -132,6 +134,6 @@ När den valda personen har haft en andel i fler än en bostad har sidan valet <
 
 ## Siffrorna som tabell
 
-Varje diagram har ett namn som säger vad det visar och knappen <Ui key="statistics_table_show" />, som öppnar diagrammets siffror som en tabell under det. Nettoresultatets tabell har varje visad månad eller år, nyaste först, med intäkter, kostnader och nettoresultat. Tabellen för intäkter och kostnader har samma månader eller år och beloppet för varje kategori som nämns under diagrammet. Tabellen för hyra och vederlag har varje månad då något av dem ändrades, nyaste först, med båda beloppen, och ett avvikande belopp är markerat med texten <Ui key="month_exception_title" />.
+Varje diagram har ett namn som säger vad det visar och knappen <Ui key="statistics_table_show" />, som öppnar diagrammets siffror som en tabell under det. Nettoresultatets tabell har varje visad månad eller år, nyaste först, med intäkter, kostnader och nettoresultat. Tabellen för intäkter och kostnader har samma månader eller år och beloppet för varje kategori som nämns under diagrammet. Tabellen för hyra och vederlag har varje period under vilken båda beloppen förblev desamma, nyaste först, med båda beloppen. Raden nämner periodens första och sista månad, eller bara månaden om perioden är en enda, och en period som fortfarande gäller börjar med ordet "Från" (till exempel _Från februari 2026_). En avvikande månad har en egen rad, också den pågående månaden, och dess belopp är markerat med texten <Ui key="month_exception_title" />.
 
 <Shot id="statistics-table" alt="Nettoresultatets siffror som tabell" />
