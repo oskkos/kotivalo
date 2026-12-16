@@ -351,3 +351,40 @@ describe('The Plus mark in the app', () => {
     ).toEqual([])
   })
 })
+
+// The statistics charts (openspec: statistics, "The charts' colours in both
+// schemes"): bars and lines are drawn with the primary and the error colour,
+// the second line and the zero line with the secondary text colour, on the
+// card's surface. Graphics need 3:1 (WCAG 1.4.11).
+describe('The figures of a chart as a table', () => {
+  const chartColours = (scheme: 'light' | 'dark') =>
+    scheme === 'light'
+      ? {
+          surface: colors.white,
+          marks: [
+            ['bar and rent line (primary)', colors.plum],
+            ['bar below zero (error)', colors.error],
+            ['charges line and zero line (secondary text)', colors.plumMuted],
+          ],
+        }
+      : {
+          surface: darkColors.paper,
+          marks: [
+            ['bar and rent line (primary)', darkColors.primary],
+            ['bar below zero (error)', darkColors.error],
+            [
+              'charges line and zero line (secondary text)',
+              darkColors.textMuted,
+            ],
+          ],
+        }
+
+  test("The charts' colours in both schemes", () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const { surface, marks } = chartColours(scheme)
+      for (const [, colour] of marks) {
+        expect(getContrastRatio(colour, surface)).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+})

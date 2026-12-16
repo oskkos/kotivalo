@@ -19,10 +19,10 @@
 
 ## 4. Messages and the charts
 
-- [ ] 4.1 Terms *tilasto*, *nettotulos* and *käyttöaste* in `i18n/terms.json` and the page's messages in Finnish, then Swedish and English, with the `translate` skill and the `term-critic` review
-- [ ] 4.2 `features/statistics/scale.ts`: round euro ticks with zero always among them; Vitest for all positive, all negative, mixed, and all zero
-- [ ] 4.3 Load the `dataviz` skill, then `NetResultChart.tsx`, `RentChargesChart.tsx` and `FiguresTable.tsx` (design 9): the accessible names, the button and the table; component tests with a month below zero and a gap in the rent
-- [ ] 4.4 The charts' colour pairs in `theme.test.ts` at 3:1 in both schemes ("The charts' colours in both schemes")
+- [x] 4.1 Terms *tilasto*, *nettotulos* and *käyttöaste* in `i18n/terms.json` and the page's messages in Finnish, then Swedish and English, with the `translate` skill and the `term-critic` review
+- [x] 4.2 `features/statistics/scale.ts`: round euro ticks with zero always among them; Vitest for all positive, all negative, mixed, and all zero
+- [x] 4.3 Load the `dataviz` skill, then `NetResultChart.tsx`, `RentChargesChart.tsx` and `FiguresTable.tsx` (design 9): the accessible names, the button and the table; component tests with a month below zero and a gap in the rent
+- [x] 4.4 The charts' colour pairs in `theme.test.ts` at 3:1 in both schemes ("The charts' colours in both schemes")
 
 ## 5. The page
 

@@ -1,0 +1,81 @@
+// A chart's figures as a table behind a button, closed at first (openspec:
+// statistics, "The figures of a chart as a table"): the exact amounts, for
+// screen readers and for the bars that are too narrow to read.
+import Button from '@mui/material/Button'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import { useId, useState } from 'react'
+import { m } from '#/paraglide/messages.js'
+
+export interface TableRowData {
+  key: string
+  /** The row's heading, then one text for each column. */
+  heading: string
+  cells: string[]
+}
+
+export function FiguresTable({
+  caption,
+  headings,
+  rows,
+}: {
+  caption: string
+  /** The first column's heading, then the others'. */
+  headings: string[]
+  rows: TableRowData[]
+}) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return (
+    <div>
+      <Button
+        variant="text"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => {
+          setOpen(!open)
+        }}
+      >
+        {open ? m.statistics_table_hide() : m.statistics_table_show()}
+      </Button>
+      <div id={id} hidden={!open}>
+        {open && (
+          <TableContainer>
+            <Table size="small">
+              <caption style={{ position: 'absolute', left: -10000 }}>
+                {caption}
+              </caption>
+              <TableHead>
+                <TableRow>
+                  {headings.map((heading, i) => (
+                    <TableCell key={heading} align={i === 0 ? 'left' : 'right'}>
+                      {heading}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {rows.map((row) => (
+                  <TableRow key={row.key}>
+                    <TableCell component="th" scope="row">
+                      {row.heading}
+                    </TableCell>
+                    {row.cells.map((cell, i) => (
+                      <TableCell key={headings[i + 1]} align="right">
+                        {cell}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </div>
+    </div>
+  )
+}
