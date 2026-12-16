@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { amountsOf } from '#/test/statistics'
 import { sideTotal, type BreakdownKey } from './breakdown'
+import { yOn } from './EuroAxis'
 import { FiguresTable } from './FiguresTable'
 import {
   categoriesIn,
@@ -12,6 +13,7 @@ import {
 import { NetResultChart } from './NetResultChart'
 import { RentChargesChart } from './RentChargesChart'
 import type { Bar } from './figures'
+import { euroScale } from './scale'
 import type { Trend } from './trend'
 
 const bar = (key: string, net: number): Bar => ({
@@ -97,12 +99,15 @@ const stackOf = (container: HTMLElement, testId: string, i = 0) =>
       .querySelectorAll(`[data-testid="${testId}"]`)
       [i].querySelectorAll('path'),
   ).map((path) => {
-    const [, bottom, top] =
-      /^M[\d.]+ ([\d.]+) V([\d.]+)/.exec(path.getAttribute('d') ?? '') ?? []
+    // The side ends where the upper corner's curve, `radius` high, begins.
+    const [, bottom, side, radius] =
+      /^M[\d.]+ ([\d.]+) V([\d.]+) q0 -?([\d.]+)/.exec(
+        path.getAttribute('d') ?? '',
+      ) ?? []
     return {
       key: path.getAttribute('data-category'),
       bottom: Number(bottom),
-      top: Number(top),
+      top: Number(side) - Number(radius),
     }
   })
 
@@ -136,6 +141,10 @@ describe('Income and costs by category', () => {
         expect(segment.bottom).toBeLessThanOrEqual(stack[i].top)
       })
     }
+    // Each bar ends at its side's total on the axis.
+    const y = yOn(euroScale([february.income, february.costs]))
+    expect(income.at(-1)?.top).toBeCloseTo(y(94000))
+    expect(costs.at(-1)?.top).toBeCloseTo(y(33500))
   })
 
   test('a month without income has a costs bar only', () => {
