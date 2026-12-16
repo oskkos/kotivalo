@@ -14,10 +14,10 @@
 
 ## 3. The yearly charts
 
-- [ ] 3.1 The accessible names of both bar charts from the first bar's first month to the last bar's last month (design 4); the whole name asserted in the component tests in both views ("The name of a yearly chart")
-- [ ] 3.2 The partial years' captions as a shared component under both charts, the month in lower case in Finnish and Swedish; component test "A partial year by category"
-- [ ] 3.3 Playwright in `e2e/statistics.spec.ts`: the yearly view still passes, with the partial year under both charts; "The statistics page passes axe" still passes within its time limit
-- [ ] 3.4 `docs/agents/current-state.md`
+- [x] 3.1 The accessible names of both bar charts from the first bar's first month to the last bar's last month (design 4); the whole name asserted in the component tests in both views ("The name of a yearly chart")
+- [x] 3.2 The partial years' captions as a shared component under both charts, the month in lower case in Finnish and Swedish; component test "A partial year by category"
+- [x] 3.3 Playwright in `e2e/statistics.spec.ts`: the yearly view still passes, with the partial year under both charts; "The statistics page passes axe" still passes within its time limit
+- [x] 3.4 `docs/agents/current-state.md`
 
 ## 4. The user guide
 

@@ -252,6 +252,10 @@ test.describe('Income and costs by category', () => {
     const years = 2 + Number(month > 1)
     await expect(section.getByTestId('income-bar')).toHaveCount(years)
     await expect(section.getByTestId('costs-bar')).toHaveCount(years)
+    // The current year has only some of its months, also here.
+    await expect(
+      section.getByText(new RegExp(`^${String(year)}: .* only$`)),
+    ).toHaveCount(Number(month > 1))
     await expect(category(page, 'Improvements')).toHaveText('Improvements€0.00')
     await expect(category(page, 'Other expenses')).toContainText('€45.00')
   })
