@@ -31,6 +31,6 @@
 
 ## 5. The full run and the archive
 
-- [ ] 5.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
-- [ ] 5.2 The `pr-review` skill, and its findings handled
-- [ ] 5.3 `openspec archive add-statistics-breakdown` as the PR's last commit, with the statistics spec's purpose naming the income and costs by category
+- [x] 5.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
+- [x] 5.2 The `pr-review` skill, and its findings handled
+- [x] 5.3 `openspec archive add-statistics-breakdown` as the PR's last commit, with the statistics spec's purpose naming the income and costs by category

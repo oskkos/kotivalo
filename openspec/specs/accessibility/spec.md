@@ -27,7 +27,7 @@ The main pages, forms and dialogs SHALL have no serious or critical violations o
 - **THEN** none has a serious or critical violation
 
 #### Scenario: The statistics page passes axe
-- **WHEN** the statistics page with the figures of a flat, both tables opened, in the monthly and the yearly view, and its introduction without Plus are scanned in both schemes
+- **WHEN** the statistics page with the figures of a flat, its three tables opened, in the monthly and the yearly view, and its introduction without Plus are scanned in both schemes
 - **THEN** none has a serious or critical violation
 
 ### Requirement: Which axe findings fail the check
