@@ -9,7 +9,7 @@ The statistics page is hard to read in four places, found by using it with real 
 
 ## What Changes
 
-- **The rent and charges table shows periods.** Each row says when its amounts held: *Lokakuu–joulukuu 2025*, *Tammikuu 2026*, *Helmikuu 2026 alkaen*. The column is *Aika* instead of *Kuukausi*. A one-off month always has a row of its own.
+- **The rent and charges table shows periods.** Each row says when its amounts held: *Lokakuu–joulukuu 2025*, *Tammikuu 2026*, *Helmikuusta 2026 alkaen*. The column is *Aika* instead of *Kuukausi*. A one-off month always has a row of its own.
 - **The chart's time axis marks each year where it starts,** at its January, and names the first and the last month (*10/2025*, *12/2026*) where there is room.
 - **The yearly charts' accessible names** cover the months of all the bars, from the first to the last.
 - **The income and costs chart marks partial years** as the net result chart does.

@@ -19,6 +19,7 @@ import {
   formatMoney,
   formatMoneyChange,
   formatMonth,
+  formatMonthName,
   formatMonthRange,
   formatShare,
 } from '#/lib/format'
@@ -74,14 +75,16 @@ const monthLabel = (month: string) =>
 const rangeLabel = (range: { from: string; to: string }) =>
   formatMonthRange(range.from, range.to)
 
-/** "Lokakuu–joulukuu 2025", or "Helmikuu 2026 alkaen" for the period that still holds. */
+/** "Lokakuu–joulukuu 2025", or "Helmikuusta 2026 alkaen" for the period that still holds. */
 function periodLabel(period: TrendPeriod): string {
   if (period.to !== undefined) {
     return rangeLabel({ from: period.from, to: period.to })
   }
-  const month = monthLabel(period.from)
+  // Every Finnish month ends in -kuu, so the message adds the case ending.
+  const month = formatMonthName(period.from)
   return m.statistics_period_from({
     month: getLocale() === 'sv' ? month.toLocaleLowerCase('sv-FI') : month,
+    year: period.from.slice(0, 4),
   })
 }
 

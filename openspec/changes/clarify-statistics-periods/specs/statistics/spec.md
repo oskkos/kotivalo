@@ -63,7 +63,7 @@ With all of several flats chosen, the page SHALL say that choosing a flat shows 
 Each chart on the statistics page SHALL have an accessible name that says what it shows and the months it covers, from the first shown to the last, and a button that opens its figures as a table under it, closed at first:
 - the net result: each month or year shown, newest first, with its income, costs and net result
 - the income and the costs by category: each month or year shown, newest first, with the amount of each category named under the chart
-- the rent and the charges: each period in which both stayed the same, newest first, with both amounts. A row SHALL name its first and last month, or the month alone when it is one; the period that still holds SHALL be named as starting from its first month (*Helmikuu 2026 alkaen*). A one-off month SHALL have a row of its own, marked as one, also when it is the current month
+- the rent and the charges: each period in which both stayed the same, newest first, with both amounts. A row SHALL name its first and last month, or the month alone when it is one; the period that still holds SHALL be named as starting from its first month (*Helmikuusta 2026 alkaen*). A one-off month SHALL have a row of its own, marked as one, also when it is the current month
 
 The charts SHALL be readable in both colour schemes: bars, the segments of the stacked bars, lines and the zero line with a contrast of at least 3:1 against their background, and text at least 4.5:1.
 
@@ -73,7 +73,7 @@ The charts SHALL be readable in both colour schemes: bars, the segments of the s
 
 #### Scenario: The rent and charges as a table
 - **WHEN** today is `2026-12-16`, the rent is 89000 cents from `2025-01-01` and 92000 from `2026-01-01`, the maintenance charge is 18000 cents from `2025-01-01`, and Annika opens the table of the rent and charges
-- **THEN** it has the row *Tammikuu 2026 alkaen* with `920,00 €` and `180,00 €`, and under it *Tammikuu–joulukuu 2025* with `890,00 €` and `180,00 €`
+- **THEN** it has the row *Tammikuusta 2026 alkaen* with `920,00 €` and `180,00 €`, and under it *Tammikuu–joulukuu 2025* with `890,00 €` and `180,00 €`
 
 #### Scenario: The charts' colours in both schemes
 - **WHEN** the colours of the bars, every category, the two lines and the zero line are compared with the card behind them in the light and the dark scheme
@@ -85,11 +85,11 @@ The charts SHALL be readable in both colour schemes: bars, the segments of the s
 
 #### Scenario: A one-off month in the table
 - **WHEN** today is `2027-03-15`, the rent is 89000 cents from `2026-01-01`, December 2026 has the one-off rent 60000 cents, and Annika opens the table of the rent and charges
-- **THEN** the rows are *Tammikuu 2027 alkaen* with `890,00 €`, *Joulukuu 2026* with `600,00 €` marked as one-off, and *Tammikuu–marraskuu 2026* with `890,00 €`
+- **THEN** the rows are *Tammikuusta 2027 alkaen* with `890,00 €`, *Joulukuu 2026* with `600,00 €` marked as one-off, and *Tammikuu–marraskuu 2026* with `890,00 €`
 
 #### Scenario: The current month is one-off in the table
 - **WHEN** today is `2027-03-15`, the rent is 89000 cents from `2026-01-01`, and March 2027 has the one-off rent 60000 cents
-- **THEN** the first row is *Maaliskuu 2027*, not *Maaliskuu 2027 alkaen*, with `600,00 €` marked as one-off
+- **THEN** the first row is *Maaliskuu 2027*, not *Maaliskuusta 2027 alkaen*, with `600,00 €` marked as one-off
 
 #### Scenario: Two one-off months with the same amount
 - **WHEN** January and February 2027 both have the one-off rent 0 cents

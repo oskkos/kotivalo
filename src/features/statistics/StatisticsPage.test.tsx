@@ -317,13 +317,13 @@ describe('The statistics page', () => {
   })
 })
 
-describe('The rent and charges as a table', () => {
+describe('The figures of a chart as a table', () => {
   afterEach(() => {
     overwriteGetLocale(() => 'en')
   })
 
   test.each([
-    ['fi', 'Tammikuu 2026 alkaen', 'Tammikuu–joulukuu 2025'],
+    ['fi', 'Tammikuusta 2026 alkaen', 'Tammikuu–joulukuu 2025'],
     ['sv', 'Från januari 2026', 'Januari–december 2025'],
     ['en', 'From January 2026', 'January–December 2025'],
   ] as const satisfies readonly (readonly [Locale, string, string])[])(
@@ -365,9 +365,7 @@ describe('The rent and charges as a table', () => {
       expect(rows).toEqual([open, closed])
     },
   )
-})
 
-describe('The figures of a chart as a table', () => {
   test('The name of a yearly chart', () => {
     renderPage(
       baseView({

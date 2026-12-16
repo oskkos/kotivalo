@@ -23,11 +23,11 @@
 
 Two rules for one-off months (*poikkeava kuukausi*):
 - **A row of its own for each.** Two one-off months in a row with the same amount are one step in the chart. The mark is in the singular, so a joint row would read wrong.
-- **Never open-ended.** A one-off amount of the current month doesn't go on, so its row is the month alone, not "Joulukuu 2026 alkaen".
+- **Never open-ended.** A one-off amount of the current month doesn't go on, so its row is the month alone, not "Joulukuusta 2026 alkaen".
 
 ### 2. Month names, not numbers
 
-The rows use `formatMonthRange()`, and the open one a new message, *{month} alkaen* / *Från {month}* / *From {month}*. The Swedish month is in lower case inside the sentence.
+The rows use `formatMonthRange()`, and the open one a new message, *{month}sta {year} alkaen* / *Från {month} {year}* / *From {month} {year}*. The Swedish month is in lower case inside the sentence.
 
 *Alternative:* "10/2025–12/2025", "1/2026", "2/2026–". It is narrower on a phone, but the page writes its other periods with names, a screen reader reads "10/2025" poorly, and within one year the names need the year only once. The price is that a long period wraps onto two or three lines at 390 px, as "Marraskuu 2026" already does in the other tables.
 

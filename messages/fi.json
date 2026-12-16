@@ -1519,7 +1519,7 @@
   "statistics_occupancy_none": "Jaksolla ei ole laskettavia päiviä.",
   "statistics_occupancy_title": "Käyttöaste",
   "statistics_partial_year": "{year} ({months})",
-  "statistics_period_from": "{month} alkaen",
+  "statistics_period_from": "{month}sta {year} alkaen",
   "statistics_rent_now": "Vuokra nyt",
   "statistics_table_hide": "Piilota taulukko",
   "statistics_table_show": "Näytä luvut taulukkona",
