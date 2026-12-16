@@ -29,6 +29,16 @@ test('The statistics of the demo flats', async ({ page }) => {
   await expect(page.getByRole('img', { name: /^[^,]+,/ }).first()).toBeVisible()
   await shot(page, 'statistics', { fullPage: true })
 
+  const breakdown = page.getByRole('region', {
+    name: ui('statistics_breakdown_title'),
+    exact: true,
+  })
+  await expect(breakdown.getByRole('listitem').first()).toBeVisible()
+  await breakdown.evaluate((section) => {
+    section.scrollIntoView({ block: 'start' })
+  })
+  await shot(page, 'statistics-breakdown')
+
   await page
     .getByRole('button', { name: ui('statistics_table_show') })
     .first()

@@ -1,6 +1,6 @@
 ---
 title: Tilasto
-description: Nettotulos kuukausittain ja vuosittain, käyttöaste, kulut tuloista sekä vuokran ja vastikkeiden kehitys.
+description: Nettotulos kuukausittain ja vuosittain, tulot ja kulut kategorioittain, käyttöaste, kulut tuloista sekä vuokran ja vastikkeiden kehitys.
 sidebar:
   badge:
     text: Plus
@@ -8,7 +8,7 @@ sidebar:
 requirements:
   - spec: statistics
     name: 'The statistics page'
-    hash: '18a715ea03d2'
+    hash: '6da496dd21eb'
   - spec: statistics
     name: 'Statistics come with Kotivalo Plus'
     hash: '324b5467076d'
@@ -17,10 +17,13 @@ requirements:
     hash: '38fb593903ea'
   - spec: statistics
     name: 'The net result of a month'
-    hash: '19f83209c44f'
+    hash: '3950e8459b17'
   - spec: statistics
     name: 'The net result chart'
     hash: '45c1f6cebd59'
+  - spec: statistics
+    name: 'Income and costs by category'
+    hash: 'b49d94a00dd8'
   - spec: statistics
     name: 'The comparison with the period before'
     hash: 'baf08884ac6b'
@@ -29,7 +32,7 @@ requirements:
     hash: '3049b98ccbd9'
   - spec: statistics
     name: 'The rent and charges of a flat over time'
-    hash: '766a69ba2a64'
+    hash: '14709aed5ea7'
   - spec: statistics
     name: 'Choosing whose statistics'
     hash: 'd56d9240f933'
@@ -38,7 +41,7 @@ requirements:
     hash: 'ed661bc28e58'
   - spec: statistics
     name: 'The figures of a chart as a table'
-    hash: '7b2805aa4630'
+    hash: 'fe52c573cca8'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -46,18 +49,19 @@ import Shot from '../../components/Shot.astro'
 import Plus from '../../components/Plus.astro'
 
 <Plus /> Tilasto kuuluu Kotivalo Plussaan. Se näyttää, miten vuokraus on
-kehittynyt: nettotuloksen kuukausittain ja vuosittain, käyttöasteen, kulut
-tuloista sekä asunnon vuokran ja vastikkeiden muutokset. Tilasto laskee vain
-asunnot, jotka jonkun Kotivalo Plus kattaa, omistajille ja jäsenille. Mikään ei
-tallennu: luvut lasketaan, kun avaat sivun.
+kehittynyt: nettotuloksen kuukausittain ja vuosittain, tulot ja kulut
+kategorioittain, käyttöasteen, kulut tuloista sekä asunnon vuokran ja
+vastikkeiden muutokset. Tilasto laskee vain asunnot, jotka jonkun Kotivalo Plus
+kattaa, omistajille ja jäsenille. Mikään ei tallennu: luvut lasketaan, kun avaat
+sivun.
 
 ## Avaa tilasto
 
-Valitse alapalkista <Ui key="nav_statistics" />. Sivulla on ylhäältä alas nettotulos, käyttöaste ja <Ui key="statistics_costs_share_title" />, asunnon <Ui key="statistics_trend_title" /> ja alimpana lista asunnoista, jotka eivät ole mukana luvuissa.
+Valitse alapalkista <Ui key="nav_statistics" />. Sivulla on ylhäältä alas näkymän valinta, nettotulos, <Ui key="statistics_breakdown_title" />, käyttöaste ja <Ui key="statistics_costs_share_title" />, asunnon <Ui key="statistics_trend_title" /> ja alimpana lista asunnoista, jotka eivät ole mukana luvuissa.
 
 <Shot
   id="statistics"
-  alt="Tilasto: nettotulos, käyttöaste ja kulut tuloista sekä vuokra ja vastikkeet"
+  alt="Tilasto: nettotulos, tulot ja kulut, käyttöaste ja kulut tuloista sekä vuokra ja vastikkeet"
 />
 
 Jos mikään Plus ei kata yhtäkään asuntoasi, sivu näyttää esittelyn lukujen sijaan ja kertoo, että tilasto kuuluu Kotivalo Plussaan. Valinta <Ui key="nav_statistics" /> näkyy kaikille.
@@ -75,13 +79,15 @@ Asunnon tilasto alkaa kuukaudesta, jolle on ensimmäinen tallennettu vuokranmaks
 Kuukauden nettotulos on tulot miinus kulut valitun henkilön osuudella.
 
 - **Tulot:** kuukaudelle maksetut vuokrat milloin tahansa maksettuina, vuokravakuudesta pidätetty vuokra mukaan lukien, kuukauden päivämäärällä kirjatut tulot sekä vuokravakuuden palautuksen vahingonkorvaus.
-- **Kulut:** kuukauden hoitovastike ja rahoitusvastikkeet käsittelystä riippumatta, käyttömaksut ja kuukauden päivämäärällä kirjatut menot, perusparannukset kokonaan.
+- **Kulut:** kuukauden hoitovastike ja rahoitusvastikkeet käsittelystä riippumatta, poikkeavan kuukauden vastike poikkeavalla summallaan, käyttömaksut ja kuukauden päivämäärällä kirjatut menot, perusparannukset kokonaan.
+
+Poikkeavan kuukauden vuokra näkyy nettotuloksessa sille kirjattujen vuokranmaksujen kautta.
 
 Vuokranmaksu lasketaan osuudella maksupäivänä, kirjaus osuudella kirjauksen päivänä ja vastike osuudella kuukauden ensimmäisenä päivänä, kuten [vuosiyhteenvedossa](/vuosiyhteenveto/). Vuokra lasketaan kuitenkin sille kuukaudelle, jota se koskee, eikä maksupäivän mukaan. Siksi tilaston summat voivat poiketa Verot-sivun luvuista.
 
 ## Kuukaudet ja vuodet
 
-Valinnalla <Ui key="statistics_view_month" /> näet 12 viimeisintä kokonaista kuukautta pylväinä ja niiden summan. Valinnalla <Ui key="statistics_view_year" /> näet pylvään jokaiselta kalenterivuodelta ja viimeisimmän vuoden summan. Jos vuodesta lasketaan vain osa kuukausista, vuosi on merkitty niillä kuukausilla. Jos kuukausia on alle 12, summa nimeää ne kuukaudet, jotka ovat mukana.
+Sivun yläosassa valitset näkymän. Valinta koskee nettotulosta, tuloja ja kuluja sekä käyttöastetta ja kuluja tuloista. Valinnalla <Ui key="statistics_view_month" /> näet 12 viimeisintä kokonaista kuukautta pylväinä ja niiden summan. Valinnalla <Ui key="statistics_view_year" /> näet pylvään jokaiselta kalenterivuodelta ja viimeisimmän vuoden summan. Jos vuodesta lasketaan vain osa kuukausista, vuosi on merkitty niillä kuukausilla. Jos kuukausia on alle 12, summa nimeää ne kuukaudet, jotka ovat mukana.
 
 <Shot id="statistics-year" alt="Nettotulos vuosittain" />
 
@@ -91,13 +97,28 @@ Pylväät nousevat ja laskevat nollaviivalta, joten negatiivisen nettotuloksen k
 
 Summan vieressä näkyy, kuinka paljon se poikkeaa edellisen jakson summasta euroina: kuukausinäkymässä edelliset 12 kuukautta, vuosinäkymässä samat kuukaudet edellisenä vuonna. Vertailu näkyy vasta, kun tilastossa on tietoja koko aiemmalta jaksolta.
 
+### Tulot ja kulut kategorioittain
+
+Nettotuloksen alla <Ui key="statistics_breakdown_title" /> näyttää, mistä kunkin kuukauden tai vuoden tulot ja kulut koostuvat. Jokaisella kuukaudella tai vuodella on kaksi pylvästä: vasemmalla tulot ja oikealla kulut.
+
+- **<Ui key="statistics_income" />:** <Ui key="rent_payments_title" />, joissa on mukana vuokravakuudesta pidätetty vuokra, ja <Ui key="statistics_breakdown_other_income" /> eli tulokirjaukset ja vuokravakuuden palautuksen vahingonkorvaus.
+- **<Ui key="statistics_costs" />:** <Ui key="amounts_maintenance_charge" />, <Ui key="amounts_financing_charges" /> yhteensä, <Ui key="usage_charges_title" /> yhteensä, <Ui key="statistics_breakdown_annual_repairs" />, <Ui key="flat_tax_outside_improvements" /> ja <Ui key="statistics_breakdown_other_costs" /> eli kaikki muut menokirjaukset, myös kirjauksina lisätyt vesimaksut ja vakuutukset.
+
+Kaavion alla on kunkin kategorian väri ja summa samalta jaksolta kuin nettotuloksen summa sekä tulojen ja kulujen summat. Kategoria, jolla ei ole summaa yhdessäkään näytetyssä kuukaudessa tai vuodessa, jää pois.
+
+<Shot id="statistics-breakdown" alt="Tulot ja kulut kategorioittain" />
+
 ### Käyttöaste ja kulut tuloista
 
 Kahden luvun jakso on sama kuin nettotuloksen summan. <Ui key="statistics_occupancy_title" /> on päivät, joina vuokrasuhde oli voimassa, osuutena lasketuista päivistä. Päivät lasketaan tilaston alusta tai asunnon ensimmäisen vuokrasuhteen ensimmäisestä päivästä, sen mukaan kumpi on myöhemmin, ja vain päiviltä, joina valitulla henkilöllä oli osuus. Usean asunnon päivät lasketaan yhteen ennen jakamista. <Ui key="statistics_costs_share_title" /> on jakson kulut osuutena sen tuloista. Jos jaksolla ei ole tuloja, sivu kertoo sen.
 
 ## Vuokra ja vastikkeet ajan yli
 
-Kun valittuna on yksi asunto tai tilastossa on vain yksi asunto, sivu näyttää asunnon kuukausivuokran ja kuukausivastikkeet kahtena viivana ajan yli. Viivat tulevat tallennetuista jaksoista, vaikka maksuja ei olisi kirjattu. Vuokra on kuukauden voimassa olevan vuokrasuhteen vuokra ilman maksuja vuokran lisäksi ja kertaluonteisia kuukausia, ja vastikkeet ovat hoitovastike ja rahoitusvastikkeet yhteensä ilman käyttömaksuja ja kertaluonteisia kuukausia. Kaavion yllä ovat nykyinen vuokra ja nykyiset vastikkeet sekä niiden muutos vuoden takaisesta, jos silloinkin oli summa. Kuukausi ilman vuokrasuhdetta tai vuokraa on viivassa katko. Kun asuntoja on useita ja yhtäkään ei ole valittu, sivu pyytää valitsemaan asunnon.
+Kun valittuna on yksi asunto tai tilastossa on vain yksi asunto, sivu näyttää asunnon kuukausivuokran ja kuukausivastikkeet kahtena viivana ajan yli. Viivat tulevat tallennetuista jaksoista, vaikka maksuja ei olisi kirjattu. Vuokra on kuukauden voimassa olevan vuokrasuhteen vuokra ilman maksuja vuokran lisäksi, ja vastikkeet ovat hoitovastike ja rahoitusvastikkeet yhteensä ilman käyttömaksuja. Kaavion yllä ovat nykyinen vuokra ja nykyiset vastikkeet sekä niiden muutos vuoden takaisesta, jos silloinkin oli summa. Kuukausi ilman vuokrasuhdetta tai vuokraa on viivassa katko.
+
+Poikkeava kuukausi näkyy viivassa omalla summallaan kuukauden levyisenä askelmana. Jos kuluva kuukausi on poikkeava, sivu kertoo sen ja tavallisen summan. Muutos vuoden takaisesta lasketaan aina tavallisista summista, joten yksi poikkeava kuukausi ei näytä vuokrankorotukselta.
+
+Kun asuntoja on useita ja yhtäkään ei ole valittu, sivu pyytää valitsemaan asunnon.
 
 ## Kenen luvut
 
@@ -111,6 +132,6 @@ Kun valitulla henkilöllä on ollut osuus useammassa kuin yhdessä asunnossa, si
 
 ## Luvut taulukkona
 
-Kummallakin kaaviolla on nimi, joka kertoo mitä se näyttää, ja painike <Ui key="statistics_table_show" />, joka avaa kaavion luvut taulukkona kaavion alle. Nettotuloksen taulukossa on jokainen näytetty kuukausi tai vuosi uusin ensin tuloineen, kuluineen ja nettotuloksineen. Vuokran ja vastikkeiden taulukossa on jokainen kuukausi, jona jompikumpi muuttui, uusin ensin molempine summineen.
+Jokaisella kaaviolla on nimi, joka kertoo mitä se näyttää, ja painike <Ui key="statistics_table_show" />, joka avaa kaavion luvut taulukkona kaavion alle. Nettotuloksen taulukossa on jokainen näytetty kuukausi tai vuosi uusin ensin tuloineen, kuluineen ja nettotuloksineen. Tulojen ja kulujen taulukossa on samat kuukaudet tai vuodet ja jokaisen kaavion alla nimetyn kategorian summa. Vuokran ja vastikkeiden taulukossa on jokainen kuukausi, jona jompikumpi muuttui, uusin ensin molempine summineen, ja poikkeava summa on merkitty tekstillä <Ui key="month_exception_title" />.
 
 <Shot id="statistics-table" alt="Nettotuloksen luvut taulukkona" />
