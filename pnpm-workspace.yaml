@@ -15,6 +15,11 @@ overrides:
   # 0.18 (GHSA-67mh-4wv8-2f99, in esbuild's dev server). Drop this when
   # drizzle-kit stops depending on @esbuild-kit.
   '@esbuild-kit/core-utils>esbuild': ^0.28.2
+  # svgo (through Astro, the documentation sites' builds only) asks for
+  # css-what 7, which has GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff. Version
+  # 8 differs by being ESM only, which is how svgo loads it. Drop this when
+  # svgo asks for css-what 8.
+  css-what: ^8.1.0
 # Supply chain: a version published less than three days ago is not
 # resolved, also for a `pnpm add` by hand (Renovate waits the same three days
 # for its own PRs). A compromised release is usually pulled within that time.
