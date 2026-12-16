@@ -14,6 +14,7 @@ import {
   recordRecentRent,
   rentAndCharges,
 } from './support/statistics'
+import { todayInFinland } from './support/data-export'
 import { logEntry } from './support/transactions'
 import { holderButton, chooseHolder } from './support/year-summary'
 import { openAmounts, setAmount } from './support/amounts'
@@ -135,15 +136,30 @@ test.describe('The net result chart', () => {
 
   test('The years', async ({ page }) => {
     await plusOwner(page)
-    await flatWithRent(page, { months: 3 })
+    const [year, month] = todayInFinland().split('-').map(Number)
+    await addFlat(page, {
+      ...kuusikuja,
+      ownedSince: `01/01/${String(year - 2)}`,
+    })
+    const id = await flatId(page, kuusikuja.streetAddress)
+    // The statistics start two years back.
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '40',
+      date: `10/01/${String(year - 2)}`,
+    })
     await openStatistics(page)
     await netResult(page).getByRole('button', { name: 'By year' }).click()
     await expect(page).toHaveURL(/view=year/)
     await expect(
       netResult(page).getByRole('img', { name: /^Net result by year/ }),
     ).toBeVisible()
-    // The months of the year that are counted are named.
-    await expect(netResult(page).getByText(/: .*–.* \d{4} only$/)).toBeVisible()
+    // In January the current year has no full month, so it has no bar.
+    const currentYear = Number(month > 1)
+    await expect(bars(page)).toHaveCount(2 + currentYear)
+    await expect(
+      netResult(page).getByText(new RegExp(`^${String(year)}: .* only$`)),
+    ).toHaveCount(currentYear)
   })
 })
 
