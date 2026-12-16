@@ -741,7 +741,7 @@
         }
       ]
     },
-    "notes": "The Tax Administration says kulut / kostnader for expenses in general and menot / utgifter for capital items (remontin kustannukset … vuosikorjauskuluihin ja perusparannusmenoihin). The UI uses meno / utgift (#32): it pairs with tulo / intäkt and is the Design canvas's word. The year summary (#34) names the form's rows as the form does (Muut kulut / Övriga kostnader). The Finnish and Swedish stay proposed. The category label Muu meno / Övrig utgift fills row 2.5 Muut kulut on purpose: the entry screens keep one pair of words."
+    "notes": "The Tax Administration says kulut / kostnader for expenses in general and menot / utgifter for capital items (remontin kustannukset … vuosikorjauskuluihin ja perusparannusmenoihin). The UI uses meno / utgift (#32): it pairs with tulo / intäkt and is the Design canvas's word. The year summary (#34) names the form's rows as the form does (Muut kulut / Övriga kostnader). The Finnish and Swedish stay proposed. The category label Muu meno / Övrig utgift fills row 2.5 Muut kulut on purpose: the entry screens keep one pair of words. The statistics' category Muut menot / Övriga utgifter / Other expenses keeps it too, under the heading Kulut: it holds water charge, insurance and other expense entries but no usage charges, so it isn't row 2.5 and must not be called by the row's name."
   },
   "financing_charge": {
     "code": "financingCharge",
@@ -2009,7 +2009,7 @@
   "statistics": {
     "code": "statistics",
     "codeNotes": "Feature folder features/statistics/, the route /statistics",
-    "definition": "The page that shows how a landlord's rental is doing over time: net result, occupancy rate, costs as a share of income, and the rent and charges of a flat.",
+    "definition": "The page that shows how a landlord's rental is doing over time: net result, income and costs by category, occupancy rate, costs as a share of income, and the rent and charges of a flat.",
     "notes": "The page's name in the navigation (Tilasto / Statistik / Statistics). A UI concept with no tax or legal source.",
     "fi": {
       "term": "tilasto",

@@ -1,5 +1,6 @@
 import { getContrastRatio } from '@mui/material/styles'
 import { describe, expect, test } from 'vitest'
+import { BREAKDOWN } from '#/features/statistics/breakdown'
 import { colors, darkColors } from './tokens'
 import { TOUCH_TARGET, themeFor } from './theme'
 
@@ -155,6 +156,7 @@ describe('Dark boundaries', () => {
 
 // MUI keeps both schemes' palettes on the theme but doesn't type them.
 interface SchemePalette {
+  chart: Record<string, string>
   background: { default: string; paper: string }
   primary: { main: string }
 }
@@ -182,7 +184,7 @@ describe('Colours come from the colour scheme', () => {
   // MUI derives some shades of its own (text.icon, …) that differ by scheme;
   // the roles are the ones Kotivalo defines.
   const isRole = (path: string) =>
-    /^(hero|tint|line)\./.test(path) ||
+    /^(hero|tint|line|chart)\./.test(path) ||
     ['text.subtle', 'error.border', 'background.default'].includes(path)
 
   test('Every palette role has both values', () => {
@@ -355,7 +357,8 @@ describe('The Plus mark in the app', () => {
 // The statistics charts (openspec: statistics, "The charts' colours in both
 // schemes"): bars and lines are drawn with the primary and the error colour,
 // the second line and the zero line with the secondary text colour, on the
-// card's surface. Graphics need 3:1 (WCAG 1.4.11).
+// card's surface, and each category of the income and costs with its own
+// `chart` colour. Graphics need 3:1 (WCAG 1.4.11).
 describe('The figures of a chart as a table', () => {
   const chartColours = (scheme: 'light' | 'dark') =>
     scheme === 'light'
@@ -382,9 +385,13 @@ describe('The figures of a chart as a table', () => {
   test("The charts' colours in both schemes", () => {
     for (const scheme of ['light', 'dark'] as const) {
       const { surface, marks } = chartColours(scheme)
-      for (const [, colour] of marks) {
-        expect(getContrastRatio(colour, surface)).toBeGreaterThanOrEqual(3)
-      }
+      const categories = Object.entries(schemes()[scheme].palette.chart)
+      // Rent payments are drawn with the primary colour.
+      expect(categories).toHaveLength(BREAKDOWN.length - 1)
+      const low = [...marks, ...categories].filter(
+        ([, colour]) => getContrastRatio(colour, surface) < 3,
+      )
+      expect(low).toEqual([])
     }
   })
 })

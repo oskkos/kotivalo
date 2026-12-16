@@ -38,6 +38,16 @@ export interface LineColors {
   yellow: string
   switchTrack: string
 }
+/** The categories of the statistics' income and costs; rent is `primary`. */
+export interface ChartColors {
+  otherIncome: string
+  maintenanceCharge: string
+  financingCharges: string
+  usageCharges: string
+  annualRepairs: string
+  improvements: string
+  otherCosts: string
+}
 
 /** The widths of the page column and of the side navigation, in px. */
 export interface LayoutSizes {
@@ -65,12 +75,14 @@ declare module '@mui/material/styles' {
     hero: HeroColors
     tint: TintColors
     line: LineColors
+    chart: ChartColors
   }
   interface PaletteOptions {
     accent?: PaletteOptions['primary']
     hero?: HeroColors
     tint?: TintColors
     line?: LineColors
+    chart?: ChartColors
   }
   interface TypeText {
     /** Inactive navigation. */
@@ -160,6 +172,15 @@ const lightPalette = {
     yellow: colors.yellowBorder,
     switchTrack: colors.switchTrack,
   },
+  chart: {
+    otherIncome: colors.chartOtherIncome,
+    maintenanceCharge: colors.chartMaintenanceCharge,
+    financingCharges: colors.chartFinancingCharges,
+    usageCharges: colors.chartUsageCharges,
+    annualRepairs: colors.chartAnnualRepairs,
+    improvements: colors.chartImprovements,
+    otherCosts: colors.chartOtherCosts,
+  },
 } satisfies ThemeOptions['palette']
 
 const darkPalette = {
@@ -214,6 +235,15 @@ const darkPalette = {
     late: darkColors.lateBorder,
     yellow: darkColors.yellowBorder,
     switchTrack: darkColors.switchTrack,
+  },
+  chart: {
+    otherIncome: darkColors.chartOtherIncome,
+    maintenanceCharge: darkColors.chartMaintenanceCharge,
+    financingCharges: darkColors.chartFinancingCharges,
+    usageCharges: darkColors.chartUsageCharges,
+    annualRepairs: darkColors.chartAnnualRepairs,
+    improvements: darkColors.chartImprovements,
+    otherCosts: darkColors.chartOtherCosts,
   },
 } satisfies ThemeOptions['palette']
 

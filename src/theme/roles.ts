@@ -48,6 +48,15 @@ export const roles = {
     yellow: variable('line-yellow'),
     switchTrack: variable('line-switchTrack'),
   },
+  chart: {
+    otherIncome: variable('chart-otherIncome'),
+    maintenanceCharge: variable('chart-maintenanceCharge'),
+    financingCharges: variable('chart-financingCharges'),
+    usageCharges: variable('chart-usageCharges'),
+    annualRepairs: variable('chart-annualRepairs'),
+    improvements: variable('chart-improvements'),
+    otherCosts: variable('chart-otherCosts'),
+  },
   error: {
     main: variable('error-main'),
     light: variable('error-light'),

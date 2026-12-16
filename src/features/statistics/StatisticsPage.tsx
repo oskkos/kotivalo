@@ -1,5 +1,6 @@
 // The statistics page (Design canvas: Tilasto; openspec: statistics): the
-// selectors, the net result with its comparison, the two rates, the rent and
+// selectors, the choice of months or years, the net result with its
+// comparison, the income and costs by category, the two rates, the rent and
 // charges of one flat over time, a note and the flats left out. Everything is
 // computed from the months the server sent, here and on the server alike, so
 // changing the view or the flat needs no request.
@@ -24,8 +25,15 @@ import {
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
+import { INDEX } from './breakdown'
 import { FiguresTable, type TableCellData } from './FiguresTable'
 import { FlatChoice } from './FlatChoice'
+import {
+  categoriesIn,
+  categoryName,
+  IncomeCostsChart,
+  IncomeCostsLegend,
+} from './IncomeCostsChart'
 import { NetResultChart } from './NetResultChart'
 import { RentChargesChart } from './RentChargesChart'
 import {
@@ -105,11 +113,31 @@ function RateCard(props: {
   )
 }
 
-function NetResult(props: {
-  figures: Figures
+/** *Kuukausittain* or *Vuosittain*, for every figure but the rent and charges. */
+function ViewChoice(props: {
   mode: ViewMode
   onMode: (mode: ViewMode) => void
 }) {
+  return (
+    <ToggleButtonGroup
+      exclusive
+      fullWidth
+      size="small"
+      aria-label={m.statistics_view_label()}
+      value={props.mode}
+      onChange={(_event, value: ViewMode | null) => {
+        if (value !== null) {
+          props.onMode(value)
+        }
+      }}
+    >
+      <ToggleButton value="month">{m.statistics_view_month()}</ToggleButton>
+      <ToggleButton value="year">{m.statistics_view_year()}</ToggleButton>
+    </ToggleButtonGroup>
+  )
+}
+
+function NetResult(props: { figures: Figures; mode: ViewMode }) {
   const { figures, mode } = props
   const period = rangeLabel(figures.period)
   const partial = figures.bars.filter((bar) => bar.partial)
@@ -125,32 +153,13 @@ function NetResult(props: {
   const { comparison } = figures
   return (
     <Stack component="section" aria-labelledby="statistics-net" sx={cardSx}>
-      <Stack
-        direction="row"
-        sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+      <Typography
+        id="statistics-net"
+        component="h2"
+        sx={{ fontSize: 17, fontWeight: 900 }}
       >
-        <Typography
-          id="statistics-net"
-          component="h2"
-          sx={{ fontSize: 17, fontWeight: 900 }}
-        >
-          {m.statistics_net_title()}
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          aria-label={m.statistics_view_label()}
-          value={mode}
-          onChange={(_event, value: ViewMode | null) => {
-            if (value !== null) {
-              props.onMode(value)
-            }
-          }}
-        >
-          <ToggleButton value="month">{m.statistics_view_month()}</ToggleButton>
-          <ToggleButton value="year">{m.statistics_view_year()}</ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
+        {m.statistics_net_title()}
+      </Typography>
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {period}
       </Typography>
@@ -200,6 +209,53 @@ function NetResult(props: {
           m.statistics_net_title(),
         ]}
         rows={rows}
+      />
+    </Stack>
+  )
+}
+
+function IncomeAndCosts(props: { figures: Figures; mode: ViewMode }) {
+  const { figures, mode } = props
+  const period = rangeLabel(figures.period)
+  const categories = categoriesIn(figures.bars)
+  return (
+    <Stack
+      component="section"
+      aria-labelledby="statistics-breakdown"
+      sx={cardSx}
+    >
+      <Typography
+        id="statistics-breakdown"
+        component="h2"
+        sx={{ fontSize: 17, fontWeight: 900 }}
+      >
+        {m.statistics_breakdown_title()}
+      </Typography>
+      <IncomeCostsChart
+        bars={figures.bars}
+        label={
+          mode === 'month'
+            ? m.statistics_breakdown_chart_months({ period })
+            : m.statistics_breakdown_chart_years({ period })
+        }
+      />
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {period}
+      </Typography>
+      <IncomeCostsLegend categories={categories} amounts={figures.amounts} />
+      <FiguresTable
+        caption={m.statistics_breakdown_table_caption()}
+        headings={[
+          mode === 'month'
+            ? m.statistics_column_month()
+            : m.statistics_column_year(),
+          ...categories.map(categoryName),
+        ]}
+        rows={[...figures.bars].reverse().map((bar) => ({
+          key: bar.key,
+          heading: barHeading(bar, mode),
+          cells: categories.map((key) => formatMoney(bar.amounts[INDEX[key]])),
+        }))}
       />
     </Stack>
   )
@@ -414,7 +470,9 @@ export function StatisticsPage(props: Props) {
           </Stack>
         ) : (
           <>
-            <NetResult figures={figures} mode={mode} onMode={props.onMode} />
+            <ViewChoice mode={mode} onMode={props.onMode} />
+            <NetResult figures={figures} mode={mode} />
+            <IncomeAndCosts figures={figures} mode={mode} />
             <Stack direction="row" sx={{ gap: 1.5 }}>
               <RateCard
                 id="statistics-occupancy"
