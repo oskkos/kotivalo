@@ -1,6 +1,6 @@
 ---
 title: Statistik
-description: Nettoresultat per månad och år, uthyrningsgrad, kostnader av intäkter samt hur hyran och vederlagen har utvecklats.
+description: Nettoresultat per månad och år, uthyrningsgrad, kostnadernas andel av intäkterna samt hur hyran och vederlagen har utvecklats.
 sidebar:
   badge:
     text: Plus
@@ -46,10 +46,10 @@ import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
 <Plus /> Statistiken ingår i Kotivalo Plus. Den visar hur uthyrningen har
-utvecklats: nettoresultatet per månad och år, uthyrningsgraden, kostnader av
-intäkter samt hur en bostads hyra och vederlag har ändrats. Statistiken räknar
-bara bostäder som någons Kotivalo Plus omfattar, för både ägare och medlemmar.
-Inget sparas: siffrorna räknas när du öppnar sidan.
+utvecklats: nettoresultatet per månad och år, uthyrningsgraden, kostnadernas
+andel av intäkterna samt hur en bostads hyra och vederlag har ändrats.
+Statistiken räknar bara bostäder som någons Kotivalo Plus omfattar, för både
+ägare och medlemmar. Inget sparas: siffrorna räknas när du öppnar sidan.
 
 ## Öppna statistiken
 
@@ -57,7 +57,7 @@ Välj <Ui key="nav_statistics" /> i den nedre raden. Uppifrån och ned visar sid
 
 <Shot
   id="statistics"
-  alt="Statistiken: nettoresultat, uthyrningsgrad och kostnader av intäkter samt hyra och vederlag"
+  alt="Statistiken: nettoresultat, uthyrningsgrad och kostnadernas andel av intäkterna samt hyra och vederlag"
 />
 
 Om inget Plus omfattar någon av dina bostäder visar sidan en presentation i stället för siffror och säger att statistiken ingår i Kotivalo Plus. <Ui key="nav_statistics" /> syns för alla.
@@ -68,7 +68,7 @@ En bostad som inget Plus omfattar nämns i listan <Ui key="statistics_left_out_t
 
 ## Varifrån statistiken börjar
 
-En bostads statistik börjar från månaden för den första sparade hyresbetalningen, eller månaden för den första registreringen som inte är en ombyggnad. Inget räknas från tidigare månader. Enbart en ombyggnad startar inte statistiken, eftersom den kan registreras år i efterhand. Statistiken sträcker sig högst nio år bakåt, och bara hela månader räknas: den pågående månaden är inte med.
+En bostads statistik börjar från den första månad som en sparad hyresbetalning gäller, eller månaden för den första registreringen som inte är en ombyggnad. Inget räknas från tidigare månader. Enbart en ombyggnad startar inte statistiken, eftersom den kan registreras år i efterhand. Statistiken omfattar högst det pågående året och de nio åren före det, och bara hela månader räknas: den pågående månaden är inte med.
 
 ## Nettoresultat
 
@@ -91,13 +91,13 @@ Staplarna stiger och faller från en nollinje, så en månad med negativt nettor
 
 Bredvid summan syns hur mycket den skiljer sig i euro från föregående periods summa: i månadsvyn de 12 månaderna före, i årsvyn samma månader året innan. Jämförelsen syns först när statistiken har uppgifter för hela den tidigare perioden.
 
-### Uthyrningsgrad och kostnader av intäkter
+### Uthyrningsgrad och kostnadernas andel av intäkterna
 
 De två siffrorna gäller samma period som nettoresultatets summa. <Ui key="statistics_occupancy_title" /> är de dagar då ett hyresförhållande löpte, som andel av de räknade dagarna. Dagarna räknas från statistikens början eller från första dagen i bostadens första hyresförhållande, beroende på vilket som är senare, och bara för dagar då den valda personen hade en andel. Flera bostäders dagar summeras före divisionen. <Ui key="statistics_costs_share_title" /> är periodens kostnader som andel av dess intäkter. Om perioden saknar intäkter säger sidan det.
 
 ## Hyra och vederlag över tid
 
-När en bostad är vald, eller statistiken har bara en bostad, visar sidan bostadens månadshyra och månadsvederlag som två linjer över tid. Linjerna kommer från de sparade perioderna också när inga betalningar har registrerats. Hyran är hyran i det hyresförhållande som löper under månaden, utan avgifter utöver hyran och engångsmånader, och vederlagen är skötselvederlaget och finansieringsvederlagen tillsammans utan bruksavgifter och engångsmånader. Ovanför diagrammet finns den nuvarande hyran och de nuvarande vederlagen med förändringen från ett år tidigare. En månad utan hyresförhållande eller hyra är ett uppehåll i linjen. När det finns flera bostäder och ingen är vald ber sidan dig välja en bostad.
+När en bostad är vald, eller statistiken har bara en bostad, visar sidan bostadens månadshyra och månadsvederlag som två linjer över tid. Linjerna kommer från de sparade perioderna också när inga betalningar har registrerats. Hyran är hyran i det hyresförhållande som löper under månaden, utan avgifter utöver hyran och engångsmånader, och vederlagen är skötselvederlaget och finansieringsvederlagen tillsammans utan bruksavgifter och engångsmånader. Ovanför diagrammet finns den nuvarande hyran och de nuvarande vederlagen med förändringen från ett år tidigare, om det fanns ett belopp också då. En månad utan hyresförhållande eller hyra är ett uppehåll i linjen. När det finns flera bostäder och ingen är vald ber sidan dig välja en bostad.
 
 ## Vems siffror
 
