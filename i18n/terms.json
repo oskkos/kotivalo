@@ -945,8 +945,8 @@
   "income_generation_loan": {
     "code": "incomeGenerationLoan",
     "codeNotes": "Not stored; only named in the year summary's tax return reminders",
-    "definition": "A loan taken to acquire a let flat; the tax return's purpose for it, which makes its interest and fees deductible.",
-    "notes": "The English page says only that the purpose should read \"for production of income\"; \"loan\" is added to make a noun phrase, so it is derived, not verified. The English follows the Tax Administration's English page (\"for production of income\"), not a literal translation of the Finnish word. The Swedish page says \"lån för förvärvande av inkomst\" for the purpose and \"skuld för förvärvande av inkomst\" for the debt.",
+    "definition": "A loan taken to earn taxable income, such as one for a let flat. It is the purpose the tax return gives the loan, and it makes the interest deductible.",
+    "notes": "The English is the 7H instructions' word. The English deductions page quotes the purpose as \"for production of income\". The Swedish page on rental income says \"lån för förvärvande av inkomst\" for the purpose and \"skuld för förvärvande av inkomst\" for the debt.",
     "showOriginal": true,
     "fi": {
       "term": "tulonhankkimislaina",
@@ -955,7 +955,7 @@
       "sources": [
         {
           "source": "vero_fi",
-          "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/vahennykset/sijoitusasunnon_lainan_koro/",
+          "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/vahennykset/",
           "quote": "Tarkista veroilmoituksesta, että lainan käyttötarkoitus on tulonhankkimislaina."
         }
       ]
@@ -973,14 +973,14 @@
       ]
     },
     "en": {
-      "term": "loan for production of income",
-      "match": ["loans? for production of income"],
-      "status": "derived",
+      "term": "income generation loan",
+      "match": ["income[ -]generation loans?"],
+      "status": "verified",
       "sources": [
         {
           "source": "vero_en",
-          "url": "https://www.vero.fi/en/individuals/property/rental_income/deductions/",
-          "quote": "Please check your pre-completed return to make sure that the purpose of your loan is stated correctly. It should read “for production of income”."
+          "url": "https://www.vero.fi/en/About-us/contact-us/forms/filling-instructions/7h-rental-income-rental-apartments--instructions/",
+          "quote": "The loan is an income generation loan, which can be reported via MyTax."
         }
       ]
     }
@@ -1035,7 +1035,7 @@
   "interest": {
     "code": "interest",
     "codeNotes": "Part of a loan payment; deductible",
-    "definition": "The interest part of a loan payment. On a loan for a let flat it is deducted on the tax return's \"Velan korot\" row, not under rental income.",
+    "definition": "The interest part of a loan payment. On a loan for a let flat it is deducted from capital income (the tax return's \"Velan korot\"), not from rental income.",
     "fi": {
       "term": "korko",
       "match": [
@@ -1236,6 +1236,90 @@
       "status": "proposed"
     }
   },
+  "loan_arrangement_fee": {
+    "code": "loanArrangementFee",
+    "codeNotes": "Not stored; only named in the year summary's tax return reminders",
+    "definition": "A one-off fee the bank charges for arranging a loan. Not interest; on a loan for a let flat it is a cost of earning the income.",
+    "notes": "The Tax Administration has three Swedish words: \"regleringsprovision\" (the page on interest, chosen because it says the same as the message), \"organiseringsarvode\" (the detailed rental income guidance) and \"uppläggningsavgift\" (the credit register). Which one banks in Finland use needs a fluent speaker.",
+    "fi": {
+      "term": "järjestelypalkkio",
+      "match": ["järjestelypalkkio\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/henkiloasiakkaat/vahennykset/mita-voi-vahentaa/velat-ja-korot/korko-tuloverotuksessa/",
+          "quote": "Lainan liitännäiskuluja ovat esimerkiksi järjestelypalkkio ja toimitusmaksu. Näitä kuluja ei pidetä korkoina."
+        }
+      ]
+    },
+    "sv": {
+      "term": "regleringsprovision",
+      "match": ["regleringsprovision\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_sv",
+          "url": "https://www.vero.fi/sv/privatpersoner/avdrag/vad-kan-jag-dra-av/skulder-och-rantor/rantor-i-inkomstbeskattningen/",
+          "quote": "Exempelvis regleringsprovision och expeditionsavgift utgör accessoriska kostnader för lån. Dessa räknas inte som ränta."
+        }
+      ]
+    },
+    "en": {
+      "term": "arrangement fee",
+      "match": ["arrangement fees?"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_en",
+          "url": "https://www.vero.fi/en/positivecreditregister/for-private-individuals/your-data-in-the-register/lump-sum-loans/",
+          "quote": "loan arrangement fees"
+        }
+      ]
+    }
+  },
+  "loan_fee": {
+    "code": "loanFee",
+    "codeNotes": "Not stored; only named in the year summary's tax return reminders",
+    "definition": "A handling fee the bank charges on a loan. Not interest; on a loan for a let flat it is a cost of earning the income.",
+    "notes": "The English follows the Tax Administration's English deductions page, which says \"the bank's service fees\" where the Finnish page says \"toimitusmaksut\".",
+    "fi": {
+      "term": "toimitusmaksu",
+      "match": ["toimitusmaksu\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/henkiloasiakkaat/vahennykset/mita-voi-vahentaa/velat-ja-korot/korko-tuloverotuksessa/",
+          "quote": "Lainan liitännäiskuluja ovat esimerkiksi järjestelypalkkio ja toimitusmaksu. Näitä kuluja ei pidetä korkoina."
+        }
+      ]
+    },
+    "sv": {
+      "term": "expeditionsavgift",
+      "match": ["expeditionsavgift\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_sv",
+          "url": "https://www.vero.fi/sv/privatpersoner/avdrag/vad-kan-jag-dra-av/skulder-och-rantor/rantor-i-inkomstbeskattningen/",
+          "quote": "Exempelvis regleringsprovision och expeditionsavgift utgör accessoriska kostnader för lån. Dessa räknas inte som ränta."
+        }
+      ]
+    },
+    "en": {
+      "term": "service fee",
+      "match": ["service fees?"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_en",
+          "url": "https://www.vero.fi/en/individuals/property/rental_income/deductions/",
+          "quote": "As a result, the interest and the bank’s service fees are tax-deductible."
+        }
+      ]
+    }
+  },
   "loan_payment": {
     "code": "loanPayment",
     "codeNotes": "Per loan and year: interest (deductible), principal (not deductible)",
@@ -1304,22 +1388,20 @@
     "definition": "Someone with access to a flat but no ownership share: sees the flat and can edit its details; records on it only with recording rights from an owner.",
     "fi": {
       "term": "jäsen",
-      "match": ["jäsen\\p{L}*"],
+      "match": ["jäsen(?!maksu)\\p{L}*"],
       "status": "proposed"
     },
     "sv": {
       "term": "medlem",
-      "match": ["medlem\\p{L}*"],
+      "match": ["medlem(?!savgift)\\p{L}*"],
       "status": "proposed"
     },
     "en": {
       "term": "member",
       "match": ["members?"],
-      "status": "proposed",
-      "except": {
-        "year_summary_reminders_own_text": "A landlord association's \"membership fee\" is a fee; the Finnish compound jäsenmaksu does not name a flat's member."
-      }
-    }
+      "status": "proposed"
+    },
+    "notes": "A membership fee (jäsenmaksu, medlemsavgift) is an association's, not this role, so the patterns leave it out."
   },
   "month_exception": {
     "code": "monthException",
@@ -1578,7 +1660,7 @@
         }
       ]
     },
-    "notes": "The Tax Administration does not name what belongs here (CONCEPT.md §4.5); Kotivalo puts insurance, other expenses and parking, sauna and other usage charges in it. Every match is meant as form row 2.5: a message that says muut kulut in a general sense goes in the language's except."
+    "notes": "The Tax Administration does not name what belongs here (CONCEPT.md §4.5); Kotivalo puts insurance, other expenses and parking, sauna and other usage charges in it. Every match is meant as form row 2.5: a message that says muut kulut in a general sense goes in the language's except. One message uses the words generally in all three languages, where the check allows no exception: year_summary_reminders_other_title, a loan's other costs."
   },
   "owner": {
     "code": "owner",
