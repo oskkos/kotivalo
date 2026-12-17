@@ -4,7 +4,7 @@
 For the own share of a finished year (a year before the current one) with at least one flat in the summary, the year summary page SHALL show a card *Muista veroilmoituksessa* after the rental income after costs ("Rental income after costs"). The card SHALL say that what it lists is not in the figures or the tax estimate, unless the user has recorded it as a flat's expense. It SHALL list:
 - **the user's own costs**, with a landlord association's membership fee as the example: reported in one flat's other costs (row 2.5), and only once
 - **the purpose of the loan**: to check that the loan of a let flat is marked as an income-generation loan (*tulonhankkimislaina*) on the pre-filled tax return, because otherwise its interest may be left undeducted
-- **the loan's other costs**, with the arrangement fee and the disbursement fee as examples: they are not interest and are deducted separately
+- **the loan's other costs**, with the bank's service fees (*toimitusmaksu*) as the example: they are not interest and are reported separately
 
 In Swedish and English, the loan's purpose SHALL be followed by the Finnish word in brackets. The card SHALL be the same whatever the user has recorded, and SHALL change no figure. It SHALL NOT be shown for another owner, the whole flats, the current year or a year without flats in the summary, nor in the PDF.
 

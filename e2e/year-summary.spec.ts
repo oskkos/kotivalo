@@ -680,3 +680,28 @@ test.describe('Ten-year deduction of an improvement', () => {
     )
   })
 })
+
+test.describe('What to remember on the tax return', () => {
+  test('The reminders of a finished year', async ({ page }) => {
+    await signIn(page, uniqueEmail('muista'), 'Annika')
+    await addFlat(page, { ...kuusikuja, ownedSince: '01/01/2025' })
+
+    await openYearSummary(page, 2025)
+    const reminders = page.getByRole('region', {
+      name: 'Remember on your tax return',
+    })
+    await expect(reminders).toContainText('Your own costs')
+    await expect(reminders).toContainText('The loan’s purpose')
+    await expect(reminders).toContainText('(tulonhankkimislaina)')
+    await expect(reminders).toContainText('The loan’s other costs')
+    await expect(reminders).toContainText(
+      'not in the figures or the tax estimate',
+    )
+
+    // The current year has no reminders yet.
+    const thisYear = Number(todayInFinland().slice(0, 4))
+    await openYearSummary(page, thisYear)
+    await expect(summaryCard(page, kuusikuja.streetAddress)).toBeVisible()
+    await expect(reminders).toHaveCount(0)
+  })
+})
