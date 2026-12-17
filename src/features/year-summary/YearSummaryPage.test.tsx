@@ -487,7 +487,7 @@ describe('What to remember on the tax return', () => {
     renderPage(view())
     expect(
       within(shown()).getByText(
-        /loan for production of income \(tulonhankkimislaina\)/,
+        /income generation loan \(tulonhankkimislaina\)/,
       ),
     ).toBeVisible()
   })
