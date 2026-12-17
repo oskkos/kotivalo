@@ -15,6 +15,6 @@
 
 ## 3. The full run and the archive
 
-- [ ] 3.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
-- [ ] 3.2 The `pr-review` skill, and its findings handled
-- [ ] 3.3 `openspec archive add-own-costs-reminder` as the PR's last commit
+- [x] 3.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
+- [x] 3.2 The `pr-review` skill, and its findings handled
+- [x] 3.3 `openspec archive add-own-costs-reminder` as the PR's last commit
