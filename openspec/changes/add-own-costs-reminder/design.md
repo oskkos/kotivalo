@@ -9,7 +9,7 @@
 | Membership fee | [Suomen Vuokranantajat](https://vuokranantajat.fi/yhdistys/tietoa-jasenyydesta/jasenmaksut/): a cost of earning the income, deductible from rental income. The Tax Administration's pages don't mention it. |
 | Where to report it | [7H instructions](https://www.vero.fi/en/About-us/contact-us/forms/filling-instructions/7h-rental-income-rental-apartments--instructions/): each flat is itemised separately, and row 2.5 is for "other costs relating to rental income". No source names the row for a membership fee: this is an inference. |
 | The loan's purpose | [Sijoitusasunnon lainan korko](https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/vahennykset/sijoitusasunnon_lainan_koro/): check on the return that the purpose is *tulonhankkimislaina*. [Korko tuloverotuksessa](https://www.vero.fi/henkiloasiakkaat/vahennykset/mita-voi-vahentaa/velat-ja-korot/korko-tuloverotuksessa/): a wrong purpose is corrected in MyTax or on form 50B. |
-| The loan's other costs | The same page: the arrangement and disbursement fees are not interest, and on income-generation debt they are deducted as costs of earning the income. |
+| The loan's other costs | The same page: the loan's service fees (*toimitusmaksut*) can be deducted like the interest on income-generation debt; the page names no other fee, so the card mentions only these. |
 
 ## Goals / Non-Goals
 
@@ -54,7 +54,7 @@ The Finnish draft, for the review; Swedish and English are written with the `tra
 > Nämä eivät ole mukana luvuissa eivätkä veroarviossa, ellet ole kirjannut niitä asunnon menoiksi.
 > - **Omat menosi:** esimerkiksi vuokranantajien yhdistyksen jäsenmaksu. Ilmoita se yhden asunnon muissa kuluissa ja vain kerran.
 > - **Lainan käyttötarkoitus:** jos sinulla on laina vuokra-asuntoa varten, tarkista, että se on esitäytetyllä veroilmoituksella tulonhankkimislaina. Muuten korko voi jäädä vähentämättä.
-> - **Lainan muut kulut:** järjestelypalkkio ja toimitusmaksu eivät ole korkoa, joten ne vähennetään erikseen.
+> - **Lainan muut kulut:** lainan toimitusmaksut eivät ole korkoa, joten ilmoita ne erikseen.
 
 The Finnish word in brackets is part of the Swedish and English messages. "Finnish originals of tax terms" lists the labels of the form 7H page and the PDF, and this card is on neither.
 

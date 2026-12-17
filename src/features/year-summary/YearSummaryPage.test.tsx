@@ -425,3 +425,70 @@ describe('A rental loss in the estimate', () => {
     expect(box.getByText(/deducted from other capital income/)).toBeVisible()
   })
 })
+
+describe('What to remember on the tax return', () => {
+  const reminders = () =>
+    screen.queryByRole('region', { name: 'Remember on your tax return' })
+  const shown = () => {
+    const card = reminders()
+    if (card === null) {
+      throw new Error('The reminders are not shown')
+    }
+    return card
+  }
+
+  test('The reminders of a finished year', () => {
+    renderPage(view())
+    const box = within(shown())
+    expect(box.getByText('Your own costs')).toBeVisible()
+    expect(box.getByText('The loan’s purpose')).toBeVisible()
+    expect(box.getByText('The loan’s other costs')).toBeVisible()
+    expect(
+      box.getByText(/not in the figures or the tax estimate/),
+    ).toBeVisible()
+    expect(
+      estimateCard().compareDocumentPosition(shown()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  test('No reminders in the current year', () => {
+    renderPage(view({ year: 2026 }))
+    expect(estimateCard()).toBeVisible()
+    expect(reminders()).not.toBeInTheDocument()
+  })
+
+  test('The year is finished on 1 January', () => {
+    renderPage(view({ today: '2027-01-01', year: 2026, years: [2025, 2026] }))
+    expect(reminders()).toBeVisible()
+  })
+
+  test("No reminders for others' figures", () => {
+    const { unmount } = render(
+      <YearSummaryPage
+        view={view({ holder: MIKKO, people: [{ ...MIKKO, flats: 1 }] })}
+        onYear={vi.fn()}
+        onPerson={vi.fn()}
+        bottomNav={null}
+      />,
+    )
+    expect(reminders()).not.toBeInTheDocument()
+    unmount()
+    renderPage(view({ holder: { kind: 'whole' } }))
+    expect(reminders()).not.toBeInTheDocument()
+  })
+
+  test('No reminders without flats in the summary', () => {
+    renderPage(view({ year: 2023, flats: [] }))
+    expect(reminders()).not.toBeInTheDocument()
+  })
+
+  test("The loan's purpose in English", () => {
+    renderPage(view())
+    expect(
+      within(shown()).getByText(
+        /loan for production of income \(tulonhankkimislaina\)/,
+      ),
+    ).toBeVisible()
+  })
+})

@@ -4,7 +4,7 @@ The year summary gives the figures of form 7H, but some deductions are not in Ko
 
 - **Costs that belong to a person, not to a flat,** such as a landlord association's membership fee. A flat's entry is split by ownership share, so part of the fee would go to a co-owner.
 - **The purpose of a loan.** Banks report loan interest to the Tax Administration, so it is on the pre-filled return. If the loan of a let flat is marked there as a home loan, its interest isn't deducted. Loans themselves were postponed (#35), so a reminder is all Kotivalo says about them.
-- **A loan's other costs,** such as an arrangement fee. They aren't interest, and they have to be deducted separately.
+- **A loan's other costs,** such as the bank's service fees (*toimitusmaksu*). They aren't interest, and are reported separately.
 
 A short note gives most of the benefit without new data to enter or store, and it is in time for the tax returns of 2026.
 

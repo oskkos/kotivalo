@@ -38,6 +38,10 @@ import { personParam } from './holder'
 import { OriginalLabel } from './OriginalLabel'
 import { PdfButton } from './PdfButton'
 import { estimateTitleOriginal } from './row-text'
+import {
+  showsTaxReturnReminders,
+  TaxReturnReminders,
+} from './TaxReturnReminders'
 import type { Check } from './summary'
 import type { FlatCard, YearSummaryView } from './view'
 import { Page } from '#/components/Page'
@@ -664,6 +668,9 @@ export function YearSummaryPage(props: Props) {
               ))}
             </Stack>
             <EstimateCard cards={view.flats} holder={view.holder} />
+            {showsTaxReturnReminders(view, flats.length) ? (
+              <TaxReturnReminders />
+            ) : null}
             <Stack
               component="section"
               direction="row"

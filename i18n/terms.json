@@ -942,6 +942,49 @@
       "status": "proposed"
     }
   },
+  "income_generation_loan": {
+    "code": "incomeGenerationLoan",
+    "codeNotes": "Not stored; only named in the year summary's tax return reminders",
+    "definition": "A loan taken to acquire a let flat; the tax return's purpose for it, which makes its interest and fees deductible.",
+    "notes": "The English follows the Tax Administration's English page (\"for production of income\"), not a literal translation of the Finnish word. The Swedish page says \"lån för förvärvande av inkomst\" for the purpose and \"skuld för förvärvande av inkomst\" for the debt.",
+    "showOriginal": true,
+    "fi": {
+      "term": "tulonhankkimislaina",
+      "match": ["tulonhankkimislain\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/vahennykset/sijoitusasunnon_lainan_koro/",
+          "quote": "Tarkista veroilmoituksesta, että lainan käyttötarkoitus on tulonhankkimislaina."
+        }
+      ]
+    },
+    "sv": {
+      "term": "lån för förvärvande av inkomst",
+      "match": ["lån(?:et|en|s)? för förvärvande av inkomst"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_sv",
+          "url": "https://www.vero.fi/sv/privatpersoner/egendom/hyresinkomster/avdrag/",
+          "quote": "Kontrollera i skattedeklarationen att lånets användningsändamål är lån för förvärvande av inkomst."
+        }
+      ]
+    },
+    "en": {
+      "term": "loan for production of income",
+      "match": ["loans? for production of income"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_en",
+          "url": "https://www.vero.fi/en/individuals/property/rental_income/deductions/",
+          "quote": "Please check your pre-completed return to make sure that the purpose of your loan is stated correctly. It should read “for production of income”."
+        }
+      ]
+    }
+  },
   "income_recognised": {
     "code": "incomeRecognised",
     "codeNotes": "Financing charge treatment, a validity period",
@@ -992,7 +1035,7 @@
   "interest": {
     "code": "interest",
     "codeNotes": "Part of a loan payment; deductible",
-    "definition": "The interest part of a loan payment, deductible from rental income.",
+    "definition": "The interest part of a loan payment. On a loan for a let flat it is deducted on the tax return's \"Velan korot\" row, not under rental income.",
     "fi": {
       "term": "korko",
       "match": [
@@ -1272,7 +1315,10 @@
     "en": {
       "term": "member",
       "match": ["members?"],
-      "status": "proposed"
+      "status": "proposed",
+      "except": {
+        "year_summary_reminders_own_text": "A landlord association's \"membership fee\" is a fee; the Finnish compound jäsenmaksu does not name a flat's member."
+      }
     }
   },
   "month_exception": {
