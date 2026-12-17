@@ -10,8 +10,8 @@
 
 ## 2. The user guide
 
-- [ ] 2.1 With the `generate-user-guides` skill, `vuosiyhteenveto` in fi, sv and en: a short section on the reminders, citing the new requirement
-- [ ] 2.2 `pnpm guide:check` passes, and the page is captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
+- [x] 2.1 With the `generate-user-guides` skill, `vuosiyhteenveto` in fi, sv and en: a short section on the reminders, citing the new requirement
+- [x] 2.2 `pnpm guide:check` passes, and the page is captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
 
 ## 3. The full run and the archive
 

@@ -40,6 +40,9 @@ requirements:
   - spec: year-summary
     name: 'A rental loss in the estimate'
     hash: '74343b07cd3e'
+  - spec: year-summary
+    name: 'What to remember on the tax return'
+    hash: '126e126a4187'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -81,6 +84,16 @@ Asuntokorttien alla on kortti <Ui key="year_summary_estimate_title" />: vuokratu
 Omalle osuudelle kortti näyttää myös <Ui key="year_summary_estimate_tax_label" />: 30 % positiivisesta tuloksesta täysiin euroihin pyöristettynä. Arvio koskee vain Kotivalon asuntoja: lainan korkoja, muita pääomatuloja ja niiden kuluja ei ole mukana. Yli 30 000 €:n pääomatulosta vero on 34 %, kuolinpesiä ei vielä tueta, ja lopullisen veron laskee Verohallinto.
 
 Jos tulos on tappiollinen, kortti näyttää tappion ilman veroa. Tappio vähennetään muista pääomatuloista, ja alijäämä voi pienentää ansiotulon veroa Verohallinnon laskemana.
+
+## Muista veroilmoituksessa
+
+Kun katsot omaa osuuttasi vuodelta, joka on jo päättynyt, veroarvion alla on kortti <Ui key="year_summary_reminders_title" />. Se ei muuta lukuja. Se muistuttaa kolmesta asiasta, jotka eivät ole luvuissa eivätkä veroarviossa, ellet ole kirjannut niitä asunnon menoiksi:
+
+- **Omat menosi:** esimerkiksi vuokranantajien yhdistyksen jäsenmaksu. Ilmoita se yhden asunnon muissa kuluissa ja vain kerran.
+- **Lainan käyttötarkoitus:** jos sinulla on laina vuokra-asuntoa varten, tarkista esitäytetyltä veroilmoitukselta, että se on tulonhankkimislaina. Muuten korko voi jäädä vähentämättä.
+- **Lainan muut kulut:** lainan toimitusmaksut eivät ole korkoa, joten ilmoita ne erikseen.
+
+Kortti on kaikille samanlainen. Sitä ei näytä kuluva vuosi, toisen omistajan luvut eikä koko asunnot, eikä se ole PDF:ssä.
 
 ## Kenen luvut
 

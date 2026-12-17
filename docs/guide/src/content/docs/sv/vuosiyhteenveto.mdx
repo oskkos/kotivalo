@@ -40,6 +40,9 @@ requirements:
   - spec: year-summary
     name: 'A rental loss in the estimate'
     hash: '74343b07cd3e'
+  - spec: year-summary
+    name: 'What to remember on the tax return'
+    hash: '126e126a4187'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -81,6 +84,16 @@ Under bostadskorten finns kortet <Ui key="year_summary_estimate_title" />: hyres
 För den egna andelen visar kortet också <Ui key="year_summary_estimate_tax_label" />: 30 % av ett positivt resultat avrundat till hela euro. Uppskattningen gäller bara bostäderna i Kotivalo: räntor på lån, andra kapitalinkomster och deras kostnader är inte med. På kapitalinkomster över 30 000 € är skatten 34 %, dödsbon stöds inte ännu, och den slutliga skatten räknas ut av Skatteförvaltningen.
 
 Om resultatet är en förlust visar kortet förlusten utan skatt. Förlusten dras av från andra kapitalinkomster, och ett underskott kan minska skatten på förvärvsinkomst enligt Skatteförvaltningens beräkning.
+
+## Kom ihåg i skattedeklarationen
+
+När du tittar på din egen andel för ett år som redan har tagit slut finns under skatteuppskattningen kortet <Ui key="year_summary_reminders_title" />. Det ändrar inga siffror. Det påminner om tre saker som inte ingår i siffrorna eller skatteuppskattningen, om du inte har antecknat dem som utgifter för en bostad:
+
+- **Dina egna utgifter:** till exempel medlemsavgiften till en hyresvärdsförening. Ange den bland övriga kostnader för en bostad, och bara en gång.
+- **Lånets användningsändamål:** om du har ett lån för en bostad som du hyr ut, kontrollera i den förhandsifyllda skattedeklarationen att det är ett lån för förvärvande av inkomst (tulonhankkimislaina). Annars kan räntan bli utan avdrag.
+- **Lånets övriga kostnader:** lånets expeditionsavgifter är inte ränta, så ange dem separat.
+
+Kortet är detsamma för alla. Det visas inte för det pågående året, för en annan ägares siffror eller för hela bostäderna, och det finns inte i PDF-filen.
 
 ## Vems siffror
 
