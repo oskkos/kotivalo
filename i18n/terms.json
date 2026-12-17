@@ -946,7 +946,7 @@
     "code": "incomeGenerationLoan",
     "codeNotes": "Not stored; only named in the year summary's tax return reminders",
     "definition": "A loan taken to acquire a let flat; the tax return's purpose for it, which makes its interest and fees deductible.",
-    "notes": "The English follows the Tax Administration's English page (\"for production of income\"), not a literal translation of the Finnish word. The Swedish page says \"lån för förvärvande av inkomst\" for the purpose and \"skuld för förvärvande av inkomst\" for the debt.",
+    "notes": "The English page says only that the purpose should read \"for production of income\"; \"loan\" is added to make a noun phrase, so it is derived, not verified. The English follows the Tax Administration's English page (\"for production of income\"), not a literal translation of the Finnish word. The Swedish page says \"lån för förvärvande av inkomst\" for the purpose and \"skuld för förvärvande av inkomst\" for the debt.",
     "showOriginal": true,
     "fi": {
       "term": "tulonhankkimislaina",
@@ -962,7 +962,7 @@
     },
     "sv": {
       "term": "lån för förvärvande av inkomst",
-      "match": ["lån(?:et|en|s)? för förvärvande av inkomst"],
+      "match": ["lån\\p{L}* för förvärvande av inkomst"],
       "status": "verified",
       "sources": [
         {
@@ -975,7 +975,7 @@
     "en": {
       "term": "loan for production of income",
       "match": ["loans? for production of income"],
-      "status": "verified",
+      "status": "derived",
       "sources": [
         {
           "source": "vero_en",
