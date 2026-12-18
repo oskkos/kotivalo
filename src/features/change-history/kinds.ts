@@ -80,6 +80,7 @@ export const CHANGE_KINDS = {
   'tenancy.occupants_corrected': tenancy,
   'tenancy.occupants_change_undone': tenancy,
   'tenancy.fee_added': tenancy,
+  'tenancy.rent_account_set': tenancy,
   'tenancy.fee_amount_set': tenancy,
   'tenancy.fee_amount_corrected': tenancy,
   'tenancy.fee_change_undone': tenancy,

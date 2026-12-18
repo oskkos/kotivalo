@@ -683,6 +683,9 @@ function changed(answer: unknown): boolean {
     if ('outcome' in answer) {
       return answer.outcome === 'created'
     }
+    if ('result' in answer) {
+      return answer.result === 'applied'
+    }
   }
   return false
 }
@@ -1013,6 +1016,19 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
       }),
   ],
   [
+    'tenancies.setRentAccount',
+    () =>
+      repos.tenancies.setRentAccount({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        tenancyId: tenancy,
+        iban: 'FI2112345600000785',
+        holder: 'Annika Laine',
+        candidate: '482039152',
+        now,
+      }),
+  ],
+  [
     'tenancies.undoLatestRent',
     () =>
       repos.tenancies.undoLatestRent({
@@ -1294,6 +1310,8 @@ const notRecording = [
   'tenancies.feesFor',
   'tenancies.paymentMonths',
   'tenancies.get',
+  'tenancies.rentAccount',
+  'tenancies.latestRentAccount',
   'tenancies.currentFor',
   'amounts.forProperty',
   'amounts.forProperties',

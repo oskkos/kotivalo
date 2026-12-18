@@ -8,6 +8,9 @@ import { PLUS_STORAGE_BYTES } from './free-tier'
 
 /** Errors shown under the field they belong to. */
 export type FieldReason =
+  | 'iban_invalid'
+  | 'account_holder_required'
+  | 'rent_invoice_period_reversed'
   | 'email_invalid'
   | 'email_required'
   | 'email_unchanged'
@@ -89,6 +92,8 @@ export type FieldReason =
 
 /** Errors about the whole action, shown as an alert with a title. */
 export type AlertReason =
+  | 'rent_invoice_no_plus'
+  | 'rent_account_missing'
   | 'code_expired'
   | 'code_attempts_used'
   | 'limit_reached'
@@ -159,6 +164,16 @@ export interface ReasonText {
 // Static keys: Paraglide's no-dynamic-message-access rule holds, and
 // messages.test.ts checks every key exists in every language.
 const texts: Record<Reason, () => ReasonText> = {
+  iban_invalid: () => ({ text: m.reason_iban_invalid() }),
+  account_holder_required: () => ({ text: m.reason_account_holder_required() }),
+  rent_invoice_period_reversed: () => ({
+    text: m.reason_rent_invoice_period_reversed(),
+  }),
+  rent_invoice_no_plus: () => ({
+    title: m.reason_rent_invoice_no_plus_title(),
+    text: m.reason_rent_invoice_no_plus(),
+  }),
+  rent_account_missing: () => ({ text: m.reason_rent_account_missing() }),
   email_invalid: () => ({ text: m.reason_email_invalid() }),
   email_required: () => ({ text: m.reason_email_required() }),
   email_unchanged: () => ({ text: m.reason_email_unchanged() }),
@@ -543,6 +558,9 @@ export function isReason(value: unknown): value is Reason {
 export function plusLine(reason: Reason): string | undefined {
   if (reason === 'free_flat_limit') {
     return m.plus_free_limit_plus()
+  }
+  if (reason === 'rent_invoice_no_plus') {
+    return m.rent_invoice_plus_line()
   }
   if (reason === 'storage_quota_full') {
     return m.plus_storage_line({ storage: formatFileSize(PLUS_STORAGE_BYTES) })

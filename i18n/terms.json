@@ -226,6 +226,40 @@
     },
     "notes": "The form asks for the apartment's number (huoneiston numero, lägenhetens nummer). Form 7H says apartment here although the UI says flat elsewhere (property): the number belongs to the apartment in the housing company, so the Tax Administration's word is kept. The details page's short line names the flat by its number (huoneisto B 12, lägenhet B 12, flat B 12) and is not this term."
   },
+  "bank_barcode": {
+    "code": "bankBarcode",
+    "definition": "The Code 128 barcode that Finnish banks' apps scan to pay an invoice: the same digits as the virtual barcode, drawn as bars.",
+    "fi": {
+      "term": "pankkiviivakoodi",
+      "match": ["pankkiviivakoodi\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finanssiala",
+          "url": "https://www.finanssiala.fi/wp-content/uploads/2021/03/Pankkiviivakoodi-opas.pdf",
+          "quote": "Pankkien tilisiirtolomakkeelle tämän ohjeen mukaisesti tulostettua viivakoodia kutsutaan pankkiviivakoodiksi."
+        }
+      ]
+    },
+    "sv": {
+      "term": "bankstreckkod",
+      "match": ["bankstreckkod\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "bank barcode",
+      "match": ["bank bar ?codes?"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "finanssiala",
+          "url": "https://www.finanssiala.fi/wp-content/uploads/2021/03/Bank_bar_code_guide.pdf",
+          "quote": "The version 4 of the Bank Bar Code is used when the payee's bank account number is in the international IBAN format"
+        }
+      ]
+    },
+    "notes": "The English guide writes 'bank bar code' in two words; the app writes 'barcode' as one word, as British usage does."
+  },
   "basic_improvement": {
     "codeNotes": "Category value `improvement` (expense; its amount fills no form 7H row as such). For a flat in a housing company that the owner pays: a tenth a year in row 2.5 for 10 years from the year paid, or deducted on sale. For a building (form 7K): added to the undepreciated acquisition cost and depreciated at 4 % a year (residential), or deducted on sale.",
     "definition": "An extension, alteration or modernisation of a flat; not deducted at once, but depreciated or deducted on sale.",
@@ -1760,6 +1794,61 @@
     },
     "codeNotes": "Kind value `parking` of usage charges and tenant fees (`CHARGE_KINDS`)."
   },
+  "payee": {
+    "code": "payee",
+    "codeNotes": "Columns `tenancies.rent_account_iban` and `tenancies.rent_account_holder`: the account the rent is paid to and the name of its holder, as the payee of a rent invoice.",
+    "definition": "The one the rent is paid to: the account holder named on a rent invoice. Not necessarily the owner who set the account, and not a person with an account in the app.",
+    "fi": {
+      "term": "saaja",
+      "match": ["saaja\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finanssiala",
+          "url": "https://www.finanssiala.fi/wp-content/uploads/2021/03/Pankkiviivakoodi-opas.pdf",
+          "quote": "Saajan tilinumero"
+        }
+      ]
+    },
+    "sv": {
+      "term": "betalningsmottagare",
+      "match": ["betalningsmottagar\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "payee",
+      "match": ["payees?"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finanssiala",
+          "url": "https://www.finanssiala.fi/wp-content/uploads/2021/03/Bank_bar_code_guide.pdf",
+          "quote": "the payee's bank account number is in the international IBAN format"
+        }
+      ]
+    },
+    "notes": "Swedish: unconfirmed; 'mottagare' alone is also used on payment forms. A fluent speaker should decide."
+  },
+  "payment_schedule": {
+    "code": "paymentSchedule",
+    "definition": "A PDF listing the months of a period with their due dates and the rent to pay, with the account and the reference. No barcodes.",
+    "fi": {
+      "term": "maksuohjelma",
+      "match": ["maksuohjelm\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "betalningsplan",
+      "match": ["betalningsplan\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "payment schedule",
+      "match": ["payment[ -]schedules?"],
+      "status": "proposed"
+    },
+    "notes": "The Tax Administration's word for an arrangement with the tax office is 'maksujärjestely', and 'maksuohjelma' also names a debt arrangement's plan in law, so a landlord might read it as a debt document. The words are the spec's choice (the file names too); 'maksuaikataulu' is the alternative to weigh, and no source for either was found. Needs a fluent speaker's decision."
+  },
   "personal_identity_code": {
     "code": "personalIdentityCode",
     "definition": "A person's Finnish identity code. Form 7H asks for the tenant's; Kotivalo does not store it.",
@@ -1966,6 +2055,41 @@
       "status": "proposed"
     }
   },
+  "reference_number": {
+    "code": "reference",
+    "codeNotes": "Column `tenancies.reference`: a Finnish creditor reference of 9 digits (8 random digits and a check digit), unique across the app and never changed. The international RF form is computed, not stored.",
+    "definition": "The number a tenant gives when paying the rent, so the payment is recognised on the landlord's account statement. A Finnish creditor reference (viite) with a check digit, also written in its international RF form.",
+    "fi": {
+      "term": "viitenumero",
+      "match": ["viitenumer\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finanssiala",
+          "url": "https://www.finanssiala.fi/wp-content/uploads/2021/03/Pankkiviivakoodi-opas.pdf",
+          "quote": "Pankkiviivakoodissa viitenumero on aina pakollinen."
+        }
+      ]
+    },
+    "sv": {
+      "term": "referensnummer",
+      "match": ["referensnum\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "reference number",
+      "match": ["reference numbers?"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finanssiala",
+          "url": "https://www.finanssiala.fi/wp-content/uploads/2021/03/Bank_bar_code_guide.pdf",
+          "quote": "Reference number is always required in the bank bar code."
+        }
+      ]
+    },
+    "notes": "The Swedish word is the common one in Finnish banks' Swedish, but no Swedish source was opened (the Finance Finland guide has no Swedish text and the pages of OP and Nordea did not use it in a page that could be opened): it needs a fluent speaker."
+  },
   "rent": {
     "code": "rent",
     "definition": "What the tenant pays the landlord for the flat, usually monthly.",
@@ -2007,6 +2131,26 @@
         }
       ]
     }
+  },
+  "rent_invoice": {
+    "code": "rentInvoice",
+    "definition": "A PDF the landlord gives the tenant for one month's rent: the payee, the account, the due date, the parts of the rent, the reference and the barcodes. Made on download, never stored.",
+    "fi": {
+      "term": "vuokralasku",
+      "match": ["vuokralask\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "hyresfaktura",
+      "match": ["hyresfaktur\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "rent invoice",
+      "match": ["rent[ -]invoices?"],
+      "status": "proposed"
+    },
+    "notes": "Compounds of rent and invoice in each language; no source was found that uses the compound or says how the banks call such an invoice."
   },
   "rent_payment": {
     "code": "rentPayment",
@@ -2515,6 +2659,26 @@
       "match": ["validity periods?"],
       "status": "proposed"
     }
+  },
+  "virtual_barcode": {
+    "code": "virtualBarcode",
+    "definition": "The 54 digits of the version 4 bank barcode, printed as numbers so that they can be pasted into online banking instead of scanning the bars.",
+    "fi": {
+      "term": "virtuaaliviivakoodi",
+      "match": ["virtuaaliviivakoodi\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "virtuell streckkod",
+      "match": ["virtuell\\p{L}*\\s+streckkod\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "virtual barcode",
+      "match": ["virtual barcodes?"],
+      "status": "proposed"
+    },
+    "notes": "The banks use the word, but the Finance Finland guide only has 'pankkiviivakoodi' and does not define the text form."
   },
   "water_charge": {
     "definition": "Water charges: paid by the landlord to the housing company (deductible, form 7H row 2.2 with the maintenance charges), or paid by the tenant to the landlord (rental income).",
