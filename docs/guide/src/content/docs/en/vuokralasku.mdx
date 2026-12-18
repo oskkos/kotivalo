@@ -1,6 +1,6 @@
 ---
 title: Rent invoice
-description: The account the rent is paid to, the tenancy’s reference number, and the rent invoice and payment schedule as a PDF.
+description: The account the rent is paid to, the tenancy’s reference number, and the rent invoice as a PDF.
 sidebar:
   badge:
     text: Plus
@@ -11,25 +11,25 @@ requirements:
     hash: '32e9e2a6fb5c'
   - spec: rent-invoices
     name: "A tenancy's reference number"
-    hash: '3068321720fd'
+    hash: '7bf587fc0965'
   - spec: rent-invoices
     name: 'The rent invoice card on the tenancy page'
-    hash: '99d316337b97'
+    hash: '1706b87fe0df'
   - spec: rent-invoices
     name: 'Rent invoices come with Kotivalo Plus'
     hash: 'edcda2deac11'
   - spec: rent-invoices
-    name: "Downloading a month's rent invoice"
-    hash: '434a54dd1d5a'
+    name: 'Downloading a rent invoice'
+    hash: 'b508227db7f3'
   - spec: rent-invoices
     name: 'What a rent invoice shows'
-    hash: 'fe8a5091125c'
+    hash: 'd63a5c605d18'
   - spec: rent-invoices
     name: 'The virtual barcode and the bank barcode on a rent invoice'
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
-    name: 'Downloading a payment schedule'
-    hash: 'a10926291184'
+    name: 'The credit transfer part of a rent invoice'
+    hash: '9c04c1cedbf6'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -41,8 +41,8 @@ import Plus from '../../../components/Plus.astro'
 
 <Plus /> The rent invoice comes with Kotivalo Plus. When you add the account the
 rent is paid to, the tenancy gets a reference number, and you can download a
-month’s rent invoice or a payment schedule as a PDF to give the tenant. The PDF
-is drawn in your browser and is not stored.
+rent invoice for a period as a PDF to give the tenant. The PDF is drawn in your
+browser and is not stored.
 
 ## Adding the account
 
@@ -58,7 +58,7 @@ Only an owner of the flat can add or change the account. When you add an account
 
 ## The reference number
 
-When you save the account for the first time, the tenancy gets a Finnish reference number. It is random and tells nothing about the tenancy. The reference number stays the same for the tenancy’s whole life, even if the account changes. The card also shows <Ui key="rent_invoice_rf" />, the reference number’s international form, and each has a <Ui key="rent_invoice_copy" /> button beside it.
+When you save the account for the first time, the tenancy gets a Finnish reference number. It is random and tells nothing about the tenancy. The reference number stays the same for the tenancy’s whole life, even if the account changes. The reference number has a <Ui key="rent_invoice_copy" /> button beside it. The international RF reference is not used: the tenant pays a Finnish IBAN account with the Finnish reference number.
 
 <Shot id="rent-invoice-card" alt="The rent invoice card on the tenancy page" />
 
@@ -67,18 +67,24 @@ Owners and members with recording rights can download the invoice. A member with
 ## Downloading the invoice
 
 1. Select <Ui key="rent_invoice_card_download" /> on the card.
-2. Choose <Ui key="rent_download_kind_invoice" /> and <Ui key="rent_download_month" />. The month defaults to the first one whose due date is today or later. You can choose the tenancy’s months from its start up to a year after this month, or up to its end for a tenancy that ends.
+2. Choose <Ui key="rent_download_from" /> and <Ui key="rent_download_to" />. They default to the first month whose due date is today or later and the eleven after it, or up to the end for a tenancy that ends. You can choose the tenancy’s months from its start up to a year after this month. The period is at most twelve months. For an invoice of one month, choose the same month in both.
 3. Choose <Ui key="rent_download_language" />. It defaults to your own language, but the PDF can be in Finnish, Swedish or English whatever the app’s language is.
 4. Select <Ui key="rent_download_submit" />.
 
+If the last month is before the first or the period is longer than twelve months, the window downloads nothing and shows an error.
+
 <Shot id="rent-download-dialog" alt="The download window" />
 
-The invoice shows the month’s rent and usage charges, the total, the due date, the payee, the payer and the flat’s address, and the reference number. The amount for the tenancy’s first and last month is worked out by days. A one-off rent’s note isn’t printed.
+## What the invoice shows
 
-The invoice also has a bank barcode and its digits, the virtual barcode. No barcode is made if the total is zero or over €999,999.99. Then the account and the reference number are enough for the payer.
+The invoice is one PDF with a page for each run of consecutive months with the same itemization. A new page starts when the rent, a usage charge or the number of occupants changes, and the tenancy’s first and last month and a one-off rent each get a page of their own. A page says from which month the next page applies.
 
-## Payment schedule
+Each page has the payee, the payer and the flat’s address, and the reference number. The itemization gives price, quantity and total for each row: the rent and the usage charges, and then the amount for the month. The rows for the tenancy’s first and last month are worked out by days. A one-off rent’s note isn’t printed. A page of one month shows the month’s due date, and a page of several months lists all its due dates.
 
-Choose <Ui key="rent_download_kind_schedule" /> in the window. It has <Ui key="rent_download_from" /> and <Ui key="rent_download_to" />, at most twelve months. The default is the current default month and the eleven after it, up to the tenancy’s end. If the last month is before the first or the period is longer than twelve months, the window downloads nothing and shows an error.
+## The credit transfer part and the barcode
 
-The payment schedule has each month’s due date and amount, and the payee, the payer and the reference number. It has no barcodes.
+At the foot of each page is a credit transfer part: the payee’s account, the payee, the payer, the reference number, the due date and the amount, with the virtual barcode’s digits and the bank barcode. It resembles the banks’ credit transfer form but doesn’t follow its measures.
+
+The barcode of a page of one month carries the month’s due date, so it can be paid as a one-off payment. On a page of several months the due date is `000000`, and the payer’s bank lets the payer choose the dates. That makes a recurring payment for the tenant: the tenant scans the barcode with their banking app and sets the payment’s dates from the page’s list of due dates.
+
+No barcode is made if the total is zero or over €999,999.99. Then the account and the reference number are enough for the payer.

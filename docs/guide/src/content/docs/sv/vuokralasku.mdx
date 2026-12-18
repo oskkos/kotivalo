@@ -1,6 +1,6 @@
 ---
 title: Hyresfaktura
-description: Kontot dit hyran betalas, hyresförhållandets referensnummer samt hyresfaktura och betalningstidtabell som PDF.
+description: Kontot dit hyran betalas, hyresförhållandets referensnummer samt hyresfaktura som PDF.
 sidebar:
   badge:
     text: Plus
@@ -11,25 +11,25 @@ requirements:
     hash: '32e9e2a6fb5c'
   - spec: rent-invoices
     name: "A tenancy's reference number"
-    hash: '3068321720fd'
+    hash: '7bf587fc0965'
   - spec: rent-invoices
     name: 'The rent invoice card on the tenancy page'
-    hash: '99d316337b97'
+    hash: '1706b87fe0df'
   - spec: rent-invoices
     name: 'Rent invoices come with Kotivalo Plus'
     hash: 'edcda2deac11'
   - spec: rent-invoices
-    name: "Downloading a month's rent invoice"
-    hash: '434a54dd1d5a'
+    name: 'Downloading a rent invoice'
+    hash: 'b508227db7f3'
   - spec: rent-invoices
     name: 'What a rent invoice shows'
-    hash: 'fe8a5091125c'
+    hash: 'd63a5c605d18'
   - spec: rent-invoices
     name: 'The virtual barcode and the bank barcode on a rent invoice'
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
-    name: 'Downloading a payment schedule'
-    hash: 'a10926291184'
+    name: 'The credit transfer part of a rent invoice'
+    hash: '9c04c1cedbf6'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -41,8 +41,8 @@ import Plus from '../../../components/Plus.astro'
 
 <Plus /> Hyresfakturan ingår i Kotivalo Plus. När du lägger till ett konto som
 hyran betalas till får hyresförhållandet ett referensnummer, och du kan ladda
-ner en månads hyresfaktura eller en betalningstidtabell som PDF att ge
-hyresgästen. PDF-filen ritas i din webbläsare och sparas inte.
+ner en hyresfaktura för en period som PDF att ge hyresgästen. PDF-filen ritas i
+din webbläsare och sparas inte.
 
 ## Lägga till kontot
 
@@ -58,7 +58,7 @@ Bara bostadens ägare kan lägga till eller ändra kontot. När du lägger till 
 
 ## Referensnummer
 
-När du sparar kontot första gången får hyresförhållandet ett finländskt referensnummer. Det är slumpmässigt och avslöjar ingenting om hyresförhållandet. Referensnumret är detsamma så länge hyresförhållandet varar, även om kontot byts. På kortet syns också <Ui key="rent_invoice_rf" />, referensnumrets internationella form, och bredvid båda finns knappen <Ui key="rent_invoice_copy" />.
+När du sparar kontot första gången får hyresförhållandet ett finländskt referensnummer. Det är slumpmässigt och avslöjar ingenting om hyresförhållandet. Referensnumret är detsamma så länge hyresförhållandet varar, även om kontot byts. Bredvid referensnumret finns knappen <Ui key="rent_invoice_copy" />. Någon internationell RF-referens används inte: hyresgästen betalar till ett finländskt IBAN-konto med det finländska referensnumret.
 
 <Shot
   id="rent-invoice-card"
@@ -70,18 +70,24 @@ När du sparar kontot första gången får hyresförhållandet ett finländskt r
 ## Ladda ner fakturan
 
 1. Välj <Ui key="rent_invoice_card_download" /> på kortet.
-2. Välj <Ui key="rent_download_kind_invoice" /> och <Ui key="rent_download_month" />. Som standard är månaden den första vars förfallodag är i dag eller senare. Du kan välja hyresförhållandets månader från början till ett år efter denna månad, och i ett hyresförhållande som tar slut, till dess slut.
+2. Välj <Ui key="rent_download_from" /> och <Ui key="rent_download_to" />. Som standard är det den första månad vars förfallodag är i dag eller senare och de elva följande, i ett hyresförhållande som tar slut till dess slut. Du kan välja hyresförhållandets månader från början till ett år efter denna månad. Perioden är högst tolv månader. En faktura för en enda månad får du genom att välja samma månad i båda.
 3. Välj <Ui key="rent_download_language" />. Som standard är det ditt eget språk, men PDF-filen kan vara på finska, svenska eller engelska oavsett appens språk.
 4. Välj <Ui key="rent_download_submit" />.
 
+Om den sista månaden är före den första eller perioden är längre än tolv månader laddar fönstret inte ner något utan visar ett fel.
+
 <Shot id="rent-download-dialog" alt="Fönstret för att ladda ner fakturan" />
 
-Fakturan har månadens hyra och bruksavgifter, slutsumman, förfallodagen, betalningsmottagaren, betalaren och bostadens adress samt referensnumret. Summan för hyresförhållandets första och sista månad räknas efter dagar. Anteckningen för en engångshyra skrivs inte ut.
+## Vad fakturan innehåller
 
-Fakturan har också en bankstreckkod och dess siffror, den virtuella streckkoden. Streckkod görs inte om summan är noll eller över 999 999,99 €. Då räcker kontot och referensnumret för betalaren.
+Fakturan är en PDF med en sida för varje följd av månader med samma specifikation. En ny sida börjar när hyran, en bruksavgift eller antalet boende ändras, och hyresförhållandets första och sista månad samt en engångshyra får egna sidor. Överst på en sida står från vilken månad nästa sida gäller.
 
-## Betalningstidtabell
+Varje sida har betalningsmottagaren, betalaren och bostadens adress samt referensnumret. Specifikationen visar pris, antal och totalt för varje rad: hyran och bruksavgifterna, och månadens summa. Raderna för hyresförhållandets första och sista månad räknas efter dagar. Anteckningen för en engångshyra skrivs inte ut. På en sida för en månad står månadens förfallodag, på en sida för flera månader alla förfallodagar som en lista.
 
-Välj <Ui key="rent_download_kind_schedule" /> i fönstret. Där finns <Ui key="rent_download_from" /> och <Ui key="rent_download_to" />, högst tolv månader. Standard är den nuvarande standardmånaden och de elva följande, till hyresförhållandets slut. Om den sista månaden är före den första eller perioden är längre än tolv månader laddar fönstret inte ner något utan visar ett fel.
+## Girodelen och streckkoden
 
-Betalningstidtabellen har förfallodag och summa för varje månad samt betalningsmottagaren, betalaren och referensnumret. Den har inga streckkoder.
+Längst ner på varje sida finns en girodel: mottagarens konto, betalningsmottagaren, betalaren, referensnumret, förfallodagen och beloppet samt den virtuella streckkodens siffror och bankstreckkoden. Delen liknar bankernas girblankett men följer inte dess mått.
+
+Streckkoden på en sida för en månad har månadens förfallodag, så den kan betalas som en engångsbetalning. På en sida för flera månader är förfallodagen `000000`, och betalarens bank låter betalaren välja dagarna själv. Så får hyresgästen en återkommande betalning: hyresgästen skannar streckkoden med sin bankapp och sätter betalningens dagar enligt sidans lista över förfallodagar.
+
+Streckkod görs inte om summan är noll eller över 999 999,99 €. Då räcker kontot och referensnumret för betalaren.
