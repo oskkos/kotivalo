@@ -83,6 +83,7 @@ export function offlinePage(): string {
     `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` +
     `<meta name="theme-color" content="${THEME_COLOR.light}" media="(prefers-color-scheme: light)">` +
     `<meta name="theme-color" content="${THEME_COLOR.dark}" media="(prefers-color-scheme: dark)">` +
+    `<meta name="robots" content="noindex">` +
     `<title>Kotivalo</title>` +
     `<style>${style}</style>` +
     `</head><body><main>` +

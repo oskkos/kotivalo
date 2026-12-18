@@ -40,6 +40,10 @@ describe('offlinePage', () => {
     )
   })
 
+  test('is not indexed by search engines', () => {
+    expect(html).toContain('<meta name="robots" content="noindex">')
+  })
+
   test('loads nothing from elsewhere', () => {
     expect(html).not.toMatch(/<(link|img)\b|\bsrc=/)
   })
