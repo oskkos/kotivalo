@@ -1,6 +1,7 @@
-// The rent invoice's model and its shared texts (openspec: rent-invoices, "What a rent invoice shows", "The language of a rent
-// invoice"): the model of a PDF, the payee and payer lines and the month's
-// texts, all in the language the user chose, whatever the app's. Pure.
+// The rent invoice's model and its shared texts (openspec: rent-invoices,
+// "What a rent invoice shows", "The language of a rent invoice"): the model of
+// a PDF, the payee and payer lines and the month's texts, all in the language
+// the user chose, whatever the app's. Pure.
 import type { SharedBlock } from '#/components/pdf/types'
 import { slug } from '#/features/year-summary/pdf-file-name'
 import {
