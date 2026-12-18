@@ -10,7 +10,7 @@ import {
   rentFooter,
   type RentPdf,
 } from './document'
-import { groupReference, groupRf, rfOf } from './reference'
+import { groupReference } from './reference'
 import type { RentInvoiceData } from './invoice-data'
 
 /** `februari–maj 2027`-style text of a period, from the months' own texts. */
@@ -63,7 +63,6 @@ export function scheduleDocument(
             label: text(m.rent_pdf_reference),
             value: groupReference(data.reference),
           },
-          { label: text(m.rent_pdf_rf), value: groupRf(rfOf(data.reference)) },
         ],
       },
       {

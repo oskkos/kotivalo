@@ -1,7 +1,7 @@
 // A tenancy's reference number (openspec: rent-invoices, "A tenancy's
 // reference number"). Pure: a Finnish creditor reference (a base of digits and
-// a check digit with the weights 7-3-1) and its international RF form
-// (ISO 11649, mod 97).
+// a check digit with the weights 7-3-1). There is no international RF form:
+// the tenant pays a Finnish IBAN with the Finnish reference.
 
 const WEIGHTS = [7, 3, 1]
 
@@ -27,13 +27,6 @@ export function mod97(digits: string): number {
   return rest
 }
 
-/** The international form of a reference: `RF`, two check digits and the reference. */
-export function rfOf(reference: string): string {
-  // R = 27 and F = 15, then the two check digits as 00.
-  const check = 98 - mod97(`${reference}271500`)
-  return `RF${String(check).padStart(2, '0')}${reference}`
-}
-
 /** `482039152` → `4820 39152`: groups of five from the right. */
 export function groupReference(reference: string): string {
   const groups: string[] = []
@@ -41,9 +34,4 @@ export function groupReference(reference: string): string {
     groups.unshift(reference.slice(Math.max(0, end - 5), end))
   }
   return groups.join(' ')
-}
-
-/** `RF594820 39152` style: groups of four from the left. */
-export function groupRf(rf: string): string {
-  return rf.replace(/(.{4})(?=.)/g, '$1 ')
 }

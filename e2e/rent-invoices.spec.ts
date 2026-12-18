@@ -96,9 +96,9 @@ test.describe('The rent invoice card on the tenancy page', () => {
     const card = rentInvoiceCard(page)
     await expect(card).toContainText('Annika Laine')
     await expect(card).toContainText('FI21 1234 5600 0007 85')
-    // A reference of nine digits in groups of five, and its RF form.
+    // A reference of nine digits in groups of five, and no RF form.
     await expect(card.getByText(/^\d{4} \d{5}$/)).toBeVisible()
-    await expect(card.getByText(/^RF\d{2} /)).toBeVisible()
+    await expect(card.getByText(/^RF\d{2} /)).toHaveCount(0)
     await expect(card.getByRole('button', { name: 'Edit' })).toBeVisible()
   })
 

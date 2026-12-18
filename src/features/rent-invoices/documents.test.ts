@@ -134,13 +134,11 @@ describe('What a rent invoice shows', () => {
     expect(invoiceDocument(aino([february]), '2027-02', 'fi').logo).toBe(true)
   })
 
-  test('The reference and its RF form', () => {
+  test('The reference without an RF form', () => {
     const lines = say(invoiceDocument(aino([february]), '2027-02', 'fi'))
 
     expect(lines).toContain('Viitenumero: 4820 39152')
-    expect(
-      lines.some((line) => line.startsWith('Kansainvälinen viite (RF): RF')),
-    ).toBe(true)
+    expect(lines.some((line) => line.includes('RF'))).toBe(false)
     expect(lines).toContain(
       'Maksa aina viitenumerolla, niin maksu tunnistetaan.',
     )
