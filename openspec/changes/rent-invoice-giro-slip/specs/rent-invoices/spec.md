@@ -133,21 +133,6 @@ A rent invoice SHALL split its period into runs of consecutive months with the s
 - **WHEN** the invoice of `Aino Koski`'s tenancy for February 2027 is made
 - **THEN** each page has the Kotivalo logo
 
-## ADDED Requirements
-
-### Requirement: The credit transfer part of a rent invoice
-Each page of a rent invoice ("What a rent invoice shows") SHALL end with a credit transfer part, laid out after the banks' credit transfer form (*tilisiirto*) but not to its measures, with its labels in the PDF's language only. It SHALL show the payee's IBAN in groups of four, the payee's name, the payer's name and the flat's address, the reference, the due date and the amount to pay a month. For a run of one month the due date SHALL be that month's; for a longer run the due date field SHALL say that the due dates are listed above. Under them SHALL be the bank barcode ("The virtual barcode and the bank barcode on a rent invoice") and, on one line directly below it, the virtual barcode's digits. This differs from Finance Finland's bank barcode guide, which says human-readable text should not be printed directly above or below the barcode; the owner chose it so that the payer can key the digits in.
-
-**No Playwright test:** the credit transfer part is drawn into the PDF in the browser; Vitest tests the document model.
-
-#### Scenario: A page of one month
-- **WHEN** the invoice for February 2027 of `Aino Koski`'s tenancy is made, with `949,00 €` due `5.2.2027`
-- **THEN** its credit transfer part shows `FI21 1234 5600 0007 85`, `Annika Laine`, `Aino Koski`, `4820 39152`, `5.2.2027` and `949,00`
-
-#### Scenario: A page of several months
-- **WHEN** the invoice for February to May 2027 of `Aino Koski`'s tenancy is made, all four months `949,00 €`
-- **THEN** its one page's credit transfer part shows `949,00` and says the due dates are listed above
-
 ### Requirement: The virtual barcode and the bank barcode on a rent invoice
 Each page's credit transfer part ("The credit transfer part of a rent invoice") SHALL show the virtual barcode (*virtuaaliviivakoodi*) of version 4: `4`, the IBAN's 16 digits, the euros as 6 digits, the cents as 2 digits, `000`, the reference right-aligned in 20 digits with leading zeros, and the due date as `YYMMDD`, 54 digits in all. The amount SHALL be the page's amount to pay a month. The due date SHALL be the month's due date on a page of one month, and `000000` on a page of several months, so that the payer's bank sets the dates of a recurring payment. The page SHALL draw the same 54 digits as a Code 128 barcode in its number set C: the start character C, 27 pairs of digits, the check character and the stop character, with quiet zones on both sides.
 
@@ -181,6 +166,21 @@ The download dialog SHALL let the user choose the PDF's language, Finnish, Swedi
 #### Scenario: The language defaults to the user's own
 - **WHEN** Annika uses the app in English and opens *Lataa lasku*
 - **THEN** the dialog has English chosen
+
+## ADDED Requirements
+
+### Requirement: The credit transfer part of a rent invoice
+Each page of a rent invoice ("What a rent invoice shows") SHALL end with a credit transfer part, laid out after the banks' credit transfer form (*tilisiirto*) but not to its measures, with its labels in the PDF's language only. It SHALL show the payee's IBAN in groups of four, the payee's name, the payer's name and the flat's address, the reference, the due date and the amount to pay a month. For a run of one month the due date SHALL be that month's; for a longer run the due date field SHALL say that the due dates are listed above. Under them SHALL be the bank barcode ("The virtual barcode and the bank barcode on a rent invoice") and, on one line directly below it, the virtual barcode's digits. This differs from Finance Finland's bank barcode guide, which says human-readable text should not be printed directly above or below the barcode; the owner chose it so that the payer can key the digits in.
+
+**No Playwright test:** the credit transfer part is drawn into the PDF in the browser; Vitest tests the document model.
+
+#### Scenario: A page of one month
+- **WHEN** the invoice for February 2027 of `Aino Koski`'s tenancy is made, with `949,00 €` due `5.2.2027`
+- **THEN** its credit transfer part shows `FI21 1234 5600 0007 85`, `Annika Laine`, `Aino Koski`, `4820 39152`, `5.2.2027` and `949,00`
+
+#### Scenario: A page of several months
+- **WHEN** the invoice for February to May 2027 of `Aino Koski`'s tenancy is made, all four months `949,00 €`
+- **THEN** its one page's credit transfer part shows `949,00` and says the due dates are listed above
 
 ## REMOVED Requirements
 
