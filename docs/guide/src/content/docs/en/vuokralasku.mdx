@@ -1,0 +1,84 @@
+---
+title: Rent invoice
+description: The account the rent is paid to, the tenancy’s reference number, and the rent invoice and payment schedule as a PDF.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: rent-invoices
+    name: "Setting a tenancy's rent account"
+    hash: '32e9e2a6fb5c'
+  - spec: rent-invoices
+    name: "A tenancy's reference number"
+    hash: '3068321720fd'
+  - spec: rent-invoices
+    name: 'The rent invoice card on the tenancy page'
+    hash: '99d316337b97'
+  - spec: rent-invoices
+    name: 'Rent invoices come with Kotivalo Plus'
+    hash: 'edcda2deac11'
+  - spec: rent-invoices
+    name: "Downloading a month's rent invoice"
+    hash: 'b26ab77b9402'
+  - spec: rent-invoices
+    name: 'What a rent invoice shows'
+    hash: 'fe8a5091125c'
+  - spec: rent-invoices
+    name: 'The virtual barcode and the bank barcode on a rent invoice'
+    hash: 'e3d9a3271ec4'
+  - spec: rent-invoices
+    name: 'Downloading a payment schedule'
+    hash: '1baed0f09f43'
+  - spec: rent-invoices
+    name: 'The language of a rent invoice'
+    hash: '635446851696'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+<Plus /> The rent invoice comes with Kotivalo Plus. When you add the account the
+rent is paid to, the tenancy gets a reference number, and you can download a
+month’s rent invoice or a payment schedule as a PDF to give the tenant. The PDF
+is drawn in your browser and is not stored.
+
+## Adding the account
+
+Open the flat’s tenancy page. The <Ui key="rent_invoice_card_title" /> card is for the current tenancy and is missing for a flat with no tenant.
+
+1. Select <Ui key="rent_invoice_card_add" />.
+2. Type <Ui key="rent_account_iban" /> and <Ui key="rent_account_holder" />. The account must be a Finnish IBAN. A mistyped or foreign account is refused.
+3. Select <Ui key="rent_account_save" />.
+
+<Shot id="rent-account-dialog" alt="The payee’s account form" />
+
+Only an owner of the flat can add or change the account. When you add an account for a new tenancy, the form suggests the account of the flat’s previous tenancy, and you can change it. Changing one tenancy’s account doesn’t change another tenancy’s.
+
+## The reference number
+
+When you save the account for the first time, the tenancy gets a Finnish reference number. It is random and tells nothing about the tenancy. The reference number stays the same for the tenancy’s whole life, even if the account changes. The card also shows the reference number’s international form, and each has a <Ui key="rent_invoice_copy" /> button beside it.
+
+<Shot id="rent-invoice-card" alt="The rent invoice card on the tenancy page" />
+
+Owners and members with recording rights can download the invoice. A member without recording rights sees the account and the reference number but can’t download the invoice. If no Plus covers the flat, the card only says that the reference number and the rent invoice come with Kotivalo Plus. The account and the reference number return when Plus does.
+
+## Downloading the invoice
+
+1. Select <Ui key="rent_invoice_card_download" /> on the card.
+2. Choose <Ui key="rent_download_kind_invoice" /> and <Ui key="rent_download_month" />. The month defaults to the first one whose due date is today or later. You can choose the tenancy’s months from its start up to a year after this month, or up to its end for a tenancy that ends.
+3. Choose <Ui key="rent_download_language" />. It defaults to your own language, but the PDF can be in Finnish, Swedish or English whatever the app’s language is.
+4. Select <Ui key="rent_download_submit" />.
+
+<Shot id="rent-download-dialog" alt="The download window" />
+
+The invoice shows the month’s rent and usage charges, the total, the due date, the payee, the payer and the flat’s address, and the reference number. The amount for the tenancy’s first and last month is worked out by days. A one-off rent’s note isn’t printed.
+
+The invoice also has a bank barcode and its digits, the virtual barcode. No barcode is made if the total is zero or over €999,999.99. Then the account and the reference number are enough for the payer.
+
+## Payment schedule
+
+Choose <Ui key="rent_download_kind_schedule" /> in the window. It has <Ui key="rent_download_from" /> and <Ui key="rent_download_to" />, at most twelve months. The default is the current default month and the eleven after it, up to the tenancy’s end. If the last month is before the first, the window downloads nothing and shows an error.
+
+The payment schedule has each month’s due date and amount, and the payee, the payer and the reference number. It has no barcodes.
