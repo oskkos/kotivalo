@@ -19,7 +19,11 @@ test.describe('A new user', () => {
   test('Signing in for the first time', async ({ page }) => {
     const email = newAddress('uusi.kayttaja')
     await useOwnClientIp(page)
-    await page.goto('/sign-in')
+    await page.goto('/')
+    await waitForHydration(page)
+    await shot(page, 'front-page')
+    await page.getByRole('link', { name: ui('front_page_sign_in') }).click()
+    await page.waitForURL(/\/sign-in$/)
     await waitForHydration(page)
     await shot(page, 'sign-in-email')
 

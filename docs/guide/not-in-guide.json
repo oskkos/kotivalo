@@ -123,5 +123,10 @@
     "spec": "change-notifications",
     "name": "Limits of sending a change notification",
     "reason": "How the server sends a change notification: after the save's response, at most 10 push messages a change, the push services' answers and how long they hold a message. A user can't act on any of it; what they see is the notification, covered by Ilmoitukset muutoksista on the Muistutukset page."
+  },
+  {
+    "spec": "front-page",
+    "name": "The public pages for search engines",
+    "reason": "Metadata, robots rules and the sitemap for search engines; nothing a user does or sees in the app."
   }
 ]
