@@ -211,7 +211,7 @@ export default defineConfig([
     ignores: [
       'src/theme/**',
       'src/server/email/**',
-      'src/features/year-summary/pdf-render.ts',
+      'src/components/pdf/sheet.ts',
       'src/server/pwa/offline-page.server.ts',
       ...TESTS,
     ],

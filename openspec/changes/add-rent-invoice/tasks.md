@@ -13,8 +13,8 @@
 
 ## 3. Shared PDF drawing
 
-- [ ] 3.1 Move the parts of `year-summary/pdf-render.ts` that aren't the year summary's (A4 page, margins, logo, font and `pdfText`, columns, lines, the footer) to `src/components/pdf/`, loaded only in the browser; move the ESLint exception for `colors` with it and update the line in CLAUDE.md, and the layer model if `scripts/docs/layers.ts` needs it
-- [ ] 3.2 The year summary's PDF tests pass unchanged, and one year summary PDF looks the same before and after
+- [x] 3.1 Move the parts of `year-summary/pdf-render.ts` that aren't the year summary's (A4 page, margins, logo, font and `pdfText`, columns, lines, the footer) to `src/components/pdf/`, loaded only in the browser; move the ESLint exception for `colors` with it and update the line in CLAUDE.md, and the layer model if `scripts/docs/layers.ts` needs it
+- [x] 3.2 The year summary's PDF tests pass unchanged, and one year summary PDF looks the same before and after
 
 ## 4. Server functions, messages and terms
 

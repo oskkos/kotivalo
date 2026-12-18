@@ -131,8 +131,8 @@ export const LAYERS: Layer[] = [
     files: 'src/features/*/*.ts (the rest)',
     match: /^src\/features\//,
     description:
-      'Pure code of a capability: schemas, calculations, statuses, email and PDF builders. No database, no request.',
-    mayUse: ['server', 'lib', 'tokens', 'messages'],
+      "Pure code of a capability: schemas, calculations, statuses, email and PDF builders. No database, no request. The PDF renderers draw with the shared sheet in src/components/pdf/, the one part of 'components' that is not UI.",
+    mayUse: ['server', 'components', 'lib', 'tokens', 'messages'],
   },
   {
     id: 'components',
