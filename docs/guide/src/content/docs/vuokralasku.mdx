@@ -1,0 +1,84 @@
+---
+title: Vuokralasku
+description: Tili, jolle vuokra maksetaan, vuokrasuhteen viitenumero sekä vuokralasku ja maksuohjelma PDF:nä.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: rent-invoices
+    name: "Setting a tenancy's rent account"
+    hash: '32e9e2a6fb5c'
+  - spec: rent-invoices
+    name: "A tenancy's reference number"
+    hash: '3068321720fd'
+  - spec: rent-invoices
+    name: 'The rent invoice card on the tenancy page'
+    hash: '99d316337b97'
+  - spec: rent-invoices
+    name: 'Rent invoices come with Kotivalo Plus'
+    hash: 'edcda2deac11'
+  - spec: rent-invoices
+    name: "Downloading a month's rent invoice"
+    hash: 'b26ab77b9402'
+  - spec: rent-invoices
+    name: 'What a rent invoice shows'
+    hash: 'fe8a5091125c'
+  - spec: rent-invoices
+    name: 'The virtual barcode and the bank barcode on a rent invoice'
+    hash: 'e3d9a3271ec4'
+  - spec: rent-invoices
+    name: 'Downloading a payment schedule'
+    hash: '1baed0f09f43'
+  - spec: rent-invoices
+    name: 'The language of a rent invoice'
+    hash: '635446851696'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
+
+<Plus /> Vuokralasku kuuluu Kotivalo Plussaan. Kun lisäät vuokrasuhteelle tilin,
+jolle vuokra maksetaan, vuokrasuhde saa viitenumeron, ja voit ladata kuukauden
+vuokralaskun tai maksuohjelman PDF:nä vuokralaiselle annettavaksi. PDF
+piirretään selaimessasi eikä sitä tallenneta.
+
+## Tilin lisääminen
+
+Avaa asunnon vuokrasuhteen sivu. Kortti <Ui key="rent_invoice_card_title" /> koskee nykyistä vuokrasuhdetta, ja se puuttuu asunnolta, jossa ei ole vuokralaista.
+
+1. Valitse <Ui key="rent_invoice_card_add" />.
+2. Kirjoita <Ui key="rent_account_iban" /> ja <Ui key="rent_account_holder" />. Tilin pitää olla suomalainen IBAN. Väärin kirjoitettu tai ulkomainen tili hylätään.
+3. Valitse <Ui key="rent_account_save" />.
+
+<Shot id="rent-account-dialog" alt="Saajan tilin lomake" />
+
+Vain asunnon omistaja voi lisätä tai muuttaa tilin. Kun lisäät tilin uudelle vuokrasuhteelle, lomake ehdottaa asunnon edellisen vuokrasuhteen tiliä, ja voit muuttaa sen. Yhden vuokrasuhteen tilin muuttaminen ei muuta toisen vuokrasuhteen tiliä.
+
+## Viitenumero
+
+Kun tallennat tilin ensimmäisen kerran, vuokrasuhde saa suomalaisen viitenumeron. Se on satunnainen, eikä se paljasta vuokrasuhteesta mitään. Viitenumero pysyy samana koko vuokrasuhteen ajan, vaikka tili vaihtuisi. Kortissa näkyy myös viitenumeron kansainvälinen muoto, ja kummankin vieressä on <Ui key="rent_invoice_copy" />-painike.
+
+<Shot id="rent-invoice-card" alt="Vuokralaskun kortti vuokrasuhteen sivulla" />
+
+Omistajat ja jäsenet, joilla on kirjausoikeus, voivat ladata laskun. Jäsen, jolla ei ole kirjausoikeutta, näkee tilin ja viitenumeron mutta ei lataa laskua. Jos asuntoa ei kata mikään Plus, kortti kertoo vain, että viitenumero ja vuokralasku kuuluvat Kotivalo Plussaan. Tili ja viitenumero palaavat, kun Plus palaa.
+
+## Laskun lataaminen
+
+1. Valitse kortista <Ui key="rent_invoice_card_download" />.
+2. Valitse <Ui key="rent_download_kind_invoice" /> ja <Ui key="rent_download_month" />. Kuukausi on oletuksena ensimmäinen, jonka eräpäivä on tänään tai myöhemmin. Tarjolla ovat vuokrasuhteen kuukaudet alusta aina vuoden päähän tästä kuukaudesta, päättyvässä vuokrasuhteessa sen loppuun asti.
+3. Valitse <Ui key="rent_download_language" />. Oletuksena on oma kielesi, mutta PDF voi olla suomeksi, ruotsiksi tai englanniksi sovelluksen kielestä riippumatta.
+4. Valitse <Ui key="rent_download_submit" />.
+
+<Shot id="rent-download-dialog" alt="Laskun latausikkuna" />
+
+Laskulla on kuukauden vuokra ja käyttömaksut, loppusumma, eräpäivä, saaja, maksaja ja asunnon osoite sekä viitenumero. Vuokrasuhteen ensimmäisen ja viimeisen kuukauden summa lasketaan päivien mukaan. Kertaluonteisen vuokran huomautusta ei tulosteta.
+
+Laskulla on myös pankkiviivakoodi ja sen numerot, virtuaaliviivakoodi. Viivakoodia ei tehdä, jos summa on nolla tai yli 999 999,99 €. Silloin maksajalle riittävät tili ja viitenumero.
+
+## Maksuohjelma
+
+Valitse latausikkunassa <Ui key="rent_download_kind_schedule" />. Ikkunassa on <Ui key="rent_download_from" /> ja <Ui key="rent_download_to" />, enintään kaksitoista kuukautta. Oletus on nykyinen oletuskuukausi ja sitä seuraavat yksitoista, vuokrasuhteen loppuun asti. Jos viimeinen kuukausi on ennen ensimmäistä, ikkuna ei lataa mitään vaan kertoo virheestä.
+
+Maksuohjelmassa on kuukausittain eräpäivä ja summa sekä saaja, maksaja ja viitenumero. Siinä ei ole viivakoodeja.

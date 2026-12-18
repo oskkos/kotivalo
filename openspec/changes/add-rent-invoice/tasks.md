@@ -48,8 +48,8 @@
 
 ## 8. The user guide
 
-- [ ] 8.1 With the `generate-user-guides` skill, a page `vuokralasku` in fi, sv and en with the Plus badge: setting the account, the reference, the invoice and the schedule, the language; its capture script, its place in `docs/guide/lib/sidebar.ts` and the front page's list; update the Kotivalo Plus page and the Tenancy page's guide where the card shows
-- [ ] 8.2 `pnpm guide:check` passes, and the touched pages are captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
+- [x] 8.1 With the `generate-user-guides` skill, a page `vuokralasku` in fi, sv and en with the Plus badge: setting the account, the reference, the invoice and the schedule, the language; its capture script, its place in `docs/guide/lib/sidebar.ts` and the front page's list; update the Kotivalo Plus page and the Tenancy page's guide where the card shows
+- [x] 8.2 `pnpm guide:check` passes, and the touched pages are captured with a fresh `GUIDE_DEMO_TAG` and looked at in all three languages
 
 ## 9. The full run and the archive
 

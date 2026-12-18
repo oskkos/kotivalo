@@ -1,0 +1,87 @@
+---
+title: Hyresfaktura
+description: Kontot dit hyran betalas, hyresförhållandets referensnummer samt hyresfaktura och betalningsplan som PDF.
+sidebar:
+  badge:
+    text: Plus
+    class: plus-badge
+requirements:
+  - spec: rent-invoices
+    name: "Setting a tenancy's rent account"
+    hash: '32e9e2a6fb5c'
+  - spec: rent-invoices
+    name: "A tenancy's reference number"
+    hash: '3068321720fd'
+  - spec: rent-invoices
+    name: 'The rent invoice card on the tenancy page'
+    hash: '99d316337b97'
+  - spec: rent-invoices
+    name: 'Rent invoices come with Kotivalo Plus'
+    hash: 'edcda2deac11'
+  - spec: rent-invoices
+    name: "Downloading a month's rent invoice"
+    hash: 'b26ab77b9402'
+  - spec: rent-invoices
+    name: 'What a rent invoice shows'
+    hash: 'fe8a5091125c'
+  - spec: rent-invoices
+    name: 'The virtual barcode and the bank barcode on a rent invoice'
+    hash: 'e3d9a3271ec4'
+  - spec: rent-invoices
+    name: 'Downloading a payment schedule'
+    hash: '1baed0f09f43'
+  - spec: rent-invoices
+    name: 'The language of a rent invoice'
+    hash: '635446851696'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+<Plus /> Hyresfakturan ingår i Kotivalo Plus. När du lägger till ett konto som
+hyran betalas till får hyresförhållandet ett referensnummer, och du kan ladda
+ner en månads hyresfaktura eller en betalningsplan som PDF att ge hyresgästen.
+PDF-filen ritas i din webbläsare och sparas inte.
+
+## Lägga till kontot
+
+Öppna bostadens sida för hyresförhållandet. Kortet <Ui key="rent_invoice_card_title" /> gäller det nuvarande hyresförhållandet och saknas för en bostad utan hyresgäst.
+
+1. Välj <Ui key="rent_invoice_card_add" />.
+2. Skriv <Ui key="rent_account_iban" /> och <Ui key="rent_account_holder" />. Kontot måste vara ett finländskt IBAN. Ett felskrivet eller utländskt konto avvisas.
+3. Välj <Ui key="rent_account_save" />.
+
+<Shot id="rent-account-dialog" alt="Formuläret för mottagarens konto" />
+
+Bara bostadens ägare kan lägga till eller ändra kontot. När du lägger till ett konto för ett nytt hyresförhållande föreslår formuläret kontot från bostadens förra hyresförhållande, och du kan ändra det. Att ändra kontot i ett hyresförhållande ändrar inte kontot i ett annat.
+
+## Referensnummer
+
+När du sparar kontot första gången får hyresförhållandet ett finländskt referensnummer. Det är slumpmässigt och avslöjar ingenting om hyresförhållandet. Referensnumret är detsamma så länge hyresförhållandet varar, även om kontot byts. På kortet syns också referensnumrets internationella format, och bredvid båda finns knappen <Ui key="rent_invoice_copy" />.
+
+<Shot
+  id="rent-invoice-card"
+  alt="Hyresfakturans kort på hyresförhållandets sida"
+/>
+
+Ägare och medlemmar med registreringsrätt kan ladda ner fakturan. En medlem utan registreringsrätt ser kontot och referensnumret men kan inte ladda ner fakturan. Om inget Plus täcker bostaden visar kortet bara att referensnumret och hyresfakturan ingår i Kotivalo Plus. Kontot och referensnumret kommer tillbaka när Plus gör det.
+
+## Ladda ner fakturan
+
+1. Välj <Ui key="rent_invoice_card_download" /> på kortet.
+2. Välj <Ui key="rent_download_kind_invoice" /> och <Ui key="rent_download_month" />. Som standard är månaden den första vars förfallodag är i dag eller senare. Du kan välja hyresförhållandets månader från början till ett år efter denna månad, och i ett hyresförhållande som tar slut, till dess slut.
+3. Välj <Ui key="rent_download_language" />. Som standard är det ditt eget språk, men PDF-filen kan vara på finska, svenska eller engelska oavsett appens språk.
+4. Välj <Ui key="rent_download_submit" />.
+
+<Shot id="rent-download-dialog" alt="Fönstret för att ladda ner fakturan" />
+
+Fakturan har månadens hyra och bruksavgifter, slutsumman, förfallodagen, betalningsmottagaren, betalaren och bostadens adress samt referensnumret. Summan för hyresförhållandets första och sista månad räknas efter dagar. Anteckningen för en engångshyra skrivs inte ut.
+
+Fakturan har också en bankstreckkod och dess siffror, den virtuella streckkoden. Streckkod görs inte om summan är noll eller över 999 999,99 €. Då räcker kontot och referensnumret för betalaren.
+
+## Betalningsplan
+
+Välj <Ui key="rent_download_kind_schedule" /> i fönstret. Där finns <Ui key="rent_download_from" /> och <Ui key="rent_download_to" />, högst tolv månader. Standard är den nuvarande standardmånaden och de elva följande, till hyresförhållandets slut. Om den sista månaden är före den första laddar fönstret inte ner något utan visar ett fel.
+
+Betalningsplanen har förfallodag och summa för varje månad samt betalningsmottagaren, betalaren och referensnumret. Den har inga streckkoder.

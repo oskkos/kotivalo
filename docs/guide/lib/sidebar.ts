@@ -67,6 +67,7 @@ export const SIDEBAR: SidebarGroup[] = [
       'vuokrasuhteen-paattyminen',
       'vakuus',
       'vuokranmaksut',
+      'vuokralasku',
     ],
   },
   {
