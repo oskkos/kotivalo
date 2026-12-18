@@ -8,10 +8,10 @@
 
 ## 2. The rent parts' price and days, the pages and the barcode's due date
 
-- [ ] 2.1 `rent-payments/status.ts`: `RentPart` gets `perMonth` on the rent and `days: { runs, of } | null` on every part (design 1); a unit test for a prorated month, a full month and a one-off rent; the rent payments tests stay green
-- [ ] 2.2 `invoice-data.ts` and `getRentInvoiceData`: `InvoicePart` carries `perMonth`, `days` and `oneOff`; the Workers test of the invoice data checks them for `Sari Mäki`'s first month
-- [ ] 2.3 `pages.ts`: `invoicePages(months)`, which makes runs of consecutive months with an equal key of every printed field (design 2); unit tests: a rent change splits, a one-off rent equal to the rent still splits, a prorated month is alone, a gap splits, and changing any one printed field splits
-- [ ] 2.4 `barcode.ts`: `virtualBarcode()` takes `dueDate: IsoDate | null` and writes `000000` for null; Vitest "A page of several months has no due date in the barcode" at the function level
+- [x] 2.1 `rent-payments/status.ts`: `RentPart` gets `perMonth` on the rent and `days: { runs, of } | null` on every part (design 1); a unit test for a prorated month, a full month and a one-off rent; the rent payments tests stay green
+- [x] 2.2 `invoice-data.ts` and `getRentInvoiceData`: `InvoicePart` carries `perMonth`, `days` and `oneOff`; the Workers test of the invoice data checks them for `Sari Mäki`'s first month
+- [x] 2.3 `pages.ts`: `invoicePages(months)`, which makes runs of consecutive months with an equal key of every printed field (design 2); unit tests: a rent change splits, a one-off rent equal to the rent still splits, a prorated month is alone, a gap splits, and changing any one printed field splits
+- [x] 2.4 `barcode.ts`: `virtualBarcode()` takes `dueDate: IsoDate | null` and writes `000000` for null; Vitest "A page of several months has no due date in the barcode" at the function level
 
 ## 3. The invoice of a period: model and renderer
 

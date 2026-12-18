@@ -23,13 +23,14 @@ const february: InvoiceMonth = {
   dueDate: '2027-02-05',
   total: 94900,
   parts: [
-    { type: 'rent', amount: 89000 },
+    { type: 'rent', perMonth: 89000, oneOff: false, days: null, amount: 89000 },
     {
       type: 'fee',
       kind: 'water',
       description: null,
       persons: 2,
       perUnit: 2200,
+      days: null,
       amount: 4400,
     },
     {
@@ -38,6 +39,7 @@ const february: InvoiceMonth = {
       description: null,
       persons: null,
       perUnit: 1500,
+      days: null,
       amount: 1500,
     },
   ],
@@ -97,7 +99,15 @@ describe('What a rent invoice shows', () => {
     const oneOff = {
       ...february,
       total: 60000,
-      parts: [{ type: 'rent' as const, amount: 60000 }],
+      parts: [
+        {
+          type: 'rent' as const,
+          perMonth: 60000,
+          oneOff: true,
+          days: null,
+          amount: 60000,
+        },
+      ],
     }
     const lines = say(invoiceDocument(aino([oneOff]), '2027-02', 'fi')).map(
       nbsp,
@@ -112,7 +122,15 @@ describe('What a rent invoice shows', () => {
       month: '2027-03',
       dueDate: '2027-03-16',
       total: 48000,
-      parts: [{ type: 'rent', amount: 48000 }],
+      parts: [
+        {
+          type: 'rent',
+          perMonth: 90000,
+          oneOff: false,
+          days: { runs: 16, of: 31 },
+          amount: 48000,
+        },
+      ],
     }
     const lines = say(invoiceDocument(aino([march]), '2027-03', 'fi')).map(nbsp)
 
@@ -165,7 +183,15 @@ describe('The virtual barcode and the bank barcode on a rent invoice', () => {
     const free = {
       ...february,
       total: 0,
-      parts: [{ type: 'rent' as const, amount: 0 }],
+      parts: [
+        {
+          type: 'rent' as const,
+          perMonth: 0,
+          oneOff: false,
+          days: null,
+          amount: 0,
+        },
+      ],
     }
     const document = invoiceDocument(aino([free]), '2027-02', 'fi')
     const lines = say(document)
@@ -184,7 +210,15 @@ describe('Downloading a payment schedule', () => {
       month,
       dueDate: `${month}-05`,
       total: i < 4 ? 89000 : 92000,
-      parts: [{ type: 'rent', amount: i < 4 ? 89000 : 92000 }],
+      parts: [
+        {
+          type: 'rent',
+          perMonth: i < 4 ? 89000 : 92000,
+          oneOff: false,
+          days: null,
+          amount: i < 4 ? 89000 : 92000,
+        },
+      ],
     }),
   )
 

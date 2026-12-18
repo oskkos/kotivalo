@@ -405,10 +405,65 @@ describe("Downloading a month's rent invoice", () => {
       month: '2026-02',
       dueDate: '2026-02-05',
       total: 89000,
-      parts: [{ type: 'rent', amount: 89000 }],
+      parts: [
+        {
+          type: 'rent',
+          perMonth: 89000,
+          oneOff: false,
+          days: null,
+          amount: 89000,
+        },
+      ],
     })
     expect(data.months.at(-1)?.month).toBe('2028-01')
     expect(data.months).toHaveLength(24)
+  })
+
+  test('The parts carry the price and the days of the first month', async () => {
+    const otherFlat = (
+      await propertyRepository(db).create(
+        'annika',
+        address('Rantatie 3', '33100', 'Tampere'),
+        now,
+        '2024-01-01',
+      )
+    ).id
+    const sari = await addTenancy(
+      otherFlat,
+      {
+        ...aino,
+        tenantName: 'Sari Mäki',
+        contractMade: '2027-01-20',
+        validFrom: '2027-02-16',
+      },
+      90000,
+    )
+    bases = ['48203915']
+    await setRentAccount(deps(), otherFlat, sari, ACCOUNT)
+    const data = await getRentInvoiceData(deps(), otherFlat, sari)
+    if (!data.ok) {
+      throw new Error(data.reason)
+    }
+    // 13 of the 28 days of February 2027: 90000 × 13 ÷ 28 = 41786.
+    expect(data.months[0]).toMatchObject({
+      month: '2027-02',
+      dueDate: '2027-02-16',
+      total: 41786,
+      parts: [
+        {
+          type: 'rent',
+          perMonth: 90000,
+          oneOff: false,
+          days: { runs: 13, of: 28 },
+          amount: 41786,
+        },
+      ],
+    })
+    expect(data.months[1]?.parts[0]).toMatchObject({
+      perMonth: 90000,
+      days: null,
+      amount: 90000,
+    })
   })
 
   test('The months end with a fixed term', async () => {

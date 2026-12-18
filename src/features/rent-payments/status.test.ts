@@ -160,7 +160,9 @@ describe('Expected rent of a month', () => {
       expect(expected?.parts[0]).toEqual({
         type: 'rent',
         amount: 60000,
+        perMonth: 60000,
         oneOff: { usual: 89000, note: 'Remontti' },
+        days: null,
       })
       expect(expected?.parts[1]).toMatchObject({
         type: 'fee',
@@ -214,6 +216,75 @@ describe('Expected rent of a month', () => {
   })
 })
 
+describe('The parts of a month carry their price and their days', () => {
+  const water = {
+    id: 'water',
+    kind: 'water' as const,
+    basis: 'per_occupant' as const,
+    description: null,
+    amounts: rent(['2025-03-01', null, 2200]),
+  }
+  const periods = {
+    rent: rent(['2025-03-01', null, 89000]),
+    rentExceptions: [],
+    occupants: rent(['2025-03-01', null, 2]),
+    fees: [water],
+  }
+
+  test('A prorated month has the days of the month', () => {
+    const expected = expectedRent(
+      periods,
+      { ...aino, validFrom: '2026-11-15' },
+      '2026-11',
+    )
+    // 16 of 30 days.
+    expect(expected?.parts[0]).toMatchObject({
+      type: 'rent',
+      perMonth: 89000,
+      amount: 47467,
+      days: { runs: 16, of: 30 },
+    })
+    expect(expected?.parts[1]).toMatchObject({
+      type: 'fee',
+      perUnit: 2200,
+      persons: 2,
+      amount: 2347,
+      days: { runs: 16, of: 30 },
+    })
+  })
+
+  test('A full month has no days', () => {
+    const expected = expectedRent(periods, aino, '2026-11')
+    expect(expected?.parts[0]).toMatchObject({
+      perMonth: 89000,
+      amount: 89000,
+      days: null,
+    })
+    expect(expected?.parts[1]).toMatchObject({ amount: 4400, days: null })
+  })
+
+  test('A one-off rent has its amount and no days', () => {
+    const expected = expectedRent(
+      {
+        ...periods,
+        rentExceptions: [
+          { id: 'e', month: '2026-11', amount: 60000, note: null },
+        ],
+      },
+      { ...aino, validFrom: '2026-11-15' },
+      '2026-11',
+    )
+    expect(expected?.parts[0]).toMatchObject({
+      type: 'rent',
+      perMonth: 60000,
+      amount: 60000,
+      days: null,
+    })
+    // The fee is still in proportion.
+    expect(expected?.parts[1]).toMatchObject({ days: { runs: 16, of: 30 } })
+  })
+})
+
 describe('with the tenant fees', () => {
   describe('Expected rent of a month', () => {
     const water: FeeOfTenancy = {
@@ -240,7 +311,7 @@ describe('with the tenant fees', () => {
       const expected = expectedRent(amounts([water, parking]), aino, '2026-11')
       expect(expected?.total).toBe(94900)
       expect(expected?.parts).toEqual([
-        { type: 'rent', amount: 89000 },
+        { type: 'rent', amount: 89000, perMonth: 89000, days: null },
         {
           type: 'fee',
           feeId: 'water',
@@ -249,6 +320,7 @@ describe('with the tenant fees', () => {
           persons: 2,
           perUnit: 2200,
           amount: 4400,
+          days: null,
         },
         {
           type: 'fee',
@@ -258,6 +330,7 @@ describe('with the tenant fees', () => {
           persons: null,
           perUnit: 1500,
           amount: 1500,
+          days: null,
         },
       ])
     })
@@ -301,7 +374,7 @@ describe('with the tenant fees', () => {
       const later = { ...parking, amounts: rent(['2027-01-01', null, 1500]) }
       expect(
         expectedRent(amounts([ended, later]), aino, '2026-11')?.parts,
-      ).toEqual([{ type: 'rent', amount: 89000 }])
+      ).toEqual([{ type: 'rent', amount: 89000, perMonth: 89000, days: null }])
     })
 
     test('the status reads the total', () => {

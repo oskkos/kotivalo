@@ -71,8 +71,11 @@ export type RentPart =
   | {
       type: 'rent'
       amount: number
+      /** The rent before proration, or the one-off amount. */
+      perMonth: number
       /** Set when a one-off rent replaced the rent: not prorated. */
       oneOff?: OneOff
+      days: ProratedDays | null
     }
   | {
       type: 'fee'
@@ -84,7 +87,14 @@ export type RentPart =
       /** Cents: the full amount per month or per occupant per month. */
       perUnit: number
       amount: number
+      days: ProratedDays | null
     }
+
+/** The days the tenancy runs of the month's days: set only when the month is prorated. */
+export interface ProratedDays {
+  runs: number
+  of: number
+}
 
 /** The month's expected rent: the rent and the fees, and what makes it up. */
 export interface ExpectedRent {
@@ -120,10 +130,17 @@ export function expectedRent(
   const days = daysRun(tenancy, month)
   const all = daysInMonth(month)
   // A one-off rent is the month's final amount, not prorated by days.
+  const prorated: ProratedDays | null =
+    days === all ? null : { runs: days, of: all }
   const parts: RentPart[] = [
     oneOff
-      ? { type: 'rent', amount: rent, oneOff }
-      : { type: 'rent', amount: prorate(rent, days, all) },
+      ? { type: 'rent', amount: rent, perMonth: rent, oneOff, days: null }
+      : {
+          type: 'rent',
+          amount: prorate(rent, days, all),
+          perMonth: rent,
+          days: prorated,
+        },
   ]
   for (const fee of fees) {
     if (fee.amount === 0) {
@@ -137,6 +154,7 @@ export function expectedRent(
       persons: fee.basis === 'per_occupant' ? persons : null,
       perUnit: fee.perUnit,
       amount: prorate(fee.amount, days, all),
+      days: prorated,
     })
   }
   return {
