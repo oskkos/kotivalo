@@ -1,9 +1,9 @@
 ## 1. Reference, IBAN and barcode functions
 
-- [ ] 1.1 Open Finance Finland's bank barcode guide (*Pankkiviivakoodi-opas*) and check the version 4 layout, the Code 128 rules (number set C, check character, quiet zones, module width and height) against design 3; write the source and the findings into design.md, and stop and tell the user if the spec's layout is wrong
-- [ ] 1.2 `features/rent-invoices/reference.ts`: `referenceOf(base)`, `rfOf(reference)`, `groupReference()`, `groupRf()`; `iban.ts`: `parseIban(text)` (Finnish only, mod 97 in chunks), `groupIban()`
-- [ ] 1.3 `barcode.ts`: `virtualBarcode({ iban, cents, reference, dueDate })` (null for 0 and over 99 999 999 cents) and `code128c(digits)` (bar and space widths in modules)
-- [ ] 1.4 Vitest: "The check digit", "A check digit of zero", "A mistyped IBAN is refused", "A foreign IBAN is refused" (as parse results), "The virtual barcode's digits", "The bank barcode encodes the same digits", "A zero total has no barcode", and an IBAN with spaces and lower case
+- [x] 1.1 Open Finance Finland's bank barcode guide (*Pankkiviivakoodi-opas*) and check the version 4 layout, the Code 128 rules (number set C, check character, quiet zones, module width and height) against design 3; write the source and the findings into design.md, and stop and tell the user if the spec's layout is wrong
+- [x] 1.2 `features/rent-invoices/reference.ts`: `referenceOf(base)`, `rfOf(reference)`, `groupReference()`, `groupRf()`; `iban.ts`: `parseIban(text)` (Finnish only, mod 97 in chunks), `groupIban()`
+- [x] 1.3 `barcode.ts`: `virtualBarcode({ iban, cents, reference, dueDate })` (null for 0 and over 99 999 999 cents) and `code128c(digits)` (bar and space widths in modules)
+- [x] 1.4 Vitest: "The check digit", "A check digit of zero", "A mistyped IBAN is refused", "A foreign IBAN is refused" (as parse results), "The virtual barcode's digits", "The bank barcode encodes the same digits", "A zero total has no barcode", and an IBAN with spaces and lower case
 
 ## 2. The columns and the repository
 
