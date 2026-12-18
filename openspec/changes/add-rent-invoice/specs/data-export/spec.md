@@ -4,7 +4,7 @@
 The export SHALL hold every flat the user has access to, archived ones included, with all of its data:
 - the flat's details and the user's role, a member's with whether they have recording rights (*Jäsen, saa kirjata* in Finnish)
 - the ownership periods of every owner, each owner by display name
-- the tenancies with their tenant details, rent account (IBAN and holder), reference number, rents, one-off rents, occupants and tenant fees
+- the tenancies with their tenant details, rent account (IBAN and holder) and reference number on a flat Plus covers (left out otherwise, as in the app), rents, one-off rents, occupants and tenant fees
 - the rent payments, the deposit returns and the entries, an improvement with its deduction choice
 - the charges with their one-off amounts, the financing charge treatment and the usage charges
 - the documents
@@ -75,3 +75,7 @@ A file of the user's own changes (`muutokset.csv` in Finnish, "Recording a flat'
 #### Scenario: A tenancy's rent account and reference are included
 - **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has `Aino Koski`'s tenancy with the account `FI2112345600000785` of `Annika Laine` and the reference `482039152`, and she downloads her data
 - **THEN** the tenancy's row has `FI2112345600000785`, `Annika Laine` and `482039152`
+
+#### Scenario: A rent account without Plus is left out
+- **WHEN** the tenancy of `Kuusikuja 3 B 12` has a rent account and a reference, no one's Plus covers the flat any more, and `Annika` downloads her data
+- **THEN** the tenancy's row has no account, holder or reference

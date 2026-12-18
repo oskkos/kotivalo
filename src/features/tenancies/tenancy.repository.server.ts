@@ -1058,8 +1058,9 @@ export function tenancyRepository(db: Db) {
     },
 
     /**
-     * The rent accounts of tenancies, by tenancy id; a tenancy without one
-     * has no entry. One query per chunk of ids, for the data export.
+     * The rent accounts of tenancies on flats Plus covers, by tenancy id; a
+     * tenancy without one, or on a flat no Plus covers, has no entry, as in
+     * the app. One query per chunk of ids, for the data export.
      */
     async rentAccountsFor(
       tenancyIds: string[],
@@ -1076,7 +1077,12 @@ export function tenancyRepository(db: Db) {
             reference: tenancies.reference,
           })
           .from(tenancies)
-          .where(inArray(tenancies.id, chunk)),
+          .where(
+            and(
+              inArray(tenancies.id, chunk),
+              sql`${covered(db, tenancies.propertyId)}`,
+            ),
+          ),
       )
       const accounts: Partial<Record<string, RentAccount>> = {}
       for (const row of rows) {

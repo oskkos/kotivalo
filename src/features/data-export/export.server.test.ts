@@ -16,7 +16,7 @@ import {
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { createDb } from '#/server/platform/db.server'
-import { grantPlus } from '#/test/plus'
+import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { exportFiles } from './export-files'
 import { loadExportData, type ExportDeps } from './export.server'
@@ -234,6 +234,43 @@ describe('What the data export contains', () => {
       .filter(Boolean)
 
     expect(rows[1]).toContain(';FI2112345600000785;Annika Laine;482039152')
+  })
+
+  test('A rent account without Plus is left out', async () => {
+    const created = await tenancyRepository(db).createWithRent(
+      'annika',
+      kuusikuja,
+      aino,
+      89000,
+      now,
+    )
+    const id = created.outcome === 'created' ? created.id : ''
+    await tenancyRepository(db).setRentAccount({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      tenancyId: id,
+      iban: 'FI2112345600000785',
+      holder: 'Annika Laine',
+      candidate: '482039152',
+      now,
+    })
+    for (const user of ['annika', 'jussi', 'pekka', 'solo']) {
+      await removePlus(user)
+    }
+
+    const data = await loadExportData(deps())
+
+    expect(data.tenancies).toEqual([
+      expect.objectContaining({
+        id,
+        rentAccountIban: null,
+        rentAccountHolder: null,
+        reference: null,
+      }),
+    ])
+    expect(JSON.stringify(exportFiles(data, 'fi'))).not.toContain(
+      'FI2112345600000785',
+    )
   })
 
   test('Devices with push reminders are listed', async () => {
