@@ -1,6 +1,6 @@
 ---
 title: Vuokralasku
-description: Tili, jolle vuokra maksetaan, vuokrasuhteen viitenumero sekä vuokralasku ja maksuohjelma PDF:nä.
+description: Tili, jolle vuokra maksetaan, vuokrasuhteen viitenumero sekä vuokralasku ja maksuaikataulu PDF:nä.
 sidebar:
   badge:
     text: Plus
@@ -20,7 +20,7 @@ requirements:
     hash: 'edcda2deac11'
   - spec: rent-invoices
     name: "Downloading a month's rent invoice"
-    hash: 'b26ab77b9402'
+    hash: '434a54dd1d5a'
   - spec: rent-invoices
     name: 'What a rent invoice shows'
     hash: 'fe8a5091125c'
@@ -29,7 +29,7 @@ requirements:
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
     name: 'Downloading a payment schedule'
-    hash: 'decfcf9a99b4'
+    hash: 'a10926291184'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -41,7 +41,7 @@ import Plus from '../../components/Plus.astro'
 
 <Plus /> Vuokralasku kuuluu Kotivalo Plussaan. Kun lisäät vuokrasuhteelle tilin,
 jolle vuokra maksetaan, vuokrasuhde saa viitenumeron, ja voit ladata kuukauden
-vuokralaskun tai maksuohjelman PDF:nä vuokralaiselle annettavaksi. PDF
+vuokralaskun tai maksuaikataulun PDF:nä vuokralaiselle annettavaksi. PDF
 piirretään selaimessasi eikä sitä tallenneta.
 
 ## Tilin lisääminen
@@ -58,7 +58,7 @@ Vain asunnon omistaja voi lisätä tai muuttaa tilin. Kun lisäät tilin uudelle
 
 ## Viitenumero
 
-Kun tallennat tilin ensimmäisen kerran, vuokrasuhde saa suomalaisen viitenumeron. Se on satunnainen, eikä se paljasta vuokrasuhteesta mitään. Viitenumero pysyy samana koko vuokrasuhteen ajan, vaikka tili vaihtuisi. Kortissa näkyy myös viitenumeron kansainvälinen muoto, ja kummankin vieressä on <Ui key="rent_invoice_copy" />-painike.
+Kun tallennat tilin ensimmäisen kerran, vuokrasuhde saa suomalaisen viitenumeron. Se on satunnainen, eikä se paljasta vuokrasuhteesta mitään. Viitenumero pysyy samana koko vuokrasuhteen ajan, vaikka tili vaihtuisi. Kortissa näkyy myös <Ui key="rent_invoice_rf" />, viitenumeron kansainvälinen muoto, ja kummankin vieressä on <Ui key="rent_invoice_copy" />-painike.
 
 <Shot id="rent-invoice-card" alt="Vuokralaskun kortti vuokrasuhteen sivulla" />
 
@@ -77,8 +77,8 @@ Laskulla on kuukauden vuokra ja käyttömaksut, loppusumma, eräpäivä, saaja, 
 
 Laskulla on myös pankkiviivakoodi ja sen numerot, virtuaaliviivakoodi. Viivakoodia ei tehdä, jos summa on nolla tai yli 999 999,99 €. Silloin maksajalle riittävät tili ja viitenumero.
 
-## Maksuohjelma
+## Maksuaikataulu
 
 Valitse latausikkunassa <Ui key="rent_download_kind_schedule" />. Ikkunassa on <Ui key="rent_download_from" /> ja <Ui key="rent_download_to" />, enintään kaksitoista kuukautta. Oletus on nykyinen oletuskuukausi ja sitä seuraavat yksitoista, vuokrasuhteen loppuun asti. Jos viimeinen kuukausi on ennen ensimmäistä tai jaksossa on yli kaksitoista kuukautta, ikkuna ei lataa mitään vaan kertoo virheestä.
 
-Maksuohjelmassa on kuukausittain eräpäivä ja summa sekä saaja, maksaja ja viitenumero. Siinä ei ole viivakoodeja.
+Maksuaikataulussa on kuukausittain eräpäivä ja summa sekä saaja, maksaja ja viitenumero. Siinä ei ole viivakoodeja.

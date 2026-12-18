@@ -39,7 +39,7 @@ describe("Setting a tenancy's rent account", () => {
     expect(iban()).toHaveValue('')
     expect(holder()).toHaveValue('')
     expect(
-      screen.queryByText("These are from the flat's previous tenancy."),
+      screen.queryByText("The details are from the flat's previous tenancy."),
     ).toBeNull()
   })
 
@@ -52,7 +52,7 @@ describe("Setting a tenancy's rent account", () => {
     expect(iban()).toHaveValue('FI21 1234 5600 0007 85')
     expect(holder()).toHaveValue('Annika Laine')
     expect(
-      screen.getByText("These are from the flat's previous tenancy."),
+      screen.getByText("The details are from the flat's previous tenancy."),
     ).toBeVisible()
   })
 

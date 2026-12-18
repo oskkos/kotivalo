@@ -139,7 +139,7 @@ describe('What a rent invoice shows', () => {
 
     expect(lines).toContain('Viitenumero: 4820 39152')
     expect(
-      lines.some((line) => line.startsWith('Kansainvälinen muoto: RF')),
+      lines.some((line) => line.startsWith('Kansainvälinen viite (RF): RF')),
     ).toBe(true)
     expect(lines).toContain(
       'Maksa aina viitenumerolla, niin maksu tunnistetaan.',
@@ -204,12 +204,12 @@ describe('Downloading a payment schedule', () => {
       ['kesäkuu 2027', '5.6.2027', '920,00 €'],
     ])
     expect(document.fileName).toBe(
-      'maksuohjelma-2027-02-2027-06-kuusikuja-3-b-12.pdf',
+      'maksuaikataulu-2027-02-2027-06-kuusikuja-3-b-12.pdf',
     )
     expect(document.blocks.some((block) => block.kind === 'barcode')).toBe(
       false,
     )
-    expect(document.title).toBe('Maksuohjelma helmikuu 2027–kesäkuu 2027')
+    expect(document.title).toBe('Maksuaikataulu helmikuu 2027–kesäkuu 2027')
   })
 
   test('A period without a month with rent has no schedule', () => {
