@@ -44,6 +44,7 @@ describe('The public front page', () => {
       'Yhteisomistajat näkevät muutokset',
       'Suomeksi, ruotsiksi ja englanniksi',
       'Mitä Kotivalo tekee',
+      'Tulossa',
       'Ilmaisversio ja Kotivalo Plus',
     ]) {
       expect(

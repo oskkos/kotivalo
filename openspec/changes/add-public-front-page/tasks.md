@@ -14,7 +14,7 @@
 
 ## 3. The front page component and its copy
 
-- [x] 3.1 `front_page_*` messages in Finnish, then Swedish and English with the `translate` skill and the `term-critic` review, following the message of design 6: the title, description, the first-sign-in line, the main message (a flat owned together), who it is for, the supporting messages (the law's deadlines and late rent, co-owners' changes, three languages), what it does, the free tier and Plus, the screenshot alternative texts, the guide link. The meta description carries the main message too
+- [x] 3.1 `front_page_*` messages in Finnish, then Swedish and English with the `translate` skill and the `term-critic` review, following the message of design 6: the title, description, the first-sign-in line, the main message (a flat owned together), who it is for, the supporting messages (the law's deadlines and late rent, co-owners' changes, three languages), what it does, what is coming (the tenant view, the lease to the new tenant form), the free tier and Plus, the screenshot alternative texts, the guide link. The meta description carries the main message too
 - [x] 3.2 `features/front-page/FrontPage.tsx` (design 6 and 7): the header card with the logo, tagline, `LanguageMenu` and _Kirjaudu sisään_; the sections; the screenshots; the guide and Plus links with `guideUrl()`; `LegalLinks`; `Page width="page"`
 - [x] 3.3 Component tests: the sections and links in Finnish, the guide link in Swedish, the screenshots' alternative texts
 
