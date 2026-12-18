@@ -43,4 +43,4 @@
 
 - [x] 6.1 The full `pnpm test`, `pnpm check:traceability`, `pnpm knip` and `pnpm guide:check` pass locally, and CI is green on the last push
 - [x] 6.2 Run the `pr-review` skill and handle its findings
-- [ ] 6.3 `openspec archive rent-invoice-giro-slip` as the PR's last commit
+- [x] 6.3 `openspec archive rent-invoice-giro-slip` as the PR's last commit
