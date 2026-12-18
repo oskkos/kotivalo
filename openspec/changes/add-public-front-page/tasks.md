@@ -27,9 +27,9 @@
 
 ## 5. The user guide
 
-- [ ] 5.1 With the `generate-user-guides` skill: *Aloitus* in fi, sv and en says Kotivalo opens on the front page and signing in starts from _Kirjaudu sisään_, with a screenshot of the front page in its capture script; cite "The public front page" and "The flats list stays at the root address for signed-in users", rehash the citations of the modified authentication and account-deletion requirements
-- [ ] 5.2 "The public pages for search engines" in `docs/guide/not-in-guide.json` with the reason (nothing a user does or sees in the app)
-- [ ] 5.3 `pnpm guide:check` passes; *Aloitus* captured with a fresh `GUIDE_DEMO_TAG` and looked at in three languages
+- [x] 5.1 With the `generate-user-guides` skill: *Aloitus* in fi, sv and en says Kotivalo opens on the front page and signing in starts from _Kirjaudu sisään_, with a screenshot of the front page in its capture script; cite "The public front page" and "The flats list stays at the root address for signed-in users", rehash the citations of the modified authentication and account-deletion requirements
+- [x] 5.2 "The public pages for search engines" in `docs/guide/not-in-guide.json` with the reason (nothing a user does or sees in the app)
+- [x] 5.3 `pnpm guide:check` passes; *Aloitus* captured with a fresh `GUIDE_DEMO_TAG` and looked at in three languages
 
 ## 6. The full run and the archive
 

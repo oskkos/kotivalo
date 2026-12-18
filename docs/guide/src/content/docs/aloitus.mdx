@@ -4,6 +4,12 @@ description: Kirjautuminen, nimi, kieli, ulkoasu ja tili.
 sidebar:
   order: 2
 requirements:
+  - spec: front-page
+    name: 'The public front page'
+    hash: '9bfa7791ed32'
+  - spec: front-page
+    name: 'The flats list stays at the root address for signed-in users'
+    hash: 'f707dae90bb6'
   - spec: authentication
     name: 'Sign in with an emailed code'
     hash: 'f987ef13d150'
@@ -18,10 +24,10 @@ requirements:
     hash: '0fd5a2839cc6'
   - spec: authentication
     name: 'Pages for signed-in users only'
-    hash: '11abf0e54bf7'
+    hash: '2338d5fa57dd'
   - spec: authentication
     name: 'Signing out'
-    hash: 'a4113d307a1e'
+    hash: '2d4353a47825'
   - spec: authentication
     name: 'Staying signed in'
     hash: 'b607fc5d86e7'
@@ -90,7 +96,7 @@ requirements:
     hash: '841e12a0bfa0'
   - spec: account-deletion
     name: 'Confirming the account deletion with an emailed code'
-    hash: '2398d4ec3e3c'
+    hash: '6cde77a22a42'
   - spec: account-deletion
     name: 'Flats nobody else has owned go with the account'
     hash: 'e08554b80d17'
@@ -143,9 +149,11 @@ Kotivaloon kirjaudutaan sähköpostiin lähetettävällä koodilla. Salasanaa ei
 
 ## Kirjaudu sisään
 
-1. Avaa [Kotivalo](https://kotivalo.app). Jos et ole kirjautunut, näet kirjautumissivun.
+1. Avaa [Kotivalo](https://kotivalo.app). Jos et ole kirjautunut, näet etusivun, joka kertoo, mitä Kotivalo tekee. Valitse <Ui key="front_page_sign_in" />, niin kirjautumissivu avautuu.
 2. Kirjoita sähköpostiosoitteesi kenttään <Ui key="sign_in_email_label" /> ja valitse <Ui key="sign_in_send_code" />. Osoitteen isot ja pienet kirjaimet eivät ratkaise: sama osoite on aina sama tili. Jos kenttä on tyhjä, Kotivalo pyytää kirjoittamaan sähköpostiosoitteen.
 3. Avaa sähköpostiisi tullut viesti ja kirjoita siinä oleva 6-numeroinen koodi kenttään <Ui key="sign_in_code_label" />.
+
+<Shot id="front-page" alt="Kotivalon etusivu ja painike Kirjaudu sisään" />
 
 <Shot
   id="sign-in-email"
@@ -153,6 +161,8 @@ Kotivaloon kirjaudutaan sähköpostiin lähetettävällä koodilla. Salasanaa ei
 />
 
 <Shot id="sign-in-code" alt="Koodin syöttö -vaihe" />
+
+Kun olet kirjautunut, Kotivalo avautuu samasta osoitteesta asuntolistaan, myös puhelimeen asennettuna sovelluksena. Jos istuntosi on päättynyt, näet taas etusivun ja kirjaudut sen painikkeesta.
 
 Koodi on voimassa 10 minuuttia ja toimii vain yhden kirjautumisen. Jos kirjoitat väärän koodin, saat siitä ilmoituksen ja voit yrittää uudelleen. Viiden väärän yrityksen jälkeen koodi lakkaa toimimasta, ja sinun täytyy pyytää uusi.
 
@@ -183,7 +193,7 @@ Sen jälkeen näet asuntolistan, joka on uudella tilillä tyhjä. Siihen lisät�
 
 ## Kieli
 
-Kirjautumissivulla voit valita suomen, ruotsin tai englannin. Valinta vaihtaa sivun kielen heti, ja uusi tili saa samalla kielen. Tilin kieli tallentuu tilille, joten se seuraa sinua toiselle laitteelle ja koodin sähköpostiin.
+Etusivulla ja kirjautumissivulla voit valita suomen, ruotsin tai englannin. Valinta vaihtaa sivun kielen heti, ja uusi tili saa samalla kielen. Tilin kieli tallentuu tilille, joten se seuraa sinua toiselle laitteelle ja koodin sähköpostiin.
 
 Kun olet kirjautunut, kielen voi vaihtaa tilisivulta. Valinta tallentuu heti, ja sivu latautuu uudelleen valitulla kielellä. Jos valitset kielen, joka on jo käytössä, mikään ei muutu.
 
@@ -263,7 +273,7 @@ Osiosta <Ui key="account_support_title" /> löydät linkin <Ui key="account_guid
 
 ### Kirjaudu ulos
 
-Valitse tilisivulla <Ui key="sign_out" />. Uloskirjautuminen päättää istunnon myös palvelimella, joten vanha istuntoevästekään ei enää toimi. Ilman uloskirjautumista pysyt kirjautuneena 30 päivää viimeisestä käyttökerrasta: kun käytät sovellusta, aika alkaa alusta.
+Valitse tilisivulla <Ui key="sign_out" />. Uloskirjautuminen päättää istunnon myös palvelimella, joten vanha istuntoevästekään ei enää toimi. Ilman uloskirjautumista pysyt kirjautuneena 30 päivää viimeisestä käyttökerrasta: kun käytät sovellusta, aika alkaa alusta. Uloskirjautumisen jälkeen Kotivalon osoite näyttää etusivun, ja muut sivut ohjaavat kirjautumaan.
 
 ### Tilin poistaminen
 
