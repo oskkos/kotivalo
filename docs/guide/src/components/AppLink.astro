@@ -1,0 +1,28 @@
+---
+// Starlight's SocialIcons slot, used for a link to the app instead: it sits
+// in the header from 50rem and at the foot of the mobile menu below that.
+import { APP_LINK_LABEL, APP_URL } from '../../lib/sidebar'
+
+// A page missing in the visitor's language shows the Finnish one, as `Ui` does.
+const language = Astro.locals.starlightRoute.isFallback
+  ? 'fi'
+  : (Astro.currentLocale ?? 'fi')
+const label =
+  APP_LINK_LABEL[language as keyof typeof APP_LINK_LABEL] ?? APP_LINK_LABEL.fi
+---
+
+<a class="app-link" href={APP_URL}>{label}</a>
+
+<style>
+  .app-link {
+    font-weight: 800;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    white-space: nowrap;
+    padding-block: 0.5em;
+  }
+  .app-link:hover {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+  }
+</style>
