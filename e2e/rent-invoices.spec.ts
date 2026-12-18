@@ -324,6 +324,33 @@ test.describe('Downloading a payment schedule', () => {
     ).toBeVisible()
     expect(downloaded).toBe(false)
   })
+
+  test('A period longer than twelve months is refused', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    await dialog.getByRole('button', { name: 'Payment schedule' }).click()
+    const first = dialog.getByLabel('First month', { exact: true })
+    const values = await first
+      .locator('option')
+      .evaluateAll((options) =>
+        options.map((option) => (option as HTMLOptionElement).value),
+      )
+    await first.selectOption(values[0] ?? '')
+    await dialog
+      .getByLabel('Last month', { exact: true })
+      .selectOption(values[12] ?? '')
+    let downloaded = false
+    page.on('download', () => {
+      downloaded = true
+    })
+
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+
+    await expect(
+      dialog.getByText('A payment schedule can have at most 12\u00a0months.'),
+    ).toBeVisible()
+    expect(downloaded).toBe(false)
+  })
 })
 
 test.describe('The language of a rent invoice', () => {
