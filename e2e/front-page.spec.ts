@@ -10,7 +10,7 @@ import {
 
 test.use({ locale: 'fi-FI' })
 
-const HEADING = /Yhdessä omistetun vuokra-asunnon hoito/
+const HEADING = /Vuokra-asunnon luvut valmiina veroilmoitukseen/
 
 test.describe('The public front page', () => {
   test('A visitor sees the front page', async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe('The flats list stays at the root address for signed-in users', ()
       const html = (await response?.text()) ?? ''
 
       expect(html).toContain(kuusikuja.streetAddress)
-      expect(html).not.toContain('Run a rental flat owned together')
+      expect(html).not.toContain('ready for the tax return')
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flats')
       await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
     })
@@ -118,7 +118,7 @@ test.describe('The public pages for search engines', () => {
     await expect(page).toHaveTitle('Kotivalo – Valoa vuokranantajan arkeen')
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      /Yhdessä omistetun vuokra-asunnon/,
+      /Vuokra-asunnon luvut valmiina veroilmoitukseen/,
     )
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',

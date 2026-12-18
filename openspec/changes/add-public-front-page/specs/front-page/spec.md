@@ -3,7 +3,7 @@
 ### Requirement: The public front page
 A visitor who is not signed in and opens `/` SHALL get the front page with status 200, not a redirect. The page SHALL be in the language resolved before sign-in (the `kotivalo_locale` cookie, then the browser language, then Finnish) and SHALL have the sign-in page's language menu. It SHALL show, in this order:
 - the logo, the tagline _Valoa vuokranantajan arkeen_ and a button _Kirjaudu sisään_ that opens `/sign-in`, visible without scrolling at 390 × 844 px, with the line that the first sign-in creates the account
-- the main message, as the page's heading under the header card: Kotivalo is for a rental flat owned together (with a spouse, a sibling or an investment group): the owners share one view of the flat, and each gets their own form 7H figures; a flat with one owner works the same way
+- the main message, as the page's heading under the header card: the flat's figures ready for the tax return, also when the flat is owned together (with a spouse, a sibling or an investment group); under it, that the owners share one view of the flat and each gets their own form 7H figures, and that a flat with one owner works the same way
 - who Kotivalo is for: a private landlord with one to ten flats
 - the supporting messages: reminders of the deadlines the law sets (the deposit return, the notice period computed by the law) and of late rent, with a rent payment recorded in one tap, marked as Kotivalo Plus; co-owners see each other's changes as they happen; Finnish, Swedish and English
 - what it does: flats and tenants, rent payments, charges, income and expenses with receipts, ownership shares, and each owner's form 7H figures
@@ -15,7 +15,7 @@ The page SHALL load no account data and call no server function that needs a ses
 
 #### Scenario: A visitor sees the front page
 - **WHEN** a visitor who is not signed in, with Finnish as the language, opens `/` on a 390 × 844 px screen
-- **THEN** the response status is 200, the URL stays `/`, the page has the tagline _Valoa vuokranantajan arkeen_, its heading is the main message about a flat owned together, and the button _Kirjaudu sisään_ is in view without scrolling
+- **THEN** the response status is 200, the URL stays `/`, the page has the tagline _Valoa vuokranantajan arkeen_, its heading is the main message (the figures ready for the tax return, also for a flat owned together), and the button _Kirjaudu sisään_ is in view without scrolling
 
 #### Scenario: Signing in from the front page
 - **WHEN** a visitor selects _Kirjaudu sisään_ on the front page

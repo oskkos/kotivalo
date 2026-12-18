@@ -23,7 +23,10 @@ describe('The public front page', () => {
     render(<FrontPage />)
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /Yhdessä omistetun/ }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Vuokra-asunnon luvut valmiina/,
+      }),
     ).toBeInTheDocument()
     expect(screen.getByText('Valoa vuokranantajan arkeen')).toBeInTheDocument()
     expect(
