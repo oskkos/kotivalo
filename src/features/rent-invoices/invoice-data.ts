@@ -2,11 +2,20 @@
 // rent-invoices): the answer of the server and the types of its parts. Types
 // only, so the pure document models can use them.
 import type { IsoDate } from '#/lib/dates'
+import type { ProratedDays } from '#/features/rent-payments/status'
 import type { ChargeKind } from '#/server/db/schema'
 
 /** A part of a month's rent, without a one-off rent's note (it isn't printed). */
 export type InvoicePart =
-  | { type: 'rent'; amount: number }
+  | {
+      type: 'rent'
+      /** Cents: the rent before proration, or the one-off amount. */
+      perMonth: number
+      /** A one-off rent: its own page, even when it equals the rent. */
+      oneOff: boolean
+      days: ProratedDays | null
+      amount: number
+    }
   | {
       type: 'fee'
       kind: ChargeKind
@@ -15,6 +24,7 @@ export type InvoicePart =
       persons: number | null
       /** Cents per month or per occupant per month. */
       perUnit: number
+      days: ProratedDays | null
       amount: number
     }
 

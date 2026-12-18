@@ -13,7 +13,14 @@ export interface VirtualBarcodeInput {
   cents: number
   /** The national reference, digits. */
   reference: string
-  dueDate: IsoDate
+  /** Null writes `000000`: the payer's bank sets the dates of a recurring payment. */
+  dueDate: IsoDate | null
+}
+
+/** `2027-02-05` → `270205`. */
+function yymmdd(date: IsoDate): string {
+  const [year, month, day] = date.split('-')
+  return `${year.slice(2)}${month}${day}`
 }
 
 /** The 54 digits of the version 4 virtual barcode; null when there is nothing to scan. */
@@ -28,7 +35,6 @@ export function virtualBarcode({
   }
   const euros = String(Math.floor(cents / 100)).padStart(6, '0')
   const rest = String(cents % 100).padStart(2, '0')
-  const [year, month, day] = dueDate.split('-')
   return [
     '4',
     iban.slice(2),
@@ -36,7 +42,7 @@ export function virtualBarcode({
     rest,
     '000',
     reference.padStart(20, '0'),
-    `${year.slice(2)}${month}${day}`,
+    dueDate === null ? '000000' : yymmdd(dueDate),
   ].join('')
 }
 

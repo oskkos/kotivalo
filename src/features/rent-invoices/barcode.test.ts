@@ -21,6 +21,19 @@ describe('The virtual barcode and the bank barcode on a rent invoice', () => {
     expect(DIGITS).toHaveLength(54)
   })
 
+  test('A page of several months has no due date in the barcode', () => {
+    const digits = virtualBarcode({
+      iban: 'FI2112345600000785',
+      cents: 94900,
+      reference: '482039152',
+      dueDate: null,
+    })
+    expect(digits).toBe(
+      '421123456000007850009490000000000000000482039152000000',
+    )
+    expect(digits).toHaveLength(54)
+  })
+
   test('The bank barcode encodes the same digits', () => {
     const values = code128cValues(DIGITS)
     expect(values).toHaveLength(29)

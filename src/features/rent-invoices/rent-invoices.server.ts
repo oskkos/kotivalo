@@ -218,13 +218,20 @@ export async function setRentAccount(
 
 const invoicePart = (part: RentPart): InvoicePart =>
   part.type === 'rent'
-    ? { type: 'rent', amount: part.amount }
+    ? {
+        type: 'rent',
+        perMonth: part.perMonth,
+        oneOff: part.oneOff !== undefined,
+        days: part.days,
+        amount: part.amount,
+      }
     : {
         type: 'fee',
         kind: part.kind,
         description: part.description,
         persons: part.persons,
         perUnit: part.perUnit,
+        days: part.days,
         amount: part.amount,
       }
 
