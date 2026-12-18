@@ -60,3 +60,26 @@ export async function setRentAccount(
   await saveRentAccount(page, account)
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
+
+/** The download dialog opened from the card's *Download invoice* button. */
+export async function openDownload(page: Page) {
+  await rentInvoiceCard(page)
+    .getByRole('button', { name: 'Download invoice' })
+    .click()
+  const dialog = page.getByRole('dialog', { name: 'Download invoice' })
+  await expect(
+    dialog.getByRole('button', { name: 'Download PDF' }),
+  ).toBeVisible()
+  return dialog
+}
+
+/** Reads a download's bytes. */
+export async function downloadedBytes(download: {
+  createReadStream: () => Promise<NodeJS.ReadableStream>
+}): Promise<Buffer> {
+  const chunks: Buffer[] = []
+  for await (const chunk of await download.createReadStream()) {
+    chunks.push(chunk as Buffer)
+  }
+  return Buffer.concat(chunks)
+}

@@ -10,6 +10,7 @@ import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
 import { createClientOnlyFn } from '@tanstack/react-start'
 import { useState } from 'react'
+import { saveBlob } from '#/components/pdf/save'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import { reasonText } from '#/lib/reasons'
@@ -43,18 +44,6 @@ const loadRenderer = createClientOnlyFn(() => import('./pdf-render'))
 async function buildPdf(view: YearSummaryPdfView, now: Date): Promise<Blob> {
   const { renderYearSummaryPdf } = await loadRenderer()
   return renderYearSummaryPdf(view, now)
-}
-
-/** Downloads through a link clicked from code, then lets the URL go. */
-function saveBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(url)
 }
 
 export function PdfButton(props: Props) {

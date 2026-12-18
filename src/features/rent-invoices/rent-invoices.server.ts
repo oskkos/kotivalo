@@ -19,10 +19,11 @@ import {
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { currentTenancy } from '#/features/tenancies/status'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
-import { addMonths, isoDateInFinland, type IsoDate } from '#/lib/dates'
+import { addMonths, isoDateInFinland } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
-import type { ChargeKind, PropertyRole } from '#/server/db/schema'
+import type { PropertyRole } from '#/server/db/schema'
 import type { Logger } from '#/server/log/log'
+import type { InvoiceMonth, InvoicePart, RentInvoiceData } from './invoice-data'
 import { referenceOf, rfOf } from './reference'
 
 export interface RentInvoiceDeps {
@@ -216,43 +217,6 @@ export async function setRentAccount(
     return { ok: true }
   }
   throw new Error('No free reference number after several draws')
-}
-
-/** A part of a month's rent, without a one-off rent's note (it isn't printed). */
-export type InvoicePart =
-  | { type: 'rent'; amount: number }
-  | {
-      type: 'fee'
-      kind: ChargeKind
-      description: string | null
-      /** The month's occupants for a per-occupant fee, else null. */
-      persons: number | null
-      /** Cents per month or per occupant per month. */
-      perUnit: number
-      amount: number
-    }
-
-export interface InvoiceMonth {
-  /** `YYYY-MM`. */
-  month: string
-  dueDate: IsoDate
-  /** Cents. */
-  total: number
-  parts: InvoicePart[]
-}
-
-/** What the invoice and the schedule are drawn from. */
-export interface RentInvoiceData {
-  ok: true
-  /** Today in Finland. */
-  today: IsoDate
-  tenantName: string
-  address: { streetAddress: string; postcode: string; city: string }
-  payee: { iban: string; holder: string }
-  /** The creditor reference, digits. */
-  reference: string
-  /** The months with an expected rent: from the tenancy's start to twelve months after this one, cut at its end. */
-  months: InvoiceMonth[]
 }
 
 const invoicePart = (part: RentPart): InvoicePart =>

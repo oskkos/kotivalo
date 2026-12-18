@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { RentAccountDialog } from './RentAccountDialog'
 import { RentInvoiceCard } from './RentInvoiceCard'
+import { RentInvoiceDialog } from './RentInvoiceDialog'
 import type { RentInvoiceCard as CardView } from './rent-invoices.server'
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 export function RentInvoiceSection({ propertyId, card, onChanged }: Props) {
   const [editing, setEditing] = useState(false)
+  const [downloading, setDownloading] = useState(false)
   const start = card.account
     ? { iban: card.account.iban, holder: card.account.holder, borrowed: false }
     : card.latest
@@ -26,7 +28,20 @@ export function RentInvoiceSection({ propertyId, card, onChanged }: Props) {
         onEdit={() => {
           setEditing(true)
         }}
+        onDownload={() => {
+          setDownloading(true)
+        }}
       />
+      {downloading ? (
+        <RentInvoiceDialog
+          open
+          propertyId={propertyId}
+          tenancyId={card.tenancyId}
+          onClose={() => {
+            setDownloading(false)
+          }}
+        />
+      ) : null}
       {editing ? (
         <RentAccountDialog
           open

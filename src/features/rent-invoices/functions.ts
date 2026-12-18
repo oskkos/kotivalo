@@ -8,11 +8,12 @@ import { changeNotifier } from '#/features/change-notifications/send.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
-import { propertyRefInput } from '#/features/tenancies/schemas'
+import { propertyRefInput, tenancyRefInput } from '#/features/tenancies/schemas'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
 import {
   getRentInvoiceCard as getCard,
+  getRentInvoiceData as getData,
   setRentAccount as setAccount,
   type RentInvoiceDeps,
 } from './rent-invoices.server'
@@ -54,6 +55,12 @@ export const getRentInvoiceCard = createServerFn({ method: 'GET' })
   .validator(propertyRefInput)
   .handler(async ({ data }) =>
     getCard(await rentInvoiceDeps(), data.propertyId),
+  )
+
+export const getRentInvoiceData = createServerFn({ method: 'GET' })
+  .validator(tenancyRefInput)
+  .handler(async ({ data }) =>
+    getData(await rentInvoiceDeps(), data.propertyId, data.tenancyId),
   )
 
 export const setRentAccount = createServerFn({ method: 'POST' })
