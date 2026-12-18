@@ -22,7 +22,7 @@ A signed-in user SHALL be able to download their data from the account page: the
 The export SHALL hold every flat the user has access to, archived ones included, with all of its data:
 - the flat's details and the user's role, a member's with whether they have recording rights (*Jäsen, saa kirjata* in Finnish)
 - the ownership periods of every owner, each owner by display name
-- the tenancies with their tenant details, rents, one-off rents, occupants and tenant fees
+- the tenancies with their tenant details, rent account (IBAN and holder) and reference number on a flat Plus covers (left out otherwise, as in the app), rents, one-off rents, occupants and tenant fees
 - the rent payments, the deposit returns and the entries, an improvement with its deduction choice
 - the charges with their one-off amounts, the financing charge treatment and the usage charges
 - the documents
@@ -89,6 +89,14 @@ A file of the user's own changes (`muutokset.csv` in Finnish, "Recording a flat'
 #### Scenario: A member's recording rights are in the export
 - **WHEN** `Jussi` is a member of `Kuusikuja 3 B 12` with recording rights and downloads his data, with Finnish as his language
 - **THEN** `asunnot.csv` has `Kuusikuja 3 B 12` with the role *Jäsen, saa kirjata*
+
+#### Scenario: A tenancy's rent account and reference are included
+- **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has `Aino Koski`'s tenancy with the account `FI2112345600000785` of `Annika Laine` and the reference `482039152`, and she downloads her data
+- **THEN** the tenancy's row has `FI2112345600000785`, `Annika Laine` and `482039152`
+
+#### Scenario: A rent account without Plus is left out
+- **WHEN** the tenancy of `Kuusikuja 3 B 12` has a rent account and a reference, no one's Plus covers the flat any more, and `Annika` downloads her data
+- **THEN** the tenancy's row has no account, holder or reference
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.
