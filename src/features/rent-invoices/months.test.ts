@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   defaultMonth,
   defaultPeriod,
-  MAX_SCHEDULE_MONTHS,
+  MAX_INVOICE_MONTHS,
   periodProblem,
 } from './months'
 
@@ -17,13 +17,25 @@ const open = Array.from({ length: 20 }, (_, i) =>
   ),
 )
 
-describe("Downloading a month's rent invoice", () => {
+describe('Downloading a rent invoice', () => {
+  test('The default period', () => {
+    expect(defaultPeriod(open, '2027-01-10')).toEqual({
+      from: '2027-02',
+      to: '2028-01',
+    })
+    expect(MAX_INVOICE_MONTHS).toBe(12)
+  })
+
   test('The default month', () => {
     expect(defaultMonth(open, '2027-01-10')).toBe('2027-02')
   })
 
   test('The due date today is still this month', () => {
     expect(defaultMonth(open, '2027-01-05')).toBe('2027-01')
+    expect(defaultPeriod(open, '2027-01-05')).toEqual({
+      from: '2027-01',
+      to: '2027-12',
+    })
   })
 
   test('A tenancy that has ended offers its last month', () => {
@@ -32,18 +44,8 @@ describe("Downloading a month's rent invoice", () => {
     ).toBe('2026-10')
     expect(defaultMonth([], '2027-01-10')).toBeUndefined()
   })
-})
 
-describe('Downloading a payment schedule', () => {
-  test("A year's schedule", () => {
-    expect(defaultPeriod(open, '2027-01-10')).toEqual({
-      from: '2027-02',
-      to: '2028-01',
-    })
-    expect(MAX_SCHEDULE_MONTHS).toBe(12)
-  })
-
-  test('The schedule ends with the tenancy', () => {
+  test('The months end with a fixed term', () => {
     const fixed = [
       '2026-09',
       '2026-10',

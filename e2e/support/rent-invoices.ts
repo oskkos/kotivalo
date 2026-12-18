@@ -1,6 +1,6 @@
 // The rent account and the rent invoice card from Playwright (openspec:
 // rent-invoices). The app is in English (the browser's language).
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 
 /** Opens a flat's Tenancy page. */
@@ -71,6 +71,28 @@ export async function openDownload(page: Page) {
     dialog.getByRole('button', { name: 'Download PDF' }),
   ).toBeVisible()
   return dialog
+}
+
+/** The months offered and the first and last chosen in the download dialog, as `YYYY-MM`. */
+export async function periodValues(dialog: Locator) {
+  const first = dialog.getByLabel('First month', { exact: true })
+  const last = dialog.getByLabel('Last month', { exact: true })
+  const offered = await first
+    .locator('option')
+    .evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value),
+    )
+  return {
+    offered,
+    from: await first.inputValue(),
+    to: await last.inputValue(),
+  }
+}
+
+/** Chooses the first and the last month by their `YYYY-MM` values. */
+export async function choosePeriod(dialog: Locator, from: string, to: string) {
+  await dialog.getByLabel('First month', { exact: true }).selectOption(from)
+  await dialog.getByLabel('Last month', { exact: true }).selectOption(to)
 }
 
 /** Reads a download's bytes. */

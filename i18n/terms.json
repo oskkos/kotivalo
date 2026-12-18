@@ -1829,42 +1829,6 @@
     },
     "notes": "Swedish: unconfirmed; 'mottagare' alone is also used on payment forms. A fluent speaker should decide."
   },
-  "payment_schedule": {
-    "code": "paymentSchedule",
-    "definition": "A PDF listing the months of a period with their due dates and the rent to pay, with the account and the reference. No barcodes.",
-    "fi": {
-      "term": "maksuaikataulu",
-      "match": ["maksuaikataul\\p{L}*"],
-      "avoid": ["maksuohjelm\\p{L}*"],
-      "status": "derived",
-      "sources": [
-        {
-          "source": "vero_fi",
-          "url": "https://www.vero.fi/henkiloasiakkaat/maksaminen/maksuvaikeudet/maksujarjestely/",
-          "quote": "Vaihe Suunniteltu maksuaikataulu: Näet maksettavien erien eräpäivät ja maksettavan summan."
-        }
-      ]
-    },
-    "sv": {
-      "term": "betalningstidtabell",
-      "match": ["betalningstidtabell\\p{L}*"],
-      "avoid": ["betalningsschem\\p{L}*"],
-      "status": "derived",
-      "sources": [
-        {
-          "source": "vero_sv",
-          "url": "https://vero.fi/sv/privatpersoner/betalning/betalningssvarigheter/betalningsarrangeman/",
-          "quote": "Fasen Planerad betalningstidtabell: Du ser förfallodagarna för och beloppet av betalningsposterna."
-        }
-      ]
-    },
-    "en": {
-      "term": "payment schedule",
-      "match": ["payment[ -]schedules?"],
-      "status": "proposed"
-    },
-    "notes": "The user chose 'maksuaikataulu' over 'maksuohjelma', which names the payment programme of a debt adjustment (Swedish 'betalningsprogram') and could read as a debt document. The Tax Administration uses 'maksuaikataulu' and 'betalningstidtabell' for the due dates and amounts of a tax debt arrangement, so the words are not wholly free of a debt context, but they name a plain schedule. Derived: the source names a schedule of a payment arrangement, not a landlord's rent schedule."
-  },
   "personal_identity_code": {
     "code": "personalIdentityCode",
     "definition": "A person's Finnish identity code. Form 7H asks for the tenant's; Kotivalo does not store it.",
