@@ -1833,13 +1833,13 @@
     "code": "paymentSchedule",
     "definition": "A PDF listing the months of a period with their due dates and the rent to pay, with the account and the reference. No barcodes.",
     "fi": {
-      "term": "maksuohjelma",
-      "match": ["maksuohjelm\\p{L}*"],
+      "term": "maksuaikataulu",
+      "match": ["maksuaikataul\\p{L}*"],
       "status": "proposed"
     },
     "sv": {
-      "term": "betalningsplan",
-      "match": ["betalningsplan\\p{L}*"],
+      "term": "betalningsschema",
+      "match": ["betalningsschem\\p{L}*"],
       "status": "proposed"
     },
     "en": {
@@ -1847,7 +1847,7 @@
       "match": ["payment[ -]schedules?"],
       "status": "proposed"
     },
-    "notes": "The Tax Administration's word for an arrangement with the tax office is 'maksujärjestely', and 'maksuohjelma' also names a debt arrangement's plan in law, so a landlord might read it as a debt document. The words are the spec's choice (the file names too); 'maksuaikataulu' is the alternative to weigh, and no source for either was found. Needs a fluent speaker's decision."
+    "notes": "The user chose 'maksuaikataulu' over 'maksuohjelma' (which also names a debt arrangement's plan in law, so a landlord might read it as a debt document); Swedish 'betalningsschema' over 'betalningsplan' for the same reason. No source was found for either; a fluent speaker should confirm the Swedish."
   },
   "personal_identity_code": {
     "code": "personalIdentityCode",
