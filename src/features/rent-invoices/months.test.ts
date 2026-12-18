@@ -68,4 +68,14 @@ describe('Downloading a payment schedule', () => {
     expect(periodProblem('2027-03', '2027-03')).toBeUndefined()
     expect(periodProblem('2027-03', '2027-05')).toBeUndefined()
   })
+
+  test('A period longer than twelve months is refused', () => {
+    expect(periodProblem('2027-02', '2028-01')).toBeUndefined()
+    expect(periodProblem('2027-02', '2028-02')).toBe(
+      'rent_invoice_period_too_long',
+    )
+    expect(periodProblem('2027-02', '2030-01')).toBe(
+      'rent_invoice_period_too_long',
+    )
+  })
 })

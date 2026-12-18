@@ -11,6 +11,7 @@ export type FieldReason =
   | 'iban_invalid'
   | 'account_holder_required'
   | 'rent_invoice_period_reversed'
+  | 'rent_invoice_period_too_long'
   | 'email_invalid'
   | 'email_required'
   | 'email_unchanged'
@@ -168,6 +169,9 @@ const texts: Record<Reason, () => ReasonText> = {
   account_holder_required: () => ({ text: m.reason_account_holder_required() }),
   rent_invoice_period_reversed: () => ({
     text: m.reason_rent_invoice_period_reversed(),
+  }),
+  rent_invoice_period_too_long: () => ({
+    text: m.reason_rent_invoice_period_too_long(),
   }),
   rent_invoice_no_plus: () => ({
     title: m.reason_rent_invoice_no_plus_title(),

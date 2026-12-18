@@ -29,7 +29,7 @@ requirements:
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
     name: 'Downloading a payment schedule'
-    hash: '1baed0f09f43'
+    hash: 'decfcf9a99b4'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -79,6 +79,6 @@ The invoice also has a bank barcode and its digits, the virtual barcode. No barc
 
 ## Payment schedule
 
-Choose <Ui key="rent_download_kind_schedule" /> in the window. It has <Ui key="rent_download_from" /> and <Ui key="rent_download_to" />, at most twelve months. The default is the current default month and the eleven after it, up to the tenancy’s end. If the last month is before the first, the window downloads nothing and shows an error.
+Choose <Ui key="rent_download_kind_schedule" /> in the window. It has <Ui key="rent_download_from" /> and <Ui key="rent_download_to" />, at most twelve months. The default is the current default month and the eleven after it, up to the tenancy’s end. If the last month is before the first or the period is longer than twelve months, the window downloads nothing and shows an error.
 
 The payment schedule has each month’s due date and amount, and the payee, the payer and the reference number. It has no barcodes.

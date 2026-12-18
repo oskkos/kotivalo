@@ -1177,6 +1177,7 @@
   "reason_rent_invoice_no_plus": "The reference number and the rent invoice come with Kotivalo Plus.",
   "reason_rent_invoice_no_plus_title": "This comes with Kotivalo Plus",
   "reason_rent_invoice_period_reversed": "The last month can't be before the first.",
+  "reason_rent_invoice_period_too_long": "A payment schedule can have at most 12 months.",
   "reason_rent_payment_amount_invalid": "Enter the amount in euros, for example 890 or 890.50. It must be between €0.01 and €100,000.",
   "reason_rent_payment_date_in_future": "The payment date can't be in the future.",
   "reason_rent_payment_from_deposit": "This payment was kept from the deposit, so it can't be deleted on its own. Correct or delete the deposit return.",
