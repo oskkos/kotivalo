@@ -10,6 +10,7 @@ export const Route = createFileRoute('/privacy')({
   head: () => ({
     meta: [
       { title: `${legalDocument('privacy', getLocale()).title} – Kotivalo` },
+      { name: 'robots', content: 'index, follow' },
     ],
   }),
   component: PrivacyRoute,

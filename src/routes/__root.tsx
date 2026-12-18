@@ -26,6 +26,10 @@ export const Route = createRootRoute({
       // The name under the icon on an iPhone's home screen.
       { name: 'apple-mobile-web-app-title', content: 'Kotivalo' },
       { title: 'Kotivalo' },
+      // Not indexed unless a page says so: the front page (signed out),
+      // /privacy and /terms (spec: "The public pages for search engines").
+      // The router keeps the deepest page's tag for a name.
+      { name: 'robots', content: 'noindex' },
     ],
     links: [
       // Nunito is self-hosted (bundled from npm), so no request goes to Google.

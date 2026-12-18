@@ -10,6 +10,7 @@ export const Route = createFileRoute('/terms')({
   head: () => ({
     meta: [
       { title: `${legalDocument('terms', getLocale()).title} – Kotivalo` },
+      { name: 'robots', content: 'index, follow' },
     ],
   }),
   component: TermsRoute,
