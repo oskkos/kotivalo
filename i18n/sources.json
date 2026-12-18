@@ -6,6 +6,13 @@
     "authority": "authoritative",
     "useFor": "Apple's own labels in iOS (Safari's menus, the Home Screen), in the languages iOS is shipped in. Apple has one Swedish localisation, sv-se, which Finland-Swedish iPhones show."
   },
+  "finanssiala": {
+    "name": "Finance Finland (Finanssiala ry): bank bar code guide",
+    "url": "https://www.finanssiala.fi/aiheet/maksujenvalityksen-tekniset-kuvaukset/",
+    "languages": ["fi", "en"],
+    "authority": "authoritative",
+    "useFor": "Payment terms of the banks' own standards: the Pankkiviivakoodi-opas and its English version, the Bank Bar Code Guide (reference number, payee, bank bar code), in Finnish and English. No Swedish text was found."
+  },
   "finlex": {
     "name": "Finlex: Finnish legislation in Finnish and Swedish",
     "url": "https://www.finlex.fi/",

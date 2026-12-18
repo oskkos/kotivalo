@@ -68,6 +68,8 @@ export const changeText: Record<
   'tenancy.occupants_change_undone': (options) =>
     m.change_tenancy_occupants_change_undone({}, options),
   'tenancy.fee_added': (options) => m.change_tenancy_fee_added({}, options),
+  'tenancy.rent_account_set': (options) =>
+    m.change_tenancy_rent_account_set({}, options),
   'tenancy.fee_amount_set': (options) =>
     m.change_tenancy_fee_amount_set({}, options),
   'tenancy.fee_amount_corrected': (options) =>

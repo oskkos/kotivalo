@@ -112,6 +112,16 @@ export function planRepository(db: Db) {
       return usageOf(db, userId)
     },
 
+    /** Whether some owner's Plus covers the flat (openspec: plus, "Flats covered by Plus"). */
+    async isCovered(propertyId: string): Promise<boolean> {
+      const row = await db
+        .select({ covered: sql<number>`${covered(db, properties.id)}` })
+        .from(properties)
+        .where(eq(properties.id, propertyId))
+        .get()
+      return Boolean(row?.covered)
+    },
+
     /** Whether the user may record on the flat: `mayRecord`, selected. */
     async canRecord(userId: string, propertyId: string): Promise<boolean> {
       const row = await db
