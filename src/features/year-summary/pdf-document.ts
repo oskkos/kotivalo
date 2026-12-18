@@ -13,6 +13,7 @@ import {
   formatMoney,
   formatShare,
 } from '#/lib/format'
+import type { SharedBlock } from '#/components/pdf/types'
 import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
 import { checkText } from './check-text'
@@ -32,28 +33,9 @@ import {
 import { ROW_NUMBERS, type Check } from './summary'
 import type { FlatCard, HolderView, PdfFlat, YearSummaryPdfView } from './view'
 
-/** A table column; `stacked` draws the lines after the first one muted. */
-export interface PdfColumn {
-  align: 'left' | 'right'
-  /** Share of the table's width. */
-  width: number
-  stacked?: boolean
-}
-
 export type PdfBlock =
-  | { kind: 'pairs'; title?: string; rows: { label: string; value: string }[] }
-  | {
-      kind: 'table'
-      title?: string
-      /** Shown at the right of the title. */
-      tag?: string
-      columns: PdfColumn[]
-      header?: string[]
-      /** A cell may have several lines, told apart by a line break. */
-      rows: string[][]
-    }
+  | SharedBlock
   | { kind: 'notes'; title: string; items: { title: string; text: string }[] }
-  | { kind: 'paragraph'; text: string; muted?: boolean }
 
 export interface PdfPage {
   /** `cover`, or the flat's id. */

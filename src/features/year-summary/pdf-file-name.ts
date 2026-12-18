@@ -3,7 +3,7 @@
 // language, the year, then another owner's name or the whole flats.
 import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
-import { pdfText } from './pdf-text'
+import { pdfText } from '#/components/pdf/pdf-text'
 import type { HolderView } from './view'
 
 /** Lower case letters and digits only, words joined by hyphens. */

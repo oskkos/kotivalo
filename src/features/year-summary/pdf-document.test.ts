@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest'
 import { overwriteGetLocale } from '#/paraglide/runtime.js'
 import { pdfDocument, type PdfBlock, type PdfDocument } from './pdf-document'
-import { pdfText } from './pdf-text'
+import { pdfText } from '#/components/pdf/pdf-text'
 import type { Check, Part } from './summary'
 import type { FlatCard, PdfFlat, YearSummaryPdfView } from './view'
 
