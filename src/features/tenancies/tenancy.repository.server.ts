@@ -27,6 +27,7 @@ import { dayBefore, type IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import {
   properties,
+  propertyAccess,
   rentPayments,
   tenancies,
   tenancyOccupants,
@@ -53,6 +54,7 @@ import {
   type Db,
 } from '#/server/platform/db.server'
 import {
+  covered,
   mayRecord,
   recordingGuard,
   type RecordingGuard,
@@ -200,6 +202,47 @@ export interface TenantFee {
   description: string | null
   /** Cents per month or per occupant per month, oldest first. */
   amounts: Period<number>[]
+}
+
+/**
+ * A tenancy's rent account (openspec: rent-invoices). Read apart from the
+ * tenancy, so the account never travels with a tenancy read on a flat Plus
+ * doesn't cover: the server decides who gets it.
+ */
+export interface RentAccount {
+  /** `FI` and 16 digits. */
+  iban: string
+  holder: string
+  /** The creditor reference, 9 digits; null for an account saved without one. */
+  reference: string | null
+}
+
+/** A rent account to save: the reference is `candidate` unless the tenancy has one. */
+export interface RentAccountWrite {
+  actorId: string
+  propertyId: string
+  tenancyId: string
+  iban: string
+  holder: string
+  /** A reference to give the tenancy if it has none. */
+  candidate: string
+  now: Date
+}
+
+/** `applied` with the tenancy's reference, a `candidate` already in use, or nothing applied. */
+export type RentAccountResult =
+  | { result: 'applied'; reference: string }
+  | { result: 'reference_taken' }
+  | { result: 'not_applied' }
+
+/** A write the unique index on `tenancies.reference` refused. */
+function isReferenceTaken(error: unknown): boolean {
+  for (let e: unknown = error; e instanceof Error; e = e.cause) {
+    if (e.message.includes('tenancies.reference')) {
+      return true
+    }
+  }
+  return false
 }
 
 const columns = {
@@ -368,6 +411,11 @@ export function tenancyRepository(db: Db) {
             deposit: sql<number | null>`${fields.deposit ?? null}`.as(
               'deposit',
             ),
+            rentAccountIban: sql<string | null>`null`.as('rent_account_iban'),
+            rentAccountHolder: sql<string | null>`null`.as(
+              'rent_account_holder',
+            ),
+            reference: sql<string | null>`null`.as('reference'),
             createdBy: sql<string>`${actorId}`.as('created_by'),
             createdAt: sql<number>`${now.getTime()}`.as('created_at'),
             updatedAt: sql<number>`${now.getTime()}`.as('updated_at'),
@@ -990,6 +1038,104 @@ export function tenancyRepository(db: Db) {
         .where(eq(rentPayments.tenancyId, tenancyId))
         .orderBy(asc(rentPayments.month))
       return rows.map((row) => row.month)
+    },
+
+    /** A tenancy's rent account, or null when none is set. */
+    async rentAccount(tenancyId: string): Promise<RentAccount | null> {
+      const row = await db
+        .select({
+          iban: tenancies.rentAccountIban,
+          holder: tenancies.rentAccountHolder,
+          reference: tenancies.reference,
+        })
+        .from(tenancies)
+        .where(eq(tenancies.id, tenancyId))
+        .get()
+      if (row?.iban == null || row.holder === null) {
+        return null
+      }
+      return { iban: row.iban, holder: row.holder, reference: row.reference }
+    },
+
+    /**
+     * The account of the flat's latest other tenancy that has one (by its
+     * start), for a form to start from.
+     */
+    async latestRentAccount(
+      propertyId: string,
+      exceptTenancyId: string,
+    ): Promise<{ iban: string; holder: string } | null> {
+      const row = await db
+        .select({
+          iban: tenancies.rentAccountIban,
+          holder: tenancies.rentAccountHolder,
+        })
+        .from(tenancies)
+        .where(
+          and(
+            eq(tenancies.propertyId, propertyId),
+            ne(tenancies.id, exceptTenancyId),
+            isNotNull(tenancies.rentAccountIban),
+            isNotNull(tenancies.rentAccountHolder),
+          ),
+        )
+        .orderBy(desc(tenancies.validFrom))
+        .limit(1)
+        .get()
+      if (row?.iban == null || row.holder === null) {
+        return null
+      }
+      return { iban: row.iban, holder: row.holder }
+    },
+
+    /**
+     * Saves the account in one statement that applies only for an owner of a
+     * flat Plus covers. The tenancy keeps its reference if it has one
+     * (`COALESCE`, so two saves racing agree on one); otherwise `candidate`
+     * becomes it, unless the unique index refuses it: `reference_taken`, and
+     * nothing is saved, so the caller draws another.
+     */
+    async setRentAccount(write: RentAccountWrite): Promise<RentAccountResult> {
+      try {
+        const rows = await db
+          .update(tenancies)
+          .set({
+            rentAccountIban: write.iban,
+            rentAccountHolder: write.holder,
+            // Standard SQL: keeps a reference already given.
+            reference: sql`coalesce(${tenancies.reference}, ${write.candidate})`,
+            updatedAt: write.now,
+          })
+          .where(
+            and(
+              eq(tenancies.id, write.tenancyId),
+              eq(tenancies.propertyId, write.propertyId),
+              exists(
+                db
+                  .select({ one: sql`1` })
+                  .from(propertyAccess)
+                  .where(
+                    and(
+                      eq(propertyAccess.propertyId, write.propertyId),
+                      eq(propertyAccess.userId, write.actorId),
+                      eq(propertyAccess.role, 'owner'),
+                    ),
+                  ),
+              ),
+              covered(db, write.propertyId),
+            ),
+          )
+          .returning({ reference: tenancies.reference })
+        const reference = rows[0]?.reference
+        return reference == null
+          ? { result: 'not_applied' }
+          : { result: 'applied', reference }
+      } catch (error) {
+        if (isReferenceTaken(error)) {
+          return { result: 'reference_taken' }
+        }
+        throw error
+      }
     },
 
     /** A tenancy, or null. */
