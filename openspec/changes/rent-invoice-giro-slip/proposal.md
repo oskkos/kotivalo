@@ -22,7 +22,7 @@ With that shape, a month's invoice is the same thing as a schedule of one month.
   - then the amount a month
 - **The due dates:** a page of one month shows its due date. A page of several months lists every due date.
 - **A credit transfer part at the bottom of every page:**
-  - It shows the payee's account, the payee, the payer, the reference, the due date and the amount, and the virtual barcode's digits not directly above or below the bank barcode.
+  - It shows the payee's account, the payee, the payer, the reference, the due date and the amount, and the virtual barcode's digits on one line below the bank barcode (against the guide's advice, by the owner's choice).
   - Its layout follows the banks' form loosely, not to the millimetre. Its labels are in the PDF's language only.
 - **The bank barcode on every page:**
   - The barcode carries the page's amount. A page of one month carries its due date, so it is the one-off invoice it was before. A page of several months carries the due date `000000`, so the payer's bank sets the dates of the recurring payment.

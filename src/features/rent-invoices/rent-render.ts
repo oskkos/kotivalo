@@ -91,25 +91,19 @@ class RentPainter extends Sheet {
     width: number,
     height: number,
     field: SlipField,
-    mono = false,
   ) {
     this.pdf.setDrawColor(...LINE)
     this.pdf.rect(x, y, width, height)
     this.style(7, 'bold', MUTED)
     this.pdf.text(pdfText(field.label), x + 4, y + 9)
     this.style(9.5, 'bold', TEXT)
-    if (mono) {
-      this.pdf.setFont('courier', 'bold')
-      this.pdf.setFontSize(8.5)
-    }
     this.pdf.text(this.lines(field.value, width - 8), x + 4, y + 21)
   }
 
   /**
    * The credit transfer part, fixed to the foot of the sheet: a dashed line,
-   * labelled boxes, the virtual barcode's digits at the top right and the
-   * bank barcode at the bottom with its quiet zones. No text sits directly
-   * above or below the bars.
+   * labelled boxes, and the bank barcode at the bottom with its quiet zones
+   * and the virtual barcode's digits on one line below it.
    */
   private slip(slip: SlipBlock) {
     const top = SLIP_TOP
@@ -121,30 +115,26 @@ class RentPainter extends Sheet {
     const right = WIDTH * 0.4
     const left = WIDTH - right - gutter
     const rightX = MARGIN + left + gutter
-    let y = top + 12
+    const y = top + 12
     this.box(MARGIN, y, left, 30, slip.account)
     this.box(MARGIN, y + 36, left, 30, slip.payee)
     this.box(MARGIN, y + 72, left, 54, slip.payer)
-    if (slip.barcode) {
-      const digits = slip.barcode.digits
-      this.box(
-        rightX,
-        y,
-        right,
-        42,
-        {
-          label: slip.barcode.label,
-          value: `${digits.slice(0, 27)}\n${digits.slice(27)}`,
-        },
-        true,
-      )
-      y += 48
-    }
     this.box(rightX, y, right, 30, slip.reference)
     this.box(rightX, y + 36, right / 2 - 3, 30, slip.due)
     this.box(rightX + right / 2 + 3, y + 36, right / 2 - 3, 30, slip.amount)
     if (slip.barcode) {
-      this.barcode(slip.barcode.widths, top + SLIP_HEIGHT - BARCODE_HEIGHT - 10)
+      const y = top + SLIP_HEIGHT - BARCODE_HEIGHT - 26
+      this.barcode(slip.barcode.widths, y)
+      this.style(7.5, 'normal', TEXT)
+      this.pdf.setFont('courier', 'normal')
+      this.pdf.text(
+        slip.barcode.digits,
+        PAGE_WIDTH / 2,
+        y + BARCODE_HEIGHT + 11,
+        {
+          align: 'center',
+        },
+      )
     }
   }
 

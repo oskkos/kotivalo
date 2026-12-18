@@ -87,8 +87,8 @@ In English that is `February–May 2027` and `November 2027 – January 2028`. T
 The slip itself, top to bottom:
 - a dashed separator line
 - a grid of labelled boxes: the payee's account, the payee and the payer on the left; the reference, the due date and the amount on the right
-- the virtual barcode's digits in a box of their own, at the slip's top right
-- the bank barcode at the bottom, with its 20 mm quiet zones and no text directly above or below it
+- the bank barcode at the bottom, with its 20 mm quiet zones
+- the virtual barcode's digits on one line directly below the bank barcode. This is against the guide's advice (see Context) and was chosen by the owner so that the digits can be keyed in; a real scan of the barcode with the digits below it stays on the owner's checklist
 
 If the content above would reach the slip, the painter continues the content on a new page and draws the slip only on the last page of that group. With at most a dozen rows this should not happen, but it must not overlap.
 
