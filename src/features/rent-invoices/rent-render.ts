@@ -1,12 +1,15 @@
-// Draws a rent invoice's or payment schedule's document model on A4 with
+// Draws a rent invoice's document model on A4 with
 // jsPDF, on the shared sheet (#/components/pdf/sheet). The browser loads it
 // only when a PDF is asked for. The barcode is drawn as filled rectangles in
 // pure black, from the Code 128 widths: 0.3 mm a module, 12 mm high, centred,
-// with the guide's 20 mm quiet zones on both sides (openspec: rent-invoices;
-// the change's design, decision 3).
+// with the guide's 20 mm quiet zones on both sides, in the credit transfer
+// part at the foot of every page (openspec: rent-invoices; the change's design,
+// decision 4).
 import {
+  LINE,
   MARGIN,
   MUTED,
+  PAGE_HEIGHT,
   PAGE_WIDTH,
   Sheet,
   TEXT,
@@ -15,26 +18,40 @@ import {
   type RenderOptions,
 } from '#/components/pdf/sheet'
 import { pdfText } from '#/components/pdf/pdf-text'
-import type { RentPdf, RentPdfBlock } from './document'
+import type { RentPdf, RentPdfBlock, SlipBlock, SlipField } from './document'
 
 const PT_PER_MM = 72 / 25.4
 const MODULE = 0.3 * PT_PER_MM
 const BARCODE_HEIGHT = 12 * PT_PER_MM
+/** The credit transfer part: about 95 mm high, ending above the footer. */
+const SLIP_HEIGHT = 95 * PT_PER_MM
+const SLIP_TOP = PAGE_HEIGHT - 42 - SLIP_HEIGHT
+const GAP = 8
 
 class RentPainter extends Sheet {
+  private title = ''
+
   constructor(
     private readonly document: RentPdf,
     logo: Uint8Array | null,
     compress: boolean,
   ) {
     super(logo, compress)
+    // The content stops above the credit transfer part, whatever it holds.
+    this.bottom = SLIP_TOP - GAP
   }
 
   paint(): void {
-    this.startPage(true)
-    for (const block of this.document.blocks) {
-      this.rentBlock(block)
-    }
+    this.document.pages.forEach((page, i) => {
+      if (i > 0) {
+        this.pdf.addPage()
+      }
+      this.title = page.title
+      this.startPage(true)
+      for (const block of page.blocks) {
+        this.rentBlock(block)
+      }
+    })
     this.footers(this.document.footer)
   }
 
@@ -55,31 +72,96 @@ class RentPainter extends Sheet {
       },
     )
     this.style(first ? 22 : 16, 'bold', TEXT)
-    this.pdf.text(this.lines(this.document.title, WIDTH), MARGIN, this.y + 6)
+    this.pdf.text(this.lines(this.title, WIDTH), MARGIN, this.y + 6)
     this.y += first ? 22 : 16
   }
 
   private rentBlock(block: RentPdfBlock) {
-    if (block.kind !== 'barcode') {
+    if (block.kind === 'slip') {
+      this.slip(block)
+    } else {
       this.block(block)
-      return
     }
-    const total = block.widths.reduce((sum, width) => sum + width, 0) * MODULE
-    this.y += 24
-    this.ensure(BARCODE_HEIGHT + 8)
+  }
+
+  /** A box with a small label and its value, in the slip's grid. */
+  private box(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    field: SlipField,
+    mono = false,
+  ) {
+    this.pdf.setDrawColor(...LINE)
+    this.pdf.rect(x, y, width, height)
+    this.style(7, 'bold', MUTED)
+    this.pdf.text(pdfText(field.label), x + 4, y + 9)
+    this.style(9.5, 'bold', TEXT)
+    if (mono) {
+      this.pdf.setFont('courier', 'bold')
+      this.pdf.setFontSize(8.5)
+    }
+    this.pdf.text(this.lines(field.value, width - 8), x + 4, y + 21)
+  }
+
+  /**
+   * The credit transfer part, fixed to the foot of the sheet: a dashed line,
+   * labelled boxes, the virtual barcode's digits at the top right and the
+   * bank barcode at the bottom with its quiet zones. No text sits directly
+   * above or below the bars.
+   */
+  private slip(slip: SlipBlock) {
+    const top = SLIP_TOP
+    this.pdf.setDrawColor(...MUTED)
+    this.pdf.setLineDashPattern([4, 3], 0)
+    this.pdf.line(MARGIN, top, PAGE_WIDTH - MARGIN, top)
+    this.pdf.setLineDashPattern([], 0)
+    const gutter = 8
+    const right = WIDTH * 0.4
+    const left = WIDTH - right - gutter
+    const rightX = MARGIN + left + gutter
+    let y = top + 12
+    this.box(MARGIN, y, left, 30, slip.account)
+    this.box(MARGIN, y + 36, left, 30, slip.payee)
+    this.box(MARGIN, y + 72, left, 54, slip.payer)
+    if (slip.barcode) {
+      const digits = slip.barcode.digits
+      this.box(
+        rightX,
+        y,
+        right,
+        42,
+        {
+          label: slip.barcode.label,
+          value: `${digits.slice(0, 27)}\n${digits.slice(27)}`,
+        },
+        true,
+      )
+      y += 48
+    }
+    this.box(rightX, y, right, 30, slip.reference)
+    this.box(rightX, y + 36, right / 2 - 3, 30, slip.due)
+    this.box(rightX + right / 2 + 3, y + 36, right / 2 - 3, 30, slip.amount)
+    if (slip.barcode) {
+      this.barcode(slip.barcode.widths, top + SLIP_HEIGHT - BARCODE_HEIGHT - 10)
+    }
+  }
+
+  private barcode(widths: number[], y: number) {
+    const total = widths.reduce((sum, width) => sum + width, 0) * MODULE
     let x = (PAGE_WIDTH - total) / 2
     this.pdf.setFillColor(0, 0, 0)
-    block.widths.forEach((width, i) => {
+    widths.forEach((width, i) => {
       if (i % 2 === 0) {
-        this.pdf.rect(x, this.y, width * MODULE, BARCODE_HEIGHT, 'F')
+        this.pdf.rect(x, y, width * MODULE, BARCODE_HEIGHT, 'F')
       }
       x += width * MODULE
     })
-    this.y += BARCODE_HEIGHT
   }
 }
 
-/** The rent invoice or the payment schedule as a PDF. */
+/** The rent invoice as a PDF. */
 export async function renderRentPdf(
   document: RentPdf,
   options: RenderOptions = {},

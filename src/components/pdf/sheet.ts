@@ -78,6 +78,8 @@ function columnStarts(columns: PdfColumn[]): number[] {
 export abstract class Sheet {
   readonly pdf: jsPDF
   protected y = MARGIN
+  /** Where a sheet's content must end; a subclass that reserves the foot of the sheet lowers it. */
+  protected bottom = BOTTOM
 
   constructor(
     protected readonly logo: Uint8Array | null,
@@ -112,7 +114,7 @@ export abstract class Sheet {
 
   /** Starts a new sheet when `height` doesn't fit; true if it did. */
   protected ensure(height: number): boolean {
-    if (this.y + height <= BOTTOM) {
+    if (this.y + height <= this.bottom) {
       return false
     }
     this.pdf.addPage()
