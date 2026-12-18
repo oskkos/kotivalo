@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { checkAccessibility } from './support/axe'
 import { addFlat, flatId, kuusikuja } from './support/flats'
 import { setPlus } from './support/plus'
 import {
   ACCOUNT,
+  downloadedBytes,
+  openDownload,
   openRentAccount,
   openTenancy,
   rentInvoiceCard,
@@ -129,6 +132,9 @@ test.describe('The rent invoice card on the tenancy page', () => {
 
     const card = rentInvoiceCard(jussi)
     await expect(card).toContainText('FI21 1234 5600 0007 85')
+    await expect(
+      card.getByRole('button', { name: 'Download invoice' }),
+    ).toBeVisible()
     await expect(card.getByRole('button', { name: 'Edit' })).toHaveCount(0)
   })
 
@@ -145,8 +151,10 @@ test.describe('The rent invoice card on the tenancy page', () => {
 
     const card = rentInvoiceCard(jussi)
     await expect(card).toContainText('Annika Laine')
-    await expect(card.getByRole('button')).toHaveCount(2)
-    await expect(card.getByRole('button', { name: /^Copy/ })).toHaveCount(2)
+    await expect(
+      card.getByRole('button', { name: 'Download invoice' }),
+    ).toHaveCount(0)
+    await expect(card.getByRole('button', { name: 'Edit' })).toHaveCount(0)
   })
 
   test('A vacant flat has no card', async ({ page }) => {
@@ -221,5 +229,126 @@ test.describe("Recording a flat's changes", () => {
     await expect(
       page.getByRole('region', { name: 'Latest changes' }),
     ).toContainText("Payee's account saved")
+  })
+})
+
+/** A tenancy with the account set, on the Tenancy page. */
+async function withAccount(page: Page) {
+  const { id } = await annikaWithAino(page)
+  await openTenancy(page, id)
+  await setRentAccount(page)
+  return id
+}
+
+test.describe("Downloading a month's rent invoice", () => {
+  test('Downloading the invoice', async ({ page }, testInfo) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    await checkAccessibility(page, testInfo, 'download dialog')
+    const month = await dialog.getByLabel('Month', { exact: true }).inputValue()
+
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+    const file = await download
+
+    expect(file.suggestedFilename()).toBe(
+      `rent-invoice-${month}-kuusikuja-3-b-12.pdf`,
+    )
+    expect((await downloadedBytes(file)).subarray(0, 4).toString()).toBe('%PDF')
+  })
+
+  // The service worker answers /assets/* itself, past the route below.
+  test.describe('with the connection lost', () => {
+    test.use({ serviceWorkers: 'block' })
+
+    test('A failed download', async ({ page }) => {
+      await withAccount(page)
+      const dialog = await openDownload(page)
+      await page.route('**/assets/rent-render*.js', (route) => route.abort())
+
+      await dialog.getByRole('button', { name: 'Download PDF' }).click()
+
+      await expect(dialog.getByText('No connection')).toBeVisible()
+      await expect(
+        dialog.getByRole('button', { name: 'Download PDF' }),
+      ).toBeEnabled()
+    })
+  })
+})
+
+test.describe('Downloading a payment schedule', () => {
+  test('A year’s schedule', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    await dialog.getByRole('button', { name: 'Payment schedule' }).click()
+    const from = await dialog
+      .getByLabel('First month', { exact: true })
+      .inputValue()
+    const to = await dialog
+      .getByLabel('Last month', { exact: true })
+      .inputValue()
+
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+    const file = await download
+
+    expect(file.suggestedFilename()).toBe(
+      `payment-schedule-${from}-${to}-kuusikuja-3-b-12.pdf`,
+    )
+    expect((await downloadedBytes(file)).subarray(0, 4).toString()).toBe('%PDF')
+  })
+
+  test('A reversed period is refused', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    await dialog.getByRole('button', { name: 'Payment schedule' }).click()
+    const last = dialog.getByLabel('Last month', { exact: true })
+    const values = await last
+      .locator('option')
+      .evaluateAll((options) =>
+        options.map((option) => (option as HTMLOptionElement).value),
+      )
+    await dialog
+      .getByLabel('First month', { exact: true })
+      .selectOption(values[values.length - 1] ?? '')
+    await last.selectOption(values[0] ?? '')
+    let downloaded = false
+    page.on('download', () => {
+      downloaded = true
+    })
+
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+
+    await expect(
+      dialog.getByText("The last month can't be before the first."),
+    ).toBeVisible()
+    expect(downloaded).toBe(false)
+  })
+})
+
+test.describe('The language of a rent invoice', () => {
+  test("The language defaults to the user's own", async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+
+    await expect(
+      dialog.getByLabel('Language of the PDF', { exact: true }),
+    ).toHaveValue('en')
+  })
+
+  test('A Swedish invoice from the English app', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    const month = await dialog.getByLabel('Month', { exact: true }).inputValue()
+    await dialog
+      .getByLabel('Language of the PDF', { exact: true })
+      .selectOption('sv')
+
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+
+    expect((await download).suggestedFilename()).toBe(
+      `hyresfaktura-${month}-kuusikuja-3-b-12.pdf`,
+    )
   })
 })

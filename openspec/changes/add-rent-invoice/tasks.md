@@ -32,12 +32,12 @@
 
 ## 6. The PDFs and the download dialog
 
-- [ ] 6.1 `invoice-document.ts` and `schedule-document.ts`: the pure document models from the data, the locale and today (design 5 and 6), and their file names
-- [ ] 6.2 The renderer for the two models on the shared PDF module, drawing the barcode's widths as rectangles, loaded with `createClientOnlyFn`
-- [ ] 6.3 `RentInvoiceDialog.tsx`: *Vuokralasku* or *Maksuohjelma*, the month or the period with its defaults, the language, *Lataa PDF*, the reversed period refused, the failure alert with `failureReason()` and `rent_invoice.download_failed` logged
-- [ ] 6.4 Vitest: "The month's parts and total", "A one-off rent shows without its note", "The first month in proportion", "The payer and the payee", "The invoice carries the Kotivalo logo", "A year's schedule", "The schedule ends with the tenancy", "A Swedish invoice from the Finnish app" (the model and the file name), "The default month", "The due date today is still this month", "A reversed period is refused"
-- [ ] 6.5 Playwright: "Downloading the invoice", "A failed download", "The language defaults to the user's own", a schedule download, and the Tenancy page with the dialog in the axe scan
-- [ ] 6.6 Check that `pnpm check:worker-size` after a production build shows no jsPDF or barcode code in the Worker; scan one generated invoice with a Finnish bank app, or say in the PR that it wasn't done
+- [x] 6.1 `invoice-document.ts` and `schedule-document.ts`: the pure document models from the data, the locale and today (design 5 and 6), and their file names
+- [x] 6.2 The renderer for the two models on the shared PDF module, drawing the barcode's widths as rectangles, loaded with `createClientOnlyFn`
+- [x] 6.3 `RentInvoiceDialog.tsx`: *Vuokralasku* or *Maksuohjelma*, the month or the period with its defaults, the language, *Lataa PDF*, the reversed period refused, the failure alert with `failureReason()` and `rent_invoice.download_failed` logged
+- [x] 6.4 Vitest: "The month's parts and total", "A one-off rent shows without its note", "The first month in proportion", "The payer and the payee", "The invoice carries the Kotivalo logo", "A year's schedule", "The schedule ends with the tenancy", "A Swedish invoice from the Finnish app" (the model and the file name), "The default month", "The due date today is still this month", "A reversed period is refused"
+- [x] 6.5 Playwright: "Downloading the invoice", "A failed download", "The language defaults to the user's own", a schedule download, and the Tenancy page with the dialog in the axe scan
+- [x] 6.6 Check that `pnpm check:worker-size` after a production build shows no jsPDF or barcode code in the Worker; scan one generated invoice with a Finnish bank app, or say in the PR that it wasn't done (worker size checked; the invoice was not scanned with a bank app)
 
 ## 7. Plus card, privacy and data export
 

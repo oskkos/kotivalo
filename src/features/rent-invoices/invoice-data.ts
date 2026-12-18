@@ -1,0 +1,42 @@
+// What the rent invoice and the payment schedule are drawn from (openspec:
+// rent-invoices): the answer of the server and the types of its parts. Types
+// only, so the pure document models can use them.
+import type { IsoDate } from '#/lib/dates'
+import type { ChargeKind } from '#/server/db/schema'
+
+/** A part of a month's rent, without a one-off rent's note (it isn't printed). */
+export type InvoicePart =
+  | { type: 'rent'; amount: number }
+  | {
+      type: 'fee'
+      kind: ChargeKind
+      description: string | null
+      /** The month's occupants for a per-occupant fee, else null. */
+      persons: number | null
+      /** Cents per month or per occupant per month. */
+      perUnit: number
+      amount: number
+    }
+
+export interface InvoiceMonth {
+  /** `YYYY-MM`. */
+  month: string
+  dueDate: IsoDate
+  /** Cents. */
+  total: number
+  parts: InvoicePart[]
+}
+
+/** What the invoice and the schedule are drawn from. */
+export interface RentInvoiceData {
+  ok: true
+  /** Today in Finland. */
+  today: IsoDate
+  tenantName: string
+  address: { streetAddress: string; postcode: string; city: string }
+  payee: { iban: string; holder: string }
+  /** The creditor reference, digits. */
+  reference: string
+  /** The months with an expected rent: from the tenancy's start to twelve months after this one, cut at its end. */
+  months: InvoiceMonth[]
+}
