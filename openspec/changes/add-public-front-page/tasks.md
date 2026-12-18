@@ -1,8 +1,8 @@
 ## 1. The signed-in checks shared, `/` as a root route
 
-- [ ] 1.1 Move `_authed.tsx`'s checks to `signedInContext(user, location)` in `features/authentication/` and its component to `components/SignedInFrame.tsx` (design 1); `_authed.tsx` uses both
-- [ ] 1.2 Move `src/routes/_authed/index.tsx` to `src/routes/index.tsx`: `beforeLoad` reads the session once and, for now, still redirects a visitor to `/sign-in`; the loader and the flats list inside `SignedInFrame` as before. No behaviour change: `pnpm typecheck`, `pnpm lint`, the route and layout tests, and the Playwright specs of the flats list (`e2e/home.spec.ts`, `e2e/properties.spec.ts`) and of welcome and accepting the terms pass
-- [ ] 1.3 Vitest for `signedInContext()`: a reset language reloads, a user without a name goes to `/welcome`, a user who hasn't accepted the terms goes to `/accept-terms` except on the terms-free paths
+- [x] 1.1 Move `_authed.tsx`'s checks to `signedInContext(user, location)` in `features/authentication/` and its component to `components/SignedInFrame.tsx` (design 1); `_authed.tsx` uses both
+- [x] 1.2 Move `src/routes/_authed/index.tsx` to `src/routes/index.tsx`: `beforeLoad` reads the session once and, for now, still redirects a visitor to `/sign-in`; the loader and the flats list inside `SignedInFrame` as before. No behaviour change: `pnpm typecheck`, `pnpm lint`, the route and layout tests, and the Playwright specs of the flats list (`e2e/home.spec.ts`, `e2e/properties.spec.ts`) and of welcome and accepting the terms pass
+- [x] 1.3 Vitest for `signedInContext()`: a reset language reloads, a user without a name goes to `/welcome`, a user who hasn't accepted the terms goes to `/accept-terms` except on the terms-free paths
 
 ## 2. Search engine plumbing
 

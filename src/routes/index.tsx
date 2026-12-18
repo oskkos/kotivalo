@@ -1,6 +1,9 @@
 import { BottomNav } from '#/components/BottomNav'
 import { NavigationNotice } from '#/components/NavigationNotice'
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import { SignedInFrame } from '#/components/SignedInFrame'
+import { getSignedInUser } from '#/features/authentication/functions'
+import { signedInContext } from '#/features/authentication/signed-in-context'
 import { listProperties } from '#/features/properties/functions'
 import { listCurrentOwners } from '#/features/ownership/functions'
 import type { CardOwner } from '#/features/properties/ownership-line'
@@ -19,7 +22,16 @@ import { FlatStatusChip } from '#/features/tenancies/FlatStatusChip'
 import { listTenancyStatuses } from '#/features/tenancies/functions'
 import { m } from '#/paraglide/messages.js'
 
-export const Route = createFileRoute('/_authed/')({
+export const Route = createFileRoute('/')({
+  // Read the session once; a visitor is still sent to /sign-in until the
+  // front page is turned on.
+  beforeLoad: async ({ location }) => {
+    const user = await getSignedInUser()
+    if (!user) {
+      throw redirect({ to: '/sign-in' })
+    }
+    return signedInContext(user, location)
+  },
   loader: async () => {
     const [lists, invitations, shares, statuses, rent, plan] =
       await Promise.all([
@@ -49,11 +61,12 @@ function HomeRoute() {
         .map(({ id, streetAddress }) => ({ id, streetAddress }))
     : []
   const router = useRouter()
+  const { user } = Route.useRouteContext()
   // Computed in the browser from raw data and the server's today, as on the
   // flat details page.
   const thisMonth = rentThisMonth(rent.flats, rent.today)
   return (
-    <>
+    <SignedInFrame colorScheme={user.colorScheme}>
       <NavigationNotice />
       <PropertyList
         properties={lists.properties}
@@ -106,6 +119,6 @@ function HomeRoute() {
           </>
         }
       />
-    </>
+    </SignedInFrame>
   )
 }

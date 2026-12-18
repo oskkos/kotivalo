@@ -61,8 +61,10 @@ describe('Router', () => {
     )
   })
 
-  test('puts the home page behind the signed-in layout', () => {
-    expect(getRouter().routesById).toHaveProperty('/_authed/')
+  test('registers the home page as a root route that makes the signed-in checks itself', () => {
+    const { routesById } = getRouter()
+    expect(routesById).toHaveProperty('/')
+    expect(routesById).not.toHaveProperty('/_authed/')
   })
 
   test('registers the new and edit flat pages behind the signed-in layout', () => {
