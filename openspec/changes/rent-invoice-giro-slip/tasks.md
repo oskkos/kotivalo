@@ -35,8 +35,12 @@
 - [x] 5.1 `docs/guide/src/content/docs/vuokralasku.mdx` and its `sv/` and `en/` pages with the `generate-user-guides` skill: one download with a period, a page per run of equal months, the slip and its barcode, setting a recurring payment's dates from the list, no RF; the description in the frontmatter and the front page's line; requirement hashes from `pnpm guide:hash rent-invoices`
 - [x] 5.2 `capture/vuokralasku.capture.ts`: the dialog without the kind toggle; capture the page in three languages with a fresh `GUIDE_DEMO_TAG` and look at the shots; `pnpm guide:check`
 
+## 5a. Late change: the virtual barcode's digits below the bank barcode
+
+- [x] 5a.1 By the owner's choice after group 5: the slip prints the virtual barcode's digits on one line directly below the bank barcode instead of in a box at the top right (against the guide's advice; spec, design and proposal say so); the guide pages and their hashes follow
+
 ## 6. Review and archive
 
 - [x] 6.1 The full `pnpm test`, `pnpm check:traceability`, `pnpm knip` and `pnpm guide:check` pass locally, and CI is green on the last push
-- [ ] 6.2 Run the `pr-review` skill and handle its findings
+- [x] 6.2 Run the `pr-review` skill and handle its findings
 - [ ] 6.3 `openspec archive rent-invoice-giro-slip` as the PR's last commit

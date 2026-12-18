@@ -29,7 +29,7 @@ requirements:
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
     name: 'The credit transfer part of a rent invoice'
-    hash: '9c04c1cedbf6'
+    hash: 'a2f22a5c7389'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -77,13 +77,13 @@ Jos viimeinen kuukausi on ennen ensimmäistä tai jaksossa on yli kaksitoista ku
 
 ## Mitä laskulla on
 
-Lasku on yksi PDF, jossa on yksi sivu jokaista peräkkäisten kuukausien jaksoa kohti, joilla on sama erittely. Uusi sivu alkaa, kun vuokra, käyttömaksu tai asukasmäärä muuttuu, ja vuokrasuhteen ensimmäinen ja viimeinen kuukausi sekä kertaluonteinen vuokra ovat omilla sivuillaan. Sivun alussa sanotaan, mistä kuukaudesta seuraava sivu on voimassa.
+Lasku on yksi PDF, jossa on yksi sivu jokaista peräkkäisten kuukausien jaksoa kohti, joilla on sama erittely. Uusi sivu alkaa, kun vuokra, käyttömaksu tai asukasmäärä muuttuu, ja vuokrasuhteen ensimmäinen ja viimeinen kuukausi sekä kertaluonteinen vuokra ovat omilla sivuillaan. Jos laskussa on seuraava sivu, sivu kertoo, mistä kuukaudesta se on voimassa.
 
 Jokaisella sivulla on saaja, maksaja ja asunnon osoite sekä viitenumero. Erittelyssä on kunkin rivin hinta, määrä ja yhteensä: vuokra ja käyttömaksut, ja kuukauden summa. Vuokrasuhteen ensimmäisen ja viimeisen kuukauden rivit lasketaan päivien mukaan. Kertaluonteisen vuokran huomautusta ei tulosteta. Yhden kuukauden sivulla on kuukauden eräpäivä, usean kuukauden sivulla kaikki eräpäivät luettelona.
 
 ## Tilisiirto-osa ja viivakoodi
 
-Jokaisen sivun alareunassa on tilisiirto-osa: saajan tili, saaja, maksaja, viitenumero, eräpäivä ja summa sekä virtuaaliviivakoodin numerot ja pankkiviivakoodi. Osa muistuttaa pankkien tilisiirtolomaketta mutta ei noudata sen mittoja.
+Jokaisen sivun alareunassa on tilisiirto-osa: saajan tili, saaja, maksaja, viitenumero, eräpäivä ja summa sekä pankkiviivakoodi ja sen alla yhdellä rivillä virtuaaliviivakoodin numerot. Osa muistuttaa pankkien tilisiirtolomaketta mutta ei noudata sen mittoja.
 
 Yhden kuukauden sivun viivakoodissa on kuukauden eräpäivä, joten sen voi maksaa kertamaksuna. Usean kuukauden sivun viivakoodissa eräpäivä on `000000`, jolloin maksajan pankki antaa valita päivät itse. Siitä saa vuokralaiselle toistuvan maksun: vuokralainen skannaa viivakoodin pankkisovelluksellaan ja asettaa maksun päivät sivun eräpäivälistan mukaan.
 

@@ -29,7 +29,7 @@ requirements:
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
     name: 'The credit transfer part of a rent invoice'
-    hash: '9c04c1cedbf6'
+    hash: 'a2f22a5c7389'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -80,13 +80,13 @@ Om den sista månaden är före den första eller perioden är längre än tolv 
 
 ## Vad fakturan innehåller
 
-Fakturan är en PDF med en sida för varje följd av månader med samma specifikation. En ny sida börjar när hyran, en bruksavgift eller antalet boende ändras, och hyresförhållandets första och sista månad samt en engångshyra får egna sidor. Överst på en sida står från vilken månad nästa sida gäller.
+Fakturan är en PDF med en sida för varje följd av månader med samma specifikation. En ny sida börjar när hyran, en bruksavgift eller antalet boende ändras, och hyresförhållandets första och sista månad samt en engångshyra får egna sidor. Om fakturan har en sida till står det på sidan från vilken månad den gäller.
 
 Varje sida har betalningsmottagaren, betalaren och bostadens adress samt referensnumret. Specifikationen visar pris, antal och totalt för varje rad: hyran och bruksavgifterna, och månadens summa. Raderna för hyresförhållandets första och sista månad räknas efter dagar. Anteckningen för en engångshyra skrivs inte ut. På en sida för en månad står månadens förfallodag, på en sida för flera månader alla förfallodagar som en lista.
 
 ## Girodelen och streckkoden
 
-Längst ner på varje sida finns en girodel: mottagarens konto, betalningsmottagaren, betalaren, referensnumret, förfallodagen och beloppet samt den virtuella streckkodens siffror och bankstreckkoden. Delen liknar bankernas girblankett men följer inte dess mått.
+Längst ner på varje sida finns en girodel: mottagarens konto, betalningsmottagaren, betalaren, referensnumret, förfallodagen och beloppet samt bankstreckkoden och under den, på en rad, den virtuella streckkodens siffror. Delen liknar bankernas girblankett men följer inte dess mått.
 
 Streckkoden på en sida för en månad har månadens förfallodag, så den kan betalas som en engångsbetalning. På en sida för flera månader är förfallodagen `000000`, och betalarens bank låter betalaren välja dagarna själv. Så får hyresgästen en återkommande betalning: hyresgästen skannar streckkoden med sin bankapp och sätter betalningens dagar enligt sidans lista över förfallodagar.
 

@@ -1,6 +1,6 @@
-// What the rent invoice and the payment schedule are drawn from (openspec:
+// What the rent invoice is drawn from (openspec:
 // rent-invoices): the answer of the server and the types of its parts. Types
-// only, so the pure document models can use them.
+// only, so the pure document model can use it.
 import type { IsoDate } from '#/lib/dates'
 import type { ProratedDays } from '#/features/rent-payments/status'
 import type { ChargeKind } from '#/server/db/schema'
