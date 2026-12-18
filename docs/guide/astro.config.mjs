@@ -14,6 +14,8 @@ export default defineConfig({
       ...starlightLanguageOptions(),
       logo: { src: './src/assets/logo.svg', alt: 'Kotivalo' },
       favicon: '/favicon.svg',
+      // A link to the app in the header (src/components/AppLink.astro).
+      components: { SocialIcons: './src/components/AppLink.astro' },
       customCss: [
         '@fontsource-variable/nunito/index.css',
         './src/styles/theme.css',
