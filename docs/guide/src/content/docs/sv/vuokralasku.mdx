@@ -1,6 +1,6 @@
 ---
 title: Hyresfaktura
-description: Kontot dit hyran betalas, hyresförhållandets referensnummer samt hyresfaktura och betalningsschema som PDF.
+description: Kontot dit hyran betalas, hyresförhållandets referensnummer samt hyresfaktura och betalningstidtabell som PDF.
 sidebar:
   badge:
     text: Plus
@@ -41,7 +41,7 @@ import Plus from '../../../components/Plus.astro'
 
 <Plus /> Hyresfakturan ingår i Kotivalo Plus. När du lägger till ett konto som
 hyran betalas till får hyresförhållandet ett referensnummer, och du kan ladda
-ner en månads hyresfaktura eller ett betalningsschema som PDF att ge
+ner en månads hyresfaktura eller en betalningstidtabell som PDF att ge
 hyresgästen. PDF-filen ritas i din webbläsare och sparas inte.
 
 ## Lägga till kontot
@@ -80,8 +80,8 @@ Fakturan har månadens hyra och bruksavgifter, slutsumman, förfallodagen, betal
 
 Fakturan har också en bankstreckkod och dess siffror, den virtuella streckkoden. Streckkod görs inte om summan är noll eller över 999 999,99 €. Då räcker kontot och referensnumret för betalaren.
 
-## Betalningsschema
+## Betalningstidtabell
 
 Välj <Ui key="rent_download_kind_schedule" /> i fönstret. Där finns <Ui key="rent_download_from" /> och <Ui key="rent_download_to" />, högst tolv månader. Standard är den nuvarande standardmånaden och de elva följande, till hyresförhållandets slut. Om den sista månaden är före den första eller perioden är längre än tolv månader laddar fönstret inte ner något utan visar ett fel.
 
-Betalningsschemat har förfallodag och summa för varje månad samt betalningsmottagaren, betalaren och referensnumret. Den har inga streckkoder.
+Betalningstidtabellen har förfallodag och summa för varje månad samt betalningsmottagaren, betalaren och referensnumret. Den har inga streckkoder.

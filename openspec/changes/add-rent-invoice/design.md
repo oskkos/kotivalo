@@ -76,9 +76,9 @@ The drawing parts that are not about the year summary (the A4 page and margins, 
 
 ### 6. Language
 
-The dialog has the language choice, defaulting to `getLocale()`. Every text in the models comes from Paraglide messages called with `{ locale }`, and amounts and dates from `formatMoney(cents, locale)` and `formatDate(iso, locale)`, which already take a locale. The file name's word (`vuokralasku`, `hyresfaktura`, `rent-invoice`; `maksuaikataulu`, `betalningsschema`, `payment-schedule`) comes from messages too; the address part reuses the slug of `pdfFileName()`.
+The dialog has the language choice, defaulting to `getLocale()`. Every text in the models comes from Paraglide messages called with `{ locale }`, and amounts and dates from `formatMoney(cents, locale)` and `formatDate(iso, locale)`, which already take a locale. The file name's word (`vuokralasku`, `hyresfaktura`, `rent-invoice`; `maksuaikataulu`, `betalningstidtabell`, `payment-schedule`) comes from messages too; the address part reuses the slug of `pdfFileName()`.
 
-The Swedish and English words (*hyresfaktura*, *betalningsschema*, *referensnummer*, *betalningsmottagare*, *virtuell streckkod*) are research for the `translate` skill, with the Tax Administration's and Finance Finland's Swedish and English pages as sources; the words above are only a starting point.
+The Swedish and English words (*hyresfaktura*, *betalningstidtabell*, *referensnummer*, *betalningsmottagare*, *virtuell streckkod*) are research for the `translate` skill, with the Tax Administration's and Finance Finland's Swedish and English pages as sources; the words above are only a starting point.
 
 ### 7. Recording and logging
 
