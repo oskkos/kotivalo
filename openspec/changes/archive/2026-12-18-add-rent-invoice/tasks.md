@@ -53,6 +53,6 @@
 
 ## 9. The full run and the archive
 
-- [ ] 9.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
-- [ ] 9.2 The `pr-review` skill, and its findings handled
+- [x] 9.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
+- [x] 9.2 The `pr-review` skill, and its findings handled
 - [ ] 9.3 `openspec archive add-rent-invoice` as the PR's last commit, with the purpose of the `rent-invoices` spec written

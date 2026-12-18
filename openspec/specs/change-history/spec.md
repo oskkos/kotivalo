@@ -14,7 +14,7 @@ The changes recorded SHALL be every change to the flat's shared data:
 - deposit returns: recorded, corrected and deleted
 - documents: added, corrected and deleted
 - the maintenance charge and each financing charge: an amount set, corrected or undone, a one-off month set or removed, a financing charge added, renamed or removed, and the financing charge treatment set or undone
-- tenancies: a tenant added, the tenancy corrected, ended, its ending cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed
+- tenancies: a tenant added, the tenancy corrected, ended, its ending cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed; its rent account set ("Setting a tenancy's rent account")
 - usage charges: added, an amount set or corrected, a change undone, or the charge removed
 - the flat: added, and its details corrected
 - ownership: shares changed, a change undone, and the first date corrected
@@ -51,6 +51,10 @@ The change SHALL be recorded after it succeeded, and SHALL NOT be undone when re
 #### Scenario: A failed record doesn't fail the save
 - **WHEN** recording Jussi's new entry on `Kuusikuja 3 B 12` fails
 - **THEN** the entry is saved, Jussi sees it saved, and `change_history.record_failed` is logged at `warn` with the flat's id and the kind
+
+#### Scenario: Setting a rent account is recorded
+- **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and sets the rent account of `Aino Koski`'s tenancy
+- **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `tenancy.rent_account_set` and the tenancy's id, and without the account number or the holder's name
 
 ### Requirement: The latest changes on the flat details page
 On a flat Plus covers, the flat details page ("The flat details page") SHALL show the section *Viimeisimmät muutokset* below *Dokumentit*, to everyone with access to the flat, members with a 0 % share included. It SHALL show the five latest changes ("Recording a flat's changes"), newest first, each as in "How a change reads", and *Näytä kaikki* opening the change history page ("The change history page"). When the flat has no changes in the last 90 days, it SHALL say so.
@@ -103,6 +107,10 @@ The details SHALL be read from the data when the change is shown, so a change sh
 #### Scenario: A rent payment opens its month
 - **WHEN** Jussi recorded a payment for November 2026 in `Aino Koski`'s tenancy
 - **THEN** the change reads *Vuokranmaksu merkitty* with *Marraskuu 2026*, and selecting it opens November 2026's payments page of `Aino Koski`'s tenancy
+
+#### Scenario: A set rent account reads with the tenant
+- **WHEN** Annika set the rent account of `Aino Koski`'s tenancy, and Jussi opens the details page of `Kuusikuja 3 B 12`
+- **THEN** the change reads *Saajan tili tallennettu* with `Aino Koski` and Annika, and selecting it opens the Tenancy page
 
 ### Requirement: The change history page
 The change history page, *Muutoshistoria*, SHALL list a flat's changes of the last 90 days ("The change history is kept 90 days"), newest first, each as in "How a change reads": the 50 newest, and *Näytä lisää* loading the next 50 while there are more. Its back link SHALL return to the flat details page. Everyone with access to the flat SHALL be able to open it while Plus covers the flat. A user without access, or on a flat Plus doesn't cover, SHALL see that the page was not found.
