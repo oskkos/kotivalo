@@ -3,7 +3,6 @@ import { code128c } from './barcode'
 import type { RentPage, RentPdf } from './document'
 import type { InvoiceMonth, InvoicePart, RentInvoiceData } from './invoice-data'
 import { invoiceDocument as makeInvoice } from './invoice-document'
-import { scheduleDocument as makeSchedule } from './schedule-document'
 
 const aino = (months: InvoiceMonth[]): RentInvoiceData => ({
   ok: true,
@@ -347,38 +346,6 @@ describe('The virtual barcode and the bank barcode on a rent invoice', () => {
     expect(slipOf(document.pages[0]).barcode).toBeNull()
     expect(say(document)).toContain('Viitenumero: 4820 39152')
     expect(say(document).join('\n')).not.toContain('Virtuaaliviivakoodi')
-  })
-})
-
-describe('Downloading a payment schedule', () => {
-  const months = ['2027-02', '2027-03', '2027-04', '2027-05', '2027-06'].map(
-    (key, i) => month(key, [rent(i < 4 ? 89000 : 92000)]),
-  )
-
-  test("A year's schedule", () => {
-    const document = makeSchedule(aino(months), '2027-02', '2027-06', 'fi')
-    const blocks = document?.pages[0]?.blocks ?? []
-    const table = blocks.find((block) => block.kind === 'table')
-
-    expect(
-      table?.kind === 'table' ? table.rows.map((r) => r.map(nbsp)) : [],
-    ).toEqual([
-      ['helmikuu 2027', '5.2.2027', '890,00 €'],
-      ['maaliskuu 2027', '5.3.2027', '890,00 €'],
-      ['huhtikuu 2027', '5.4.2027', '890,00 €'],
-      ['toukokuu 2027', '5.5.2027', '890,00 €'],
-      ['kesäkuu 2027', '5.6.2027', '920,00 €'],
-    ])
-    expect(document?.fileName).toBe(
-      'maksuaikataulu-2027-02-2027-06-kuusikuja-3-b-12.pdf',
-    )
-    expect(document?.pages[0]?.title).toBe(
-      'Maksuaikataulu helmikuu 2027–kesäkuu 2027',
-    )
-  })
-
-  test('A period without a month with rent has no schedule', () => {
-    expect(makeSchedule(aino(months), '2030-01', '2030-02', 'fi')).toBeNull()
   })
 })
 

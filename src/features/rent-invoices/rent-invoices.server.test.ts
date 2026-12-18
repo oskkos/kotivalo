@@ -381,7 +381,7 @@ describe('The rent invoice card on the tenancy page', () => {
   })
 })
 
-describe("Downloading a month's rent invoice", () => {
+describe('Downloading a rent invoice', () => {
   test('the data has the months with their parts and due dates', async () => {
     bases = ['48203915']
     await setRentAccount(deps(), flat, ainoId, ACCOUNT)

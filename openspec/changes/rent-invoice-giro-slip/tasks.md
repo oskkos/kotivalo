@@ -24,11 +24,11 @@
 
 ## 4. One download: the dialog with a period
 
-- [ ] 4.1 `RentInvoiceDialog.tsx`: no kind toggle or single month; the first and the last month with `defaultPeriod()` and `periodProblem()`, one month by choosing the same month twice (design 6); delete `schedule-document.ts` and its tests; `MAX_SCHEDULE_MONTHS` → `MAX_INVOICE_MONTHS`
-- [ ] 4.2 Messages: remove `rent_download_kind_*`, `rent_download_month`, `rent_pdf_schedule_title`, `rent_pdf_file_schedule`, `rent_pdf_column_month`, `rent_pdf_column_due`; reword the `rent_invoice_period_too_long` reason to *vuokralasku*; remove `payment_schedule` from `i18n/terms.json`; `translate` skill with the `term-critic` review of the `i18n` and `messages` diff
-- [ ] 4.3 Vitest (`months.test.ts`): "The default period", "The due date today is still this month", "The months end with a fixed term"
-- [ ] 4.4 Playwright (`e2e/rent-invoices.spec.ts`, describe "Downloading a rent invoice"): "The default period", "Downloading the invoice", "Downloading one month", "A reversed period is refused", "A period longer than twelve months is refused", "A failed download"; "The language defaults to the user's own" stays; remove the "Downloading a payment schedule" describe; update `e2e/support/` helpers and their README lines
-- [ ] 4.5 `pnpm check:traceability`; `docs/agents/current-state.md` and CONCEPT.md §4.6 describe one rent invoice of a period with a slip on each page
+- [x] 4.1 `RentInvoiceDialog.tsx`: no kind toggle or single month; the first and the last month with `defaultPeriod()` and `periodProblem()`, one month by choosing the same month twice (design 6); delete `schedule-document.ts` and its tests; `MAX_SCHEDULE_MONTHS` → `MAX_INVOICE_MONTHS`
+- [x] 4.2 Messages: remove `rent_download_kind_*`, `rent_download_month`, `rent_pdf_schedule_title`, `rent_pdf_file_schedule`, `rent_pdf_column_month`, `rent_pdf_column_due`; reword the `rent_invoice_period_too_long` reason to *vuokralasku*; remove `payment_schedule` from `i18n/terms.json`; `translate` skill with the `term-critic` review of the `i18n` and `messages` diff
+- [x] 4.3 Vitest (`months.test.ts`): "The default period", "The due date today is still this month", "The months end with a fixed term"
+- [x] 4.4 Playwright (`e2e/rent-invoices.spec.ts`, describe "Downloading a rent invoice"): "The default period", "Downloading the invoice", "Downloading one month", "A reversed period is refused", "A period longer than twelve months is refused", "A failed download"; "The language defaults to the user's own" stays; remove the "Downloading a payment schedule" describe; update `e2e/support/` helpers and their README lines
+- [x] 4.5 `pnpm check:traceability`; `docs/agents/current-state.md` and CONCEPT.md §4.6 describe one rent invoice of a period with a slip on each page
 
 ## 5. The user guide
 

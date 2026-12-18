@@ -1,6 +1,5 @@
-// Downloading a rent invoice or a payment schedule (openspec: rent-invoices,
-// "Downloading a month's rent invoice", "Downloading a payment schedule",
-// "The language of a rent invoice"): asks the server for the tenancy's months
+// Downloading a rent invoice (openspec: rent-invoices, "Downloading a rent
+// invoice", "The language of a rent invoice"): asks the server for the tenancy's months
 // once when it opens, draws the PDF in the browser with the library loaded
 // only now, and downloads it. Nothing is stored, so nothing is logged on
 // success; a failure is logged without names or amounts.
@@ -26,12 +25,9 @@ import { m } from '#/paraglide/messages.js'
 import { getLocale, locales, type Locale } from '#/paraglide/runtime.js'
 import { getRentInvoiceData } from './functions'
 import { invoiceDocument } from './invoice-document'
-import { defaultMonth, defaultPeriod, periodProblem } from './months'
+import { defaultPeriod, periodProblem } from './months'
 import type { RentPdf } from './document'
 import type { RentInvoiceData } from './invoice-data'
-import { scheduleDocument } from './schedule-document'
-
-type Kind = 'invoice' | 'schedule'
 
 interface Props {
   propertyId: string
@@ -103,8 +99,6 @@ export function RentInvoiceDialog(props: Props) {
   const save = props.save ?? saveBlob
   const [data, setData] = useState<RentInvoiceData>()
   const [loadFailed, setLoadFailed] = useState<AlertReason>()
-  const [kind, setKind] = useState<Kind>('invoice')
-  const [month, setMonth] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [language, setLanguage] = useState<Locale>(() => getLocale())
@@ -128,7 +122,6 @@ export function RentInvoiceDialog(props: Props) {
           return
         }
         setData(result)
-        setMonth(defaultMonth(result.months, result.today) ?? '')
         const period = defaultPeriod(result.months, result.today)
         setFrom(period?.from ?? '')
         setTo(period?.to ?? '')
@@ -145,7 +138,7 @@ export function RentInvoiceDialog(props: Props) {
   }, [load, props.propertyId, props.tenancyId])
 
   const offered = data?.months.map((offeredMonth) => offeredMonth.month) ?? []
-  const problem = kind === 'schedule' ? periodProblem(from, to) : undefined
+  const problem = periodProblem(from, to)
 
   const download = async () => {
     if (!data) {
@@ -158,10 +151,7 @@ export function RentInvoiceDialog(props: Props) {
     setBusy(true)
     setFailed(undefined)
     try {
-      const document =
-        kind === 'invoice'
-          ? invoiceDocument(data, { from: month, to: month }, language)
-          : scheduleDocument(data, from, to, language)
+      const document = invoiceDocument(data, { from, to }, language)
       if (!document) {
         return
       }
@@ -201,47 +191,19 @@ export function RentInvoiceDialog(props: Props) {
           ) : null}
           {data && offered.length > 0 ? (
             <>
-              <Stack direction="row" sx={{ gap: 0.75 }} role="group">
-                {(['invoice', 'schedule'] as const).map((choice) => (
-                  <Button
-                    key={choice}
-                    fullWidth
-                    variant={kind === choice ? 'contained' : 'outlined'}
-                    aria-pressed={kind === choice}
-                    onClick={() => {
-                      setKind(choice)
-                    }}
-                  >
-                    {choice === 'invoice'
-                      ? m.rent_download_kind_invoice()
-                      : m.rent_download_kind_schedule()}
-                  </Button>
-                ))}
-              </Stack>
-              {kind === 'invoice' ? (
-                <MonthSelect
-                  label={m.rent_download_month()}
-                  months={offered}
-                  value={month}
-                  onChange={setMonth}
-                />
-              ) : (
-                <>
-                  <MonthSelect
-                    label={m.rent_download_from()}
-                    months={offered}
-                    value={from}
-                    onChange={setFrom}
-                  />
-                  <MonthSelect
-                    label={m.rent_download_to()}
-                    months={offered}
-                    value={to}
-                    onChange={setTo}
-                    reason={refused ? problem : undefined}
-                  />
-                </>
-              )}
+              <MonthSelect
+                label={m.rent_download_from()}
+                months={offered}
+                value={from}
+                onChange={setFrom}
+              />
+              <MonthSelect
+                label={m.rent_download_to()}
+                months={offered}
+                value={to}
+                onChange={setTo}
+                reason={refused ? problem : undefined}
+              />
               <MuiTextField
                 select
                 label={m.rent_download_language()}

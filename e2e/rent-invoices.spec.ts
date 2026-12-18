@@ -4,8 +4,10 @@ import { addFlat, flatId, kuusikuja } from './support/flats'
 import { setPlus } from './support/plus'
 import {
   ACCOUNT,
+  choosePeriod,
   downloadedBytes,
   openDownload,
+  periodValues,
   openRentAccount,
   openTenancy,
   rentInvoiceCard,
@@ -240,21 +242,82 @@ async function withAccount(page: Page) {
   return id
 }
 
-test.describe("Downloading a month's rent invoice", () => {
-  test('Downloading the invoice', async ({ page }, testInfo) => {
+test.describe('Downloading a rent invoice', () => {
+  test('The default period', async ({ page }, testInfo) => {
     await withAccount(page)
     const dialog = await openDownload(page)
     await checkAccessibility(page, testInfo, 'download dialog')
-    const month = await dialog.getByLabel('Month', { exact: true }).inputValue()
+
+    const { offered, from, to } = await periodValues(dialog)
+
+    // The first month and the eleven after it.
+    expect(offered).toContain(from)
+    expect(offered.indexOf(to) - offered.indexOf(from)).toBe(11)
+  })
+
+  test('Downloading the invoice', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    const { from, to } = await periodValues(dialog)
 
     const download = page.waitForEvent('download')
     await dialog.getByRole('button', { name: 'Download PDF' }).click()
     const file = await download
 
     expect(file.suggestedFilename()).toBe(
-      `rent-invoice-${month}-kuusikuja-3-b-12.pdf`,
+      `rent-invoice-${from}-${to}-kuusikuja-3-b-12.pdf`,
     )
     expect((await downloadedBytes(file)).subarray(0, 4).toString()).toBe('%PDF')
+  })
+
+  test('Downloading one month', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    const { from } = await periodValues(dialog)
+    await choosePeriod(dialog, from, from)
+
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+
+    expect((await download).suggestedFilename()).toBe(
+      `rent-invoice-${from}-kuusikuja-3-b-12.pdf`,
+    )
+  })
+
+  test('A reversed period is refused', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    const { offered } = await periodValues(dialog)
+    await choosePeriod(dialog, offered.at(-1) ?? '', offered[0] ?? '')
+    let downloaded = false
+    page.on('download', () => {
+      downloaded = true
+    })
+
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+
+    await expect(
+      dialog.getByText("The last month can't be before the first."),
+    ).toBeVisible()
+    expect(downloaded).toBe(false)
+  })
+
+  test('A period longer than twelve months is refused', async ({ page }) => {
+    await withAccount(page)
+    const dialog = await openDownload(page)
+    const { offered } = await periodValues(dialog)
+    await choosePeriod(dialog, offered[0] ?? '', offered[12] ?? '')
+    let downloaded = false
+    page.on('download', () => {
+      downloaded = true
+    })
+
+    await dialog.getByRole('button', { name: 'Download PDF' }).click()
+
+    await expect(
+      dialog.getByText('A rent invoice can have at most 12\u00a0months.'),
+    ).toBeVisible()
+    expect(downloaded).toBe(false)
   })
 
   // The service worker answers /assets/* itself, past the route below.
@@ -276,83 +339,6 @@ test.describe("Downloading a month's rent invoice", () => {
   })
 })
 
-test.describe('Downloading a payment schedule', () => {
-  test('A year’s schedule', async ({ page }) => {
-    await withAccount(page)
-    const dialog = await openDownload(page)
-    await dialog.getByRole('button', { name: 'Payment schedule' }).click()
-    const from = await dialog
-      .getByLabel('First month', { exact: true })
-      .inputValue()
-    const to = await dialog
-      .getByLabel('Last month', { exact: true })
-      .inputValue()
-
-    const download = page.waitForEvent('download')
-    await dialog.getByRole('button', { name: 'Download PDF' }).click()
-    const file = await download
-
-    expect(file.suggestedFilename()).toBe(
-      `payment-schedule-${from}-${to}-kuusikuja-3-b-12.pdf`,
-    )
-    expect((await downloadedBytes(file)).subarray(0, 4).toString()).toBe('%PDF')
-  })
-
-  test('A reversed period is refused', async ({ page }) => {
-    await withAccount(page)
-    const dialog = await openDownload(page)
-    await dialog.getByRole('button', { name: 'Payment schedule' }).click()
-    const last = dialog.getByLabel('Last month', { exact: true })
-    const values = await last
-      .locator('option')
-      .evaluateAll((options) =>
-        options.map((option) => (option as HTMLOptionElement).value),
-      )
-    await dialog
-      .getByLabel('First month', { exact: true })
-      .selectOption(values[values.length - 1] ?? '')
-    await last.selectOption(values[0] ?? '')
-    let downloaded = false
-    page.on('download', () => {
-      downloaded = true
-    })
-
-    await dialog.getByRole('button', { name: 'Download PDF' }).click()
-
-    await expect(
-      dialog.getByText("The last month can't be before the first."),
-    ).toBeVisible()
-    expect(downloaded).toBe(false)
-  })
-
-  test('A period longer than twelve months is refused', async ({ page }) => {
-    await withAccount(page)
-    const dialog = await openDownload(page)
-    await dialog.getByRole('button', { name: 'Payment schedule' }).click()
-    const first = dialog.getByLabel('First month', { exact: true })
-    const values = await first
-      .locator('option')
-      .evaluateAll((options) =>
-        options.map((option) => (option as HTMLOptionElement).value),
-      )
-    await first.selectOption(values[0] ?? '')
-    await dialog
-      .getByLabel('Last month', { exact: true })
-      .selectOption(values[12] ?? '')
-    let downloaded = false
-    page.on('download', () => {
-      downloaded = true
-    })
-
-    await dialog.getByRole('button', { name: 'Download PDF' }).click()
-
-    await expect(
-      dialog.getByText('A payment schedule can have at most 12\u00a0months.'),
-    ).toBeVisible()
-    expect(downloaded).toBe(false)
-  })
-})
-
 test.describe('The language of a rent invoice', () => {
   test("The language defaults to the user's own", async ({ page }) => {
     await withAccount(page)
@@ -366,7 +352,8 @@ test.describe('The language of a rent invoice', () => {
   test('A Swedish invoice from the English app', async ({ page }) => {
     await withAccount(page)
     const dialog = await openDownload(page)
-    const month = await dialog.getByLabel('Month', { exact: true }).inputValue()
+    const { from } = await periodValues(dialog)
+    await choosePeriod(dialog, from, from)
     await dialog
       .getByLabel('Language of the PDF', { exact: true })
       .selectOption('sv')
@@ -375,7 +362,7 @@ test.describe('The language of a rent invoice', () => {
     await dialog.getByRole('button', { name: 'Download PDF' }).click()
 
     expect((await download).suggestedFilename()).toBe(
-      `hyresfaktura-${month}-kuusikuja-3-b-12.pdf`,
+      `hyresfaktura-${from}-kuusikuja-3-b-12.pdf`,
     )
   })
 })
