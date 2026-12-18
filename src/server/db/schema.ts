@@ -546,13 +546,22 @@ export const tenancies = sqliteTable(
     noticeDate: isoDate('notice_date'),
     /** The deposit in cents (openspec: deposits); null when none is set. */
     deposit: cents('deposit'),
+    /** The Finnish IBAN the rent is paid to, `FI` and 16 digits (openspec: rent-invoices). */
+    rentAccountIban: text('rent_account_iban'),
+    /** The name of the account's holder, shown as the payee. */
+    rentAccountHolder: text('rent_account_holder'),
+    /** The creditor reference (9 digits), given with the account and never changed. */
+    reference: text('reference'),
     createdBy: text('created_by')
       .notNull()
       .references(() => user.id),
     createdAt: instant('created_at').notNull(),
     updatedAt: instant('updated_at').notNull(),
   },
-  (t) => [index('tenancies_property_idx').on(t.propertyId, t.validFrom)],
+  (t) => [
+    index('tenancies_property_idx').on(t.propertyId, t.validFrom),
+    uniqueIndex('tenancies_reference_idx').on(t.reference),
+  ],
 )
 
 /**

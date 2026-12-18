@@ -7,9 +7,9 @@
 
 ## 2. The columns and the repository
 
-- [ ] 2.1 `tenancies`: `rent_account_iban`, `rent_account_holder` and `reference` (nullable, unique index) in `schema.ts`; `pnpm db:generate` and the committed migration
-- [ ] 2.2 `tenancyRepository`: the new columns in the tenancy's reads; `setRentAccount(tenancyId, iban, holder, candidate)` as one guarded `UPDATE` with `COALESCE(reference, ?)` that tells a unique-index refusal apart (design 2); `latestRentAccount(propertyId, exceptTenancyId)`
-- [ ] 2.3 Workers tests: setting and changing the account, the reference kept on a second save and in a race, a colliding candidate refused by the index, the latest account of the flat's other tenancies, and the flat deletion cascade unchanged
+- [x] 2.1 `tenancies`: `rent_account_iban`, `rent_account_holder` and `reference` (nullable, unique index) in `schema.ts`; `pnpm db:generate` and the committed migration
+- [x] 2.2 `tenancyRepository`: the new columns in the tenancy's reads; `setRentAccount(tenancyId, iban, holder, candidate)` as one guarded `UPDATE` with `COALESCE(reference, ?)` that tells a unique-index refusal apart (design 2); `latestRentAccount(propertyId, exceptTenancyId)`
+- [x] 2.3 Workers tests: setting and changing the account, the reference kept on a second save and in a race, a colliding candidate refused by the index, the latest account of the flat's other tenancies, and the flat deletion cascade unchanged
 
 ## 3. Shared PDF drawing
 

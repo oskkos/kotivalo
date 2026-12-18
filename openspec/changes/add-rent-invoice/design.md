@@ -29,6 +29,8 @@ The decisions on scope were made in the exploration of #140 on 2026-12-18 (propo
 
 `reference` is text, not an integer, because it is an identifier with meaningful digits and RF forms are built from its digits. A unique index allows any number of NULLs in SQLite and PostgreSQL alike. The migration only adds columns, so it passes `breaking.test.ts` and the previous version keeps working.
 
+The repository reads the account apart from the tenancy (`rentAccount()`, `latestRentAccount()`), not as columns of `Tenancy`, so that no tenancy read on a flat Plus doesn't cover can carry the account or the reference by accident; the server decides who gets them.
+
 *Alternative:* a `rent_accounts` table shared by tenancies: a join for one value, and changing it would change every tenancy using it, which the spec forbids.
 
 ### 2. The reference is given in the account's first save
