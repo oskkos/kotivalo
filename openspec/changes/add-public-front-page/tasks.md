@@ -20,10 +20,10 @@
 
 ## 4. Turning the front page on
 
-- [ ] 4.1 `src/routes/index.tsx` renders `FrontPage` for a visitor instead of redirecting, with the front page's head (title, description, canonical, Open Graph, `index, follow`); the flats list keeps `noindex`
-- [ ] 4.2 Playwright in `e2e/front-page.spec.ts`: "A visitor sees the front page" (the button in view at 390 × 844), "Signing in from the front page", "The front page in Swedish", "Choosing the language on the front page", "A signed-in user gets the flats list", "A user without a name is still asked for one", "Opening the installed app signed out", "The front page's metadata", "A signed-in user's flats list is not indexed"; the front page in the axe scan (`e2e/accessibility.spec.ts`) in both colour schemes
-- [ ] 4.3 Tests that relied on a visitor's `/` redirecting: "A visitor is sent to sign in" and "Signing out ends the session" (`e2e/sign-in.spec.ts` or where they are), "Deleting with the emailed code" and "Every device is signed out" (`e2e/account-deletion.spec.ts`), the not-found page's home link (`e2e/home.spec.ts`), the offline page's retry (`e2e/install.spec.ts`), and any helper in `e2e/support/` that opens `/` before signing in
-- [ ] 4.4 `docs/agents/current-state.md` (the front page, the root route, robots and sitemap), CONCEPT.md §3 (a Front page row), CLAUDE.md "Signed-in pages" (the root route's exception), `openspec/config.yaml` if its summary changes
+- [x] 4.1 `src/routes/index.tsx` renders `FrontPage` for a visitor instead of redirecting, with the front page's head (title, description, canonical, Open Graph, `index, follow`); the flats list keeps `noindex`
+- [x] 4.2 Playwright in `e2e/front-page.spec.ts`: "A visitor sees the front page" (the button in view at 390 × 844), "Signing in from the front page", "The front page in Swedish", "Choosing the language on the front page", "A signed-in user gets the flats list", "A user without a name is still asked for one", "Opening the installed app signed out", "The front page's metadata", "A signed-in user's flats list is not indexed"; the front page in the axe scan (`e2e/accessibility.spec.ts`) in both colour schemes
+- [x] 4.3 Tests that relied on a visitor's `/` redirecting: "A visitor is sent to sign in" and "Signing out ends the session" (`e2e/sign-in.spec.ts` or where they are), "Deleting with the emailed code" and "Every device is signed out" (`e2e/account-deletion.spec.ts`), the not-found page's home link (`e2e/home.spec.ts`), the offline page's retry (`e2e/install.spec.ts`), and any helper in `e2e/support/` that opens `/` before signing in
+- [x] 4.4 `docs/agents/current-state.md` (the front page, the root route, robots and sitemap), CONCEPT.md §3 (a Front page row), CLAUDE.md "Signed-in pages" (the root route's exception), `openspec/config.yaml` if its summary changes
 
 ## 5. The user guide
 

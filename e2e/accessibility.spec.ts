@@ -85,6 +85,7 @@ test.describe('Automated accessibility check of the pages', () => {
     await useOwnClientIp(page)
     await inBothSchemes(page, testInfo, async (scan) => {
       await page.context().clearCookies()
+      await scan('front page', '/')
       await page.goto('/sign-in')
       await scan('sign-in, email step')
       await requestCode(page, uniqueEmail('axe'))

@@ -104,6 +104,9 @@ test.describe('Confirming the account deletion with an emailed code', () => {
 
     await expect(page.getByText('Your account has been deleted.')).toBeVisible()
     await page.goto('/')
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    await page.goto('/account')
     await expect(page).toHaveURL('/sign-in')
   })
 
@@ -164,7 +167,7 @@ test.describe('The deleted account is anonymised', () => {
 
     await deleteAccount(page, email)
 
-    await other.goto('/')
+    await other.goto('/account')
     await expect(other).toHaveURL('/sign-in')
     await other.close()
   })

@@ -47,7 +47,8 @@ test.describe('Showing that a page was not found', () => {
       page.getByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeVisible()
     await page.getByRole('link', { name: 'Go to the home page' }).click()
-    // A visitor who isn't signed in goes on to sign in.
-    await expect(page).toHaveURL(/\/sign-in$/)
+    // A visitor who isn't signed in gets the front page.
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   })
 })

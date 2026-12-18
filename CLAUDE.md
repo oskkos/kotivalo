@@ -158,7 +158,8 @@ src/
 
 ### Signed-in pages
 
-- Pages that need a signed-in user go under the pathless layout `src/routes/_authed.tsx`, e.g. `src/routes/_authed/flats.tsx`. Its `beforeLoad` checks the session with `getSignedInUser()` and redirects to `/sign-in`; the page reads the user with `Route.useRouteContext()`.
+- Pages that need a signed-in user go under the pathless layout `src/routes/_authed.tsx`, e.g. `src/routes/_authed/flats.tsx`. Its `beforeLoad` checks the session with `getSignedInUser()` and redirects to `/sign-in`; the page reads the user with `Route.useRouteContext()`. The checks for a signed-in user (language reset, display name, accepting the terms) are `signedInContext()` (`features/authentication/signed-in-context.ts`), and the layout's frame is `components/SignedInFrame.tsx`.
+- The exception is `/` (`src/routes/index.tsx`), a root route outside `_authed`: it renders the public front page for a visitor and, through `signedInContext()` and `SignedInFrame`, the flats list for a signed-in user. Every page is `noindex` (`__root.tsx`) unless its `head` says `index, follow`, as the front page, `/privacy` and `/terms` do; a new public page that should be indexed also goes in the sitemap (`features/front-page/search-engines.ts`).
 - The layout's component (`AuthedLayout`) puts the side navigation (`SideNav`, shown by CSS from 900 px) beside the page, except on `/welcome`. Pages don't render it themselves; they render `BottomNav` where the bottom bar belongs, and CSS hides it from 900 px.
 - A signed-in user without a display name is sent to `/welcome?redirect=<path>` from every page under `_authed` until they give one; the name is shown to the people they share flats with. `safeRedirect()` (`src/lib/redirect.ts`) keeps the return path inside the app.
 - Server functions that change data check the session themselves (`getRequestContext().auth.getSession()`): the layout protects pages, not endpoints.
