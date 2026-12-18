@@ -125,8 +125,10 @@ test.describe('Confirming the account deletion with an emailed code', () => {
 
     await expect(page.getByText('That code is wrong.')).toBeVisible()
     await expect(page).toHaveURL('/account/delete')
-    await page.goto('/')
-    await expect(page).toHaveURL('/')
+    // A visitor would be sent to /sign-in from here.
+    await page.goto('/account')
+    await expect(page).toHaveURL('/account')
+    await expect(page.getByText(email)).toBeVisible()
   })
 })
 
