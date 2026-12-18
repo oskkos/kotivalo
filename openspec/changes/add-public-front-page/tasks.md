@@ -6,11 +6,11 @@
 
 ## 2. Search engine plumbing
 
-- [ ] 2.1 Pure `robotsTxt(origin)` and `sitemapXml(origin)` in `features/front-page/` with unit tests "The robots rules" and "The sitemap" (the text and the XML for `https://kotivalo.app`)
-- [ ] 2.2 Server routes `src/routes/robots[.]txt.ts` and `src/routes/sitemap[.]xml.ts` (content type, status 200, no session), and the request-origin helper for canonical URLs (design 4)
-- [ ] 2.3 `<meta name="robots" content="noindex">` by default in `__root.tsx`; `/privacy` and `/terms` override it. Check the router keeps the child's tag (design 3)
-- [ ] 2.4 `public/og-image.png` (1200 × 630, the logo mark and the name) drawn by `scripts/generate-icons.ts`, committed; CLAUDE.md's `pnpm icons:generate` line names it
-- [ ] 2.5 Playwright in `e2e/front-page.spec.ts` under "The public pages for search engines": "The robots rules" and "The sitemap" over HTTP, "The sign-in page is not indexed", "The privacy notice can be indexed"
+- [x] 2.1 Pure `robotsTxt(origin)` and `sitemapXml(origin)` in `features/front-page/` with unit tests "The robots rules" and "The sitemap" (the text and the XML for `https://kotivalo.app`)
+- [x] 2.2 Server routes `src/routes/robots[.]txt.ts` and `src/routes/sitemap[.]xml.ts` (content type, status 200, no session), and the request-origin helper for canonical URLs (design 4; the helper lands in group 4 with its first use, because Knip refuses an unused export)
+- [x] 2.3 `<meta name="robots" content="noindex">` by default in `__root.tsx`; `/privacy` and `/terms` override it. Check the router keeps the child's tag (design 3)
+- [x] 2.4 `public/og-image.png` (1200 × 630, the logo mark and the name) drawn by `scripts/generate-icons.ts`, committed; CLAUDE.md's `pnpm icons:generate` line names it
+- [x] 2.5 Playwright in `e2e/front-page.spec.ts` under "The public pages for search engines": "The robots rules" and "The sitemap" over HTTP, "The sign-in page is not indexed", "The privacy notice can be indexed"
 
 ## 3. The front page component and its copy
 

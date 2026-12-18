@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthedAcceptTermsRouteImport } from './routes/_authed/accept-terms'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
@@ -86,9 +88,19 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -390,7 +402,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
@@ -448,7 +462,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
@@ -508,7 +524,9 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authed/accept-terms': typeof AuthedAcceptTermsRoute
   '/_authed/account': typeof AuthedAccountRoute
@@ -568,7 +586,9 @@ export interface FileRouteTypes {
     | '/'
     | '/offline'
     | '/privacy'
+    | '/robots.txt'
     | '/sign-in'
+    | '/sitemap.xml'
     | '/terms'
     | '/accept-terms'
     | '/account'
@@ -626,7 +646,9 @@ export interface FileRouteTypes {
     | '/'
     | '/offline'
     | '/privacy'
+    | '/robots.txt'
     | '/sign-in'
+    | '/sitemap.xml'
     | '/terms'
     | '/accept-terms'
     | '/account'
@@ -685,7 +707,9 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/offline'
     | '/privacy'
+    | '/robots.txt'
     | '/sign-in'
+    | '/sitemap.xml'
     | '/terms'
     | '/_authed/accept-terms'
     | '/_authed/account'
@@ -745,7 +769,9 @@ export interface RootRouteChildren {
   AuthedRoute: typeof AuthedRouteWithChildren
   OfflineRoute: typeof OfflineRoute
   PrivacyRoute: typeof PrivacyRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiLogRoute: typeof ApiLogRoute
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
@@ -787,11 +813,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in': {
       id: '/sign-in'
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1292,7 +1332,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthedRoute: AuthedRouteWithChildren,
   OfflineRoute: OfflineRoute,
   PrivacyRoute: PrivacyRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiLogRoute: ApiLogRoute,
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
