@@ -18,3 +18,8 @@ export function guideUrl(locale: Locale): string {
 export function installGuideUrl(locale: Locale): string {
   return `${guideUrl(locale)}asenna-kotivalo/`
 }
+
+/** The guide page on Kotivalo Plus, in the user's language. */
+export function plusGuideUrl(locale: Locale): string {
+  return `${guideUrl(locale)}kotivalo-plus/`
+}
