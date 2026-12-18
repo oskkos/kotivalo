@@ -5,7 +5,7 @@ test.use({ locale: 'fi-FI' })
 
 test.describe('Pages for signed-in users only', () => {
   test('A visitor is sent to sign in', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/statistics')
     await expect(page).toHaveURL('/sign-in')
     await expect(
       page.getByRole('heading', { level: 1, name: 'Kirjaudu Kotivaloon' }),
@@ -29,6 +29,11 @@ test.describe('Signing out', () => {
     await expect(page).toHaveURL('/sign-in')
 
     await page.goto('/')
+    await expect(page).toHaveURL('/')
+    await expect(
+      page.getByRole('link', { name: 'Kirjaudu sisään' }),
+    ).toBeVisible()
+    await page.goto('/statistics')
     await expect(page).toHaveURL('/sign-in')
   })
 })

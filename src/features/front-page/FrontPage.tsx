@@ -110,8 +110,12 @@ export function FrontPage() {
         </Stack>
         <Stack component="section" sx={{ gap: 1.5 }}>
           <Typography variant="h2">{m.front_page_shots_title()}</Typography>
+          {/* Scrolls sideways on a phone: focusable, so a keyboard can scroll it. */}
           <Stack
             direction="row"
+            role="region"
+            aria-label={m.front_page_shots_title()}
+            tabIndex={0}
             sx={{
               gap: 1.5,
               overflowX: 'auto',

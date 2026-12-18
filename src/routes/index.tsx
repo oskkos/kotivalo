@@ -1,6 +1,8 @@
 import { BottomNav } from '#/components/BottomNav'
 import { NavigationNotice } from '#/components/NavigationNotice'
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { FrontPage } from '#/features/front-page/FrontPage'
+import { requestOrigin } from '#/lib/request-origin'
 import { SignedInFrame } from '#/components/SignedInFrame'
 import { getSignedInUser } from '#/features/authentication/functions'
 import { signedInContext } from '#/features/authentication/signed-in-context'
@@ -22,51 +24,95 @@ import { FlatStatusChip } from '#/features/tenancies/FlatStatusChip'
 import { listTenancyStatuses } from '#/features/tenancies/functions'
 import { m } from '#/paraglide/messages.js'
 
+type FlatsListData = Awaited<ReturnType<typeof loadFlatsList>>
+
+async function loadFlatsList() {
+  const [lists, invitations, shares, statuses, rent, plan] = await Promise.all([
+    listProperties(),
+    listMyInvitations(),
+    listCurrentOwners(),
+    listTenancyStatuses(),
+    listRentThisMonth(),
+    getPlanStanding(),
+  ])
+  const owners: Record<string, CardOwner[]> = {}
+  for (const { propertyId, ...owner } of shares) {
+    ;(owners[propertyId] ??= []).push(owner)
+  }
+  return { lists, invitations, owners, statuses, rent, plan }
+}
+
 export const Route = createFileRoute('/')({
-  // Read the session once; a visitor is still sent to /sign-in until the
-  // front page is turned on.
+  // The server reads the session once and renders the front page for a
+  // visitor or the flats list for a signed-in user, so neither flashes
+  // (spec: "The flats list stays at the root address for signed-in users").
   beforeLoad: async ({ location }) => {
     const user = await getSignedInUser()
     if (!user) {
-      throw redirect({ to: '/sign-in' })
+      return { user: null }
     }
     return signedInContext(user, location)
   },
-  loader: async () => {
-    const [lists, invitations, shares, statuses, rent, plan] =
-      await Promise.all([
-        listProperties(),
-        listMyInvitations(),
-        listCurrentOwners(),
-        listTenancyStatuses(),
-        listRentThisMonth(),
-        getPlanStanding(),
-      ])
-    const owners: Record<string, CardOwner[]> = {}
-    for (const { propertyId, ...owner } of shares) {
-      ;(owners[propertyId] ??= []).push(owner)
-    }
-    return { lists, invitations, owners, statuses, rent, plan }
-  },
-  head: () => ({ meta: [{ title: m.properties_page_title() }] }),
+  loader: ({ context }) => (context.user ? loadFlatsList() : null),
+  head: ({ match }) =>
+    match.context.user
+      ? { meta: [{ title: m.properties_page_title() }] }
+      : frontPageHead(),
   component: HomeRoute,
 })
 
+// Indexable, unlike every other page but /privacy and /terms (spec: "The
+// public pages for search engines").
+function frontPageHead() {
+  const origin = requestOrigin()
+  const title = m.front_page_title()
+  const description = m.front_page_description()
+  return {
+    meta: [
+      { title },
+      { name: 'description', content: description },
+      { name: 'robots', content: 'index, follow' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      { property: 'og:url', content: `${origin}/` },
+      { property: 'og:image', content: `${origin}/og-image.png` },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+    ],
+    links: [{ rel: 'canonical', href: `${origin}/` }],
+  }
+}
+
 function HomeRoute() {
-  const { lists, invitations, owners, statuses, rent, plan } =
-    Route.useLoaderData()
+  const data = Route.useLoaderData()
+  const { user } = Route.useRouteContext()
+  if (!data || !user) {
+    return <FrontPage />
+  }
+  return (
+    <SignedInFrame colorScheme={user.colorScheme}>
+      <FlatsList data={data} />
+    </SignedInFrame>
+  )
+}
+
+function FlatsList({
+  data: { lists, invitations, owners, statuses, rent, plan },
+}: {
+  data: FlatsListData
+}) {
   const choices = plan.mustChoose
     ? lists.properties
         .filter((flat) => plan.flats[flat.id] === 'readOnly')
         .map(({ id, streetAddress }) => ({ id, streetAddress }))
     : []
   const router = useRouter()
-  const { user } = Route.useRouteContext()
   // Computed in the browser from raw data and the server's today, as on the
   // flat details page.
   const thisMonth = rentThisMonth(rent.flats, rent.today)
   return (
-    <SignedInFrame colorScheme={user.colorScheme}>
+    <>
       <NavigationNotice />
       <PropertyList
         properties={lists.properties}
@@ -119,6 +165,6 @@ function HomeRoute() {
           </>
         }
       />
-    </SignedInFrame>
+    </>
   )
 }

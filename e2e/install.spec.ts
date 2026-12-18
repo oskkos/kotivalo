@@ -63,7 +63,9 @@ test.describe('Installable app', () => {
 
     await context.setOffline(false)
     await page.getByRole('button', { name: 'Försök igen' }).click()
-    await expect(page).toHaveURL(/\/sign-in$/)
+    // The front page, for a visitor who isn't signed in.
+    await expect(page.getByRole('link', { name: 'Logga in' })).toBeVisible()
+    await expect(page).toHaveURL(/\/$/)
   })
 })
 

@@ -1,8 +1,155 @@
 import { expect, test } from '@playwright/test'
+import { addFlat, kuusikuja } from './support/flats'
+import { runInstalled } from './support/install'
+import {
+  enterCode,
+  signIn,
+  uniqueEmail,
+  waitForHydration,
+} from './support/sign-in'
 
 test.use({ locale: 'fi-FI' })
 
+const HEADING = /Yhdessä omistetun vuokra-asunnon hoito/
+
+test.describe('The public front page', () => {
+  test('A visitor sees the front page', async ({ page }) => {
+    const response = await page.goto('/')
+
+    expect(response?.status()).toBe(200)
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByText('Valoa vuokranantajan arkeen')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: HEADING }),
+    ).toBeVisible()
+    // On a 390 × 844 screen without scrolling.
+    await expect(
+      page.getByRole('link', { name: 'Kirjaudu sisään' }),
+    ).toBeInViewport()
+  })
+
+  test('Signing in from the front page', async ({ page }) => {
+    await page.goto('/')
+    await waitForHydration(page)
+    await page.getByRole('link', { name: 'Kirjaudu sisään' }).click()
+
+    await expect(page).toHaveURL(/\/sign-in$/)
+    await expect(
+      page.getByRole('textbox', { name: /sähköposti/i }),
+    ).toBeVisible()
+  })
+
+  test.describe('in Swedish', () => {
+    test.use({ locale: 'sv-FI' })
+
+    test('The front page in Swedish', async ({ page }) => {
+      await page.goto('/')
+
+      await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+      await expect(page.getByRole('link', { name: 'Logga in' })).toBeVisible()
+      await expect(
+        page.getByRole('link', { name: 'Läs bruksanvisningen' }),
+      ).toHaveAttribute('href', 'https://ohje.kotivalo.app/sv/')
+    })
+  })
+
+  test('Choosing the language on the front page', async ({ page }) => {
+    await page.goto('/')
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Kieli: Suomi' }).click()
+    await page.getByRole('menuitem', { name: 'English' }).click()
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    await waitForHydration(page)
+    await page.getByRole('link', { name: 'Sign in' }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Sign in to Kotivalo' }),
+    ).toBeVisible()
+  })
+})
+
+test.describe('The flats list stays at the root address for signed-in users', () => {
+  test.describe('in English', () => {
+    test.use({ locale: 'en-FI' })
+
+    test('A signed-in user gets the flats list', async ({ page }) => {
+      await signIn(page, uniqueEmail('etusivu'), 'Annika')
+      await addFlat(page, kuusikuja)
+
+      const response = await page.goto('/')
+      const html = (await response?.text()) ?? ''
+
+      expect(html).toContain(kuusikuja.streetAddress)
+      expect(html).not.toContain('Run a rental flat owned together')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flats')
+      await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
+    })
+  })
+
+  test('A user without a name is still asked for one', async ({ page }) => {
+    // A first sign-in leaves the account without a name.
+    await enterCode(page, uniqueEmail('nimeton'))
+    await expect(page).toHaveURL(/\/welcome/)
+
+    await page.goto('/')
+
+    await expect(page).toHaveURL('/welcome?redirect=%2F')
+  })
+
+  test('Opening the installed app signed out', async ({ page }) => {
+    await runInstalled(page)
+    await page.goto('/')
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: HEADING }),
+    ).toBeVisible()
+    await page.getByRole('link', { name: 'Kirjaudu sisään' }).click()
+    await expect(page).toHaveURL(/\/sign-in$/)
+  })
+})
+
 test.describe('The public pages for search engines', () => {
+  test("The front page's metadata", async ({ page, baseURL: configured }) => {
+    const baseURL = configured ?? ''
+    await page.goto('/')
+
+    await expect(page).toHaveTitle('Kotivalo – Valoa vuokranantajan arkeen')
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      /Yhdessä omistetun vuokra-asunnon/,
+    )
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `${baseURL}/`,
+    )
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content',
+      `${baseURL}/`,
+    )
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      `${baseURL}/og-image.png`,
+    )
+    await expect(
+      page.locator('meta[name="robots"][content="noindex"]'),
+    ).toHaveCount(0)
+    const image = await page.request.get('/og-image.png')
+    expect(image.status()).toBe(200)
+  })
+
+  test("A signed-in user's flats list is not indexed", async ({ page }) => {
+    await signIn(page, uniqueEmail('indeksi'))
+    await page.goto('/')
+
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex',
+    )
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+  })
+
   test('The robots rules', async ({ request, baseURL: configured }) => {
     const baseURL = configured ?? ''
     const response = await request.get('/robots.txt')
