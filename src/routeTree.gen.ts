@@ -9,12 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedAcceptTermsRouteImport } from './routes/_authed/accept-terms'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
 import { Route as AuthedStatisticsRouteImport } from './routes/_authed/statistics'
@@ -67,6 +67,11 @@ import { Route as AuthedPropertiesPropertyIdTransactionsTransactionIdEditRouteIm
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/fees/$feeId'
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/fees/new'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
@@ -90,11 +95,6 @@ const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthedIndexRoute = AuthedIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedAcceptTermsRoute = AuthedAcceptTermsRouteImport.update({
   id: '/accept-terms',
@@ -387,7 +387,7 @@ const AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthedIndexRoute
+  '/': typeof IndexRoute
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
@@ -445,6 +445,7 @@ export interface FileRoutesByFullPath {
   '/properties/$propertyId/tenancy/$tenancyId/fees/new': typeof AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
@@ -454,7 +455,6 @@ export interface FileRoutesByTo {
   '/statistics': typeof AuthedStatisticsRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
-  '/': typeof AuthedIndexRoute
   '/account/delete': typeof AuthedAccountDeleteRoute
   '/account/email': typeof AuthedAccountEmailRoute
   '/properties/new': typeof AuthedPropertiesNewRoute
@@ -504,6 +504,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
   '/offline': typeof OfflineRoute
   '/privacy': typeof PrivacyRoute
@@ -514,7 +515,6 @@ export interface FileRoutesById {
   '/_authed/statistics': typeof AuthedStatisticsRoute
   '/_authed/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
-  '/_authed/': typeof AuthedIndexRoute
   '/_authed/account_/delete': typeof AuthedAccountDeleteRoute
   '/_authed/account_/email': typeof AuthedAccountEmailRoute
   '/_authed/properties/new': typeof AuthedPropertiesNewRoute
@@ -623,6 +623,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/tenancy/$tenancyId/fees/new'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/offline'
     | '/privacy'
     | '/sign-in'
@@ -632,7 +633,6 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/welcome'
     | '/api/log'
-    | '/'
     | '/account/delete'
     | '/account/email'
     | '/properties/new'
@@ -681,6 +681,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/tenancy/$tenancyId/fees/new'
   id:
     | '__root__'
+    | '/'
     | '/_authed'
     | '/offline'
     | '/privacy'
@@ -691,7 +692,6 @@ export interface FileRouteTypes {
     | '/_authed/statistics'
     | '/_authed/welcome'
     | '/api/log'
-    | '/_authed/'
     | '/_authed/account_/delete'
     | '/_authed/account_/email'
     | '/_authed/properties/new'
@@ -741,6 +741,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AuthedRoute: typeof AuthedRouteWithChildren
   OfflineRoute: typeof OfflineRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -758,6 +759,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authed': {
       id: '/_authed'
       path: ''
@@ -792,13 +800,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authed/': {
-      id: '/_authed/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AuthedIndexRouteImport
-      parentRoute: typeof AuthedRoute
     }
     '/_authed/accept-terms': {
       id: '/_authed/accept-terms'
@@ -1165,7 +1166,6 @@ interface AuthedRouteChildren {
   AuthedAccountRoute: typeof AuthedAccountRoute
   AuthedStatisticsRoute: typeof AuthedStatisticsRoute
   AuthedWelcomeRoute: typeof AuthedWelcomeRoute
-  AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
   AuthedAccountEmailRoute: typeof AuthedAccountEmailRoute
   AuthedPropertiesNewRoute: typeof AuthedPropertiesNewRoute
@@ -1212,7 +1212,6 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAccountRoute: AuthedAccountRoute,
   AuthedStatisticsRoute: AuthedStatisticsRoute,
   AuthedWelcomeRoute: AuthedWelcomeRoute,
-  AuthedIndexRoute: AuthedIndexRoute,
   AuthedAccountDeleteRoute: AuthedAccountDeleteRoute,
   AuthedAccountEmailRoute: AuthedAccountEmailRoute,
   AuthedPropertiesNewRoute: AuthedPropertiesNewRoute,
@@ -1289,6 +1288,7 @@ const AuthedRouteWithChildren =
   AuthedRoute._addFileChildren(AuthedRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
   OfflineRoute: OfflineRoute,
   PrivacyRoute: PrivacyRoute,
