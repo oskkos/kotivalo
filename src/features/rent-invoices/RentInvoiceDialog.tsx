@@ -160,7 +160,7 @@ export function RentInvoiceDialog(props: Props) {
     try {
       const document =
         kind === 'invoice'
-          ? invoiceDocument(data, month, language)
+          ? invoiceDocument(data, { from: month, to: month }, language)
           : scheduleDocument(data, from, to, language)
       if (!document) {
         return

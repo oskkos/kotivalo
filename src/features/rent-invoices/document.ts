@@ -7,6 +7,7 @@ import { slug } from '#/features/year-summary/pdf-file-name'
 import {
   formatDate,
   formatMonth,
+  formatMonthName,
   formatMoney,
   INTL_LOCALES,
 } from '#/lib/format'
@@ -15,26 +16,49 @@ import type { Locale } from '#/paraglide/runtime.js'
 import type { ChargeKind } from '#/server/db/schema'
 import { groupIban } from './iban'
 import type { InvoiceMonth, InvoicePart, RentInvoiceData } from './invoice-data'
+import type { ProratedDays } from '#/features/rent-payments/status'
 
-/** The Code 128 barcode's widths in modules, to draw as bars. */
-export interface BarcodeBlock {
-  kind: 'barcode'
-  widths: number[]
+/** A labelled value of the credit transfer part. */
+export interface SlipField {
+  label: string
+  value: string
 }
 
-export type RentPdfBlock = SharedBlock | BarcodeBlock
+/**
+ * The credit transfer part at the foot of a page (openspec: rent-invoices,
+ * "The credit transfer part of a rent invoice"): its labelled values, and the
+ * virtual barcode's digits and the Code 128 widths, null when the amount has
+ * no barcode.
+ */
+export interface SlipBlock {
+  kind: 'slip'
+  account: SlipField
+  payee: SlipField
+  payer: SlipField
+  reference: SlipField
+  due: SlipField
+  amount: SlipField
+  barcode: { label: string; digits: string; widths: number[] } | null
+}
+
+export type RentPdfBlock = SharedBlock | SlipBlock
+
+/** A page of the invoice: a run of months with the same itemization. */
+export interface RentPage {
+  /** *Vuokralasku helmikuu–toukokuu 2027*. */
+  title: string
+  blocks: RentPdfBlock[]
+}
 
 /** A PDF as a model: what it says, with no PDF library. */
 export interface RentPdf {
   locale: Locale
   fileName: string
-  /** The page's title. */
-  title: string
-  /** `Made 10.1.2027`, shown at the top right. */
+  /** `Made 10.1.2027`, shown at the top right of every page. */
   made: string
-  /** The Kotivalo logo at the top, as on the year summary's PDF. */
+  /** The Kotivalo logo at the top of every page, as on the year summary's PDF. */
   logo: true
-  blocks: RentPdfBlock[]
+  pages: RentPage[]
   footer: (page: number, pages: number) => string
 }
 
@@ -65,73 +89,135 @@ const feeName = (
   }
 }
 
-/** A part as a table row: its name, with `22,00 € × 2` under a per-occupant fee, and its amount. */
-export function partRow(part: InvoicePart, locale: Locale): string[] {
-  if (part.type === 'rent') {
-    return [m.rent_pdf_rent({}, { locale }), formatMoney(part.amount, locale)]
-  }
-  const name = feeName(part.kind, part.description, locale)
-  const detail =
-    part.persons === null
-      ? ''
-      : `\n${m.rent_pdf_fee_per_person(
-          {
-            amount: formatMoney(part.perUnit, locale),
-            persons: String(part.persons),
-          },
-          { locale },
-        )}`
-  return [`${name}${detail}`, formatMoney(part.amount, locale)]
+/** A month as its name alone: `helmikuu`, `February`. */
+function monthName(month: string, locale: Locale): string {
+  const name = formatMonthName(month, locale)
+  return locale === 'en' ? name : name.toLocaleLowerCase(INTL_LOCALES[locale])
 }
 
-/** The month's parts and its total as a table, the total last. */
-export function monthTable(month: InvoiceMonth, locale: Locale): SharedBlock {
+/**
+ * A run of months written out: `helmikuu 2027`, `helmikuu–toukokuu 2027`
+ * within a year, `marraskuu 2027 – tammikuu 2028` across years.
+ */
+export function periodText(
+  first: string,
+  last: string,
+  locale: Locale,
+): string {
+  if (first === last) {
+    return monthText(first, locale)
+  }
+  if (first.slice(0, 4) === last.slice(0, 4)) {
+    return `${monthName(first, locale)}–${monthText(last, locale)}`
+  }
+  return `${monthText(first, locale)} – ${monthText(last, locale)}`
+}
+
+/** `16/31 pv`: the days the tenancy runs of the month's. */
+const daysText = (days: ProratedDays, locale: Locale): string =>
+  m.rent_pdf_days({ runs: String(days.runs), of: String(days.of) }, { locale })
+
+/** A part as a table row: its name, price, quantity and total. */
+export function partRow(part: InvoicePart, locale: Locale): string[] {
+  const quantity = (count: number): string =>
+    part.days === null
+      ? String(count)
+      : `${String(count)} × ${daysText(part.days, locale)}`
+  if (part.type === 'rent') {
+    return [
+      m.rent_pdf_rent({}, { locale }),
+      formatMoney(part.perMonth, locale),
+      quantity(1),
+      formatMoney(part.amount, locale),
+    ]
+  }
+  return [
+    feeName(part.kind, part.description, locale),
+    formatMoney(part.perUnit, locale),
+    quantity(part.persons ?? 1),
+    formatMoney(part.amount, locale),
+  ]
+}
+
+/**
+ * The itemization of a month as a table, price × quantity = total per row,
+ * then the amount a month (or the total, for a page of one month).
+ */
+export function itemization(
+  month: InvoiceMonth,
+  several: boolean,
+  locale: Locale,
+): SharedBlock {
+  const label = several ? m.rent_pdf_monthly_total : m.rent_pdf_total
   return {
     kind: 'table',
     columns: [
-      { align: 'left', width: 0.7, stacked: true },
-      { align: 'right', width: 0.3 },
+      { align: 'left', width: 0.37 },
+      { align: 'right', width: 0.21 },
+      { align: 'right', width: 0.21 },
+      { align: 'right', width: 0.21 },
+    ],
+    header: [
+      '',
+      m.rent_pdf_column_price({}, { locale }),
+      m.rent_pdf_column_quantity({}, { locale }),
+      m.rent_pdf_column_total({}, { locale }),
     ],
     rows: [
       ...month.parts.map((part) => partRow(part, locale)),
-      [m.rent_pdf_total({}, { locale }), formatMoney(month.total, locale)],
+      [label({}, { locale }), '', '', formatMoney(month.total, locale)],
     ],
   }
 }
 
-/** The payee and the payer as label and value rows, with the due date when there is one. */
+/**
+ * The payee and the payer as label and value rows, with the due date of a
+ * page of one month or the due dates of a longer one.
+ */
 export function partiesBlock(
   data: RentInvoiceData,
   locale: Locale,
-  dueDate?: string,
+  dueDates: readonly string[] = [],
 ): SharedBlock {
-  const { address } = data
   const rows = [
     { label: m.rent_pdf_payee({}, { locale }), value: data.payee.holder },
     {
       label: m.rent_pdf_account({}, { locale }),
       value: groupIban(data.payee.iban),
     },
-    {
-      label: m.rent_pdf_payer({}, { locale }),
-      value: `${data.tenantName}\n${address.streetAddress}\n${address.postcode} ${address.city}`,
-    },
+    { label: m.rent_pdf_payer({}, { locale }), value: payerText(data) },
   ]
-  if (dueDate !== undefined) {
+  if (dueDates.length > 0) {
     rows.push({
-      label: m.rent_pdf_due({}, { locale }),
-      value: formatDate(dueDate, locale),
+      label:
+        dueDates.length === 1
+          ? m.rent_pdf_due({}, { locale })
+          : m.rent_pdf_due_dates({}, { locale }),
+      value: dueDates.map((date) => formatDate(date, locale)).join(', '),
     })
   }
   return { kind: 'pairs', rows }
 }
 
-/** `<word>-2027-02-kuusikuja-3-b-12.pdf`: the word, the months, the flat's address. */
+/** The payer's name and the flat's address, a line each. */
+export function payerText(data: RentInvoiceData): string {
+  const { address } = data
+  return `${data.tenantName}\n${address.streetAddress}\n${address.postcode} ${address.city}`
+}
+
+/**
+ * `<word>-2027-02-kuusikuja-3-b-12.pdf` for one month,
+ * `<word>-2027-02-2027-05-kuusikuja-3-b-12.pdf` for a period: the word, the
+ * months, the flat's address.
+ */
 export function rentFileName(
   word: string,
-  months: string,
+  first: string,
+  last: string | undefined,
   streetAddress: string,
 ): string {
+  const months =
+    last === undefined || last === first ? first : `${first}-${last}`
   return `${[slug(word), months, slug(streetAddress)].filter((p) => p !== '').join('-')}.pdf`
 }
 

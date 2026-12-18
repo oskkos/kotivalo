@@ -13,7 +13,7 @@ import {
 import { groupReference } from './reference'
 import type { RentInvoiceData } from './invoice-data'
 
-/** `februari–maj 2027`-style text of a period, from the months' own texts. */
+/** `februari 2027–maj 2027`-style text of a period, from the months' own texts. */
 function periodText(from: string, to: string, locale: Locale): string {
   return from === to
     ? monthText(from, locale)
@@ -45,48 +45,53 @@ export function scheduleDocument(
     locale,
     fileName: rentFileName(
       text(m.rent_pdf_file_schedule),
-      `${first.month}-${last.month}`,
+      first.month,
+      last.month,
       data.address.streetAddress,
-    ),
-    title: m.rent_pdf_schedule_title(
-      { period: periodText(first.month, last.month, locale) },
-      { locale },
     ),
     made: m.rent_pdf_made({ date: formatDate(data.today, locale) }, { locale }),
     logo: true,
-    blocks: [
-      partiesBlock(data, locale),
+    pages: [
       {
-        kind: 'pairs',
-        rows: [
+        title: m.rent_pdf_schedule_title(
+          { period: periodText(first.month, last.month, locale) },
+          { locale },
+        ),
+        blocks: [
+          partiesBlock(data, locale),
           {
-            label: text(m.rent_pdf_reference),
-            value: groupReference(data.reference),
+            kind: 'pairs',
+            rows: [
+              {
+                label: text(m.rent_pdf_reference),
+                value: groupReference(data.reference),
+              },
+            ],
+          },
+          {
+            kind: 'table',
+            columns: [
+              { align: 'left', width: 0.4 },
+              { align: 'left', width: 0.3 },
+              { align: 'right', width: 0.3 },
+            ],
+            header: [
+              text(m.rent_pdf_column_month),
+              text(m.rent_pdf_column_due),
+              text(m.rent_pdf_column_amount),
+            ],
+            rows: months.map((month) => [
+              monthText(month.month, locale),
+              formatDate(month.dueDate, locale),
+              formatMoney(month.total, locale),
+            ]),
+          },
+          {
+            kind: 'paragraph',
+            text: text(m.rent_pdf_pay_with_reference),
+            muted: true,
           },
         ],
-      },
-      {
-        kind: 'table',
-        columns: [
-          { align: 'left', width: 0.4 },
-          { align: 'left', width: 0.3 },
-          { align: 'right', width: 0.3 },
-        ],
-        header: [
-          text(m.rent_pdf_column_month),
-          text(m.rent_pdf_column_due),
-          text(m.rent_pdf_column_amount),
-        ],
-        rows: months.map((month) => [
-          monthText(month.month, locale),
-          formatDate(month.dueDate, locale),
-          formatMoney(month.total, locale),
-        ]),
-      },
-      {
-        kind: 'paragraph',
-        text: text(m.rent_pdf_pay_with_reference),
-        muted: true,
       },
     ],
     footer: rentFooter(data.address.streetAddress, locale),
