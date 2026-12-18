@@ -13,6 +13,7 @@ import {
   openRentMonth,
   recordPayment,
 } from './support/rent-payments'
+import { openTenancy, setRentAccount } from './support/rent-invoices'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
@@ -233,6 +234,23 @@ test.describe('How a change reads', () => {
     await expect(page).toHaveURL(
       new RegExp(`/properties/${id}/rent/${tenancy}/2026-01$`),
     )
+  })
+
+  test('A set rent account reads with the tenant', async ({ page }) => {
+    const id = await coveredFlat(page)
+    await addTenant(page, id, aino)
+    await openTenancy(page, id)
+    await setRentAccount(page)
+
+    await openDetails(page, id)
+
+    const item = latestChanges(page)
+      .getByRole('listitem')
+      .filter({ hasText: "Payee's account saved" })
+    await expect(item).toContainText('Aino Koski')
+    await expect(item).toContainText('You')
+    await item.getByRole('link').click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
   })
 })
 

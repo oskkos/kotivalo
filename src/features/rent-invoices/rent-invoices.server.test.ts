@@ -326,7 +326,7 @@ describe('Rent invoices come with Kotivalo Plus', () => {
 })
 
 describe('The rent invoice card on the tenancy page', () => {
-  test('The card without an account starts from the flat’s latest account', async () => {
+  test("The card without an account starts from the flat's latest account", async () => {
     bases = ['48203915']
     await setRentAccount(deps(), flat, pekkaId, ACCOUNT)
     const card = await getRentInvoiceCard(deps(), flat)
@@ -348,7 +348,7 @@ describe('The rent invoice card on the tenancy page', () => {
     })
   })
 
-  test('A member with recording rights downloads but doesn’t edit', async () => {
+  test("A member with recording rights downloads but doesn't edit", async () => {
     await addMember('pekka', flat, true)
     expect(await getRentInvoiceCard(deps('pekka'), flat)).toMatchObject({
       card: { canEdit: false, canDownload: true },
@@ -381,7 +381,7 @@ describe('The rent invoice card on the tenancy page', () => {
   })
 })
 
-describe('Downloading a month’s rent invoice', () => {
+describe("Downloading a month's rent invoice", () => {
   test('the data has the months with their parts and due dates', async () => {
     bases = ['48203915']
     await setRentAccount(deps(), flat, ainoId, ACCOUNT)

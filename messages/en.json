@@ -1320,6 +1320,7 @@
   "rent_invoice_card_empty_member": "An owner adds the account the rent is paid to.",
   "rent_invoice_card_title": "Rent invoice",
   "rent_invoice_copied": "Copied",
+  "rent_invoice_copy": "Copy",
   "rent_invoice_copy_reference": "Copy the reference number",
   "rent_invoice_copy_rf": "Copy the international form",
   "rent_invoice_iban": "Account number",

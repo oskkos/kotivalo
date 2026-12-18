@@ -687,6 +687,22 @@ test.describe('The Plus mark in the app', () => {
     ).toBeVisible()
   })
 
+  test('The rent invoice card is marked', async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Pekka')
+    await addFlat(page, { ...kuusikuja, ownedSince: '12/06/2022' })
+    const id = await flatId(page, kuusikuja.streetAddress)
+    await addTenant(page, id, { ...aino, name: 'Liisa Niemi' })
+
+    await openPage(page, `/properties/${id}/tenancy`)
+
+    await expect(
+      markBefore(
+        page,
+        'The reference number and the rent invoice come with Kotivalo Plus.',
+      ),
+    ).toBeVisible()
+  })
+
   test('The statistics introduction is marked', async ({ page }) => {
     await signIn(page, uniqueEmail('merkki'), 'Annika')
     await addFlat(page, koivupolku)

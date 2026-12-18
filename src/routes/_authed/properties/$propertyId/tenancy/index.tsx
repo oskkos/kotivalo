@@ -9,6 +9,8 @@ import {
 } from '@tanstack/react-router'
 import { useState } from 'react'
 import { NotFoundView } from '#/components/NotFoundView'
+import { RentInvoiceSection } from '#/features/rent-invoices/RentInvoiceSection'
+import { getRentInvoiceCard } from '#/features/rent-invoices/functions'
 import { UndoDialog } from '#/features/recurring-amounts/UndoDialog'
 import {
   getTenancies,
@@ -28,12 +30,15 @@ export const Route = createFileRoute(
   '/_authed/properties/$propertyId/tenancy/',
 )({
   loader: async ({ params }) => {
-    const view = await getTenancies({ data: { propertyId: params.propertyId } })
+    const [view, invoice] = await Promise.all([
+      getTenancies({ data: { propertyId: params.propertyId } }),
+      getRentInvoiceCard({ data: { propertyId: params.propertyId } }),
+    ])
     if (!view.ok) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    return view
+    return { ...view, rentInvoice: invoice.ok ? invoice.card : null }
   },
   head: () => ({ meta: [{ title: m.tenancy_page_title() }] }),
   component: TenancyRoute,
@@ -166,6 +171,15 @@ function TenancyRoute() {
             {m.amounts_change()}
           </ButtonLink>
         )}
+        rentInvoice={(tenancy) =>
+          view.rentInvoice?.tenancyId === tenancy.id ? (
+            <RentInvoiceSection
+              propertyId={propertyId}
+              card={view.rentInvoice}
+              onChanged={() => router.invalidate()}
+            />
+          ) : null
+        }
         depositChange={(tenancy) => (
           <ButtonLink
             to="/properties/$propertyId/tenancy/$tenancyId/edit"
