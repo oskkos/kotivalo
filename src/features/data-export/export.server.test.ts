@@ -606,10 +606,24 @@ describe('What the data export contains', () => {
   })
 
   test('the number of queries does not grow with the flats', async () => {
+    // Each flat has a tenancy, so a read per tenancy would show too.
     const properties = propertyRepository(db)
-    await properties.create('solo', details('Kuusikuja 1'), now, '2025-01-01')
+    const tenancies = tenancyRepository(db)
+    const solo = await properties.create(
+      'solo',
+      details('Kuusikuja 1'),
+      now,
+      '2025-01-01',
+    )
+    expect(await tenancies.create('solo', solo.id, aino, now)).not.toBeNull()
     for (const address of ['Kuusikuja 2', 'Kuusikuja 4', 'Kuusikuja 6']) {
-      await properties.create('jussi', details(address), now, '2025-01-01')
+      const flat = await properties.create(
+        'jussi',
+        details(address),
+        now,
+        '2025-01-01',
+      )
+      expect(await tenancies.create('jussi', flat.id, aino, now)).not.toBeNull()
     }
     const one = countingDb()
     const many = countingDb()

@@ -1058,6 +1058,40 @@ export function tenancyRepository(db: Db) {
     },
 
     /**
+     * The rent accounts of tenancies, by tenancy id; a tenancy without one
+     * has no entry. One query per chunk of ids, for the data export.
+     */
+    async rentAccountsFor(
+      tenancyIds: string[],
+    ): Promise<Partial<Record<string, RentAccount>>> {
+      if (tenancyIds.length === 0) {
+        return {}
+      }
+      const rows = await inChunks(tenancyIds, (chunk) =>
+        db
+          .select({
+            id: tenancies.id,
+            iban: tenancies.rentAccountIban,
+            holder: tenancies.rentAccountHolder,
+            reference: tenancies.reference,
+          })
+          .from(tenancies)
+          .where(inArray(tenancies.id, chunk)),
+      )
+      const accounts: Partial<Record<string, RentAccount>> = {}
+      for (const row of rows) {
+        if (row.iban !== null && row.holder !== null) {
+          accounts[row.id] = {
+            iban: row.iban,
+            holder: row.holder,
+            reference: row.reference,
+          }
+        }
+      }
+      return accounts
+    },
+
+    /**
      * The account of the flat's latest other tenancy that has one (by its
      * start), for a form to start from.
      */
