@@ -1177,6 +1177,7 @@
   "reason_rent_invoice_no_plus": "Referensnummer och hyresfaktura ingår i Kotivalo Plus.",
   "reason_rent_invoice_no_plus_title": "Detta ingår i Kotivalo Plus",
   "reason_rent_invoice_period_reversed": "Den sista månaden kan inte vara före den första.",
+  "reason_rent_invoice_period_too_long": "En betalningsplan kan ha högst 12 månader.",
   "reason_rent_payment_amount_invalid": "Skriv beloppet i euro, till exempel 890 eller 890,50. Beloppet måste vara 0,01–100 000 €.",
   "reason_rent_payment_date_in_future": "Betalningsdagen kan inte vara i framtiden.",
   "reason_rent_payment_from_deposit": "Betalningen har hållits inne från hyresgarantin och kan inte tas bort separat. Korrigera eller ta bort återbetalningen av hyresgarantin.",

@@ -29,7 +29,7 @@ requirements:
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
     name: 'Downloading a payment schedule'
-    hash: '1baed0f09f43'
+    hash: 'decfcf9a99b4'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -82,6 +82,6 @@ Fakturan har också en bankstreckkod och dess siffror, den virtuella streckkoden
 
 ## Betalningsplan
 
-Välj <Ui key="rent_download_kind_schedule" /> i fönstret. Där finns <Ui key="rent_download_from" /> och <Ui key="rent_download_to" />, högst tolv månader. Standard är den nuvarande standardmånaden och de elva följande, till hyresförhållandets slut. Om den sista månaden är före den första laddar fönstret inte ner något utan visar ett fel.
+Välj <Ui key="rent_download_kind_schedule" /> i fönstret. Där finns <Ui key="rent_download_from" /> och <Ui key="rent_download_to" />, högst tolv månader. Standard är den nuvarande standardmånaden och de elva följande, till hyresförhållandets slut. Om den sista månaden är före den första eller perioden är längre än tolv månader laddar fönstret inte ner något utan visar ett fel.
 
 Betalningsplanen har förfallodag och summa för varje månad samt betalningsmottagaren, betalaren och referensnumret. Den har inga streckkoder.

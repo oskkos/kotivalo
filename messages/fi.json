@@ -1177,6 +1177,7 @@
   "reason_rent_invoice_no_plus": "Viitenumero ja vuokralasku kuuluvat Kotivalo Plussaan.",
   "reason_rent_invoice_no_plus_title": "Tämä kuuluu Kotivalo Plussaan",
   "reason_rent_invoice_period_reversed": "Viimeinen kuukausi ei voi olla ennen ensimmäistä.",
+  "reason_rent_invoice_period_too_long": "Maksuohjelmassa voi olla enintään 12 kuukautta.",
   "reason_rent_payment_amount_invalid": "Kirjoita summa euroina, esimerkiksi 890 tai 890,50. Summan pitää olla 0,01–100 000 €.",
   "reason_rent_payment_date_in_future": "Maksupäivä ei voi olla tulevaisuudessa.",
   "reason_rent_payment_from_deposit": "Maksu on pidätetty vakuudesta, joten sitä ei voi poistaa erikseen. Korjaa tai poista vakuuden palautus.",

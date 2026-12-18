@@ -29,7 +29,7 @@ requirements:
     hash: 'e3d9a3271ec4'
   - spec: rent-invoices
     name: 'Downloading a payment schedule'
-    hash: '1baed0f09f43'
+    hash: 'decfcf9a99b4'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '635446851696'
@@ -79,6 +79,6 @@ Laskulla on myös pankkiviivakoodi ja sen numerot, virtuaaliviivakoodi. Viivakoo
 
 ## Maksuohjelma
 
-Valitse latausikkunassa <Ui key="rent_download_kind_schedule" />. Ikkunassa on <Ui key="rent_download_from" /> ja <Ui key="rent_download_to" />, enintään kaksitoista kuukautta. Oletus on nykyinen oletuskuukausi ja sitä seuraavat yksitoista, vuokrasuhteen loppuun asti. Jos viimeinen kuukausi on ennen ensimmäistä, ikkuna ei lataa mitään vaan kertoo virheestä.
+Valitse latausikkunassa <Ui key="rent_download_kind_schedule" />. Ikkunassa on <Ui key="rent_download_from" /> ja <Ui key="rent_download_to" />, enintään kaksitoista kuukautta. Oletus on nykyinen oletuskuukausi ja sitä seuraavat yksitoista, vuokrasuhteen loppuun asti. Jos viimeinen kuukausi on ennen ensimmäistä tai jaksossa on yli kaksitoista kuukautta, ikkuna ei lataa mitään vaan kertoo virheestä.
 
 Maksuohjelmassa on kuukausittain eräpäivä ja summa sekä saaja, maksaja ja viitenumero. Siinä ei ole viivakoodeja.

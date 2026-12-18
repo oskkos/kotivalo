@@ -175,7 +175,7 @@ When the total is zero or more than 999 999,99 €, the invoice SHALL show neith
 - **THEN** the invoice shows the account and the reference, and no virtual barcode or bank barcode
 
 ### Requirement: Downloading a payment schedule
-Choosing *Maksuohjelma* in the dialog ("Downloading a month's rent invoice") SHALL offer the first and the last month of the period, from the same months as the invoice, at most twelve months; the period SHALL default to the default month and the eleven months after it, cut at the tenancy's end. The schedule SHALL show on A4: the Kotivalo logo, the title *Maksuohjelma* with the period, the date it was made, the payee and the IBAN, the payer and the flat's address, the reference and its RF form, and a row per month with an expected rent: the month, its due date and its total, computed as on the invoice ("What a rent invoice shows"). It SHALL show no barcodes. A last month before the first SHALL be refused in the dialog.
+Choosing *Maksuohjelma* in the dialog ("Downloading a month's rent invoice") SHALL offer the first and the last month of the period, from the same months as the invoice, at most twelve months; the period SHALL default to the default month and the eleven months after it, cut at the tenancy's end. The schedule SHALL show on A4: the Kotivalo logo, the title *Maksuohjelma* with the period, the date it was made, the payee and the IBAN, the payer and the flat's address, the reference and its RF form, and a row per month with an expected rent: the month, its due date and its total, computed as on the invoice ("What a rent invoice shows"). It SHALL show no barcodes. A last month before the first SHALL be refused in the dialog, and so SHALL a period longer than twelve months.
 
 #### Scenario: A year's schedule
 - **WHEN** today is `2027-01-10`, `Aino Koski`'s open-ended tenancy has the due day 5 and the rent 89000 cents, the rent changes to 92000 cents from `2027-06-01`, and Annika downloads *Maksuohjelma* with the default period
@@ -188,6 +188,10 @@ Choosing *Maksuohjelma* in the dialog ("Downloading a month's rent invoice") SHA
 #### Scenario: A reversed period is refused
 - **WHEN** Annika chooses May 2027 as the first month and March 2027 as the last
 - **THEN** the dialog says the last month can't be before the first, and nothing is downloaded
+
+#### Scenario: A period longer than twelve months is refused
+- **WHEN** Annika chooses February 2027 as the first month and February 2028 as the last
+- **THEN** the dialog says a payment schedule can have at most 12 months, and nothing is downloaded
 
 ### Requirement: The language of a rent invoice
 The download dialog SHALL let the user choose the PDF's language, Finnish, Swedish or English, defaulting to the user's own language. All the PDF's text, its dates, amounts and file name SHALL be in the chosen language, formatted as that language is used in Finland, whatever language the app is in.

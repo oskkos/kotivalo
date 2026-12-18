@@ -40,10 +40,25 @@ export function defaultPeriod(
   return { from, to: last?.month ?? from }
 }
 
-/** A last month before the first is refused; months are `YYYY-MM`, so they compare as text. */
+/** Months from `YYYY-MM` to `YYYY-MM`, both counted. */
+function monthsBetween(from: string, to: string): number {
+  const index = (month: string) =>
+    Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7))
+  return index(to) - index(from) + 1
+}
+
+/**
+ * A last month before the first is refused (months are `YYYY-MM`, so they
+ * compare as text), and so is a period longer than `MAX_SCHEDULE_MONTHS`.
+ */
 export function periodProblem(
   from: string,
   to: string,
 ): FieldReason | undefined {
-  return to < from ? 'rent_invoice_period_reversed' : undefined
+  if (to < from) {
+    return 'rent_invoice_period_reversed'
+  }
+  return monthsBetween(from, to) > MAX_SCHEDULE_MONTHS
+    ? 'rent_invoice_period_too_long'
+    : undefined
 }
