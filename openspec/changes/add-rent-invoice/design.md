@@ -47,7 +47,14 @@ Pure functions in `features/rent-invoices/`:
 - `virtualBarcode({ iban, cents, reference, dueDate })` → 54 digits, or null when the total is 0 or over 99 999 999 cents
 - `code128c(digits)` → the bar and space widths in modules, from the start character C (105), the digit pairs (values 0–99), the check character (the start value plus each pair's value times its position, modulo 103) and the stop pattern.
 
-The worked values in the spec (`48203915` → `482039152`, `RF59…`, the 54-digit barcode) were computed for the proposal and are the first tests. Before coding, check the barcode's layout rules (the digit order of version 4, the quiet zones, the module width and height) against Finance Finland's bank barcode guide (*Pankkiviivakoodi-opas*), and record the source and what it says in this design; the version 4 layout in the spec is from memory and has to match the guide.
+The worked values in the spec (`48203915` → `482039152`, `RF59…`, the 54-digit barcode) were computed for the proposal and are the first tests.
+
+**Checked against the guide** (done in the implementation, 2026-12-18): *Pankkiviivakoodi-opas*, Finance Finland (Finanssiala ry), version 5.3 (published 8.11.2012, corrected 21.10.2019), https://www.finanssiala.fi/wp-content/uploads/2021/03/Pankkiviivakoodi-opas.pdf. It matches the spec; nothing changes:
+- Version 4 is for an IBAN account and a national reference. Fields from the left: quiet zone, start character C, version `4` (1), the IBAN's numeric part without `FI` (16), euros (6), cents (2), reserve `000` (3), the national reference with leading zeros (20), the due date `VVKKPP` (6), the check character, the stop character, quiet zone: 54 digits. The due date may be filled with zeros; the reference is always required.
+- The amount: a total over 99 999 999 cents prints either `00000000` or no barcode; the spec's choice is no barcode.
+- The symbol is Code 128 (ISO/IEC 15417) in character set C only, with no switching. The check character is modulo 103 over the start character (value 105, weight 1) and the pairs (weights 1, 2, 3 … 27).
+- Print size: the barcode is 70–105 mm wide (first bar's front edge to the last bar's back edge; 105 mm preferred), 10.0–12.7 mm high, at most 5.0 mm of free space under it, centred horizontally. The quiet zones are at least 20 mm on each side, with nothing printed in them. No text is printed directly above or under the symbol.
+- The symbol is 29 symbol characters of 11 modules plus the 13-module stop: 332 modules, so a module width of 0.3 mm gives 99.6 mm. The renderer uses 0.3 mm and a height of 12 mm.
 
 ### 4. One server function gives the months; the browser draws
 
