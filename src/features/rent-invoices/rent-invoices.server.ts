@@ -24,7 +24,7 @@ import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { PropertyRole } from '#/server/db/schema'
 import type { Logger } from '#/server/log/log'
 import type { InvoiceMonth, InvoicePart, RentInvoiceData } from './invoice-data'
-import { referenceOf, rfOf } from './reference'
+import { referenceOf } from './reference'
 
 export interface RentInvoiceDeps {
   /** The signed-in user. */
@@ -104,8 +104,6 @@ export interface RentInvoiceCard {
     iban: string
     holder: string
     reference: string
-    /** The international form, computed. */
-    rf: string
   } | null
   /** The account of the flat's latest other tenancy, for the form to start from. */
   latest: { iban: string; holder: string } | null
@@ -154,7 +152,6 @@ export async function getRentInvoiceCard(
           iban: stored.iban,
           holder: stored.holder,
           reference: stored.reference,
-          rf: rfOf(stored.reference),
         }
   return {
     ok: true,

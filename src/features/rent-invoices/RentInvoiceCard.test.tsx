@@ -8,7 +8,6 @@ const account = {
   iban: 'FI2112345600000785',
   holder: 'Annika Laine',
   reference: '482039152',
-  rf: 'RF59482039152',
 }
 
 const card = (changes: Partial<CardView> = {}): CardView => ({
@@ -33,7 +32,7 @@ describe('The rent invoice card on the tenancy page', () => {
     expect(screen.getByText('Annika Laine')).toBeVisible()
     expect(screen.getByText('FI21 1234 5600 0007 85')).toBeVisible()
     expect(screen.getByText('4820 39152')).toBeVisible()
-    expect(screen.getByText('RF59 4820 3915 2')).toBeVisible()
+    expect(screen.queryByText(/^RF\d{2} /)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Edit' })).toBeVisible()
     expect(
       screen.getByRole('button', { name: 'Download invoice' }),

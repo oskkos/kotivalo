@@ -15,8 +15,7 @@ import {
   type RentPdf,
   type RentPdfBlock,
 } from './document'
-import { groupReference, groupRf } from './reference'
-import { rfOf } from './reference'
+import { groupReference } from './reference'
 import type { RentInvoiceData } from './invoice-data'
 
 /**
@@ -51,7 +50,6 @@ export function invoiceDocument(
           label: text(m.rent_pdf_reference),
           value: groupReference(data.reference),
         },
-        { label: text(m.rent_pdf_rf), value: groupRf(rfOf(data.reference)) },
       ],
     },
     {

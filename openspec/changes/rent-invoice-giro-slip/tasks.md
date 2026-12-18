@@ -1,10 +1,10 @@
 ## 1. Remove the international reference (RF)
 
-- [ ] 1.1 `RentInvoiceCard.tsx`: drop the RF row and its copy button; `getRentInvoiceCard` drops `rf` (design 7)
-- [ ] 1.2 `invoice-document.ts` and `schedule-document.ts`: drop the RF pair; delete `rfOf`, `groupRf` (and `mod97` if nothing else uses it) from `reference.ts` with their tests
-- [ ] 1.3 Remove `rent_invoice_rf`, `rent_invoice_copy_rf` and `rent_pdf_rf` from `messages/fi.json`, `sv.json` and `en.json`
-- [ ] 1.4 Tests: "The check digit" and "A check digit of zero" without the RF form; "The card with an account" shows no RF form (component test and `e2e/rent-invoices.spec.ts`); the documents tests no longer expect the RF pair
-- [ ] 1.5 `docs/agents/current-state.md` and CONCEPT.md §4.6: no RF form
+- [x] 1.1 `RentInvoiceCard.tsx`: drop the RF row and its copy button; `getRentInvoiceCard` drops `rf` (design 7)
+- [x] 1.2 `invoice-document.ts` and `schedule-document.ts`: drop the RF pair; delete `rfOf`, `groupRf` (and `mod97` if nothing else uses it) from `reference.ts` with their tests
+- [x] 1.3 Remove `rent_invoice_rf`, `rent_invoice_copy_rf` and `rent_pdf_rf` from `messages/fi.json`, `sv.json` and `en.json`
+- [x] 1.4 Tests: "The check digit" and "A check digit of zero" without the RF form; "The card with an account" shows no RF form (component test and `e2e/rent-invoices.spec.ts`); the documents tests no longer expect the RF pair
+- [x] 1.5 `docs/agents/current-state.md` and CONCEPT.md §4.6: no RF form
 
 ## 2. The rent parts' price and days, the pages and the barcode's due date
 

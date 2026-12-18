@@ -319,7 +319,7 @@ describe('Rent invoices come with Kotivalo Plus', () => {
     expect(await getRentInvoiceCard(deps(), flat)).toMatchObject({
       card: {
         covered: true,
-        account: { reference: '482039152', rf: 'RF59482039152' },
+        account: { reference: '482039152' },
       },
     })
   })

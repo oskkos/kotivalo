@@ -1,6 +1,6 @@
 // The rent invoice card on the Tenancy page (openspec: rent-invoices, "The
 // rent invoice card on the tenancy page", "Rent invoices come with Kotivalo
-// Plus"): the payee's account and the reference with its RF form, and the
+// Plus"): the payee's account and the reference, and the
 // buttons the user's role allows; on a flat no Plus covers, a line with the
 // Plus mark instead.
 import Button from '@mui/material/Button'
@@ -12,7 +12,7 @@ import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { groupIban } from './iban'
-import { groupReference, groupRf } from './reference'
+import { groupReference } from './reference'
 import type { RentInvoiceCard as CardView } from './rent-invoices.server'
 
 const frame = {
@@ -97,11 +97,6 @@ export function RentInvoiceCard({ card, onEdit, onDownload }: Props) {
               label: m.rent_invoice_copy_reference(),
               text: account.reference,
             }}
-          />
-          <Row
-            label={m.rent_invoice_rf()}
-            value={groupRf(account.rf)}
-            copy={{ label: m.rent_invoice_copy_rf(), text: account.rf }}
           />
         </>
       ) : (
