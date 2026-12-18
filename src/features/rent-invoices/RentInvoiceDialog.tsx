@@ -179,7 +179,7 @@ export function RentInvoiceDialog(props: Props) {
         {m.rent_download_title()}
       </DialogTitle>
       <DialogContent>
-        <Stack sx={{ gap: 2, pt: 0.5 }}>
+        <Stack sx={{ gap: 2, pt: 1.5 }}>
           {loadFailed ? <ReasonAlert reason={loadFailed} /> : null}
           {!data && !loadFailed ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>

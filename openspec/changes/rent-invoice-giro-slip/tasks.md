@@ -32,8 +32,8 @@
 
 ## 5. The user guide
 
-- [ ] 5.1 `docs/guide/src/content/docs/vuokralasku.mdx` and its `sv/` and `en/` pages with the `generate-user-guides` skill: one download with a period, a page per run of equal months, the slip and its barcode, setting a recurring payment's dates from the list, no RF; the description in the frontmatter and the front page's line; requirement hashes from `pnpm guide:hash rent-invoices`
-- [ ] 5.2 `capture/vuokralasku.capture.ts`: the dialog without the kind toggle; capture the page in three languages with a fresh `GUIDE_DEMO_TAG` and look at the shots; `pnpm guide:check`
+- [x] 5.1 `docs/guide/src/content/docs/vuokralasku.mdx` and its `sv/` and `en/` pages with the `generate-user-guides` skill: one download with a period, a page per run of equal months, the slip and its barcode, setting a recurring payment's dates from the list, no RF; the description in the frontmatter and the front page's line; requirement hashes from `pnpm guide:hash rent-invoices`
+- [x] 5.2 `capture/vuokralasku.capture.ts`: the dialog without the kind toggle; capture the page in three languages with a fresh `GUIDE_DEMO_TAG` and look at the shots; `pnpm guide:check`
 
 ## 6. Review and archive
 
