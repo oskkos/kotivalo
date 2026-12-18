@@ -143,6 +143,19 @@ export function FrontPage() {
             ))}
           </Stack>
         </Stack>
+        {/* Planned (#143, #134), without dates: every line must stay true. */}
+        <Stack component="section" sx={{ gap: 0.5 }}>
+          <Typography variant="h2">{m.front_page_coming_title()}</Typography>
+          <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+            {[m.front_page_coming_tenant(), m.front_page_coming_lease()].map(
+              (line) => (
+                <li key={line}>
+                  <Typography>{line}</Typography>
+                </li>
+              ),
+            )}
+          </Box>
+        </Stack>
         <Stack component="section" sx={{ gap: 0.5 }}>
           <Typography variant="h2">{m.front_page_plans_title()}</Typography>
           <Typography>{m.front_page_plans_free()}</Typography>

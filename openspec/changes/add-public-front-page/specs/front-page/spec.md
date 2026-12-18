@@ -8,6 +8,7 @@ A visitor who is not signed in and opens `/` SHALL get the front page with statu
 - the supporting messages: reminders of the deadlines the law sets (the deposit return, the notice period computed by the law) and of late rent, with a rent payment recorded in one tap, marked as Kotivalo Plus; co-owners see each other's changes as they happen; Finnish, Swedish and English
 - what it does: flats and tenants, rent payments, charges, income and expenses with receipts, ownership shares, and each owner's form 7H figures
 - screenshots of the app from `public/screenshots/`, each with an alternative text
+- what is coming, without dates: a view of their own for tenants (the rent, payments, fault reports and documents) and the new tenant form filled in from the lease
 - the free tier (recording on one flat) and Kotivalo Plus (more flats, reminders, more storage), without a price, with a link to the guide's Kotivalo Plus page in the page's language
 - a link to the user guide in the page's language, and the links to the privacy notice and the terms ("Links to the privacy notice and the terms")
 
