@@ -25,10 +25,10 @@
 
 ## 5. The card and the account form
 
-- [ ] 5.1 `RentInvoiceCard.tsx` on the Tenancy page below the fees card: the account, the reference and RF with copy buttons, *Muokkaa*, *Lisää saajan tili*, *Lataa lasku* by role; the Plus card with `PlusLine` on a flat Plus doesn't cover; nothing on a vacant flat
-- [ ] 5.2 `RentAccountDialog.tsx` with TanStack Form, `TextField` and the shared schema, starting from the flat's latest account; component tests for its reasons and the starting values
-- [ ] 5.3 `e2e/support/` helpers for setting the account and opening the dialog, with their lines in the support README
-- [ ] 5.4 Playwright in `e2e/rent-invoices.spec.ts`: "Setting the account", "A new tenancy starts from the flat's latest account", "The card with an account", "The card without an account", "A member with recording rights downloads but doesn't edit", "A member without recording rights only sees", "A vacant flat has no card", "A free user sees the Plus card", "A co-owner's Plus opens the card", "The account returns with Plus", "The rent invoice card is marked", and a set rent account reading in the change history ("A set rent account reads with the tenant")
+- [x] 5.1 `RentInvoiceCard.tsx` on the Tenancy page below the fees card: the account, the reference and RF with copy buttons, *Muokkaa*, *Lisää saajan tili*, *Lataa lasku* by role; the Plus card with `PlusLine` on a flat Plus doesn't cover; nothing on a vacant flat
+- [x] 5.2 `RentAccountDialog.tsx` with TanStack Form, `TextField` and the shared schema, starting from the flat's latest account; component tests for its reasons and the starting values
+- [x] 5.3 `e2e/support/` helpers for setting the account and opening the dialog, with their lines in the support README
+- [x] 5.4 Playwright in `e2e/rent-invoices.spec.ts`: "Setting the account", "A new tenancy starts from the flat's latest account", "The card with an account", "The card without an account", "A member with recording rights downloads but doesn't edit", "A member without recording rights only sees", "A vacant flat has no card", "A free user sees the Plus card", "A co-owner's Plus opens the card", "The account returns with Plus", "The rent invoice card is marked", and a set rent account reading in the change history ("A set rent account reads with the tenant")
 
 ## 6. The PDFs and the download dialog
 

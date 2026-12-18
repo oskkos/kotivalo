@@ -65,6 +65,8 @@ interface Props {
   otherRow?: (tenancy: Tenancy, row: ReactNode) => ReactNode
   /** Owners only: adding an earlier tenancy while the flat has a current one. */
   earlierAction?: ReactNode
+  /** The rent invoice card below the fees card (openspec: rent-invoices). */
+  rentInvoice?: (tenancy: Tenancy) => ReactNode
   /** Owners only: the link to change the current tenancy's rent. */
   rentChange?: (tenancy: Tenancy) => ReactNode
   /** Owners only: the link to add a one-off month to the tenancy's rent. */
@@ -488,6 +490,7 @@ export function TenancyPage(props: Props) {
             }
           />
         ) : null}
+        {current ? props.rentInvoice?.(current) : null}
         {current ? (
           <DepositCard
             deposit={current.deposit}

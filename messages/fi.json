@@ -1320,6 +1320,7 @@
   "rent_invoice_card_empty_member": "Omistaja lisää tilin, jolle vuokra maksetaan.",
   "rent_invoice_card_title": "Vuokralasku",
   "rent_invoice_copied": "Kopioitu",
+  "rent_invoice_copy": "Kopioi",
   "rent_invoice_copy_reference": "Kopioi viitenumero",
   "rent_invoice_copy_rf": "Kopioi kansainvälinen muoto",
   "rent_invoice_iban": "Tilinumero",

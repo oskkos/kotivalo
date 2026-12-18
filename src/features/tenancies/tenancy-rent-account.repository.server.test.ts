@@ -154,7 +154,7 @@ describe("A tenancy's rent account and reference", () => {
     })
   })
 
-  test('changing one tenancy’s account keeps the other’s', async () => {
+  test("changing one tenancy's account keeps the other's", async () => {
     await write(pekkaId)
     await write(ainoId, { candidate: '222222226' })
     await write(ainoId, { iban: 'FI4950009420028730', holder: 'Jussi' })
@@ -181,7 +181,7 @@ describe("A tenancy's rent account and reference", () => {
     expect(await repo.rentAccount(ainoId)).toBeNull()
   })
 
-  test('the latest account of the flat’s other tenancies', async () => {
+  test("the latest account of the flat's other tenancies", async () => {
     expect(await repo.latestRentAccount(flat, ainoId)).toBeNull()
     await write(pekkaId)
     expect(await repo.latestRentAccount(flat, ainoId)).toEqual({

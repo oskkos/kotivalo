@@ -1320,6 +1320,7 @@
   "rent_invoice_card_empty_member": "Ägaren lägger till kontot som hyran betalas till.",
   "rent_invoice_card_title": "Hyresfaktura",
   "rent_invoice_copied": "Kopierat",
+  "rent_invoice_copy": "Kopiera",
   "rent_invoice_copy_reference": "Kopiera referensnumret",
   "rent_invoice_copy_rf": "Kopiera det internationella formatet",
   "rent_invoice_iban": "Kontonummer",
