@@ -90,6 +90,12 @@ export interface ExportTenancy {
   validTo: IsoDate | null
   noticeGivenBy: NoticeGiver | null
   noticeDate: IsoDate | null
+  /** The account the rent is paid to, `FI` and 16 digits; null until set. */
+  rentAccountIban: string | null
+  /** The account holder's name; null until set. */
+  rentAccountHolder: string | null
+  /** The tenancy's reference number, 9 digits; null until one is drawn. */
+  reference: string | null
 }
 
 /** One period of a value inside a tenancy: its rent, or its occupants. */

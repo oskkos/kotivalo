@@ -64,6 +64,10 @@ export const privacySv: LegalDocument = {
           ' När en bostad som Kotivalo Plus täcker ändras sparar vi vem som gjorde ändringen, vilken sorts ändring det var, vilken post den gällde (som ett id) och när. Belopp, namn eller annan text sparas inte: de läses ur bostadens nuvarande uppgifter när ändringen visas. Ändringarna syns för alla som har åtkomst till bostaden, med namnet på den som gjorde dem eller som Du. Grund: avtal (en funktion i Kotivalo Plus).',
         ),
         p(
+          strong('Hyreskonto och referensnummer.'),
+          ' För hyresfakturan i Kotivalo Plus sparar vi för hyresförhållandet kontot som hyran betalas till (IBAN), kontoinnehavarens namn och hyresförhållandets referensnummer. De syns för alla med tillgång till bostaden och skrivs ut på hyresfakturorna som du ger hyresgästen. Fakturan ritas i din webbläsare och sparas inte. Grund: avtal (en funktion i Kotivalo Plus).',
+        ),
+        p(
           strong('E-post.'),
           ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, koder för byte av e-postadress, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar att dela en bostad och påminnelser inom Kotivalo Plus. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),
@@ -107,6 +111,9 @@ export const privacySv: LegalDocument = {
           ],
           [
             'En enhets aviseringsprenumeration sparas tills du stänger av aviseringarna på enheten, loggar ut på enheten, byter kontots e-postadress på en annan enhet, aviseringstjänsten meddelar att prenumerationen har upphört eller du raderar ditt konto.',
+          ],
+          [
+            'Hyreskontot, kontoinnehavarens namn och referensnumret sparas så länge hyresförhållandet sparas, liksom bostädernas övriga uppgifter.',
           ],
           [
             'Ändringshistoriken sparas i 90 dagar. Ändringar som ett raderat konto har gjort finns kvar i bostädernas historik som Raderad användare under den tiden.',

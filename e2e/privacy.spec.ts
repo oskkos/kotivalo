@@ -88,6 +88,24 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
   })
 
+  test('The privacy notice names the rent account', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(
+        /tallennamme vuokrasuhteelle tilin, jolle vuokra maksetaan \(IBAN\), tilinomistajan nimen ja vuokrasuhteen viitenumeron/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /Ne näkyvät kaikille, joilla on pääsy asuntoon, ja tulostuvat vuokralaskuihin/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Vuokratili, tilinomistajan nimi ja viitenumero säilyvät/),
+    ).toBeVisible()
+  })
+
   test('The privacy notice names the change notifications', async ({
     page,
   }) => {

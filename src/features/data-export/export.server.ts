@@ -88,6 +88,13 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
   const tenancies = ids
     .flatMap((id) => flatData[id].tenancies)
     .sort((a, b) => b.validFrom.localeCompare(a.validFrom))
+  const accounts = new Map(
+    await Promise.all(
+      tenancies.map(
+        async (t) => [t.id, await deps.tenancies.rentAccount(t.id)] as const,
+      ),
+    ),
+  )
   const payments = ids.flatMap((id) => flatData[id].payments)
 
   const archivedIds = new Set(archived.map((flat) => flat.id))
@@ -173,6 +180,9 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
         dueDay: t.dueDay,
         deposit: t.deposit ?? null,
         validTo: t.validTo,
+        rentAccountIban: accounts.get(t.id)?.iban ?? null,
+        rentAccountHolder: accounts.get(t.id)?.holder ?? null,
+        reference: accounts.get(t.id)?.reference ?? null,
         noticeGivenBy: t.noticeGivenBy,
         noticeDate: t.noticeDate,
       })),
