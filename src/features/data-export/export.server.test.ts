@@ -207,6 +207,35 @@ beforeEach(async () => {
 })
 
 describe('What the data export contains', () => {
+  test("A tenancy's rent account and reference are included", async () => {
+    const created = await tenancyRepository(db).createWithRent(
+      'annika',
+      kuusikuja,
+      aino,
+      89000,
+      now,
+    )
+    const id = created.outcome === 'created' ? created.id : ''
+    await tenancyRepository(db).setRentAccount({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      tenancyId: id,
+      iban: 'FI2112345600000785',
+      holder: 'Annika Laine',
+      candidate: '482039152',
+      now,
+    })
+
+    const sheets = exportFiles(await loadExportData(deps()), 'fi')
+    const rows = (
+      sheets.find((s) => s.name === 'vuokrasuhteet.csv')?.text ?? ''
+    )
+      .split('\r\n')
+      .filter(Boolean)
+
+    expect(rows[1]).toContain(';FI2112345600000785;Annika Laine;482039152')
+  })
+
   test('Devices with push reminders are listed', async () => {
     const endpoint = 'https://fcm.googleapis.com/fcm/send/annika-phone-secret'
     await env.DB.prepare(

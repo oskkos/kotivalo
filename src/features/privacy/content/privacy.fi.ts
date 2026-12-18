@@ -64,6 +64,10 @@ export const privacyFi: LegalDocument = {
           ' Kun jonkun Kotivalo Plussan kattamaa asuntoa muutetaan, tallennamme, kuka muutoksen teki, minkä lajin muutos oli, mitä tietuetta se koski (tunnuksena) ja milloin. Summia, nimiä tai muuta tekstiä ei tallenneta: ne luetaan asunnon nykyisistä tiedoista, kun muutos näytetään. Muutokset näkyvät kaikille, joilla on pääsy asuntoon, tekijän nimellä tai merkinnällä Sinä. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
         ),
         p(
+          strong('Vuokratili ja viitenumero.'),
+          ' Kotivalo Plussan vuokralaskua varten tallennamme vuokrasuhteelle tilin, jolle vuokra maksetaan (IBAN), tilinomistajan nimen ja vuokrasuhteen viitenumeron. Ne näkyvät kaikille, joilla on pääsy asuntoon, ja tulostuvat vuokralaskuihin, jotka annat vuokralaiselle. Lasku piirretään selaimessasi eikä sitä tallenneta. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
+        ),
+        p(
           strong('Sähköpostit.'),
           ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, sähköpostiosoitteen vaihdon koodit, ilmoituksen vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), asunnon jakokutsut ja Kotivalo Plussan muistutukset. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),
@@ -107,6 +111,9 @@ export const privacyFi: LegalDocument = {
           ],
           [
             'Laitteen ilmoitustilaus säilyy, kunnes poistat ilmoitukset käytöstä laitteessa, kirjaudut ulos laitteessa, vaihdat tilin sähköpostiosoitteen toisessa laitteessa, ilmoituspalvelu kertoo tilauksen päättyneen tai poistat tilisi.',
+          ],
+          [
+            'Vuokratili, tilinomistajan nimi ja viitenumero säilyvät niin kauan kuin vuokrasuhde, kuten asuntojen muut tiedot.',
           ],
           [
             'Muutoshistoria säilyy 90 päivää. Poistetun tilin tekemät muutokset säilyvät asuntojen historiassa nimellä Poistettu käyttäjä tämän ajan.',

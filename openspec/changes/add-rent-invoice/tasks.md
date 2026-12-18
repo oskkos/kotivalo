@@ -41,10 +41,10 @@
 
 ## 7. Plus card, privacy and data export
 
-- [ ] 7.1 The Plus card on the account page lists rent invoices in three languages; update "A free user sees the free tier and their use" and "A Plus user sees Plus"
-- [ ] 7.2 The privacy notice in three languages (`features/privacy/content/`, `PRIVACY_DATE`) and `docs/privacy/record-of-processing.md`: the rent account, the holder and the reference; Playwright "The privacy notice names the rent account"
-- [ ] 7.3 The data export's tenancies file gets the account, the holder and the reference; Workers test "A tenancy's rent account and reference are included"
-- [ ] 7.4 CONCEPT.md (§4.6 Plus contents, the `tenancies` row of the data model), `docs/agents/current-state.md` (the rent invoices, the shared PDF module), and `openspec/config.yaml` if its summary changes
+- [x] 7.1 The Plus card on the account page lists rent invoices in three languages; update "A free user sees the free tier and their use" and "A Plus user sees Plus"
+- [x] 7.2 The privacy notice in three languages (`features/privacy/content/`, `PRIVACY_DATE`) and `docs/privacy/record-of-processing.md`: the rent account, the holder and the reference; Playwright "The privacy notice names the rent account"
+- [x] 7.3 The data export's tenancies file gets the account, the holder and the reference; Workers test "A tenancy's rent account and reference are included"
+- [x] 7.4 CONCEPT.md (§4.6 Plus contents, the `tenancies` row of the data model), `docs/agents/current-state.md` (the rent invoices, the shared PDF module), and `openspec/config.yaml` if its summary changes
 
 ## 8. The user guide
 

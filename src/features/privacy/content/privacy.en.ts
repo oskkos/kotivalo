@@ -64,6 +64,10 @@ export const privacyEn: LegalDocument = {
           ' When a flat that Kotivalo Plus covers is changed, we store who made the change, what kind of change it was, which record it concerned (as an id) and when. Amounts, names and other text are not stored: they are read from the flat’s current data when the change is shown. The changes are seen by everyone with access to the flat, under the name of the person who made them or as You. Basis: contract (a feature of Kotivalo Plus).',
         ),
         p(
+          strong('Rent account and reference number.'),
+          ' For the rent invoice of Kotivalo Plus we store for a tenancy the account the rent is paid to (IBAN), the account holder’s name and the tenancy’s reference number. They are seen by everyone with access to the flat and are printed on the rent invoices you give the tenant. The invoice is drawn in your browser and is not stored. Basis: contract (a feature of Kotivalo Plus).',
+        ),
+        p(
           strong('Emails.'),
           ' Kotivalo sends sign-in codes, codes that confirm deleting an account, codes for changing the email address, a notice to the old address that the email address was changed (which shows the new address), invitations to share a flat and the reminders of Kotivalo Plus. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
@@ -107,6 +111,9 @@ export const privacyEn: LegalDocument = {
           ],
           [
             'A device’s push subscription is kept until you turn notifications off on the device, sign out on the device, change the account’s email address on another device, the push service reports the subscription gone or you delete your account.',
+          ],
+          [
+            'A tenancy’s rent account, the holder’s name and the reference number are kept as long as the tenancy is, as the flats’ other data.',
           ],
           [
             'The change history is kept for 90 days. Changes made by a deleted account stay in the flats’ history as Deleted user for that time.',

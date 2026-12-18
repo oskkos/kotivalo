@@ -180,6 +180,9 @@ describe('The export files', () => {
           validTo: null,
           noticeGivenBy: null,
           noticeDate: null,
+          rentAccountIban: null,
+          rentAccountHolder: null,
+          reference: null,
         },
       ],
       monthExceptions: [
@@ -223,6 +226,56 @@ describe('The export files', () => {
       'Kuusikuja 3 B 12;Hoitovastike;2026-03;0,00;',
       'Kuusikuja 3 B 12;Rahoitusvastike: Putkiremontti;2026-05;0,00;',
     ])
+  })
+
+  test("a tenancy's rent account and reference are columns of its row", () => {
+    const base = {
+      id: 't1',
+      propertyId: flat.id,
+      tenantName: 'Aino Koski',
+      tenantPhone: null,
+      tenantEmail: null,
+      contractType: 'open_ended' as const,
+      contractMade: '2025-02-12',
+      validFrom: '2025-03-01',
+      termEnd: null,
+      dueDay: 5,
+      deposit: null,
+      validTo: null,
+      noticeGivenBy: null,
+      noticeDate: null,
+      rentAccountIban: 'FI2112345600000785',
+      rentAccountHolder: 'Annika Laine',
+      reference: '482039152',
+    }
+    const sheets = exportFiles(
+      {
+        ...empty,
+        flats: [flat],
+        tenancies: [
+          base,
+          {
+            ...base,
+            id: 't2',
+            rentAccountIban: null,
+            rentAccountHolder: null,
+            reference: null,
+          },
+        ],
+      },
+      'fi',
+    )
+    const rows = (
+      sheets.find((s) => s.name === 'vuokrasuhteet.csv')?.text ?? ''
+    )
+      .split('\r\n')
+      .filter(Boolean)
+
+    expect(rows[0]).toContain(
+      'Saajan tilinumero (IBAN);Saajan nimi;Viitenumero',
+    )
+    expect(rows[1]).toContain(';FI2112345600000785;Annika Laine;482039152')
+    expect(rows[2]?.endsWith(';;;')).toBe(true)
   })
 
   test('the names follow the language', () => {
