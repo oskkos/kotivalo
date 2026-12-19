@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { smokeTest, verdict } from './smoke.ts'
+import { checkWwwRedirect, smokeTest, verdict } from './smoke.ts'
 
 const NEW = 'new-commit'
 const OLD = 'old-commit'
@@ -56,5 +56,36 @@ describe('Smoke test rounds', () => {
     })
     expect(result.verdict).toBe('unknown')
     expect(result.checks).toContainEqual({ path: '/offline' })
+  })
+})
+
+describe('The www redirect', () => {
+  const redirect = (status: number, location?: string) => () =>
+    Promise.resolve(
+      new Response(null, {
+        status,
+        headers: location ? { location } : {},
+      }),
+    )
+
+  test('ok when www redirects permanently to the bare origin', async () => {
+    const requested: string[] = []
+    const result = await checkWwwRedirect('https://kotivalo.app', (url) => {
+      requested.push(url instanceof Request ? url.url : url.toString())
+      return redirect(301, 'https://kotivalo.app/')()
+    })
+    expect(result.ok).toBe(true)
+    expect(requested).toEqual(['https://www.kotivalo.app/'])
+  })
+
+  test.each([
+    ['a page served on www', redirect(200)],
+    ['a temporary redirect', redirect(302, 'https://kotivalo.app/')],
+    ['a redirect elsewhere', redirect(301, 'https://example.com/')],
+    ['no connection', () => Promise.reject(new Error('offline'))],
+  ])('not ok: %s', async (_, request) => {
+    expect((await checkWwwRedirect('https://kotivalo.app', request)).ok).toBe(
+      false,
+    )
   })
 })
