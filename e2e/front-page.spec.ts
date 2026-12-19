@@ -98,6 +98,14 @@ test.describe('The flats list stays at the root address for signed-in users', ()
   })
 
   test('Opening the installed app signed out', async ({ page }) => {
+    // The session ends on the server while the browser keeps its cookie.
+    await signIn(page, uniqueEmail('paattynyt'))
+    const cookies = await page.context().cookies()
+    await page.goto('/account')
+    await page.getByRole('button', { name: 'Kirjaudu ulos' }).click()
+    await expect(page).toHaveURL('/sign-in')
+    await page.context().addCookies(cookies)
+
     await runInstalled(page)
     await page.goto('/')
     await waitForHydration(page)
