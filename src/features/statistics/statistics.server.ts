@@ -12,6 +12,7 @@ import type { PlanRepository } from '#/features/plus/plan.repository.server'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import {
   loadPropertyData,
+  userFlats,
   type PropertyDataDeps,
 } from '#/features/properties/property-data.server'
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
@@ -54,12 +55,10 @@ export async function loadStatistics(
 ): Promise<StatisticsView> {
   const day = isoDateInFinland(deps.now())
   const from = `${windowStart(day)}-01`
-  const [active, archived, plan] = await Promise.all([
-    deps.properties.listForUser(deps.userId),
-    deps.properties.listArchivedForUser(deps.userId),
+  const [{ accessible }, plan] = await Promise.all([
+    userFlats(deps, { former: false }),
     deps.plans.summary(deps.userId),
   ])
-  const accessible = [...active, ...archived]
   const coveredIds = new Set(plan.covered)
   const covered = accessible.filter((flat) => coveredIds.has(flat.id))
   const leftOut: StatisticsView['leftOut'] = accessible
@@ -139,11 +138,7 @@ export async function loadStatistics(
       payments: own.payments,
       entries: entries.filter((entry) => entry.propertyId === flat.id),
       depositReturns: returns.filter((r) => r.propertyId === flat.id),
-      charges: {
-        maintenance: own.amounts.amounts.maintenance_charge,
-        financing: own.amounts.financingCharges,
-        exceptions: own.amounts.exceptions,
-      },
+      charges: own.charges,
       usageCharges: own.usageCharges,
     }
     const statistics = flatStatistics(input, holder, day)

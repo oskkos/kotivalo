@@ -5,10 +5,8 @@
 // with it, with its files.
 import { EMAIL_REASONS } from '#/features/authentication/sign-in.server'
 import type { UserRepository } from '#/features/authentication/user.repository.server'
-import {
-  sortByStreetAddress,
-  type Property,
-} from '#/features/properties/property'
+import { sortByStreetAddress } from '#/features/properties/property'
+import { userFlats } from '#/features/properties/property-data.server'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { Locale } from '#/paraglide/runtime.js'
@@ -56,13 +54,11 @@ export interface AccountDeletion {
 export async function accountDeletion(
   deps: AccountDeletionDeps,
 ): Promise<AccountDeletion> {
-  const [soleIds, active, archived] = await Promise.all([
+  const [soleIds, { accessible: flats }] = await Promise.all([
     deps.properties.soleOwnedIds(deps.userId),
-    deps.properties.listForUser(deps.userId),
-    deps.properties.listArchivedForUser(deps.userId),
+    userFlats(deps, { former: false }),
   ])
   const gone = new Set(soleIds)
-  const flats: Property[] = [...active, ...archived]
   const addresses = (own: boolean) =>
     sortByStreetAddress(
       flats.filter((flat) => gone.has(flat.id) === own),

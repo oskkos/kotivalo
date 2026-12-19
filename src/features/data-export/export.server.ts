@@ -11,7 +11,10 @@ import type { DocumentRepository } from '#/features/documents/document.repositor
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
-import { loadPropertyData } from '#/features/properties/property-data.server'
+import {
+  loadPropertyData,
+  userFlats,
+} from '#/features/properties/property-data.server'
 import type { RecurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
@@ -59,20 +62,22 @@ const flatDetails = (flat: Property) => ({
 
 /** Everything the signed-in user's export holds, with a fixed number of queries. */
 export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
-  const [account, active, archived, former, roles, devices, changes] =
-    await Promise.all([
-      deps.users.accountFor(deps.userId),
-      deps.properties.listForUser(deps.userId),
-      deps.properties.listArchivedForUser(deps.userId),
-      deps.properties.listFormerlyOwnedForUser(deps.userId),
-      deps.properties.rolesForUser(deps.userId),
-      deps.pushSubscriptions.listForExport(deps.userId),
-      deps.changes.forExport(deps.userId),
-    ])
+  const [
+    account,
+    { accessible, archivedIds, former },
+    roles,
+    devices,
+    changes,
+  ] = await Promise.all([
+    deps.users.accountFor(deps.userId),
+    userFlats(deps, { former: true }),
+    deps.properties.rolesForUser(deps.userId),
+    deps.pushSubscriptions.listForExport(deps.userId),
+    deps.changes.forExport(deps.userId),
+  ])
   if (!account) {
     throw new Error('No such account')
   }
-  const accessible = [...active, ...archived]
   const ids = accessible.map((flat) => flat.id)
   const formerIds = former.map((flat) => flat.id)
 
@@ -93,7 +98,6 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
   )
   const payments = ids.flatMap((id) => flatData[id].payments)
 
-  const archivedIds = new Set(archived.map((flat) => flat.id))
   const flats: ExportFlat[] = [
     ...accessible.map((flat) => ({
       ...flatDetails(flat),

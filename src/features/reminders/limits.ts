@@ -29,7 +29,7 @@ export const RECORD_EVERY_EMAILS = 10
  * in April, when it reads the ownership too: the old records' delete is not
  * in it. Checked against a real run in reminders.server.test.ts.
  */
-export const REMINDER_LOAD_QUERIES = 16
+export const REMINDER_LOAD_QUERIES = 11
 
 /** Resend's free plan: emails a day, shared with every other email. */
 export const RESEND_FREE_EMAILS_PER_DAY = 100
