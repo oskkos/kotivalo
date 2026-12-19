@@ -1,4 +1,7 @@
+# The developer reference is for contributors, not for search results (#266):
+# X-Robots-Tag covers every file, the coverage report's HTML included.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: frame-ancestors 'none'
+  X-Robots-Tag: noindex
