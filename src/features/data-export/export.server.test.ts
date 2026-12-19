@@ -273,6 +273,54 @@ describe('What the data export contains', () => {
     )
   })
 
+  test('A rent account is left out only on the flats no Plus covers', async () => {
+    const accountOn = async (propertyId: string, iban: string) => {
+      const created = await tenancyRepository(db).createWithRent(
+        'annika',
+        propertyId,
+        aino,
+        89000,
+        now,
+      )
+      const id = created.outcome === 'created' ? created.id : ''
+      await tenancyRepository(db).setRentAccount({
+        actorId: 'annika',
+        propertyId,
+        tenancyId: id,
+        iban,
+        holder: 'Annika Laine',
+        candidate: '482039152',
+        now,
+      })
+      return id
+    }
+    const shared = await accountOn(kuusikuja, 'FI2112345600000785')
+    const own = await accountOn(koivupolku, 'FI5880001670000412')
+    // Kuusikuja stays covered by its co-owner Jussi's Plus; Koivupolku is
+    // Annika's alone.
+    await removePlus('annika')
+
+    const data = await loadExportData(deps())
+
+    expect(data.tenancies).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: shared,
+          rentAccountIban: 'FI2112345600000785',
+        }),
+        expect.objectContaining({
+          id: own,
+          rentAccountIban: null,
+          rentAccountHolder: null,
+          reference: null,
+        }),
+      ]),
+    )
+    const files = JSON.stringify(exportFiles(data, 'fi'))
+    expect(files).toContain('FI2112345600000785')
+    expect(files).not.toContain('FI5880001670000412')
+  })
+
   test('Devices with push reminders are listed', async () => {
     const endpoint = 'https://fcm.googleapis.com/fcm/send/annika-phone-secret'
     await env.DB.prepare(
