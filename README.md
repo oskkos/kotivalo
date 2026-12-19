@@ -53,7 +53,7 @@ The `guide` workflow captures, builds and, after every push to `develop` that to
 
 ## Developer reference
 
-Technical reference pages generated from the code, in English, published at https://dev.kotivalo.app: the database schema with its ER diagrams and cascades, every spec requirement and scenario with the tests that cover it, the log events, the routes and server functions, the reason codes with their messages, and the test coverage. Nothing on them is written by hand; the architecture and the rules stay in [CLAUDE.md](CLAUDE.md) and [CONCEPT.md](CONCEPT.md).
+Technical reference pages generated from the code, in English, published at https://dev.kotivalo.app (kept out of search engines with `X-Robots-Tag: noindex` in `docs/developer/public/_headers`): the database schema with its ER diagrams and cascades, every spec requirement and scenario with the tests that cover it, the log events, the routes and server functions, the reason codes with their messages, and the test coverage. Nothing on them is written by hand; the architecture and the rules stay in [CLAUDE.md](CLAUDE.md) and [CONCEPT.md](CONCEPT.md).
 
 ```sh
 pnpm test:coverage   # optional: the coverage page's input
