@@ -61,7 +61,7 @@ From a look at the competitors' own pages on 2026-12-18 (Vuokrakulut / Rentfolio
 
 ### 7. The front page's content
 
-A feature folder `src/features/front-page/` with `FrontPage.tsx`: a header card like the sign-in page's (logo, tagline, `LanguageMenu`, the sign-in button), then the main message as the page's heading and the sections of the spec (decision 6), the screenshots from `public/screenshots/` (`loading="lazy"`, width and height set), and `LegalLinks`. Copy in `front_page_*` messages, written in Finnish first with the term bank's words and translated with the `translate` skill. The guide links use `guideUrl()` and the Plus page path the guide uses. No server function: the page needs nothing but messages.
+A feature folder `src/features/front-page/` with `FrontPage.tsx`: a header like the sign-in page's (logo, tagline, `LanguageMenu`), then the main message as the page's heading with the sign-in button right under it, large and wholly in view on a phone, so the button follows the message instead of competing with the language menu at the top, then the sections of the spec (decision 6), the screenshots from `public/screenshots/` (`loading="lazy"`, width and height set), and `LegalLinks`. Copy in `front_page_*` messages, written in Finnish first with the term bank's words and translated with the `translate` skill. The guide links use `guideUrl()` and the Plus page path the guide uses. No server function: the page needs nothing but messages.
 
 ## Risks / Trade-offs
 
