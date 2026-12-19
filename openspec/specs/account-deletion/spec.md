@@ -34,7 +34,7 @@ The account SHALL be deleted only with a confirmation code sent to the account's
 
 #### Scenario: Deleting with the emailed code
 - **WHEN** Annika requests the code on `/account/delete`, enters the 6-digit code from the email sent to `annika@example.com` and selects _Poista tili pysyvästi_
-- **THEN** she lands on `/sign-in` with the notice that her account was deleted, and opening `/` sends her to `/sign-in`
+- **THEN** she lands on `/sign-in` with the notice that her account was deleted, opening `/` shows the front page, and opening `/account` sends her to `/sign-in`
 
 #### Scenario: A wrong code deletes nothing
 - **WHEN** Annika enters a code that isn't the one sent

@@ -33,6 +33,6 @@
 
 ## 6. The full run and the archive
 
-- [ ] 6.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
-- [ ] 6.2 The `pr-review` skill, and its findings handled
-- [ ] 6.3 `openspec archive add-public-front-page` as the PR's last commit, with the purpose of the `front-page` spec written
+- [x] 6.1 `pnpm check:traceability` and the full `pnpm test` pass locally; CI is green on the last push
+- [x] 6.2 The `pr-review` skill, and its findings handled
+- [x] 6.3 `openspec archive add-public-front-page` as the PR's last commit, with the purpose of the `front-page` spec written
