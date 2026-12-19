@@ -25,7 +25,7 @@ test.describe('The public front page', () => {
     // On a 390 × 844 screen without scrolling.
     await expect(
       page.getByRole('link', { name: 'Kirjaudu sisään' }),
-    ).toBeInViewport()
+    ).toBeInViewport({ ratio: 1 })
   })
 
   test('Signing in from the front page', async ({ page }) => {
