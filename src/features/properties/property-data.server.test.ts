@@ -16,6 +16,8 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { propertyRepository } from './property.repository.server'
 import {
   loadPropertyData,
+  loadTenancyData,
+  userFlats,
   withTenancyPeriods,
   type PropertyDataDeps,
 } from './property-data.server'
@@ -183,6 +185,11 @@ describe("Reading a list of flats' data", () => {
     expect(flat.amounts.amounts.maintenance_charge).toMatchObject([
       { value: 20000 },
     ])
+    expect(flat.charges).toEqual({
+      maintenance: flat.amounts.amounts.maintenance_charge,
+      financing: flat.amounts.financingCharges,
+      exceptions: flat.amounts.exceptions,
+    })
     expect(flat.usageCharges).toMatchObject([
       { kind: 'water', periods: [{ value: 2000 }] },
     ])
@@ -246,5 +253,58 @@ describe("Reading a list of flats' data", () => {
     expect(tenancies.map((t) => t.id)).toEqual([flat.earlier, flat.current])
     expect(tenancies[0].rent).toMatchObject([{ value: 80000 }])
     expect(tenancies[1].rent).toMatchObject([{ value: 90000 }])
+  })
+})
+
+describe("Reading a list of flats' tenancies only", () => {
+  test('gives the same tenancies and payments with fewer queries', async () => {
+    const flat = await seedFlat('Koivupolku 3')
+    const full = countingDb()
+    const tenancyOnly = countingDb()
+
+    const all = await loadPropertyData(deps(full.db), [flat.id])
+    const some = await loadTenancyData(deps(tenancyOnly.db), [flat.id])
+
+    expect(some[flat.id]).toEqual({
+      tenancies: all[flat.id].tenancies,
+      payments: all[flat.id].payments,
+    })
+    expect(tenancyOnly.counter.queries).toBeLessThan(full.counter.queries)
+  })
+})
+
+describe("The flats a user's reports read", () => {
+  test('are the active and archived flats, with the archived ones named', async () => {
+    const kept = await seedFlat('Koivupolku 3')
+    const archived = await seedFlat('Kuusikuja 1')
+    await propertyRepository(db).setArchived('annika', archived.id, now)
+    const properties = propertyRepository(db)
+
+    const flats = await userFlats(
+      { userId: 'annika', properties },
+      { former: false },
+    )
+
+    expect(flats.accessible.map((f) => f.id).sort()).toEqual(
+      [kept.id, archived.id].sort(),
+    )
+    expect([...flats.archivedIds]).toEqual([archived.id])
+    expect(flats.former).toEqual([])
+  })
+
+  test('give no flats to a user without access', async () => {
+    await seedFlat('Koivupolku 3')
+    await addTestUser('bertta')
+
+    const flats = await userFlats(
+      { userId: 'bertta', properties: propertyRepository(db) },
+      { former: true },
+    )
+
+    expect(flats).toEqual({
+      accessible: [],
+      archivedIds: new Set(),
+      former: [],
+    })
   })
 })

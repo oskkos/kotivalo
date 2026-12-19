@@ -16,7 +16,10 @@ import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
-import { loadPropertyData } from '#/features/properties/property-data.server'
+import {
+  loadPropertyData,
+  userFlats,
+} from '#/features/properties/property-data.server'
 import { rowBreakdown } from './breakdown'
 import { holderOf, holderView } from './holder'
 import {
@@ -58,22 +61,6 @@ export interface YearSummaryDeps {
 
 const today = (deps: YearSummaryDeps) => isoDateInFinland(deps.now())
 
-/**
- * The user's flats, archived included, and the flats they formerly owned
- * (openspec: year-summary, "A former owner's year summary"): the access
- * check. The former flats are read for the own share only.
- */
-async function userFlats(
-  deps: YearSummaryDeps,
-): Promise<{ accessible: Property[]; former: Property[] }> {
-  const [active, archived, former] = await Promise.all([
-    deps.properties.listForUser(deps.userId),
-    deps.properties.listArchivedForUser(deps.userId),
-    deps.properties.listFormerlyOwnedForUser(deps.userId),
-  ])
-  return { accessible: [...active, ...archived], former }
-}
-
 /** Every flat's data for the year, with a fixed number of queries. */
 async function loadInputs(
   deps: YearSummaryDeps,
@@ -106,7 +93,8 @@ async function loadInputs(
     year: chosen,
     names,
     inputs: flats.map((flat) => {
-      const { tenancies, payments, amounts, usageCharges } = flatData[flat.id]
+      const { tenancies, payments, amounts, charges, usageCharges } =
+        flatData[flat.id]
       return {
         propertyId: flat.id,
         housingCompany: {
@@ -132,11 +120,7 @@ async function loadInputs(
         })),
         entries: entries.filter((e) => e.propertyId === flat.id),
         depositReturns: returns.filter((r) => r.propertyId === flat.id),
-        charges: {
-          maintenance: amounts.amounts.maintenance_charge,
-          financing: amounts.financingCharges,
-          exceptions: amounts.exceptions,
-        },
+        charges,
         treatments: amounts.treatments,
         usageCharges,
       }
@@ -219,7 +203,7 @@ async function summarise(
   person: string | undefined,
 ) {
   const day = today(deps)
-  const { accessible, former } = await userFlats(deps)
+  const { accessible, former } = await userFlats(deps, { former: true })
   const flats = [...accessible, ...former]
   const formerIds = new Set(former.map((flat) => flat.id))
   const accessibleIds = new Set(accessible.map((flat) => flat.id))
@@ -409,7 +393,7 @@ export async function loadFlatYear(
   person?: string,
 ): Promise<FlatYearView> {
   const day = today(deps)
-  const { accessible, former } = await userFlats(deps)
+  const { accessible, former } = await userFlats(deps, { former: true })
   const flat = [...accessible, ...former].find((f) => f.id === propertyId)
   if (!flat) {
     return { ok: false, reason: 'property_not_found' }

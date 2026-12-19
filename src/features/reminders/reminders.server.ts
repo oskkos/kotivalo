@@ -9,7 +9,7 @@ import type { DepositReturnRepository } from '#/features/deposits/deposit-return
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Period } from '#/features/ownership/periods'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
-import { loadPropertyData } from '#/features/properties/property-data.server'
+import { loadTenancyData } from '#/features/properties/property-data.server'
 import type { RecurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
@@ -112,7 +112,7 @@ async function load(
   }
   const [addresses, data, returns, ownership, sent] = await Promise.all([
     deps.properties.addressesFor(propertyIds),
-    loadPropertyData(deps, propertyIds),
+    loadTenancyData(deps, propertyIds),
     deps.depositReturns.forProperties(propertyIds),
     inApril(today)
       ? deps.ownership.rowsFor(propertyIds)
@@ -128,7 +128,7 @@ async function load(
       id,
       {
         address: addresses[id] ?? '',
-        data: { tenancies: data[id].tenancies, payments: data[id].payments },
+        data: data[id],
         returned: new Set(
           returns.filter((r) => r.propertyId === id).map((r) => r.tenancyId),
         ),
