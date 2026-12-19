@@ -6,7 +6,7 @@ import {
   recordChange,
   type ChangeNotifier,
 } from '#/features/change-history/record.server'
-import { recordingCheck } from '#/features/plus/recording.server'
+import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
@@ -69,9 +69,6 @@ export interface UsageChargesView {
   /** The flat's tenancies with their occupants, for per-occupant amounts. */
   tenancies: OccupiedTenancy[]
 }
-
-/** The user may record on the flat within their plan, or why not. */
-const roleCheck = recordingCheck
 
 async function ownershipStart(deps: UsageChargeDeps, propertyId: string) {
   const { periods } = await deps.ownership.history(propertyId)
@@ -140,50 +137,48 @@ export async function addUsageCharge(
 ): Promise<
   { ok: true; chargeId: string } | Failure<FieldReason | AlertReason>
 > {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  if (!validAmount(charge.amount)) {
-    return fail('amount_invalid')
-  }
-  const description =
-    charge.kind === 'other' ? (charge.description?.trim() ?? '') : null
-  if (
-    description !== null &&
-    (description.length === 0 || description.length > MAX_CHARGE_DESCRIPTION)
-  ) {
-    return fail('description_required')
-  }
-  const start = await ownershipStart(deps, propertyId)
-  if (start === undefined) {
-    return notFound
-  }
-  const problem = validateAmountDate(charge.from, {
-    ownershipStart: start,
-    latestStart: undefined,
+  return recordOnFlat(deps, propertyId, async () => {
+    if (!validAmount(charge.amount)) {
+      return fail('amount_invalid')
+    }
+    const description =
+      charge.kind === 'other' ? (charge.description?.trim() ?? '') : null
+    if (
+      description !== null &&
+      (description.length === 0 || description.length > MAX_CHARGE_DESCRIPTION)
+    ) {
+      return fail('description_required')
+    }
+    const start = await ownershipStart(deps, propertyId)
+    if (start === undefined) {
+      return notFound
+    }
+    const problem = validateAmountDate(charge.from, {
+      ownershipStart: start,
+      latestStart: undefined,
+    })
+    if (problem) {
+      return fail(problem)
+    }
+    const chargeId = await deps.charges.add({
+      actorId: deps.userId,
+      propertyId,
+      kind: charge.kind,
+      basis: charge.basis,
+      description,
+      amount: charge.amount,
+      from: charge.from,
+    })
+    if (chargeId === null) {
+      return missed(notFound)
+    }
+    await recordChange(deps, 'usage_charge.added', {
+      subjectId: chargeId,
+      propertyId,
+      usageChargeId: chargeId,
+    })
+    return { ok: true as const, chargeId }
   })
-  if (problem) {
-    return fail(problem)
-  }
-  const chargeId = await deps.charges.add({
-    actorId: deps.userId,
-    propertyId,
-    kind: charge.kind,
-    basis: charge.basis,
-    description,
-    amount: charge.amount,
-    from: charge.from,
-  })
-  if (chargeId === null) {
-    return (await roleCheck(deps, propertyId)) ?? notFound
-  }
-  await recordChange(deps, 'usage_charge.added', {
-    subjectId: chargeId,
-    propertyId,
-    usageChargeId: chargeId,
-  })
-  return { ok: true, chargeId }
 }
 
 async function loadCharge(
@@ -202,47 +197,45 @@ export async function setUsageCharge(
   chargeId: string,
   change: { amount: number; from: IsoDate },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const [charge, start] = await Promise.all([
-    loadCharge(deps, propertyId, chargeId),
-    ownershipStart(deps, propertyId),
-  ])
-  const latestStart = charge?.periods.at(-1)?.validFrom
-  if (!charge || latestStart === undefined || start === undefined) {
-    return chargeNotFound
-  }
-  if (!validAmount(change.amount)) {
-    return fail('amount_invalid')
-  }
-  const problem = validateAmountDate(change.from, {
-    ownershipStart: start,
-    latestStart,
+  return recordOnFlat(deps, propertyId, async () => {
+    const [charge, start] = await Promise.all([
+      loadCharge(deps, propertyId, chargeId),
+      ownershipStart(deps, propertyId),
+    ])
+    const latestStart = charge?.periods.at(-1)?.validFrom
+    if (!charge || latestStart === undefined || start === undefined) {
+      return chargeNotFound
+    }
+    if (!validAmount(change.amount)) {
+      return fail('amount_invalid')
+    }
+    const problem = validateAmountDate(change.from, {
+      ownershipStart: start,
+      latestStart,
+    })
+    if (problem) {
+      return fail(problem)
+    }
+    const corrects = change.from === latestStart
+    const set = await deps.charges.setAmount({
+      actorId: deps.userId,
+      propertyId,
+      chargeId,
+      amount: change.amount,
+      from: change.from,
+      latestStart,
+      corrects,
+    })
+    if (!set) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(
+      deps,
+      corrects ? 'usage_charge.amount_corrected' : 'usage_charge.amount_set',
+      { propertyId, usageChargeId: chargeId, subjectId: chargeId },
+    )
+    return { ok: true as const }
   })
-  if (problem) {
-    return fail(problem)
-  }
-  const corrects = change.from === latestStart
-  const set = await deps.charges.setAmount({
-    actorId: deps.userId,
-    propertyId,
-    chargeId,
-    amount: change.amount,
-    from: change.from,
-    latestStart,
-    corrects,
-  })
-  if (!set) {
-    return (await roleCheck(deps, propertyId)) ?? changedMeanwhile
-  }
-  await recordChange(
-    deps,
-    corrects ? 'usage_charge.amount_corrected' : 'usage_charge.amount_set',
-    { propertyId, usageChargeId: chargeId, subjectId: chargeId },
-  )
-  return { ok: true }
 }
 
 /**
@@ -254,33 +247,31 @@ export async function undoUsageCharge(
   propertyId: string,
   chargeId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const charge = await loadCharge(deps, propertyId, chargeId)
-  if (!charge) {
-    return chargeNotFound
-  }
-  const latest = charge.periods.at(-1)
-  if (!latest) {
-    return fail('amount_nothing_to_undo')
-  }
-  const previous = charge.periods.at(-2)
-  const undone = await deps.charges.undoLatest({
-    actorId: deps.userId,
-    propertyId,
-    chargeId,
-    latestStart: latest.validFrom,
-    previousStart: previous?.validFrom ?? null,
+  return recordOnFlat(deps, propertyId, async () => {
+    const charge = await loadCharge(deps, propertyId, chargeId)
+    if (!charge) {
+      return chargeNotFound
+    }
+    const latest = charge.periods.at(-1)
+    if (!latest) {
+      return fail('amount_nothing_to_undo')
+    }
+    const previous = charge.periods.at(-2)
+    const undone = await deps.charges.undoLatest({
+      actorId: deps.userId,
+      propertyId,
+      chargeId,
+      latestStart: latest.validFrom,
+      previousStart: previous?.validFrom ?? null,
+    })
+    if (!undone) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(
+      deps,
+      previous ? 'usage_charge.change_undone' : 'usage_charge.removed',
+      { propertyId, usageChargeId: chargeId, subjectId: chargeId },
+    )
+    return { ok: true as const }
   })
-  if (!undone) {
-    return (await roleCheck(deps, propertyId)) ?? changedMeanwhile
-  }
-  await recordChange(
-    deps,
-    previous ? 'usage_charge.change_undone' : 'usage_charge.removed',
-    { propertyId, usageChargeId: chargeId, subjectId: chargeId },
-  )
-  return { ok: true }
 }

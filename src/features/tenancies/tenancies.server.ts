@@ -8,10 +8,7 @@ import {
   recordChange,
   type ChangeNotifier,
 } from '#/features/change-history/record.server'
-import {
-  recordingCheck,
-  type RecordingRefusal,
-} from '#/features/plus/recording.server'
+import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type {
   DepositReturn,
   DepositReturnRepository,
@@ -107,18 +104,6 @@ export interface TenancyView {
   today: IsoDate
   /** Newest first, each with its periods. */
   tenancies: TenancyWithPeriods[]
-}
-
-/** The user may record on the flat within their plan, or why not. */
-const roleCheck = recordingCheck
-
-/** Why a write that didn't apply was refused: access, or the given reason. */
-async function refusal<R extends Failure<FieldReason | AlertReason>>(
-  deps: TenancyDeps,
-  propertyId: string,
-  otherwise: R,
-): Promise<R | RecordingRefusal> {
-  return (await roleCheck(deps, propertyId)) ?? otherwise
 }
 
 async function ownershipStart(
@@ -306,75 +291,75 @@ export async function createTenancy(
 ): Promise<
   { ok: true; tenancyId: string } | Failure<FieldReason | AlertReason>
 > {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const [start, others] = await Promise.all([
-    ownershipStart(deps, propertyId),
-    deps.tenancies.forProperty(propertyId),
-  ])
-  if (start === undefined) {
-    return notFound
-  }
-  const day = today(deps)
-  // The ending first: its reasons say more than the overlap or the end
-  // before the start that a wrong ending would also cause.
-  const problem =
-    (ending ? validateEnding(fields, ending, day) : undefined) ??
-    validateTenancyDates(
-      { ...fields, validTo: ending?.lastDay ?? fields.termEnd },
-      { today: day, ownershipStart: start, others },
-    )
-  if (problem) {
-    return fail(problem)
-  }
-  // Only fees the form offered: the previous tenancy's, not ended.
-  let copied: Parameters<TenancyRepository['createWithRent']>[7] = []
-  if (copyFeeIds.length > 0) {
-    const feesById = await deps.tenancies.feesFor(others.map((t) => t.id))
-    const offered = offeredFees(
-      others.map((t) => ({ ...t, fees: feesById[t.id] ?? [] })),
-      fields.validFrom,
-    )
-    const wanted = copyFeeIds.map((id) => offered.find((o) => o.fee.id === id))
-    if (wanted.some((o) => o === undefined)) {
-      return fail('tenant_fee_not_found')
+  return recordOnFlat(deps, propertyId, async () => {
+    const [start, others] = await Promise.all([
+      ownershipStart(deps, propertyId),
+      deps.tenancies.forProperty(propertyId),
+    ])
+    if (start === undefined) {
+      return notFound
     }
-    copied = wanted.flatMap((o) =>
-      o
-        ? [
-            {
-              kind: o.fee.kind,
-              basis: o.fee.basis,
-              description: o.fee.description,
-              amount: o.amount,
-            },
-          ]
-        : [],
+    const day = today(deps)
+    // The ending first: its reasons say more than the overlap or the end
+    // before the start that a wrong ending would also cause.
+    const problem =
+      (ending ? validateEnding(fields, ending, day) : undefined) ??
+      validateTenancyDates(
+        { ...fields, validTo: ending?.lastDay ?? fields.termEnd },
+        { today: day, ownershipStart: start, others },
+      )
+    if (problem) {
+      return fail(problem)
+    }
+    // Only fees the form offered: the previous tenancy's, not ended.
+    let copied: Parameters<TenancyRepository['createWithRent']>[7] = []
+    if (copyFeeIds.length > 0) {
+      const feesById = await deps.tenancies.feesFor(others.map((t) => t.id))
+      const offered = offeredFees(
+        others.map((t) => ({ ...t, fees: feesById[t.id] ?? [] })),
+        fields.validFrom,
+      )
+      const wanted = copyFeeIds.map((id) =>
+        offered.find((o) => o.fee.id === id),
+      )
+      if (wanted.some((o) => o === undefined)) {
+        return fail('tenant_fee_not_found')
+      }
+      copied = wanted.flatMap((o) =>
+        o
+          ? [
+              {
+                kind: o.fee.kind,
+                basis: o.fee.basis,
+                description: o.fee.description,
+                amount: o.amount,
+              },
+            ]
+          : [],
+      )
+    }
+    const created = await deps.tenancies.createWithRent(
+      deps.userId,
+      propertyId,
+      fields,
+      rent,
+      deps.now(),
+      ending,
+      occupants,
+      copied,
     )
-  }
-  const created = await deps.tenancies.createWithRent(
-    deps.userId,
-    propertyId,
-    fields,
-    rent,
-    deps.now(),
-    ending,
-    occupants,
-    copied,
-  )
-  if (created.outcome === 'overlaps') {
-    return refusal(deps, propertyId, fail('tenancy_overlaps'))
-  }
-  await recordChange(deps, 'tenancy.created', {
-    subjectId: created.id,
-    propertyId,
-    tenancyId: created.id,
-    contractType: fields.contractType,
-    ended: ending !== undefined,
+    if (created.outcome === 'overlaps') {
+      return missed(fail('tenancy_overlaps'))
+    }
+    await recordChange(deps, 'tenancy.created', {
+      subjectId: created.id,
+      propertyId,
+      tenancyId: created.id,
+      contractType: fields.contractType,
+      ended: ending !== undefined,
+    })
+    return { ok: true as const, tenancyId: created.id }
   })
-  return { ok: true, tenancyId: created.id }
 }
 
 export async function updateTenancy(
@@ -383,115 +368,111 @@ export async function updateTenancy(
   tenancyId: string,
   fields: TenancyFields,
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const [start, tenancies] = await Promise.all([
-    ownershipStart(deps, propertyId),
-    deps.tenancies.forProperty(propertyId),
-  ])
-  const existing = tenancies.find((t) => t.id === tenancyId)
-  if (!existing || start === undefined) {
-    return tenancyNotFound
-  }
-  // An ending already recorded keeps its last day; otherwise the term's.
-  const validTo =
-    existing.noticeGivenBy === null ? fields.termEnd : existing.validTo
-  const problem = validateTenancyDates(
-    { ...fields, validTo },
-    {
-      today: today(deps),
-      ownershipStart: start,
-      others: tenancies.filter((t) => t.id !== tenancyId),
-    },
-  )
-  if (problem) {
-    return fail(problem)
-  }
-  // A recorded ending must still fit the corrected contract: its type, start,
-  // contract date (the landlord's notice period) and term.
-  if (
-    existing.noticeGivenBy !== null &&
-    existing.noticeDate !== null &&
-    validTo !== null &&
-    validateEnding(
+  return recordOnFlat(deps, propertyId, async () => {
+    const [start, tenancies] = await Promise.all([
+      ownershipStart(deps, propertyId),
+      deps.tenancies.forProperty(propertyId),
+    ])
+    const existing = tenancies.find((t) => t.id === tenancyId)
+    if (!existing || start === undefined) {
+      return tenancyNotFound
+    }
+    // An ending already recorded keeps its last day; otherwise the term's.
+    const validTo =
+      existing.noticeGivenBy === null ? fields.termEnd : existing.validTo
+    const problem = validateTenancyDates(
+      { ...fields, validTo },
+      {
+        today: today(deps),
+        ownershipStart: start,
+        others: tenancies.filter((t) => t.id !== tenancyId),
+      },
+    )
+    if (problem) {
+      return fail(problem)
+    }
+    // A recorded ending must still fit the corrected contract: its type, start,
+    // contract date (the landlord's notice period) and term.
+    if (
+      existing.noticeGivenBy !== null &&
+      existing.noticeDate !== null &&
+      validTo !== null &&
+      validateEnding(
+        fields,
+        {
+          noticeGivenBy: existing.noticeGivenBy,
+          noticeDate: existing.noticeDate,
+          lastDay: validTo,
+        },
+        today(deps),
+      )
+    ) {
+      return fail('tenancy_correction_conflicts_ending')
+    }
+    // A recorded deposit return keeps the deposit and the last rent day.
+    const depositReturn = await deps.depositReturns.forTenancy(tenancyId)
+    if (depositReturn) {
+      const kept = depositReturn.rentKept + depositReturn.damageKept
+      if ((fields.deposit ?? 0) < kept) {
+        return fail('deposit_below_kept')
+      }
+      if (validTo === null || validTo > depositReturn.returnedOn) {
+        return fail('tenancy_has_deposit_return')
+      }
+    }
+    const [paymentMonths, periods] = await Promise.all([
+      deps.tenancies.paymentMonths(tenancyId),
+      deps.tenancies.periodsOf(tenancyId),
+    ])
+    // The payments, the rent, the occupants and the fees stay inside the
+    // tenancy: their first periods follow the start, and none starts after the
+    // last day.
+    const inside = stayInside(
+      { validFrom: existing.validFrom, paymentMonths, ...periods },
+      { validFrom: fields.validFrom, validTo },
+    )
+    if (!inside.ok) {
+      return fail(inside.reason)
+    }
+    const updated = await deps.tenancies.update(
+      deps.userId,
+      propertyId,
+      tenancyId,
       fields,
       {
-        noticeGivenBy: existing.noticeGivenBy,
-        noticeDate: existing.noticeDate,
-        lastDay: validTo,
+        validTo,
+        expectedValidTo: existing.validTo,
+        firstRent: inside.moves.rent,
+        firstOccupants: inside.moves.occupants,
+        firstFees: inside.moves.fees,
       },
-      today(deps),
+      deps.now(),
     )
-  ) {
-    return fail('tenancy_correction_conflicts_ending')
-  }
-  // A recorded deposit return keeps the deposit and the last rent day.
-  const depositReturn = await deps.depositReturns.forTenancy(tenancyId)
-  if (depositReturn) {
-    const kept = depositReturn.rentKept + depositReturn.damageKept
-    if ((fields.deposit ?? 0) < kept) {
-      return fail('deposit_below_kept')
+    if (!updated) {
+      // A payment recorded meanwhile is the likelier cause than a removal.
+      const [now, oneOffs] = await Promise.all([
+        deps.tenancies.paymentMonths(tenancyId),
+        deps.tenancies.rentExceptionsFor([tenancyId]),
+      ])
+      return missed(
+        paymentsOutside(now, fields.validFrom, validTo)
+          ? fail('tenancy_has_payments_outside')
+          : rentExceptionsOutside(
+                oneOffs[tenancyId] ?? [],
+                fields.validFrom,
+                validTo,
+              )
+            ? fail('tenancy_rent_exception_outside')
+            : tenancyNotFound,
+      )
     }
-    if (validTo === null || validTo > depositReturn.returnedOn) {
-      return fail('tenancy_has_deposit_return')
-    }
-  }
-  const [paymentMonths, periods] = await Promise.all([
-    deps.tenancies.paymentMonths(tenancyId),
-    deps.tenancies.periodsOf(tenancyId),
-  ])
-  // The payments, the rent, the occupants and the fees stay inside the
-  // tenancy: their first periods follow the start, and none starts after the
-  // last day.
-  const inside = stayInside(
-    { validFrom: existing.validFrom, paymentMonths, ...periods },
-    { validFrom: fields.validFrom, validTo },
-  )
-  if (!inside.ok) {
-    return fail(inside.reason)
-  }
-  const updated = await deps.tenancies.update(
-    deps.userId,
-    propertyId,
-    tenancyId,
-    fields,
-    {
-      validTo,
-      expectedValidTo: existing.validTo,
-      firstRent: inside.moves.rent,
-      firstOccupants: inside.moves.occupants,
-      firstFees: inside.moves.fees,
-    },
-    deps.now(),
-  )
-  if (!updated) {
-    // A payment recorded meanwhile is the likelier cause than a removal.
-    const [now, oneOffs] = await Promise.all([
-      deps.tenancies.paymentMonths(tenancyId),
-      deps.tenancies.rentExceptionsFor([tenancyId]),
-    ])
-    return refusal(
-      deps,
+    await recordChange(deps, 'tenancy.updated', {
+      subjectId: tenancyId,
       propertyId,
-      paymentsOutside(now, fields.validFrom, validTo)
-        ? fail('tenancy_has_payments_outside')
-        : rentExceptionsOutside(
-              oneOffs[tenancyId] ?? [],
-              fields.validFrom,
-              validTo,
-            )
-          ? fail('tenancy_rent_exception_outside')
-          : tenancyNotFound,
-    )
-  }
-  await recordChange(deps, 'tenancy.updated', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
+      tenancyId,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }
 
 export async function endTenancy(
@@ -500,65 +481,61 @@ export async function endTenancy(
   tenancyId: string,
   ending: { noticeGivenBy: NoticeGiver; noticeDate: IsoDate; lastDay: IsoDate },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const existing = await deps.tenancies.get(tenancyId)
-  if (existing?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  if (existing.noticeGivenBy !== null) {
-    return fail('tenancy_already_ending')
-  }
-  const problem = validateEnding(existing, ending, today(deps))
-  if (problem) {
-    return fail(problem)
-  }
-  const [paymentMonths, periods] = await Promise.all([
-    deps.tenancies.paymentMonths(tenancyId),
-    deps.tenancies.periodsOf(tenancyId),
-  ])
-  const inside = stayInside(
-    { validFrom: existing.validFrom, paymentMonths, ...periods },
-    { validFrom: existing.validFrom, validTo: ending.lastDay },
-  )
-  if (!inside.ok) {
-    return fail(inside.reason)
-  }
-  const ended = await deps.tenancies.end(
-    deps.userId,
-    propertyId,
-    tenancyId,
-    ending,
-    deps.now(),
-  )
-  if (!ended) {
-    const [now, oneOffs] = await Promise.all([
+  return recordOnFlat(deps, propertyId, async () => {
+    const existing = await deps.tenancies.get(tenancyId)
+    if (existing?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    if (existing.noticeGivenBy !== null) {
+      return fail('tenancy_already_ending')
+    }
+    const problem = validateEnding(existing, ending, today(deps))
+    if (problem) {
+      return fail(problem)
+    }
+    const [paymentMonths, periods] = await Promise.all([
       deps.tenancies.paymentMonths(tenancyId),
-      deps.tenancies.rentExceptionsFor([tenancyId]),
+      deps.tenancies.periodsOf(tenancyId),
     ])
-    return refusal(
-      deps,
-      propertyId,
-      paymentsOutside(now, existing.validFrom, ending.lastDay)
-        ? fail('tenancy_has_payments_outside')
-        : rentExceptionsOutside(
-              oneOffs[tenancyId] ?? [],
-              existing.validFrom,
-              ending.lastDay,
-            )
-          ? fail('tenancy_rent_exception_outside')
-          : fail('tenancy_already_ending'),
+    const inside = stayInside(
+      { validFrom: existing.validFrom, paymentMonths, ...periods },
+      { validFrom: existing.validFrom, validTo: ending.lastDay },
     )
-  }
-  await recordChange(deps, 'tenancy.ended', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-    noticeGivenBy: ending.noticeGivenBy,
+    if (!inside.ok) {
+      return fail(inside.reason)
+    }
+    const ended = await deps.tenancies.end(
+      deps.userId,
+      propertyId,
+      tenancyId,
+      ending,
+      deps.now(),
+    )
+    if (!ended) {
+      const [now, oneOffs] = await Promise.all([
+        deps.tenancies.paymentMonths(tenancyId),
+        deps.tenancies.rentExceptionsFor([tenancyId]),
+      ])
+      return missed(
+        paymentsOutside(now, existing.validFrom, ending.lastDay)
+          ? fail('tenancy_has_payments_outside')
+          : rentExceptionsOutside(
+                oneOffs[tenancyId] ?? [],
+                existing.validFrom,
+                ending.lastDay,
+              )
+            ? fail('tenancy_rent_exception_outside')
+            : fail('tenancy_already_ending'),
+      )
+    }
+    await recordChange(deps, 'tenancy.ended', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+      noticeGivenBy: ending.noticeGivenBy,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }
 
 /** Removes a tenancy that hasn't started, e.g. when the tenant withdrew. */
@@ -567,48 +544,44 @@ export async function removeTenancy(
   propertyId: string,
   tenancyId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const existing = await deps.tenancies.get(tenancyId)
-  if (existing?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const day = today(deps)
-  if (existing.validFrom <= day) {
-    return fail('tenancy_already_started')
-  }
-  if ((await deps.tenancies.paymentMonths(tenancyId)).length > 0) {
-    return fail('tenancy_has_payments')
-  }
-  const removed = await deps.tenancies.removeNotStarted(
-    deps.userId,
-    propertyId,
-    tenancyId,
-    day,
-  )
-  if (!removed) {
-    const [now, months] = await Promise.all([
-      deps.tenancies.get(tenancyId),
-      deps.tenancies.paymentMonths(tenancyId),
-    ])
-    return refusal(
-      deps,
+  return recordOnFlat(deps, propertyId, async () => {
+    const existing = await deps.tenancies.get(tenancyId)
+    if (existing?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const day = today(deps)
+    if (existing.validFrom <= day) {
+      return fail('tenancy_already_started')
+    }
+    if ((await deps.tenancies.paymentMonths(tenancyId)).length > 0) {
+      return fail('tenancy_has_payments')
+    }
+    const removed = await deps.tenancies.removeNotStarted(
+      deps.userId,
       propertyId,
-      now?.propertyId !== propertyId
-        ? tenancyNotFound
-        : months.length > 0
-          ? fail('tenancy_has_payments')
-          : fail('tenancy_already_started'),
+      tenancyId,
+      day,
     )
-  }
-  await recordChange(deps, 'tenancy.removed', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
+    if (!removed) {
+      const [now, months] = await Promise.all([
+        deps.tenancies.get(tenancyId),
+        deps.tenancies.paymentMonths(tenancyId),
+      ])
+      return missed(
+        now?.propertyId !== propertyId
+          ? tenancyNotFound
+          : months.length > 0
+            ? fail('tenancy_has_payments')
+            : fail('tenancy_already_started'),
+      )
+    }
+    await recordChange(deps, 'tenancy.removed', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }
 
 export async function cancelTenancyEnding(
@@ -616,50 +589,48 @@ export async function cancelTenancyEnding(
   propertyId: string,
   tenancyId: string,
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancies = await deps.tenancies.forProperty(propertyId)
-  const existing = tenancies.find((t) => t.id === tenancyId)
-  if (!existing) {
-    return tenancyNotFound
-  }
-  const lastDay = existing.validTo
-  if (existing.noticeGivenBy === null || lastDay === null) {
-    return fail('tenancy_not_ending')
-  }
-  if (lastDay < today(deps)) {
-    return fail('tenancy_already_ended')
-  }
-  if (await deps.depositReturns.forTenancy(tenancyId)) {
-    return fail('tenancy_has_deposit_return')
-  }
-  const restored = { from: existing.validFrom, to: existing.termEnd }
-  const later = tenancies.some(
-    (t) =>
-      t.id !== tenancyId &&
-      t.validFrom > lastDay &&
-      (restored.to === null || t.validFrom <= restored.to),
-  )
-  if (later) {
-    return fail('tenancy_cancel_later_tenancy')
-  }
-  const cancelled = await deps.tenancies.cancelEnding(
-    deps.userId,
-    propertyId,
-    existing,
-    deps.now(),
-  )
-  if (!cancelled) {
-    return refusal(deps, propertyId, fail('tenancy_cancel_later_tenancy'))
-  }
-  await recordChange(deps, 'tenancy.ending_cancelled', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancies = await deps.tenancies.forProperty(propertyId)
+    const existing = tenancies.find((t) => t.id === tenancyId)
+    if (!existing) {
+      return tenancyNotFound
+    }
+    const lastDay = existing.validTo
+    if (existing.noticeGivenBy === null || lastDay === null) {
+      return fail('tenancy_not_ending')
+    }
+    if (lastDay < today(deps)) {
+      return fail('tenancy_already_ended')
+    }
+    if (await deps.depositReturns.forTenancy(tenancyId)) {
+      return fail('tenancy_has_deposit_return')
+    }
+    const restored = { from: existing.validFrom, to: existing.termEnd }
+    const later = tenancies.some(
+      (t) =>
+        t.id !== tenancyId &&
+        t.validFrom > lastDay &&
+        (restored.to === null || t.validFrom <= restored.to),
+    )
+    if (later) {
+      return fail('tenancy_cancel_later_tenancy')
+    }
+    const cancelled = await deps.tenancies.cancelEnding(
+      deps.userId,
+      propertyId,
+      existing,
+      deps.now(),
+    )
+    if (!cancelled) {
+      return missed(fail('tenancy_cancel_later_tenancy'))
+    }
+    await recordChange(deps, 'tenancy.ending_cancelled', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }
 
 const changedMeanwhile = fail('amount_changed')
@@ -674,42 +645,40 @@ export async function setTenancyRent(
   tenancyId: string,
   change: { amount: number; from: IsoDate },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const rents = (await deps.tenancies.rentsFor([tenancyId]))[tenancyId] ?? []
-  const starts = rents.map((rent) => rent.validFrom)
-  const firstStart = starts.at(0)
-  const latestStart = starts.at(-1)
-  const corrects = starts.includes(change.from)
-  const problem = validateRentDate(change.from, { tenancy, starts })
-  if (problem) {
-    return fail(problem)
-  }
-  const set = await deps.tenancies.setRent({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    amount: change.amount,
-    from: change.from,
-    latestStart: latestStart ?? null,
-    corrects,
-    ...(fillsBeforeFirst(change.from, firstStart) && { firstStart }),
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const rents = (await deps.tenancies.rentsFor([tenancyId]))[tenancyId] ?? []
+    const starts = rents.map((rent) => rent.validFrom)
+    const firstStart = starts.at(0)
+    const latestStart = starts.at(-1)
+    const corrects = starts.includes(change.from)
+    const problem = validateRentDate(change.from, { tenancy, starts })
+    if (problem) {
+      return fail(problem)
+    }
+    const set = await deps.tenancies.setRent({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      amount: change.amount,
+      from: change.from,
+      latestStart: latestStart ?? null,
+      corrects,
+      ...(fillsBeforeFirst(change.from, firstStart) && { firstStart }),
+    })
+    if (!set) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(
+      deps,
+      corrects ? 'tenancy.rent_corrected' : 'tenancy.rent_changed',
+      { subjectId: tenancyId, propertyId, tenancyId },
+    )
+    return { ok: true as const }
   })
-  if (!set) {
-    return refusal(deps, propertyId, changedMeanwhile)
-  }
-  await recordChange(
-    deps,
-    corrects ? 'tenancy.rent_corrected' : 'tenancy.rent_changed',
-    { subjectId: tenancyId, propertyId, tenancyId },
-  )
-  return { ok: true }
 }
 
 /**
@@ -728,38 +697,36 @@ export async function setTenancyRentException(
     note: string | null
   },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const periods = await deps.tenancies.periodsOf(tenancyId)
-  const usual = usualRent(tenancy, periods.rent, set.month)
-  const problem = checkMonthException(usual, set.amount)
-  if (problem) {
-    return fail(problem)
-  }
-  const applied = await deps.tenancies.setRentException({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    month: set.month,
-    amount: set.amount,
-    note: set.note,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const periods = await deps.tenancies.periodsOf(tenancyId)
+    const usual = usualRent(tenancy, periods.rent, set.month)
+    const problem = checkMonthException(usual, set.amount)
+    if (problem) {
+      return fail(problem)
+    }
+    const applied = await deps.tenancies.setRentException({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      month: set.month,
+      amount: set.amount,
+      note: set.note,
+    })
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'tenancy.rent_exception_set', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+      month: set.month,
+    })
+    return { ok: true as const }
   })
-  if (!applied) {
-    return refusal(deps, propertyId, changedMeanwhile)
-  }
-  await recordChange(deps, 'tenancy.rent_exception_set', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-    month: set.month,
-  })
-  return { ok: true }
 }
 
 /** Removes a tenancy's one-off rent: the rent periods' amount applies again. */
@@ -769,37 +736,35 @@ export async function removeTenancyRentException(
   tenancyId: string,
   exceptionId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const notFoundException = fail('month_exception_not_found')
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return notFoundException
-  }
-  const found = (
-    (await deps.tenancies.rentExceptionsFor([tenancyId]))[tenancyId] ?? []
-  ).find((e) => e.id === exceptionId)
-  if (!found) {
-    return notFoundException
-  }
-  const removed = await deps.tenancies.removeRentException({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    id: exceptionId,
+  return recordOnFlat(deps, propertyId, async () => {
+    const notFoundException = fail('month_exception_not_found')
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return notFoundException
+    }
+    const found = (
+      (await deps.tenancies.rentExceptionsFor([tenancyId]))[tenancyId] ?? []
+    ).find((e) => e.id === exceptionId)
+    if (!found) {
+      return notFoundException
+    }
+    const removed = await deps.tenancies.removeRentException({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      id: exceptionId,
+    })
+    if (!removed) {
+      return missed(notFoundException)
+    }
+    await recordChange(deps, 'tenancy.rent_exception_removed', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+      month: found.month,
+    })
+    return { ok: true as const }
   })
-  if (!removed) {
-    return notFoundException
-  }
-  await recordChange(deps, 'tenancy.rent_exception_removed', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-    month: found.month,
-  })
-  return { ok: true }
 }
 
 /**
@@ -812,36 +777,34 @@ export async function undoTenancyRent(
   propertyId: string,
   tenancyId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const rents = (await deps.tenancies.rentsFor([tenancyId]))[tenancyId] ?? []
-  const latest = rents.at(-1)
-  const previous = rents.at(-2)
-  if (!latest || !previous) {
-    return fail('amount_nothing_to_undo')
-  }
-  const undone = await deps.tenancies.undoLatestRent({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    latestStart: latest.validFrom,
-    previousStart: previous.validFrom,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const rents = (await deps.tenancies.rentsFor([tenancyId]))[tenancyId] ?? []
+    const latest = rents.at(-1)
+    const previous = rents.at(-2)
+    if (!latest || !previous) {
+      return fail('amount_nothing_to_undo')
+    }
+    const undone = await deps.tenancies.undoLatestRent({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      latestStart: latest.validFrom,
+      previousStart: previous.validFrom,
+    })
+    if (!undone) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'tenancy.rent_change_undone', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+    })
+    return { ok: true as const }
   })
-  if (!undone) {
-    return refusal(deps, propertyId, changedMeanwhile)
-  }
-  await recordChange(deps, 'tenancy.rent_change_undone', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-  })
-  return { ok: true }
 }
 
 /**
@@ -854,50 +817,48 @@ export async function setTenancyOccupants(
   tenancyId: string,
   change: { persons: number; from: IsoDate },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  if (
-    !Number.isInteger(change.persons) ||
-    change.persons < 1 ||
-    change.persons > MAX_OCCUPANTS
-  ) {
-    return fail('occupants_invalid')
-  }
-  const periods =
-    (await deps.tenancies.occupantsFor([tenancyId]))[tenancyId] ?? []
-  const latestStart = periods.at(-1)?.validFrom
-  const problem = validateTenancyPeriodDate(change.from, {
-    tenancy,
-    latestStart,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    if (
+      !Number.isInteger(change.persons) ||
+      change.persons < 1 ||
+      change.persons > MAX_OCCUPANTS
+    ) {
+      return fail('occupants_invalid')
+    }
+    const periods =
+      (await deps.tenancies.occupantsFor([tenancyId]))[tenancyId] ?? []
+    const latestStart = periods.at(-1)?.validFrom
+    const problem = validateTenancyPeriodDate(change.from, {
+      tenancy,
+      latestStart,
+    })
+    if (problem) {
+      return fail(problem)
+    }
+    const corrects = latestStart === change.from
+    const set = await deps.tenancies.setOccupants({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      persons: change.persons,
+      from: change.from,
+      latestStart: latestStart ?? null,
+      corrects,
+    })
+    if (!set) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(
+      deps,
+      corrects ? 'tenancy.occupants_corrected' : 'tenancy.occupants_changed',
+      { subjectId: tenancyId, propertyId, tenancyId },
+    )
+    return { ok: true as const }
   })
-  if (problem) {
-    return fail(problem)
-  }
-  const corrects = latestStart === change.from
-  const set = await deps.tenancies.setOccupants({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    persons: change.persons,
-    from: change.from,
-    latestStart: latestStart ?? null,
-    corrects,
-  })
-  if (!set) {
-    return refusal(deps, propertyId, changedMeanwhile)
-  }
-  await recordChange(
-    deps,
-    corrects ? 'tenancy.occupants_corrected' : 'tenancy.occupants_changed',
-    { subjectId: tenancyId, propertyId, tenancyId },
-  )
-  return { ok: true }
 }
 
 /**
@@ -910,37 +871,35 @@ export async function undoTenancyOccupants(
   propertyId: string,
   tenancyId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const periods =
-    (await deps.tenancies.occupantsFor([tenancyId]))[tenancyId] ?? []
-  const latest = periods.at(-1)
-  const previous = periods.at(-2)
-  if (!latest || !previous) {
-    return fail('occupants_nothing_to_undo')
-  }
-  const undone = await deps.tenancies.undoOccupants({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    latestStart: latest.validFrom,
-    previousStart: previous.validFrom,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const periods =
+      (await deps.tenancies.occupantsFor([tenancyId]))[tenancyId] ?? []
+    const latest = periods.at(-1)
+    const previous = periods.at(-2)
+    if (!latest || !previous) {
+      return fail('occupants_nothing_to_undo')
+    }
+    const undone = await deps.tenancies.undoOccupants({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      latestStart: latest.validFrom,
+      previousStart: previous.validFrom,
+    })
+    if (!undone) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'tenancy.occupants_change_undone', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+    })
+    return { ok: true as const }
   })
-  if (!undone) {
-    return refusal(deps, propertyId, changedMeanwhile)
-  }
-  await recordChange(deps, 'tenancy.occupants_change_undone', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-  })
-  return { ok: true }
 }
 
 /** A tenant fee's kind, basis and description, as the form sends them. */
@@ -961,58 +920,56 @@ export async function addTenantFee(
   tenancyId: string,
   fee: FeeFields & { amount: number; from: IsoDate },
 ): Promise<{ ok: true; feeId: string } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  if (
-    !Number.isInteger(fee.amount) ||
-    fee.amount < 0 ||
-    fee.amount > MAX_AMOUNT
-  ) {
-    return fail('amount_invalid')
-  }
-  const description =
-    fee.kind === 'other' ? (fee.description?.trim() ?? '') : null
-  if (
-    fee.kind === 'other' &&
-    (description === null ||
-      description.length === 0 ||
-      description.length > MAX_CHARGE_DESCRIPTION)
-  ) {
-    return fail('description_required')
-  }
-  const problem = validateTenancyPeriodDate(fee.from, {
-    tenancy,
-    latestStart: undefined,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    if (
+      !Number.isInteger(fee.amount) ||
+      fee.amount < 0 ||
+      fee.amount > MAX_AMOUNT
+    ) {
+      return fail('amount_invalid')
+    }
+    const description =
+      fee.kind === 'other' ? (fee.description?.trim() ?? '') : null
+    if (
+      fee.kind === 'other' &&
+      (description === null ||
+        description.length === 0 ||
+        description.length > MAX_CHARGE_DESCRIPTION)
+    ) {
+      return fail('description_required')
+    }
+    const problem = validateTenancyPeriodDate(fee.from, {
+      tenancy,
+      latestStart: undefined,
+    })
+    if (problem) {
+      return fail(problem)
+    }
+    const feeId = await deps.tenancies.addFee({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      kind: fee.kind,
+      basis: fee.basis,
+      description,
+      amount: fee.amount,
+      from: fee.from,
+    })
+    if (feeId === null) {
+      return missed(tenancyNotFound)
+    }
+    await recordChange(deps, 'tenancy.fee_added', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+      feeId,
+    })
+    return { ok: true as const, feeId }
   })
-  if (problem) {
-    return fail(problem)
-  }
-  const feeId = await deps.tenancies.addFee({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    kind: fee.kind,
-    basis: fee.basis,
-    description,
-    amount: fee.amount,
-    from: fee.from,
-  })
-  if (feeId === null) {
-    return refusal(deps, propertyId, tenancyNotFound)
-  }
-  await recordChange(deps, 'tenancy.fee_added', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-    feeId,
-  })
-  return { ok: true, feeId }
 }
 
 /**
@@ -1049,53 +1006,51 @@ export async function setTenantFee(
   feeId: string,
   change: { amount: number; from: IsoDate },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const loaded = await loadFee(deps, propertyId, tenancyId, feeId)
-  if (!loaded.ok) {
-    return loaded.failure
-  }
-  const { tenancy, fee } = loaded
-  if (
-    !Number.isInteger(change.amount) ||
-    change.amount < 0 ||
-    change.amount > MAX_AMOUNT
-  ) {
-    return fail('amount_invalid')
-  }
-  const latestStart = fee.amounts.at(-1)?.validFrom
-  const problem = validateTenancyPeriodDate(change.from, {
-    tenancy,
-    latestStart,
+  return recordOnFlat(deps, propertyId, async () => {
+    const loaded = await loadFee(deps, propertyId, tenancyId, feeId)
+    if (!loaded.ok) {
+      return loaded.failure
+    }
+    const { tenancy, fee } = loaded
+    if (
+      !Number.isInteger(change.amount) ||
+      change.amount < 0 ||
+      change.amount > MAX_AMOUNT
+    ) {
+      return fail('amount_invalid')
+    }
+    const latestStart = fee.amounts.at(-1)?.validFrom
+    const problem = validateTenancyPeriodDate(change.from, {
+      tenancy,
+      latestStart,
+    })
+    if (problem) {
+      return fail(problem)
+    }
+    if (latestStart === undefined) {
+      return fail('tenant_fee_not_found')
+    }
+    const corrects = latestStart === change.from
+    const set = await deps.tenancies.setFeeAmount({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      feeId,
+      amount: change.amount,
+      from: change.from,
+      latestStart,
+      corrects,
+    })
+    if (!set) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(
+      deps,
+      corrects ? 'tenancy.fee_amount_corrected' : 'tenancy.fee_amount_set',
+      { subjectId: tenancyId, propertyId, tenancyId, feeId },
+    )
+    return { ok: true as const }
   })
-  if (problem) {
-    return fail(problem)
-  }
-  if (latestStart === undefined) {
-    return fail('tenant_fee_not_found')
-  }
-  const corrects = latestStart === change.from
-  const set = await deps.tenancies.setFeeAmount({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    feeId,
-    amount: change.amount,
-    from: change.from,
-    latestStart,
-    corrects,
-  })
-  if (!set) {
-    return refusal(deps, propertyId, changedMeanwhile)
-  }
-  await recordChange(
-    deps,
-    corrects ? 'tenancy.fee_amount_corrected' : 'tenancy.fee_amount_set',
-    { subjectId: tenancyId, propertyId, tenancyId, feeId },
-  )
-  return { ok: true }
 }
 
 /**
@@ -1108,36 +1063,34 @@ export async function undoTenantFee(
   tenancyId: string,
   feeId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const loaded = await loadFee(deps, propertyId, tenancyId, feeId)
-  if (!loaded.ok) {
-    return loaded.failure
-  }
-  const latest = loaded.fee.amounts.at(-1)
-  if (!latest) {
-    return fail('amount_nothing_to_undo')
-  }
-  const previous = loaded.fee.amounts.at(-2)
-  const undone = await deps.tenancies.undoFeeChange({
-    actorId: deps.userId,
-    propertyId,
-    tenancyId,
-    feeId,
-    latestStart: latest.validFrom,
-    previousStart: previous?.validFrom ?? null,
+  return recordOnFlat(deps, propertyId, async () => {
+    const loaded = await loadFee(deps, propertyId, tenancyId, feeId)
+    if (!loaded.ok) {
+      return loaded.failure
+    }
+    const latest = loaded.fee.amounts.at(-1)
+    if (!latest) {
+      return fail('amount_nothing_to_undo')
+    }
+    const previous = loaded.fee.amounts.at(-2)
+    const undone = await deps.tenancies.undoFeeChange({
+      actorId: deps.userId,
+      propertyId,
+      tenancyId,
+      feeId,
+      latestStart: latest.validFrom,
+      previousStart: previous?.validFrom ?? null,
+    })
+    if (!undone) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(
+      deps,
+      previous ? 'tenancy.fee_change_undone' : 'tenancy.fee_removed',
+      { subjectId: tenancyId, propertyId, tenancyId, feeId },
+    )
+    return { ok: true as const }
   })
-  if (!undone) {
-    return refusal(deps, propertyId, changedMeanwhile)
-  }
-  await recordChange(
-    deps,
-    previous ? 'tenancy.fee_change_undone' : 'tenancy.fee_removed',
-    { subjectId: tenancyId, propertyId, tenancyId, feeId },
-  )
-  return { ok: true }
 }
 
 /** A flat's tenancy status for its card on the flats list. */

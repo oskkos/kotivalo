@@ -6,7 +6,7 @@ import {
   recordChange,
   type ChangeNotifier,
 } from '#/features/change-history/record.server'
-import { recordingCheck } from '#/features/plus/recording.server'
+import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
@@ -73,9 +73,6 @@ export interface RecurringAmountsView extends RecurringAmounts {
   /** Financing charges capitalised so far, in cents. */
   capitalised: number
 }
-
-/** The user may record on the flat within their plan, or why not. */
-const roleCheck = recordingCheck
 
 async function ownershipStart(
   deps: RecurringAmountDeps,
@@ -167,41 +164,44 @@ export async function setRecurringAmount(
     from: IsoDate
   },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const data = await deps.amounts.forProperty(propertyId)
-  const periods = sequenceOf(data, change.kind, change.chargeId)
-  if (!periods) {
-    return chargeNotFound
-  }
-  const latestStart = periods.at(-1)?.validFrom
-  const problem = await dateProblem(deps, propertyId, change.from, latestStart)
-  if (problem) {
-    return problem
-  }
-  const { chargeId } = change
-  const applied = await deps.amounts.setAmount({
-    propertyId,
-    actorId: deps.userId,
-    kind: change.kind,
-    chargeId,
-    amount: change.amount,
-    from: change.from,
-    latestStart: latestStart ?? null,
+  return recordOnFlat(deps, propertyId, async () => {
+    const data = await deps.amounts.forProperty(propertyId)
+    const periods = sequenceOf(data, change.kind, change.chargeId)
+    if (!periods) {
+      return chargeNotFound
+    }
+    const latestStart = periods.at(-1)?.validFrom
+    const problem = await dateProblem(
+      deps,
+      propertyId,
+      change.from,
+      latestStart,
+    )
+    if (problem) {
+      return problem
+    }
+    const { chargeId } = change
+    const applied = await deps.amounts.setAmount({
+      propertyId,
+      actorId: deps.userId,
+      kind: change.kind,
+      chargeId,
+      amount: change.amount,
+      from: change.from,
+      latestStart: latestStart ?? null,
+    })
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'recurring_amount.set', {
+      propertyId,
+      kind: change.kind,
+      ...(chargeId === undefined ? {} : { chargeId }),
+      from: change.from,
+      corrected: change.from === latestStart,
+    })
+    return { ok: true as const }
   })
-  if (!applied) {
-    return changedMeanwhile
-  }
-  await recordChange(deps, 'recurring_amount.set', {
-    propertyId,
-    kind: change.kind,
-    ...(chargeId === undefined ? {} : { chargeId }),
-    from: change.from,
-    corrected: change.from === latestStart,
-  })
-  return { ok: true }
 }
 
 export async function undoRecurringAmount(
@@ -210,44 +210,42 @@ export async function undoRecurringAmount(
   kind: RecurringAmountKind,
   chargeId?: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const data = await deps.amounts.forProperty(propertyId)
-  const periods = sequenceOf(data, kind, chargeId)
-  if (!periods) {
-    return chargeNotFound
-  }
-  const latest = periods.at(-1)
-  if (!latest) {
-    return { ok: false, reason: 'amount_nothing_to_undo' }
-  }
-  const previousStart = periods.at(-2)?.validFrom ?? null
-  const applied = await deps.amounts.undoLatestAmount({
-    propertyId,
-    actorId: deps.userId,
-    kind,
-    chargeId,
-    latestStart: latest.validFrom,
-    previousStart,
-  })
-  if (!applied) {
-    return changedMeanwhile
-  }
-  await recordChange(deps, 'recurring_amount.undone', {
-    propertyId,
-    kind,
-    ...(chargeId === undefined ? {} : { chargeId }),
-    from: latest.validFrom,
-  })
-  if (chargeId !== undefined && previousStart === null) {
-    await recordChange(deps, 'financing_charge.removed', {
+  return recordOnFlat(deps, propertyId, async () => {
+    const data = await deps.amounts.forProperty(propertyId)
+    const periods = sequenceOf(data, kind, chargeId)
+    if (!periods) {
+      return chargeNotFound
+    }
+    const latest = periods.at(-1)
+    if (!latest) {
+      return { ok: false, reason: 'amount_nothing_to_undo' }
+    }
+    const previousStart = periods.at(-2)?.validFrom ?? null
+    const applied = await deps.amounts.undoLatestAmount({
       propertyId,
+      actorId: deps.userId,
+      kind,
       chargeId,
+      latestStart: latest.validFrom,
+      previousStart,
     })
-  }
-  return { ok: true }
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'recurring_amount.undone', {
+      propertyId,
+      kind,
+      ...(chargeId === undefined ? {} : { chargeId }),
+      from: latest.validFrom,
+    })
+    if (chargeId !== undefined && previousStart === null) {
+      await recordChange(deps, 'financing_charge.removed', {
+        propertyId,
+        chargeId,
+      })
+    }
+    return { ok: true as const }
+  })
 }
 
 /** Adds a financing charge with its first amount. */
@@ -258,40 +256,38 @@ export async function addFinancingCharge(
 ): Promise<
   { ok: true; chargeId: string } | Failure<FieldReason | AlertReason>
 > {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const { financingCharges } = await deps.amounts.forProperty(propertyId)
-  if (
-    financingCharges.some(
-      (charge) => charge.name !== null && sameName(charge.name, add.name),
-    )
-  ) {
-    return { ok: false, reason: 'financing_charge_name_taken' }
-  }
-  const problem = await dateProblem(deps, propertyId, add.from, undefined)
-  if (problem) {
-    return problem
-  }
-  const chargeId = crypto.randomUUID()
-  const applied = await deps.amounts.addFinancingCharge({
-    propertyId,
-    actorId: deps.userId,
-    chargeId,
-    name: add.name,
-    amount: add.amount,
-    from: add.from,
+  return recordOnFlat(deps, propertyId, async () => {
+    const { financingCharges } = await deps.amounts.forProperty(propertyId)
+    if (
+      financingCharges.some(
+        (charge) => charge.name !== null && sameName(charge.name, add.name),
+      )
+    ) {
+      return { ok: false, reason: 'financing_charge_name_taken' }
+    }
+    const problem = await dateProblem(deps, propertyId, add.from, undefined)
+    if (problem) {
+      return problem
+    }
+    const chargeId = crypto.randomUUID()
+    const applied = await deps.amounts.addFinancingCharge({
+      propertyId,
+      actorId: deps.userId,
+      chargeId,
+      name: add.name,
+      amount: add.amount,
+      from: add.from,
+    })
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'financing_charge.added', {
+      propertyId,
+      chargeId,
+      from: add.from,
+    })
+    return { ok: true as const, chargeId }
   })
-  if (!applied) {
-    return changedMeanwhile
-  }
-  await recordChange(deps, 'financing_charge.added', {
-    propertyId,
-    chargeId,
-    from: add.from,
-  })
-  return { ok: true, chargeId }
 }
 
 /** Renames a financing charge; its own name doesn't count as taken. */
@@ -300,38 +296,36 @@ export async function renameFinancingCharge(
   propertyId: string,
   rename: { chargeId: string; name: string },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const { financingCharges } = await deps.amounts.forProperty(propertyId)
-  if (!financingCharges.some((charge) => charge.id === rename.chargeId)) {
-    return chargeNotFound
-  }
-  if (
-    financingCharges.some(
-      (charge) =>
-        charge.id !== rename.chargeId &&
-        charge.name !== null &&
-        sameName(charge.name, rename.name),
-    )
-  ) {
-    return { ok: false, reason: 'financing_charge_name_taken' }
-  }
-  const applied = await deps.amounts.renameFinancingCharge({
-    propertyId,
-    actorId: deps.userId,
-    chargeId: rename.chargeId,
-    name: rename.name,
+  return recordOnFlat(deps, propertyId, async () => {
+    const { financingCharges } = await deps.amounts.forProperty(propertyId)
+    if (!financingCharges.some((charge) => charge.id === rename.chargeId)) {
+      return chargeNotFound
+    }
+    if (
+      financingCharges.some(
+        (charge) =>
+          charge.id !== rename.chargeId &&
+          charge.name !== null &&
+          sameName(charge.name, rename.name),
+      )
+    ) {
+      return { ok: false, reason: 'financing_charge_name_taken' }
+    }
+    const applied = await deps.amounts.renameFinancingCharge({
+      propertyId,
+      actorId: deps.userId,
+      chargeId: rename.chargeId,
+      name: rename.name,
+    })
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'financing_charge.renamed', {
+      propertyId,
+      chargeId: rename.chargeId,
+    })
+    return { ok: true as const }
   })
-  if (!applied) {
-    return changedMeanwhile
-  }
-  await recordChange(deps, 'financing_charge.renamed', {
-    propertyId,
-    chargeId: rename.chargeId,
-  })
-  return { ok: true }
 }
 
 export async function setFinancingTreatment(
@@ -339,61 +333,62 @@ export async function setFinancingTreatment(
   propertyId: string,
   change: { treatment: FinancingTreatment; from: IsoDate },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const { treatments } = await deps.amounts.forProperty(propertyId)
-  const latestStart = treatments.at(-1)?.validFrom
-  const problem = await dateProblem(deps, propertyId, change.from, latestStart)
-  if (problem) {
-    return problem
-  }
-  const applied = await deps.amounts.setTreatment({
-    propertyId,
-    actorId: deps.userId,
-    treatment: change.treatment,
-    from: change.from,
-    latestStart: latestStart ?? null,
+  return recordOnFlat(deps, propertyId, async () => {
+    const { treatments } = await deps.amounts.forProperty(propertyId)
+    const latestStart = treatments.at(-1)?.validFrom
+    const problem = await dateProblem(
+      deps,
+      propertyId,
+      change.from,
+      latestStart,
+    )
+    if (problem) {
+      return problem
+    }
+    const applied = await deps.amounts.setTreatment({
+      propertyId,
+      actorId: deps.userId,
+      treatment: change.treatment,
+      from: change.from,
+      latestStart: latestStart ?? null,
+    })
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'financing_treatment.set', {
+      propertyId,
+      from: change.from,
+      corrected: change.from === latestStart,
+    })
+    return { ok: true as const }
   })
-  if (!applied) {
-    return changedMeanwhile
-  }
-  await recordChange(deps, 'financing_treatment.set', {
-    propertyId,
-    from: change.from,
-    corrected: change.from === latestStart,
-  })
-  return { ok: true }
 }
 
 export async function undoFinancingTreatment(
   deps: RecurringAmountDeps,
   propertyId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const { treatments } = await deps.amounts.forProperty(propertyId)
-  const latest = treatments.at(-1)
-  if (!latest) {
-    return { ok: false, reason: 'treatment_nothing_to_undo' }
-  }
-  const applied = await deps.amounts.undoLatestTreatment({
-    propertyId,
-    actorId: deps.userId,
-    latestStart: latest.validFrom,
-    previousStart: treatments.at(-2)?.validFrom ?? null,
+  return recordOnFlat(deps, propertyId, async () => {
+    const { treatments } = await deps.amounts.forProperty(propertyId)
+    const latest = treatments.at(-1)
+    if (!latest) {
+      return { ok: false, reason: 'treatment_nothing_to_undo' }
+    }
+    const applied = await deps.amounts.undoLatestTreatment({
+      propertyId,
+      actorId: deps.userId,
+      latestStart: latest.validFrom,
+      previousStart: treatments.at(-2)?.validFrom ?? null,
+    })
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'financing_treatment.undone', {
+      propertyId,
+      from: latest.validFrom,
+    })
+    return { ok: true as const }
   })
-  if (!applied) {
-    return changedMeanwhile
-  }
-  await recordChange(deps, 'financing_treatment.undone', {
-    propertyId,
-    from: latest.validFrom,
-  })
-  return { ok: true }
 }
 
 /** The kind and financing charge a charge key names. */
@@ -421,42 +416,40 @@ export async function setChargeException(
     note: string | null
   },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const { kind, chargeId } = sequenceKey(set.charge)
-  const data = await deps.amounts.forProperty(propertyId)
-  const periods = sequenceOf(data, kind, chargeId)
-  if (!periods) {
-    return chargeNotFound
-  }
-  const problem = checkMonthException(
-    valueInMonth(periods, set.month),
-    set.amount,
-  )
-  if (problem) {
-    return { ok: false, reason: problem }
-  }
-  const applied = await deps.amounts.setException({
-    propertyId,
-    actorId: deps.userId,
-    kind,
-    chargeId,
-    month: set.month,
-    amount: set.amount,
-    note: set.note,
+  return recordOnFlat(deps, propertyId, async () => {
+    const { kind, chargeId } = sequenceKey(set.charge)
+    const data = await deps.amounts.forProperty(propertyId)
+    const periods = sequenceOf(data, kind, chargeId)
+    if (!periods) {
+      return chargeNotFound
+    }
+    const problem = checkMonthException(
+      valueInMonth(periods, set.month),
+      set.amount,
+    )
+    if (problem) {
+      return { ok: false, reason: problem }
+    }
+    const applied = await deps.amounts.setException({
+      propertyId,
+      actorId: deps.userId,
+      kind,
+      chargeId,
+      month: set.month,
+      amount: set.amount,
+      note: set.note,
+    })
+    if (!applied) {
+      return missed(changedMeanwhile)
+    }
+    await recordChange(deps, 'recurring_amount.exception_set', {
+      propertyId,
+      kind,
+      ...(chargeId === undefined ? {} : { chargeId }),
+      month: set.month,
+    })
+    return { ok: true as const }
   })
-  if (!applied) {
-    return changedMeanwhile
-  }
-  await recordChange(deps, 'recurring_amount.exception_set', {
-    propertyId,
-    kind,
-    ...(chargeId === undefined ? {} : { chargeId }),
-    month: set.month,
-  })
-  return { ok: true }
 }
 
 /** Removes a one-off charge: the periods' amount applies to its month again. */
@@ -465,33 +458,33 @@ export async function removeChargeException(
   propertyId: string,
   exceptionId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const { exceptions } = await deps.amounts.forProperty(propertyId)
-  const found = Object.entries(exceptions)
-    .flatMap(([key, list]) =>
-      (list ?? []).filter((e) => e.id === exceptionId).map((e) => ({ key, e })),
-    )
-    .at(0)
-  if (!found) {
-    return { ok: false, reason: 'month_exception_not_found' }
-  }
-  const applied = await deps.amounts.removeException({
-    propertyId,
-    actorId: deps.userId,
-    id: exceptionId,
+  return recordOnFlat(deps, propertyId, async () => {
+    const { exceptions } = await deps.amounts.forProperty(propertyId)
+    const found = Object.entries(exceptions)
+      .flatMap(([key, list]) =>
+        (list ?? [])
+          .filter((e) => e.id === exceptionId)
+          .map((e) => ({ key, e })),
+      )
+      .at(0)
+    if (!found) {
+      return { ok: false, reason: 'month_exception_not_found' }
+    }
+    const applied = await deps.amounts.removeException({
+      propertyId,
+      actorId: deps.userId,
+      id: exceptionId,
+    })
+    if (!applied) {
+      return missed({ ok: false, reason: 'month_exception_not_found' } as const)
+    }
+    const { kind, chargeId } = sequenceKey(found.key)
+    await recordChange(deps, 'recurring_amount.exception_removed', {
+      propertyId,
+      kind,
+      ...(chargeId === undefined ? {} : { chargeId }),
+      month: found.e.month,
+    })
+    return { ok: true as const }
   })
-  if (!applied) {
-    return { ok: false, reason: 'month_exception_not_found' }
-  }
-  const { kind, chargeId } = sequenceKey(found.key)
-  await recordChange(deps, 'recurring_amount.exception_removed', {
-    propertyId,
-    kind,
-    ...(chargeId === undefined ? {} : { chargeId }),
-    month: found.e.month,
-  })
-  return { ok: true }
 }
