@@ -48,7 +48,7 @@ A signed-in user who opens `/` SHALL get the flats list, as before this change, 
 ### Requirement: The public pages for search engines
 The front page SHALL have, in its language, a title _Kotivalo – Valoa vuokranantajan arkeen_ (translated), a meta description saying who Kotivalo is for and what it does, a canonical URL `<origin>/` and Open Graph data: `og:title`, `og:description`, `og:type` `website`, `og:url` and `og:image` pointing to `<origin>/og-image.png`, a 1200 × 630 px image with the logo and the name and no other text. `<origin>` SHALL be the request's origin.
 
-Every page other than the front page, `/privacy` and `/terms` SHALL have `<meta name="robots" content="noindex">`; those three SHALL NOT.
+Every page other than the front page, `/privacy` and `/terms` SHALL have `<meta name="robots" content="noindex">`; those three SHALL NOT. `/privacy` and `/terms` SHALL have the canonical URL `<origin>/privacy` and `<origin>/terms`, whatever their query string.
 
 `/robots.txt` SHALL allow crawling, disallow `/api/`, and name the sitemap `<origin>/sitemap.xml`. `/sitemap.xml` SHALL be an XML sitemap listing `<origin>/`, `<origin>/privacy` and `<origin>/terms`. Both SHALL be served by the app without a session.
 
@@ -65,8 +65,8 @@ Every page other than the front page, `/privacy` and `/terms` SHALL have `<meta 
 - **THEN** the head has `<meta name="robots" content="noindex">`
 
 #### Scenario: The privacy notice can be indexed
-- **WHEN** a visitor opens `/privacy`
-- **THEN** the head has no `robots` `noindex`
+- **WHEN** a visitor opens `/privacy?from=%2F` on `https://kotivalo.app`
+- **THEN** the head has no `robots` `noindex` and has `<link rel="canonical" href="https://kotivalo.app/privacy">`, and `/terms?from=%2F` has `<link rel="canonical" href="https://kotivalo.app/terms">`
 
 #### Scenario: The robots rules
 - **WHEN** `/robots.txt` is requested from `https://kotivalo.app`
