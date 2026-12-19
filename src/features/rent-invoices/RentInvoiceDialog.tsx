@@ -153,7 +153,10 @@ export function RentInvoiceDialog(props: Props) {
     try {
       const document = invoiceDocument(data, { from, to }, language)
       if (!document) {
-        return
+        // Unreachable: both months are offered ones and the first is not
+        // after the last, so the period holds at least one. Fail loudly
+        // rather than do nothing.
+        throw new Error('A rent invoice period without months')
       }
       const blob = await build(document)
       save(blob, document.fileName)
