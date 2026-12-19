@@ -81,3 +81,37 @@ export async function smokeTest(
     await new Promise((resolve) => setTimeout(resolve, waitMs))
   }
 }
+
+/**
+ * Does `www.` redirect permanently to the bare origin? The redirect is a rule
+ * in the Cloudflare zone, not in this repository, and the front page's
+ * canonical URL comes from the request's origin: without the rule, `www.`
+ * would serve an indexable copy (openspec: front-page). Not the new
+ * version's fault, so it never changes the verdict.
+ */
+export async function checkWwwRedirect(
+  origin: string,
+  request: typeof fetch = fetch,
+): Promise<{ ok: boolean; status?: number; location?: string }> {
+  const bare = new URL(origin)
+  const www = new URL(origin)
+  www.hostname = `www.${bare.hostname}`
+  try {
+    const response = await request(www, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10_000),
+    })
+    await response.body?.cancel()
+    const location = response.headers.get('location') ?? undefined
+    const target = location === undefined ? undefined : new URL(location, www)
+    return {
+      ok:
+        (response.status === 301 || response.status === 308) &&
+        target?.hostname === bare.hostname,
+      status: response.status,
+      location,
+    }
+  } catch {
+    return { ok: false }
+  }
+}
