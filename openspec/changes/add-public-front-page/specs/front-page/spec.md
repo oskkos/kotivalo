@@ -2,8 +2,9 @@
 
 ### Requirement: The public front page
 A visitor who is not signed in and opens `/` SHALL get the front page with status 200, not a redirect. The page SHALL be in the language resolved before sign-in (the `kotivalo_locale` cookie, then the browser language, then Finnish) and SHALL have the sign-in page's language menu. It SHALL show, in this order:
-- the logo, the tagline _Valoa vuokranantajan arkeen_ and a button _Kirjaudu sisään_ that opens `/sign-in`, visible without scrolling at 390 × 844 px, with the line that the first sign-in creates the account
-- the main message, as the page's heading under the header card: the flat's figures ready for the tax return, also when the flat is owned together (with a spouse, a sibling or an investment group); under it, that the owners share one view of the flat and each gets their own form 7H figures, and that a flat with one owner works the same way
+- the logo, the tagline _Valoa vuokranantajan arkeen_ and the language menu at the top
+- the main message, as the page's heading: the flat's figures ready for the tax return, also when the flat is owned together (with a spouse, a sibling or an investment group); under it, that the owners share one view of the flat and each gets their own form 7H figures, and that a flat with one owner works the same way
+- a button _Kirjaudu sisään_ under the main message that opens `/sign-in`, wholly visible without scrolling at 390 × 844 px, with the line that the first sign-in creates the account
 - who Kotivalo is for: a private landlord with one to ten flats
 - the supporting messages: reminders of the deadlines the law sets (the deposit return, the notice period computed by the law) and of late rent, with a rent payment recorded in one tap, marked as Kotivalo Plus; co-owners see each other's changes as they happen; Finnish, Swedish and English
 - what it does: flats and tenants, rent payments, charges, income and expenses with receipts, ownership shares, and each owner's form 7H figures
