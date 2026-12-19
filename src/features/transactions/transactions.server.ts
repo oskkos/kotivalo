@@ -20,7 +20,7 @@ import { deleteStoredFiles } from '#/server/files/delete'
 import { newFileKey, type FileStorage } from '#/server/files/storage'
 import { uploadFilename, withStoredFile } from '#/server/files/stored'
 import { checkUpload, UploadError } from '#/server/files/upload'
-import { recordingCheck } from '#/features/plus/recording.server'
+import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
 import { validateTransactionDate } from './rules'
 import type {
@@ -75,9 +75,6 @@ const entryNotFound = {
   ok: false,
   reason: 'transaction_not_found',
 } as const satisfies Failure
-
-/** The user may record on the flat within their plan, or why not. */
-const roleCheck = recordingCheck
 
 async function ownershipStart(
   deps: TransactionDeps,
@@ -399,48 +396,46 @@ export async function createTransaction(
 ): Promise<
   { ok: true; transactionId: string } | Failure<FieldReason | AlertReason>
 > {
-  const refused =
-    (await roleCheck(deps, propertyId)) ??
-    (await dateProblem(deps, propertyId, fields.date))
-  if (refused) {
-    return refused
-  }
-  let receipt: ReceiptFields | null = null
-  if (upload) {
-    const stored = await storeReceipt(deps, propertyId, upload)
-    if (!stored.ok) {
-      return stored
+  return recordOnFlat(deps, propertyId, async () => {
+    const problem = await dateProblem(deps, propertyId, fields.date)
+    if (problem) {
+      return problem
     }
-    receipt = stored.receipt
-  }
-  const id = await withStoredFile(
-    deps,
-    'transaction.receipt_delete_failed',
-    receipt?.key,
-    () =>
-      deps.transactions.create(
-        deps.userId,
-        propertyId,
-        fields,
-        receipt,
-        deps.now(),
-      ),
-    (created) => created !== null,
-  )
-  if (id === null) {
-    return receipt && (await roleCheck(deps, propertyId)) === undefined
-      ? quotaFull(deps, propertyId)
-      : ownerOnly
-  }
-  await recordChange(deps, 'transaction.created', {
-    subjectId: id,
-    propertyId,
-    transactionId: id,
-    type: fields.type,
-    category: fields.category,
-    hasReceipt: receipt !== null,
+    let receipt: ReceiptFields | null = null
+    if (upload) {
+      const stored = await storeReceipt(deps, propertyId, upload)
+      if (!stored.ok) {
+        return stored
+      }
+      receipt = stored.receipt
+    }
+    const id = await withStoredFile(
+      deps,
+      'transaction.receipt_delete_failed',
+      receipt?.key,
+      () =>
+        deps.transactions.create(
+          deps.userId,
+          propertyId,
+          fields,
+          receipt,
+          deps.now(),
+        ),
+      (created) => created !== null,
+    )
+    if (id === null) {
+      return missed(() => (receipt ? quotaFull(deps, propertyId) : ownerOnly))
+    }
+    await recordChange(deps, 'transaction.created', {
+      subjectId: id,
+      propertyId,
+      transactionId: id,
+      type: fields.type,
+      category: fields.category,
+      hasReceipt: receipt !== null,
+    })
+    return { ok: true as const, transactionId: id }
   })
-  return { ok: true, transactionId: id }
 }
 
 export async function updateTransaction(
@@ -450,75 +445,75 @@ export async function updateTransaction(
   fields: TransactionFields,
   update: ReceiptUpdate,
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const existing = await deps.transactions.get(transactionId)
-  if (existing?.propertyId !== propertyId) {
-    return entryNotFound
-  }
-  const problem = await dateProblem(deps, propertyId, fields.date)
-  if (problem) {
-    return problem
-  }
-  let receipt: ReceiptFields | undefined
-  if (update.action === 'replace') {
-    const stored = await storeReceipt(
-      deps,
-      propertyId,
-      update.upload,
-      transactionId,
-    )
-    if (!stored.ok) {
-      return stored
+  return recordOnFlat(deps, propertyId, async () => {
+    const existing = await deps.transactions.get(transactionId)
+    if (existing?.propertyId !== propertyId) {
+      return entryNotFound
     }
-    receipt = stored.receipt
-  }
-  const result = await withStoredFile(
-    deps,
-    'transaction.receipt_delete_failed',
-    receipt?.key,
-    () =>
-      deps.transactions.update(
-        deps.userId,
+    const problem = await dateProblem(deps, propertyId, fields.date)
+    if (problem) {
+      return problem
+    }
+    let receipt: ReceiptFields | undefined
+    if (update.action === 'replace') {
+      const stored = await storeReceipt(
+        deps,
         propertyId,
+        update.upload,
         transactionId,
-        fields,
-        receipt
-          ? { kind: 'replace', receipt }
+      )
+      if (!stored.ok) {
+        return stored
+      }
+      receipt = stored.receipt
+    }
+    const result = await withStoredFile(
+      deps,
+      'transaction.receipt_delete_failed',
+      receipt?.key,
+      () =>
+        deps.transactions.update(
+          deps.userId,
+          propertyId,
+          transactionId,
+          fields,
+          receipt
+            ? { kind: 'replace', receipt }
+            : update.action === 'remove'
+              ? { kind: 'remove' }
+              : { kind: 'keep' },
+          deps.now(),
+        ),
+      (updated) => updated.applied,
+    )
+    if (!result.applied) {
+      return missed(async () => {
+        const stillThere =
+          receipt !== undefined &&
+          (await deps.transactions.get(transactionId))?.propertyId ===
+            propertyId
+        return stillThere ? quotaFull(deps, propertyId) : entryNotFound
+      })
+    }
+    await deleteFiles(deps, result.removedKeys)
+    const hadReceipt = existing.receipt !== null
+    await recordChange(deps, 'transaction.updated', {
+      subjectId: transactionId,
+      propertyId,
+      transactionId,
+      receiptChange:
+        update.action === 'keep'
+          ? 'none'
           : update.action === 'remove'
-            ? { kind: 'remove' }
-            : { kind: 'keep' },
-        deps.now(),
-      ),
-    (updated) => updated.applied,
-  )
-  if (!result.applied) {
-    const stillThere =
-      receipt !== undefined &&
-      (await roleCheck(deps, propertyId)) === undefined &&
-      (await deps.transactions.get(transactionId))?.propertyId === propertyId
-    return stillThere ? quotaFull(deps, propertyId) : entryNotFound
-  }
-  await deleteFiles(deps, result.removedKeys)
-  const hadReceipt = existing.receipt !== null
-  await recordChange(deps, 'transaction.updated', {
-    subjectId: transactionId,
-    propertyId,
-    transactionId,
-    receiptChange:
-      update.action === 'keep'
-        ? 'none'
-        : update.action === 'remove'
-          ? hadReceipt
-            ? 'removed'
-            : 'none'
-          : hadReceipt
-            ? 'replaced'
-            : 'added',
+            ? hadReceipt
+              ? 'removed'
+              : 'none'
+            : hadReceipt
+              ? 'replaced'
+              : 'added',
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }
 
 export async function deleteTransaction(
@@ -526,23 +521,21 @@ export async function deleteTransaction(
   propertyId: string,
   transactionId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const result = await deps.transactions.delete(
-    deps.userId,
-    propertyId,
-    transactionId,
-  )
-  if (!result.applied) {
-    return entryNotFound
-  }
-  await deleteFiles(deps, result.removedKeys)
-  await recordChange(deps, 'transaction.deleted', {
-    subjectId: transactionId,
-    propertyId,
-    transactionId,
+  return recordOnFlat(deps, propertyId, async () => {
+    const result = await deps.transactions.delete(
+      deps.userId,
+      propertyId,
+      transactionId,
+    )
+    if (!result.applied) {
+      return missed(entryNotFound)
+    }
+    await deleteFiles(deps, result.removedKeys)
+    await recordChange(deps, 'transaction.deleted', {
+      subjectId: transactionId,
+      propertyId,
+      transactionId,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }

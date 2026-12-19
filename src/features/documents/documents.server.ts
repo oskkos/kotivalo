@@ -22,7 +22,9 @@ import { uploadFilename, withStoredFile } from '#/server/files/stored'
 import { newFileKey, type FileStorage } from '#/server/files/storage'
 import { checkUpload, UploadError } from '#/server/files/upload'
 import {
+  missed,
   recordingCheck,
+  recordOnFlat,
   type RecordingRefusal,
 } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
@@ -66,9 +68,6 @@ const tenancyNotFound = {
   ok: false,
   reason: 'tenancy_not_found',
 } as const satisfies Failure
-
-/** The user may record on the flat within their plan, or why not. */
-const roleCheck = recordingCheck
 
 /** The lease's tenancy must be one of the flat's. */
 async function tenancyProblem(
@@ -208,7 +207,7 @@ export async function getNewDocument(
   propertyId: string,
 ): Promise<({ ok: true } & NewDocumentView) | RecordingRefusal> {
   const [refused, property] = await Promise.all([
-    roleCheck(deps, propertyId),
+    recordingCheck(deps, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
   ])
   if (refused) {
@@ -282,37 +281,39 @@ export async function addDocument(
 ): Promise<
   { ok: true; documentId: string } | Failure<FieldReason | AlertReason>
 > {
-  const refused =
-    (await roleCheck(deps, propertyId)) ??
-    (await tenancyProblem(deps, propertyId, fields))
-  if (refused) {
-    return refused
-  }
-  const stored = await storeFile(deps, propertyId, upload)
-  if (!stored.ok) {
-    return stored
-  }
-  const { file } = stored
-  const id = await withStoredFile(
-    deps,
-    'document.file_delete_failed',
-    file.key,
-    () => deps.documents.add(deps.userId, propertyId, fields, file, deps.now()),
-    (added) => added !== null,
-  )
-  if (id === null) {
-    const again =
-      (await roleCheck(deps, propertyId)) ??
-      (await tenancyProblem(deps, propertyId, fields))
-    return again ?? quotaFull(deps, propertyId)
-  }
-  await recordChange(deps, 'document.added', {
-    subjectId: id,
-    propertyId,
-    documentId: id,
-    kind: fields.kind,
+  return recordOnFlat(deps, propertyId, async () => {
+    const problem = await tenancyProblem(deps, propertyId, fields)
+    if (problem) {
+      return problem
+    }
+    const stored = await storeFile(deps, propertyId, upload)
+    if (!stored.ok) {
+      return stored
+    }
+    const { file } = stored
+    const id = await withStoredFile(
+      deps,
+      'document.file_delete_failed',
+      file.key,
+      () =>
+        deps.documents.add(deps.userId, propertyId, fields, file, deps.now()),
+      (added) => added !== null,
+    )
+    if (id === null) {
+      return missed(
+        async () =>
+          (await tenancyProblem(deps, propertyId, fields)) ??
+          quotaFull(deps, propertyId),
+      )
+    }
+    await recordChange(deps, 'document.added', {
+      subjectId: id,
+      propertyId,
+      documentId: id,
+      kind: fields.kind,
+    })
+    return { ok: true as const, documentId: id }
   })
-  return { ok: true, documentId: id }
 }
 
 export async function updateDocument(
@@ -321,36 +322,36 @@ export async function updateDocument(
   documentId: string,
   fields: DocumentFields,
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const existing = await deps.documents.findForAccess(documentId)
-  if (existing?.propertyId !== propertyId) {
-    return documentNotFound
-  }
-  const problem = await tenancyProblem(deps, propertyId, fields)
-  if (problem) {
-    return problem
-  }
-  const applied = await deps.documents.update(
-    deps.userId,
-    documentId,
-    fields,
-    deps.now(),
-  )
-  if (!applied) {
-    return (await deps.documents.findForAccess(documentId))
-      ? tenancyNotFound
-      : documentNotFound
-  }
-  await recordChange(deps, 'document.changed', {
-    subjectId: documentId,
-    propertyId,
-    documentId,
-    kind: fields.kind,
+  return recordOnFlat(deps, propertyId, async () => {
+    const existing = await deps.documents.findForAccess(documentId)
+    if (existing?.propertyId !== propertyId) {
+      return documentNotFound
+    }
+    const problem = await tenancyProblem(deps, propertyId, fields)
+    if (problem) {
+      return problem
+    }
+    const applied = await deps.documents.update(
+      deps.userId,
+      documentId,
+      fields,
+      deps.now(),
+    )
+    if (!applied) {
+      return missed(async () =>
+        (await deps.documents.findForAccess(documentId))
+          ? tenancyNotFound
+          : documentNotFound,
+      )
+    }
+    await recordChange(deps, 'document.changed', {
+      subjectId: documentId,
+      propertyId,
+      documentId,
+      kind: fields.kind,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }
 
 export async function deleteDocument(
@@ -358,28 +359,26 @@ export async function deleteDocument(
   propertyId: string,
   documentId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const existing = await deps.documents.findForAccess(documentId)
-  if (existing?.propertyId !== propertyId) {
-    return documentNotFound
-  }
-  const key = await deps.documents.remove(deps.userId, documentId)
-  if (key === null) {
-    return documentNotFound
-  }
-  await deleteStoredFiles(
-    deps.storage,
-    deps.log,
-    [key],
-    'document.file_delete_failed',
-  )
-  await recordChange(deps, 'document.deleted', {
-    subjectId: documentId,
-    propertyId,
-    documentId,
+  return recordOnFlat(deps, propertyId, async () => {
+    const existing = await deps.documents.findForAccess(documentId)
+    if (existing?.propertyId !== propertyId) {
+      return documentNotFound
+    }
+    const key = await deps.documents.remove(deps.userId, documentId)
+    if (key === null) {
+      return missed(documentNotFound)
+    }
+    await deleteStoredFiles(
+      deps.storage,
+      deps.log,
+      [key],
+      'document.file_delete_failed',
+    )
+    await recordChange(deps, 'document.deleted', {
+      subjectId: documentId,
+      propertyId,
+      documentId,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }

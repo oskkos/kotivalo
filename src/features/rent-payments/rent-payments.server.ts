@@ -22,7 +22,7 @@ import type {
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { PropertyRole } from '#/server/db/schema'
-import { recordingCheck } from '#/features/plus/recording.server'
+import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
 import type {
   NewRentPayment,
@@ -190,9 +190,6 @@ export async function getRentMonth(
   }
 }
 
-/** The user may record on the flat within their plan, or why not. */
-const roleCheck = recordingCheck
-
 /** Records a payment for a month of a tenancy. Owners only. */
 export async function recordRentPayment(
   deps: RentPaymentDeps,
@@ -201,37 +198,35 @@ export async function recordRentPayment(
 ): Promise<
   { ok: true; paymentId: string } | Failure<FieldReason | AlertReason>
 > {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(payment.tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  if (payment.paidOn > today(deps)) {
-    return fail('rent_payment_date_in_future')
-  }
-  if (!runsIn(tenancy, payment.month)) {
-    return outsideTenancy
-  }
-  const paymentId = await deps.payments.record(
-    deps.userId,
-    propertyId,
-    payment,
-    deps.now(),
-  )
-  if (paymentId === null) {
-    // The role or the tenancy changed between the checks and the write.
-    return (await roleCheck(deps, propertyId)) ?? outsideTenancy
-  }
-  await recordChange(deps, 'rent_payment.recorded', {
-    subjectId: paymentId,
-    propertyId,
-    tenancyId: payment.tenancyId,
-    paymentId,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(payment.tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    if (payment.paidOn > today(deps)) {
+      return fail('rent_payment_date_in_future')
+    }
+    if (!runsIn(tenancy, payment.month)) {
+      return outsideTenancy
+    }
+    const paymentId = await deps.payments.record(
+      deps.userId,
+      propertyId,
+      payment,
+      deps.now(),
+    )
+    if (paymentId === null) {
+      // The role or the tenancy changed between the checks and the write.
+      return missed(outsideTenancy)
+    }
+    await recordChange(deps, 'rent_payment.recorded', {
+      subjectId: paymentId,
+      propertyId,
+      tenancyId: payment.tenancyId,
+      paymentId,
+    })
+    return { ok: true as const, paymentId }
   })
-  return { ok: true, paymentId }
 }
 
 /** Deletes a payment of one of the flat's tenancies. Owners only. */
@@ -240,23 +235,24 @@ export async function deleteRentPayment(
   propertyId: string,
   paymentId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const removed = await deps.payments.remove(deps.userId, propertyId, paymentId)
-  if (!removed) {
-    return (
-      (await roleCheck(deps, propertyId)) ??
-      ((await deps.payments.isFromDeposit(propertyId, paymentId))
-        ? fail('rent_payment_from_deposit')
-        : fail('rent_payment_not_found'))
+  return recordOnFlat(deps, propertyId, async () => {
+    const removed = await deps.payments.remove(
+      deps.userId,
+      propertyId,
+      paymentId,
     )
-  }
-  await recordChange(deps, 'rent_payment.deleted', {
-    subjectId: paymentId,
-    propertyId,
-    paymentId,
+    if (!removed) {
+      return missed(async () =>
+        (await deps.payments.isFromDeposit(propertyId, paymentId))
+          ? fail('rent_payment_from_deposit')
+          : fail('rent_payment_not_found'),
+      )
+    }
+    await recordChange(deps, 'rent_payment.deleted', {
+      subjectId: paymentId,
+      propertyId,
+      paymentId,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }

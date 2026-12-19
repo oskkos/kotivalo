@@ -19,7 +19,7 @@ import type {
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { PropertyRole } from '#/server/db/schema'
-import { recordingCheck } from '#/features/plus/recording.server'
+import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
 import {
   allocateRentKept,
@@ -63,9 +63,6 @@ const notFound = fail('property_not_found')
 const tenancyNotFound = fail('tenancy_not_found')
 
 const today = (deps: DepositDeps) => isoDateInFinland(deps.now())
-
-/** The user may record on the flat within their plan, or why not. */
-const roleCheck = recordingCheck
 
 /** What the return page shows. */
 export interface DepositReturnView {
@@ -171,52 +168,50 @@ export async function recordDepositReturn(
 ): Promise<
   { ok: true; returnId: string } | Failure<FieldReason | AlertReason>
 > {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const existing = await deps.deposits.forTenancy(tenancyId)
-  const problem = checkReturn({
-    ...input,
-    deposit: tenancy.deposit ?? null,
-    lastRentDay: tenancy.validTo,
-    hasReturn: existing !== undefined,
-    today: today(deps),
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const existing = await deps.deposits.forTenancy(tenancyId)
+    const problem = checkReturn({
+      ...input,
+      deposit: tenancy.deposit ?? null,
+      lastRentDay: tenancy.validTo,
+      hasReturn: existing !== undefined,
+      today: today(deps),
+    })
+    if (problem) {
+      return fail(problem)
+    }
+    const allocation = allocateRentKept(
+      await missingFor(deps, propertyId, tenancy, undefined),
+      input.rentKept,
+    )
+    if (!allocation.ok) {
+      return fail(allocation.reason)
+    }
+    const fields = fieldsOf(input)
+    const returnId = await deps.deposits.record(
+      deps.userId,
+      propertyId,
+      tenancyId,
+      fields,
+      allocation.payments,
+      deps.now(),
+    )
+    if (returnId === null) {
+      // The role, the tenancy or a return recorded meanwhile.
+      return missed(fail('deposit_return_exists'))
+    }
+    await recordChange(deps, 'deposit.return_recorded', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+      returnId,
+    })
+    return { ok: true as const, returnId }
   })
-  if (problem) {
-    return fail(problem)
-  }
-  const allocation = allocateRentKept(
-    await missingFor(deps, propertyId, tenancy, undefined),
-    input.rentKept,
-  )
-  if (!allocation.ok) {
-    return fail(allocation.reason)
-  }
-  const fields = fieldsOf(input)
-  const returnId = await deps.deposits.record(
-    deps.userId,
-    propertyId,
-    tenancyId,
-    fields,
-    allocation.payments,
-    deps.now(),
-  )
-  if (returnId === null) {
-    // The role, the tenancy or a return recorded meanwhile.
-    return (await roleCheck(deps, propertyId)) ?? fail('deposit_return_exists')
-  }
-  await recordChange(deps, 'deposit.return_recorded', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-    returnId,
-  })
-  return { ok: true, returnId }
 }
 
 /** Corrects the recorded return of a tenancy. Owners only. */
@@ -226,56 +221,54 @@ export async function updateDepositReturn(
   tenancyId: string,
   input: ReturnInputFields,
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const existing = await deps.deposits.forTenancy(tenancyId)
-  if (existing === undefined) {
-    return tenancyNotFound
-  }
-  if (tenancy.deposit == null || tenancy.validTo === null) {
-    return fail('deposit_not_set')
-  }
-  const problem = checkReturnFields({
-    ...input,
-    deposit: tenancy.deposit,
-    lastRentDay: tenancy.validTo,
-    today: today(deps),
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const existing = await deps.deposits.forTenancy(tenancyId)
+    if (existing === undefined) {
+      return tenancyNotFound
+    }
+    if (tenancy.deposit == null || tenancy.validTo === null) {
+      return fail('deposit_not_set')
+    }
+    const problem = checkReturnFields({
+      ...input,
+      deposit: tenancy.deposit,
+      lastRentDay: tenancy.validTo,
+      today: today(deps),
+    })
+    if (problem) {
+      return fail(problem)
+    }
+    const allocation = allocateRentKept(
+      await missingFor(deps, propertyId, tenancy, existing.id),
+      input.rentKept,
+    )
+    if (!allocation.ok) {
+      return fail(allocation.reason)
+    }
+    const fields = fieldsOf(input)
+    const updated = await deps.deposits.update(
+      deps.userId,
+      propertyId,
+      existing.id,
+      fields,
+      allocation.payments,
+      deps.now(),
+    )
+    if (!updated) {
+      return missed(tenancyNotFound)
+    }
+    await recordChange(deps, 'deposit.return_updated', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+      returnId: existing.id,
+    })
+    return { ok: true as const }
   })
-  if (problem) {
-    return fail(problem)
-  }
-  const allocation = allocateRentKept(
-    await missingFor(deps, propertyId, tenancy, existing.id),
-    input.rentKept,
-  )
-  if (!allocation.ok) {
-    return fail(allocation.reason)
-  }
-  const fields = fieldsOf(input)
-  const updated = await deps.deposits.update(
-    deps.userId,
-    propertyId,
-    existing.id,
-    fields,
-    allocation.payments,
-    deps.now(),
-  )
-  if (!updated) {
-    return (await roleCheck(deps, propertyId)) ?? tenancyNotFound
-  }
-  await recordChange(deps, 'deposit.return_updated', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-    returnId: existing.id,
-  })
-  return { ok: true }
 }
 
 /** Deletes the recorded return of a tenancy, and its payments. Owners only. */
@@ -284,31 +277,29 @@ export async function deleteDepositReturn(
   propertyId: string,
   tenancyId: string,
 ): Promise<{ ok: true } | Failure> {
-  const refused = await roleCheck(deps, propertyId)
-  if (refused) {
-    return refused
-  }
-  const tenancy = await deps.tenancies.get(tenancyId)
-  if (tenancy?.propertyId !== propertyId) {
-    return tenancyNotFound
-  }
-  const existing = await deps.deposits.forTenancy(tenancyId)
-  if (existing === undefined) {
-    return tenancyNotFound
-  }
-  const removed = await deps.deposits.remove(
-    deps.userId,
-    propertyId,
-    existing.id,
-  )
-  if (!removed) {
-    return (await roleCheck(deps, propertyId)) ?? tenancyNotFound
-  }
-  await recordChange(deps, 'deposit.return_deleted', {
-    subjectId: tenancyId,
-    propertyId,
-    tenancyId,
-    returnId: existing.id,
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancy = await deps.tenancies.get(tenancyId)
+    if (tenancy?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    const existing = await deps.deposits.forTenancy(tenancyId)
+    if (existing === undefined) {
+      return tenancyNotFound
+    }
+    const removed = await deps.deposits.remove(
+      deps.userId,
+      propertyId,
+      existing.id,
+    )
+    if (!removed) {
+      return missed(tenancyNotFound)
+    }
+    await recordChange(deps, 'deposit.return_deleted', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+      returnId: existing.id,
+    })
+    return { ok: true as const }
   })
-  return { ok: true }
 }
