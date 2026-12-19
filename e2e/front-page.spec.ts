@@ -187,8 +187,12 @@ test.describe('The public pages for search engines', () => {
     )
   })
 
-  test('The privacy notice can be indexed', async ({ page }) => {
-    await page.goto('/privacy')
+  test('The privacy notice can be indexed', async ({
+    page,
+    baseURL: configured,
+  }) => {
+    const baseURL = configured ?? ''
+    await page.goto('/privacy?from=%2F')
 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       'content',
@@ -197,5 +201,14 @@ test.describe('The public pages for search engines', () => {
     await expect(
       page.locator('meta[name="robots"][content="noindex"]'),
     ).toHaveCount(0)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `${baseURL}/privacy`,
+    )
+    await page.goto('/terms?from=%2F')
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `${baseURL}/terms`,
+    )
   })
 })
