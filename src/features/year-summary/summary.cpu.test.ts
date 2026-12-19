@@ -2,9 +2,10 @@
 // risks). Workers tests can't measure it: workerd's clock stands still while
 // code runs. This measures the calculation in Node (V8, like workerd) with 10
 // flats and two years of data: about 3 ms on a laptop (2026-11-25), so the
-// assertion is the limit itself, on the fastest of ten runs, to stay stable
-// on slower CI runners and next to other test files.
+// assertion is the limit itself, on the CPU time of the fastest of ten runs
+// (`fastestCpuMs`), to stay stable on slower CI runners and under load.
 import { describe, expect, test } from 'vitest'
+import { fastestCpuMs } from '#/test/cpu-time'
 import type { Period as ValuePeriod } from '#/features/recurring-amounts/periods'
 import { rowBreakdown } from './breakdown'
 import { flatItems, flatYear, type FlatYearInput } from './summary'
@@ -136,15 +137,7 @@ describe('The year summary calculation', () => {
         ),
       )
     run() // warm up
-    // The fastest of ten runs: other test files running at the same time
-    // slow single runs down, but rarely all of them.
-    const fastest = Math.min(
-      ...Array.from({ length: 10 }, () => {
-        const start = performance.now()
-        run()
-        return performance.now() - start
-      }),
-    )
+    const fastest = fastestCpuMs(run)
     expect(fastest).toBeLessThan(10)
   })
 
@@ -157,13 +150,7 @@ describe('The year summary calculation', () => {
         flatYear(data, holder, 2025, '2026-11-25'),
       )
     run()
-    const fastest = Math.min(
-      ...Array.from({ length: 10 }, () => {
-        const start = performance.now()
-        run()
-        return performance.now() - start
-      }),
-    )
+    const fastest = fastestCpuMs(run)
     expect(fastest).toBeLessThan(10)
   })
 })
