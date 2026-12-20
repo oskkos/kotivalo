@@ -2,7 +2,7 @@
 // English (the browser's language).
 import { expect, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
-import { addTenant, aino } from './tenancies'
+import { addTenant, aino, TENANCY_PAGE } from './tenancies'
 
 /**
  * Adds `Aino Koski` as an earlier tenancy with a deposit of 1 780 €: from
@@ -26,7 +26,7 @@ export async function endedTenancyId(page: Page, flatId: string) {
     .getByRole('link')
     .first()
     .getAttribute('href')
-  const id = /\/tenancy\/([^/]+)\/edit/.exec(href ?? '')?.[1]
+  const id = /\/tenancy\/([^/]+)$/.exec(href ?? '')?.[1]
   if (id === undefined) {
     throw new Error('no ended tenancy')
   }
@@ -40,7 +40,8 @@ export async function openDepositReturn(page: Page) {
 }
 
 /**
- * Fills in and saves the return page and lands on the Tenancy page. Without
+ * Fills in and saves the return page and lands on the page of the tenancy (the
+ * Tenancy page for a current one). Without
  * `deductions` the deposit is returned in full.
  */
 export async function recordDepositReturn(
@@ -74,5 +75,5 @@ export async function recordDepositReturn(
     }
   }
   await page.getByRole('button', { name: 'Save the return' }).click()
-  await expect(page).toHaveURL(/\/tenancy$/)
+  await expect(page).toHaveURL(TENANCY_PAGE)
 }

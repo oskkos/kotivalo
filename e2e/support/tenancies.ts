@@ -3,6 +3,12 @@
 import { expect, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 
+/**
+ * The Tenancy page's address, or a tenancy's own page's: where a form for a
+ * tenancy returns to (not the new tenant form).
+ */
+export const TENANCY_PAGE = /\/tenancy(\/(?!new$)[^/]+)?$/
+
 export interface TenantDetails {
   name: string
   phone?: string
@@ -178,7 +184,7 @@ export async function addFee(page: Page, fee: FeeInput) {
   await page.getByRole('textbox', { name: /^Amount/ }).fill(fee.amount)
   await page.getByRole('textbox', { name: 'Valid from' }).fill(fee.from)
   await page.getByRole('button', { name: 'Add fee' }).click()
-  await expect(page).toHaveURL(/\/tenancy$/)
+  await expect(page).toHaveURL(TENANCY_PAGE)
 }
 
 /** Opens a fee's change form from the fees card; `name` is its label. */
@@ -213,5 +219,5 @@ export async function setOneOffRent(
     await page.getByRole('textbox', { name: 'Note (optional)' }).fill(one.note)
   }
   await page.getByRole('button', { name: 'Save one-off month' }).click()
-  await expect(page).toHaveURL(/\/tenancy$/)
+  await expect(page).toHaveURL(TENANCY_PAGE)
 }

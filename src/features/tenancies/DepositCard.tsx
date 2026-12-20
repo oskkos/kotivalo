@@ -14,6 +14,10 @@ interface Props {
   deposit: number | null | undefined
   /** Owners only: Change, or Add when no deposit is set. */
   action?: ReactNode
+  /** Of an ended tenancy: its deposit status, in place of when it is returned. */
+  status?: string
+  /** Owners only, of an ended tenancy: the link to the return's page. */
+  returnAction?: ReactNode
 }
 
 export function DepositCard(props: Props) {
@@ -47,8 +51,9 @@ export function DepositCard(props: Props) {
             {formatMoney(props.deposit ?? 0)}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {m.deposit_card_text()}
+            {props.status ?? m.deposit_card_text()}
           </Typography>
+          {props.returnAction}
         </>
       ) : (
         <Typography variant="body2" color="text.secondary">

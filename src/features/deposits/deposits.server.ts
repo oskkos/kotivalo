@@ -78,6 +78,8 @@ export interface DepositReturnView {
   /** Today in Finland. */
   today: IsoDate
   tenancy: Tenancy
+  /** The flat's other tenancies, for the page the form returns to. */
+  others: Tenancy[]
   /** The recorded return, if any. */
   depositReturn: DepositReturn | undefined
   /**
@@ -133,7 +135,10 @@ export async function getDepositReturn(
   if (tenancy?.propertyId !== propertyId) {
     return tenancyNotFound
   }
-  const depositReturn = await deps.deposits.forTenancy(tenancyId)
+  const [depositReturn, all] = await Promise.all([
+    deps.deposits.forTenancy(tenancyId),
+    deps.tenancies.forProperty(propertyId),
+  ])
   return {
     ok: true,
     role,
@@ -142,6 +147,7 @@ export async function getDepositReturn(
     property,
     today: today(deps),
     tenancy,
+    others: all.filter((t) => t.id !== tenancyId),
     depositReturn,
     missing: await missingFor(deps, propertyId, tenancy, depositReturn?.id),
   }

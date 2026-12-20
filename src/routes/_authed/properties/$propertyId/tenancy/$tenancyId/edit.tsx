@@ -15,6 +15,7 @@ import { depositStatus } from '#/features/deposits/deposit'
 import { RemoveTenancyDialog } from '#/features/tenancies/RemoveTenancyDialog'
 import { TenancyForm } from '#/features/tenancies/TenancyForm'
 import { formatDate, formatMoney } from '#/lib/format'
+import { tenancyPageLink } from '#/features/tenancies/page-link'
 import { m } from '#/paraglide/messages.js'
 
 const ButtonLink = createLink(Button)
@@ -31,10 +32,14 @@ export const Route = createFileRoute(
       throw notFound()
     }
     if (!result.canRecord) {
-      throw redirect({
-        to: '/properties/$propertyId/tenancy',
-        params: { propertyId: params.propertyId },
-      })
+      throw redirect(
+        tenancyPageLink(
+          params.propertyId,
+          result.tenancy,
+          result.others,
+          result.today,
+        ),
+      )
     }
     return result
   },
@@ -50,15 +55,12 @@ export const Route = createFileRoute(
 })
 
 function EditTenancyRoute() {
-  const { tenancy, property, today, rents, depositReturn } =
+  const { tenancy, others, property, today, rents, depositReturn } =
     Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const toPage = () =>
-    router.navigate({
-      to: '/properties/$propertyId/tenancy',
-      params: { propertyId },
-    })
+    router.navigate(tenancyPageLink(propertyId, tenancy, others, today))
   const [removing, setRemoving] = useState(false)
   // An ended tenancy with a deposit: the return's status and its page.
   const state = depositStatus(tenancy, depositReturn, today)

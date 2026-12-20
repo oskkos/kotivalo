@@ -76,7 +76,7 @@ function TenancyRoute() {
         }
         otherRow={(tenancy, row) => (
           <TextLink
-            to="/properties/$propertyId/tenancy/$tenancyId/edit"
+            to="/properties/$propertyId/tenancy/$tenancyId"
             params={{ propertyId, tenancyId: tenancy.id }}
             underline="none"
             color="inherit"
