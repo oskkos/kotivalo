@@ -33,7 +33,7 @@ Correctness first, then the project's rules. Order by how much a finding would h
    - No hard-coded UI text; amounts, dates and areas through `formatMoney` / `formatDate` / `formatArea`; terms from `i18n/terms.json`.
    - Each data change logs one `info` event `<capability>.<what_happened>` with ids only; `error` only for things someone must look at.
    - Theme slots, not hex values; touch targets at least 44 px.
-5. **Tests.** Every scenario has a test named after it inside `describe('<Requirement>')`; every requirement has a Playwright test or a recorded `**No Playwright test:**` reason. Run `pnpm check:traceability`. Do the tests actually assert the scenario, or would they pass with the feature broken? Run the tests of the changed files (`pnpm test <file>`) and report failures.
+5. **Tests.** Every scenario has a test named after it inside `describe('<Requirement>')`; every requirement has a Playwright test or a recorded `**No Playwright test:**` reason. Run `pnpm check:traceability`. Do the tests actually assert the scenario, or would they pass with the feature broken? Run a test (`pnpm test <file>`) only to settle a doubt about a finding: the implementer and CI have run them. Read CI's result with `gh pr checks <n>` and report failures; don't wait for a run in progress.
 6. **Commits.** Each commit matches one `## N.` group of `tasks.md`, uses Conventional Commits, and typechecks, lints and passes the tests of what it touches (nothing used before it is added). CI runs on the PR's tip only. Commits after the archive commit are fine.
 
 Don't report style that ESLint or Prettier would catch, matters of taste, or things the specs decided on purpose. If you think a spec decision itself is wrong, report it once as a `question`.
