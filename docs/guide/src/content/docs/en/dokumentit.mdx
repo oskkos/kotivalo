@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: 'ffa3dc1bc479'
+    hash: '39b5335088f9'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -33,7 +33,7 @@ requirements:
     hash: 'e85f2e8b5402'
   - spec: documents
     name: 'The lease on the tenancy page'
-    hash: 'f833b602bca7'
+    hash: '042a5dcc519d'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -72,7 +72,7 @@ Kotivalo Plus. If the file doesn't fit, nothing is saved.
 
 ### The lease and the tenancy
 
-For the kind <Ui key="documents_kind_lease" />, the form also asks for the tenancy. The current tenancy is chosen already, and the others follow, the latest first. You can also choose <Ui key="documents_no_tenancy" />. The tenancy page has a lease card that lists the tenancy's leases. From there an owner can add a lease directly, and then the kind and the tenancy are chosen already. See [Tenant](/en/vuokralainen/).
+For the kind <Ui key="documents_kind_lease" />, the form also asks for the tenancy. The current tenancy is chosen already, and the others follow, the latest first. You can also choose <Ui key="documents_no_tenancy" />. The tenancy page and another tenancy's own page have a lease card that lists the tenancy's leases. From there an owner can add a lease directly, and then the kind and the tenancy are chosen already, and the form returns to that tenancy's page. See [Tenant](/en/vuokralainen/).
 
 If a lease's tenancy is removed, the lease stays with the flat without a tenancy.
 

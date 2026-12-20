@@ -8,13 +8,13 @@ sidebar:
 requirements:
   - spec: change-history
     name: "Recording a flat's changes"
-    hash: '2cb4582142b8'
+    hash: 'f92fc42fd229'
   - spec: change-history
     name: 'The latest changes on the flat details page'
     hash: 'de4f853eb992'
   - spec: change-history
     name: 'How a change reads'
-    hash: '3e94041eed28'
+    hash: '8f9671410e63'
   - spec: change-history
     name: 'The change history page'
     hash: 'd4d53911101c'
@@ -36,7 +36,7 @@ bostäder som någons Kotivalo Plus täcker.
 
 ## Vad som sparas i historiken
 
-När någon ändrar de gemensamma uppgifterna i en bostad som Plus täcker sparar Kotivalo vilken sorts ändring det var, vem som gjorde den och när. Ändringar är att lägga till, redigera och ta bort registreringar, hyresbetalningar, återbetalningar av hyresgarantin och dokument, ändringar av vederlag och bruksavgifter, ändringar av hyresförhållanden (hyresgäst, hyra, antal boende, avgifter utöver hyran och mottagarens konto), redigering av bostadens uppgifter och ändringar av ägandet, samt när en medlem ansluter sig till bostaden, tas bort från den eller lämnar den, och när en ägare ger en medlem registreringsrätt eller tar bort den.
+När någon ändrar de gemensamma uppgifterna i en bostad som Plus täcker sparar Kotivalo vilken sorts ändring det var, vem som gjorde den och när. Ändringar är att lägga till, redigera och ta bort registreringar, hyresbetalningar, återbetalningar av hyresgarantin och dokument, ändringar av vederlag och bruksavgifter, ändringar av hyresförhållanden (hyresgäst, rättelse av upphörandet, hyra, antal boende, avgifter utöver hyran och mottagarens konto), redigering av bostadens uppgifter och ändringar av ägandet, samt när en medlem ansluter sig till bostaden, tas bort från den eller lämnar den, och när en ägare ger en medlem registreringsrätt eller tar bort den.
 
 Dina egna val är inte ändringar av bostaden: att arkivera, återställa och välja aktiv bostad syns inte i historiken, och inte heller att radera bostaden.
 
@@ -62,7 +62,7 @@ Varje rad har:
 - vem som gjorde ändringen med namn, dina egna ändringar som <Ui key="sharing_you" /> och ett raderat kontos ändringar som <Ui key="deleted_user" />
 - dag och klockslag i Finlands tid
 
-Raden öppnar sidan för det som ändrades, om det finns kvar: registreringen, månadens betalningssida, dokumentet, hyresförhållandets sida, återbetalningen av hyresgarantin, bruksavgiften, sidan för vederlagen eller sidan <Ui key="ownership_title" />. En ändring av bostadens egna uppgifter öppnar ingenting, eftersom uppgifterna syns på bostadens sida.
+Raden öppnar sidan för det som ändrades, om det finns kvar: registreringen, månadens betalningssida, dokumentet, hyresförhållandets egen sida (även för ett som har upphört), återbetalningen av hyresgarantin, bruksavgiften, sidan för vederlagen eller sidan <Ui key="ownership_title" />. En ändring av bostadens egna uppgifter öppnar ingenting, eftersom uppgifterna syns på bostadens sida.
 
 Uppgifterna läses när ändringen visas, så en ändring visar saken som den är nu: om en registrerings belopp har rättats visar både tillägget och rättelsen det nya beloppet. Om saken har tagits bort sedan dess visar raden bara ändringens sort, vem som gjorde den och när, och öppnar ingenting.
 

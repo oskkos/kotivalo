@@ -15,7 +15,10 @@ requirements:
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: '7314799e01a8'
+    hash: '17b90ba8b586'
+  - spec: tenancies
+    name: 'The page of another tenancy'
+    hash: 'fca6f1b270ab'
   - spec: tenancies
     name: 'The rent of a tenancy'
     hash: 'ebfb78d77070'
@@ -42,10 +45,10 @@ requirements:
     hash: 'dfe23615e91a'
   - spec: tenancies
     name: 'Adding a tenant fee'
-    hash: '4c78eae86039'
+    hash: 'c48bb122bebd'
   - spec: tenancies
     name: 'Changing a tenant fee'
-    hash: '0ef8f2e46eb3'
+    hash: '333e26a2c5eb'
   - spec: tenancies
     name: 'Undoing a tenant fee change'
     hash: '86fbf5c364b6'
@@ -57,7 +60,7 @@ requirements:
     hash: 'fe7e4e04760c'
   - spec: documents
     name: 'The lease on the tenancy page'
-    hash: 'f833b602bca7'
+    hash: '042a5dcc519d'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -67,20 +70,28 @@ Hyresförhållandet berättar vem som bor i bostaden, sedan när och till vilken
 
 ## Hyresförhållandets sida
 
-Öppna hyresförhållandets kort på sidan med bostadens uppgifter. Sidan visar det nuvarande hyresförhållandet (det som gäller i dag eller det som börjar härnäst):
+Öppna hyresförhållandets kort på sidan med bostadens uppgifter, eller <Ui key="tenancy_earlier_link" /> för en ledig bostad. Sidan visar det nuvarande hyresförhållandet (det som gäller i dag eller det som börjar härnäst):
 
 - hyresgästens namn, statusen samt länkar för att ringa och skicka e-post, avtalstyp, avtalsdag, startdag, slutdag eller sista hyresdag och förfallodag. För ett uppsagt hyresförhållande syns också vem som sade upp det och när
 - antalet boende
 - hyreskortet: den nuvarande hyran, en kommande ändring och hyresperioderna med den senaste först om hyran har ändrats samt hyrans avvikande månader. Om den här månaden har en avvikande hyra visar kortet den här månadens hyra med anmärkningen
 - kortet <Ui key="tenancy_fees_title" /> och beloppet som hyresgästen betalar per månad sammanlagt (inklusive den här månadens avvikande hyra)
 - hyresgarantin (se [Hyresgaranti](/sv/vakuus/)) och hyresavtalet
-- bostadens andra hyresförhållanden med det senaste först, med datum, status och sista hyra
+- bostadens andra hyresförhållanden med det senaste först, med datum, status och sista hyra. En rad öppnar hyresförhållandets egen sida
 
 <Shot id="tenancy-page" alt="Hyresförhållandets sida" />
 
 Hyresförhållandets status är före starten _börjar_, för ett tidsbestämt _upphör_, från uppsägningen till den sista hyresdagen _uppsagt_ och annars _gäller_. Efter den sista dagen har hyresförhållandet _upphört_. I bostadslistan är bostaden uthyrd, uppsagd eller ledig, och för en ledig bostad syns när nästa hyresförhållande börjar.
 
-Om bostaden inte har något nuvarande hyresförhållande berättar sidan att bostaden är ledig och när det föregående hyresförhållandet upphörde. Bara ägare ser knapparna för att lägga till, ändra och avsluta.
+Om bostaden inte har något nuvarande hyresförhållande berättar sidan att bostaden är ledig och när det föregående hyresförhållandet upphörde. Bara ägare ser knapparna för att lägga till, ändra och avsluta samt knappen <Ui key="tenancy_ending_edit" />, som rättar ett registrerat upphörande (se [När ett hyresförhållande upphör](/sv/vuokrasuhteen-paattyminen/)).
+
+## Andra hyresförhållanden
+
+Varje annat hyresförhållande i bostaden, ett som har upphört eller ett som börjar efter det nuvarande, har en egen sida. Raden för hyresförhållandet under <Ui key="tenancy_others" /> öppnar den, och alla som har åtkomst till bostaden kan öppna den. Sidan har samma kort som det nuvarande hyresförhållandet: uppgifterna, antal boende, hyran med ändringar och avvikande månader, avgifterna utöver hyran, hyresgarantin och hyresavtalet. Tillbakalänken leder till hyresförhållandets sida.
+
+För ett hyresförhållande som har upphört är statusen _upphört_ med den sista hyresdagen. Antal boende, hyran och avgifterna är de som gällde den sista hyresdagen, utan kommande ändring. Avgiftskortets summa är den sista månadens summa för en hel månad, med orden <Ui key="tenancy_fees_total_ended" />. Om den sista månaden hade en avvikande hyra visas den som hyran för den sista månaden. För ett hyresförhållande som börjar senare visar korten dess första värden.
+
+En ägare kan göra samma ändringar på sidan som för det nuvarande hyresförhållandet: rätta uppgifterna med <Ui key="tenancy_edit" />, ändra och ångra hyran och antal boende, lägga till avvikande månader och lägga till, ändra och ångra avgifter utöver hyran, med samma regler. Ett registrerat upphörande rättas med <Ui key="tenancy_ending_edit" />. För ett hyresförhållande som har upphört börjar formuläret för en avvikande månad från dess sista månad. På sidan går det inte att avsluta hyresförhållandet, ångra upphörandet eller lägga till en hyresgäst, och den har inget kort för hyresfakturan. Formulären återvänder till hyresförhållandets egen sida. En medlem ser sidan utan knappar.
 
 ## Lägg till en hyresgäst
 
@@ -145,17 +156,17 @@ Antalet boende avgör bruksavgifterna och avgifterna utöver hyran som tas ut pe
 
 Avgifter utöver hyran är det som hyresgästen betalar hyresvärden utöver hyran, till exempel vatten, bilplats eller bastu. En avgift som ingår i hyran registreras inte. Avgifterna är inte kopplade till husbolagets bruksavgifter.
 
-1. Välj <Ui key="tenancy_fee_add" />.
+1. Välj <Ui key="tenancy_fee_add" /> i avgiftskortet på hyresförhållandets sida. En avgift kan också läggas till för ett hyresförhållande som har upphört, på dess egen sida.
 2. Välj vad avgiften gäller, och för en annan avgift en beskrivning.
 3. Välj grund: fast eller per boende. För vattenavgiften är standard per boende, för de andra fast. Slaget och grunden ändras inte senare.
 4. Ange månadsbeloppet och startdagen och spara.
 
 <Shot id="fee-form" alt="Att lägga till en avgift utöver hyran" />
 
-Formuläret visar hur mycket hyresgästen betalar per månad sammanlagt med den nya avgiften. För en vattenavgift berättar det också hur många registreringar i kategorin vattenavgifter från hyresgästen som finns från startdagen, så att samma intäkt inte räknas två gånger.
+Formuläret visar hur mycket hyresgästen betalar per månad sammanlagt med den nya avgiften. För en vattenavgift berättar det också hur många registreringar i kategorin vattenavgifter från hyresgästen som finns från startdagen, så att samma intäkt inte räknas två gånger. Om avgiften skulle höja den förväntade hyran för månader som är markerade som betalda över det som har betalats för dem, berättar formuläret före sparandet hur många månader som är markerade som betalda som skulle bli delvis betalda. Det hindrar inte att du sparar. Efter att du har sparat kommer du tillbaka till hyresförhållandets sida.
 
-En avgifts <Ui key="amounts_change" /> ger den ett nytt belopp eller avslutar den (0 € från den valda dagen). I ändringsformuläret kan du ångra den senaste ändringen. Om beloppet var avgiftens enda försvinner avgiften. Avslutade avgifter syns under <Ui key="tenancy_fees_ended_title" />.
+En avgifts <Ui key="amounts_change" /> ger den ett nytt belopp eller avslutar den (0 € från den valda dagen). Ändringsformuläret berättar på samma sätt hur många månader som är markerade som betalda som ändringen gör delvis betalda. I ändringsformuläret kan du ångra den senaste ändringen. Om beloppet var avgiftens enda försvinner avgiften. Avslutade avgifter syns under <Ui key="tenancy_fees_ended_title" />.
 
 ## Hyresavtalet
 
-Kortet <Ui key="lease_card_title" /> på hyresförhållandets sida räknar upp de hyresavtal som kopplats till hyresförhållandet, med det senaste först. En ägare kan lägga till ett avtal med knappen <Ui key="lease_card_add" />, och då är dokumentets slag och hyresförhållandet redan valda. Se [Dokument](/sv/dokumentit/).
+Kortet <Ui key="lease_card_title" /> på hyresförhållandets sida räknar upp de hyresavtal som kopplats till hyresförhållandet, med det senaste först. Samma kort finns på ett annat hyresförhållandes egen sida och räknar upp de avtal som kopplats till det. En ägare kan lägga till ett avtal med knappen <Ui key="lease_card_add" />, och då är dokumentets slag och hyresförhållandet redan valda. Se [Dokument](/sv/dokumentit/).

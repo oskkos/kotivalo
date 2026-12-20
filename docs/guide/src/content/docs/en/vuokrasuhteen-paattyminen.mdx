@@ -21,7 +21,10 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: 'ed2ac76aa379'
+    hash: '13ef88f14236'
+  - spec: tenancies
+    name: 'Correcting an ending'
+    hash: '1bc4a2fb8783'
   - spec: tenancies
     name: "Removing a tenancy that hasn't started"
     hash: 'f5cda29c08e2'
@@ -67,15 +70,27 @@ A fixed-term tenancy ends by itself on its end day, and nothing needs to be done
 
 ## Cancel an ending
 
-If the ending was recorded by mistake or the tenancy goes on after all, choose <Ui key="tenancy_cancel" /> on the tenancy page and confirm. An open-ended tenancy goes on again with no end, and a fixed-term one ends on its original day. An ending can't be cancelled after the last rent day, nor when the flat's later tenancy would overlap.
+If the ending was recorded by mistake or the tenancy goes on after all, choose <Ui key="tenancy_cancel" /> on the tenancy page and confirm. An open-ended tenancy goes on again with no end, and a fixed-term one ends on its original day. An ending can't be cancelled after the last rent day, nor when the flat's later tenancy would overlap. If the tenancy goes on after the last rent day after all, correct the ending and move the last rent day later.
+
+## Edit the ending
+
+A recorded ending can be corrected both before and after the last rent day.
+
+1. Choose <Ui key="tenancy_ending_edit" /> on the tenancy page, or on an ended tenancy's own page.
+2. The form opens with the recorded details. Correct how the tenancy ended, the notice date or the date agreed or decided, or the last rent day. The last rent day doesn't change by itself when you correct the others, and the form explains the notice period as when ending a tenancy.
+3. Choose <Ui key="tenancy_ending_edit_save" />.
+
+The same checks apply as when ending. Kotivalo also stops the correction if the tenancy would overlap another tenancy of the flat, if a paid month, a one-off rent, or a change of the rent, the number of occupants or a fee would fall after the last rent day, or if the last rent day would be after a recorded deposit return. A correction that is stopped changes nothing. The correction is stored in place with no history.
+
+If the corrected last rent day is today or later, the tenancy is active again with notice given, and its ending can be cancelled. A fixed-term tenancy that ended on its end date has no recorded ending: its end is corrected in the tenancy's edit form.
 
 ## Correct the tenancy's details
 
-Choose <Ui key="tenancy_edit" /> on the tenancy page. You can correct the name, phone, email, contract type, contract date, start day, the end of the fixed term and the due day. Other tenancies open for correction from their rows.
+Choose <Ui key="tenancy_edit" /> on the tenancy page. You can correct the name, phone, email, contract type, contract date, start day, the end of the fixed term and the due day. Another tenancy's correction form opens with <Ui key="tenancy_edit" /> on its own page, which its row opens.
 
 <Shot id="tenancy-edit" alt="The form for editing a tenancy" />
 
-A correction changes the details in place with no history. The same checks apply as when adding. If an ending has been recorded, the corrected tenancy must fit it. The rent is not changed in this form: <Ui key="tenancy_form_change_rent" /> opens the rent form, so the rent of any tenancy can be changed. A corrected start day moves the start of the first rent with it.
+A correction changes the details in place with no history. The same checks apply as when adding. If an ending has been recorded, the corrected tenancy must fit it. The ending itself is corrected separately (see above). The rent is not changed in this form: <Ui key="tenancy_form_change_rent" /> opens the rent form, which returns to the tenancy's page, so the rent of any tenancy can be changed. A corrected start day moves the start of the first rent with it.
 
 The rent, the number of occupants and the fees stay inside the tenancy. If ending the tenancy or correcting its end would put the last day before the latest change of the rent, the number of occupants or a fee, Kotivalo refuses it. Undo that change first. A €0 period ending a fee after the last day doesn't stop the ending. A one-off month of the rent must fall within the tenancy's days too: if ending the tenancy or correcting its start day would leave a one-off month outside the tenancy, Kotivalo refuses it. Remove that one-off rent first. The last rent day may fall in the middle of a one-off month.
 
@@ -83,4 +98,4 @@ The rent, the number of occupants and the fees stay inside the tenancy. If endin
 
 If the tenant backs out before moving in, the tenancy can be removed in its edit form with <Ui key="tenancy_remove" /> before the start day. Its rents go with it. From the start day on, removing is not offered.
 
-Only owners can end, cancel, correct and remove tenancies.
+Only owners can end, cancel, correct and remove tenancies, and correct their endings.

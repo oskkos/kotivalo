@@ -9,16 +9,16 @@ requirements:
     hash: 'd96781e61766'
   - spec: deposits
     name: 'The deposit on the tenancy page'
-    hash: 'af275f04f642'
+    hash: 'd99b3dc5643a'
   - spec: deposits
     name: 'Recording a deposit return'
-    hash: '63187a7b9040'
+    hash: '527eb19302a8'
   - spec: deposits
     name: 'Rent kept from the deposit'
     hash: 'c3d3aed150df'
   - spec: deposits
     name: 'Correcting and deleting a deposit return'
-    hash: 'ef606d5902cd'
+    hash: 'b0fe2323f932'
   - spec: deposits
     name: 'The deposit return reminder'
     hash: '34d04d510c95'
@@ -41,7 +41,7 @@ Hyresgarantin anges i formuläret för en ny hyresgäst eller i formuläret för
 
 Om hyresgarantin är större än tre månaders hyra berättar formuläret under fältet att lagen tillåter högst tre månaders hyra, och visar det beloppet. Du kan ändå spara, eftersom hyresgarantin i vilket fall som helst är hyresgästens pengar.
 
-Kortet <Ui key="deposit_card_title" /> på hyresförhållandets sida visar hyresgarantin och berättar att den återbetalas efter att hyresförhållandet har upphört och efter slutbesiktningen. En ägare kan ändra hyresgarantin med kortets knapp. På raderna för andra hyresförhållanden syns om det finns en hyresgaranti, om den har återbetalats och hur mycket som återbetalades och behölls.
+Kortet <Ui key="deposit_card_title" /> på hyresförhållandets sida visar hyresgarantin och berättar att den återbetalas efter att hyresförhållandet har upphört och efter slutbesiktningen. En ägare kan ändra hyresgarantin med kortets knapp. På raderna för andra hyresförhållanden syns om det finns en hyresgaranti, om den har återbetalats och hur mycket som återbetalades och behölls. På ett annat hyresförhållandes egen sida visar samma kort hyresgarantin och, för ett hyresförhållande som har upphört, hyresgarantins status. En ägare ser också en länk till återbetalningen i kortet: <Ui key="deposit_pending_action" /> när ingen återbetalning har registrerats och <Ui key="deposit_form_return_open" /> efter det.
 
 ## Påminnelsen
 
@@ -56,7 +56,7 @@ Kortet visar hyresgästen, hyresgarantin och den sista hyresdagen samt den vanli
 
 ## Registrera återbetalningen
 
-1. Välj <Ui key="deposit_pending_action" /> i påminnelsen, eller öppna återbetalningen från formuläret för att ändra ett upphört hyresförhållande.
+1. Välj <Ui key="deposit_pending_action" /> i påminnelsen eller i hyresgarantikortet på den egna sidan för ett hyresförhållande som har upphört, eller öppna återbetalningen från formuläret för att ändra ett upphört hyresförhållande.
 2. Välj <Ui key="deposit_return_how" />: <Ui key="deposit_return_full" /> eller <Ui key="deposit_return_deductions" />.
 3. Kontrollera <Ui key="deposit_return_date" />. Som standard är det i dag, och det kan inte vara före den sista hyresdagen eller i framtiden.
 4. Vid en återbetalning med avdrag, ange de belopp som behålls: <Ui key="deposit_return_rent_kept" /> och <Ui key="deposit_return_damage_kept" />, samt om du vill en anmärkning (högst 200 tecken). Minst ett av beloppen ska vara över 0, och tillsammans får de inte vara större än hyresgarantin.
@@ -69,7 +69,7 @@ Kortet visar hyresgästen, hyresgarantin och den sista hyresdagen samt den vanli
   alt="Återbetalning av hyresgarantin med avdrag"
 />
 
-Beloppet som återbetalas till hyresgästen räknas ut från hyresgarantin efter de belopp som behålls, och det skrivs inte in. Ett hyresförhållande kan ha en återbetalning. Bara en ägare kan registrera återbetalningen.
+Beloppet som återbetalas till hyresgästen räknas ut från hyresgarantin efter de belopp som behålls, och det skrivs inte in. Ett hyresförhållande kan ha en återbetalning. Efter att du har sparat kommer du tillbaka till hyresförhållandets sida. Bara en ägare kan registrera återbetalningen.
 
 ### Hyra som behålls
 
@@ -79,6 +79,6 @@ Beloppet som behålls för skador och städning minskar de årliga reparationern
 
 ## Rätta eller ta bort återbetalningen
 
-Formuläret för att ändra ett upphört hyresförhållande visar återbetalningen och öppnar dess sida. Där kan en ägare rätta återbetalningen med samma kontroller eller ta bort den efter en bekräftelse. De hyresbetalningar som återbetalningen registrerade ersätts eller tas bort med den, och de kan inte tas bort separat.
+Formuläret för att ändra ett upphört hyresförhållande visar återbetalningen och öppnar dess sida, liksom hyresgarantikortet på hyresförhållandets egen sida. Där kan en ägare rätta återbetalningen med samma kontroller eller ta bort den efter en bekräftelse. De hyresbetalningar som återbetalningen registrerade ersätts eller tas bort med den, och de kan inte tas bort separat.
 
 När återbetalningen har registrerats kan hyresförhållandets upphörande inte ångras, och den sista hyresdagen kan inte rättas till en dag efter återbetalningsdagen. Ta först bort återbetalningen.
