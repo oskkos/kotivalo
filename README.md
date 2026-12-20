@@ -11,6 +11,7 @@ Requires Node 24+ and pnpm (`corepack enable` picks up the pinned version).
 ```sh
 pnpm install
 pnpm dev        # http://localhost:3000
+pnpm check:changed   # lint, types and tests for the uncommitted changes
 pnpm typecheck
 pnpm lint
 pnpm test
