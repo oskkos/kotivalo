@@ -13,6 +13,11 @@ const baseURL = `http://localhost:${String(PORT)}`
 export default defineConfig({
   testDir: './e2e',
   forbidOnly: !!process.env.CI,
+  // Every test makes its own accounts and flats, so the tests of a file can
+  // run at the same time, and the shards are split by test, not by file.
+  fullyParallel: true,
+  // A CI runner has 4 vCPUs; Playwright's default is half of them.
+  workers: process.env.CI ? 4 : undefined,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI
     ? [
