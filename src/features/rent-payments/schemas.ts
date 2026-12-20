@@ -47,6 +47,8 @@ export const deleteRentPaymentInput = z.object({
 
 export const rentPaymentsInput = z.object({ propertyId: id })
 
+export const paidMonthsInput = z.object({ propertyId: id, tenancyId: id })
+
 export const rentMonthInput = z.object({
   propertyId: id,
   tenancyId: id,

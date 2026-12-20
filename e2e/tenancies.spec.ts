@@ -4,6 +4,12 @@ import { accepted, ownerWithFlat } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { logEntry } from './support/transactions'
 import {
+  currentTenancyId,
+  openRentMonth,
+  recordPayment,
+} from './support/rent-payments'
+import { flatWithRent, monthAgo } from './support/statistics'
+import {
   addFee,
   addTenant,
   aino,
@@ -672,6 +678,25 @@ test.describe('Changing the occupants', () => {
   })
 })
 
+// Paid months a fee reopens ("Adding a tenant fee", "Changing a tenant fee").
+// A flat whose tenant moved in on the 1st three months ago at 890 €, with
+// the last two full months paid; on the Tenancy page.
+const paidFlat = async (page: Page) => {
+  await signIn(page, uniqueEmail('reopen'), 'Annika')
+  const id = await flatWithRent(page, { months: 2 })
+  await page.goto(`/properties/${id}/tenancy`)
+  return id
+}
+const openAddFee = async (page: Page) => {
+  await waitForHydration(page)
+  await page
+    .getByRole('region', { name: 'Fees on top of the rent' })
+    .getByRole('link', { name: 'Add a fee' })
+    .click()
+  await waitForHydration(page)
+}
+const notice = (page: Page) => page.getByText(/marked as paid become/)
+
 test.describe('Adding a tenant fee', () => {
   test('Adding a parking fee', async ({ page }) => {
     const id = await ownerWithFlat(page)
@@ -739,6 +764,40 @@ test.describe('Adding a tenant fee', () => {
       page.getByRole('link', { name: 'Open the entries' }),
     ).toHaveAttribute('href', `/properties/${id}/transactions`)
   })
+
+  test('A fee that reopens paid months', async ({ page }) => {
+    const id = await paidFlat(page)
+    await openAddFee(page)
+    await page
+      .getByRole('button', { name: 'Water charge', exact: true })
+      .click()
+    await page.getByRole('textbox', { name: /^Amount/ }).fill('22')
+    await page
+      .getByRole('textbox', { name: 'Valid from' })
+      .fill(monthAgo(3).typed(1))
+    await expect(
+      page.getByText('2 months marked as paid become partly paid.'),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Add fee' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    const tenancy = await currentTenancyId(page, id)
+    await openRentMonth(page, id, tenancy, monthAgo(1).month)
+    await expect(page.getByText('Partly paid').first()).toBeVisible()
+  })
+
+  test('A fee that reopens no paid month', async ({ page }) => {
+    await paidFlat(page)
+    await openAddFee(page)
+    await page
+      .getByRole('button', { name: 'Water charge', exact: true })
+      .click()
+    await page.getByRole('textbox', { name: /^Amount/ }).fill('22')
+    await page
+      .getByRole('textbox', { name: 'Valid from' })
+      .fill(monthAgo(0).typed(1))
+    await expect(page.getByText(/From .* the tenant pays/)).toBeVisible()
+    await expect(notice(page)).toBeHidden()
+  })
 })
 
 test.describe('Changing a tenant fee', () => {
@@ -779,6 +838,35 @@ test.describe('Changing a tenant fee', () => {
     await expect(fees).toContainText('Ended fees')
     await expect(fees).toContainText('Ended 31/03/2025')
     await expect(fees).not.toContainText('€905.00')
+  })
+
+  test('A raised fee reopens paid months', async ({ page }) => {
+    const id = await paidFlat(page)
+    await addFee(page, {
+      kind: 'Parking space',
+      amount: '15',
+      from: monthAgo(3).typed(1),
+    })
+    // The parking fee paid on top, so both months are paid in full again.
+    const tenancy = await currentTenancyId(page, id)
+    for (const ago of [2, 1]) {
+      await openRentMonth(page, id, tenancy, monthAgo(ago).month)
+      await recordPayment(page, {
+        amount: '15',
+        paidOn: monthAgo(ago).typed(3),
+      })
+    }
+    await page.goto(`/properties/${id}/tenancy`)
+    await openFee(page, 'Parking space')
+    await page.getByRole('textbox', { name: /^Amount/ }).fill('20')
+    await page
+      .getByRole('textbox', { name: 'Valid from' })
+      .fill(monthAgo(2).typed(1))
+    await expect(
+      page.getByText('2 months marked as paid become partly paid.'),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Ending' }).click()
+    await expect(notice(page)).toBeHidden()
   })
 })
 

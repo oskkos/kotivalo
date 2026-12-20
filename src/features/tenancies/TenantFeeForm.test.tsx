@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { FeeOfTenancy } from './fees'
+import type { TenancyPeriods } from './month'
 import type { Tenancy } from './tenancy.repository.server'
 import { TenantFeeForm } from './TenantFeeForm'
 
@@ -47,7 +48,10 @@ const parking: FeeOfTenancy = {
   ],
 }
 
-function setup(fee?: FeeOfTenancy) {
+function setup(
+  fee?: FeeOfTenancy,
+  reopenedMonths?: (before: TenancyPeriods, after: TenancyPeriods) => number,
+) {
   const user = userEvent.setup()
   const onDone = vi.fn(() => Promise.resolve())
   const onUndo = vi.fn()
@@ -64,6 +68,7 @@ function setup(fee?: FeeOfTenancy) {
       onDone={onDone}
       onClose={vi.fn()}
       onUndo={onUndo}
+      reopenedMonths={reopenedMonths}
     />,
   )
   return { user, onDone, onUndo }
@@ -201,5 +206,41 @@ describe('Changing a tenant fee', () => {
       screen.getByRole('button', { name: 'Undo the latest change' }),
     )
     expect(onUndo).toHaveBeenCalled()
+  })
+})
+
+describe('the paid months a fee reopens', () => {
+  /** Two reopened months whenever the change raises a fee, none otherwise. */
+  const counter = vi.fn((before: TenancyPeriods, after: TenancyPeriods) => {
+    const latest = (p: TenancyPeriods) =>
+      p.fees.reduce((sum, f) => sum + (f.amounts.at(-1)?.value ?? 0), 0)
+    return latest(after) > latest(before) ? 2 : 0
+  })
+
+  test('a new fee says how many paid months become partly paid', async () => {
+    const { user } = setup(undefined, counter)
+    expect(screen.queryByText(/marked as paid/)).toBeNull()
+    await user.type(box('Valid from'), '01/03/2026')
+    await user.type(screen.getByRole('textbox', { name: /Amount/ }), '22')
+    expect(
+      await screen.findByText('2 months marked as paid become partly paid.'),
+    ).toBeVisible()
+    const after = counter.mock.lastCall?.[1]
+    expect(after?.fees.at(-1)).toMatchObject({
+      kind: 'water',
+      basis: 'per_occupant',
+      amounts: [{ validFrom: '2026-03-01', validTo: null, value: 2200 }],
+    })
+  })
+
+  test('ending a fee says nothing about paid months', async () => {
+    const { user } = setup(parking, counter)
+    await user.type(box('Valid from'), '01/03/2027')
+    await user.type(screen.getByRole('textbox', { name: /Amount/ }), '25')
+    expect(
+      await screen.findByText('2 months marked as paid become partly paid.'),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Ending' }))
+    expect(screen.queryByText(/marked as paid/)).toBeNull()
   })
 })

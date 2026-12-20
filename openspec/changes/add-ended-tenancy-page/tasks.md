@@ -44,11 +44,11 @@
 
 ## 6. Paid months a fee reopens
 
-- [ ] 6.1 `withFeeAmount()` in `fees.ts` and `paidMonthsReopened()` in `features/rent-payments/`, with unit tests: a new fee, a new period, a corrected period, a partial month, a one-off rent, an overpaid month, an ended fee (design 7)
-- [ ] 6.2 The months' paid sums of a tenancy: the repository read and a server function for everyone with access, with Workers tests
-- [ ] 6.3 The notice in `TenantFeeForm` for adding and changing, from both fee routes; messages in three languages with the `translate` skill
-- [ ] 6.4 Playwright (`e2e/tenancies.spec.ts`): "A fee that reopens paid months", "A fee that reopens no paid month", "A raised fee reopens paid months"
-- [ ] 6.5 `docs/agents/current-state.md`
+- [x] 6.1 `withFeeAmount()` in `fees.ts` and `paidMonthsReopened()` in `features/rent-payments/`, with unit tests: a new fee, a new period, a corrected period, a partial month, a one-off rent, an overpaid month, an ended fee (design 7)
+- [x] 6.2 The months' paid sums of a tenancy: the repository read and a server function for everyone with access, with Workers tests
+- [x] 6.3 The notice in `TenantFeeForm` for adding and changing, from both fee routes; messages in three languages with the `translate` skill
+- [x] 6.4 Playwright (`e2e/tenancies.spec.ts`): "A fee that reopens paid months", "A fee that reopens no paid month", "A raised fee reopens paid months"
+- [x] 6.5 `docs/agents/current-state.md`
 
 ## 7. The user guide
 

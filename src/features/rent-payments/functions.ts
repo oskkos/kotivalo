@@ -12,6 +12,7 @@ import { getRequestContext } from '#/server/platform/context.server'
 import { rentPaymentRepository } from './rent-payment.repository.server'
 import {
   deleteRentPayment as remove,
+  getPaidMonths as getPaid,
   getRentMonth as getMonth,
   getRentPayments as getList,
   listRentThisMonth as listThisMonth,
@@ -20,6 +21,7 @@ import {
 } from './rent-payments.server'
 import {
   deleteRentPaymentInput,
+  paidMonthsInput,
   recordRentPaymentInput,
   rentMonthInput,
   rentPaymentsInput,
@@ -67,6 +69,12 @@ export const getRentMonth = createServerFn({ method: 'GET' })
       data.tenancyId,
       data.month,
     ),
+  )
+
+export const getPaidMonths = createServerFn({ method: 'GET' })
+  .validator(paidMonthsInput)
+  .handler(async ({ data }) =>
+    getPaid(await rentPaymentDeps(), data.propertyId, data.tenancyId),
   )
 
 export const recordRentPayment = createServerFn({ method: 'POST' })

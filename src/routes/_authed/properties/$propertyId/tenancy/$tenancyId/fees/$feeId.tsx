@@ -6,6 +6,8 @@ import {
 } from '@tanstack/react-router'
 import { useState } from 'react'
 import { NotFoundView } from '#/components/NotFoundView'
+import { getPaidMonths } from '#/features/rent-payments/functions'
+import { paidMonthsReopened } from '#/features/rent-payments/reopened'
 import { UndoDialog } from '#/features/recurring-amounts/UndoDialog'
 import { getTenancy, undoTenantFee } from '#/features/tenancies/functions'
 import { TenantFeeForm } from '#/features/tenancies/TenantFeeForm'
@@ -18,9 +20,11 @@ export const Route = createFileRoute(
   '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/$feeId',
 )({
   loader: async ({ params }) => {
-    const result = await getTenancy({
-      data: { propertyId: params.propertyId, tenancyId: params.tenancyId },
-    })
+    const ids = { propertyId: params.propertyId, tenancyId: params.tenancyId }
+    const [result, paidMonths] = await Promise.all([
+      getTenancy({ data: ids }),
+      getPaidMonths({ data: ids }),
+    ])
     if (!result.ok || !result.fees.some((fee) => fee.id === params.feeId)) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
@@ -35,7 +39,7 @@ export const Route = createFileRoute(
         ),
       )
     }
-    return result
+    return { ...result, paid: paidMonths.ok ? paidMonths.paid : {} }
   },
   head: () => ({
     meta: [
@@ -64,6 +68,7 @@ function TenantFeeRoute() {
     fees,
     property,
     today,
+    paid,
   } = Route.useLoaderData()
   const { propertyId, feeId } = Route.useParams()
   const router = useRouter()
@@ -86,6 +91,9 @@ function TenantFeeRoute() {
         rentExceptions={rentExceptions}
         occupants={occupants}
         fees={fees}
+        reopenedMonths={(before, after) =>
+          paidMonthsReopened({ tenancy, before, after, paid })
+        }
         fee={fee}
         onUndo={() => {
           setUndoing(true)
