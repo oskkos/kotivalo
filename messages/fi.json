@@ -1657,6 +1657,7 @@
   "tenancy_dates_open": "{from} alkaen",
   "tenancy_due_day": "Eräpäivä",
   "tenancy_due_day_value": "kuun {day}. päivä",
+  "tenancy_earlier_link": "Aiemmat vuokrasuhteet",
   "tenancy_edit": "Muokkaa",
   "tenancy_edit_label": "Muokkaa vuokrasuhdetta",
   "tenancy_email": "Sähköposti",

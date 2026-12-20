@@ -109,7 +109,10 @@ export type ChangeLink =
       to: '/properties/$propertyId/documents/$documentId'
       params: { propertyId: string; documentId: string }
     }
-  | { to: '/properties/$propertyId/tenancy'; params: { propertyId: string } }
+  | {
+      to: '/properties/$propertyId/tenancy/$tenancyId'
+      params: { propertyId: string; tenancyId: string }
+    }
   | {
       to: '/properties/$propertyId/tenancy/$tenancyId/deposit'
       params: { propertyId: string; tenancyId: string }
@@ -157,8 +160,13 @@ export function changeLink(
           }
         : null
     case 'tenancy':
-      return details?.type === 'tenancy'
-        ? { to: '/properties/$propertyId/tenancy', params: { propertyId } }
+      // The tenancy's own page, which leads to the Tenancy page for the
+      // current one.
+      return subjectId && details?.type === 'tenancy'
+        ? {
+            to: '/properties/$propertyId/tenancy/$tenancyId',
+            params: { propertyId, tenancyId: subjectId },
+          }
         : null
     case 'deposit_return':
       // The deposit return's page, only while the return exists.

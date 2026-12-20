@@ -1657,6 +1657,7 @@
   "tenancy_dates_open": "från {from}",
   "tenancy_due_day": "Förfallodag",
   "tenancy_due_day_value": "den {day} i månaden",
+  "tenancy_earlier_link": "Tidigare hyresförhållanden",
   "tenancy_edit": "Redigera",
   "tenancy_edit_label": "Redigera hyresförhållandet",
   "tenancy_email": "E-post",

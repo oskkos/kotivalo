@@ -137,6 +137,7 @@ test.describe('Automated accessibility check of the pages', () => {
     const base = `/properties/${id}/tenancy`
     await inBothSchemes(page, testInfo, async (scan) => {
       await scan('tenancy', base)
+      await scan('ended tenancy page', `${base}/${ended}`)
       await scan('new tenant form', `${base}/new`)
       await scan('end tenancy form', `${base}/${tenancy}/end`)
       await scan('new fee form', `${base}/${tenancy}/fees/new`)

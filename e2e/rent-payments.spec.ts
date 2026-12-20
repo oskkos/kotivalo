@@ -209,6 +209,41 @@ test.describe("The month's rent payments page", () => {
       jussi.getByRole('link', { name: 'One-off rent for this month' }),
     ).toHaveCount(0)
   })
+
+  test('The link to an ended tenancy', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      ending: { by: 'Tenant', noticeDate: '01/11/2025', lastDay: '31/12/2025' },
+    })
+    await addTenant(page, id, {
+      name: 'Mikko Lehtinen',
+      start: '01/01/2026',
+      rent: '910',
+    })
+    const href = await page
+      .getByRole('region', { name: 'Other tenancies' })
+      .getByRole('link', { name: /Aino Koski/ })
+      .getAttribute('href')
+    const ainoId = /\/tenancy\/([^/]+)$/.exec(href ?? '')?.[1] ?? ''
+    await page.goto(`/properties/${id}/tenancy/${ainoId}/fees/new`)
+    await waitForHydration(page)
+    await page
+      .getByRole('button', { name: 'Water charge', exact: true })
+      .click()
+    await page.getByRole('textbox', { name: /^Amount/ }).fill('22')
+    await page.getByRole('textbox', { name: 'Valid from' }).fill('01/03/2025')
+    await page.getByRole('button', { name: 'Add fee' }).click()
+    await expect(page).toHaveURL(new RegExp(`/tenancy/${ainoId}$`))
+    await openRentMonth(page, id, ainoId, '2025-12')
+    await page
+      .getByRole('link', { name: 'The fees on the tenancy page' })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/tenancy/${ainoId}$`))
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+  })
 })
 
 // Years relative to today, so the tests don't age: last year's October to
