@@ -19,7 +19,7 @@ import { roles } from '#/theme/roles'
 import type { FeeOfTenancy } from './fees'
 import { contractShortLabel } from './labels'
 import { tenancyMonth } from './month'
-import { initials } from './TenancyPage'
+import { initials } from './TenancyCards'
 import type { Tenancy } from './tenancy.repository.server'
 
 const CardLink = createLink(Link)

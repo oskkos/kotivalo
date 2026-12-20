@@ -1,8 +1,8 @@
 ## 1. One set of cards for a tenancy (no change in behaviour)
 
-- [ ] 1.1 `TenancyCards.tsx`: the details, occupants, rent, fees, deposit and lease cards out of `TenancyPage.tsx`, with a slot for the rent invoice card (design 2)
-- [ ] 1.2 `tenancy-actions.tsx`: the links and dialogs (occupants, undoing occupants and rent) out of `tenancy/index.tsx`
-- [ ] 1.3 `TenancyPage.test.tsx` and `e2e/tenancies.spec.ts` pass unchanged
+- [x] 1.1 `TenancyCards.tsx`: the details, occupants, rent, fees, deposit and lease cards out of `TenancyPage.tsx`, with a slot for the rent invoice card (design 2)
+- [x] 1.2 `tenancy-actions.tsx`: the links and dialogs (occupants, undoing occupants and rent) out of `tenancy/index.tsx`
+- [x] 1.3 `TenancyPage.test.tsx` and `e2e/tenancies.spec.ts` pass unchanged
 
 ## 2. The values of the last rent day
 
