@@ -19,7 +19,8 @@ Package manager is **pnpm** (pinned in `package.json` via `packageManager`; enab
 - `pnpm dev`: dev server on http://localhost:3000, running server code in workerd through the Cloudflare Vite plugin
 - `pnpm build`: production build into `dist/`
 - `pnpm preview`: build, then serve the built Worker locally
-- `pnpm typecheck`: `tsc --noEmit`
+- `pnpm check:changed`: the local check for a piece of work: at the same time ESLint on the changed files, all types, and the Vitest tests that import a changed file (`vitest related`). By default the uncommitted changes, new files included; `--since <ref>` adds the commits after `<ref>`. One line per check, and the output of those that failed (`scripts/check-changed.ts`). A change to `package.json` or `vitest.config.ts` runs every test (about 3 min). It misses a lint error in a file that didn't change, and a test that reads the changed file from disk instead of importing it: run such a test by path; CI runs everything
+- `pnpm typecheck`: `tsc --noEmit`, incremental (the previous run's state is in `node_modules/.cache/`)
 - `pnpm lint` / `pnpm lint:fix`: ESLint (typed rules, React, TanStack Router, import boundaries, no hard-coded UI text, translation keys in alphabetical order)
 - `pnpm knip`: Knip, unused files, dependencies and exports across the three workspaces (`knip.json`; an export used only inside its own file is fine). A new kind of entry file (a config that loads files by glob, a script run by path) goes in `knip.json`; an export lands in the commit that first uses it. CI runs it in the `lint` job
 - `pnpm test`: all Vitest projects once; `pnpm test:watch` for watch mode

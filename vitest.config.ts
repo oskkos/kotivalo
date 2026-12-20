@@ -19,7 +19,11 @@ const d1Migrations = await readD1Migrations('./migrations')
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [paraglideVitePlugin({ project: './project.inlang' })],
+  // `pnpm check:changed` has compiled the messages already, and ESLint and tsc
+  // read them while the tests run: don't rewrite them then.
+  plugins: process.env.PARAGLIDE_COMPILED
+    ? []
+    : [paraglideVitePlugin({ project: './project.inlang' })],
   test: {
     // `pnpm test:coverage`: one report over all three projects. Istanbul, not
     // V8: the Workers project runs in workerd, which has no `node:inspector`.
