@@ -16,6 +16,7 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { rentPaymentRepository } from './rent-payment.repository.server'
 import {
   deleteRentPayment,
+  getPaidMonths,
   getRentMonth,
   getRentPayments,
   listRentThisMonth,
@@ -358,5 +359,50 @@ describe("Recording a flat's changes", () => {
       ['rent_payment.recorded', result.paymentId, 'annika'],
       ['rent_payment.deleted', result.paymentId, 'annika'],
     ])
+  })
+})
+
+describe('the paid months of a tenancy', () => {
+  test('sums each month that has a payment, for everyone with access', async () => {
+    await recordRentPayment(deps(), flat, {
+      ...november(50000),
+    })
+    await recordRentPayment(deps(), flat, {
+      ...november(39000, '2026-11-21'),
+    })
+    await recordRentPayment(deps(), flat, {
+      ...november(89000),
+      month: '2026-10',
+    })
+    const expected = { ok: true, paid: { '2026-10': 89000, '2026-11': 89000 } }
+    expect(await getPaidMonths(deps(), flat, tenancy)).toEqual(expected)
+    expect(await getPaidMonths(deps('jussi'), flat, tenancy)).toEqual(expected)
+  })
+
+  test('is refused without access and empty for another flat', async () => {
+    await recordRentPayment(deps(), flat, { ...november() })
+    expect(await getPaidMonths(deps('stranger'), flat, tenancy)).toEqual({
+      ok: false,
+      reason: 'property_not_found',
+    })
+    await grantPlus('annika')
+    const other = (
+      await propertyRepository(db).create(
+        'annika',
+        {
+          streetAddress: 'Koivupolku 7 A 4',
+          postcode: '33100',
+          city: 'Tampere',
+          roomCount: 1,
+          floorArea: 320,
+        },
+        now,
+        '2025-03-01',
+      )
+    ).id
+    expect(await getPaidMonths(deps(), other, tenancy)).toEqual({
+      ok: true,
+      paid: {},
+    })
   })
 })

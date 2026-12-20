@@ -1763,6 +1763,16 @@
   "tenant_fee_form_title": "Muuta maksua",
   "tenant_fee_form_title_add": "Lisää maksu vuokran lisäksi",
   "tenant_fee_form_total": "Vuokralainen maksaa {date} alkaen yhteensä {amount}/kk.",
+  "tenant_fee_reopens_paid": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Yksi maksetuksi merkitty kuukausi muuttuu osittain maksetuksi.",
+        "countPlural=other": "{count} maksetuksi merkittyä kuukautta muuttuu osittain maksetuksi."
+      }
+    }
+  ],
   "tenant_fee_undo_remove": "Maksun ainoa summa perutaan, ja maksu {name} poistetaan vuokrasuhteesta.",
   "tenant_fee_water_link": "Avaa kirjaukset",
   "tenant_fee_water_warning": "Vuokralaisen vesimaksuja on kirjattu {date} alkaen {count} kpl, yhteensä {total}. Ne säilyvät; tarkista, ettei sama maksu ole kahdesti.",

@@ -1763,6 +1763,16 @@
   "tenant_fee_form_title": "Ändra avgiften",
   "tenant_fee_form_title_add": "Lägg till avgift utöver hyran",
   "tenant_fee_form_total": "Från {date} betalar hyresgästen totalt {amount}/mån.",
+  "tenant_fee_reopens_paid": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En månad som är markerad som betald blir delvis betald.",
+        "countPlural=other": "{count} månader som är markerade som betalda blir delvis betalda."
+      }
+    }
+  ],
   "tenant_fee_undo_remove": "Avgiftens enda belopp ångras, och avgiften {name} tas bort från hyresförhållandet.",
   "tenant_fee_water_link": "Öppna registreringarna",
   "tenant_fee_water_warning": "Hyresgästens vattenavgifter har registrerats från {date}: {count} st, totalt {total}. De finns kvar; kontrollera att samma avgift inte räknas två gånger.",

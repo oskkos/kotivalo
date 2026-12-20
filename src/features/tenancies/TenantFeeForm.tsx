@@ -3,7 +3,8 @@
 // fee", "Undoing a tenant fee change"). Adding asks for the kind, the
 // description for *other*, the basis, the amount and the start; it shows the
 // month's total the tenant pays from then on and warns about the flat's
-// tenant water charge entries. Changing offers a new amount or the fee's end,
+// tenant water charge entries. Both say how many paid months the fee would
+// make partly paid. Changing offers a new amount or the fee's end,
 // its amounts and the undo of the latest.
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -43,8 +44,8 @@ import type { ChargeKind } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { addTenantFee, setTenantFee } from './functions'
-import type { FeeOfTenancy } from './fees'
-import { tenancyMonth } from './month'
+import { withFeeAmount, type FeeOfTenancy } from './fees'
+import { tenancyMonth, type TenancyPeriods } from './month'
 import type { Tenancy } from './tenancy.repository.server'
 import { Page } from '#/components/Page'
 
@@ -63,6 +64,11 @@ interface Props {
   onClose: () => void
   /** Changing: undoing the latest change of the fee. */
   onUndo?: () => void
+  /**
+   * The number of months marked as paid that the periods `after` make partly
+   * paid; given by the route, which has the payments.
+   */
+  reopenedMonths?: (before: TenancyPeriods, after: TenancyPeriods) => number
 }
 
 const FIELD_REASONS: Partial<
@@ -193,6 +199,30 @@ export function TenantFeeForm(props: Props) {
           },
           month,
         ).total
+
+  // The paid months the fee as it would be saved makes partly paid.
+  const reopened = (() => {
+    if (props.reopenedMonths === undefined || from === undefined) {
+      return 0
+    }
+    const amount = ending ? 0 : cents
+    if (amount === undefined) {
+      return 0
+    }
+    const before: TenancyPeriods = {
+      rent: props.rents,
+      rentExceptions: props.rentExceptions,
+      occupants: props.occupants,
+      fees: props.fees,
+    }
+    const fees = withFeeAmount(
+      props.fees,
+      fee
+        ? { feeId: fee.id, amount, from }
+        : { fee: { kind, basis, description: null }, amount, from },
+    )
+    return props.reopenedMonths(before, { ...before, fees })
+  })()
 
   // Tenant water charge entries from the start date on (adding a water fee).
   const [found, setFound] = useState<{
@@ -407,6 +437,21 @@ export function TenantFeeForm(props: Props) {
               date: formatDate(from),
               amount: formatMoney(total),
             })}
+          </Box>
+        ) : null}
+        {reopened > 0 ? (
+          <Box
+            role="status"
+            sx={{
+              bgcolor: roles.tint.yellow,
+              borderRadius: `${String(radii.input)}px`,
+              px: 1.75,
+              py: 1.5,
+              fontSize: 14,
+              fontWeight: 700,
+            }}
+          >
+            {m.tenant_fee_reopens_paid({ count: reopened })}
           </Box>
         ) : null}
         {entries && entries.count > 0 && from !== undefined ? (

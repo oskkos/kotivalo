@@ -29,6 +29,7 @@ import type {
   RentPayment,
   RentPaymentRepository,
 } from './rent-payment.repository.server'
+import type { PaidByMonth } from './reopened'
 import { tenancyMonths, type FlatRentData } from './status'
 
 export interface RentPaymentDeps {
@@ -188,6 +189,30 @@ export async function getRentMonth(
       (p) => p.tenancyId === tenancyId && p.month === month,
     ),
   }
+}
+
+/**
+ * Cents paid for each month of a tenancy, for everyone with access: what a
+ * fee form counts the paid months it reopens from (openspec: tenancies,
+ * "Adding a tenant fee", "Changing a tenant fee").
+ */
+export async function getPaidMonths(
+  deps: RentPaymentDeps,
+  propertyId: string,
+  tenancyId: string,
+): Promise<{ ok: true; paid: PaidByMonth } | typeof notFound> {
+  const [role, rows] = await Promise.all([
+    deps.sharing.roleOf(deps.userId, propertyId),
+    deps.payments.paidByMonth(propertyId, tenancyId),
+  ])
+  if (role === undefined) {
+    return notFound
+  }
+  const paid: PaidByMonth = {}
+  for (const row of rows) {
+    paid[row.month] = row.paid
+  }
+  return { ok: true, paid }
 }
 
 /** Records a payment for a month of a tenancy. Owners only. */

@@ -1763,6 +1763,16 @@
   "tenant_fee_form_title": "Change the fee",
   "tenant_fee_form_title_add": "Add a fee on top of the rent",
   "tenant_fee_form_total": "From {date} the tenant pays {amount}/month in total.",
+  "tenant_fee_reopens_paid": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One month marked as paid becomes partly paid.",
+        "countPlural=other": "{count} months marked as paid become partly paid."
+      }
+    }
+  ],
   "tenant_fee_undo_remove": "The fee's only amount is undone, and the fee {name} is removed from the tenancy.",
   "tenant_fee_water_link": "Open the entries",
   "tenant_fee_water_warning": "Tenant water charge entries from {date}: {count}, {total} in all. They stay; check that the same charge is not counted twice.",

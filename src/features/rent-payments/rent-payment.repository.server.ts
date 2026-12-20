@@ -114,6 +114,30 @@ export function rentPaymentRepository(db: Db) {
       )
     },
 
+    /**
+     * Cents paid for each month of the tenancy that has a payment, if it is
+     * the flat's (openspec: tenancies, "Adding a tenant fee").
+     */
+    async paidByMonth(
+      propertyId: string,
+      tenancyId: string,
+    ): Promise<{ month: string; paid: number }[]> {
+      return db
+        .select({
+          month: rentPayments.month,
+          paid: sql<number>`sum(${rentPayments.amount})`.mapWith(Number),
+        })
+        .from(rentPayments)
+        .innerJoin(tenancies, eq(tenancies.id, rentPayments.tenancyId))
+        .where(
+          and(
+            eq(rentPayments.tenancyId, tenancyId),
+            eq(tenancies.propertyId, propertyId),
+          ),
+        )
+        .groupBy(rentPayments.month)
+    },
+
     /** The payments of the flats' tenancies for the rent of `month`. */
     async forMonth(
       propertyIds: string[],
