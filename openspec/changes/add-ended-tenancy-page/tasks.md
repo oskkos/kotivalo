@@ -52,8 +52,8 @@
 
 ## 7. The user guide
 
-- [ ] 7.1 With the `generate-user-guides` skill, in three languages: _Vuokralainen_ (another tenancy's page, adding a fee afterwards and the paid months), _Vuokrasuhteen päättyminen_ (correcting an ending), _Asunnot_ (the link from a vacant flat), _Vakuus_ (the return from the tenancy's page); the requirement hashes of every page that cites a changed requirement
-- [ ] 7.2 Capture the touched pages with a fresh `GUIDE_DEMO_TAG`, look at the shots, and run `pnpm guide:check`
+- [x] 7.1 With the `generate-user-guides` skill, in three languages: _Vuokralainen_ (another tenancy's page, adding a fee afterwards and the paid months), _Vuokrasuhteen päättyminen_ (correcting an ending), _Asunnot_ (the link from a vacant flat), _Vakuus_ (the return from the tenancy's page); the requirement hashes of every page that cites a changed requirement
+- [x] 7.2 Capture the touched pages with a fresh `GUIDE_DEMO_TAG`, look at the shots, and run `pnpm guide:check`
 
 ## 8. Review and archive
 

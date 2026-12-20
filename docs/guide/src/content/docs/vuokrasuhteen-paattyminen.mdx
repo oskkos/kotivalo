@@ -21,7 +21,10 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: 'ed2ac76aa379'
+    hash: '13ef88f14236'
+  - spec: tenancies
+    name: 'Correcting an ending'
+    hash: '1bc4a2fb8783'
   - spec: tenancies
     name: "Removing a tenancy that hasn't started"
     hash: 'f5cda29c08e2'
@@ -67,15 +70,27 @@ Määräaikainen vuokrasuhde päättyy itsestään päättymispäivänään, eik
 
 ## Peru päättyminen
 
-Jos päättyminen kirjattiin väärin tai vuokrasuhde jatkuukin, valitse vuokrasuhteen sivulta <Ui key="tenancy_cancel" /> ja vahvista. Toistaiseksi voimassa oleva vuokrasuhde jatkuu taas ilman loppua, ja määräaikainen päättyy alkuperäisenä päivänään. Perumista ei voi tehdä viimeisen vuokrapäivän jälkeen, eikä silloin, kun asunnon myöhempi vuokrasuhde menisi päällekkäin.
+Jos päättyminen kirjattiin väärin tai vuokrasuhde jatkuukin, valitse vuokrasuhteen sivulta <Ui key="tenancy_cancel" /> ja vahvista. Toistaiseksi voimassa oleva vuokrasuhde jatkuu taas ilman loppua, ja määräaikainen päättyy alkuperäisenä päivänään. Perumista ei voi tehdä viimeisen vuokrapäivän jälkeen, eikä silloin, kun asunnon myöhempi vuokrasuhde menisi päällekkäin. Jos vuokrasuhde jatkuukin viimeisen vuokrapäivän jälkeen, korjaa päättymistä ja siirrä viimeinen vuokrapäivä myöhemmäksi.
+
+## Muokkaa päättymistä
+
+Kirjatun päättymisen voi korjata ennen viimeistä vuokrapäivää ja sen jälkeen.
+
+1. Valitse vuokrasuhteen sivulta, tai päättyneen vuokrasuhteen omalta sivulta, <Ui key="tenancy_ending_edit" />.
+2. Lomake avautuu kirjatuin tiedoin. Korjaa, miten vuokrasuhde päättyi, irtisanomis- tai sopimispäivä tai viimeinen vuokrapäivä. Viimeinen vuokrapäivä ei muutu itsestään, kun korjaat muita tietoja, ja lomake selittää irtisanomisajan kuten päättäessä.
+3. Valitse <Ui key="tenancy_ending_edit_save" />.
+
+Korjaukseen pätevät samat tarkistukset kuin päättämiseen. Lisäksi Kotivalo estää korjauksen, jos vuokrasuhde menisi päällekkäin asunnon toisen vuokrasuhteen kanssa, jos maksettu kuukausi, poikkeava vuokra tai vuokran, asukasmäärän tai maksun muutos jäisi viimeisen vuokrapäivän jälkeen, tai jos viimeinen vuokrapäivä olisi kirjatun vakuuden palautuksen jälkeen. Estetty korjaus ei muuta mitään. Korjaus tallennetaan paikalleen ilman historiaa.
+
+Jos korjattu viimeinen vuokrapäivä on tänään tai myöhemmin, vuokrasuhde on taas voimassa ja irtisanottu, ja sen päättymisen voi perua. Määräaikaisella, joka päättyi päättymispäivänään, ei ole kirjattua päättymistä: sen loppua korjataan vuokrasuhteen muokkauslomakkeessa.
 
 ## Korjaa vuokrasuhteen tietoja
 
-Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata nimen, puhelimen, sähköpostin, sopimustyypin, sopimuspäivän, alkupäivän, määräajan päättymisen ja eräpäivän. Muut vuokrasuhteet avautuvat korjattaviksi niiden riveiltä.
+Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata nimen, puhelimen, sähköpostin, sopimustyypin, sopimuspäivän, alkupäivän, määräajan päättymisen ja eräpäivän. Muun vuokrasuhteen korjauslomake avautuu painikkeella <Ui key="tenancy_edit" /> sen omalla sivulla, jonka sen rivi avaa.
 
 <Shot id="tenancy-edit" alt="Vuokrasuhteen muokkauslomake" />
 
-Korjaus muuttaa tiedot paikallaan ilman historiaa. Samat tarkistukset pätevät kuin lisätessä. Jos päättyminen on kirjattu, korjatun vuokrasuhteen pitää sopia siihen. Vuokraa ei muuteta tässä lomakkeessa: <Ui key="tenancy_form_change_rent" /> avaa vuokralomakkeen, joten minkä tahansa vuokrasuhteen vuokran voi muuttaa. Korjattu alkupäivä siirtää ensimmäisen vuokran alkua mukanaan.
+Korjaus muuttaa tiedot paikallaan ilman historiaa. Samat tarkistukset pätevät kuin lisätessä. Jos päättyminen on kirjattu, korjatun vuokrasuhteen pitää sopia siihen. Itse päättymistä korjataan erikseen (katso yllä). Vuokraa ei muuteta tässä lomakkeessa: <Ui key="tenancy_form_change_rent" /> avaa vuokralomakkeen, joka palaa vuokrasuhteen sivulle, joten minkä tahansa vuokrasuhteen vuokran voi muuttaa. Korjattu alkupäivä siirtää ensimmäisen vuokran alkua mukanaan.
 
 Vuokra, asukasmäärä ja maksut pysyvät vuokrasuhteen sisällä. Jos päättäisit vuokrasuhteen tai korjaisit sen loppua niin, että viimeinen päivä olisi ennen viimeisimmän vuokran, asukasmäärän tai maksun muutosta, Kotivalo estää sen. Peru silloin ensin se muutos. Maksun päättävä 0 €:n jakso viimeisen päivän jälkeen ei estä päättämistä. Myös vuokran poikkeavan kuukauden pitää osua vuokrasuhteen päiviin: jos päättäminen tai alkupäivän korjaus jättäisi poikkeavan kuukauden vuokrasuhteen ulkopuolelle, Kotivalo estää sen. Poista silloin ensin se poikkeava vuokra. Viimeinen vuokrapäivä saa olla kesken poikkeavan kuukauden.
 
@@ -83,4 +98,4 @@ Vuokra, asukasmäärä ja maksut pysyvät vuokrasuhteen sisällä. Jos päättä
 
 Jos vuokralainen perääntyy ennen muuttoa, vuokrasuhteen voi poistaa sen muokkauslomakkeesta valinnalla <Ui key="tenancy_remove" /> ennen alkupäivää. Sen vuokrat poistuvat samalla. Alkupäivästä lähtien poistoa ei tarjota.
 
-Vain omistajat voivat päättää, perua, korjata ja poistaa vuokrasuhteita.
+Vain omistajat voivat päättää, perua, korjata ja poistaa vuokrasuhteita ja korjata niiden päättymistä.

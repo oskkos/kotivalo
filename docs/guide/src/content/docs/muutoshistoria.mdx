@@ -8,13 +8,13 @@ sidebar:
 requirements:
   - spec: change-history
     name: "Recording a flat's changes"
-    hash: '2cb4582142b8'
+    hash: 'f92fc42fd229'
   - spec: change-history
     name: 'The latest changes on the flat details page'
     hash: 'de4f853eb992'
   - spec: change-history
     name: 'How a change reads'
-    hash: '3e94041eed28'
+    hash: '8f9671410e63'
   - spec: change-history
     name: 'The change history page'
     hash: 'd4d53911101c'
@@ -36,7 +36,7 @@ jonkun Kotivalo Plus kattaa.
 
 ## Mitä historiaan tallentuu
 
-Kun joku muuttaa Plussan kattaman asunnon yhteisiä tietoja, Kotivalo tallentaa muutoksen lajin, tekijän ja ajan. Muutoksia ovat kirjausten, vuokranmaksujen, vakuuden palautusten ja dokumenttien lisääminen, muokkaaminen ja poistaminen, vastikkeiden ja käyttömaksujen muutokset, vuokrasuhteiden muutokset (vuokralainen, vuokra, asukasmäärä, maksut vuokran lisäksi ja saajan tili), asunnon tietojen muokkaaminen ja omistuksen muutokset sekä se, kun jäsen liittyy asuntoon, poistetaan siitä tai lähtee siitä, ja kun omistaja antaa jäsenelle kirjausoikeuden tai ottaa sen pois.
+Kun joku muuttaa Plussan kattaman asunnon yhteisiä tietoja, Kotivalo tallentaa muutoksen lajin, tekijän ja ajan. Muutoksia ovat kirjausten, vuokranmaksujen, vakuuden palautusten ja dokumenttien lisääminen, muokkaaminen ja poistaminen, vastikkeiden ja käyttömaksujen muutokset, vuokrasuhteiden muutokset (vuokralainen, päättymisen korjaus, vuokra, asukasmäärä, maksut vuokran lisäksi ja saajan tili), asunnon tietojen muokkaaminen ja omistuksen muutokset sekä se, kun jäsen liittyy asuntoon, poistetaan siitä tai lähtee siitä, ja kun omistaja antaa jäsenelle kirjausoikeuden tai ottaa sen pois.
 
 Oma valintasi ei ole asunnon muutos: arkistointi, palauttaminen ja aktiivisen asunnon valinta eivät näy historiassa, eikä asunnon poistaminen.
 
@@ -62,7 +62,7 @@ Jokaisessa rivissä on:
 - tekijä nimellä, omat muutoksesi nimellä <Ui key="sharing_you" /> ja poistetun tilin tekemät nimellä <Ui key="deleted_user" />
 - päivä ja kellonaika Suomen aikaa
 
-Rivi avaa muutetun asian sivun, jos se vielä on olemassa: kirjauksen, kuukauden maksusivun, dokumentin, vuokrasuhteen sivun, vakuuden palautuksen, käyttömaksun, vastikkeiden sivun tai sivun <Ui key="ownership_title" />. Asunnon omien tietojen muutos ei avaa mitään, koska tiedot näkyvät asunnon sivulla.
+Rivi avaa muutetun asian sivun, jos se vielä on olemassa: kirjauksen, kuukauden maksusivun, dokumentin, vuokrasuhteen oman sivun (myös päättyneen), vakuuden palautuksen, käyttömaksun, vastikkeiden sivun tai sivun <Ui key="ownership_title" />. Asunnon omien tietojen muutos ei avaa mitään, koska tiedot näkyvät asunnon sivulla.
 
 Tiedot luetaan, kun muutos näytetään, joten muutos näyttää asian sellaisena kuin se on nyt: jos kirjauksen summaa on korjattu, sekä lisäys että korjaus näyttävät uuden summan. Jos asia on sittemmin poistettu, rivi näyttää vain muutoksen lajin, tekijän ja ajan, eikä avaa mitään.
 

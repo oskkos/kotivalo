@@ -15,7 +15,10 @@ requirements:
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: '7314799e01a8'
+    hash: '17b90ba8b586'
+  - spec: tenancies
+    name: 'The page of another tenancy'
+    hash: 'fca6f1b270ab'
   - spec: tenancies
     name: 'The rent of a tenancy'
     hash: 'ebfb78d77070'
@@ -42,10 +45,10 @@ requirements:
     hash: 'dfe23615e91a'
   - spec: tenancies
     name: 'Adding a tenant fee'
-    hash: '4c78eae86039'
+    hash: 'c48bb122bebd'
   - spec: tenancies
     name: 'Changing a tenant fee'
-    hash: '0ef8f2e46eb3'
+    hash: '333e26a2c5eb'
   - spec: tenancies
     name: 'Undoing a tenant fee change'
     hash: '86fbf5c364b6'
@@ -57,7 +60,7 @@ requirements:
     hash: 'fe7e4e04760c'
   - spec: documents
     name: 'The lease on the tenancy page'
-    hash: 'f833b602bca7'
+    hash: '042a5dcc519d'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -67,20 +70,28 @@ A tenancy shows who lives in the flat, since when and at what rent. A tenancy ha
 
 ## The tenancy page
 
-Open the tenancy's card on the flat details page. The page shows the current tenancy (the one in force today, or the one starting next):
+Open the tenancy's card on the flat details page, or <Ui key="tenancy_earlier_link" /> for a vacant flat. The page shows the current tenancy (the one in force today, or the one starting next):
 
 - the tenant's name, the status, and links for calling and emailing, the contract type, the contract date, the start day, the end day or last rent day and the due day. When notice has been given, it also shows who gave notice and when
 - the number of occupants
 - the rent card: the current rent, an upcoming change and, if the rent has changed, the rent periods, the latest first, and the rent's one-off months. If this month has a one-off rent, the card shows this month's rent with its note
 - the card <Ui key="tenancy_fees_title" /> and the amount the tenant pays a month in total (this month's one-off rent included)
 - the deposit (see [Deposit](/en/vakuus/)) and the lease
-- the flat's other tenancies, the latest first, with their dates, statuses and last rents
+- the flat's other tenancies, the latest first, with their dates, statuses and last rents. A row opens the tenancy's own page
 
 <Shot id="tenancy-page" alt="The tenancy page" />
 
 A tenancy's status is _starts_ before its start, _ends_ for a fixed-term one, _notice given_ from the notice to the last rent day, and _active_ otherwise. After the last day the tenancy has _ended_. On the flats list the flat is let, notice given or vacant, and a vacant flat shows when the next tenancy starts.
 
-If the flat has no current tenancy, the page says that the flat is vacant and when the previous tenancy ended. Only owners see the buttons for adding, editing and ending.
+If the flat has no current tenancy, the page says that the flat is vacant and when the previous tenancy ended. Only owners see the buttons for adding, editing and ending, and the button <Ui key="tenancy_ending_edit" />, which corrects a recorded ending (see [When a tenancy ends](/en/vuokrasuhteen-paattyminen/)).
+
+## Other tenancies
+
+Each of the flat's other tenancies, one that has ended or one that starts after the current one, has a page of its own. The tenancy's row under <Ui key="tenancy_others" /> opens it, and everyone with access to the flat can open it. The page has the same cards as the current tenancy: the details, the number of occupants, the rent with its changes and one-off months, the fees on top of the rent, the deposit and the lease. The back link leads to the tenancy page.
+
+For an ended tenancy the status is _ended_ with the last rent day. The number of occupants, the rent and the fees are those in force on the last rent day, without an upcoming change. The fees card's total is the last month's, as a full month's amount, with the words <Ui key="tenancy_fees_total_ended" />. If the last month had a one-off rent, it shows as the last month's rent. For a tenancy that starts later the cards show its first values.
+
+An owner can make the same changes on the page as for the current tenancy: correct the details with <Ui key="tenancy_edit" />, change and undo the rent and the number of occupants, add one-off months, and add, change and undo fees on top of the rent, with the same rules. A recorded ending is corrected with <Ui key="tenancy_ending_edit" />. For an ended tenancy the one-off month form starts from its last month. The page doesn't offer to end the tenancy, cancel its ending or add a tenant, and it has no rent invoice card. The forms return to the tenancy's own page. A member sees the page without the buttons.
 
 ## Add a tenant
 
@@ -145,17 +156,17 @@ The number of occupants decides the usage charges and fees on top of the rent th
 
 Fees on top of the rent are what the tenant pays the landlord on top of the rent, for example water, a parking space or the sauna. A fee included in the rent is not recorded. The fees are not tied to the housing company's usage charges.
 
-1. Choose <Ui key="tenancy_fee_add" />.
+1. Choose <Ui key="tenancy_fee_add" /> on the fees card of the tenancy's page. A fee can also be added to an ended tenancy, on its own page.
 2. Choose what the fee is for, and for another fee a description.
 3. Choose the basis: fixed or per occupant. A water charge is per occupant by default, the others fixed. The kind and the basis don't change later.
 4. Give the monthly amount and the start day, and save.
 
 <Shot id="fee-form" alt="Adding a fee on top of the rent" />
 
-The form shows how much the tenant pays a month in total with the new fee. For a water charge it also says how many entries in the category water charges from the tenant there are from the start day on, so the same income is not counted twice.
+The form shows how much the tenant pays a month in total with the new fee. For a water charge it also says how many entries in the category water charges from the tenant there are from the start day on, so the same income is not counted twice. If the fee would raise the expected rent of months marked as paid above what was paid for them, the form says before saving how many months marked as paid would become partly paid. It doesn't stop you saving. After saving you come back to the tenancy's page.
 
-A fee's <Ui key="amounts_change" /> gives it a new amount or ends it (€0 from the chosen day). The change form can undo the latest change. If the amount was the fee's only one, the fee goes. Ended fees show under <Ui key="tenancy_fees_ended_title" />.
+A fee's <Ui key="amounts_change" /> gives it a new amount or ends it (€0 from the chosen day). The change form likewise says how many months marked as paid the change makes partly paid. The change form can undo the latest change. If the amount was the fee's only one, the fee goes. Ended fees show under <Ui key="tenancy_fees_ended_title" />.
 
 ## The lease
 
-The card <Ui key="lease_card_title" /> on the tenancy page lists the leases linked to the tenancy, the latest first. An owner can add a lease with the button <Ui key="lease_card_add" />, and then the document's kind and the tenancy are chosen already. See [Documents](/en/dokumentit/).
+The card <Ui key="lease_card_title" /> on the tenancy page lists the leases linked to the tenancy, the latest first. The same card is on another tenancy's own page and lists the leases linked to it. An owner can add a lease with the button <Ui key="lease_card_add" />, and then the document's kind and the tenancy are chosen already. See [Documents](/en/dokumentit/).

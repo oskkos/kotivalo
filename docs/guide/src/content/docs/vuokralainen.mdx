@@ -15,7 +15,10 @@ requirements:
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: '7314799e01a8'
+    hash: '17b90ba8b586'
+  - spec: tenancies
+    name: 'The page of another tenancy'
+    hash: 'fca6f1b270ab'
   - spec: tenancies
     name: 'The rent of a tenancy'
     hash: 'ebfb78d77070'
@@ -42,10 +45,10 @@ requirements:
     hash: 'dfe23615e91a'
   - spec: tenancies
     name: 'Adding a tenant fee'
-    hash: '4c78eae86039'
+    hash: 'c48bb122bebd'
   - spec: tenancies
     name: 'Changing a tenant fee'
-    hash: '0ef8f2e46eb3'
+    hash: '333e26a2c5eb'
   - spec: tenancies
     name: 'Undoing a tenant fee change'
     hash: '86fbf5c364b6'
@@ -57,7 +60,7 @@ requirements:
     hash: 'fe7e4e04760c'
   - spec: documents
     name: 'The lease on the tenancy page'
-    hash: 'f833b602bca7'
+    hash: '042a5dcc519d'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -67,20 +70,28 @@ Vuokrasuhde kertoo, kuka asunnossa asuu, mistä lähtien ja millä vuokralla. Vu
 
 ## Vuokrasuhteen sivu
 
-Avaa asunnon tiedoista vuokrasuhteen kortti. Sivu näyttää nykyisen vuokrasuhteen (tänään voimassa olevan tai seuraavaksi alkavan):
+Avaa asunnon tiedoista vuokrasuhteen kortti, tai vapaan asunnon kohdalta <Ui key="tenancy_earlier_link" />. Sivu näyttää nykyisen vuokrasuhteen (tänään voimassa olevan tai seuraavaksi alkavan):
 
 - vuokralaisen nimen, tilan sekä soitto- ja sähköpostilinkit, sopimustyypin, sopimuspäivän, alkupäivän, päättymis- tai viimeisen vuokrapäivän ja eräpäivän. Irtisanotusta vuokrasuhteesta näkyy myös, kuka irtisanoi ja milloin
 - asukasmäärän
 - vuokrakortin: tämänhetkisen vuokran, tulevan muutoksen ja vuokrajaksot uusimmasta alkaen, jos vuokraa on muutettu, sekä vuokran poikkeavat kuukaudet. Jos tällä kuulla on poikkeava vuokra, kortti näyttää tämän kuun vuokran huomautuksineen
 - kortin <Ui key="tenancy_fees_title" /> ja summan, jonka vuokralainen maksaa kuukaudessa yhteensä (tämän kuun poikkeava vuokra mukaan lukien)
 - vakuuden (katso [Vakuus](/vakuus/)) ja vuokrasopimuksen
-- asunnon muut vuokrasuhteet uusimmasta alkaen päivineen, tiloineen ja viimeisine vuokrineen
+- asunnon muut vuokrasuhteet uusimmasta alkaen päivineen, tiloineen ja viimeisine vuokrineen. Rivi avaa vuokrasuhteen oman sivun
 
 <Shot id="tenancy-page" alt="Vuokrasuhteen sivu" />
 
 Vuokrasuhteen tila on ennen alkua _alkaa_, määräaikaisella _päättyy_, irtisanomisesta viimeiseen vuokrapäivään asti _irtisanottu_ ja muuten _voimassa_. Viimeisen päivän jälkeen vuokrasuhde on _päättynyt_. Asuntolistalla asunto on vuokrattu, irtisanottu tai vapaa, ja vapaasta asunnosta näkyy, milloin seuraava vuokrasuhde alkaa.
 
-Jos asunnolla ei ole nykyistä vuokrasuhdetta, sivu kertoo asunnon olevan vapaa ja milloin edellinen vuokrasuhde päättyi. Vain omistajat näkevät lisäys-, muokkaus- ja päätöspainikkeet.
+Jos asunnolla ei ole nykyistä vuokrasuhdetta, sivu kertoo asunnon olevan vapaa ja milloin edellinen vuokrasuhde päättyi. Vain omistajat näkevät lisäys-, muokkaus- ja päätöspainikkeet sekä painikkeen <Ui key="tenancy_ending_edit" />, jolla kirjattua päättymistä korjataan (katso [Vuokrasuhteen päättyminen](/vuokrasuhteen-paattyminen/)).
+
+## Muut vuokrasuhteet
+
+Jokaisella asunnon muulla vuokrasuhteella, päättyneellä tai nykyisen jälkeen alkavalla, on oma sivunsa. Sen avaa vuokrasuhteen rivi kohdassa <Ui key="tenancy_others" />, ja sen voi avata jokainen, jolla on pääsy asuntoon. Sivulla ovat samat kortit kuin nykyisellä vuokrasuhteella: tiedot, asukasmäärä, vuokra muutoksineen ja poikkeavine kuukausineen, maksut vuokran lisäksi, vakuus ja vuokrasopimus. Paluulinkki vie vuokrasuhteen sivulle.
+
+Päättyneen vuokrasuhteen tila on _päättynyt_ viimeisine vuokrapäivineen. Asukasmäärä, vuokra ja maksut ovat ne, jotka olivat voimassa viimeisenä vuokrapäivänä, ilman tulevaa muutosta. Maksukortin summa on viimeisen kuukauden summa kokonaiselta kuukaudelta, sanoin <Ui key="tenancy_fees_total_ended" />. Jos viimeisellä kuukaudella oli poikkeava vuokra, se näkyy viimeisen kuukauden vuokrana. Myöhemmin alkavan vuokrasuhteen kortit näyttävät sen ensimmäiset arvot.
+
+Omistaja voi tehdä sivulla samat muutokset kuin nykyiselle vuokrasuhteelle: korjata tiedot painikkeella <Ui key="tenancy_edit" />, muuttaa ja perua vuokran ja asukasmäärän, lisätä poikkeavia kuukausia ja lisätä, muuttaa ja perua maksuja vuokran lisäksi, samoin säännöin. Kirjatun päättymisen voi korjata painikkeella <Ui key="tenancy_ending_edit" />. Päättyneen vuokrasuhteen poikkeavan kuukauden lomake alkaa sen viimeisestä kuukaudesta. Sivulta ei voi päättää vuokrasuhdetta, perua päättymistä eikä lisätä vuokralaista, eikä siinä ole vuokralaskun korttia. Lomakkeet palaavat vuokrasuhteen omalle sivulle. Jäsen näkee sivun ilman painikkeita.
 
 ## Lisää vuokralainen
 
@@ -143,17 +154,17 @@ Asukasmäärä ratkaisee asukaskohtaiset käyttömaksut ja maksut vuokran lisäk
 
 Maksut vuokran lisäksi ovat sitä, mitä vuokralainen maksaa vuokranantajalle vuokran päälle, esimerkiksi vesi, autopaikka tai sauna. Vuokraan sisältyvää maksua ei kirjata. Maksut eivät ole sidoksissa taloyhtiön käyttömaksuihin.
 
-1. Valitse <Ui key="tenancy_fee_add" />.
+1. Valitse vuokrasuhteen sivun maksukortista <Ui key="tenancy_fee_add" />. Maksun voi lisätä myös päättyneelle vuokrasuhteelle sen omalla sivulla.
 2. Valitse, mistä maksu on, ja muulle maksulle selite.
 3. Valitse peruste: kiinteä tai asukaskohtainen. Vesimaksun oletus on asukaskohtainen, muiden kiinteä. Laji ja peruste eivät muutu myöhemmin.
 4. Anna kuukausisumma ja alkupäivä ja tallenna.
 
 <Shot id="fee-form" alt="Maksun lisäys vuokran lisäksi" />
 
-Lomake näyttää, paljonko vuokralainen maksaa kuukaudessa yhteensä uuden maksun kanssa. Vesimaksun kohdalla se kertoo myös, montako kategorian vesimaksut vuokralaiselta kirjausta on alkupäivästä alkaen, ettei samaa tuloa lasketa kahdesti.
+Lomake näyttää, paljonko vuokralainen maksaa kuukaudessa yhteensä uuden maksun kanssa. Vesimaksun kohdalla se kertoo myös, montako kategorian vesimaksut vuokralaiselta kirjausta on alkupäivästä alkaen, ettei samaa tuloa lasketa kahdesti. Jos maksu nostaisi maksetuiksi merkittyjen kuukausien odotettua vuokraa yli sen, mitä niille on maksettu, lomake kertoo ennen tallennusta, montako maksetuksi merkittyä kuukautta muuttuu osittain maksetuksi. Se ei estä tallentamista. Tallennuksen jälkeen palataan vuokrasuhteen sivulle.
 
-Maksun <Ui key="amounts_change" /> antaa sille uuden summan tai päättää sen (0 € valitusta päivästä). Muutoslomakkeesta voi perua viimeisimmän muutoksen. Jos summa oli maksun ainoa, maksu poistuu. Päättyneet maksut näkyvät kohdassa <Ui key="tenancy_fees_ended_title" />.
+Maksun <Ui key="amounts_change" /> antaa sille uuden summan tai päättää sen (0 € valitusta päivästä). Muutoslomake kertoo samoin, montako maksetuksi merkittyä kuukautta muutos tekee osittain maksetuiksi. Muutoslomakkeesta voi perua viimeisimmän muutoksen. Jos summa oli maksun ainoa, maksu poistuu. Päättyneet maksut näkyvät kohdassa <Ui key="tenancy_fees_ended_title" />.
 
 ## Vuokrasopimus
 
-Vuokrasuhteen sivun kortti <Ui key="lease_card_title" /> listaa vuokrasuhteeseen liitetyt vuokrasopimukset uusimmasta alkaen. Omistaja voi lisätä sopimuksen painikkeella <Ui key="lease_card_add" />, jolloin dokumentin laji ja vuokrasuhde on valittu valmiiksi. Katso [Dokumentit](/dokumentit/).
+Vuokrasuhteen sivun kortti <Ui key="lease_card_title" /> listaa vuokrasuhteeseen liitetyt vuokrasopimukset uusimmasta alkaen. Sama kortti on muun vuokrasuhteen omalla sivulla, ja se listaa siihen liitetyt sopimukset. Omistaja voi lisätä sopimuksen painikkeella <Ui key="lease_card_add" />, jolloin dokumentin laji ja vuokrasuhde on valittu valmiiksi. Katso [Dokumentit](/dokumentit/).

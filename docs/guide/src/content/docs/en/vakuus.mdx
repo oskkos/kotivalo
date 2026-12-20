@@ -9,16 +9,16 @@ requirements:
     hash: 'd96781e61766'
   - spec: deposits
     name: 'The deposit on the tenancy page'
-    hash: 'af275f04f642'
+    hash: 'd99b3dc5643a'
   - spec: deposits
     name: 'Recording a deposit return'
-    hash: '63187a7b9040'
+    hash: '527eb19302a8'
   - spec: deposits
     name: 'Rent kept from the deposit'
     hash: 'c3d3aed150df'
   - spec: deposits
     name: 'Correcting and deleting a deposit return'
-    hash: 'ef606d5902cd'
+    hash: 'b0fe2323f932'
   - spec: deposits
     name: 'The deposit return reminder'
     hash: '34d04d510c95'
@@ -41,7 +41,7 @@ The deposit is given in the new tenant form or in the tenancy's edit form, in th
 
 If the deposit is more than three months' rent, the form says under the field that the law allows at most three months' rent, and shows that amount. You can save anyway, because the deposit is the tenant's money in any case.
 
-The card <Ui key="deposit_card_title" /> on the tenancy page shows the deposit and says that it is returned after the tenancy has ended and after the final inspection. An owner can change the deposit with the card's button. The rows of other tenancies show whether there is a deposit, whether it has been returned, and how much was returned and kept.
+The card <Ui key="deposit_card_title" /> on the tenancy page shows the deposit and says that it is returned after the tenancy has ended and after the final inspection. An owner can change the deposit with the card's button. The rows of other tenancies show whether there is a deposit, whether it has been returned, and how much was returned and kept. On another tenancy's own page the same card shows the deposit and, for an ended tenancy, the deposit's status. An owner also sees a link to the return on the card: <Ui key="deposit_pending_action" /> while no return is recorded, and <Ui key="deposit_form_return_open" /> once it is recorded.
 
 ## The reminder
 
@@ -56,7 +56,7 @@ The card shows the tenant, the deposit and the last rent day, and the usual dead
 
 ## Record the return
 
-1. Choose <Ui key="deposit_pending_action" /> in the reminder, or open the return from the edit form of an ended tenancy.
+1. Choose <Ui key="deposit_pending_action" /> in the reminder or on the deposit card of an ended tenancy's own page, or open the return from the edit form of an ended tenancy.
 2. Choose <Ui key="deposit_return_how" />: <Ui key="deposit_return_full" /> or <Ui key="deposit_return_deductions" />.
 3. Check <Ui key="deposit_return_date" />. It is today by default, and it can't be before the last rent day or in the future.
 4. When returning with deductions, give the amounts kept: <Ui key="deposit_return_rent_kept" /> and <Ui key="deposit_return_damage_kept" />, and, if you like, a note (at most 200 characters). At least one of the amounts must be above 0, and together they may not be more than the deposit.
@@ -69,7 +69,7 @@ The card shows the tenant, the deposit and the last rent day, and the usual dead
   alt="Returning the deposit with deductions"
 />
 
-The amount returned to the tenant is worked out from the deposit after the amounts kept, and it is not typed in. A tenancy can have one return. Only an owner can record the return.
+The amount returned to the tenant is worked out from the deposit after the amounts kept, and it is not typed in. A tenancy can have one return. After saving you come back to the tenancy's page. Only an owner can record the return.
 
 ### Rent kept
 
@@ -79,6 +79,6 @@ The amount kept for damage and cleaning reduces the annual repairs in the year s
 
 ## Correct or delete the return
 
-The edit form of an ended tenancy shows the return and opens its page. There an owner can correct the return with the same checks, or delete it after a confirmation. The rent payments the return recorded are replaced or deleted with it, and they can't be deleted on their own.
+The edit form of an ended tenancy shows the return and opens its page, as the deposit card of the tenancy's own page does. There an owner can correct the return with the same checks, or delete it after a confirmation. The rent payments the return recorded are replaced or deleted with it, and they can't be deleted on their own.
 
 Once the return is recorded, the tenancy's ending can't be cancelled, and the last rent day can't be corrected to after the day of the return. Delete the return first.
