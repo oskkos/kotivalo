@@ -46,6 +46,32 @@ export function tenancyStatus(
   return { kind: 'active' }
 }
 
+/**
+ * The day the cards and forms of a tenancy show its values for: today, but
+ * not before the start (a tenancy that starts later shows its first values)
+ * nor after the last rent day (an ended tenancy shows its last ones)
+ * (openspec: tenancies, "The page of another tenancy").
+ */
+export function shownDay(
+  tenancy: Pick<StatusTenancy, 'validFrom' | 'validTo'>,
+  today: IsoDate,
+): IsoDate {
+  if (today < tenancy.validFrom) {
+    return tenancy.validFrom
+  }
+  return tenancy.validTo !== null && today > tenancy.validTo
+    ? tenancy.validTo
+    : today
+}
+
+/** Whether a period starting on `from` comes after the last rent day. */
+export function startsAfterEnd(
+  tenancy: Pick<StatusTenancy, 'validTo'>,
+  from: IsoDate,
+): boolean {
+  return tenancy.validTo !== null && from > tenancy.validTo
+}
+
 /** Whether the tenancy runs on `day`. */
 export function runsOn(
   tenancy: Pick<StatusTenancy, 'validFrom' | 'validTo'>,

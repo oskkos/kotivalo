@@ -20,6 +20,7 @@ import { m } from '#/paraglide/messages.js'
 import { usualRent } from './month'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { shownDay, startsAfterEnd } from './status'
 import type { Tenancy } from './tenancy.repository.server'
 
 interface Props {
@@ -41,13 +42,14 @@ interface Props {
 
 export function RentCard(props: Props) {
   const { rents } = props
-  // A tenancy that starts later shows its first rent.
-  const day =
-    props.today < props.tenancy.validFrom
-      ? props.tenancy.validFrom
-      : props.today
+  // A tenancy that starts later shows its first rent,
+  // and an ended tenancy its last.
+  const day = shownDay(props.tenancy, props.today)
+  const over = props.today > day
   const current = periodOn(rents, day)
-  const upcoming = rents.find((p) => p.validFrom > day)
+  const upcoming = rents.find(
+    (p) => p.validFrom > day && !startsAfterEnd(props.tenancy, p.validFrom),
+  )
   const thisMonth = props.rentExceptions.find((e) => e.month === monthOf(day))
   const oneOffs = [...props.rentExceptions].reverse()
   return (
@@ -100,7 +102,13 @@ export function RentCard(props: Props) {
             fontWeight: 800,
           }}
         >
-          {m.tenancy_rent_this_month({ amount: formatMoney(thisMonth.amount) })}
+          {over
+            ? m.tenancy_rent_last_month({
+                amount: formatMoney(thisMonth.amount),
+              })
+            : m.tenancy_rent_this_month({
+                amount: formatMoney(thisMonth.amount),
+              })}
           {thisMonth.note === null ? null : (
             <Typography
               component="span"

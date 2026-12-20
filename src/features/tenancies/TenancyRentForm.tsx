@@ -33,6 +33,7 @@ import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { setTenancyRent } from './functions'
+import { shownDay } from './status'
 import type { Tenancy } from './tenancy.repository.server'
 import { Page } from '#/components/Page'
 
@@ -74,9 +75,9 @@ function CloseIcon() {
 
 export function TenancyRentForm(props: Props) {
   const { tenancy, rents } = props
-  // The rent the change is compared with: today's, or the first of a
-  // tenancy that starts later.
-  const day = props.today < tenancy.validFrom ? tenancy.validFrom : props.today
+  // The rent the change is compared with: today's, the first of a tenancy
+  // that starts later, or the last of one that has ended.
+  const day = shownDay(tenancy, props.today)
   const current = periodOn(rents, day) ?? rents.at(-1)
   const [alert, setAlert] = useState<AlertReason>()
   const [amountReason, setAmountReason] = useState<FieldReason>()
