@@ -50,6 +50,8 @@ export const changeText: Record<
   'tenancy.ended': (options) => m.change_tenancy_ended({}, options),
   'tenancy.ending_cancelled': (options) =>
     m.change_tenancy_ending_cancelled({}, options),
+  'tenancy.ending_corrected': (options) =>
+    m.change_tenancy_ending_corrected({}, options),
   'tenancy.removed': (options) => m.change_tenancy_removed({}, options),
   'tenancy.rent_changed': (options) =>
     m.change_tenancy_rent_changed({}, options),

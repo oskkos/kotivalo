@@ -25,6 +25,7 @@ import {
 import {
   addTenantFee as addFee,
   cancelTenancyEnding as cancel,
+  correctTenancyEnding as correctEnding,
   createTenancy as create,
   endTenancy as end,
   getNewTenancyOptions as newOptions,
@@ -120,6 +121,14 @@ export const endTenancy = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { propertyId, tenancyId, ...ending } = data
     return end(await tenancyDeps(), propertyId, tenancyId, ending)
+  })
+
+/** The same fields as ending a tenancy (openspec: "Correcting an ending"). */
+export const correctTenancyEnding = createServerFn({ method: 'POST' })
+  .validator(endTenancyInput)
+  .handler(async ({ data }) => {
+    const { propertyId, tenancyId, ...ending } = data
+    return correctEnding(await tenancyDeps(), propertyId, tenancyId, ending)
   })
 
 export const cancelTenancyEnding = createServerFn({ method: 'POST' })

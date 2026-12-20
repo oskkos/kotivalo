@@ -70,6 +70,7 @@ export const CHANGE_KINDS = {
   'tenancy.updated': tenancy,
   'tenancy.ended': tenancy,
   'tenancy.ending_cancelled': tenancy,
+  'tenancy.ending_corrected': tenancy,
   'tenancy.removed': tenancy,
   'tenancy.rent_changed': tenancy,
   'tenancy.rent_corrected': tenancy,

@@ -146,6 +146,18 @@ function TenancyRoute() {
                   {m.tenancy_end_title()}
                 </ButtonLink>
               ) : null}
+              {/* Correcting a recorded ending (openspec: tenancies,
+                  "Correcting an ending"). */}
+              {tenancy.noticeGivenBy !== null ? (
+                <ButtonLink
+                  to="/properties/$propertyId/tenancy/$tenancyId/ending"
+                  params={{ propertyId, tenancyId: tenancy.id }}
+                  variant="outlined"
+                  sx={{ minHeight: 48 }}
+                >
+                  {m.tenancy_ending_edit()}
+                </ButtonLink>
+              ) : null}
               {/* A tenancy with a last day (a fixed term, or an ending
                   recorded) can be followed by the next one. */}
               {tenancy.validTo !== null ? (

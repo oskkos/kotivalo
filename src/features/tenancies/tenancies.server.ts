@@ -34,7 +34,7 @@ import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { NoticeGiver, PropertyRole } from '#/server/db/schema'
 import type { Logger } from '#/server/log/log'
 import { validateEnding } from './notice'
-import { paymentsOutside, validateTenancyDates } from './rules'
+import { overlaps, paymentsOutside, validateTenancyDates } from './rules'
 import { rentExceptionsOutside, stayInside } from './inside'
 import {
   fillsBeforeFirst,
@@ -497,11 +497,67 @@ export async function updateTenancy(
   })
 }
 
+interface EndingInput {
+  noticeGivenBy: NoticeGiver
+  noticeDate: IsoDate
+  lastDay: IsoDate
+}
+
+/**
+ * The checks an ending and its correction share: the rules of an ending
+ * ("Ending a tenancy", "Ending a fixed-term tenancy early"), then the
+ * tenancy's payments, one-off rents and periods inside the new last day.
+ */
+async function checkEnding(
+  deps: TenancyDeps,
+  tenancy: Tenancy,
+  ending: EndingInput,
+): Promise<Failure<FieldReason | AlertReason> | undefined> {
+  const problem = validateEnding(tenancy, ending, today(deps))
+  if (problem) {
+    return fail(problem)
+  }
+  const [paymentMonths, periods] = await Promise.all([
+    deps.tenancies.paymentMonths(tenancy.id),
+    deps.tenancies.periodsOf(tenancy.id),
+  ])
+  const inside = stayInside(
+    { validFrom: tenancy.validFrom, paymentMonths, ...periods },
+    { validFrom: tenancy.validFrom, validTo: ending.lastDay },
+  )
+  return inside.ok ? undefined : fail(inside.reason)
+}
+
+/**
+ * Why a guarded ending write applied nothing: a payment or a one-off rent
+ * saved since the check, or else `otherwise`.
+ */
+async function missedEnding(
+  deps: TenancyDeps,
+  tenancy: Tenancy,
+  lastDay: IsoDate,
+  otherwise: () => Promise<Failure<FieldReason | AlertReason>>,
+): Promise<Failure<FieldReason | AlertReason>> {
+  const [months, oneOffs] = await Promise.all([
+    deps.tenancies.paymentMonths(tenancy.id),
+    deps.tenancies.rentExceptionsFor([tenancy.id]),
+  ])
+  if (paymentsOutside(months, tenancy.validFrom, lastDay)) {
+    return fail('tenancy_has_payments_outside')
+  }
+  if (
+    rentExceptionsOutside(oneOffs[tenancy.id] ?? [], tenancy.validFrom, lastDay)
+  ) {
+    return fail('tenancy_rent_exception_outside')
+  }
+  return otherwise()
+}
+
 export async function endTenancy(
   deps: TenancyDeps,
   propertyId: string,
   tenancyId: string,
-  ending: { noticeGivenBy: NoticeGiver; noticeDate: IsoDate; lastDay: IsoDate },
+  ending: EndingInput,
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
   return recordOnFlat(deps, propertyId, async () => {
     const existing = await deps.tenancies.get(tenancyId)
@@ -511,20 +567,9 @@ export async function endTenancy(
     if (existing.noticeGivenBy !== null) {
       return fail('tenancy_already_ending')
     }
-    const problem = validateEnding(existing, ending, today(deps))
-    if (problem) {
-      return fail(problem)
-    }
-    const [paymentMonths, periods] = await Promise.all([
-      deps.tenancies.paymentMonths(tenancyId),
-      deps.tenancies.periodsOf(tenancyId),
-    ])
-    const inside = stayInside(
-      { validFrom: existing.validFrom, paymentMonths, ...periods },
-      { validFrom: existing.validFrom, validTo: ending.lastDay },
-    )
-    if (!inside.ok) {
-      return fail(inside.reason)
+    const refused = await checkEnding(deps, existing, ending)
+    if (refused) {
+      return refused
     }
     const ended = await deps.tenancies.end(
       deps.userId,
@@ -534,20 +579,10 @@ export async function endTenancy(
       deps.now(),
     )
     if (!ended) {
-      const [now, oneOffs] = await Promise.all([
-        deps.tenancies.paymentMonths(tenancyId),
-        deps.tenancies.rentExceptionsFor([tenancyId]),
-      ])
-      return missed(
-        paymentsOutside(now, existing.validFrom, ending.lastDay)
-          ? fail('tenancy_has_payments_outside')
-          : rentExceptionsOutside(
-                oneOffs[tenancyId] ?? [],
-                existing.validFrom,
-                ending.lastDay,
-              )
-            ? fail('tenancy_rent_exception_outside')
-            : fail('tenancy_already_ending'),
+      return missed(() =>
+        missedEnding(deps, existing, ending.lastDay, () =>
+          Promise.resolve(fail('tenancy_already_ending')),
+        ),
       )
     }
     await recordChange(deps, 'tenancy.ended', {
@@ -555,6 +590,78 @@ export async function endTenancy(
       propertyId,
       tenancyId,
       noticeGivenBy: ending.noticeGivenBy,
+    })
+    return { ok: true as const }
+  })
+}
+
+/**
+ * Corrects a recorded ending: who gave notice, the notice date and the last
+ * rent day, before or after the last day (openspec: tenancies, "Correcting an
+ * ending"). Stored in place; the checks of ending a tenancy, plus no overlap
+ * with the flat's other tenancies and a last day not after a deposit return.
+ */
+export async function correctTenancyEnding(
+  deps: TenancyDeps,
+  propertyId: string,
+  tenancyId: string,
+  ending: EndingInput,
+): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
+  return recordOnFlat(deps, propertyId, async () => {
+    const tenancies = await deps.tenancies.forProperty(propertyId)
+    const existing = tenancies.find((t) => t.id === tenancyId)
+    if (!existing) {
+      return tenancyNotFound
+    }
+    const recorded = existing.validTo
+    if (existing.noticeGivenBy === null || recorded === null) {
+      return fail('tenancy_not_ending')
+    }
+    const problem = validateEnding(existing, ending, today(deps))
+    if (problem) {
+      return fail(problem)
+    }
+    const span = { from: existing.validFrom, to: ending.lastDay }
+    if (
+      tenancies.some(
+        (t) =>
+          t.id !== tenancyId &&
+          overlaps(span, { from: t.validFrom, to: t.validTo }),
+      )
+    ) {
+      return fail('tenancy_overlaps')
+    }
+    const depositReturn = await deps.depositReturns.forTenancy(tenancyId)
+    if (depositReturn && ending.lastDay > depositReturn.returnedOn) {
+      return fail('tenancy_has_deposit_return')
+    }
+    const refused = await checkEnding(deps, existing, ending)
+    if (refused) {
+      return refused
+    }
+    const corrected = await deps.tenancies.correctEnding(
+      deps.userId,
+      propertyId,
+      tenancyId,
+      ending,
+      { validFrom: existing.validFrom, validTo: recorded },
+      deps.now(),
+    )
+    if (!corrected) {
+      return missed(() =>
+        missedEnding(deps, existing, ending.lastDay, async () => {
+          const now = await deps.tenancies.forProperty(propertyId)
+          const again = now.find((t) => t.id === tenancyId)
+          return again?.noticeGivenBy == null
+            ? fail('tenancy_not_ending')
+            : fail('tenancy_overlaps')
+        }),
+      )
+    }
+    await recordChange(deps, 'tenancy.ending_corrected', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
     })
     return { ok: true as const }
   })

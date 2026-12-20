@@ -9,8 +9,12 @@ import type { Tenancy } from './tenancy.repository.server'
 const endTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const cancelTenancyEnding =
   vi.fn<(input: { data: unknown }) => Promise<unknown>>()
+const correctTenancyEnding =
+  vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 vi.mock('./functions', () => ({
   endTenancy: (input: { data: unknown }) => endTenancy(input),
+  correctTenancyEnding: (input: { data: unknown }) =>
+    correctTenancyEnding(input),
   cancelTenancyEnding: (input: { data: unknown }) => cancelTenancyEnding(input),
 }))
 
@@ -62,6 +66,7 @@ const lastDay = () =>
 beforeEach(() => {
   endTenancy.mockReset()
   cancelTenancyEnding.mockReset()
+  correctTenancyEnding.mockReset()
 })
 
 describe('end tenancy form', () => {
@@ -246,5 +251,74 @@ describe('The deposit when ending a tenancy', () => {
   test('No deposit, no deposit section', () => {
     setup(aino)
     expect(screen.queryByText(/The deposit is/)).toBeNull()
+  })
+})
+
+describe('correcting an ending', () => {
+  const ended: Tenancy = {
+    ...aino,
+    validTo: '2026-12-31',
+    noticeGivenBy: 'tenant',
+    noticeDate: '2026-11-22',
+  }
+
+  function setupEditing() {
+    const user = userEvent.setup()
+    const onDone = vi.fn(() => Promise.resolve())
+    render(
+      <EndTenancyForm
+        editing
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        tenancy={ended}
+        today="2027-01-10"
+        onDone={onDone}
+        onClose={vi.fn()}
+      />,
+    )
+    return { user, onDone }
+  }
+
+  test('opens with the recorded ending and keeps its last day', async () => {
+    correctTenancyEnding.mockResolvedValue({ ok: true })
+    const { user, onDone } = setupEditing()
+    expect(
+      screen.getByRole('heading', { name: 'Edit the ending' }),
+    ).toBeVisible()
+    expect(screen.getByRole('textbox', { name: 'Notice date' })).toHaveValue(
+      '22/11/2026',
+    )
+    expect(lastDay()).toHaveValue('31/12/2026')
+    await user.click(screen.getByRole('button', { name: 'Landlord' }))
+    expect(lastDay()).toHaveValue('31/12/2026')
+    await user.click(screen.getByRole('button', { name: 'Tenant' }))
+    await user.clear(lastDay())
+    await user.type(lastDay(), '15/12/2026')
+    await user.click(screen.getByRole('button', { name: 'Save the ending' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled()
+    })
+    expect(correctTenancyEnding).toHaveBeenCalledWith({
+      data: {
+        propertyId: 'flat',
+        tenancyId: 't1',
+        noticeGivenBy: 'tenant',
+        noticeDate: '22/11/2026',
+        lastDay: '15/12/2026',
+      },
+    })
+    expect(endTenancy).not.toHaveBeenCalled()
+  })
+
+  test('shows an overlap under the last day', async () => {
+    correctTenancyEnding.mockResolvedValue({
+      ok: false,
+      reason: 'tenancy_overlaps',
+    })
+    const { user } = setupEditing()
+    await user.click(screen.getByRole('button', { name: 'Save the ending' }))
+    await waitFor(() => {
+      expect(lastDay()).toHaveAttribute('aria-invalid', 'true')
+    })
   })
 })
