@@ -37,6 +37,8 @@ Start the `pr-fixer` agent with the selected findings verbatim and the change na
 
 ## 5. Re-review (round 2, once)
 
+Only if a `blocker` or `important` finding was fixed. If only nits were fixed, or every finding was rejected, go to step 6.
+
 Start a new `pr-reviewer` with `scope: $BASE..HEAD` and the findings that were fixed, so it checks that each is resolved and the fixes broke nothing. New `blocker` or `important` findings go to one more `pr-fixer` run. Then stop: don't start a third round. Whatever is still open goes to the user.
 
 ## 6. Push and report
