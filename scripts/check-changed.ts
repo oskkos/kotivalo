@@ -1,8 +1,10 @@
 // pnpm check:changed [--since <ref>]: lint, types and tests for what changed,
 // at the same time. By default the uncommitted changes; with --since also the
 // commits after <ref>. Prints one line per check, and the output of those
-// that failed. CI runs the whole lint and every test.
+// that failed. CI runs the whole lint, every test,
+// Knip, the traceability check and Playwright.
 import { execFileSync, spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { checksFor, fileList, type Check } from './checks/changed.ts'
 
@@ -60,5 +62,5 @@ function run({ name, args }: Check): Promise<boolean> {
 }
 
 console.log(`${String(changed.length)} changed files`)
-const results = await Promise.all(checksFor(existing).map(run))
+const results = await Promise.all(checksFor(existing, existsSync).map(run))
 process.exitCode = results.every(Boolean) ? 0 : 1

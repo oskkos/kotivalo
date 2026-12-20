@@ -29,12 +29,5 @@ pre-commit:
         fi
         gitleaks git --pre-commit --staged --redact --no-banner .
 
-pre-push:
-  parallel: true
-  commands:
-    typecheck:
-      run: pnpm typecheck
-    unit:
-      run: pnpm exec vitest run --project unit
-    knip:
-      run: pnpm knip
+# No pre-push hook: CI runs the checks on every push, and `pnpm check:changed`
+# before a commit finds most failures.

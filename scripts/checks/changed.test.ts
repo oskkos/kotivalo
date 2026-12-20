@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { checksFor, fileList, TYPECHECK_ARGS } from './changed.ts'
+import { checksFor, fileList, testsFor, TYPECHECK_ARGS } from './changed.ts'
 
 describe('fileList', () => {
   test('joins the lists, each file once', () => {
@@ -12,22 +12,54 @@ describe('fileList', () => {
   })
 })
 
+const none = () => false
+
+describe('testsFor', () => {
+  test('finds the tests beside a changed file', () => {
+    const there = new Set(['src/a.test.tsx', 'src/b.server.test.ts'])
+    expect(
+      testsFor(['src/a.tsx', 'src/b.server.ts', 'src/c.ts'], (file) =>
+        there.has(file),
+      ),
+    ).toEqual(['src/a.test.tsx', 'src/b.server.test.ts'])
+  })
+
+  test('runs a changed test once, and never a Playwright spec', () => {
+    expect(
+      testsFor(['e2e/home.spec.ts', 'src/a.test.ts', 'src/a.ts'], () => true),
+    ).toEqual(['src/a.test.ts', 'src/a.test.tsx'])
+  })
+
+  test('checks the messages and the term bank when either changes', () => {
+    expect(testsFor(['i18n/terms.json', 'messages/fi.json'], none)).toEqual([
+      'scripts/terms/',
+      'src/messages.test.ts',
+    ])
+  })
+})
+
 describe('checksFor', () => {
-  test('lints and tests the code files, and checks all types', () => {
-    const checks = checksFor(['src/a.tsx', 'README.md', 'messages/fi.json'])
+  test('lints the changed files and checks all types', () => {
+    const checks = checksFor(
+      ['README.md', 'e2e/home.spec.ts', 'src/a.test.ts'],
+      none,
+    )
     expect(checks.map((check) => check.name)).toEqual([
       'typecheck',
       'lint',
       'test',
     ])
-    for (const check of checks.slice(1)) {
-      expect(check.args.slice(-2)).toEqual(['src/a.tsx', 'messages/fi.json'])
-    }
+    expect(checks[1]?.args.slice(-2)).toEqual([
+      'e2e/home.spec.ts',
+      'src/a.test.ts',
+    ])
   })
 
   test('still checks the types when only a deletion or a document changed', () => {
-    expect(checksFor([]).map((check) => check.name)).toEqual(['typecheck'])
-    expect(checksFor(['README.md'])).toHaveLength(1)
+    expect(checksFor([], none).map((check) => check.name)).toEqual([
+      'typecheck',
+    ])
+    expect(checksFor(['README.md'], none)).toHaveLength(1)
   })
 
   test('shares its build info with pnpm typecheck', () => {
