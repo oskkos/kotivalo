@@ -50,6 +50,8 @@ export const LAST_DAY_REASONS: readonly FieldReason[] = [
   'tenancy_end_before_notice_period',
   'tenancy_end_after_term',
   'tenancy_fixed_term_notice',
+  // Only when correcting an ending: the last day would reach the next tenancy.
+  'tenancy_overlaps',
 ]
 
 /** The notice date's label for the chosen way. */

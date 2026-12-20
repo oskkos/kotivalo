@@ -15,6 +15,7 @@ import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   cancelTenancyEnding,
+  correctTenancyEnding,
   addTenantFee,
   createTenancy,
   endTenancy,
@@ -2266,6 +2267,27 @@ describe('Removing a one-off rent', () => {
 })
 
 describe("Recording a flat's changes", () => {
+  test('A corrected ending is recorded', async () => {
+    const id = await addId(aino)
+    await endTenancy(deps(), flat, id, tenantNotice)
+    expect(
+      await correctTenancyEnding(deps(), flat, id, {
+        ...tenantNotice,
+        lastDay: '2026-12-15',
+      }),
+    ).toEqual({ ok: true })
+    expect((await recordedChanges(flat)).at(-1)).toEqual([
+      'tenancy.ending_corrected',
+      id,
+      'annika',
+    ])
+    const line = capture.lines.find(
+      (l) => l.event === 'tenancy.ending_corrected',
+    )
+    expect(line).toMatchObject({ tenancyId: id })
+    expect(JSON.stringify(line)).not.toContain('2026-12-15')
+  })
+
   test('a tenant added, its rent changed and its ending are recorded with the tenancy as subject', async () => {
     const id = await addId(aino)
     await setTenancyRent(deps(), flat, id, {
@@ -2342,5 +2364,220 @@ describe("Recording a flat's changes", () => {
     // Every save recorded its change: the tenant, the ending, its
     // cancelling, the ending again and the new tenant.
     expect(await recordedChanges(flat)).toHaveLength(5)
+  })
+})
+
+describe('Correcting an ending', () => {
+  /** Aino's tenancy, ended on 31.12.2026 with the tenant's notice. */
+  async function endedAino(fields: Partial<TenancyFields> = {}) {
+    const id = await addId({ ...aino, ...fields })
+    const ended = await endTenancy(deps(), flat, id, tenantNotice)
+    if (!ended.ok) {
+      throw new Error(ended.reason)
+    }
+    return id
+  }
+  const lastDayOf = async (id: string) =>
+    (await view()).tenancies.find((t) => t.id === id)?.validTo
+  const correct = (lastDay: string, userId = 'annika', id = '') =>
+    correctTenancyEnding(deps(userId), flat, id, {
+      ...tenantNotice,
+      lastDay,
+    })
+
+  test("A corrected ending can't overlap the next tenancy", async () => {
+    const id = await endedAino()
+    await addId({
+      ...fixedTerm('2027-01-15', '2027-12-31'),
+      contractMade: '2026-11-20',
+    })
+    now = new Date(Date.UTC(2027, 0, 10, 10, 0, 0))
+    expect(await correct('2027-01-15', 'annika', id)).toEqual({
+      ok: false,
+      reason: 'tenancy_overlaps',
+    })
+    expect(await correct('2027-01-14', 'annika', id)).toEqual({ ok: true })
+    expect(await lastDayOf(id)).toBe('2027-01-14')
+  })
+
+  test("A correction follows the landlord's notice period", async () => {
+    const id = await addId(aino)
+    const landlord = {
+      noticeGivenBy: 'landlord' as const,
+      noticeDate: '2026-11-22',
+    }
+    expect(
+      await endTenancy(deps(), flat, id, {
+        ...landlord,
+        lastDay: '2027-05-31',
+      }),
+    ).toEqual({ ok: true })
+    expect(
+      await correctTenancyEnding(deps(), flat, id, {
+        ...landlord,
+        lastDay: '2027-04-30',
+      }),
+    ).toEqual({ ok: false, reason: 'tenancy_end_before_notice_period' })
+    expect(await lastDayOf(id)).toBe('2027-05-31')
+  })
+
+  test('A month with payments stays inside a corrected ending', async () => {
+    const id = await addId(aino)
+    await paid(id, '2026-12')
+    await endTenancy(deps(), flat, id, tenantNotice)
+    expect(await correct('2026-11-30', 'annika', id)).toEqual({
+      ok: false,
+      reason: 'tenancy_has_payments_outside',
+    })
+    expect(await lastDayOf(id)).toBe('2026-12-31')
+  })
+
+  test('A fee change stays inside a corrected ending', async () => {
+    const id = await addId(aino)
+    await storeFee(
+      id,
+      'parking',
+      'fixed',
+      [1500, '2026-02-01', null],
+      [2000, '2026-12-01', null],
+    )
+    await endTenancy(deps(), flat, id, tenantNotice)
+    expect(await correct('2026-11-30', 'annika', id)).toEqual({
+      ok: false,
+      reason: 'tenancy_has_changes_after_end',
+    })
+    expect(await lastDayOf(id)).toBe('2026-12-31')
+  })
+
+  test('A corrected ending stays before the deposit return', async () => {
+    const id = await endedAino({ deposit: 178000 })
+    now = new Date(Date.UTC(2027, 0, 10, 10, 0, 0))
+    const returned = await depositReturnRepository(db).record(
+      'annika',
+      flat,
+      id,
+      { returnedOn: '2027-01-05', rentKept: 0, damageKept: 0, note: null },
+      [],
+      now,
+    )
+    expect(returned).not.toBeNull()
+    expect(await correct('2027-01-06', 'annika', id)).toEqual({
+      ok: false,
+      reason: 'tenancy_has_deposit_return',
+    })
+    expect(await correct('2027-01-05', 'annika', id)).toEqual({ ok: true })
+  })
+
+  test('A tenancy without an ending has nothing to correct', async () => {
+    const id = await addId(aino)
+    expect(await correct('2026-12-31', 'annika', id)).toEqual({
+      ok: false,
+      reason: 'tenancy_not_ending',
+    })
+    expect(await lastDayOf(id)).toBeNull()
+  })
+
+  test("A member can't correct an ending", async () => {
+    const id = await endedAino()
+    expect(await correct('2026-12-15', 'jussi', id)).toEqual({
+      ok: false,
+      reason: 'sharing_owner_only',
+    })
+    expect(await lastDayOf(id)).toBe('2026-12-31')
+  })
+
+  test('who gave notice and when are corrected with the last day kept', async () => {
+    const id = await endedAino()
+    expect(
+      await correctTenancyEnding(deps(), flat, id, {
+        noticeGivenBy: 'agreed',
+        noticeDate: '2026-11-20',
+        lastDay: '2026-12-31',
+      }),
+    ).toEqual({ ok: true })
+    expect((await view()).tenancies[0]).toMatchObject({
+      validTo: '2026-12-31',
+      noticeGivenBy: 'agreed',
+      noticeDate: '2026-11-20',
+    })
+  })
+
+  test('a last day moved past today makes the tenancy run again', async () => {
+    const id = await endedAino()
+    now = new Date(Date.UTC(2027, 0, 10, 10, 0, 0))
+    expect(await correct('2027-01-31', 'annika', id)).toEqual({ ok: true })
+    expect(await cancelTenancyEnding(deps(), flat, id)).toEqual({ ok: true })
+  })
+
+  test("another flat's tenancy is not found", async () => {
+    const id = await endedAino()
+    await flatOwnedSince('2025-03-01')
+    expect(await correct('2026-12-15', 'annika', id)).toEqual({
+      ok: false,
+      reason: 'tenancy_not_found',
+    })
+  })
+})
+
+describe('correctEnding', () => {
+  const ending = {
+    noticeGivenBy: 'tenant' as const,
+    noticeDate: '2026-11-22',
+    lastDay: '2026-12-15',
+  }
+  const correctIn = (id: string, expectedValidTo: string, userId = 'annika') =>
+    tenancyRepository(db).correctEnding(
+      userId,
+      flat,
+      id,
+      ending,
+      { validFrom: aino.validFrom, validTo: expectedValidTo },
+      now,
+    )
+
+  test('writes only an ending still as it was read', async () => {
+    const id = await addId(aino)
+    expect(await correctIn(id, '2026-12-31')).toBe(false)
+    await endTenancy(deps(), flat, id, tenantNotice)
+    expect(await correctIn(id, '2027-01-31')).toBe(false)
+    expect(await correctIn(id, '2026-12-31', 'jussi')).toBe(false)
+    expect(await correctIn(id, '2026-12-31')).toBe(true)
+    expect((await view()).tenancies[0]?.validTo).toBe('2026-12-15')
+  })
+
+  test('refuses an overlap and payments outside the new last day', async () => {
+    const id = await addId(aino)
+    await paid(id, '2026-12')
+    await endTenancy(deps(), flat, id, {
+      ...tenantNotice,
+      lastDay: '2026-12-31',
+    })
+    expect(
+      await tenancyRepository(db).correctEnding(
+        'annika',
+        flat,
+        id,
+        { ...ending, lastDay: '2026-11-30' },
+        { validFrom: aino.validFrom, validTo: '2026-12-31' },
+        now,
+      ),
+    ).toBe(false)
+    await addId({
+      ...fixedTerm('2027-01-15', '2027-12-31'),
+      contractMade: '2026-11-20',
+    })
+    expect(
+      await tenancyRepository(db).correctEnding(
+        'annika',
+        flat,
+        id,
+        { ...ending, lastDay: '2027-01-20' },
+        { validFrom: aino.validFrom, validTo: '2026-12-31' },
+        now,
+      ),
+    ).toBe(false)
+    expect((await view()).tenancies.find((t) => t.id === id)?.validTo).toBe(
+      '2026-12-31',
+    )
   })
 })

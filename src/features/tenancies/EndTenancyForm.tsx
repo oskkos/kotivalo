@@ -2,7 +2,9 @@
 // vuokrasuhde): who gave notice or on what ground, the date, and the last
 // day, which follows the earliest legal date until edited, with the hint
 // for each case (openspec: tenancies, "Ending a tenancy", "Ending a
-// fixed-term tenancy early"; CONCEPT.md §4.2).
+// fixed-term tenancy early"; CONCEPT.md §4.2). With `editing` it corrects
+// the recorded ending, opening with its values and the last day counted as
+// edited ("Correcting an ending").
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -22,7 +24,7 @@ import { m } from '#/paraglide/messages.js'
 import type { NoticeGiver } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
-import { endTenancy } from './functions'
+import { correctTenancyEnding, endTenancy } from './functions'
 import {
   EndingHint,
   EndingWayPicker,
@@ -41,6 +43,8 @@ interface Props {
   address: string
   tenancy: Tenancy
   today: string
+  /** Corrects the recorded ending instead of ending the tenancy. */
+  editing?: boolean
   onDone: () => Promise<void>
   onClose: () => void
 }
@@ -65,28 +69,47 @@ function CloseIcon() {
 export function EndTenancyForm(props: Props) {
   const { tenancy, today } = props
   const fixed = tenancy.contractType === 'fixed_term'
+  // The recorded ending, when correcting it.
+  const recorded =
+    props.editing &&
+    tenancy.noticeGivenBy !== null &&
+    tenancy.noticeDate !== null &&
+    tenancy.validTo !== null
+      ? {
+          by: tenancy.noticeGivenBy,
+          noticeDate: tenancy.noticeDate,
+          lastDay: tenancy.validTo,
+        }
+      : undefined
   const [by, setBy] = useState<NoticeGiver>(
-    () => waysFor(tenancy.contractType)[0],
+    () => recorded?.by ?? waysFor(tenancy.contractType)[0],
   )
   const [alert, setAlert] = useState<AlertReason>()
   const [noticeReason, setNoticeReason] = useState<FieldReason>()
   const [lastDayReason, setLastDayReason] = useState<FieldReason>()
-  const lastDayEditedRef = useRef(false)
+  // A recorded last day stays as it is when the way or the date changes.
+  const lastDayEditedRef = useRef(recorded !== undefined)
 
   const suggested = (way: NoticeGiver, notice: string) =>
     suggestedLastDay(way, tenancy, parseFiDate(notice))
 
   const form = useForm({
-    defaultValues: {
-      noticeDate: formatDate(today),
-      lastDay: suggestedLastDay(by, tenancy, today),
-    },
+    defaultValues: recorded
+      ? {
+          noticeDate: formatDate(recorded.noticeDate),
+          lastDay: formatDate(recorded.lastDay),
+        }
+      : {
+          noticeDate: formatDate(today),
+          lastDay: suggestedLastDay(by, tenancy, today),
+        },
     onSubmit: async ({ value }) => {
       setAlert(undefined)
       setNoticeReason(undefined)
       setLastDayReason(undefined)
       try {
-        const result = await endTenancy({
+        const save = recorded ? correctTenancyEnding : endTenancy
+        const result = await save({
           data: {
             propertyId: props.propertyId,
             tenancyId: tenancy.id,
@@ -105,7 +128,11 @@ export function EndTenancyForm(props: Props) {
           setAlert(result.reason as AlertReason)
         }
       } catch (error) {
-        clientLog.error('tenancy.end_failed', {}, error)
+        clientLog.error(
+          recorded ? 'tenancy.ending_correction_failed' : 'tenancy.end_failed',
+          {},
+          error,
+        )
         setAlert(failureReason(error))
       }
     },
@@ -154,7 +181,7 @@ export function EndTenancyForm(props: Props) {
             component="h1"
             sx={{ fontSize: 18, textAlign: 'center' }}
           >
-            {m.tenancy_end_title()}
+            {recorded ? m.tenancy_ending_edit() : m.tenancy_end_title()}
           </Typography>
           <Typography variant="body2" color="text.secondary" noWrap>
             {props.address}
@@ -268,7 +295,7 @@ export function EndTenancyForm(props: Props) {
               loadingPosition="start"
               sx={{ minHeight: 56 }}
             >
-              {m.tenancy_end_save()}
+              {recorded ? m.tenancy_ending_edit_save() : m.tenancy_end_save()}
             </Button>
           )}
         </form.Subscribe>

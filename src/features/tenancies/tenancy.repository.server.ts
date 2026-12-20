@@ -1420,6 +1420,50 @@ export function tenancyRepository(db: Db) {
     },
 
     /**
+     * Corrects a recorded ending in place (openspec: tenancies, "Correcting an
+     * ending"). False when the actor may not record, the tenancy has no
+     * ending, its last day is no longer `expectedValidTo`, or the new last day
+     * would overlap another tenancy or leave payments or one-off rents
+     * outside it.
+     */
+    async correctEnding(
+      actorId: string,
+      propertyId: string,
+      tenancyId: string,
+      ending: Ending,
+      expected: { validFrom: IsoDate; validTo: IsoDate },
+      now: Date,
+    ): Promise<boolean> {
+      const [updated] = await atomically(db, [
+        db
+          .update(tenancies)
+          .set({
+            validTo: ending.lastDay,
+            noticeGivenBy: ending.noticeGivenBy,
+            noticeDate: ending.noticeDate,
+            updatedAt: now,
+          })
+          .where(
+            and(
+              ownTenancy(actorId, propertyId, tenancyId),
+              isNotNull(tenancies.noticeGivenBy),
+              eq(tenancies.validTo, expected.validTo),
+              noOverlap(
+                propertyId,
+                expected.validFrom,
+                ending.lastDay,
+                tenancyId,
+              ),
+              paymentsInside(expected.validFrom, ending.lastDay),
+              rentExceptionsInside(expected.validFrom, ending.lastDay),
+            ),
+          )
+          .returning({ id: tenancies.id }),
+      ])
+      return updated.length > 0
+    },
+
+    /**
      * Removes a tenancy that starts after `today`. False when it has started,
      * isn't the flat's or the actor isn't an owner.
      */

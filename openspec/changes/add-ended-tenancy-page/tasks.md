@@ -33,14 +33,14 @@
 
 ## 5. Correcting an ending
 
-- [ ] 5.1 `correctEnding()` in the repository, one guarded `UPDATE`, with Workers tests for each guard (design 5)
-- [ ] 5.2 `correctTenancyEnding()` with the checks shared with `endTenancy`, its server function and schema, and the log event `tenancy.ending_corrected` through `recordChange`
-- [ ] 5.3 The change kind in `kinds.ts` and `texts.ts`; Workers test "A corrected ending is recorded"
-- [ ] 5.4 Workers tests (describe "Correcting an ending"): "A corrected ending can't overlap the next tenancy", "A correction follows the landlord's notice period", "A month with payments stays inside a corrected ending", "A fee change stays inside a corrected ending", "A corrected ending stays before the deposit return", "A tenancy without an ending has nothing to correct", "A member can't correct an ending"
-- [ ] 5.5 `EndTenancyForm`'s editing mode, the route `$tenancyId/ending.tsx`, and *Muokkaa päättymistä* on both pages (design 6)
-- [ ] 5.6 Messages in three languages with the `translate` skill, also the reworded reasons `tenancy_already_ended` and `tenancy_not_ending`
-- [ ] 5.7 Playwright (`e2e/tenancies.spec.ts`): "Correcting the last rent day of an ended tenancy", "Correcting who gave notice", "Correcting an ending before the last rent day", "A corrected ending makes the tenancy current again"
-- [ ] 5.8 `docs/agents/current-state.md` and CONCEPT.md's End tenancy screen
+- [x] 5.1 `correctEnding()` in the repository, one guarded `UPDATE`, with Workers tests for each guard (design 5)
+- [x] 5.2 `correctTenancyEnding()` with the checks shared with `endTenancy`, its server function and schema, and the log event `tenancy.ending_corrected` through `recordChange`
+- [x] 5.3 The change kind in `kinds.ts` and `texts.ts`; Workers test "A corrected ending is recorded"
+- [x] 5.4 Workers tests (describe "Correcting an ending"): "A corrected ending can't overlap the next tenancy", "A correction follows the landlord's notice period", "A month with payments stays inside a corrected ending", "A fee change stays inside a corrected ending", "A corrected ending stays before the deposit return", "A tenancy without an ending has nothing to correct", "A member can't correct an ending"
+- [x] 5.5 `EndTenancyForm`'s editing mode, the route `$tenancyId/ending.tsx`, and *Muokkaa päättymistä* on both pages (design 6)
+- [x] 5.6 Messages in three languages with the `translate` skill, also the reworded reasons `tenancy_already_ended` and `tenancy_not_ending`
+- [x] 5.7 Playwright (`e2e/tenancies.spec.ts`): "Correcting the last rent day of an ended tenancy", "Correcting who gave notice", "Correcting an ending before the last rent day", "A corrected ending makes the tenancy current again"
+- [x] 5.8 `docs/agents/current-state.md` and CONCEPT.md's End tenancy screen
 
 ## 6. Paid months a fee reopens
 

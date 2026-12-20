@@ -1093,3 +1093,107 @@ test.describe('The page of another tenancy', () => {
     ).toBeVisible()
   })
 })
+
+test.describe('Correcting an ending', () => {
+  const ended = {
+    ...aino,
+    ending: {
+      by: 'Tenant',
+      noticeDate: '01/11/2025',
+      lastDay: '31/12/2025',
+    },
+  }
+  /** Opens Aino's page from the other tenancies and the correction form. */
+  const editAinoEnding = async (page: Page) => {
+    await waitForHydration(page)
+    await page
+      .getByRole('region', { name: 'Other tenancies' })
+      .getByRole('link', { name: /Aino Koski/ })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await waitForHydration(page)
+    await page.getByRole('link', { name: 'Edit the ending' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Edit the ending' }),
+    ).toBeVisible()
+    await waitForHydration(page)
+  }
+  const lastDay = (page: Page) =>
+    page.getByRole('textbox', { name: 'Last day of the tenancy' })
+  /** The last day of the month after next, as typed. */
+  const endOfMonthAfterNext = () => {
+    const today = new Date()
+    return typed(new Date(today.getFullYear(), today.getMonth() + 3, 0))
+  }
+
+  test('Correcting the last rent day of an ended tenancy', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    await editAinoEnding(page)
+    await expect(
+      page.getByRole('button', { name: 'Tenant', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(
+      page.getByRole('textbox', { name: 'Notice date' }),
+    ).toHaveValue('01/11/2025')
+    await expect(lastDay(page)).toHaveValue('31/12/2025')
+    await lastDay(page).fill('15/12/2025')
+    await page.getByRole('button', { name: 'Save the ending' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy/[^/]+$`))
+    await expect(page.getByText('Ended 15/12/2025')).toBeVisible()
+  })
+
+  test('Correcting who gave notice', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    await editAinoEnding(page)
+    await page.getByRole('button', { name: 'By agreement' }).click()
+    await page
+      .getByRole('textbox', { name: 'Date agreed or decided' })
+      .fill('20/11/2025')
+    await expect(lastDay(page)).toHaveValue('31/12/2025')
+    await page.getByRole('button', { name: 'Save the ending' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy/[^/]+$`))
+    await expect(page.getByText('Ended 31/12/2025')).toBeVisible()
+    await expect(page.getByText('By agreement, 20/11/2025')).toBeVisible()
+  })
+
+  test('Correcting an ending before the last rent day', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.getByRole('link', { name: 'End tenancy' }).click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'End tenancy' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await waitForHydration(page)
+    await page.getByRole('link', { name: 'Edit the ending' }).click()
+    await waitForHydration(page)
+    await expect(lastDay(page)).toHaveValue(endOfNextMonth())
+    await lastDay(page).fill(endOfMonthAfterNext())
+    await page.getByRole('button', { name: 'Save the ending' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(
+      page.getByText(`Notice given · ends ${endOfMonthAfterNext()}`),
+    ).toBeVisible()
+  })
+
+  test('A corrected ending makes the tenancy current again', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    await expect(page.getByText('The flat is vacant')).toBeVisible()
+    await editAinoEnding(page)
+    await lastDay(page).fill(endOfNextMonth())
+    await page.getByRole('button', { name: 'Save the ending' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(
+      page.getByText(`Notice given · ends ${endOfNextMonth()}`),
+    ).toBeVisible()
+  })
+})

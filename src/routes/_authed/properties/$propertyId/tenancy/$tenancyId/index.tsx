@@ -2,6 +2,7 @@
 // page of another tenancy"); the current tenancy's address leads to the Tenancy
 // page.
 import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
 import {
   createFileRoute,
   createLink,
@@ -80,15 +81,27 @@ function OtherTenancyRoute() {
           })
         }}
         currentActions={() => (
-          <ButtonLink
-            to="/properties/$propertyId/tenancy/$tenancyId/edit"
-            params={{ propertyId, tenancyId: tenancy.id }}
-            variant="outlined"
-            aria-label={m.tenancy_edit_label()}
-            sx={{ minHeight: 48 }}
-          >
-            {m.tenancy_edit()}
-          </ButtonLink>
+          <Stack sx={{ gap: 1 }}>
+            <ButtonLink
+              to="/properties/$propertyId/tenancy/$tenancyId/edit"
+              params={{ propertyId, tenancyId: tenancy.id }}
+              variant="outlined"
+              aria-label={m.tenancy_edit_label()}
+              sx={{ minHeight: 48 }}
+            >
+              {m.tenancy_edit()}
+            </ButtonLink>
+            {tenancy.noticeGivenBy !== null ? (
+              <ButtonLink
+                to="/properties/$propertyId/tenancy/$tenancyId/ending"
+                params={{ propertyId, tenancyId: tenancy.id }}
+                variant="outlined"
+                sx={{ minHeight: 48 }}
+              >
+                {m.tenancy_ending_edit()}
+              </ButtonLink>
+            ) : null}
+          </Stack>
         )}
       />
       {dialogs}
