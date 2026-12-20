@@ -12,9 +12,10 @@ import { formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { shownDay, startsAfterEnd } from './status'
 
 interface Props {
-  tenancy: { validFrom: string }
+  tenancy: { validFrom: string; validTo: string | null }
   /** Oldest first. */
   occupants: readonly Period<number>[]
   today: string
@@ -26,12 +27,12 @@ interface Props {
 
 export function OccupantsCard(props: Props) {
   const { occupants } = props
-  const day =
-    props.today < props.tenancy.validFrom
-      ? props.tenancy.validFrom
-      : props.today
+  // A tenancy that starts later shows its first occupants, an ended one its last.
+  const day = shownDay(props.tenancy, props.today)
   const current = periodOn(occupants, day)
-  const upcoming = occupants.find((p) => p.validFrom > day)
+  const upcoming = occupants.find(
+    (p) => p.validFrom > day && !startsAfterEnd(props.tenancy, p.validFrom),
+  )
   const latest = occupants.at(-1)
   return (
     <Stack

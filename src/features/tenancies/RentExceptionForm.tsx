@@ -39,6 +39,7 @@ import {
   setTenancyRentException,
 } from './functions'
 import { usualRent } from './month'
+import { shownDay } from './status'
 import type { Tenancy } from './tenancy.repository.server'
 
 interface Props {
@@ -95,13 +96,10 @@ export function RentExceptionForm(props: Props) {
 
   const existingOf = (month: string) =>
     props.rentExceptions.find((e) => e.month === month)
-  // This month, or the tenancy's first month when it starts later.
+  // This month, the tenancy's first month when it starts later, or its last
+  // when it has ended.
   const firstMonth =
-    props.initialMonth ??
-    (props.today < tenancy.validFrom ? tenancy.validFrom : props.today).slice(
-      0,
-      7,
-    )
+    props.initialMonth ?? shownDay(tenancy, props.today).slice(0, 7)
   const firstExisting = existingOf(firstMonth)
 
   const form = useForm({

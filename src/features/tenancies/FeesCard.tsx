@@ -21,9 +21,10 @@ import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import type { FeeOfTenancy } from './fees'
 import { tenancyMonth } from './month'
+import { shownDay, startsAfterEnd } from './status'
 
 interface Props {
-  tenancy: { validFrom: string }
+  tenancy: { validFrom: string; validTo: string | null }
   fees: readonly FeeOfTenancy[]
   occupants: readonly Period<number>[]
   rents: readonly Period<number>[]
@@ -37,8 +38,9 @@ interface Props {
 
 export function FeesCard(props: Props) {
   const { tenancy, fees, occupants, today } = props
-  // A tenancy that starts later shows its first month.
-  const day = today < tenancy.validFrom ? tenancy.validFrom : today
+  // A tenancy that starts later shows its first month, an ended one its last.
+  const day = shownDay(tenancy, today)
+  const over = today > day
   const thisMonth = tenancyMonth(
     tenancy,
     {
@@ -102,7 +104,10 @@ export function FeesCard(props: Props) {
             const current = periodOn(fee.amounts, day)
             const shown = current ?? fee.amounts.at(0)
             const upcoming = fee.amounts.find(
-              (p) => p.validFrom > day && p !== shown,
+              (p) =>
+                p.validFrom > day &&
+                p !== shown &&
+                !startsAfterEnd(tenancy, p.validFrom),
             )
             return (
               <Box
@@ -222,7 +227,7 @@ export function FeesCard(props: Props) {
           }}
         >
           <Typography variant="body2" sx={{ fontWeight: 800 }}>
-            {m.tenancy_fees_total()}
+            {over ? m.tenancy_fees_total_ended() : m.tenancy_fees_total()}
           </Typography>
           <Typography sx={{ fontWeight: 900 }}>{formatMoney(total)}</Typography>
         </Stack>

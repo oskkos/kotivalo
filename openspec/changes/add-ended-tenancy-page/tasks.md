@@ -6,10 +6,10 @@
 
 ## 2. The values of the last rent day
 
-- [ ] 2.1 `shownDay(tenancy, today)` in `status.ts`, used by `RentCard`, `OccupantsCard`, `FeesCard`, `TenancyRentForm` and `RentExceptionForm` (design 3); unit tests for before the start, running, the last day and after it
-- [ ] 2.2 `FeesCard`, `OccupantsCard` and `RentCard`: no upcoming change after the last day; the total's and the one-off month's words for an ended tenancy
-- [ ] 2.3 The messages in Finnish, then Swedish and English with the `translate` skill
-- [ ] 2.4 Vitest (describe "The page of another tenancy"): "The values of the last rent day", "A last month that is not full"
+- [x] 2.1 `shownDay(tenancy, today)` in `status.ts`, used by `RentCard`, `OccupantsCard`, `FeesCard`, `TenancyRentForm` and `RentExceptionForm` (design 3); unit tests for before the start, running, the last day and after it
+- [x] 2.2 `FeesCard`, `OccupantsCard` and `RentCard`: no upcoming change after the last day; the total's and the one-off month's words for an ended tenancy
+- [x] 2.3 The messages in Finnish, then Swedish and English with the `translate` skill
+- [x] 2.4 Vitest (describe "The page of another tenancy"): "The values of the last rent day", "A last month that is not full"
 
 ## 3. The page of another tenancy
 

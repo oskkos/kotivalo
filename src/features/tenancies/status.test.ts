@@ -3,6 +3,8 @@ import {
   currentTenancy,
   dueDate,
   flatStatus,
+  shownDay,
+  startsAfterEnd,
   tenancyStatus,
   type StatusTenancy,
 } from './status'
@@ -113,5 +115,30 @@ describe('the current tenancy', () => {
     expect(currentTenancy([fixedTerm, ended], '2026-12-01')).toBe(ended)
     expect(currentTenancy([fixedTerm, ended], '2027-01-01')).toBe(fixedTerm)
     expect(currentTenancy([ended], '2027-01-01')).toBeNull()
+  })
+})
+
+describe('shownDay', () => {
+  const tenancy = { validFrom: '2026-03-01', validTo: '2026-12-31' }
+
+  test('is the first day before the start, today while it runs and the last day after it', () => {
+    expect(shownDay(tenancy, '2026-02-10')).toBe('2026-03-01')
+    expect(shownDay(tenancy, '2026-06-15')).toBe('2026-06-15')
+    expect(shownDay(tenancy, '2026-12-31')).toBe('2026-12-31')
+    expect(shownDay(tenancy, '2027-01-01')).toBe('2026-12-31')
+  })
+
+  test('has no last day for a tenancy without an end', () => {
+    expect(shownDay({ ...tenancy, validTo: null }, '2030-01-01')).toBe(
+      '2030-01-01',
+    )
+  })
+})
+
+describe('startsAfterEnd', () => {
+  test('is true only after the last rent day', () => {
+    expect(startsAfterEnd({ validTo: '2026-12-31' }, '2027-01-01')).toBe(true)
+    expect(startsAfterEnd({ validTo: '2026-12-31' }, '2026-12-31')).toBe(false)
+    expect(startsAfterEnd({ validTo: null }, '2099-01-01')).toBe(false)
   })
 })
