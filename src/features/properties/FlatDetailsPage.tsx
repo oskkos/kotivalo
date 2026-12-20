@@ -475,6 +475,20 @@ function Vacant(props: { view: FlatDetails; since: string | null }) {
           {m.tenancy_add()}
         </ButtonLink>
       ) : null}
+      {props.since === null ? null : (
+        <TextLink
+          to="/properties/$propertyId/tenancy"
+          params={{ propertyId: props.view.property.id }}
+          sx={{
+            minHeight: 44,
+            display: 'inline-flex',
+            alignItems: 'center',
+            fontWeight: 800,
+          }}
+        >
+          {m.tenancy_earlier_link()}
+        </TextLink>
+      )}
     </Stack>
   )
 }

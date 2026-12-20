@@ -299,7 +299,7 @@ export function RentMonthPage(props: Props) {
               })}
               <Box component="li" sx={{ pt: 0.5 }}>
                 <Link
-                  href={`/properties/${props.propertyId}/tenancy`}
+                  href={`/properties/${props.propertyId}/tenancy/${view.tenancy.id}`}
                   sx={{ fontSize: 14, fontWeight: 800 }}
                 >
                   {m.rent_month_breakdown_link()}

@@ -524,6 +524,46 @@ test.describe('The lease on the tenancy page', () => {
       0,
     )
   })
+
+  test('The lease of an ended tenancy', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addTenant(page, flat, {
+      name: 'Pekka Virtanen',
+      start: '01/06/2023',
+      termEnd: '31/12/2024',
+      rent: '850',
+    })
+    await waitForHydration(page)
+    await page
+      .getByRole('region', { name: 'Other tenancies' })
+      .getByRole('link', { name: /Pekka Virtanen/ })
+      .click()
+    await expect(page).toHaveURL(/\/tenancy\/[^/]+$/)
+    const own = page.url()
+    await waitForHydration(page)
+    const card = page.getByRole('region', { name: 'Lease', exact: true })
+    await card.getByRole('link', { name: 'Add the lease' }).click()
+    await waitForHydration(page)
+    await expect(
+      page
+        .getByRole('group', { name: 'Tenancy' })
+        .getByRole('button', { name: /Pekka Virtanen/ }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page).toHaveURL(own)
+    await card.getByRole('link', { name: 'Add the lease' }).click()
+    await waitForHydration(page)
+    await fillDocument(page, {
+      file: pdfFile('vuokrasopimus_pekka.pdf'),
+      name: 'Vuokrasopimus Pekka V.',
+    })
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    await page.goto(own)
+    await expect(card).toContainText('Vuokrasopimus Pekka V.')
+  })
 })
 
 test.describe('A note on personal identity codes in documents', () => {

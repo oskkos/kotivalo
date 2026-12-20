@@ -25,11 +25,11 @@
 
 ## 4. The ways to the page from elsewhere
 
-- [ ] 4.1 *Aiemmat vuokrasuhteet* in the vacancy note of `FlatDetailsPage.tsx`, with its message in three languages; Playwright (`e2e/flat-details.spec.ts`): "The earlier tenancies of a vacant flat", "A flat that has had no tenancy"
-- [ ] 4.2 The lease card's add link and the document form's return to the tenancy's page; Playwright (`e2e/documents.spec.ts`): "The lease of an ended tenancy"
-- [ ] 4.3 The month's payments page links to the month's tenancy; Playwright (`e2e/rent-payments.spec.ts`): "The link to an ended tenancy"
-- [ ] 4.4 `changeLink()` opens the change's tenancy; `view.test.ts`; Playwright (`e2e/change-history.spec.ts`): "A change of an ended tenancy opens its page"
-- [ ] 4.5 An ended tenancy's page in the axe check "The tenancy pages pass axe" (`e2e/accessibility.spec.ts`); check the test's duration against its 30 s limit
+- [x] 4.1 *Aiemmat vuokrasuhteet* in the vacancy note of `FlatDetailsPage.tsx`, with its message in three languages; Playwright (`e2e/flat-details.spec.ts`): "The earlier tenancies of a vacant flat", "A flat that has had no tenancy"
+- [x] 4.2 The lease card's add link and the document form's return to the tenancy's page; Playwright (`e2e/documents.spec.ts`): "The lease of an ended tenancy"
+- [x] 4.3 The month's payments page links to the month's tenancy; Playwright (`e2e/rent-payments.spec.ts`): "The link to an ended tenancy"
+- [x] 4.4 `changeLink()` opens the change's tenancy; `view.test.ts`; Playwright (`e2e/change-history.spec.ts`): "A change of an ended tenancy opens its page"
+- [x] 4.5 An ended tenancy's page in the axe check "The tenancy pages pass axe" (`e2e/accessibility.spec.ts`); check the test's duration against its 30 s limit
 
 ## 5. Correcting an ending
 

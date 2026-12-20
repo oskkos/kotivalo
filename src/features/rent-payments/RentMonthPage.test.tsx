@@ -134,7 +134,7 @@ describe("The month's rent payments page", () => {
       within(breakdown).getByRole('link', {
         name: 'The fees on the tenancy page',
       }),
-    ).toHaveAttribute('href', '/properties/flat/tenancy')
+    ).toHaveAttribute('href', '/properties/flat/tenancy/t1')
   })
 
   test('The rent and the fees as one payment', async () => {

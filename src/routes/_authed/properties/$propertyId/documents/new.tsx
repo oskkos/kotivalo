@@ -69,7 +69,7 @@ function NewDocumentRoute() {
       defaultKind={search.kind}
       defaultTenancyId={tenancyId}
       onClose={() => {
-        // Opened from the Tenancy page's lease card, back to it.
+        // Opened from a tenancy's lease card, back to the tenancy's page.
         void router.navigate(
           tenancyId === undefined
             ? {
@@ -77,8 +77,8 @@ function NewDocumentRoute() {
                 params: { propertyId: property.id },
               }
             : {
-                to: '/properties/$propertyId/tenancy',
-                params: { propertyId: property.id },
+                to: '/properties/$propertyId/tenancy/$tenancyId',
+                params: { propertyId: property.id, tenancyId },
               },
         )
       }}

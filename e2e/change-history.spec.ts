@@ -252,6 +252,38 @@ test.describe('How a change reads', () => {
     await item.getByRole('link').click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
   })
+
+  test('A change of an ended tenancy opens its page', async ({ page }) => {
+    const id = await coveredFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      ending: { by: 'Tenant', noticeDate: '01/11/2025', lastDay: '31/12/2025' },
+    })
+    const href = await page
+      .getByRole('region', { name: 'Other tenancies' })
+      .getByRole('link', { name: /Aino Koski/ })
+      .getAttribute('href')
+    await page.goto(`${href ?? ''}/fees/new`)
+    await waitForHydration(page)
+    await page
+      .getByRole('button', { name: 'Water charge', exact: true })
+      .click()
+    await page.getByRole('textbox', { name: /^Amount/ }).fill('22')
+    await page.getByRole('textbox', { name: 'Valid from' }).fill('01/03/2025')
+    await page.getByRole('button', { name: 'Add fee' }).click()
+    await expect(page).toHaveURL(new RegExp(`${href ?? ''}$`))
+
+    await openDetails(page, id)
+    await latestChanges(page)
+      .getByRole('listitem')
+      .filter({ hasText: 'Fee on top of the rent added' })
+      .getByRole('link')
+      .click()
+    await expect(page).toHaveURL(new RegExp(`${href ?? ''}$`))
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+  })
 })
 
 test.describe('The change history page', () => {

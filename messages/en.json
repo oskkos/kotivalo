@@ -1657,6 +1657,7 @@
   "tenancy_dates_open": "from {from}",
   "tenancy_due_day": "Due day",
   "tenancy_due_day_value": "day {day} of the month",
+  "tenancy_earlier_link": "Earlier tenancies",
   "tenancy_edit": "Edit",
   "tenancy_edit_label": "Edit the tenancy",
   "tenancy_email": "Email",

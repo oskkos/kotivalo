@@ -360,6 +360,31 @@ test.describe('The flat details page', () => {
       section.getByRole('link', { name: 'Add document' }),
     ).toBeVisible()
   })
+
+  test('The earlier tenancies of a vacant flat', async ({ page, browser }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await addTenant(page, id, {
+      name: 'Pekka Virtanen',
+      start: '01/06/2023',
+      termEnd: '31/12/2024',
+      rent: '850',
+    })
+    await openDetails(jussi, id)
+    await jussi.getByRole('link', { name: 'Earlier tenancies' }).click()
+    await expect(jussi).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(
+      jussi.getByRole('region', { name: 'Other tenancies' }),
+    ).toContainText('Pekka Virtanen')
+  })
+
+  test('A flat that has had no tenancy', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openDetails(page, id)
+    await expect(page.getByText('The flat is vacant')).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Earlier tenancies' }),
+    ).toHaveCount(0)
+  })
 })
 
 test.describe('Recording a rent payment', () => {

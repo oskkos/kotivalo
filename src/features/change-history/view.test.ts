@@ -86,8 +86,8 @@ describe('How a change reads', () => {
         'flat',
       ),
     ).toEqual({
-      to: '/properties/$propertyId/tenancy',
-      params: { propertyId: 'flat' },
+      to: '/properties/$propertyId/tenancy/$tenancyId',
+      params: { propertyId: 'flat', tenancyId: 't1' },
     })
     expect(
       changeLink(
