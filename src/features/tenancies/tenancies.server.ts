@@ -276,6 +276,28 @@ export async function getTenancy(
   }
 }
 
+/**
+ * The page of one tenancy (openspec: tenancies, "The page of another
+ * tenancy"): `getTenancy()` with the tenancy's leases and whether it is the
+ * flat's current one, for everyone with access.
+ */
+export async function getTenancyPage(
+  deps: TenancyDeps,
+  propertyId: string,
+  tenancyId: string,
+) {
+  const result = await getTenancy(deps, propertyId, tenancyId)
+  if (!result.ok) {
+    return result
+  }
+  const leases = await deps.documents.leasesOfTenancy(tenancyId)
+  const current = currentTenancy(
+    [result.tenancy, ...result.others],
+    result.today,
+  )
+  return { ...result, leases, isCurrent: current?.id === tenancyId }
+}
+
 export async function createTenancy(
   deps: TenancyDeps,
   propertyId: string,

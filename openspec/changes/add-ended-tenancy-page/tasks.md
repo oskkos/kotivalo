@@ -13,15 +13,15 @@
 
 ## 3. The page of another tenancy
 
-- [ ] 3.1 `getTenancyPage()` in `tenancies.server.ts` and `functions.ts`: the tenancy, its leases and whether it is the current one (design 4); Workers tests for an owner, a member, a user without access and another flat's tenancy
-- [ ] 3.2 `tenancyPageLink()` with unit tests (design 1)
-- [ ] 3.3 The route `$tenancyId/index.tsx` with `TenancyCards` and the actions, the redirect for the current tenancy, the back link, the not-found view and the note of a read-only flat
-- [ ] 3.4 The deposit card's status and return link for an ended tenancy
-- [ ] 3.5 The rows under *Muut vuokrasuhteet* open the page for everyone with access; `edit`, `rent`, `one-off`, `deposit` and `fees/*` return through `tenancyPageLink()`
-- [ ] 3.6 Messages in three languages with the `translate` skill
-- [ ] 3.7 Playwright (`e2e/tenancies.spec.ts`, describe "The page of another tenancy"): "Opening an ended tenancy from the list", "Adding a water fee to an ended tenancy", "Undoing a fee of an ended tenancy", "A one-off rent form of an ended tenancy", "A coming tenancy has its page", "The current tenancy's address leads to the Tenancy page", "A member sees an ended tenancy but can't change it", "A user without access can't open a tenancy"; update "Correcting an earlier tenancy from the list", "Changing an earlier tenancy's rent from its correction form" and the member's scenario of the Tenancy page
-- [ ] 3.8 Playwright (`e2e/deposits.spec.ts`): "The deposit card of an ended tenancy"; update "Opening the return from the correction form" and the tests that land on the Tenancy page after a return; helpers in `e2e/support/` and their `README.md`
-- [ ] 3.9 `docs/agents/current-state.md` and CONCEPT.md's screens describe the page
+- [x] 3.1 `getTenancyPage()` in `tenancies.server.ts` and `functions.ts`: the tenancy, its leases and whether it is the current one (design 4); Workers tests for an owner, a member, a user without access and another flat's tenancy
+- [x] 3.2 `tenancyPageLink()` with unit tests (design 1)
+- [x] 3.3 The route `$tenancyId/index.tsx` with `TenancyCards` and the actions, the redirect for the current tenancy, the back link, the not-found view and the note of a read-only flat
+- [x] 3.4 The deposit card's status and return link for an ended tenancy
+- [x] 3.5 The rows under *Muut vuokrasuhteet* open the page for everyone with access; `edit`, `rent`, `one-off`, `deposit` and `fees/*` return through `tenancyPageLink()`
+- [x] 3.6 Messages in three languages with the `translate` skill
+- [x] 3.7 Playwright (`e2e/tenancies.spec.ts`, describe "The page of another tenancy"): "Opening an ended tenancy from the list", "Adding a water fee to an ended tenancy", "Undoing a fee of an ended tenancy", "A one-off rent form of an ended tenancy", "A coming tenancy has its page", "The current tenancy's address leads to the Tenancy page", "A member sees an ended tenancy but can't change it", "A user without access can't open a tenancy"; update "Correcting an earlier tenancy from the list", "Changing an earlier tenancy's rent from its correction form" and the member's scenario of the Tenancy page
+- [x] 3.8 Playwright (`e2e/deposits.spec.ts`): "The deposit card of an ended tenancy"; update "Opening the return from the correction form" and the tests that land on the Tenancy page after a return; helpers in `e2e/support/` and their `README.md`
+- [x] 3.9 `docs/agents/current-state.md` and CONCEPT.md's screens describe the page
 
 ## 4. The ways to the page from elsewhere
 

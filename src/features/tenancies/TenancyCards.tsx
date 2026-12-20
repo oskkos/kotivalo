@@ -14,7 +14,9 @@ import { formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { depositStatus } from '#/features/deposits/deposit'
 import { DepositCard } from './DepositCard'
+import { depositStatusText } from './deposit-status-text'
 import { FeesCard } from './FeesCard'
 import type { FeeOfTenancy } from './fees'
 import { contractLabel, endingLabel, statusLabel } from './labels'
@@ -24,6 +26,13 @@ import { OccupantsCard } from './OccupantsCard'
 import { RentCard } from './RentCard'
 import { tenancyStatus } from './status'
 import type { Tenancy } from './tenancy.repository.server'
+
+/** A recorded deposit return, as the status needs it. */
+interface DepositReturnFields {
+  returnedOn: string
+  rentKept: number
+  damageKept: number
+}
 
 /** What the cards offer an owner; each is left out for a member. */
 export interface TenancyCardActions {
@@ -47,6 +56,11 @@ export interface TenancyCardActions {
   feeAdd?: (tenancy: Tenancy) => ReactNode
   /** The link to change a fee of the tenancy. */
   feeChange?: (tenancy: Tenancy, fee: FeeOfTenancy) => ReactNode
+  /**
+   * The link to the return's page of an ended tenancy, told whether a return
+   * is recorded.
+   */
+  depositReturnLink?: (tenancy: Tenancy, recorded: boolean) => ReactNode
   /** The link to the correction form that sets the deposit. */
   depositChange?: (tenancy: Tenancy) => ReactNode
   /** Wraps a lease's row in a link to its details page (also for a member). */
@@ -263,12 +277,19 @@ export function TenancyCards(
     today: string
     /** The leases naming the tenancy, newest first. */
     leases: readonly DocumentRow[]
+    /** The tenancy's deposit return, if recorded. */
+    depositReturn?: DepositReturnFields
     /** The user may record on the flat: an owner or a member with the right. */
     canRecord: boolean
   },
 ) {
   const { tenancy, today } = props
   const owner = props.canRecord
+  // An ended tenancy shows its deposit status and the way to its return.
+  const deposit = depositStatus(tenancy, props.depositReturn, today)
+  const over = tenancy.validTo !== null && today > tenancy.validTo
+  const returnStatus =
+    over && (deposit.kind === 'pending' || deposit.kind === 'returned')
   return (
     <>
       <Current
@@ -327,6 +348,15 @@ export function TenancyCards(
       <DepositCard
         deposit={tenancy.deposit}
         action={owner ? props.depositChange?.(tenancy) : undefined}
+        status={returnStatus ? depositStatusText(deposit) : undefined}
+        returnAction={
+          owner && returnStatus
+            ? props.depositReturnLink?.(
+                tenancy,
+                props.depositReturn !== undefined,
+              )
+            : undefined
+        }
       />
       <LeaseCard
         leases={props.leases}

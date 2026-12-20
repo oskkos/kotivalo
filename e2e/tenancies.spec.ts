@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addFlat, card } from './support/flats'
 import { accepted, ownerWithFlat } from './support/sharing'
-import { waitForHydration } from './support/sign-in'
+import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { logEntry } from './support/transactions'
 import {
   addFee,
@@ -191,6 +191,9 @@ test.describe('The tenancy page', () => {
       .getByRole('region', { name: 'Other tenancies' })
       .getByRole('link', { name: /Pekka Virtanen/ })
       .click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy/[^/]+$`))
+    await waitForHydration(page)
+    await page.getByRole('link', { name: 'Edit the tenancy' }).click()
     await expect(page).toHaveURL(
       new RegExp(`/properties/${id}/tenancy/[^/]+/edit$`),
     )
@@ -242,25 +245,6 @@ test.describe('The tenancy page', () => {
     await expect(
       jussi.getByRole('link', { name: 'One-off month' }),
     ).toHaveCount(0)
-  })
-
-  test("a member's list of other tenancies opens no form", async ({
-    page,
-    browser,
-  }) => {
-    const { id, jussi } = await accepted(page, browser)
-    await addTenant(page, id, {
-      name: 'Mikko Lehtinen',
-      start: '01/03/2023',
-      termEnd: '31/12/2024',
-      rent: '850',
-    })
-    await addTenant(page, id, aino)
-    await jussi.goto(`/properties/${id}/tenancy`)
-    await waitForHydration(jussi)
-    const others = jussi.getByRole('region', { name: 'Other tenancies' })
-    await expect(others).toContainText('Mikko Lehtinen')
-    await expect(others.getByRole('link')).toHaveCount(0)
   })
 })
 
@@ -482,6 +466,11 @@ test.describe('Correcting a tenancy', () => {
     await waitForHydration(page)
     const others = page.getByRole('region', { name: 'Other tenancies' })
     await others.getByRole('link', { name: /Pekka Virtanen/ }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Pekka Virtanen' }),
+    ).toBeVisible()
+    await waitForHydration(page)
+    await page.getByRole('link', { name: 'Edit the tenancy' }).click()
     await waitForHydration(page)
     await page.getByRole('link', { name: 'Change rent' }).click()
     await expect(page).toHaveURL(
@@ -493,10 +482,11 @@ test.describe('Correcting a tenancy', () => {
       .fill('850')
     await page.getByRole('textbox', { name: 'Valid from' }).fill('01/06/2024')
     await page.getByRole('button', { name: 'Save change' }).click()
-    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    // Back to the tenancy's own page.
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy/[^/]+$`))
     await expect(
-      others.getByRole('link', { name: /Pekka Virtanen/ }),
-    ).toContainText('€850.00/month')
+      page.getByRole('region', { name: 'Rent', exact: true }),
+    ).toContainText('€850.00 a month')
   })
 })
 
@@ -912,5 +902,194 @@ test.describe("A note on the tenant's contact details", () => {
     await page.getByRole('link', { name: 'Edit the tenancy' }).click()
 
     await expect(page.getByText(note)).toBeVisible()
+  })
+})
+
+test.describe('The page of another tenancy', () => {
+  const ended = {
+    ...aino,
+    start: '01/10/2025',
+    rent: '850',
+    occupants: '2',
+    ending: {
+      by: 'Tenant',
+      noticeDate: '01/11/2025',
+      lastDay: '31/12/2025',
+    },
+  }
+  const openAino = async (page: Page) => {
+    await waitForHydration(page)
+    await page
+      .getByRole('region', { name: 'Other tenancies' })
+      .getByRole('link', { name: /Aino Koski/ })
+      .click()
+    await expect(page).toHaveURL(/\/tenancy\/[^/]+$/)
+    await waitForHydration(page)
+  }
+  const feesCard = (page: Page) =>
+    page.getByRole('region', { name: 'Fees on top of the rent' })
+
+  test('Opening an ended tenancy from the list', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    await openAino(page)
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(page.getByText('Ended 31/12/2025')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Occupants' })).toContainText(
+      '2',
+    )
+    await expect(
+      page.getByRole('region', { name: 'Rent', exact: true }),
+    ).toContainText('€850.00 a month')
+    await expect(feesCard(page)).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Deposit', exact: true }),
+    ).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Lease' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'End tenancy' })).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: 'Cancel the ending' }),
+    ).toHaveCount(0)
+    await expect(
+      page.getByRole('region', { name: 'Rent invoice' }),
+    ).toHaveCount(0)
+  })
+
+  test('Adding a water fee to an ended tenancy', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    await openAino(page)
+    await addFee(page, {
+      kind: 'Water charge',
+      amount: '22',
+      from: '01/10/2025',
+    })
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy/[^/]+$`))
+    await expect(feesCard(page)).toContainText('Water charge')
+    await expect(feesCard(page)).toContainText('€44.00/month')
+    await expect(feesCard(page)).toContainText('€22.00/occupant/month × 2')
+    await expect(feesCard(page)).toContainText('From 01/10/2025')
+    await expect(feesCard(page)).toContainText(
+      'Total per month when the tenancy ended',
+    )
+    await expect(feesCard(page)).toContainText('€894.00')
+  })
+
+  test('Undoing a fee of an ended tenancy', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    await openAino(page)
+    await addFee(page, {
+      kind: 'Water charge',
+      amount: '22',
+      from: '01/10/2025',
+    })
+    await openFee(page, 'Water charge')
+    await page.getByRole('button', { name: 'Undo the latest change' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Undo change' })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy/[^/]+$`))
+    await expect(feesCard(page)).toContainText(
+      'Nothing is paid on top of the rent.',
+    )
+  })
+
+  test('A one-off rent form of an ended tenancy', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    await openAino(page)
+    await page.getByRole('link', { name: 'One-off month' }).click()
+    await waitForHydration(page)
+    await expect(
+      page.getByRole('combobox', { name: 'Month' }).locator('option:checked'),
+    ).toHaveText('December')
+    await expect(
+      page.getByRole('combobox', { name: 'Year' }).locator('option:checked'),
+    ).toHaveText('2025')
+  })
+
+  test('A coming tenancy has its page', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, { ...aino, termEnd: `31/12/${String(thisYear)}` })
+    await addTenant(page, id, {
+      name: 'Mikko Lehtinen',
+      start: `01/01/${nextYear}`,
+      termEnd: `31/12/${nextYear}`,
+      contractMade: '20/11/2026',
+      rent: '910',
+    })
+    await waitForHydration(page)
+    await page
+      .getByRole('region', { name: 'Other tenancies' })
+      .getByRole('link', { name: /Mikko Lehtinen/ })
+      .click()
+    await expect(page).toHaveURL(/\/tenancy\/[^/]+$/)
+    await expect(
+      page.getByRole('heading', { name: 'Mikko Lehtinen' }),
+    ).toBeVisible()
+    await expect(page.getByText(`Starts 01/01/${nextYear}`)).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Rent', exact: true }),
+    ).toContainText('€910.00 a month')
+  })
+
+  test("The current tenancy's address leads to the Tenancy page", async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    const href = await page
+      .getByRole('link', { name: 'Edit the tenancy' })
+      .getAttribute('href')
+    const tenancyId = /\/tenancy\/([^/]+)\/edit$/.exec(href ?? '')?.[1] ?? ''
+    await page.goto(`/properties/${id}/tenancy/${tenancyId}`)
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+  })
+
+  test("A member sees an ended tenancy but can't change it", async ({
+    page,
+    browser,
+  }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await addTenant(page, id, ended)
+    await jussi.goto(`/properties/${id}/tenancy`)
+    await openAino(jussi)
+    await expect(
+      jussi.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(jussi.getByText('Ended 31/12/2025')).toBeVisible()
+    await expect(
+      jussi.getByRole('link', { name: 'Edit the tenancy' }),
+    ).toHaveCount(0)
+    await expect(jussi.getByRole('link', { name: 'Add a fee' })).toHaveCount(0)
+    await expect(jussi.getByRole('link', { name: 'Change' })).toHaveCount(0)
+    await expect(
+      jussi.getByRole('link', { name: 'One-off month' }),
+    ).toHaveCount(0)
+  })
+
+  test("A user without access can't open a tenancy", async ({
+    page,
+    browser,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ended)
+    const href = await page
+      .getByRole('region', { name: 'Other tenancies' })
+      .getByRole('link', { name: /Aino Koski/ })
+      .getAttribute('href')
+    const pekka = await browser.newPage()
+    await signIn(pekka, uniqueEmail('pekka'), 'Pekka')
+    await pekka.goto(href ?? '')
+    await expect(
+      pekka.getByRole('heading', { name: 'Tenancy not found' }),
+    ).toBeVisible()
   })
 })

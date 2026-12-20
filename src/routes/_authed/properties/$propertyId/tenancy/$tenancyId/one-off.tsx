@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getTenancy } from '#/features/tenancies/functions'
 import { RentExceptionForm } from '#/features/tenancies/RentExceptionForm'
+import { tenancyPageLink } from '#/features/tenancies/page-link'
 import { m } from '#/paraglide/messages.js'
 
 const search = z.object({
@@ -34,10 +35,14 @@ export const Route = createFileRoute(
       throw notFound()
     }
     if (!result.canRecord) {
-      throw redirect({
-        to: '/properties/$propertyId/tenancy',
-        params: { propertyId: params.propertyId },
-      })
+      throw redirect(
+        tenancyPageLink(
+          params.propertyId,
+          result.tenancy,
+          result.others,
+          result.today,
+        ),
+      )
     }
     return result
   },
@@ -59,7 +64,7 @@ export const Route = createFileRoute(
 })
 
 function RentExceptionRoute() {
-  const { tenancy, rents, rentExceptions, property, today } =
+  const { tenancy, others, rents, rentExceptions, property, today } =
     Route.useLoaderData()
   const { month, from } = Route.useSearch()
   const { propertyId, tenancyId } = Route.useParams()
@@ -72,10 +77,7 @@ function RentExceptionRoute() {
           params: { propertyId, tenancyId, month },
           search: {},
         })
-      : router.navigate({
-          to: '/properties/$propertyId/tenancy',
-          params: { propertyId },
-        })
+      : router.navigate(tenancyPageLink(propertyId, tenancy, others, today))
   return (
     <RentExceptionForm
       // A fresh form for each month opened.

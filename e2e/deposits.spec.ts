@@ -103,6 +103,39 @@ test.describe('The deposit on the tenancy page', () => {
     await expect(card).toContainText('€1,780.00')
     await expect(card.getByRole('link')).toHaveCount(0)
   })
+
+  test('The deposit card of an ended tenancy', async ({ page, browser }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await addEndedTenancy(page, id)
+    const open = async (who: typeof page) => {
+      await who.goto(`/properties/${id}/tenancy`)
+      await waitForHydration(who)
+      await who
+        .getByRole('region', { name: 'Other tenancies' })
+        .getByRole('link', { name: /Aino Koski/ })
+        .click()
+      await expect(who).toHaveURL(/\/tenancy\/[^/]+$/)
+      await waitForHydration(who)
+    }
+    await open(page)
+    await expect(depositCard(page)).toContainText('€1,780.00')
+    await expect(depositCard(page)).toContainText('Deposit not returned')
+    await expect(
+      depositCard(page).getByRole('link', { name: 'Change' }),
+    ).toBeVisible()
+    await depositCard(page)
+      .getByRole('link', { name: 'Record the return' })
+      .click()
+    await waitForHydration(page)
+    await recordDepositReturn(page)
+    await expect(depositCard(page)).toContainText('Deposit returned')
+    await expect(
+      depositCard(page).getByRole('link', { name: 'Deposit return' }),
+    ).toBeVisible()
+    await open(jussi)
+    await expect(depositCard(jussi)).toContainText('€1,780.00')
+    await expect(depositCard(jussi).getByRole('link')).toHaveCount(0)
+  })
 })
 
 test.describe('The deposit when ending a tenancy', () => {
@@ -188,7 +221,9 @@ test.describe('Recording a deposit return', () => {
     await addEndedTenancy(page, id)
     const tenancyId = await endedTenancyId(page, id)
     await jussi.goto(`/properties/${id}/tenancy/${tenancyId}/deposit`)
-    await expect(jussi).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(jussi).toHaveURL(
+      new RegExp(`/properties/${id}/tenancy/${tenancyId}$`),
+    )
   })
 })
 
@@ -225,7 +260,9 @@ test.describe('Correcting and deleting a deposit return', () => {
     await damage.fill('150')
     await expect(page.getByRole('status')).toContainText('€1,330.00')
     await page.getByRole('button', { name: 'Save the return' }).click()
-    await expect(page).toHaveURL(/\/tenancy$/)
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/tenancy/${tenancyId}$`),
+    )
     await expect(
       page.getByText(
         `Deposit returned ${typed(new Date())}: €1,330.00, €450.00 kept`,
@@ -246,7 +283,11 @@ test.describe('Correcting and deleting a deposit return', () => {
       .getByRole('dialog')
       .getByRole('button', { name: 'Delete the return' })
       .click()
-    await expect(page).toHaveURL(/\/tenancy$/)
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/tenancy/${tenancyId}$`),
+    )
+    await expect(page.getByText('Deposit not returned')).toBeVisible()
+    await page.goto(`/properties/${id}/tenancy`)
     await expect(reminder(page)).toBeVisible()
     await openRentMonth(page, id, tenancyId, '2025-03')
     await expect(page.getByText('From the deposit')).toHaveCount(0)

@@ -1,0 +1,46 @@
+// The page of a tenancy that is not the flat's current one: an ended tenancy
+// or one that starts after the current one, with the cards of the Tenancy page
+// (openspec: tenancies, "The page of another tenancy"). The route supplies
+// the actions; members get none.
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { Page } from '#/components/Page'
+import { recordingNote } from '#/features/plus/recording-note'
+import type { DocumentRow } from '#/features/documents/document.repository.server'
+import type { TenancyPeriods } from './month'
+import { TenancyCards, type TenancyCardActions } from './TenancyCards'
+import { TenancyHeader } from './TenancyHeader'
+import type { Tenancy } from './tenancy.repository.server'
+
+interface Props extends Omit<TenancyCardActions, 'rentInvoice'> {
+  role: 'owner' | 'member'
+  recording: boolean
+  canRecord: boolean
+  today: string
+  address: string
+  tenancy: Tenancy & TenancyPeriods
+  leases: readonly DocumentRow[]
+  depositReturn?: {
+    returnedOn: string
+    rentKept: number
+    damageKept: number
+  }
+  onBack: () => void
+}
+
+export function OtherTenancyPage(props: Props) {
+  const note = recordingNote(props)
+  return (
+    <Page width="page">
+      <TenancyHeader address={props.address} onBack={props.onBack} />
+      <Stack component="main" sx={{ gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}>
+        <TenancyCards {...props} />
+        {note ? (
+          <Typography variant="body2" color="text.secondary">
+            {note}
+          </Typography>
+        ) : null}
+      </Stack>
+    </Page>
+  )
+}

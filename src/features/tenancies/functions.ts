@@ -30,6 +30,7 @@ import {
   getNewTenancyOptions as newOptions,
   getTenancies as getList,
   getTenancy as getOne,
+  getTenancyPage as getPage,
   listTenancyStatuses as listStatuses,
   removeTenancy as remove,
   removeTenancyRentException as removeRentException,
@@ -84,6 +85,12 @@ export const getTenancy = createServerFn({ method: 'GET' })
   .validator(tenancyRefInput)
   .handler(async ({ data }) =>
     getOne(await tenancyDeps(), data.propertyId, data.tenancyId),
+  )
+
+export const getTenancyPage = createServerFn({ method: 'GET' })
+  .validator(tenancyRefInput)
+  .handler(async ({ data }) =>
+    getPage(await tenancyDeps(), data.propertyId, data.tenancyId),
   )
 
 export const createTenancy = createServerFn({ method: 'POST' })

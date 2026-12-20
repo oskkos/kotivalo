@@ -7,6 +7,7 @@ import {
 import { NotFoundView } from '#/components/NotFoundView'
 import { getTenancy } from '#/features/tenancies/functions'
 import { TenancyRentForm } from '#/features/tenancies/TenancyRentForm'
+import { tenancyPageLink } from '#/features/tenancies/page-link'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
@@ -21,10 +22,14 @@ export const Route = createFileRoute(
       throw notFound()
     }
     if (!result.canRecord) {
-      throw redirect({
-        to: '/properties/$propertyId/tenancy',
-        params: { propertyId: params.propertyId },
-      })
+      throw redirect(
+        tenancyPageLink(
+          params.propertyId,
+          result.tenancy,
+          result.others,
+          result.today,
+        ),
+      )
     }
     return result
   },
@@ -48,14 +53,11 @@ export const Route = createFileRoute(
 })
 
 function TenancyRentRoute() {
-  const { tenancy, rents, property, today } = Route.useLoaderData()
+  const { tenancy, others, rents, property, today } = Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const toPage = () =>
-    router.navigate({
-      to: '/properties/$propertyId/tenancy',
-      params: { propertyId },
-    })
+    router.navigate(tenancyPageLink(propertyId, tenancy, others, today))
   return (
     <TenancyRentForm
       propertyId={propertyId}

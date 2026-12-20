@@ -10,6 +10,7 @@ import {
 import { NotFoundView } from '#/components/NotFoundView'
 import { DepositReturnForm } from '#/features/deposits/DepositReturnForm'
 import { getDepositReturn } from '#/features/deposits/functions'
+import { tenancyPageLink } from '#/features/tenancies/page-link'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
@@ -29,10 +30,14 @@ export const Route = createFileRoute(
       tenancy.deposit == null ||
       tenancy.validTo === null
     ) {
-      throw redirect({
-        to: '/properties/$propertyId/tenancy',
-        params: { propertyId: params.propertyId },
-      })
+      throw redirect(
+        tenancyPageLink(
+          params.propertyId,
+          tenancy,
+          result.others,
+          result.today,
+        ),
+      )
     }
     return {
       ...result,
@@ -54,6 +59,7 @@ export const Route = createFileRoute(
 function DepositReturnRoute() {
   const {
     tenancy,
+    others,
     property,
     today,
     depositReturn,
@@ -64,10 +70,7 @@ function DepositReturnRoute() {
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const toPage = () =>
-    router.navigate({
-      to: '/properties/$propertyId/tenancy',
-      params: { propertyId },
-    })
+    router.navigate(tenancyPageLink(propertyId, tenancy, others, today))
   return (
     <DepositReturnForm
       propertyId={propertyId}

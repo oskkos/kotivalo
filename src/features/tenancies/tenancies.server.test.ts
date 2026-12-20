@@ -21,6 +21,7 @@ import {
   getNewTenancyOptions,
   getTenancies,
   getTenancy,
+  getTenancyPage,
   listTenancyStatuses,
   removeTenancy,
   removeTenancyRentException,
@@ -725,6 +726,48 @@ describe('reading tenancies', () => {
     const result = await getTenancy(deps(), flat, second)
     expect(result.ok && result.others.map((t) => t.id)).toEqual([first])
     expect(await getTenancy(deps(), flat, 'missing')).toEqual({
+      ok: false,
+      reason: 'tenancy_not_found',
+    })
+  })
+})
+
+describe('The page of another tenancy', () => {
+  test('An owner and a member read the tenancy with its leases', async () => {
+    const first = await addId({
+      ...fixedTerm('2025-03-01', '2026-05-31'),
+      contractMade: '2025-02-20',
+    })
+    const second = await addId({
+      ...aino,
+      validFrom: '2026-06-01',
+      contractMade: '2026-05-20',
+    })
+    for (const user of ['annika', 'jussi']) {
+      const page = await getTenancyPage(deps(user), flat, first)
+      expect(page).toMatchObject({
+        ok: true,
+        isCurrent: false,
+        leases: [],
+        tenancy: { id: first },
+        rents: [{ value: 89000 }],
+      })
+      expect(page.ok && page.others.map((t) => t.id)).toEqual([second])
+    }
+    expect(await getTenancyPage(deps(), flat, second)).toMatchObject({
+      ok: true,
+      isCurrent: true,
+    })
+  })
+
+  test('A user without access and another flat are not found', async () => {
+    const id = await addId(aino)
+    expect(await getTenancyPage(deps('liisa'), flat, id)).toEqual({
+      ok: false,
+      reason: 'property_not_found',
+    })
+    await flatOwnedSince('2025-03-01')
+    expect(await getTenancyPage(deps(), flat, id)).toEqual({
       ok: false,
       reason: 'tenancy_not_found',
     })
