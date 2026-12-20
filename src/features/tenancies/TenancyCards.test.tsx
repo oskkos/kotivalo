@@ -116,6 +116,6 @@ describe('The page of another tenancy', () => {
       occupants: [],
       fees: [],
     })
-    expect(screen.getByText("Last month's rent €700.00")).toBeVisible()
+    expect(screen.getByText('Rent for the final month €700.00')).toBeVisible()
   })
 })
