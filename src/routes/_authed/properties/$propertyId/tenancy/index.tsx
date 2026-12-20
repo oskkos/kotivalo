@@ -11,19 +11,12 @@ import { useState } from 'react'
 import { NotFoundView } from '#/components/NotFoundView'
 import { RentInvoiceSection } from '#/features/rent-invoices/RentInvoiceSection'
 import { getRentInvoiceCard } from '#/features/rent-invoices/functions'
-import { UndoDialog } from '#/features/recurring-amounts/UndoDialog'
-import {
-  getTenancies,
-  undoTenancyOccupants,
-  undoTenancyRent,
-} from '#/features/tenancies/functions'
-import { OccupantsDialog } from '#/features/tenancies/OccupantsDialog'
+import { getTenancies } from '#/features/tenancies/functions'
+import { useTenancyActions } from '#/features/tenancies/tenancy-actions'
 import { CancelEndingDialog } from '#/features/tenancies/CancelEndingDialog'
 import { tenancyStatus } from '#/features/tenancies/status'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import { TenancyPage } from '#/features/tenancies/TenancyPage'
-import { chargeName } from '#/lib/charge-labels'
-import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
@@ -59,20 +52,11 @@ function TenancyRoute() {
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const [cancelling, setCancelling] = useState<Tenancy>()
-  const [undoingRent, setUndoingRent] = useState<Tenancy>()
-  const [changingOccupants, setChangingOccupants] = useState<Tenancy>()
-  const [undoingOccupants, setUndoingOccupants] = useState<Tenancy>()
-  const periodsOf = (tenancy: Tenancy | undefined) =>
-    view.tenancies.find((t) => t.id === tenancy?.id)
-  const undoPeriods = periodsOf(undoingOccupants)?.occupants ?? []
-  const latestOccupants = undoPeriods.at(-1)
-  const previousOccupants = undoPeriods.at(-2)
-  const undoRents = periodsOf(undoingRent)?.rent ?? []
-  const latestRent = undoRents.at(-1)
-  const previousRent = undoRents.at(-2)
+  const { actions, dialogs } = useTenancyActions(propertyId, view.tenancies)
   return (
     <>
       <TenancyPage
+        {...actions}
         view={view}
         address={view.property.streetAddress}
         onBack={() => {
@@ -116,61 +100,6 @@ function TenancyRoute() {
             {m.tenancy_add_earlier()}
           </TextLink>
         }
-        rentChange={(tenancy) => (
-          <ButtonLink
-            to="/properties/$propertyId/tenancy/$tenancyId/rent"
-            params={{ propertyId, tenancyId: tenancy.id }}
-            variant="outlined"
-            sx={{ minHeight: 44, px: 2, flexShrink: 0 }}
-          >
-            {m.amounts_change()}
-          </ButtonLink>
-        )}
-        exceptionAdd={(tenancy) => (
-          <ButtonLink
-            to="/properties/$propertyId/tenancy/$tenancyId/one-off"
-            params={{ propertyId, tenancyId: tenancy.id }}
-            search={{}}
-            variant="outlined"
-            sx={{ alignSelf: 'flex-start', minHeight: 44, px: 2, my: 1 }}
-          >
-            {m.month_exception_title()}
-          </ButtonLink>
-        )}
-        exceptionLink={(tenancy, exception, row) => (
-          <TextLink
-            to="/properties/$propertyId/tenancy/$tenancyId/one-off"
-            params={{ propertyId, tenancyId: tenancy.id }}
-            search={{ month: exception.month }}
-            underline="none"
-            color="inherit"
-            sx={{ display: 'block' }}
-          >
-            {row}
-          </TextLink>
-        )}
-        onUndoRent={setUndoingRent}
-        feeAdd={(tenancy) => (
-          <ButtonLink
-            to="/properties/$propertyId/tenancy/$tenancyId/fees/new"
-            params={{ propertyId, tenancyId: tenancy.id }}
-            variant="outlined"
-            sx={{ minHeight: 44, px: 2, flexShrink: 0 }}
-          >
-            {m.tenancy_fee_add()}
-          </ButtonLink>
-        )}
-        feeChange={(tenancy, fee) => (
-          <ButtonLink
-            to="/properties/$propertyId/tenancy/$tenancyId/fees/$feeId"
-            params={{ propertyId, tenancyId: tenancy.id, feeId: fee.id }}
-            variant="outlined"
-            aria-label={m.tenancy_fee_change_label({ name: chargeName(fee) })}
-            sx={{ minHeight: 44, px: 2, flexShrink: 0 }}
-          >
-            {m.amounts_change()}
-          </ButtonLink>
-        )}
         rentInvoice={(tenancy) =>
           view.rentInvoice?.tenancyId === tenancy.id ? (
             <RentInvoiceSection
@@ -180,18 +109,6 @@ function TenancyRoute() {
             />
           ) : null
         }
-        depositChange={(tenancy) => (
-          <ButtonLink
-            to="/properties/$propertyId/tenancy/$tenancyId/edit"
-            params={{ propertyId, tenancyId: tenancy.id }}
-            variant="outlined"
-            sx={{ minHeight: 44, px: 2, flexShrink: 0 }}
-          >
-            {tenancy.deposit != null && tenancy.deposit > 0
-              ? m.amounts_change()
-              : m.deposit_card_add()}
-          </ButtonLink>
-        )}
         returnAction={(tenancy) => (
           <ButtonLink
             to="/properties/$propertyId/tenancy/$tenancyId/deposit"
@@ -202,30 +119,6 @@ function TenancyRoute() {
             {m.deposit_pending_action()}
           </ButtonLink>
         )}
-        leaseLink={(lease, row) => (
-          <TextLink
-            to="/properties/$propertyId/documents/$documentId"
-            params={{ propertyId, documentId: lease.id }}
-            underline="none"
-            color="inherit"
-            sx={{ display: 'block' }}
-          >
-            {row}
-          </TextLink>
-        )}
-        leaseAdd={(tenancy) => (
-          <ButtonLink
-            to="/properties/$propertyId/documents/new"
-            params={{ propertyId }}
-            search={{ kind: 'lease', tenancyId: tenancy.id }}
-            variant="outlined"
-            sx={{ alignSelf: 'flex-start', minHeight: 44, px: 2 }}
-          >
-            {m.lease_card_add()}
-          </ButtonLink>
-        )}
-        onChangeOccupants={setChangingOccupants}
-        onUndoOccupants={setUndoingOccupants}
         currentActions={(tenancy) => {
           const status = tenancyStatus(tenancy, view.today)
           return (
@@ -282,70 +175,7 @@ function TenancyRoute() {
           )
         }}
       />
-      {changingOccupants ? (
-        <OccupantsDialog
-          open
-          propertyId={propertyId}
-          tenancyId={changingOccupants.id}
-          onClose={() => {
-            setChangingOccupants(undefined)
-          }}
-          onDone={async () => {
-            setChangingOccupants(undefined)
-            await router.invalidate()
-          }}
-        />
-      ) : null}
-      {undoingOccupants && latestOccupants && previousOccupants ? (
-        <UndoDialog
-          open
-          onClose={() => {
-            setUndoingOccupants(undefined)
-          }}
-          title={m.tenancy_occupants_undo_title({
-            date: formatDate(latestOccupants.validFrom),
-          })}
-          text={m.tenancy_occupants_undo_text({
-            persons: String(previousOccupants.value),
-            date: formatDate(previousOccupants.validFrom),
-          })}
-          undo={() =>
-            undoTenancyOccupants({
-              data: { propertyId, tenancyId: undoingOccupants.id },
-            })
-          }
-          failureEvent="tenancy.occupants_undo_failed"
-          onDone={async () => {
-            setUndoingOccupants(undefined)
-            await router.invalidate()
-          }}
-        />
-      ) : null}
-      {undoingRent && latestRent && previousRent ? (
-        <UndoDialog
-          open
-          onClose={() => {
-            setUndoingRent(undefined)
-          }}
-          title={m.amounts_undo_title({
-            date: formatDate(latestRent.validFrom),
-          })}
-          text={m.amounts_undo_text({
-            amount: formatMoney(previousRent.value),
-            date: formatDate(previousRent.validFrom),
-          })}
-          undo={() =>
-            undoTenancyRent({
-              data: { propertyId, tenancyId: undoingRent.id },
-            })
-          }
-          failureEvent="tenancy.rent_undo_failed"
-          onDone={async () => {
-            setUndoingRent(undefined)
-            await router.invalidate()
-          }}
-        />
-      ) : null}
+      {dialogs}
       {cancelling ? (
         <CancelEndingDialog
           propertyId={propertyId}
