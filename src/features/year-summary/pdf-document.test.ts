@@ -581,6 +581,39 @@ describe("The whole flats' PDF", () => {
   })
 })
 
+describe('Checks in the year summary', () => {
+  test("The vacant months' costs in the PDF", () => {
+    const doc = pdfDocument(
+      view({
+        holder: { kind: 'own' },
+        flats: [
+          flat({
+            checks: [
+              {
+                kind: 'vacant',
+                months: ['2025-10', '2025-11', '2025-12'],
+                rows: [
+                  { row: '2.2', cents: 39987 },
+                  { row: '2.3', cents: 9075 },
+                  { row: '2.5', cents: 2250 },
+                ],
+              },
+            ],
+          }),
+        ],
+        cards: [card()],
+      }),
+      now,
+    )
+    const notes = doc.pages
+      .flatMap((page) => page.blocks)
+      .flatMap((block) => (block.kind === 'notes' ? block.items : []))
+    expect(plain(notes[0]?.text ?? '')).toBe(
+      'Näiden kuukausien vastikkeet ja käyttömaksut ovat mukana kuluissa: rivillä 2.2 399,87 €, rivillä 2.3 90,75 € ja rivillä 2.5 22,50 €, yhteensä 513,12 €. Ne ovat vähennyskelpoisia vain, jos asuntoa yritettiin vuokrata.',
+    )
+  })
+})
+
 describe("Text the PDF font can't show", () => {
   const every: Check[] = [
     { kind: 'unpaid', months: ['2025-11', '2025-12'] },

@@ -15,6 +15,23 @@ const monthName = (month: string) => {
   return formatMonth(year, number)
 }
 
+/** The vacant months' costs: a piece for each row, and the total when several. */
+function vacantRows(rows: Extract<Check, { kind: 'vacant' }>['rows']): string {
+  const pieces = formatList(
+    rows.map(({ row, cents }) =>
+      m.flat_tax_check_vacant_row({ row, amount: formatMoney(cents) }),
+    ),
+  )
+  if (rows.length < 2) {
+    return pieces
+  }
+  const total = rows.reduce((sum, { cents }) => sum + cents, 0)
+  return m.flat_tax_check_vacant_total({
+    rows: pieces,
+    amount: formatMoney(total),
+  })
+}
+
 /**
  * A check's title and explanation. `own` words a share change as the
  * reader's own; `pdf` writes the change with a dash, because the PDF's
@@ -51,7 +68,7 @@ export function checkText(
         title: m.flat_tax_check_vacant_title({
           months: formatList(formatMonthRuns(check.months)),
         }),
-        text: m.flat_tax_check_vacant_text(),
+        text: m.flat_tax_check_vacant_text({ rows: vacantRows(check.rows) }),
       }
     case 'details_missing':
       return {

@@ -8,12 +8,12 @@
 
 ## 2. The vacant months' costs on the form 7H page and in the PDF
 
-- [ ] 2.1 Messages in fi, sv and en (the `translate` skill): `flat_tax_check_vacant_text` with `{ rows }`, a row piece `flat_tax_check_vacant_row` (`rivillä {row} {amount}`, the amount kept with its label with a non-breaking space) and the total `flat_tax_check_vacant_total`; the word for vacant as in `tenancy_card_vacant`
-- [ ] 2.2 `check-text.ts`: the vacant check's explanation with the rows joined with `formatList`, the total only with more than one row; the chip unchanged
-- [ ] 2.3 `FlatTaxPage.test.tsx`: the check's explanation with the rows and the total, and with one row and no total; `pdf-document.test.ts`: "The vacant months' costs in the PDF"
-- [ ] 2.4 `e2e/year-summary.spec.ts` under "Checks in the year summary": "The vacant months' costs by row" on the form 7H page (a flat whose tenancy ended, with a maintenance charge, an income-recognised financing charge and two usage charges); run `pnpm test:e2e e2e/year-summary.spec.ts`
-- [ ] 2.5 Update `docs/agents/current-state.md` (year summary: the vacant months check's amounts and the rule)
-- [ ] 2.6 `pnpm check:changed`, commit `feat(year-summary): show the vacant months' costs in the check`
+- [x] 2.1 Messages in fi, sv and en (the `translate` skill): `flat_tax_check_vacant_text` with `{ rows }`, a row piece `flat_tax_check_vacant_row` (`rivillä {row} {amount}`, the amount kept with its label with a non-breaking space) and the total `flat_tax_check_vacant_total`; the word for vacant as in `tenancy_card_vacant`
+- [x] 2.2 `check-text.ts`: the vacant check's explanation with the rows joined with `formatList`, the total only with more than one row; the chip unchanged
+- [x] 2.3 `FlatTaxPage.test.tsx`: the check's explanation with the rows and the total, and with one row and no total; `pdf-document.test.ts`: "The vacant months' costs in the PDF"
+- [x] 2.4 `e2e/year-summary.spec.ts` under "Checks in the year summary": "The vacant months' costs by row" on the form 7H page (a flat whose tenancy ended, with a maintenance charge, an income-recognised financing charge and two usage charges); run `pnpm test:e2e e2e/year-summary.spec.ts`
+- [x] 2.5 Update `docs/agents/current-state.md` (year summary: the vacant months check's amounts and the rule)
+- [x] 2.6 `pnpm check:changed`, commit `feat(year-summary): show the vacant months' costs in the check`
 
 ## 3. The tenancy dates for the charges page
 
