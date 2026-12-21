@@ -66,6 +66,21 @@ test.describe('The flat details page', () => {
     await expect(page).toHaveURL(/\/usage-charges\/months$/)
   })
 
+  test('The flat details page opens the income and costs page', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await openDetails(page, id)
+    await page
+      .getByRole('region', { name: 'Latest entries' })
+      .getByRole('link', { name: 'Income and costs' })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/ledger$`))
+    await expect(
+      page.getByRole('heading', { name: 'Income and costs', level: 1 }),
+    ).toBeVisible()
+  })
+
   test('A flat without usage charges on the details page', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await openDetails(page, id)

@@ -170,6 +170,14 @@ describe('The flat details page', () => {
     ).toHaveAttribute('href', expect.stringContaining('/usage-charges/months'))
   })
 
+  test('The flat details page opens the income and costs page', () => {
+    renderPage(details())
+    const latest = screen.getByRole('region', { name: 'Latest entries' })
+    expect(
+      within(latest).getByRole('link', { name: 'Income and costs' }),
+    ).toHaveAttribute('href', '/properties/$propertyId/ledger')
+  })
+
   test('A flat without usage charges on the details page', () => {
     renderPage(details())
     const usage = screen.getByRole('region', { name: 'Usage charges' })

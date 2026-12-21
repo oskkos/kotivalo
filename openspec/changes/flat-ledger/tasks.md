@@ -22,10 +22,10 @@
 
 ## 4. The link on the flat details page
 
-- [ ] 4.1 `FlatDetailsPage.tsx`: the link row *Tulot ja kulut* at the bottom of the latest entries section (design.md, "The link on the flat details page"); messages if a new key is needed
-- [ ] 4.2 `FlatDetailsPage.test.tsx`: the link's target; `e2e/flat-details.spec.ts` under "The flat details page": "The flat details page opens the income and costs page"; run that spec
-- [ ] 4.3 Update `docs/agents/current-state.md` (the flat details page)
-- [ ] 4.4 `pnpm check:changed`, commit `feat(properties): link the income and costs page from the flat details page`
+- [x] 4.1 `FlatDetailsPage.tsx`: the link row *Tulot ja kulut* at the bottom of the latest entries section (design.md, "The link on the flat details page"); messages if a new key is needed
+- [x] 4.2 `FlatDetailsPage.test.tsx`: the link's target; `e2e/flat-details.spec.ts` under "The flat details page": "The flat details page opens the income and costs page"; run that spec
+- [x] 4.3 Update `docs/agents/current-state.md` (the flat details page)
+- [x] 4.4 `pnpm check:changed`, commit `feat(properties): link the income and costs page from the flat details page`
 
 ## 5. User guide
 
