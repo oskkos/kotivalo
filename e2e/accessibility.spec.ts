@@ -125,6 +125,8 @@ test.describe('Automated accessibility check of the pages', () => {
   })
 
   test('The tenancy pages pass axe', async ({ page }, testInfo) => {
+    // Eight pages and forms in two schemes take about 30 s on CI's runners.
+    test.slow()
     const id = await ownerWithFlat(page)
     await addEndedTenancy(page, id)
     const ended = await endedTenancyId(page, id)
