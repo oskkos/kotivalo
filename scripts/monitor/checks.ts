@@ -79,15 +79,17 @@ export interface Table {
   rows: readonly (readonly string[])[]
 }
 
+interface Answer {
+  check: CheckName
+  kind: AlertKind
+  /** What was found; on a pass, what the check saw. */
+  table: Table
+  simulated?: true
+}
+
 export type CheckResult =
-  | {
-      check: CheckName
-      kind: AlertKind
-      status: 'pass' | 'fail'
-      /** What was found; on a pass, what the check saw. */
-      table: Table
-      simulated?: true
-    }
+  | (Answer & { status: 'pass' })
+  | (Answer & { status: 'fail' })
   | {
       check: CheckName
       /** The alerts this check answers for, left as they are. */
@@ -108,8 +110,10 @@ export interface CloudflareDeps {
 const HOUR = 3_600_000
 
 class Unknown extends Error {
-  constructor(readonly reason: string) {
+  readonly reason: string
+  constructor(reason: string) {
     super(reason)
+    this.reason = reason
   }
 }
 

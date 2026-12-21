@@ -13,11 +13,11 @@
 
 ## 3. Alert issues
 
-- [ ] 3.1 `scripts/monitor/decide.ts`: the pure decision from check results and open `alert` issues to actions (`open`, `update`, `close` with a recovery comment), the markers `<!-- alert:<kind> -->`, the rendered titles and bodies (names, counts, statuses, dump keys, times and dashboard links only), the run's outcome (failed when an issue opened or a new Worker and event pair joined the errors issue), and `simulate`
-- [ ] 3.2 `scripts/monitor/github.ts`: list open issues labelled `alert` (paged), create, edit, comment and close, over `fetch` with `GITHUB_TOKEN`
-- [ ] 3.3 `scripts/monitor.ts`: the entry, reading the environment (`MONITOR_SIMULATE` only when given), running the checks with `Promise.allSettled`, applying the actions, a table in `GITHUB_STEP_SUMMARY` and the exit code
-- [ ] 3.4 `scripts/monitor/decide.test.ts`: the scenarios of "One alert issue per failure until it recovers", "Alert issues hold no personal data" (responses with personal-looking text that must not appear) and "Trying an alert by hand"; `github.test.ts` for the requests it sends
-- [ ] 3.5 `pnpm check:changed`, commit `feat(monitor): open, update and close one alert issue per failure`
+- [x] 3.1 `scripts/monitor/decide.ts`: the pure decision from check results and open `alert` issues to actions (`open`, `update`, `close` with a recovery comment), the markers `<!-- alert:<kind> -->`, the rendered titles and bodies (names, counts, statuses, dump keys, times and dashboard links only), the run's outcome (failed when an issue opened or a new Worker and event pair joined the errors issue), and `simulate`
+- [x] 3.2 `scripts/monitor/github.ts`: list open issues labelled `alert` (paged), create, edit, comment and close, over `fetch` with `GITHUB_TOKEN`
+- [x] 3.3 `scripts/monitor.ts`: the entry, reading the environment (`MONITOR_SIMULATE` only when given), running the checks with `Promise.allSettled`, applying the actions, a table in `GITHUB_STEP_SUMMARY` and the exit code
+- [x] 3.4 `scripts/monitor/decide.test.ts`: the scenarios of "One alert issue per failure until it recovers", "Alert issues hold no personal data" (responses with personal-looking text that must not appear) and "Trying an alert by hand"; `github.test.ts` for the requests it sends
+- [x] 3.5 `pnpm check:changed`, commit `feat(monitor): open, update and close one alert issue per failure`
 
 ## 4. The workflow and docs
 
