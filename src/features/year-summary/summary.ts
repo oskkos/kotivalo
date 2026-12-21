@@ -17,10 +17,10 @@ import {
 } from '#/features/recurring-amounts/periods'
 import {
   rentMonths,
-  tenancyMonths,
   type PaymentOfMonth,
 } from '#/features/rent-payments/status'
 import type { FeeOfTenancy } from '#/features/tenancies/fees'
+import { vacantMonth } from '#/features/tenancies/vacancy'
 import { CATEGORIES, type SummaryRow } from '#/features/transactions/categories'
 import { deductionOf } from '#/features/transactions/deduction'
 import {
@@ -242,7 +242,12 @@ export type HousingDetail = 'name' | 'business_id' | 'apartment_number'
 export type Check =
   | { kind: 'unpaid'; months: Month[] }
   | { kind: 'partly_paid'; months: { month: Month; missing: number }[] }
-  | { kind: 'vacant'; months: Month[] }
+  | {
+      kind: 'vacant'
+      months: Month[]
+      /** What the months' costs are in each row, at the share; no row of 0. */
+      rows: { row: RowNumber; cents: number }[]
+    }
   | { kind: 'details_missing'; missing: HousingDetail[] }
   | { kind: 'treatment_not_set'; months: Month[] }
   | { kind: 'share_changed'; on: IsoDate; from: number; to: number }
@@ -356,6 +361,8 @@ interface Collected {
   outside: Item[]
   treatmentNotSet: Month[]
   vacant: Month[]
+  /** The items of the vacant months that are counted in a row. */
+  vacantItems: Item[]
 }
 
 /**
@@ -472,13 +479,13 @@ function collect(
   const months = monthsCounted(year, today)
   const treatmentNotSet: Month[] = []
   const vacant: Month[] = []
+  const vacantItems: Item[] = []
   for (const month of months) {
+    const itemsBefore = items.length
     const first = `${month}-01`
     const charged = chargeMonth(input.charges, input.treatments, month)
-    let monthCents = 0
     let untreated = false
     for (const charge of charged?.charges ?? []) {
-      monthCents += charge.cents
       const source: ItemSource = {
         kind: 'month',
         month,
@@ -501,7 +508,6 @@ function collect(
     }
     const used = usageChargesOfMonth(input.usageCharges, occupied, month)
     for (const charge of used?.charges ?? []) {
-      monthCents += charge.cents
       add(
         items,
         ROW_OF[USAGE_CHARGE_ROWS[charge.kind]],
@@ -511,14 +517,17 @@ function collect(
         { kind: 'month', month, id: charge.id, name: charge.description },
       )
     }
-    const ran = input.tenancies.some(
-      (tenancy) => tenancyMonths(tenancy, month, month).length > 0,
-    )
-    if (!ran && monthCents > 0 && shareAt(first) > 0) {
+    // Costs of the month in rows 2.2-2.5 at a share above 0: a capitalised or
+    // untreated financing charge is in no row, so it makes no month vacant.
+    const counted = items
+      .slice(itemsBefore)
+      .filter((item) => item.row !== null && item.cents > 0)
+    if (counted.length > 0 && vacantMonth(input.tenancies, month)) {
       vacant.push(month)
+      vacantItems.push(...counted)
     }
   }
-  return { months, items, outside, treatmentNotSet, vacant }
+  return { months, items, outside, treatmentNotSet, vacant, vacantItems }
 }
 
 /**
@@ -552,6 +561,19 @@ function weigh(items: readonly Item[]): Weighted {
   return weighted
 }
 
+/** The vacant months' costs by row, each part rounded once; no row of 0. */
+function vacantRows(
+  items: readonly Item[],
+): { row: RowNumber; cents: number }[] {
+  return ROW_NUMBERS.flatMap((row) => {
+    const own = items.filter((item) => item.row === row)
+    const cents = rowOf(
+      weigh(own).parts([...new Set(own.map((item) => item.part))]),
+    ).cents
+    return cents > 0 ? [{ row, cents }] : []
+  })
+}
+
 /** The flat's year for the user, on `today` (in Finland). */
 export function flatYear(
   input: FlatYearInput,
@@ -561,12 +583,8 @@ export function flatYear(
   options: FlatYearOptions = {},
 ): FlatYear {
   const { ownership } = input
-  const { months, items, outside, treatmentNotSet, vacant } = collect(
-    input,
-    holder,
-    year,
-    today,
-  )
+  const { months, items, outside, treatmentNotSet, vacant, vacantItems } =
+    collect(input, holder, year, today)
   const rows = Object.fromEntries(
     ROW_NUMBERS.map((row) => {
       const own = items.filter(
@@ -612,7 +630,13 @@ export function flatYear(
     checks: [
       ...paymentChecks(input, holder, months, today),
       ...(vacant.length > 0
-        ? [{ kind: 'vacant' as const, months: vacant }]
+        ? [
+            {
+              kind: 'vacant' as const,
+              months: vacant,
+              rows: vacantRows(vacantItems),
+            },
+          ]
         : []),
       ...detailsChecks(input.housingCompany),
       ...(treatmentNotSet.length > 0

@@ -106,7 +106,11 @@ describe('The year summary page', () => {
             businessId: null,
             checks: [
               { kind: 'unpaid', months: ['2025-12'] },
-              { kind: 'vacant', months: ['2025-10', '2025-11', '2025-12'] },
+              {
+                kind: 'vacant',
+                months: ['2025-10', '2025-11', '2025-12'],
+                rows: [{ row: '2.2', cents: 73374 }],
+              },
               {
                 kind: 'details_missing',
                 missing: ['name', 'business_id', 'apartment_number'],
