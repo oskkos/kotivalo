@@ -152,7 +152,7 @@ export async function verifyCode(
   await deps.users.setLocale(id, chosenLocale, deps.now())
   deps.log.info('authentication.locale_changed', {
     locale: chosenLocale,
-    source: 'sign_in',
+    via: 'sign_in',
   })
   return { ok: true, locale: chosenLocale, colorScheme, ...kept }
 }
