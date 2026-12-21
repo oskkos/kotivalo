@@ -9,6 +9,8 @@ import {
 import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
+import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
+import type { TenancyDates } from '#/features/tenancies/vacancy'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type {
@@ -110,6 +112,37 @@ export async function getRecurringAmounts(
       data.treatments,
       today,
     ),
+  }
+}
+
+export interface ChargesByMonthDeps extends RecurringAmountDeps {
+  tenancies: Pick<TenancyRepository, 'forProperty'>
+}
+
+/**
+ * What the charges page reads: the charge amounts and the dates of every
+ * tenancy of the flat, ended ones too, for marking the vacant months
+ * (openspec: recurring-amounts, "The charges page"). The other pages that
+ * read the amounts don't need the tenancies.
+ */
+export async function getChargesByMonth(
+  deps: ChargesByMonthDeps,
+  propertyId: string,
+): Promise<
+  | ({ ok: true; tenancies: TenancyDates[] } & RecurringAmountsView)
+  | typeof notFound
+> {
+  const view = await getRecurringAmounts(deps, propertyId)
+  if (!view.ok) {
+    return view
+  }
+  const tenancies = await deps.tenancies.forProperty(propertyId)
+  return {
+    ...view,
+    tenancies: tenancies.map(({ validFrom, validTo }) => ({
+      validFrom,
+      validTo,
+    })),
   }
 }
 

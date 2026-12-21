@@ -7,10 +7,12 @@ import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
+import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
 import { recurringAmountRepository } from './recurring-amount.repository.server'
 import {
   addFinancingCharge as addCharge,
+  getChargesByMonth as getByMonth,
   getRecurringAmounts as get,
   removeChargeException as removeException,
   renameFinancingCharge as renameCharge,
@@ -58,6 +60,19 @@ export const getRecurringAmounts = createServerFn({ method: 'GET' })
   .validator(propertyRefInput)
   .handler(async ({ data }) =>
     get(await recurringAmountDeps(), data.propertyId),
+  )
+
+/** The charges page's read: the amounts and the flat's tenancy dates. */
+export const getChargesByMonth = createServerFn({ method: 'GET' })
+  .validator(propertyRefInput)
+  .handler(async ({ data }) =>
+    getByMonth(
+      {
+        ...(await recurringAmountDeps()),
+        tenancies: tenancyRepository(getRequestContext().db),
+      },
+      data.propertyId,
+    ),
   )
 
 export const setRecurringAmount = createServerFn({ method: 'POST' })

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getProperty } from '#/features/properties/functions'
 import { ChargesPage } from '#/features/recurring-amounts/ChargesPage'
-import { getRecurringAmounts } from '#/features/recurring-amounts/functions'
+import { getChargesByMonth } from '#/features/recurring-amounts/functions'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute('/_authed/properties/$propertyId/charges')(
@@ -13,7 +13,7 @@ export const Route = createFileRoute('/_authed/properties/$propertyId/charges')(
     }),
     loader: async ({ params }) => {
       const [view, property] = await Promise.all([
-        getRecurringAmounts({ data: { propertyId: params.propertyId } }),
+        getChargesByMonth({ data: { propertyId: params.propertyId } }),
         getProperty({ data: { id: params.propertyId } }),
       ])
       if (!view.ok || !property.ok) {

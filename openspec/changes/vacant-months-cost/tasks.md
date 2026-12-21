@@ -17,10 +17,10 @@
 
 ## 3. The tenancy dates for the charges page
 
-- [ ] 3.1 `src/features/recurring-amounts/recurring-amounts.server.ts`: `getChargesByMonth(deps, propertyId)`, what `getRecurringAmounts` returns and the flat's tenancy dates `{ validFrom, validTo }[]`, after the same access check; the tenancy repository in its deps; the server function in `functions.ts`
-- [ ] 3.2 Workers test: an owner and a member get the dates of every tenancy of the flat, ended ones too; a user without access gets not found
-- [ ] 3.3 `charges.tsx` loads with `getChargesByMonth`; the other routes keep `getRecurringAmounts`
-- [ ] 3.4 `pnpm check:changed`, commit `feat(recurring-amounts): read the tenancy dates for the charges page`
+- [x] 3.1 `src/features/recurring-amounts/recurring-amounts.server.ts`: `getChargesByMonth(deps, propertyId)`, what `getRecurringAmounts` returns and the flat's tenancy dates `{ validFrom, validTo }[]`, after the same access check; the tenancy repository in its deps; the server function in `functions.ts`
+- [x] 3.2 Workers test: an owner and a member get the dates of every tenancy of the flat, ended ones too; a user without access gets not found
+- [x] 3.3 `charges.tsx` loads with `getChargesByMonth`; the other routes keep `getRecurringAmounts`
+- [x] 3.4 `pnpm check:changed`, commit `feat(recurring-amounts): read the tenancy dates for the charges page`
 
 ## 4. Vacant months marked on the month pages
 
