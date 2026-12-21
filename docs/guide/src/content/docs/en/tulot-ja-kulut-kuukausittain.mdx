@@ -1,0 +1,57 @@
+---
+title: Income and costs by month
+description: A flat’s income and costs on one page, a year and a month at a time.
+sidebar:
+  order: 10
+requirements:
+  - spec: ledger
+    name: 'The income and costs page'
+    hash: 'd612fe8aa33b'
+  - spec: ledger
+    name: 'What the income and costs page leaves out of the costs'
+    hash: '210477d77224'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+A flat's income and costs are on several pages in Kotivalo: rent payments, entries, charges and usage charges. The page <Ui key="ledger_title" /> gathers them into one list, a year and a month at a time. The page only shows the information and changes nothing.
+
+## Open the page
+
+Select <Ui key="ledger_title" /> on the flat details page, below the latest entries. Everyone with access to the flat can open the page, owners and members alike. A former owner whose access has been removed does not see it.
+
+<Shot
+  id="ledger-year"
+  alt="The income and costs page with the year's totals and months"
+/>
+
+## What the page shows
+
+The page shows one year at a time, the current year first. You can change the year at the top: the years in which the flat had an owner are offered. The year's totals show the income, the costs and the net result. They are the same as the figures on the whole flat's form 7H for the year, that is row 2.1 and rows 2.2–2.5, for the whole flat and not as anyone's share.
+
+Below are the months, newest first, and in the current year up to the current month. Only months that have rows are shown. Each month has its own income, costs and net result, and its rows:
+
+- rent payments by the day paid, with the tenant's name and the month the rent is for. Rent kept from the deposit is marked <Ui key="rent_month_from_deposit" />
+- income and expense entries by date, with their category and note
+- the month's charges and usage charges with their names. A one-off month shows the words <Ui key="month_exception_title" /> and its note
+
+A month in which the flat had no tenancy on any day is marked <Ui key="vacant_month_mark" />. If a year has no rows, the page says that the flat has no income or costs that year.
+
+## Recorded and calculated
+
+Rent payments and entries are what you have recorded. Charges and usage charges, on the other hand, are worked out from the monthly amounts you have set, not from actual payments. That is why they are marked <Ui key="ledger_computed" />, and the foot of the page says the same.
+
+## A row opens its source
+
+When you select a row, the place where it is recorded or set opens: a rent payment opens the month's rent payments page, an entry its details, a charge the year's charges page, a usage charge the year's usage charges by month page and damage kept from a deposit the tenancy's deposit return.
+
+## What is left out of the costs
+
+Some amounts are shown but not counted in the costs or the net result. They are marked on the row:
+
+- **A financing charge placed in reserve** (<Ui key="amounts_treatment_capitalised" />) is shown in its month. The year's totals show the sum of the financing charges placed in reserve separately.
+- **An improvement** is shown on its date with its full amount. It is marked <Ui key="ledger_mark_tenths" />, or <Ui key="transactions_deduction_acquisition_cost" /> if you chose to add it to the acquisition cost. The year's tenth of an improvement deducted as straight-line depreciation is listed under the year and counted in the costs. This holds for improvements made in earlier years too.
+- **Damage kept from a deposit** is shown in the month of the return. It reduces the annual repairs, and the part over the year's repairs is named under the year as not counted.
+
+A financing charge whose treatment has not been set is not shown. The page says for which months the treatment is missing, and a link leads to the charge amounts page where it can be set (see [Charges](/en/vastikkeet/)).

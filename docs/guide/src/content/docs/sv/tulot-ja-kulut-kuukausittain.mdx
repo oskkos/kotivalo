@@ -1,0 +1,57 @@
+---
+title: Intäkter och kostnader månad för månad
+description: Bostadens intäkter och kostnader ett år och en månad i taget på en sida.
+sidebar:
+  order: 10
+requirements:
+  - spec: ledger
+    name: 'The income and costs page'
+    hash: 'd612fe8aa33b'
+  - spec: ledger
+    name: 'What the income and costs page leaves out of the costs'
+    hash: '210477d77224'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+Bostadens intäkter och kostnader finns i Kotivalo på flera sidor: hyresbetalningar, registreringar, vederlag och bruksavgifter. Sidan <Ui key="ledger_title" /> samlar dem i en lista, ett år och en månad i taget. Sidan visar bara uppgifterna och ändrar ingenting.
+
+## Öppna sidan
+
+Välj <Ui key="ledger_title" /> på sidan med bostadens uppgifter, under de senaste registreringarna. Alla som har åtkomst till bostaden kan öppna sidan, både ägare och medlemmar. En tidigare ägare vars åtkomst har tagits bort ser inte sidan.
+
+<Shot
+  id="ledger-year"
+  alt="Sidan Intäkter och kostnader med årets summor och månader"
+/>
+
+## Vad sidan visar
+
+Sidan visar ett år i taget, det innevarande först. Året kan bytas högst upp: de år då bostaden hade en ägare erbjuds. Årets summor visar intäkter, kostnader och nettoresultat. De är samma som siffrorna på hela bostadens blankett 7H för året, alltså rad 2.1 och raderna 2.2–2.5, för hela bostaden och inte som någons andel.
+
+Nedanför kommer månaderna med den senaste först, under det innevarande året till och med den innevarande månaden. Bara månader som har rader visas. Varje månad har sina egna intäkter, kostnader och nettoresultat och sina rader:
+
+- hyresbetalningar enligt betalningsdagen, med hyresgästens namn och den månad hyran gäller. Hyra som hållits inne från hyresgarantin är markerad <Ui key="rent_month_from_deposit" />
+- intäkts- och utgiftsregistreringar enligt datum, med kategori och anteckning
+- månadens vederlag och bruksavgifter med namn. En avvikande månad visar orden <Ui key="month_exception_title" /> och anteckningen
+
+En månad då bostaden inte hade något hyresförhållande någon enda dag är markerad <Ui key="vacant_month_mark" />. Om ett år inte har några rader säger sidan att bostaden inte har några intäkter eller kostnader det året.
+
+## Registrerat och beräknat
+
+Hyresbetalningar och registreringar är det du har registrerat. Vederlag och bruksavgifter räknas däremot ut från de månadsbelopp du har angett, inte från faktiska betalningar. Därför är de markerade <Ui key="ledger_computed" />, och sidans nederkant säger detsamma.
+
+## En rad öppnar sin källa
+
+När du väljer en rad öppnas stället där den är registrerad eller angiven: en hyresbetalning öppnar månadens sida med hyresbetalningar, en registrering sina uppgifter, ett vederlag årets sida med vederlag månad för månad, en bruksavgift årets sida med bruksavgifter månad för månad och en skada som hållits inne från hyresgarantin hyresförhållandets återbetalning av hyresgarantin.
+
+## Vad som inte räknas med i kostnaderna
+
+Vissa belopp visas men räknas inte med i kostnaderna eller nettoresultatet. De är markerade på raden:
+
+- **Ett fonderat finansieringsvederlag** (<Ui key="amounts_treatment_capitalised" />) visas i sin månad. Årets summor visar summan av de fonderade finansieringsvederlagen separat.
+- **En ombyggnad** visas på sin dag med hela beloppet. Den är markerad <Ui key="ledger_mark_tenths" /> eller <Ui key="transactions_deduction_acquisition_cost" /> om du valde att lägga till anskaffningsutgiften. Årets tiondel av en ombyggnad som dras av som linjär avskrivning är listad under året och räknas med i kostnaderna. Det gäller också ombyggnader från tidigare år.
+- **En skada som hållits inne från hyresgarantin** visas i den månad då återbetalningen gjordes. Den minskar årsreparationerna, och den del som överstiger årets reparationer nämns under året som inte medräknad.
+
+Ett finansieringsvederlag vars behandling inte har angetts visas inte. Sidan berättar för vilka månader behandlingen saknas, och en länk leder till sidan med vederlagen där den kan anges (se [Vederlag](/sv/vastikkeet/)).

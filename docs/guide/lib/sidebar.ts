@@ -68,7 +68,13 @@ export const SIDEBAR: SidebarGroup[] = [
       sv: 'Kostnader och papper',
       en: 'Costs and papers',
     },
-    items: ['vastikkeet', 'kayttomaksut', 'tulot-ja-menot', 'dokumentit'],
+    items: [
+      'vastikkeet',
+      'kayttomaksut',
+      'tulot-ja-menot',
+      'tulot-ja-kulut-kuukausittain',
+      'dokumentit',
+    ],
   },
   {
     label: { fi: 'Vuokralaiset', sv: 'Hyresgäster', en: 'Tenants' },
