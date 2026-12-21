@@ -109,8 +109,10 @@ async function apply(github: GitHub, action: Action) {
       await github.edit(action.number, action)
       return `updated #${String(action.number)}`
     case 'close':
-      await github.comment(action.number, action.comment)
+      // Closed first: a comment that then fails is lost, while one posted
+      // before a failed close would be posted again every hour.
       await github.close(action.number)
+      await github.comment(action.number, action.comment)
       return `closed #${String(action.number)}`
   }
 }
@@ -118,7 +120,8 @@ async function apply(github: GitHub, action: Action) {
 /**
  * Every action, one after another: one that GitHub refuses does not stop
  * the others. What each did, per kind, and the kinds that failed with
- * GitHub's status only (`no response` without one).
+ * GitHub's status only: `no response` when the request failed (fetch
+ * throws a TypeError), `unexpected` for anything else.
  */
 export async function applyActions(github: GitHub, actions: readonly Action[]) {
   const done = new Map<string, string>()
@@ -130,7 +133,9 @@ export async function applyActions(github: GitHub, actions: readonly Action[]) {
       const reason =
         error instanceof GitHubError
           ? `status ${String(error.status)}`
-          : 'no response'
+          : error instanceof TypeError
+            ? 'no response'
+            : 'unexpected'
       done.set(action.kind, `failed to ${action.type} (${reason})`)
       failures.push({ kind: action.kind, reason })
     }
