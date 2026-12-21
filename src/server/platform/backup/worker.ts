@@ -108,20 +108,15 @@ export default {
         now,
         budget: Number(env.FILE_OPS_PER_RUN) || 40,
       })
-      const changed =
-        plan.copy.length +
-        plan.mark.length +
-        plan.unmark.length +
-        plan.purge.length
-      if (changed > 0 || plan.pending > 0) {
-        log.info('backup.files_backed_up', {
-          copied: plan.copy.length - plan.vanished,
-          marked: plan.mark.length,
-          unmarked: plan.unmark.length,
-          purged: plan.purge.length,
-          pending: plan.pending,
-        })
-      }
+      // Every run writes its line, also when it had nothing to copy: the
+      // monitor (README, "Alerts") tells a quiet hour from a dead cron by it.
+      log.info('backup.files_backed_up', {
+        copied: plan.copy.length - plan.vanished,
+        marked: plan.mark.length,
+        unmarked: plan.unmark.length,
+        purged: plan.purge.length,
+        pending: plan.pending,
+      })
     } catch (error) {
       log.error('backup.files_failed', {}, error)
     }

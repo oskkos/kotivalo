@@ -1,7 +1,7 @@
 ## 1. The file backup logs every run
 
-- [ ] 1.1 `src/server/platform/backup/worker.ts`: log `backup.files_backed_up` on every hourly run, also when nothing changed (all counts 0); a test in the backup Worker's tests for "A file run with nothing to copy still logs its line"
-- [ ] 1.2 README "Backups and restore": the line is written every hour
+- [x] 1.1 `src/server/platform/backup/worker.ts`: log `backup.files_backed_up` on every hourly run, also when nothing changed (all counts 0); a test in the backup Worker's tests for "A file run with nothing to copy still logs its line"
+- [x] 1.2 README "Backups and restore": the line is written every hour
 - [ ] 1.3 `pnpm check:changed`, commit `feat(backup): log every file backup run`
 
 ## 2. The checks
