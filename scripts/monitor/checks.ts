@@ -52,34 +52,42 @@ export const DUMP_MAX_AGE_HOURS = 26
 export type JobKind =
   'job:cleanup' | 'job:reminders' | 'job:push-reminders' | 'job:file-backup'
 
-/** Each scheduled job's completion line and the window it must appear in. */
+/**
+ * Each scheduled job's completion line, the Worker whose scheduled run
+ * writes it, and the window it must appear in.
+ */
 export const JOBS: readonly {
   kind: JobKind
   name: string
+  worker: (typeof WORKERS)[number]
   event: string
   windowHours: number
 }[] = [
   {
     kind: 'job:cleanup',
     name: 'Daily cleanup',
+    worker: 'kotivalo',
     event: 'privacy.expired_data_deleted',
     windowHours: 26,
   },
   {
     kind: 'job:reminders',
     name: 'Email reminders',
+    worker: 'kotivalo',
     event: 'reminders.run_completed',
     windowHours: 26,
   },
   {
     kind: 'job:push-reminders',
     name: 'Push reminders',
+    worker: 'kotivalo',
     event: 'reminders.push_run_completed',
     windowHours: 26,
   },
   {
     kind: 'job:file-backup',
     name: 'File backup',
+    worker: 'kotivalo-backup',
     event: 'backup.files_backed_up',
     windowHours: 3,
   },
@@ -489,7 +497,11 @@ function parseSeen(text: string | undefined) {
   return Number.isNaN(time.getTime()) ? undefined : time
 }
 
-/** Each job's completion line, last written within its window. */
+/**
+ * Each job's completion line, last written within its window by its own
+ * Worker's scheduled run: a line from a request (the browser's through
+ * `/api/log`, or another Worker's) does not count.
+ */
 export async function checkJobs(deps: CloudflareDeps): Promise<CheckResult[]> {
   const kinds = JOBS.map((job) => job.kind)
   try {
@@ -497,23 +509,24 @@ export async function checkJobs(deps: CloudflareDeps): Promise<CheckResult[]> {
     const { aggregates, series } = await countBy(
       deps,
       longest,
-      ['event'],
+      ['$workers.scriptName', 'event'],
       [
         ourWorkers,
         eq('$metadata.type', 'cf-worker'),
-        {
-          kind: 'group',
-          filterCombination: 'or',
-          filters: JOBS.map((job) => eq('event', job.event)),
-        },
+        eq('$workers.eventType', 'scheduled'),
+        fromServer,
+        anyOf(
+          'event',
+          JOBS.map((job) => job.event),
+        ),
       ],
     )
     return JOBS.map((job): CheckResult => {
-      const seen = aggregates.some(
-        (a) => a.keys[0] === job.event && a.count > 0,
-      )
+      const ours = (keys: readonly string[]) =>
+        keys[0] === job.worker && keys[1] === job.event
+      const seen = aggregates.some((a) => ours(a.keys) && a.count > 0)
       const times = series
-        .filter((point) => point.keys[0] === job.event)
+        .filter((point) => ours(point.keys))
         .map((point) => parseSeen(point.lastSeen))
       if (seen && (times.length === 0 || times.includes(undefined))) {
         throw new Unknown('unexpected response')

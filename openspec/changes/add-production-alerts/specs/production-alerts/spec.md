@@ -43,7 +43,7 @@ Every hour the monitor SHALL count, through the Workers Observability query API,
 - **THEN** the query uses the `calculations` view with a `count` grouped by Worker and event, and no `events` view
 
 ### Requirement: Alerting when a scheduled job has not run
-Every hour the monitor SHALL check that each scheduled job wrote its completion line within its window: the daily cleanup (`privacy.expired_data_deleted`), the email reminders (`reminders.run_completed`) and the push reminders (`reminders.push_run_completed`) within 26 hours, and the hourly file backup (`backup.files_backed_up`) within 3 hours. The file backup SHALL write that line on every run, also when it had nothing to copy. A job without its line in its window SHALL fail its own check.
+Every hour the monitor SHALL check that each scheduled job wrote its completion line within its window: the daily cleanup (`privacy.expired_data_deleted`), the email reminders (`reminders.run_completed`) and the push reminders (`reminders.push_run_completed`) within 26 hours, and the hourly file backup (`backup.files_backed_up`) within 3 hours. The file backup SHALL write that line on every run, also when it had nothing to copy. Only a line from a scheduled run of the job's own Worker SHALL count: `kotivalo-backup` for the file backup, `kotivalo` for the others, and never a line from a request such as the browser's through `/api/log`. A job without its line in its window SHALL fail its own check.
 
 **No Playwright test:** the monitor runs in GitHub Actions against production, and the jobs are Cron Triggers; Vitest covers both.
 
@@ -58,6 +58,10 @@ Every hour the monitor SHALL check that each scheduled job wrote its completion 
 #### Scenario: The file backup has not run for 3 hours
 - **WHEN** it is 2026-12-22 14:00 UTC and `backup.files_backed_up` was last written at 2026-12-22 10:30 UTC
 - **THEN** the file backup check fails
+
+#### Scenario: A completion line from elsewhere does not count
+- **WHEN** it is 2026-12-22 05:00 UTC, `reminders.run_completed` was last written by a scheduled run at 2026-12-20 03:01 UTC, and at 04:59 UTC the browser sent `reminders.run_completed` to `/api/log` and `kotivalo` wrote `backup.files_backed_up`
+- **THEN** the email reminders and the file backup checks fail
 
 #### Scenario: A file run with nothing to copy still logs its line
 - **WHEN** the backup Worker's hourly run finds no new, deleted or expired files
