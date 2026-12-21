@@ -226,7 +226,7 @@ Everyone with access to a flat SHALL be able to open its rent payments page from
 - **THEN** December shows "Erääntyy 5.12." and "890,00 € · ei kirjattuja maksuja", and no "Eräpäivä 5.12."
 
 ### Requirement: Payments stay inside their tenancy
-Recorded payments SHALL stay within the months of their tenancy. Correcting a tenancy's start or end ("Correcting a tenancy"), ending it ("Ending a tenancy", "Ending a fixed-term tenancy early") so that a month with payments would fall outside it SHALL be refused with the reason `tenancy_has_payments_outside`, and removing a tenancy that hasn't started but has payments ("Removing a tenancy that hasn't started") SHALL be refused with the reason `tenancy_has_payments`. Nothing SHALL change. The owner deletes those payments first.
+Recorded payments SHALL stay within the months of their tenancy. Correcting a tenancy's start or end ("Correcting a tenancy"), ending it ("Ending a tenancy", "Ending a fixed-term tenancy early") so that a month with payments would fall outside it SHALL be refused with the reason `tenancy_has_payments_outside`, and removing a tenancy that has payments ("Removing a tenancy added by mistake") SHALL be refused with the reason `tenancy_has_payments`, whatever the tenancy's dates. Nothing SHALL change. The owner deletes those payments first.
 
 **No Playwright test:** server-side checks with the same forms and reason display as the tenancy forms' browser tests; Vitest covers them.
 

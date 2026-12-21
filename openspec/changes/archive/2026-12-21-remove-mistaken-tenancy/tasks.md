@@ -20,6 +20,6 @@
 
 ## 4. Review and archive
 
-- [ ] 4.1 CI is green on the last push
-- [ ] 4.2 Run the `pr-review` skill and handle its findings
-- [ ] 4.3 `openspec archive remove-mistaken-tenancy` as the PR's last commit
+- [x] 4.1 CI is green on the last push
+- [x] 4.2 Run the `pr-review` skill and handle its findings
+- [x] 4.3 `openspec archive remove-mistaken-tenancy` as the PR's last commit
