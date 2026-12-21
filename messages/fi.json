@@ -1901,6 +1901,7 @@
   "usage_charges_occupants_note": "Asukaskohtainen käyttömaksu lasketaan kuun ensimmäisenä päivänä voimassa olevan vuokrasuhteen asukasmäärällä ja tyhjälle asunnolle yhdellä asukkaalla.",
   "usage_charges_page_title": "Käyttömaksut – Kotivalo",
   "usage_charges_title": "Käyttömaksut",
+  "vacant_month_footnote": "Vapaa: kuukautena ei ollut vuokrasuhdetta yhtenäkään päivänä.",
   "welcome_continue": "Jatka",
   "welcome_hint": "Nimi näkyy niille, joiden kanssa jaat asuntoja. Etunimi riittää.",
   "welcome_name_label": "Nimi",

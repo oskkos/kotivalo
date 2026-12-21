@@ -35,6 +35,7 @@ const view: ChargesPageView = {
   treatments: [
     { validFrom: '2025-03-01', validTo: null, value: 'capitalised' },
   ],
+  tenancies: [{ validFrom: '2025-03-01', validTo: null }],
 }
 
 function renderPage(
@@ -238,5 +239,36 @@ describe('The charges page', () => {
     // The marks follow the periods, so no month is a change.
     expect(month('April')).not.toHaveTextContent('changed')
     expect(month('April')).not.toHaveTextContent('One-off')
+  })
+})
+
+describe('Vacant months on the charges page', () => {
+  test('Vacant months on the charges page', () => {
+    renderPage({
+      amounts: {
+        exceptions: {},
+        maintenance: [p('2026-01-01', null, 21400)],
+        financing: [],
+      },
+      treatments: [],
+      tenancies: [
+        { validFrom: '2025-03-01', validTo: '2026-06-15' },
+        { validFrom: '2026-09-01', validTo: null },
+      ],
+    })
+    const month = (name: string) =>
+      within(screen.getByRole('list', { name: 'Months' }))
+        .getAllByRole('listitem')
+        .find((row) => row.textContent.startsWith(name))
+    for (const name of ['July', 'August']) {
+      expect(month(name)).toHaveTextContent('Vacant')
+      expect(month(name)).toHaveTextContent('€214.00')
+    }
+    for (const name of ['June', 'September']) {
+      expect(month(name)).not.toHaveTextContent('Vacant')
+    }
+    expect(
+      screen.getByText(/Vacant: no tenancy ran on any day of the month/),
+    ).toBeVisible()
   })
 })

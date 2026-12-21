@@ -1901,6 +1901,7 @@
   "usage_charges_occupants_note": "En bruksavgift per boende beräknas enligt antalet boende i det hyresförhållande som gäller den första dagen i månaden, och enligt en boende när bostaden står tom.",
   "usage_charges_page_title": "Bruksavgifter – Kotivalo",
   "usage_charges_title": "Bruksavgifter",
+  "vacant_month_footnote": "Ledig: under månaden fanns inget hyresförhållande någon enda dag.",
   "welcome_continue": "Fortsätt",
   "welcome_hint": "Namnet syns för dem du delar bostäder med. Förnamnet räcker.",
   "welcome_name_label": "Namn",

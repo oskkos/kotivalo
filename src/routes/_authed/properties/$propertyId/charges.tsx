@@ -51,6 +51,7 @@ function ChargesRoute() {
           exceptions: view.exceptions,
         },
         treatments: view.treatments,
+        tenancies: view.tenancies,
       }}
       propertyId={propertyId}
       address={address}

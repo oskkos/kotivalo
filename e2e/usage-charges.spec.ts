@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
-import { addTenant, aino, setOccupants } from './support/tenancies'
+import {
+  addTenancyGap,
+  addTenant,
+  aino,
+  setOccupants,
+} from './support/tenancies'
 import { logEntry } from './support/transactions'
 import {
   addUsageCharge,
@@ -335,6 +340,34 @@ test.describe('The usage charges by month page', () => {
     await expect(
       page.getByRole('list', { name: 'Months' }).getByRole('listitem'),
     ).toHaveCount(months)
+  })
+
+  test('Vacant months by month', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    const year = String(new Date().getFullYear() - 1)
+    await addTenancyGap(page, id, Number(year))
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '15',
+      from: `01/01/${year}`,
+    })
+    await page.goto(`/properties/${id}/usage-charges/months?year=${year}`)
+    await waitForHydration(page)
+
+    const row = (name: string) =>
+      page
+        .getByRole('list', { name: 'Months' })
+        .getByRole('listitem')
+        .filter({ hasText: name })
+    for (const name of ['April', 'May']) {
+      await expect(row(name)).toContainText('Vacant')
+    }
+    for (const name of ['March', 'June']) {
+      await expect(row(name)).not.toContainText('Vacant')
+    }
+    await expect(
+      page.getByText('Vacant: no tenancy ran on any day of the month.'),
+    ).toBeVisible()
   })
 
   test('An ended usage charge is not listed at 0', async ({ page }) => {

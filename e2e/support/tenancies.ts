@@ -221,3 +221,25 @@ export async function setOneOffRent(
   await page.getByRole('button', { name: 'Save one-off month' }).click()
   await expect(page).toHaveURL(TENANCY_PAGE)
 }
+
+/**
+ * Adds two tenancies of `year` with a gap between them: Aino's from 1 January
+ * to 31 March, and the next tenant's from 1 June. April and May are vacant.
+ */
+export async function addTenancyGap(page: Page, flatId: string, year: number) {
+  await addTenant(page, flatId, {
+    name: 'Aino Koski',
+    start: `01/01/${String(year)}`,
+    rent: '890',
+    ending: {
+      by: 'Tenant',
+      noticeDate: `01/02/${String(year)}`,
+      lastDay: `31/03/${String(year)}`,
+    },
+  })
+  await addTenant(page, flatId, {
+    name: 'Jaana Virtanen',
+    start: `01/06/${String(year)}`,
+    rent: '890',
+  })
+}

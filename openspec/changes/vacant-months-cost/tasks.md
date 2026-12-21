@@ -24,12 +24,12 @@
 
 ## 4. Vacant months marked on the month pages
 
-- [ ] 4.1 Messages in fi, sv and en: the *Vapaa* mark (reuse `tenancy_card_vacant` if the wording fits a month row) and the footnote sentence of each page
-- [ ] 4.2 `ChargesPage.tsx` and `UsageChargesByMonthPage.tsx`: the mark beside each vacant month's name with `vacantMonth()`, and the sentence in the footnote
-- [ ] 4.3 `ChargesPage.test.tsx`: "Vacant months on the charges page"; `UsageChargesByMonthPage.test.tsx`: "Vacant months by month"
-- [ ] 4.4 `e2e/charges.spec.ts` under "The charges page" and `e2e/usage-charges.spec.ts` under "The usage charges by month page": a flat with a gap between two tenancies shows the mark on the gap's months only; run both specs
-- [ ] 4.5 Update `docs/agents/current-state.md` (charges page, usage charges by month page)
-- [ ] 4.6 `pnpm check:changed`, commit `feat(tenancies): mark vacant months on the charges and usage charges pages`
+- [x] 4.1 Messages in fi, sv and en: the *Vapaa* mark (reuse `tenancy_card_vacant` if the wording fits a month row) and the footnote sentence of each page
+- [x] 4.2 `ChargesPage.tsx` and `UsageChargesByMonthPage.tsx`: the mark beside each vacant month's name with `vacantMonth()`, and the sentence in the footnote
+- [x] 4.3 `ChargesPage.test.tsx`: "Vacant months on the charges page"; `UsageChargesByMonthPage.test.tsx`: "Vacant months by month"
+- [x] 4.4 `e2e/charges.spec.ts` under "The charges page" and `e2e/usage-charges.spec.ts` under "The usage charges by month page": a flat with a gap between two tenancies shows the mark on the gap's months only; run both specs
+- [x] 4.5 Update `docs/agents/current-state.md` (charges page, usage charges by month page)
+- [x] 4.6 `pnpm check:changed`, commit `feat(tenancies): mark vacant months on the charges and usage charges pages`
 
 ## 5. The user guide
 
