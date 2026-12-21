@@ -823,6 +823,23 @@ describe('Checks in the year summary', () => {
     expect(vacantCheck(data)).toBeUndefined()
   })
 
+  test("No vacant months check when every row's costs round to 0 at the share", () => {
+    const data = input({
+      ...ended,
+      ownership: always(1),
+      usageCharges: [
+        {
+          id: 'p',
+          kind: 'parking',
+          basis: 'fixed',
+          description: null,
+          periods: [amount(1500)],
+        },
+      ],
+    })
+    expect(vacantCheck(data)).toBeUndefined()
+  })
+
   test('A vacant month without charges is not named', () => {
     const data = input({ tenancies: [tenancy({ validTo: '2025-09-30' })] })
     expect(year(data).checks.map((c) => c.kind)).not.toContain('vacant')
