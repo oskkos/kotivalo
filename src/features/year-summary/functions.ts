@@ -23,7 +23,7 @@ import {
  * The signed-in user's dependencies. Pages are protected by the signed-in
  * layout, endpoints are not: without a session this throws.
  */
-async function yearSummaryDeps(): Promise<YearSummaryDeps> {
+export async function yearSummaryDeps(): Promise<YearSummaryDeps> {
   const context = getRequestContext()
   const session = await context.auth.getSession()
   if (!session) {

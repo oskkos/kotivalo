@@ -6,10 +6,10 @@
 
 ## 2. The read and its server function
 
-- [ ] 2.1 `src/features/year-summary/year-summary.server.ts`: `loadWholeFlatYear(deps, propertyId, year?)` per design.md: the flats with access (archived included, no former ones), `loadInputs()` for the flat, `flatItems()` and `flatYear()` for the holder `whole`, the input's entries and tenancy dates, the years offered and the chosen year (the current year by default, clamped)
-- [ ] 2.2 `src/features/ledger/ledger.server.ts` `getLedgerView(deps, propertyId, year?)`: the view (address, years, year, `ledgerOfYear()`, the totals from the rows, the capitalised sum, the damage not counted, the treatment-not-set months) or not found; `functions.ts` `getLedger` (GET, `propertyRefInput` with an optional year) with the year summary's deps
-- [ ] 2.3 `ledger.server.test.ts` (Workers): "The year's totals on the income and costs page" (the totals equal `loadFlatYear(…, 'whole')`'s rows 2.1 and 2.2–2.5), "Choosing a year on the income and costs page", "A member sees the income and costs", "A year without income or costs", "Another user can't open the income and costs page", "A former owner can't open the income and costs page", "Deposit damage over the annual repairs on the income and costs page", "A financing charge without a treatment on the income and costs page"
-- [ ] 2.4 `pnpm check:changed`, commit `feat(ledger): read a flat's whole year for the income and costs page`
+- [x] 2.1 `src/features/year-summary/year-summary.server.ts`: `loadWholeFlatYear(deps, propertyId, year?)` per design.md: the flats with access (archived included, no former ones), `loadInputs()` for the flat, `flatItems()` and `flatYear()` for the holder `whole`, the input's entries and tenancy dates, the years offered and the chosen year (the current year by default, clamped)
+- [x] 2.2 `src/features/ledger/ledger.server.ts` `getLedgerView(deps, propertyId, year?)`: the view (address, years, year, `ledgerOfYear()`, the totals from the rows, the capitalised sum, the damage not counted, the treatment-not-set months) or not found; `functions.ts` `getLedger` (GET, `propertyRefInput` with an optional year) with the year summary's deps
+- [x] 2.3 `ledger.server.test.ts` (Workers): "The year's totals on the income and costs page" (the totals equal `loadFlatYear(…, 'whole')`'s rows 2.1 and 2.2–2.5), "Choosing a year on the income and costs page", "A member sees the income and costs", "A year without income or costs", "Another user can't open the income and costs page", "A former owner can't open the income and costs page", "Deposit damage over the annual repairs on the income and costs page", "A financing charge without a treatment on the income and costs page"
+- [x] 2.4 `pnpm check:changed`, commit `feat(ledger): read a flat's whole year for the income and costs page`
 
 ## 3. The page
 
