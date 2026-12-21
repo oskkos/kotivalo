@@ -32,7 +32,7 @@ export async function setLanguage(
     return { ok: true, changed: false }
   }
   await deps.users.setLocale(deps.userId, locale, deps.now())
-  deps.log.info('authentication.locale_changed', { locale, source: 'account' })
+  deps.log.info('authentication.locale_changed', { locale, via: 'account' })
   return { ok: true, changed: true }
 }
 

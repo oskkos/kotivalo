@@ -443,7 +443,7 @@ describe('Choosing the language before sign-in', () => {
       expect.objectContaining({
         event: 'authentication.locale_changed',
         locale: 'fi',
-        source: 'sign_in',
+        via: 'sign_in',
       }),
     )
   })

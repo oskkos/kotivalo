@@ -44,7 +44,7 @@ describe('Choosing the language on the account page', () => {
         level: 'info',
         event: 'authentication.locale_changed',
         locale: 'sv',
-        source: 'account',
+        via: 'account',
       }),
     )
   })
