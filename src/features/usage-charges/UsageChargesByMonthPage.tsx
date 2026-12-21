@@ -300,7 +300,7 @@ export function UsageChargesByMonthPage(props: Props) {
               </Typography>
             )}
             <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-              {m.usage_charges_months_footnote()} {m.vacant_month_footnote()}{' '}
+              {m.usage_charges_months_footnote()}{' '}
               <TextLink
                 to="/properties/$propertyId/usage-charges"
                 params={{ propertyId: props.propertyId }}
@@ -308,6 +308,9 @@ export function UsageChargesByMonthPage(props: Props) {
               >
                 {m.usage_charges_title()}
               </TextLink>
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
+              {m.vacant_month_footnote()}
             </Typography>
           </>
         )}

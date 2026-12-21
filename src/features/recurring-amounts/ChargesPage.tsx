@@ -378,7 +378,7 @@ export function ChargesPage(props: Props) {
               </Box>
             ) : null}
             <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-              {m.charges_footnote()} {m.vacant_month_footnote()}{' '}
+              {m.charges_footnote()}{' '}
               <TextLink
                 to="/properties/$propertyId/amounts"
                 params={{ propertyId: props.propertyId }}
@@ -386,6 +386,9 @@ export function ChargesPage(props: Props) {
               >
                 {m.amounts_title()}
               </TextLink>
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
+              {m.vacant_month_footnote()}
             </Typography>
           </>
         )}

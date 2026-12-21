@@ -609,7 +609,7 @@ describe('Checks in the year summary', () => {
       .flatMap((page) => page.blocks)
       .flatMap((block) => (block.kind === 'notes' ? block.items : []))
     expect(plain(notes[0]?.text ?? '')).toBe(
-      'Näiden kuukausien vastikkeet ja käyttömaksut ovat mukana kuluissa: rivillä 2.2 399,87 €, rivillä 2.3 90,75 € ja rivillä 2.5 22,50 €, yhteensä 513,12 €. Ne ovat vähennyskelpoisia vain, jos asuntoa yritettiin vuokrata.',
+      'Näiden kuukausien vastikkeet ja käyttömaksut ovat mukana kuluissa: 399,87 € rivillä 2.2, 90,75 € rivillä 2.3 ja 22,50 € rivillä 2.5, yhteensä 513,12 €. Ne ovat vähennyskelpoisia vain, jos asuntoa yritettiin vuokrata.',
     )
   })
 })

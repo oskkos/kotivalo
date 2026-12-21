@@ -119,7 +119,9 @@ test.describe('The charges page', () => {
       await expect(row(name)).not.toContainText('Vacant')
     }
     await expect(
-      page.getByText('Vacant: no tenancy ran on any day of the month.'),
+      page.getByText(
+        'Vacant: no tenancy was in force on any day of the month.',
+      ),
     ).toBeVisible()
   })
 
