@@ -448,6 +448,9 @@ test.describe('Removing a tenancy added by mistake', () => {
     await waitForHydration(page)
     const others = page.getByRole('region', { name: 'Other tenancies' })
     await others.getByRole('link', { name: /Pekka Virtanen/ }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Pekka Virtanen' }),
+    ).toBeVisible()
     await waitForHydration(page)
     await page.getByRole('link', { name: 'Edit the tenancy' }).click()
     await waitForHydration(page)
