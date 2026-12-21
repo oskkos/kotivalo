@@ -1,7 +1,7 @@
 # production-alerts Specification
 
 ## Purpose
-TBD - created by archiving change add-production-alerts. Update Purpose after archive.
+How production is watched from outside Cloudflare: an hourly check of the site, the errors, the scheduled jobs and the database backup, one GitHub alert issue per failure that opens, updates and closes itself, checks that cannot run, no personal data in the issues, and trying an alert by hand.
 ## Requirements
 ### Requirement: Alerting when the site is down
 Every hour the monitor SHALL request `https://kotivalo.app/` and `https://kotivalo.app/sign-in` from outside Cloudflare. When either does not answer 200, it SHALL try both again after 30 seconds, and only a second failure SHALL count as the site being down. An answer that is Cloudflare's bot check (`cf-mitigated: challenge`) SHALL count as a check that could not run, not as the site being down, unless the other page fails without one: then the site is down.
