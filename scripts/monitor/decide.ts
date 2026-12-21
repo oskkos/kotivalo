@@ -87,6 +87,13 @@ export function simulate(
   })
 }
 
+/**
+ * The errors issue's body stays far below GitHub's 65,536 characters: at
+ * most this many pairs are remembered (the latest), each cell this long.
+ */
+export const SEEN_LIMIT = 200
+export const CELL_LIMIT = 100
+
 const MARKER = /<!-- alert:([a-z:-]+) -->/
 const SEEN = /<!-- seen: (\[.*?\]) -->/
 
@@ -113,10 +120,10 @@ function seenPairs(body: string): string[] {
 /**
  * A table cell from a check: only names, counts, statuses and times, so
  * anything else is replaced, and Markdown can't turn it into a mention or
- * a link.
+ * a link. Cut to `CELL_LIMIT` characters.
  */
 function cell(text: string) {
-  return text.replace(/[^\w .:/()-]/g, '?')
+  return text.slice(0, CELL_LIMIT).replace(/[^\w .:/()-]/g, '?')
 }
 
 function renderTable(table: Table) {
@@ -295,7 +302,7 @@ export function decide(
       const added = result.table.rows
         .map(pairOf)
         .filter((pair) => !before.includes(cell(pair)))
-      const seen = [...before, ...added.map(cell)]
+      const seen = [...before, ...added.map(cell)].slice(-SEEN_LIMIT)
       raise('errors', failureBody(result, now, seen), added.length > 0)
     } else {
       raise(result.kind, failureBody(result, now))

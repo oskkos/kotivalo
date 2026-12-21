@@ -49,8 +49,8 @@ function calculations(
                 groups: a.groups,
                 groupKey: a.groupKey,
                 value: a.count,
-                firstSeen: lastSeen[a.groups[0].value],
-                lastSeen: lastSeen[a.groups[0].value],
+                firstSeen: lastSeen[a.groupKey],
+                lastSeen: lastSeen[a.groupKey],
                 interval: 1,
                 sampleInterval: 1,
                 count: a.count,
@@ -112,48 +112,108 @@ function deps(route: Route, now = '2026-12-22T05:00:00Z'): CloudflareDeps {
   }
 }
 
-/** The three errors queries: lines per event, lines per Worker, invocations. */
+type Fields = Record<string, string>
+type QueryFilter =
+  | { key: string; operation: string; value?: string }
+  | { kind: 'group'; filterCombination: 'and' | 'or'; filters: QueryFilter[] }
+
+/** A filter as the API applies it: `neq` drops a row without the key. */
+function matches(fields: Fields, filter: QueryFilter): boolean {
+  if ('kind' in filter) {
+    const each = filter.filters.map((f) => matches(fields, f))
+    return filter.filterCombination === 'or'
+      ? each.some(Boolean)
+      : each.every(Boolean)
+  }
+  const value = fields[filter.key] as string | undefined
+  switch (filter.operation) {
+    case 'eq':
+      return value === filter.value
+    case 'neq':
+      return value !== undefined && value !== filter.value
+    case 'is_null':
+      return value === undefined
+    default:
+      throw new Error(`unknown operation ${filter.operation}`)
+  }
+}
+
+/**
+ * The query API over a list of stored rows: filtered, grouped by the
+ * query's keys (a row without one of them left out) and counted, with
+ * each group's `lastSeen`.
+ */
+function telemetry(
+  rows: { fields: Fields; count: number; lastSeen?: string }[],
+): Route {
+  return ({ query }) => {
+    if (!query) {
+      return new Response(null, { status: 400 })
+    }
+    const keys = query.parameters.groupBys.map((g) => g.value)
+    const groups = new Map<string, { groups: Groups; count: number }>()
+    const lastSeen: Record<string, string> = {}
+    for (const { fields, count, lastSeen: seen } of rows) {
+      const filters = query.parameters.filters as QueryFilter[]
+      if (
+        !filters.every((f) => matches(fields, f)) ||
+        keys.some((key) => !(key in fields))
+      ) {
+        continue
+      }
+      const group = Object.fromEntries(keys.map((key) => [key, fields[key]]))
+      const id = keys.map((key) => fields[key]).join(' ⬤ ')
+      const entry = groups.get(id) ?? { groups: group, count: 0 }
+      entry.count += count
+      groups.set(id, entry)
+      if (seen && !(lastSeen[id] && lastSeen[id] > seen)) {
+        lastSeen[id] = seen
+      }
+    }
+    return calculations(
+      [...groups.values()].map((g) => aggregate(g.groups, g.count)),
+      lastSeen,
+    )
+  }
+}
+
+const serverLine = (
+  worker: string,
+  event: string | undefined,
+  more: Fields = {},
+): Fields => ({
+  '$workers.scriptName': worker,
+  '$workers.eventType': 'fetch',
+  '$metadata.type': 'cf-worker',
+  '$metadata.level': 'error',
+  ...(event === undefined ? {} : { event }),
+  ...more,
+})
+const browserLine = (event: string): Fields =>
+  serverLine('kotivalo', event, { source: 'client' })
+
+/** Error lines of the server and the browser, and invocations. */
 function errorsRoute(
   lines: [string, string | undefined, number][],
   invocations: [string, string, number][] = [],
+  browser: [string, number][] = [],
 ): Route {
-  return ({ query }) => {
-    switch (groupedBy(query)) {
-      case '$workers.scriptName,event':
-        return calculations(
-          lines
-            .filter(([, event]) => event !== undefined)
-            .map(([worker, event, count]) =>
-              aggregate(
-                { '$workers.scriptName': worker, event: event ?? '' },
-                count,
-              ),
-            ),
-        )
-      case '$workers.scriptName': {
-        const totals = new Map<string, number>()
-        for (const [worker, , count] of lines) {
-          totals.set(worker, (totals.get(worker) ?? 0) + count)
-        }
-        return calculations(
-          [...totals].map(([worker, count]) =>
-            aggregate({ '$workers.scriptName': worker }, count),
-          ),
-        )
-      }
-      case '$workers.scriptName,$workers.outcome':
-        return calculations(
-          invocations.map(([worker, outcome, count]) =>
-            aggregate(
-              { '$workers.scriptName': worker, '$workers.outcome': outcome },
-              count,
-            ),
-          ),
-        )
-      default:
-        return new Response(null, { status: 400 })
-    }
-  }
+  return telemetry([
+    ...lines.map(([worker, event, count]) => ({
+      fields: serverLine(worker, event),
+      count,
+    })),
+    ...browser.map(([event, count]) => ({ fields: browserLine(event), count })),
+    ...invocations.map(([worker, outcome, count]) => ({
+      fields: {
+        '$workers.scriptName': worker,
+        '$metadata.type': 'cf-worker-event',
+        '$metadata.level': 'error',
+        '$workers.outcome': outcome,
+      },
+      count,
+    })),
+  ])
 }
 
 function jobsRoute(lastSeen: Record<string, string>): Route {
@@ -275,7 +335,24 @@ describe('Alerting on errors in production', () => {
   test('Cancelled requests and warnings are not errors', async () => {
     // The queries themselves leave out `canceled` and every level but
     // `error`, so the API answers no rows for them.
-    const request = deps(errorsRoute([]))
+    const request = deps(
+      telemetry([
+        {
+          fields: {
+            '$workers.scriptName': 'kotivalo',
+            '$metadata.type': 'cf-worker-event',
+            '$workers.outcome': 'canceled',
+          },
+          count: 40,
+        },
+        {
+          fields: serverLine('kotivalo', 'authentication.limit_reached', {
+            '$metadata.level': 'warn',
+          }),
+          count: 12,
+        },
+      ]),
+    )
     expect((await checkErrors(request)).status).toBe('pass')
 
     const bodies = sentBodies(request)
@@ -290,7 +367,7 @@ describe('Alerting on errors in production', () => {
     expect(invocations[0]).toContain(
       '"operation":"neq","type":"string","value":"ok"',
     )
-    expect(lines).toHaveLength(2)
+    expect(lines).toHaveLength(4)
     for (const body of lines) {
       expect(body).toContain(
         '"key":"$metadata.level","operation":"eq","type":"string","value":"error"',
@@ -311,6 +388,54 @@ describe('Alerting on errors in production', () => {
     expect(
       queries.map((q) => q.parameters.groupBys.map((g) => g.value)),
     ).toContainEqual(['$workers.scriptName', 'event'])
+  })
+
+  test('A browser line with an invented event is not named', async () => {
+    const result = await checkErrors(
+      deps(
+        errorsRoute(
+          [['kotivalo', 'exception', 1]],
+          [],
+          [
+            ['any_words_or_a_persons_name.here', 5],
+            ['made_up.event', 2],
+            ['app.render_error', 3],
+          ],
+        ),
+      ),
+    )
+    expect(failing(result)).toEqual([
+      ['kotivalo', '(browser: other event)', '7'],
+      ['kotivalo', 'app.render_error', '3'],
+      ['kotivalo', 'exception', '1'],
+    ])
+  })
+
+  test("the server's lines are those without a source", async () => {
+    const request = deps(errorsRoute([]))
+    await checkErrors(request)
+    const lines = sentBodies(request)
+      .map((body) => JSON.parse(body) as Query)
+      .filter(
+        (q) =>
+          !q.parameters.groupBys.some((g) => g.value === '$workers.outcome'),
+      )
+      .map((q) => JSON.stringify(q.parameters.filters))
+    const server = lines.filter((f) => !f.includes('"value":"client"'))
+    expect(server).toHaveLength(2)
+    for (const filters of server) {
+      expect(filters).toContain(
+        '{"key":"source","operation":"is_null","type":"string"}',
+      )
+    }
+    // A browser line is never counted among the server's.
+    const browser = lines.filter((f) => f.includes('"value":"client"'))
+    expect(browser).toHaveLength(2)
+    for (const filters of browser) {
+      expect(filters).toContain(
+        '{"key":"source","operation":"eq","type":"string","value":"client"}',
+      )
+    }
   })
 
   test('error lines without an event are counted as (no event)', async () => {
