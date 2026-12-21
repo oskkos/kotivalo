@@ -198,6 +198,9 @@ test.describe('The tenancy page', () => {
       .getByRole('link', { name: /Pekka Virtanen/ })
       .click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy/[^/]+$`))
+    await expect(
+      page.getByRole('heading', { name: 'Pekka Virtanen' }),
+    ).toBeVisible()
     await waitForHydration(page)
     await page.getByRole('link', { name: 'Edit the tenancy' }).click()
     await expect(page).toHaveURL(
@@ -1123,6 +1126,10 @@ test.describe('The page of another tenancy', () => {
     await expect(
       page.getByRole('region', { name: 'Rent', exact: true }),
     ).toContainText('€910.00 a month')
+    // A fixed term without a recorded ending has none to edit.
+    await expect(
+      page.getByRole('link', { name: 'Edit the ending' }),
+    ).toHaveCount(0)
   })
 
   test("The current tenancy's address leads to the Tenancy page", async ({
@@ -1161,6 +1168,15 @@ test.describe('The page of another tenancy', () => {
     await expect(
       jussi.getByRole('link', { name: 'One-off month' }),
     ).toHaveCount(0)
+    for (const name of [
+      'Edit the ending',
+      'Undo the latest change',
+      'Add the lease',
+      'Record the return',
+    ]) {
+      await expect(jussi.getByRole('link', { name })).toHaveCount(0)
+      await expect(jussi.getByRole('button', { name })).toHaveCount(0)
+    }
   })
 
   test("A user without access can't open a tenancy", async ({

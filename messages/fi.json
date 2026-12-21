@@ -1768,8 +1768,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Yksi maksetuksi merkitty kuukausi muuttuu osittain maksetuksi.",
-        "countPlural=other": "{count} maksetuksi merkittyä kuukautta muuttuu osittain maksetuksi."
+        "countPlural=one": "Yksi maksetuksi merkitty kuukausi muuttuu osittain maksetuksi. Jos vuokralainen on jo maksanut puuttuvan osan, kirjaa se kuukauden maksusivulla.",
+        "countPlural=other": "{count} maksetuksi merkittyä kuukautta muuttuu osittain maksetuksi. Jos vuokralainen on jo maksanut puuttuvan osan, kirjaa se kuukauden maksusivulla."
       }
     }
   ],
