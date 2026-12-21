@@ -21,12 +21,12 @@
 
 ## 4. The workflow and docs
 
-- [ ] 4.1 `.github/workflows/monitor.yml`: `schedule` `17 * * * *` and `workflow_dispatch` with the `simulate` choice input; `permissions: { contents: read, issues: write }`; its own `concurrency`; checkout with `persist-credentials: false`, the shared setup action, actions pinned by SHA; `node scripts/monitor.ts` with `MONITOR_CLOUDFLARE_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `GITHUB_TOKEN`
-- [ ] 4.2 Knip: confirm `pnpm knip` sees `scripts/monitor.ts` as an entry; otherwise add it to `knip.json`
-- [ ] 4.3 README: a section "Alerts" (what is checked, the windows, one issue per failure, the email of a failed run going to the workflow's author or whoever re-enables it, the 60-day inactivity rule, trying an alert with `simulate`, and the token's exact permissions and how to create it); "Production logs and errors" and "Backups and restore" point to it instead of "look now and then"
-- [ ] 4.4 CLAUDE.md: the monitor under Commands (how to run it locally, how to run its tests) and in Logging (a job's completion line is what the monitor watches, so a new scheduled job gets one and a check); `docs/agents/current-state.md`; `openspec/config.yaml` if its summary changes
-- [ ] 4.5 `docs/guide/not-in-guide.json`: the change's seven requirements with the reason "operations, not seen by a user" (with the archive commit instead, if `pnpm guide:check` refuses entries for requirements not yet in the main specs)
-- [ ] 4.6 `pnpm check:changed`, commit `ci(monitor): run the production checks every hour`
+- [x] 4.1 `.github/workflows/monitor.yml`: `schedule` `17 * * * *` and `workflow_dispatch` with the `simulate` choice input; `permissions: { contents: read, issues: write }`; its own `concurrency`; checkout with `persist-credentials: false`, the shared setup action, actions pinned by SHA; `node scripts/monitor.ts` with `MONITOR_CLOUDFLARE_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `GITHUB_TOKEN`
+- [x] 4.2 Knip: confirm `pnpm knip` sees `scripts/monitor.ts` as an entry; otherwise add it to `knip.json`
+- [x] 4.3 README: a section "Alerts" (what is checked, the windows, one issue per failure, the email of a failed run going to the workflow's author or whoever re-enables it, the 60-day inactivity rule, trying an alert with `simulate`, and the token's exact permissions and how to create it); "Production logs and errors" and "Backups and restore" point to it instead of "look now and then"
+- [x] 4.4 CLAUDE.md: the monitor under Commands (how to run it locally, how to run its tests) and in Logging (a job's completion line is what the monitor watches, so a new scheduled job gets one and a check); `docs/agents/current-state.md`; `openspec/config.yaml` if its summary changes
+- [x] 4.5 `docs/guide/not-in-guide.json`: the change's seven requirements with the reason "operations, not seen by a user" (with the archive commit instead, if `pnpm guide:check` refuses entries for requirements not yet in the main specs)
+- [x] 4.6 `pnpm check:changed`, commit `ci(monitor): run the production checks every hour`
 
 ## 5. Try it and archive
 

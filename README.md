@@ -74,10 +74,36 @@ In the Cloudflare dashboard, open **Workers & Pages → kotivalo**:
 - **Observability → Logs / Traces:** search by field, e.g. `traceId`, `event` (`authentication.code_email_failed`) or `userId`.
   - When a user reports an error, they see a reference such as `Virhetunnus: 4bf92f35`, the first 8 characters of the trace id. Search for lines whose `traceId` starts with it.
   - `source: client` marks lines from the browser.
-- **Issues:** uncaught exceptions, 5xx responses and every `error`-level line, grouped. Turned on in `wrangler.jsonc` (`observability.issues`), because a deploy whose config leaves it out turns Issues off. No notification is set up: Issues automations send to a webhook, a chat or an incident tool, not to email, so look at the Issues page now and then. It covers unexpected errors and email failures (`authentication.code_email_failed`, including the Resend quota).
+- **Issues:** uncaught exceptions, 5xx responses and every `error`-level line, grouped. Turned on in `wrangler.jsonc` (`observability.issues`), because a deploy whose config leaves it out turns Issues off. Issues itself sends no notification; the monitor does ("Alerts", below). It covers unexpected errors and email failures (`authentication.code_email_failed`, including the Resend quota).
 - **Limits on the free plan:** 200,000 log and trace events a day, kept for 7 days. From 1 December 2026 Cloudflare's Observability pricing applies; check the free allowance then.
 
 Refused requests (`authentication.limit_reached`) are `warn` lines: look for them in the logs when abuse is suspected. Resend's own dashboard shows each email, tagged with `trace_id`.
+
+## Alerts
+
+A scheduled workflow, `.github/workflows/monitor.yml` (`node scripts/monitor.ts`, code in `scripts/monitor/`), checks production every hour at :17 from outside Cloudflare:
+
+- **The site:** `https://kotivalo.app/` and `/sign-in` answer 200, or once more after 30 seconds. A Cloudflare bot check counts as a check that cannot run, not as the site being down.
+- **Errors:** `error` lines and failed invocations (an outcome other than `ok` and `canceled`) of `kotivalo` and `kotivalo-backup` in the last 24 hours, counted per Worker and event through the Workers Observability query API. The browser's errors (`app.uncaught_error`, `app.render_error`) count too. Only counts are read, never the lines.
+- **The scheduled jobs:** each job's completion line within its window: `privacy.expired_data_deleted`, `reminders.run_completed` and `reminders.push_run_completed` within 26 hours, `backup.files_backed_up` within 3 hours. A new scheduled job gets a completion line and an entry in `JOBS` (`scripts/monitor/checks.ts`).
+- **The database backup:** the newest `d1/<date>.sql` in `kotivalo-backups` is under 26 hours old and not empty (R2 REST API).
+
+Each kind of failure has **one issue** labelled `alert`, found by the marker `<!-- alert:<kind> -->` in its body. A new failure opens it; while it lasts, the hourly run only edits the body (no comment, so no notification); a passing check comments and closes it. The errors issue closes after 24 hours without an error. A check that cannot run (the token refused, the API down, a bot check) opens an issue of its own, "the monitor cannot check …", and leaves that check's issue as it was. Issues hold only names, counts, statuses, dump keys and times, because the repository is public.
+
+**The notification** is the failed run. A run fails when it opened an issue or when a new Worker and event pair joined the open errors issue, and GitHub emails a failed scheduled run to the workflow's author, or to whoever last enabled the workflow again (enabling it moves the emails to them). GitHub disables a schedule after 60 days without activity in a public repository; Renovate's weekly PRs keep it active. Nothing alerts if GitHub stops running it, so the Actions tab's last Monitor run is worth a glance now and then.
+
+**Trying an alert:** Actions → Monitor → Run workflow, with `simulate` set to a check (`site`, `errors`, `database-backup` or a job). That check fails, marked as simulated, so the issue, the failed run and the email happen for real; the next run without the input closes the issue.
+
+**Running it locally:** `MONITOR_CLOUDFLARE_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… GITHUB_TOKEN=… GITHUB_REPOSITORY=oskkos/kotivalo node scripts/monitor.ts` opens and closes real issues, so prefer the workflow. Its tests: `pnpm test scripts/monitor`.
+
+### The token (once)
+
+The repository secret `MONITOR_CLOUDFLARE_TOKEN` (Settings → Secrets and variables → Actions; not the `production` environment, so the monitor waits for no approval). Create it in Cloudflare under **Manage Account → Account API Tokens → Create Token → Custom token**, for the Kotivalo account only, with exactly:
+
+- **Account → Workers Observability → Read**
+- **Account → Workers R2 Storage Bucket Item → Read**, limited to the bucket `kotivalo-backups` (EU jurisdiction), so it cannot read the users' files in `kotivalo-files`
+
+It can change nothing. `CLOUDFLARE_ACCOUNT_ID` is already a repository secret. Also create the label `alert` once (Issues → Labels). An expired or wrongly scoped token shows as "the monitor cannot check …" with status 401 or 403.
 
 ## When a deploy fails
 
@@ -100,7 +126,7 @@ Two layers protect production data:
   - `deleted/<key>`: an empty marker, written when a file has left `kotivalo-files`.
   - **Kept 30 days** (`BACKUP_RETENTION_DAYS`): a dump from its day, a deleted file from its marker. So a deletion, including one a user asks for, reaches the backups within 30 days. There are no older backups.
 
-The Worker logs `backup.database_exported` and `backup.files_backed_up` (every hour, also when there was nothing to copy), and `backup.database_failed` or `backup.files_failed` at `error`, which become Issues under **Workers & Pages → kotivalo-backup** (on in `wrangler.backup.jsonc`; no notification, as above). A Cron Trigger that stops running raises nothing, so look at the bucket's newest dump now and then.
+The Worker logs `backup.database_exported` and `backup.files_backed_up` (every hour, also when there was nothing to copy), and `backup.database_failed` or `backup.files_failed` at `error`, which become Issues under **Workers & Pages → kotivalo-backup** (on in `wrangler.backup.jsonc`). The monitor alerts when the newest dump is missing, old or empty, and when the hourly line stops ("Alerts").
 
 ### Setting it up (once)
 

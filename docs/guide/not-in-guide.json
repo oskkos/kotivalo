@@ -128,5 +128,45 @@
     "spec": "front-page",
     "name": "The public pages for search engines",
     "reason": "Metadata, robots rules and the sitemap for search engines; nothing a user does or sees in the app."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "Alerting when the site is down",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "Alerting on errors in production",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "Alerting when a scheduled job has not run",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "Alerting when the database backup is missing",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "Alerting when a check cannot run",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "One alert issue per failure until it recovers",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "Alert issues hold no personal data",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "production-alerts",
+    "name": "Trying an alert by hand",
+    "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
   }
 ]
