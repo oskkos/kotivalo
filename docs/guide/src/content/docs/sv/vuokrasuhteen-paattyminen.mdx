@@ -26,8 +26,8 @@ requirements:
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
   - spec: tenancies
-    name: "Removing a tenancy that hasn't started"
-    hash: 'f5cda29c08e2'
+    name: 'Removing a tenancy added by mistake'
+    hash: '6514de2cca92'
   - spec: tenancies
     name: 'Rent changes stay inside their tenancy'
     hash: '99010ff8a64b'
@@ -94,8 +94,10 @@ En rättelse ändrar uppgifterna på plats utan historik. Samma kontroller gäll
 
 Hyran, antalet boende och avgifterna stannar inom hyresförhållandet. Om du skulle avsluta hyresförhållandet eller rätta dess slut så att den sista dagen skulle ligga före den senaste ändringen av hyran, antalet boende eller en avgift, hindrar Kotivalo det. Ångra då först den ändringen. En period på 0 € som avslutar en avgift efter den sista dagen hindrar inte att hyresförhållandet avslutas. Också en avvikande månad för hyran måste passa in på hyresförhållandets dagar: om ett avslutande eller en rättelse av startdagen skulle lämna en avvikande månad utanför hyresförhållandet hindrar Kotivalo det. Ta då först bort den avvikande hyran. Den sista hyresdagen får ligga mitt i en avvikande månad.
 
-## Ta bort ett hyresförhållande som inte har börjat
+## Ta bort ett hyresförhållande som lagts till av misstag
 
-Om hyresgästen drar sig ur före inflyttningen kan hyresförhållandet tas bort i dess ändringsformulär med <Ui key="tenancy_remove" /> före startdagen. Dess hyror tas bort samtidigt. Från startdagen erbjuds borttagningen inte.
+Om ett hyresförhållande har lagts till på fel bostad, två gånger eller som ett felaktigt tidigare hyresförhållande, eller om hyresgästen drog sig ur före inflyttningen, kan det tas bort i ändringsformuläret med <Ui key="tenancy_remove" />. Det går oavsett datum: före startdagen, medan hyresförhållandet pågår och efter att det har tagit slut. Bekräftelsen nämner hyresgästen och datumen och säger att hyrorna, de boende och avgifterna utöver hyran tas bort med det. Hyresavtalen blir kvar på bostaden utan hyresförhållande. För ett hyresförhållande som har börjat påminner bekräftelsen om att ett hyresförhållande som verkligen har tagit slut avslutas, inte tas bort. Efter borttagningen kommer du tillbaka till sidan Hyresförhållande.
+
+Borttagningen går inte om pengar är bokförda på hyresförhållandet. En återbetalning av hyresgarantin hindrar den först: ta bort återbetalningen, så försvinner också de hyresbetalningar den höll inne. Därefter hindrar hyresbetalningarna borttagningen tills du har tagit bort dem.
 
 Bara ägare kan avsluta, ångra, rätta och ta bort hyresförhållanden samt rätta deras upphörande.

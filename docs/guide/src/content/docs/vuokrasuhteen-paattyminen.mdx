@@ -26,8 +26,8 @@ requirements:
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
   - spec: tenancies
-    name: "Removing a tenancy that hasn't started"
-    hash: 'f5cda29c08e2'
+    name: 'Removing a tenancy added by mistake'
+    hash: '6514de2cca92'
   - spec: tenancies
     name: 'Rent changes stay inside their tenancy'
     hash: '99010ff8a64b'
@@ -94,8 +94,10 @@ Korjaus muuttaa tiedot paikallaan ilman historiaa. Samat tarkistukset pätevät 
 
 Vuokra, asukasmäärä ja maksut pysyvät vuokrasuhteen sisällä. Jos päättäisit vuokrasuhteen tai korjaisit sen loppua niin, että viimeinen päivä olisi ennen viimeisimmän vuokran, asukasmäärän tai maksun muutosta, Kotivalo estää sen. Peru silloin ensin se muutos. Maksun päättävä 0 €:n jakso viimeisen päivän jälkeen ei estä päättämistä. Myös vuokran poikkeavan kuukauden pitää osua vuokrasuhteen päiviin: jos päättäminen tai alkupäivän korjaus jättäisi poikkeavan kuukauden vuokrasuhteen ulkopuolelle, Kotivalo estää sen. Poista silloin ensin se poikkeava vuokra. Viimeinen vuokrapäivä saa olla kesken poikkeavan kuukauden.
 
-## Poista vuokrasuhde, joka ei ole alkanut
+## Poista vuokrasuhde, joka on lisätty erehdyksessä
 
-Jos vuokralainen perääntyy ennen muuttoa, vuokrasuhteen voi poistaa sen muokkauslomakkeesta valinnalla <Ui key="tenancy_remove" /> ennen alkupäivää. Sen vuokrat poistuvat samalla. Alkupäivästä lähtien poistoa ei tarjota.
+Jos vuokrasuhde on lisätty väärälle asunnolle, kahdesti tai virheellisenä aiempana vuokrasuhteena, tai vuokralainen perääntyi ennen muuttoa, sen voi poistaa muokkauslomakkeesta valinnalla <Ui key="tenancy_remove" />. Poistaminen onnistuu päivämääristä riippumatta: ennen alkupäivää, vuokrasuhteen aikana ja sen päätyttyä. Vahvistus kertoo vuokralaisen ja päivät sekä sen, että vuokrat, asukkaat ja vuokran lisäksi perittävät maksut poistuvat mukana. Vuokrasopimukset jäävät asunnolle ilman vuokrasuhdetta. Alkaneen vuokrasuhteen vahvistus muistuttaa, että oikeasti päättynyt vuokrasuhde päätetään eikä poisteta. Poiston jälkeen palaat vuokrasuhdesivulle.
+
+Poistoa ei voi tehdä, jos vuokrasuhteelle on kirjattu rahaa. Vakuuden palautus estää poiston ensin: poista palautus, jolloin myös sen pidättämät vuokranmaksut poistuvat. Sen jälkeen vuokranmaksut estävät poiston, kunnes poistat ne.
 
 Vain omistajat voivat päättää, perua, korjata ja poistaa vuokrasuhteita ja korjata niiden päättymistä.
