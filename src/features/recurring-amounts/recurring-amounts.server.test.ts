@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
+import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { createDb } from '#/server/platform/db.server'
 import {
   createCaptureLogger,
@@ -16,6 +17,7 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { recurringAmountRepository } from './recurring-amount.repository.server'
 import {
   addFinancingCharge,
+  getChargesByMonth,
   getRecurringAmounts,
   removeChargeException,
   renameFinancingCharge,
@@ -65,6 +67,7 @@ const view = async (userId = 'annika') => {
 
 beforeEach(async () => {
   await emptyTables(
+    'tenancies',
     'recurring_amount_exceptions',
     'recurring_amounts',
     'financing_charges',
@@ -129,6 +132,45 @@ describe('Getting the charges', () => {
     expect(seen.today).toBe('2026-11-21')
     expect(seen.ownershipStart).toBe('2025-03-01')
     expect(seen.capitalised).toBe(21 * 8000)
+  })
+})
+
+describe('The charges page read', () => {
+  const addTenancy = (id: string, from: string, to: string | null) =>
+    env.DB.prepare(
+      "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'Aino Koski', 'open_ended', ?, ?, ?, 5, 'annika', ?, ?)",
+    )
+      .bind(id, flat, from, from, to, now.getTime(), now.getTime())
+      .run()
+  const byMonth = (userId: string) =>
+    getChargesByMonth(
+      { ...deps(userId), tenancies: tenancyRepository(db) },
+      flat,
+    )
+
+  test('an owner and a member get the dates of every tenancy, ended ones too', async () => {
+    await set('maintenance_charge', 89000, '2025-03-01')
+    await addTenancy('t1', '2025-03-01', '2026-06-15')
+    await addTenancy('t2', '2026-09-01', null)
+    for (const userId of ['annika', 'jussi']) {
+      const result = await byMonth(userId)
+      if (!result.ok) {
+        throw new Error(result.reason)
+      }
+      expect(result.tenancies).toEqual([
+        { validFrom: '2026-09-01', validTo: null },
+        { validFrom: '2025-03-01', validTo: '2026-06-15' },
+      ])
+      expect(result.amounts.maintenance_charge).toHaveLength(1)
+    }
+  })
+
+  test('a user without access gets not found', async () => {
+    await addTenancy('t1', '2025-03-01', null)
+    expect(await byMonth('liisa')).toEqual({
+      ok: false,
+      reason: 'property_not_found',
+    })
   })
 })
 
