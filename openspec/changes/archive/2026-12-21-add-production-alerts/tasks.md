@@ -2,7 +2,7 @@
 
 - [x] 1.1 `src/server/platform/backup/worker.ts`: log `backup.files_backed_up` on every hourly run, also when nothing changed (all counts 0); a test in the backup Worker's tests for "A file run with nothing to copy still logs its line"
 - [x] 1.2 README "Backups and restore": the line is written every hour
-- [ ] 1.3 `pnpm check:changed`, commit `feat(backup): log every file backup run`
+- [x] 1.3 `pnpm check:changed`, commit `feat(backup): log every file backup run`
 
 ## 2. The checks
 
@@ -30,9 +30,9 @@
 
 ## 5. Try it and archive
 
-- [ ] 5.1 Push; CI green on the last push (`gh pr checks`)
-- [ ] 5.2 Run the `pr-review` skill and fix its findings
-- [ ] 5.3 Before the merge, by hand (the user): create the token, the repository secret `MONITOR_CLOUDFLARE_TOKEN` and the label `alert`
-- [ ] 5.4 `openspec archive add-production-alerts`, commit `docs(openspec): archive add-production-alerts`
+- [x] 5.1 Push; CI green on the last push (`gh pr checks`)
+- [x] 5.2 Run the `pr-review` skill and fix its findings
+- [x] 5.3 Before the merge, by hand (the user): create the token, the repository secret `MONITOR_CLOUDFLARE_TOKEN` and the label `alert`
+- [x] 5.4 `openspec archive add-production-alerts`, commit `docs(openspec): archive add-production-alerts`
 
 After the merge (outside this PR, since `workflow_dispatch` needs the workflow on `develop`): runs with `simulate` for `site`, `errors` and `database-backup`, each followed by a run without it, and one run with a wrong token. Confirm the email and the closing comment of each, then close #262 (its "Done when").
