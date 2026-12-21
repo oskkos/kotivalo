@@ -4,6 +4,7 @@ import {
   checkErrors,
   checkJobs,
   checkSite,
+  JOBS,
   runChecks,
   type CheckResult,
   type CloudflareDeps,
@@ -216,12 +217,29 @@ function errorsRoute(
   ])
 }
 
-function jobsRoute(lastSeen: Record<string, string>): Route {
-  return () =>
-    calculations(
-      Object.keys(lastSeen).map((event) => aggregate({ event }, 1)),
-      lastSeen,
-    )
+/** A scheduled run's `info` line of a Worker. */
+const completionLine = (worker: string, event: string): Fields =>
+  serverLine(worker, event, {
+    '$workers.eventType': 'scheduled',
+    '$metadata.level': 'info',
+  })
+
+/** Each job's completion line from its own Worker's scheduled run. */
+function jobsRoute(
+  lastSeen: Record<string, string>,
+  others: { fields: Fields; lastSeen: string }[] = [],
+): Route {
+  return telemetry([
+    ...Object.entries(lastSeen).map(([event, seen]) => ({
+      fields: completionLine(
+        JOBS.find((job) => job.event === event)?.worker ?? '',
+        event,
+      ),
+      count: 1,
+      lastSeen: seen,
+    })),
+    ...others.map((other) => ({ ...other, count: 1 })),
+  ])
 }
 
 function listing(
@@ -514,6 +532,47 @@ describe('Alerting when a scheduled job has not run', () => {
     expect(statusOf(results, 'job:file-backup')).toBe('fail')
   })
 
+  test('A completion line from elsewhere does not count', async () => {
+    const recent = '2026-12-22 04:59:00.000'
+    const results = await checkJobs(
+      deps(
+        jobsRoute(
+          {
+            ...all,
+            'reminders.run_completed': '2026-12-20 03:01:00.000',
+            'backup.files_backed_up': '2026-12-22 01:30:00.000',
+          },
+          [
+            // The browser, through /api/log.
+            {
+              fields: {
+                ...browserLine('reminders.run_completed'),
+                '$metadata.level': 'info',
+              },
+              lastSeen: recent,
+            },
+            // The app's Worker, not the backup Worker.
+            {
+              fields: completionLine('kotivalo', 'backup.files_backed_up'),
+              lastSeen: recent,
+            },
+            // A request of the right Worker, not its scheduled run.
+            {
+              fields: serverLine('kotivalo', 'reminders.run_completed', {
+                '$metadata.level': 'info',
+              }),
+              lastSeen: recent,
+            },
+          ],
+        ),
+        '2026-12-22T05:00:00Z',
+      ),
+    )
+    expect(statusOf(results, 'job:reminders')).toBe('fail')
+    expect(statusOf(results, 'job:file-backup')).toBe('fail')
+    expect(statusOf(results, 'job:cleanup')).toBe('pass')
+  })
+
   test('a job with no line in the whole window fails', async () => {
     const results = await checkJobs(
       deps(
@@ -668,7 +727,7 @@ describe('Alerting when a check cannot run', () => {
         if (url.pathname.includes('/r2/')) {
           throw new TypeError('fetch failed')
         }
-        if (groupedBy(query) === 'event') {
+        if (groupedBy(query) === '$workers.scriptName,event') {
           return jobsRoute({
             'privacy.expired_data_deleted': '2026-12-22 03:00:40.100',
             'reminders.run_completed': '2026-12-22 03:01:00.000',

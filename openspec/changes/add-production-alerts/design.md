@@ -54,7 +54,7 @@ The browser's errors alert like the server's, but `/api/log` takes lines from an
 
 ### Scheduled jobs: their completion lines, one check per job
 
-The same API answers, per event, whether a completion line was written in the window: one `count` over the longest window (26 hours), filtered on the four event names and grouped by `event`. The response's `series` gives each group's `lastSeen` (UTC), which is compared with each job's own window. A missing line fails that job's check. The windows are 26 hours for the daily jobs (a day and two hours' grace) and 3 hours for the hourly file backup.
+The same API answers, per event, whether a completion line was written in the window: one `count` over the longest window (26 hours), filtered on the four event names, on `$workers.eventType` `scheduled` (a cron run; the browser's lines through `/api/log` are `fetch`) and on `source` `is_null`, and grouped by Worker and event. Each job in `JOBS` names its Worker (`kotivalo-backup` for `backup.files_backed_up`, `kotivalo` for the others) and matches only its own Worker and event, so a line someone sends to `/api/log`, or the right event from the wrong Worker, can't make a stopped cron look healthy. The response's `series` gives each group's `lastSeen` (UTC), which is compared with each job's own window. A missing line fails that job's check. The windows are 26 hours for the daily jobs (a day and two hours' grace) and 3 hours for the hourly file backup.
 
 The file backup currently logs only when it changed something, so a quiet hour and a dead cron look the same. It will log `backup.files_backed_up` on every run: 24 lines a day, negligible against the free log allowance.
 
