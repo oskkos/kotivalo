@@ -120,6 +120,18 @@ describe('One alert issue per failure until it recovers', () => {
     ])
   })
 
+  test('an action reaches GitHub as its title and body only', async () => {
+    const { github, sent } = client([Response.json({ number: 31 })])
+    await applyActions(github, [
+      { type: 'open', kind: 'site', title: 'S', body: 'B' },
+      { type: 'update', kind: 'errors', number: 30, title: 'E', body: 'B2' },
+    ])
+    expect(sent().map((r) => r.body)).toEqual([
+      { title: 'S', body: 'B', labels: ['alert'] },
+      { title: 'E', body: 'B2' },
+    ])
+  })
+
   test('a recovery comment is posted only once the issue is closed', async () => {
     const { github, sent } = client([
       new Response('Server Error', { status: 502 }),
