@@ -52,7 +52,7 @@ A document's file SHALL be a JPEG, PNG or WebP image or a PDF of at most 10 MB, 
 - **THEN** it is refused with the reason `document_too_large`, and neither a document nor a file is stored
 
 ### Requirement: A lease's tenancy
-A document of the kind *Vuokrasopimus* SHALL be able to name one tenancy of the same flat. The form SHALL offer the flat's tenancies, the current one first and preselected, then the others newest first, and *Ei vuokrasuhdetta*. A document of another kind SHALL have no tenancy; changing a lease to another kind SHALL remove its tenancy. A tenancy of another flat, or one that doesn't exist, SHALL be refused with the reason `tenancy_not_found`. When the lease's tenancy is removed ("Removing a tenancy that hasn't started"), the document SHALL stay with the flat without a tenancy.
+A document of the kind *Vuokrasopimus* SHALL be able to name one tenancy of the same flat. The form SHALL offer the flat's tenancies, the current one first and preselected, then the others newest first, and *Ei vuokrasuhdetta*. A document of another kind SHALL have no tenancy; changing a lease to another kind SHALL remove its tenancy. A tenancy of another flat, or one that doesn't exist, SHALL be refused with the reason `tenancy_not_found`. When the lease's tenancy is removed ("Removing a tenancy added by mistake"), the document SHALL stay with the flat without a tenancy.
 
 #### Scenario: A lease names its tenancy
 - **WHEN** `Aino Koski` rents `Kuusikuja 3 B 12` from `2025-03-01`, and Annika adds `vuokrasopimus_aino.pdf` as *Vuokrasopimus*
