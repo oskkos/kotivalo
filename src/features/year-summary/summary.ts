@@ -585,6 +585,8 @@ export function flatYear(
   const { ownership } = input
   const { months, items, outside, treatmentNotSet, vacant, vacantItems } =
     collect(input, holder, year, today)
+  // No check when every vacant row rounds to 0 at the share.
+  const vacantCosts = vacantRows(vacantItems)
   const rows = Object.fromEntries(
     ROW_NUMBERS.map((row) => {
       const own = items.filter(
@@ -629,14 +631,8 @@ export function flatYear(
     ),
     checks: [
       ...paymentChecks(input, holder, months, today),
-      ...(vacant.length > 0
-        ? [
-            {
-              kind: 'vacant' as const,
-              months: vacant,
-              rows: vacantRows(vacantItems),
-            },
-          ]
+      ...(vacantCosts.length > 0
+        ? [{ kind: 'vacant' as const, months: vacant, rows: vacantCosts }]
         : []),
       ...detailsChecks(input.housingCompany),
       ...(treatmentNotSet.length > 0
