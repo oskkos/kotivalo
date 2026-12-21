@@ -34,6 +34,7 @@ import {
   type FlatYear,
   type FlatYearInput,
   type Holder,
+  type Item,
 } from './summary'
 import type {
   CardOwner,
@@ -448,5 +449,56 @@ export async function loadFlatYear(
     owners,
     former: isFormer,
     flat: included ? { rows, outside, details, checks, breakdown } : null,
+  }
+}
+
+/** A flat's whole year: everyone's amounts at 10000 basis points. */
+export interface WholeFlatYear {
+  flat: Property
+  today: IsoDate
+  /** The years the flat had an owner with a share, oldest first. */
+  years: number[]
+  year: number
+  input: FlatYearInput
+  items: Item[]
+  outside: Item[]
+  result: FlatYear
+}
+
+/**
+ * A flat's year for the whole flat (openspec: ledger, "The income and costs
+ * page"): its items and form 7H rows, so a list of them adds up to the whole
+ * flat's form 7H page. Null unless the user has access to the flat now, archived
+ * included; a former owner has none. Without `year` it is the current year,
+ * and a year outside the flat's years is the nearest.
+ */
+export async function loadWholeFlatYear(
+  deps: YearSummaryDeps,
+  propertyId: string,
+  year?: number,
+): Promise<WholeFlatYear | null> {
+  const day = today(deps)
+  const { accessible } = await userFlats(deps, { former: false })
+  const flat = accessible.find((f) => f.id === propertyId)
+  if (!flat) {
+    return null
+  }
+  const whole: Holder = { kind: 'whole' }
+  let years: number[] = []
+  const loaded = await loadInputs(deps, [flat], (ownership) => {
+    years = summaryYears(periodsOf(ownership), whole, day)
+    return clampYear(years, year ?? Number(day.slice(0, 4)))
+  })
+  const [input] = loaded.inputs
+  const { items, outside } = flatItems(input, whole, loaded.year, day)
+  return {
+    flat,
+    today: day,
+    years,
+    year: loaded.year,
+    input,
+    items,
+    outside,
+    result: flatYear(input, whole, loaded.year, day),
   }
 }
