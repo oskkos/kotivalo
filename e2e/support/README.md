@@ -4,7 +4,7 @@ Shared Playwright helpers for `e2e/*.spec.ts` and the guide's capture scripts (`
 
 - `flats.ts` (`addFlat`, `flatId`)
 - `transactions.ts` (`logEntry` through the form, `jpegPhoto` and `pdfReceipt` receipt files)
-- `tenancies.ts` (`addTenant` through the form, 890 € when no rent is suggested, with `occupants` and `keepFees`, `aino` as a tenant, `changeRent` on the rent card, `setOneOffRent` through the one-off form, `setOccupants` on the occupants card, `addFee` and `openFee` on the fees card)
+- `tenancies.ts` (`addTenant` through the form, 890 € when no rent is suggested, with `occupants` and `keepFees`, `aino` as a tenant, `changeRent` on the rent card, `setOneOffRent` through the one-off form, `setOccupants` on the occupants card, `addFee` and `openFee` on the fees card, `TENANCY_PAGE` the address of the Tenancy page or of another tenancy's own page, which the forms return to)
 - `account-deletion.ts` (`openDeleteAccount`, `requestDeletionCode`, `deleteAccount(page, email)` through the page, the code read from the test inbox)
 - `account-email.ts` (`openChangeEmail`, `confirmWithCurrentAddress(page, email)` step 1 with the code read from the test inbox, `giveNewAddress`, `enterNewAddressCode`, `changeEmail(page, email, newEmail)` the whole change through the page)
 - `data-export.ts` (`downloadExport` selects _Lataa tiedot_ and gives the ZIP's file name and entries unzipped with fflate, `useFinnish`, `todayInFinland`)
@@ -12,7 +12,7 @@ Shared Playwright helpers for `e2e/*.spec.ts` and the guide's capture scripts (`
 - `usage-charges.ts` (`addUsageCharge`, `openUsageCharges`, `openUsageCharge`)
 - `amounts.ts` (`openAmounts`, `setAmount`, `setTreatment` on the charge amounts page, `setOneOffCharge` through the one-off form)
 - `rent-payments.ts` (`currentTenancyId`, `openRentMonth`, `recordPayment` through the dialog)
-- `deposits.ts` (`addEndedTenancy` with a 1 780 € deposit, `endedTenancyId`, `openDepositReturn`, `recordDepositReturn` through the form)
+- `deposits.ts` (`addEndedTenancy` with a 1 780 € deposit, `endedTenancyId` from the row's link to its own page, `openDepositReturn`, `recordDepositReturn` through the form)
 - `terms.ts` (`setAcceptedTermsVersion(request, email, version?)` through the test hook `POST /api/test/terms-version`, open only while capturing like the test inbox, to play an account that hasn't accepted the current terms)
 - `plus.ts` (`setPlus(request, email, plus = true)` through the test hook `POST /api/test/plus`, open only while capturing: gives an account Kotivalo Plus or takes it away, after the account exists)
 - `reminders.ts` (`runReminders(request, email, today, channel = 'email')` through the test hook `POST /api/test/reminders`, `reminderEmails` the reminder emails in the test inbox, `linkPaths` the paths of an email's links)

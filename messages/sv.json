@@ -1768,8 +1768,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "En månad som är markerad som betald blir delvis betald.",
-        "countPlural=other": "{count} månader som är markerade som betalda blir delvis betalda."
+        "countPlural=one": "En månad som är markerad som betald blir delvis betald. Om hyresgästen redan har betalat det som saknas, registrera det på månadens betalningssida.",
+        "countPlural=other": "{count} månader som är markerade som betalda blir delvis betalda. Om hyresgästen redan har betalat det som saknas, registrera det på månadens betalningssida."
       }
     }
   ],

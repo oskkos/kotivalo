@@ -1768,8 +1768,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "One month marked as paid becomes partly paid.",
-        "countPlural=other": "{count} months marked as paid become partly paid."
+        "countPlural=one": "One month marked as paid becomes partly paid. If the tenant has already paid the missing part, record it on the month's payments page.",
+        "countPlural=other": "{count} months marked as paid become partly paid. If the tenant has already paid the missing part, record it on the month's payments page."
       }
     }
   ],

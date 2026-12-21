@@ -223,7 +223,9 @@ describe('the paid months a fee reopens', () => {
     await user.type(box('Valid from'), '01/03/2026')
     await user.type(screen.getByRole('textbox', { name: /Amount/ }), '22')
     expect(
-      await screen.findByText('2 months marked as paid become partly paid.'),
+      await screen.findByText(
+        /^2 months marked as paid become partly paid\. If the tenant/,
+      ),
     ).toBeVisible()
     const after = counter.mock.lastCall?.[1]
     expect(after?.fees.at(-1)).toMatchObject({
@@ -238,7 +240,9 @@ describe('the paid months a fee reopens', () => {
     await user.type(box('Valid from'), '01/03/2027')
     await user.type(screen.getByRole('textbox', { name: /Amount/ }), '25')
     expect(
-      await screen.findByText('2 months marked as paid become partly paid.'),
+      await screen.findByText(
+        /^2 months marked as paid become partly paid\. If the tenant/,
+      ),
     ).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Ending' }))
     expect(screen.queryByText(/marked as paid/)).toBeNull()
