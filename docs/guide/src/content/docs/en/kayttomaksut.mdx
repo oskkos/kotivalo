@@ -24,7 +24,7 @@ requirements:
     hash: 'eca8d97c7677'
   - spec: usage-charges
     name: 'The usage charges by month page'
-    hash: '28a8535640bf'
+    hash: '1d2ca4267c89'
   - spec: usage-charges
     name: 'Water charge entries are warned about'
     hash: '340b5f4ca775'
@@ -88,5 +88,7 @@ ends has a mark, for example “Telia netti ended”, and the months after it in
 which every charge is €0 are not listed. If the year has no months at all, for
 example when every charge ended earlier, the page says there are no usage
 charges that year.
+
+A month in which the flat had no tenancy on any day is marked <Ui key="tenancy_card_vacant" />, and the page says what the mark means. The amounts are the whole flat's, so the mark doesn't depend on anyone's share.
 
 <Shot id="usage-charges-months" alt="The usage charges by month page" />

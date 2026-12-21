@@ -18,7 +18,7 @@ requirements:
     hash: '6856248c6f35'
   - spec: recurring-amounts
     name: 'The charges page'
-    hash: 'a7fa0ffdc383'
+    hash: 'c177eb36698e'
   - spec: recurring-amounts
     name: 'Adding a financing charge'
     hash: '96b22b4e604e'
@@ -133,6 +133,7 @@ Asunnon tietojen kohta <Ui key="charges_title" /> näyttää vastikkeet vuosi ke
 - kuluvalle vuodelle, mitkä kuukaudet on laskettu, ja arvion koko vuodesta nykyisillä summilla, myös jo tiedossa olevat muutokset mukaan lukien
 - vuoden kuukaudet uusimmasta alkaen vastikkeineen. Kuukausi, jossa summa muuttui, näyttää myös edellisen summan, ja rahoitusvastike merkitään alkaneeksi kuukautena, jona se alkoi. Poikkeava kuukausi näyttää sanat <Ui key="month_exception_title" />, tavallisen summan ja huomautuksen, ja 0 €:n poikkeava rahoitusvastike luetellaan kuukaudella. Muutos-, alku- ja päättymismerkinnät seuraavat vain jaksoja, joten poikkeava kuukausi ei saa seuraavaa kuukautta näyttämään muutokselta.
 - poikkeavat kuukaudet mukaan laskettuna sekä vuoden summissa että arviossa, myös myöhemmin vuonna oleva poikkeava kuukausi
+- kuukauden, jona asunnolla ei ollut vuokrasuhdetta yhtenäkään päivänä, merkintä <Ui key="tenancy_card_vacant" />. Sivu kertoo, mitä merkintä tarkoittaa. Summat ovat koko asunnon, joten merkintä ei riipu kenenkään osuudesta.
 
 <Shot id="charges-year" alt="Vastikkeet kuukausittain -sivu" />
 

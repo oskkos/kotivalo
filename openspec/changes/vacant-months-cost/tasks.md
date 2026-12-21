@@ -33,8 +33,8 @@
 
 ## 5. The user guide
 
-- [ ] 5.1 Update `vuosiyhteenveto.mdx`, `vastikkeet.mdx` and `kayttomaksut.mdx` and their `sv/` and `en/` pages with the `generate-user-guides` skill: the vacant months' costs by row in the check, the *Vapaa* mark; refresh the hashes (`pnpm guide:hash year-summary`, `recurring-amounts`, `usage-charges`); change a capture script only if a shot needs a vacant month, and capture that page locally only then
-- [ ] 5.2 `pnpm guide:check`, commit `docs(guide): the vacant months' costs`
+- [x] 5.1 Update `vuosiyhteenveto.mdx`, `vastikkeet.mdx` and `kayttomaksut.mdx` and their `sv/` and `en/` pages with the `generate-user-guides` skill: the vacant months' costs by row in the check, the *Vapaa* mark; refresh the hashes (`pnpm guide:hash year-summary`, `recurring-amounts`, `usage-charges`); change a capture script only if a shot needs a vacant month, and capture that page locally only then
+- [x] 5.2 `pnpm guide:check`, commit `docs(guide): the vacant months' costs`
 
 ## 6. Review and archive
 

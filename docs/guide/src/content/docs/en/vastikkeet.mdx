@@ -18,7 +18,7 @@ requirements:
     hash: '6856248c6f35'
   - spec: recurring-amounts
     name: 'The charges page'
-    hash: 'a7fa0ffdc383'
+    hash: 'c177eb36698e'
   - spec: recurring-amounts
     name: 'Adding a financing charge'
     hash: '96b22b4e604e'
@@ -144,6 +144,7 @@ at a time, this year first. You can change the year at the top. The page shows:
 - for the current year, which months have been counted, and an estimate of the whole year at the current amounts, including changes already known
 - the year's months, the latest first, with their charges. A month in which an amount changed also shows the previous amount, and a financing charge is marked as started in the month it started. A one-off month shows the words <Ui key="month_exception_title" />, the usual amount and the note, and a one-off financing charge of €0 is listed on its month. The marks for a change, a start and an end follow the periods only, so a one-off month doesn't make the next month look like a change.
 - the one-off months counted both in the year's sums and in the estimate, also a one-off month later in the year
+- a month in which the flat had no tenancy on any day, marked <Ui key="tenancy_card_vacant" />. The page says what the mark means. The amounts are the whole flat's, so the mark doesn't depend on anyone's share.
 
 <Shot id="charges-year" alt="The charges by month page" />
 
