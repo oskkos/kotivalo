@@ -62,7 +62,7 @@ A job that fails writes an `error` line and then also misses its completion line
 
 ### Database backup: the bucket, not the log
 
-The dump in the bucket is the thing that matters, and `backup.database_exported` adds nothing to it. The R2 REST API lists `d1/` objects with their `last_modified` and `size` (header `cf-r2-jurisdiction: eu`). Dump keys are dates, so the newest is the last in key order; the listing is paged with `cursor` and stays well under 1000 keys (30 days are kept). The file backup has no such check: a new file copy appears only when a user uploads a file, so its age says nothing. Its completion line stands in for it.
+The dump in the bucket is the thing that matters, and `backup.database_exported` adds nothing to it. R2's S3 API lists `d1/` objects with their `LastModified` and `Size` (`ListObjectsV2` at `<account>.eu.r2.cloudflarestorage.com`). Not the REST API's object listing: it answers 403 to a token limited to one bucket, and wants the account's R2 read, which would also read `kotivalo-files` (tried against production, 2026-12-21). The S3 keys come from the same token: its id (from `tokens/verify`) is the access key and the SHA-256 of its value the secret, and the request is signed with SigV4 over `node:crypto`, with no dependency. Dump keys are dates, so the newest is the last in key order; the listing is paged with `continuation-token` and stays well under 1000 keys (30 days are kept). The file backup has no such check: a new file copy appears only when a user uploads a file, so its age says nothing. Its completion line stands in for it.
 
 ### A check that cannot run is its own failure
 
@@ -80,7 +80,7 @@ A 401 or 403 (an expired or wrongly scoped token), a 429, a 5xx, a network error
 
 ### The token
 
-One API token, `MONITOR_CLOUDFLARE_TOKEN`, for the Kotivalo account only: _Workers Observability Read_ (account), and _Workers R2 Storage Bucket Item Read_ limited to `kotivalo-backups` (EU). It can't change anything and can't read the app's files bucket. It is a repository secret, not in the `production` environment, so the monitor doesn't wait for the environment's rules. Scheduled workflows run only on `develop`, and forks never see repository secrets. `CLOUDFLARE_ACCOUNT_ID` is already a repository secret.
+One account API token, `MONITOR_CLOUDFLARE_TOKEN`, for the Kotivalo account only: _Workers Observability Read_ (the whole account, as the query API is the account's), and _Workers R2 Storage Bucket Item Read_ limited to `kotivalo-backups` (EU). It can't change anything and can't read the app's files bucket. It is a repository secret, not in the `production` environment, so the monitor doesn't wait for the environment's rules. Scheduled workflows run only on `develop`, and forks never see repository secrets. `CLOUDFLARE_ACCOUNT_ID` is already a repository secret.
 
 ## Risks / Trade-offs
 

@@ -11,7 +11,7 @@ import {
 } from './checks'
 
 // Responses shaped after the real ones (Workers Observability `telemetry/
-// query` with the `calculations` view, R2 REST object listing), as read
+// query` with the `calculations` view, R2's S3 `ListObjectsV2`), as read
 // from production on 2026-12-21.
 
 type Groups = Record<string, string>
@@ -242,27 +242,49 @@ function jobsRoute(
   ])
 }
 
-function listing(
-  objects: { key: string; last_modified: string; size: number }[],
-  cursor?: string,
-) {
-  return Response.json({
+/** `tokens/verify`, which gives the S3 access key: the token's id. */
+const verified = () =>
+  Response.json({
     success: true,
     errors: [],
     messages: [],
-    result: objects.map((o) => ({
-      ...o,
-      etag: 'etag',
-      http_metadata: { contentType: 'application/sql' },
-      custom_metadata: {},
-      storage_class: 'Standard',
-    })),
-    result_info: {
-      cursor: cursor ?? '',
-      is_truncated: cursor !== undefined,
-      per_page: 1000,
-    },
+    result: { id: 'token-id', status: 'active' },
   })
+
+const escapeXml = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
+/** A `ListObjectsV2` page of R2's S3 API, as R2 answers it. */
+function listing(
+  objects: { key: string; lastModified: string; size: number }[],
+  next?: string,
+) {
+  const contents = objects
+    .map(
+      (o) =>
+        `<Contents><Key>${escapeXml(o.key)}</Key><Size>${String(o.size)}</Size><LastModified>${o.lastModified}</LastModified><ETag>&quot;etag&quot;</ETag><StorageClass>STANDARD</StorageClass></Contents>`,
+    )
+    .join('')
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?><ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Name>kotivalo-backups</Name>${contents}<IsTruncated>${String(next !== undefined)}</IsTruncated><Prefix>d1/</Prefix><MaxKeys>1000</MaxKeys>${next === undefined ? '' : `<NextContinuationToken>${escapeXml(next)}</NextContinuationToken>`}<KeyCount>${String(objects.length)}</KeyCount></ListBucketResult>`,
+    { headers: { 'content-type': 'application/xml' } },
+  )
+}
+
+type Listed = { key: string; lastModified: string; size: number }[]
+
+/** The bucket over S3, one page per list, and the token check. */
+function bucket(...pages: Listed[]): Route {
+  return ({ url }) => {
+    if (url.pathname.endsWith('/tokens/verify')) {
+      return verified()
+    }
+    const token = url.searchParams.get('continuation-token')
+    const index = token === null ? 0 : Number(token.slice('page=='.length))
+    const next =
+      index + 1 < pages.length ? `page==${String(index + 1)}` : undefined
+    return listing(pages[index] ?? [], next)
+  }
 }
 
 function failing(result: CheckResult) {
@@ -319,6 +341,24 @@ describe('Alerting when the site is down', () => {
       status: 'unknown',
       reason: 'bot check',
     })
+  })
+
+  test('a bot check on one page does not hide the other page being down', async () => {
+    const challenge = () =>
+      new Response('just a moment', {
+        status: 403,
+        headers: { 'cf-mitigated': 'challenge' },
+      })
+    const { request, sleep } = site({
+      '/': [challenge(), challenge()],
+      '/sign-in': [
+        new Response(null, { status: 500 }),
+        new Response(null, { status: 500 }),
+      ],
+    })
+    expect(failing(await checkSite(request, sleep))).toEqual([
+      ['/sign-in', '500'],
+    ])
   })
 
   test('a page that never answers is down', async () => {
@@ -603,19 +643,18 @@ describe('Alerting when the database backup is missing', () => {
   test("Last night's dump passes", async () => {
     const result = await checkDatabaseBackup(
       deps(
-        () =>
-          listing([
-            {
-              key: 'd1/2026-12-21.sql',
-              last_modified: '2026-12-21T01:00:50.000Z',
-              size: 410_000,
-            },
-            {
-              key: 'd1/2026-12-22.sql',
-              last_modified: '2026-12-22T01:00:00.000Z',
-              size: 412_000,
-            },
-          ]),
+        bucket([
+          {
+            key: 'd1/2026-12-21.sql',
+            lastModified: '2026-12-21T01:00:50.000Z',
+            size: 410_000,
+          },
+          {
+            key: 'd1/2026-12-22.sql',
+            lastModified: '2026-12-22T01:00:00.000Z',
+            size: 412_000,
+          },
+        ]),
         '2026-12-22T09:00:00Z',
       ),
     )
@@ -625,14 +664,13 @@ describe('Alerting when the database backup is missing', () => {
   test('A dump older than 26 hours fails', async () => {
     const result = await checkDatabaseBackup(
       deps(
-        () =>
-          listing([
-            {
-              key: 'd1/2026-12-21.sql',
-              last_modified: '2026-12-21T01:00:00.000Z',
-              size: 410_000,
-            },
-          ]),
+        bucket([
+          {
+            key: 'd1/2026-12-21.sql',
+            lastModified: '2026-12-21T01:00:00.000Z',
+            size: 410_000,
+          },
+        ]),
         '2026-12-22T04:00:00Z',
       ),
     )
@@ -644,14 +682,13 @@ describe('Alerting when the database backup is missing', () => {
   test('An empty dump fails', async () => {
     const result = await checkDatabaseBackup(
       deps(
-        () =>
-          listing([
-            {
-              key: 'd1/2026-12-22.sql',
-              last_modified: '2026-12-22T03:00:00.000Z',
-              size: 0,
-            },
-          ]),
+        bucket([
+          {
+            key: 'd1/2026-12-22.sql',
+            lastModified: '2026-12-22T03:00:00.000Z',
+            size: 0,
+          },
+        ]),
         '2026-12-22T05:00:00Z',
       ),
     )
@@ -663,42 +700,64 @@ describe('Alerting when the database backup is missing', () => {
     ])
   })
 
-  test('the listing is read page by page, from the EU jurisdiction', async () => {
-    const request = deps(({ url }) =>
-      url.searchParams.get('cursor') === 'next'
-        ? listing([
-            {
-              key: 'd1/2026-12-22.sql',
-              last_modified: '2026-12-22T01:00:00.000Z',
-              size: 1,
-            },
-          ])
-        : listing(
-            [
-              {
-                key: 'd1/2026-12-01.sql',
-                last_modified: '2026-12-01T01:00:00.000Z',
-                size: 1,
-              },
-            ],
-            'next',
-          ),
+  test('the listing is read page by page, signed, from the EU jurisdiction', async () => {
+    const request = deps(
+      bucket(
+        [
+          {
+            key: 'd1/2026-12-01.sql',
+            lastModified: '2026-12-01T01:00:00.000Z',
+            size: 1,
+          },
+        ],
+        [
+          {
+            key: 'd1/2026-12-22.sql',
+            lastModified: '2026-12-22T01:00:00.000Z',
+            size: 1,
+          },
+        ],
+      ),
     )
-    expect((await checkDatabaseBackup(request)).status).toBe('pass')
-    const calls = vi.mocked(request.fetch).mock.calls
-    expect(calls).toHaveLength(2)
-    for (const [url, init] of calls) {
-      expect(url instanceof Request ? url.url : url.toString()).toContain(
-        '/r2/buckets/kotivalo-backups/objects?prefix=d1%2F',
+    const result = await checkDatabaseBackup(request)
+    expect(result.status).toBe('pass')
+    const calls = vi.mocked(request.fetch).mock.calls.map(([url, init]) => ({
+      url: url instanceof Request ? url.url : url.toString(),
+      headers: (init?.headers ?? {}) as Record<string, string>,
+    }))
+    expect(calls.map((c) => c.url)).toEqual([
+      'https://api.cloudflare.com/client/v4/accounts/account/tokens/verify',
+      'https://account.eu.r2.cloudflarestorage.com/kotivalo-backups?list-type=2&prefix=d1%2F',
+      'https://account.eu.r2.cloudflarestorage.com/kotivalo-backups?continuation-token=page%3D%3D1&list-type=2&prefix=d1%2F',
+    ])
+    for (const { headers } of calls.slice(1)) {
+      expect(headers['x-amz-date']).toBe('20261222T050000Z')
+      expect(headers.authorization).toMatch(
+        /^AWS4-HMAC-SHA256 Credential=token-id\/20261222\/auto\/s3\/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=[0-9a-f]{64}$/,
       )
-      expect(init?.headers).toMatchObject({ 'cf-r2-jurisdiction': 'eu' })
+      // The token itself goes only to the Cloudflare API, never to S3.
+      expect(JSON.stringify(headers)).not.toContain('Bearer')
     }
   })
 
-  test('no dump at all fails', async () => {
-    expect((await checkDatabaseBackup(deps(() => listing([])))).status).toBe(
-      'fail',
+  test('a listing that is not one is unknown', async () => {
+    const result = await checkDatabaseBackup(
+      deps(({ url }) =>
+        url.pathname.endsWith('/tokens/verify')
+          ? verified()
+          : new Response('<html>maintenance</html>'),
+      ),
     )
+    expect(result).toEqual({
+      check: 'database-backup',
+      kinds: ['database-backup'],
+      status: 'unknown',
+      reason: 'unexpected response',
+    })
+  })
+
+  test('no dump at all fails', async () => {
+    expect((await checkDatabaseBackup(deps(bucket([])))).status).toBe('fail')
   })
 })
 
@@ -724,7 +783,10 @@ describe('Alerting when a check cannot run', () => {
         if (url.origin === 'https://kotivalo.app' && site(url.pathname)) {
           return new Response('ok')
         }
-        if (url.pathname.includes('/r2/')) {
+        if (url.pathname.endsWith('/tokens/verify')) {
+          return verified()
+        }
+        if (url.hostname.endsWith('.r2.cloudflarestorage.com')) {
           throw new TypeError('fetch failed')
         }
         if (groupedBy(query) === '$workers.scriptName,event') {
@@ -751,19 +813,23 @@ describe('Alerting when a check cannot run', () => {
 
   test('a retry that answers is not unknown', async () => {
     let first = true
+    const answer = bucket([
+      {
+        key: 'd1/2026-12-22.sql',
+        lastModified: '2026-12-22T01:00:00.000Z',
+        size: 1,
+      },
+    ])
     const result = await checkDatabaseBackup(
-      deps(() => {
-        if (first) {
+      deps((request) => {
+        if (
+          first &&
+          request.url.hostname.endsWith('.r2.cloudflarestorage.com')
+        ) {
           first = false
           return new Response(null, { status: 502 })
         }
-        return listing([
-          {
-            key: 'd1/2026-12-22.sql',
-            last_modified: '2026-12-22T01:00:00.000Z',
-            size: 1,
-          },
-        ])
+        return answer(request)
       }),
     )
     expect(result.status).toBe('pass')
@@ -771,7 +837,7 @@ describe('Alerting when a check cannot run', () => {
 
   test('a check that throws is unknown and the others still run', async () => {
     const results = await runChecks({
-      ...deps(() => listing([])),
+      ...deps(bucket([])),
       fetch: vi.fn<typeof fetch>(() => Promise.resolve(new Response('ok'))),
       get now(): Date {
         throw new Error('bug')

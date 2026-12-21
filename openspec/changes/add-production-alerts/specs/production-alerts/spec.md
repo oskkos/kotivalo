@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Alerting when the site is down
-Every hour the monitor SHALL request `https://kotivalo.app/` and `https://kotivalo.app/sign-in` from outside Cloudflare. When either does not answer 200, it SHALL try both again after 30 seconds, and only a second failure SHALL count as the site being down. An answer that is Cloudflare's bot check (`cf-mitigated: challenge`) SHALL count as a check that could not run, not as the site being down.
+Every hour the monitor SHALL request `https://kotivalo.app/` and `https://kotivalo.app/sign-in` from outside Cloudflare. When either does not answer 200, it SHALL try both again after 30 seconds, and only a second failure SHALL count as the site being down. An answer that is Cloudflare's bot check (`cf-mitigated: challenge`) SHALL count as a check that could not run, not as the site being down, unless the other page fails without one: then the site is down.
 
 **No Playwright test:** the monitor runs in GitHub Actions against production, not in the app; Vitest covers it over fake responses.
 
@@ -68,7 +68,7 @@ Every hour the monitor SHALL check that each scheduled job wrote its completion 
 - **THEN** it logs `backup.files_backed_up` with `copied: 0`, `marked: 0`, `unmarked: 0`, `purged: 0` and `pending: 0`
 
 ### Requirement: Alerting when the database backup is missing
-Every hour the monitor SHALL list the dumps `d1/` in the bucket `kotivalo-backups` (EU jurisdiction) through the R2 REST API. The check SHALL fail when the newest dump was written more than 26 hours ago, when there is none, or when the newest one is empty.
+Every hour the monitor SHALL list the dumps `d1/` in the bucket `kotivalo-backups` (EU jurisdiction) through R2's S3 API. The check SHALL fail when the newest dump was written more than 26 hours ago, when there is none, or when the newest one is empty.
 
 **No Playwright test:** the monitor runs in GitHub Actions against production; Vitest covers it over fake responses.
 
