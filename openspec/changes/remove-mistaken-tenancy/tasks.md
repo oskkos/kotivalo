@@ -10,8 +10,8 @@
 - [x] 2.1 The edit route passes `onRemove` whatever the dates, and today to the dialog (design 3)
 - [x] 2.2 `RemoveTenancyDialog`: the tenant and `datesLabel()`, what goes and what stays, and for a started tenancy the note to end a tenancy that really ended; `tenancy_remove_text` with `{dates}` and the new `tenancy_remove_started` in three languages (the `translate` skill)
 - [x] 2.3 Component tests for the dialog: the text of a tenancy to come and of a started one, the reason of a refusal shown in the dialog
-- [ ] 2.4 Playwright (`e2e/tenancies.spec.ts`, describe "Removing a tenancy added by mistake"): rename the describe of "Removing a tenancy whose tenant withdrew"; add "Removing an earlier tenancy entered wrongly", "Removing the current tenancy added to the wrong flat" and "A tenancy with a deposit return can't be removed" (the helpers of `e2e/support/deposits.ts`)
-- [ ] 2.5 `docs/agents/current-state.md` and CONCEPT.md's Tenancy row
+- [x] 2.4 Playwright (`e2e/tenancies.spec.ts`, describe "Removing a tenancy added by mistake"): rename the describe of "Removing a tenancy whose tenant withdrew"; add "Removing an earlier tenancy entered wrongly", "Removing the current tenancy added to the wrong flat" and "A tenancy with a deposit return can't be removed" (the helpers of `e2e/support/deposits.ts`)
+- [x] 2.5 `docs/agents/current-state.md` and CONCEPT.md's Tenancy row
 
 ## 3. The user guide
 
