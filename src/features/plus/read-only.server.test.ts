@@ -1010,14 +1010,9 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
       ),
   ],
   [
-    'tenancies.removeNotStarted',
+    'tenancies.removeMistaken',
     (rows) =>
-      repos.tenancies.removeNotStarted(
-        'annika',
-        rows.kuusikuja,
-        rows.future,
-        '2027-01-15',
-      ),
+      repos.tenancies.removeMistaken('annika', rows.kuusikuja, rows.future),
   ],
   [
     'tenancies.setRent',

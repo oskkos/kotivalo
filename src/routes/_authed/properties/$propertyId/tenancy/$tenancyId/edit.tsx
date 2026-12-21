@@ -92,13 +92,11 @@ function EditTenancyRoute() {
           void toPage()
         }}
         onRemove={
-          // Only before its start day (openspec: tenancies, "Removing a
-          // tenancy that hasn't started").
-          tenancy.validFrom > today
-            ? () => {
-                setRemoving(true)
-              }
-            : undefined
+          // Whatever its dates; money recorded on it refuses it (openspec:
+          // tenancies, "Removing a tenancy added by mistake").
+          () => {
+            setRemoving(true)
+          }
         }
         depositReturn={
           state.kind === 'returned' || state.kind === 'pending' ? (
@@ -134,13 +132,18 @@ function EditTenancyRoute() {
         <RemoveTenancyDialog
           propertyId={propertyId}
           tenancy={tenancy}
+          today={today}
           open
           onClose={() => {
             setRemoving(false)
           }}
           onDone={async () => {
             await router.invalidate()
-            await toPage()
+            // The removed tenancy has no page of its own any more.
+            await router.navigate({
+              to: '/properties/$propertyId/tenancy',
+              params: { propertyId },
+            })
           }}
         />
       ) : null}

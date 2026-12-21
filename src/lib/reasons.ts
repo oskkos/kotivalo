@@ -129,10 +129,10 @@ export type AlertReason =
   | 'tenancy_already_ended'
   | 'tenancy_cancel_later_tenancy'
   | 'tenancy_correction_conflicts_ending'
-  | 'tenancy_already_started'
   | 'tenancy_has_payments_outside'
   | 'tenancy_rent_exception_outside'
   | 'tenancy_has_payments'
+  | 'tenancy_remove_has_deposit_return'
   | 'tenancy_has_rent_after_end'
   | 'tenancy_start_after_rent_change'
   | 'occupants_nothing_to_undo'
@@ -468,10 +468,6 @@ const texts: Record<Reason, () => ReasonText> = {
     title: m.reason_tenancy_cancel_later_tenancy_title(),
     text: m.reason_tenancy_cancel_later_tenancy(),
   }),
-  tenancy_already_started: () => ({
-    title: m.reason_tenancy_already_started_title(),
-    text: m.reason_tenancy_already_started(),
-  }),
   tenancy_correction_conflicts_ending: () => ({
     title: m.reason_tenancy_correction_conflicts_ending_title(),
     text: m.reason_tenancy_correction_conflicts_ending(),
@@ -507,6 +503,10 @@ const texts: Record<Reason, () => ReasonText> = {
   tenancy_has_payments: () => ({
     title: m.reason_tenancy_has_payments_title(),
     text: m.reason_tenancy_has_payments(),
+  }),
+  tenancy_remove_has_deposit_return: () => ({
+    title: m.reason_tenancy_remove_has_deposit_return_title(),
+    text: m.reason_tenancy_remove_has_deposit_return(),
   }),
   occupants_invalid: () => ({ text: m.reason_occupants_invalid() }),
   description_required: () => ({ text: m.reason_description_required() }),

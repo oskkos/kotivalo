@@ -677,42 +677,42 @@ export async function correctTenancyEnding(
   })
 }
 
-/** Removes a tenancy that hasn't started, e.g. when the tenant withdrew. */
+/**
+ * Removes a tenancy added by mistake, whatever its dates. Money blocks it: a
+ * deposit return first (deleting it also deletes the rent it kept), then rent
+ * payments.
+ */
 export async function removeTenancy(
   deps: TenancyDeps,
   propertyId: string,
   tenancyId: string,
 ): Promise<{ ok: true } | Failure> {
   return recordOnFlat(deps, propertyId, async () => {
-    const existing = await deps.tenancies.get(tenancyId)
-    if (existing?.propertyId !== propertyId) {
-      return tenancyNotFound
+    const blocked = async (): Promise<Failure | null> => {
+      const [existing, depositReturn, months] = await Promise.all([
+        deps.tenancies.get(tenancyId),
+        deps.depositReturns.forTenancy(tenancyId),
+        deps.tenancies.paymentMonths(tenancyId),
+      ])
+      if (existing?.propertyId !== propertyId) {
+        return tenancyNotFound
+      }
+      if (depositReturn) {
+        return fail('tenancy_remove_has_deposit_return')
+      }
+      return months.length > 0 ? fail('tenancy_has_payments') : null
     }
-    const day = today(deps)
-    if (existing.validFrom <= day) {
-      return fail('tenancy_already_started')
+    const refused = await blocked()
+    if (refused) {
+      return refused
     }
-    if ((await deps.tenancies.paymentMonths(tenancyId)).length > 0) {
-      return fail('tenancy_has_payments')
-    }
-    const removed = await deps.tenancies.removeNotStarted(
+    const removed = await deps.tenancies.removeMistaken(
       deps.userId,
       propertyId,
       tenancyId,
-      day,
     )
     if (!removed) {
-      const [now, months] = await Promise.all([
-        deps.tenancies.get(tenancyId),
-        deps.tenancies.paymentMonths(tenancyId),
-      ])
-      return missed(
-        now?.propertyId !== propertyId
-          ? tenancyNotFound
-          : months.length > 0
-            ? fail('tenancy_has_payments')
-            : fail('tenancy_already_started'),
-      )
+      return missed(async () => (await blocked()) ?? tenancyNotFound)
     }
     await recordChange(deps, 'tenancy.removed', {
       subjectId: tenancyId,
