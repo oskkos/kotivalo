@@ -15,8 +15,8 @@
 
 ## 3. The user guide
 
-- [ ] 3.1 With the `generate-user-guides` skill, in three languages: _Vuokrasuhteen päättyminen_, where the section on removing a tenancy that hasn't started becomes removing one added by mistake; the requirement hashes of every page that cites a changed requirement
-- [ ] 3.2 `pnpm guide:check`; no capture script changes, so no local capture
+- [x] 3.1 With the `generate-user-guides` skill, in three languages: _Vuokrasuhteen päättyminen_, where the section on removing a tenancy that hasn't started becomes removing one added by mistake; the requirement hashes of every page that cites a changed requirement
+- [x] 3.2 `pnpm guide:check`; no capture script changes, so no local capture
 
 ## 4. Review and archive
 

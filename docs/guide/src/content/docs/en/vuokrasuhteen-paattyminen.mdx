@@ -26,8 +26,8 @@ requirements:
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
   - spec: tenancies
-    name: "Removing a tenancy that hasn't started"
-    hash: 'f5cda29c08e2'
+    name: 'Removing a tenancy added by mistake'
+    hash: '6514de2cca92'
   - spec: tenancies
     name: 'Rent changes stay inside their tenancy'
     hash: '99010ff8a64b'
@@ -94,8 +94,10 @@ A correction changes the details in place with no history. The same checks apply
 
 The rent, the number of occupants and the fees stay inside the tenancy. If ending the tenancy or correcting its end would put the last day before the latest change of the rent, the number of occupants or a fee, Kotivalo refuses it. Undo that change first. A €0 period ending a fee after the last day doesn't stop the ending. A one-off month of the rent must fall within the tenancy's days too: if ending the tenancy or correcting its start day would leave a one-off month outside the tenancy, Kotivalo refuses it. Remove that one-off rent first. The last rent day may fall in the middle of a one-off month.
 
-## Remove a tenancy that hasn't started
+## Remove a tenancy added by mistake
 
-If the tenant backs out before moving in, the tenancy can be removed in its edit form with <Ui key="tenancy_remove" /> before the start day. Its rents go with it. From the start day on, removing is not offered.
+If a tenancy was added to the wrong flat, twice, or as an earlier tenancy entered wrongly, or if the tenant backed out before moving in, it can be removed in its edit form with <Ui key="tenancy_remove" />. Removing works whatever the dates: before the start day, while the tenancy runs and after it has ended. The confirmation names the tenant and the dates and says that the rents, occupants and fees on top of the rent go with it. Its leases stay with the flat without a tenancy. For a tenancy that has started, the confirmation reminds you that a tenancy that really ended is ended, not removed. After removing, you land on the Tenancy page.
+
+Removing is refused when money is recorded on the tenancy. A deposit return blocks it first: delete the return, which also deletes the rent payments it kept. After that, rent payments block it until you delete them.
 
 Only owners can end, cancel, correct and remove tenancies, and correct their endings.
