@@ -1,0 +1,54 @@
+---
+title: Tulot ja kulut kuukausittain
+description: Asunnon tulot ja kulut vuosi ja kuukausi kerrallaan yhdellä sivulla.
+sidebar:
+  order: 10
+requirements:
+  - spec: ledger
+    name: 'The income and costs page'
+    hash: 'd612fe8aa33b'
+  - spec: ledger
+    name: 'What the income and costs page leaves out of the costs'
+    hash: '210477d77224'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Asunnon tulot ja kulut ovat Kotivalossa usealla sivulla: vuokranmaksut, kirjaukset, vastikkeet ja käyttömaksut. Sivu <Ui key="ledger_title" /> kokoaa ne yhteen luetteloon vuosi ja kuukausi kerrallaan. Sivu vain näyttää tiedot, eikä siinä voi muuttaa mitään.
+
+## Avaa sivu
+
+Valitse asunnon tiedoista kohta <Ui key="ledger_title" /> viimeisimpien kirjausten alta. Sivun voivat avata kaikki, joilla on pääsy asuntoon, omistajat ja jäsenet. Entinen omistaja, jolta pääsy on poistettu, ei näe sivua.
+
+<Shot id="ledger-year" alt="Tulot ja kulut -sivu, vuoden summat ja kuukaudet" />
+
+## Mitä sivulla näkyy
+
+Sivu näyttää yhden vuoden kerrallaan, tämän vuoden ensin. Vuoden voi vaihtaa ylhäältä: tarjolla ovat vuodet, joina asunnolla oli omistaja. Vuoden summat näyttävät tulot, kulut ja nettotulos. Ne ovat samat kuin asunnon koko vuoden lomakkeen 7H luvut, eli rivi 2.1 ja rivit 2.2–2.5, koko asunnolle eikä kenenkään osuutena.
+
+Alla ovat kuukaudet uusimmasta alkaen, kuluvalla vuodella kuluvaan kuukauteen asti. Vain kuukaudet, joilla on rivejä, näytetään. Jokaisella kuukaudella on omat tulonsa, kulunsa ja nettotulos ja sen rivit:
+
+- vuokranmaksut maksupäivän mukaan, vuokralaisen nimellä ja kuukaudella, jonka vuokraa ne maksavat. Vakuudesta pidätetty vuokra on merkitty <Ui key="rent_month_from_deposit" />
+- tulo- ja menokirjaukset päivän mukaan, kategorioineen ja huomautuksineen
+- kuukauden vastikkeet ja käyttömaksut nimineen. Poikkeavalla kuukaudella näkyvät sanat <Ui key="month_exception_title" /> ja huomautus
+
+Kuukausi, jona asunnolla ei ollut vuokrasuhdetta yhtenäkään päivänä, on merkitty <Ui key="vacant_month_mark" />. Jos vuodelta ei ole yhtään riviä, sivu kertoo, ettei asunnolla ole tuloja eikä kuluja kyseisenä vuonna.
+
+## Kirjattu ja laskettu
+
+Vuokranmaksut ja kirjaukset ovat sitä, mitä olet kirjannut. Vastikkeet ja käyttömaksut taas lasketaan antamistasi kuukausisummista, ei toteutuneista maksuista. Siksi ne on merkitty <Ui key="ledger_computed" />, ja sivun alalaita kertoo saman.
+
+## Rivi avaa lähteensä
+
+Kun valitset rivin, avautuu paikka, jossa se on kirjattu tai asetettu: vuokranmaksu kuukauden vuokranmaksujen sivun, kirjaus sen tiedot, vastike vuoden Vastikkeet kuukausittain -sivun, käyttömaksu vuoden Käyttömaksut kuukausittain -sivun ja vakuudesta pidätetty vahinko vuokrasuhteen vakuuden palautuksen.
+
+## Mitä ei lasketa kuluihin
+
+Jotkin summat näytetään, mutta niitä ei lasketa kuluihin eikä nettotulokseen. Ne on merkitty riville:
+
+- **Rahastoitu rahoitusvastike** (<Ui key="amounts_treatment_capitalised" />) näkyy kuukaudessaan. Vuoden summat näyttävät rahastoitujen rahoitusvastikkeiden summan erikseen.
+- **Perusparannus** näkyy päivänään koko summalla. Se on merkitty <Ui key="ledger_mark_tenths" /> tai <Ui key="transactions_deduction_acquisition_cost" />, jos valitsit hankintamenoon lisäämisen. Tasapoistona vähennettävän perusparannuksen vuoden kymmenesosa on lueteltu vuoden alla, ja se lasketaan kuluihin. Se koskee myös aiempina vuosina tehtyjä perusparannuksia.
+- **Vakuudesta pidätetty vahinko** näkyy palautuksen kuukaudessa. Se vähentää vuosikorjauksia, ja vuoden korjausta suurempi osa nimetään vuoden alla laskematta jääneeksi.
+
+Rahoitusvastiketta, jonka käsittelyä ei ole asetettu, ei näytetä. Sivu kertoo, miltä kuukausilta käsittely puuttuu, ja linkki vie Vastikkeet-sivulle, jossa sen voi asettaa (katso [Vastikkeet](/vastikkeet/)).

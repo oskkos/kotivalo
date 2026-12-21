@@ -29,8 +29,8 @@
 
 ## 5. User guide
 
-- [ ] 5.1 With the `generate-user-guides` skill: a new page `tulot-ja-kulut-kuukausittain.mdx` with `sv/` and `en/` pages, citing "The income and costs page" and "What the income and costs page leaves out of the costs" (`pnpm guide:hash ledger`), in the sidebar (`docs/guide/lib/sidebar.ts`) and the front page's list; its capture script `docs/guide/capture/tulot-ja-kulut-kuukausittain.capture.ts`; refresh the citation of "The flat details page" (`pnpm guide:hash properties`) and mention the link where the flat details page is described
-- [ ] 5.2 `pnpm guide:check`; capture the new page locally with a fresh `GUIDE_DEMO_TAG` and look at its screenshots in each language; commit `docs(guide): the income and costs page`
+- [x] 5.1 With the `generate-user-guides` skill: a new page `tulot-ja-kulut-kuukausittain.mdx` with `sv/` and `en/` pages, citing "The income and costs page" and "What the income and costs page leaves out of the costs" (`pnpm guide:hash ledger`), in the sidebar (`docs/guide/lib/sidebar.ts`) and the front page's list; its capture script `docs/guide/capture/tulot-ja-kulut-kuukausittain.capture.ts`; refresh the citation of "The flat details page" (`pnpm guide:hash properties`) and mention the link where the flat details page is described
+- [x] 5.2 `pnpm guide:check`; capture the new page locally with a fresh `GUIDE_DEMO_TAG` and look at its screenshots in each language; commit `docs(guide): the income and costs page`
 
 ## 6. Review and archive
 
