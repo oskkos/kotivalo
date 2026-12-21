@@ -115,8 +115,39 @@ describe('One alert issue per failure until it recovers', () => {
     expect(sent().map((r) => r.method)).toEqual([
       'PATCH',
       'POST',
-      'POST',
       'PATCH',
+      'POST',
     ])
+  })
+
+  test('a recovery comment is posted only once the issue is closed', async () => {
+    const { github, sent } = client([
+      new Response('Server Error', { status: 502 }),
+    ])
+    const { failures } = await applyActions(github, [
+      { type: 'close', kind: 'site', number: 29, comment: 'C' },
+    ])
+    expect(failures).toEqual([{ kind: 'site', reason: 'status 502' }])
+    expect(sent().map((r) => r.method)).toEqual(['PATCH'])
+  })
+
+  test('a failure without a status says whether GitHub answered', async () => {
+    const failing = (error: Error) =>
+      applyActions(
+        {
+          listOpenAlerts: () => Promise.resolve([]),
+          create: () => Promise.reject(error),
+          edit: () => Promise.resolve(),
+          comment: () => Promise.resolve(),
+          close: () => Promise.resolve(),
+        },
+        [{ type: 'open', kind: 'site', title: 'S', body: 'B' }],
+      )
+    expect((await failing(new TypeError('fetch failed'))).failures).toEqual([
+      { kind: 'site', reason: 'no response' },
+    ])
+    expect(
+      (await failing(new SyntaxError('Unexpected token'))).failures,
+    ).toEqual([{ kind: 'site', reason: 'unexpected' }])
   })
 })
