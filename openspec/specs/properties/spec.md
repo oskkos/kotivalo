@@ -117,7 +117,7 @@ Everyone with access to a flat SHALL be able to open its details page, the flat'
 - in the header, a back link to the flats list, Edit, and a menu with Edit flat, Charges (*Vastikkeet*), Rent payments, Entries, Documents (*Dokumentit*) and Ownership and sharing for everyone, and for owners End tenancy while the current tenancy runs without a recorded ending and Add tenant; and below them, apart from the others, *Arkistoi asunto* for everyone (*Palauta listalle* when the user has archived the flat, "Archiving a flat") and, for owners, *Poista asunto* ("Deleting a flat")
 - when the user has archived the flat, at the top a band *Arkistoitu* with the date and *Palauta listalle* ("Restoring an archived flat")
 
-When the flat has no current tenancy, the rent card SHALL be replaced by a note that the flat is vacant, since when if a tenancy has ended, and Add tenant for owners. When the current tenancy starts after this month, the rent card SHALL show *No rent this month* with the start date. Members SHALL NOT see "Merkitse maksetuksi", End tenancy, Add tenant, *Lisää dokumentti* or *Poista asunto*. An archived flat's page SHALL otherwise work as before. A user without access SHALL see that the flat was not found.
+When the flat has no current tenancy, the rent card SHALL be replaced by a note that the flat is vacant, since when if a tenancy has ended, Add tenant for owners, and, when the flat has had a tenancy, *Aiemmat vuokrasuhteet* for everyone with access, opening the Tenancy page ("The tenancy page"). When the current tenancy starts after this month, the rent card SHALL show *No rent this month* with the start date. Members SHALL NOT see "Merkitse maksetuksi", End tenancy, Add tenant, *Lisää dokumentti* or *Poista asunto*. An archived flat's page SHALL otherwise work as before. A user without access SHALL see that the flat was not found.
 
 #### Scenario: Selecting a flat opens its details page
 - **WHEN** a user selects the card of `Kuusikuja 3 B 12` on `/`
@@ -194,6 +194,14 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 #### Scenario: An ended usage charge keeps the months link
 - **WHEN** today is `2026-11-24`, and the flat's only usage charge, `Vesimaksu`, was 2200 cents from `2026-01-01` and 0 cents from `2026-06-01`
 - **THEN** the *Käyttömaksut* section says that there are none, and *Käyttömaksut kuukausittain* opens the usage charges by month page
+
+#### Scenario: The earlier tenancies of a vacant flat
+- **WHEN** today is `2027-01-10`, the flat's only tenancy, `Aino Koski`'s, ended on `2026-12-31`, and Jussi, a member of the flat, selects *Aiemmat vuokrasuhteet* on the details page
+- **THEN** the Tenancy page opens and lists `Aino Koski`'s tenancy
+
+#### Scenario: A flat that has had no tenancy
+- **WHEN** the flat has never had a tenancy, and Annika opens its details page
+- **THEN** it says that the flat is vacant and shows no *Aiemmat vuokrasuhteet*
 
 ### Requirement: Archiving a flat
 Everyone with access to a flat, owners and members alike, SHALL be able to archive it for themselves with *Arkistoi asunto* in the details page's menu ("The flat details page"), after a confirmation. The confirmation SHALL name the flat and say:

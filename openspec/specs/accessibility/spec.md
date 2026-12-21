@@ -15,7 +15,7 @@ The main pages, forms and dialogs SHALL have no serious or critical violations o
 - **THEN** none has a serious or critical violation
 
 #### Scenario: The tenancy pages pass axe
-- **WHEN** the Tenancy page with a running tenancy (rent 890 €, starting 2026-01-01), the new tenant form, the end form, a tenant fee form, the rent change form, an ended tenancy's deposit return form and the record payment dialog of a month are scanned in both schemes
+- **WHEN** the Tenancy page with a running tenancy (rent 890 €, starting 2026-01-01), the new tenant form, the end form, an ended tenancy's own page, a tenant fee form, the rent change form, an ended tenancy's deposit return form and the record payment dialog of a month are scanned in both schemes
 - **THEN** none has a serious or critical violation
 
 #### Scenario: The money pages pass axe

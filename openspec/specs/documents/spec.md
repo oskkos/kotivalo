@@ -10,7 +10,7 @@ An owner of a flat SHALL be able to add a document to it with *Lisää dokumentt
 - the name, required, at most 100 characters, prefilled from the file's name without its extension
 - the date, required, today by default
 
-For a lease the form SHALL also ask for its tenancy ("A lease's tenancy"). Opened from the Tenancy page's lease card ("The lease on the tenancy page"), the form SHALL open with *Vuokrasopimus* and that tenancy selected, and SHALL return to the Tenancy page when closed. A kind or tenancy in the address that the flat doesn't have SHALL be ignored, leaving the defaults. After saving, the owner SHALL land on the document's details page. A member SHALL NOT be able to add a document; the server SHALL refuse it with the reason `sharing_owner_only`. A flat the user has no access to SHALL be refused as not found.
+For a lease the form SHALL also ask for its tenancy ("A lease's tenancy"). Opened from a tenancy's lease card ("The lease on the tenancy page"), the form SHALL open with *Vuokrasopimus* and that tenancy selected, and SHALL return to that tenancy's page ("The page of another tenancy") when closed. A kind or tenancy in the address that the flat doesn't have SHALL be ignored, leaving the defaults. After saving, the owner SHALL land on the document's details page. A member SHALL NOT be able to add a document; the server SHALL refuse it with the reason `sharing_owner_only`. A flat the user has no access to SHALL be refused as not found.
 
 #### Scenario: Adding a financial statement
 - **WHEN** Annika, the owner of `Kuusikuja 3 B 12`, adds the PDF `tilinpaatos_2025.pdf` of 3 400 000 bytes as *Tilinpäätös* named `Tilinpäätös 2025` dated `2026-04-28`
@@ -164,7 +164,7 @@ An owner SHALL be able to delete a document with *Poista dokumentti* on its deta
 - **THEN** it is refused with the reason `sharing_owner_only`, and nothing changes
 
 ### Requirement: The lease on the tenancy page
-The Tenancy page SHALL show, below the *Vakuus* card of the current tenancy, a *Vuokrasopimus* card listing the leases naming that tenancy ("A lease's tenancy"), newest first by date, each with its name, date and file type, opening its details page ("Document details"). Without one, the card SHALL say that the signed lease can be kept with the flat's documents. Owners SHALL see *Lisää vuokrasopimus*, opening the add document form with *Vuokrasopimus* and the tenancy selected ("Adding a document"). Members SHALL see the leases without the button.
+The Tenancy page SHALL show, below the *Vakuus* card of the current tenancy, a *Vuokrasopimus* card listing the leases naming that tenancy ("A lease's tenancy"), newest first by date, each with its name, date and file type, opening its details page ("Document details"). Another tenancy's own page ("The page of another tenancy") SHALL show the same card with the leases naming that tenancy. Without one, the card SHALL say that the signed lease can be kept with the flat's documents. Owners SHALL see *Lisää vuokrasopimus*, opening the add document form with *Vuokrasopimus* and the tenancy selected ("Adding a document"). Members SHALL see the leases without the button.
 
 #### Scenario: The current tenancy's lease
 - **WHEN** `vuokrasopimus_aino.pdf`, named `Vuokrasopimus Aino K.` and dated `2025-02-12`, is a lease naming `Aino Koski`'s tenancy, and Annika opens the Tenancy page
@@ -181,6 +181,10 @@ The Tenancy page SHALL show, below the *Vakuus* card of the current tenancy, a *
 #### Scenario: A member sees the lease but can't add one
 - **WHEN** Jussi, a member of the flat, opens the Tenancy page
 - **THEN** he sees `Vuokrasopimus Aino K.`, without *Lisää vuokrasopimus*
+
+#### Scenario: The lease of an ended tenancy
+- **WHEN** `Vuokrasopimus Pekka V.` is a lease naming `Pekka Virtanen`'s ended tenancy, and Annika opens its own page
+- **THEN** the *Vuokrasopimus* card shows `Vuokrasopimus Pekka V.`, and *Lisää vuokrasopimus* opens the form with `Pekka Virtanen`'s tenancy selected
 
 ### Requirement: A note on personal identity codes in documents
 The add and edit document forms SHALL say that documents are visible to everyone with access to the flat, and that a document about a tenant is worth storing only if it is needed. When the kind is _Vuokrasopimus_, the form SHALL add, as a warning, that a lease usually holds the tenant's personal identity code. The note SHALL NOT block saving.

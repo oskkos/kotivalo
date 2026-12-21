@@ -57,6 +57,6 @@
 
 ## 8. Review and archive
 
-- [ ] 8.1 The full `pnpm test`, `pnpm check:traceability`, `pnpm knip` and `pnpm guide:check` pass locally, and CI is green on the last push
-- [ ] 8.2 Run the `pr-review` skill and handle its findings
-- [ ] 8.3 `openspec archive add-ended-tenancy-page` as the PR's last commit
+- [x] 8.1 The full `pnpm test`, `pnpm check:traceability`, `pnpm knip` and `pnpm guide:check` pass locally, and CI is green on the last push
+- [x] 8.2 Run the `pr-review` skill and handle its findings
+- [x] 8.3 `openspec archive add-ended-tenancy-page` as the PR's last commit
