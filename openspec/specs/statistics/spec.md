@@ -9,6 +9,7 @@ The app SHALL have a statistics page `/statistics` (*Tilasto*) for signed-in use
 The page SHALL show, from top to bottom:
 - the selectors, when there is something to choose ("Choosing whose statistics", "Choosing the flat in the statistics")
 - the choice of the view, *Kuukausittain* or *Vuosittain* ("The net result chart"), which applies to the net result, the income and costs by category and the rates
+- under the choice, the period that the net result, the income and costs by category and the rates cover, the same for all of them: its first and last month with their years, as the charts' names write a range (*Joulukuu 2025–marraskuu 2026*), the year once when both months are in the same year (*Maaliskuu–marraskuu 2026*), or the month and year alone for a period of one month
 - the net result ("The net result chart") with its comparison ("The comparison with the period before")
 - the income and the costs by category ("Income and costs by category")
 - the occupancy rate and the costs as a share of income ("Occupancy rate and costs as a share of income")
@@ -16,7 +17,7 @@ The page SHALL show, from top to bottom:
 - a note that the net result is the income minus the costs before loan interest, principal and taxes, that rent counts in the month it is for, and that the sums can therefore differ from the Taxes page
 - the flats that are not in the figures, by street address with the reason: no Plus covers the flat, the chosen person has had no share in it, or it has no recorded rent payments or entries yet
 
-When no flat has a full month of statistics, the page SHALL say that the figures show once a rent payment or an entry has been recorded and its month has ended, in place of the choice of the view, the net result, the income and costs by category and the rates. A user whose Plus covers no flat because they have none SHALL be offered to add one.
+When no flat has a full month of statistics, the page SHALL say that the figures show once a rent payment or an entry has been recorded and its month has ended, in place of the choice of the view, the period, the net result, the income and costs by category and the rates. A user whose Plus covers no flat because they have none SHALL be offered to add one.
 
 #### Scenario: The page of a flat with recorded months
 - **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12` alone, has recorded its rent payments for the last three full months, and opens `/statistics`
@@ -37,6 +38,18 @@ When no flat has a full month of statistics, the page SHALL say that the figures
 #### Scenario: A former owner's flat is not in the statistics
 - **WHEN** Jussi has Plus, owned 5000 basis points of `Kuusikuja 3 B 12` until `2026-06-30`, and his access to it was removed
 - **THEN** his statistics have no figures from `Kuusikuja 3 B 12`, and its address is nowhere on the page
+
+#### Scenario: The period under the view choice
+- **WHEN** today is `2026-12-21`, the statistics of `Kuusikuja 3 B 12` started from `2025-06`, and Annika opens `/statistics`
+- **THEN** the monthly view names the period *Joulukuu 2025–marraskuu 2026* under the view choice, and with *Vuosittain* the period is *Kesäkuu 2025–marraskuu 2026*
+
+#### Scenario: A period within one year
+- **WHEN** today is `2026-12-21` and the statistics started from `2026-03`
+- **THEN** both views name the period *Maaliskuu–marraskuu 2026*
+
+#### Scenario: A period of one month
+- **WHEN** today is `2026-12-21` and the statistics started from `2026-11`
+- **THEN** both views name the period *Marraskuu 2026*
 
 ### Requirement: Statistics come with Kotivalo Plus
 The statistics SHALL count only flats that someone's Plus covers ("Flats covered by Plus"), for everyone with access to them, owners and members alike. The server SHALL leave out the figures of every other flat. A flat no Plus covers SHALL be named in the list of flats that are not in the figures, on a line with the Plus mark.
@@ -140,9 +153,9 @@ Each amount SHALL count at the share the year summary uses ("Shares on the cash 
 ### Requirement: The net result chart
 The page SHALL show the net result in one of two views, chosen with *Kuukausittain* and *Vuosittain*:
 - *Kuukausittain*, the default: one bar for each of the 12 latest full months from the start of the statistics, and the sum of these months
-- *Vuosittain*: one bar for each calendar year from the start of the statistics, and the sum of the latest year that has a full month
+- *Vuosittain*: one bar for each calendar year from the start of the statistics, and the sum of every month from the start of the statistics to the last full month
 
-With several flats, the statistics SHALL start from the earliest start among them. A year of which only some months count SHALL be marked with those months. The figures SHALL name their period. The bars SHALL rise and fall from a zero line, so a month or a year with a negative net result is below it, and the amounts SHALL be on an axis with the zero marked. Values SHALL NOT be smoothed or interpolated. The view SHALL be in the URL, `?view=year` for *Vuosittain*.
+With several flats, the statistics SHALL start from the earliest start among them. A year of which only some months count SHALL be marked with those months. The period SHALL be named once, under the choice of the view ("The statistics page"), and not again on the chart's card. The bars SHALL rise and fall from a zero line, so a month or a year with a negative net result is below it, and the amounts SHALL be on an axis with the zero marked. Values SHALL NOT be smoothed or interpolated. The view SHALL be in the URL, `?view=year` for *Vuosittain*.
 
 #### Scenario: The latest 12 months
 - **WHEN** today is `2027-03-15`, the statistics of `Kuusikuja 3 B 12` start from `2025-01`, every month's rent of 89000 cents is recorded, and the charges are 26000 cents a month
@@ -162,12 +175,14 @@ With several flats, the statistics SHALL start from the earliest start among the
 
 #### Scenario: January opens on the previous year
 - **WHEN** today is `2027-01-20` and the statistics started from `2025-06`
-- **THEN** the yearly view has bars for 2025, marked with June–December, and 2026, and the sum is the net result of 2026
+- **THEN** the yearly view has bars for 2025, marked with June–December, and 2026, and the sum is the net result from `2025-06` to `2026-12`
+
+#### Scenario: The sum of the years
+- **WHEN** today is `2027-03-15`, the statistics of `Kuusikuja 3 B 12` start from `2025-01`, every month's rent of 89000 cents is recorded, the charges are 26000 cents a month, and Annika selects *Vuosittain*
+- **THEN** the sum is `16 380,00 €`, the 26 months from `2025-01` to `2027-02`
 
 ### Requirement: The comparison with the period before
-Beside the sum of the net result, the page SHALL show how much it differs, in euros, from the sum of the period before:
-- in the monthly view, the 12 months before the 12 shown
-- in the yearly view, the same months of the year before
+In the monthly view, beside the sum of the net result, the page SHALL show how much it differs, in euros, from the sum of the 12 months before the 12 shown. The yearly view covers every month from the start of the statistics, so there is no period before it: it SHALL show no comparison and no note about one.
 
 The difference SHALL have a plus or minus sign and say what it is compared with. The comparison SHALL be shown only when the statistics of every flat in the figures started no later than the first month compared with, and the monthly view has 12 months. Otherwise the page SHALL say that the comparison shows once there is data for the whole earlier period.
 
@@ -175,9 +190,9 @@ The difference SHALL have a plus or minus sign and say what it is compared with.
 - **WHEN** today is `2027-03-15`, the statistics started from `2025-01`, the charges are 26000 cents a month, and the recorded rent is 87000 cents for every month until `2026-02` and 89000 from `2026-03`
 - **THEN** the monthly view shows `7 560,00 €` and a difference of `+240,00 €` from the 12 months before
 
-#### Scenario: The current year against the same months
-- **WHEN** today is `2027-03-15` and the statistics started from `2025-01`
-- **THEN** the yearly view compares January–February 2027 with January–February 2026, not with the whole of 2026
+#### Scenario: No comparison in the yearly view
+- **WHEN** today is `2027-03-15`, the statistics started from `2025-01`, and Annika selects *Vuosittain*
+- **THEN** the net result shows no difference and no note that the comparison shows later
 
 #### Scenario: Not enough data to compare
 - **WHEN** today is `2027-03-15` and the statistics started from `2025-06`
@@ -188,7 +203,7 @@ The difference SHALL have a plus or minus sign and say what it is compared with.
 - **THEN** all flats together show no difference, and `Kuusikuja 3 B 12` chosen alone does
 
 ### Requirement: Occupancy rate and costs as a share of income
-The page SHALL show two rates for the period of the net result's sum:
+The page SHALL show two rates for the period named under the choice of the view ("The statistics page"), the same as the net result's sum:
 - *Käyttöaste*: the days on which a tenancy ran, as a share of the days counted. A flat's days SHALL count from the start of its statistics or from the first day of its first tenancy, whichever is later, on the days the chosen person had a share above 0. With several flats, the days SHALL be summed before dividing. A day with two tenancies SHALL count once.
 - *Kulut tuloista*: the period's costs as a share of its income, counted as in "The net result of a month".
 
@@ -196,7 +211,7 @@ Both SHALL be rounded to a whole percent, half up. The costs' share MAY be over 
 
 #### Scenario: A vacancy between two tenancies
 - **WHEN** today is `2027-03-15`, the statistics started from `2025-01`, one tenancy ended on `2026-08-31` and the next started on `2026-10-01`
-- **THEN** the monthly view's occupancy rate is 92 % (335 of 365 days)
+- **THEN** the monthly view's occupancy rate is 92 % (335 of 365 days), and the yearly view's 96 % (759 of 789 days, from `2025-01-01` to `2027-02-28`)
 
 #### Scenario: Two flats by days
 - **WHEN** today is `2027-03-15`, one flat has been let without a break since `2025-01-01`, and another's statistics and first tenancy started on `2026-09-01`, that tenancy ended on `2026-10-31` and the next started on `2027-01-01`
@@ -370,7 +385,7 @@ A year of which only some months count SHALL be marked with those months under t
 
 What counts, in which month and at which share SHALL be as in "The net result of a month", so the income less the costs of each month or year is its net result.
 
-Under the chart, the page SHALL name each category that has an amount in the months or years shown, in the same order and with its colour, with its sum for the period of the net result's sum, and the totals of the income and the costs. The period SHALL be named. A category without an amount in any of them SHALL be left out. A category SHALL have the same colour whatever the others shown.
+Under the chart, the page SHALL name each category that has an amount in the months or years shown, in the same order and with its colour, with its sum for the period named under the choice of the view ("The statistics page"), and the totals of the income and the costs. The period SHALL NOT be named again on the chart's card. A category without an amount in any of them SHALL be left out. A category SHALL have the same colour whatever the others shown.
 
 #### Scenario: A month by category
 - **WHEN** Annika has Plus and her only full month has a rent payment of 89000 cents, a maintenance charge of 20000, a financing charge of 6000, a usage charge of 2500, an annual repair of 12000 and an insurance of 1500 cents
@@ -393,8 +408,8 @@ Under the chart, the page SHALL name each category that has an amount in the mon
 - **THEN** November's maintenance charge is 35000 cents, and October's and December's 20000
 
 #### Scenario: The categories of the years
-- **WHEN** Annika selects *Vuosittain*, the statistics started in the year before the previous one, and only that first year has an improvement
-- **THEN** each year has an income bar and a costs bar, the sums are those of the latest year with a full month, and improvements are named with `0,00 €`
+- **WHEN** Annika selects *Vuosittain*, the statistics started in the year before the previous one, and only that first year has an improvement of 300000 cents
+- **THEN** each year has an income bar and a costs bar, the sums are those of every year shown, and improvements are named with `3 000,00 €`
 
 #### Scenario: The categories of one flat
 - **WHEN** Annika has recorded months in two flats, and chooses `Kuusikuja 3 B 12`
