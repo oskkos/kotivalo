@@ -39,6 +39,7 @@ import { Route as AuthedPropertiesPropertyIdIndexRouteImport } from './routes/_a
 import { Route as AuthedPropertiesPropertyIdChangesRouteImport } from './routes/_authed/properties/$propertyId/changes'
 import { Route as AuthedPropertiesPropertyIdChargesRouteImport } from './routes/_authed/properties/$propertyId/charges'
 import { Route as AuthedPropertiesPropertyIdEditRouteImport } from './routes/_authed/properties/$propertyId/edit'
+import { Route as AuthedPropertiesPropertyIdLedgerRouteImport } from './routes/_authed/properties/$propertyId/ledger'
 import { Route as AuthedPropertiesPropertyIdSharingRouteImport } from './routes/_authed/properties/$propertyId/sharing'
 import { Route as AuthedPropertiesPropertyIdAmountsIndexRouteImport } from './routes/_authed/properties/$propertyId/amounts/index'
 import { Route as AuthedPropertiesPropertyIdAmountsKindRouteImport } from './routes/_authed/properties/$propertyId/amounts/$kind'
@@ -223,6 +224,12 @@ const AuthedPropertiesPropertyIdEditRoute =
   AuthedPropertiesPropertyIdEditRouteImport.update({
     id: '/properties/$propertyId/edit',
     path: '/properties/$propertyId/edit',
+    getParentRoute: () => AuthedRoute,
+  } as any)
+const AuthedPropertiesPropertyIdLedgerRoute =
+  AuthedPropertiesPropertyIdLedgerRouteImport.update({
+    id: '/properties/$propertyId/ledger',
+    path: '/properties/$propertyId/ledger',
     getParentRoute: () => AuthedRoute,
   } as any)
 const AuthedPropertiesPropertyIdSharingRoute =
@@ -441,6 +448,7 @@ export interface FileRoutesByFullPath {
   '/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
+  '/properties/$propertyId/ledger': typeof AuthedPropertiesPropertyIdLedgerRoute
   '/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
   '/properties/$propertyId/': typeof AuthedPropertiesPropertyIdIndexRoute
   '/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
@@ -503,6 +511,7 @@ export interface FileRoutesByTo {
   '/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
+  '/properties/$propertyId/ledger': typeof AuthedPropertiesPropertyIdLedgerRoute
   '/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
   '/properties/$propertyId': typeof AuthedPropertiesPropertyIdIndexRoute
   '/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
@@ -567,6 +576,7 @@ export interface FileRoutesById {
   '/_authed/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/_authed/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
   '/_authed/properties/$propertyId/edit': typeof AuthedPropertiesPropertyIdEditRoute
+  '/_authed/properties/$propertyId/ledger': typeof AuthedPropertiesPropertyIdLedgerRoute
   '/_authed/properties/$propertyId/sharing': typeof AuthedPropertiesPropertyIdSharingRoute
   '/_authed/properties/$propertyId/': typeof AuthedPropertiesPropertyIdIndexRoute
   '/_authed/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
@@ -631,6 +641,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/changes'
     | '/properties/$propertyId/charges'
     | '/properties/$propertyId/edit'
+    | '/properties/$propertyId/ledger'
     | '/properties/$propertyId/sharing'
     | '/properties/$propertyId/'
     | '/properties/$propertyId/amounts/$kind'
@@ -693,6 +704,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/changes'
     | '/properties/$propertyId/charges'
     | '/properties/$propertyId/edit'
+    | '/properties/$propertyId/ledger'
     | '/properties/$propertyId/sharing'
     | '/properties/$propertyId'
     | '/properties/$propertyId/amounts/$kind'
@@ -756,6 +768,7 @@ export interface FileRouteTypes {
     | '/_authed/properties/$propertyId/changes'
     | '/_authed/properties/$propertyId/charges'
     | '/_authed/properties/$propertyId/edit'
+    | '/_authed/properties/$propertyId/ledger'
     | '/_authed/properties/$propertyId/sharing'
     | '/_authed/properties/$propertyId/'
     | '/_authed/properties/$propertyId/amounts/$kind'
@@ -1021,6 +1034,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPropertiesPropertyIdEditRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/properties/$propertyId/ledger': {
+      id: '/_authed/properties/$propertyId/ledger'
+      path: '/properties/$propertyId/ledger'
+      fullPath: '/properties/$propertyId/ledger'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdLedgerRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/properties/$propertyId/sharing': {
       id: '/_authed/properties/$propertyId/sharing'
       path: '/properties/$propertyId/sharing'
@@ -1255,6 +1275,7 @@ interface AuthedRouteChildren {
   AuthedPropertiesPropertyIdChangesRoute: typeof AuthedPropertiesPropertyIdChangesRoute
   AuthedPropertiesPropertyIdChargesRoute: typeof AuthedPropertiesPropertyIdChargesRoute
   AuthedPropertiesPropertyIdEditRoute: typeof AuthedPropertiesPropertyIdEditRoute
+  AuthedPropertiesPropertyIdLedgerRoute: typeof AuthedPropertiesPropertyIdLedgerRoute
   AuthedPropertiesPropertyIdSharingRoute: typeof AuthedPropertiesPropertyIdSharingRoute
   AuthedPropertiesPropertyIdIndexRoute: typeof AuthedPropertiesPropertyIdIndexRoute
   AuthedPropertiesPropertyIdAmountsKindRoute: typeof AuthedPropertiesPropertyIdAmountsKindRoute
@@ -1305,6 +1326,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedPropertiesPropertyIdChargesRoute:
     AuthedPropertiesPropertyIdChargesRoute,
   AuthedPropertiesPropertyIdEditRoute: AuthedPropertiesPropertyIdEditRoute,
+  AuthedPropertiesPropertyIdLedgerRoute: AuthedPropertiesPropertyIdLedgerRoute,
   AuthedPropertiesPropertyIdSharingRoute:
     AuthedPropertiesPropertyIdSharingRoute,
   AuthedPropertiesPropertyIdIndexRoute: AuthedPropertiesPropertyIdIndexRoute,

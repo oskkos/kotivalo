@@ -13,12 +13,12 @@
 
 ## 3. The page
 
-- [ ] 3.1 Messages in fi, sv and en (the `translate` skill, then the `term-critic` agent on the diff): the title *Tulot ja kulut*, the year's income, costs and net result (*Nettotulos*, the term bank's `netResult`), a month's sums, *Laskettu* and the footnote, *Rahastoitu*, the improvement marks (tenths, acquisition cost) and the tenth line (*N/10*), paid from the deposit, the damage kept and the damage not counted, the treatment missing with its link, the empty year, the back label and the page title
-- [ ] 3.2 `src/features/ledger/LedgerPage.tsx` per design.md ("The page"), with `VacantMark`, `YearChoice` and the existing labels; every root in `<Page width="page">`; the route `src/routes/_authed/properties/$propertyId/ledger.tsx` (`validateSearch` with `year`, loader `getLedger`, not found view)
-- [ ] 3.3 `LedgerPage.test.tsx`: the totals card, a month with its rows and sums, *Laskettu*, the marks of rows not counted, the tenths under the year, the empty year, the links' targets
-- [ ] 3.4 `e2e/ledger.spec.ts` under "The income and costs page": "A month on the income and costs page", "Each row opens its source", "Choosing a year on the income and costs page" (a flat owned from last year so the test doesn't age), and an axe scan (`checkAccessibility`); under "What the income and costs page leaves out of the costs": "A capitalised financing charge on the income and costs page" through the charge amounts page; e2e helpers in `e2e/support/` if new (`openLedger`), listed in its README; run `pnpm test:e2e e2e/ledger.spec.ts`
-- [ ] 3.5 Update `docs/agents/current-state.md` (a ledger entry: the page, `ledger.ts`, `loadWholeFlatYear`)
-- [ ] 3.6 `pnpm check:changed`, commit `feat(ledger): show a flat's income and costs month by month`
+- [x] 3.1 Messages in fi, sv and en (the `translate` skill, then the `term-critic` agent on the diff): the title *Tulot ja kulut*, the year's income, costs and net result (*Nettotulos*, the term bank's `netResult`), a month's sums, *Laskettu* and the footnote, *Rahastoitu*, the improvement marks (tenths, acquisition cost) and the tenth line (*N/10*), paid from the deposit, the damage kept and the damage not counted, the treatment missing with its link, the empty year, the back label and the page title
+- [x] 3.2 `src/features/ledger/LedgerPage.tsx` per design.md ("The page"), with `VacantMark`, `YearChoice` and the existing labels; every root in `<Page width="page">`; the route `src/routes/_authed/properties/$propertyId/ledger.tsx` (`validateSearch` with `year`, loader `getLedger`, not found view)
+- [x] 3.3 `LedgerPage.test.tsx`: the totals card, a month with its rows and sums, *Laskettu*, the marks of rows not counted, the tenths under the year, the empty year, the links' targets
+- [x] 3.4 `e2e/ledger.spec.ts` under "The income and costs page": "A month on the income and costs page", "Each row opens its source", "Choosing a year on the income and costs page" (a flat owned from last year so the test doesn't age), and an axe scan (`checkAccessibility`); under "What the income and costs page leaves out of the costs": "A capitalised financing charge on the income and costs page" through the charge amounts page; e2e helpers in `e2e/support/` if new (`openLedger`), listed in its README; run `pnpm test:e2e e2e/ledger.spec.ts`
+- [x] 3.5 Update `docs/agents/current-state.md` (a ledger entry: the page, `ledger.ts`, `loadWholeFlatYear`)
+- [x] 3.6 `pnpm check:changed`, commit `feat(ledger): show a flat's income and costs month by month`
 
 ## 4. The link on the flat details page
 
