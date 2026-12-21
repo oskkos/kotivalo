@@ -789,6 +789,35 @@
   "lease_card_line": "{date} · {type}",
   "lease_card_none": "Det undertecknade hyresavtalet kan sparas bland bostadens dokument.",
   "lease_card_title": "Hyresavtal",
+  "ledger_capitalised": "Fonderade finansieringsvederlag",
+  "ledger_computed": "Beräknad",
+  "ledger_costs": "Kostnader",
+  "ledger_damage_not_counted": "Skador som ersatts ur hyresgarantin och inte räknas med i kostnaderna",
+  "ledger_empty_text": "Hyresbetalningar, registreringar, vederlag och bruksavgifter visas här när det finns några.",
+  "ledger_empty_title": "Inga intäkter eller kostnader år {year}",
+  "ledger_footnote": "Beräknad: beloppet räknas ut från de angivna månadsbeloppen, inte från faktiska betalningar. Hyresbetalningar och registreringar är sådant som har registrerats.",
+  "ledger_income": "Intäkter",
+  "ledger_mark_tenths": "Dras av som linjära avskrivningar",
+  "ledger_months": "Månader",
+  "ledger_net": "Nettoresultat",
+  "ledger_not_counted_footnote": "Markerade rader visas, men de räknas inte med i kostnaderna eller nettoresultatet.",
+  "ledger_page_title": "Intäkter och kostnader – Kotivalo",
+  "ledger_remainders": "Oavskrivna ombyggnadsutgifter, räknas inte med i kostnaderna",
+  "ledger_tenths": "Linjära avskrivningar av ombyggnader",
+  "ledger_title": "Intäkter och kostnader",
+  "ledger_treatment_missing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Behandlingen av finansieringsvederlaget har inte angetts för {count} månad, så det visas inte.",
+        "countPlural=other": "Behandlingen av finansieringsvederlaget har inte angetts för {count} månader, så det visas inte."
+      }
+    }
+  ],
+  "ledger_treatment_missing_link": "Ange behandling",
+  "ledger_year": "År",
+  "ledger_year_title": "År {year}",
   "legal_back": "Tillbaka",
   "legal_privacy_link": "Dataskyddsbeskrivning",
   "legal_privacy_updated": "Uppdaterad {date}",

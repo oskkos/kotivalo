@@ -789,6 +789,35 @@
   "lease_card_line": "{date} · {type}",
   "lease_card_none": "Allekirjoitetun vuokrasopimuksen voi säilyttää asunnon dokumenteissa.",
   "lease_card_title": "Vuokrasopimus",
+  "ledger_capitalised": "Rahastoidut rahoitusvastikkeet",
+  "ledger_computed": "Laskettu",
+  "ledger_costs": "Kulut",
+  "ledger_damage_not_counted": "Vakuudesta korvatut vahingot, joita ei lasketa kuluihin",
+  "ledger_empty_text": "Vuokranmaksut, kirjaukset, vastikkeet ja käyttömaksut näkyvät tässä, kun niitä on.",
+  "ledger_empty_title": "Ei tuloja eikä kuluja vuonna {year}",
+  "ledger_footnote": "Laskettu: summa lasketaan asetetuista kuukausisummista eikä toteutuneista maksuista. Vuokranmaksut ja kirjaukset ovat kirjattuja.",
+  "ledger_income": "Tulot",
+  "ledger_mark_tenths": "Vähennetään tasapoistoina",
+  "ledger_months": "Kuukaudet",
+  "ledger_net": "Nettotulos",
+  "ledger_not_counted_footnote": "Merkityt rivit näytetään, mutta niitä ei lasketa kuluihin eikä nettotulokseen.",
+  "ledger_page_title": "Tulot ja kulut – Kotivalo",
+  "ledger_remainders": "Poistamatta jääneet perusparannusmenot, ei lasketa kuluihin",
+  "ledger_tenths": "Perusparannusten tasapoistot",
+  "ledger_title": "Tulot ja kulut",
+  "ledger_treatment_missing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Rahoitusvastikkeen käsittelyä ei ole asetettu {count} kuukaudelta, joten sitä ei ole listattu.",
+        "countPlural=other": "Rahoitusvastikkeen käsittelyä ei ole asetettu {count} kuukaudelta, joten sitä ei ole listattu."
+      }
+    }
+  ],
+  "ledger_treatment_missing_link": "Aseta käsittely",
+  "ledger_year": "Vuosi",
+  "ledger_year_title": "Vuosi {year}",
   "legal_back": "Takaisin",
   "legal_privacy_link": "Tietosuojaseloste",
   "legal_privacy_updated": "Päivitetty {date}",

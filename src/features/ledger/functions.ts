@@ -4,7 +4,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { propertyRefInput } from '#/features/recurring-amounts/schemas'
-import { yearSummaryDeps } from '#/features/year-summary/functions'
+import { yearSummaryDeps } from '#/features/year-summary/deps.server'
 import { getLedgerView } from './ledger.server'
 
 const ledgerInput = propertyRefInput.extend({

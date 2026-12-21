@@ -789,6 +789,35 @@
   "lease_card_line": "{date} · {type}",
   "lease_card_none": "The signed lease can be kept with the flat's documents.",
   "lease_card_title": "Lease",
+  "ledger_capitalised": "Financing charges placed in reserve",
+  "ledger_computed": "Calculated",
+  "ledger_costs": "Costs",
+  "ledger_damage_not_counted": "Damage compensated from the deposit, not counted in the costs",
+  "ledger_empty_text": "Rent payments, entries, charges and usage charges appear here when there are any.",
+  "ledger_empty_title": "No income or costs in {year}",
+  "ledger_footnote": "Calculated: the amount is worked out from the monthly amounts set, not from actual payments. Rent payments and entries are what was recorded.",
+  "ledger_income": "Income",
+  "ledger_mark_tenths": "Deducted as straight-line depreciation",
+  "ledger_months": "Months",
+  "ledger_net": "Net result",
+  "ledger_not_counted_footnote": "Marked rows are listed, but they are not counted in the costs or the net result.",
+  "ledger_page_title": "Income and costs – Kotivalo",
+  "ledger_remainders": "Undeducted improvement costs, not counted in the costs",
+  "ledger_tenths": "Straight-line depreciation of improvements",
+  "ledger_title": "Income and costs",
+  "ledger_treatment_missing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "The treatment of the financing charge has not been set for {count} month, so it is not listed.",
+        "countPlural=other": "The treatment of the financing charge has not been set for {count} months, so it is not listed."
+      }
+    }
+  ],
+  "ledger_treatment_missing_link": "Set the treatment",
+  "ledger_year": "Year",
+  "ledger_year_title": "Year {year}",
   "legal_back": "Back",
   "legal_privacy_link": "Privacy notice",
   "legal_privacy_updated": "Updated {date}",
