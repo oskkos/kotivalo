@@ -15,8 +15,8 @@
 
 ## 3. The user guide
 
-- [ ] 3.1 Update `docs/guide/src/content/docs/tilasto.mdx` and its `sv/` and `en/` pages with the `generate-user-guides` skill: one period for both views, the yearly view over every year, no yearly comparison; refresh the requirement hashes (`pnpm guide:hash statistics`); adjust `docs/guide/capture/tilasto.capture.ts` only if a shot needs the period line, and capture it locally only then
-- [ ] 3.2 `pnpm guide:check`, commit `docs(guide): one period on the statistics page`
+- [x] 3.1 Update `docs/guide/src/content/docs/tilasto.mdx` and its `sv/` and `en/` pages with the `generate-user-guides` skill: one period for both views, the yearly view over every year, no yearly comparison; refresh the requirement hashes (`pnpm guide:hash statistics`); adjust `docs/guide/capture/tilasto.capture.ts` only if a shot needs the period line, and capture it locally only then
+- [x] 3.2 `pnpm guide:check`, commit `docs(guide): one period on the statistics page`
 
 ## 4. Review and archive
 

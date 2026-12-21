@@ -8,7 +8,7 @@ sidebar:
 requirements:
   - spec: statistics
     name: 'The statistics page'
-    hash: '6da496dd21eb'
+    hash: '854791c54fbd'
   - spec: statistics
     name: 'Statistics come with Kotivalo Plus'
     hash: '324b5467076d'
@@ -20,16 +20,16 @@ requirements:
     hash: '3950e8459b17'
   - spec: statistics
     name: 'The net result chart'
-    hash: '45c1f6cebd59'
+    hash: '3ef6605e616f'
   - spec: statistics
     name: 'Income and costs by category'
-    hash: '4d2ade2c97cf'
+    hash: '964c046fbbee'
   - spec: statistics
     name: 'The comparison with the period before'
-    hash: 'baf08884ac6b'
+    hash: '69f255d4dd88'
   - spec: statistics
     name: 'Occupancy rate and costs as a share of income'
-    hash: '3049b98ccbd9'
+    hash: '257f63e4e361'
   - spec: statistics
     name: 'The rent and charges of a flat over time'
     hash: 'eb8b80fd28c2'
@@ -87,7 +87,7 @@ A rent payment counts at the share on its payment date, an entry at the share on
 
 ## Months and years
 
-You choose the view at the top of the page. The choice applies to the net result, the income and costs, the occupancy rate and costs as a share of income. With <Ui key="statistics_view_month" /> you see the 12 latest full months as bars and their sum. With <Ui key="statistics_view_year" /> you see a bar for each calendar year and the sum of the latest year. A year of which only some months count is marked with those months, under both the net result chart and the income and costs chart. The names of the yearly charts cover the months of all the bars, from the first to the last. With fewer than 12 months the sum names the months that are in.
+You choose the view at the top of the page. The choice applies to the net result, the income and costs, the occupancy rate and costs as a share of income. With <Ui key="statistics_view_month" /> you see the 12 latest full months as bars and their sum. With <Ui key="statistics_view_year" /> you see a bar for each calendar year and the sum of every year shown, from the start of the statistics to the last full month. Under the choice the page names the period that all the figures below it cover, for example _December 2025–November 2026_, or _March–November 2026_ when the period is within one year, or just the month and year when it is one month. The cards do not name the period again. A year of which only some months count is marked with those months, under both the net result chart and the income and costs chart. The names of the yearly charts cover the months of all the bars, from the first to the last. With fewer than 12 months the sum names the months that are in.
 
 <Shot id="statistics-year" alt="The net result by year" />
 
@@ -95,7 +95,7 @@ The bars rise and fall from a zero line, so a month with a negative net result i
 
 ### The comparison with the period before
 
-Beside the sum you see how much it differs, in euros, from the sum of the period before: in the monthly view the 12 months before, in the yearly view the same months of the year before. The comparison shows once the statistics have data for the whole earlier period.
+In the monthly view you see beside the sum how much it differs, in euros, from the sum of the 12 months before. The comparison shows once the statistics have data for the whole earlier period. The yearly view covers every month from the start of the statistics, so no period comes before it and it has no comparison.
 
 ### Income and costs by category
 
@@ -104,13 +104,13 @@ Under the net result, <Ui key="statistics_breakdown_title" /> shows what the inc
 - **<Ui key="statistics_income" />:** <Ui key="rent_payments_title" />, with rent kept from a deposit included, and <Ui key="statistics_breakdown_other_income" />, which is the income entries and the damage compensation of a deposit return.
 - **<Ui key="statistics_costs" />:** <Ui key="amounts_maintenance_charge" />, <Ui key="amounts_financing_charges" /> together, <Ui key="usage_charges_title" /> together, <Ui key="statistics_breakdown_annual_repairs" />, <Ui key="flat_tax_outside_improvements" /> and <Ui key="statistics_breakdown_other_costs" />, which is every other expense entry, including insurance and water charges logged as entries.
 
-Under the chart are each category’s colour and its sum for the same period as the net result’s sum, and the totals of the income and the costs. A category without an amount in any month or year shown is left out.
+Under the chart are each category’s colour and its sum for the period named under the choice, and the totals of the income and the costs. A category without an amount in any month or year shown is left out.
 
 <Shot id="statistics-breakdown" alt="Income and costs by category" />
 
 ### Occupancy rate and costs as a share of income
 
-The two rates are for the same period as the net result’s sum. <Ui key="statistics_occupancy_title" /> is the days on which a tenancy ran, as a share of the days counted. The days count from the start of the statistics or from the first day of the flat’s first tenancy, whichever is later, and only on the days the chosen person had a share. With several flats the days are summed before dividing. <Ui key="statistics_costs_share_title" /> is the period’s costs as a share of its income. If the period has no income, the page says so.
+The two rates are for the period named under the choice, the same as the net result’s sum. <Ui key="statistics_occupancy_title" /> is the days on which a tenancy ran, as a share of the days counted. The days count from the start of the statistics or from the first day of the flat’s first tenancy, whichever is later, and only on the days the chosen person had a share. With several flats the days are summed before dividing. <Ui key="statistics_costs_share_title" /> is the period’s costs as a share of its income. If the period has no income, the page says so.
 
 ## Rent and charges over time
 

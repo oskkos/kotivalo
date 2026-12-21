@@ -8,7 +8,7 @@ sidebar:
 requirements:
   - spec: statistics
     name: 'The statistics page'
-    hash: '6da496dd21eb'
+    hash: '854791c54fbd'
   - spec: statistics
     name: 'Statistics come with Kotivalo Plus'
     hash: '324b5467076d'
@@ -20,16 +20,16 @@ requirements:
     hash: '3950e8459b17'
   - spec: statistics
     name: 'The net result chart'
-    hash: '45c1f6cebd59'
+    hash: '3ef6605e616f'
   - spec: statistics
     name: 'Income and costs by category'
-    hash: '4d2ade2c97cf'
+    hash: '964c046fbbee'
   - spec: statistics
     name: 'The comparison with the period before'
-    hash: 'baf08884ac6b'
+    hash: '69f255d4dd88'
   - spec: statistics
     name: 'Occupancy rate and costs as a share of income'
-    hash: '3049b98ccbd9'
+    hash: '257f63e4e361'
   - spec: statistics
     name: 'The rent and charges of a flat over time'
     hash: 'eb8b80fd28c2'
@@ -87,7 +87,7 @@ En hyresbetalning räknas med andelen på betalningsdagen, en registrering med a
 
 ## Månader och år
 
-Högst upp på sidan väljer du vy. Valet gäller nettoresultatet, intäkterna och kostnaderna samt uthyrningsgraden och kostnadernas andel av intäkterna. Med <Ui key="statistics_view_month" /> ser du de 12 senaste hela månaderna som staplar och deras summa. Med <Ui key="statistics_view_year" /> ser du en stapel för varje kalenderår och summan för det senaste året. Om bara en del av årets månader räknas är året markerat med dessa månader under både nettoresultatets och intäkternas och kostnadernas diagram. Årsvyns diagramnamn omfattar alla staplars månader, från den första till den sista. Om det finns färre än 12 månader nämner summan de månader som är med.
+Högst upp på sidan väljer du vy. Valet gäller nettoresultatet, intäkterna och kostnaderna samt uthyrningsgraden och kostnadernas andel av intäkterna. Med <Ui key="statistics_view_month" /> ser du de 12 senaste hela månaderna som staplar och deras summa. Med <Ui key="statistics_view_year" /> ser du en stapel för varje kalenderår och summan för alla visade år, från statistikens början till den sista hela månaden. Under valet nämner sidan perioden som alla siffror under det gäller, till exempel _December 2025–november 2026_, eller _Mars–november 2026_ när perioden ryms inom ett år, eller bara månaden och året när perioden är en enda månad. Korten nämner inte perioden på nytt. Om bara en del av årets månader räknas är året markerat med dessa månader under både nettoresultatets och intäkternas och kostnadernas diagram. Årsvyns diagramnamn omfattar alla staplars månader, från den första till den sista. Om det finns färre än 12 månader nämner summan de månader som är med.
 
 <Shot id="statistics-year" alt="Nettoresultat per år" />
 
@@ -95,7 +95,7 @@ Staplarna stiger och faller från en nollinje, så en månad med negativt nettor
 
 ### Jämförelse med föregående period
 
-Bredvid summan syns hur mycket den skiljer sig i euro från föregående periods summa: i månadsvyn de 12 månaderna före, i årsvyn samma månader året innan. Jämförelsen syns först när statistiken har uppgifter för hela den tidigare perioden.
+I månadsvyn syns bredvid summan hur mycket den skiljer sig i euro från summan för de 12 månaderna före. Jämförelsen syns först när statistiken har uppgifter för hela den tidigare perioden. Årsvyn omfattar alla månader från statistikens början, så före den finns ingen period och ingen jämförelse.
 
 ### Intäkter och kostnader per kategori
 
@@ -104,13 +104,13 @@ Under nettoresultatet visar <Ui key="statistics_breakdown_title" /> vad varje m�
 - **<Ui key="statistics_income" />:** <Ui key="rent_payments_title" />, där hyra som hållits inne från hyresgarantin ingår, och <Ui key="statistics_breakdown_other_income" />, det vill säga registrerade intäkter och skadeersättning i en återbetalning av hyresgarantin.
 - **<Ui key="statistics_costs" />:** <Ui key="amounts_maintenance_charge" />, <Ui key="amounts_financing_charges" /> tillsammans, <Ui key="usage_charges_title" /> tillsammans, <Ui key="statistics_breakdown_annual_repairs" />, <Ui key="flat_tax_outside_improvements" /> och <Ui key="statistics_breakdown_other_costs" />, det vill säga alla andra registrerade utgifter, också försäkringar och vattenavgifter som lagts till som registreringar.
 
-Under diagrammet finns varje kategoris färg och summa för samma period som nettoresultatets summa samt summorna för intäkterna och kostnaderna. En kategori som inte har något belopp i någon visad månad eller något visat år lämnas bort.
+Under diagrammet finns varje kategoris färg och summa för perioden som nämns under valet samt summorna för intäkterna och kostnaderna. En kategori som inte har något belopp i någon visad månad eller något visat år lämnas bort.
 
 <Shot id="statistics-breakdown" alt="Intäkter och kostnader per kategori" />
 
 ### Uthyrningsgrad och kostnadernas andel av intäkterna
 
-De två siffrorna gäller samma period som nettoresultatets summa. <Ui key="statistics_occupancy_title" /> är de dagar då ett hyresförhållande löpte, som andel av de räknade dagarna. Dagarna räknas från statistikens början eller från första dagen i bostadens första hyresförhållande, beroende på vilket som är senare, och bara för dagar då den valda personen hade en andel. Flera bostäders dagar summeras före divisionen. <Ui key="statistics_costs_share_title" /> är periodens kostnader som andel av dess intäkter. Om perioden saknar intäkter säger sidan det.
+De två siffrorna gäller perioden som nämns under valet, samma som nettoresultatets summa. <Ui key="statistics_occupancy_title" /> är de dagar då ett hyresförhållande löpte, som andel av de räknade dagarna. Dagarna räknas från statistikens början eller från första dagen i bostadens första hyresförhållande, beroende på vilket som är senare, och bara för dagar då den valda personen hade en andel. Flera bostäders dagar summeras före divisionen. <Ui key="statistics_costs_share_title" /> är periodens kostnader som andel av dess intäkter. Om perioden saknar intäkter säger sidan det.
 
 ## Hyra och vederlag över tid
 
