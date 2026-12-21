@@ -942,6 +942,27 @@ function Latest(props: { view: FlatDetails }) {
           ))}
         </Box>
       )}
+      <TextLink
+        to="/properties/$propertyId/ledger"
+        params={{ propertyId: view.property.id }}
+        underline="none"
+        sx={{
+          ...card,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          minHeight: 52,
+          pl: 2,
+          pr: 1.5,
+          py: 1,
+          color: 'text.primary',
+        }}
+      >
+        <Box component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 900 }}>
+          {m.ledger_title()}
+        </Box>
+        <Icon path={NEXT} size={18} />
+      </TextLink>
     </Stack>
   )
 }
