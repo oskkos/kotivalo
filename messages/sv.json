@@ -810,8 +810,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Behandlingen av finansieringsvederlaget har inte angetts för {count} månad, så det visas inte.",
-        "countPlural=other": "Behandlingen av finansieringsvederlaget har inte angetts för {count} månader, så det visas inte."
+        "countPlural=one": "Behandlingen av finansieringsvederlaget har inte angetts för {count} månad, så vederlaget visas inte den månaden.",
+        "countPlural=other": "Behandlingen av finansieringsvederlaget har inte angetts för {count} månader, så vederlaget visas inte de månaderna."
       }
     }
   ],

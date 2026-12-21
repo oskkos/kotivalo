@@ -810,8 +810,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "The treatment of the financing charge has not been set for {count} month, so it is not listed.",
-        "countPlural=other": "The treatment of the financing charge has not been set for {count} months, so it is not listed."
+        "countPlural=one": "The treatment of the financing charge has not been set for {count} month, so the charge is not listed for that month.",
+        "countPlural=other": "The treatment of the financing charge has not been set for {count} months, so the charge is not listed for those months."
       }
     }
   ],

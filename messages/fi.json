@@ -810,8 +810,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Rahoitusvastikkeen käsittelyä ei ole asetettu {count} kuukaudelta, joten sitä ei ole listattu.",
-        "countPlural=other": "Rahoitusvastikkeen käsittelyä ei ole asetettu {count} kuukaudelta, joten sitä ei ole listattu."
+        "countPlural=one": "Rahoitusvastikkeen käsittelyä ei ole asetettu {count} kuukaudelta, joten rahoitusvastiketta ei näytetä sillä kuukaudella.",
+        "countPlural=other": "Rahoitusvastikkeen käsittelyä ei ole asetettu {count} kuukaudelta, joten rahoitusvastiketta ei näytetä niillä kuukausilla."
       }
     }
   ],
