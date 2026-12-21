@@ -156,27 +156,42 @@ function RateCard(props: {
   )
 }
 
-/** *Kuukausittain* or *Vuosittain*, for every figure but the rent and charges. */
+/**
+ * *Kuukausittain* or *Vuosittain*, for every figure but the rent and charges,
+ * and the one period those figures cover.
+ */
 function ViewChoice(props: {
   mode: ViewMode
+  period: { from: string; to: string }
   onMode: (mode: ViewMode) => void
 }) {
   return (
-    <ToggleButtonGroup
-      exclusive
-      fullWidth
-      size="small"
-      aria-label={m.statistics_view_label()}
-      value={props.mode}
-      onChange={(_event, value: ViewMode | null) => {
-        if (value !== null) {
-          props.onMode(value)
-        }
-      }}
-    >
-      <ToggleButton value="month">{m.statistics_view_month()}</ToggleButton>
-      <ToggleButton value="year">{m.statistics_view_year()}</ToggleButton>
-    </ToggleButtonGroup>
+    <Stack sx={{ gap: 1 }}>
+      <ToggleButtonGroup
+        exclusive
+        fullWidth
+        size="small"
+        aria-label={m.statistics_view_label()}
+        aria-describedby="statistics-period"
+        value={props.mode}
+        onChange={(_event, value: ViewMode | null) => {
+          if (value !== null) {
+            props.onMode(value)
+          }
+        }}
+      >
+        <ToggleButton value="month">{m.statistics_view_month()}</ToggleButton>
+        <ToggleButton value="year">{m.statistics_view_year()}</ToggleButton>
+      </ToggleButtonGroup>
+      <Typography
+        id="statistics-period"
+        data-testid="statistics-period"
+        variant="body2"
+        sx={{ color: 'text.secondary', textAlign: 'center' }}
+      >
+        {rangeLabel(props.period)}
+      </Typography>
+    </Stack>
   )
 }
 
@@ -201,9 +216,6 @@ function NetResult(props: { figures: Figures; mode: ViewMode }) {
         sx={{ fontSize: 17, fontWeight: 900 }}
       >
         {m.statistics_net_title()}
-      </Typography>
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        {period}
       </Typography>
       <Typography
         data-testid="net-sum"
@@ -278,9 +290,6 @@ function IncomeAndCosts(props: { figures: Figures; mode: ViewMode }) {
         }
       />
       <PartialYears bars={figures.bars} />
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        {period}
-      </Typography>
       <IncomeCostsLegend categories={categories} amounts={figures.amounts} />
       <FiguresTable
         caption={m.statistics_breakdown_table_caption()}
@@ -509,7 +518,11 @@ export function StatisticsPage(props: Props) {
           </Stack>
         ) : (
           <>
-            <ViewChoice mode={mode} onMode={props.onMode} />
+            <ViewChoice
+              mode={mode}
+              period={figures.period}
+              onMode={props.onMode}
+            />
             <NetResult figures={figures} mode={mode} />
             <IncomeAndCosts figures={figures} mode={mode} />
             <Stack direction="row" sx={{ gap: 1.5 }}>

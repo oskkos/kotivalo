@@ -7,11 +7,11 @@
 
 ## 2. The period under the view choice
 
-- [ ] 2.1 `StatisticsPage.tsx`: the period line under `ViewChoice` from `figures.period`, written with `formatMonthRange` (`rangeLabel`), tied to the choice with `aria-describedby`; drop the period lines of the net result card and the income and costs card (the comparison and the charts' accessible names keep theirs); messages in fi, sv and en only if the line needs a label
-- [ ] 2.2 `StatisticsPage.test.tsx`: "The period under the view choice", "A period within one year", "A period of one month"; the rate and category tests read the same period
-- [ ] 2.3 `e2e/statistics.spec.ts`: the period line in both views ("The statistics page"), and update "The years" and "The categories of the years" (the improvement counted in the yearly sums); run `pnpm test:e2e e2e/statistics.spec.ts`
-- [ ] 2.4 Update `docs/agents/current-state.md` (statistics: the yearly view's period, no yearly comparison, the period line)
-- [ ] 2.5 `pnpm check:changed`, commit `feat(statistics): name the period once under the view choice`
+- [x] 2.1 `StatisticsPage.tsx`: the period line under `ViewChoice` from `figures.period`, written with `formatMonthRange` (`rangeLabel`), tied to the choice with `aria-describedby`; drop the period lines of the net result card and the income and costs card (the comparison and the charts' accessible names keep theirs); messages in fi, sv and en only if the line needs a label
+- [x] 2.2 `StatisticsPage.test.tsx`: "The period under the view choice", "A period within one year", "A period of one month"; the rate and category tests read the same period
+- [x] 2.3 `e2e/statistics.spec.ts`: the period line in both views ("The statistics page"), and update "The years" and "The categories of the years" (the improvement counted in the yearly sums); run `pnpm test:e2e e2e/statistics.spec.ts`
+- [x] 2.4 Update `docs/agents/current-state.md` (statistics: the yearly view's period, no yearly comparison, the period line)
+- [x] 2.5 `pnpm check:changed`, commit `feat(statistics): name the period once under the view choice`
 
 ## 3. The user guide
 

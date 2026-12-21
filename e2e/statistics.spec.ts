@@ -43,6 +43,18 @@ async function plusOwner(page: Page) {
 
 const bars = (page: Page) => page.getByTestId('net-bar')
 
+/** A range of months as the page writes it: `March–May 2026`. */
+function rangeText(from: ReturnType<typeof monthAgo>, to = monthAgo(1)) {
+  const first = from.name
+  const last = to.name
+  if (from.month === to.month) {
+    return `${first} ${String(from.year)}`
+  }
+  return from.year === to.year
+    ? `${first}–${last} ${String(to.year)}`
+    : `${first} ${String(from.year)}–${last} ${String(to.year)}`
+}
+
 test.describe('The statistics page', () => {
   test('The page of a flat with recorded months', async ({ page }) => {
     await plusOwner(page)
@@ -65,6 +77,24 @@ test.describe('The statistics page', () => {
         name: /^Rent and charges a month/,
       }),
     ).toBeVisible()
+  })
+
+  test('The period under the view choice', async ({ page }) => {
+    await plusOwner(page)
+    await flatWithRent(page, { months: 3 })
+    await openStatistics(page)
+    // The statistics start three months back, so both views cover them all.
+    const period = page.getByTestId('statistics-period')
+    await expect(period).toHaveText(rangeText(monthAgo(3)))
+    await expect(
+      page.getByRole('group', { name: 'View' }),
+    ).toHaveAccessibleDescription(rangeText(monthAgo(3)))
+    await showYears(page)
+    await expect(period).toHaveText(rangeText(monthAgo(3)))
+    // The cards below do not name it again.
+    await expect(netResult(page).getByText(rangeText(monthAgo(3)))).toHaveCount(
+      0,
+    )
   })
 
   test('Nothing recorded yet', async ({ page }) => {
@@ -171,6 +201,10 @@ test.describe('The net result chart', () => {
     await expect(
       netResult(page).getByText(new RegExp(`^${String(year)}: .* only$`)),
     ).toHaveCount(currentYear)
+    // The period is every year shown, from the first month with figures.
+    await expect(page.getByTestId('statistics-period')).toContainText(
+      String(year - 2),
+    )
   })
 })
 
@@ -256,8 +290,12 @@ test.describe('Income and costs by category', () => {
     await expect(
       section.getByText(new RegExp(`^${String(year)}: .* only$`)),
     ).toHaveCount(Number(month > 1))
-    await expect(category(page, 'Improvements')).toHaveText('Improvements€0.00')
-    await expect(category(page, 'Other expenses')).toContainText('€45.00')
+    // The sums are those of every year shown, the first year's improvement too.
+    await expect(category(page, 'Improvements')).toHaveText(
+      'Improvements€3,000.00',
+    )
+    // The two insurances, 40 € in the first year and 45 € in the latest.
+    await expect(category(page, 'Other expenses')).toContainText('€85.00')
   })
 
   test('The categories of one flat', async ({ page }) => {

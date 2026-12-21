@@ -4,7 +4,7 @@ import {
   createRootRoute,
   createRouter,
 } from '@tanstack/react-router'
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { m } from '#/paraglide/messages.js'
@@ -87,6 +87,51 @@ describe('The statistics page', () => {
     expect(screen.getByText('Occupancy rate')).toBeVisible()
     expect(screen.getByText('Costs as a share of income')).toBeVisible()
     expect(screen.getByTestId('statistics-note')).toBeVisible()
+  })
+
+  /** The period named under the view choice, in the view `mode`. */
+  function periodOf(start: string, count: number, mode: 'month' | 'year') {
+    renderPage(
+      baseView({
+        today: '2026-12-21',
+        flats: [
+          flat(
+            'Kuusikuja 3 B 12',
+            Array.from({ length: count }, () => month()),
+            start,
+          ),
+        ],
+      }),
+      { mode },
+    )
+    const period = screen.getByTestId('statistics-period')
+    expect(
+      screen.getByRole('group', { name: 'View' }),
+    ).toHaveAccessibleDescription(period.textContent)
+    return period.textContent
+  }
+
+  test('The period under the view choice', () => {
+    expect(periodOf('2025-06', 18, 'month')).toBe('December 2025–November 2026')
+    cleanup()
+    expect(periodOf('2025-06', 18, 'year')).toBe('June 2025–November 2026')
+  })
+
+  test('A period within one year', () => {
+    expect(periodOf('2026-03', 9, 'month')).toBe('March–November 2026')
+    cleanup()
+    expect(periodOf('2026-03', 9, 'year')).toBe('March–November 2026')
+  })
+
+  test('A period of one month', () => {
+    expect(periodOf('2026-11', 1, 'month')).toBe('November 2026')
+    cleanup()
+    expect(periodOf('2026-11', 1, 'year')).toBe('November 2026')
+  })
+
+  test('The cards do not name the period again', () => {
+    renderPage(baseView())
+    expect(screen.getAllByText(/December 2026–February 2027/)).toHaveLength(1)
   })
 
   test('Nothing recorded yet', () => {
