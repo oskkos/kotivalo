@@ -582,6 +582,32 @@ describe('Removing a tenancy added by mistake', () => {
     })
   })
 
+  test('A payment recorded meanwhile blocks the removal', async () => {
+    const id = await earlierPekka()
+    const base = deps()
+    let checked = false
+    // The removal's first payment check misses a payment recorded right after.
+    const racing: TenancyDeps = {
+      ...base,
+      tenancies: {
+        ...base.tenancies,
+        paymentMonths: async (tenancyId) => {
+          if (!checked) {
+            checked = true
+            await paid(id, '2024-01')
+            return []
+          }
+          return base.tenancies.paymentMonths(tenancyId)
+        },
+      },
+    }
+    expect(await removeTenancy(racing, flat, id)).toEqual({
+      ok: false,
+      reason: 'tenancy_has_payments',
+    })
+    expect((await view()).tenancies).toHaveLength(1)
+  })
+
   test("A member can't remove a tenancy", async () => {
     const id = await addId(fixedTerm('2027-01-01', '2027-12-31'))
     expect(await removeTenancy(deps('jussi'), flat, id)).toEqual({
@@ -1059,14 +1085,6 @@ describe('Payments stay inside their tenancy', () => {
         validFrom: '2025-04-01',
       }),
     ).toEqual({ ok: false, reason: 'tenancy_has_payments_outside' })
-  })
-
-  test('A payment recorded meanwhile blocks the removal', async () => {
-    const id = await addId(fixedTerm('2027-01-01', '2027-12-31'))
-    expect(await removeTenancy(racing(id, '2027-01'), flat, id)).toEqual({
-      ok: false,
-      reason: 'tenancy_has_payments',
-    })
   })
 })
 
