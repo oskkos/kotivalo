@@ -50,6 +50,8 @@ export type Comparison =
       against: MonthRange
     }
   | { kind: 'unavailable' }
+  /** The yearly view covers every month, so no period comes before it. */
+  | { kind: 'none' }
 
 /** A rate in whole percent, or why there is none. */
 export type Rate =
@@ -199,12 +201,10 @@ export function statisticsFigures(
         partial,
       })
     }
-    const latest = bars[bars.length - 1]
-    period = { from: latest.from, to: latest.to }
-    against = {
-      from: earlierMonth(latest.from, 12),
-      to: earlierMonth(latest.to, 12),
-    }
+    // Every year shown: the statistics start where the span starts, so
+    // there is no earlier period of the same length to compare with.
+    period = { from: bars[0].from, to: last }
+    against = null
   }
 
   const periodMonths = allMonths.slice(
@@ -214,7 +214,8 @@ export function statisticsFigures(
   const total = sumOf(periodMonths)
   const net = total.income - total.costs
 
-  let comparison: Comparison = { kind: 'unavailable' }
+  let comparison: Comparison =
+    view === 'year' ? { kind: 'none' } : { kind: 'unavailable' }
   if (against !== null && starts.every((s) => s <= against.from)) {
     const before = sumOf(monthTotals(counted, against.from, against.to))
     comparison = {

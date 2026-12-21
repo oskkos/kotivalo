@@ -211,18 +211,20 @@ function NetResult(props: { figures: Figures; mode: ViewMode }) {
       >
         {formatMoney(figures.net)}
       </Typography>
-      <Typography
-        data-testid="net-comparison"
-        variant="body2"
-        sx={{ color: 'text.secondary' }}
-      >
-        {comparison.kind === 'difference'
-          ? m.statistics_comparison({
-              difference: formatMoneyChange(comparison.cents),
-              period: rangeLabel(comparison.against),
-            })
-          : m.statistics_comparison_missing()}
-      </Typography>
+      {comparison.kind === 'none' ? null : (
+        <Typography
+          data-testid="net-comparison"
+          variant="body2"
+          sx={{ color: 'text.secondary' }}
+        >
+          {comparison.kind === 'difference'
+            ? m.statistics_comparison({
+                difference: formatMoneyChange(comparison.cents),
+                period: rangeLabel(comparison.against),
+              })
+            : m.statistics_comparison_missing()}
+        </Typography>
+      )}
       <NetResultChart
         bars={figures.bars}
         label={

@@ -1,9 +1,9 @@
 ## 1. The yearly view's period and figures
 
-- [ ] 1.1 `src/features/statistics/figures.ts`: in the yearly view `period` is `{ from: bars[0].from, to: last }`, so the sum, the amounts by category and both rates are of the whole span; `Comparison` gets `{ kind: 'none' }`, which the yearly view returns; the monthly view unchanged
-- [ ] 1.2 `figures.test.ts`: update "January opens on the previous year" (the sum from `2025-06` to `2026-12`); add "The sum of the years" (`1638000` cents over 26 months), "No comparison in the yearly view" (replacing "The current year against the same months"), the yearly occupancy of "A vacancy between two tenancies" (96 %, 759 of 789 days) and the categories' sums of the years (the improvement's 300000 cents)
-- [ ] 1.3 `StatisticsPage.tsx`: show nothing for a comparison of kind `none` (no difference, no note), so the page keeps working before group 2
-- [ ] 1.4 `pnpm check:changed`, commit `feat(statistics): cover every year shown in the yearly view`
+- [x] 1.1 `src/features/statistics/figures.ts`: in the yearly view `period` is `{ from: bars[0].from, to: last }`, so the sum, the amounts by category and both rates are of the whole span; `Comparison` gets `{ kind: 'none' }`, which the yearly view returns; the monthly view unchanged
+- [x] 1.2 `figures.test.ts`: update "January opens on the previous year" (the sum from `2025-06` to `2026-12`); add "The sum of the years" (`1638000` cents over 26 months), "No comparison in the yearly view" (replacing "The current year against the same months"), the yearly occupancy of "A vacancy between two tenancies" (96 %, 759 of 789 days) and the categories' sums of the years (the improvement's 300000 cents)
+- [x] 1.3 `StatisticsPage.tsx`: show nothing for a comparison of kind `none` (no difference, no note), so the page keeps working before group 2
+- [x] 1.4 `pnpm check:changed`, commit `feat(statistics): cover every year shown in the yearly view`
 
 ## 2. The period under the view choice
 
