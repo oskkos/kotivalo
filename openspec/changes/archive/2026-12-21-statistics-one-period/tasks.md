@@ -20,6 +20,6 @@
 
 ## 4. Review and archive
 
-- [ ] 4.1 Push; CI green on the last push (`gh pr checks`)
-- [ ] 4.2 Run the `pr-review` skill and fix its findings
-- [ ] 4.3 `openspec archive statistics-one-period`, commit `docs(openspec): archive statistics-one-period`
+- [x] 4.1 Push; CI green on the last push (`gh pr checks`)
+- [x] 4.2 Run the `pr-review` skill and fix its findings
+- [x] 4.3 `openspec archive statistics-one-period`, commit `docs(openspec): archive statistics-one-period`
