@@ -122,7 +122,11 @@ export function EndTenancyForm(props: Props) {
           await props.onDone()
         } else if (NOTICE_REASONS.includes(result.reason as FieldReason)) {
           setNoticeReason(result.reason as FieldReason)
-        } else if (LAST_DAY_REASONS.includes(result.reason as FieldReason)) {
+        } else if (
+          LAST_DAY_REASONS.includes(result.reason as FieldReason) ||
+          // Correcting: the last day would reach another tenancy.
+          result.reason === 'tenancy_overlaps'
+        ) {
           setLastDayReason(result.reason as FieldReason)
         } else {
           setAlert(result.reason as AlertReason)
