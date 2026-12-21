@@ -322,7 +322,7 @@ describe('The tenancy repository', () => {
     ).toEqual({ outcome: 'overlaps' })
   })
 
-  test('only a tenancy that has not started can be removed, by an owner', async () => {
+  test('a tenancy is removed by an owner of its flat, whatever its dates', async () => {
     const id =
       (await repo.create(
         'annika',
@@ -330,19 +330,10 @@ describe('The tenancy repository', () => {
         fixed('2027-01-01', '2027-12-31'),
         now,
       )) ?? ''
-    expect(await repo.removeNotStarted('matti', flat, id, '2026-11-22')).toBe(
-      false,
-    )
-    expect(await repo.removeNotStarted('annika', other, id, '2026-11-22')).toBe(
-      false,
-    )
-    expect(await repo.removeNotStarted('annika', flat, id, '2027-01-01')).toBe(
-      false,
-    )
+    expect(await repo.removeMistaken('matti', flat, id)).toBe(false)
+    expect(await repo.removeMistaken('annika', other, id)).toBe(false)
     expect(await repo.get(id)).not.toBeNull()
-    expect(await repo.removeNotStarted('annika', flat, id, '2026-12-31')).toBe(
-      true,
-    )
+    expect(await repo.removeMistaken('annika', flat, id)).toBe(true)
     expect(await repo.get(id)).toBeNull()
   })
 
@@ -437,9 +428,7 @@ describe('The tenancy repository', () => {
     )
       .bind(crypto.randomUUID(), id, '2027-01-01')
       .run()
-    expect(
-      await repo.removeNotStarted('annika', flat, id ?? '', '2026-11-22'),
-    ).toBe(true)
+    expect(await repo.removeMistaken('annika', flat, id ?? '')).toBe(true)
     expect(await repo.rentsFor([id ?? ''])).toEqual({})
   })
 })
@@ -701,9 +690,7 @@ describe('A one-off rent for a month', () => {
         note: null,
       }),
     ).toBe(true)
-    expect(
-      await repo.removeNotStarted('annika', other, future, '2026-11-22'),
-    ).toBe(true)
+    expect(await repo.removeMistaken('annika', other, future)).toBe(true)
     expect(await repo.rentExceptionsFor([future])).toEqual({})
   })
 })

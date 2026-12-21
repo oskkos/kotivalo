@@ -26,6 +26,7 @@ import { alias } from 'drizzle-orm/sqlite-core'
 import { dayBefore, type IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import {
+  depositReturns,
   properties,
   propertyAccess,
   rentPayments,
@@ -1464,14 +1465,15 @@ export function tenancyRepository(db: Db) {
     },
 
     /**
-     * Removes a tenancy that starts after `today`. False when it has started,
+     * Removes a tenancy added by mistake, whatever its dates. Money blocks it:
+     * rent payments and a deposit return would go with it through the
+     * cascade, so the statement itself refuses them. False when it is blocked,
      * isn't the flat's or the actor isn't an owner.
      */
-    async removeNotStarted(
+    async removeMistaken(
       actorId: string,
       propertyId: string,
       tenancyId: string,
-      today: IsoDate,
     ): Promise<boolean> {
       const [removed] = await atomically(db, [
         db
@@ -1479,12 +1481,17 @@ export function tenancyRepository(db: Db) {
           .where(
             and(
               ownTenancy(actorId, propertyId, tenancyId),
-              gt(tenancies.validFrom, today),
               notExists(
                 db
                   .select({ one: sql`1` })
                   .from(rentPayments)
                   .where(eq(rentPayments.tenancyId, tenancies.id)),
+              ),
+              notExists(
+                db
+                  .select({ one: sql`1` })
+                  .from(depositReturns)
+                  .where(eq(depositReturns.tenancyId, tenancies.id)),
               ),
             ),
           )

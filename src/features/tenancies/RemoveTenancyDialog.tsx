@@ -1,6 +1,6 @@
-// Removing a tenancy that hasn't started, with a confirmation (openspec:
-// tenancies, "Removing a tenancy that hasn't started"). The dialog shows a
-// refusal or failure and hands over once done.
+// Removing a tenancy added by mistake, with a confirmation (openspec:
+// tenancies, "Removing a tenancy added by mistake"). The dialog says what goes
+// and what stays, shows a refusal or failure and hands over once done.
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
@@ -11,16 +11,18 @@ import Stack from '@mui/material/Stack'
 import { useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { clientLog } from '#/lib/client-log'
-import { formatDate } from '#/lib/format'
+import type { IsoDate } from '#/lib/dates'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { removeTenancy } from './functions'
+import { datesLabel } from './labels'
 import type { Tenancy } from './tenancy.repository.server'
 
 export function RemoveTenancyDialog(props: {
   propertyId: string
   tenancy: Tenancy
+  today: IsoDate
   open: boolean
   onClose: () => void
   onDone: () => Promise<void>
@@ -66,9 +68,12 @@ export function RemoveTenancyDialog(props: {
           <DialogContentText>
             {m.tenancy_remove_text({
               name: tenancy.tenantName,
-              date: formatDate(tenancy.validFrom),
+              dates: datesLabel(tenancy.validFrom, tenancy.validTo),
             })}
           </DialogContentText>
+          {tenancy.validFrom <= props.today ? (
+            <DialogContentText>{m.tenancy_remove_started()}</DialogContentText>
+          ) : null}
           {alert === undefined ? null : <ReasonAlert reason={alert} />}
         </Stack>
       </DialogContent>

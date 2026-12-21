@@ -473,7 +473,7 @@ describe('Ending a fixed-term tenancy early', () => {
   })
 })
 
-describe("Removing a tenancy that hasn't started", () => {
+describe('Removing a tenancy added by mistake', () => {
   test('Removing a tenancy whose tenant withdrew', async () => {
     const id = await addId(fixedTerm('2027-01-01', '2027-12-31'), 91000)
     expect(await tenancyRents(id)).toHaveLength(1)
@@ -486,13 +486,100 @@ describe("Removing a tenancy that hasn't started", () => {
     })
   })
 
-  test("A started tenancy can't be removed", async () => {
-    const id = await addId(fixedTerm('2026-11-22', '2027-11-21'))
+  /** Pekka's tenancy, entered as history: it ended long ago. */
+  async function earlierPekka() {
+    await flatOwnedSince('2022-06-12')
+    const result = await createTenancy(deps(), flat, pekka, 82000, 2, {
+      noticeGivenBy: 'tenant',
+      noticeDate: '2025-01-20',
+      lastDay: '2025-02-28',
+    })
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+    return result.tenancyId
+  }
+
+  test('Removing an earlier tenancy entered wrongly', async () => {
+    const id = await earlierPekka()
+    await storeFee(id, 'water', 'per_occupant', [2200, '2023-06-01', null])
+    expect(await occupantsOf(id)).not.toEqual([])
+    expect(await removeTenancy(deps(), flat, id)).toEqual({ ok: true })
+    expect((await view()).tenancies).toEqual([])
+    expect(await tenancyRents(id)).toEqual([])
+    expect(await occupantsOf(id)).toEqual([])
+    expect(await feesOf(id)).toEqual([])
+  })
+
+  test('Removing the current tenancy added to the wrong flat', async () => {
+    const id = await addId({ ...aino, validFrom: '2026-11-01' })
+    expect(await removeTenancy(deps(), flat, id)).toEqual({ ok: true })
+    expect((await view()).tenancies).toEqual([])
+    expect(capture.lines.at(-1)).toMatchObject({ event: 'tenancy.removed' })
+  })
+
+  test("A tenancy with rent payments can't be removed", async () => {
+    const id = await earlierPekka()
+    await paid(id, '2024-01')
     expect(await removeTenancy(deps(), flat, id)).toEqual({
       ok: false,
-      reason: 'tenancy_already_started',
+      reason: 'tenancy_has_payments',
     })
     expect((await view()).tenancies).toHaveLength(1)
+  })
+
+  describe("A tenancy with a deposit return can't be removed", () => {
+    async function endedWithReturn(
+      rentKept: number,
+      damageKept: number,
+      payments: { month: string; amount: number }[],
+    ) {
+      const id = await addId({ ...aino, deposit: 178000 })
+      const ended = await endTenancy(deps(), flat, id, tenantNotice)
+      if (!ended.ok) {
+        throw new Error(ended.reason)
+      }
+      now = new Date(Date.UTC(2027, 0, 10, 10, 0, 0))
+      const returned = await depositReturnRepository(db).record(
+        'annika',
+        flat,
+        id,
+        { returnedOn: '2027-01-05', rentKept, damageKept, note: null },
+        payments,
+        now,
+      )
+      expect(returned).not.toBeNull()
+      return id
+    }
+
+    test('a return that kept rent', async () => {
+      const id = await endedWithReturn(40000, 0, [
+        { month: '2026-12', amount: 40000 },
+      ])
+      expect(await removeTenancy(deps(), flat, id)).toEqual({
+        ok: false,
+        reason: 'tenancy_remove_has_deposit_return',
+      })
+      expect((await view()).tenancies).toHaveLength(1)
+      expect(await depositReturnRepository(db).forTenancy(id)).not.toBeNull()
+    })
+
+    test('a return that kept only damage', async () => {
+      const id = await endedWithReturn(0, 40000, [])
+      expect(await removeTenancy(deps(), flat, id)).toEqual({
+        ok: false,
+        reason: 'tenancy_remove_has_deposit_return',
+      })
+      expect(await depositReturnRepository(db).forTenancy(id)).not.toBeNull()
+    })
+
+    test('the removing write itself keeps the return', async () => {
+      const id = await endedWithReturn(0, 40000, [])
+      expect(
+        await tenancyRepository(db).removeMistaken('annika', flat, id),
+      ).toBe(false)
+      expect(await depositReturnRepository(db).forTenancy(id)).not.toBeNull()
+    })
   })
 
   test("A member can't remove a tenancy", async () => {
@@ -934,9 +1021,7 @@ describe('Payments stay inside their tenancy', () => {
     const repo = tenancyRepository(db)
     const later = await addId(fixedTerm('2027-06-01', '2027-12-31'))
     await paid(later, '2027-06')
-    expect(
-      await repo.removeNotStarted('annika', flat, later, '2026-11-22'),
-    ).toBe(false)
+    expect(await repo.removeMistaken('annika', flat, later)).toBe(false)
   })
 
   /** Deps whose first payment check misses a payment recorded right after. */
@@ -976,7 +1061,7 @@ describe('Payments stay inside their tenancy', () => {
     ).toEqual({ ok: false, reason: 'tenancy_has_payments_outside' })
   })
 
-  test('a payment recorded during a removal is named as the reason', async () => {
+  test('A payment recorded meanwhile blocks the removal', async () => {
     const id = await addId(fixedTerm('2027-01-01', '2027-12-31'))
     expect(await removeTenancy(racing(id, '2027-01'), flat, id)).toEqual({
       ok: false,
@@ -1133,7 +1218,7 @@ describe('Rent changes stay inside their tenancy', () => {
       ).toEqual({ ok: false, reason: 'tenancy_rent_exception_outside' })
     })
 
-    test("Removing a tenancy that hasn't started removes its one-off rents", async () => {
+    test('Removing a tenancy removes its one-off rents', async () => {
       const future = await addId(fixedTerm('2027-03-01', '2027-12-31'), 90000)
       await setTenancyRentException(deps(), flat, future, {
         month: '2027-05',
