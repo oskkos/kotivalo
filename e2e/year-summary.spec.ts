@@ -1,5 +1,11 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { openAmounts, setAmount, setOneOffCharge } from './support/amounts'
+import {
+  addFinancingCharge,
+  openAmounts,
+  setAmount,
+  setOneOffCharge,
+  setTreatment,
+} from './support/amounts'
 import { checkAccessibility } from './support/axe'
 import {
   addFlat,
@@ -16,6 +22,7 @@ import {
 import { accepted, coOwned, openSharing } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant } from './support/tenancies'
+import { addUsageCharge } from './support/usage-charges'
 import { todayInFinland } from './support/data-export'
 import { logEntry } from './support/transactions'
 import {
@@ -254,6 +261,39 @@ test.describe('Checks in the year summary', () => {
     ).toBeVisible()
     await page.getByRole('link', { name: 'Open rent payments' }).click()
     await expect(page).toHaveURL(`/properties/${id}/rent?year=2025`)
+  })
+
+  test("The vacant months' costs by row", async ({ page }) => {
+    const id = await ownedIn2025(page)
+    await addTenant(page, id, {
+      name: 'Aino Koski',
+      start: '01/01/2025',
+      rent: '890',
+      ending: { by: 'Tenant', noticeDate: '01/08/2025', lastDay: '30/09/2025' },
+    })
+    await openAmounts(page, id)
+    await addFinancingCharge(page, 'Putkiremontti', '60,50', '01/01/2025')
+    await setTreatment(page, 'Recorded as revenue', '01/01/2025')
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: '01/01/2025',
+    })
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '15',
+      from: '01/01/2025',
+    })
+
+    await openFlatYear(page, id, 2025)
+    await expect(
+      page.getByRole('heading', { name: 'Vacant: October–December 2025' }),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/^The charges and usage charges of these months/),
+    ).toContainText(
+      'row 2.2 €666.00, row 2.3 €181.50 and row 2.5 €45.00, total €892.50',
+    )
   })
 })
 

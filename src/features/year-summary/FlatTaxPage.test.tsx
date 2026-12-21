@@ -280,6 +280,40 @@ describe('Flat details for form 7H', () => {
 })
 
 describe('Checks in the year summary', () => {
+  const vacant = (rows: { row: RowNumber; cents: number }[]) =>
+    render(
+      <FlatTaxPage
+        view={view(
+          flat({
+            checks: [{ kind: 'vacant', months: ['2025-10', '2025-11'], rows }],
+          }),
+        )}
+      />,
+    )
+  const normal = (text: string) => text.replaceAll('\u00a0', ' ')
+
+  test("The vacant months' costs by row", () => {
+    vacant([
+      { row: '2.2', cents: 39987 },
+      { row: '2.3', cents: 9075 },
+      { row: '2.5', cents: 2250 },
+    ])
+    expect(
+      normal(screen.getByText(/^The charges and usage charges/).textContent),
+    ).toBe(
+      'The charges and usage charges of these months are included in the costs: row 2.2 €399.87, row 2.3 €90.75 and row 2.5 €22.50, total €513.12. They are deductible only if you tried to let the flat.',
+    )
+  })
+
+  test("One row's vacant months' costs have no total", () => {
+    vacant([{ row: '2.2', cents: 73374 }])
+    expect(
+      normal(screen.getByText(/^The charges and usage charges/).textContent),
+    ).toBe(
+      'The charges and usage charges of these months are included in the costs: row 2.2 €733.74. They are deductible only if you tried to let the flat.',
+    )
+  })
+
   test('lists each check with its explanation and link', () => {
     render(
       <FlatTaxPage
