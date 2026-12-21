@@ -994,6 +994,22 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
       ),
   ],
   [
+    'tenancies.correctEnding',
+    (rows) =>
+      repos.tenancies.correctEnding(
+        'annika',
+        rows.kuusikuja,
+        rows.fixedTerm,
+        {
+          noticeGivenBy: 'tenant',
+          noticeDate: '2025-10-20',
+          lastDay: '2025-12-15',
+        },
+        { validFrom: '2025-03-01', validTo: '2025-12-31' },
+        now,
+      ),
+  ],
+  [
     'tenancies.removeNotStarted',
     (rows) =>
       repos.tenancies.removeNotStarted(
@@ -1295,6 +1311,7 @@ const notRecording = [
   'payments.forProperty',
   'payments.forProperties',
   'payments.forMonth',
+  'payments.paidByMonth',
   'payments.isFromDeposit',
   'deposits.forTenancies',
   'deposits.forTenancy',

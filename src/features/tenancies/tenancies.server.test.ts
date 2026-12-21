@@ -2509,6 +2509,39 @@ describe('Correcting an ending', () => {
     expect(await cancelTenancyEnding(deps(), flat, id)).toEqual({ ok: true })
   })
 
+  test('an ending changed meanwhile is not called an overlap', async () => {
+    const id = await endedAino()
+    const tenancies = tenancyRepository(db)
+    let reads = 0
+    // The first read sees the ending as it was before another save
+    // corrected it.
+    const stale = {
+      ...tenancies,
+      forProperty: async (propertyId: string) => {
+        const read = await tenancies.forProperty(propertyId)
+        reads += 1
+        if (reads === 1) {
+          await tenancies.correctEnding(
+            'annika',
+            flat,
+            id,
+            { ...tenantNotice, lastDay: '2026-12-20' },
+            { validFrom: aino.validFrom, validTo: '2026-12-31' },
+            now,
+          )
+        }
+        return read
+      },
+    }
+    expect(
+      await correctTenancyEnding({ ...deps(), tenancies: stale }, flat, id, {
+        ...tenantNotice,
+        lastDay: '2026-12-15',
+      }),
+    ).toEqual({ ok: false, reason: 'tenancy_not_found' })
+    expect(await lastDayOf(id)).toBe('2026-12-20')
+  })
+
   test("another flat's tenancy is not found", async () => {
     const id = await endedAino()
     await flatOwnedSince('2025-03-01')

@@ -652,9 +652,19 @@ export async function correctTenancyEnding(
         missedEnding(deps, existing, ending.lastDay, async () => {
           const now = await deps.tenancies.forProperty(propertyId)
           const again = now.find((t) => t.id === tenancyId)
-          return again?.noticeGivenBy == null
-            ? fail('tenancy_not_ending')
-            : fail('tenancy_overlaps')
+          if (again?.noticeGivenBy == null) {
+            return fail('tenancy_not_ending')
+          }
+          // An overlap only when one exists; otherwise someone changed the
+          // tenancy meanwhile, and its page asks for a reload.
+          const span = { from: again.validFrom, to: ending.lastDay }
+          return now.some(
+            (t) =>
+              t.id !== tenancyId &&
+              overlaps(span, { from: t.validFrom, to: t.validTo }),
+          )
+            ? fail('tenancy_overlaps')
+            : tenancyNotFound
         }),
       )
     }
