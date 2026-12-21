@@ -18,7 +18,7 @@ requirements:
     hash: '6856248c6f35'
   - spec: recurring-amounts
     name: 'The charges page'
-    hash: 'a7fa0ffdc383'
+    hash: 'c177eb36698e'
   - spec: recurring-amounts
     name: 'Adding a financing charge'
     hash: '96b22b4e604e'
@@ -151,6 +151,7 @@ Disponenten vet vilket husbolaget använder. Behandlingen är gemensam för bost
 - för det pågående året vilka månader som har räknats med, och en uppskattning av hela året med de nuvarande beloppen, också med ändringar som redan är kända
 - årets månader med den senaste först, med sina vederlag. En månad där beloppet ändrades visar också det föregående beloppet, och ett finansieringsvederlag markeras som påbörjat den månad det började. En avvikande månad visar orden <Ui key="month_exception_title" />, det vanliga beloppet och anmärkningen, och ett avvikande finansieringsvederlag på 0 € räknas upp på månaden. Markeringarna för ändring, start och slut följer bara perioderna, så en avvikande månad får inte nästa månad att se ut som en ändring.
 - de avvikande månaderna inräknade både i årets summor och i uppskattningen, också en avvikande månad senare under året
+- en månad då bostaden inte hade något hyresförhållande någon enda dag, med märket <Ui key="tenancy_card_vacant" />. Sidan säger vad märket betyder. Beloppen gäller hela bostaden, så märket beror inte på någons andel.
 
 <Shot id="charges-year" alt="Sidan med vederlagen månad för månad" />
 
