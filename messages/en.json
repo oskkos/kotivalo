@@ -1901,6 +1901,7 @@
   "usage_charges_occupants_note": "A per-occupant usage charge counts the occupants of the tenancy in force on the first day of the month, and one occupant while the flat is vacant.",
   "usage_charges_page_title": "Usage charges – Kotivalo",
   "usage_charges_title": "Usage charges",
+  "vacant_month_footnote": "Vacant: no tenancy ran on any day of the month.",
   "welcome_continue": "Continue",
   "welcome_hint": "Your name is shown to the people you share flats with. Your first name is enough.",
   "welcome_name_label": "Name",

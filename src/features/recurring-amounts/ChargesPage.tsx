@@ -28,6 +28,8 @@ import {
 import { chargeLabel, kindLabel, treatmentLabel } from './labels'
 import type { Period } from './periods'
 import { Page } from '#/components/Page'
+import { VacantMark } from '#/features/tenancies/VacantMark'
+import { vacantMonth, type TenancyDates } from '#/features/tenancies/vacancy'
 
 export interface ChargesPageView {
   role: PropertyRole
@@ -36,6 +38,8 @@ export interface ChargesPageView {
   today: string
   amounts: ChargePeriods
   treatments: Period<FinancingTreatment>[]
+  /** The dates of every tenancy of the flat, for marking vacant months. */
+  tenancies: readonly TenancyDates[]
 }
 
 interface Props {
@@ -330,9 +334,17 @@ export function ChargesPage(props: Props) {
                     <Stack
                       sx={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}
                     >
-                      <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
-                        {formatMonthName(row.month)}
-                      </Typography>
+                      <Stack
+                        direction="row"
+                        sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+                      >
+                        <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
+                          {formatMonthName(row.month)}
+                        </Typography>
+                        {vacantMonth(view.tenancies, row.month) ? (
+                          <VacantMark />
+                        ) : null}
+                      </Stack>
                       <Typography variant="body2" color="text.secondary">
                         {monthDetail(row)}
                       </Typography>
@@ -366,7 +378,7 @@ export function ChargesPage(props: Props) {
               </Box>
             ) : null}
             <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-              {m.charges_footnote()}{' '}
+              {m.charges_footnote()} {m.vacant_month_footnote()}{' '}
               <TextLink
                 to="/properties/$propertyId/amounts"
                 params={{ propertyId: props.propertyId }}

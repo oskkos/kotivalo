@@ -26,6 +26,8 @@ import {
   type UsageChargePeriods,
 } from './months'
 import { Page } from '#/components/Page'
+import { VacantMark } from '#/features/tenancies/VacantMark'
+import { vacantMonth } from '#/features/tenancies/vacancy'
 
 const TextLink = createLink(Link)
 const ButtonLink = createLink(Button)
@@ -217,9 +219,17 @@ export function UsageChargesByMonthPage(props: Props) {
                     <Stack
                       sx={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}
                     >
-                      <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
-                        {formatMonthName(row.month)}
-                      </Typography>
+                      <Stack
+                        direction="row"
+                        sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+                      >
+                        <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
+                          {formatMonthName(row.month)}
+                        </Typography>
+                        {vacantMonth(view.tenancies, row.month) ? (
+                          <VacantMark />
+                        ) : null}
+                      </Stack>
                       {row.total > 0 ? (
                         <Typography variant="body2" color="text.secondary">
                           {row.charges
@@ -290,7 +300,7 @@ export function UsageChargesByMonthPage(props: Props) {
               </Typography>
             )}
             <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-              {m.usage_charges_months_footnote()}{' '}
+              {m.usage_charges_months_footnote()} {m.vacant_month_footnote()}{' '}
               <TextLink
                 to="/properties/$propertyId/usage-charges"
                 params={{ propertyId: props.propertyId }}

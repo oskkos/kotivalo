@@ -7,6 +7,7 @@ import {
   setTreatment,
 } from './support/amounts'
 import { accepted, ownerWithFlat } from './support/sharing'
+import { addTenancyGap } from './support/tenancies'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
 // The browser's language is English, so the app is in English. The amounts
@@ -95,6 +96,31 @@ test.describe('The charges page', () => {
     await expect(months(page).first()).toContainText('December')
     await expect(months(page).last()).toContainText('March')
     await expect(page).toHaveURL(new RegExp(`year=${String(lastYear)}`))
+  })
+
+  test('Vacant months on the charges page', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '214',
+      `01/01/${String(lastYear)}`,
+    )
+    await addTenancyGap(page, id, lastYear)
+    await page.goto(`/properties/${id}/charges?year=${String(lastYear)}`)
+    await waitForHydration(page)
+
+    const row = (name: string) => months(page).filter({ hasText: name })
+    for (const name of ['April', 'May']) {
+      await expect(row(name)).toContainText('Vacant')
+    }
+    for (const name of ['March', 'June']) {
+      await expect(row(name)).not.toContainText('Vacant')
+    }
+    await expect(
+      page.getByText('Vacant: no tenancy ran on any day of the month.'),
+    ).toBeVisible()
   })
 
   test('A member sees the charges', async ({ page, browser }) => {

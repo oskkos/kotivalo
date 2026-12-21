@@ -166,3 +166,43 @@ describe('The usage charges by month page', () => {
     expect(screen.queryByRole('list', { name: 'Months' })).toBeNull()
   })
 })
+
+describe('Vacant months by month', () => {
+  test('Vacant months by month', () => {
+    const two = (validFrom: string, validTo: string | null) => ({
+      validFrom,
+      validTo,
+      occupants: [{ validFrom, validTo, value: 2 }],
+    })
+    render(
+      <UsageChargesByMonthPage
+        view={{
+          role: 'owner',
+          canRecord: true,
+          today: '2026-11-24',
+          charges: [water],
+          tenancies: [two('2025-03-01', '2026-06-15'), two('2026-09-01', null)],
+        }}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        onBack={vi.fn()}
+        onYear={vi.fn()}
+      />,
+    )
+    const month = (name: string) =>
+      within(screen.getByRole('list', { name: 'Months' }))
+        .getAllByRole('listitem')
+        .find((row) => row.textContent.startsWith(name))
+    for (const name of ['July', 'August']) {
+      expect(month(name)).toHaveTextContent('Vacant')
+      expect(month(name)).toHaveTextContent('€22.00')
+    }
+    for (const name of ['June', 'September']) {
+      expect(month(name)).not.toHaveTextContent('Vacant')
+      expect(month(name)).toHaveTextContent('€44.00')
+    }
+    expect(
+      screen.getByText(/Vacant: no tenancy ran on any day of the month/),
+    ).toBeVisible()
+  })
+})
