@@ -113,7 +113,8 @@ Everyone with access to a flat SHALL be able to open its details page, the flat'
 - below them, *Vastikkeet kuukausittain*, opening the charges page ("The charges page"), with this year's charges so far ("Charges of a month") when above zero
 - below the charges and apart from them, the usage charges under the heading *Käyttömaksut*: each usage charge in effect today with its name and its amount this month ("Usage charges of a month"), for a per-occupant charge with the amount per occupant and the occupants, or that there are none, opening the usage charges page ("The usage charges page"); and below them, when the flat has a usage charge, in effect today or not, *Käyttömaksut kuukausittain*, opening the usage charges by month page ("The usage charges by month page"), with this year's usage charges so far when above zero
 - the three latest entries by date ("The entries page"), each opening its details, and a link to the Entries page; or that there are no entries yet
-- below the entries, the *Dokumentit* section: the three latest documents by date ("The documents page"), each opening its details, with *Kaikki* and their number opening the documents page; or that there are no documents yet; and for owners *Lisää dokumentti* ("Adding a document")
+- below the entries, *Tulot ja kulut*, opening the income and costs page ("The income and costs page")
+- below them, the *Dokumentit* section: the three latest documents by date ("The documents page"), each opening its details, with *Kaikki* and their number opening the documents page; or that there are no documents yet; and for owners *Lisää dokumentti* ("Adding a document")
 - in the header, a back link to the flats list, Edit, and a menu with Edit flat, Charges (*Vastikkeet*), Rent payments, Entries, Documents (*Dokumentit*) and Ownership and sharing for everyone, and for owners End tenancy while the current tenancy runs without a recorded ending and Add tenant; and below them, apart from the others, *Arkistoi asunto* for everyone (*Palauta listalle* when the user has archived the flat, "Archiving a flat") and, for owners, *Poista asunto* ("Deleting a flat")
 - when the user has archived the flat, at the top a band *Arkistoitu* with the date and *Palauta listalle* ("Restoring an archived flat")
 
@@ -202,6 +203,10 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 #### Scenario: A flat that has had no tenancy
 - **WHEN** the flat has never had a tenancy, and Annika opens its details page
 - **THEN** it says that the flat is vacant and shows no *Aiemmat vuokrasuhteet*
+
+#### Scenario: The flat details page opens the income and costs page
+- **WHEN** Annika selects *Tulot ja kulut* on the details page of `Kuusikuja 3 B 12`
+- **THEN** the income and costs page of `Kuusikuja 3 B 12` opens
 
 ### Requirement: Archiving a flat
 Everyone with access to a flat, owners and members alike, SHALL be able to archive it for themselves with *Arkistoi asunto* in the details page's menu ("The flat details page"), after a confirmation. The confirmation SHALL name the flat and say:
