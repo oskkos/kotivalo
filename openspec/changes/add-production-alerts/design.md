@@ -41,13 +41,18 @@ Each issue's body starts with a marker `<!-- alert:<kind> -->`. The kinds are `s
 
 Each run asks for the last 24 hours, not "since the last run". That needs no stored cursor and loses nothing when GitHub delays or drops a run. The cost: the errors issue closes only after 24 hours without an error. A new pair after the issue opened still fails the run (a new email), but the same pair recurring does not.
 
-The query uses the `calculations` view (`count`, grouped by `$workers.scriptName` and `event`) with two filter groups ORed: `$metadata.level` is `error`, or `$workers.outcome` is not `ok` and not `canceled`. `canceled` is a browser that went away, not a bug. The response holds counts and group keys only, so no log line, user id or trace id ever reaches the runner. The exact field keys (`event` as a top-level key of our parsed JSON lines; `$workers.outcome` set on the invocation log) are checked with the `telemetry/keys` endpoint during implementation, before the query is fixed in a test.
+The queries use the `calculations` view (`count`), so the response holds counts and group keys only, and no log line, user id or trace id ever reaches the runner. What production answered (task 2.1, 2026-12-21) changed the plan of one ORed query into three:
 
-A line with no `event` field (a library's own `console.error`) is grouped under `(no event)`.
+- Our JSON lines are `$metadata.type` `cf-worker`, with `event` as a top-level key and the console method as `$metadata.level`. An invocation is `cf-worker-event`, with `$workers.outcome` and no `event`. Cloudflare's own security events (vulnerability scans, about 150 a day) are also `error` level, as `security`, so every query filters on the type.
+- A row with no value for a group-by key is left out of the counts, so one query grouped by Worker, event and outcome would drop both the invocations (no `event`) and the lines (no outcome).
+
+So the errors check sends three queries, filtered on the two Workers: `error` lines grouped by Worker and event; the same lines grouped by Worker alone, whose surplus is the lines with no `event` (a library's own `console.error`), shown as `(no event)`; and invocations of type `cf-worker-event` whose outcome is not `ok` and not `canceled`, grouped by Worker and outcome. `canceled` is a browser that went away, not a bug.
+
+The browser's errors (`app.uncaught_error`, `app.render_error`, written by `/api/log`) are `error` lines of `kotivalo` too, so they alert like the server's.
 
 ### Scheduled jobs: their completion lines, one check per job
 
-The same API answers, per event, whether a completion line was written in the window (a `count` filtered on the event names and the window, grouped by `event`). One query covers all four jobs. A missing line fails that job's check. The windows are 26 hours for the daily jobs (a day and two hours' grace) and 3 hours for the hourly file backup.
+The same API answers, per event, whether a completion line was written in the window: one `count` over the longest window (26 hours), filtered on the four event names and grouped by `event`. The response's `series` gives each group's `lastSeen` (UTC), which is compared with each job's own window. A missing line fails that job's check. The windows are 26 hours for the daily jobs (a day and two hours' grace) and 3 hours for the hourly file backup.
 
 The file backup currently logs only when it changed something, so a quiet hour and a dead cron look the same. It will log `backup.files_backed_up` on every run: 24 lines a day, negligible against the free log allowance.
 
@@ -94,5 +99,4 @@ One API token, `MONITOR_CLOUDFLARE_TOKEN`, for the Kotivalo account only: _Worke
 
 ## Open Questions
 
-- The exact Workers Logs keys for our JSON fields (task 2.1, above).
 - None open about the try: `simulate` is the real try (decided by the user). The backup Worker's cron is not paused.
