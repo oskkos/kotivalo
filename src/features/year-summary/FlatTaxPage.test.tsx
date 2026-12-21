@@ -301,7 +301,7 @@ describe('Checks in the year summary', () => {
     expect(
       normal(screen.getByText(/^The charges and usage charges/).textContent),
     ).toBe(
-      'The charges and usage charges of these months are included in the costs: row 2.2 €399.87, row 2.3 €90.75 and row 2.5 €22.50, total €513.12. They are deductible only if you tried to let the flat.',
+      'The charges and usage charges of these months are included in the costs: €399.87 on row 2.2, €90.75 on row 2.3 and €22.50 on row 2.5, total €513.12. They are deductible only if you tried to let the flat.',
     )
   })
 
@@ -310,7 +310,7 @@ describe('Checks in the year summary', () => {
     expect(
       normal(screen.getByText(/^The charges and usage charges/).textContent),
     ).toBe(
-      'The charges and usage charges of these months are included in the costs: row 2.2 €733.74. They are deductible only if you tried to let the flat.',
+      'The charges and usage charges of these months are included in the costs: €733.74 on row 2.2. They are deductible only if you tried to let the flat.',
     )
   })
 

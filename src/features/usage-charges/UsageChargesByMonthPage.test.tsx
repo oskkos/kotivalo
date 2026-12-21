@@ -202,7 +202,9 @@ describe('Vacant months by month', () => {
       expect(month(name)).toHaveTextContent('€44.00')
     }
     expect(
-      screen.getByText(/Vacant: no tenancy ran on any day of the month/),
+      screen.getByText(
+        /Vacant: no tenancy was in force on any day of the month/,
+      ),
     ).toBeVisible()
   })
 })

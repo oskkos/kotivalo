@@ -47,17 +47,17 @@ A new server function, `getChargesByMonth`, returns what `getRecurringAmounts` r
 
 ### The mark on the month pages
 
-Each month row of both pages gets a small *Vapaa* label beside the month's name, and the footnote gets one sentence: *Vapaa: kuukautena ei ollut vuokrasuhdetta yhtenäkään päivänä.* The word is the one the flat's tenancy status already uses (`tenancy_card_vacant`). The mark is the whole flat's, as the pages' amounts are, so it doesn't depend on the reader's share or role.
+Each month row of both pages gets a small *Tyhjillään* label beside the month's name (`vacant_month_mark`), and a sentence under the footnote says what it means: *Tyhjillään: vuokrasuhde ei ollut voimassa kuukauden yhtenäkään päivänä.* The word is the one the year summary's vacant months check and chip use, so one rule has one name in Finnish (the flat's own status, `tenancy_card_vacant`, says *Vapaa*; Swedish and English use one word for both). The mark is the whole flat's, as the pages' amounts are, so it doesn't depend on the reader's share or role.
 
 ### The words of the check
 
-The check's explanation (`flat_tax_check_vacant_text`) gets the amounts: *Näiden kuukausien vastikkeet ja käyttömaksut ovat mukana kuluissa: rivillä 2.2 399,87 €, rivillä 2.3 90,75 €, rivillä 2.5 22,50 €, yhteensä 513,12 €. Ne ovat vähennyskelpoisia vain, jos asuntoa yritettiin vuokrata.* A row's piece is a message of its own with the row number and the amount (`formatMoney`), joined with `formatList`. The total is left out when there is one row. The chip on the card stays *N kk tyhjillään*. The PDF gets the same words through `checkText()`.
+The check's explanation (`flat_tax_check_vacant_text`) gets the amounts: *Näiden kuukausien vastikkeet ja käyttömaksut ovat mukana kuluissa: 399,87 € rivillä 2.2, 90,75 € rivillä 2.3 ja 22,50 € rivillä 2.5, yhteensä 513,12 €. Ne ovat vähennyskelpoisia vain, jos asuntoa yritettiin vuokrata.* A row's piece is a message of its own with the amount before the row number, so the two numbers don't run together, (`formatMoney`), joined with `formatList`. The total is left out when there is one row. The chip on the card stays *N kk tyhjillään*. The PDF gets the same words through `checkText()`.
 
 ## Risks / Trade-offs
 
 - [The amounts read as advice to take them off] → The explanation keeps saying the costs are deductible when the flat was offered for rent. Kotivalo still counts them in the rows; it doesn't decide for the owner.
 - [A partly vacant month is not counted] → A month with a tenancy on any day isn't vacant, so the days without a tenant in a month where a tenancy ends or starts are not in the amount. This is the rule the check already has; dividing by days would be a new tax interpretation, and the rest of the summary doesn't divide charges by days either.
-- [The new message's Swedish and English wording] → Translated with the `translate` skill; the term bank has no "vacant" term, and the word follows `tenancy_card_vacant` in each language.
+- [The new message's Swedish and English wording] → Reviewed by the `term-critic` agent; a native speaker still has to check them; the term bank has no "vacant" term, and the word follows the vacant months check in each language.
 
 ## Migration Plan
 

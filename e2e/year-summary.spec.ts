@@ -292,7 +292,7 @@ test.describe('Checks in the year summary', () => {
     await expect(
       page.getByText(/^The charges and usage charges of these months/),
     ).toContainText(
-      'row 2.2 €666.00, row 2.3 €181.50 and row 2.5 €45.00, total €892.50',
+      '€666.00 on row 2.2, €181.50 on row 2.3 and €45.00 on row 2.5, total €892.50',
     )
   })
 })
