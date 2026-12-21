@@ -77,15 +77,18 @@ export function gitHub(options: {
         }
       }
     },
-    async create(issue) {
+    // Only the title and the body: an action's own fields would reach
+    // GitHub too, and `type` there is the issue type (422 for `open`).
+    async create({ title, body }) {
       const created = (await request('POST', '/issues', {
-        ...issue,
+        title,
+        body,
         labels: [ALERT_LABEL],
       })) as { number: number }
       return created.number
     },
-    async edit(number, issue) {
-      await request('PATCH', `/issues/${String(number)}`, issue)
+    async edit(number, { title, body }) {
+      await request('PATCH', `/issues/${String(number)}`, { title, body })
     },
     async comment(number, body) {
       await request('POST', `/issues/${String(number)}/comments`, { body })
