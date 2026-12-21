@@ -86,7 +86,7 @@ A scheduled workflow, `.github/workflows/monitor.yml` (`node scripts/monitor.ts`
 - **The site:** `https://kotivalo.app/` and `/sign-in` answer 200, or once more after 30 seconds. A Cloudflare bot check counts as a check that cannot run, not as the site being down.
 - **Errors:** `error` lines and failed invocations (an outcome other than `ok` and `canceled`) of `kotivalo` and `kotivalo-backup` in the last 24 hours, counted per Worker and event through the Workers Observability query API. The browser's errors count too, but since anyone can send them to `/api/log`, only `app.uncaught_error`, `app.unhandled_rejection` and `app.render_error` are named (`BROWSER_ERRORS` in `scripts/monitor/checks.ts`) and every other browser event is one row, `(browser: other event)`; its names are in the dashboard. Only counts are read, never the lines.
 - **The scheduled jobs:** each job's completion line within its window: `privacy.expired_data_deleted`, `reminders.run_completed` and `reminders.push_run_completed` within 26 hours, `backup.files_backed_up` within 3 hours. A new scheduled job gets a completion line and an entry in `JOBS` (`scripts/monitor/checks.ts`).
-- **The database backup:** the newest `d1/<date>.sql` in `kotivalo-backups` is under 26 hours old and not empty (R2 REST API).
+- **The database backup:** the newest `d1/<date>.sql` in `kotivalo-backups` is under 26 hours old and not empty (listed through R2's S3 API).
 
 Each kind of failure has **one issue** labelled `alert`, found by the marker `<!-- alert:<kind> -->` in its body. A new failure opens it; while it lasts, the hourly run only edits the body (no comment, so no notification); a passing check comments and closes it. The errors issue closes after 24 hours without an error. A check that cannot run (the token refused, the API down, a bot check) opens an issue of its own, "the monitor cannot check …", and leaves that check's issue as it was. Issues hold only names, counts, statuses, dump keys and times, because the repository is public.
 
@@ -98,12 +98,12 @@ Each kind of failure has **one issue** labelled `alert`, found by the marker `<!
 
 ### The token (once)
 
-The repository secret `MONITOR_CLOUDFLARE_TOKEN` (Settings → Secrets and variables → Actions; not the `production` environment, so the monitor waits for no approval). Create it in Cloudflare under **Manage Account → Account API Tokens → Create Token → Custom token**, for the Kotivalo account only, with exactly:
+The repository secret `MONITOR_CLOUDFLARE_TOKEN` (Settings → Secrets and variables → Actions; not the `production` environment, so the monitor waits for no approval). Create it in Cloudflare under **Manage Account → Account API Tokens → Create Token → Custom token** (an account token, not a user token: the monitor reads its id from the account's `tokens/verify`), for the Kotivalo account only, with exactly:
 
-- **Account → Workers Observability → Read**
-- **Account → Workers R2 Storage Bucket Item → Read**, limited to the bucket `kotivalo-backups` (EU jurisdiction), so it cannot read the users' files in `kotivalo-files`
+- **Workers → Workers Observability Read**, for the whole account (one Worker is not enough: the query API is the account's, and the monitor reads both Workers)
+- **R2 → Workers R2 Storage Bucket Item Read**, limited to the bucket `kotivalo-backups` (EU jurisdiction), so it cannot read the users' files in `kotivalo-files`
 
-It can change nothing. `CLOUDFLARE_ACCOUNT_ID` is already a repository secret. Also create the label `alert` once (Issues → Labels). An expired or wrongly scoped token shows as "the monitor cannot check …" with status 401 or 403.
+A token limited to one bucket can list it only through R2's S3 API (Cloudflare's REST listing answers 403 without the account's R2 read), so the monitor signs an S3 request with keys derived from the same token: its id is the access key and the SHA-256 of its value the secret. It can change nothing. `CLOUDFLARE_ACCOUNT_ID` is already a repository secret. Also create the label `alert` once (Issues → Labels). An expired or wrongly scoped token shows as "the monitor cannot check …" with status 401 or 403.
 
 ## When a deploy fails
 

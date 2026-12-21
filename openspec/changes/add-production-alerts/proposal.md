@@ -8,7 +8,7 @@ Kotivalo has real users, and nothing tells anyone when production breaks (#262).
   - **The site:** `https://kotivalo.app/` and `/sign-in` answer 200, with one retry before it counts as down.
   - **Errors:** `error`-level lines and failed invocations (an uncaught exception, exceeded CPU) of the Workers `kotivalo` and `kotivalo-backup` in the last 24 hours, counted per event through the Workers Observability query API.
   - **The scheduled jobs:** each job's completion line within its window: the daily cleanup, the email reminders and the push reminders (26 hours), and the hourly file backup (3 hours).
-  - **The database backup:** the newest dump `d1/<date>.sql` in `kotivalo-backups` is less than 26 hours old and not empty, listed through the R2 REST API.
+  - **The database backup:** the newest dump `d1/<date>.sql` in `kotivalo-backups` is less than 26 hours old and not empty, listed through R2's S3 API.
 - **One issue per kind of failure** (labelled `alert`): opened when the failure starts, kept up to date while it lasts, closed with a comment when it recovers. A run that opens a new alert issue, or adds a new event to the open errors issue, ends as failed. GitHub emails the failure of a scheduled workflow to its author, and that email is the notification.
 - **A check that cannot run** (the Cloudflare API refuses the token or is down) is an alert of its own kind, so a broken monitor is not taken for a healthy production.
 - **Alerts reveal nothing about users.** The repository is public, so an alert issue holds only check names, event names, Worker names, counts, times and a link to the Cloudflare dashboard. It holds no log messages, trace ids, user ids or error texts. The monitor asks Cloudflare only for counts, never for log lines.

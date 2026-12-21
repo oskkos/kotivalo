@@ -23,6 +23,8 @@
 //   `series` (per time bucket, with `lastSeen` as `YYYY-MM-DD HH:MM:SS.mmm`
 //   in UTC). No log line reaches the monitor.
 
+import { createHash, createHmac } from 'node:crypto'
+
 export const SITE_ORIGIN = 'https://kotivalo.app'
 export const SITE_PATHS = ['/', '/sign-in'] as const
 export const SITE_RETRY_MS = 30_000
@@ -178,7 +180,8 @@ async function requestPage(request: typeof fetch, path: string) {
 
 /**
  * Both pages answer 200, or they get one more try after 30 s. A second
- * failure is the site being down; a bot check is a check that cannot run.
+ * failure is the site being down; a bot check is a check that cannot run,
+ * unless the other page is down.
  */
 export async function checkSite(
   request: typeof fetch,
@@ -195,7 +198,9 @@ export async function checkSite(
   if (pages.every((page) => page.status === 200)) {
     return pass('site', 'site', pageTable(pages))
   }
-  if (pages.some((page) => page.botCheck)) {
+  // A bot check on one page does not hide the other page being down.
+  const down = pages.filter((page) => page.status !== 200 && !page.botCheck)
+  if (down.length === 0) {
     return {
       check: 'site',
       kinds: ['site'],
@@ -203,12 +208,7 @@ export async function checkSite(
       reason: 'bot check',
     }
   }
-  return {
-    check: 'site',
-    kind: 'site',
-    status: 'fail',
-    table: pageTable(pages.filter((page) => page.status !== 200)),
-  }
+  return { check: 'site', kind: 'site', status: 'fail', table: pageTable(down) }
 }
 
 function pageTable(
@@ -233,15 +233,15 @@ const RETRIED = (status: number) =>
   status === 401 || status === 403 || status === 429 || status >= 500
 
 /**
- * One Cloudflare API request, retried once. Only the status of a refused
- * request is kept, never its body.
+ * One request, retried once. Only the status of a refused request is kept,
+ * never its body. `init` is built per attempt (a signed request is signed
+ * again).
  */
-async function cloudflare(
+async function send(
   deps: CloudflareDeps,
-  path: string,
-  init: { method?: string; body?: unknown; headers?: Record<string, string> },
-): Promise<unknown> {
-  const url = `https://api.cloudflare.com/client/v4/accounts/${deps.accountId}${path}`
+  url: string,
+  init: () => RequestInit,
+): Promise<Response> {
   let reason = 'no response'
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) {
@@ -250,15 +250,7 @@ async function cloudflare(
     let response: Response
     try {
       response = await deps.fetch(url, {
-        method: init.method ?? 'GET',
-        headers: {
-          authorization: `Bearer ${deps.token}`,
-          ...(init.body === undefined
-            ? {}
-            : { 'content-type': 'application/json' }),
-          ...init.headers,
-        },
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        ...init(),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       })
     } catch {
@@ -266,13 +258,7 @@ async function cloudflare(
       continue
     }
     if (response.ok) {
-      const body = (await response.json().catch(() => undefined)) as
-        | { success?: boolean; result?: unknown; result_info?: unknown }
-        | undefined
-      if (body?.success !== true) {
-        throw new Unknown('unexpected response')
-      }
-      return body
+      return response
     }
     await response.body?.cancel()
     reason = `status ${String(response.status)}`
@@ -281,6 +267,34 @@ async function cloudflare(
     }
   }
   throw new Unknown(reason)
+}
+
+/** One Cloudflare API request (`/accounts/<id><path>`), retried once. */
+async function cloudflare(
+  deps: CloudflareDeps,
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<unknown> {
+  const response = await send(
+    deps,
+    `https://api.cloudflare.com/client/v4/accounts/${deps.accountId}${path}`,
+    () => ({
+      method: init.method ?? 'GET',
+      headers: {
+        authorization: `Bearer ${deps.token}`,
+        ...(init.body === undefined
+          ? {}
+          : { 'content-type': 'application/json' }),
+      },
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    }),
+  )
+  const body = (await response.json().catch(() => undefined)) as
+    { success?: boolean; result?: unknown } | undefined
+  if (body?.success !== true) {
+    throw new Unknown('unexpected response')
+  }
+  return body
 }
 
 type Filter =
@@ -568,8 +582,121 @@ export async function checkJobs(deps: CloudflareDeps): Promise<CheckResult[]> {
 
 interface ListedObject {
   key: string
-  last_modified: string
+  lastModified: string
   size: number
+}
+
+const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
+const hmac = (key: string | Buffer, text: string) =>
+  createHmac('sha256', key).update(text).digest()
+/** RFC 3986, as SigV4 wants a query encoded. */
+const encode = (text: string) =>
+  encodeURIComponent(text).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  )
+
+/**
+ * A GET to R2's S3 API, signed with SigV4. A token limited to one bucket
+ * lists it there only: the REST API's object listing wants the account's
+ * R2 read. The S3 credentials come from the same token: its id is the
+ * access key, the SHA-256 of its value the secret.
+ */
+function signedGet(
+  deps: CloudflareDeps,
+  keyId: string,
+  bucket: string,
+  params: Record<string, string>,
+) {
+  const host = `${deps.accountId}.eu.r2.cloudflarestorage.com`
+  const query = Object.keys(params)
+    .sort()
+    .map((name) => `${encode(name)}=${encode(params[name])}`)
+    .join('&')
+  const time = deps.now.toISOString().replace(/[-:]|\.\d{3}/g, '')
+  const day = time.slice(0, 8)
+  const payload = sha256('')
+  const signed = 'host;x-amz-content-sha256;x-amz-date'
+  const request = [
+    'GET',
+    `/${bucket}`,
+    query,
+    `host:${host}\nx-amz-content-sha256:${payload}\nx-amz-date:${time}\n`,
+    signed,
+    payload,
+  ].join('\n')
+  const scope = `${day}/auto/s3/aws4_request`
+  const toSign = ['AWS4-HMAC-SHA256', time, scope, sha256(request)].join('\n')
+  let key = hmac(`AWS4${sha256(deps.token)}`, day)
+  for (const part of ['auto', 's3', 'aws4_request']) {
+    key = hmac(key, part)
+  }
+  const signature = createHmac('sha256', key).update(toSign).digest('hex')
+  return {
+    url: `https://${host}/${bucket}?${query}`,
+    init: () => ({
+      headers: {
+        'x-amz-date': time,
+        'x-amz-content-sha256': payload,
+        authorization: `AWS4-HMAC-SHA256 Credential=${keyId}/${scope}, SignedHeaders=${signed}, Signature=${signature}`,
+      },
+    }),
+  }
+}
+
+const unescapeXml = (text: string) =>
+  text
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll('&amp;', '&')
+
+function element(xml: string, name: string) {
+  const text = new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml)?.[1]
+  return text === undefined ? undefined : unescapeXml(text)
+}
+
+/** Every object under `prefix`, a `ListObjectsV2` page at a time. */
+async function listObjects(
+  deps: CloudflareDeps,
+  bucket: string,
+  prefix: string,
+): Promise<ListedObject[]> {
+  const verified = (await cloudflare(deps, '/tokens/verify')) as {
+    result?: { id?: unknown }
+  }
+  const keyId = verified.result?.id
+  if (typeof keyId !== 'string') {
+    throw new Unknown('unexpected response')
+  }
+  const objects: ListedObject[] = []
+  let token: string | undefined
+  do {
+    const { url, init } = signedGet(deps, keyId, bucket, {
+      'list-type': '2',
+      prefix,
+      ...(token === undefined ? {} : { 'continuation-token': token }),
+    })
+    const xml = await (await send(deps, url, init)).text()
+    if (!xml.includes('<ListBucketResult')) {
+      throw new Unknown('unexpected response')
+    }
+    for (const [contents] of xml.matchAll(/<Contents>.*?<\/Contents>/gs)) {
+      const key = element(contents, 'Key')
+      const lastModified = element(contents, 'LastModified')
+      const size = Number(element(contents, 'Size'))
+      if (key === undefined || lastModified === undefined || !(size >= 0)) {
+        throw new Unknown('unexpected response')
+      }
+      objects.push({ key, lastModified, size })
+    }
+    token =
+      element(xml, 'IsTruncated') === 'true'
+        ? element(xml, 'NextContinuationToken')
+        : undefined
+  } while (token)
+  return objects
 }
 
 /** The newest dump `d1/<date>.sql`: under 26 hours old and not empty. */
@@ -577,32 +704,7 @@ export async function checkDatabaseBackup(
   deps: CloudflareDeps,
 ): Promise<CheckResult> {
   try {
-    const objects: ListedObject[] = []
-    let cursor: string | undefined
-    do {
-      const query = new URLSearchParams({
-        prefix: DUMP_PREFIX,
-        per_page: '1000',
-      })
-      if (cursor) {
-        query.set('cursor', cursor)
-      }
-      const body = (await cloudflare(
-        deps,
-        `/r2/buckets/${BACKUP_BUCKET}/objects?${query.toString()}`,
-        { headers: { 'cf-r2-jurisdiction': 'eu' } },
-      )) as {
-        result?: ListedObject[]
-        result_info?: { cursor?: string; is_truncated?: boolean }
-      }
-      if (!Array.isArray(body.result)) {
-        throw new Unknown('unexpected response')
-      }
-      objects.push(...body.result)
-      cursor = body.result_info?.is_truncated
-        ? body.result_info.cursor
-        : undefined
-    } while (cursor)
+    const objects = await listObjects(deps, BACKUP_BUCKET, DUMP_PREFIX)
 
     const newest = objects
       .filter((object) => object.key.endsWith('.sql'))
@@ -617,7 +719,7 @@ export async function checkDatabaseBackup(
         table: { columns, rows: [['none', '', '', '']] },
       }
     }
-    const written = new Date(newest.last_modified)
+    const written = new Date(newest.lastModified)
     if (Number.isNaN(written.getTime())) {
       throw new Unknown('unexpected response')
     }
