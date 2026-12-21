@@ -97,7 +97,14 @@ describe('The net result chart', () => {
     ])
     expect(result.bars[0]).toMatchObject({ from: '2025-06', to: '2025-12' })
     expect(result.bars[2]).toMatchObject({ from: '2027-01', to: '2027-02' })
-    expect(result.period).toEqual({ from: '2027-01', to: '2027-02' })
+    expect(result.period).toEqual({ from: '2025-06', to: '2027-02' })
+  })
+
+  test('The sum of the years', () => {
+    const result = figuresOf([flat('2025-01')], 'year')
+    expect(result.period).toEqual({ from: '2025-01', to: '2027-02' })
+    // 26 months at 89000 - 26000.
+    expect(result.net).toBe(1638000)
   })
 
   test('January opens on the previous year', () => {
@@ -112,8 +119,8 @@ describe('The net result chart', () => {
       from: '2025-06',
       to: '2025-12',
     })
-    expect(result?.period).toEqual({ from: '2026-01', to: '2026-12' })
-    expect(result?.net).toBe(12 * 63000)
+    expect(result?.period).toEqual({ from: '2025-06', to: '2026-12' })
+    expect(result?.net).toBe(19 * 63000)
   })
 })
 
@@ -132,22 +139,9 @@ describe('The comparison with the period before', () => {
     })
   })
 
-  test('The current year against the same months', () => {
-    const result = figuresOf(
-      [
-        flat('2025-01', (month) => ({
-          income: month < '2026-03' ? 87000 : 89000,
-        })),
-      ],
-      'year',
-    )
-    expect(result.period).toEqual({ from: '2027-01', to: '2027-02' })
-    expect(result.comparison).toEqual({
-      kind: 'difference',
-      // 2027-01 and 02 at 89000 against 2026-01 and 02 at 87000.
-      cents: 4000,
-      against: { from: '2026-01', to: '2026-02' },
-    })
+  test('No comparison in the yearly view', () => {
+    const result = figuresOf([flat('2025-01')], 'year')
+    expect(result.comparison).toEqual({ kind: 'none' })
   })
 
   test('Not enough data to compare', () => {
@@ -171,6 +165,16 @@ describe('Occupancy rate and costs as a share of income', () => {
     ])
     // 335 of the 365 days of the 12 months.
     expect(result.occupancy).toEqual({ kind: 'percent', percent: 92 })
+    // 759 of the 789 days from 2025-01-01 to 2027-02-28.
+    const years = figuresOf(
+      [
+        flat('2025-01', (month) =>
+          month === '2026-09' ? { occupied: 0 } : {},
+        ),
+      ],
+      'year',
+    )
+    expect(years.occupancy).toEqual({ kind: 'percent', percent: 96 })
   })
 
   test('Two flats by days', () => {
@@ -244,11 +248,26 @@ describe('Income and costs by category', () => {
     expect(result).toMatchObject({ income: 228000, costs: 62000, net: 166000 })
   })
 
-  test('the sums of the years are those of the latest one', () => {
-    const result = figuresOf([flat('2026-01')], 'year')
-    expect(result.bars[0]?.amounts).toEqual(
-      amountsOf({ rent_payments: 12 * 89000, maintenance_charge: 12 * 26000 }),
+  test('the sums of the years are those of every year shown', () => {
+    const result = figuresOf(
+      [
+        flat('2026-01', (month) =>
+          month === '2026-03' ? { costs: 326000 } : {},
+        ),
+      ],
+      'year',
     )
-    expect(result.amounts).toEqual(result.bars[1]?.amounts)
+    expect(result.bars[0]?.amounts).toEqual(
+      amountsOf({
+        rent_payments: 12 * 89000,
+        maintenance_charge: 11 * 26000 + 326000,
+      }),
+    )
+    expect(result.amounts).toEqual(
+      amountsOf({
+        rent_payments: 14 * 89000,
+        maintenance_charge: 13 * 26000 + 326000,
+      }),
+    )
   })
 })
