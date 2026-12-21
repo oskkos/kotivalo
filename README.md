@@ -100,7 +100,7 @@ Two layers protect production data:
   - `deleted/<key>`: an empty marker, written when a file has left `kotivalo-files`.
   - **Kept 30 days** (`BACKUP_RETENTION_DAYS`): a dump from its day, a deleted file from its marker. So a deletion, including one a user asks for, reaches the backups within 30 days. There are no older backups.
 
-The Worker logs `backup.database_exported` and `backup.files_backed_up`, and `backup.database_failed` or `backup.files_failed` at `error`, which become Issues under **Workers & Pages → kotivalo-backup** (on in `wrangler.backup.jsonc`; no notification, as above). A Cron Trigger that stops running raises nothing, so look at the bucket's newest dump now and then.
+The Worker logs `backup.database_exported` and `backup.files_backed_up` (every hour, also when there was nothing to copy), and `backup.database_failed` or `backup.files_failed` at `error`, which become Issues under **Workers & Pages → kotivalo-backup** (on in `wrangler.backup.jsonc`; no notification, as above). A Cron Trigger that stops running raises nothing, so look at the bucket's newest dump now and then.
 
 ### Setting it up (once)
 
