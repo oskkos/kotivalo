@@ -657,6 +657,22 @@ describe('Flat details for form 7H', () => {
   })
 })
 
+const together = (
+  ...spans: [number, number, string, string | null][]
+): Period[] =>
+  spans.map(([annika, mikko, validFrom, validTo]) => ({
+    validFrom,
+    validTo,
+    reason: null,
+    shares: [
+      { userId: 'annika', share: annika },
+      { userId: 'mikko', share: mikko },
+    ].filter((s) => s.share > 0),
+  }))
+
+const MIKKO = { kind: 'owner', userId: 'mikko' } as const
+const WHOLE = { kind: 'whole' } as const
+
 describe('Checks in the year summary', () => {
   const paid = rentIn2025()
   const owned = { tenancies: [tenancy()] }
@@ -707,8 +723,104 @@ describe('Checks in the year summary', () => {
     expect(result.checks).toContainEqual({
       kind: 'vacant',
       months: ['2025-10', '2025-11', '2025-12'],
+      rows: [{ row: '2.2', cents: 3 * 24458 }],
     })
     expect(result.rows['2.2'].cents).toBe(12 * 24458)
+  })
+
+  const maintenanceOnly = {
+    exceptions: {},
+    maintenance: [amount(24458)],
+    financing: [],
+  }
+  const financing = (): FlatYearInput['charges']['financing'] => [
+    { id: 'f', name: null, periods: [amount(6050)] },
+  ]
+  const ended = { tenancies: [tenancy({ validTo: '2025-09-30' })] }
+  const vacantCheck = (
+    data: FlatYearInput,
+    holder: Parameters<typeof flatYear>[1] = ANNIKA,
+  ) =>
+    flatYear(data, holder, 2025, TODAY).checks.find((c) => c.kind === 'vacant')
+
+  test("The vacant months' costs by row", () => {
+    const data = input({
+      ...ended,
+      ownership: always(5000),
+      charges: { ...maintenanceOnly, financing: financing() },
+      treatments: [treatment('income_recognised', '2024-01-01')],
+      usageCharges: [
+        {
+          id: 'w',
+          kind: 'water',
+          basis: 'per_occupant',
+          description: null,
+          periods: [amount(2200)],
+        },
+        {
+          id: 'p',
+          kind: 'parking',
+          basis: 'fixed',
+          description: null,
+          periods: [amount(1500)],
+        },
+      ],
+    })
+    expect(vacantCheck(data)).toMatchObject({
+      months: ['2025-10', '2025-11', '2025-12'],
+      rows: [
+        { row: '2.2', cents: 39987 },
+        { row: '2.3', cents: 9075 },
+        { row: '2.5', cents: 2250 },
+      ],
+    })
+  })
+
+  test("A capitalised financing charge is not in the vacant months' costs", () => {
+    const data = input({
+      ...ended,
+      charges: { ...maintenanceOnly, financing: financing() },
+      treatments: [treatment('capitalised', '2024-01-01')],
+    })
+    expect(vacantCheck(data)).toMatchObject({
+      months: ['2025-10', '2025-11', '2025-12'],
+      rows: [{ row: '2.2', cents: 73374 }],
+    })
+  })
+
+  test('A share change during the vacant months', () => {
+    const data = input({
+      ...ended,
+      ownership: ownership(
+        [5000, '2024-01-01', '2025-10-31'],
+        [10000, '2025-11-01', null],
+      ),
+      charges: maintenanceOnly,
+    })
+    expect(vacantCheck(data)).toMatchObject({
+      months: ['2025-10', '2025-11', '2025-12'],
+      rows: [{ row: '2.2', cents: 61145 }],
+    })
+  })
+
+  test("The whole flat's vacant months' costs", () => {
+    const data = input({
+      ...ended,
+      ownership: together([5000, 5000, '2024-01-01', null]),
+      charges: maintenanceOnly,
+    })
+    expect(vacantCheck(data, WHOLE)).toMatchObject({
+      months: ['2025-10', '2025-11', '2025-12'],
+      rows: [{ row: '2.2', cents: 73374 }],
+    })
+  })
+
+  test('A vacant month with only a capitalised financing charge', () => {
+    const data = input({
+      charges: { exceptions: {}, maintenance: [], financing: financing() },
+      treatments: [treatment('capitalised', '2024-01-01')],
+    })
+    expect(vacantCheck(data)).toBeUndefined()
   })
 
   test('A vacant month without charges is not named', () => {
@@ -847,22 +959,6 @@ describe('Checks in the year summary', () => {
 })
 
 /** Annika and Mikko owning together: `[annika, mikko, from, to]` each. */
-const together = (
-  ...spans: [number, number, string, string | null][]
-): Period[] =>
-  spans.map(([annika, mikko, validFrom, validTo]) => ({
-    validFrom,
-    validTo,
-    reason: null,
-    shares: [
-      { userId: 'annika', share: annika },
-      { userId: 'mikko', share: mikko },
-    ].filter((s) => s.share > 0),
-  }))
-
-const MIKKO = { kind: 'owner', userId: 'mikko' } as const
-const WHOLE = { kind: 'whole' } as const
-
 describe('The whole flats', () => {
   const split = input({
     ownership: together([5000, 5000, '2024-01-01', null]),

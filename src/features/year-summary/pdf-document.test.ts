@@ -585,7 +585,11 @@ describe("Text the PDF font can't show", () => {
   const every: Check[] = [
     { kind: 'unpaid', months: ['2025-11', '2025-12'] },
     { kind: 'partly_paid', months: [{ month: '2025-03', missing: 5000 }] },
-    { kind: 'vacant', months: ['2025-05'] },
+    {
+      kind: 'vacant',
+      months: ['2025-05'],
+      rows: [{ row: '2.2', cents: 24458 }],
+    },
     { kind: 'details_missing', missing: ['name'] },
     { kind: 'treatment_not_set', months: ['2025-02'] },
     { kind: 'share_changed', on: '2025-07-01', from: 5000, to: 10000 },

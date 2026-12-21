@@ -66,6 +66,7 @@ const flat = (
 const manyChecks: Check[] = Array.from({ length: 40 }, (_, i) => ({
   kind: 'vacant' as const,
   months: [`2025-${String((i % 12) + 1).padStart(2, '0')}`],
+  rows: [{ row: '2.2' as const, cents: 24458 }],
 }))
 
 const view = (overflow: boolean): YearSummaryPdfView => ({
