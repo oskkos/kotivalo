@@ -1,6 +1,6 @@
 // The monitor's alert issues over GitHub's REST API, with the workflow's
 // GITHUB_TOKEN (permission `issues: write`).
-import type { OpenIssue } from './decide.ts'
+import type { Action, OpenIssue } from './decide.ts'
 
 export const ALERT_LABEL = 'alert'
 const PER_PAGE = 100
@@ -97,4 +97,43 @@ export function gitHub(options: {
       })
     },
   }
+}
+
+async function apply(github: GitHub, action: Action) {
+  switch (action.type) {
+    case 'open': {
+      const number = await github.create(action)
+      return `opened #${String(number)}`
+    }
+    case 'update':
+      await github.edit(action.number, action)
+      return `updated #${String(action.number)}`
+    case 'close':
+      await github.comment(action.number, action.comment)
+      await github.close(action.number)
+      return `closed #${String(action.number)}`
+  }
+}
+
+/**
+ * Every action, one after another: one that GitHub refuses does not stop
+ * the others. What each did, per kind, and the kinds that failed with
+ * GitHub's status only (`no response` without one).
+ */
+export async function applyActions(github: GitHub, actions: readonly Action[]) {
+  const done = new Map<string, string>()
+  const failures: { kind: string; reason: string }[] = []
+  for (const action of actions) {
+    try {
+      done.set(action.kind, await apply(github, action))
+    } catch (error) {
+      const reason =
+        error instanceof GitHubError
+          ? `status ${String(error.status)}`
+          : 'no response'
+      done.set(action.kind, `failed to ${action.type} (${reason})`)
+      failures.push({ kind: action.kind, reason })
+    }
+  }
+  return { done, failures }
 }

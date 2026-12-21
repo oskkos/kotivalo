@@ -14,6 +14,11 @@
 //   level too, `$metadata.type` `security`, so the type filter matters.
 // - A row without a value for a group-by key is left out of the counts, so
 //   lines without `event` are counted from a query grouped by Worker alone.
+// - The browser's lines (`/api/log`) are `kotivalo` lines too, with the
+//   field `source` `client`; the server's lines have no `source`. Anyone can
+//   send them, so their event names are chosen by whoever sends them:
+//   `source` `is_null` (no `value`) keeps the server's lines, while `neq`
+//   `client` drops every line without `source` and so matches nothing.
 // - A `calculations` response holds `aggregates` (groups and a count) and
 //   `series` (per time bucket, with `lastSeen` as `YYYY-MM-DD HH:MM:SS.mmm`
 //   in UTC). No log line reaches the monitor.
@@ -28,6 +33,17 @@ const REQUEST_TIMEOUT_MS = 20_000
 export const WORKERS = ['kotivalo', 'kotivalo-backup'] as const
 export const ERROR_WINDOW_HOURS = 24
 export const NO_EVENT = '(no event)'
+/**
+ * The browser's own error events, named in the errors issue. Every other
+ * browser event is counted in one row, so a name an outsider sent to
+ * `/api/log` never reaches the public issue.
+ */
+export const BROWSER_ERRORS = [
+  'app.uncaught_error',
+  'app.unhandled_rejection',
+  'app.render_error',
+] as const
+export const BROWSER_OTHER = '(browser: other event)'
 
 export const BACKUP_BUCKET = 'kotivalo-backups'
 export const DUMP_PREFIX = 'd1/'
@@ -261,6 +277,7 @@ async function cloudflare(
 
 type Filter =
   | { key: string; operation: 'eq' | 'neq'; type: 'string'; value: string }
+  | { key: string; operation: 'is_null'; type: 'string' }
   | { kind: 'group'; filterCombination: 'and' | 'or'; filters: Filter[] }
 
 const eq = (key: string, value: string): Filter => ({
@@ -275,6 +292,18 @@ const neq = (key: string, value: string): Filter => ({
   type: 'string',
   value,
 })
+const anyOf = (key: string, values: readonly string[]): Filter => ({
+  kind: 'group',
+  filterCombination: 'or',
+  filters: values.map((value) => eq(key, value)),
+})
+/** The server's own lines: the browser's have `source` `client`. */
+const fromServer: Filter = {
+  key: 'source',
+  operation: 'is_null',
+  type: 'string',
+}
+const fromBrowser = eq('source', 'client')
 const ourWorkers: Filter = {
   kind: 'group',
   filterCombination: 'or',
@@ -350,8 +379,10 @@ async function countBy(
 // Errors
 
 /**
- * `error` lines per Worker and event, and failed invocations per Worker and
- * outcome (not `ok`, not `canceled`), in the last 24 hours.
+ * The server's `error` lines per Worker and event, the browser's per event
+ * in `BROWSER_ERRORS` and the rest of them as `BROWSER_OTHER`, and failed
+ * invocations per Worker and outcome (not `ok`, not `canceled`), in the
+ * last 24 hours.
  */
 export async function checkErrors(deps: CloudflareDeps): Promise<CheckResult> {
   try {
@@ -360,30 +391,49 @@ export async function checkErrors(deps: CloudflareDeps): Promise<CheckResult> {
       eq('$metadata.type', 'cf-worker'),
       eq('$metadata.level', 'error'),
     ]
-    const [byEvent, byWorker, invocations] = await Promise.all([
-      countBy(
-        deps,
-        ERROR_WINDOW_HOURS,
-        ['$workers.scriptName', 'event'],
-        errorLines,
-      ),
-      countBy(deps, ERROR_WINDOW_HOURS, ['$workers.scriptName'], errorLines),
-      countBy(
-        deps,
-        ERROR_WINDOW_HOURS,
-        ['$workers.scriptName', '$workers.outcome'],
-        [
-          ourWorkers,
-          eq('$metadata.type', 'cf-worker-event'),
-          neq('$workers.outcome', 'ok'),
-          neq('$workers.outcome', 'canceled'),
-        ],
-      ),
-    ])
+    const serverLines = [...errorLines, fromServer]
+    const browserLines = [...errorLines, fromBrowser]
+    const [byEvent, byWorker, invocations, browserByEvent, browserByWorker] =
+      await Promise.all([
+        countBy(
+          deps,
+          ERROR_WINDOW_HOURS,
+          ['$workers.scriptName', 'event'],
+          serverLines,
+        ),
+        countBy(deps, ERROR_WINDOW_HOURS, ['$workers.scriptName'], serverLines),
+        countBy(
+          deps,
+          ERROR_WINDOW_HOURS,
+          ['$workers.scriptName', '$workers.outcome'],
+          [
+            ourWorkers,
+            eq('$metadata.type', 'cf-worker-event'),
+            neq('$workers.outcome', 'ok'),
+            neq('$workers.outcome', 'canceled'),
+          ],
+        ),
+        countBy(
+          deps,
+          ERROR_WINDOW_HOURS,
+          ['$workers.scriptName', 'event'],
+          [...browserLines, anyOf('event', BROWSER_ERRORS)],
+        ),
+        countBy(
+          deps,
+          ERROR_WINDOW_HOURS,
+          ['$workers.scriptName'],
+          browserLines,
+        ),
+      ])
+    const named = browserByEvent.aggregates.filter((a) =>
+      (BROWSER_ERRORS as readonly string[]).includes(a.keys[1]),
+    )
     const rows: [string, string, number][] = []
     for (const { keys, count } of [
       ...byEvent.aggregates,
       ...invocations.aggregates,
+      ...named,
     ]) {
       if (count > 0) {
         rows.push([keys[0], keys[1], count])
@@ -395,6 +445,14 @@ export async function checkErrors(deps: CloudflareDeps): Promise<CheckResult> {
         .reduce((sum, a) => sum + a.count, 0)
       if (count > withEvent) {
         rows.push([keys[0], NO_EVENT, count - withEvent])
+      }
+    }
+    for (const { keys, count } of browserByWorker.aggregates) {
+      const withName = named
+        .filter((a) => a.keys[0] === keys[0])
+        .reduce((sum, a) => sum + a.count, 0)
+      if (count > withName) {
+        rows.push([keys[0], BROWSER_OTHER, count - withName])
       }
     }
     rows.sort(

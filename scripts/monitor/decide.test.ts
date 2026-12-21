@@ -5,7 +5,14 @@ import {
   type CloudflareDeps,
   type Table,
 } from './checks'
-import { decide, markerOf, simulate, type Action } from './decide'
+import {
+  CELL_LIMIT,
+  decide,
+  markerOf,
+  SEEN_LIMIT,
+  simulate,
+  type Action,
+} from './decide'
 
 const now = new Date('2026-12-22T05:17:00Z')
 
@@ -152,6 +159,27 @@ describe('One alert issue per failure until it recovers', () => {
         now,
       ).failed,
     ).toBe(false)
+  })
+
+  test('the errors issue remembers a bounded number of pairs', () => {
+    const many = (from: number) =>
+      errors(
+        ...Array.from({ length: 100 }, (_, i): [string, string, number] => [
+          'kotivalo',
+          `event_${String(from + i)}.${'x'.repeat(500)}`,
+          1,
+        ]),
+      )
+    let issue = { number: 13, body: opened(13, [many(0)]).body }
+    for (let hour = 1; hour < 10; hour++) {
+      const [update] = decide([many(hour * 100)], [issue], now).actions
+      issue = { number: 13, body: (update as { body: string }).body }
+    }
+    const seen = /<!-- seen: (\[.*?\]) -->/.exec(issue.body)?.[1] ?? '[]'
+    const pairs = JSON.parse(seen) as string[]
+    expect(pairs).toHaveLength(SEEN_LIMIT)
+    expect(pairs.every((pair) => pair.length <= CELL_LIMIT)).toBe(true)
+    expect(issue.body.length).toBeLessThan(65_536)
   })
 
   test("A check that cannot run keeps its check's issue as it is", () => {

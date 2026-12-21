@@ -6,13 +6,8 @@
 import { appendFileSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
 import { runChecks } from './monitor/checks.ts'
-import {
-  decide,
-  isSimulatable,
-  simulate,
-  type Action,
-} from './monitor/decide.ts'
-import { gitHub } from './monitor/github.ts'
+import { decide, isSimulatable, simulate } from './monitor/decide.ts'
+import { applyActions, gitHub } from './monitor/github.ts'
 
 function required(name: string) {
   const value = process.env[name]
@@ -50,26 +45,8 @@ if (simulated && isSimulatable(simulated)) {
 }
 const { actions, failed } = decide(results, await github.listOpenAlerts(), now)
 
-async function apply(action: Action) {
-  switch (action.type) {
-    case 'open': {
-      const number = await github.create(action)
-      return `opened #${String(number)}`
-    }
-    case 'update':
-      await github.edit(action.number, action)
-      return `updated #${String(action.number)}`
-    case 'close':
-      await github.comment(action.number, action.comment)
-      await github.close(action.number)
-      return `closed #${String(action.number)}`
-  }
-}
-
-const done = new Map<string, string>()
-for (const action of actions) {
-  done.set(action.kind, await apply(action))
-}
+// One refused GitHub call does not stop the other actions.
+const { done, failures } = await applyActions(github, actions)
 
 const lines = [
   '| Check | Result | Issue |',
@@ -94,7 +71,14 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     `## Production monitor\n\n${lines.join('\n')}\n`,
   )
 }
+for (const failure of failures) {
+  console.log(
+    `::error::GitHub refused the ${failure.kind} issue: ${failure.reason}`,
+  )
+}
 if (failed) {
   console.log('::error::New alert: see the issues labelled alert')
+}
+if (failed || failures.length > 0) {
   process.exitCode = 1
 }

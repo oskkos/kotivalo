@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { gitHub, GitHubError } from './github'
+import { applyActions, gitHub, GitHubError } from './github'
 
 function client(responses: Response[]) {
   const request = vi.fn<typeof fetch>(() =>
@@ -90,5 +90,33 @@ describe('the GitHub client', () => {
     expect((error as GitHubError).message).toBe(
       'GitHub answered 401 to GET /issues',
     )
+  })
+})
+
+describe('One alert issue per failure until it recovers', () => {
+  test('a failed GitHub call does not stop the other actions', async () => {
+    const { github, sent } = client([
+      new Response('Validation Failed', { status: 422 }),
+      Response.json({ number: 31 }),
+      Response.json({}),
+      Response.json({}),
+    ])
+    const { done, failures } = await applyActions(github, [
+      { type: 'update', kind: 'errors', number: 30, title: 'E', body: 'B' },
+      { type: 'open', kind: 'site', title: 'S', body: 'B' },
+      { type: 'close', kind: 'job:cleanup', number: 29, comment: 'C' },
+    ])
+    expect(failures).toEqual([{ kind: 'errors', reason: 'status 422' }])
+    expect([...done]).toEqual([
+      ['errors', 'failed to update (status 422)'],
+      ['site', 'opened #31'],
+      ['job:cleanup', 'closed #29'],
+    ])
+    expect(sent().map((r) => r.method)).toEqual([
+      'PATCH',
+      'POST',
+      'POST',
+      'PATCH',
+    ])
   })
 })
