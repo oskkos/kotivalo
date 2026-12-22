@@ -1616,6 +1616,7 @@
   "sign_in_support": "Not there either? Write to us:",
   "sign_in_title": "Sign in to Kotivalo",
   "sign_out": "Sign out",
+  "staging_band": "Test environment · {build}",
   "statistics_add_flat": "Add a flat",
   "statistics_add_flat_text": "Add your first flat and the statistics will start to build up.",
   "statistics_breakdown_annual_repairs": "Annual repairs",

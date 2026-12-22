@@ -21,11 +21,11 @@
 
 ## 4. The band and the manifest link
 
-- [ ] 4.1 A server function over `platform/` for `{ environment, build }` (`APP_ENVIRONMENT`, `STAGING_BUILD`), read by the root route; `src/components/StagingBand.tsx` above the page on staging (decision 10)
-- [ ] 4.2 The message `staging_band` (`Testiympäristö · {build}`) in Finnish, and in Swedish and English with the `translate` skill (*Testmiljö*, *Test environment*; a term bank entry if the skill calls for one)
-- [ ] 4.3 `__root.tsx`: `crossOrigin: 'use-credentials'` on the manifest link (decision 11)
-- [ ] 4.4 Component tests for "The staging band names the build" (the band on staging, none in production); a Playwright test for "The manifest is requested with the sign-in cookies" (`e2e/installable-app.spec.ts` or its own spec; read `e2e/support/README.md` first); run that spec locally
-- [ ] 4.5 `docs/agents/current-state.md`; `pnpm check:changed`
+- [x] 4.1 A server function over `platform/` for `{ environment, build }` (`APP_ENVIRONMENT`, `STAGING_BUILD`), read by the root route; `src/components/StagingBand.tsx` above the page on staging (decision 10)
+- [x] 4.2 The message `staging_band` (`Testiympäristö · {build}`) in Finnish, and in Swedish and English with the `translate` skill (*Testmiljö*, *Test environment*; a term bank entry if the skill calls for one)
+- [x] 4.3 `__root.tsx`: `crossOrigin: 'use-credentials'` on the manifest link (decision 11)
+- [x] 4.4 Component tests for "The staging band names the build" (the band on staging, none in production); a Playwright test for "The manifest is requested with the sign-in cookies" (`e2e/installable-app.spec.ts` or its own spec; read `e2e/support/README.md` first); run that spec locally
+- [x] 4.5 `docs/agents/current-state.md`; `pnpm check:changed`
 
 ## 5. The deploy decision, the seed and the reset
 

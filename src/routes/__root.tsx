@@ -8,6 +8,8 @@ import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
 import { ErrorView } from '#/components/ErrorView'
 import { NotFoundView } from '#/components/NotFoundView'
+import { StagingBand } from '#/components/StagingBand'
+import { getDeployment } from '#/features/staging/functions'
 import { installClientLogging } from '#/lib/client-log'
 import { INSTALL_HEAD_SCRIPT } from '#/lib/install-head-script'
 import { registerServiceWorker } from '#/lib/service-worker'
@@ -15,7 +17,16 @@ import { renderedColorScheme } from '#/lib/rendered-color-scheme'
 import { themeColorMeta } from '#/theme/theme-color'
 import { themeFor } from '#/theme/theme'
 
+// The same for as long as this code runs, so it is read once: a page that
+// reloads its data (router.invalidate()) doesn't ask again.
+let knownDeployment: Awaited<ReturnType<typeof getDeployment>> | undefined
+
 export const Route = createRootRoute({
+  loader: async () => {
+    knownDeployment ??= await getDeployment()
+    return knownDeployment
+  },
+  staleTime: Infinity,
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -35,7 +46,13 @@ export const Route = createRootRoute({
       // Nunito is self-hosted (bundled from npm), so no request goes to Google.
       { rel: 'stylesheet', href: nunitoCss },
       // Installable app (public/; icons from scripts/generate-icons.ts).
-      { rel: 'manifest', href: '/manifest.webmanifest' },
+      // With cookies: on staging Cloudflare Access refuses the request
+      // without them, and the app couldn't be installed.
+      {
+        rel: 'manifest',
+        href: '/manifest.webmanifest',
+        crossOrigin: 'use-credentials',
+      },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
     ],
@@ -55,11 +72,16 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const locale = getLocale()
+  const deployment = Route.useLoaderData()
   // Read once: after hydration MUI owns the attribute and the browser bar's
   // tags. A later render from a changed cookie would take the attribute away
   // from `system` on a dark device, and MUI sets it only when its resolved
   // scheme changes.
   const [scheme] = useState(renderedColorScheme)
+  useEffect(() => {
+    // The browser keeps what the server rendered, and so never asks for it.
+    knownDeployment ??= deployment
+  }, [deployment])
   useEffect(() => {
     installClientLogging()
     registerServiceWorker()
@@ -98,6 +120,7 @@ function RootDocument({ children }: { children: ReactNode }) {
           defaultMode={scheme}
         >
           <CssBaseline />
+          <StagingBand deployment={deployment} />
           {children}
         </ThemeProvider>
         <Scripts />
