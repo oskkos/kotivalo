@@ -213,3 +213,45 @@ describe('Vacant months by month', () => {
     ).toBeVisible()
   })
 })
+
+describe('A one-off month by month', () => {
+  test('A one-off month by month', () => {
+    const two = {
+      ...aino,
+      occupants: [{ validFrom: '2025-03-01', validTo: null, value: 2 }],
+    }
+    render(
+      <UsageChargesByMonthPage
+        view={{
+          role: 'owner',
+          canRecord: true,
+          today: '2026-11-24',
+          charges: [
+            {
+              ...water,
+              exceptions: [
+                { id: 'e', month: '2026-03', amount: 1000, note: 'Hyvitys' },
+              ],
+            },
+          ],
+          tenancies: [two],
+        }}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        onBack={vi.fn()}
+        onYear={vi.fn()}
+      />,
+    )
+    const months = within(
+      screen.getByRole('list', { name: 'Months' }),
+    ).getAllByRole('listitem')
+    const march = months.find((li) => li.textContent.includes('March'))
+    const april = months.find((li) => li.textContent.includes('April'))
+    expect(march).toHaveTextContent('Water charge €10.00')
+    expect(march).toHaveTextContent('One-off month, usually €44.00')
+    expect(march).toHaveTextContent('Hyvitys')
+    expect(march).not.toHaveTextContent('2 ×')
+    expect(april).toHaveTextContent('Water charge 2 × €22.00')
+    expect(april).not.toHaveTextContent('changed')
+  })
+})

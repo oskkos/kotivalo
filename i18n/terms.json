@@ -1439,8 +1439,8 @@
   },
   "month_exception": {
     "code": "monthException",
-    "codeNotes": "Tables tenancy_rent_exceptions and recurring_amount_exceptions",
-    "definition": "A month whose amount, in a tenancy's rent or a flat's charge, is replaced by a one-off amount with an optional note. The periods stay as they are.",
+    "codeNotes": "Tables tenancy_rent_exceptions, recurring_amount_exceptions and usage_charge_exceptions",
+    "definition": "A month whose amount, in a tenancy's rent, a flat's charge or a flat's usage charge, is replaced by a one-off amount with an optional note. The periods stay as they are.",
     "fi": {
       "term": "poikkeava kuukausi",
       "match": ["poikkeav\\p{L}* kuukau\\p{L}*"],

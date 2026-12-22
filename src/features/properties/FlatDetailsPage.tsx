@@ -748,7 +748,9 @@ function UsageCharges(props: { view: FlatDetails }) {
     tenancies,
     view.today.slice(0, 7),
   )
-  const rows = (month?.charges ?? []).filter((charge) => charge.cents > 0)
+  const rows = (month?.charges ?? []).filter(
+    (charge) => charge.cents > 0 || charge.oneOff !== undefined,
+  )
   const soFar = usageChargesOfYear(
     view.usageCharges,
     tenancies,
@@ -818,7 +820,16 @@ function UsageCharges(props: { view: FlatDetails }) {
                   }}
                 >
                   {chargeName(row)}
-                  {row.persons === null ? null : (
+                  {row.oneOff ? (
+                    <Box
+                      component="span"
+                      sx={{ display: 'block', fontSize: 12, fontWeight: 700 }}
+                    >
+                      {m.month_exception_detail({
+                        amount: formatMoney(row.oneOff.usual),
+                      })}
+                    </Box>
+                  ) : row.persons === null ? null : (
                     <Box
                       component="span"
                       sx={{ display: 'block', fontSize: 12, fontWeight: 700 }}

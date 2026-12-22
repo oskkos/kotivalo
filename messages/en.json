@@ -864,6 +864,8 @@
       }
     }
   ],
+  "month_exception_usage_charge_label": "Usage charge",
+  "month_exception_usage_whole_month": "The amount is for the whole month, also for a usage charge per occupant.",
   "month_exception_usual": "Usual amount this month",
   "month_exception_usually": "usually {amount}",
   "month_field_month": "Month",
@@ -1919,6 +1921,20 @@
   "usage_charge_per_occupant_detail": "{amount}/occupant/month · {occupants}",
   "usage_charge_per_occupant_short": "{amount}/occupant · {occupants}",
   "usage_charge_undo_remove": "The usage charge's only amount is undone, and the usage charge {name} is removed.",
+  "usage_charge_undo_remove_exceptions": [
+    {
+      "declarations": [
+        "input name",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "This usage charge has only this amount, so undoing it removes the usage charge {name}, with {count} one-off month. Use this if you added it by mistake.",
+        "countPlural=other": "This usage charge has only this amount, so undoing it removes the usage charge {name}, with {count} one-off months. Use this if you added it by mistake."
+      }
+    }
+  ],
   "usage_charge_water_warning": "Water charge entries from {date}: {count}, {total} in all. They are counted on top of the usage charge; delete them if they are the same monthly charges.",
   "usage_charges_add": "Add a usage charge",
   "usage_charges_ended_title": "Ended usage charges",

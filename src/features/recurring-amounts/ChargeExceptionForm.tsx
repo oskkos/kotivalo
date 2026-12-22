@@ -3,9 +3,7 @@
 // charge"): the charge, the month, its amount and an optional note, with the
 // periods' amount in that month and the difference. Setting a month that
 // already has one replaces it, so the form fills it in and offers to remove it.
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
@@ -17,12 +15,10 @@ import { MonthField } from '#/components/form/MonthField'
 import { TextField } from '#/components/form/TextField'
 import { clientLog } from '#/lib/client-log'
 import { parseDecimal } from '#/lib/decimal'
-import { formatAmountInput, formatMoney, formatMoneyChange } from '#/lib/format'
+import { formatAmountInput, formatMoney } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { radii } from '#/theme/tokens'
-import { roles } from '#/theme/roles'
 import { removeChargeException, setChargeException } from './functions'
 import { chargeLabel, kindLabel, monthText } from './labels'
 import { valueInMonth } from './periods'
@@ -33,6 +29,12 @@ import {
   monthExceptionNote,
   typedAmount,
 } from './schemas'
+import {
+  Difference,
+  ExceptionHeader,
+  SaveFooter,
+  UsualAmount,
+} from './MonthExceptionParts'
 import { UndoDialog } from './UndoDialog'
 
 interface Props {
@@ -57,23 +59,6 @@ const isIn = <T extends string>(
   list: readonly T[],
   value: string,
 ): value is T => (list as readonly string[]).includes(value)
-
-function CloseIcon() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M6 6 L18 18 M18 6 L6 18" />
-    </svg>
-  )
-}
 
 /** The charges a one-off month can be set for: those with a period. */
 export function exceptionCharges(view: RecurringAmountsView) {
@@ -181,34 +166,11 @@ export function ChargeExceptionForm(props: Props) {
         void form.handleSubmit()
       }}
     >
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.amounts_form_close()} onClick={props.onClose}>
-          <CloseIcon />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography
-            id="exception-form-title"
-            variant="h3"
-            component="h1"
-            sx={{ fontSize: 18, textAlign: 'center' }}
-          >
-            {m.month_exception_title()}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {props.address}
-          </Typography>
-        </Stack>
-      </Box>
+      <ExceptionHeader
+        titleId="exception-form-title"
+        address={props.address}
+        onClose={props.onClose}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 2, px: 2.5, pt: 1.25, pb: 2.5 }}
@@ -248,28 +210,7 @@ export function ChargeExceptionForm(props: Props) {
             />
           )}
         </form.Field>
-        <Box
-          sx={{
-            bgcolor: 'background.paper',
-            border: `1px solid ${roles.line.card}`,
-            borderRadius: `${String(radii.input)}px`,
-            px: 1.75,
-            py: 1.5,
-          }}
-        >
-          <Typography
-            variant="body2"
-            sx={{ fontWeight: 800 }}
-            color="text.secondary"
-          >
-            {m.month_exception_usual()}
-          </Typography>
-          <Typography sx={{ fontSize: 22, fontWeight: 900 }}>
-            {usual === undefined
-              ? m.month_exception_no_usual()
-              : m.month_exception_usually({ amount: formatMoney(usual) })}
-          </Typography>
-        </Box>
+        <UsualAmount usual={usual} />
         <form.Field
           name="amount"
           validators={{ onChange: typedAmount }}
@@ -289,21 +230,7 @@ export function ChargeExceptionForm(props: Props) {
           )}
         </form.Field>
         {usual !== undefined && cents !== undefined ? (
-          <Box
-            role="status"
-            sx={{
-              bgcolor: roles.tint.yellow,
-              borderRadius: `${String(radii.input)}px`,
-              px: 1.75,
-              py: 1.5,
-            }}
-          >
-            <Typography sx={{ fontWeight: 900 }}>
-              {m.month_exception_difference({
-                difference: formatMoneyChange(cents - usual),
-              })}
-            </Typography>
-          </Box>
+          <Difference cents={cents} usual={usual} />
         ) : null}
         <form.Field
           name="note"
@@ -342,30 +269,11 @@ export function ChargeExceptionForm(props: Props) {
           </Button>
         ) : null}
       </Stack>
-      <Box
-        component="footer"
-        sx={{
-          px: 2.5,
-          pt: 1.5,
-          pb: 3.5,
-          borderTop: `1px solid ${roles.line.card}`,
-        }}
-      >
-        <form.Subscribe selector={(s) => s.isSubmitting}>
-          {(submitting) => (
-            <Button
-              type="submit"
-              fullWidth
-              loading={submitting}
-              loadingPosition="start"
-              disabled={usual === undefined}
-              sx={{ minHeight: 56 }}
-            >
-              {submitting ? m.amounts_form_saving() : m.month_exception_save()}
-            </Button>
-          )}
-        </form.Subscribe>
-      </Box>
+      <form.Subscribe selector={(s) => s.isSubmitting}>
+        {(submitting) => (
+          <SaveFooter submitting={submitting} disabled={usual === undefined} />
+        )}
+      </form.Subscribe>
       {existing ? (
         <UndoDialog
           open={removing}

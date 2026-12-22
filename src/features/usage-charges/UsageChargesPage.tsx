@@ -9,6 +9,7 @@ import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
+import { monthText } from '#/features/recurring-amounts/labels'
 import { isEnded, periodOn } from '#/features/recurring-amounts/periods'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
@@ -16,7 +17,11 @@ import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { lastCharged } from './ended-like'
-import { occupantsOn, type UsageChargePeriods } from './months'
+import {
+  occupantsOn,
+  usageChargesOfMonth,
+  type UsageChargePeriods,
+} from './months'
 import type { UsageChargesView } from './usage-charges.server'
 import { Page } from '#/components/Page'
 
@@ -31,6 +36,13 @@ interface Props {
   add?: ReactNode
   /** Owners only: the link to change a usage charge. */
   change?: (charge: UsageChargePeriods) => ReactNode
+  /** Owners only: the link to add a one-off month. */
+  addOneOff?: ReactNode
+  /** Owners only: wraps a listed one-off month in the link to its form. */
+  editOneOff?: (
+    row: { chargeId: string; month: string },
+    content: ReactNode,
+  ) => ReactNode
 }
 
 const card = {
@@ -61,6 +73,113 @@ export function unitAmount(
   return charge.basis === 'per_occupant'
     ? m.usage_charge_per_occupant_amount({ amount: formatMoney(amount) })
     : m.amounts_per_month({ amount: formatMoney(amount) })
+}
+
+/**
+ * The flat's one-off usage charge months, newest first, each with the one-off
+ * amount, the usual amount and the note (openspec: usage-charges, "The usage
+ * charges page"). Owners add and open one.
+ */
+function OneOffMonths(props: {
+  view: Props['view']
+  owner: boolean
+  addOneOff: Props['addOneOff']
+  editOneOff: Props['editOneOff']
+}) {
+  const { view } = props
+  const rows = view.charges
+    .flatMap((charge) =>
+      charge.exceptions.map((e) => ({
+        charge,
+        ...e,
+        usual: usageChargesOfMonth([charge], view.tenancies, e.month)
+          ?.charges[0]?.oneOff?.usual,
+      })),
+    )
+    .sort(
+      (a, b) =>
+        b.month.localeCompare(a.month) ||
+        a.charge.id.localeCompare(b.charge.id),
+    )
+  const canAdd = view.charges.some((c) => c.periods.length > 0)
+  return (
+    <Stack
+      component="section"
+      aria-labelledby="usage-charge-one-offs"
+      sx={{ ...card, pt: 1.75, pb: 1.5, pl: 2, pr: 1.75 }}
+    >
+      <Typography
+        id="usage-charge-one-offs"
+        variant="body2"
+        component="h2"
+        sx={{ fontWeight: 800, color: 'text.secondary' }}
+      >
+        {m.month_exception_cards_title()}
+      </Typography>
+      {rows.length === 0 ? (
+        <Typography
+          sx={{ fontSize: 15, fontWeight: 900, color: 'text.secondary', py: 1 }}
+        >
+          {m.month_exception_none()}
+        </Typography>
+      ) : (
+        <Box
+          component="ul"
+          aria-labelledby="usage-charge-one-offs"
+          sx={{ listStyle: 'none', m: 0, p: 0 }}
+        >
+          {rows.map((row) => {
+            const content = (
+              <Stack
+                sx={{ flex: 1, minWidth: 0, gap: 0.25, textAlign: 'left' }}
+              >
+                <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
+                  {m.month_exception_row({
+                    charge: chargeName(row.charge),
+                    month: monthText(row.month),
+                  })}
+                </Typography>
+                <Typography sx={{ fontSize: 18, fontWeight: 900 }}>
+                  {formatMoney(row.amount)}
+                </Typography>
+                {row.usual === undefined ? null : (
+                  <Typography variant="body2" color="text.secondary">
+                    {m.month_exception_usually({
+                      amount: formatMoney(row.usual),
+                    })}
+                  </Typography>
+                )}
+                {row.note === null ? null : (
+                  <Typography variant="body2" color="text.secondary">
+                    {row.note}
+                  </Typography>
+                )}
+              </Stack>
+            )
+            return (
+              <Box
+                component="li"
+                key={row.id}
+                sx={{
+                  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
+                }}
+              >
+                {props.owner && props.editOneOff ? (
+                  props.editOneOff(
+                    { chargeId: row.charge.id, month: row.month },
+                    content,
+                  )
+                ) : (
+                  <Box sx={{ display: 'flex', py: 1.25 }}>{content}</Box>
+                )}
+              </Box>
+            )
+          })}
+        </Box>
+      )}
+      {props.owner && canAdd ? props.addOneOff : null}
+    </Stack>
+  )
 }
 
 export function UsageChargesPage(props: Props) {
@@ -234,6 +353,14 @@ export function UsageChargesPage(props: Props) {
               })}
             </Box>
           </Stack>
+        ) : null}
+        {view.charges.length > 0 ? (
+          <OneOffMonths
+            view={view}
+            owner={owner}
+            addOneOff={props.addOneOff}
+            editOneOff={props.editOneOff}
+          />
         ) : null}
         <Typography variant="body2" color="text.secondary">
           {m.usage_charges_occupants_note()}

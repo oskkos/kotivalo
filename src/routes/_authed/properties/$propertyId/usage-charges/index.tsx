@@ -75,6 +75,48 @@ function UsageChargesRoute() {
           {m.usage_charges_add()}
         </ButtonLink>
       }
+      addOneOff={
+        <ButtonLink
+          to="/properties/$propertyId/usage-charges/one-off"
+          params={{ propertyId }}
+          variant="text"
+          startIcon={
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5 V19 M5 12 H19" />
+            </svg>
+          }
+          sx={{ alignSelf: 'flex-start', minHeight: 44, px: 0.5 }}
+        >
+          {m.month_exception_add()}
+        </ButtonLink>
+      }
+      editOneOff={({ chargeId, month }, content) => (
+        <ButtonLink
+          to="/properties/$propertyId/usage-charges/one-off"
+          params={{ propertyId }}
+          search={{ charge: chargeId, month }}
+          variant="text"
+          color="inherit"
+          fullWidth
+          sx={{
+            justifyContent: 'flex-start',
+            fontWeight: 'inherit',
+            minHeight: 52,
+            py: 1,
+          }}
+        >
+          {content}
+        </ButtonLink>
+      )}
       change={(charge) => (
         <ButtonLink
           to="/properties/$propertyId/usage-charges/$usageChargeId"
