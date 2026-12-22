@@ -23,11 +23,11 @@
 
 ## 4. Pointing to the charges after a new tenant
 
-- [ ] 4.1 Add `neverHadCharges` to the Tenancy page's view (`getTenancyPage`), from the flat's charge periods, with a Workers test (none, a maintenance charge, a financing charge)
-- [ ] 4.2 Navigate from `tenancy/new.tsx` with `state: { tenantAdded: true }`; the Tenancy page shows `ChargesNextCard.tsx` when the state is set and `neverHadCharges`, then clears the state with `replace`
-- [ ] 4.3 Finnish messages `tenancy_charges_next_title`, `tenancy_charges_next_text`, `tenancy_charges_next_amounts` and `tenancy_charges_next_usage`, and Swedish and English with the `translate` skill
-- [ ] 4.4 Playwright tests for every scenario of "Pointing to the charges after adding a tenant", with the axe scan on the card
-- [ ] 4.5 Update `docs/agents/current-state.md` (tenancies) and run `pnpm check:changed`; run the Playwright specs this group adds or edits
+- [x] 4.1 Add `neverHadCharges` to the Tenancy page's view (`getTenancyPage`), from the flat's charge periods, with a Workers test (none, a maintenance charge, a financing charge)
+- [x] 4.2 Navigate from `tenancy/new.tsx` with `state: { tenantAdded: true }`; the Tenancy page shows `ChargesNextCard.tsx` when the state is set and `neverHadCharges`, then clears the state with `replace`
+- [x] 4.3 Finnish messages `tenancy_charges_next_title`, `tenancy_charges_next_text`, `tenancy_charges_next_amounts` and `tenancy_charges_next_usage`, and Swedish and English with the `translate` skill
+- [x] 4.4 Playwright tests for every scenario of "Pointing to the charges after adding a tenant", with the axe scan on the card
+- [x] 4.5 Update `docs/agents/current-state.md` (tenancies) and run `pnpm check:changed`; run the Playwright specs this group adds or edits
 
 ## 5. The funnel script
 

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -56,6 +57,7 @@ function deps(userId = 'annika'): TenancyDeps {
     documents: documentRepository(db),
     properties: propertyRepository(db),
     ownership: ownershipRepository(db),
+    amounts: recurringAmountRepository(db),
     sharing: sharingRepository(db),
     log: capture.log,
     changes: changeRepository(db),
@@ -2433,6 +2435,7 @@ describe("Recording a flat's changes", () => {
       documents: documentRepository(countedDb),
       properties: propertyRepository(countedDb),
       ownership: ownershipRepository(countedDb),
+      amounts: recurringAmountRepository(countedDb),
       sharing: sharingRepository(countedDb),
       changes: changeRepository(countedDb),
       notify: ignoreChangeNotifications,
@@ -2715,5 +2718,38 @@ describe('correctEnding', () => {
     expect((await view()).tenancies.find((t) => t.id === id)?.validTo).toBe(
       '2026-12-31',
     )
+  })
+})
+
+describe('Pointing to the charges after adding a tenant', () => {
+  test('A flat without charges has never had one', async () => {
+    await addId(aino)
+    expect((await view()).neverHadCharges).toBe(true)
+  })
+
+  test('A flat with a maintenance charge has had one', async () => {
+    await addId(aino)
+    await recurringAmountRepository(db).setAmount({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      amount: 21400,
+      from: '2026-01-01',
+      latestStart: null,
+    })
+    expect((await view()).neverHadCharges).toBe(false)
+  })
+
+  test('A flat with a financing charge alone has had one', async () => {
+    await addId(aino)
+    await recurringAmountRepository(db).addFinancingCharge({
+      propertyId: flat,
+      actorId: 'annika',
+      chargeId: crypto.randomUUID(),
+      name: 'Putkiremontti',
+      amount: 8600,
+      from: '2025-03-01',
+    })
+    expect((await view()).neverHadCharges).toBe(false)
   })
 })

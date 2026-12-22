@@ -48,6 +48,8 @@ interface Props extends TenancyCardActions {
   view: TenancyPageView
   address: string
   onBack: () => void
+  /** Shown at the top of the page, e.g. the pointer after adding a tenant. */
+  top?: ReactNode
   /** Owners only: the Add tenant action (a link from the route). */
   addAction?: ReactNode
   /** Wraps another tenancy's row in a link to its page, for everyone. */
@@ -114,6 +116,7 @@ export function TenancyPage(props: Props) {
     <Page width="page">
       <TenancyHeader address={props.address} onBack={props.onBack} />
       <Stack component="main" sx={{ gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}>
+        {props.top}
         {pending.map((tenancy) => (
           <PendingReturnCard
             key={tenancy.id}
