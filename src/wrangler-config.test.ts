@@ -6,18 +6,24 @@ interface Observability {
   issues?: { enabled?: boolean }
 }
 
+interface Environment {
+  name: string
+  vars: Record<string, string>
+  secrets?: { required?: string[] }
+  observability?: Observability
+  triggers?: { crons?: string[] }
+  routes?: { pattern: string }[]
+  workers_dev?: boolean
+  preview_urls?: boolean
+  d1_databases?: { database_name: string; database_id: string }[]
+  r2_buckets?: { bucket_name: string }[]
+}
+
 interface WranglerConfig {
   observability?: Observability
   triggers?: { crons?: string[] }
   vars: Record<string, string>
-  env: {
-    production: {
-      vars: Record<string, string>
-      secrets?: { required?: string[] }
-      observability?: Observability
-      triggers?: { crons?: string[] }
-    }
-  }
+  env: { production: Environment; staging: Environment }
 }
 
 /** A Wrangler config, read with TypeScript's JSON-with-comments parser. */
@@ -121,5 +127,70 @@ describe('Sign-in data is kept only as long as it is needed', () => {
     expect(wranglerConfig().env.production.triggers?.crons).toContain(
       '0 3 * * *',
     )
+  })
+})
+
+describe('Staging shares nothing with production', () => {
+  test('Staging uses none of production’s bindings', () => {
+    const { production, staging } = wranglerConfig().env
+    expect(staging.name).toBe('kotivalo-staging')
+    expect(staging.name).not.toBe(production.name)
+    expect(staging.d1_databases?.[0]?.database_id).toBeTruthy()
+    expect(staging.d1_databases?.[0]?.database_id).not.toBe(
+      production.d1_databases?.[0]?.database_id,
+    )
+    expect(staging.d1_databases?.[0]?.database_name).toBe('kotivalo-staging')
+    expect(staging.r2_buckets?.[0]?.bucket_name).not.toBe(
+      production.r2_buckets?.[0]?.bucket_name,
+    )
+    expect(staging.routes).toEqual([
+      { pattern: 'staging.kotivalo.app', custom_domain: true },
+    ])
+    expect(staging.vars.VAPID_PUBLIC_KEY).toMatch(/^B[A-Za-z0-9_-]{86}$/)
+    expect(staging.vars.VAPID_PUBLIC_KEY).not.toBe(
+      production.vars.VAPID_PUBLIC_KEY,
+    )
+  })
+
+  test('Staging has no address but its own', () => {
+    const { staging } = wranglerConfig().env
+    expect(staging.workers_dev).toBe(false)
+    expect(staging.preview_urls).toBe(false)
+  })
+
+  test('Staging keeps its private key and auth secret out of its vars', () => {
+    const { staging } = wranglerConfig().env
+    expect(staging.vars).not.toHaveProperty('VAPID_PRIVATE_KEY')
+    expect(staging.vars).not.toHaveProperty('BETTER_AUTH_SECRET')
+    expect(staging.secrets?.required).toEqual([
+      'BETTER_AUTH_SECRET',
+      'VAPID_PRIVATE_KEY',
+    ])
+  })
+
+  test('Staging runs no scheduled jobs', () => {
+    const { production, staging } = wranglerConfig().env
+    expect(staging.triggers?.crons).toEqual([])
+    expect(production.triggers?.crons).toEqual(['0 3 * * *', '0 10 * * *'])
+  })
+
+  test('Each environment names itself', () => {
+    const config = wranglerConfig()
+    expect(config.vars.APP_ENVIRONMENT).toBe('local')
+    expect(config.env.staging.vars.APP_ENVIRONMENT).toBe('staging')
+    expect(config.env.production.vars.APP_ENVIRONMENT).toBe('production')
+  })
+
+  test('Staging keeps Issues on and sends no email', () => {
+    const { staging } = wranglerConfig().env
+    expect(staging.observability?.issues?.enabled).toBe(true)
+    expect(staging.vars.EMAIL_TRANSPORT).toBe('outbox')
+    expect(staging.vars.PUSH_TRANSPORT).toBe('webpush')
+  })
+
+  test('Production keeps real email and push', () => {
+    const { production } = wranglerConfig().env
+    expect(production.vars.EMAIL_TRANSPORT).toBe('resend')
+    expect(production.vars.PUSH_TRANSPORT).toBe('webpush')
   })
 })

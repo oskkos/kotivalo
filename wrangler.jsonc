@@ -43,6 +43,10 @@
   // value is for local development and tests only and is public; production
   // has its own secret: wrangler secret put BETTER_AUTH_SECRET --env production
   "vars": {
+    // Which deployment this is: "local" (development and tests), "staging" or
+    // "production". The staging-only behaviour reads it (platform/access.server.ts,
+    // the robots header, the band).
+    "APP_ENVIRONMENT": "local",
     "EMAIL_TRANSPORT": "capture",
     "EMAIL_FROM": "Kotivalo <noreply@example.com>",
     // The app's address, for links in emails sent with no request: the
@@ -124,6 +128,7 @@
       // Sends through Resend from a domain verified there, in its EU sending
       // region. Resend still stores the sent emails in the US (privacy notice).
       "vars": {
+        "APP_ENVIRONMENT": "production",
         "EMAIL_TRANSPORT": "resend",
         "EMAIL_FROM": "Kotivalo <noreply@kotivalo.app>",
         "APP_URL": "https://kotivalo.app",
@@ -133,6 +138,57 @@
         "VAPID_PUBLIC_KEY": "BBj3Ks4p7TCgB1QOw4nUi6HdoxyEPI27VS2tjVSgiSnVAk_IQt8fOkHtSjuoGv9_74rImX3QPeQ2T-dkEfX0ePU",
         // Debug lines would use up the free plan's daily log events.
         "LOG_LEVEL": "info",
+      },
+    },
+    // Staging: deployed from a pull request by .github/workflows/staging.yml.
+    // It shares nothing with production: its own Worker, database, bucket,
+    // secrets and VAPID pair, no Cron Triggers (the account's Free plan allows
+    // 5), and no real email (the "outbox" transport keeps it in the bucket).
+    // Only the owner reaches it: Cloudflare Access in front, and the Worker
+    // refuses a request without a valid Access token (platform/access.server.ts).
+    "staging": {
+      "name": "kotivalo-staging",
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "VAPID_PRIVATE_KEY"] },
+      // Triggers aren't inherited: written out so staging runs no jobs.
+      "triggers": { "crons": [] },
+      "preview_urls": false,
+      "workers_dev": false,
+      "routes": [{ "pattern": "staging.kotivalo.app", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "kotivalo-staging",
+          "database_id": "7b0173e1-5c92-4b39-9b30-32cefb3c2f8a",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "r2_buckets": [
+        {
+          "binding": "FILES",
+          "bucket_name": "kotivalo-staging-files",
+          "jurisdiction": "eu",
+        },
+      ],
+      "observability": {
+        "enabled": true,
+        "traces": { "enabled": true, "head_sampling_rate": 1 },
+        "issues": { "enabled": true },
+      },
+      "vars": {
+        "APP_ENVIRONMENT": "staging",
+        "EMAIL_TRANSPORT": "outbox",
+        "EMAIL_FROM": "Kotivalo <noreply@staging.kotivalo.app>",
+        "APP_URL": "https://staging.kotivalo.app",
+        // Real pushes, so reminders can be tried on a phone. Its own pair: the
+        // private half is the secret VAPID_PRIVATE_KEY of this environment.
+        "PUSH_TRANSPORT": "webpush",
+        "VAPID_PUBLIC_KEY": "BFC5kZSNxmnmmnw9oTZNk58VDVJHWwJnc28YCkdnRE5bj_gA92DybEGH9FTpwBppPvDih24gv2NIrpPWM91dRN8",
+        "LOG_LEVEL": "info",
+        // Cloudflare Access (platform/access.server.ts). Public identifiers,
+        // not secrets; placeholders until the Access application exists.
+        "ACCESS_TEAM_DOMAIN": "placeholder.cloudflareaccess.com",
+        "ACCESS_AUD": "placeholder",
       },
     },
   },
