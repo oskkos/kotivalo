@@ -279,20 +279,29 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
           })),
         ),
       ]),
-      ...ids.flatMap((id) =>
-        flatData[id].usageCharges.flatMap((charge) =>
-          charge.exceptions.map((e) => ({
+      ...ids.flatMap((id) => {
+        const charges = flatData[id].usageCharges
+        const nameOf = (charge: (typeof charges)[number]) =>
+          `${charge.kind}:${charge.description?.toLowerCase() ?? ''}`
+        const shared = (charge: (typeof charges)[number]) =>
+          charges.filter((other) => nameOf(other) === nameOf(charge)).length > 1
+        return charges.flatMap((charge) => {
+          const since = shared(charge)
+            ? charge.periods[0]?.validFrom
+            : undefined
+          return charge.exceptions.map((e) => ({
             propertyId: id,
             kind: 'usage_charge' as const,
             tenancyId: null,
             name: charge.description,
             usageKind: charge.kind,
+            ...(since !== undefined && { usageSince: since }),
             month: e.month,
             amount: e.amount,
             note: e.note,
-          })),
-        ),
-      ),
+          }))
+        })
+      }),
     ],
     treatments: flatsAmounts.flatMap(({ id, amounts: a }) =>
       a.treatments.map((p) => ({

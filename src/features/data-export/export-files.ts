@@ -621,7 +621,8 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
             : x.kind === 'usage_charge'
               ? [KIND_TEXT[x.usageKind ?? 'other'](locale), x.name]
                   .filter((part) => part !== null)
-                  .join(': ')
+                  .join(': ') +
+                (x.usageSince === undefined ? '' : ` (${x.usageSince})`)
               : x.name === null
                 ? m.data_export_charge_financing({}, opts(locale))
                 : `${m.data_export_charge_financing({}, opts(locale))}: ${x.name}`,
