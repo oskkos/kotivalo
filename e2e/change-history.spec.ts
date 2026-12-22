@@ -172,10 +172,9 @@ test.describe('How a change reads', () => {
 
     await item.getByRole('link').click()
     await expect(page).toHaveURL(/\/rent\?year=2023$/)
-    await expect(page.getByRole('button', { name: '2023' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    await expect(
+      page.getByRole('button', { name: '2023', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 
   test('A deleted entry shows only its kind', async ({ page }) => {
