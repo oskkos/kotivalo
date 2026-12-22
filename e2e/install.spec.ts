@@ -441,3 +441,14 @@ test.describe('Continuing on the phone with a QR code', () => {
     ).toBeVisible()
   })
 })
+
+test.describe('The manifest is requested with the sign-in cookies', () => {
+  test('The manifest link sends credentials', async ({ page, request }) => {
+    await page.goto('/')
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'crossorigin',
+      'use-credentials',
+    )
+    expect((await request.get('/manifest.webmanifest')).status()).toBe(200)
+  })
+})

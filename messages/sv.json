@@ -1616,6 +1616,7 @@
   "sign_in_support": "Inte där heller? Skriv till oss:",
   "sign_in_title": "Logga in på Kotivalo",
   "sign_out": "Logga ut",
+  "staging_band": "Testmiljö · {build}",
   "statistics_add_flat": "Lägg till bostad",
   "statistics_add_flat_text": "Lägg till din första bostad, så börjar statistiken samlas.",
   "statistics_breakdown_annual_repairs": "Årliga reparationer",

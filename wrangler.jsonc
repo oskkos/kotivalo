@@ -177,6 +177,9 @@
       },
       "vars": {
         "APP_ENVIRONMENT": "staging",
+        // The band's text; the staging workflow sets the pull request and the
+        // commit with --var.
+        "STAGING_BUILD": "?",
         "EMAIL_TRANSPORT": "outbox",
         "EMAIL_FROM": "Kotivalo <noreply@staging.kotivalo.app>",
         "APP_URL": "https://staging.kotivalo.app",
