@@ -31,11 +31,11 @@
 
 ## 5. The funnel script
 
-- [ ] 5.1 `scripts/funnel/query.ts` with `FUNNEL_SQL` (decision 6), and the Workers project's `include` in `vitest.config.ts` widened to `scripts/**/*.server.test.ts`
-- [ ] 5.2 `scripts/funnel/query.server.test.ts`: the scenarios of "Counting how far new accounts get" and "The funnel holds no personal data" against a migrated local D1
-- [ ] 5.3 `scripts/funnel/table.ts` (`formatFunnel`, `funnelCommand`) with unit tests for "The command reads production" and "The table with percentages"; `scripts/funnel.ts` runs Wrangler with `execFileSync` and fails without a table on an error, with a test for "A failed run prints no table"
-- [ ] 5.4 The `funnel` package script, `scripts/funnel.ts` as an entry in `knip.json`, a README section "Reading the funnel" (how to run it, a D1-read token, what the numbers show and don't), and the command in CLAUDE.md
-- [ ] 5.5 Run `pnpm check:changed`
+- [x] 5.1 `scripts/funnel/query.ts` with `FUNNEL_SQL` (decision 6), and the Workers project's `include` in `vitest.config.ts` widened to `scripts/**/*.server.test.ts`
+- [x] 5.2 `scripts/funnel/query.server.test.ts`: the scenarios of "Counting how far new accounts get" and "The funnel holds no personal data" against a migrated local D1
+- [x] 5.3 `scripts/funnel/table.ts` (`formatFunnel`, `funnelCommand`) with unit tests for "The command reads production" and "The table with percentages"; `scripts/funnel.ts` runs Wrangler with `execFileSync` and fails without a table on an error, with a test for "A failed run prints no table"
+- [x] 5.4 The `funnel` package script, `scripts/funnel.ts` as an entry in `knip.json`, a README section "Reading the funnel" (how to run it, a D1-read token, what the numbers show and don't), and the command in CLAUDE.md
+- [x] 5.5 Run `pnpm check:changed`
 
 ## 6. The user guide
 

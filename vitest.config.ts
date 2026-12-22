@@ -53,7 +53,7 @@ export default defineConfig({
             'scripts/**/*.test.ts',
             'docs/guide/lib/**/*.test.ts',
           ],
-          exclude: ['src/**/*.server.test.ts'],
+          exclude: ['src/**/*.server.test.ts', 'scripts/**/*.server.test.ts'],
           environment: 'node',
         },
       },
@@ -85,7 +85,7 @@ export default defineConfig({
         },
         test: {
           name: 'workers',
-          include: ['src/**/*.server.test.ts'],
+          include: ['src/**/*.server.test.ts', 'scripts/**/*.server.test.ts'],
           setupFiles: ['./src/test/apply-migrations.server.ts'],
           provide: { d1Migrations },
         },

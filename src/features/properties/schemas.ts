@@ -110,8 +110,6 @@ export const newPropertyInput = propertyDetailsInput.extend({
   }),
 })
 
-export type NewPropertyInput = z.input<typeof newPropertyInput>
-
 export const propertyIdInput = z.object({ id: z.string().min(1).max(64) })
 
 export const updatePropertyInput = propertyDetailsInput.extend(
