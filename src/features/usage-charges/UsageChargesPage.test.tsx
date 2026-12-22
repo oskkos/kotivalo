@@ -168,11 +168,28 @@ describe('The usage charges page', () => {
   })
 
   test("A member sees the usage charges but can't change them", () => {
-    setup([water], 'member')
+    setup(
+      [
+        {
+          ...water,
+          exceptions: [
+            { id: 'e', month: '2026-03', amount: 1000, note: 'Hyvitys' },
+          ],
+        },
+      ],
+      'member',
+    )
     expect(screen.getByText('Water charge')).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Change' })).toBeNull()
     expect(
       screen.queryByRole('link', { name: 'Add a usage charge' }),
+    ).toBeNull()
+    const card = screen.getByRole('region', { name: 'One-off months' })
+    expect(card).toHaveTextContent('Water charge · March 2026')
+    expect(card).toHaveTextContent('Hyvitys')
+    expect(within(card).queryByRole('link')).toBeNull()
+    expect(
+      screen.queryByRole('link', { name: 'Add a one-off month' }),
     ).toBeNull()
   })
 
@@ -249,15 +266,5 @@ describe('The one-off months of the usage charges', () => {
   test('a flat without usage charges has no one-off card', () => {
     setup([])
     expect(screen.queryByRole('region', { name: 'One-off months' })).toBeNull()
-  })
-
-  test('A member sees the one-off months and no way to change them', () => {
-    setup(charges(), 'member')
-    const card = screen.getByRole('region', { name: 'One-off months' })
-    expect(card).toHaveTextContent('Water charge · March 2026')
-    expect(within(card).queryByRole('link')).toBeNull()
-    expect(
-      screen.queryByRole('link', { name: 'Add a one-off month' }),
-    ).toBeNull()
   })
 })
