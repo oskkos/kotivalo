@@ -7,10 +7,10 @@
 
 ## 2. The outbox transport and the test hooks' gate
 
-- [ ] 2.1 `platform/mailer.server.ts`: `createOutboxSender()` over staging's bucket (decision 6: the 20 latest in `outbox/messages.json`, newest first), chosen by `EMAIL_TRANSPORT` `outbox`; `testHooksOpen()` in place of `isCapturing()` for the hooks and `x-test-client-ip` (`context.server.ts`, `test-inbox.server.ts`); the push hook keeps `isCapturingPush`
-- [ ] 2.2 `GET /api/test/outbox` (`platform/test-inbox.server.ts`, route `src/routes/api/test/outbox.ts`): the page, escaped, `no-store`, 404 unless `outbox`; the test inbox reads the outbox under `outbox`
-- [ ] 2.3 Workers tests: "Signing in on staging through the outbox" (code kept and shown, 20 latest, closed elsewhere), "The test hooks are open only where no email is sent" (Plus hook on `outbox`, every hook 404 and the header ignored on `resend`), and the new scenario of "Test inbox for end-to-end tests" (reads the outbox)
-- [ ] 2.4 CLAUDE.md (the email transports, the test hooks) and `docs/agents/current-state.md`; `pnpm check:changed`
+- [x] 2.1 `platform/mailer.server.ts`: `createOutboxSender()` over staging's bucket (decision 6: the 20 latest in `outbox/messages.json`, newest first), chosen by `EMAIL_TRANSPORT` `outbox`; `testHooksOpen()` in place of `isCapturing()` for the hooks and `x-test-client-ip` (`context.server.ts`, `test-inbox.server.ts`); the push hook keeps `isCapturingPush`
+- [x] 2.2 `GET /api/test/outbox` (`platform/test-inbox.server.ts`, route `src/routes/api/test/outbox.ts`): the page, escaped, `no-store`, 404 unless `outbox`; the test inbox reads the outbox under `outbox`
+- [x] 2.3 Workers tests: "Signing in on staging through the outbox" (code kept and shown, 20 latest, closed elsewhere), "The test hooks are open only where no email is sent" (Plus hook on `outbox`, every hook 404 and the header ignored on `resend`), and the new scenario of "Test inbox for end-to-end tests" (reads the outbox)
+- [x] 2.4 CLAUDE.md (the email transports, the test hooks) and `docs/agents/current-state.md`; `pnpm check:changed`
 
 ## 3. The Access check and the robots header
 

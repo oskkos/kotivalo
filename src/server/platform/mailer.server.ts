@@ -2,6 +2,8 @@
 // - resend: Resend's HTTPS API, for deployed environments
 // - capture: keeps messages in memory and logs them, for local development
 //   and tests, so they never call Resend
+// - outbox: keeps the latest messages in staging's bucket, so a code can be
+//   read on a phone (GET /api/test/outbox) and nothing is sent
 // EMAIL_TRANSPORT in wrangler.jsonc picks one. Switching providers means
 // adding a sender here, not changing features.
 import {
@@ -131,18 +133,60 @@ export const capturedEmails = {
   },
 }
 
+/** Staging's outbox: one object in its bucket, newest message first. */
+const OUTBOX_KEY = 'outbox/messages.json'
+export const OUTBOX_SIZE = 20
+
+export interface OutboxMessage {
+  to: string
+  subject: string
+  text: string
+  /** When it was sent, an ISO 8601 instant. */
+  sentAt: string
+}
+
+export async function readOutbox(bucket: R2Bucket): Promise<OutboxMessage[]> {
+  const object = await bucket.get(OUTBOX_KEY)
+  return object ? await object.json<OutboxMessage[]>() : []
+}
+
+/**
+ * Keeps the OUTBOX_SIZE latest messages in the bucket. Read, then written: of
+ * two sends at the same moment one can be lost, which staging's one user can
+ * live with (they request a new code).
+ */
+export function createOutboxSender(bucket: R2Bucket): SendEmail {
+  return async (message) => {
+    assertValidMessage(message)
+    const { to, subject, text } = message
+    const kept = await readOutbox(bucket)
+    const messages: OutboxMessage[] = [
+      { to, subject, text, sentAt: new Date().toISOString() },
+      ...kept,
+    ].slice(0, OUTBOX_SIZE)
+    await bucket.put(OUTBOX_KEY, JSON.stringify(messages), {
+      httpMetadata: { contentType: 'application/json' },
+    })
+  }
+}
+
 export interface MailerEnv {
   EMAIL_TRANSPORT: string
   EMAIL_FROM: string
   RESEND_API_KEY?: string
+  /** The bucket the outbox is kept in. */
+  FILES: R2Bucket
 }
 
+export type EmailTransportEnv = Pick<MailerEnv, 'EMAIL_TRANSPORT'>
+
 /**
- * True when emails are kept in memory instead of sent: local runs and tests.
- * Test-only helpers (the test inbox, x-test-client-ip) are open only then.
+ * True where no email is sent: local runs and tests (`capture`) and staging
+ * (`outbox`). The test hooks and x-test-client-ip are open only then. Staging
+ * is a deployed Worker, so it also refuses everyone but its owner.
  */
-export function isCapturing(env: Pick<MailerEnv, 'EMAIL_TRANSPORT'>): boolean {
-  return env.EMAIL_TRANSPORT === 'capture'
+export function testHooksOpen(env: EmailTransportEnv): boolean {
+  return env.EMAIL_TRANSPORT === 'capture' || env.EMAIL_TRANSPORT === 'outbox'
 }
 
 /** The sender for this environment. Misconfiguration fails loudly. */
@@ -162,6 +206,8 @@ export function createSendEmail(env: MailerEnv, log?: Logger): SendEmail {
     }
     case 'capture':
       return createCaptureSender()
+    case 'outbox':
+      return createOutboxSender(env.FILES)
     default:
       throw new Error(`Unknown EMAIL_TRANSPORT "${env.EMAIL_TRANSPORT}"`)
   }

@@ -7,7 +7,7 @@ import type { Logger } from '#/server/log/log'
 import type { SendPush } from '#/server/push/message'
 import { createAuth } from './auth.server'
 import { createDb, type Db } from './db.server'
-import { createSendEmail, isCapturing } from './mailer.server'
+import { createSendEmail, testHooksOpen } from './mailer.server'
 import { createSendPush } from './push.server'
 import { createR2Storage } from './storage.server'
 import { createRequestLogger } from './version.server'
@@ -71,7 +71,7 @@ export function getRequestContext(): RequestContext {
       })
       return auth
     },
-    clientIp: () => clientIp(getRequest().headers, isCapturing(env)),
+    clientIp: () => clientIp(getRequest().headers, testHooksOpen(env)),
     afterResponse: (promise) => {
       waitUntil(promise)
     },
@@ -88,12 +88,12 @@ function requireSecret(secret: string | undefined): string {
 }
 
 /**
- * Cloudflare sets cf-connecting-ip and clients can't override it. Only while
- * capturing email (local runs and tests, never production) may a test choose
- * its address with x-test-client-ip, so each Playwright test gets its own
- * limits.
+ * Cloudflare sets cf-connecting-ip and clients can't override it. Only where the
+ * test hooks are open (local runs, tests and staging, never production) may a
+ * test choose its address with x-test-client-ip, so each Playwright test gets
+ * its own limits.
  */
-export function clientIp(headers: Headers, capturing: boolean): string {
-  const testIp = capturing ? headers.get('x-test-client-ip') : null
+export function clientIp(headers: Headers, hooksOpen: boolean): string {
+  const testIp = hooksOpen ? headers.get('x-test-client-ip') : null
   return testIp ?? headers.get('cf-connecting-ip') ?? 'unknown'
 }
