@@ -106,7 +106,7 @@ describe('A one-off usage charge for a month', () => {
     setup()
     expect(
       screen.getByText(
-        'The amount is for the whole month, also for a usage charge per occupant.',
+        'Enter the amount for the whole month, not per occupant, even for a usage charge per occupant.',
       ),
     ).toBeVisible()
   })
