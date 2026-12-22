@@ -66,8 +66,22 @@ test.describe('The usage charges page', () => {
       amount: '12',
       from: '01/01/2026',
     })
+    await setOneOffUsageCharge(page, {
+      charge: 'Sauna',
+      month: 'March',
+      year: 2026,
+      amount: '0',
+      note: 'Sauna kiinni',
+    })
     await openUsageCharges(jussi, id)
     await expect(jussi.getByText('Sauna', { exact: true })).toBeVisible()
+    const card = jussi.getByRole('region', { name: 'One-off months' })
+    await expect(card).toContainText('March 2026')
+    await expect(card).toContainText('Sauna kiinni')
+    await expect(card.getByRole('link')).toHaveCount(0)
+    await expect(
+      jussi.getByRole('link', { name: 'Add a one-off month' }),
+    ).toHaveCount(0)
     await expect(
       jussi.getByRole('link', { name: 'Add a usage charge' }),
     ).toHaveCount(0)

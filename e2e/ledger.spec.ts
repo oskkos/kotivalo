@@ -153,6 +153,9 @@ test.describe('The income and costs page', () => {
     await expect(page.getByRole('combobox', { name: 'Month' })).toHaveValue(
       '03',
     )
+    await expect(page.getByRole('combobox', { name: 'Year' })).toHaveValue(
+      String(lastYear),
+    )
     await expect(
       page.getByRole('link', { name: 'Open usage charges' }),
     ).toBeVisible()
