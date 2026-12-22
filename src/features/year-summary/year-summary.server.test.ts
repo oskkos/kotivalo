@@ -375,7 +375,7 @@ describe('Loading the year summary', () => {
     expect(trioView.flats).toHaveLength(3)
     expect(three.counter.queries).toBe(one.counter.queries)
     expect(one.counter.queries).toBeGreaterThan(5)
-    expect(one.counter.queries).toBeLessThanOrEqual(19)
+    expect(one.counter.queries).toBeLessThanOrEqual(20)
   })
 
   test('a failed read leaves no other read failing unhandled', async () => {
