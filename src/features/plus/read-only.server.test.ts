@@ -173,6 +173,7 @@ const RECORDED_TABLES = [
   'financing_treatments',
   'usage_charges',
   'usage_charge_amounts',
+  'usage_charge_exceptions',
 ]
 
 async function snapshot() {
@@ -791,6 +792,16 @@ async function readOnlyRows() {
       amount: 2000,
       from: '2026-01-01',
     })) ?? ''
+  await usage.setException({
+    actorId: 'annika',
+    propertyId: koivupolku,
+    chargeId: usageId,
+    month: '2026-03',
+    amount: 1000,
+    note: null,
+  })
+  const usageExceptionId =
+    (await usage.forProperty(koivupolku))[0]?.exceptions[0]?.id ?? ''
   const rentExceptionId =
     (await tenancies.rentExceptionsFor([tenancy]))[tenancy]?.[0]?.id ?? ''
   const chargeExceptionId =
@@ -835,6 +846,7 @@ async function readOnlyRows() {
     usageId,
     rentExceptionId,
     chargeExceptionId,
+    usageExceptionId,
     kuusikuja,
     fixedTerm,
     future,
@@ -1255,6 +1267,27 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
         chargeId: rows.usageId,
         latestStart: '2026-01-01',
         previousStart: null,
+      }),
+  ],
+  [
+    'usage.setException',
+    (rows) =>
+      repos.usage.setException({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        chargeId: rows.usageId,
+        month: '2026-04',
+        amount: 1500,
+        note: null,
+      }),
+  ],
+  [
+    'usage.removeException',
+    (rows) =>
+      repos.usage.removeException({
+        actorId: 'annika',
+        propertyId: koivupolku,
+        id: rows.usageExceptionId,
       }),
   ],
   [

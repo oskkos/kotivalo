@@ -241,7 +241,7 @@ describe("Reading a list of flats' data", () => {
     )
 
     expect(three.counter.queries).toBe(single.counter.queries)
-    expect(single.counter.queries).toBeLessThanOrEqual(13)
+    expect(single.counter.queries).toBeLessThanOrEqual(14)
   })
 
   test('attaches the periods to the tenancies given, in their order', async () => {
