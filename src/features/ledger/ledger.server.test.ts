@@ -228,7 +228,9 @@ describe('The income and costs page', () => {
       reason: 'property_not_found',
     })
   })
+})
 
+describe('What the income and costs page leaves out of the costs', () => {
   test('Deposit damage over the annual repairs on the income and costs page', async () => {
     await transactionRepository(db).create(
       'annika',
