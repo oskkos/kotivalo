@@ -15,12 +15,13 @@ import {
   lte,
   or,
   sql,
+  type SQL,
 } from 'drizzle-orm'
 import { lastDayOfMonth, type IsoDate } from '#/lib/dates'
 import { rentPayments, tenancies, user } from '#/server/db/schema'
 import { personName } from '#/server/db/person-name'
 import { mayRecord } from '#/server/db/plan'
-import { atomically, type Db } from '#/server/platform/db.server'
+import { atomicBatch, atomically, type Db } from '#/server/platform/db.server'
 import { inChunks } from '#/server/db/chunks'
 
 export interface RentPayment {
@@ -52,6 +53,18 @@ export interface NewRentPayment {
   month: string
   amount: number
   paidOn: IsoDate
+}
+
+/**
+ * What a year's payments were when the months to mark were worked out: the
+ * number and the sum of the flat's payments for the year's months, and each
+ * tenancy concerned with its dates (openspec: rent-payments, "Marking a
+ * year's rent as paid").
+ */
+export interface YearAsRead {
+  year: number
+  payments: { count: number; sum: number }
+  tenancies: { id: string; validFrom: IsoDate; validTo: IsoDate | null }[]
 }
 
 export function rentPaymentRepository(db: Db) {
@@ -211,6 +224,96 @@ export function rentPaymentRepository(db: Db) {
           .returning({ id: rentPayments.id }),
       ])
       return inserted[0]?.id ?? null
+    },
+
+    /**
+     * Records a year's months, all or none. The first payment carries the
+     * guards: the recording right, the tenancy running in the month, and
+     * the flat's payments for the year and the tenancies concerned still as
+     * they were read. Each other payment applies only if the first did.
+     * Returns the first payment's id, or null when nothing was recorded.
+     */
+    async recordMonths(
+      actorId: string,
+      propertyId: string,
+      read: YearAsRead,
+      months: readonly [NewRentPayment, ...NewRentPayment[]],
+      now: Date,
+    ): Promise<string | null> {
+      const [first, ...others] = months
+      const firstId = crypto.randomUUID()
+      const year = String(read.year).padStart(4, '0')
+      const paymentsOfYear = sql`select count(*) as n, coalesce(sum(${rentPayments.amount}), 0) as total from ${rentPayments} inner join ${tenancies} on ${tenancies.id} = ${rentPayments.tenancyId} where ${tenancies.propertyId} = ${propertyId} and ${rentPayments.month} >= ${`${year}-01`} and ${rentPayments.month} <= ${`${year}-12`}`
+      // The columns in the table's order, as `insert().select()` maps them.
+      const row = (
+        id: string,
+        payment: NewRentPayment,
+        tenancyId: SQL.Aliased<string> | typeof tenancies.id,
+      ) => ({
+        id: sql<string>`${id}`.as('id'),
+        tenancyId,
+        month: sql<string>`${payment.month}`.as('month'),
+        amount: sql<number>`${payment.amount}`.as('amount'),
+        paidOn: sql<string>`${payment.paidOn}`.as('paid_on'),
+        depositReturnId: sql<string | null>`${null}`.as('deposit_return_id'),
+        createdBy: sql<string>`${actorId}`.as('created_by'),
+        createdAt: sql<number>`${now.getTime()}`.as('created_at'),
+      })
+      const insertFirst = db
+        .insert(rentPayments)
+        .select(
+          db
+            .select(row(firstId, first, tenancies.id))
+            .from(tenancies)
+            .where(
+              and(
+                eq(tenancies.id, first.tenancyId),
+                eq(tenancies.propertyId, propertyId),
+                lte(tenancies.validFrom, lastDayOfMonth(first.month)),
+                or(
+                  isNull(tenancies.validTo),
+                  gte(tenancies.validTo, `${first.month}-01`),
+                ),
+                mayRecordOn(actorId, propertyId),
+                sql`(select n from (${paymentsOfYear})) = ${read.payments.count}`,
+                sql`(select total from (${paymentsOfYear})) = ${read.payments.sum}`,
+                ...read.tenancies.map((t) =>
+                  exists(
+                    db
+                      .select({ one: sql`1` })
+                      .from(tenancies)
+                      .where(
+                        and(
+                          eq(tenancies.id, t.id),
+                          eq(tenancies.propertyId, propertyId),
+                          eq(tenancies.validFrom, t.validFrom),
+                          t.validTo === null
+                            ? isNull(tenancies.validTo)
+                            : eq(tenancies.validTo, t.validTo),
+                        ),
+                      ),
+                  ),
+                ),
+              ),
+            ),
+        )
+        .returning({ id: rentPayments.id })
+      const rest = others.map((payment) =>
+        db.insert(rentPayments).select(
+          db
+            .select(
+              row(
+                crypto.randomUUID(),
+                payment,
+                sql<string>`${payment.tenancyId}`.as('tenancy_id'),
+              ),
+            )
+            .from(rentPayments)
+            .where(eq(rentPayments.id, firstId)),
+        ),
+      )
+      const outcome = await atomicBatch(db, [insertFirst, ...rest])
+      return outcome.applied(insertFirst) ? firstId : null
     },
 
     /** Whether the payment, one of the flat's, was kept from a deposit. */

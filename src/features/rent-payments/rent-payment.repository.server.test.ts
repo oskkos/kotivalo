@@ -194,6 +194,118 @@ describe('The rent payment repository', () => {
   })
 })
 
+describe("Marking a year's rent as paid", () => {
+  /** What the server reads before it writes: the year's payments and the tenancies. */
+  const readYear = async (year: number, ids = [tenancy]) => {
+    const all = (await repo.forProperty(flat)).filter((p) =>
+      p.month.startsWith(String(year)),
+    )
+    const tenancies = await Promise.all(
+      ids.map((id) => tenancyRepository(db).get(id)),
+    )
+    return {
+      year,
+      payments: {
+        count: all.length,
+        sum: all.reduce((sum, p) => sum + p.amount, 0),
+      },
+      tenancies: tenancies.map((t) => ({
+        id: t?.id ?? '',
+        validFrom: t?.validFrom ?? '',
+        validTo: t?.validTo ?? null,
+      })),
+    }
+  }
+  // Built per test: the tenancy's id exists only after `beforeEach`.
+  const monthsOf = (): [
+    ReturnType<typeof payment>,
+    ...ReturnType<typeof payment>[],
+  ] => [payment('2025-04'), payment('2025-05'), payment('2025-06')]
+
+  test('records every month and returns the first payment', async () => {
+    const id = await repo.recordMonths(
+      'annika',
+      flat,
+      await readYear(2025),
+      monthsOf(),
+      now,
+    )
+    const rows = await repo.forProperty(flat)
+    expect(rows.map((p) => p.month)).toEqual(['2025-04', '2025-05', '2025-06'])
+    expect(rows[0]?.id).toBe(id)
+  })
+
+  test('records nothing when a payment is added in between', async () => {
+    const read = await readYear(2025)
+    await repo.record('annika', flat, payment('2025-09', 100), now)
+    expect(
+      await repo.recordMonths('annika', flat, read, monthsOf(), now),
+    ).toBeNull()
+    expect(await repo.forProperty(flat)).toHaveLength(1)
+  })
+
+  test('records nothing when a payment is deleted in between', async () => {
+    const id = await repo.record('annika', flat, payment('2025-09'), now)
+    const read = await readYear(2025)
+    await repo.remove('annika', flat, id ?? '')
+    expect(
+      await repo.recordMonths('annika', flat, read, monthsOf(), now),
+    ).toBeNull()
+    expect(await repo.forProperty(flat)).toEqual([])
+  })
+
+  test("records nothing after a tenancy's end changed", async () => {
+    const read = await readYear(2025)
+    await env.DB.prepare(
+      "UPDATE tenancies SET valid_to = '2025-12-31' WHERE id = ?",
+    )
+      .bind(tenancy)
+      .run()
+    expect(
+      await repo.recordMonths('annika', flat, read, monthsOf(), now),
+    ).toBeNull()
+    expect(await repo.forProperty(flat)).toEqual([])
+  })
+
+  test("a member's write records nothing", async () => {
+    expect(
+      await repo.recordMonths(
+        'matti',
+        flat,
+        await readYear(2025),
+        monthsOf(),
+        now,
+      ),
+    ).toBeNull()
+    expect(await repo.forProperty(flat)).toEqual([])
+  })
+
+  test("another flat's tenancy records nothing", async () => {
+    const read = await readYear(2025, [otherTenancy])
+    const foreign: ReturnType<typeof monthsOf> = [
+      { ...payment('2025-04'), tenancyId: otherTenancy },
+    ]
+    expect(
+      await repo.recordMonths('annika', flat, read, foreign, now),
+    ).toBeNull()
+    expect(await repo.forProperty(other)).toEqual([])
+  })
+
+  test('a first month outside its tenancy records nothing at all', async () => {
+    // The first month is outside the tenancy: nothing at all is recorded.
+    expect(
+      await repo.recordMonths(
+        'annika',
+        flat,
+        await readYear(2025),
+        [payment('2025-02'), payment('2025-04')],
+        now,
+      ),
+    ).toBeNull()
+    expect(await repo.forProperty(flat)).toEqual([])
+  })
+})
+
 describe("A deleted account's name in the rent payment reads", () => {
   test('who recorded a payment is null once the account is deleted', async () => {
     await repo.record('annika', flat, payment('2026-11', 39000), now)

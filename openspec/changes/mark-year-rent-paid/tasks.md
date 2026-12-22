@@ -1,7 +1,7 @@
 ## 1. The months to mark and the write
 
-- [ ] 1.1 `rent-payments/status.ts`: `monthsToMark()` and `MAX_MONTHS_TO_MARK` per design.md ("The months to mark"); `status.test.ts` under "Marking a year's rent as paid": "Only months past their due date are listed", "Months without a rent or with nothing to pay are left out", and the amounts and due dates of two tenancies in one month
-- [ ] 1.2 `rent-payment.repository.server.ts`: `recordMonths()` with `atomicBatch()`, the first insert guarded by the right, the year's payments and the tenancies as read, the others by the first one's id (design.md, "All or none"); Workers tests: all recorded; none recorded after a payment is added or deleted in between, after a tenancy's end changes, for a member and for another flat's tenancy
+- [x] 1.1 `rent-payments/status.ts`: `monthsToMark()` and `MAX_MONTHS_TO_MARK` per design.md ("The months to mark"); `status.test.ts` under "Marking a year's rent as paid": "Only months past their due date are listed", "Months without a rent or with nothing to pay are left out", and the amounts and due dates of two tenancies in one month
+- [x] 1.2 `rent-payment.repository.server.ts`: `recordMonths()` with `atomicBatch()`, the first insert guarded by the right, the year's payments and the tenancies as read, the others by the first one's id (design.md, "All or none"); Workers tests: all recorded; none recorded after a payment is added or deleted in between, after a tenancy's end changes, for a member and for another flat's tenancy
 - [ ] 1.3 `pnpm check:changed`, commit `feat(rent-payments): write a year's payments all or none`
 
 ## 2. The server function and the change history
