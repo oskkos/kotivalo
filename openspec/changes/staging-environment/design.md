@@ -30,7 +30,7 @@ Staging's Issues and logs are those of `kotivalo-staging`; the monitor filters b
 
 ### 2. When it deploys: a pure decision, then the workflow
 
-`.github/workflows/staging.yml` runs on `pull_request` (`opened`, `synchronize`, `reopened`, `ready_for_review`) to `develop` and on `workflow_dispatch`. Its first job runs `scripts/staging/decide.ts` over the event (`GITHUB_EVENT_PATH`): deploy or not, the reason, the commit and the label (`PR #297` or the branch name). The rule (draft, `renovate[bot]`, a fork) is a pure function with unit tests, because a condition in YAML can't be tested. `concurrency: { group: staging, cancel-in-progress: true }`: the latest push wins. A cancelled deploy can leave staging half-imported; the next deploy starts it over anyway (decision 4). The workflow is not a required check: it is path-insensitive but skipped for drafts, and a required check that skips would block merges.
+`.github/workflows/staging.yml` runs on `pull_request` (`opened`, `synchronize`, `reopened`, `ready_for_review`) to `develop` and on `workflow_dispatch`. Its first job runs `scripts/staging/decide.ts` over the event (`GITHUB_EVENT_PATH`): deploy or not, the reason, the commit and the label (`PR #297` or the branch name). The rule (draft, `renovate[bot]`, a fork) is a pure function with unit tests, because a condition in YAML can't be tested. `concurrency: { group: staging, cancel-in-progress: true }`: the latest push wins. A run that will not deploy (a draft, Renovate, a fork) gets a group of its own, so it doesn't cancel another pull request's deploy. A cancelled deploy can leave staging half-imported; the next deploy starts it over anyway (decision 4). The workflow is not a required check: it is path-insensitive but skipped for drafts, and a required check that skips would block merges.
 
 The deploy job uses `environment: { name: staging, url: https://staging.kotivalo.app }`, so GitHub shows "deployed to staging" with a link on the PR.
 
@@ -47,9 +47,9 @@ Demo accounts keep their untagged addresses (`annika.kotivalo.fi@example.com`, �
 ### 4. Staging's database is dropped and reimported every deploy
 
 `scripts/staging/reset.ts`:
-1. Refuses unless the target is `--env staging` and the database name in `env.staging` is `kotivalo-staging` (and not production's id).
+1. Refuses unless the target is `staging` and the database name in `env.staging` is `kotivalo-staging` (and not production's id), and unless the build about to be deployed is named `kotivalo-staging`: a build made without `CLOUDFLARE_ENV=staging` is named `kotivalo` and would replace production.
 2. Counts the dump's rows (`INSERT` statements) against `SEED_ROW_BUDGET`; over it, stops before touching anything (decision 8).
-3. Lists staging's tables (`sqlite_master`, leaving out `sqlite_%` and `_cf_%`) and drops them all in one `wrangler d1 execute --remote --file` with `PRAGMA defer_foreign_keys = on` first. The SQL is built by a pure function and run in a Workers test against a local D1 with every migration applied and rows in the tables, followed by importing a dump, so a foreign key or a view that breaks the drop shows in CI.
+3. Lists staging's tables (`sqlite_master`, leaving out `sqlite_%` and `_cf_%`) and drops them all in one `wrangler d1 execute --remote --file` with `PRAGMA defer_foreign_keys = on` first, a table before the ones it refers to (dropping a table deletes its rows, and a cascade into a table whose other parent is gone fails). The SQL is built by a pure function and run in a Workers test against a local D1 with every migration applied and rows in the tables, followed by importing a dump, so a foreign key or a view that breaks the drop shows in CI.
 4. Imports the ordered dump (`wrangler d1 execute --remote --file`). The dump holds `d1_migrations`, so staging's schema and its migration record are the branch's; no `migrations apply` runs on staging.
 
 *Why not migrations:* branches with different migrations would leave staging's schema out of step; rebuilding from the branch's own migrations each time makes that impossible. *Why not Time Travel:* a restore to the empty database's bookmark works only within 7 days on the free plan.
@@ -86,7 +86,7 @@ The Worker does not trust that Access is in place: with `APP_ENVIRONMENT` `stagi
 
 ### 10. The band and the robots header
 
-The root route reads `{ environment, build }` from a server function over `platform/` (`APP_ENVIRONMENT`, `STAGING_BUILD`) and renders `StagingBand` above the page on staging: one line, small, `tint.yellow` background, the message `staging_band` with `{build}`. `STAGING_BUILD` is set at deploy (`wrangler deploy --env staging --var STAGING_BUILD:"PR #297 · b2f669b"`). `X-Robots-Tag: noindex, nofollow` is added in `platform/request.server.ts` on staging, so it covers server routes and files too; Access's own login page is Cloudflare's and already not indexable.
+The root route reads `{ environment, build }` from a server function over `platform/` (`APP_ENVIRONMENT`, `STAGING_BUILD`) and renders `StagingBand` above the page on staging: one line, small, `tint.yellow` background, the message `staging_band` with `{build}`. `STAGING_BUILD` is set at deploy (`wrangler deploy --env staging --var STAGING_BUILD:"PR #297 · b2f669b"`). `X-Robots-Tag: noindex, nofollow` is added in `platform/request.server.ts` on staging, so it covers server routes and files too. The build's static assets (`/assets/*`, the icons, the manifest) are served by Cloudflare before the Worker runs, so neither this header nor the Worker's Access check covers them; they are the public repository's code and hold no data, and Access itself covers them; Access's own login page is Cloudflare's and already not indexable.
 
 ### 11. The manifest link sends cookies
 
@@ -120,5 +120,7 @@ The remaining risk: a dependency the owner adds by hand in a PR runs its install
 
 ## Open Questions
 
-- D1's free-plan daily write limit and production's current daily writes (task 1).
-- Whether the seed's row count stays well inside the budget once measured (task 4); if not, the seed could leave out one language.
+None left. Answered during the implementation:
+
+- D1's free plan allows 5 million rows read and 100,000 rows written a day per account; production wrote 69 rows and read 94,348 in the 24 hours before 2026-12-22.
+- The seed has 321 rows (three languages, December 2026; it grows with the months of the year, because the rent is paid up to the month before), so `SEED_ROW_BUDGET` is 700. D1 also counts a row for each index entry (39 indexes), so a deploy writes more than the seed's rows, still a small part of the limit.
