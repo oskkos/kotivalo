@@ -1,8 +1,9 @@
 // Vuokranmaksut: the rent summary, the rent payments page, a month's
-// payments and the payment dialog. Nothing is saved.
+// payments, the payment dialog and the confirmation of marking a year as
+// paid. Nothing is saved.
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
-import { koivukatu, LAST_YEAR } from './demo'
+import { koivukatu, LAST_YEAR, satamakatu } from './demo'
 import { currentTenancyId, demoFlatId, paidLine, ui } from './ui'
 import { shot } from './shot'
 
@@ -33,4 +34,17 @@ test('Rent payments', async ({ page }) => {
   await page.getByRole('button', { name: ui('rent_payment_add') }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, 'rent-payment-dialog')
+
+  // The second flat's tenancy ended last year with no payments recorded, so
+  // last year's months are all late. The confirmation is not saved.
+  const other = await demoFlatId(page, satamakatu.streetAddress)
+  await page.goto(`/properties/${other}/rent?year=${String(LAST_YEAR)}`)
+  await waitForHydration(page)
+  await page
+    .getByRole('button', {
+      name: ui('rent_payments_mark_year', { year: String(LAST_YEAR) }),
+    })
+    .click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await shot(page, 'mark-year-paid')
 })

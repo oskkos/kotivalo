@@ -34,6 +34,9 @@ requirements:
   - spec: rent-payments
     name: "The rent status on a flat's card"
     hash: '39aebbc7c35c'
+  - spec: rent-payments
+    name: "Marking a year's rent as paid"
+    hash: 'af7cfa7e5a88'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -94,6 +97,21 @@ Asunnon tietojen kohta <Ui key="rent_payments_title" /> näyttää vuoden kerral
 ### Maksamatta jääneet kuukaudet
 
 Asunnon tiedot varoittavat, jos kuluvan tai edellisen vuoden kuukausia on myöhässä tai osittain maksettuna. Varoitus nimeää kuukauden tai kertoo niiden määrän ja avaa vuokranmaksujen sivun. Erääntyvät kuukaudet eivät ole mukana.
+
+### Merkitse vuoden vuokrat maksetuiksi
+
+Kun siirrät Kotivaloon vuosia kestäneen vuokrasuhteen, jokainen kuukausi näkyy aluksi myöhässä. Voit merkitä yhden vuoden puuttuvat vuokrat maksetuiksi kerralla. Sen voi tehdä vain se, joka saa kirjata asunnolle.
+
+1. Valitse sivun vuosivalinnasta vuosi. Kun vuodessa on vähintään kaksi kuukautta, jotka ovat myöhässä tai osittain maksettuja ja joiden eräpäivä on mennyt, sivulla on painike _Merkitse vuoden 2024 vuokrat maksetuiksi_ (vuosi on valitsemasi vuosi).
+2. Valitse painike. Vahvistus listaa kuukaudet vanhimmasta alkaen: kullakin on valintaruutu ja summa, joka kirjataan, ja lopussa on valittujen kuukausien yhteissumma. Kaikki kuukaudet on aluksi valittu, ja voit ottaa pois ne, joita et halua merkitä. Jos vuodessa on kaksi vuokralaista, kuukaudet on ryhmitelty vuokralaisen nimen alle. Osittain maksetulta kuukaudelta kirjataan puuttuva osa.
+3. Tarkista summat kuukausi kerrallaan. Jos vuokra ei ole jollakin kuukaudella oikea, se näkyy tässä: peru ja korjaa vuokra ensin.
+4. Valitse <Ui key="rent_payments_mark_save" />. Tallentaminen ei ole mahdollista, jos yhtään kuukautta ei ole valittu.
+
+<Shot id="mark-year-paid" alt="Vuoden vuokrien merkitseminen maksetuiksi" />
+
+Jokaisesta valitusta kuukaudesta kirjataan tavallinen vuokranmaksu, jonka maksupäivä on kuukauden eräpäivä. Maksupäivä ratkaisee, minkä vuoden vuokratuloa maksu on. Jos sait jonkin kuukauden vuokran toisena vuonna, ota kuukausi pois ja kirjaa maksu erikseen. Maksut kirjataan kaikki tai ei yhtään: jos joku kirjasi maksun tai vuokra muuttui sillä välin, mitään ei tallenneta, vahvistus päivittyy uusiin kuukausiin ja summiin, ja pois ottamasi kuukaudet pysyvät pois. Vahvistus listaa kerralla enintään 24 vanhinta kuukautta, ja loput saa merkittyä samalla painikkeella tallennuksen jälkeen. Kirjatut maksut ovat tavallisia maksuja: ne poistetaan yksi kerrallaan kuten muutkin.
+
+Kun siirrät vuokrahistoriaa Kotivaloon, tee se tässä järjestyksessä: omistus, vuokrasuhteet, vuokrat ja vasta sitten vuodet. Summat tulevat vuokrasuhteen vuokrista, joten vuoden merkitseminen ennen vuokrien kirjaamista kirjaisi väärät summat.
 
 ### Maksut pysyvät vuokrasuhteen sisällä
 
