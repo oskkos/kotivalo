@@ -727,6 +727,34 @@ export const usageChargeAmounts = sqliteTable(
 )
 
 /**
+ * A one-off amount for one month of a usage charge (openspec: usage-charges,
+ * "A one-off usage charge for a month"). It replaces the month's computed
+ * amount, the whole month's also for a per-occupant charge, and leaves the
+ * periods untouched. `month` is the month's first day. The flat is reached
+ * through the usage charge, so deleting either cascades.
+ */
+export const usageChargeExceptions = sqliteTable(
+  'usage_charge_exceptions',
+  {
+    id: id(),
+    usageChargeId: text('usage_charge_id')
+      .notNull()
+      .references(() => usageCharges.id, { onDelete: 'cascade' }),
+    /** The month's first day. */
+    month: isoDate('month').notNull(),
+    /** The whole month's amount, in cents. */
+    amount: cents('amount').notNull(),
+    note: text('note'),
+  },
+  (t) => [
+    uniqueIndex('usage_charge_exceptions_charge_month_idx').on(
+      t.usageChargeId,
+      t.month,
+    ),
+  ],
+)
+
+/**
  * The number of persons living in the flat during a tenancy, as periods
  * (openspec: tenancies, "Occupants of a tenancy"). The first starts on the
  * tenancy's start day, changes on the first of a month.

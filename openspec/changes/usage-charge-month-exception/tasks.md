@@ -1,12 +1,12 @@
 ## 1. The table and the month's amount
 
-- [ ] 1.1 `src/server/db/schema.ts`: `usage_charge_exceptions` per design.md ("One new table"); `pnpm db:generate` and commit the migration; add the table to `CHILD_TABLES` and `fill` in `property.repository.server.test.ts`
-- [ ] 1.2 `usage-charge.repository.server.ts`: `forProperties()` reads the exceptions into the required `UsageChargePeriods.exceptions` (one more query); `setException()` (delete then a guarded `INSERT … SELECT` in `atomically`) and `removeException()` (a guarded `DELETE` scoped to the flat); Workers tests in `usage-charge.repository.server.test.ts`, the guards included (another flat, a member, a month without a period)
-- [ ] 1.3 `usage-charges/months.ts` per design.md ("The month's amount"): the one-off amount with `oneOff: { usual, note }`, the marks from the computed amounts, a year keeping a one-off month at 0; `months.test.ts` under "Usage charges of a month": "A one-off month of a per-occupant usage charge", "A one-off month counts in the year"
-- [ ] 1.4 `year-summary/summary.ts`: `oneOff` on a usage charge item's source; `breakdown` test under "The breakdown of a form 7H row": "A one-off usage charge in the runs"
-- [ ] 1.5 Fix every fixture and loader `tsc` lists for the new required field (`exceptions: []` where there are none)
-- [ ] 1.6 `docs/privacy/record-of-processing.md`: the usage charges' one-off notes beside the charges'; `docs/agents/current-state.md` (usage charges: the table and the month's amount)
-- [ ] 1.7 `pnpm check:changed`, commit `feat(usage-charges): store one-off months and count them in the month's amount`
+- [x] 1.1 `src/server/db/schema.ts`: `usage_charge_exceptions` per design.md ("One new table"); `pnpm db:generate` and commit the migration; add the table to `CHILD_TABLES` and `fill` in `property.repository.server.test.ts`
+- [x] 1.2 `usage-charge.repository.server.ts`: `forProperties()` reads the exceptions into the required `UsageChargePeriods.exceptions` (one more query); `setException()` (delete then a guarded `INSERT … SELECT` in `atomically`) and `removeException()` (a guarded `DELETE` scoped to the flat); Workers tests in `usage-charge.repository.server.test.ts`, the guards included (another flat, a member, a month without a period)
+- [x] 1.3 `usage-charges/months.ts` per design.md ("The month's amount"): the one-off amount with `oneOff: { usual, note }`, the marks from the computed amounts, a year keeping a one-off month at 0; `months.test.ts` under "Usage charges of a month": "A one-off month of a per-occupant usage charge", "A one-off month counts in the year"
+- [x] 1.4 `year-summary/summary.ts`: `oneOff` on a usage charge item's source; `breakdown` test under "The breakdown of a form 7H row": "A one-off usage charge in the runs"
+- [x] 1.5 Fix every fixture and loader `tsc` lists for the new required field (`exceptions: []` where there are none)
+- [x] 1.6 `docs/privacy/record-of-processing.md`: the usage charges' one-off notes beside the charges'; `docs/agents/current-state.md` (usage charges: the table and the month's amount)
+- [x] 1.7 `pnpm check:changed`, commit `feat(usage-charges): store one-off months and count them in the month's amount`
 
 ## 2. Server functions, history and export
 

@@ -216,6 +216,8 @@ describe('propertyRepository', () => {
       usage_charges: 'property_id',
       usage_charge_amounts:
         'usage_charge_id IN (SELECT id FROM usage_charges WHERE property_id',
+      usage_charge_exceptions:
+        'usage_charge_id IN (SELECT id FROM usage_charges WHERE property_id',
       tenancies: 'property_id',
       tenancy_rents:
         'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
@@ -297,6 +299,12 @@ describe('propertyRepository', () => {
         `INSERT INTO usage_charge_amounts (id, usage_charge_id, amount, valid_from)
          VALUES (?, ?, 2200, '2025-03-01')`,
         `uca-${id}`,
+        `uc-${id}`,
+      )
+      await exec(
+        `INSERT INTO usage_charge_exceptions (id, usage_charge_id, month, amount)
+         VALUES (?, ?, '2025-04-01', 0)`,
+        `uce-${id}`,
         `uc-${id}`,
       )
       await exec(
