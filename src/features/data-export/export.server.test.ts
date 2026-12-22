@@ -510,6 +510,38 @@ describe('What the data export contains', () => {
     expect(sheet?.text).toContain(';Vesimaksu;2026-03;10,00;Hyvitys')
   })
 
+  test('a one-off month of one of two same-named usage charges names its start', async () => {
+    const charges = usageChargeRepository(db)
+    const add = (from: string) =>
+      charges.add({
+        actorId: 'annika',
+        propertyId: kuusikuja,
+        kind: 'water',
+        basis: 'fixed',
+        description: null,
+        amount: 2200,
+        from,
+      })
+    await add('2025-01-01')
+    const second = await add('2026-01-01')
+    await charges.setException({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      chargeId: second ?? '',
+      month: '2026-03',
+      amount: 1000,
+      note: null,
+    })
+    const data = await loadExportData(deps())
+    expect(data.monthExceptions).toMatchObject([
+      { kind: 'usage_charge', usageSince: '2026-01-01' },
+    ])
+    const sheet = exportFiles(data, 'fi').find(
+      (s) => s.name === 'poikkeavat-kuukaudet.csv',
+    )
+    expect(sheet?.text).toContain(';Vesimaksu (2026-01-01);2026-03;10,00;')
+  })
+
   test("An improvement's deduction choice is included", async () => {
     const entries = transactionRepository(db)
     await entries.create(

@@ -176,6 +176,11 @@ export interface ExportMonthException {
   name: string | null
   /** The kind of a usage charge. */
   usageKind?: ChargeKind
+  /**
+   * A usage charge's first start, set only when the flat has another usage
+   * charge of the same name, so the row can be told apart.
+   */
+  usageSince?: IsoDate
   /** `YYYY-MM`. */
   month: string
   /** Cents: the month's amount. */
