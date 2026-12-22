@@ -131,7 +131,7 @@ describe('Sign-in data is kept only as long as it is needed', () => {
 })
 
 describe('Staging shares nothing with production', () => {
-  test('Staging uses none of production’s bindings', () => {
+  test("Staging uses none of production's bindings", () => {
     const { production, staging } = wranglerConfig().env
     expect(staging.name).toBe('kotivalo-staging')
     expect(staging.name).not.toBe(production.name)
