@@ -154,7 +154,7 @@ test.describe('The income and costs page', () => {
       '03',
     )
     await expect(
-      page.getByRole('link', { name: 'Open Usage charges' }),
+      page.getByRole('link', { name: 'Open usage charges' }),
     ).toBeVisible()
     await page
       .getByRole('textbox', { name: 'Amount for this month' })
@@ -195,7 +195,7 @@ test.describe('The income and costs page', () => {
       page.getByRole('textbox', { name: 'Note (optional)' }),
     ).toHaveValue('Vastikevapaa kuukausi')
     await expect(page.getByRole('button', { name: 'Remove' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Open Charges' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Open charges' })).toBeVisible()
 
     await page.getByRole('button', { name: 'Close' }).click()
     await expect(page).toHaveURL(
