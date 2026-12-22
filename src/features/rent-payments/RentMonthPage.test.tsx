@@ -255,7 +255,11 @@ describe('Deleting a rent payment', () => {
 })
 
 describe('Recording a rent payment', () => {
-  function renderDialog(missing: number | undefined) {
+  function renderDialog(
+    missing: number | undefined,
+    dueDate = '2026-11-05',
+    today = '2026-11-22',
+  ) {
     const onDone = vi.fn(() => Promise.resolve())
     render(
       <RecordPaymentDialog
@@ -263,7 +267,8 @@ describe('Recording a rent payment', () => {
         tenancy={aino}
         month="2026-11"
         missing={missing}
-        today="2026-11-22"
+        dueDate={dueDate}
+        today={today}
         open
         onClose={vi.fn()}
         onDone={onDone}
@@ -272,7 +277,7 @@ describe('Recording a rent payment', () => {
     return { user: userEvent.setup(), onDone }
   }
 
-  test('defaults to the missing amount and today', async () => {
+  test('defaults to the missing amount and the due date', async () => {
     recordRentPayment.mockResolvedValue({ ok: true, paymentId: 'p2' })
     const { user, onDone } = renderDialog(39000)
     expect(
@@ -282,7 +287,7 @@ describe('Recording a rent payment', () => {
       '390.00',
     )
     expect(screen.getByRole('textbox', { name: 'Payment date' })).toHaveValue(
-      '22/11/2026',
+      '05/11/2026',
     )
     await user.click(screen.getByRole('button', { name: 'Save payment' }))
     await waitFor(() => {
@@ -294,9 +299,37 @@ describe('Recording a rent payment', () => {
         tenancyId: 't1',
         month: '2026-11',
         amount: '390.00',
-        paidOn: '22/11/2026',
+        paidOn: '05/11/2026',
       },
     })
+  })
+
+  test('A past month defaults to its due date', () => {
+    renderDialog(39000, '2025-03-05', '2026-12-22')
+    expect(screen.getByRole('textbox', { name: 'Payment date' })).toHaveValue(
+      '05/03/2025',
+    )
+  })
+
+  test('Before the due date the date defaults to today', () => {
+    renderDialog(39000, '2026-11-05', '2026-11-03')
+    expect(screen.getByRole('textbox', { name: 'Payment date' })).toHaveValue(
+      '03/11/2026',
+    )
+  })
+
+  test('Rent paid in advance defaults to today', () => {
+    renderDialog(39000, '2027-01-05', '2026-12-22')
+    expect(screen.getByRole('textbox', { name: 'Payment date' })).toHaveValue(
+      '22/12/2026',
+    )
+  })
+
+  test("The first month defaults to the tenancy's start", () => {
+    renderDialog(39000, '2026-11-15', '2026-11-22')
+    expect(screen.getByRole('textbox', { name: 'Payment date' })).toHaveValue(
+      '15/11/2026',
+    )
   })
 
   test('A payment date in the future is refused', async () => {

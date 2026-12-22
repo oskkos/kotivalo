@@ -1261,6 +1261,7 @@ export function FlatDetailsPage(props: Props) {
           month={month}
           missing={row.missing}
           withFees={row.parts.length > 1}
+          dueDate={row.dueDate}
           today={view.today}
           open
           onClose={() => {

@@ -3,6 +3,7 @@ import type { Period } from '#/features/recurring-amounts/periods'
 import type { FeeOfTenancy } from '#/features/tenancies/fees'
 import type { TenancyPeriods } from '#/features/tenancies/month'
 import {
+  defaultPaidOn,
   expectedRent,
   monthStatus,
   monthsNotFullyPaid,
@@ -742,5 +743,30 @@ describe('The rent summary on the flats list', () => {
       '2026-11-22',
     )
     expect(summary.received).toBe(0)
+  })
+})
+
+describe('Recording a rent payment', () => {
+  test('A past month defaults to its due date', () => {
+    expect(defaultPaidOn('2025-03-05', '2026-12-22')).toBe('2025-03-05')
+  })
+
+  test('Before the due date the date defaults to today', () => {
+    expect(defaultPaidOn('2026-11-05', '2026-11-03')).toBe('2026-11-03')
+  })
+
+  test('Rent paid in advance defaults to today', () => {
+    expect(defaultPaidOn('2027-01-05', '2026-12-22')).toBe('2026-12-22')
+  })
+
+  test("The first month defaults to the tenancy's start", () => {
+    const tenancy = { ...aino, dueDay: 5, validFrom: '2026-11-15' }
+    expect(defaultPaidOn(rentDueDate(tenancy, '2026-11'), '2026-11-22')).toBe(
+      '2026-11-15',
+    )
+  })
+
+  test('The due date itself is the default on that day', () => {
+    expect(defaultPaidOn('2026-11-05', '2026-11-05')).toBe('2026-11-05')
   })
 })

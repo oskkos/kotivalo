@@ -1,6 +1,7 @@
 // Recording a rent payment for a month (Design canvas: Merkitse vuokra
 // maksetuksi; openspec: rent-payments, "Recording a rent payment"). The
-// amount defaults to what's still missing, the date to today.
+// amount defaults to what's still missing, the date to the month's due date
+// (or today before it).
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
@@ -21,6 +22,7 @@ import { m } from '#/paraglide/messages.js'
 import { recordRentPayment } from './functions'
 import { rentMonthTitle } from './labels'
 import { typedRentPayment } from './schemas'
+import { defaultPaidOn } from './status'
 
 const AMOUNT_REASONS: readonly string[] = ['rent_payment_amount_invalid']
 const DATE_REASONS: readonly string[] = [
@@ -37,6 +39,8 @@ export interface RecordPaymentDialogProps {
   missing: number | undefined
   /** The month has fees with the rent: they are paid together. */
   withFees?: boolean
+  /** The month's due date (`rentDueDate()`), `YYYY-MM-DD`. */
+  dueDate: string
   today: string
   open: boolean
   onClose: () => void
@@ -55,7 +59,7 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
         missing === undefined || missing === 0
           ? ''
           : formatAmountInput(missing),
-      paidOn: formatDate(props.today),
+      paidOn: formatDate(defaultPaidOn(props.dueDate, props.today)),
     },
     onSubmit: async ({ value }) => {
       setAlert(undefined)
