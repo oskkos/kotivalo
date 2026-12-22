@@ -29,6 +29,6 @@
 
 ## 5. Review and archive
 
-- [ ] 5.1 Push; CI green on the last push (`gh pr checks`)
-- [ ] 5.2 Run the `pr-review` skill and fix its findings
-- [ ] 5.3 `openspec archive mark-year-rent-paid`, with marking a year added to the `rent-payments` spec's Purpose; commit `docs(openspec): archive mark-year-rent-paid`
+- [x] 5.1 Push; CI green on the last push (`gh pr checks`)
+- [x] 5.2 Run the `pr-review` skill and fix its findings
+- [x] 5.3 `openspec archive mark-year-rent-paid`, with marking a year added to the `rent-payments` spec's Purpose; commit `docs(openspec): archive mark-year-rent-paid`
