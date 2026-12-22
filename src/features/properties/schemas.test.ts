@@ -1,3 +1,4 @@
+import { isoDateInFinland } from '#/lib/dates'
 import { describe, expect, test } from 'vitest'
 import {
   newPropertyInput,
@@ -68,16 +69,31 @@ describe('The first ownership period', () => {
     expect(issue('31.12.2999')).toBe('ownership_date_in_future')
   })
 
-  test('reads the date as typed, and leaves it out when empty', () => {
+  test('reads the date as typed', () => {
     expect(
       newPropertyInput.parse({ ...valid, ownedSince: '12.6.2022' }),
     ).toMatchObject({
       ownedSince: '2022-06-12',
     })
+  })
+
+  test('A flat without "Owned since" is not saved', () => {
+    expect(issue('')).toBe('date_invalid')
+    expect(issue('  ')).toBe('date_invalid')
+    expect(newPropertyInput.safeParse(valid).error?.issues[0]?.message).toBe(
+      'date_invalid',
+    )
+  })
+
+  test('A flat bought today', () => {
+    const today = isoDateInFinland(new Date())
+    const [year, month, day] = today.split('-')
     expect(
-      newPropertyInput.parse({ ...valid, ownedSince: '' }).ownedSince,
-    ).toBeUndefined()
-    expect(newPropertyInput.parse(valid).ownedSince).toBeUndefined()
+      newPropertyInput.parse({
+        ...valid,
+        ownedSince: `${String(Number(day))}.${String(Number(month))}.${year}`,
+      }).ownedSince,
+    ).toBe(today)
   })
 
   test('refuses something that is not a date', () => {

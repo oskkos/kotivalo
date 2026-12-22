@@ -89,30 +89,25 @@ export type PropertyDetailsInput = z.input<typeof propertyDetailsInput>
 
 /**
  * A new flat also has the date its owner has owned it since, as typed
- * ("12.6.2022"); missing means today (spec: "The first ownership period").
+ * ("12.6.2022"). It is required and has no default, so that the date is never
+ * left at today by accident (spec: "The first ownership period").
  */
 export const newPropertyInput = propertyDetailsInput.extend({
-  ownedSince: z
-    .string(reason('date_invalid'))
-    .optional()
-    .transform((text, context) => {
-      if (text === undefined || text.trim() === '') {
-        return undefined
-      }
-      const date = parseFiDate(text)
-      if (date === undefined) {
-        context.addIssue({ code: 'custom', message: 'date_invalid' })
-        return z.NEVER
-      }
-      if (date > isoDateInFinland(new Date())) {
-        context.addIssue({
-          code: 'custom',
-          message: 'ownership_date_in_future',
-        })
-        return z.NEVER
-      }
-      return date
-    }),
+  ownedSince: z.string(reason('date_invalid')).transform((text, context) => {
+    const date = parseFiDate(text)
+    if (date === undefined) {
+      context.addIssue({ code: 'custom', message: 'date_invalid' })
+      return z.NEVER
+    }
+    if (date > isoDateInFinland(new Date())) {
+      context.addIssue({
+        code: 'custom',
+        message: 'ownership_date_in_future',
+      })
+      return z.NEVER
+    }
+    return date
+  }),
 })
 
 export type NewPropertyInput = z.input<typeof newPropertyInput>
