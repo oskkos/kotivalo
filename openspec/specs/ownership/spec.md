@@ -21,7 +21,7 @@ A flat's ownership SHALL be a sequence of periods, each with a start date, an en
 - **THEN** it is refused with the reason `ownership_shares_total`, and nothing is stored
 
 ### Requirement: The first ownership period
-Adding a flat SHALL record its first ownership period: the user who adds it owns 10000 basis points from the "Owned since" date given in the form, which defaults to today and SHALL NOT be in the future.
+Adding a flat SHALL record its first ownership period: the user who adds it owns 10000 basis points from the "Owned since" date given in the form. The field SHALL start empty and SHALL be required, so that the date is never left at today by accident, and it SHALL NOT be in the future.
 
 #### Scenario: Adding a flat records its owner from the given date
 - **WHEN** Annika adds `Kuusikuja 3 B 12` with "Owned since" `12.6.2022`
@@ -30,6 +30,14 @@ Adding a flat SHALL record its first ownership period: the user who adds it owns
 #### Scenario: An ownership date in the future is refused
 - **WHEN** a user adds a flat with "Owned since" tomorrow
 - **THEN** the date field shows an error, and no flat is added
+
+#### Scenario: "Owned since" starts empty
+- **WHEN** a user opens the new flat form
+- **THEN** the "Owned since" field is empty
+
+#### Scenario: A flat bought today
+- **WHEN** today is `2026-12-22`, and Annika adds a flat with "Owned since" `22.12.2026`
+- **THEN** the flat's ownership is Annika 100 % from `2026-12-22`
 
 ### Requirement: Changing a flat's ownership
 An owner of a flat SHALL be able to record a new split of its ownership on the Ownership and sharing page. The split SHALL list everyone with access to the flat with a share given in percent with at most two decimals, adding up to exactly 100 %, with at least one share above 0 %. The change SHALL have a date on or after the start of the current period and not in the future, and a reason: sale, gift, inheritance, division of property / divorce, or other. A change dated on the current period's start SHALL correct that period's split and reason instead of starting a new period, so that a flat bought together is recorded from the day it was bought, without a one-day period of one owner. For each person whose share becomes 0 %, the owner SHALL be able to remove their access in the same change. A person whose access is removed SHALL keep seeing the flat in their year summary for the days they had a share (openspec: year-summary, "A former owner's year summary"), and the form SHALL say so next to the choice. A member SHALL NOT be able to change ownership.

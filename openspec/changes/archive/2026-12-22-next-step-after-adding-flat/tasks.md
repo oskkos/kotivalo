@@ -46,4 +46,4 @@
 ## 7. Review and archive
 
 - [x] 7.1 After the last group is pushed and CI is green, run the `pr-review` skill and settle its findings
-- [ ] 7.2 `openspec archive next-step-after-adding-flat` as the PR's last commit
+- [x] 7.2 `openspec archive next-step-after-adding-flat` as the PR's last commit
