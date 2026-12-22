@@ -5,6 +5,7 @@ import { changeRepository } from '#/features/change-history/change.repository.se
 import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
@@ -66,6 +67,7 @@ async function tenancyDeps(): Promise<TenancyDeps> {
     documents: documentRepository(context.db),
     properties: propertyRepository(context.db),
     ownership: ownershipRepository(context.db),
+    amounts: recurringAmountRepository(context.db),
     sharing: sharingRepository(context.db),
     log: context.log,
     changes: changeRepository(context.db),

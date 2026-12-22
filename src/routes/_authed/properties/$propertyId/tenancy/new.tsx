@@ -39,14 +39,19 @@ export const Route = createFileRoute(
   ),
 })
 
+/** The history state the Tenancy page reads once (`useChargesNext`). */
+const TENANT_ADDED: Record<string, boolean> = { tenantAdded: true }
+
 function NewTenancyRoute() {
   const options = Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
-  const toPage = () =>
+  const toPage = (tenantAdded = false) =>
     router.navigate({
       to: '/properties/$propertyId/tenancy',
       params: { propertyId },
+      // Read once by the Tenancy page, for the pointer to the charges.
+      state: tenantAdded ? TENANT_ADDED : undefined,
     })
   return (
     <TenancyForm
@@ -56,7 +61,7 @@ function NewTenancyRoute() {
       today={options.today}
       onSaved={async () => {
         await router.invalidate()
-        await toPage()
+        await toPage(true)
       }}
       onClose={() => {
         void toPage()

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { createDb } from '#/server/platform/db.server'
@@ -27,6 +28,7 @@ const deps = (userId = 'annika'): TenancyDeps => ({
   documents: documentRepository(db),
   properties: propertyRepository(db),
   ownership: ownershipRepository(db),
+  amounts: recurringAmountRepository(db),
   sharing: sharingRepository(db),
   log: createCaptureLogger().log,
   changes: changeRepository(db),

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openAmounts, setAmount } from './support/amounts'
+import { checkAccessibility } from './support/axe'
 import { addFlat, card } from './support/flats'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
@@ -96,6 +98,80 @@ test.describe('Adding a tenant', () => {
     const others = page.getByRole('region', { name: 'Other tenancies' })
     await expect(others).toContainText('Pekka Virtanen')
     await expect(others).toContainText('28/02/2025')
+  })
+})
+
+test.describe('Pointing to the charges after adding a tenant', () => {
+  const chargesCard = (page: Page) =>
+    page.getByRole('region', { name: 'Tenant added' })
+
+  test('The first tenant of a flat without charges', async ({
+    page,
+  }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(
+      chargesCard(page).getByRole('link', { name: 'Add the charges' }),
+    ).toBeVisible()
+    await expect(
+      chargesCard(page).getByRole('link', { name: 'Add usage charges' }),
+    ).toBeVisible()
+    await checkAccessibility(page, testInfo, 'charges next card')
+  })
+
+  test('The card opens the charge amounts page', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await chargesCard(page)
+      .getByRole('link', { name: 'Add the charges' })
+      .click()
+
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/amounts$`))
+  })
+
+  test('The card opens the usage charges page', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await chargesCard(page)
+      .getByRole('link', { name: 'Add usage charges' })
+      .click()
+
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/usage-charges$`))
+  })
+
+  test('The card is not shown again', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await expect(chargesCard(page)).toBeVisible()
+
+    await page.reload()
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(chargesCard(page)).toHaveCount(0)
+
+    await page.goto(`/properties/${id}`)
+    await page.getByRole('link', { name: /Aino Koski/ }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(chargesCard(page)).toHaveCount(0)
+  })
+
+  test('A flat with charges gets no card', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '214', '01/01/2026')
+    await addTenant(page, id, aino)
+
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(chargesCard(page)).toHaveCount(0)
   })
 })
 

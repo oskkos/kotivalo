@@ -41,7 +41,9 @@ import {
   validateRentDate,
   validateTenancyPeriodDate,
 } from './rent'
+import { neverHadCharges } from '#/features/recurring-amounts/charges'
 import { checkMonthException } from '#/features/recurring-amounts/exceptions'
+import type { RecurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { MAX_AMOUNT } from '#/features/recurring-amounts/schemas'
 import { MAX_CHARGE_DESCRIPTION } from '#/lib/charge-fields'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
@@ -64,6 +66,8 @@ export interface TenancyDeps {
   documents: DocumentRepository
   properties: PropertyRepository
   ownership: OwnershipRepository
+  /** The flat's charge periods, for "Pointing to the charges after adding a tenant". */
+  amounts: RecurringAmountRepository
   sharing: SharingRepository
   log: Logger
   changes: ChangeRepository
@@ -154,6 +158,8 @@ export async function getTenancies(
       leases: DocumentRow[]
       /** Each tenancy's deposit return, if recorded. */
       depositReturns: Partial<Record<string, DepositReturn>>
+      /** The flat has never had a maintenance or financing charge. */
+      neverHadCharges: boolean
     } & TenancyView)
   | typeof notFound
 > {
@@ -162,15 +168,20 @@ export async function getTenancies(
     return notFound
   }
   const current = currentTenancy(view.tenancies, view.today)
-  const [leases, returns] = await Promise.all([
+  const [leases, returns, charges] = await Promise.all([
     current ? deps.documents.leasesOfTenancy(current.id) : [],
     deps.depositReturns.forTenancies(view.tenancies.map((t) => t.id)),
+    deps.amounts.forProperty(propertyId),
   ])
   return {
     ok: true,
     ...view,
     leases,
     depositReturns: Object.fromEntries(returns.map((r) => [r.tenancyId, r])),
+    neverHadCharges: neverHadCharges({
+      maintenance: charges.amounts.maintenance_charge,
+      financing: charges.financingCharges,
+    }),
   }
 }
 
