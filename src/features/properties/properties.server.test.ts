@@ -25,7 +25,7 @@ import {
 
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 19, 12, 0, 0))
-/** Today's date in the tests, the default of nothing: a flat is added with one. */
+/** The day of `now` in Finland, given as "Owned since" where a test doesn't care. */
 const today = '2026-11-19'
 
 const kuusikuja: PropertyDetails = {
@@ -128,7 +128,7 @@ describe('The first ownership period', () => {
     ])
   })
 
-  test('without a date the flat is owned from today in Finland', async () => {
+  test('A flat bought today', async () => {
     const result = await createProperty(depsFor('anna').deps, kuusikuja, today)
     const id = result.ok ? result.id : ''
 

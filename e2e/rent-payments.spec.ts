@@ -13,6 +13,18 @@ import { addFee, addTenant, aino, setOccupants } from './support/tenancies'
 // used, January 2026, is inside Aino's tenancy and in the past.
 
 test.describe('Recording a rent payment', () => {
+  test('A past month defaults to its due date', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    const tenancy = await currentTenancyId(page, id)
+    await openRentMonth(page, id, tenancy, '2026-01')
+
+    await page.getByRole('button', { name: 'Add rent payment' }).click()
+    await expect(
+      page.getByRole('dialog').getByRole('textbox', { name: 'Payment date' }),
+    ).toHaveValue('05/01/2026')
+  })
+
   test('A second payment defaults to the missing amount', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await addTenant(page, id, aino)
