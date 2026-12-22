@@ -53,6 +53,17 @@ test.describe('Adding a flat', () => {
     ).toBeVisible()
   })
 
+  test('A flat without "Owned since" is not saved', async ({ page }) => {
+    await fillInFlat(page, kuusikuja)
+    await page.getByRole('textbox', { name: 'Owned since' }).fill('')
+    await page.getByRole('button', { name: 'Save flat' }).click()
+
+    await expect(
+      page.getByText('Enter the date as dd/mm/yyyy, for example 12/06/2022.'),
+    ).toBeVisible()
+    await expect(page).toHaveURL('/properties/new')
+  })
+
   test('An invalid postcode is not saved', async ({ page }) => {
     await fillInFlat(page, { ...kuusikuja, postcode: '3310' })
     await page.getByRole('button', { name: 'Save flat' }).click()
@@ -299,20 +310,6 @@ test.describe('The first ownership period', () => {
     await expect(
       page.getByRole('textbox', { name: 'Owned since' }),
     ).toHaveValue('')
-  })
-
-  test('A flat without "Owned since" is not saved', async ({ page }) => {
-    await signIn(page, uniqueEmail('ilmanpaivaa'))
-    await page.goto('/properties/new')
-    await waitForHydration(page)
-    await fillInFlat(page, kuusikuja)
-    await page.getByRole('textbox', { name: 'Owned since' }).fill('')
-    await page.getByRole('button', { name: 'Save flat' }).click()
-
-    await expect(
-      page.getByText('Enter the date as dd/mm/yyyy, for example 12/06/2022.'),
-    ).toBeVisible()
-    await expect(page).toHaveURL('/properties/new')
   })
 
   test('An ownership date in the future is refused', async ({ page }) => {
