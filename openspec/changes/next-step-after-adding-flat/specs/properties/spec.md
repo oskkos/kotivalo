@@ -139,7 +139,7 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 ## ADDED Requirements
 
 ### Requirement: A prompt to add a flat's charges
-When a flat has never had a charge, no maintenance charge period and no financing charge ("Charges are recorded as monthly periods", "Adding a financing charge"), its details page SHALL show, to a user who can record on the flat ("What a member with recording rights may do", "What a read-only flat allows"), under the heading *Vastikkeet* a prompt instead of the charges' rows and *Vastikkeet kuukausittain*: that the housing company's charges go into the form 7H figures, and *Lisää vastikkeet*, which opens the charge amounts page ("The charge amounts page"). The *Käyttömaksut* section SHALL stay as it is. Once the flat has a maintenance charge period or a financing charge, in effect today or not, the page SHALL show the charges as before and never the prompt again. A user who can't record on the flat SHALL see the charges' rows as before. The prompt SHALL be the same for every flat, also one added long ago, and SHALL NOT be dismissed or remembered.
+When a flat has never had a charge, no maintenance charge period and no financing charge ("Charges are recorded as monthly periods", "Adding a financing charge"), its details page SHALL show, to a user who can record on the flat ("What a member with recording rights may do", "What a read-only flat allows"), under the heading *Vastikkeet* a prompt instead of the charges' rows and *Vastikkeet kuukausittain*: that the housing company's charges are needed to work out the form 7H figures (capitalised financing charges are not reported on it), and *Lisää vastikkeet*, which opens the charge amounts page ("The charge amounts page"). The *Käyttömaksut* section SHALL stay as it is. Once the flat has a maintenance charge period or a financing charge, in effect today or not, the page SHALL show the charges as before and not the prompt. Undoing the flat's only charge ("Undoing the latest charge change") leaves it as if it had never had one, so the prompt SHALL show again. A user who can't record on the flat SHALL see the charges' rows as before. The prompt SHALL be the same for every flat, also one added long ago, and SHALL NOT be dismissed or remembered.
 
 #### Scenario: A new flat prompts for its charges
 - **WHEN** Annika adds `Kuusikuja 3 B 12` and lands on its details page
@@ -152,6 +152,10 @@ When a flat has never had a charge, no maintenance charge period and no financin
 #### Scenario: A charge set ends the prompt
 - **WHEN** Annika sets the maintenance charge 21400 cents from `2027-01-01`, and today is `2026-12-22`
 - **THEN** the details page shows under *Vastikkeet* that the maintenance charge is not set today, and no prompt
+
+#### Scenario: Undoing the only charge brings the prompt back
+- **WHEN** the flat's only charge is the maintenance charge 21400 cents from `2025-06-01`, and Annika undoes it
+- **THEN** the details page shows the prompt and *Lisää vastikkeet* again
 
 #### Scenario: A financing charge alone ends the prompt
 - **WHEN** the flat has no maintenance charge and the financing charge `Putkiremontti` 8600 cents from `2025-03-01`

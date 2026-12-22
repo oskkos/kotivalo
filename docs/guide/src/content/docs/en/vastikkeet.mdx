@@ -33,7 +33,7 @@ requirements:
     hash: '7052f01c7e32'
   - spec: recurring-amounts
     name: 'The charge amounts page'
-    hash: '95192bf4a60d'
+    hash: '8fcbb7b26e19'
   - spec: recurring-amounts
     name: 'Setting a charge'
     hash: 'ea40aa32553a'
@@ -48,7 +48,7 @@ requirements:
     hash: '4107785dc7a2'
   - spec: properties
     name: "A prompt to add a flat's charges"
-    hash: '9a95d740d8a1'
+    hash: '3afad21bf1d8'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -58,7 +58,7 @@ The housing company charges a maintenance charge for the flat every month, and o
 
 ## A flat without charges
 
-When a flat has never had a maintenance charge or a financing charge, the card <Ui key="amounts_title" /> on the flat's details shows a prompt instead of the rows: the charges the housing company collects go into the form 7H figures. <Ui key="amounts_prompt_add" /> opens the charges page. The prompt is shown to those who can record on the flat; others see the rows as before. The prompt goes away once a maintenance charge or a financing charge is set, also one that starts in the future. A usage charge alone does not remove it.
+When a flat has never had a maintenance charge or a financing charge, the card <Ui key="amounts_title" /> on the flat's details shows a prompt instead of the rows: the housing company's charges are needed to work out the form 7H figures. <Ui key="amounts_prompt_add" /> opens the charges page. The prompt is shown to those who can record on the flat; others see the rows as before. The prompt goes away once a maintenance charge or a financing charge is set, also one that starts in the future. A usage charge alone does not remove it. If the housing company collects no charges, you can end the prompt by setting the maintenance charge to €0. The prompt comes back if you undo the flat's only charge.
 
 ## The charges page
 

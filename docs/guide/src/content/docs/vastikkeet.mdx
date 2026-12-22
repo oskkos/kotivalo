@@ -33,7 +33,7 @@ requirements:
     hash: '7052f01c7e32'
   - spec: recurring-amounts
     name: 'The charge amounts page'
-    hash: '95192bf4a60d'
+    hash: '8fcbb7b26e19'
   - spec: recurring-amounts
     name: 'Setting a charge'
     hash: 'ea40aa32553a'
@@ -48,7 +48,7 @@ requirements:
     hash: '4107785dc7a2'
   - spec: properties
     name: "A prompt to add a flat's charges"
-    hash: '9a95d740d8a1'
+    hash: '3afad21bf1d8'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -58,7 +58,7 @@ Taloyhtiö perii asunnosta kuukausittain hoitovastikkeen ja usein yhden tai usea
 
 ## Asunto, jolla ei ole vastikkeita
 
-Kun asunnolle ei ole koskaan asetettu hoitovastiketta eikä rahoitusvastiketta, asunnon tietojen kortti <Ui key="amounts_title" /> näyttää rivien sijaan kehotuksen: taloyhtiön perimät vastikkeet kuuluvat lomakkeen 7H lukuihin. Valinta <Ui key="amounts_prompt_add" /> avaa vastikkeet-sivun. Kehotuksen näkevät ne, jotka voivat kirjata asunnolle; muille kortti näyttää rivit kuten ennen. Kehotus katoaa, kun hoitovastike tai rahoitusvastike on asetettu, myös tulevaisuuteen alkava. Pelkkä käyttömaksu ei poista sitä.
+Kun asunnolle ei ole koskaan asetettu hoitovastiketta eikä rahoitusvastiketta, asunnon tietojen kortti <Ui key="amounts_title" /> näyttää rivien sijaan kehotuksen: lomakkeen 7H lukujen laskemiseen tarvitaan taloyhtiön perimät vastikkeet. Valinta <Ui key="amounts_prompt_add" /> avaa vastikkeet-sivun. Kehotuksen näkevät ne, jotka voivat kirjata asunnolle; muille kortti näyttää rivit kuten ennen. Kehotus katoaa, kun hoitovastike tai rahoitusvastike on asetettu, myös tulevaisuuteen alkava. Pelkkä käyttömaksu ei poista sitä. Jos taloyhtiö ei peri vastikkeita, voit poistaa kehotuksen asettamalla hoitovastikkeeksi 0 €. Kehotus palaa, jos perut asunnon ainoan vastikkeen.
 
 ## Vastikkeet-sivu
 
