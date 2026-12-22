@@ -278,17 +278,10 @@ describe("Marking a year's rent as paid", () => {
       .map((heading) => heading.textContent)
     expect(headings).toEqual(['Aino Koski', 'Liisa Lahti'])
 
-    const listed = (tenant: string) => {
-      const section = dialog
-        .getByRole('heading', { level: 3, name: tenant })
-        .closest('section')
-      if (section === null) {
-        throw new Error(`no section for ${tenant}`)
-      }
-      return within(section)
+    const listed = (tenant: string) =>
+      within(dialog.getByRole('list', { name: tenant }))
         .getAllByRole('listitem')
         .map((item) => item.textContent)
-    }
     // June by days: 15 of its 30 days for both.
     expect(listed('Aino Koski')).toEqual([
       'January€700.00',
