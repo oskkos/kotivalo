@@ -115,6 +115,41 @@ The `deploy` job (`.github/workflows/ci.yml`) checks production after each deplo
 
 In the last two cases the backup Worker is not deployed; the next deploy does it.
 
+## Staging
+
+`staging.kotivalo.app` is a second deployment for trying a change on a phone before it is merged (#264). It shares nothing with production: its own Worker (`kotivalo-staging`), database, bucket, secrets and push keys (`env.staging` in `wrangler.jsonc`), no scheduled jobs and no real email. A band at the top of every page names the pull request and the commit.
+
+**When it deploys** (`.github/workflows/staging.yml`): on every push to a pull request that is ready for review, but not for a draft, Renovate or a fork (`scripts/staging/decide.ts`). A branch is deployed by hand with **Actions → Staging → Run workflow**. There is one staging, so the latest push wins, and `develop` is never deployed there. The pull request shows the deployment with its address.
+
+**Every deploy starts the data over.** The workflow fills in the user guide's demo accounts through the app's forms against a local database, drops every table on staging and imports the result. Anything entered on staging is lost at the next deploy, and so is the sign-in. If a deploy fails or is cancelled halfway, run the workflow again.
+
+**Signing in:**
+
+1. Open https://staging.kotivalo.app and pass Cloudflare Access with the code it emails to the owner's address.
+2. Enter a demo address on the sign-in page: `annika.kotivalo.<fi|sv|en>@example.com` has the flats and Plus, `jussi.laine.<fi|sv|en>@example.com` is the co-owner. Any other address makes a new account.
+3. Read the sign-in code at https://staging.kotivalo.app/api/test/outbox, where the 20 latest emails are kept instead of being sent.
+
+**Plus and reminders** go through the test hooks, which are open on staging. They take a `POST`, so call them from the browser's console on a staging page, where Access has let you in:
+
+```js
+await fetch('/api/test/plus?email=person@example.com', { method: 'POST' }) // &plus=false takes it away
+await fetch('/api/test/reminders?email=person@example.com&today=2027-01-06', {
+  method: 'POST',
+}) // &channel=push for push
+```
+
+Reminder emails go to the outbox; push reminders are really sent to the devices that turned them on.
+
+**The free plan is shared with production**: D1 allows the account 100,000 rows written a day. The demo data has about 320 rows, and a deploy refuses more than `SEED_ROW_BUDGET` (`scripts/staging/database.ts`).
+
+### Setting it up (once)
+
+1. The database and the bucket, both in the EU: `pnpm exec wrangler d1 create kotivalo-staging --jurisdiction eu` (its id goes in `env.staging`) and `pnpm exec wrangler r2 bucket create kotivalo-staging-files --jurisdiction eu`.
+2. The bucket's lifecycle rule, which removes the files of earlier deploys after 30 days: `pnpm exec wrangler r2 bucket lifecycle add kotivalo-staging-files expire-30-days --expire-days 30 --jurisdiction eu`
+3. The secrets, each with a value of its own, not production's: `pnpm exec wrangler secret put BETTER_AUTH_SECRET -c wrangler.jsonc --env staging` (for example `openssl rand -base64 32`) and `VAPID_PRIVATE_KEY` the same way (from `pnpm push:keys`; the public half goes in `env.staging.vars`).
+4. Cloudflare Access: in **Zero Trust** (Free plan; Cloudflare asks for a payment method) add a self-hosted application for `staging.kotivalo.app` with one policy, _Allow_ the owner's email address, and one-time PIN as the login method. Put the team domain (`<team>.cloudflareaccess.com`) and the application's audience tag (AUD) in `env.staging.vars` as `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. The Worker checks Access's token itself, so without Access, or with wrong values here, staging answers 403 to everyone.
+5. An API token for the workflow (**Custom token**, for the Kotivalo account only): _Account · Workers Scripts · Edit_, _Account · D1 · Edit_, _Account · Workers R2 Storage · Edit_, and for the zone `kotivalo.app` _Zone · Workers Routes · Edit_. Store it as `CLOUDFLARE_STAGING_TOKEN` in a GitHub environment named `staging` (Settings → Environments). Cloudflare can't limit these permissions to one Worker or database, so this token could also change production: that is why it is only in that environment and only the workflow's last job gets it.
+
 ## Backups and restore
 
 Two layers protect production data:

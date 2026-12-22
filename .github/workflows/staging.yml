@@ -1,0 +1,146 @@
+name: Staging
+
+# Deploys a pull request to staging.kotivalo.app with fresh demo data (README,
+# "Staging"): every push to a pull request that is ready for review, and any
+# branch by hand. Not a required check: it does nothing for a draft.
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+# There is one staging, so the latest push wins. A run that won't deploy (the
+# rule is scripts/staging/decide.ts) gets a group of its own: it must not
+# cancel another pull request's deploy. A cancelled deploy can leave staging
+# half filled; the next one starts it over.
+concurrency:
+  group: >-
+    staging${{ (github.event.pull_request.draft
+    || github.event.pull_request.user.login == 'renovate[bot]'
+    || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
+    && format('-skipped-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+      sha: ${{ steps.decide.outputs.sha }}
+      build: ${{ steps.decide.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      - id: decide
+        run: node scripts/staging-decide.ts
+
+  # Fills in the user guide's demo accounts through the app's forms, against
+  # an empty local database, and builds the app for staging. No secrets here:
+  # this job runs the pull request's code and its dependencies.
+  seed:
+    needs: [decide]
+    if: needs.decide.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The pull request's own commit, not its merge with develop.
+          ref: ${{ needs.decide.outputs.sha }}
+      - uses: ./.github/actions/setup
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium and its system dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      # Builds the app for local use and serves it (the config's web server).
+      - name: Fill in the demo accounts
+        run: pnpm guide:capture --project demo-fi --project demo-sv --project demo-en
+      - name: Export the demo data
+        run: |
+          mkdir -p seed
+          pnpm exec wrangler d1 export DB --local -c wrangler.jsonc --output seed/dump.sql
+          pnpm backup:order-dump seed/dump.sql seed/ordered.sql
+          node scripts/staging-files.ts collect seed/files
+      # After the demo data: it replaces the local build in dist/.
+      - name: Build for staging
+        run: pnpm build
+        env:
+          CLOUDFLARE_ENV: staging
+      - name: Upload the demo data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-seed
+          path: seed/
+          retention-days: 3
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-build
+          path: dist/
+          retention-days: 3
+      - name: Upload the failed run's traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-seed-report
+          path: test-results/guide/
+          retention-days: 14
+
+  # The only job with the token. The environment shows the deployment and its
+  # address on the pull request.
+  deploy:
+    needs: [decide, seed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://staging.kotivalo.app
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.decide.outputs.sha }}
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staging-seed
+          path: seed/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staging-build
+          path: dist/
+      # Refuses any database but staging's, a build that isn't staging's and
+      # a seed over its row budget, before it changes anything.
+      - name: Start the database over
+        run: node scripts/staging-reset.ts staging seed/ordered.sql
+      - name: Copy the demo files
+        run: node scripts/staging-files.ts upload seed/files
+      # The build's own config, which the step above checked.
+      - name: Deploy
+        run: pnpm exec wrangler deploy -c dist/server/wrangler.json --tag "$SHA" --var "STAGING_BUILD:$BUILD"
+        env:
+          SHA: ${{ needs.decide.outputs.sha }}
+          BUILD: ${{ needs.decide.outputs.build }}

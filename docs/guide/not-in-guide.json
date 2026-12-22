@@ -2,7 +2,7 @@
   {
     "spec": "authentication",
     "name": "Test inbox for end-to-end tests",
-    "reason": "Test infrastructure; closed outside the capture transport, so no user ever reaches it."
+    "reason": "Test infrastructure; closed in production, so no user ever reaches it."
   },
   {
     "spec": "recurring-amounts",
@@ -183,5 +183,50 @@
     "spec": "funnel",
     "name": "Reading the funnel from production",
     "reason": "An operator's script run by hand against production, not something a user sees"
+  },
+  {
+    "spec": "staging",
+    "name": "Staging shares nothing with production",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "Deploying a pull request to staging",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "Staging starts from the demo data on every deploy",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "Signing in on staging through the outbox",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "The test hooks are open only where no email is sent",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "Only the owner reaches staging",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "The staging band names the build",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "Staging is not indexed",
+    "reason": "Staging is the operator's environment for trying a change before it is merged; no user ever reaches it."
+  },
+  {
+    "spec": "staging",
+    "name": "The manifest is requested with the sign-in cookies",
+    "reason": "The installed app works as before for a user; the attribute only lets the app be installed from staging."
   }
 ]
