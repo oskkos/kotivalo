@@ -10,6 +10,7 @@ const water: UsageChargePeriods = {
   kind: 'water',
   basis: 'per_occupant',
   description: null,
+  exceptions: [],
   periods: [{ validFrom: '2026-01-01', validTo: null, value: 2200 }],
 }
 const parking: UsageChargePeriods = {
@@ -17,6 +18,7 @@ const parking: UsageChargePeriods = {
   kind: 'parking',
   basis: 'fixed',
   description: null,
+  exceptions: [],
   periods: [{ validFrom: '2026-02-01', validTo: null, value: 1500 }],
 }
 const aino = {

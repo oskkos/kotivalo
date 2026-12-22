@@ -547,6 +547,7 @@ describe('The breakdown of a form 7H row', () => {
       kind: 'parking' as const,
       basis: 'fixed' as const,
       description: null,
+      exceptions: [],
       periods: [amount(cents, '2025-01-01')],
     })
     const result = breakdownOf(
@@ -570,6 +571,60 @@ describe('The breakdown of a form 7H row', () => {
         to: '2025-12',
         monthly: 4000,
         cents: 48000,
+      },
+    ])
+  })
+
+  test('A one-off usage charge in the runs', () => {
+    const result = breakdownOf(
+      input({
+        usageCharges: [
+          {
+            id: 'p',
+            kind: 'parking',
+            basis: 'fixed',
+            description: null,
+            periods: [amount(1500, '2024-01-01')],
+            exceptions: [
+              {
+                id: 'e',
+                month: '2025-06',
+                amount: 3000,
+                note: 'Kaksi paikkaa',
+              },
+            ],
+          },
+        ],
+      }),
+      2025,
+    )
+    const part = result['2.5'].find((p) => p.part === 'parking')
+    expect(part?.cents).toBe(19500)
+    expect(part?.groups[0].lines).toEqual([
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-01',
+        to: '2025-05',
+        monthly: 1500,
+        cents: 7500,
+      },
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-06',
+        to: '2025-06',
+        monthly: 3000,
+        cents: 3000,
+        oneOff: { note: 'Kaksi paikkaa' },
+      },
+      {
+        kind: 'run',
+        name: null,
+        from: '2025-07',
+        to: '2025-12',
+        monthly: 1500,
+        cents: 9000,
       },
     ])
   })

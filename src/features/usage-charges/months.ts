@@ -4,10 +4,11 @@
 // by the occupants of the tenancy running on the month's first day, or one
 // while the flat is vacant. Amounts are not divided by days.
 import {
+  amountInMonth,
   monthOf,
   periodOn,
-  valueInMonth,
   type Month,
+  type MonthException,
   type Period,
 } from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
@@ -21,6 +22,8 @@ export interface UsageChargePeriods {
   /** Set for the kind `other`. */
   description: string | null
   periods: readonly Period<number>[]
+  /** The one-off months, oldest first (openspec: usage-charges). */
+  exceptions: readonly MonthException[]
 }
 
 /** A tenancy's dates and occupants, for the per-occupant amounts. */
@@ -37,8 +40,13 @@ export interface MonthUsageCharge {
   kind: ChargeKind
   description: string | null
   basis: ChargeBasis
-  /** The month's amount: the period's, times the occupants per occupant. */
+  /**
+   * The month's amount: the period's, times the occupants per occupant, or
+   * the one-off amount.
+   */
   cents: number
+  /** Set for a one-off month: the computed amount it replaces, and its note. */
+  oneOff?: { usual: number; note: string | null }
   /** The occupants counted, for a per-occupant charge; else null. */
   persons: number | null
   /** The period's amount: per occupant for a per-occupant charge. */
@@ -83,15 +91,17 @@ export function occupantsOn(
   return running ? (periodOn(running.occupants, day)?.value ?? 1) : 1
 }
 
-function amountIn(
+/** The month's computed amount from the periods and occupants alone. */
+function computedIn(
   charge: UsageChargePeriods,
   tenancies: readonly OccupiedTenancy[],
   month: Month,
-): Omit<MonthUsageCharge, 'previous'> | undefined {
-  const perUnit = valueInMonth(charge.periods, month)
-  if (perUnit === undefined) {
+): Omit<MonthUsageCharge, 'previous' | 'oneOff'> | undefined {
+  const first = amountInMonth(charge.periods, [], month)
+  if (first === undefined) {
     return undefined
   }
+  const perUnit = first.cents
   const persons =
     charge.basis === 'per_occupant'
       ? occupantsOn(tenancies, `${month}-01`)
@@ -104,6 +114,24 @@ function amountIn(
     perUnit,
     persons,
     cents: perUnit * (persons ?? 1),
+  }
+}
+
+/** The month's amount: the one-off one when the month has it. */
+function amountIn(
+  charge: UsageChargePeriods,
+  tenancies: readonly OccupiedTenancy[],
+  month: Month,
+): Omit<MonthUsageCharge, 'previous'> | undefined {
+  const computed = computedIn(charge, tenancies, month)
+  const exception = charge.exceptions.find((e) => e.month === month)
+  if (computed === undefined || exception === undefined) {
+    return computed
+  }
+  return {
+    ...computed,
+    cents: exception.amount,
+    oneOff: { usual: computed.cents, note: exception.note },
   }
 }
 
@@ -128,15 +156,17 @@ export function usageChargesOfMonth(
     if (row === undefined) {
       continue
     }
-    const previous = amountIn(charge, tenancies, before)?.cents
-    if (row.cents === 0 && previous !== undefined && previous > 0) {
+    // The marks follow the periods and occupants, never a one-off amount.
+    const previous = computedIn(charge, tenancies, before)?.cents
+    const computed = row.oneOff?.usual ?? row.cents
+    if (computed === 0 && previous !== undefined && previous > 0) {
       row.ended = true
     }
     if (
       previous !== undefined &&
       previous > 0 &&
-      row.cents > 0 &&
-      previous !== row.cents
+      computed > 0 &&
+      previous !== computed
     ) {
       row.previous = previous
     }
@@ -168,8 +198,13 @@ export function usageChargesOfYear(
       break
     }
     const row = usageChargesOfMonth(charges, tenancies, month)
-    // A month with nothing charged is left out, unless a charge ends in it.
-    if (!row || (row.total === 0 && !row.charges.some((c) => c.ended))) {
+    // A month with nothing charged is left out, unless a charge ends or is
+    // one-off in it.
+    if (
+      !row ||
+      (row.total === 0 &&
+        !row.charges.some((c) => c.ended === true || c.oneOff !== undefined))
+    ) {
       continue
     }
     months.unshift(row)

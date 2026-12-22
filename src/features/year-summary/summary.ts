@@ -123,7 +123,7 @@ export type ItemSource =
       /** The charge's own id: charges with the same name stay apart. */
       id: string
       name: string | null
-      /** Set when the month has a one-off charge (its note). */
+      /** Set when the month has a one-off charge or usage charge (its note). */
       oneOff?: { note: string | null }
     }
   | { kind: 'deposit_damage'; tenancyId: string; tenantName: string | null }
@@ -514,7 +514,13 @@ function collect(
         charge.kind,
         charge.cents,
         first,
-        { kind: 'month', month, id: charge.id, name: charge.description },
+        {
+          kind: 'month',
+          month,
+          id: charge.id,
+          name: charge.description,
+          ...(charge.oneOff && { oneOff: { note: charge.oneOff.note } }),
+        },
       )
     }
     // Costs of the month in rows 2.2-2.5 at a share above 0: a capitalised or

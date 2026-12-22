@@ -101,6 +101,7 @@ const flat = (): FlatStatisticsInput & TrendInput => ({
     kind,
     basis: 'per_occupant' as const,
     description: null,
+    exceptions: [],
     periods: [amount(1200, '2018-01-01')],
   })),
 })

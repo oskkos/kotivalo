@@ -25,6 +25,7 @@ let other = ''
 
 beforeEach(async () => {
   await emptyTables(
+    'usage_charge_exceptions',
     'usage_charge_amounts',
     'usage_charges',
     'ownership_periods',
@@ -71,6 +72,7 @@ describe('The usage charge repository', () => {
         basis: 'per_occupant',
         description: null,
         periods: [{ validFrom: '2026-01-01', validTo: null, value: 2200 }],
+        exceptions: [],
       },
     ])
   })
@@ -164,5 +166,96 @@ describe('The usage charge repository', () => {
       }),
     ).toBe(true)
     expect((await repo.forProperty(flat)).map((c) => c.id)).toEqual([kept])
+  })
+
+  describe('one-off months', () => {
+    const set = (
+      chargeId: string,
+      month: string,
+      amount: number,
+      over: Partial<Parameters<typeof repo.setException>[0]> = {},
+    ) =>
+      repo.setException({
+        actorId: 'annika',
+        propertyId: flat,
+        chargeId,
+        month,
+        amount,
+        note: null,
+        ...over,
+      })
+    const stored = async (propertyId = flat) =>
+      (await repo.forProperty(propertyId)).flatMap((c) => c.exceptions)
+
+    test('sets a month, replaces it, reads the months oldest first and removes one', async () => {
+      const id = (await repo.add(water())) ?? ''
+      expect(await set(id, '2026-05', 1000, { note: 'Hyvitys' })).toBe(true)
+      expect(await set(id, '2026-03', 0)).toBe(true)
+      expect(await set(id, '2026-05', 3000)).toBe(true)
+      const months = await stored()
+      expect(
+        months.map(({ month, amount, note }) => [month, amount, note]),
+      ).toEqual([
+        ['2026-03', 0, null],
+        ['2026-05', 3000, null],
+      ])
+      const first = months[0]
+      expect(first).toBeDefined()
+      expect(
+        await repo.removeException({
+          actorId: 'annika',
+          propertyId: flat,
+          id: first.id,
+        }),
+      ).toBe(true)
+      expect((await stored()).map((e) => e.month)).toEqual(['2026-05'])
+    })
+
+    test('a member, another flat, an unknown charge or a month without a period changes nothing', async () => {
+      const id = (await repo.add(water())) ?? ''
+      expect(await set(id, '2026-05', 1000, { actorId: 'jussi' })).toBe(false)
+      expect(await set(id, '2026-05', 1000, { propertyId: other })).toBe(false)
+      expect(await set('missing', '2026-05', 1000)).toBe(false)
+      expect(await set(id, '2025-12', 1000)).toBe(false)
+      expect(await stored()).toEqual([])
+    })
+
+    test('a refused replacement keeps the earlier one-off amount', async () => {
+      const id = (await repo.add(water())) ?? ''
+      await set(id, '2026-05', 1000)
+      expect(await set(id, '2026-05', 3000, { actorId: 'jussi' })).toBe(false)
+      expect((await stored()).map((e) => e.amount)).toEqual([1000])
+    })
+
+    test('removing needs an owner of the flat the month belongs to', async () => {
+      const id = (await repo.add(water())) ?? ''
+      await set(id, '2026-05', 1000)
+      const [month] = await stored()
+      const remove = (actorId: string, propertyId: string) =>
+        repo.removeException({ actorId, propertyId, id: month.id })
+      expect(await remove('jussi', flat)).toBe(false)
+      expect(await remove('annika', other)).toBe(false)
+      expect(await stored()).toHaveLength(1)
+      expect(await remove('annika', flat)).toBe(true)
+      expect(await remove('annika', flat)).toBe(false)
+    })
+
+    test('undoing the only period removes the charge with its one-off months', async () => {
+      const id = (await repo.add(water())) ?? ''
+      await set(id, '2026-05', 1000)
+      expect(
+        await repo.undoLatest({
+          actorId: 'annika',
+          propertyId: flat,
+          chargeId: id,
+          latestStart: '2026-01-01',
+          previousStart: null,
+        }),
+      ).toBe(true)
+      const left = await env.DB.prepare(
+        'SELECT count(*) AS n FROM usage_charge_exceptions',
+      ).first<{ n: number }>()
+      expect(left?.n).toBe(0)
+    })
   })
 })

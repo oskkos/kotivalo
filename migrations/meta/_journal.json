@@ -211,6 +211,13 @@
       "when": 1797587859060,
       "tag": "0029_lush_valkyrie",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797920239565,
+      "tag": "0030_fearless_bulldozer",
+      "breakpoints": true
     }
   ]
 }

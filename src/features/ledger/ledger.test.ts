@@ -55,6 +55,7 @@ const input = (over: Partial<FlatYearInput> = {}): FlatYearInput => ({
       kind: 'water',
       basis: 'per_occupant',
       description: null,
+      exceptions: [],
       periods: [amount(2200)],
     },
   ],

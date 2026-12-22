@@ -55,7 +55,7 @@ Last reviewed: 2026-12-18.
 | Purpose       | The service itself: flats, ownership, charges, entries and receipts, tenancies, rent payments, deposits, documents, the year summary                                  |
 | Legal basis   | Contract                                                                                                                                                              |
 | Data subjects | Users, and co-owners and members of the same flats                                                                                                                    |
-| Data          | Everything the user records; receipt and document files in R2                                                                                                         |
+| Data          | Everything the user records, including the optional free-text notes of one-off charges and usage charges for a month; receipt and document files in R2                |
 | Recipients    | Everyone with access to the flat, members with a 0 % share included                                                                                                   |
 | Transfers     | None: D1 and R2 are in Cloudflare's EU jurisdiction                                                                                                                   |
 | Retention     | Until the user deletes the record, the flat or the account. A flat that another owner ever had a share in stays when an owner deletes their account. Backups: 30 days |

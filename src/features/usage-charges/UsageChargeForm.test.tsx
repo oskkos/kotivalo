@@ -21,6 +21,7 @@ const water: UsageChargePeriods = {
   kind: 'water',
   basis: 'per_occupant',
   description: null,
+  exceptions: [],
   periods: [
     { validFrom: '2026-01-01', validTo: '2026-12-31', value: 2200 },
     { validFrom: '2027-01-01', validTo: null, value: 2400 },
@@ -113,6 +114,7 @@ describe('Adding a usage charge like an ended one', () => {
             kind: 'other',
             basis: 'fixed',
             description: 'Telia netti',
+            exceptions: [],
             periods: [
               { validFrom: '2025-01-01', validTo: '2025-11-30', value: 1314 },
               { validFrom: '2025-12-01', validTo: null, value: 0 },

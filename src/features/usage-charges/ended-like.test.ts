@@ -12,6 +12,7 @@ const charge = (
   kind,
   basis: 'fixed',
   description,
+  exceptions: [],
   periods:
     endsOn === null
       ? [{ validFrom: '2025-01-01', validTo: null, value: 1314 }]

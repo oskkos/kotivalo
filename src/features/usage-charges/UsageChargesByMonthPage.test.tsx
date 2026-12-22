@@ -15,6 +15,7 @@ const water: UsageChargePeriods = {
   kind: 'water',
   basis: 'per_occupant',
   description: null,
+  exceptions: [],
   periods: [{ validFrom: '2026-01-01', validTo: null, value: 2200 }],
 }
 const parking: UsageChargePeriods = {
@@ -22,6 +23,7 @@ const parking: UsageChargePeriods = {
   kind: 'parking',
   basis: 'fixed',
   description: null,
+  exceptions: [],
   periods: [{ validFrom: '2026-02-01', validTo: null, value: 1500 }],
 }
 const aino = {
@@ -92,6 +94,7 @@ describe('The usage charges by month page', () => {
       kind: 'other',
       basis: 'fixed',
       description: 'Telia netti',
+      exceptions: [],
       periods: [
         { validFrom: '2025-01-01', validTo: '2025-11-30', value: 1314 },
         { validFrom: '2025-12-01', validTo: null, value: 0 },
@@ -102,6 +105,7 @@ describe('The usage charges by month page', () => {
       kind: 'other',
       basis: 'fixed',
       description: 'Telia netti',
+      exceptions: [],
       periods: [{ validFrom: '2025-12-01', validTo: null, value: 1399 }],
     }
     const view = {
@@ -143,6 +147,7 @@ describe('The usage charges by month page', () => {
               kind: 'other',
               basis: 'fixed',
               description: 'Telia netti',
+              exceptions: [],
               periods: [
                 { validFrom: '2025-01-01', validTo: '2025-11-30', value: 1314 },
                 { validFrom: '2025-12-01', validTo: null, value: 0 },

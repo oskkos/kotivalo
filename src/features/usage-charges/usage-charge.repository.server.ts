@@ -3,7 +3,20 @@
 // statements (src/server/db/periods.ts), so a role lost or a period changed
 // between the read and the write applies nothing. The server checks the
 // same rules first to give the reason.
-import { and, asc, eq, exists, inArray, ne, notExists, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  ne,
+  notExists,
+  or,
+  sql,
+} from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { IsoDate } from '#/lib/dates'
 import {
@@ -11,9 +24,11 @@ import {
   periodWrite,
   usageChargeSequence,
 } from '#/server/db/periods'
+import { monthOf } from '#/features/recurring-amounts/periods'
 import {
   properties,
   usageChargeAmounts,
+  usageChargeExceptions,
   usageCharges,
   type ChargeBasis,
   type ChargeKind,
@@ -48,6 +63,17 @@ export interface UsageChargeWrite {
   latestStart: IsoDate
   /** True when `from` is the latest period's start: it is corrected. */
   corrects?: boolean
+}
+
+export interface UsageChargeExceptionWrite {
+  actorId: string
+  propertyId: string
+  chargeId: string
+  /** The month, `YYYY-MM`. */
+  month: string
+  /** The whole month's amount in cents. */
+  amount: number
+  note: string | null
 }
 
 /** An undo's expectation; no previous start means removing the charge. */
@@ -130,6 +156,23 @@ export function usageChargeRepository(db: Db) {
           .where(inArray(usageCharges.propertyId, chunk))
           .orderBy(asc(usageChargeAmounts.validFrom)),
       )
+      const exceptions = await inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            chargeId: usageChargeExceptions.usageChargeId,
+            id: usageChargeExceptions.id,
+            month: usageChargeExceptions.month,
+            amount: usageChargeExceptions.amount,
+            note: usageChargeExceptions.note,
+          })
+          .from(usageChargeExceptions)
+          .innerJoin(
+            usageCharges,
+            eq(usageCharges.id, usageChargeExceptions.usageChargeId),
+          )
+          .where(inArray(usageCharges.propertyId, chunk))
+          .orderBy(asc(usageChargeExceptions.month)),
+      )
       return Object.fromEntries(
         propertyIds.map((propertyId) => {
           const result = charges
@@ -145,6 +188,14 @@ export function usageChargeRepository(db: Db) {
                   validFrom,
                   validTo,
                   value,
+                })),
+              exceptions: exceptions
+                .filter((e) => e.chargeId === charge.id)
+                .map((e) => ({
+                  id: e.id,
+                  month: monthOf(e.month),
+                  amount: e.amount,
+                  note: e.note,
                 })),
             }))
           // In the order they were started, so the pages keep a stable order.
@@ -223,6 +274,98 @@ export function usageChargeRepository(db: Db) {
           },
         ),
       )
+    },
+
+    /**
+     * Sets a usage charge's one-off amount for a month, replacing the one it
+     * has (openspec: usage-charges, "A one-off usage charge for a month").
+     * The delete and the insert carry the same guards, so both apply or
+     * neither: the actor owns the flat, the charge is the flat's and a period
+     * of it covers the month. Returns whether it applied.
+     */
+    async setException(write: UsageChargeExceptionWrite): Promise<boolean> {
+      const { actorId, propertyId, chargeId } = write
+      const first = `${write.month}-01`
+      const guard = and(
+        ownsCharge(actorId, propertyId, chargeId),
+        exists(
+          db
+            .select({ one })
+            .from(usageChargeAmounts)
+            .where(
+              and(
+                eq(usageChargeAmounts.usageChargeId, chargeId),
+                lte(usageChargeAmounts.validFrom, first),
+                or(
+                  isNull(usageChargeAmounts.validTo),
+                  gte(usageChargeAmounts.validTo, first),
+                ),
+              ),
+            ),
+        ),
+      )
+      const insert = db
+        .insert(usageChargeExceptions)
+        .select(
+          db
+            .select({
+              id: sql<string>`${crypto.randomUUID()}`.as('id'),
+              usageChargeId: usageCharges.id,
+              month: sql<string>`${first}`.as('month'),
+              amount: sql<number>`${write.amount}`.as('amount'),
+              note: sql<string | null>`${write.note}`.as('note'),
+            })
+            .from(usageCharges)
+            .where(
+              and(
+                eq(usageCharges.id, chargeId),
+                eq(usageCharges.propertyId, propertyId),
+                guard,
+              ),
+            ),
+        )
+        .returning({ id: usageChargeExceptions.id })
+      const outcome = await atomicBatch(db, [
+        db
+          .delete(usageChargeExceptions)
+          .where(
+            and(
+              eq(usageChargeExceptions.usageChargeId, chargeId),
+              eq(usageChargeExceptions.month, first),
+              guard,
+            ),
+          ),
+        insert,
+      ])
+      return outcome.applied(insert)
+    },
+
+    /**
+     * Removes a one-off month by id, scoped to the flat through its usage
+     * charge. False for an id that isn't the flat's, or for a non-owner.
+     */
+    async removeException(remove: {
+      actorId: string
+      propertyId: string
+      id: string
+    }): Promise<boolean> {
+      const removal = db
+        .delete(usageChargeExceptions)
+        .where(
+          and(
+            eq(usageChargeExceptions.id, remove.id),
+            inArray(
+              usageChargeExceptions.usageChargeId,
+              db
+                .select({ id: usageCharges.id })
+                .from(usageCharges)
+                .where(eq(usageCharges.propertyId, remove.propertyId)),
+            ),
+            mayRecordOn(remove.actorId, remove.propertyId),
+          ),
+        )
+        .returning({ id: usageChargeExceptions.id })
+      return (await atomicBatch(db, [removal])).applied(removal)
     },
 
     /**

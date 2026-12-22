@@ -146,6 +146,7 @@ describe('The flat details page', () => {
             kind: 'water',
             basis: 'per_occupant',
             description: null,
+            exceptions: [],
             periods: [{ validFrom: '2026-01-01', validTo: null, value: 2200 }],
           },
           {
@@ -153,6 +154,7 @@ describe('The flat details page', () => {
             kind: 'parking',
             basis: 'fixed',
             description: null,
+            exceptions: [],
             periods: [{ validFrom: '2026-02-01', validTo: null, value: 1500 }],
           },
         ],
@@ -201,6 +203,7 @@ describe('The flat details page', () => {
             kind: 'parking',
             basis: 'fixed',
             description: null,
+            exceptions: [],
             periods: [
               { validFrom: '2025-02-01', validTo: '2025-12-31', value: 1500 },
               { validFrom: '2026-01-01', validTo: '2026-01-31', value: 0 },
