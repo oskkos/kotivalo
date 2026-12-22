@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -192,18 +192,25 @@ describe("Marking a year's rent as paid", () => {
     year: number,
     onChanged = vi.fn(),
   ) {
-    render(
+    const element = (shown: RentPaymentsPageView) => (
       <RentPaymentsPage
-        view={page}
+        view={shown}
         propertyId="flat"
         address="Kuusikuja 3 B 12"
         year={year}
         onBack={vi.fn()}
         onYear={vi.fn()}
         onChanged={onChanged}
-      />,
+      />
     )
-    return { onChanged }
+    const { rerender } = render(element(page))
+    return {
+      onChanged,
+      /** Shows the page with the data read again. */
+      showAgain: (next: RentPaymentsPageView) => {
+        rerender(element(next))
+      },
+    }
   }
 
   const open = async () => {
@@ -270,6 +277,36 @@ describe("Marking a year's rent as paid", () => {
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent)
     expect(headings).toEqual(['Aino Koski', 'Liisa Lahti'])
+
+    const listed = (tenant: string) => {
+      const section = dialog
+        .getByRole('heading', { level: 3, name: tenant })
+        .closest('section')
+      if (section === null) {
+        throw new Error(`no section for ${tenant}`)
+      }
+      return within(section)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    }
+    // June by days: 15 of its 30 days for both.
+    expect(listed('Aino Koski')).toEqual([
+      'January€700.00',
+      'February€700.00',
+      'March€700.00',
+      'April€700.00',
+      'May€700.00',
+      'June€350.00',
+    ])
+    expect(listed('Liisa Lahti')).toEqual([
+      'June€350.00',
+      'July€700.00',
+      'August€700.00',
+      'September€700.00',
+      'October€700.00',
+      'November€700.00',
+      'December€700.00',
+    ])
   })
 
   test('Months with fees say that the fees are in the payment', async () => {
@@ -332,10 +369,11 @@ describe("Marking a year's rent as paid", () => {
   })
 
   test('More than 24 months to mark', async () => {
-    // Three tenants a month: 36 rows in the year, and the oldest 24 are listed.
+    // Three tenants a month until the 26th in September: the oldest 24 are
+    // January's to August's.
     const day = (n: number) => String(n).padStart(2, '0')
-    const tenancies = Array.from({ length: 12 }, (_, i) => i + 1).flatMap(
-      (month) =>
+    const tenancies = Array.from({ length: 9 }, (_, i) => i + 1)
+      .flatMap((month) =>
         [
           [1, 10],
           [11, 20],
@@ -351,12 +389,46 @@ describe("Marking a year's rent as paid", () => {
           occupants: [],
           fees: [],
         })),
-    )
-    renderYear({ ...old, tenancies }, 2014)
-    await open()
+      )
+      .slice(0, 26)
+    markYearPaid.mockResolvedValue({ ok: true, count: 24 })
+    const { showAgain } = renderYear({ ...old, tenancies }, 2014)
+    const user = await open()
     const boxes = within(screen.getByRole('dialog')).getAllByRole('checkbox')
     expect(boxes).toHaveLength(24)
     expect(boxes.at(-1)).toHaveAccessibleName(/August/)
+
+    await user.click(screen.getByRole('button', { name: 'Save payments' }))
+    const { months } = (
+      markYearPaid.mock.calls[0] as [
+        {
+          data: {
+            months: { tenancyId: string; month: string; amount: number }[]
+          }
+        },
+      ]
+    )[0].data
+    expect(months).toHaveLength(24)
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+    showAgain({
+      ...old,
+      tenancies,
+      payments: months.map((month, i) => ({
+        ...month,
+        id: `p${String(i)}`,
+        paidOn: `${month.month}-28`,
+        depositReturnId: null,
+        recordedBy: 'Annika',
+      })),
+    })
+    await open()
+    const rest = within(screen.getByRole('dialog')).getAllByRole('checkbox')
+    expect(rest).toHaveLength(2)
+    for (const box of rest) {
+      expect(box).toHaveAccessibleName(/September/)
+    }
   })
 
   test('what was left out stays left out when the payments changed', async () => {
