@@ -16,11 +16,13 @@ import {
   getRentMonth as getMonth,
   getRentPayments as getList,
   listRentThisMonth as listThisMonth,
+  markYearPaid as markYear,
   recordRentPayment as record,
   type RentPaymentDeps,
 } from './rent-payments.server'
 import {
   deleteRentPaymentInput,
+  markYearPaidInput,
   paidMonthsInput,
   recordRentPaymentInput,
   rentMonthInput,
@@ -89,3 +91,10 @@ export const deleteRentPayment = createServerFn({ method: 'POST' })
   .handler(async ({ data }) =>
     remove(await rentPaymentDeps(), data.propertyId, data.paymentId),
   )
+
+export const markYearPaid = createServerFn({ method: 'POST' })
+  .validator(markYearPaidInput)
+  .handler(async ({ data }) => {
+    const { propertyId, ...year } = data
+    return markYear(await rentPaymentDeps(), propertyId, year)
+  })

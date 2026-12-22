@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { typedDate } from '#/features/ownership/schemas'
 import { parseDecimal } from '#/lib/decimal'
 import type { FieldReason } from '#/lib/reasons'
+import { MAX_MONTHS_TO_MARK } from './status'
 
 const id = z.string().min(1).max(64)
 
@@ -53,4 +54,24 @@ export const rentMonthInput = z.object({
   propertyId: id,
   tenancyId: id,
   month: typedMonth,
+})
+
+/**
+ * What the confirmation of "Marking a year's rent as paid" sends: the months
+ * it showed with their amounts in cents. The server compares them with its
+ * own, so a month or an amount that isn't what it computes is refused.
+ */
+export const markYearPaidInput = z.object({
+  propertyId: id,
+  year: z.number().int().min(2000).max(2100),
+  months: z
+    .array(
+      z.object({
+        tenancyId: id,
+        month: typedMonth,
+        amount: z.number().int().min(1).max(MAX_RENT_PAYMENT),
+      }),
+    )
+    .min(1)
+    .max(MAX_MONTHS_TO_MARK),
 })

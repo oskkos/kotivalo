@@ -40,6 +40,7 @@ import {
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import {
   deleteRentPayment,
+  markYearPaid,
   recordRentPayment,
 } from '#/features/rent-payments/rent-payments.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -340,6 +341,14 @@ const writes: [string, () => Promise<{ ok: boolean }>][] = [
   [
     'a deleted rent payment',
     () => deleteRentPayment(deps(), koivupolku, payment),
+  ],
+  [
+    "a year's rent marked as paid",
+    () =>
+      markYearPaid(deps(), koivupolku, {
+        year: 2026,
+        months: [{ tenancyId: tenancy, month: '2026-02', amount: 89000 }],
+      }),
   ],
   [
     'a deposit return',
@@ -923,6 +932,29 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
   [
     'payments.remove',
     () => rentPaymentRepository(db).remove('annika', koivupolku, payment),
+  ],
+  [
+    // The year as read, so only the plan rule in the statement can refuse.
+    'payments.recordMonths',
+    () =>
+      rentPaymentRepository(db).recordMonths(
+        'annika',
+        koivupolku,
+        {
+          year: 2026,
+          payments: { count: 0, sum: 0 },
+          tenancies: [{ id: tenancy, validFrom: '2026-01-01', validTo: null }],
+        },
+        [
+          {
+            tenancyId: tenancy,
+            month: '2026-02',
+            amount: 89000,
+            paidOn: '2026-02-05',
+          },
+        ],
+        now,
+      ),
   ],
   [
     'deposits.record',

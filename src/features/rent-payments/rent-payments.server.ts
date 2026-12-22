@@ -30,7 +30,7 @@ import type {
   RentPaymentRepository,
 } from './rent-payment.repository.server'
 import type { PaidByMonth } from './reopened'
-import { tenancyMonths, type FlatRentData } from './status'
+import { monthsToMark, tenancyMonths, type FlatRentData } from './status'
 
 export interface RentPaymentDeps {
   /** The signed-in user. */
@@ -279,5 +279,103 @@ export async function deleteRentPayment(
       paymentId,
     })
     return { ok: true as const }
+  })
+}
+
+/** A non-empty list, so the first element needs no check. */
+function nonEmpty<T>(list: T[]): list is [T, ...T[]] {
+  return list.length > 0
+}
+
+/**
+ * Marks the missing rent of a year's months as paid, all or none (openspec:
+ * rent-payments, "Marking a year's rent as paid"). The server works out the
+ * months to mark itself and takes what the browser sent only as what the user
+ * confirmed: any month or amount that isn't among its own, a repeated month
+ * and another flat's tenancy are refused with `rent_payments_changed`. Each
+ * payment is dated on its month's due date, from the server's own row.
+ */
+export async function markYearPaid(
+  deps: RentPaymentDeps,
+  propertyId: string,
+  input: {
+    year: number
+    months: { tenancyId: string; month: string; amount: number }[]
+  },
+): Promise<{ ok: true; count: number } | Failure> {
+  const changed = fail('rent_payments_changed')
+  return recordOnFlat(deps, propertyId, async () => {
+    const [tenancies, payments] = await Promise.all([
+      deps.tenancies.forProperty(propertyId),
+      deps.payments.forProperty(propertyId),
+    ])
+    const toMark = monthsToMark({
+      tenancies: await withTenancyPeriods(deps, tenancies),
+      payments,
+      today: today(deps),
+      year: input.year,
+    })
+    const key = (tenancyId: string, month: string) => `${tenancyId}|${month}`
+    const confirmed = new Map(
+      input.months.map((sent) => [key(sent.tenancyId, sent.month), sent]),
+    )
+    if (confirmed.size !== input.months.length) {
+      return changed
+    }
+    const marked = toMark.filter((row) =>
+      confirmed.has(key(row.tenancy.id, row.month)),
+    )
+    // Every sent month is one of the flat's, with the amount the server has.
+    if (
+      marked.length !== confirmed.size ||
+      marked.some(
+        (row) =>
+          confirmed.get(key(row.tenancy.id, row.month))?.amount !== row.missing,
+      )
+    ) {
+      return changed
+    }
+    const writes: NewRentPayment[] = marked.map((row) => ({
+      tenancyId: row.tenancy.id,
+      month: row.month,
+      amount: row.missing ?? 0,
+      paidOn: row.dueDate,
+    }))
+    if (!nonEmpty(writes)) {
+      return changed
+    }
+    const year = String(input.year).padStart(4, '0')
+    const ofYear = payments.filter((p) => p.month.startsWith(`${year}-`))
+    const concerned = new Set(writes.map((write) => write.tenancyId))
+    const firstId = await deps.payments.recordMonths(
+      deps.userId,
+      propertyId,
+      {
+        year: input.year,
+        payments: {
+          count: ofYear.length,
+          sum: ofYear.reduce((sum, p) => sum + p.amount, 0),
+        },
+        tenancies: tenancies
+          .filter((t) => concerned.has(t.id))
+          .map((t) => ({
+            id: t.id,
+            validFrom: t.validFrom,
+            validTo: t.validTo,
+          })),
+      },
+      writes,
+      deps.now(),
+    )
+    if (firstId === null) {
+      // The role or the flat's payments changed between the read and the write.
+      return missed(changed)
+    }
+    await recordChange(deps, 'rent_payment.year_recorded', {
+      subjectId: firstId,
+      propertyId,
+      payments: writes.length,
+    })
+    return { ok: true as const, count: writes.length }
   })
 }

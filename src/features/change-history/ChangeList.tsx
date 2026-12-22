@@ -37,6 +37,8 @@ export function detailsText(details: ChangeDetails | null): string | null {
         ),
         amount: formatMoney(details.amount),
       })
+    case 'payment_year':
+      return String(details.year)
     case 'document':
       return details.name
     case 'tenancy':

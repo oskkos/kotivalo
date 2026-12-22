@@ -75,6 +75,35 @@ describe('How a change reads', () => {
     })
   })
 
+  test("A year's rent marked as paid opens the year, with no amount", () => {
+    const view = changeView(
+      {
+        ...base,
+        kind: 'rent_payment.year_recorded',
+        subjectId: 'p1',
+        payment: { tenancyId: 't1', month: '2014-01', amount: 70000 },
+      },
+      'anna',
+    )
+
+    expect(view.details).toEqual({ type: 'payment_year', year: 2014 })
+    expect(changeLink(view, 'flat')).toEqual({
+      to: '/properties/$propertyId/rent',
+      params: { propertyId: 'flat' },
+      search: { year: 2014 },
+    })
+  })
+
+  test("A year's rent marked as paid shows only its kind once the payment is deleted", () => {
+    const view = changeView(
+      { ...base, kind: 'rent_payment.year_recorded', subjectId: 'p1' },
+      'anna',
+    )
+
+    expect(view.details).toBeNull()
+    expect(changeLink(view, 'flat')).toBeNull()
+  })
+
   test('each subject links to its page while it exists', () => {
     const tenancy = { tenantName: 'Aino Koski', depositReturned: true }
     expect(

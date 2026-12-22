@@ -14,12 +14,14 @@ import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { rentPaymentRepository } from './rent-payment.repository.server'
+import { MAX_MONTHS_TO_MARK, monthsToMark } from './status'
 import {
   deleteRentPayment,
   getPaidMonths,
   getRentMonth,
   getRentPayments,
   listRentThisMonth,
+  markYearPaid,
   recordRentPayment,
   type RentPaymentDeps,
 } from './rent-payments.server'
@@ -346,7 +348,278 @@ describe('The rent summary on the flats list', () => {
   })
 })
 
+/** What the confirmation sends: the year's months to mark, as the page lists them. */
+async function confirmed(userId: string, propertyId: string, year: number) {
+  const view = await getRentPayments(deps(userId), propertyId)
+  if (!view.ok) {
+    throw new Error(view.reason)
+  }
+  return {
+    year,
+    months: monthsToMark({
+      tenancies: view.tenancies,
+      payments: view.payments,
+      today: view.today,
+      year,
+    })
+      .slice(0, MAX_MONTHS_TO_MARK)
+      .map((row) => ({
+        tenancyId: row.tenancy.id,
+        month: row.month,
+        amount: row.missing ?? 0,
+      })),
+  }
+}
+
+/** A second flat of Annika's (Plus lifts the free tier's limit), with its tenancies. */
+async function otherFlat(
+  tenants: { validFrom: string; validTo?: string; dueDay?: number }[],
+) {
+  await grantPlus('annika')
+  const id = (
+    await propertyRepository(db).create(
+      'annika',
+      {
+        streetAddress: 'Rantatie 15 C 21',
+        postcode: '33100',
+        city: 'Tampere',
+        roomCount: 2,
+        floorArea: 485,
+      },
+      now,
+      '2013-01-01',
+    )
+  ).id
+  const tenancyIds: string[] = []
+  for (const tenant of tenants) {
+    const created =
+      (await tenancyRepository(db).create(
+        'annika',
+        id,
+        {
+          ...aino,
+          validFrom: tenant.validFrom,
+          contractMade: tenant.validFrom,
+          dueDay: tenant.dueDay ?? 5,
+        },
+        now,
+      )) ?? ''
+    await tenancyRepository(db).setRent({
+      actorId: 'annika',
+      propertyId: id,
+      tenancyId: created,
+      amount: 89000,
+      from: tenant.validFrom,
+      latestStart: null,
+    })
+    if (tenant.validTo) {
+      await env.DB.prepare('UPDATE tenancies SET valid_to = ? WHERE id = ?')
+        .bind(tenant.validTo, created)
+        .run()
+    }
+    tenancyIds.push(created)
+  }
+  return { id, tenancyIds }
+}
+
+const paymentsOf = async (propertyId: string, user = 'annika') => {
+  const view = await getRentPayments(deps(user), propertyId)
+  return view.ok ? view.payments : []
+}
+
+describe("Marking a year's rent as paid", () => {
+  test('Each month is paid on its due date', async () => {
+    const { id } = await otherFlat([{ validFrom: '2014-01-15', dueDay: 31 }])
+    const result = await markYearPaid(
+      deps(),
+      id,
+      await confirmed('annika', id, 2014),
+    )
+    expect(result).toEqual({ ok: true, count: 12 })
+    const payments = await paymentsOf(id)
+    expect(payments.slice(0, 2).map((p) => [p.month, p.paidOn])).toEqual([
+      ['2014-01', '2014-01-31'],
+      ['2014-02', '2014-02-28'],
+    ])
+  })
+
+  test('A partly paid month gets the rest', async () => {
+    await recordRentPayment(deps(), flat, {
+      tenancyId: tenancy,
+      month: '2025-10',
+      amount: 50000,
+      paidOn: '2025-10-05',
+    })
+    const result = await markYearPaid(
+      deps(),
+      flat,
+      await confirmed('annika', flat, 2025),
+    )
+    expect(result).toEqual({ ok: true, count: 10 })
+    const payments = await paymentsOf(flat)
+    expect(
+      payments
+        .filter((p) => p.month >= '2025-10' && p.month <= '2025-11')
+        .map((p) => [p.month, p.amount]),
+    ).toEqual([
+      ['2025-10', 50000],
+      ['2025-10', 39000],
+      ['2025-11', 89000],
+    ])
+  })
+
+  test('Saving the same months twice', async () => {
+    const sent = await confirmed('annika', flat, 2025)
+    expect(await markYearPaid(deps(), flat, sent)).toEqual({
+      ok: true,
+      count: 10,
+    })
+    expect(await markYearPaid(deps(), flat, sent)).toEqual({
+      ok: false,
+      reason: 'rent_payments_changed',
+    })
+    expect(await paymentsOf(flat)).toHaveLength(10)
+  })
+
+  test('A month sent twice is refused', async () => {
+    const sent = await confirmed('annika', flat, 2025)
+    expect(
+      await markYearPaid(deps(), flat, {
+        ...sent,
+        months: [...sent.months, ...sent.months.slice(0, 1)],
+      }),
+    ).toEqual({ ok: false, reason: 'rent_payments_changed' })
+    expect(await paymentsOf(flat)).toEqual([])
+  })
+
+  test('The rent changed in between', async () => {
+    const sent = await confirmed('annika', flat, 2025)
+    await env.DB.prepare(
+      'UPDATE tenancy_rents SET amount = 70000 WHERE tenancy_id = ?',
+    )
+      .bind(tenancy)
+      .run()
+    expect(await markYearPaid(deps(), flat, sent)).toEqual({
+      ok: false,
+      reason: 'rent_payments_changed',
+    })
+    expect(await paymentsOf(flat)).toEqual([])
+  })
+
+  test("Another flat's tenancy", async () => {
+    const other = await otherFlat([{ validFrom: '2014-01-01' }])
+    const foreign = await confirmed('annika', other.id, 2014)
+    expect(await markYearPaid(deps(), flat, foreign)).toEqual({
+      ok: false,
+      reason: 'rent_payments_changed',
+    })
+    expect(await paymentsOf(other.id)).toEqual([])
+    expect(await paymentsOf(flat)).toEqual([])
+  })
+
+  test("A member can't mark a year as paid", async () => {
+    const sent = await confirmed('annika', flat, 2025)
+    expect(await markYearPaid(deps('jussi'), flat, sent)).toEqual({
+      ok: false,
+      reason: 'sharing_owner_only',
+    })
+    expect(await markYearPaid(deps('stranger'), flat, sent)).toEqual({
+      ok: false,
+      reason: 'property_not_found',
+    })
+    expect(await paymentsOf(flat)).toEqual([])
+  })
+
+  test('Marking a year is logged once', async () => {
+    const sent = await confirmed('annika', flat, 2025)
+    await markYearPaid(deps(), flat, sent)
+
+    const events = capture.lines.filter((line) =>
+      line.event.startsWith('rent_payment.'),
+    )
+    expect(events).toEqual([
+      expect.objectContaining({
+        level: 'info',
+        event: 'rent_payment.year_recorded',
+        propertyId: flat,
+        payments: 10,
+      }),
+    ])
+    expect(JSON.stringify(capture.lines)).not.toMatch(
+      /(?<![\w-])89000(?![\w-])/,
+    )
+  })
+
+  test("a save of the most months stays within D1's 50 queries an invocation", async () => {
+    // The tenant changes in the middle of every month: two rows a month.
+    const month = (n: number) => String(n).padStart(2, '0')
+    const tenants = Array.from({ length: 13 }, (_, k) => ({
+      validFrom: k === 0 ? '2014-01-01' : `2014-${month(k)}-16`,
+      validTo:
+        k === 12
+          ? undefined
+          : k === 0
+            ? '2014-01-15'
+            : `2014-${month(k + 1)}-15`,
+    }))
+    const { id } = await otherFlat(tenants)
+    const sent = await confirmed('annika', id, 2014)
+    expect(sent.months).toHaveLength(MAX_MONTHS_TO_MARK)
+
+    let queries = 0
+    const counting = new Proxy(env.DB, {
+      get(target, property) {
+        const value: unknown = Reflect.get(target, property, target)
+        if (typeof value !== 'function') {
+          return value
+        }
+        return (...args: unknown[]) => {
+          if (property === 'prepare') {
+            queries += 1
+          }
+          return (value as (...a: unknown[]) => unknown).apply(target, args)
+        }
+      },
+    })
+    const countedDb = createDb(counting)
+    const counted: RentPaymentDeps = {
+      ...deps(),
+      payments: rentPaymentRepository(countedDb),
+      tenancies: tenancyRepository(countedDb),
+      properties: propertyRepository(countedDb),
+      sharing: sharingRepository(countedDb),
+      changes: changeRepository(countedDb),
+    }
+
+    expect(await markYearPaid(counted, id, sent)).toEqual({
+      ok: true,
+      count: MAX_MONTHS_TO_MARK,
+    })
+    expect(queries).toBeLessThanOrEqual(49)
+    expect(await paymentsOf(id)).toHaveLength(MAX_MONTHS_TO_MARK)
+  })
+})
+
 describe("Recording a flat's changes", () => {
+  test("Marking a year's rent as paid is one change", async () => {
+    await grantPlus('annika')
+    const result = await markYearPaid(
+      deps(),
+      flat,
+      await confirmed('annika', flat, 2025),
+    )
+    expect(result).toEqual({ ok: true, count: 10 })
+
+    const changes = await recordedChanges(flat)
+    expect(changes).toHaveLength(1)
+    // The subject is the oldest marked month's payment.
+    const [oldest] = await paymentsOf(flat)
+    expect(changes).toEqual([
+      ['rent_payment.year_recorded', oldest.id, 'annika'],
+    ])
+    expect(oldest.month).toBe('2025-03')
+  })
+
   test('a payment recorded and deleted is recorded with the payment as subject', async () => {
     await grantPlus('annika')
     const result = await recordRentPayment(deps(), flat, november())
