@@ -416,7 +416,7 @@ test.describe("Marking a year's rent as paid", () => {
       page.getByRole('region', { name: 'Rent received in 2023' }),
     ).toContainText('€10,680.00')
     await expect(
-      page.getByRole('button', { name: 'Mark the rent of 2023 as paid' }),
+      page.getByRole('button', { name: 'Mark rent for 2023 as paid' }),
     ).toHaveCount(0)
   })
 
@@ -450,7 +450,7 @@ test.describe("Marking a year's rent as paid", () => {
 
     await dialog.getByRole('button', { name: 'Save payments' }).click()
     await expect(dialog.getByRole('alert')).toContainText(
-      'The payments have changed',
+      'The details have changed',
     )
     await expect(dialog.getByRole('checkbox')).toHaveCount(11)
     await expect(dialog.getByRole('checkbox', { name: /January/ })).toHaveCount(

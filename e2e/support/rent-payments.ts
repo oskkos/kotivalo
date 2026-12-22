@@ -61,7 +61,7 @@ export async function openRentPayments(
 /** Opens the confirmation of marking a year's rent as paid. */
 export async function openMarkYear(page: Page, year: number | string) {
   await page
-    .getByRole('button', { name: `Mark the rent of ${String(year)} as paid` })
+    .getByRole('button', { name: `Mark rent for ${String(year)} as paid` })
     .click()
   return page.getByRole('dialog')
 }

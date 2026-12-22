@@ -209,7 +209,7 @@ describe("Marking a year's rent as paid", () => {
   const open = async () => {
     const user = userEvent.setup()
     await user.click(
-      screen.getByRole('button', { name: 'Mark the rent of 2014 as paid' }),
+      screen.getByRole('button', { name: 'Mark rent for 2014 as paid' }),
     )
     return user
   }
@@ -272,6 +272,37 @@ describe("Marking a year's rent as paid", () => {
     expect(headings).toEqual(['Aino Koski', 'Liisa Lahti'])
   })
 
+  test('Months with fees say that the fees are in the payment', async () => {
+    const hint = 'The rent and the fees'
+    const [tenancy] = old.tenancies
+    renderYear(
+      {
+        ...old,
+        tenancies: [
+          {
+            ...tenancy,
+            fees: [
+              {
+                id: 'water',
+                kind: 'water',
+                basis: 'fixed',
+                description: null,
+                amounts: [
+                  { validFrom: '2014-01-01', validTo: null, value: 2000 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      2014,
+    )
+    await open()
+    const dialog = within(screen.getByRole('dialog'))
+    expect(dialog.getByText(new RegExp(hint, 'i'))).toBeVisible()
+    expect(dialog.getAllByText('€720.00')).toHaveLength(12)
+  })
+
   test('One unpaid month is recorded on its own', () => {
     renderYear(
       {
@@ -289,14 +320,14 @@ describe("Marking a year's rent as paid", () => {
       2014,
     )
     expect(
-      screen.queryByRole('button', { name: /Mark the rent of 2014/ }),
+      screen.queryByRole('button', { name: /Mark rent for 2014/ }),
     ).toBeNull()
   })
 
   test("Someone who can't record isn't offered it", () => {
     renderYear({ ...old, canRecord: false }, 2014)
     expect(
-      screen.queryByRole('button', { name: /Mark the rent of 2014/ }),
+      screen.queryByRole('button', { name: /Mark rent for 2014/ }),
     ).toBeNull()
   })
 
@@ -340,7 +371,7 @@ describe("Marking a year's rent as paid", () => {
     await user.click(dialog.getByRole('button', { name: 'Save payments' }))
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(
-      'The payments have changed',
+      'The details have changed',
     )
     expect(onChanged).toHaveBeenCalled()
     expect(dialog.getByRole('checkbox', { name: /March/ })).not.toBeChecked()
