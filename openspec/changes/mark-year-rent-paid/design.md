@@ -53,7 +53,7 @@ Alternative considered: send only the months and let the server compute the amou
 The comparison leaves a short gap between the read and the write. `rentPaymentRepository.recordMonths()` closes it in one `atomicBatch()`:
 - **The first insert** is guarded by the recording right (`mayRecordOn`) and by the state read:
   - the number and the sum of the flat's payments for months in the year are still those that were read;
-  - each tenancy concerned is still the flat's, with the same `valid_from` and `valid_to`.
+  - each tenancy concerned is still the flat's, with the same `valid_from` and `valid_to`. This is one count of the tenancies whose id and dates, joined into one text, are among those read: one bound parameter a tenancy, so that 24 months of 24 tenancies stay within the 100 a statement may have.
 - **Every other insert** is guarded by `EXISTS` the first insert's payment id.
 
 If the first applies, all do; if not, none does. `applied(first)` gives the outcome. The deposit return writes its payments the same way, guarded by the return's id.

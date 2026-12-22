@@ -598,6 +598,28 @@ describe("Marking a year's rent as paid", () => {
     expect(queries).toBeLessThanOrEqual(49)
     expect(await paymentsOf(id)).toHaveLength(MAX_MONTHS_TO_MARK)
   })
+
+  test('a save of the most months, each of its own tenancy', async () => {
+    // Two short tenancies a month: the guards on 24 tenancies have to fit
+    // D1's 100 bound parameters a statement.
+    const { id } = await otherFlat(
+      Array.from({ length: MAX_MONTHS_TO_MARK }, (_, k) => {
+        const month = `2014-${String(Math.floor(k / 2) + 1).padStart(2, '0')}`
+        return k % 2 === 0
+          ? { validFrom: `${month}-01`, validTo: `${month}-14` }
+          : { validFrom: `${month}-15`, validTo: `${month}-28` }
+      }),
+    )
+    const sent = await confirmed('annika', id, 2014)
+    expect(new Set(sent.months.map((month) => month.tenancyId)).size).toBe(
+      MAX_MONTHS_TO_MARK,
+    )
+    expect(await markYearPaid(deps(), id, sent)).toEqual({
+      ok: true,
+      count: MAX_MONTHS_TO_MARK,
+    })
+    expect(await paymentsOf(id)).toHaveLength(MAX_MONTHS_TO_MARK)
+  })
 })
 
 describe("Recording a flat's changes", () => {
