@@ -7,7 +7,7 @@ A guided start for new users was considered and left out: there is no evidence y
 ## What Changes
 
 - **After adding a flat**, the user lands on the flat's details page instead of the flats list. Its vacant box already offers *Lisää vuokralainen*. The same for every flat, not only the first.
-- **A prompt to add the charges** on the flat details page: while a flat has never had a maintenance or financing charge, its *Vastikkeet* section shows a short prompt with *Lisää vastikkeet*, in the way the vacant box prompts for the tenant, instead of rows that say "not set". Only for users who can record on the flat. The prompt goes away for good once a charge is set; usage charges are never prompted for alone, because not every flat has them.
+- **A prompt to add the charges** on the flat details page: while a flat has never had a maintenance or financing charge, its *Vastikkeet* section shows a short prompt with *Lisää vastikkeet*, in the way the vacant box prompts for the tenant, instead of rows that say "not set". Only for users who can record on the flat. The prompt goes away once a charge is set, and comes back only if the flat's only charge is undone; usage charges are never prompted for alone, because not every flat has them.
 - **After adding a tenant** to a flat that has never had a charge, the Tenancy page, where saving lands, shows once a card pointing to the charges and the usage charges. No prompt after adding a charge: there can be several on two pages, so there is no clear moment when the user is done.
 - **"Owned since" has no default** on the new flat form: the field starts empty and is required, so the date a flat was bought is never left at today by accident.
 - **The payment date of a rent payment** defaults to the month's due date, or to today while the due date is still ahead (a payment can't be dated in the future). The user can still change it.
@@ -21,6 +21,7 @@ A guided start for new users was considered and left out: there is no evidence y
 
 ### Modified Capabilities
 - `properties`: "Adding a flat" lands on the flat's details page and asks for "Owned since" without a default; "The flat details page" shows the charges prompt instead of the charge rows when the flat has never had a charge; a new requirement "A prompt to add a flat's charges".
+- `recurring-amounts`: "The charge amounts page": *Muuta* on the details page opens it for a flat that has had a charge; a flat that never had one has the prompt instead.
 - `ownership`: "The first ownership period": "Owned since" is required and has no default.
 - `tenancies`: a new requirement "Pointing to the charges after adding a tenant".
 - `rent-payments`: "Recording a rent payment": the payment date defaults to the month's due date, or today before it.

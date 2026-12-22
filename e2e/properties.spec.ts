@@ -188,6 +188,30 @@ test.describe("A prompt to add a flat's charges", () => {
       page.getByRole('link', { name: 'Add the charges' }),
     ).toHaveCount(0)
   })
+
+  test('Undoing the only charge brings the prompt back', async ({ page }) => {
+    await signIn(page, uniqueEmail('kehote4'))
+    await addFlat(page, kuusikuja)
+    const id = await flatId(page, kuusikuja.streetAddress)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '214', '01/06/2025')
+    await page
+      .getByRole('button', { name: 'Change: Maintenance charge' })
+      .click()
+    await page.getByRole('button', { name: 'Undo the latest change' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Undo change' })
+      .click()
+    await expect(
+      page.getByRole('button', { name: 'Set: Maintenance charge' }),
+    ).toBeVisible()
+    await page.goto(`/properties/${id}`)
+
+    await expect(
+      prompt(page).getByRole('link', { name: 'Add the charges' }),
+    ).toBeVisible()
+  })
 })
 
 test.describe('The flat details page', () => {

@@ -33,7 +33,7 @@ requirements:
     hash: '7052f01c7e32'
   - spec: recurring-amounts
     name: 'The charge amounts page'
-    hash: '95192bf4a60d'
+    hash: '8fcbb7b26e19'
   - spec: recurring-amounts
     name: 'Setting a charge'
     hash: 'ea40aa32553a'
@@ -48,7 +48,7 @@ requirements:
     hash: '4107785dc7a2'
   - spec: properties
     name: "A prompt to add a flat's charges"
-    hash: '9a95d740d8a1'
+    hash: '3afad21bf1d8'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -58,7 +58,7 @@ Husbolaget tar varje månad ut ett skötselvederlag för bostaden och ofta ett e
 
 ## En bostad utan vederlag
 
-Om bostaden aldrig har haft något skötselvederlag eller finansieringsvederlag visar kortet <Ui key="amounts_title" /> på bostadens uppgifter en uppmaning i stället för raderna: de vederlag som husbolaget tar ut ingår i siffrorna på blankett 7H. Valet <Ui key="amounts_prompt_add" /> öppnar sidan med vederlagen. Uppmaningen syns för den som kan föra in uppgifter för bostaden; för andra visar kortet raderna som förut. Uppmaningen försvinner när ett skötselvederlag eller ett finansieringsvederlag har angetts, också ett som börjar i framtiden. Enbart en bruksavgift tar inte bort den.
+Om bostaden aldrig har haft något skötselvederlag eller finansieringsvederlag visar kortet <Ui key="amounts_title" /> på bostadens uppgifter en uppmaning i stället för raderna: husbolagets vederlag behövs för att räkna ut siffrorna till blankett 7H. Valet <Ui key="amounts_prompt_add" /> öppnar sidan med vederlagen. Uppmaningen syns för den som kan föra in uppgifter för bostaden; för andra visar kortet raderna som förut. Uppmaningen försvinner när ett skötselvederlag eller ett finansieringsvederlag har angetts, också ett som börjar i framtiden. Enbart en bruksavgift tar inte bort den. Om husbolaget inte tar ut några vederlag kan du ta bort uppmaningen genom att ange 0 € som skötselvederlag. Uppmaningen kommer tillbaka om du ångrar bostadens enda vederlag.
 
 ## Sidan med vederlagen
 
