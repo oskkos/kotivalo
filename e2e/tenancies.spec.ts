@@ -162,6 +162,35 @@ test.describe('Pointing to the charges after adding a tenant', () => {
     await expect(chargesCard(page)).toHaveCount(0)
   })
 
+  test('A reload while the saved tenant is loading shows no card', async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    const id = await ownerWithFlat(page)
+    // A slow connection: the address changes before the page has loaded, and
+    // until then the history entry says that a tenant was added.
+    await page.route('**/_serverFn/**', async (route) => {
+      if (route.request().method() === 'GET') {
+        await new Promise((resolve) => setTimeout(resolve, 700))
+      }
+      await route.continue()
+    })
+    await addTenant(page, id, aino)
+    expect(
+      await page.evaluate(() => JSON.stringify(window.history.state)),
+    ).toContain('tenantAdded')
+
+    await page.reload()
+    await waitForHydration(page)
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(chargesCard(page)).toHaveCount(0)
+    // A server and browser that render differently is a React error (#418).
+    expect(errors).toEqual([])
+  })
+
   test('A flat with charges gets no card', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await openAmounts(page, id)
