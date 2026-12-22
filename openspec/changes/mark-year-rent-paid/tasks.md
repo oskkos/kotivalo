@@ -24,8 +24,8 @@
 
 ## 4. User guide
 
-- [ ] 4.1 With the `generate-user-guides` skill, in fi, sv and en: `vuokranmaksut.mdx` gets a section on marking a year as paid, with a screenshot of the confirmation, and the order for moving a rent history in (ownership, tenancies, rents, then the years); `muutoshistoria.mdx` where it lists the changes; cite the new requirement and refresh the citations `pnpm guide:check` reports stale. The demo data needs a year with two or more unpaid months for the screenshot: check that adding it doesn't change the other pages' screenshots
-- [ ] 4.2 `pnpm guide:check`; capture `vuokranmaksut` with a fresh `GUIDE_DEMO_TAG` and look at the screenshot; commit `docs(guide): mark a year's rent as paid`
+- [x] 4.1 With the `generate-user-guides` skill, in fi, sv and en: `vuokranmaksut.mdx` gets a section on marking a year as paid, with a screenshot of the confirmation, and the order for moving a rent history in (ownership, tenancies, rents, then the years); `muutoshistoria.mdx` where it lists the changes; cite the new requirement and refresh the citations `pnpm guide:check` reports stale. The demo data needs a year with two or more unpaid months for the screenshot: check that adding it doesn't change the other pages' screenshots
+- [x] 4.2 `pnpm guide:check`; capture `vuokranmaksut` with a fresh `GUIDE_DEMO_TAG` and look at the screenshot; commit `docs(guide): mark a year's rent as paid`
 
 ## 5. Review and archive
 
