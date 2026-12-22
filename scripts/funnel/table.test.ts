@@ -55,8 +55,12 @@ describe('Reading the funnel from production', () => {
     const errors: string[] = []
     const code = runFunnel(
       () => {
+        // As Wrangler fails with --json: the error on stdout, warnings on stderr.
         throw Object.assign(new Error('Command failed'), {
-          stderr: 'You are not logged in to Cloudflare\n',
+          stdout: JSON.stringify({
+            error: { text: 'You are not logged in to Cloudflare' },
+          }),
+          stderr: 'WARNING Processing wrangler.jsonc configuration\n',
         })
       },
       (text) => printed.push(text),
@@ -66,6 +70,23 @@ describe('Reading the funnel from production', () => {
     expect(printed).toEqual([])
     expect(errors).toEqual([
       'The funnel could not be read: You are not logged in to Cloudflare',
+    ])
+  })
+
+  test('A failure without JSON output shows stderr', () => {
+    const errors: string[] = []
+    runFunnel(
+      () => {
+        throw Object.assign(new Error('Command failed'), {
+          stdout: '',
+          stderr: 'Command "wrangler" not found\n',
+        })
+      },
+      () => undefined,
+      (text) => errors.push(text),
+    )
+    expect(errors).toEqual([
+      'The funnel could not be read: Command "wrangler" not found',
     ])
   })
 
