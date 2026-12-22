@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: ledger
     name: 'The income and costs page'
-    hash: 'd612fe8aa33b'
+    hash: '24a0ed28c8f0'
   - spec: ledger
     name: 'What the income and costs page leaves out of the costs'
     hash: '210477d77224'
@@ -15,7 +15,7 @@ requirements:
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
 
-Asunnon tulot ja kulut ovat Kotivalossa usealla sivulla: vuokranmaksut, kirjaukset, vastikkeet ja käyttömaksut. Sivu <Ui key="ledger_title" /> kokoaa ne yhteen luetteloon vuosi ja kuukausi kerrallaan. Sivu vain näyttää tiedot, eikä siinä voi muuttaa mitään.
+Asunnon tulot ja kulut ovat Kotivalossa usealla sivulla: vuokranmaksut, kirjaukset, vastikkeet ja käyttömaksut. Sivu <Ui key="ledger_title" /> kokoaa ne yhteen luetteloon vuosi ja kuukausi kerrallaan. Sivu itse ei muuta mitään.
 
 ## Avaa sivu
 
@@ -41,7 +41,16 @@ Vuokranmaksut ja kirjaukset ovat sitä, mitä olet kirjannut. Vastikkeet ja käy
 
 ## Rivi avaa lähteensä
 
-Kun valitset rivin, avautuu paikka, jossa se on kirjattu tai asetettu: vuokranmaksu kuukauden vuokranmaksujen sivun, kirjaus sen tiedot, vastike vuoden Vastikkeet kuukausittain -sivun, käyttömaksu vuoden Käyttömaksut kuukausittain -sivun ja vakuudesta pidätetty vahinko vuokrasuhteen vakuuden palautuksen.
+Kun valitset rivin, avautuu paikka, jossa se on kirjattu tai asetettu: vuokranmaksu kuukauden vuokranmaksujen sivun, kirjaus sen tiedot ja vakuudesta pidätetty vahinko vuokrasuhteen vakuuden palautuksen.
+
+Omistajalle vastike- tai käyttömaksurivi avaa sen kuukauden poikkeavan summan lomakkeen (katso [Vastikkeet](/vastikkeet/) ja [Käyttömaksut](/kayttomaksut/)). Jos kuukaudella on jo poikkeava summa, lomake on täytetty sillä, joten sen voi muuttaa tai poistaa. Lomakkeessa on linkki <Ui key="month_exception_open_charges" /> tai <Ui key="month_exception_open_usage_charges" />. Kun tallennat, poistat tai suljet lomakkeen, palaat saman vuoden Tulot ja kulut -sivulle.
+
+<Shot
+  id="ledger-one-off-form"
+  alt="Poikkeavan vastikkeen lomake avattuna Tulot ja kulut -sivulta"
+/>
+
+Jäsenelle vastike avaa vuoden Vastikkeet kuukausittain -sivun ja käyttömaksu vuoden Käyttömaksut kuukausittain -sivun.
 
 ## Mitä ei lasketa kuluihin
 

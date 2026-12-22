@@ -9,10 +9,10 @@ requirements:
     hash: '03277558ad9b'
   - spec: usage-charges
     name: 'Usage charges of a month'
-    hash: 'cbc9bfb35335'
+    hash: '0d388f333583'
   - spec: usage-charges
     name: 'The usage charges page'
-    hash: '0665589b7272'
+    hash: '6db033a4eb00'
   - spec: usage-charges
     name: 'Adding a usage charge'
     hash: 'c25decba9486'
@@ -21,10 +21,16 @@ requirements:
     hash: '7cc6e8cbe108'
   - spec: usage-charges
     name: 'Undoing the latest usage charge change'
-    hash: 'eca8d97c7677'
+    hash: 'e219e02a97c8'
   - spec: usage-charges
     name: 'The usage charges by month page'
-    hash: '0ade92fb1078'
+    hash: 'a3f4a39a9183'
+  - spec: usage-charges
+    name: 'A one-off usage charge for a month'
+    hash: '99e01e781fe6'
+  - spec: usage-charges
+    name: 'Removing a one-off usage charge'
+    hash: '9ec08900b29d'
   - spec: usage-charges
     name: 'Water charge entries are warned about'
     hash: '340b5f4ca775'
@@ -40,7 +46,7 @@ Käyttömaksut ovat taloyhtiön kuukausittain perimiä maksuja vastikkeiden lis�
 
 ## Käyttömaksut-sivu
 
-Avaa asunnon tietojen kortti <Ui key="usage_charges_title" />. Sivu näyttää jokaisen voimassa olevan käyttömaksun nimen, tämänhetkisen kuukausisumman, perusteen, alkupäivän ja seuraavan muutoksen. Asukaskohtaisesta maksusta näkyvät myös summa asukasta kohden ja tämän kuun asukkaat. Päättyneet maksut ovat omassa osiossaan <Ui key="usage_charges_ended_title" />.
+Avaa asunnon tietojen kortti <Ui key="usage_charges_title" />. Sivu näyttää jokaisen voimassa olevan käyttömaksun nimen, tämänhetkisen kuukausisumman, perusteen, alkupäivän ja seuraavan muutoksen. Asukaskohtaisesta maksusta näkyvät myös summa asukasta kohden ja tämän kuun asukkaat. Päättyneet maksut ovat omassa osiossaan <Ui key="usage_charges_ended_title" />. Sivun summat ovat jaksojen summat, eivät poikkeavien kuukausien. Kortti <Ui key="month_exception_cards_title" /> luettelee asunnon poikkeavat käyttömaksut uusimmasta kuukaudesta alkaen (katso [Poikkeava kuukausi](#poikkeava-kuukausi)).
 
 <Shot
   id="usage-charges-page"
@@ -71,15 +77,31 @@ Valitse käyttömaksun kohdalta <Ui key="amounts_change" /> ja sitten <Ui key="a
 
 <Shot id="usage-charge-change" alt="Käyttömaksun muutoslomake" />
 
-Lomakkeesta voi myös perua viimeisimmän muutoksen. Vahvistus kertoo, mikä summa jää voimaan. Jos summa oli maksun ainoa, koko käyttömaksu poistuu.
+Lomakkeesta voi myös perua viimeisimmän muutoksen. Vahvistus kertoo, mikä summa jää voimaan. Jos summa oli maksun ainoa, koko käyttömaksu poistuu ja sen mukana sen poikkeavat kuukaudet. Vahvistus kertoo silloin, montako poikkeavaa kuukautta poistuu.
+
+## Poikkeava kuukausi
+
+Taloyhtiö voi periä jonkin kuukauden käyttömaksun toisin kuin muina kuukausina, esimerkiksi hyvittää vesimaksua mittarin lukeman jälkeen. Poikkeava kuukausi korvaa käyttömaksun summan yhdeltä kuukaudelta ja jättää sen jaksot ennalleen. Näin myös menneen kuukauden voi korjata. Vain omistaja voi asettaa ja poistaa poikkeavia kuukausia.
+
+1. Valitse Käyttömaksut-sivun kortista <Ui key="month_exception_cards_title" /> <Ui key="month_exception_add" />.
+2. Valitse käyttömaksu.
+3. Valitse kuukausi. Käyttömaksulla pitää olla siltä kuukaudelta summa jaksoista.
+4. Kirjoita kuukauden summa ja halutessasi huomautus. Älä kirjoita huomautukseen terveys- tai muita arkaluonteisia tietoja.
+5. Valitse <Ui key="month_exception_save" />.
+
+<Shot id="usage-charge-one-off-form" alt="Poikkeavan käyttömaksun lomake" />
+
+Summa on koko kuukauden summa myös asukaskohtaisella käyttömaksulla, eikä sitä kerrota asukkailla. Lomake näyttää kuukauden tavallisen summan, asukaskohtaisella maksulla myös asukkaat ja summan asukasta kohden, sekä eron tavalliseen. Summa ei saa olla sama kuin kuukauden tavallinen summa, eikä huomautus saa olla yli 200 merkkiä. Jos asetat saman kuukauden uudelleen, uusi summa ja huomautus korvaavat edelliset: lomake täyttyy niillä, kun valitset kuukauden, jolla on jo poikkeava summa. Tallennuksen jälkeen palaat sivulle, jolta avasit lomakkeen.
+
+Kortti <Ui key="month_exception_cards_title" /> näyttää jokaisesta poikkeavasta kuukaudesta käyttömaksun, kuukauden, poikkeavan summan, tavallisen summan ja huomautuksen. Omistaja voi avata poikkeavan kuukauden kortista ja poistaa sen vahvistuksen jälkeen. Vahvistus kertoo, mikä summa kuukaudelle tulee, ja kuukauden summa lasketaan taas jaksoista ja asukkaista. Jäsen näkee kortin, mutta poikkeavat kuukaudet eivät avaa hänelle lomaketta. Poikkeavan kuukauden voi avata myös [Tulot ja kulut kuukausittain](/tulot-ja-kulut-kuukausittain/) -sivulta.
 
 ## Miten kuukauden summa lasketaan
 
-Kiinteän maksun kuukausisumma on sen summa. Asukaskohtaisen maksun kuukausisumma on summa kerrottuna kuukauden asukkailla: niillä, jotka asunnon vuokrasuhteessa asuvat kuukauden ensimmäisenä päivänä, tai yhdellä, kun vuokrasuhdetta ei ole. Summia ei jaeta päivien mukaan.
+Kiinteän maksun kuukausisumma on sen summa. Asukaskohtaisen maksun kuukausisumma on summa kerrottuna kuukauden asukkailla: niillä, jotka asunnon vuokrasuhteessa asuvat kuukauden ensimmäisenä päivänä, tai yhdellä, kun vuokrasuhdetta ei ole. Summia ei jaeta päivien mukaan. Kuukausi, jolle on asetettu poikkeava summa, saa sen summan sellaisenaan.
 
 ## Käyttömaksut kuukausittain
 
-Asunnon tietojen kohta <Ui key="usage_charges_months_title" /> näkyy vain asunnolla, jolla on tai on ollut käyttömaksu. Se näyttää käyttömaksut vuosi kerrallaan, tämä vuosi ensin: vuoden summan ja jokaisen maksun summan sekä kuukaudet uusimmasta alkaen. Asukaskohtaisesta maksusta näkyvät asukkaat ja summa asukasta kohden. Muuttuneen maksun kohdalla näkyy edellinen summa. Kuukaudessa luetellaan vain maksut, joiden summa on yli 0 €. Maksun päättymiskuukaudessa näkyy merkintä, esimerkiksi ”Telia netti päättyi”, ja sen jälkeisiä kuukausia, joissa kaikki maksut ovat 0 €, ei listata. Jos vuodella ei ole yhtään kuukautta, esimerkiksi kun kaikki maksut ovat päättyneet jo aiemmin, sivu kertoo, ettei sinä vuonna ole käyttömaksuja.
+Asunnon tietojen kohta <Ui key="usage_charges_months_title" /> näkyy vain asunnolla, jolla on tai on ollut käyttömaksu. Se näyttää käyttömaksut vuosi kerrallaan, tämä vuosi ensin: vuoden summan ja jokaisen maksun summan sekä kuukaudet uusimmasta alkaen. Asukaskohtaisesta maksusta näkyvät asukkaat ja summa asukasta kohden. Muuttuneen maksun kohdalla näkyy edellinen summa. Kuukaudessa luetellaan vain maksut, joiden summa on yli 0 € tai joilla on poikkeava summa. Poikkeavan kuukauden kohdalla näkyvät sanat <Ui key="month_exception_title" />, tavallinen summa ja huomautus asukkaiden ja asukaskohtaisen summan sijaan. Muutos- ja päättymismerkinnät seuraavat vain jaksoja ja asukkaita, joten poikkeava kuukausi ei näytä muutokselta. Maksun päättymiskuukaudessa näkyy merkintä, esimerkiksi ”Telia netti päättyi”, ja sen jälkeisiä kuukausia, joissa kaikki maksut ovat 0 €, ei listata. Jos vuodella ei ole yhtään kuukautta, esimerkiksi kun kaikki maksut ovat päättyneet jo aiemmin, sivu kertoo, ettei sinä vuonna ole käyttömaksuja.
 
 Kuukausi, jona asunnolla ei ollut vuokrasuhdetta yhtenäkään päivänä, merkitään <Ui key="vacant_month_mark" />, ja sivu kertoo, mitä merkintä tarkoittaa. Summat ovat koko asunnon, joten merkintä ei riipu kenenkään osuudesta.
 
