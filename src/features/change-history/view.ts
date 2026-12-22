@@ -19,6 +19,8 @@ export type ChangeDetails =
       amount: number
     }
   | { type: 'payment'; month: string; amount: number }
+  /** A year's rent marked as paid: the year, not the one payment's amount. */
+  | { type: 'payment_year'; year: number }
   | { type: 'document'; name: string; documentKind: DocumentKind }
   | { type: 'tenancy'; tenantName: string; depositReturned: boolean }
   | { type: 'usage_charge'; chargeKind: ChargeKind; description: string | null }
@@ -47,6 +49,9 @@ function detailsOf(row: ChangeRow): ChangeDetails | null {
       category: row.entry.category,
       amount: row.entry.amount,
     }
+  }
+  if (row.payment && row.kind === 'rent_payment.year_recorded') {
+    return { type: 'payment_year', year: Number(row.payment.month.slice(0, 4)) }
   }
   if (row.payment) {
     return {
@@ -106,6 +111,11 @@ export type ChangeLink =
       params: { propertyId: string; tenancyId: string; month: string }
     }
   | {
+      to: '/properties/$propertyId/rent'
+      params: { propertyId: string }
+      search: { year: number }
+    }
+  | {
       to: '/properties/$propertyId/documents/$documentId'
       params: { propertyId: string; documentId: string }
     }
@@ -150,6 +160,14 @@ export function changeLink(
               tenancyId: view.paymentTenancyId,
               month: details.month,
             },
+          }
+        : null
+    case 'payment_year':
+      return details?.type === 'payment_year'
+        ? {
+            to: '/properties/$propertyId/rent',
+            params: { propertyId },
+            search: { year: details.year },
           }
         : null
     case 'document':

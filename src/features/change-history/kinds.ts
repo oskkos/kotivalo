@@ -16,6 +16,7 @@ export type ChangeSubject =
 export type ChangePage =
   | 'entry'
   | 'payment_month'
+  | 'payment_year'
   | 'document'
   | 'tenancy'
   | 'deposit_return'
@@ -31,6 +32,8 @@ export interface ChangeKindInfo {
 
 const entry: ChangeKindInfo = { subject: 'entry', page: 'entry' }
 const payment: ChangeKindInfo = { subject: 'payment', page: 'payment_month' }
+// The oldest marked month's payment: the year is read from its month.
+const paymentYear: ChangeKindInfo = { subject: 'payment', page: 'payment_year' }
 const document: ChangeKindInfo = { subject: 'document', page: 'document' }
 const tenancy: ChangeKindInfo = { subject: 'tenancy', page: 'tenancy' }
 const depositReturn: ChangeKindInfo = {
@@ -51,6 +54,7 @@ export const CHANGE_KINDS = {
   'transaction.deleted': entry,
   'rent_payment.recorded': payment,
   'rent_payment.deleted': payment,
+  'rent_payment.year_recorded': paymentYear,
   'deposit.return_recorded': depositReturn,
   'deposit.return_updated': depositReturn,
   'deposit.return_deleted': depositReturn,

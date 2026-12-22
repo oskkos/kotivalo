@@ -146,6 +146,8 @@ export type AlertReason =
   | 'tenancy_start_after_change'
   | 'rent_payment_month_outside_tenancy'
   | 'rent_payment_not_found'
+  /** A year's months to mark changed since they were shown; the list is read again. */
+  | 'rent_payments_changed'
   /** The amounts changed since they were read; the page reloads them. */
   | 'amount_changed'
   | 'month_exception_not_found'
@@ -355,6 +357,10 @@ const texts: Record<Reason, () => ReasonText> = {
   deposit_return_exists: () => ({
     title: m.reason_deposit_return_exists_title(),
     text: m.reason_deposit_return_exists(),
+  }),
+  rent_payments_changed: () => ({
+    title: m.reason_rent_payments_changed_title(),
+    text: m.reason_rent_payments_changed(),
   }),
   rent_payment_from_deposit: () => ({
     title: m.reason_rent_payment_from_deposit_title(),

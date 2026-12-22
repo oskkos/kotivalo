@@ -2,17 +2,17 @@
 
 - [x] 1.1 `rent-payments/status.ts`: `monthsToMark()` and `MAX_MONTHS_TO_MARK` per design.md ("The months to mark"); `status.test.ts` under "Marking a year's rent as paid": "Only months past their due date are listed", "Months without a rent or with nothing to pay are left out", and the amounts and due dates of two tenancies in one month
 - [x] 1.2 `rent-payment.repository.server.ts`: `recordMonths()` with `atomicBatch()`, the first insert guarded by the right, the year's payments and the tenancies as read, the others by the first one's id (design.md, "All or none"); Workers tests: all recorded; none recorded after a payment is added or deleted in between, after a tenancy's end changes, for a member and for another flat's tenancy
-- [ ] 1.3 `pnpm check:changed`, commit `feat(rent-payments): write a year's payments all or none`
+- [x] 1.3 `pnpm check:changed`, commit `feat(rent-payments): write a year's payments all or none`
 
 ## 2. The server function and the change history
 
-- [ ] 2.1 `lib/reasons.ts`: `rent_payments_changed` (`AlertReason`) with its title and text in fi, sv and en
-- [ ] 2.2 `change-history/`: the kind `rent_payment.year_recorded`, the page `payment_year`, the details `payment_year` and the link with the year (design.md, "One change in the history"); the text *Vuokrat merkitty maksetuiksi* in fi, sv and en; tests in `view.test.ts` and `ChangeList.test.tsx`, also with the subject payment deleted
-- [ ] 2.3 `schemas.ts`, `rent-payments.server.ts` and `functions.ts`: `markYearPaid` through `recordOnFlat` per design.md ("The browser sends the amounts it showed"), one `recordChange`
-- [ ] 2.4 `rent-payments.server.test.ts` under "Marking a year's rent as paid": "Each month is paid on its due date", "A partly paid month gets the rest", "Saving the same months twice", "The rent changed in between", "Another flat's tenancy", "A member can't mark a year as paid" (the refusal), "Marking a year is logged once"; the refusal on a read-only flat; a save of 24 months stays within 49 D1 queries
-- [ ] 2.5 Change history Workers test under "Recording a flat's changes": "Marking a year's rent as paid is one change"
-- [ ] 2.6 `docs/agents/current-state.md` (the write, the server function, the history kind)
-- [ ] 2.7 `pnpm check:changed`, commit `feat(rent-payments): mark a year's rent as paid on the server`
+- [x] 2.1 `lib/reasons.ts`: `rent_payments_changed` (`AlertReason`) with its title and text in fi, sv and en
+- [x] 2.2 `change-history/`: the kind `rent_payment.year_recorded`, the page `payment_year`, the details `payment_year` and the link with the year (design.md, "One change in the history"); the text *Vuokrat merkitty maksetuiksi* in fi, sv and en; tests in `view.test.ts` and `ChangeList.test.tsx`, also with the subject payment deleted
+- [x] 2.3 `schemas.ts`, `rent-payments.server.ts` and `functions.ts`: `markYearPaid` through `recordOnFlat` per design.md ("The browser sends the amounts it showed"), one `recordChange`
+- [x] 2.4 `rent-payments.server.test.ts` under "Marking a year's rent as paid": "Each month is paid on its due date", "A partly paid month gets the rest", "Saving the same months twice", "The rent changed in between", "Another flat's tenancy", "A member can't mark a year as paid" (the refusal), "Marking a year is logged once"; the refusal on a read-only flat; a save of 24 months stays within 49 D1 queries
+- [x] 2.5 Change history Workers test under "Recording a flat's changes": "Marking a year's rent as paid is one change"
+- [x] 2.6 `docs/agents/current-state.md` (the write, the server function, the history kind)
+- [x] 2.7 `pnpm check:changed`, commit `feat(rent-payments): mark a year's rent as paid on the server`
 
 ## 3. The button and the confirmation
 

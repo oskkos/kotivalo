@@ -108,6 +108,31 @@ describe('How a change reads', () => {
     expect(tenancy).toHaveTextContent('Aino Koski')
   })
 
+  test("A year's rent marked as paid reads with the year and opens it", () => {
+    renderList(
+      {
+        ...base,
+        id: 'c2',
+        kind: 'rent_payment.year_recorded',
+        details: { type: 'payment_year', year: 2014 },
+      },
+      { ...base, id: 'c3', kind: 'rent_payment.year_recorded' },
+    )
+
+    const [marked, deleted] = screen.getAllByRole('listitem')
+    expect(marked).toHaveTextContent('Rents marked as paid')
+    expect(marked).toHaveTextContent('2014')
+    expect(marked).not.toHaveTextContent('€')
+    expect(within(marked).getByRole('link')).toHaveAttribute(
+      'href',
+      '/properties/$propertyId/rent',
+    )
+    // The oldest payment is deleted: only the kind, the person and the time.
+    expect(deleted).toHaveTextContent('Rents marked as paid')
+    expect(deleted).toHaveTextContent('Jussi · 15/01/2027, 14:30')
+    expect(within(deleted).queryByRole('link')).toBeNull()
+  })
+
   test("a change of the flat's own details opens nothing", () => {
     renderList({ ...base, kind: 'property.updated', subjectId: null })
 

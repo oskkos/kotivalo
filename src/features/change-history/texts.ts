@@ -18,6 +18,8 @@ export const changeText: Record<
     m.change_rent_payment_recorded({}, options),
   'rent_payment.deleted': (options) =>
     m.change_rent_payment_deleted({}, options),
+  'rent_payment.year_recorded': (options) =>
+    m.change_rent_payment_year_recorded({}, options),
   'deposit.return_recorded': (options) =>
     m.change_deposit_return_recorded({}, options),
   'deposit.return_updated': (options) =>
