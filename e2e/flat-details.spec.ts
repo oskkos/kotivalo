@@ -414,8 +414,13 @@ test.describe('Recording a rent payment', () => {
     await expect(
       dialog.getByRole('textbox', { name: 'Amount (€)' }),
     ).toHaveValue('890.00')
+    // The due day is the 1st, so the default is the 1st, not today.
+    const month = String(today.getMonth() + 1).padStart(2, '0')
+    await expect(
+      dialog.getByRole('textbox', { name: 'Payment date' }),
+    ).toHaveValue(`01/${month}/${String(today.getFullYear())}`)
     await dialog.getByRole('button', { name: 'Save' }).click()
-    await expect(rentCard(page)).toContainText(/Paid \d\d\/\d\d/)
+    await expect(rentCard(page)).toContainText(`Paid 01/${month}`)
   })
 
   test('A smaller amount leaves the month partly paid', async ({ page }) => {

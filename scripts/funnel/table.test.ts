@@ -37,7 +37,7 @@ describe('Reading the funnel from production', () => {
   })
 
   test('The table with percentages', () => {
-    const line = formatFunnel([december]).split('\n')[2] ?? ''
+    const line = formatFunnel([december]).split('\n')[3] ?? ''
     expect(line.split(/\s{2,}/)).toEqual([
       '2026-12 other',
       '4',
@@ -48,6 +48,19 @@ describe('Reading the funnel from production', () => {
       '0 (0 %)',
       '0',
     ])
+  })
+
+  test('A month has both rows, also without invited accounts', () => {
+    const lines = formatFunnel([december, { ...december, month: '2026-10' }])
+      .split('\n')
+      .slice(2)
+    expect(lines.map((line) => line.split(/\s{2,}/)[0])).toEqual([
+      '2026-12 invited',
+      '2026-12 other',
+      '2026-10 invited',
+      '2026-10 other',
+    ])
+    expect(lines[0]).toMatch(/invited\s+0\s+0 \(0 %\)/)
   })
 
   test('A failed run prints no table', () => {

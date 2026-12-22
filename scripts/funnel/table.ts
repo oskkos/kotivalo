@@ -48,9 +48,33 @@ function withShare(count: number, accounts: number): string {
   return `${String(count)} (${String(share)} %)`
 }
 
+/**
+ * Both rows of every month, in the query's order: it returns no row for a kind
+ * without accounts, which counts as zeros.
+ */
+function bothKinds(rows: readonly FunnelRow[]): FunnelRow[] {
+  const months = [...new Set(rows.map((row) => row.month))]
+  return months.flatMap((month) =>
+    (['invited', 'other'] as const).map(
+      (kind) =>
+        rows.find((row) => row.month === month && row.kind === kind) ?? {
+          month,
+          kind,
+          accounts: 0,
+          named: 0,
+          flat: 0,
+          tenancy: 0,
+          activity: 0,
+          plus: 0,
+          deleted: 0,
+        },
+    ),
+  )
+}
+
 /** The table of the rows, newest month first, as monospaced text. */
 export function formatFunnel(rows: readonly FunnelRow[]): string {
-  const cells = rows.map((row) => [
+  const cells = bothKinds(rows).map((row) => [
     `${row.month} ${row.kind}`,
     String(row.accounts),
     withShare(row.named, row.accounts),
