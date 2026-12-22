@@ -6,6 +6,7 @@
 import {
   and,
   asc,
+  count,
   eq,
   exists,
   gte,
@@ -244,6 +245,22 @@ export function rentPaymentRepository(db: Db) {
       const firstId = crypto.randomUUID()
       const year = String(read.year).padStart(4, '0')
       const paymentsOfYear = sql`select count(*) as n, coalesce(sum(${rentPayments.amount}), 0) as total from ${rentPayments} inner join ${tenancies} on ${tenancies.id} = ${rentPayments.tenancyId} where ${tenancies.propertyId} = ${propertyId} and ${rentPayments.month} >= ${`${year}-01`} and ${rentPayments.month} <= ${`${year}-12`}`
+      // One bound value a tenancy (its id and dates joined), so the statement
+      // stays within D1's 100 parameters when each month is another tenancy's.
+      const tenanciesAsRead = db
+        .select({ n: count() })
+        .from(tenancies)
+        .where(
+          and(
+            eq(tenancies.propertyId, propertyId),
+            inArray(
+              sql<string>`${tenancies.id} || '|' || ${tenancies.validFrom} || '|' || coalesce(${tenancies.validTo}, '')`,
+              read.tenancies.map(
+                (t) => `${t.id}|${t.validFrom}|${t.validTo ?? ''}`,
+              ),
+            ),
+          ),
+        )
       // The columns in the table's order, as `insert().select()` maps them.
       const row = (
         id: string,
@@ -277,23 +294,7 @@ export function rentPaymentRepository(db: Db) {
                 mayRecordOn(actorId, propertyId),
                 sql`(select n from (${paymentsOfYear})) = ${read.payments.count}`,
                 sql`(select total from (${paymentsOfYear})) = ${read.payments.sum}`,
-                ...read.tenancies.map((t) =>
-                  exists(
-                    db
-                      .select({ one: sql`1` })
-                      .from(tenancies)
-                      .where(
-                        and(
-                          eq(tenancies.id, t.id),
-                          eq(tenancies.propertyId, propertyId),
-                          eq(tenancies.validFrom, t.validFrom),
-                          t.validTo === null
-                            ? isNull(tenancies.validTo)
-                            : eq(tenancies.validTo, t.validTo),
-                        ),
-                      ),
-                  ),
-                ),
+                sql`(${tenanciesAsRead}) = ${read.tenancies.length}`,
               ),
             ),
         )
