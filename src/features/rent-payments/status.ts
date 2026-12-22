@@ -168,6 +168,15 @@ export function rentDueDate(tenancy: RentTenancy, month: Month): IsoDate {
   return later(dueDate(tenancy.dueDay, month), tenancy.validFrom)
 }
 
+/**
+ * The date a payment of a month is given when it is recorded: the month's due
+ * date, or today while the due date is still ahead (a payment can't be dated in
+ * the future).
+ */
+export function defaultPaidOn(dueDate: IsoDate, today: IsoDate): IsoDate {
+  return dueDate < today ? dueDate : today
+}
+
 /** The status of a month with these payments on `today`. */
 export function monthStatus(month: {
   expected: number | undefined

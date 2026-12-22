@@ -1,9 +1,9 @@
 ## 1. The payment date defaults to the due date
 
-- [ ] 1.1 Add `defaultPaidOn(dueDate, today)` in `features/rent-payments/` (the earlier of the two) with unit tests for a past month, a month before its due date, rent paid in advance and a tenancy's first month
-- [ ] 1.2 Give `RecordPaymentDialog` the month's due date (`rentDueDate()`) from its callers, the details page's rent card and the month's payments page, and default the date with `defaultPaidOn()`
-- [ ] 1.3 Component tests for the "Recording a rent payment" scenarios on the default date; update the tests and e2e specs that save without changing the date and expected today's date
-- [ ] 1.4 Update `docs/agents/current-state.md` (rent payments) and run `pnpm check:changed`
+- [x] 1.1 Add `defaultPaidOn(dueDate, today)` in `features/rent-payments/` (the earlier of the two) with unit tests for a past month, a month before its due date, rent paid in advance and a tenancy's first month
+- [x] 1.2 Give `RecordPaymentDialog` the month's due date (`rentDueDate()`) from its callers, the details page's rent card and the month's payments page, and default the date with `defaultPaidOn()`
+- [x] 1.3 Component tests for the "Recording a rent payment" scenarios on the default date; update the tests and e2e specs that save without changing the date and expected today's date
+- [x] 1.4 Update `docs/agents/current-state.md` (rent payments) and run `pnpm check:changed`
 
 ## 2. "Owned since" is required and starts empty
 
