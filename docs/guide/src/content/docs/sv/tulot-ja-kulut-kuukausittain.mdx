@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: ledger
     name: 'The income and costs page'
-    hash: 'd612fe8aa33b'
+    hash: '24a0ed28c8f0'
   - spec: ledger
     name: 'What the income and costs page leaves out of the costs'
     hash: '210477d77224'
@@ -15,7 +15,7 @@ requirements:
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 
-Bostadens intäkter och kostnader finns i Kotivalo på flera sidor: hyresbetalningar, registreringar, vederlag och bruksavgifter. Sidan <Ui key="ledger_title" /> samlar dem i en lista, ett år och en månad i taget. Sidan visar bara uppgifterna och ändrar ingenting.
+Bostadens intäkter och kostnader finns i Kotivalo på flera sidor: hyresbetalningar, registreringar, vederlag och bruksavgifter. Sidan <Ui key="ledger_title" /> samlar dem i en lista, ett år och en månad i taget. Sidan själv ändrar ingenting.
 
 ## Öppna sidan
 
@@ -44,7 +44,16 @@ Hyresbetalningar och registreringar är det du har registrerat. Vederlag och bru
 
 ## En rad öppnar sin källa
 
-När du väljer en rad öppnas stället där den är registrerad eller angiven: en hyresbetalning öppnar månadens sida med hyresbetalningar, en registrering sina uppgifter, ett vederlag årets sida med vederlag månad för månad, en bruksavgift årets sida med bruksavgifter månad för månad och en skada som hållits inne från hyresgarantin hyresförhållandets återbetalning av hyresgarantin.
+När du väljer en rad öppnas stället där den är registrerad eller angiven: en hyresbetalning öppnar månadens sida med hyresbetalningar, en registrering sina uppgifter och en skada som hållits inne från hyresgarantin hyresförhållandets återbetalning av hyresgarantin.
+
+För en ägare öppnar en rad med ett vederlag eller en bruksavgift formuläret för den månadens avvikande belopp (se [Vederlag](/sv/vastikkeet/) och [Bruksavgifter](/sv/kayttomaksut/)). Om månaden redan har ett avvikande belopp är formuläret ifyllt med det, så att det kan ändras eller tas bort. Formuläret har länken <Ui key="month_exception_open_charges" /> eller <Ui key="month_exception_open_usage_charges" />. När du sparar, tar bort eller stänger formuläret kommer du tillbaka till sidan med intäkter och kostnader för samma år.
+
+<Shot
+  id="ledger-one-off-form"
+  alt="Formuläret för ett avvikande vederlag, öppnat från sidan med intäkter och kostnader"
+/>
+
+För en medlem öppnar ett vederlag årets sida med vederlag månad för månad och en bruksavgift årets sida med bruksavgifter månad för månad.
 
 ## Vad som inte räknas med i kostnaderna
 

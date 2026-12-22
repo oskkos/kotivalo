@@ -9,10 +9,10 @@ requirements:
     hash: '03277558ad9b'
   - spec: usage-charges
     name: 'Usage charges of a month'
-    hash: 'cbc9bfb35335'
+    hash: '0d388f333583'
   - spec: usage-charges
     name: 'The usage charges page'
-    hash: '0665589b7272'
+    hash: '6db033a4eb00'
   - spec: usage-charges
     name: 'Adding a usage charge'
     hash: 'c25decba9486'
@@ -21,10 +21,16 @@ requirements:
     hash: '7cc6e8cbe108'
   - spec: usage-charges
     name: 'Undoing the latest usage charge change'
-    hash: 'eca8d97c7677'
+    hash: 'e219e02a97c8'
   - spec: usage-charges
     name: 'The usage charges by month page'
-    hash: '0ade92fb1078'
+    hash: 'a3f4a39a9183'
+  - spec: usage-charges
+    name: 'A one-off usage charge for a month'
+    hash: '99e01e781fe6'
+  - spec: usage-charges
+    name: 'Removing a one-off usage charge'
+    hash: '9ec08900b29d'
   - spec: usage-charges
     name: 'Water charge entries are warned about'
     hash: '340b5f4ca775'
@@ -40,7 +46,7 @@ Usage charges are what the housing company charges every month on top of the cha
 
 ## The usage charges page
 
-Open the card <Ui key="usage_charges_title" /> on the flat details page. The page shows, for each usage charge in force, its name, its current monthly amount, its basis, its start day and its next change. A charge per occupant also shows the amount per occupant and this month's occupants. Ended charges have their own section, <Ui key="usage_charges_ended_title" />.
+Open the card <Ui key="usage_charges_title" /> on the flat details page. The page shows, for each usage charge in force, its name, its current monthly amount, its basis, its start day and its next change. A charge per occupant also shows the amount per occupant and this month's occupants. Ended charges have their own section, <Ui key="usage_charges_ended_title" />. The page's amounts are the periods', not the one-off months'. The card <Ui key="month_exception_cards_title" /> lists the flat's one-off usage charges, the latest month first (see [One-off month](#one-off-month)).
 
 <Shot
   id="usage-charges-page"
@@ -71,11 +77,30 @@ Choose <Ui key="amounts_change" /> at the usage charge, then <Ui key="amounts_ch
 
 <Shot id="usage-charge-change" alt="The form for changing a usage charge" />
 
-The form can also undo the latest change. The confirmation says which amount stays in force. If the amount was the charge's only one, the whole usage charge goes.
+The form can also undo the latest change. The confirmation says which amount stays in force. If the amount was the charge's only one, the whole usage charge goes, with its one-off months. The confirmation then says how many one-off months go.
+
+## One-off month
+
+The housing company may charge a usage charge differently for one month, for example credit the water charge after a meter reading. A one-off month replaces the usage charge's amount for one month and leaves its periods as they are. So a past month can be corrected too. Only an owner can set and remove one-off months.
+
+1. Choose <Ui key="month_exception_add" /> in the card <Ui key="month_exception_cards_title" /> on the usage charges page.
+2. Choose the usage charge.
+3. Choose the month. The usage charge must have an amount from its periods for that month.
+4. Type the month's amount and, if you like, a note. Don't write health or other sensitive details in the note.
+5. Choose <Ui key="month_exception_save" />.
+
+<Shot
+  id="usage-charge-one-off-form"
+  alt="The form for a one-off usage charge"
+/>
+
+The amount is the whole month's, also for a usage charge per occupant, and it is not multiplied by the number of occupants. The form shows the month's usual amount, for a charge per occupant also the occupants and the amount per occupant, and the difference from the usual. The amount can't be the same as the month's usual amount, and the note can't be over 200 characters. If you set the same month again, the new amount and note replace the earlier ones: the form is filled in with them when you choose a month that already has a one-off amount. After saving you are back on the page you opened the form from.
+
+The card <Ui key="month_exception_cards_title" /> shows for each one-off month the usage charge, the month, the one-off amount, the usual amount and the note. An owner can open a one-off month from the card and remove it after a confirmation. The confirmation says which amount the month gets, and the month's amount is worked out again from the periods and the occupants. A member sees the card, but the one-off months don't open a form for them. A one-off month can also be opened from the [Income and costs by month](/en/tulot-ja-kulut-kuukausittain/) page.
 
 ## How a month's amount is worked out
 
-A fixed charge's monthly amount is its amount. A charge per occupant's monthly amount is its amount times the month's occupants: those living in the flat's tenancy on the first day of the month, or one when there is no tenancy. The amounts are not split by days.
+A fixed charge's monthly amount is its amount. A charge per occupant's monthly amount is its amount times the month's occupants: those living in the flat's tenancy on the first day of the month, or one when there is no tenancy. The amounts are not split by days. A month with a one-off amount gets that amount as it is.
 
 ## Usage charges by month
 
@@ -83,11 +108,14 @@ A fixed charge's monthly amount is its amount. A charge per occupant's monthly a
 charges one year at a time, this year first: the year's sum and each charge's
 sum, and the months, the latest first. A charge per occupant shows the occupants
 and the amount per occupant. A changed charge shows its previous amount. A month
-lists only the charges whose amount is above €0. The month in which a charge
-ends has a mark, for example “Telia netti ended”, and the months after it in
-which every charge is €0 are not listed. If the year has no months at all, for
-example when every charge ended earlier, the page says there are no usage
-charges that year.
+lists only the charges whose amount is above €0 or that have a one-off amount. A
+one-off month shows the words <Ui key="month_exception_title" />, the usual
+amount and the note in place of the occupants and the amount per occupant. The
+changed and ended marks follow only the periods and the occupants, so a one-off
+month doesn't look like a change. The month in which a charge ends has a mark,
+for example “Telia netti ended”, and the months after it in which every charge
+is €0 are not listed. If the year has no months at all, for example when every
+charge ended earlier, the page says there are no usage charges that year.
 
 A month in which the flat had no tenancy on any day is marked <Ui key="vacant_month_mark" />, and the page says what the mark means. The amounts are the whole flat's, so the mark doesn't depend on anyone's share.
 

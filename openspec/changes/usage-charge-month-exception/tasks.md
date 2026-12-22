@@ -37,8 +37,8 @@
 
 ## 5. User guide
 
-- [ ] 5.1 With the `generate-user-guides` skill: the usage charges page gets a section on one-off months, and the income and costs page (`tulot-ja-kulut-kuukausittain.mdx`) says that an owner opens a row's one-off month from it, in fi, sv and en; refresh every citation `pnpm guide:check` reports stale (usage-charges, ledger, recurring-amounts, properties, year-summary, data-export, change-history); cite the new requirements; update a capture script only where a screenshot shows a one-off month
-- [ ] 5.2 `pnpm guide:check`; capture a changed page locally with a fresh `GUIDE_DEMO_TAG` and look at its screenshots; commit `docs(guide): one-off months of usage charges`
+- [x] 5.1 With the `generate-user-guides` skill: the usage charges page gets a section on one-off months, and the income and costs page (`tulot-ja-kulut-kuukausittain.mdx`) says that an owner opens a row's one-off month from it, in fi, sv and en; refresh every citation `pnpm guide:check` reports stale (usage-charges, ledger, recurring-amounts, properties, year-summary, data-export, change-history); cite the new requirements; update a capture script only where a screenshot shows a one-off month
+- [x] 5.2 `pnpm guide:check`; capture a changed page locally with a fresh `GUIDE_DEMO_TAG` and look at its screenshots; commit `docs(guide): one-off months of usage charges`
 
 ## 6. Review and archive
 

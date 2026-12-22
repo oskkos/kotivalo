@@ -9,10 +9,10 @@ requirements:
     hash: '03277558ad9b'
   - spec: usage-charges
     name: 'Usage charges of a month'
-    hash: 'cbc9bfb35335'
+    hash: '0d388f333583'
   - spec: usage-charges
     name: 'The usage charges page'
-    hash: '0665589b7272'
+    hash: '6db033a4eb00'
   - spec: usage-charges
     name: 'Adding a usage charge'
     hash: 'c25decba9486'
@@ -21,10 +21,16 @@ requirements:
     hash: '7cc6e8cbe108'
   - spec: usage-charges
     name: 'Undoing the latest usage charge change'
-    hash: 'eca8d97c7677'
+    hash: 'e219e02a97c8'
   - spec: usage-charges
     name: 'The usage charges by month page'
-    hash: '0ade92fb1078'
+    hash: 'a3f4a39a9183'
+  - spec: usage-charges
+    name: 'A one-off usage charge for a month'
+    hash: '99e01e781fe6'
+  - spec: usage-charges
+    name: 'Removing a one-off usage charge'
+    hash: '9ec08900b29d'
   - spec: usage-charges
     name: 'Water charge entries are warned about'
     hash: '340b5f4ca775'
@@ -40,7 +46,7 @@ Bruksavgifter är avgifter som husbolaget tar ut varje månad utöver vederlagen
 
 ## Sidan med bruksavgifterna
 
-Öppna kortet <Ui key="usage_charges_title" /> på sidan med bostadens uppgifter. Sidan visar för varje bruksavgift som gäller namnet, det nuvarande månadsbeloppet, grunden, startdagen och nästa ändring. För en avgift per boende syns också beloppet per boende och den här månadens boende. Avslutade avgifter finns i ett eget avsnitt, <Ui key="usage_charges_ended_title" />.
+Öppna kortet <Ui key="usage_charges_title" /> på sidan med bostadens uppgifter. Sidan visar för varje bruksavgift som gäller namnet, det nuvarande månadsbeloppet, grunden, startdagen och nästa ändring. För en avgift per boende syns också beloppet per boende och den här månadens boende. Avslutade avgifter finns i ett eget avsnitt, <Ui key="usage_charges_ended_title" />. Sidans belopp är periodernas, inte de avvikande månadernas. Kortet <Ui key="month_exception_cards_title" /> räknar upp bostadens avvikande bruksavgifter med den senaste månaden först (se [Avvikande månad](#avvikande-månad)).
 
 <Shot
   id="usage-charges-page"
@@ -74,11 +80,30 @@ Välj <Ui key="amounts_change" /> vid bruksavgiften och sedan <Ui key="amounts_c
 
 <Shot id="usage-charge-change" alt="Formuläret för att ändra en bruksavgift" />
 
-I formuläret kan du också ångra den senaste ändringen. Bekräftelsen berättar vilket belopp som fortsätter att gälla. Om beloppet var avgiftens enda försvinner hela bruksavgiften.
+I formuläret kan du också ångra den senaste ändringen. Bekräftelsen berättar vilket belopp som fortsätter att gälla. Om beloppet var avgiftens enda försvinner hela bruksavgiften och med den dess avvikande månader. Bekräftelsen berättar då hur många avvikande månader som försvinner.
+
+## Avvikande månad
+
+Husbolaget kan ta ut en bruksavgift för en månad på ett annat sätt än för de andra månaderna, till exempel ge en gottgörelse på vattenavgiften efter en mätaravläsning. En avvikande månad ersätter bruksavgiftens belopp för en månad och lämnar perioderna som de är. På så sätt kan också en tidigare månad rättas. Bara en ägare kan ange och ta bort avvikande månader.
+
+1. Välj <Ui key="month_exception_add" /> i kortet <Ui key="month_exception_cards_title" /> på sidan med bruksavgifterna.
+2. Välj bruksavgift.
+3. Välj månad. Bruksavgiften måste ha ett belopp från perioderna för den månaden.
+4. Skriv månadens belopp och, om du vill, en anmärkning. Skriv inte hälsouppgifter eller andra känsliga uppgifter i anmärkningen.
+5. Välj <Ui key="month_exception_save" />.
+
+<Shot
+  id="usage-charge-one-off-form"
+  alt="Formuläret för en avvikande bruksavgift"
+/>
+
+Beloppet gäller hela månaden även för en bruksavgift per boende, och det multipliceras inte med antalet boende. Formuläret visar månadens vanliga belopp, för en avgift per boende också de boende och beloppet per boende, samt skillnaden mot det vanliga. Beloppet får inte vara detsamma som månadens vanliga belopp, och anmärkningen får inte vara längre än 200 tecken. Om du anger samma månad igen ersätter det nya beloppet och anmärkningen de tidigare: formuläret fylls i med dem när du väljer en månad som redan har ett avvikande belopp. När du har sparat kommer du tillbaka till sidan där du öppnade formuläret.
+
+Kortet <Ui key="month_exception_cards_title" /> visar för varje avvikande månad bruksavgiften, månaden, det avvikande beloppet, det vanliga beloppet och anmärkningen. En ägare kan öppna en avvikande månad från kortet och ta bort den efter en bekräftelse. Bekräftelsen berättar vilket belopp månaden får, och månadens belopp räknas på nytt ut från perioderna och antalet boende. En medlem ser kortet, men de avvikande månaderna öppnar inget formulär för medlemmen. En avvikande månad kan också öppnas från sidan [Intäkter och kostnader månad för månad](/sv/tulot-ja-kulut-kuukausittain/).
 
 ## Så räknas månadens belopp ut
 
-En fast avgifts månadsbelopp är dess belopp. En avgift per boende har som månadsbelopp beloppet gånger månadens boende: de som bor i bostadens hyresförhållande den första dagen i månaden, eller en när det inte finns något hyresförhållande. Beloppen delas inte upp efter dagar.
+En fast avgifts månadsbelopp är dess belopp. En avgift per boende har som månadsbelopp beloppet gånger månadens boende: de som bor i bostadens hyresförhållande den första dagen i månaden, eller en när det inte finns något hyresförhållande. Beloppen delas inte upp efter dagar. En månad med ett avvikande belopp får det beloppet som sådant.
 
 ## Bruksavgifterna månad för månad
 
@@ -86,11 +111,16 @@ En fast avgifts månadsbelopp är dess belopp. En avgift per boende har som mån
 bruksavgifterna ett år i taget, det här året först: årets summa och varje
 avgifts summa samt månaderna med den senaste först. För en avgift per boende
 syns de boende och beloppet per boende. Vid en ändrad avgift syns det föregående
-beloppet. I en månad räknas bara de avgifter upp vars belopp är över 0 €. Den
-månad då en avgift upphör har en markering, till exempel ”Telia netti:
-upphörde”, och de följande månaderna där alla avgifter är 0 € räknas inte upp.
-Om året inte har några månader alls, till exempel när alla avgifter har upphört
-tidigare, berättar sidan att det inte finns några bruksavgifter det året.
+beloppet. I en månad räknas bara de avgifter upp vars belopp är över 0 € eller
+som har ett avvikande belopp. Vid en avvikande månad syns orden
+<Ui key="month_exception_title" />, det vanliga beloppet och anmärkningen i
+stället för de boende och beloppet per boende. Markeringarna för ändring och
+upphörande följer bara perioderna och de boende, så en avvikande månad ser inte
+ut som en ändring. Den månad då en avgift upphör har en markering, till exempel
+”Telia netti: upphörde”, och de följande månaderna där alla avgifter är 0 €
+räknas inte upp. Om året inte har några månader alls, till exempel när alla
+avgifter har upphört tidigare, berättar sidan att det inte finns några
+bruksavgifter det året.
 
 En månad då bostaden inte hade något hyresförhållande någon enda dag märks med <Ui key="vacant_month_mark" />, och sidan säger vad märket betyder. Beloppen gäller hela bostaden, så märket beror inte på någons andel.
 
