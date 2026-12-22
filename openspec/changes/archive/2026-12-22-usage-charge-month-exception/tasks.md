@@ -42,6 +42,6 @@
 
 ## 6. Review and archive
 
-- [ ] 6.1 Push; CI green on the last push (`gh pr checks`)
-- [ ] 6.2 Run the `pr-review` skill and fix its findings
-- [ ] 6.3 `openspec archive usage-charge-month-exception`, commit `docs(openspec): archive usage-charge-month-exception`
+- [x] 6.1 Push; CI green on the last push (`gh pr checks`)
+- [x] 6.2 Run the `pr-review` skill and fix its findings
+- [x] 6.3 `openspec archive usage-charge-month-exception`, commit `docs(openspec): archive usage-charge-month-exception`

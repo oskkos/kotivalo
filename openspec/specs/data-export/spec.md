@@ -24,7 +24,7 @@ The export SHALL hold every flat the user has access to, archived ones included,
 - the ownership periods of every owner, each owner by display name
 - the tenancies with their tenant details, rent account (IBAN and holder) and reference number on a flat Plus covers (left out otherwise, as in the app), rents, one-off rents, occupants and tenant fees
 - the rent payments, the deposit returns and the entries, an improvement with its deduction choice
-- the charges with their one-off amounts, the financing charge treatment and the usage charges
+- the charges with their one-off amounts, the financing charge treatment and the usage charges with their one-off amounts
 - the documents
 
 The flats the user formerly owned, without access now (as in "A former owner's year summary"), SHALL contribute only:
@@ -73,6 +73,10 @@ A file of the user's own changes (`muutokset.csv` in Finnish, "Recording a flat'
 #### Scenario: One-off months are included
 - **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has a one-off rent of 60000 cents for December 2026 in `Aino Koski`'s tenancy with the note `Remontti`, and a one-off maintenance charge of 0 cents for March 2026, and she downloads her data
 - **THEN** `poikkeavat-kuukaudet.csv` has a row for each: the flat, the rent of `Aino Koski`'s tenancy or the maintenance charge, the month `2026-12` or `2026-03`, the amount and the note
+
+#### Scenario: One-off usage charges are included
+- **WHEN** `Annika`'s flat has a one-off water usage charge of 1000 cents for March 2026 with the note `Hyvitys`, and she downloads her data
+- **THEN** `poikkeavat-kuukaudet.csv` has a row with the flat, the water usage charge, the month `2026-03`, the amount and the note
 
 #### Scenario: An improvement's deduction choice is included
 - **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has an improvement of 840000 cents on 2026-03-12 with the acquisition cost choice and an insurance entry, and she downloads her data
