@@ -151,6 +151,14 @@ Tried on 30 November 2026 against a local dump: the dump as is failed as describ
 
 A file keeps its key: `pnpm exec wrangler r2 object get kotivalo-backups/files/<key> --jurisdiction eu --remote --file file`, then `pnpm exec wrangler r2 object put kotivalo-files/<key> --jurisdiction eu --remote --file file --content-type <type>`. The key and type are in the database (`receipts`, `property_documents`). A whole bucket is faster with an S3 tool such as rclone and an R2 API token.
 
+## Reading the funnel
+
+`pnpm funnel` shows how far the accounts created in each of the twelve latest months get (#272): how many gave a display name, have a flat, added a tenancy, recorded a rent payment or an entry, and hold Kotivalo Plus, each also as a share of the row's accounts, with the accounts that came by an invitation on a row of their own and the deleted accounts apart. It runs one read query (`scripts/funnel/query.ts`) against the production database through Wrangler, so only counts leave it: no ids, names, addresses or amounts. Nothing is stored or logged, and it needs no change to the privacy notice.
+
+It needs a Cloudflare sign-in (`pnpm exec wrangler login`) or `CLOUDFLARE_API_TOKEN`. A token limited to _D1: Read_ on the account is enough, and keeps the script from being able to change anything. A failed run prints Wrangler's message and no table.
+
+What the numbers show and don't: a step counts what the account has _now_ (a flat that was deleted, or a Plus that ended, no longer counts), the month is the UTC month of the account's creation, and an account counts as invited when its earliest flat is one that someone else had before it. With a few dozen accounts a month the percentages are noise: read the counts first. They don't show where in a form people leave, or what they did before signing up.
+
 ## Granting Plus by hand
 
 Until payments land (#185), an operator gives a user Kotivalo Plus with one row in `plus_subscriptions`, and takes it away by deleting the row. It takes effect on the user's next request. Replace the address, and run them against production (without `--env production --remote` they change the local database):

@@ -1,0 +1,91 @@
+import { describe, expect, test } from 'vitest'
+import { FUNNEL_SQL } from './query.ts'
+import { runFunnel } from './run.ts'
+import {
+  formatFunnel,
+  funnelCommand,
+  parseWranglerOutput,
+  type FunnelRow,
+} from './table.ts'
+
+const december: FunnelRow = {
+  month: '2026-12',
+  kind: 'other',
+  accounts: 4,
+  named: 3,
+  flat: 2,
+  tenancy: 1,
+  activity: 1,
+  plus: 0,
+  deleted: 0,
+}
+
+describe('Reading the funnel from production', () => {
+  test('The command reads production', () => {
+    expect(funnelCommand()).toEqual([
+      'wrangler',
+      'd1',
+      'execute',
+      'kotivalo',
+      '--env',
+      'production',
+      '--remote',
+      '--json',
+      '--command',
+      FUNNEL_SQL,
+    ])
+  })
+
+  test('The table with percentages', () => {
+    const line = formatFunnel([december]).split('\n')[2] ?? ''
+    expect(line.split(/\s{2,}/)).toEqual([
+      '2026-12 other',
+      '4',
+      '3 (75 %)',
+      '2 (50 %)',
+      '1 (25 %)',
+      '1 (25 %)',
+      '0 (0 %)',
+      '0',
+    ])
+  })
+
+  test('A failed run prints no table', () => {
+    const printed: string[] = []
+    const errors: string[] = []
+    const code = runFunnel(
+      () => {
+        throw Object.assign(new Error('Command failed'), {
+          stderr: 'You are not logged in to Cloudflare\n',
+        })
+      },
+      (text) => printed.push(text),
+      (text) => errors.push(text),
+    )
+    expect(code).toBe(1)
+    expect(printed).toEqual([])
+    expect(errors).toEqual([
+      'The funnel could not be read: You are not logged in to Cloudflare',
+    ])
+  })
+
+  test('A run prints the table and succeeds', () => {
+    const printed: string[] = []
+    const code = runFunnel(
+      () => JSON.stringify([{ results: [december], success: true }]),
+      (text) => printed.push(text),
+      () => undefined,
+    )
+    expect(code).toBe(0)
+    expect(printed[0]).toContain('2026-12 other')
+  })
+
+  test('A month without accounts shows no percentages of nothing', () => {
+    const empty = { ...december, accounts: 0, named: 0, flat: 0, deleted: 2 }
+    expect(formatFunnel([empty])).toContain('0 (0 %)')
+  })
+
+  test('Output without results is refused', () => {
+    expect(() => parseWranglerOutput('[]')).toThrow('no results')
+  })
+})
