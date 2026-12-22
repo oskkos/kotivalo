@@ -86,6 +86,10 @@ export const changeText: Record<
     m.change_usage_charge_amount_corrected({}, options),
   'usage_charge.change_undone': (options) =>
     m.change_usage_charge_change_undone({}, options),
+  'usage_charge.exception_set': (options) =>
+    m.change_usage_charge_exception_set({}, options),
+  'usage_charge.exception_removed': (options) =>
+    m.change_usage_charge_exception_removed({}, options),
   'usage_charge.removed': (options) =>
     m.change_usage_charge_removed({}, options),
   'property.created': (options) => m.change_property_created({}, options),

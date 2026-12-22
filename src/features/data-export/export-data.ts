@@ -164,16 +164,18 @@ export interface ExportCharge {
 
 /**
  * One one-off month (openspec: data-export, "What the data export
- * contains"): of a tenancy's rent, or of the maintenance charge or a
- * financing charge.
+ * contains"): of a tenancy's rent, or of the maintenance charge, a
+ * financing charge or a usage charge.
  */
 export interface ExportMonthException {
   propertyId: string
-  kind: 'rent' | 'maintenance' | 'financing'
+  kind: 'rent' | 'maintenance' | 'financing' | 'usage_charge'
   /** The tenancy, for a rent. */
   tenancyId: string | null
-  /** A financing charge's name (null if unnamed). */
+  /** A financing charge's name (null if unnamed), or a usage charge's description. */
   name: string | null
+  /** The kind of a usage charge. */
+  usageKind?: ChargeKind
   /** `YYYY-MM`. */
   month: string
   /** Cents: the month's amount. */

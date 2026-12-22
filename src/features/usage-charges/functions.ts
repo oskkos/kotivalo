@@ -12,6 +12,8 @@ import { getRequestContext } from '#/server/platform/context.server'
 import {
   addUsageChargeInput,
   propertyRefInput,
+  removeUsageChargeExceptionInput,
+  setUsageChargeExceptionInput,
   setUsageChargeInput,
   usageChargeRefInput,
 } from './schemas'
@@ -19,7 +21,9 @@ import { usageChargeRepository } from './usage-charge.repository.server'
 import {
   addUsageCharge as add,
   getUsageCharges as get,
+  removeUsageChargeException as removeException,
   setUsageCharge as set,
+  setUsageChargeException as setException,
   undoUsageCharge as undo,
   type UsageChargeDeps,
 } from './usage-charges.server'
@@ -78,4 +82,21 @@ export const undoUsageCharge = createServerFn({ method: 'POST' })
   .validator(usageChargeRefInput)
   .handler(async ({ data }) =>
     undo(await usageChargeDeps(), data.propertyId, data.chargeId),
+  )
+
+export const setUsageChargeException = createServerFn({ method: 'POST' })
+  .validator(setUsageChargeExceptionInput)
+  .handler(async ({ data }) =>
+    setException(await usageChargeDeps(), data.propertyId, {
+      usageChargeId: data.usageChargeId,
+      month: data.month,
+      amount: data.amount,
+      note: data.note,
+    }),
+  )
+
+export const removeUsageChargeException = createServerFn({ method: 'POST' })
+  .validator(removeUsageChargeExceptionInput)
+  .handler(async ({ data }) =>
+    removeException(await usageChargeDeps(), data.propertyId, data.id),
   )

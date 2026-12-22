@@ -279,6 +279,20 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
           })),
         ),
       ]),
+      ...ids.flatMap((id) =>
+        flatData[id].usageCharges.flatMap((charge) =>
+          charge.exceptions.map((e) => ({
+            propertyId: id,
+            kind: 'usage_charge' as const,
+            tenancyId: null,
+            name: charge.description,
+            usageKind: charge.kind,
+            month: e.month,
+            amount: e.amount,
+            note: e.note,
+          })),
+        ),
+      ),
     ],
     treatments: flatsAmounts.flatMap(({ id, amounts: a }) =>
       a.treatments.map((p) => ({

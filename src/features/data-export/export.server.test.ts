@@ -472,6 +472,44 @@ describe('What the data export contains', () => {
     }
   })
 
+  test('One-off usage charges are included', async () => {
+    const charges = usageChargeRepository(db)
+    const water = await charges.add({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      kind: 'water',
+      basis: 'per_occupant',
+      description: null,
+      amount: 2200,
+      from: '2026-01-01',
+    })
+    await charges.setException({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      chargeId: water ?? '',
+      month: '2026-03',
+      amount: 1000,
+      note: 'Hyvitys',
+    })
+    const data = await loadExportData(deps())
+    expect(data.monthExceptions).toEqual([
+      {
+        propertyId: kuusikuja,
+        kind: 'usage_charge',
+        tenancyId: null,
+        name: null,
+        usageKind: 'water',
+        month: '2026-03',
+        amount: 1000,
+        note: 'Hyvitys',
+      },
+    ])
+    const sheet = exportFiles(data, 'fi').find(
+      (s) => s.name === 'poikkeavat-kuukaudet.csv',
+    )
+    expect(sheet?.text).toContain(';Vesimaksu;2026-03;10,00;Hyvitys')
+  })
+
   test("An improvement's deduction choice is included", async () => {
     const entries = transactionRepository(db)
     await entries.create(

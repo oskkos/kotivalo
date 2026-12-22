@@ -10,6 +10,7 @@ import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
+import { checkMonthException } from '#/features/recurring-amounts/exceptions'
 import { validateAmountDate } from '#/features/recurring-amounts/periods'
 import { MAX_AMOUNT } from '#/features/recurring-amounts/schemas'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
@@ -19,7 +20,11 @@ import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { ChargeBasis, ChargeKind, PropertyRole } from '#/server/db/schema'
 import type { Logger } from '#/server/log/log'
-import type { OccupiedTenancy, UsageChargePeriods } from './months'
+import {
+  usageChargesOfMonth,
+  type OccupiedTenancy,
+  type UsageChargePeriods,
+} from './months'
 import type { UsageChargeRepository } from './usage-charge.repository.server'
 
 export interface UsageChargeDeps {
@@ -272,6 +277,97 @@ export async function undoUsageCharge(
       previous ? 'usage_charge.change_undone' : 'usage_charge.removed',
       { propertyId, usageChargeId: chargeId, subjectId: chargeId },
     )
+    return { ok: true as const }
+  })
+}
+
+/**
+ * Sets a usage charge's one-off amount for a month, replacing the one it has
+ * (openspec: usage-charges, "A one-off usage charge for a month"). The amount
+ * is the whole month's, also for a per-occupant charge, and the periods stay
+ * as they are.
+ */
+export async function setUsageChargeException(
+  deps: UsageChargeDeps,
+  propertyId: string,
+  set: {
+    usageChargeId: string
+    /** `YYYY-MM`. */
+    month: string
+    amount: number
+    note: string | null
+  },
+): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
+  return recordOnFlat(deps, propertyId, async () => {
+    const charge = await loadCharge(deps, propertyId, set.usageChargeId)
+    if (!charge) {
+      return chargeNotFound
+    }
+    const tenancies = await occupiedTenancies(deps.tenancies, propertyId)
+    // The month's usual amount: the periods' and the occupants', never a
+    // one-off one.
+    const usual = usageChargesOfMonth(
+      [{ ...charge, exceptions: [] }],
+      tenancies,
+      set.month,
+    )?.charges[0]?.cents
+    const problem = checkMonthException(usual, set.amount)
+    if (problem) {
+      return fail(problem)
+    }
+    const applied = await deps.charges.setException({
+      actorId: deps.userId,
+      propertyId,
+      chargeId: set.usageChargeId,
+      month: set.month,
+      amount: set.amount,
+      note: set.note,
+    })
+    if (!applied) {
+      return missed(chargeNotFound)
+    }
+    await recordChange(deps, 'usage_charge.exception_set', {
+      propertyId,
+      usageChargeId: set.usageChargeId,
+      subjectId: set.usageChargeId,
+      month: set.month,
+    })
+    return { ok: true as const }
+  })
+}
+
+/** Removes a one-off month: the computed amount applies to it again. */
+export async function removeUsageChargeException(
+  deps: UsageChargeDeps,
+  propertyId: string,
+  exceptionId: string,
+): Promise<{ ok: true } | Failure> {
+  return recordOnFlat(deps, propertyId, async () => {
+    const charges = await deps.charges.forProperty(propertyId)
+    const found = charges
+      .flatMap((charge) =>
+        charge.exceptions
+          .filter((e) => e.id === exceptionId)
+          .map((e) => ({ charge, e })),
+      )
+      .at(0)
+    if (!found) {
+      return fail('month_exception_not_found')
+    }
+    const applied = await deps.charges.removeException({
+      actorId: deps.userId,
+      propertyId,
+      id: exceptionId,
+    })
+    if (!applied) {
+      return missed(fail('month_exception_not_found'))
+    }
+    await recordChange(deps, 'usage_charge.exception_removed', {
+      propertyId,
+      usageChargeId: found.charge.id,
+      subjectId: found.charge.id,
+      month: found.e.month,
+    })
     return { ok: true as const }
   })
 }
