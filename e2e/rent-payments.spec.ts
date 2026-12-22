@@ -1,10 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   currentTenancyId,
+  openMarkYear,
   openRentMonth,
+  openRentPayments,
   recordPayment,
 } from './support/rent-payments'
-import { accepted, ownerWithFlat } from './support/sharing'
+import { checkAccessibility } from './support/axe'
+import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import { todayInFinland } from './support/data-export'
 import { addFee, addTenant, aino, setOccupants } from './support/tenancies'
@@ -383,5 +386,79 @@ test.describe('The rent payments page', () => {
     await expect(
       page.getByText('Rent payments are recorded once the flat has a tenant.'),
     ).toBeVisible()
+  })
+})
+
+test.describe("Marking a year's rent as paid", () => {
+  // A tenancy that has run since the start of 2023: every month of the year is late.
+  const since2023 = {
+    ...aino,
+    contractMade: '01/12/2022',
+    start: '01/01/2023',
+  }
+  const months = (page: Page) =>
+    page.getByRole('list', { name: 'Months' }).getByRole('listitem')
+
+  test('Marking a past year as paid', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, since2023)
+    await openRentPayments(page, id, 2023)
+
+    const dialog = await openMarkYear(page, 2023)
+    await expect(dialog.getByRole('checkbox')).toHaveCount(12)
+    await expect(dialog).toContainText(/Total\s*€10,680\.00/)
+    await checkAccessibility(page, testInfo, 'mark a year as paid')
+    await dialog.getByRole('button', { name: 'Save payments' }).click()
+    await expect(dialog).toBeHidden()
+
+    await expect(months(page)).toHaveCount(12)
+    await expect(months(page).filter({ hasText: 'Late' })).toHaveCount(0)
+    await expect(
+      page.getByRole('region', { name: 'Rent received in 2023' }),
+    ).toContainText('€10,680.00')
+    await expect(
+      page.getByRole('button', { name: 'Mark the rent of 2023 as paid' }),
+    ).toHaveCount(0)
+  })
+
+  test('Leaving a month out', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, since2023)
+    await openRentPayments(page, id, 2023)
+
+    const dialog = await openMarkYear(page, 2023)
+    await dialog.getByRole('checkbox', { name: /March/ }).uncheck()
+    await expect(dialog).toContainText(/Total\s*€9,790\.00/)
+    await dialog.getByRole('button', { name: 'Save payments' }).click()
+    await expect(dialog).toBeHidden()
+
+    await expect(months(page).filter({ hasText: 'Late' })).toHaveCount(1)
+    await expect(months(page).filter({ hasText: 'March' })).toContainText(
+      'Late',
+    )
+  })
+
+  test('A co-owner recorded a month in between', async ({ page, browser }) => {
+    const { id, jussi } = await coOwned(page, browser)
+    await addTenant(page, id, since2023)
+    const tenancy = await currentTenancyId(page, id)
+    await openRentPayments(page, id, 2023)
+    const dialog = await openMarkYear(page, 2023)
+    await expect(dialog.getByRole('checkbox')).toHaveCount(12)
+
+    await openRentMonth(jussi, id, tenancy, '2023-01')
+    await recordPayment(jussi, { paidOn: '05/01/2023' })
+
+    await dialog.getByRole('button', { name: 'Save payments' }).click()
+    await expect(dialog.getByRole('alert')).toContainText(
+      'The payments have changed',
+    )
+    await expect(dialog.getByRole('checkbox')).toHaveCount(11)
+    await expect(dialog.getByRole('checkbox', { name: /January/ })).toHaveCount(
+      0,
+    )
+    await dialog.getByRole('button', { name: 'Save payments' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(months(page).filter({ hasText: 'Late' })).toHaveCount(0)
   })
 })

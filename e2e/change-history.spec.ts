@@ -10,7 +10,9 @@ import {
 import { setPlusOf } from './support/plus'
 import {
   currentTenancyId,
+  markYearPaid,
   openRentMonth,
+  openRentPayments,
   recordPayment,
 } from './support/rent-payments'
 import { openTenancy, setRentAccount } from './support/rent-invoices'
@@ -149,6 +151,31 @@ test.describe('How a change reads', () => {
     await item.getByRole('link').click()
     await expect(page.getByRole('heading', { name: 'Expense' })).toBeVisible()
     await expect(page.getByText('-€145.50')).toBeVisible()
+  })
+
+  test("A year's rent marked as paid opens the year", async ({ page }) => {
+    const id = await coveredFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: '01/12/2022',
+      start: '01/01/2023',
+    })
+    await openRentPayments(page, id, 2023)
+    await markYearPaid(page, 2023)
+    await openDetails(page, id)
+
+    const item = latestChanges(page).getByRole('listitem').first()
+    await expect(item).toContainText('Rents marked as paid')
+    await expect(item).toContainText('2023')
+    await expect(item).not.toContainText('€')
+    await expect(item).toContainText('You')
+
+    await item.getByRole('link').click()
+    await expect(page).toHaveURL(/\/rent\?year=2023$/)
+    await expect(page.getByRole('button', { name: '2023' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   test('A deleted entry shows only its kind', async ({ page }) => {

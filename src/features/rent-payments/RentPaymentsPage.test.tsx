@@ -1,13 +1,18 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
-import { describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import {
   RentPaymentsPage,
   rentYears,
   type RentPaymentsPageView,
 } from './RentPaymentsPage'
+
+const markYearPaid = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
+vi.mock('./functions', () => ({
+  markYearPaid: (input: { data: unknown }) => markYearPaid(input),
+}))
 
 // Links render as plain anchors; the router isn't under test here.
 vi.mock('@tanstack/react-router', () => ({
@@ -35,6 +40,7 @@ const aino: Tenancy = {
 
 const view: RentPaymentsPageView = {
   today: '2026-01-20',
+  canRecord: true,
   tenancies: [
     {
       ...aino,
@@ -66,6 +72,10 @@ const view: RentPaymentsPageView = {
   ],
 }
 
+beforeEach(() => {
+  markYearPaid.mockReset()
+})
+
 function renderPage(year?: number) {
   const onYear = vi.fn()
   render(
@@ -76,6 +86,7 @@ function renderPage(year?: number) {
       year={year}
       onBack={vi.fn()}
       onYear={onYear}
+      onChanged={vi.fn()}
     />,
   )
   return { onYear }
@@ -102,6 +113,7 @@ describe('The rent payments page', () => {
         year={undefined}
         onBack={vi.fn()}
         onYear={vi.fn()}
+        onChanged={vi.fn()}
       />,
     )
     const january = within(screen.getByRole('list', { name: 'Months' }))
@@ -148,5 +160,189 @@ describe('The rent payments page', () => {
     expect(
       rentYears([fromJanuary], [{ paidOn: '2025-12-28' }], '2026-01-20'),
     ).toEqual([2026, 2025])
+  })
+})
+
+describe("Marking a year's rent as paid", () => {
+  /** A tenancy from 2014 with a rent of 700 € and none of its months paid. */
+  const late = (id: string, from: string, to: string | null, name: string) => ({
+    ...aino,
+    id,
+    tenantName: name,
+    validFrom: from,
+    validTo: to,
+    rent: [{ validFrom: from, validTo: null, value: 70000 }],
+  })
+  const old: RentPaymentsPageView = {
+    today: '2026-01-20',
+    canRecord: true,
+    tenancies: [
+      {
+        ...late('t1', '2014-01-01', null, 'Aino Koski'),
+        rentExceptions: [],
+        occupants: [],
+        fees: [],
+      },
+    ],
+    payments: [],
+  }
+
+  function renderYear(
+    page: RentPaymentsPageView,
+    year: number,
+    onChanged = vi.fn(),
+  ) {
+    render(
+      <RentPaymentsPage
+        view={page}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={year}
+        onBack={vi.fn()}
+        onYear={vi.fn()}
+        onChanged={onChanged}
+      />,
+    )
+    return { onChanged }
+  }
+
+  const open = async () => {
+    const user = userEvent.setup()
+    await user.click(
+      screen.getByRole('button', { name: 'Mark the rent of 2014 as paid' }),
+    )
+    return user
+  }
+
+  test('No month ticked', async () => {
+    renderYear(old, 2014)
+    const user = await open()
+    const dialog = within(screen.getByRole('dialog'))
+    expect(dialog.getAllByRole('checkbox')).toHaveLength(12)
+    expect(dialog.getByText(/Total.*€8,400\.00/)).toBeVisible()
+
+    for (const box of dialog.getAllByRole('checkbox')) {
+      await user.click(box)
+    }
+    expect(dialog.getByText(/Total.*€0\.00/)).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Save payments' })).toBeDisabled()
+  })
+
+  test('Leaving a month out leaves it out of the total and the save', async () => {
+    markYearPaid.mockResolvedValue({ ok: true, count: 11 })
+    const { onChanged } = renderYear(old, 2014)
+    const user = await open()
+    const dialog = within(screen.getByRole('dialog'))
+    await user.click(dialog.getByRole('checkbox', { name: /March/ }))
+    expect(dialog.getByText(/Total.*€7,700\.00/)).toBeVisible()
+
+    await user.click(dialog.getByRole('button', { name: 'Save payments' }))
+    const sent = (
+      markYearPaid.mock.calls[0] as [{ data: { months: { month: string }[] } }]
+    )[0].data
+    expect(sent.months).toHaveLength(11)
+    expect(sent.months.map((month) => month.month)).not.toContain('2014-03')
+    expect(onChanged).toHaveBeenCalled()
+  })
+
+  test('Two tenants in the year', async () => {
+    const two: RentPaymentsPageView = {
+      ...old,
+      tenancies: [
+        {
+          ...late('t2', '2014-06-16', null, 'Liisa Lahti'),
+          rentExceptions: [],
+          occupants: [],
+          fees: [],
+        },
+        {
+          ...late('t1', '2014-01-01', '2014-06-15', 'Aino Koski'),
+          rentExceptions: [],
+          occupants: [],
+          fees: [],
+        },
+      ],
+    }
+    renderYear(two, 2014)
+    await open()
+    const dialog = within(screen.getByRole('dialog'))
+    const headings = dialog
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent)
+    expect(headings).toEqual(['Aino Koski', 'Liisa Lahti'])
+  })
+
+  test('One unpaid month is recorded on its own', () => {
+    renderYear(
+      {
+        ...old,
+        payments: Array.from({ length: 11 }, (_, i) => ({
+          id: `p${String(i)}`,
+          tenancyId: 't1',
+          month: `2014-${String(i + 2).padStart(2, '0')}`,
+          amount: 70000,
+          paidOn: '2014-06-01',
+          depositReturnId: null,
+          recordedBy: 'Annika',
+        })),
+      },
+      2014,
+    )
+    expect(
+      screen.queryByRole('button', { name: /Mark the rent of 2014/ }),
+    ).toBeNull()
+  })
+
+  test("Someone who can't record isn't offered it", () => {
+    renderYear({ ...old, canRecord: false }, 2014)
+    expect(
+      screen.queryByRole('button', { name: /Mark the rent of 2014/ }),
+    ).toBeNull()
+  })
+
+  test('More than 24 months to mark', async () => {
+    // Three tenants a month: 36 rows in the year, and the oldest 24 are listed.
+    const day = (n: number) => String(n).padStart(2, '0')
+    const tenancies = Array.from({ length: 12 }, (_, i) => i + 1).flatMap(
+      (month) =>
+        [
+          [1, 10],
+          [11, 20],
+          [21, 28],
+        ].map(([from, to]) => ({
+          ...late(
+            `t${String(month)}-${String(from)}`,
+            `2014-${day(month)}-${day(from)}`,
+            `2014-${day(month)}-${day(to)}`,
+            `Tenant ${String(month)}`,
+          ),
+          rentExceptions: [],
+          occupants: [],
+          fees: [],
+        })),
+    )
+    renderYear({ ...old, tenancies }, 2014)
+    await open()
+    const boxes = within(screen.getByRole('dialog')).getAllByRole('checkbox')
+    expect(boxes).toHaveLength(24)
+    expect(boxes.at(-1)).toHaveAccessibleName(/August/)
+  })
+
+  test('what was left out stays left out when the payments changed', async () => {
+    markYearPaid.mockResolvedValue({
+      ok: false,
+      reason: 'rent_payments_changed',
+    })
+    const { onChanged } = renderYear(old, 2014)
+    const user = await open()
+    const dialog = within(screen.getByRole('dialog'))
+    await user.click(dialog.getByRole('checkbox', { name: /March/ }))
+    await user.click(dialog.getByRole('button', { name: 'Save payments' }))
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'The payments have changed',
+    )
+    expect(onChanged).toHaveBeenCalled()
+    expect(dialog.getByRole('checkbox', { name: /March/ })).not.toBeChecked()
   })
 })

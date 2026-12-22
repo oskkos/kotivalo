@@ -47,3 +47,28 @@ export async function recordPayment(
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog).toBeHidden()
 }
+
+/** Opens the rent payments page on a year. */
+export async function openRentPayments(
+  page: Page,
+  flatId: string,
+  year: number | string,
+) {
+  await page.goto(`/properties/${flatId}/rent?year=${String(year)}`)
+  await waitForHydration(page)
+}
+
+/** Opens the confirmation of marking a year's rent as paid. */
+export async function openMarkYear(page: Page, year: number | string) {
+  await page
+    .getByRole('button', { name: `Mark the rent of ${String(year)} as paid` })
+    .click()
+  return page.getByRole('dialog')
+}
+
+/** Marks the open page's year as paid with every month ticked. */
+export async function markYearPaid(page: Page, year: number | string) {
+  const dialog = await openMarkYear(page, year)
+  await dialog.getByRole('button', { name: 'Save payments' }).click()
+  await expect(dialog).toBeHidden()
+}

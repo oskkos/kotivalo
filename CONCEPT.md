@@ -105,7 +105,7 @@ In practice there is rarely a new tenant ready when notice is given, so "change 
   - **Rent kept** is recorded as rent payments for the tenancy's months with rent missing, oldest first, paid on the return date, so the months show as paid and row 2.1 counts them in the year of the return. They are labelled _Vakuudesta_ and deleted only with the return.
   - **Damage kept** is a negative part of row 2.4 (_Vuosikorjaukset_) at the user's share on the return date, at most the year's annual repairs; what is over shows on the _Not on form 7H_ card as tax-free compensation.
 - Rent is still not an entry (#32): the expected amount comes from the rent periods, and payments are their own records.
-- No action marks several months as paid at once; a new issue if it is ever needed.
+- **Marking a year's rent as paid** (#298). For someone moving in a rent history, the rent payments page marks the missing rent of one year's months as paid at once, after one confirmation. The months are those of the chosen year, past their due date and late or partly paid; each is listed with the amount to record and a checkbox, and can be left out. Each payment is an ordinary one for the amount still missing, dated on the month's due date, so the due date decides the tax year: rent received in another year is left out and recorded on its own. The payments are recorded all or none, and if a payment or a rent changed since the list was shown nothing is recorded and the list is read again. At most 24 months a save; no all-years or all-flats action, and no undo of a year (the payments are deleted one by one). One change in the change history per year marked.
 
 ### 4.3 Financing charge: income-recognised or capitalised
 

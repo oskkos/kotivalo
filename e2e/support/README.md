@@ -11,7 +11,7 @@ Shared Playwright helpers for `e2e/*.spec.ts` and the guide's capture scripts (`
 - `documents.ts` (`addDocument` through the form, `pdfFile`, `openDocuments`)
 - `usage-charges.ts` (`addUsageCharge`, `openUsageCharges`, `openUsageCharge`, `setOneOffUsageCharge` through the one-off form opened with "Add a one-off month")
 - `amounts.ts` (`openAmounts`, `setAmount`, `setTreatment` on the charge amounts page, `setOneOffCharge` through the one-off form)
-- `rent-payments.ts` (`currentTenancyId`, `openRentMonth`, `recordPayment` through the dialog)
+- `rent-payments.ts` (`currentTenancyId`, `openRentMonth`, `recordPayment` through the dialog, `openRentPayments(page, flatId, year)` the rent payments page on a year, `openMarkYear(page, year)` the confirmation of marking a year's rent as paid and `markYearPaid(page, year)` the whole action with every month ticked)
 - `deposits.ts` (`addEndedTenancy` with a 1 780 € deposit, `endedTenancyId` from the row's link to its own page, `openDepositReturn`, `recordDepositReturn` through the form)
 - `terms.ts` (`setAcceptedTermsVersion(request, email, version?)` through the test hook `POST /api/test/terms-version`, open only while capturing like the test inbox, to play an account that hasn't accepted the current terms)
 - `plus.ts` (`setPlus(request, email, plus = true)` through the test hook `POST /api/test/plus`, open only while capturing: gives an account Kotivalo Plus or takes it away, after the account exists)
