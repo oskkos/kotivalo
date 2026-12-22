@@ -213,6 +213,16 @@ describe('The export files', () => {
           amount: 0,
           note: null,
         },
+        {
+          propertyId: flat.id,
+          kind: 'usage_charge',
+          tenancyId: null,
+          name: 'Telia netti',
+          usageKind: 'other',
+          month: '2026-06',
+          amount: 0,
+          note: null,
+        },
       ],
     }
     const sheet = exportFiles(data, 'fi').find(
@@ -220,11 +230,12 @@ describe('The export files', () => {
     )
     expect(sheet?.text.split('\r\n').filter(Boolean)).toEqual([
       expect.stringContaining(
-        'Asunto;Vuokra tai vastike;Kuukausi;Summa;Muistiinpano',
+        'Asunto;Vuokra, vastike tai käyttömaksu;Kuukausi;Summa;Muistiinpano',
       ),
       'Kuusikuja 3 B 12;Vuokra: Aino Koski;2026-12;600,00;Remontti',
       'Kuusikuja 3 B 12;Hoitovastike;2026-03;0,00;',
       'Kuusikuja 3 B 12;Rahoitusvastike: Putkiremontti;2026-05;0,00;',
+      'Kuusikuja 3 B 12;Muu: Telia netti;2026-06;0,00;',
     ])
   })
 

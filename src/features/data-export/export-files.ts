@@ -618,9 +618,13 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
           ? `${m.data_export_col_rent({}, opts(locale))}: ${tenancyOf.get(x.tenancyId ?? '')?.tenantName ?? ''}`
           : x.kind === 'maintenance'
             ? m.data_export_charge_maintenance({}, opts(locale))
-            : x.name === null
-              ? m.data_export_charge_financing({}, opts(locale))
-              : `${m.data_export_charge_financing({}, opts(locale))}: ${x.name}`,
+            : x.kind === 'usage_charge'
+              ? [KIND_TEXT[x.usageKind ?? 'other'](locale), x.name]
+                  .filter((part) => part !== null)
+                  .join(': ')
+              : x.name === null
+                ? m.data_export_charge_financing({}, opts(locale))
+                : `${m.data_export_charge_financing({}, opts(locale))}: ${x.name}`,
         x.month,
         e(x.amount),
         x.note,

@@ -2,8 +2,10 @@
 // Errors are reason codes (src/lib/reasons.ts), never text.
 import { z } from 'zod'
 import {
+  monthExceptionNote,
   monthStartDate,
   typedAmount,
+  typedMonth,
 } from '#/features/recurring-amounts/schemas'
 import { chargeFields } from '#/lib/charge-fields'
 
@@ -24,3 +26,15 @@ export const setUsageChargeInput = propertyRefInput.extend({
 })
 
 export const usageChargeRefInput = propertyRefInput.extend({ chargeId: id })
+
+/** A usage charge's one-off amount for a month ("A one-off usage charge for a month"). */
+export const setUsageChargeExceptionInput = propertyRefInput.extend({
+  usageChargeId: id,
+  month: typedMonth,
+  amount: typedAmount,
+  note: monthExceptionNote,
+})
+
+export const removeUsageChargeExceptionInput = propertyRefInput.extend({
+  id,
+})

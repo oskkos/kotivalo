@@ -11,12 +11,14 @@ import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
-import { addUsageChargeInput } from './schemas'
+import { addUsageChargeInput, setUsageChargeExceptionInput } from './schemas'
 import { usageChargeRepository } from './usage-charge.repository.server'
 import {
   addUsageCharge,
   getUsageCharges,
+  removeUsageChargeException,
   setUsageCharge,
+  setUsageChargeException,
   undoUsageCharge,
   type UsageChargeDeps,
 } from './usage-charges.server'
@@ -53,6 +55,7 @@ const details = {
 beforeEach(async () => {
   capture = createCaptureLogger()
   await emptyTables(
+    'usage_charge_exceptions',
     'usage_charge_amounts',
     'usage_charges',
     'tenancy_occupants',
@@ -336,6 +339,17 @@ describe('Undoing the latest usage charge change', () => {
     })
   })
 
+  test('Undoing the only amount removes the one-off months', async () => {
+    const id = await addWater()
+    await setUsageChargeException(deps(), flat, oneOff(id, '2026-03', 0))
+    expect(await undoUsageCharge(deps(), flat, id)).toEqual({ ok: true })
+    expect(await chargesOf()).toEqual([])
+    const left = await env.DB.prepare(
+      'SELECT count(*) AS n FROM usage_charge_exceptions',
+    ).first<{ n: number }>()
+    expect(left?.n).toBe(0)
+  })
+
   test("A member can't undo a usage charge change", async () => {
     const id = await addWater()
     expect(await undoUsageCharge(deps('jussi'), flat, id)).toEqual({
@@ -346,7 +360,217 @@ describe('Undoing the latest usage charge change', () => {
   })
 })
 
+/** Two occupants from 2025-03-01 in `flat`. */
+async function addTenancyOfTwo() {
+  await tenancyRepository(db).createWithRent(
+    'annika',
+    flat,
+    {
+      tenantName: 'Aino Koski',
+      tenantPhone: null,
+      tenantEmail: null,
+      contractType: 'open_ended',
+      contractMade: '2025-02-01',
+      validFrom: '2025-03-01',
+      termEnd: null,
+      dueDay: 5,
+    },
+    89000,
+    now,
+    undefined,
+    2,
+  )
+}
+
+const oneOff = (
+  usageChargeId: string,
+  month: string,
+  amount: number,
+  note: string | null = null,
+) => ({ usageChargeId, month, amount, note })
+
+describe('A one-off usage charge for a month', () => {
+  test('A credited water month', async () => {
+    await addTenancyOfTwo()
+    const id = await addWater()
+    const before = (await chargesOf())[0]?.periods
+    expect(
+      await setUsageChargeException(
+        deps(),
+        flat,
+        oneOff(id, '2026-03', 1000, 'Hyvitys'),
+      ),
+    ).toEqual({ ok: true })
+    const charge = (await chargesOf())[0]
+    expect(charge.periods).toEqual(before)
+    expect(charge.exceptions).toEqual([
+      expect.objectContaining({
+        month: '2026-03',
+        amount: 1000,
+        note: 'Hyvitys',
+      }),
+    ])
+    expect(capture.lines.at(-1)).toMatchObject({
+      event: 'usage_charge.exception_set',
+      usageChargeId: id,
+      month: '2026-03',
+    })
+    expect(JSON.stringify(capture.lines.at(-1))).not.toContain('Hyvitys')
+  })
+
+  test('A one-off usage charge before the latest change', async () => {
+    const added = await addUsageCharge(deps(), flat, {
+      ...water,
+      kind: 'parking',
+      basis: 'fixed',
+      amount: 1500,
+      from: '2025-03-01',
+    })
+    const id = added.ok ? added.chargeId : ''
+    await setUsageCharge(deps(), flat, id, { amount: 1800, from: '2026-01-01' })
+    const periods = (await chargesOf())[0]?.periods
+    expect(
+      await setUsageChargeException(deps(), flat, oneOff(id, '2025-06', 3000)),
+    ).toEqual({ ok: true })
+    const charge = (await chargesOf())[0]
+    expect(charge.periods).toEqual(periods)
+    expect(charge.exceptions.map((e) => [e.month, e.amount])).toEqual([
+      ['2025-06', 3000],
+    ])
+  })
+
+  test("Setting a usage charge's month again replaces it", async () => {
+    const id = await addWater()
+    await setUsageChargeException(
+      deps(),
+      flat,
+      oneOff(id, '2026-03', 1000, 'Hyvitys'),
+    )
+    expect(
+      await setUsageChargeException(deps(), flat, oneOff(id, '2026-03', 0)),
+    ).toEqual({ ok: true })
+    expect(
+      (await chargesOf())[0]?.exceptions.map((e) => [
+        e.month,
+        e.amount,
+        e.note,
+      ]),
+    ).toEqual([['2026-03', 0, null]])
+  })
+
+  test('A usage charge month without an amount is refused', async () => {
+    const id = await addWater()
+    expect(
+      await setUsageChargeException(deps(), flat, oneOff(id, '2025-12', 1000)),
+    ).toEqual({ ok: false, reason: 'month_exception_no_amount' })
+    expect((await chargesOf())[0]?.exceptions).toEqual([])
+  })
+
+  test('The computed amount is refused as a one-off', async () => {
+    await addTenancyOfTwo()
+    const id = await addWater()
+    expect(
+      await setUsageChargeException(deps(), flat, oneOff(id, '2026-03', 4400)),
+    ).toEqual({ ok: false, reason: 'month_exception_same_amount' })
+    expect((await chargesOf())[0]?.exceptions).toEqual([])
+  })
+
+  test('A one-off usage charge note that is too long is refused', () => {
+    const input = (note: string) =>
+      setUsageChargeExceptionInput.safeParse({
+        propertyId: flat,
+        usageChargeId: 'x',
+        month: '2026-03',
+        amount: '10',
+        note,
+      })
+    expect(input('x'.repeat(201)).error?.issues[0]?.message).toBe(
+      'month_exception_note_too_long',
+    )
+    expect(input('x'.repeat(200)).success).toBe(true)
+  })
+
+  test("Another flat's usage charge is not found for a one-off month", async () => {
+    const id = await addWater()
+    expect(
+      await setUsageChargeException(deps(), other, oneOff(id, '2026-03', 1000)),
+    ).toEqual({ ok: false, reason: 'usage_charge_not_found' })
+    expect((await chargesOf())[0]?.exceptions).toEqual([])
+  })
+
+  test("A member can't set a one-off usage charge", async () => {
+    const id = await addWater()
+    expect(
+      await setUsageChargeException(
+        deps('jussi'),
+        flat,
+        oneOff(id, '2026-03', 1000),
+      ),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect((await chargesOf())[0]?.exceptions).toEqual([])
+  })
+})
+
+describe('Removing a one-off usage charge', () => {
+  let id = ''
+  let exceptionId = ''
+
+  beforeEach(async () => {
+    id = await addWater()
+    await setUsageChargeException(deps(), flat, oneOff(id, '2026-03', 0))
+    exceptionId = (await chargesOf())[0]?.exceptions[0]?.id ?? ''
+  })
+
+  test('Removing a one-off usage charge applies the computed amount again', async () => {
+    expect(await removeUsageChargeException(deps(), flat, exceptionId)).toEqual(
+      { ok: true },
+    )
+    expect((await chargesOf())[0]?.exceptions).toEqual([])
+    expect(capture.lines.at(-1)).toMatchObject({
+      event: 'usage_charge.exception_removed',
+      usageChargeId: id,
+      month: '2026-03',
+    })
+  })
+
+  test("Another flat's one-off usage charge is not found", async () => {
+    expect(
+      await removeUsageChargeException(deps(), other, exceptionId),
+    ).toEqual({ ok: false, reason: 'month_exception_not_found' })
+    expect((await chargesOf())[0]?.exceptions).toHaveLength(1)
+  })
+
+  test("A member can't remove a one-off usage charge", async () => {
+    expect(
+      await removeUsageChargeException(deps('jussi'), flat, exceptionId),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect((await chargesOf())[0]?.exceptions).toHaveLength(1)
+  })
+})
+
 describe("Recording a flat's changes", () => {
+  test('A one-off usage charge is recorded', async () => {
+    const id = await addWater()
+    await setUsageChargeException(
+      deps(),
+      flat,
+      oneOff(id, '2026-03', 1000, 'Hyvitys'),
+    )
+    const exceptionId = (await chargesOf())[0]?.exceptions[0]?.id ?? ''
+    await removeUsageChargeException(deps(), flat, exceptionId)
+    expect(await recordedChanges(flat)).toEqual([
+      ['usage_charge.added', id, 'annika'],
+      ['usage_charge.exception_set', id, 'annika'],
+      ['usage_charge.exception_removed', id, 'annika'],
+    ])
+    const rows = await env.DB.prepare(
+      'SELECT * FROM property_changes WHERE kind LIKE ?',
+    )
+      .bind('usage_charge.exception%')
+      .all()
+    expect(JSON.stringify(rows.results)).not.toMatch(/Hyvitys|1000/)
+  })
+
   test('each branch of an amount change and an undo is recorded with the usage charge as subject', async () => {
     const id = await addWater()
     await setUsageCharge(deps(), flat, id, { amount: 2400, from: '2027-01-01' })

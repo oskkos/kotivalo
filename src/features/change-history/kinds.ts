@@ -90,6 +90,8 @@ export const CHANGE_KINDS = {
   'usage_charge.amount_set': usageCharge,
   'usage_charge.amount_corrected': usageCharge,
   'usage_charge.change_undone': usageCharge,
+  'usage_charge.exception_set': usageCharge,
+  'usage_charge.exception_removed': usageCharge,
   'usage_charge.removed': usageCharge,
   'property.created': flat,
   'property.updated': flat,
