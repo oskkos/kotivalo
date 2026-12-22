@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import { checkAccessibility } from './support/axe'
+import { openAmounts, setAmount } from './support/amounts'
 import {
   addFlat,
   card,
@@ -8,7 +10,7 @@ import {
   kuusikuja,
 } from './support/flats'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
-import { setPlus } from './support/plus'
+import { setPlus, setPlusOf } from './support/plus'
 
 // The browser's language is English, so the app is in English.
 
@@ -18,14 +20,37 @@ test.describe('Adding a flat', () => {
     await page.goto('/properties/new')
   })
 
-  test('Adding a flat shows it in the list', async ({ page }) => {
+  test('Adding a flat opens its details page', async ({ page }) => {
     await fillInFlat(page, kuusikuja)
     await page.getByRole('button', { name: 'Save flat' }).click()
 
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+    await expect(
+      page.getByRole('heading', { name: 'Kuusikuja 3 B 12' }),
+    ).toBeVisible()
+    await expect(page.getByText('The flat is vacant')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Add tenant' })).toBeVisible()
+
+    await page.goto('/')
     await expect(card(page, 'Kuusikuja 3 B 12')).toContainText(
       'Tampere · 2 rooms 48.5 m²',
     )
+  })
+
+  test('Every new flat opens its details page', async ({ page }) => {
+    await addFlat(page, kuusikuja)
+    await setPlusOf(page)
+    await page.goto('/properties/new')
+    await fillInFlat(page, {
+      ...kuusikuja,
+      streetAddress: 'Koivupolku 7 A 4',
+    })
+    await page.getByRole('button', { name: 'Save flat' }).click()
+
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+    await expect(
+      page.getByRole('heading', { name: 'Koivupolku 7 A 4' }),
+    ).toBeVisible()
   })
 
   test('An invalid postcode is not saved', async ({ page }) => {
@@ -81,7 +106,7 @@ test.describe('Editing a flat', () => {
     await page.getByRole('textbox', { name: 'Floor area (m²)' }).fill('49')
     await page.getByRole('button', { name: 'Save flat' }).click()
 
-    await expect(page).toHaveURL(/\/properties\/[^/]+$/)
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
     await expect(page.getByText('2 rooms · 49 m²')).toBeVisible()
   })
 
@@ -117,6 +142,51 @@ test.describe('Listing flats', () => {
       /^Koivupolku 7 A 4/,
       /^Rantatie 15 C 21/,
     ])
+  })
+})
+
+test.describe("A prompt to add a flat's charges", () => {
+  const prompt = (page: Page) =>
+    page.getByRole('region', { name: 'Charges', exact: true })
+
+  test('A new flat prompts for its charges', async ({ page }, testInfo) => {
+    await signIn(page, uniqueEmail('kehote'))
+    await page.goto('/properties/new')
+    await fillInFlat(page, kuusikuja)
+    await page.getByRole('button', { name: 'Save flat' }).click()
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+
+    await expect(
+      prompt(page).getByRole('link', { name: 'Add the charges' }),
+    ).toBeVisible()
+    await expect(page.getByText('Charges by month')).toHaveCount(0)
+    await expect(page.getByText('Usage charges', { exact: true })).toBeVisible()
+    await checkAccessibility(page, testInfo, 'charges prompt')
+  })
+
+  test('The prompt opens the charge amounts page', async ({ page }) => {
+    await signIn(page, uniqueEmail('kehote2'))
+    await addFlat(page, kuusikuja)
+    await page.getByRole('link', { name: /Kuusikuja 3 B 12/ }).click()
+    await prompt(page).getByRole('link', { name: 'Add the charges' }).click()
+
+    await expect(page).toHaveURL(/\/properties\/[^/]+\/amounts$/)
+  })
+
+  test('A charge set ends the prompt', async ({ page }) => {
+    await signIn(page, uniqueEmail('kehote3'))
+    await addFlat(page, kuusikuja)
+    const id = await flatId(page, kuusikuja.streetAddress)
+    await openAmounts(page, id)
+    // From next year, so the charge is not in effect today.
+    const nextYear = String(new Date().getFullYear() + 1)
+    await setAmount(page, 'Maintenance charge', '214', `01/01/${nextYear}`)
+    await page.goto(`/properties/${id}`)
+
+    await expect(prompt(page).getByText('Not set').first()).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Add the charges' }),
+    ).toHaveCount(0)
   })
 })
 
@@ -193,7 +263,8 @@ test.describe('The first ownership period', () => {
     await ownedSince.fill('12/06/2022')
     await page.getByRole('button', { name: 'Save flat' }).click()
 
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+    await page.goto('/')
     await expect(card(page, kuusikuja.streetAddress)).toContainText('You 100%')
   })
 

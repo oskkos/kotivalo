@@ -88,7 +88,8 @@ test.describe('Without Plus', () => {
       ownedSince: typedDate(2024, 1, 1),
     })
     await page.getByRole('button', { name: ui('property_save') }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+    await page.goto('/')
     await openStatistics(page)
     await expect(
       page.getByRole('heading', { name: ui('statistics_intro_title') }),

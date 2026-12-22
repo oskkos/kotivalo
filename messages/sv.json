@@ -215,6 +215,8 @@
   "amounts_not_set": "Inte angivet",
   "amounts_page_title": "Vederlag – Kotivalo",
   "amounts_per_month": "{amount}/mån.",
+  "amounts_prompt_add": "Lägg till vederlag",
+  "amounts_prompt_text": "Husbolagets vederlag ingår i siffrorna på blankett 7H.",
   "amounts_rent_note": "Hyran hör till hyresförhållandet och ändras på sidan för hyresförhållandet.",
   "amounts_set": "Ange",
   "amounts_title": "Vederlag",

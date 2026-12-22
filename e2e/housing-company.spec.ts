@@ -35,9 +35,8 @@ test.describe('Housing company details of a flat', () => {
     await page.goto('/properties/new')
     await fillInFlat(page, { ...kuusikuja, ...housingCompany })
     await page.getByRole('button', { name: 'Save flat' }).click()
-    await expect(page).toHaveURL(/\/$/)
 
-    await openDetails(page, await flatId(page, 'Kuusikuja 3 B 12'))
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
     await expect(header(page)).toContainText(FULL_LINE)
   })
 
@@ -123,7 +122,7 @@ test.describe('Housing company details of a flat', () => {
     }
     await page.getByRole('button', { name: 'Save flat' }).click()
 
-    await expect(page).toHaveURL(/\/properties\/[^/]+$/)
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
     await expect(header(page)).toContainText('33100 Tampere')
     await expect(header(page)).not.toContainText('As Oy Kuusikuja 3')
     await expect(header(page)).not.toContainText('Business ID')
@@ -140,7 +139,7 @@ test.describe('Housing company details of a flat', () => {
       .getByRole('textbox', { name: 'Housing company name' })
       .fill('As Oy Kuusikuja 3')
     await jussi.getByRole('button', { name: 'Save flat' }).click()
-    await expect(jussi).toHaveURL(/\/properties\/[^/]+$/)
+    await expect(jussi).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
 
     await openDetails(page, id)
     await expect(header(page)).toContainText('As Oy Kuusikuja 3')

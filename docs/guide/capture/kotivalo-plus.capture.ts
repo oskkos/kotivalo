@@ -54,7 +54,8 @@ test('Kotivalo Plus and the free version', async ({ page }) => {
       ownedSince: typedDate(2024, 1, 1),
     })
     await page.getByRole('button', { name: ui('property_save') }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+    await page.goto('/')
     await waitForHydration(page)
     ids.push(await flatId(page, streetAddress))
   }

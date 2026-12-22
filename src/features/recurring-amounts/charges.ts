@@ -266,3 +266,17 @@ export function chargeYears(periods: ChargePeriods, today: IsoDate): number[] {
     (_, i) => current - i,
   )
 }
+
+/**
+ * A flat has never had a charge: no maintenance charge period and no financing
+ * charge period, in effect today or not, also a future one (openspec:
+ * properties, "A prompt to add a flat's charges"). Usage charges don't count.
+ */
+export function neverHadCharges(
+  charges: Pick<ChargePeriods, 'maintenance' | 'financing'>,
+): boolean {
+  return (
+    charges.maintenance.length === 0 &&
+    charges.financing.every((charge) => charge.periods.length === 0)
+  )
+}

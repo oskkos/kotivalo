@@ -51,7 +51,10 @@ export async function fillInFlat(
     .fill(flat.ownedSince ?? DEFAULT_OWNED_SINCE)
 }
 
-/** Adds a flat through the form and returns to the list. */
+/**
+ * Adds a flat through the form, waits for the new flat's details page, where
+ * saving lands, and opens the list: a caller stays on the list as before.
+ */
 export async function addFlat(
   page: Page,
   flat: Parameters<typeof fillInFlat>[1],
@@ -60,7 +63,9 @@ export async function addFlat(
   await waitForHydration(page)
   await fillInFlat(page, flat)
   await page.getByRole('button', { name: 'Save flat' }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+  await page.goto('/')
+  await waitForHydration(page)
 }
 
 export const card = (page: Page, streetAddress: string) =>

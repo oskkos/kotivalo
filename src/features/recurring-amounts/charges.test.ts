@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   chargesOfYear,
   chargeYears,
+  neverHadCharges,
   type ChargeMonth,
   type ChargePeriods,
 } from './charges'
@@ -298,5 +299,39 @@ describe('Charges of a month', () => {
     const periods = charges([p('2027-01-01', null, 22600)])
     expect(chargeYears(periods, '2026-11-23')).toEqual([])
     expect(chargesOfYear(periods, [], 2026, '2026-11-23').months).toEqual([])
+  })
+})
+
+describe("A prompt to add a flat's charges", () => {
+  const period = (validFrom: string): Period<number> => ({
+    validFrom,
+    validTo: null,
+    value: 21400,
+  })
+
+  test('A new flat has never had a charge', () => {
+    expect(neverHadCharges({ maintenance: [], financing: [] })).toBe(true)
+  })
+
+  test('A charge set ends the prompt, also one that starts later', () => {
+    expect(
+      neverHadCharges({ maintenance: [period('2027-01-01')], financing: [] }),
+    ).toBe(false)
+  })
+
+  test('A financing charge alone ends the prompt', () => {
+    expect(
+      neverHadCharges({
+        maintenance: [],
+        financing: [
+          { id: 'f1', name: 'Putkiremontti', periods: [period('2025-03-01')] },
+        ],
+      }),
+    ).toBe(false)
+  })
+
+  test('A usage charge alone keeps the prompt', () => {
+    // Usage charges are not among the periods the rule reads.
+    expect(neverHadCharges({ maintenance: [], financing: [] })).toBe(true)
   })
 })

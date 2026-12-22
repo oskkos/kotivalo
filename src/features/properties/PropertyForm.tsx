@@ -39,7 +39,9 @@ export const EMPTY_PROPERTY: PropertyFormValues = {
   apartmentNumber: '',
 }
 
-export type SaveResult = { ok: true } | { ok: false; reason: AlertReason }
+/** `id` is the id of a flat that was added. */
+export type SaveResult =
+  { ok: true; id?: string } | { ok: false; reason: AlertReason }
 
 interface Props {
   title: string
@@ -47,7 +49,7 @@ interface Props {
   initial: PropertyFormValues
   /** Gets the details as typed; the server function parses them again. */
   save: (details: PropertyFormValues) => Promise<SaveResult>
-  onSaved: () => void
+  onSaved: (id: string | undefined) => void
   onClose: () => void
   /** Icon buttons at the right of the header, e.g. to Sharing. */
   headerAction?: ReactNode
@@ -107,7 +109,7 @@ export function PropertyForm({
       try {
         const result = await save(value)
         if (result.ok) {
-          onSaved()
+          onSaved(result.id)
         } else {
           setAlert(result.reason)
         }

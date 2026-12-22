@@ -26,6 +26,17 @@ function NewPropertyForm() {
   const toList = () => {
     void router.navigate({ to: '/' })
   }
+  // After saving, the new flat's page: the tenant and the charges come next.
+  const toFlat = (propertyId: string | undefined) => {
+    if (propertyId === undefined) {
+      toList()
+      return
+    }
+    void router.navigate({
+      to: '/properties/$propertyId',
+      params: { propertyId },
+    })
+  }
   return (
     <PropertyForm
       title={m.property_new_title()}
@@ -35,8 +46,10 @@ function NewPropertyForm() {
           data: { ...details, ownedSince: details.ownedSince ?? '' },
         })
       }
-      onSaved={() => {
-        void router.invalidate().then(toList)
+      onSaved={(id) => {
+        void router.invalidate().then(() => {
+          toFlat(id)
+        })
       }}
       onClose={toList}
     />
