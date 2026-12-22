@@ -56,7 +56,8 @@ const card = {
 
 /** "Vesimaksu 2 × 22,00 €", or the charge's name and amount. */
 function chargeLine(charge: MonthUsageCharge): string {
-  return charge.persons === null
+  // A one-off month shows its own amount: the occupants don't make it up.
+  return charge.persons === null || charge.oneOff
     ? `${chargeName(charge)}\u00a0${formatMoney(charge.cents)}`
     : `${chargeName(charge)}\u00a0${m.rent_month_breakdown_per_occupant({
         persons: String(charge.persons),
@@ -230,14 +231,50 @@ export function UsageChargesByMonthPage(props: Props) {
                           <VacantMark />
                         ) : null}
                       </Stack>
-                      {row.total > 0 ? (
+                      {row.total > 0 || row.charges.some((c) => c.oneOff) ? (
                         <Typography variant="body2" color="text.secondary">
                           {row.charges
-                            .filter((charge) => charge.cents > 0)
+                            .filter(
+                              (charge) =>
+                                charge.cents > 0 || charge.oneOff !== undefined,
+                            )
                             .map(chargeLine)
                             .join(' · ')}
                         </Typography>
                       ) : null}
+                      {row.charges.flatMap((charge) =>
+                        charge.oneOff
+                          ? [
+                              <Typography
+                                key={`${charge.id}-one-off`}
+                                sx={{
+                                  mt: 0.375,
+                                  px: 1,
+                                  borderRadius: 999,
+                                  bgcolor: roles.tint.lavender,
+                                  fontSize: 12,
+                                  fontWeight: 800,
+                                }}
+                              >
+                                {m.charges_one_off({
+                                  charge: chargeName(charge),
+                                  amount: formatMoney(charge.oneOff.usual),
+                                })}
+                              </Typography>,
+                              ...(charge.oneOff.note === null
+                                ? []
+                                : [
+                                    <Typography
+                                      key={`${charge.id}-note`}
+                                      variant="body2"
+                                      color="text.secondary"
+                                    >
+                                      {charge.oneOff.note}
+                                    </Typography>,
+                                  ]),
+                            ]
+                          : [],
+                      )}
                       {row.charges.flatMap((charge) =>
                         charge.previous === undefined
                           ? []

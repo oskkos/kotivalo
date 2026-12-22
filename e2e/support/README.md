@@ -9,7 +9,7 @@ Shared Playwright helpers for `e2e/*.spec.ts` and the guide's capture scripts (`
 - `account-email.ts` (`openChangeEmail`, `confirmWithCurrentAddress(page, email)` step 1 with the code read from the test inbox, `giveNewAddress`, `enterNewAddressCode`, `changeEmail(page, email, newEmail)` the whole change through the page)
 - `data-export.ts` (`downloadExport` selects _Lataa tiedot_ and gives the ZIP's file name and entries unzipped with fflate, `useFinnish`, `todayInFinland`)
 - `documents.ts` (`addDocument` through the form, `pdfFile`, `openDocuments`)
-- `usage-charges.ts` (`addUsageCharge`, `openUsageCharges`, `openUsageCharge`)
+- `usage-charges.ts` (`addUsageCharge`, `openUsageCharges`, `openUsageCharge`, `setOneOffUsageCharge` through the one-off form opened with "Add a one-off month")
 - `amounts.ts` (`openAmounts`, `setAmount`, `setTreatment` on the charge amounts page, `setOneOffCharge` through the one-off form)
 - `rent-payments.ts` (`currentTenancyId`, `openRentMonth`, `recordPayment` through the dialog)
 - `deposits.ts` (`addEndedTenancy` with a 1 780 € deposit, `endedTenancyId` from the row's link to its own page, `openDepositReturn`, `recordDepositReturn` through the form)

@@ -12,8 +12,8 @@ import {
   undoUsageCharge,
 } from '#/features/usage-charges/functions'
 import { occupantsOn } from '#/features/usage-charges/months'
+import { undoRemovalText } from '#/features/usage-charges/undo-text'
 import { UsageChargeForm } from '#/features/usage-charges/UsageChargeForm'
-import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 
@@ -102,7 +102,7 @@ function UsageChargeRoute() {
                   amount: formatMoney(previous.value),
                   date: formatDate(previous.validFrom),
                 })
-              : m.usage_charge_undo_remove({ name: chargeName(charge) })
+              : undoRemovalText(charge)
           }
           undo={() =>
             undoUsageCharge({ data: { propertyId, chargeId: usageChargeId } })

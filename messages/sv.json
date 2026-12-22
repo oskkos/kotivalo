@@ -864,6 +864,8 @@
       }
     }
   ],
+  "month_exception_usage_charge_label": "Bruksavgift",
+  "month_exception_usage_whole_month": "Beloppet gäller hela månaden, även för en bruksavgift per boende.",
   "month_exception_usual": "Vanligt belopp denna månad",
   "month_exception_usually": "vanligtvis {amount}",
   "month_field_month": "Månad",
@@ -1919,6 +1921,20 @@
   "usage_charge_per_occupant_detail": "{amount}/boende/mån · {occupants}",
   "usage_charge_per_occupant_short": "{amount}/boende · {occupants}",
   "usage_charge_undo_remove": "Bruksavgiftens enda belopp ångras, och bruksavgiften {name} tas bort.",
+  "usage_charge_undo_remove_exceptions": [
+    {
+      "declarations": [
+        "input name",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Bruksavgiften har bara det här beloppet, så om du ångrar det tas bruksavgiften {name} bort helt, med {count} avvikande månad. Använd det här om du lade till den av misstag.",
+        "countPlural=other": "Bruksavgiften har bara det här beloppet, så om du ångrar det tas bruksavgiften {name} bort helt, med {count} avvikande månader. Använd det här om du lade till den av misstag."
+      }
+    }
+  ],
   "usage_charge_water_warning": "Vattenavgifter har registrerats från {date}: {count} st, totalt {total}. De räknas utöver bruksavgiften; ta bort dem om de är samma månadsavgifter.",
   "usage_charges_add": "Lägg till bruksavgift",
   "usage_charges_ended_title": "Avslutade bruksavgifter",

@@ -172,6 +172,32 @@ describe('The flat details page', () => {
     ).toHaveAttribute('href', expect.stringContaining('/usage-charges/months'))
   })
 
+  test('A one-off usage charge this month on the flat details page', () => {
+    renderPage(
+      details({
+        today: '2026-11-24',
+        tenancies: [{ ...aino, occupants: twoOccupants.t1 }],
+        usageCharges: [
+          {
+            id: 'water',
+            kind: 'water',
+            basis: 'per_occupant',
+            description: null,
+            exceptions: [
+              { id: 'e', month: '2026-11', amount: 1000, note: null },
+            ],
+            periods: [{ validFrom: '2026-01-01', validTo: null, value: 2200 }],
+          },
+        ],
+      }),
+    )
+    const usage = screen.getByRole('region', { name: 'Usage charges' })
+    expect(usage).toHaveTextContent('Water charge')
+    expect(usage).toHaveTextContent('One-off month, usually €44.00')
+    expect(usage).toHaveTextContent('€10.00/month')
+    expect(usage).not.toHaveTextContent('/occupant')
+  })
+
   test('The flat details page opens the income and costs page', () => {
     renderPage(details())
     const latest = screen.getByRole('region', { name: 'Latest entries' })

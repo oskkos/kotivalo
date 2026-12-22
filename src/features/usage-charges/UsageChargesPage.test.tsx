@@ -45,6 +45,10 @@ function setup(
       onBack={vi.fn()}
       add={<a href="/new">Add a usage charge</a>}
       change={(c) => <a href={`/c/${c.id}`}>Change</a>}
+      addOneOff={<a href="/one-off">Add a one-off month</a>}
+      editOneOff={(row, content) => (
+        <a href={`/one-off?${row.chargeId}&${row.month}`}>{content}</a>
+      )}
     />,
   )
 }
@@ -185,5 +189,75 @@ describe('The usage charges page', () => {
     expect(
       screen.getByText('From 01/01/2027: €24.00/occupant/month'),
     ).toBeVisible()
+  })
+})
+
+describe('The one-off months of the usage charges', () => {
+  const oneOff = (
+    charge: UsageChargePeriods,
+    month: string,
+    amount: number,
+    note: string | null = null,
+  ): UsageChargePeriods => ({
+    ...charge,
+    exceptions: [
+      ...charge.exceptions,
+      { id: `${charge.id}-${month}`, month, amount, note },
+    ],
+  })
+  const charges = () => [
+    oneOff(water, '2026-03', 1000, 'Hyvitys'),
+    oneOff(parking, '2026-05', 0),
+  ]
+
+  test('The one-off months of the usage charges', () => {
+    setup(charges())
+    const card = screen.getByRole('region', { name: 'One-off months' })
+    const [first, second] = within(card).getAllByRole('listitem')
+    expect(first).toHaveTextContent('Parking space · May 2026')
+    expect(first).toHaveTextContent('€0.00')
+    expect(first).toHaveTextContent('usually €15.00')
+    expect(second).toHaveTextContent('Water charge · March 2026')
+    expect(second).toHaveTextContent('€10.00')
+    expect(second).toHaveTextContent('usually €44.00')
+    expect(second).toHaveTextContent('Hyvitys')
+    expect(
+      within(card).getByRole('link', { name: 'Add a one-off month' }),
+    ).toBeVisible()
+    // The charge in effect keeps its periods' amount.
+    const list = screen.getByRole('list', { name: 'Usage charges' })
+    expect(list).toHaveTextContent('€44.00/month')
+  })
+
+  test('an owner opens a listed one-off month', () => {
+    setup(charges())
+    const card = screen.getByRole('region', { name: 'One-off months' })
+    expect(
+      within(card).getAllByRole('link', { name: /March 2026/ })[0],
+    ).toHaveAttribute('href', '/one-off?water&2026-03')
+  })
+
+  test('A usage charge page without one-off months says so', () => {
+    setup([water])
+    expect(
+      within(screen.getByRole('region', { name: 'One-off months' })).getByText(
+        'No one-off months.',
+      ),
+    ).toBeVisible()
+  })
+
+  test('a flat without usage charges has no one-off card', () => {
+    setup([])
+    expect(screen.queryByRole('region', { name: 'One-off months' })).toBeNull()
+  })
+
+  test('A member sees the one-off months and no way to change them', () => {
+    setup(charges(), 'member')
+    const card = screen.getByRole('region', { name: 'One-off months' })
+    expect(card).toHaveTextContent('Water charge · March 2026')
+    expect(within(card).queryByRole('link')).toBeNull()
+    expect(
+      screen.queryByRole('link', { name: 'Add a one-off month' }),
+    ).toBeNull()
   })
 })

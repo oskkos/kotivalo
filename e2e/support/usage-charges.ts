@@ -52,3 +52,35 @@ export async function openUsageCharge(page: Page, name: string) {
     .click()
   await waitForHydration(page)
 }
+
+/**
+ * On the usage charges page: sets a one-off month through the form opened
+ * with "Add a one-off month"; `charge` is the name on its button ("Water
+ * charge") and `month` the month's English name.
+ */
+export async function setOneOffUsageCharge(
+  page: Page,
+  one: {
+    charge: string
+    month: string
+    year: number
+    amount: string
+    note?: string
+  },
+) {
+  await page.getByRole('link', { name: 'Add a one-off month' }).click()
+  await waitForHydration(page)
+  await page.getByRole('button', { name: one.charge, exact: true }).click()
+  await page.getByRole('combobox', { name: 'Month' }).selectOption(one.month)
+  await page
+    .getByRole('combobox', { name: 'Year' })
+    .selectOption(String(one.year))
+  await page
+    .getByRole('textbox', { name: 'Amount for this month' })
+    .fill(one.amount)
+  if (one.note !== undefined) {
+    await page.getByRole('textbox', { name: 'Note (optional)' }).fill(one.note)
+  }
+  await page.getByRole('button', { name: 'Save one-off month' }).click()
+  await expect(page).toHaveURL(/\/usage-charges$/)
+}
