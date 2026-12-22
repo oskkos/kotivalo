@@ -157,6 +157,11 @@ export function MarkYearPaidDialog(props: MarkYearPaidDialogProps) {
             {m.rent_payments_mark_intro()} {m.rent_payments_mark_date()}{' '}
             {m.rent_payments_mark_other_year()}
           </Typography>
+          {props.rows.some((row) => row.parts.length > 1) ? (
+            <Typography variant="body2" color="text.secondary">
+              {m.rent_payment_fees_hint()}
+            </Typography>
+          ) : null}
           {grouped
             ? tenancies.map(([id, tenancy]) => (
                 <Stack key={id} component="section" sx={{ gap: 0.25 }}>
