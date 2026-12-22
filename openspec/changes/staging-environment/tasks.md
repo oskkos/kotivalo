@@ -29,11 +29,11 @@
 
 ## 5. The deploy decision, the seed and the reset
 
-- [ ] 5.1 `scripts/staging/decide.ts`: the pure decision over the GitHub event (decision 2) and a small entry that writes `deploy`, `reason`, `sha` and `build` to `GITHUB_OUTPUT`; unit tests for the scenarios of "Deploying a pull request to staging"
-- [ ] 5.2 `scripts/staging/reset.ts`: the guard (only `--env staging`, the database `kotivalo-staging`, never production's id), the dump's row count against `SEED_ROW_BUDGET`, the drop SQL built by a pure function, then the import; unit tests for the guard and the budget, and a Workers test (`*.server.test.ts`) that runs the drop and an import against a local D1 with every migration applied ("Every table is dropped", "A deploy replaces staging's data", "The schema follows the deployed branch")
-- [ ] 5.3 `scripts/staging/files.ts`: copy the demo data's files by the keys in the local D1 (decision 5)
-- [ ] 5.4 Measure the seed: run the guide's three demo projects once locally against a fresh local D1 (a fresh `GUIDE_DEMO_TAG` is not needed, the database is new: use `--persist-to` a scratch folder), count the dump's rows, set `SEED_ROW_BUDGET` at about twice that, and record the count in design.md's open question
-- [ ] 5.5 `knip.json` for the new entry scripts, `package.json` scripts if any; `pnpm check:changed`
+- [x] 5.1 `scripts/staging/decide.ts`: the pure decision over the GitHub event (decision 2) and a small entry that writes `deploy`, `reason`, `sha` and `build` to `GITHUB_OUTPUT`; unit tests for the scenarios of "Deploying a pull request to staging"
+- [x] 5.2 `scripts/staging/reset.ts`: the guard (only `--env staging`, the database `kotivalo-staging`, never production's id), the dump's row count against `SEED_ROW_BUDGET`, the drop SQL built by a pure function, then the import; unit tests for the guard and the budget, and a Workers test (`*.server.test.ts`) that runs the drop and an import against a local D1 with every migration applied ("Every table is dropped", "A deploy replaces staging's data", "The schema follows the deployed branch")
+- [x] 5.3 `scripts/staging/files.ts`: copy the demo data's files by the keys in the local D1 (decision 5)
+- [x] 5.4 Measure the seed: run the guide's three demo projects once locally against a fresh local D1 (a fresh `GUIDE_DEMO_TAG` is not needed, the database is new: use `--persist-to` a scratch folder), count the dump's rows, set `SEED_ROW_BUDGET` at about twice that, and record the count in design.md's open question
+- [x] 5.5 `knip.json` for the new entry scripts, `package.json` scripts if any; `pnpm check:changed`
 
 ## 6. The workflow and the docs
 
