@@ -14,10 +14,10 @@
 
 ## 3. The Access check and the robots header
 
-- [ ] 3.1 `platform/access.server.ts`: verify `Cf-Access-Jwt-Assertion` (decision 9: RS256 with Web Crypto, the team's keys cached an hour and refetched on an unknown `kid`, `aud`, `exp`, `nbf`), only when `APP_ENVIRONMENT` is `staging`; 403 otherwise; called first in `src/server.ts`
-- [ ] 3.2 `platform/request.server.ts`: `X-Robots-Tag: noindex, nofollow` on every response on staging
-- [ ] 3.3 Workers tests with a key pair of the test's own and a fake keys endpoint: the scenarios of "Only the owner reaches staging" and "Staging is not indexed"
-- [ ] 3.4 CLAUDE.md (a "Staging" item under "Cloudflare stays inside `src/server/platform/`") and `docs/agents/current-state.md`; `pnpm check:changed`
+- [x] 3.1 `platform/access.server.ts`: verify `Cf-Access-Jwt-Assertion` (decision 9: RS256 with Web Crypto, the team's keys cached an hour and refetched on an unknown `kid`, `aud`, `exp`, `nbf`), only when `APP_ENVIRONMENT` is `staging`; 403 otherwise; called first in `src/server.ts`
+- [x] 3.2 `platform/request.server.ts`: `X-Robots-Tag: noindex, nofollow` on every response on staging
+- [x] 3.3 Workers tests with a key pair of the test's own and a fake keys endpoint: the scenarios of "Only the owner reaches staging" and "Staging is not indexed"
+- [x] 3.4 CLAUDE.md (a "Staging" item under "Cloudflare stays inside `src/server/platform/`") and `docs/agents/current-state.md`; `pnpm check:changed`
 
 ## 4. The band and the manifest link
 

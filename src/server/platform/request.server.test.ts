@@ -76,3 +76,24 @@ describe('Request tracing', () => {
     expect(line).toHaveProperty('versionId')
   })
 })
+
+describe('Staging is not indexed', () => {
+  async function robotsOf(environment: typeof env.APP_ENVIRONMENT) {
+    const named = vi
+      .spyOn(env, 'APP_ENVIRONMENT', 'get')
+      .mockReturnValue(environment)
+    const response = await handleTraced(new Request('http://localhost/'), () =>
+      Promise.resolve(new Response('the front page')),
+    )
+    named.mockRestore()
+    return response.headers.get('X-Robots-Tag')
+  }
+
+  test('The front page on staging is not indexed', async () => {
+    expect(await robotsOf('staging')).toBe('noindex, nofollow')
+  })
+
+  test("Production's front page carries no robots header", async () => {
+    expect(await robotsOf('production')).toBeNull()
+  })
+})

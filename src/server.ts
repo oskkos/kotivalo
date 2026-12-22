@@ -2,9 +2,11 @@
 // middleware, which resolves the request's language (project.inlang/
 // paraglide.config.ts) so getLocale() and messages use it during SSR, and in
 // the request's trace, which logs it (platform/request.server.ts). Bodies
-// over MAX_REQUEST_BYTES are refused before the app reads them.
+// over MAX_REQUEST_BYTES are refused before the app reads them, and on staging
+// every request without a valid Access token before anything else.
 import handler from '@tanstack/react-start/server-entry'
 import { paraglideMiddleware } from './paraglide/server.js'
+import { withAccess } from './server/platform/access.server'
 import { MAX_REQUEST_BYTES, withBodyLimit } from './server/platform/body.server'
 import { handleTraced } from './server/platform/request.server'
 import { runScheduled } from './server/platform/scheduled.server'
@@ -13,8 +15,10 @@ import { runDailyReminders } from './features/reminders/daily.server'
 export default {
   fetch(request: Request): Promise<Response> {
     return handleTraced(request, () =>
-      withBodyLimit(request, MAX_REQUEST_BYTES, (limited) =>
-        paraglideMiddleware(limited, () => handler.fetch(limited)),
+      withAccess(request, () =>
+        withBodyLimit(request, MAX_REQUEST_BYTES, (limited) =>
+          paraglideMiddleware(limited, () => handler.fetch(limited)),
+        ),
       ),
     )
   },
