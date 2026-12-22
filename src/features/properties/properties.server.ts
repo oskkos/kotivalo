@@ -103,13 +103,13 @@ export async function getProperty(
 }
 
 /**
- * Adds a flat owned 100 % by the user from `ownedSince`, today in Finland
- * when not given (spec: "The first ownership period").
+ * Adds a flat owned 100 % by the user from `ownedSince` (spec: "The first
+ * ownership period").
  */
 export async function createProperty(
   deps: PropertyDeps,
   details: PropertyDetails,
-  ownedSince?: IsoDate,
+  ownedSince: IsoDate,
 ): Promise<Result<{ id: string }>> {
   // The count and the insert are separate statements, so two requests at
   // once can pass 100 by one; the limit bounds abuse, it is not a rule
@@ -127,7 +127,7 @@ export async function createProperty(
       deps.userId,
       details,
       now,
-      ownedSince ?? isoDateInFinland(now),
+      ownedSince,
     )
     await recordChange(deps, 'property.created', { propertyId: id })
     return { ok: true, id }

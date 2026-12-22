@@ -18,10 +18,17 @@ import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { ROOM_COUNTS } from './property'
 import { roomCountLabel } from './room-count'
-import { newPropertyInput, type NewPropertyInput } from './schemas'
+import {
+  newPropertyInput,
+  propertyDetailsInput,
+  type PropertyDetailsInput,
+} from './schemas'
 import { Page } from '#/components/Page'
 
-export const EMPTY_PROPERTY: NewPropertyInput = {
+/** The form's values; `ownedSince` only on the new flat form. */
+export type PropertyFormValues = PropertyDetailsInput & { ownedSince?: string }
+
+export const EMPTY_PROPERTY: PropertyFormValues = {
   streetAddress: '',
   postcode: '',
   city: '',
@@ -37,9 +44,9 @@ export type SaveResult = { ok: true } | { ok: false; reason: AlertReason }
 interface Props {
   title: string
   /** With `ownedSince`, the form asks for it (new flats only). */
-  initial: NewPropertyInput
+  initial: PropertyFormValues
   /** Gets the details as typed; the server function parses them again. */
-  save: (details: NewPropertyInput) => Promise<SaveResult>
+  save: (details: PropertyFormValues) => Promise<SaveResult>
   onSaved: () => void
   onClose: () => void
   /** Icon buttons at the right of the header, e.g. to Sharing. */
@@ -88,8 +95,13 @@ export function PropertyForm({
   const [alert, setAlert] = useState<AlertReason>()
   const form = useForm({
     defaultValues: initial,
-    // `ownedSince` is optional, so the same schema checks the edit form.
-    validators: { onChange: newPropertyInput },
+    // "Owned since" is asked for, and required, on the new flat form only.
+    validators: {
+      onChange:
+        initial.ownedSince === undefined
+          ? propertyDetailsInput
+          : newPropertyInput,
+    },
     onSubmit: async ({ value }) => {
       setAlert(undefined)
       try {

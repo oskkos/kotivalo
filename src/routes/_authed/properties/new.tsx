@@ -1,5 +1,4 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { useState } from 'react'
 import { createProperty } from '#/features/properties/functions'
 import {
   EMPTY_PROPERTY,
@@ -8,8 +7,6 @@ import {
 import { FreeLimitNotice } from '#/features/plus/FreeLimitNotice'
 import { getPlanStanding } from '#/features/plus/functions'
 import { mayAddFlat } from '#/features/plus/standing'
-import { isoDateInFinland } from '#/lib/dates'
-import { formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute('/_authed/properties/new')({
@@ -26,16 +23,18 @@ function NewPropertyRoute() {
 
 function NewPropertyForm() {
   const router = useRouter()
-  // Owned since today, unless changed.
-  const [today] = useState(() => formatDate(isoDateInFinland(new Date())))
   const toList = () => {
     void router.navigate({ to: '/' })
   }
   return (
     <PropertyForm
       title={m.property_new_title()}
-      initial={{ ...EMPTY_PROPERTY, ownedSince: today }}
-      save={(details) => createProperty({ data: details })}
+      initial={{ ...EMPTY_PROPERTY, ownedSince: '' }}
+      save={(details) =>
+        createProperty({
+          data: { ...details, ownedSince: details.ownedSince ?? '' },
+        })
+      }
       onSaved={() => {
         void router.invalidate().then(toList)
       }}

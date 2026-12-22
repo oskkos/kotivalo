@@ -97,7 +97,7 @@ export interface Flat {
   /** The room count's button: 1 is a studio, 4 is four or more. */
   rooms: 1 | 2 | 3 | 4
   floorArea: string
-  /** As typed; `typedDate()` gives it. */
+  /** As typed; `typedDate()` gives it. 1.1.2020 when not given: the field is required. */
   ownedSince?: string
 }
 
@@ -124,11 +124,9 @@ export async function fillInFlat(page: Page, flat: Flat): Promise<void> {
   await page
     .getByRole('textbox', { name: ui('property_floor_area') })
     .fill(flat.floorArea)
-  if (flat.ownedSince !== undefined) {
-    await page
-      .getByRole('textbox', { name: ui('property_owned_since') })
-      .fill(flat.ownedSince)
-  }
+  await page
+    .getByRole('textbox', { name: ui('property_owned_since') })
+    .fill(flat.ownedSince ?? typedDate(2020, 1, 1))
 }
 
 /** The ids of the flats on the list, from their cards' links. */

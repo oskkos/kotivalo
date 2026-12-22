@@ -7,10 +7,10 @@
 
 ## 2. "Owned since" is required and starts empty
 
-- [ ] 2.1 Make `newPropertyInput.ownedSince` required (`date_invalid` when empty) and start the field empty in `routes/_authed/properties/new.tsx`; the server's create takes an `IsoDate`
-- [ ] 2.2 Unit and component tests for "A flat without "Owned since" is not saved", ""Owned since" starts empty" and "A flat bought today"
-- [ ] 2.3 Make the e2e helper `fillInFlat` fill in `1.1.2020` in the test's locale format when the test gives no `ownedSince`, and note it in `e2e/support/README.md`; check the guide's demo setup, which uses the same helpers
-- [ ] 2.4 Update `docs/agents/current-state.md` (properties) and run `pnpm check:changed`
+- [x] 2.1 Make `newPropertyInput.ownedSince` required (`date_invalid` when empty) and start the field empty in `routes/_authed/properties/new.tsx`; the server's create takes an `IsoDate`
+- [x] 2.2 Unit and component tests for "A flat without "Owned since" is not saved", ""Owned since" starts empty" and "A flat bought today"
+- [x] 2.3 Make the e2e helper `fillInFlat` fill in `1.1.2020` in the test's locale format when the test gives no `ownedSince`, and note it in `e2e/support/README.md`; check the guide's demo setup, which uses the same helpers
+- [x] 2.4 Update `docs/agents/current-state.md` (properties) and run `pnpm check:changed`
 
 ## 3. Land on the flat, with the charges prompt
 

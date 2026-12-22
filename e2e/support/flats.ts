@@ -3,6 +3,12 @@
 import { expect, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 
+/**
+ * "Owned since" for a flat whose test gives none: the field has no default and
+ * is required. Typed as `dd/mm/yyyy`, which every language of the app reads.
+ */
+export const DEFAULT_OWNED_SINCE = '01/01/2020'
+
 export async function fillInFlat(
   page: Page,
   flat: {
@@ -11,7 +17,7 @@ export async function fillInFlat(
     city: string
     rooms: string
     floorArea: string
-    /** "Owned since", as typed; the form's default (today) otherwise. */
+    /** "Owned since", as typed; `DEFAULT_OWNED_SINCE` when not given. */
     ownedSince?: string
     /** The housing company section, left empty when not given. */
     housingCompanyName?: string
@@ -40,11 +46,9 @@ export async function fillInFlat(
       await page.getByRole('textbox', { name }).fill(value)
     }
   }
-  if (flat.ownedSince !== undefined) {
-    await page
-      .getByRole('textbox', { name: 'Owned since' })
-      .fill(flat.ownedSince)
-  }
+  await page
+    .getByRole('textbox', { name: 'Owned since' })
+    .fill(flat.ownedSince ?? DEFAULT_OWNED_SINCE)
 }
 
 /** Adds a flat through the form and returns to the list. */

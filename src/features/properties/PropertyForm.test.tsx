@@ -1,16 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { EMPTY_PROPERTY, PropertyForm, type SaveResult } from './PropertyForm'
-import type { NewPropertyInput } from './schemas'
+import {
+  EMPTY_PROPERTY,
+  PropertyForm,
+  type PropertyFormValues,
+  type SaveResult,
+} from './PropertyForm'
 
 // jsdom's browser language is English, so the form is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 
 function setup(
   options: {
-    initial?: NewPropertyInput
-    save?: (details: NewPropertyInput) => Promise<SaveResult>
+    initial?: PropertyFormValues
+    save?: (details: PropertyFormValues) => Promise<SaveResult>
   } = {},
 ) {
   const save = vi.fn(
@@ -161,6 +165,26 @@ describe('The Ownership section', () => {
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({ ownedSince: '12/06/2022' }),
     )
+  })
+
+  test('"Owned since" starts empty', () => {
+    setup({ initial: { ...EMPTY_PROPERTY, ownedSince: '' } })
+    expect(field('Owned since')).toHaveValue('')
+  })
+
+  test('A flat without "Owned since" is not saved', async () => {
+    const { user, save } = setup({
+      initial: { ...EMPTY_PROPERTY, ownedSince: '' },
+    })
+    await fillIn(user)
+    await user.click(saveButton())
+
+    expect(
+      await screen.findByText(
+        'Enter the date as dd/mm/yyyy, for example 12/06/2022.',
+      ),
+    ).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
   })
 
   test('an invalid date is shown under the field and nothing is saved', async () => {

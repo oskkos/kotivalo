@@ -25,6 +25,8 @@ import {
 
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 19, 12, 0, 0))
+/** Today's date in the tests, the default of nothing: a flat is added with one. */
+const today = '2026-11-19'
 
 const kuusikuja: PropertyDetails = {
   streetAddress: 'Kuusikuja 3 B 12',
@@ -51,7 +53,7 @@ function depsFor(userId: string) {
 
 /** Adds a flat as the user and returns its id. */
 async function add(userId: string, details: PropertyDetails = kuusikuja) {
-  const result = await createProperty(depsFor(userId).deps, details)
+  const result = await createProperty(depsFor(userId).deps, details, today)
   if (!result.ok) {
     throw new Error(result.reason)
   }
@@ -85,7 +87,7 @@ describe('Adding a flat', () => {
 
   test('logs the new flat by its id, without the address', async () => {
     const { deps, lines } = depsFor('anna')
-    const result = await createProperty(deps, kuusikuja)
+    const result = await createProperty(deps, kuusikuja, today)
 
     expect(lines).toEqual([
       expect.objectContaining({
@@ -127,7 +129,7 @@ describe('The first ownership period', () => {
   })
 
   test('without a date the flat is owned from today in Finland', async () => {
-    const result = await createProperty(depsFor('anna').deps, kuusikuja)
+    const result = await createProperty(depsFor('anna').deps, kuusikuja, today)
     const id = result.ok ? result.id : ''
 
     // `now` is 19 November 2026 at noon UTC.
@@ -190,7 +192,11 @@ describe('Housing company details of a flat', () => {
 
   test('logs the flat by its id and none of the details', async () => {
     const { deps, lines } = depsFor('anna')
-    const created = await createProperty(deps, { ...kuusikuja, ...housing })
+    const created = await createProperty(
+      deps,
+      { ...kuusikuja, ...housing },
+      today,
+    )
     if (!created.ok) {
       throw new Error(created.reason)
     }
@@ -267,7 +273,7 @@ describe('Limiting the number of flats', () => {
     }
     const { deps, lines } = depsFor('anna')
 
-    expect(await createProperty(deps, kuusikuja)).toEqual({
+    expect(await createProperty(deps, kuusikuja, today)).toEqual({
       ok: false,
       reason: 'property_limit_reached',
     })
@@ -424,7 +430,9 @@ describe('Archiving a flat', () => {
       await archiveProperty(depsFor('anna').deps, id)
     }
 
-    expect(await createProperty(depsFor('anna').deps, kuusikuja)).toEqual({
+    expect(
+      await createProperty(depsFor('anna').deps, kuusikuja, today),
+    ).toEqual({
       ok: false,
       reason: 'property_limit_reached',
     })
@@ -495,7 +503,7 @@ describe("The free tier's flat limit", () => {
     await add('bertta', koivupolku)
     const { deps, lines } = depsFor('bertta')
 
-    expect(await createProperty(deps, kuusikuja)).toEqual({
+    expect(await createProperty(deps, kuusikuja, today)).toEqual({
       ok: false,
       reason: 'free_flat_limit',
     })
@@ -519,27 +527,27 @@ describe("The free tier's flat limit", () => {
     const koivu = await add('bertta', koivupolku)
     await archiveProperty(depsFor('bertta').deps, koivu)
 
-    expect((await createProperty(depsFor('bertta').deps, kuusikuja)).ok).toBe(
-      true,
-    )
+    expect(
+      (await createProperty(depsFor('bertta').deps, kuusikuja, today)).ok,
+    ).toBe(true)
   })
 
   test("A covered flat doesn't count", async () => {
     const shared = await add('anna')
     await giveAccess(shared, 'bertta', 'owner')
 
-    expect((await createProperty(depsFor('bertta').deps, koivupolku)).ok).toBe(
-      true,
-    )
+    expect(
+      (await createProperty(depsFor('bertta').deps, koivupolku, today)).ok,
+    ).toBe(true)
   })
 
   test("A 0 % share doesn't count", async () => {
     const hallilantie = await add('anna')
     await giveAccess(hallilantie, 'bertta', 'member')
 
-    expect((await createProperty(depsFor('bertta').deps, koivupolku)).ok).toBe(
-      true,
-    )
+    expect(
+      (await createProperty(depsFor('bertta').deps, koivupolku, today)).ok,
+    ).toBe(true)
   })
 
   test('Plus has no flat limit', async () => {
@@ -547,9 +555,9 @@ describe("The free tier's flat limit", () => {
       await add('anna')
     }
 
-    expect((await createProperty(depsFor('anna').deps, koivupolku)).ok).toBe(
-      true,
-    )
+    expect(
+      (await createProperty(depsFor('anna').deps, koivupolku, today)).ok,
+    ).toBe(true)
     expect(
       (await listProperties(depsFor('anna').deps)).properties,
     ).toHaveLength(4)
@@ -557,8 +565,8 @@ describe("The free tier's flat limit", () => {
 
   test('two adds at once save one flat on the free tier', async () => {
     const results = await Promise.all([
-      createProperty(depsFor('bertta').deps, kuusikuja),
-      createProperty(depsFor('bertta').deps, koivupolku),
+      createProperty(depsFor('bertta').deps, kuusikuja, today),
+      createProperty(depsFor('bertta').deps, koivupolku, today),
     ])
 
     expect(results.map((result) => result.ok).sort()).toEqual([false, true])
