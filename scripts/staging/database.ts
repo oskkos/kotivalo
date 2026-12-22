@@ -14,6 +14,15 @@ const STAGING = 'kotivalo-staging'
 
 interface EnvironmentConfig {
   d1_databases?: { database_name: string; database_id?: string }[]
+  r2_buckets?: { bucket_name: string }[]
+  routes?: { pattern: string }[]
+}
+
+/** The Wrangler config a build writes, dist/server/wrangler.json. */
+export interface BuiltConfig extends EnvironmentConfig {
+  name?: string
+  /** A command Wrangler would run while deploying, with the token. */
+  build?: unknown
 }
 
 export interface StagingConfig {
@@ -44,16 +53,36 @@ export function assertStaging(
   }
 }
 
+/** What a deploy would reach, in a form to compare. */
+const targets = (config: EnvironmentConfig | undefined) =>
+  JSON.stringify([
+    config?.d1_databases?.map((database) => database.database_id),
+    config?.r2_buckets?.map((bucket) => bucket.bucket_name),
+    config?.routes?.map((route) => route.pattern),
+  ])
+
 /**
- * Throws unless the build is staging's. A build made without
- * CLOUDFLARE_ENV=staging has the top level's name, `kotivalo`, and deploying
- * it would replace production.
+ * Throws unless the build is staging's, with the database, bucket and address
+ * of `env.staging`. A build made without CLOUDFLARE_ENV=staging has the top
+ * level's name, `kotivalo`, and deploying it would replace production. The
+ * build also comes from a job that ran the app's dependencies.
  */
-export function assertStagingBuild(built: { name?: string }): void {
+export function assertStagingBuild(
+  built: BuiltConfig,
+  config: StagingConfig,
+): void {
   if (built.name !== STAGING) {
     throw new Error(
       `refusing to deploy the build of "${String(built.name)}": build with CLOUDFLARE_ENV=staging`,
     )
+  }
+  if (targets(built) !== targets(config.env.staging)) {
+    throw new Error(
+      "refusing to deploy: the build's database, bucket or address isn't env.staging's",
+    )
+  }
+  if (built.build !== undefined) {
+    throw new Error('refusing to deploy: the build has a command of its own')
   }
 }
 

@@ -22,7 +22,10 @@ function run(overrides: Partial<ResetDeps> = {}, tables = ['a', 'b']) {
           },
         },
       },
-      built: { name: 'kotivalo-staging' },
+      built: {
+        name: 'kotivalo-staging',
+        d1_databases: [{ database_name: 'kotivalo-staging', database_id: 's' }],
+      },
       dump: DUMP,
       wrangler: (args) => {
         calls.push(args.join(' '))

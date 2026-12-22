@@ -102,7 +102,7 @@ The test hooks (the test inbox, `POST /api/test/terms-version`, `POST /api/test/
 - **THEN** each test hook responds 404, and `x-test-client-ip` does not change the client IP used for the limits
 
 ### Requirement: Only the owner reaches staging
-When `APP_ENVIRONMENT` is `staging`, the Worker SHALL serve a request only if it carries a valid Cloudflare Access token (`Cf-Access-Jwt-Assertion`): signed with a key of the Access team's (`ACCESS_TEAM_DOMAIN`), for staging's Access application (`ACCESS_AUD`) and not expired. Every other request SHALL be refused with 403 before the app handles it. Outside staging the token SHALL NOT be checked.
+When `APP_ENVIRONMENT` is `staging`, the Worker SHALL serve a request only if it carries a valid Cloudflare Access token (`Cf-Access-Jwt-Assertion`): signed with a key of the Access team's (`ACCESS_TEAM_DOMAIN`), for staging's Access application (`ACCESS_AUD`) and not expired. Every other request that reaches the Worker SHALL be refused with 403 before the app handles it. The build's static files (`/assets/*`, the icons, the manifest, the service worker) are served before the Worker and hold no data; only Access covers them. Outside staging the token SHALL NOT be checked.
 
 **No Playwright test:** Access is Cloudflare's, in front of the deployed Worker; Vitest Workers tests sign tokens with a key pair of their own.
 
@@ -140,7 +140,7 @@ On staging every page SHALL show at its top a band with the word for the test en
 - **THEN** no band is shown
 
 ### Requirement: Staging is not indexed
-On staging every response SHALL carry the header `X-Robots-Tag: noindex, nofollow`, including the pages that production lets search engines index (the front page, `/privacy`, `/terms`). Production's responses SHALL NOT carry it.
+On staging every response of the Worker SHALL carry the header `X-Robots-Tag: noindex, nofollow`, including the pages that production lets search engines index (the front page, `/privacy`, `/terms`). The build's static files, served before the Worker, are left out. Production's responses SHALL NOT carry it.
 
 **No Playwright test:** a response header of the staging build only; a Vitest Workers test reads the headers.
 

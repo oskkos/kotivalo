@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { parse } from 'yaml'
 
 const DIR = '.github/workflows'
 
@@ -12,5 +13,24 @@ describe('GitHub workflows', () => {
       .filter((step) => step.includes('actions/checkout@'))
       .filter((step) => !step.includes('persist-credentials: false'))
     expect(open).toEqual([])
+  })
+
+  // The staging token can change production too, and the job installs the
+  // dependencies of a pull request that isn't merged yet.
+  test('staging.yml gives its token only to the steps that call Cloudflare', () => {
+    const { jobs } = parse(readFileSync(`${DIR}/staging.yml`, 'utf8')) as {
+      jobs: Record<string, { steps: { name?: string }[] }>
+    }
+    const withToken = (value: unknown) =>
+      JSON.stringify(value).includes('CLOUDFLARE_STAGING_TOKEN')
+    const holders = Object.values(jobs).flatMap(({ steps, ...job }) => [
+      ...(withToken(job) ? ['a whole job'] : []),
+      ...steps.filter(withToken).map((step) => step.name),
+    ])
+    expect(holders).toEqual([
+      'Start the database over',
+      'Copy the demo files',
+      'Deploy',
+    ])
   })
 })
