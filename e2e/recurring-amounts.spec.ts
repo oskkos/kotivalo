@@ -42,6 +42,9 @@ test.describe('The charge amounts page', () => {
     page,
   }) => {
     const id = await ownerWithFlat(page)
+    // A flat without charges shows the prompt instead of "Change".
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '214', '01/01/2026')
     await page.goto(`/properties/${id}`)
     await waitForHydration(page)
 
