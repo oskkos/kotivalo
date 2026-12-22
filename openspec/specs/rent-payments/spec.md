@@ -4,11 +4,27 @@
 Rent received for a tenancy's months (CONCEPT.md §4.2): recording payments (several per month) and deleting a wrong one (owners only), a month's expected rent, the tenancy's rent (or its one-off rent for the month) and its tenant fees (each by days in a month a tenancy starts or ends in, with the breakdown on the month's payments page), and its status computed from the rent, fee and occupants periods, the due day and the payments, never stored, the months not fully paid of this and last year, the month's payments page and the rent payments page by year with the rent received by payment date. This month's rent across the flats on the flats list: the summary of received and expected rent and a status chip on each card. Payments stay inside their tenancy. The rent received goes into form 7H in year-summary, and rent late email reminders are in reminders.
 ## Requirements
 ### Requirement: Recording a rent payment
-An owner of a flat SHALL be able to record that rent was paid for a month of a tenancy: the amount and the payment date. The form SHALL open from the rent card on the flat details page (this month) and from a month's payments page, and SHALL show the month and the tenant. The amount SHALL default to the month's expected rent still missing ("Expected rent of a month"), or to empty when the rent is not set, and SHALL be more than 0 and at most 100 000 €, with at most two decimals, written with a comma or a point (`rent_payment_amount_invalid`). The payment date SHALL default to today and SHALL NOT be in the future (`rent_payment_date_in_future`); it MAY be before the month, for rent paid in advance. The month SHALL be a month in which the tenancy runs (`rent_payment_month_outside_tenancy`). A month MAY have several payments, and their total MAY exceed the expected rent. The payment SHALL record the user who recorded it. A member SHALL NOT be able to record payments.
+An owner of a flat SHALL be able to record that rent was paid for a month of a tenancy: the amount and the payment date. The form SHALL open from the rent card on the flat details page (this month) and from a month's payments page, and SHALL show the month and the tenant. The amount SHALL default to the month's expected rent still missing ("Expected rent of a month"), or to empty when the rent is not set, and SHALL be more than 0 and at most 100 000 €, with at most two decimals, written with a comma or a point (`rent_payment_amount_invalid`). The payment date SHALL default to the month's due date ("The rent status of a month"), or to today while the due date is still ahead, so that a past month entered later gets its own date and year, and SHALL NOT be in the future (`rent_payment_date_in_future`); it MAY be before the month, for rent paid in advance. The month SHALL be a month in which the tenancy runs (`rent_payment_month_outside_tenancy`). A month MAY have several payments, and their total MAY exceed the expected rent. The payment SHALL record the user who recorded it. A member SHALL NOT be able to record payments.
 
 #### Scenario: Recording this month's rent from the details page
 - **WHEN** today is `2026-11-22`, `Aino Koski` rents `Kuusikuja 3 B 12` from `2025-03-01` with the due day 5 and the rent 89000 cents, and Annika chooses "Merkitse maksetuksi" on the details page and saves without changes
-- **THEN** a payment of 89000 cents for `2026-11` paid on `2026-11-22` is stored, and the rent card shows "Maksettu 22.11."
+- **THEN** a payment of 89000 cents for `2026-11` paid on `2026-11-05`, the due date, is stored, and the rent card shows "Maksettu 5.11."
+
+#### Scenario: A past month defaults to its due date
+- **WHEN** today is `2026-12-22`, the due day is 5, and Annika opens the form for March 2025 on its month's payments page
+- **THEN** the payment date shows `5.3.2025`
+
+#### Scenario: Before the due date the date defaults to today
+- **WHEN** today is `2026-11-03`, the due day is 5, and Annika opens the form for November 2026
+- **THEN** the payment date shows `3.11.2026`
+
+#### Scenario: Rent paid in advance defaults to today
+- **WHEN** today is `2026-12-22`, the due day is 5, and Annika opens the form for January 2027 on its month's payments page
+- **THEN** the payment date shows `22.12.2026`
+
+#### Scenario: The first month defaults to the tenancy's start
+- **WHEN** today is `2026-11-22`, the due day is 5, and the tenancy started on `2026-11-15`
+- **THEN** the form for November 2026 shows the payment date `15.11.2026`
 
 #### Scenario: A smaller amount leaves the month partly paid
 - **WHEN** Annika records 50000 cents paid on `4.11.2026` for November

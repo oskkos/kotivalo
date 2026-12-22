@@ -4,11 +4,15 @@
 The user's flats: adding, editing and listing them, the first-run empty state, per-flat access (a user sees and changes only flats they have access to), the limit of 100 flats per user, and a flat's housing company details. Ownership (openspec: ownership) records the first owner, and the cards show the current owners. The flat details page is each flat's main page: the flats list card opens it, it shows the rent status, tenancy, rent and charges and latest entries, opening each of their pages, and from 900 px its actions sit beside it. Archiving a flat for oneself and restoring it, and deleting a flat for good with a typed confirmation, only when no one else has owned it. The free tier's limits on flats are in plus.
 ## Requirements
 ### Requirement: Adding a flat
-A signed-in user SHALL be able to add a flat with its street address, postcode, city, room count, floor area and the date they have owned it since ("Owned since", default today), and optionally its housing company details ("Housing company details of a flat"). The room count SHALL be one of 1, 2, 3 or 4 and more ("Yksiö", "Kaksio", "Kolmio", "4h+"). The floor area SHALL be between 1 and 10 000 m² with at most one decimal, written with a comma or a point. The postcode SHALL be five digits. Every field except the housing company details SHALL be required. The user who adds a flat SHALL get access to it as an owner and own 100 % of it from the "Owned since" date (see "The first ownership period"). After saving, the user SHALL land on the flats list, which shows the new flat. Invalid details SHALL show an error under the field and SHALL NOT be saved.
+A signed-in user SHALL be able to add a flat with its street address, postcode, city, room count, floor area and the date they have owned it since ("Owned since", with no default), and optionally its housing company details ("Housing company details of a flat"). The room count SHALL be one of 1, 2, 3 or 4 and more ("Yksiö", "Kaksio", "Kolmio", "4h+"). The floor area SHALL be between 1 and 10 000 m² with at most one decimal, written with a comma or a point. The postcode SHALL be five digits. Every field except the housing company details SHALL be required. The user who adds a flat SHALL get access to it as an owner and own 100 % of it from the "Owned since" date (see "The first ownership period"). After saving, the user SHALL land on the new flat's details page ("The flat details page"), and the flats list SHALL show the new flat. Invalid details SHALL show an error under the field and SHALL NOT be saved.
 
-#### Scenario: Adding a flat shows it in the list
-- **WHEN** a user adds `Kuusikuja 3 B 12`, `33100`, `Tampere`, Kaksio, `48,5`
-- **THEN** they land on `/`, and the list shows `Kuusikuja 3 B 12` with `Tampere · Kaksio 48,5 m²`
+#### Scenario: Adding a flat opens its details page
+- **WHEN** a user adds `Kuusikuja 3 B 12`, `33100`, `Tampere`, Kaksio, `48,5`, owned since `12.6.2022`
+- **THEN** they land on the details page of `Kuusikuja 3 B 12`, which says that the flat is vacant and shows *Lisää vuokralainen*, and back on `/` the list shows `Kuusikuja 3 B 12` with `Tampere · Kaksio 48,5 m²`
+
+#### Scenario: Every new flat opens its details page
+- **WHEN** a user who already has the flat `Kuusikuja 3 B 12` and Kotivalo Plus adds `Koivupolku 7 A 4`
+- **THEN** they land on the details page of `Koivupolku 7 A 4`
 
 #### Scenario: The user who adds a flat gets access as an owner
 - **WHEN** a user adds a flat
@@ -21,6 +25,10 @@ A signed-in user SHALL be able to add a flat with its street address, postcode, 
 #### Scenario: An invalid floor area is not saved
 - **WHEN** a user enters the floor area `0` or `48,55` and saves
 - **THEN** the floor area field shows an error, and no flat is added
+
+#### Scenario: A flat without "Owned since" is not saved
+- **WHEN** a user fills in every other field of a new flat, leaves "Owned since" empty and saves
+- **THEN** the "Owned since" field shows the reason `date_invalid`, and no flat is added
 
 ### Requirement: Editing a flat
 A user SHALL be able to edit the street address, postcode, city, room count, floor area and housing company details ("Housing company details of a flat") of a flat they have access to, from Edit on the flat's details page ("The flat details page"). The edit form SHALL open with the flat's current details, and the same checks as adding SHALL apply. After saving, the user SHALL land on the flat's details page, which shows the new details; closing the form SHALL return there too.
@@ -109,8 +117,8 @@ Everyone with access to a flat SHALL be able to open its details page, the flat'
 - for the current tenancy ("The tenancy page"), this month's rent card: the month, its expected rent with the tenant fees as one total ("Expected rent of a month") and status ("The rent status of a month"), with "Merkitse maksetuksi" for owners while the month is not paid (*Lisää maksu* when partly paid), and a link to the month's payments page
 - a warning about earlier months not fully paid ("Months not fully paid"), naming the month when there is one and the number of months otherwise, opening the rent payments page
 - the tenancy card: the tenant's name with the contract type, start, occupants and due day, and the tenancy's rent in effect today ("The rent of a tenancy"), or its first rent when it starts later, with the next upcoming change and the sum of its fees this month when it has any, opening the Tenancy page
-- the charges: the maintenance charge in effect today, or that it is not set; each financing charge in effect today with its name ("Adding a financing charge"), or that none is, with the treatment once; and the accumulated capitalised financing charges when above zero ("Accumulated capitalised financing charges"), under the heading *Vastikkeet*, opening the charge amounts page ("The charge amounts page")
-- below them, *Vastikkeet kuukausittain*, opening the charges page ("The charges page"), with this year's charges so far ("Charges of a month") when above zero
+- the charges: the maintenance charge in effect today, or that it is not set; each financing charge in effect today with its name ("Adding a financing charge"), or that none is, with the treatment once; and the accumulated capitalised financing charges when above zero ("Accumulated capitalised financing charges"), under the heading *Vastikkeet*, opening the charge amounts page ("The charge amounts page"); or, for a flat that has never had a charge, the prompt of "A prompt to add a flat's charges" instead
+- below them, *Vastikkeet kuukausittain*, opening the charges page ("The charges page"), with this year's charges so far ("Charges of a month") when above zero; not with the prompt
 - below the charges and apart from them, the usage charges under the heading *Käyttömaksut*: each usage charge in effect today with its name and its amount this month ("Usage charges of a month"), for a per-occupant charge with the amount per occupant and the occupants, and for a one-off amount this month ("A one-off usage charge for a month") the words *Poikkeava kuukausi* and the usual amount instead, or that there are none, opening the usage charges page ("The usage charges page"); and below them, when the flat has a usage charge, in effect today or not, *Käyttömaksut kuukausittain*, opening the usage charges by month page ("The usage charges by month page"), with this year's usage charges so far when above zero
 - the three latest entries by date ("The entries page"), each opening its details, and a link to the Entries page; or that there are no entries yet
 - below the entries, *Tulot ja kulut*, opening the income and costs page ("The income and costs page")
@@ -411,4 +419,39 @@ In a window 900 px or wider, the flat details page SHALL show the items of its m
 #### Scenario: A tablet window keeps the menu
 - **WHEN** Annika opens the details page of `Kuusikuja 3 B 12` in a window of 820 × 1180 px
 - **THEN** the page shows the menu button and no actions panel
+
+### Requirement: A prompt to add a flat's charges
+When a flat has never had a charge, no maintenance charge period and no financing charge ("Charges are recorded as monthly periods", "Adding a financing charge"), its details page SHALL show, to a user who can record on the flat ("What a member with recording rights may do", "What a read-only flat allows"), under the heading *Vastikkeet* a prompt instead of the charges' rows and *Vastikkeet kuukausittain*: that the housing company's charges are needed to work out the form 7H figures (capitalised financing charges are not reported on it), and *Lisää vastikkeet*, which opens the charge amounts page ("The charge amounts page"). The *Käyttömaksut* section SHALL stay as it is. Once the flat has a maintenance charge period or a financing charge, in effect today or not, the page SHALL show the charges as before and not the prompt. Undoing the flat's only charge ("Undoing the latest charge change") leaves it as if it had never had one, so the prompt SHALL show again. A user who can't record on the flat SHALL see the charges' rows as before. The prompt SHALL be the same for every flat, also one added long ago, and SHALL NOT be dismissed or remembered.
+
+#### Scenario: A new flat prompts for its charges
+- **WHEN** Annika adds `Kuusikuja 3 B 12` and lands on its details page
+- **THEN** the *Vastikkeet* section shows the prompt and *Lisää vastikkeet*, no "Vastikkeet kuukausittain", and the *Käyttömaksut* section says that there are none
+
+#### Scenario: The prompt opens the charge amounts page
+- **WHEN** Annika selects *Lisää vastikkeet* on the details page of a flat without charges
+- **THEN** the charge amounts page of the flat opens
+
+#### Scenario: A charge set ends the prompt
+- **WHEN** Annika sets the maintenance charge 21400 cents from `2027-01-01`, and today is `2026-12-22`
+- **THEN** the details page shows under *Vastikkeet* that the maintenance charge is not set today, and no prompt
+
+#### Scenario: Undoing the only charge brings the prompt back
+- **WHEN** the flat's only charge is the maintenance charge 21400 cents from `2025-06-01`, and Annika undoes it
+- **THEN** the details page shows the prompt and *Lisää vastikkeet* again
+
+#### Scenario: A financing charge alone ends the prompt
+- **WHEN** the flat has no maintenance charge and the financing charge `Putkiremontti` 8600 cents from `2025-03-01`
+- **THEN** the details page shows the charges' rows, and no prompt
+
+#### Scenario: A usage charge alone keeps the prompt
+- **WHEN** the flat has no maintenance or financing charge and the water usage charge 2200 cents per occupant from `2026-01-01`
+- **THEN** the *Vastikkeet* section shows the prompt, and the *Käyttömaksut* section shows `Vesimaksu`
+
+#### Scenario: A member without recording rights sees no prompt
+- **WHEN** the flat has never had a charge, and Jussi, a member without recording rights, opens its details page
+- **THEN** the *Vastikkeet* section says that the maintenance charge and the financing charge are not set, and shows no *Lisää vastikkeet*
+
+#### Scenario: A read-only flat shows no prompt
+- **WHEN** the flat has never had a charge and is read-only for Annika ("Flats over the free tier's limit")
+- **THEN** its details page shows no *Lisää vastikkeet*
 
