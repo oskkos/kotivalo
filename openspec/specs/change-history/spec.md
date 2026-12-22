@@ -10,7 +10,7 @@ A change SHALL be recorded only when the flat is covered by Plus at that moment 
 
 The changes recorded SHALL be every change to the flat's shared data:
 - entries: added, corrected and deleted
-- rent payments: recorded and deleted
+- rent payments: recorded and deleted, and a year's rent marked as paid ("Marking a year's rent as paid"), which is one change however many payments it records
 - deposit returns: recorded, corrected and deleted
 - documents: added, corrected and deleted
 - the maintenance charge and each financing charge: an amount set, corrected or undone, a one-off month set or removed, a financing charge added, renamed or removed, and the financing charge treatment set or undone
@@ -64,6 +64,10 @@ The change SHALL be recorded after it succeeded, and SHALL NOT be undone when re
 - **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and sets a one-off amount for March 2026 of its water usage charge with the note `Hyvitys`
 - **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `usage_charge.exception_set` and the usage charge's id, and without the amount or the note
 
+#### Scenario: Marking a year's rent as paid is one change
+- **WHEN** Annika marks the 12 months of 2014 as paid on `Kuusikuja 3 B 12`, which her Plus covers
+- **THEN** one change is recorded for the flat, not twelve
+
 ### Requirement: The latest changes on the flat details page
 On a flat Plus covers, the flat details page ("The flat details page") SHALL show the section *Viimeisimmät muutokset* below *Dokumentit*, to everyone with access to the flat, members with a 0 % share included. It SHALL show the five latest changes ("Recording a flat's changes"), newest first, each as in "How a change reads", and *Näytä kaikki* opening the change history page ("The change history page"). When the flat has no changes in the last 90 days, it SHALL say so.
 
@@ -88,11 +92,11 @@ Everyone with access SHALL see the same changes, their own included.
 ### Requirement: How a change reads
 Each change SHALL show:
 - what changed, by its kind, e.g. *Kirjaus lisätty* for an added entry and *Vuokranmaksu poistettu* for a deleted rent payment
-- for an entry, a rent payment, a document, a tenancy and a usage charge that still exists, its current details: an entry's category and amount, a rent payment's month and amount, a document's title, a tenancy's tenant's name, and a usage charge's name
+- for an entry, a rent payment, a document, a tenancy and a usage charge that still exists, its current details: an entry's category and amount, a rent payment's month and amount, the year of a year's rent marked as paid, a document's title, a tenancy's tenant's name, and a usage charge's name
 - the person who made it by display name, *Sinä* for the viewer, and *Poistettu käyttäjä* for a deleted account ("A deleted user appears as Poistettu käyttäjä")
 - the day and the time in Finland
 
-A change SHALL open the page of what it changed while that still exists: the entry's details, the month's payments, the document's details, the tenancy's page ("The page of another tenancy"), the deposit return, the usage charge, the charge amounts page, or the Ownership and sharing page. A change of the flat's own details SHALL NOT open a page, as it is shown on the details page. A change whose record was deleted since SHALL show only its kind, the person and the time, and SHALL NOT open anything.
+A change SHALL open the page of what it changed while that still exists: the entry's details, the month's payments, the rent payments page of the year for a year's rent marked as paid, the document's details, the tenancy's page ("The page of another tenancy"), the deposit return, the usage charge, the charge amounts page, or the Ownership and sharing page. A change of the flat's own details SHALL NOT open a page, as it is shown on the details page. A change whose record was deleted since SHALL show only its kind, the person and the time, and SHALL NOT open anything. The record of a year's rent marked as paid SHALL be the payment of its oldest month: the change shows the year while that payment exists.
 
 The details SHALL be read from the data when the change is shown, so a change shows the record as it is now, not as it was.
 
@@ -123,6 +127,10 @@ The details SHALL be read from the data when the change is shown, so a change sh
 #### Scenario: A change of an ended tenancy opens its page
 - **WHEN** Annika added a water fee to `Aino Koski`'s ended tenancy, and Jussi opens the details page of `Kuusikuja 3 B 12`
 - **THEN** selecting the change opens `Aino Koski`'s own page
+
+#### Scenario: A year's rent marked as paid opens the year
+- **WHEN** Jussi marked the rent of 2014 as paid, and Annika opens the details page of `Kuusikuja 3 B 12`
+- **THEN** the change reads *Vuokrat merkitty maksetuiksi* with `2014`, Jussi and the time, and no amount, and selecting it opens the rent payments page on 2014
 
 ### Requirement: The change history page
 The change history page, *Muutoshistoria*, SHALL list a flat's changes of the last 90 days ("The change history is kept 90 days"), newest first, each as in "How a change reads": the 50 newest, and *Näytä lisää* loading the next 50 while there are more. Its back link SHALL return to the flat details page. Everyone with access to the flat SHALL be able to open it while Plus covers the flat. A user without access, or on a flat Plus doesn't cover, SHALL see that the page was not found.
