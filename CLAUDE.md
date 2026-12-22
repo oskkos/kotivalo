@@ -96,7 +96,7 @@ Switching hosts should mean rewriting `src/server/platform/` and the deploy conf
   - Better Auth implements it in `platform/auth.server.ts` and may be imported only there (ESLint).
   - Its HTTP handler (`/api/auth/*`) is not mounted. The server functions in `features/authentication/functions.ts` call `auth` and apply the limits: code requests 3 per minute per IP address and 5 per hour per email address (`CODE_REQUEST_LIMITS`).
   - Better Auth's own code email swallows send errors, so the server function creates the code with `createSignInCode()` and emails it itself.
-  - Secret: `BETTER_AUTH_SECRET`. The top-level `vars` hold a public development value; production has its own Worker secret.
+  - Secret: `BETTER_AUTH_SECRET`. The top-level `vars` hold a public development value; production and staging each have their own Worker secret.
 - **Push messages** go through one function, `SendPush` (`src/server/push/message.ts`), as email does:
   - `src/server/push/` is portable server code over Web Crypto: `encrypt.ts` (the payload, RFC 8291, checked byte for byte against the RFC's example), `vapid.ts` (the ES256 token, RFC 8292), `services.ts` (`pushServiceOf`: only Google's, Mozilla's, Apple's and Microsoft's push services, so the Worker never requests an address a user chose). The `web-push` npm package needs Node and is not used.
   - The senders are in `platform/push.server.ts`, chosen by `PUSH_TRANSPORT`: `capture` (default; keeps the plaintext in memory, `capturedPushes` in Workers tests) or `webpush` (production and staging; one VAPID token per push service a run). A failure throws `PushError` with `failure`: `gone` (404, 410: delete the subscription), `rate_limited`, `unavailable`, `rejected`, `unauthorized`.
