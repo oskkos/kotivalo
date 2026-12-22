@@ -84,10 +84,14 @@ export function MarkYearPaidDialog(props: MarkYearPaidDialogProps) {
     }
   }
 
-  const monthRows = (rows: readonly Row[]) => (
+  /** The list is named by its tenant's heading when there are several. */
+  const monthRows = (rows: readonly Row[], headingId?: string) => (
     <Box
       component="ul"
-      aria-label={m.rent_payments_mark_months()}
+      aria-label={
+        headingId === undefined ? m.rent_payments_mark_months() : undefined
+      }
+      aria-labelledby={headingId}
       sx={{ m: 0, p: 0, listStyle: 'none' }}
     >
       {rows.map((row) => (
@@ -166,12 +170,16 @@ export function MarkYearPaidDialog(props: MarkYearPaidDialogProps) {
             ? tenancies.map(([id, tenancy]) => (
                 <Stack key={id} component="section" sx={{ gap: 0.25 }}>
                   <Typography
+                    id={`mark-year-${id}`}
                     component="h3"
                     sx={{ fontSize: 15, fontWeight: 900 }}
                   >
                     {tenancy.tenantName}
                   </Typography>
-                  {monthRows(props.rows.filter((r) => r.tenancy.id === id))}
+                  {monthRows(
+                    props.rows.filter((r) => r.tenancy.id === id),
+                    `mark-year-${id}`,
+                  )}
                 </Stack>
               ))
             : monthRows(props.rows)}
