@@ -156,7 +156,9 @@ export async function addFlat(page: Page, flat: Flat): Promise<string> {
   await page.goto('/properties/new')
   await fillInFlat(page, flat)
   await page.getByRole('button', { name: ui('property_save') }).click()
-  await expect(page).toHaveURL(/\/$/)
+  // Saving lands on the new flat's page; the list is where the id is read.
+  await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+  await page.goto('/')
   await waitForHydration(page)
   let added: string | undefined
   await expect

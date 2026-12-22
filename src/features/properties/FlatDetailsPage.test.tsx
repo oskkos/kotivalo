@@ -311,7 +311,15 @@ describe('The flat details page', () => {
   })
 
   test('the charges show what is set, without the rent', () => {
-    renderPage(details())
+    renderPage(
+      details({
+        amounts: {
+          maintenance_charge: [
+            { validFrom: '2027-01-01', validTo: null, value: 21400 },
+          ],
+        },
+      }),
+    )
     const amounts = screen.getByRole('region', { name: 'Charges' })
     expect(amounts).not.toHaveTextContent('€890.00')
     expect(within(amounts).getAllByText('Not set')).toHaveLength(2)
@@ -693,5 +701,75 @@ describe('The latest changes on the flat details page', () => {
     expect(
       screen.getByRole('region', { name: 'Change history' }),
     ).toHaveTextContent('comes with Kotivalo Plus')
+  })
+})
+
+describe("A prompt to add a flat's charges", () => {
+  const maintenance = [{ validFrom: '2027-01-01', validTo: null, value: 21400 }]
+
+  test('A new flat prompts for its charges', () => {
+    renderPage(details())
+    const charges = screen.getByRole('region', { name: 'Charges' })
+    expect(
+      within(charges).getByRole('link', { name: 'Add the charges' }),
+    ).toHaveAttribute('href', '/properties/$propertyId/amounts')
+    expect(within(charges).queryByText('Not set')).not.toBeInTheDocument()
+    expect(screen.queryByText('Charges by month')).not.toBeInTheDocument()
+    expect(
+      within(charges).queryByRole('link', { name: 'Change' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('A charge set ends the prompt', () => {
+    renderPage(
+      details({
+        today: '2026-12-22',
+        amounts: { maintenance_charge: maintenance },
+      }),
+    )
+    const charges = screen.getByRole('region', { name: 'Charges' })
+    expect(within(charges).getAllByText('Not set')).toHaveLength(2)
+    expect(
+      screen.queryByRole('link', { name: 'Add the charges' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('A member without recording rights sees no prompt', () => {
+    renderPage(details({ role: 'member' }))
+    const charges = screen.getByRole('region', { name: 'Charges' })
+    expect(within(charges).getAllByText('Not set')).toHaveLength(2)
+    expect(
+      screen.queryByRole('link', { name: 'Add the charges' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('A read-only flat shows no prompt', () => {
+    renderPage(
+      details({
+        plan: { standing: 'readOnly', canRecord: false, choices: [] },
+      }),
+    )
+    expect(
+      screen.queryByRole('link', { name: 'Add the charges' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('A usage charge alone keeps the prompt', () => {
+    renderPage(
+      details({
+        usageCharges: [
+          {
+            id: 'water',
+            kind: 'water',
+            basis: 'per_occupant',
+            description: null,
+            exceptions: [],
+            periods: [{ validFrom: '2026-01-01', validTo: null, value: 2200 }],
+          },
+        ],
+      }),
+    )
+    expect(screen.getByRole('link', { name: 'Add the charges' })).toBeVisible()
+    expect(screen.getByText('Water charge')).toBeVisible()
   })
 })

@@ -215,6 +215,8 @@
   "amounts_not_set": "Ei asetettu",
   "amounts_page_title": "Vastikkeet – Kotivalo",
   "amounts_per_month": "{amount}/kk",
+  "amounts_prompt_add": "Lisää vastikkeet",
+  "amounts_prompt_text": "Taloyhtiön perimät vastikkeet kuuluvat lomakkeen 7H lukuihin.",
   "amounts_rent_note": "Vuokra kuuluu vuokrasuhteeseen, ja sitä muutetaan vuokrasuhteen sivulla.",
   "amounts_set": "Aseta",
   "amounts_title": "Vastikkeet",

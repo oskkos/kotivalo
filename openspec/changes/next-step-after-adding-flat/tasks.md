@@ -14,12 +14,12 @@
 
 ## 3. Land on the flat, with the charges prompt
 
-- [ ] 3.1 Navigate to `/properties/$propertyId` with the created id after saving a new flat; `addFlat` in `e2e/support/flats.ts` waits for the details page and then opens `/`, so its callers stay on the list
-- [ ] 3.2 Add `neverHadCharges()` beside `amountRows()` with unit tests (no periods, a future maintenance charge, a financing charge alone, a usage charge alone)
-- [ ] 3.3 Show the prompt in `Amounts` on `FlatDetailsPage.tsx` for `plan.canRecord` when `neverHadCharges()`: the vacant box's dashed card, one line and *Lisää vastikkeet* to the charge amounts page, no rows, no *Vastikkeet kuukausittain*, no header *Muuta*
-- [ ] 3.4 Finnish messages `amounts_prompt_text` and `amounts_prompt_add`, and Swedish and English with the `translate` skill (term bank: *vastike*, *lomake 7H*)
-- [ ] 3.5 Component tests for "A prompt to add a flat's charges" (member without recording rights, read-only flat) and Playwright tests for "Adding a flat opens its details page", "Every new flat opens its details page", "A new flat prompts for its charges", "The prompt opens the charge amounts page" and "A charge set ends the prompt", with the axe scan on the prompt
-- [ ] 3.6 Update `docs/agents/current-state.md` (properties) and run `pnpm check:changed`; run the Playwright specs this group adds or edits
+- [x] 3.1 Navigate to `/properties/$propertyId` with the created id after saving a new flat; `addFlat` in `e2e/support/flats.ts` waits for the details page and then opens `/`, so its callers stay on the list
+- [x] 3.2 Add `neverHadCharges()` beside `amountRows()` with unit tests (no periods, a future maintenance charge, a financing charge alone, a usage charge alone)
+- [x] 3.3 Show the prompt in `Amounts` on `FlatDetailsPage.tsx` for `plan.canRecord` when `neverHadCharges()`: the vacant box's dashed card, one line and *Lisää vastikkeet* to the charge amounts page, no rows, no *Vastikkeet kuukausittain*, no header *Muuta*
+- [x] 3.4 Finnish messages `amounts_prompt_text` and `amounts_prompt_add`, and Swedish and English with the `translate` skill (term bank: *vastike*, *lomake 7H*)
+- [x] 3.5 Component tests for "A prompt to add a flat's charges" (member without recording rights, read-only flat) and Playwright tests for "Adding a flat opens its details page", "Every new flat opens its details page", "A new flat prompts for its charges", "The prompt opens the charge amounts page" and "A charge set ends the prompt", with the axe scan on the prompt
+- [x] 3.6 Update `docs/agents/current-state.md` (properties) and run `pnpm check:changed`; run the Playwright specs this group adds or edits
 
 ## 4. Pointing to the charges after a new tenant
 

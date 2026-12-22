@@ -14,7 +14,10 @@ import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
 import { Fragment, useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
-import { chargesOfYear } from '#/features/recurring-amounts/charges'
+import {
+  chargesOfYear,
+  neverHadCharges,
+} from '#/features/recurring-amounts/charges'
 import { periodOn } from '#/features/recurring-amounts/periods'
 import { kindLabel, treatmentLabel } from '#/features/recurring-amounts/labels'
 import { rentMonthTitle } from '#/features/rent-payments/labels'
@@ -605,6 +608,14 @@ function Amounts(props: { view: FlatDetails }) {
     year,
     view.today,
   ).total
+  // A flat that has never had a charge prompts for them instead of rows that
+  // say "not set" (openspec: properties, "A prompt to add a flat's charges").
+  const prompting =
+    view.plan.canRecord &&
+    neverHadCharges({
+      maintenance: view.amounts.maintenance_charge,
+      financing: view.financingCharges,
+    })
   return (
     <Stack
       component="section"
@@ -623,98 +634,109 @@ function Amounts(props: { view: FlatDetails }) {
         >
           {m.amounts_title()}
         </Typography>
-        <TextLink
-          to="/properties/$propertyId/amounts"
-          params={{ propertyId: view.property.id }}
-          sx={{
-            minHeight: 44,
-            minWidth: 44,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            fontWeight: 800,
-          }}
-        >
-          {m.amounts_change()}
-        </TextLink>
+        {prompting ? null : (
+          <TextLink
+            to="/properties/$propertyId/amounts"
+            params={{ propertyId: view.property.id }}
+            sx={{
+              minHeight: 44,
+              minWidth: 44,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              fontWeight: 800,
+            }}
+          >
+            {m.amounts_change()}
+          </TextLink>
+        )}
       </Stack>
-      <Box sx={{ ...card, overflow: 'hidden' }}>
-        <Box component="dl" sx={{ m: 0, px: 2 }}>
-          {amountRows(view).map((row, i) => (
-            <Stack
-              key={row.key}
-              direction="row"
-              sx={{
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 1.5,
-                minHeight: 48,
-                py: 0.5,
-                borderTop: i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
-              }}
-            >
-              <Typography
-                component="dt"
+      {prompting ? (
+        <ChargesPrompt propertyId={view.property.id} />
+      ) : (
+        <Box sx={{ ...card, overflow: 'hidden' }}>
+          <Box component="dl" sx={{ m: 0, px: 2 }}>
+            {amountRows(view).map((row, i) => (
+              <Stack
+                key={row.key}
+                direction="row"
                 sx={{
-                  fontSize: 14,
-                  fontWeight: 800,
-                  color: 'text.secondary',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  minHeight: 48,
+                  py: 0.5,
+                  borderTop:
+                    i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
                 }}
               >
-                {row.label}
-                {row.note === undefined ? null : (
-                  <Box
-                    component="span"
-                    sx={{ display: 'block', fontSize: 12, fontWeight: 700 }}
-                  >
-                    {row.note}
-                  </Box>
-                )}
-              </Typography>
-              <Typography
-                component="dd"
-                sx={{ m: 0, fontSize: 15, fontWeight: 900 }}
-              >
-                {row.value}
-              </Typography>
-            </Stack>
-          ))}
-        </Box>
-        <TextLink
-          to="/properties/$propertyId/charges"
-          params={{ propertyId: view.property.id }}
-          underline="none"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            minHeight: 60,
-            pl: 2,
-            pr: 1.5,
-            py: 1,
-            borderTop: `1px solid ${roles.line.card}`,
-            color: 'text.primary',
-          }}
-        >
-          <Stack sx={{ flex: 1, minWidth: 0 }}>
-            <Box component="span" sx={{ fontSize: 15, fontWeight: 900 }}>
-              {m.flat_details_charges()}
-            </Box>
-            {chargesSoFar > 0 ? (
-              <Box
-                component="span"
-                sx={{ fontSize: 12, fontWeight: 700, color: 'text.secondary' }}
-              >
-                {m.flat_details_charges_so_far({
-                  year: String(year),
-                  amount: formatMoney(chargesSoFar),
-                })}
+                <Typography
+                  component="dt"
+                  sx={{
+                    fontSize: 14,
+                    fontWeight: 800,
+                    color: 'text.secondary',
+                  }}
+                >
+                  {row.label}
+                  {row.note === undefined ? null : (
+                    <Box
+                      component="span"
+                      sx={{ display: 'block', fontSize: 12, fontWeight: 700 }}
+                    >
+                      {row.note}
+                    </Box>
+                  )}
+                </Typography>
+                <Typography
+                  component="dd"
+                  sx={{ m: 0, fontSize: 15, fontWeight: 900 }}
+                >
+                  {row.value}
+                </Typography>
+              </Stack>
+            ))}
+          </Box>
+          <TextLink
+            to="/properties/$propertyId/charges"
+            params={{ propertyId: view.property.id }}
+            underline="none"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              minHeight: 60,
+              pl: 2,
+              pr: 1.5,
+              py: 1,
+              borderTop: `1px solid ${roles.line.card}`,
+              color: 'text.primary',
+            }}
+          >
+            <Stack sx={{ flex: 1, minWidth: 0 }}>
+              <Box component="span" sx={{ fontSize: 15, fontWeight: 900 }}>
+                {m.flat_details_charges()}
               </Box>
-            ) : null}
-          </Stack>
-          <Icon path={NEXT} size={18} />
-        </TextLink>
-      </Box>
+              {chargesSoFar > 0 ? (
+                <Box
+                  component="span"
+                  sx={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: 'text.secondary',
+                  }}
+                >
+                  {m.flat_details_charges_so_far({
+                    year: String(year),
+                    amount: formatMoney(chargesSoFar),
+                  })}
+                </Box>
+              ) : null}
+            </Stack>
+            <Icon path={NEXT} size={18} />
+          </TextLink>
+        </Box>
+      )}
       {view.capitalised > 0 ? (
         <Typography
           sx={{
@@ -731,6 +753,34 @@ function Amounts(props: { view: FlatDetails }) {
           })}
         </Typography>
       ) : null}
+    </Stack>
+  )
+}
+
+/** The prompt for a flat that has never had a charge, as the vacant box. */
+function ChargesPrompt(props: { propertyId: string }) {
+  return (
+    <Stack
+      sx={{
+        ...card,
+        border: `1.5px dashed ${roles.line.dashed}`,
+        alignItems: 'center',
+        textAlign: 'center',
+        gap: 1.25,
+        px: 2.25,
+        py: 2.5,
+      }}
+    >
+      <Typography variant="body2" color="text.secondary">
+        {m.amounts_prompt_text()}
+      </Typography>
+      <ButtonLink
+        to="/properties/$propertyId/amounts"
+        params={{ propertyId: props.propertyId }}
+        sx={{ alignSelf: 'stretch', minHeight: 48 }}
+      >
+        {m.amounts_prompt_add()}
+      </ButtonLink>
     </Stack>
   )
 }

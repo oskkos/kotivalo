@@ -67,7 +67,8 @@ test('The latest changes and the change history page', async ({ page }) => {
     ownedSince: typedDate(2024, 1, 1),
   })
   await page.getByRole('button', { name: ui('property_save') }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/properties\/(?!new$)[^/]+$/)
+  await page.goto('/')
   await waitForHydration(page)
   const id = await flatId(page, 'Kuusikuja 3 B 12')
   await addRepair(page, id, '85')
