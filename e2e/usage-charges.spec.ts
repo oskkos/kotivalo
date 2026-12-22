@@ -100,6 +100,41 @@ test.describe('The usage charges page', () => {
     await other.goto(`/properties/${id}/usage-charges`)
     await expect(other.getByText(/not found/i).first()).toBeVisible()
   })
+
+  test('The one-off months of the usage charges', async ({ page }) => {
+    const id = await flatWithWater(page)
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '15',
+      from: `01/01/${String(lastYear)}`,
+    })
+    await setOneOffUsageCharge(page, {
+      charge: 'Water charge',
+      month: 'March',
+      year: lastYear,
+      amount: '10',
+      note: 'Hyvitys',
+    })
+    await setOneOffUsageCharge(page, {
+      charge: 'Parking space',
+      month: 'May',
+      year: lastYear,
+      amount: '0',
+    })
+    const rows = page
+      .getByRole('region', { name: 'One-off months' })
+      .getByRole('listitem')
+    await expect(rows).toHaveCount(2)
+    await expect(rows.first()).toContainText(
+      `Parking space · May ${String(lastYear)}`,
+    )
+    await expect(rows.first()).toContainText('usually €15.00')
+    await expect(rows.nth(1)).toContainText(
+      `Water charge · March ${String(lastYear)}`,
+    )
+    await expect(rows.nth(1)).toContainText('Hyvitys')
+    await expect(list(page)).toContainText('€44.00/month')
+  })
 })
 
 test.describe('Adding a usage charge', () => {
@@ -546,42 +581,5 @@ test.describe('Removing a one-off usage charge', () => {
         .getByRole('listitem')
         .filter({ hasText: 'March' }),
     ).toContainText('Water charge 2 × €22.00')
-  })
-})
-
-test.describe('The usage charges page', () => {
-  test('The one-off months of the usage charges', async ({ page }) => {
-    const id = await flatWithWater(page)
-    await addUsageCharge(page, id, {
-      kind: 'Parking space',
-      amount: '15',
-      from: `01/01/${String(lastYear)}`,
-    })
-    await setOneOffUsageCharge(page, {
-      charge: 'Water charge',
-      month: 'March',
-      year: lastYear,
-      amount: '10',
-      note: 'Hyvitys',
-    })
-    await setOneOffUsageCharge(page, {
-      charge: 'Parking space',
-      month: 'May',
-      year: lastYear,
-      amount: '0',
-    })
-    const rows = page
-      .getByRole('region', { name: 'One-off months' })
-      .getByRole('listitem')
-    await expect(rows).toHaveCount(2)
-    await expect(rows.first()).toContainText(
-      `Parking space · May ${String(lastYear)}`,
-    )
-    await expect(rows.first()).toContainText('usually €15.00')
-    await expect(rows.nth(1)).toContainText(
-      `Water charge · March ${String(lastYear)}`,
-    )
-    await expect(rows.nth(1)).toContainText('Hyvitys')
-    await expect(list(page)).toContainText('€44.00/month')
   })
 })
