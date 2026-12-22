@@ -31,6 +31,7 @@ import { Route as AuthedYearSummaryPropertyIdRouteImport } from './routes/_authe
 import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documents/$documentId'
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
 import { Route as ApiTestInboxRouteImport } from './routes/api/test/inbox'
+import { Route as ApiTestOutboxRouteImport } from './routes/api/test/outbox'
 import { Route as ApiTestPlusRouteImport } from './routes/api/test/plus'
 import { Route as ApiTestPushRouteImport } from './routes/api/test/push'
 import { Route as ApiTestRemindersRouteImport } from './routes/api/test/reminders'
@@ -181,6 +182,11 @@ const ApiReceiptsReceiptIdRoute = ApiReceiptsReceiptIdRouteImport.update({
 const ApiTestInboxRoute = ApiTestInboxRouteImport.update({
   id: '/api/test/inbox',
   path: '/api/test/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTestOutboxRoute = ApiTestOutboxRouteImport.update({
+  id: '/api/test/outbox',
+  path: '/api/test/outbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTestPlusRoute = ApiTestPlusRouteImport.update({
@@ -447,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/outbox': typeof ApiTestOutboxRoute
   '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
@@ -511,6 +518,7 @@ export interface FileRoutesByTo {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/outbox': typeof ApiTestOutboxRoute
   '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
@@ -577,6 +585,7 @@ export interface FileRoutesById {
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
+  '/api/test/outbox': typeof ApiTestOutboxRoute
   '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
@@ -643,6 +652,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/outbox'
     | '/api/test/plus'
     | '/api/test/push'
     | '/api/test/reminders'
@@ -707,6 +717,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/outbox'
     | '/api/test/plus'
     | '/api/test/push'
     | '/api/test/reminders'
@@ -772,6 +783,7 @@ export interface FileRouteTypes {
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
+    | '/api/test/outbox'
     | '/api/test/plus'
     | '/api/test/push'
     | '/api/test/reminders'
@@ -829,6 +841,7 @@ export interface RootRouteChildren {
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
   ApiTestInboxRoute: typeof ApiTestInboxRoute
+  ApiTestOutboxRoute: typeof ApiTestOutboxRoute
   ApiTestPlusRoute: typeof ApiTestPlusRoute
   ApiTestPushRoute: typeof ApiTestPushRoute
   ApiTestRemindersRoute: typeof ApiTestRemindersRoute
@@ -989,6 +1002,13 @@ declare module '@tanstack/react-router' {
       path: '/api/test/inbox'
       fullPath: '/api/test/inbox'
       preLoaderRoute: typeof ApiTestInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/test/outbox': {
+      id: '/api/test/outbox'
+      path: '/api/test/outbox'
+      fullPath: '/api/test/outbox'
+      preLoaderRoute: typeof ApiTestOutboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/test/plus': {
@@ -1431,6 +1451,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,
   ApiTestInboxRoute: ApiTestInboxRoute,
+  ApiTestOutboxRoute: ApiTestOutboxRoute,
   ApiTestPlusRoute: ApiTestPlusRoute,
   ApiTestPushRoute: ApiTestPushRoute,
   ApiTestRemindersRoute: ApiTestRemindersRoute,

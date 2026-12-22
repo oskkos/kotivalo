@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { reasonText } from '#/lib/reasons'
 import { EmailError, type SendEmail } from '#/server/email/email'
 import { rateLimit, session, user, verification } from '#/server/db/schema'
@@ -12,8 +12,13 @@ import {
 import {
   capturedEmails,
   createCaptureSender,
+  createOutboxSender,
+  createSendEmail,
 } from '#/server/platform/mailer.server'
-import { testInboxResponse } from '#/server/platform/test-inbox.server'
+import {
+  testInboxResponse,
+  testOutboxResponse,
+} from '#/server/platform/test-inbox.server'
 import { testBrowser, type TestBrowser } from '#/test/auth-browser.server'
 import { emailSchema } from './schemas'
 import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
@@ -494,7 +499,7 @@ describe('Test inbox for end-to-end tests', () => {
       'muu@example.com',
     )
 
-    const response = testInboxResponse(inbox('Uusi@example.com'))
+    const response = await testInboxResponse(inbox('Uusi@example.com'))
 
     expect(response.status).toBe(200)
     const emails = await response.json<{ subject: string; text: string }[]>()
@@ -504,11 +509,55 @@ describe('Test inbox for end-to-end tests', () => {
     )
   })
 
-  test('The test inbox is closed with a real transport', () => {
-    const response = testInboxResponse(inbox('uusi@example.com'), {
+  test('The test inbox reads the outbox on staging', async () => {
+    await env.FILES.delete('outbox/messages.json')
+    const address = 'annika.kotivalo.fi@example.com'
+    await requestCode(
+      deps(testBrowser(db), { sendEmail: createOutboxSender(env.FILES) }),
+      address,
+    )
+
+    const response = await testInboxResponse(inbox(address), {
+      EMAIL_TRANSPORT: 'outbox',
+    })
+
+    const emails = await response.json<{ to: string; subject: string }[]>()
+    expect(emails).toHaveLength(1)
+    expect(emails[0]?.to).toBe(address)
+    expect(emails[0]?.subject).toMatch(/^\d{6} on Kotivalo/)
+  })
+
+  test('The test inbox is closed with a real transport', async () => {
+    const response = await testInboxResponse(inbox('uusi@example.com'), {
       EMAIL_TRANSPORT: 'resend',
     })
     expect(response.status).toBe(404)
+  })
+})
+
+describe('Signing in on staging through the outbox', () => {
+  test('A sign-in code is kept in the outbox', async () => {
+    await env.FILES.delete('outbox/messages.json')
+    capturedEmails.clear()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const address = 'annika.kotivalo.fi@example.com'
+    const browser = testBrowser(db)
+    const outbox = { EMAIL_TRANSPORT: 'outbox' }
+
+    await requestCode(
+      deps(browser, { sendEmail: createSendEmail({ ...env, ...outbox }) }),
+      address,
+    )
+
+    const html = await (await testOutboxResponse(outbox)).text()
+    expect(html).toContain(`To ${address}`)
+    const code = /<h2>(\d{6}) /.exec(html)?.[1] ?? ''
+    expect(await verifyCode(deps(browser), address, code)).toMatchObject({
+      ok: true,
+    })
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(capturedEmails.all()).toEqual([])
+    fetchSpy.mockRestore()
   })
 })
 

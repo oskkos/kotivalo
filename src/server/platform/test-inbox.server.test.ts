@@ -1,7 +1,10 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { createSendEmail, OUTBOX_SIZE, readOutbox } from './mailer.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
+  testInboxResponse,
+  testOutboxResponse,
   testPlusResponse,
   testRemindersResponse,
   testTermsVersionResponse,
@@ -40,7 +43,7 @@ describe('Test hook for the terms version', () => {
     expect((await termsOf('anna'))?.terms_version).toBeNull()
   })
 
-  test('is not found unless emails are captured', async () => {
+  test('is not found when emails are sent', async () => {
     const response = await testTermsVersionResponse(
       post('email=anna@example.com&version=0'),
       { EMAIL_TRANSPORT: 'resend' },
@@ -82,7 +85,7 @@ describe('Test hook for Kotivalo Plus', () => {
     expect(await hasPlus('anna')).toBe(false)
   })
 
-  test('is not found unless emails are captured', async () => {
+  test('is not found when emails are sent', async () => {
     const response = await testPlusResponse(
       postPlus('email=anna@example.com'),
       { EMAIL_TRANSPORT: 'resend' },
@@ -139,7 +142,7 @@ describe('Test hook for the reminders', () => {
     expect(runs.map((run) => run.channel)).toEqual(['push'])
   })
 
-  test('is not found unless emails are captured', async () => {
+  test('is not found when emails are sent', async () => {
     let ran = false
 
     const response = await testRemindersResponse(
@@ -181,5 +184,96 @@ describe('Test hook for the reminders', () => {
     )
 
     expect(response.status).toBe(404)
+  })
+})
+
+const outbox = { EMAIL_TRANSPORT: 'outbox' }
+const annika = 'annika.kotivalo.fi@example.com'
+
+const send = (to: string, subject: string, text = 'Text') =>
+  createSendEmail({ ...env, ...outbox })({
+    to,
+    subject,
+    text,
+    html: `<p>${text}</p>`,
+  })
+
+const inbox = (to: string) =>
+  new Request(`http://localhost/api/test/inbox?to=${encodeURIComponent(to)}`)
+
+describe('Signing in on staging through the outbox', () => {
+  beforeEach(async () => {
+    await env.FILES.delete('outbox/messages.json')
+  })
+
+  test('The outbox keeps the 20 latest emails', async () => {
+    for (let n = 1; n <= OUTBOX_SIZE + 1; n++) {
+      await send(annika, `Email ${String(n)}`)
+    }
+
+    const subjects = (await readOutbox(env.FILES)).map((m) => m.subject)
+    expect(OUTBOX_SIZE).toBe(20)
+    expect(subjects).toHaveLength(20)
+    expect(subjects[0]).toBe('Email 21')
+    expect(subjects.at(-1)).toBe('Email 2')
+  })
+
+  test('The outbox page is closed elsewhere', async () => {
+    await send(annika, 'Kept')
+    for (const EMAIL_TRANSPORT of ['resend', 'capture']) {
+      expect((await testOutboxResponse({ EMAIL_TRANSPORT })).status).toBe(404)
+    }
+  })
+
+  test('the page is never cached and escapes what it shows', async () => {
+    await send(annika, '<b>Hi</b>', '<script>alert(1)</script>')
+
+    const response = await testOutboxResponse(outbox)
+
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    const html = await response.text()
+    expect(html).toContain('&lt;b&gt;Hi&lt;/b&gt;')
+    expect(html).not.toContain('<script>')
+  })
+
+  test('an empty outbox says so', async () => {
+    expect(await (await testOutboxResponse(outbox)).text()).toContain(
+      'No emails yet.',
+    )
+  })
+})
+
+describe('The test hooks are open only where no email is sent', () => {
+  test('The Plus hook answers on staging', async () => {
+    const response = await testPlusResponse(
+      postPlus('email=anna@example.com'),
+      outbox,
+    )
+
+    expect(response.status).toBe(204)
+    expect(await hasPlus('anna')).toBe(true)
+  })
+
+  test('The test hooks are closed in production', async () => {
+    const resend = { EMAIL_TRANSPORT: 'resend' }
+    const responses = await Promise.all([
+      testInboxResponse(inbox(annika), resend),
+      testOutboxResponse(resend),
+      testTermsVersionResponse(post('email=anna@example.com'), resend),
+      testPlusResponse(postPlus('email=anna@example.com'), resend),
+      testRemindersResponse(
+        new Request(
+          'http://localhost/api/test/reminders?email=anna@example.com&today=2027-01-06',
+          { method: 'POST' },
+        ),
+        () => Promise.resolve({}),
+        resend,
+      ),
+    ])
+
+    expect(responses.map((response) => response.status)).toEqual([
+      404, 404, 404, 404, 404,
+    ])
+    // x-test-client-ip is in context.server.test.ts.
   })
 })

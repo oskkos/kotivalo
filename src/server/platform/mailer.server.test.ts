@@ -1,3 +1,4 @@
+import { env as bindings } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { EmailError, type EmailMessage } from '#/server/email/email'
 import { getRequestContext } from './context.server'
@@ -189,7 +190,10 @@ describe('Capture sender', () => {
 })
 
 describe('Email transport', () => {
-  const env = { EMAIL_FROM: 'Kotivalo <noreply@example.com>' }
+  const env = {
+    EMAIL_FROM: 'Kotivalo <noreply@example.com>',
+    FILES: bindings.FILES,
+  }
 
   test('uses Resend when configured with a key', () => {
     expect(() =>
