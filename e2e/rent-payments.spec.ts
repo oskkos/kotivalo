@@ -10,7 +10,13 @@ import { checkAccessibility } from './support/axe'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import { todayInFinland } from './support/data-export'
-import { addFee, addTenant, aino, setOccupants } from './support/tenancies'
+import {
+  addFee,
+  addTenant,
+  aino,
+  changeRent,
+  setOccupants,
+} from './support/tenancies'
 
 // The browser's language is English, so the app is in English. The month
 // used, January 2026, is inside Aino's tenancy and in the past.
@@ -400,21 +406,38 @@ test.describe("Marking a year's rent as paid", () => {
 
   test('Marking a past year as paid', async ({ page }, testInfo) => {
     const id = await ownerWithFlat(page)
-    await addTenant(page, id, since2023)
+    await addTenant(page, id, { ...since2023, rent: '700' })
+    await changeRent(page, '720', '01/06/2023')
     await openRentPayments(page, id, 2023)
 
     const dialog = await openMarkYear(page, 2023)
-    await expect(dialog.getByRole('checkbox')).toHaveCount(12)
-    await expect(dialog).toContainText(/Total\s*€10,680\.00/)
+    // The rent changed in June: each month has its own.
+    await expect(dialog.getByRole('listitem')).toHaveText([
+      /^January\s*€700\.00$/,
+      /^February\s*€700\.00$/,
+      /^March\s*€700\.00$/,
+      /^April\s*€700\.00$/,
+      /^May\s*€700\.00$/,
+      /^June\s*€720\.00$/,
+      /^July\s*€720\.00$/,
+      /^August\s*€720\.00$/,
+      /^September\s*€720\.00$/,
+      /^October\s*€720\.00$/,
+      /^November\s*€720\.00$/,
+      /^December\s*€720\.00$/,
+    ])
+    await expect(dialog).toContainText(/Total\s*€8,540\.00/)
     await checkAccessibility(page, testInfo, 'mark a year as paid')
     await dialog.getByRole('button', { name: 'Save payments' }).click()
     await expect(dialog).toBeHidden()
 
     await expect(months(page)).toHaveCount(12)
-    await expect(months(page).filter({ hasText: 'Late' })).toHaveCount(0)
+    await expect(months(page).getByText('Paid', { exact: true })).toHaveCount(
+      12,
+    )
     await expect(
       page.getByRole('region', { name: 'Rent received in 2023' }),
-    ).toContainText('€10,680.00')
+    ).toContainText('€8,540.00')
     await expect(
       page.getByRole('button', { name: 'Mark rent for 2023 as paid' }),
     ).toHaveCount(0)
