@@ -7,6 +7,7 @@ import {
   expectedRent,
   monthStatus,
   monthsNotFullyPaid,
+  monthsToMark,
   rentDueDate,
   rentMonths,
   rentThisMonth,
@@ -768,5 +769,108 @@ describe('Recording a rent payment', () => {
 
   test('The due date itself is the default on that day', () => {
     expect(defaultPaidOn('2026-11-05', '2026-11-05')).toBe('2026-11-05')
+  })
+})
+
+describe("Marking a year's rent as paid", () => {
+  test('Only months past their due date are listed', () => {
+    const months = monthsToMark({
+      tenancies: [
+        priced(
+          { ...aino, validFrom: '2026-10-01' },
+          { rent: rent(['2026-10-01', null, 89000]) },
+        ),
+      ],
+      payments: [pay('2026-12', 10000, '2026-11-20')],
+      today: '2026-12-03',
+      year: 2026,
+    })
+    // December is partly paid, but its due date, the 5th, is still ahead.
+    expect(months.map((row) => row.month)).toEqual(['2026-10', '2026-11'])
+  })
+
+  test('Months without a rent or with nothing to pay are left out', () => {
+    const months = monthsToMark({
+      tenancies: [
+        priced(
+          { id: 'aino', validFrom: '2014-01-01', validTo: null, dueDay: 5 },
+          {
+            rent: rent(['2014-03-01', null, 70000]),
+            rentExceptions: [
+              { id: 'free', month: '2014-06', amount: 0, note: null },
+            ],
+          },
+        ),
+      ],
+      payments: [],
+      today: '2026-12-22',
+      year: 2014,
+    })
+    expect(months.map((row) => row.month)).toEqual([
+      '2014-03',
+      '2014-04',
+      '2014-05',
+      '2014-07',
+      '2014-08',
+      '2014-09',
+      '2014-10',
+      '2014-11',
+      '2014-12',
+    ])
+  })
+
+  test('A partly paid month is listed with the rest, oldest first', () => {
+    const months = monthsToMark({
+      tenancies: [priced(aino, { rent: rent(['2025-03-01', null, 89000]) })],
+      payments: [pay('2025-10', 50000, '2025-10-05')],
+      today: '2026-12-22',
+      year: 2025,
+    })
+    expect(months.map((row) => [row.month, row.missing, row.dueDate])).toEqual([
+      ['2025-03', 89000, '2025-03-05'],
+      ['2025-04', 89000, '2025-04-05'],
+      ['2025-05', 89000, '2025-05-05'],
+      ['2025-06', 89000, '2025-06-05'],
+      ['2025-07', 89000, '2025-07-05'],
+      ['2025-08', 89000, '2025-08-05'],
+      ['2025-09', 89000, '2025-09-05'],
+      ['2025-10', 39000, '2025-10-05'],
+      ['2025-11', 89000, '2025-11-05'],
+      ['2025-12', 89000, '2025-12-05'],
+    ])
+  })
+
+  test('Two tenancies in one month give a row each, the earlier first', () => {
+    const pekka: RentTenancy = {
+      id: 'pekka',
+      validFrom: '2014-01-01',
+      validTo: '2014-06-15',
+      dueDay: 5,
+    }
+    const newer: RentTenancy = {
+      id: 'aino',
+      validFrom: '2014-06-16',
+      validTo: null,
+      dueDay: 20,
+    }
+    const months = monthsToMark({
+      tenancies: [
+        priced(newer, { rent: rent(['2014-06-16', null, 70000]) }),
+        priced(pekka, { rent: rent(['2014-01-01', null, 60000]) }),
+      ],
+      payments: [],
+      today: '2026-12-22',
+      year: 2014,
+    })
+    const june = months.filter((row) => row.month === '2014-06')
+    expect(
+      june.map((row) => [row.tenancy.id, row.missing, row.dueDate]),
+    ).toEqual([
+      ['pekka', 30000, '2014-06-05'],
+      ['aino', 35000, '2014-06-20'],
+    ])
+    expect(months.map((row) => row.month)).toEqual(
+      [...months.map((row) => row.month)].sort(),
+    )
   })
 })

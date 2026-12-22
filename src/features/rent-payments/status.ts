@@ -315,6 +315,32 @@ export function monthsNotFullyPaid<T extends TenancyWithAmounts>(data: {
   )
 }
 
+/** The most months one confirmation of "Marking a year's rent as paid" lists. */
+export const MAX_MONTHS_TO_MARK = 24
+
+/**
+ * The months of `year` that can be marked as paid (openspec: rent-payments,
+ * "Marking a year's rent as paid"): late or partly paid, with their due date
+ * before `today`, oldest first, the earlier tenancy first within a month. The
+ * amount to record is each row's `missing`. The page and the server both use
+ * it, so they agree on what may be marked.
+ */
+export function monthsToMark<T extends TenancyWithAmounts>(data: {
+  tenancies: readonly T[]
+  payments: readonly PaymentOfMonth[]
+  today: IsoDate
+  year: number
+}): RentMonth<T>[] {
+  const year = String(data.year).padStart(4, '0')
+  return rentMonths({ ...data, from: `${year}-01`, to: `${year}-12` })
+    .filter(
+      (row) =>
+        (row.status.kind === 'late' || row.status.kind === 'partly_paid') &&
+        row.dueDate < data.today,
+    )
+    .reverse()
+}
+
 /** One flat's data for this month's rent on the flats list. */
 export interface FlatRentData<
   T extends TenancyWithAmounts & StatusTenancy = TenancyWithAmounts &
