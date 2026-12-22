@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: rent-payments
     name: 'Recording a rent payment'
-    hash: '60d0d960c22a'
+    hash: 'f86957d0593e'
   - spec: rent-payments
     name: 'Deleting a rent payment'
     hash: 'a8b0dad9f76d'
@@ -71,7 +71,7 @@ Bara en ägare kan registrera betalningar.
 
 1. Välj <Ui key="flat_details_record" /> på hyreskortet på sidan med bostadens uppgifter, eller öppna månadens betalningar och välj <Ui key="rent_payment_add" />.
 2. Kontrollera <Ui key="rent_payment_amount" />. Förslaget är det belopp som ännu saknas för månaden.
-3. Kontrollera <Ui key="rent_payment_date" />. Betalningsdagen avgör för vilket år betalningen är hyresinkomst.
+3. Kontrollera <Ui key="rent_payment_date" />. Som standard är det månadens förfallodag, eller i dag om förfallodagen ännu ligger framför, så att en tidigare månads betalning får sin egen dag och sitt eget år. Dagen kan inte ligga i framtiden. Betalningsdagen avgör för vilket år betalningen är hyresinkomst.
 4. Välj <Ui key="rent_payment_save" />.
 
 <Shot id="rent-payment-dialog" alt="Registrering av en hyresbetalning" />

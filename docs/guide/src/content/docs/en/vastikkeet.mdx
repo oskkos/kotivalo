@@ -46,12 +46,19 @@ requirements:
   - spec: recurring-amounts
     name: 'Undoing the latest charge change'
     hash: '4107785dc7a2'
+  - spec: properties
+    name: "A prompt to add a flat's charges"
+    hash: '9a95d740d8a1'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 
 The housing company charges a maintenance charge for the flat every month, and often one or more financing charges. You don't record each charge payment in Kotivalo: you give the monthly amount and the day it applies from, and Kotivalo works out every month's charges itself. The rent is not a charge: it belongs to the tenancy (see [Tenant](/en/vuokralainen/)).
+
+## A flat without charges
+
+When a flat has never had a maintenance charge or a financing charge, the card <Ui key="amounts_title" /> on the flat's details shows a prompt instead of the rows: the charges the housing company collects go into the form 7H figures. <Ui key="amounts_prompt_add" /> opens the charges page. The prompt is shown to those who can record on the flat; others see the rows as before. The prompt goes away once a maintenance charge or a financing charge is set, also one that starts in the future. A usage charge alone does not remove it.
 
 ## The charges page
 

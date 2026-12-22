@@ -168,5 +168,20 @@
     "spec": "production-alerts",
     "name": "Trying an alert by hand",
     "reason": "Operations, not seen by a user: the production monitor runs in GitHub Actions and reports to the maintainer."
+  },
+  {
+    "spec": "funnel",
+    "name": "Counting how far new accounts get",
+    "reason": "An operator's script run by hand against production, not something a user sees"
+  },
+  {
+    "spec": "funnel",
+    "name": "The funnel holds no personal data",
+    "reason": "An operator's script run by hand against production, not something a user sees"
+  },
+  {
+    "spec": "funnel",
+    "name": "Reading the funnel from production",
+    "reason": "An operator's script run by hand against production, not something a user sees"
   }
 ]
