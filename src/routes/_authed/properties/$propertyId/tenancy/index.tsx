@@ -5,6 +5,7 @@ import {
   createFileRoute,
   createLink,
   notFound,
+  useHydrated,
   useLocation,
   useNavigate,
   useRouter,
@@ -61,7 +62,8 @@ function useChargesNext(): boolean {
     select: (location) =>
       (location.state as { tenantAdded?: unknown }).tenantAdded === true,
   })
-  const [shown] = useState(fromHistory)
+  const hydrated = useHydrated()
+  const [shown] = useState(fromHistory && hydrated)
   useEffect(() => {
     if (!fromHistory) {
       return
