@@ -6,6 +6,7 @@ import {
   countRows,
   dropStatements,
   SEED_ROW_BUDGET,
+  type BuiltConfig,
   type StagingConfig,
 } from './database.ts'
 
@@ -38,13 +39,35 @@ describe('the guard of the reset', () => {
     }).toThrow('refusing')
   })
 
-  test("refuses a build that isn't staging's", () => {
-    expect(() => {
-      assertStagingBuild({ name: 'kotivalo' })
-    }).toThrow('CLOUDFLARE_ENV=staging')
-    expect(() => {
-      assertStagingBuild({ name: 'kotivalo-staging' })
-    }).not.toThrow()
+  describe('of the build', () => {
+    const staging = {
+      d1_databases: [{ database_name: 'kotivalo-staging', database_id: 's' }],
+      r2_buckets: [{ bucket_name: 'kotivalo-staging-files' }],
+      routes: [{ pattern: 'staging.kotivalo.app' }],
+    }
+    const check = (built: BuiltConfig) => () => {
+      assertStagingBuild(built, { env: { staging } })
+    }
+    const name = 'kotivalo-staging'
+
+    test("accepts staging's own", () => {
+      expect(check({ ...staging, name })).not.toThrow()
+    })
+
+    test('refuses a build for another environment', () => {
+      expect(check({ ...staging, name: 'kotivalo' })).toThrow(
+        'CLOUDFLARE_ENV=staging',
+      )
+    })
+
+    test.each([
+      { d1_databases: [{ database_name: name, database_id: 'p' }] },
+      { r2_buckets: [{ bucket_name: 'kotivalo-files' }] },
+      { routes: [{ pattern: 'kotivalo.app' }] },
+      { build: { command: 'node x.js' } },
+    ])('refuses one that was changed: %j', (change) => {
+      expect(check({ ...staging, name, ...change })).toThrow('refusing')
+    })
   })
 })
 

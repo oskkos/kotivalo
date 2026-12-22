@@ -8,6 +8,7 @@ import {
   countRows,
   dropStatements,
   TABLES_SQL,
+  type BuiltConfig,
   type StagingConfig,
   type Table,
 } from './database.ts'
@@ -18,7 +19,7 @@ export interface ResetDeps {
   /** wrangler.jsonc. */
   config: StagingConfig
   /** The Wrangler config of the build that will be deployed. */
-  built: { name?: string }
+  built: BuiltConfig
   /** The ordered dump. */
   dump: string
   /** Runs `wrangler <args>` and returns its output. */
@@ -30,7 +31,7 @@ export interface ResetDeps {
 
 export function resetStaging(deps: ResetDeps): void {
   assertStaging(deps.environment, deps.config)
-  assertStagingBuild(deps.built)
+  assertStagingBuild(deps.built, deps.config)
   const rows = countRows(deps.dump)
   assertWithinBudget(rows)
 

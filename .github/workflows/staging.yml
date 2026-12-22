@@ -54,8 +54,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The pull request's own commit, not its merge with develop.
-          ref: ${{ needs.decide.outputs.sha }}
+          # The pull request's own commit, not its merge with develop; by hand
+          # it is empty, which means the commit the run was started on.
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: ./.github/actions/setup
       - name: Get Playwright version
         id: playwright
@@ -106,7 +107,8 @@ jobs:
           path: test-results/guide/
           retention-days: 14
 
-  # The only job with the token. The environment shows the deployment and its
+  # The only job with the token, and only its steps that call Cloudflare have
+  # it: not the install, which runs the dependencies' scripts. The environment shows the deployment and its
   # address on the pull request.
   deploy:
     needs: [decide, seed]
@@ -115,14 +117,11 @@ jobs:
     environment:
       name: staging
       url: https://staging.kotivalo.app
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ needs.decide.outputs.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -136,11 +135,17 @@ jobs:
       # a seed over its row budget, before it changes anything.
       - name: Start the database over
         run: node scripts/staging-reset.ts staging seed/ordered.sql
+        env: &cloudflare
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Copy the demo files
         run: node scripts/staging-files.ts upload seed/files
+        env: *cloudflare
       # The build's own config, which the step above checked.
       - name: Deploy
         run: pnpm exec wrangler deploy -c dist/server/wrangler.json --tag "$SHA" --var "STAGING_BUILD:$BUILD"
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SHA: ${{ needs.decide.outputs.sha }}
           BUILD: ${{ needs.decide.outputs.build }}

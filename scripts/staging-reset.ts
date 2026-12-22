@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import ts from 'typescript'
-import type { StagingConfig } from './staging/database.ts'
+import type { BuiltConfig, StagingConfig } from './staging/database.ts'
 import { resetStaging } from './staging/reset.ts'
 
 const [environment, dump] = process.argv.slice(2)
@@ -24,9 +24,9 @@ let files = 0
 resetStaging({
   environment,
   config,
-  built: JSON.parse(readFileSync('dist/server/wrangler.json', 'utf8')) as {
-    name?: string
-  },
+  built: JSON.parse(
+    readFileSync('dist/server/wrangler.json', 'utf8'),
+  ) as BuiltConfig,
   dump: readFileSync(dump, 'utf8'),
   wrangler: (args) =>
     execFileSync('pnpm', ['exec', 'wrangler', ...args], {

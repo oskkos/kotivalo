@@ -96,10 +96,10 @@ Chrome fetches the manifest without cookies unless the link has `crossorigin="us
 
 The deploy needs a Cloudflare API token that can deploy a Worker and write D1 and R2. Those permissions are account-wide in Cloudflare (a token can't be limited to one Worker or database), so a staging token could also deploy over production. To keep that exposure small:
 - a token of its own, `CLOUDFLARE_STAGING_TOKEN`, in the GitHub environment `staging` only;
-- the jobs that install dependencies and run the app (build, seed) have no secrets; only the last job, which runs Wrangler and the reset script on the seed job's artifacts, gets the token;
+- the jobs that install dependencies and run the app (build, seed) have no secrets; only the last job's steps that run Wrangler on the seed job's artifacts get the token, not its install; the build's name, database, bucket and address are checked against `env.staging` first;
 - Renovate's and forks' PRs never reach that job (decision 2), and pnpm's release age and trust checks apply to every install.
 
-The remaining risk: a dependency the owner adds by hand in a PR runs its install scripts with the token in the deploy job. That is the same exposure as production's deploy after a merge, a little earlier.
+The remaining risk: a dependency the owner adds by hand in a PR could change Wrangler in the deploy job's `node_modules`, which then runs with the token. That is the same exposure as production's deploy after a merge, a little earlier.
 
 ## Risks / Trade-offs
 
