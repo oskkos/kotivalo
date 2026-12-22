@@ -12,17 +12,29 @@ function outputOf(error: unknown, stream: 'stdout' | 'stderr'): string {
   return typeof output === 'string' ? output.trim() : ''
 }
 
+/** The `text` of Wrangler's error or of one of its notes; empty if none. */
+function textOf(part: unknown): string {
+  const text = (part as { text?: unknown } | null | undefined)?.text
+  return typeof text === 'string' ? text : ''
+}
+
 /**
  * Wrangler's own message: with `--json` it is on stdout as
- * `{ "error": { "text": … } }`, and stderr has only its warnings.
+ * `{ "error": { "text": …, "notes": [{ "text": … }] } }`, and stderr has only
+ * its warnings. When the Cloudflare API refuses the request, the text is
+ * general and the notes have the reason.
  */
 function wranglerError(error: unknown): string {
   try {
     const parsed = JSON.parse(outputOf(error, 'stdout')) as {
-      error?: { text?: unknown }
+      error?: { notes?: unknown } | null
     } | null
-    const text = parsed?.error?.text
-    return typeof text === 'string' ? text : ''
+    const rawNotes = parsed?.error?.notes
+    const notes: unknown[] = Array.isArray(rawNotes) ? rawNotes : []
+    return [parsed?.error, ...notes]
+      .map(textOf)
+      .filter((text) => text !== '')
+      .join('\n')
   } catch {
     return ''
   }

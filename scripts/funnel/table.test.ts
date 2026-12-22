@@ -73,6 +73,31 @@ describe('Reading the funnel from production', () => {
     ])
   })
 
+  test.each([
+    {
+      name: 'its notes',
+      notes: [{ text: 'no such column: foo [code: 7500]' }, null, { text: 1 }],
+      reason: 'The request failed.\nno such column: foo [code: 7500]',
+    },
+    { name: 'malformed notes', notes: 'none', reason: 'The request failed.' },
+  ])('A refused API request with $name shows the reason', (refused) => {
+    const errors: string[] = []
+    runFunnel(
+      () => {
+        // Wrangler's APIError: a general text, the API's own errors in notes.
+        throw Object.assign(new Error('Command failed'), {
+          stdout: JSON.stringify({
+            error: { text: 'The request failed.', notes: refused.notes },
+          }),
+          stderr: '',
+        })
+      },
+      () => undefined,
+      (text) => errors.push(text),
+    )
+    expect(errors).toEqual([`The funnel could not be read: ${refused.reason}`])
+  })
+
   test('A failure without JSON output shows stderr', () => {
     const errors: string[] = []
     runFunnel(
