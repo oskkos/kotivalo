@@ -16,11 +16,11 @@
 
 ## 3. The button and the confirmation
 
-- [ ] 3.1 Messages in fi, sv and en with the `translate` skill: the button with the year, the dialog's title, the texts on the payment date and on another year's rent, the missing part, the total, *Tallenna maksut*; the `term-critic` agent only if the term bank changes
-- [ ] 3.2 `MarkYearPaidDialog.tsx` and the button on `RentPaymentsPage.tsx` per design.md ("The dialog"); component tests under "Marking a year's rent as paid": "No month ticked", "Two tenants in the year", "One unpaid month is recorded on its own", "More than 24 months to mark", no button for someone who can't record, and what was left out kept after `rent_payments_changed`
-- [ ] 3.3 Playwright in `e2e/rent-payments.spec.ts` under "Marking a year's rent as paid": "Marking a past year as paid", "Leaving a month out", "A co-owner recorded a month in between"; in `e2e/change-history.spec.ts` under "How a change reads": "A year's rent marked as paid opens the year"; the dialog in the axe scan of `e2e/accessibility.spec.ts` if it has room in its time budget, otherwise in the first of these tests; run the edited specs
-- [ ] 3.4 CONCEPT.md §4.2: replace "No action marks several months as paid at once; …" with the rule; `docs/agents/current-state.md` (the button and the dialog)
-- [ ] 3.5 `pnpm check:changed`, commit `feat(rent-payments): mark a year's rent as paid from the rent payments page`
+- [x] 3.1 Messages in fi, sv and en with the `translate` skill: the button with the year, the dialog's title, the texts on the payment date and on another year's rent, the missing part, the total, *Tallenna maksut*; the `term-critic` agent only if the term bank changes
+- [x] 3.2 `MarkYearPaidDialog.tsx` and the button on `RentPaymentsPage.tsx` per design.md ("The dialog"); component tests under "Marking a year's rent as paid": "No month ticked", "Two tenants in the year", "One unpaid month is recorded on its own", "More than 24 months to mark", no button for someone who can't record, and what was left out kept after `rent_payments_changed`
+- [x] 3.3 Playwright in `e2e/rent-payments.spec.ts` under "Marking a year's rent as paid": "Marking a past year as paid", "Leaving a month out", "A co-owner recorded a month in between"; in `e2e/change-history.spec.ts` under "How a change reads": "A year's rent marked as paid opens the year"; the dialog in the axe scan of `e2e/accessibility.spec.ts` if it has room in its time budget, otherwise in the first of these tests; run the edited specs
+- [x] 3.4 CONCEPT.md §4.2: replace "No action marks several months as paid at once; …" with the rule; `docs/agents/current-state.md` (the button and the dialog)
+- [x] 3.5 `pnpm check:changed`, commit `feat(rent-payments): mark a year's rent as paid from the rent payments page`
 
 ## 4. User guide
 

@@ -47,6 +47,7 @@ function RentPaymentsRoute() {
           params: { propertyId },
         })
       }}
+      onChanged={() => router.invalidate()}
       onYear={(chosen) => {
         void router.navigate({
           to: '/properties/$propertyId/rent',

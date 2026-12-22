@@ -8,6 +8,7 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
+import { useState } from 'react'
 import { YearChoice } from '#/components/YearChoice'
 import { monthOf } from '#/features/recurring-amounts/periods'
 import type { TenancyWithPeriods } from '#/features/properties/property-data.server'
@@ -18,13 +19,17 @@ import {
   formatMonth,
   formatMonthName,
 } from '#/lib/format'
+import Button from '@mui/material/Button'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { statusText } from './labels'
+import { MarkYearPaidDialog } from './MarkYearPaidDialog'
 import type { RentPayment } from './rent-payment.repository.server'
 import {
+  MAX_MONTHS_TO_MARK,
   monthsNotFullyPaid,
+  monthsToMark,
   rentMonths,
   tenancyMonths,
   type RentMonth,
@@ -34,6 +39,8 @@ import { Page } from '#/components/Page'
 
 export interface RentPaymentsPageView {
   today: string
+  /** The user may record on the flat. */
+  canRecord: boolean
   /** Newest first, each with its periods. */
   tenancies: TenancyWithPeriods[]
   payments: RentPayment[]
@@ -47,6 +54,8 @@ interface Props {
   year: number | undefined
   onBack: () => void
   onYear: (year: number) => void
+  /** The flat's data changed: read it again. */
+  onChanged: () => Promise<void>
 }
 
 const card = {
@@ -164,6 +173,7 @@ export function monthList(rows: readonly RentMonth[]): string {
 
 export function RentPaymentsPage(props: Props) {
   const { view } = props
+  const [marking, setMarking] = useState(false)
   const years = rentYears(view.tenancies, view.payments, view.today)
   const currentYear = Number(view.today.slice(0, 4))
   const year = props.year ?? currentYear
@@ -183,6 +193,7 @@ export function RentPaymentsPage(props: Props) {
   const unpaid = monthsNotFullyPaid(data).filter((row) =>
     row.month.startsWith(`${String(year)}-`),
   )
+  const toMark = monthsToMark({ ...data, year })
   const showTenant = new Set(rows.map((row) => row.tenancy.id)).size > 1
 
   return (
@@ -278,6 +289,17 @@ export function RentPaymentsPage(props: Props) {
                 </Typography>
               </Stack>
             ) : null}
+            {view.canRecord && toMark.length >= 2 ? (
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setMarking(true)
+                }}
+                sx={{ alignSelf: 'flex-start', minHeight: 44 }}
+              >
+                {m.rent_payments_mark_year({ year: String(year) })}
+              </Button>
+            ) : null}
             {rows.length > 0 ? (
               <Box
                 component="ul"
@@ -339,6 +361,21 @@ export function RentPaymentsPage(props: Props) {
           </>
         )}
       </Stack>
+      {marking ? (
+        <MarkYearPaidDialog
+          propertyId={props.propertyId}
+          year={year}
+          rows={toMark.slice(0, MAX_MONTHS_TO_MARK)}
+          onClose={() => {
+            setMarking(false)
+          }}
+          onDone={async () => {
+            setMarking(false)
+            await props.onChanged()
+          }}
+          onChanged={props.onChanged}
+        />
+      ) : null}
     </Page>
   )
 }
