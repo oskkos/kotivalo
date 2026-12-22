@@ -111,7 +111,7 @@ Everyone with access to a flat SHALL be able to open its details page, the flat'
 - the tenancy card: the tenant's name with the contract type, start, occupants and due day, and the tenancy's rent in effect today ("The rent of a tenancy"), or its first rent when it starts later, with the next upcoming change and the sum of its fees this month when it has any, opening the Tenancy page
 - the charges: the maintenance charge in effect today, or that it is not set; each financing charge in effect today with its name ("Adding a financing charge"), or that none is, with the treatment once; and the accumulated capitalised financing charges when above zero ("Accumulated capitalised financing charges"), under the heading *Vastikkeet*, opening the charge amounts page ("The charge amounts page")
 - below them, *Vastikkeet kuukausittain*, opening the charges page ("The charges page"), with this year's charges so far ("Charges of a month") when above zero
-- below the charges and apart from them, the usage charges under the heading *Käyttömaksut*: each usage charge in effect today with its name and its amount this month ("Usage charges of a month"), for a per-occupant charge with the amount per occupant and the occupants, or that there are none, opening the usage charges page ("The usage charges page"); and below them, when the flat has a usage charge, in effect today or not, *Käyttömaksut kuukausittain*, opening the usage charges by month page ("The usage charges by month page"), with this year's usage charges so far when above zero
+- below the charges and apart from them, the usage charges under the heading *Käyttömaksut*: each usage charge in effect today with its name and its amount this month ("Usage charges of a month"), for a per-occupant charge with the amount per occupant and the occupants, and for a one-off amount this month ("A one-off usage charge for a month") the words *Poikkeava kuukausi* and the usual amount instead, or that there are none, opening the usage charges page ("The usage charges page"); and below them, when the flat has a usage charge, in effect today or not, *Käyttömaksut kuukausittain*, opening the usage charges by month page ("The usage charges by month page"), with this year's usage charges so far when above zero
 - the three latest entries by date ("The entries page"), each opening its details, and a link to the Entries page; or that there are no entries yet
 - below the entries, *Tulot ja kulut*, opening the income and costs page ("The income and costs page")
 - below them, the *Dokumentit* section: the three latest documents by date ("The documents page"), each opening its details, with *Kaikki* and their number opening the documents page; or that there are no documents yet; and for owners *Lisää dokumentti* ("Adding a document")
@@ -179,6 +179,10 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 #### Scenario: The usage charges apart from the charges
 - **WHEN** today is `2026-11-24`, the maintenance charge is 21400 cents, the water usage charge 2200 cents per occupant from `2026-01-01` with two occupants, and the parking usage charge 1500 cents from `2026-02-01`
 - **THEN** the page shows under *Vastikkeet* only the maintenance charge, and under *Käyttömaksut* `Vesimaksu` `44,00 €/kk` with "22,00 €/asukas · 2 asukasta" and `Autopaikka` `15,00 €/kk`, and selecting *Käyttömaksut kuukausittain* opens the usage charges by month page
+
+#### Scenario: A one-off usage charge this month on the flat details page
+- **WHEN** today is `2026-11-24`, the water usage charge is 2200 cents per occupant from `2026-01-01` with two occupants, and November 2026 has the one-off amount 1000 cents
+- **THEN** the page shows under *Käyttömaksut* `Vesimaksu` `10,00 €/kk` with "Poikkeava kuukausi" and "tavallisesti 44,00 €", not the amount per occupant
 
 #### Scenario: A flat without usage charges on the details page
 - **WHEN** the flat has no usage charges

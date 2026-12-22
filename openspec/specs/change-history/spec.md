@@ -15,7 +15,7 @@ The changes recorded SHALL be every change to the flat's shared data:
 - documents: added, corrected and deleted
 - the maintenance charge and each financing charge: an amount set, corrected or undone, a one-off month set or removed, a financing charge added, renamed or removed, and the financing charge treatment set or undone
 - tenancies: a tenant added, the tenancy corrected, ended, its ending corrected ("Correcting an ending") or cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed; its rent account set ("Setting a tenancy's rent account")
-- usage charges: added, an amount set or corrected, a change undone, or the charge removed
+- usage charges: added, an amount set or corrected, a change undone, a one-off month set or removed, or the charge removed
 - the flat: added, and its details corrected
 - ownership: shares changed, a change undone, and the first date corrected
 - members: an invitation accepted, a member removed, a member leaving the flat, and a member's recording rights granted or revoked
@@ -59,6 +59,10 @@ The change SHALL be recorded after it succeeded, and SHALL NOT be undone when re
 #### Scenario: A corrected ending is recorded
 - **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and corrects the last rent day of `Aino Koski`'s ended tenancy
 - **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `tenancy.ending_corrected` and the tenancy's id, and without the dates
+
+#### Scenario: A one-off usage charge is recorded
+- **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and sets a one-off amount for March 2026 of its water usage charge with the note `Hyvitys`
+- **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `usage_charge.exception_set` and the usage charge's id, and without the amount or the note
 
 ### Requirement: The latest changes on the flat details page
 On a flat Plus covers, the flat details page ("The flat details page") SHALL show the section *Viimeisimmät muutokset* below *Dokumentit*, to everyone with access to the flat, members with a 0 % share included. It SHALL show the five latest changes ("Recording a flat's changes"), newest first, each as in "How a change reads", and *Näytä kaikki* opening the change history page ("The change history page"). When the flat has no changes in the last 90 days, it SHALL say so.

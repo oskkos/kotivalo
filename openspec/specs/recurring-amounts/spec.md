@@ -357,14 +357,14 @@ An owner SHALL be able to undo the latest change of a maintenance charge or fina
 - **THEN** it is refused with the reason `amount_nothing_to_undo`, and nothing changes
 
 ### Requirement: A one-off charge for a month
-An owner of a flat SHALL be able to set a one-off amount for one month of its maintenance charge or of one of its financing charges, with an optional note, from the charge amounts page ("The charge amounts page"). The one-off amount SHALL be the charge's amount in that month ("Charges are recorded as monthly periods"), and the periods SHALL NOT change.
+An owner of a flat SHALL be able to set a one-off amount for one month of its maintenance charge or of one of its financing charges, with an optional note, from the charge amounts page ("The charge amounts page") or the income and costs page ("The income and costs page"). The one-off amount SHALL be the charge's amount in that month ("Charges are recorded as monthly periods"), and the periods SHALL NOT change.
 - **The month** SHALL have an amount from the charge's periods, or it SHALL be refused with the reason `month_exception_no_amount`. It MAY be any such month, past or future, also before the latest period's start.
 - **The amount** SHALL follow the rules of a charge amount (`amount_invalid`), and SHALL differ from the periods' amount in that month (`month_exception_same_amount`).
 - **The note** SHALL be at most 200 characters after trimming surrounding spaces (`month_exception_note_too_long`). An empty note SHALL be stored as none.
 - **Setting it again:** setting a one-off amount for a charge's month that already has one SHALL replace its amount and note.
 - **The form** SHALL show the periods' amount in the chosen month and the difference, and say not to write health or other sensitive details in the note.
 
-A financing charge that isn't the flat's SHALL be refused with the reason `financing_charge_not_found`. A member SHALL NOT be able to set a one-off amount.
+After saving, the owner SHALL return to the page the form was opened from. A financing charge that isn't the flat's SHALL be refused with the reason `financing_charge_not_found`. A member SHALL NOT be able to set a one-off amount.
 
 #### Scenario: A charge-free month
 - **WHEN** the maintenance charge is 21400 cents from `2026-01-01`, and Annika sets `0` for March 2026 with the note `Vastikevapaa kuukausi`
