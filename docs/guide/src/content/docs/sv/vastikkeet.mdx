@@ -46,12 +46,19 @@ requirements:
   - spec: recurring-amounts
     name: 'Undoing the latest charge change'
     hash: '4107785dc7a2'
+  - spec: properties
+    name: "A prompt to add a flat's charges"
+    hash: '9a95d740d8a1'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 
 Husbolaget tar varje månad ut ett skötselvederlag för bostaden och ofta ett eller flera finansieringsvederlag. Du registrerar inte varje vederlagsbetalning för sig i Kotivalo: du anger månadsbeloppet och dagen det gäller från, och Kotivalo räknar själv ut varje månads vederlag. Hyran är inget vederlag: den hör till hyresförhållandet (se [Hyresgäst](/sv/vuokralainen/)).
+
+## En bostad utan vederlag
+
+Om bostaden aldrig har haft något skötselvederlag eller finansieringsvederlag visar kortet <Ui key="amounts_title" /> på bostadens uppgifter en uppmaning i stället för raderna: de vederlag som husbolaget tar ut ingår i siffrorna på blankett 7H. Valet <Ui key="amounts_prompt_add" /> öppnar sidan med vederlagen. Uppmaningen syns för den som kan föra in uppgifter för bostaden; för andra visar kortet raderna som förut. Uppmaningen försvinner när ett skötselvederlag eller ett finansieringsvederlag har angetts, också ett som börjar i framtiden. Enbart en bruksavgift tar inte bort den.
 
 ## Sidan med vederlagen
 

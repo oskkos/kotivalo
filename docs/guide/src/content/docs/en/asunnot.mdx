@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: properties
     name: 'Adding a flat'
-    hash: '806c2b5860d8'
+    hash: 'ce8e8f6b1581'
   - spec: properties
     name: 'Editing a flat'
     hash: '07f81f56f3f8'
@@ -21,7 +21,7 @@ requirements:
     hash: 'c18d79b70752'
   - spec: properties
     name: 'The flat details page'
-    hash: '7abc0b8ae1e0'
+    hash: '93a2e96916c9'
   - spec: properties
     name: 'Archiving a flat'
     hash: '13e9d080a0e5'
@@ -73,7 +73,7 @@ If you have no flats or all of them are archived, the list says briefly what Kot
 
 1. Choose <Ui key="property_add" /> on the flats list.
 2. Fill in the flat's details: <Ui key="property_street_address" />, <Ui key="property_postcode" /> (five digits), <Ui key="property_city" />, <Ui key="property_room_count" /> (1 room, 2 rooms, 3 rooms or 4+ rooms) and <Ui key="property_floor_area" /> (1–10,000 m², at most one decimal, with a comma or a point).
-3. The field <Ui key="property_owned_since" /> gives the day the flat became yours. By default it is today. At first you own the flat 100%.
+3. The field <Ui key="property_owned_since" /> gives the day the flat became yours. The field starts empty and is required: there is no default day, so that the day of purchase is not left at today by accident. At first you own the flat 100%.
 4. If you like, fill in the housing company's details (below).
 5. Choose <Ui key="property_save" />.
 
@@ -85,6 +85,8 @@ If you have no flats or all of them are archived, the list says briefly what Kot
 />
 
 All fields but the housing company's details are required. One user can add at most 100 flats, but Kotivalo is made for one to ten.
+
+After saving, the new flat's own page opens: the flat is vacant, and the page has <Ui key="tenancy_add" />. On the flats list the new flat shows at once.
 
 ### The housing company's details
 

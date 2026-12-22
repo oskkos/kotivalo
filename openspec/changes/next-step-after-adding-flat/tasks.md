@@ -39,9 +39,9 @@
 
 ## 6. The user guide
 
-- [ ] 6.1 With the `generate-user-guides` skill, update in Finnish, Swedish and English: `aloitus.mdx` (from the empty list to the first flat's page), `asunnot.mdx` (adding a flat lands on its page, "Owned since" is required, the charges prompt), `omistusosuudet.mdx` ("Owned since"), `vuokralainen.mdx` (the card after the first tenant), `vastikkeet.mdx` (the prompt, and a flat without charges) and `vuokranmaksut.mdx` (the default date); refresh the cited hashes with `pnpm guide:hash`
-- [ ] 6.2 Update the capture scripts whose steps change (`asunnot`, `vuokralainen`, `vuokranmaksut`), and capture those pages locally with a fresh `GUIDE_DEMO_TAG`
-- [ ] 6.3 List the `funnel` requirements in `docs/guide/not-in-guide.json` (an operator's script, not something a user sees) and pass `pnpm guide:check`
+- [x] 6.1 With the `generate-user-guides` skill, update in Finnish, Swedish and English: `aloitus.mdx` (from the empty list to the first flat's page), `asunnot.mdx` (adding a flat lands on its page, "Owned since" is required, the charges prompt), `omistusosuudet.mdx` ("Owned since"), `vuokralainen.mdx` (the card after the first tenant), `vastikkeet.mdx` (the prompt, and a flat without charges) and `vuokranmaksut.mdx` (the default date); refresh the cited hashes with `pnpm guide:hash`
+- [x] 6.2 Update the capture scripts whose steps change (`asunnot`, `vuokralainen`, `vuokranmaksut`), and capture those pages locally with a fresh `GUIDE_DEMO_TAG`
+- [x] 6.3 List the `funnel` requirements in `docs/guide/not-in-guide.json` (an operator's script, not something a user sees) and pass `pnpm guide:check`
 
 ## 7. Review and archive
 

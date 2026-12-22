@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: properties
     name: 'Adding a flat'
-    hash: '806c2b5860d8'
+    hash: 'ce8e8f6b1581'
   - spec: properties
     name: 'Editing a flat'
     hash: '07f81f56f3f8'
@@ -21,7 +21,7 @@ requirements:
     hash: 'c18d79b70752'
   - spec: properties
     name: 'The flat details page'
-    hash: '7abc0b8ae1e0'
+    hash: '93a2e96916c9'
   - spec: properties
     name: 'Archiving a flat'
     hash: '13e9d080a0e5'
@@ -73,7 +73,7 @@ Om du inte har några bostäder eller alla är arkiverade berättar listan kort 
 
 1. Välj <Ui key="property_add" /> i bostadslistan.
 2. Fyll i bostadens uppgifter: <Ui key="property_street_address" />, <Ui key="property_postcode" /> (fem siffror), <Ui key="property_city" />, <Ui key="property_room_count" /> (etta, tvåa, trea eller 4 r+) och <Ui key="property_floor_area" /> (1–10 000 m², högst en decimal, med komma eller punkt).
-3. Fältet <Ui key="property_owned_since" /> anger dagen då bostaden blev din. Som standard är det i dag. Du äger bostaden till 100 % från början.
+3. Fältet <Ui key="property_owned_since" /> anger dagen då bostaden blev din. Fältet är först tomt och obligatoriskt: det finns ingen standarddag, så att inköpsdagen inte av misstag blir i dag. Du äger bostaden till 100 % från början.
 4. Fyll i husbolagets uppgifter (nedan) om du vill.
 5. Välj <Ui key="property_save" />.
 
@@ -85,6 +85,8 @@ Om du inte har några bostäder eller alla är arkiverade berättar listan kort 
 />
 
 Alla andra fält än husbolagets uppgifter är obligatoriska. En användare kan lägga till högst 100 bostäder, men Kotivalo är gjort för en till tio bostäder.
+
+Efter att du sparat öppnas den nya bostadens egen sida: bostaden är ledig, och sidan har <Ui key="tenancy_add" />. På bostadslistan syns den nya bostaden genast.
 
 ### Husbolagets uppgifter
 

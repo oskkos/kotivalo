@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: properties
     name: 'Adding a flat'
-    hash: '806c2b5860d8'
+    hash: 'ce8e8f6b1581'
   - spec: properties
     name: 'Editing a flat'
     hash: '07f81f56f3f8'
@@ -21,7 +21,7 @@ requirements:
     hash: 'c18d79b70752'
   - spec: properties
     name: 'The flat details page'
-    hash: '7abc0b8ae1e0'
+    hash: '93a2e96916c9'
   - spec: properties
     name: 'Archiving a flat'
     hash: '13e9d080a0e5'
@@ -70,7 +70,7 @@ Jos sinulla ei ole yhtään asuntoa tai kaikki on arkistoitu, lista kertoo lyhye
 
 1. Valitse asuntolistalta <Ui key="property_add" />.
 2. Täytä asunnon tiedot: <Ui key="property_street_address" />, <Ui key="property_postcode" /> (viisi numeroa), <Ui key="property_city" />, <Ui key="property_room_count" /> (yksiö, kaksio, kolmio tai 4h+) ja <Ui key="property_floor_area" /> (1–10 000 m², enintään yksi desimaali, pilkulla tai pisteellä).
-3. Kenttä <Ui key="property_owned_since" /> kertoo päivän, jolloin asunto tuli omistukseesi. Oletuksena se on tämä päivä. Omistat asunnon aluksi 100 %.
+3. Kenttä <Ui key="property_owned_since" /> kertoo päivän, jolloin asunto tuli omistukseesi. Kenttä on aluksi tyhjä ja pakollinen: oletuspäivää ei ole, jottei ostopäivä jää vahingossa tähän päivään. Omistat asunnon aluksi 100 %.
 4. Täytä halutessasi taloyhtiön tiedot (alla).
 5. Valitse <Ui key="property_save" />.
 
@@ -82,6 +82,8 @@ Jos sinulla ei ole yhtään asuntoa tai kaikki on arkistoitu, lista kertoo lyhye
 />
 
 Kaikki muut kentät paitsi taloyhtiön tiedot ovat pakollisia. Yksi käyttäjä voi lisätä enintään 100 asuntoa, mutta Kotivalo on tehty yhdestä kymmeneen asunnolle.
+
+Tallennuksen jälkeen avautuu uuden asunnon oma sivu: asunto on vapaa, ja sivulla on <Ui key="tenancy_add" />. Asuntolistalla uusi asunto näkyy heti.
 
 ### Taloyhtiön tiedot
 

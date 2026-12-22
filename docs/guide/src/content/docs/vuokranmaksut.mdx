@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: rent-payments
     name: 'Recording a rent payment'
-    hash: '60d0d960c22a'
+    hash: 'f86957d0593e'
   - spec: rent-payments
     name: 'Deleting a rent payment'
     hash: 'a8b0dad9f76d'
@@ -68,7 +68,7 @@ Vain omistaja voi kirjata maksuja.
 
 1. Valitse asunnon tietojen vuokrakortista <Ui key="flat_details_record" />, tai avaa kuukauden maksut ja valitse <Ui key="rent_payment_add" />.
 2. Tarkista <Ui key="rent_payment_amount" />. Ehdotus on kuukaudelta vielä puuttuva summa.
-3. Tarkista <Ui key="rent_payment_date" />. Maksupäivä ratkaisee, minkä vuoden vuokratuloa maksu on.
+3. Tarkista <Ui key="rent_payment_date" />. Se on oletuksena kuukauden eräpäivä tai tämä päivä, jos eräpäivä on vielä edessä, joten aiemman kuukauden maksu saa oman päivänsä ja vuotensa. Päivä ei voi olla tulevaisuudessa. Maksupäivä ratkaisee, minkä vuoden vuokratuloa maksu on.
 4. Valitse <Ui key="rent_payment_save" />.
 
 <Shot id="rent-payment-dialog" alt="Vuokranmaksun kirjaaminen" />

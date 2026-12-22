@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: rent-payments
     name: 'Recording a rent payment'
-    hash: '60d0d960c22a'
+    hash: 'f86957d0593e'
   - spec: rent-payments
     name: 'Deleting a rent payment'
     hash: 'a8b0dad9f76d'
@@ -68,7 +68,7 @@ Only an owner can record payments.
 
 1. Choose <Ui key="flat_details_record" /> on the rent card of the flat details page, or open the month's payments and choose <Ui key="rent_payment_add" />.
 2. Check <Ui key="rent_payment_amount" />. The suggestion is the amount still missing for the month.
-3. Check <Ui key="rent_payment_date" />. The day of payment decides which year's rental income the payment is.
+3. Check <Ui key="rent_payment_date" />. By default it is the month's due date, or today if the due date is still ahead, so that the payment of an earlier month gets its own day and year. The day can't be in the future. The day of payment decides which year's rental income the payment is.
 4. Choose <Ui key="rent_payment_save" />.
 
 <Shot id="rent-payment-dialog" alt="Recording a rent payment" />

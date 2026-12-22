@@ -46,12 +46,19 @@ requirements:
   - spec: recurring-amounts
     name: 'Undoing the latest charge change'
     hash: '4107785dc7a2'
+  - spec: properties
+    name: "A prompt to add a flat's charges"
+    hash: '9a95d740d8a1'
 ---
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
 
 Taloyhtiö perii asunnosta kuukausittain hoitovastikkeen ja usein yhden tai useamman rahoitusvastikkeen. Kotivaloon ei kirjata jokaista vastikemaksua erikseen: annat kuukausisumman ja päivän, josta se on voimassa, ja Kotivalo laskee jokaisen kuukauden vastikkeet itse. Vuokra ei ole vastike: se kuuluu vuokrasuhteeseen (katso [Vuokralainen](/vuokralainen/)).
+
+## Asunto, jolla ei ole vastikkeita
+
+Kun asunnolle ei ole koskaan asetettu hoitovastiketta eikä rahoitusvastiketta, asunnon tietojen kortti <Ui key="amounts_title" /> näyttää rivien sijaan kehotuksen: taloyhtiön perimät vastikkeet kuuluvat lomakkeen 7H lukuihin. Valinta <Ui key="amounts_prompt_add" /> avaa vastikkeet-sivun. Kehotuksen näkevät ne, jotka voivat kirjata asunnolle; muille kortti näyttää rivit kuten ennen. Kehotus katoaa, kun hoitovastike tai rahoitusvastike on asetettu, myös tulevaisuuteen alkava. Pelkkä käyttömaksu ei poista sitä.
 
 ## Vastikkeet-sivu
 
