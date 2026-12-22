@@ -28,12 +28,12 @@
 
 ## 4. One-off months from the income and costs page
 
-- [ ] 4.1 `ledger.ts`: `LedgerLink` `charge { key, month, year }` and `usage_charge { id, month, year }` in place of `charges` and `usage_charges`; update `ledger.test.ts` "Each row opens its source"
-- [ ] 4.2 `ledger.server.ts`: `canSetOneOff` (role owner) on the view; Workers test that a member gets `false`
-- [ ] 4.3 `LedgerPage.tsx`: an owner's charge and usage charge rows open the one-off routes with `from=ledger` and `year`, a member's the charges and usage charges by month pages; `amounts/one-off.tsx` gets `from` and `year`, and both one-off forms return to the ledger and show the link to the charge's page only with `from=ledger` (design.md, "Opening the forms from the ledger"); messages for the link texts in fi, sv and en; `LedgerPage.test.tsx` for an owner and a member; `ChargeExceptionForm.test.tsx` and `UsageChargeExceptionForm.test.tsx` for the link
-- [ ] 4.4 `e2e/ledger.spec.ts` under "The income and costs page": "Each row opens its source" as Jussi, "An owner sets a one-off month from the income and costs page", "A one-off charge opens filled in from the income and costs page"; run `pnpm test:e2e e2e/ledger.spec.ts`
-- [ ] 4.5 `docs/agents/current-state.md` (the ledger's links)
-- [ ] 4.6 `pnpm check:changed`, commit `feat(ledger): open a row's one-off month form for an owner`
+- [x] 4.1 `ledger.ts`: `LedgerLink` `charge { key, month, year }` and `usage_charge { id, month, year }` in place of `charges` and `usage_charges`; update `ledger.test.ts` "Each row opens its source"
+- [x] 4.2 `ledger.server.ts`: `canSetOneOff` (role owner) on the view; Workers test that a member gets `false`
+- [x] 4.3 `LedgerPage.tsx`: an owner's charge and usage charge rows open the one-off routes with `from=ledger` and `year`, a member's the charges and usage charges by month pages; `amounts/one-off.tsx` gets `from` and `year`, and both one-off forms return to the ledger and show the link to the charge's page only with `from=ledger` (design.md, "Opening the forms from the ledger"); messages for the link texts in fi, sv and en; `LedgerPage.test.tsx` for an owner and a member; `ChargeExceptionForm.test.tsx` and `UsageChargeExceptionForm.test.tsx` for the link
+- [x] 4.4 `e2e/ledger.spec.ts` under "The income and costs page": "Each row opens its source" as Jussi, "An owner sets a one-off month from the income and costs page", "A one-off charge opens filled in from the income and costs page"; run `pnpm test:e2e e2e/ledger.spec.ts`
+- [x] 4.5 `docs/agents/current-state.md` (the ledger's links)
+- [x] 4.6 `pnpm check:changed`, commit `feat(ledger): open a row's one-off month form for an owner`
 
 ## 5. User guide
 

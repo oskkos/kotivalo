@@ -837,6 +837,8 @@
   "month_exception_none": "Inga avvikande månader.",
   "month_exception_note_hint": "Skriv inte hälsouppgifter eller andra känsliga uppgifter i anmärkningen.",
   "month_exception_note_label": "Anmärkning (valfri)",
+  "month_exception_open_charges": "Öppna Vederlag",
+  "month_exception_open_usage_charges": "Öppna Bruksavgifter",
   "month_exception_remove": "Ta bort",
   "month_exception_remove_text": "{month}: beloppet är efter borttagningen {amount} igen.",
   "month_exception_remove_title": "Ta bort den avvikande månaden?",

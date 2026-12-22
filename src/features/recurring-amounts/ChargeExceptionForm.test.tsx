@@ -214,3 +214,34 @@ describe('Removing a one-off charge', () => {
     expect(remove).not.toHaveBeenCalled()
   })
 })
+
+describe('Opened from the income and costs page', () => {
+  test("the form shows the link to the charge's page it is given", () => {
+    render(
+      <ChargeExceptionForm
+        propertyId="flat"
+        view={view}
+        address="Kuusikuja 3 B 12"
+        initial={{ charge: 'maintenance', month: '2026-03' }}
+        onDone={() => Promise.resolve()}
+        onClose={vi.fn()}
+        pageLink={<a href="/page">Open the page</a>}
+      />,
+    )
+    expect(screen.getByRole('link', { name: 'Open the page' })).toBeVisible()
+  })
+
+  test('without it the form has no link', () => {
+    render(
+      <ChargeExceptionForm
+        propertyId="flat"
+        view={view}
+        address="Kuusikuja 3 B 12"
+        initial={{ charge: 'maintenance', month: '2026-03' }}
+        onDone={() => Promise.resolve()}
+        onClose={vi.fn()}
+      />,
+    )
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+})

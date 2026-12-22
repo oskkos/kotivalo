@@ -837,6 +837,8 @@
   "month_exception_none": "Ei poikkeavia kuukausia.",
   "month_exception_note_hint": "Älä kirjoita huomautukseen terveys- tai muita arkaluonteisia tietoja.",
   "month_exception_note_label": "Huomautus (ei pakollinen)",
+  "month_exception_open_charges": "Avaa Vastikkeet",
+  "month_exception_open_usage_charges": "Avaa Käyttömaksut",
   "month_exception_remove": "Poista",
   "month_exception_remove_text": "{month}: summa on poiston jälkeen taas {amount}.",
   "month_exception_remove_title": "Poistetaanko poikkeava kuukausi?",

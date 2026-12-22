@@ -6,8 +6,13 @@ import {
   type YearSummaryDeps,
 } from '#/features/year-summary/year-summary.server'
 import type { Month } from '#/features/recurring-amounts/periods'
+import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import type { IsoDate } from '#/lib/dates'
 import { ledgerOfYear, type Ledger } from './ledger'
+
+export type LedgerDeps = YearSummaryDeps & {
+  sharing: Pick<SharingRepository, 'recordingAccess'>
+}
 
 export type LedgerView =
   | {
@@ -28,15 +33,23 @@ export type LedgerView =
       /** The months with a financing charge and no treatment. */
       treatmentNotSet: Month[]
       ledger: Ledger
+      /**
+       * The user may set one-off months, as on the one-off routes: a charge
+       * or usage charge row then opens its form (openspec: ledger).
+       */
+      canSetOneOff: boolean
     }
   | { ok: false; reason: 'property_not_found' }
 
 export async function getLedgerView(
-  deps: YearSummaryDeps,
+  deps: LedgerDeps,
   propertyId: string,
   year?: number,
 ): Promise<LedgerView> {
-  const loaded = await loadWholeFlatYear(deps, propertyId, year)
+  const [loaded, access] = await Promise.all([
+    loadWholeFlatYear(deps, propertyId, year),
+    deps.sharing.recordingAccess(deps.userId, propertyId),
+  ])
   if (loaded === null) {
     return { ok: false, reason: 'property_not_found' }
   }
@@ -63,5 +76,6 @@ export async function getLedgerView(
       tenancies: loaded.input.tenancies,
       year: loaded.year,
     }),
+    canSetOneOff: access?.canRecord ?? false,
   }
 }
