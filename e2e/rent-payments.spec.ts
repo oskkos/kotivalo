@@ -305,10 +305,9 @@ test.describe('The rent payments page', () => {
 
     await page.getByRole('button', { name: 'Back to rent payments' }).click()
     await expect(page).toHaveURL(new RegExp(`/rent\\?year=${lastYear}$`))
-    await expect(page.getByRole('button', { name: lastYear })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    await expect(
+      page.getByRole('button', { name: lastYear, exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 
   test('A month not due yet gives its due date once', async ({ page }) => {
@@ -351,7 +350,7 @@ test.describe('The rent payments page', () => {
       }),
     ).toContainText('€890.00')
 
-    await page.getByRole('button', { name: lastYear }).click()
+    await page.getByRole('button', { name: lastYear, exact: true }).click()
     await expect(
       page.getByRole('region', { name: `Rent received in ${lastYear}` }),
     ).toContainText('€0.00')
