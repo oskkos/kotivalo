@@ -30,11 +30,13 @@ function CloseIcon() {
   )
 }
 
-/** The form's title with the flat's address and the close button. */
+/** The form's title with the flat's address, an optional link and the close button. */
 export function ExceptionHeader(props: {
   titleId: string
   address: string
   onClose: () => void
+  /** A link to the charge's own page, under the address. */
+  link?: ReactNode
 }) {
   return (
     <Box
@@ -63,6 +65,7 @@ export function ExceptionHeader(props: {
         <Typography variant="body2" color="text.secondary" noWrap>
           {props.address}
         </Typography>
+        {props.link}
       </Stack>
     </Box>
   )

@@ -1,5 +1,7 @@
+import Link from '@mui/material/Link'
 import {
   createFileRoute,
+  createLink,
   notFound,
   redirect,
   useRouter,
@@ -20,6 +22,10 @@ const search = z.object({
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
     .optional()
     .catch(undefined),
+  /** Opened from the income and costs page: it returns there. */
+  from: z.literal('ledger').optional().catch(undefined),
+  /** The income and costs page's year, to return to. */
+  year: z.number().int().min(2000).max(2100).optional().catch(undefined),
 })
 
 export const Route = createFileRoute(
@@ -62,16 +68,26 @@ export const Route = createFileRoute(
   ),
 })
 
+const TextLink = createLink(Link)
+
 function ChargeExceptionRoute() {
   const { view, address } = Route.useLoaderData()
-  const { charge, month } = Route.useSearch()
+  const { charge, month, from, year } = Route.useSearch()
   const { propertyId } = Route.useParams()
   const router = useRouter()
+  // Back where the form was opened: the income and costs page of its year,
+  // or the charge amounts page.
   const toPage = () =>
-    router.navigate({
-      to: '/properties/$propertyId/amounts',
-      params: { propertyId },
-    })
+    from === 'ledger'
+      ? router.navigate({
+          to: '/properties/$propertyId/ledger',
+          params: { propertyId },
+          search: { year },
+        })
+      : router.navigate({
+          to: '/properties/$propertyId/amounts',
+          params: { propertyId },
+        })
   return (
     <ChargeExceptionForm
       // A fresh form for each charge and month opened.
@@ -80,6 +96,22 @@ function ChargeExceptionRoute() {
       view={view}
       address={address}
       initial={{ charge, month }}
+      pageLink={
+        from === 'ledger' ? (
+          <TextLink
+            to="/properties/$propertyId/amounts"
+            params={{ propertyId }}
+            sx={{
+              fontWeight: 800,
+              minHeight: 44,
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {m.month_exception_open_charges()}
+          </TextLink>
+        ) : undefined
+      }
       onDone={() => router.invalidate().then(toPage)}
       onClose={() => {
         void toPage()

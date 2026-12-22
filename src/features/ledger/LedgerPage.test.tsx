@@ -21,13 +21,17 @@ vi.mock('@tanstack/react-router', () => ({
       children: ReactNode
       to: string
       params?: Record<string, string>
-      search?: Record<string, number>
+      search?: Record<string, string | number>
     }) => {
       const path = props.to.replace(
         /\$(\w+)/g,
         (_, name: string) => props.params?.[name] ?? '',
       )
-      const query = props.search ? `?year=${String(props.search.year)}` : ''
+      const query = props.search
+        ? `?${new URLSearchParams(
+            Object.entries(props.search).map(([k, v]) => [k, String(v)]),
+          ).toString()}`
+        : ''
       return <a href={`${path}${query}`}>{props.children}</a>
     },
 }))
@@ -93,9 +97,12 @@ const data: FlatYearInput = {
   usageCharges: [],
 }
 
-function viewOf(overrides: Partial<Extract<LedgerView, { ok: true }>> = {}) {
+function viewOf(
+  overrides: Partial<Extract<LedgerView, { ok: true }>> = {},
+  input = data,
+) {
   const { items, outside } = flatItems(
-    data,
+    input,
     { kind: 'whole' },
     2025,
     '2026-11-24',
@@ -115,10 +122,11 @@ function viewOf(overrides: Partial<Extract<LedgerView, { ok: true }>> = {}) {
     ledger: ledgerOfYear({
       items,
       outside,
-      entries: data.entries,
-      tenancies: data.tenancies,
+      entries: input.entries,
+      tenancies: input.tenancies,
       year: 2025,
     }),
+    canSetOneOff: false,
     ...overrides,
   } satisfies Extract<LedgerView, { ok: true }>
 }
@@ -220,6 +228,66 @@ describe('income and costs page', () => {
     expect(href('Maintenance charge', monthCard('March'))).toBe(
       '/properties/flat/charges?year=2025',
     )
+  })
+
+  test("an owner's charge and usage charge rows open their one-off month form", () => {
+    renderPage(
+      viewOf(
+        { canSetOneOff: true },
+        {
+          ...data,
+          usageCharges: [
+            {
+              id: 'w',
+              kind: 'water',
+              basis: 'fixed',
+              description: null,
+              exceptions: [],
+              periods: [amount(2200)],
+            },
+          ],
+        },
+      ),
+    )
+    const href = (name: string) =>
+      within(monthCard('March'))
+        .getByText(name)
+        .closest('a')
+        ?.getAttribute('href')
+    expect(href('Maintenance charge')).toBe(
+      '/properties/flat/amounts/one-off?charge=maintenance&month=2025-03&from=ledger&year=2025',
+    )
+    expect(href('Water charge')).toBe(
+      '/properties/flat/usage-charges/one-off?charge=w&month=2025-03&from=ledger&year=2025',
+    )
+    expect(href('Aino Koski')).toBe('/properties/flat/rent/t/2025-03')
+  })
+
+  test("a member's usage charge row opens the usage charges by month page", () => {
+    renderPage(
+      viewOf(
+        {},
+        {
+          ...data,
+          usageCharges: [
+            {
+              id: 'w',
+              kind: 'water',
+              basis: 'fixed',
+              description: null,
+              exceptions: [],
+              periods: [amount(2200)],
+            },
+          ],
+        },
+      ),
+    )
+    expect(
+      within(monthCard('March'))
+        .getByText('Water charge')
+        .closest('a')
+        ?.getAttribute('href'),
+    ).toBe('/properties/flat/usage-charges/months?year=2025')
   })
 
   test('choosing a year', async () => {

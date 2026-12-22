@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
+import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
@@ -14,13 +15,18 @@ import {
 } from '#/features/year-summary/year-summary.server'
 import { createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
-import { getLedgerView, type LedgerView } from './ledger.server'
+import {
+  getLedgerView,
+  type LedgerDeps,
+  type LedgerView,
+} from './ledger.server'
 
 const db = createDb(env.DB)
 // 24 November 2026 at noon in Finland.
 const now = new Date(Date.UTC(2026, 10, 24, 10, 0, 0))
 
-const deps = (userId = 'annika'): YearSummaryDeps => ({
+const deps = (userId = 'annika'): YearSummaryDeps & LedgerDeps => ({
+  sharing: sharingRepository(db),
   userId,
   properties: propertyRepository(db),
   ownership: ownershipRepository(db),
@@ -194,6 +200,15 @@ describe('The income and costs page', () => {
     const owner = ok(await getLedgerView(deps(), flat, 2025))
     const member = ok(await getLedgerView(deps('jussi'), flat, 2025))
     expect(member).toEqual(owner)
+  })
+
+  test('only an owner may set one-off months from the income and costs page', async () => {
+    await addTestUser('pekka')
+    await addAccess(flat, 'pekka')
+    expect(ok(await getLedgerView(deps(), flat, 2025)).canSetOneOff).toBe(true)
+    expect(
+      ok(await getLedgerView(deps('pekka'), flat, 2025)).canSetOneOff,
+    ).toBe(false)
   })
 
   test('A year without income or costs', async () => {

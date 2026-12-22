@@ -181,3 +181,44 @@ describe('Removing a one-off usage charge', () => {
     expect(onDone).toHaveBeenCalledOnce()
   })
 })
+
+describe('Opened from the income and costs page', () => {
+  test("the form shows the link to the charge's page it is given", () => {
+    render(
+      <UsageChargeExceptionForm
+        propertyId="flat"
+        view={{
+          charges: [water],
+          tenancies: [aino],
+          today: '2026-11-24',
+          ownershipStart: '2025-03-01',
+        }}
+        address="Kuusikuja 3 B 12"
+        initial={{ charge: 'water', month: '2026-03' }}
+        onDone={() => Promise.resolve()}
+        onClose={vi.fn()}
+        pageLink={<a href="/page">Open the page</a>}
+      />,
+    )
+    expect(screen.getByRole('link', { name: 'Open the page' })).toBeVisible()
+  })
+
+  test('without it the form has no link', () => {
+    render(
+      <UsageChargeExceptionForm
+        propertyId="flat"
+        view={{
+          charges: [water],
+          tenancies: [aino],
+          today: '2026-11-24',
+          ownershipStart: '2025-03-01',
+        }}
+        address="Kuusikuja 3 B 12"
+        initial={{ charge: 'water', month: '2026-03' }}
+        onDone={() => Promise.resolve()}
+        onClose={vi.fn()}
+      />,
+    )
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+})

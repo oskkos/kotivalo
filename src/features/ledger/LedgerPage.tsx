@@ -118,13 +118,18 @@ function detailOf(row: LedgerRow): string {
   return parts.filter((part) => part !== null && part !== '').join(dot)
 }
 
-/** The link's target, with the flat's id. */
+/**
+ * The link's target, with the flat's id. A charge or usage charge row opens
+ * its one-off month form for someone who may set one, and returns here.
+ */
 function Opens(props: {
   link: LedgerLink
   propertyId: string
+  canSetOneOff?: boolean
   children: React.ReactNode
 }) {
   const { link, propertyId } = props
+  const oneOff = props.canSetOneOff === true
   const sx = {
     display: 'flex',
     alignItems: 'center',
@@ -154,8 +159,22 @@ function Opens(props: {
           {props.children}
         </TextLink>
       )
-    case 'charges':
-      return (
+    case 'charge':
+      return oneOff ? (
+        <TextLink
+          to="/properties/$propertyId/amounts/one-off"
+          params={{ propertyId }}
+          search={{
+            charge: link.key,
+            month: link.month,
+            from: 'ledger',
+            year: link.year,
+          }}
+          sx={sx}
+        >
+          {props.children}
+        </TextLink>
+      ) : (
         <TextLink
           to="/properties/$propertyId/charges"
           params={{ propertyId }}
@@ -165,8 +184,22 @@ function Opens(props: {
           {props.children}
         </TextLink>
       )
-    case 'usage_charges':
-      return (
+    case 'usage_charge':
+      return oneOff ? (
+        <TextLink
+          to="/properties/$propertyId/usage-charges/one-off"
+          params={{ propertyId }}
+          search={{
+            charge: link.id,
+            month: link.month,
+            from: 'ledger',
+            year: link.year,
+          }}
+          sx={sx}
+        >
+          {props.children}
+        </TextLink>
+      ) : (
         <TextLink
           to="/properties/$propertyId/usage-charges/months"
           params={{ propertyId }}
@@ -196,6 +229,7 @@ function Line(props: {
   amount: number
   link: LedgerLink
   propertyId: string
+  canSetOneOff?: boolean
   muted?: boolean
 }) {
   return (
@@ -203,7 +237,11 @@ function Line(props: {
       component="li"
       sx={{ px: 2, borderTop: `1px solid ${roles.line.divider}` }}
     >
-      <Opens link={props.link} propertyId={props.propertyId}>
+      <Opens
+        link={props.link}
+        propertyId={props.propertyId}
+        canSetOneOff={props.canSetOneOff}
+      >
         <Stack sx={{ flex: 1, minWidth: 0, py: 0.75 }}>
           <Typography sx={{ fontSize: 15, fontWeight: 800 }}>
             {props.name}
@@ -280,7 +318,11 @@ function Sums(props: { income: number; costs: number; net: number }) {
   )
 }
 
-function MonthCard(props: { month: LedgerMonth; propertyId: string }) {
+function MonthCard(props: {
+  month: LedgerMonth
+  propertyId: string
+  canSetOneOff: boolean
+}) {
   const { month } = props
   return (
     <Box component="li" sx={{ ...card, overflow: 'hidden', listStyle: 'none' }}>
@@ -309,6 +351,7 @@ function MonthCard(props: { month: LedgerMonth; propertyId: string }) {
             amount={row.cents}
             link={row.link}
             propertyId={props.propertyId}
+            canSetOneOff={props.canSetOneOff}
             muted={!row.counted}
           />
         ))}
@@ -495,6 +538,7 @@ export function LedgerPage(props: Props) {
                 key={month.month}
                 month={month}
                 propertyId={propertyId}
+                canSetOneOff={view.canSetOneOff}
               />
             ))}
           </Box>

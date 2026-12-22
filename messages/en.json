@@ -837,6 +837,8 @@
   "month_exception_none": "No one-off months.",
   "month_exception_note_hint": "Don't write health or other sensitive details in the note.",
   "month_exception_note_label": "Note (optional)",
+  "month_exception_open_charges": "Open Charges",
+  "month_exception_open_usage_charges": "Open Usage charges",
   "month_exception_remove": "Remove",
   "month_exception_remove_text": "{month}: the amount goes back to {amount}.",
   "month_exception_remove_title": "Remove the one-off month?",

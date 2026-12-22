@@ -24,8 +24,10 @@ export type RowMark = 'capitalised' | 'improvement_tenths' | 'acquisition_cost'
 export type LedgerLink =
   | { kind: 'rent'; tenancyId: string; month: Month }
   | { kind: 'entry'; id: string }
-  | { kind: 'charges'; year: number }
-  | { kind: 'usage_charges'; year: number }
+  /** A charge's month: `maintenance` or a financing charge's id. */
+  | { kind: 'charge'; key: string; month: Month; year: number }
+  /** A usage charge's month, by the usage charge's id. */
+  | { kind: 'usage_charge'; id: string; month: Month; year: number }
   | { kind: 'deposit'; tenancyId: string }
 
 export interface LedgerRow {
@@ -100,7 +102,7 @@ export function ledgerLink(source: ItemSource, year: number): LedgerLink {
     case 'deposit_damage':
       return { kind: 'deposit', tenancyId: source.tenancyId }
     case 'month':
-      return { kind: 'charges', year }
+      return { kind: 'charge', key: source.id, month: source.month, year }
   }
 }
 
@@ -108,7 +110,12 @@ const CHARGES: readonly PartKey[] = ['maintenance_charge', 'financing_charge']
 
 const linkOf = (item: Item, year: number): LedgerLink =>
   item.source.kind === 'month' && !CHARGES.includes(item.part)
-    ? { kind: 'usage_charges', year }
+    ? {
+        kind: 'usage_charge',
+        id: item.source.id,
+        month: item.source.month,
+        year,
+      }
     : ledgerLink(item.source, year)
 
 /** A part of the amount, rounded half up to the cent. */

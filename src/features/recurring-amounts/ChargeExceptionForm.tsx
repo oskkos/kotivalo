@@ -7,7 +7,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { Page } from '#/components/Page'
 import { ChoiceField } from '#/components/form/ChoiceField'
@@ -46,6 +46,8 @@ interface Props {
   /** After saving or removing: reload and go back to the page. */
   onDone: () => Promise<void>
   onClose: () => void
+  /** Opened from the income and costs page: the link to the charge's page. */
+  pageLink?: ReactNode
 }
 
 const AMOUNT_REASONS = [
@@ -170,6 +172,7 @@ export function ChargeExceptionForm(props: Props) {
         titleId="exception-form-title"
         address={props.address}
         onClose={props.onClose}
+        link={props.pageLink}
       />
       <Stack
         component="main"

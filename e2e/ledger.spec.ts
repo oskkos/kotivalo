@@ -3,6 +3,7 @@ import {
   addFinancingCharge,
   openAmounts,
   setAmount,
+  setOneOffCharge,
   setTreatment,
 } from './support/amounts'
 import { checkAccessibility } from './support/axe'
@@ -12,9 +13,11 @@ import {
   openRentMonth,
   recordPayment,
 } from './support/rent-payments'
-import { ownerWithFlat } from './support/sharing'
+import { accepted, ownerWithFlat } from './support/sharing'
+import { waitForHydration } from './support/sign-in'
 import { addTenant } from './support/tenancies'
 import { logEntry } from './support/transactions'
+import { addUsageCharge } from './support/usage-charges'
 
 // The browser's language is English, so the app is in English. The amounts
 // start from last year, so the tests don't age.
@@ -36,8 +39,8 @@ const monthName = (index: number) =>
  * Koski's tenancy from March last year, March's rent of 890 € paid on the
  * 3rd, and an insurance entry of 240 € on 10 May.
  */
-async function flatWithLedger(page: Page) {
-  const id = await ownerWithFlat(page)
+async function flatWithLedger(page: Page, flat?: string) {
+  const id = flat ?? (await ownerWithFlat(page))
   await openAmounts(page, id)
   await setAmount(
     page,
@@ -86,31 +89,117 @@ test.describe('The income and costs page', () => {
     await checkAccessibility(page, testInfo, 'income and costs')
   })
 
-  test('Each row opens its source', async ({ page }) => {
-    const { id, tenancy } = await flatWithLedger(page)
-    await openLedger(page, id, lastYear)
+  test('Each row opens its source', async ({ page, browser }) => {
+    const { id, jussi } = await accepted(page, browser)
+    const { tenancy } = await flatWithLedger(page, id)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: `01/01/${String(lastYear)}`,
+    })
 
-    await ledgerMonth(page, 'March')
+    // Jussi is a member: the rows open their pages, not the one-off forms.
+    await openLedger(jussi, id, lastYear)
+    await ledgerMonth(jussi, 'March')
       .getByRole('link', { name: /Aino Koski/ })
       .click()
-    await expect(page).toHaveURL(
+    await expect(jussi).toHaveURL(
       `/properties/${id}/rent/${tenancy}/${String(lastYear)}-03`,
     )
 
-    await openLedger(page, id, lastYear)
-    await ledgerMonth(page, 'May')
+    await openLedger(jussi, id, lastYear)
+    await ledgerMonth(jussi, 'May')
       .getByRole('link', { name: /Insurance/ })
       .click()
-    await expect(page).toHaveURL(
+    await expect(jussi).toHaveURL(
       new RegExp(`/properties/${id}/transactions/[^/]+$`),
     )
 
+    await openLedger(jussi, id, lastYear)
+    await ledgerMonth(jussi, 'March')
+      .getByRole('link', { name: /Maintenance charge/ })
+      .click()
+    await expect(jussi).toHaveURL(
+      `/properties/${id}/charges?year=${String(lastYear)}`,
+    )
+
+    await openLedger(jussi, id, lastYear)
+    await ledgerMonth(jussi, 'March')
+      .getByRole('link', { name: /Water charge/ })
+      .click()
+    await expect(jussi).toHaveURL(
+      `/properties/${id}/usage-charges/months?year=${String(lastYear)}`,
+    )
+  })
+
+  test('An owner sets a one-off month from the income and costs page', async ({
+    page,
+  }) => {
+    const { id } = await flatWithLedger(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: `01/01/${String(lastYear)}`,
+    })
+    await openLedger(page, id, lastYear)
+    await ledgerMonth(page, 'March')
+      .getByRole('link', { name: /Water charge/ })
+      .click()
+    await expect(page).toHaveURL(/\/usage-charges\/one-off\?/)
+    await waitForHydration(page)
+    await expect(
+      page.getByRole('button', { name: 'Water charge', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('combobox', { name: 'Month' })).toHaveValue(
+      '03',
+    )
+    await expect(
+      page.getByRole('link', { name: 'Open Usage charges' }),
+    ).toBeVisible()
+    await page
+      .getByRole('textbox', { name: 'Amount for this month' })
+      .fill('10')
+    await page.getByRole('button', { name: 'Save one-off month' }).click()
+
+    await expect(page).toHaveURL(
+      `/properties/${id}/ledger?year=${String(lastYear)}`,
+    )
+    const march = ledgerMonth(page, 'March')
+    await expect(march).toContainText('One-off month')
+    await expect(march).toContainText(money(1000))
+    await expect(march).toContainText(`Costs${money(22400)}`)
+  })
+
+  test('A one-off charge opens filled in from the income and costs page', async ({
+    page,
+  }) => {
+    const { id } = await flatWithLedger(page)
+    await openAmounts(page, id)
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'March',
+      year: lastYear,
+      amount: '0',
+      note: 'Vastikevapaa kuukausi',
+    })
     await openLedger(page, id, lastYear)
     await ledgerMonth(page, 'March')
       .getByRole('link', { name: /Maintenance charge/ })
       .click()
+    await expect(page).toHaveURL(/\/amounts\/one-off\?/)
+    await waitForHydration(page)
+    await expect(
+      page.getByRole('textbox', { name: 'Amount for this month' }),
+    ).toHaveValue('0.00')
+    await expect(
+      page.getByRole('textbox', { name: 'Note (optional)' }),
+    ).toHaveValue('Vastikevapaa kuukausi')
+    await expect(page.getByRole('button', { name: 'Remove' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Open Charges' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Close' }).click()
     await expect(page).toHaveURL(
-      `/properties/${id}/charges?year=${String(lastYear)}`,
+      `/properties/${id}/ledger?year=${String(lastYear)}`,
     )
   })
 

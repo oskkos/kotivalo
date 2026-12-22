@@ -167,11 +167,15 @@ describe('The income and costs page', () => {
     })
     expect(link('2025-05', 'insurance')).toEqual({ kind: 'entry', id: 'e1' })
     expect(link('2025-03', 'maintenance_charge')).toEqual({
-      kind: 'charges',
+      kind: 'charge',
+      key: 'maintenance',
+      month: '2025-03',
       year: 2025,
     })
     expect(link('2025-03', 'water')).toEqual({
-      kind: 'usage_charges',
+      kind: 'usage_charge',
+      id: 'w',
+      month: '2025-03',
       year: 2025,
     })
   })
