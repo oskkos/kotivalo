@@ -40,13 +40,13 @@
 - [x] 6.1 `.github/workflows/staging.yml` (decisions 2, 3 and 12): `decide` → `seed` (no secrets: build, the demo projects, export, order, count; uploads the dump, the files and the staging build as artifacts) → `deploy` (environment `staging` with its URL, `CLOUDFLARE_STAGING_TOKEN`: reset, files, `wrangler deploy --env staging --tag <sha> --var STAGING_BUILD:…`); concurrency `staging`, cancel in progress; actions pinned by SHA; `persist-credentials: false` (`scripts/ci/workflows.test.ts`)
 - [x] 6.2 README: a "Staging" section (what it is, when it deploys, signing in through the outbox, Plus and reminders through the hooks, the free-plan margin, setting it up once: resources, lifecycle rule, secrets, Access, token, GitHub environment); CLAUDE.md "Environments", "Deploy" and "Git and CI"; `openspec/config.yaml` if its summary is affected
 - [x] 6.3 `docs/guide/not-in-guide.json`: each `staging` requirement with the reason (an operator's environment, not part of the app users see); `pnpm guide:check`
-- [ ] 6.4 `docs/agents/current-state.md`; `pnpm check:changed`; push and mark the PR ready
+- [x] 6.4 `docs/agents/current-state.md`; `pnpm check:changed`; push and mark the PR ready
 
 ## 7. Setting it up and the first deploy (the user, by hand)
 
 - [x] 7.1 Secrets: `wrangler secret put BETTER_AUTH_SECRET --env staging` (a new random value) and `VAPID_PRIVATE_KEY --env staging` (the pair from 1.2)
 - [x] 7.2 Zero Trust organisation (Free plan) and an Access self-hosted application for `staging.kotivalo.app`, one-time PIN for the owner's email only; put its AUD and team domain into `env.staging`'s vars (a commit)
-- [ ] 7.3 The bucket's 30-day lifecycle rule; an account API token (the four policies in README, "Staging") as `CLOUDFLARE_STAGING_TOKEN` in a new GitHub environment `staging`
+- [x] 7.3 The bucket's 30-day lifecycle rule; an account API token (the four policies in README, "Staging") as `CLOUDFLARE_STAGING_TOKEN` in a new GitHub environment `staging`
 - [ ] 7.4 The PR's push deploys it: the PR shows the deployment, `staging.kotivalo.app` asks for Access, signing in as `annika.kotivalo.fi@example.com` with the code from `/api/test/outbox` works on a phone, the band names the PR, and a request without Access (`curl` to the Worker) gets 403
 - [ ] 7.5 CI green on the last push
 
