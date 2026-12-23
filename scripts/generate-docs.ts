@@ -20,6 +20,14 @@ import { join, relative } from 'node:path'
 import type { FileSummary } from './coverage/summary.ts'
 import { architecturePage, findDependencies } from './docs/architecture.ts'
 import { coveragePage } from './docs/coverage.ts'
+import { figures, growthPage, isMeasured } from './docs/growth.ts'
+import {
+  changes,
+  commits,
+  filesAt,
+  isShallow,
+  weeklyPoints,
+} from './docs/history.ts'
 import { findLogCalls, logEvents, logEventsPage } from './docs/logs.ts'
 import { parseReasons, reasonsPage, type Messages } from './docs/reasons.ts'
 import { findRoutes, findServerFunctions, routesPage } from './docs/routes.ts'
@@ -54,6 +62,9 @@ function appSources(): SourceFile[] {
 
 const sources = appSources()
 
+// The trends need the whole history, which a default CI checkout leaves out.
+const points = isShallow() ? undefined : weeklyPoints(commits())
+
 const json = (file: string): unknown => JSON.parse(read(file))
 
 const pages: Record<string, () => string> = {
@@ -84,6 +95,16 @@ const pages: Record<string, () => string> = {
           >)
         : undefined,
     ),
+  'reference/growth': () =>
+    growthPage({
+      files: filesAt('HEAD'),
+      history: points && {
+        weeks: points.map(({ date, sha }) =>
+          figures(date, filesAt(sha, isMeasured)),
+        ),
+        changes: changes(),
+      },
+    }),
 }
 
 const specs = readSpecs()
