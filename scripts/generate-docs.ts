@@ -20,17 +20,27 @@ import { join, relative } from 'node:path'
 import type { FileSummary } from './coverage/summary.ts'
 import { architecturePage, findDependencies } from './docs/architecture.ts'
 import { coveragePage } from './docs/coverage.ts'
+import { figures, growthPage, isMeasured } from './docs/growth.ts'
+import {
+  changes,
+  commits,
+  filesAt,
+  isShallow,
+  weeklyPoints,
+} from './docs/history.ts'
 import { findLogCalls, logEvents, logEventsPage } from './docs/logs.ts'
 import { parseReasons, reasonsPage, type Messages } from './docs/reasons.ts'
 import { findRoutes, findServerFunctions, routesPage } from './docs/routes.ts'
 import { parseSchema, schemaPage } from './docs/schema.ts'
 import type { SourceFile } from './docs/source.ts'
+import { TERM_BANK, termWeek, termsPage } from './docs/terms.ts'
 import {
   capabilityCounts,
   capabilityPage,
   specsIndexPage,
 } from './docs/specs.ts'
 import { readSpecs } from './traceability/files.ts'
+import { readTermBank } from './terms/term-bank.ts'
 import { listTests } from './traceability/tests.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -53,6 +63,9 @@ function appSources(): SourceFile[] {
 }
 
 const sources = appSources()
+
+// The trends need the whole history, which a default CI checkout leaves out.
+const points = isShallow() ? undefined : weeklyPoints(commits())
 
 const json = (file: string): unknown => JSON.parse(read(file))
 
@@ -83,6 +96,25 @@ const pages: Record<string, () => string> = {
             FileSummary
           >)
         : undefined,
+    ),
+  'reference/growth': () =>
+    growthPage({
+      files: filesAt('HEAD'),
+      history: points && {
+        weeks: points.map(({ date, sha }) =>
+          figures(date, filesAt(sha, isMeasured)),
+        ),
+        changes: changes(),
+      },
+    }),
+  'reference/terms': () =>
+    termsPage(
+      readTermBank(),
+      points?.flatMap(({ date, sha }) =>
+        filesAt(sha, (path) => path === TERM_BANK).map((file) =>
+          termWeek(date, file.text),
+        ),
+      ),
     ),
 }
 

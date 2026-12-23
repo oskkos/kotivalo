@@ -6,8 +6,8 @@
 import {
   LANGUAGES,
   STATUSES,
+  countStatuses,
   readTermBank,
-  type Status,
 } from './terms/term-bank.ts'
 
 const bank = readTermBank()
@@ -21,10 +21,6 @@ const rows = Object.entries(bank).flatMap(([id, term]) =>
   })),
 )
 
-const count = (status: Status, language: string) =>
-  rows.filter((row) => row.status === status && row.language === language)
-    .length
-
 console.log(`Term bank: ${String(Object.keys(bank).length)} terms\n`)
 console.log(['status'.padEnd(10), ...LANGUAGES].join('  '))
 for (const status of STATUSES) {
@@ -32,7 +28,7 @@ for (const status of STATUSES) {
     [
       status.padEnd(10),
       ...LANGUAGES.map((language) =>
-        String(count(status, language)).padStart(language.length),
+        String(countStatuses(bank, language)[status]).padStart(language.length),
       ),
     ].join('  '),
   )
