@@ -114,7 +114,7 @@ If a customer has two entitling subscriptions, the newest is stored and `plus.do
 
 The customer is created before the first Checkout and stored at once, with the idempotency key `customer-<user id>`. The webhook can then always map a customer to a user, and the user id never has to come back from the browser.
 
-Before opening a new Checkout, the customer's open ones are expired, so a forgotten tab can't buy a second subscription. The button is Stripe's `submit_type` `pay` instead of the default "Subscribe", because the law wants the order button to say that it obliges to pay. `custom_text[submit]` repeats the renewal and the withdrawal right.
+After opening a new Checkout, the customer's open ones are listed and all but the newest expired, so a forgotten tab can't buy a second subscription. Listing after creating means that two starts at the same time see each other and leave the same one open, without a lock. The button is Stripe's `submit_type` `pay` instead of the default "Subscribe", because the law wants the order button to say that it obliges to pay. `custom_text[submit]` repeats the renewal and the withdrawal right.
 
 ### 7. Withdrawal: a full refund and no waiver
 

@@ -77,6 +77,8 @@ const listOf = <T extends z.ZodType>(item: T) =>
 
 const idOnly = z.object({ id: z.string() })
 const refundSchema = z.object({ status: z.string().nullish() })
+const checkoutSession = z.object({ id: z.string(), created: z.number() })
+const newCheckout = checkoutSession.extend({ url: z.string().nullable() })
 const urlOnly = z.object({ url: z.string().nullable() })
 const invoicePayments = listOf(
   z.object({
@@ -239,13 +241,32 @@ export function createStripeBilling(options: {
     )
   }
 
-  async function closeCheckouts(customerId: string): Promise<void> {
-    const open = await call(listOf(idOnly), 'GET', '/checkout/sessions', {
-      customer: customerId,
-      status: 'open',
-      limit: 100,
-    })
+  async function closeCheckouts(
+    customerId: string,
+    except?: z.infer<typeof checkoutSession>,
+  ): Promise<void> {
+    const open = await call(
+      listOf(checkoutSession),
+      'GET',
+      '/checkout/sessions',
+      { customer: customerId, status: 'open', limit: 100 },
+    )
+    // Of `except` and the others the newest stays, so two starts at the same
+    // time agree on which one.
+    const kept =
+      except &&
+      open.data.reduce(
+        (newest, session) =>
+          session.created > newest.created ||
+          (session.created === newest.created && session.id > newest.id)
+            ? session
+            : newest,
+        except,
+      )
     for (const session of open.data) {
+      if (session.id === kept?.id) {
+        continue
+      }
       try {
         await call(idOnly, 'POST', `/checkout/sessions/${session.id}/expire`)
       } catch (error) {
@@ -258,7 +279,7 @@ export function createStripeBilling(options: {
   }
 
   return {
-    closeCheckouts,
+    closeCheckouts: (customerId) => closeCheckouts(customerId),
 
     async createCustomer({ userId, email, locale }) {
       const customer = await call(
@@ -280,9 +301,7 @@ export function createStripeBilling(options: {
     },
 
     async openCheckout(request) {
-      // A forgotten tab must not buy a second subscription (design decision 6).
-      await closeCheckouts(request.customerId)
-      const session = await call(urlOnly, 'POST', '/checkout/sessions', {
+      const session = await call(newCheckout, 'POST', '/checkout/sessions', {
         mode: 'subscription',
         customer: request.customerId,
         locale: request.locale,
@@ -300,6 +319,9 @@ export function createStripeBilling(options: {
       if (session.url === null) {
         throw new StripeError('rejected', 'Stripe gave no payment page')
       }
+      // A forgotten tab must not buy a second subscription (design decision
+      // 6). After creating, so that a start at the same time is seen too.
+      await closeCheckouts(request.customerId, session)
       return { url: session.url }
     },
 

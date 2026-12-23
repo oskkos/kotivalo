@@ -79,7 +79,10 @@ export interface Billing {
     locale: string
   }): Promise<{ customerId: string }>
   updateCustomerEmail(customerId: string, email: string): Promise<void>
-  /** Opens a payment page, expiring the customer's earlier open ones. */
+  /**
+   * Opens a payment page and closes the customer's other open ones; of two
+   * opened at the same time one stays.
+   */
   openCheckout(request: CheckoutRequest): Promise<ProviderPage>
   /** Closes the customer's open payment pages, so none can be paid later. */
   closeCheckouts(customerId: string): Promise<void>
