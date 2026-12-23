@@ -1,0 +1,221 @@
+// The payment side of Kotivalo Plus: one `plus_billing` row per user who has
+// started a purchase (openspec: plus-subscription). `plus_subscriptions`
+// stays the one answer to "has Plus"; a sync writes both in one batch, so a
+// reader of Plus never learns about the statuses (design decisions 4 and 5).
+import { and, eq, exists, isNull, lt, ne, or, sql } from 'drizzle-orm'
+import { plusBilling, plusSubscriptions } from '#/server/db/schema'
+import type { ProviderSubscription } from '#/server/billing/billing'
+import { atomicBatch, type Db } from '#/server/platform/db.server'
+import { givesPlus } from './state'
+
+export type PlusBillingRow = typeof plusBilling.$inferSelect
+
+/**
+ * One reading of a customer's subscriptions at the provider: what it said, and
+ * the time the reading started. An older reading never replaces a newer one.
+ */
+export interface Reading {
+  /** The subscription to store, or undefined when the customer has none. */
+  subscription: ProviderSubscription | undefined
+  startedAt: Date
+}
+
+export function billingRepository(db: Db) {
+  return {
+    async findByUser(userId: string): Promise<PlusBillingRow | undefined> {
+      return db
+        .select()
+        .from(plusBilling)
+        .where(eq(plusBilling.userId, userId))
+        .get()
+    },
+
+    async findByCustomer(
+      customerId: string,
+    ): Promise<PlusBillingRow | undefined> {
+      return db
+        .select()
+        .from(plusBilling)
+        .where(eq(plusBilling.customerId, customerId))
+        .get()
+    },
+
+    /**
+     * Stores the user's customer and returns the row. The first customer
+     * stored wins, so a user has one however many times they start.
+     */
+    async storeCustomer(
+      userId: string,
+      customerId: string,
+    ): Promise<PlusBillingRow> {
+      await db
+        .insert(plusBilling)
+        .values({ userId, customerId })
+        .onConflictDoNothing()
+      const row = await this.findByUser(userId)
+      if (!row) {
+        throw new Error('The customer was not stored')
+      }
+      return row
+    },
+
+    /**
+     * Saves a reading and the Plus it gives, in one batch: the billing row
+     * only where the stored reading is older, then (guarded by that having
+     * applied) the Plus row, or its removal where it came from the provider.
+     * Plus granted by hand is never removed. Returns whether the reading was
+     * newer.
+     */
+    async sync(userId: string, reading: Reading, now: Date): Promise<boolean> {
+      const { subscription, startedAt } = reading
+      const newer = and(
+        eq(plusBilling.userId, userId),
+        or(isNull(plusBilling.syncedAt), lt(plusBilling.syncedAt, startedAt)),
+      )
+      const update = db
+        .update(plusBilling)
+        .set(
+          subscription
+            ? {
+                // A new subscription starts its own withdrawal period.
+                withdrawnAt: sql`case when coalesce(${plusBilling.subscriptionId}, '') <> ${subscription.id} then null else ${plusBilling.withdrawnAt} end`,
+                refundedAt: sql`case when coalesce(${plusBilling.subscriptionId}, '') <> ${subscription.id} then null else ${plusBilling.refundedAt} end`,
+                subscriptionId: subscription.id,
+                status: subscription.status,
+                interval: subscription.interval,
+                amount: subscription.amount,
+                startedAt: subscription.startedAt,
+                periodEnd: subscription.periodEnd,
+                endsAt: subscription.endsAt,
+                syncedAt: startedAt,
+              }
+            : { syncedAt: startedAt },
+        )
+        .where(newer)
+        .returning({ userId: plusBilling.userId })
+      const savedReading = db
+        .select({ one: sql`1` })
+        .from(plusBilling)
+        .where(
+          and(
+            eq(plusBilling.userId, userId),
+            eq(plusBilling.syncedAt, startedAt),
+          ),
+        )
+      const plusWrite =
+        subscription && givesPlus(subscription.status)
+          ? db
+              .insert(plusSubscriptions)
+              .select(
+                db
+                  .select({
+                    userId: plusBilling.userId,
+                    source: sql<'stripe'>`'stripe'`.as('source'),
+                    grantedAt: sql<number>`${now.getTime()}`.as('granted_at'),
+                  })
+                  .from(plusBilling)
+                  .where(
+                    and(
+                      eq(plusBilling.userId, userId),
+                      eq(plusBilling.syncedAt, startedAt),
+                    ),
+                  ),
+              )
+              .onConflictDoNothing()
+          : db
+              .delete(plusSubscriptions)
+              .where(
+                and(
+                  eq(plusSubscriptions.userId, userId),
+                  eq(plusSubscriptions.source, 'stripe'),
+                  exists(savedReading),
+                ),
+              )
+      const outcome = await atomicBatch(db, [update, plusWrite])
+      return outcome.applied(update)
+    },
+
+    /**
+     * Records the withdrawal notice with its time, only once for the
+     * subscription. Returns whether this call recorded it.
+     */
+    async claimWithdrawal(
+      userId: string,
+      subscriptionId: string,
+      now: Date,
+    ): Promise<boolean> {
+      const rows = await db
+        .update(plusBilling)
+        .set({ withdrawnAt: now })
+        .where(
+          and(
+            eq(plusBilling.userId, userId),
+            eq(plusBilling.subscriptionId, subscriptionId),
+            isNull(plusBilling.withdrawnAt),
+          ),
+        )
+        .returning({ userId: plusBilling.userId })
+      return rows.length > 0
+    },
+
+    /** Records that the refund of a withdrawn subscription went through. */
+    async markRefunded(
+      userId: string,
+      subscriptionId: string,
+      now: Date,
+    ): Promise<void> {
+      await db
+        .update(plusBilling)
+        .set({ refundedAt: now })
+        .where(
+          and(
+            eq(plusBilling.userId, userId),
+            eq(plusBilling.subscriptionId, subscriptionId),
+            isNull(plusBilling.refundedAt),
+          ),
+        )
+    },
+
+    /**
+     * Claims the order confirmation of a subscription: true for the one call
+     * that may send it (design decision 8).
+     */
+    async claimConfirmation(
+      userId: string,
+      subscriptionId: string,
+    ): Promise<boolean> {
+      const rows = await db
+        .update(plusBilling)
+        .set({ confirmedSubscriptionId: subscriptionId })
+        .where(
+          and(
+            eq(plusBilling.userId, userId),
+            or(
+              isNull(plusBilling.confirmedSubscriptionId),
+              ne(plusBilling.confirmedSubscriptionId, subscriptionId),
+            ),
+          ),
+        )
+        .returning({ userId: plusBilling.userId })
+      return rows.length > 0
+    },
+
+    /** Gives the claim back when sending failed, so the next delivery sends. */
+    async releaseConfirmation(
+      userId: string,
+      subscriptionId: string,
+    ): Promise<void> {
+      await db
+        .update(plusBilling)
+        .set({ confirmedSubscriptionId: null })
+        .where(
+          and(
+            eq(plusBilling.userId, userId),
+            eq(plusBilling.confirmedSubscriptionId, subscriptionId),
+          ),
+        )
+    },
+  }
+}
+
+export type BillingRepository = ReturnType<typeof billingRepository>
