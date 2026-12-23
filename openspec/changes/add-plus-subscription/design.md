@@ -80,7 +80,7 @@ Stripe's SDK isn't used: a handful of form-encoded calls and one HMAC over Web C
 | `user_id` | primary key, references `user`, `ON DELETE CASCADE` |
 | `customer_id` | text, unique |
 | `subscription_id`, `status`, `interval`, `amount` | null until the first subscription; `amount` with `cents()` |
-| `started_at`, `period_end`, `ends_at` | `instant()`, nullable; `ends_at` is the planned end |
+| `started_at`, `period_end`, `ends_at` | `instant()`, nullable; `ends_at` is when it ended, or the planned end |
 | `withdrawn_at`, `refunded_at` | `instant()`, nullable |
 | `confirmed_subscription_id` | the subscription whose order confirmation was sent |
 | `synced_at` | `instant()`: when the reading behind the row started |

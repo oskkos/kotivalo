@@ -6,6 +6,7 @@ import { userRepository } from '#/features/authentication/user.repository.server
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import type { ProviderSubscription } from '#/server/billing/billing'
 import { billingRepository } from '#/features/plus-subscription/billing.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -822,16 +823,16 @@ async function seedMantytieData() {
 }
 
 describe('The subscription in the data export', () => {
-  const bought = {
+  const bought: ProviderSubscription = {
     id: 'sub_secret',
-    status: 'active' as const,
-    interval: 'year' as const,
+    status: 'active',
+    interval: 'year',
     amount: 4900,
     startedAt: new Date('2027-01-10T12:00:00Z'),
     periodEnd: new Date('2028-01-10T12:00:00Z'),
-    endsAt: null as Date | null,
+    endsAt: null,
   }
-  async function buy(changes: Partial<typeof bought> = {}) {
+  async function buy(changes: Partial<ProviderSubscription> = {}) {
     const subscriptions = billingRepository(db)
     await removePlus('annika')
     await subscriptions.storeCustomer('annika', 'cus_secret')
@@ -866,6 +867,15 @@ describe('The subscription in the data export', () => {
     await buy({ endsAt: new Date('2027-06-01T12:00:00Z') })
 
     expect((await accountRow()).row).toMatch(/;49,00;2027-01-10;;2027-06-01$/)
+  })
+
+  test('a withdrawn purchase ends on the day of the withdrawal', async () => {
+    await buy({
+      status: 'canceled',
+      endsAt: new Date('2027-01-12T12:00:00Z'),
+    })
+
+    expect((await accountRow()).row).toMatch(/;49,00;2027-01-10;;2027-01-12$/)
   })
 
   test("A free user's account file", async () => {

@@ -31,7 +31,7 @@ export interface ProviderSubscription {
   startedAt: Date
   /** The end of the period that has been paid for. */
   periodEnd: Date
-  /** The planned end when the subscription has been ended, else null. */
+  /** When it ended, or the planned end when it has been ended, else null. */
   endsAt: Date | null
 }
 

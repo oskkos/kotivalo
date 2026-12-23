@@ -57,6 +57,7 @@ const subscriptionSchema = z.object({
     .catch('incomplete'),
   start_date: z.number(),
   cancel_at: z.number().nullish(),
+  ended_at: z.number().nullish(),
   cancel_at_period_end: z.boolean().nullish(),
   items: z.object({
     data: z.array(
@@ -99,10 +100,12 @@ function toSubscription(
     return undefined
   }
   const periodEnd = new Date(item.current_period_end * 1000)
-  // Under the flexible billing mode a planned end is `cancel_at`; the older
-  // flag is read too.
+  // One ended at once has only `ended_at`. Under the flexible billing mode a
+  // planned end is `cancel_at`; the older flag is read too.
   let endsAt: Date | null = null
-  if (raw.cancel_at != null) {
+  if (raw.ended_at != null) {
+    endsAt = new Date(raw.ended_at * 1000)
+  } else if (raw.cancel_at != null) {
     endsAt = new Date(raw.cancel_at * 1000)
   } else if (raw.cancel_at_period_end) {
     endsAt = periodEnd

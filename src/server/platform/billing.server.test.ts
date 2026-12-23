@@ -270,6 +270,32 @@ describe('createStripeBilling requests', () => {
     expect(subscription.endsAt).toEqual(subscription.periodEnd)
   })
 
+  test('a subscription ended at once has the time it ended', async () => {
+    const { billing } = billingWith(
+      json({
+        data: [
+          stripeSubscription({
+            status: 'canceled',
+            cancel_at: null,
+            ended_at: seconds + 2 * 86400,
+          }),
+          // Planned to end later, then ended at once.
+          stripeSubscription({
+            id: 'sub_2',
+            status: 'canceled',
+            cancel_at: seconds + 365 * 86400,
+            ended_at: seconds + 2 * 86400,
+          }),
+        ],
+      }),
+    )
+
+    const subscriptions = await billing.subscriptions('cus_1')
+
+    const ended = new Date((seconds + 2 * 86400) * 1000)
+    expect(subscriptions.map(({ endsAt }) => endsAt)).toEqual([ended, ended])
+  })
+
   test('gives no Plus for a status it does not know', async () => {
     const { billing } = billingWith(
       json({ data: [stripeSubscription({ status: 'something_new' })] }),
