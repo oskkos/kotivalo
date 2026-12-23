@@ -1955,15 +1955,16 @@
     "notes": "The Act on Residential Leases says asuinhuoneisto / bostadslägenhet / residential apartment; the UI uses the everyday asunto / bostad / flat."
   },
   "purchase_withdrawal": {
-    "code": "purchaseWithdrawal",
+    "code": "withdrawal",
     "definition": "The consumer's right to withdraw from a purchase within 14 days without a reason and get the money back; the app offers it as a function. Not the same as ending a subscription, which only stops later renewals.",
-    "notes": "The Consumer Authority says peruuttamisoikeus and perua ostos / ångerrätt and ångra inköp / right of withdrawal. The UI names the action, oston peruuttaminen / ångra köpet, and keeps it apart from ending the subscription (päättää / avsluta / end). The right lasts 14 days; the app's function stays open to day 18, so a last day on a weekend or a holiday is covered.",
+    "notes": "The Consumer Authority says peruuttamisoikeus and perua ostos / ångerrätt and ångra inköp / right of withdrawal. The UI names the action, oston peruuttaminen / ångra köpet, and keeps it apart from ending the subscription (päättää / avsluta / end). The right lasts 14 days; the app's function stays open to day 18, so a last day on a weekend or a holiday is covered. The Consumer Protection Act, as amended by 31/2026, calls the function peruuttamistoiminto / ångerfunktion.",
     "fi": {
       "term": "oston peruuttaminen",
       "match": [
-        "osto\\p{L}* peruut\\p{L}*",
-        "peruuta osto\\p{L}*",
-        "peruuttamisoikeu\\p{L}*"
+        "osto\\p{L}* (on )?peruut\\p{L}*",
+        "peruut\\p{L}* (ensin )?osto\\p{L}*",
+        "peruuttamisoikeu\\p{L}*",
+        "peruutu(s|ks)\\p{L}*"
       ],
       "status": "derived",
       "sources": [
@@ -1976,19 +1977,23 @@
     },
     "sv": {
       "term": "ångra köpet",
-      "match": ["ångra köpet", "ångerrätt\\p{L}*", "frånträd\\p{L}*"],
-      "status": "derived",
+      "match": [
+        "ångra(r|t|de)? köpet",
+        "ånger(rätt|frist|funktion)\\p{L}*",
+        "frånträd\\p{L}*"
+      ],
+      "status": "verified",
       "sources": [
         {
           "source": "kkv",
-          "url": "https://www.kkv.fi/sv/konsumentarenden/nathandel/",
-          "quote": "har 14 dagars ångerrätt, under vilken du kan ångra ditt inköp utan särskilda skäl"
+          "url": "https://www.kkv.fi/sv/konsumentarenden/information-och-anvisningar-till-foretag/for-webbutiker/angerratt-och-angerfrist/",
+          "quote": "Under ångerfristen kan konsumenten ångra köpet utan att ange något särskilt skäl."
         }
       ]
     },
     "en": {
       "term": "withdrawal",
-      "match": ["withdraw\\p{L}*"],
+      "match": ["withdr[ae]w\\p{L}*"],
       "status": "verified",
       "sources": [
         {
@@ -2118,10 +2123,10 @@
   "refund": {
     "code": "refund",
     "definition": "Money returned to the card a purchase was paid with.",
-    "notes": "The Consumer Authority says maksun palauttaminen / återbetalning / refund of payment. Bare palautus and återbetalning are also the deposit's return, so the term names what is paid back: the payment (maksun palautus, återbetalning av köpesumman). The Swedish qualifier köpesumman is our own addition, not the authority's.",
+    "notes": "The Consumer Authority says maksun palauttaminen / återbetalning / refund of payment. Bare palautus and återbetalning are also the deposit's return, so the term names what is paid back: the payment (maksu, betalningen). Naming betalningen in Swedish is our own addition.",
     "fi": {
       "term": "maksun palautus",
-      "match": ["maksun palau\\p{L}*"],
+      "match": ["maksun palau\\p{L}*", "maksu palautet\\p{L}*"],
       "status": "derived",
       "sources": [
         {
@@ -2132,8 +2137,11 @@
       ]
     },
     "sv": {
-      "term": "återbetalning av köpesumman",
-      "match": ["återbetal\\p{L}* (av )?köpesumman"],
+      "term": "återbetalning av betalningen",
+      "match": [
+        "återbetal\\p{L}* av betalningen",
+        "betalningen återbetal\\p{L}*"
+      ],
       "status": "derived",
       "sources": [
         {
@@ -2454,32 +2462,52 @@
   "subscription": {
     "code": "subscription",
     "definition": "The paid, renewing Kotivalo Plus a user buys, month by month or year by year until they end it.",
-    "notes": "No source yet. The Swedish card label used abonnemang while a statistics message used prenumeration; the bank picks prenumeration. A Finland-Swedish speaker should confirm it against abonnemang.",
+    "notes": "The Consumer Authority says tilaus and subscription of a paid streaming service. In Swedish it says prenumeration of newspapers and beställning of the streaming service, so prenumeration is derived; abonnemang was used in the app before and is avoided. A Finland-Swedish speaker should confirm prenumeration.",
     "fi": {
       "term": "tilaus",
       "match": ["tilau[ks]\\p{L}*"],
-      "status": "proposed"
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/ajankohtaista/tiedotteet/kuluttaja-asiamies-puuttui-ruutu-suoratoistopalvelun-irtisanomisen-vaikeuteen/",
+          "quote": "kuluttajille luotiin toistuvasti epävarmuutta siitä, halusivatko he todella irtisanoa tilauksensa"
+        }
+      ]
     },
     "sv": {
       "term": "prenumeration",
       "match": ["prenumeration\\p{L}*"],
-      "status": "proposed"
+      "avoid": ["abonnemang\\p{L}*"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/sv/aktuellt/meddelanden/sanoma-forband-sig-pa-konsumentombudsmannens-begaran-att-andra-villkoren-for-uppsagning-av-tidningsavtal-och-fortydliga-uppsagningsanvisningarna/",
+          "quote": "avslutar tidningsprenumerationen först i slutet av den pågående beställnings- eller betalningsperioden"
+        }
+      ]
     },
     "en": {
       "term": "subscription",
       "match": ["subscriptions?"],
-      "status": "proposed"
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/en/current/press-releases/the-consumer-ombudsman-intervened-in-the-difficulty-of-terminating-the-ruutu-streaming-service/",
+          "quote": "consumers were repeatedly made to feel unsure about whether they really wanted to terminate their subscriptions"
+        }
+      ]
     }
   },
   "subscription_end": {
-    "code": "subscriptionEnd",
     "definition": "Ending a subscription so that it does not renew; Plus stays until the paid period ends.",
     "fi": {
       "term": "tilauksen päättäminen",
       "match": [
-        "tilauksen päättä\\p{L}*",
-        "päätt\\p{L}* tilau\\p{L}*",
-        "tilau\\p{L}* päätt\\p{L}*"
+        "tilau\\p{L}* (on )?pää(tt|t)\\p{L}*",
+        "pää(tt|t)\\p{L}* tilau\\p{L}*"
       ],
       "status": "proposed"
     },
@@ -2487,21 +2515,28 @@
       "term": "avsluta prenumerationen",
       "match": [
         "avslut\\p{L}* (av )?prenumeration\\p{L}*",
-        "prenumeration\\p{L}* (avslut|upphör)\\p{L}*"
+        "prenumeration\\p{L}* (på Kotivalo Plus )?(har )?(avslut|upphör)\\p{L}*"
       ],
-      "status": "proposed"
+      "status": "derived",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/sv/aktuellt/meddelanden/sanoma-forband-sig-pa-konsumentombudsmannens-begaran-att-andra-villkoren-for-uppsagning-av-tidningsavtal-och-fortydliga-uppsagningsanvisningarna/",
+          "quote": "avsluta tidningsprenumerationer med högst en månads uppsägningstid endast genom att be kundtjänsten om det per telefon"
+        }
+      ]
     },
     "en": {
       "term": "end the subscription",
       "match": [
-        "end\\p{L}* (the |your )?subscriptions?",
+        "end(s|ed|ing)? (the |your |a )?(Plus )?subscriptions?",
         "subscriptions? (ends?|ended)"
       ],
       "status": "proposed"
-    }
+    },
+    "notes": "The Consumer Authority says irtisanoa / säga upp / terminate, and in Swedish also avsluta. Irtisanominen / uppsägning / notice is the ending of a tenancy in the app, so a subscription is päättää / avsluta / end."
   },
   "subscription_renewal": {
-    "code": "subscriptionRenewal",
     "definition": "A subscription starting its next period at the same price, with a new payment, unless it has been ended.",
     "fi": {
       "term": "uusiutuminen",
@@ -2510,12 +2545,12 @@
     },
     "sv": {
       "term": "förnyelse",
-      "match": ["förnyelse\\p{L}*", "förnyas", "förnyar"],
+      "match": ["förnyelse\\p{L}*", "förny(a|as|ar|ades|ats)"],
       "status": "proposed"
     },
     "en": {
       "term": "renewal",
-      "match": ["renewals?", "renews?"],
+      "match": ["renewals?", "renew(s|ed|ing)?"],
       "status": "proposed"
     }
   },

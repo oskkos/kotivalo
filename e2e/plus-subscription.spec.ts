@@ -343,7 +343,7 @@ test.describe('Withdrawing from the purchase', () => {
     )
     expect(confirmations).toHaveLength(1)
     expect(confirmations[0].text).toMatch(
-      /Annika gave notice .* \d\d\/\d\d\/\d{4}.*\d\d:\d\d/,
+      /On \d\d\/\d\d\/\d{4}.*\d\d:\d\d.*Annika gave notice/,
     )
     await page
       .getByRole('button', { name: 'Back to the account' })
