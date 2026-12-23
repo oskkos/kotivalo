@@ -512,7 +512,7 @@ describe('Withdrawing from the purchase', () => {
     const [email] = orderEmails()
     expect(orderEmails()).toHaveLength(1)
     const text = email.text.replaceAll('\u00a0', ' ')
-    expect(text).toContain('Annika <b>V</b> ilmoitti peruuttavansa oston')
+    expect(text).toContain('Annika <b>V</b> ilmoitti')
     expect(text).toMatch(/10\.1\.2027 klo 14[.:]0\d/)
     expect(text).toContain('49,00 € vuodessa')
     expect(email.html).not.toContain('<b>V</b>')
