@@ -55,9 +55,9 @@
 
 ## 8. Documentation and trying it on staging
 
-- [ ] 8.1 `docs/guide/not-in-guide.json`: the new requirements, with the reason that Plus isn't on sale yet. `docs/guide/capture/base-config.ts` sends `x-test-payments: off`. Update the citations of the changed `plus` requirements, and pass `pnpm guide:check`.
-- [ ] 8.2 CONCEPT.md (§4.6, §5.2), CLAUDE.md (payments among the constraints, the test hook and the header), `docs/agents/current-state.md` and README ("Granting Plus by hand" beside bought Plus).
-- [ ] 8.3 Open an issue for the change that opens selling, with the list from proposal.md, and correct #185's point on the waiver.
+- [x] 8.1 `docs/guide/not-in-guide.json`: the new requirements, with the reason that Plus isn't on sale yet. `docs/guide/capture/base-config.ts` sends `x-test-payments: off`. Update the citations of the changed `plus` requirements, and pass `pnpm guide:check`.
+- [x] 8.2 CONCEPT.md (§4.6, §5.2), CLAUDE.md (payments among the constraints, the test hook and the header), `docs/agents/current-state.md` and README ("Granting Plus by hand" beside bought Plus).
+- [x] 8.3 Open an issue for the change that opens selling, with the list from proposal.md, and correct #185's point on the waiver.
 - [ ] 8.4 Mark the PR ready, and on staging with Stripe's test cards try: a yearly and a monthly purchase, a card that needs confirming, a declined card, ending in the portal, withdrawing with its refund in the Dashboard, and deleting the account. Locally with `stripe listen`: a renewal that fails and one that succeeds. Record what was tried in the PR.
 - [ ] 8.5 Run the `pr-review` skill, and take its questions and spec decisions to the user.
 
