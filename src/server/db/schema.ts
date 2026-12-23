@@ -229,7 +229,7 @@ export const plusBilling = sqliteTable('plus_billing', {
   amount: cents('amount'),
   startedAt: instant('started_at'),
   periodEnd: instant('period_end'),
-  /** The planned end, when the user has ended the subscription. */
+  /** When it ended, or the planned end when the user has ended it. */
   endsAt: instant('ends_at'),
   withdrawnAt: instant('withdrawn_at'),
   refundedAt: instant('refunded_at'),
