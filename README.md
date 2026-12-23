@@ -110,8 +110,8 @@ A token limited to one bucket can list it only through R2's S3 API (Cloudflare's
 The `deploy` job (`.github/workflows/ci.yml`) checks production after each deploy:
 
 - **A required secret is missing:** the deploy stops before the new version is live and names the secret. Set it with `wrangler secret put <NAME> --env production` and run the job again.
-- **The smoke test finds the new version broken:** the job rolls back to the previous version and stays red. The database keeps the new migrations. Fix the bug in a new PR; running the job again deploys the broken version again.
-- **The smoke test can't tell** (no connection, a bot check): nothing is rolled back. Open https://kotivalo.app yourself. By hand, the previous version comes back with `pnpm exec wrangler rollback -c wrangler.jsonc --env production`.
+- **The smoke test finds the new version broken:** the job rolls back to the version that ran before the deploy (up to three tries, and it checks that the version changed: `scripts/roll-back.ts`) and stays red. If the rollback itself fails, do it by hand as below. The database keeps the new migrations. Fix the bug in a new PR; running the job again deploys the broken version again.
+- **The smoke test can't tell** (no connection, a bot check): nothing is rolled back. Open https://kotivalo.app yourself. By hand, the previous version comes back with `pnpm exec wrangler rollback -c wrangler.jsonc --env production`. Check it with `pnpm exec wrangler deployments status -c wrangler.jsonc --env production`: if the command failed on the network, run it again with the version's id (`wrangler deployments list` shows them), because without an id Wrangler chooses the version itself, and a second run may not choose the same one.
 
 In the last two cases the backup Worker is not deployed; the next deploy does it.
 
@@ -171,7 +171,7 @@ The Worker logs `backup.database_exported` and `backup.files_backed_up` (every h
 
 ### Restoring the database
 
-Within 7 days, prefer Time Travel: `pnpm exec wrangler d1 time-travel restore kotivalo --env production --timestamp <ISO time>`. Otherwise, from a dump:
+Within 7 days, prefer Time Travel. First write down the current state's bookmark, so that a wrong time can be undone: `pnpm exec wrangler d1 time-travel info kotivalo --env production`. Then `pnpm exec wrangler d1 time-travel restore kotivalo --env production --timestamp <ISO time>`, which overwrites the running database (run from a script, it doesn't ask first); `--bookmark <bookmark>` in place of the time takes it back. Otherwise, from a dump:
 
 1. Download it: `pnpm exec wrangler r2 object get kotivalo-backups/d1/<day>.sql --jurisdiction eu --remote --file dump.sql`
 2. Reorder it: `pnpm backup:order-dump dump.sql ordered.sql`. D1 writes the tables in the order the database keeps them, and a table that a migration rebuilt (`user`) comes after the tables that refer to it, so the dump as is fails with `no such table: main.user`. The script puts every `CREATE TABLE` first.
@@ -181,6 +181,24 @@ Within 7 days, prefer Time Travel: `pnpm exec wrangler d1 time-travel restore ko
 5. **Erase again the accounts deleted since the dump.** A restore brings back what the dump held, including an account a user has deleted since (account deletion keeps the row, anonymised, and removes its sessions, codes, access and invitations). For each such account run the same writes as the deletion (`anonymiseStatements` in `features/authentication/user.repository.server.ts`, and the flats nobody else has owned): look at the `account.deleted` log lines (Workers Logs keep 7 days; the user id is on each line) for the ids deleted after the dump's day, and anonymise them before the app is switched over.
 
 Tried on 30 November 2026 against a local dump: the dump as is failed as described in step 2, and the reordered one restored every table with the same row counts.
+
+### The restore drill
+
+Done on 23 December 2026 (#263), against Cloudflare. A backup is only known to work once it has been restored, so repeat it twice a year, and after a change to the backup Worker or `backup:order-dump`.
+
+| Step                                                                    | Time        | Result                                                                                  |
+| ----------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------- |
+| Roll the Worker back one version (staging)                              | 6 s         | the page showed the previous version                                                    |
+| Time Travel to an earlier time, and forward with the bookmark (staging) | 4 s and 3 s | the data changed and came back                                                          |
+| Download the day's dump of production                                   | 2 s         | 248 KB                                                                                  |
+| Create a database and import the ordered dump                           | 2 s and 4 s | 798 rows, 2,936 rows written of the day's 100,000                                       |
+| Compare with production                                                 |             | same tables, indexes, migrations and row counts, but for a session that had ended since |
+| Fetch a file from the backup                                            | 2 s         | byte for byte production's; there was only one file                                     |
+| Run the app on the restored database                                    |             | signed in, and the data matched production's                                            |
+
+Two of the commands failed once with `fetch failed` and worked when run again, so check the result of each. Not tried: restoring a whole bucket of files, and switching production over to a restored database.
+
+How to repeat it without touching production: restore into a new database (steps 1–4 above, with the name `kotivalo-restore-drill`), then, in a separate git worktree, give the top level's `d1_databases` in `wrangler.jsonc` its name, its `database_id` and `"remote": true`, and run `pnpm build` and `pnpm exec vite preview --host 127.0.0.1`. The top level keeps emails and pushes on the computer; the sign-in code is at `/api/test/inbox?to=<address>`. The dump holds users' data: afterwards delete the database, the worktree and the downloads.
 
 ### Restoring files
 
