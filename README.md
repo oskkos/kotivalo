@@ -254,6 +254,21 @@ pnpm exec wrangler secret put STRIPE_SECRET_KEY --env staging
 
 Staging sits behind Cloudflare Access, so Stripe's servers can't send it webhooks. The app reads the subscription itself when the user returns from Stripe's pages, so buying and managing work there without them.
 
+### Finishing a failed refund
+
+`plus.withdrawal_refund_failed` in the logs (and its alert issue) means that a user withdrew from the purchase, but Stripe couldn't be reached. The notice counts from the moment it was sent, the user has its confirmation, and they have been told that the refund follows. The line has the `subscriptionId`; finish it the same day:
+
+1. In the Stripe Dashboard, open the subscription by its id. Refund its payment **in full**, unless it already shows as refunded.
+2. Cancel the subscription **immediately**, without a prorated credit. Its webhook then takes Plus away.
+3. Record the refund, with the id from the log line:
+
+```sh
+pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
+  "UPDATE plus_billing SET refunded_at = unixepoch() * 1000 WHERE subscription_id = '<subscription id>' AND withdrawn_at IS NOT NULL AND refunded_at IS NULL"
+```
+
+`plus.withdrawal_email_failed` means that only the confirmation email is missing: write to the user with the purchase and the date and time of `withdrawn_at`.
+
 ### Webhooks on your own machine
 
 To try events against Stripe's test mode locally, put the settings from `.dev.vars.example` in `.dev.vars` and forward events:

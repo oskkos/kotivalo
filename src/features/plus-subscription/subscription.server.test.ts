@@ -28,6 +28,7 @@ import {
   startPurchase,
   type SubscriptionDeps,
 } from './subscription.server'
+import { withdrawPurchase } from './withdrawal.server'
 import { MAX_EVENT_BYTES, webhookResponse } from './webhook.server'
 
 const db = createDb(env.DB)
@@ -413,5 +414,161 @@ describe('Managing the subscription', () => {
       hasPlus: true,
       subscription: { endsOn: '2028-01-10' },
     })
+  })
+})
+
+describe('Withdrawing from the purchase', () => {
+  /** Annika has bought Plus; returns how many refunds are asked for later. */
+  async function buy(interval: 'year' | 'month' = 'year') {
+    await startPurchase(deps, interval)
+    fakeProvider.payOpenSession(customerId())
+    await refreshSubscription(deps)
+    capturedEmails.clear()
+    lines.length = 0
+    const { billing } = deps
+    if (!billing) {
+      throw new Error('Nothing is sold')
+    }
+    const refunds: string[] = []
+    deps = {
+      ...deps,
+      billing: {
+        ...billing,
+        refundAndEnd: (id) => {
+          refunds.push(id)
+          return billing.refundAndEnd(id)
+        },
+      },
+    }
+    return refunds
+  }
+  const refunded = () => fakeProvider.subscriptions(customerId())[0].refunded
+  /** The clock at a Finnish winter time. */
+  const at = (local: string) => {
+    clock = Date.parse(`${local}+02:00`)
+  }
+
+  test('Withdrawing refunds and ends Plus', async () => {
+    await buy()
+
+    expect(await withdrawPurchase(deps, 'Annika <b>V</b>')).toEqual({
+      ok: true,
+      refunded: true,
+    })
+
+    expect(refunded()).toBe(4900)
+    expect(await plans.hasPlus('annika')).toBe(false)
+    const row = await subscriptions.findByUser('annika')
+    expect(row?.status).toBe('canceled')
+    expect(row?.withdrawnAt).not.toBeNull()
+    expect(row?.refundedAt).not.toBeNull()
+    const [email] = orderEmails()
+    expect(orderEmails()).toHaveLength(1)
+    const text = email.text.replaceAll('\u00a0', ' ')
+    expect(text).toContain('Annika <b>V</b> ilmoitti peruuttavansa oston')
+    expect(text).toMatch(/10\.1\.2027 klo 14[.:]0\d/)
+    expect(text).toContain('49,00 € vuodessa')
+    expect(email.html).not.toContain('<b>V</b>')
+    expect(events()).toEqual([
+      'plus.purchase_withdrawn',
+      'plus.subscription_ended',
+    ])
+    expect(JSON.stringify(lines)).not.toMatch(/Annika|example\.com|4900/)
+  })
+
+  test('The last day of the withdrawal function', async () => {
+    await buy()
+    at('2027-01-28T23:30:00')
+
+    expect(await withdrawPurchase(deps, 'Annika')).toMatchObject({ ok: true })
+    expect(refunded()).toBe(4900)
+  })
+
+  test('The withdrawal function has closed', async () => {
+    const refunds = await buy()
+    at('2027-01-29T00:30:00')
+
+    expect(await withdrawPurchase(deps, 'Annika')).toEqual({
+      ok: false,
+      reason: 'withdrawal_closed',
+    })
+    expect(refunds).toEqual([])
+    expect(await plans.hasPlus('annika')).toBe(true)
+    expect((await subscriptions.findByUser('annika'))?.withdrawnAt).toBeNull()
+  })
+
+  test("A renewal can't be withdrawn from", async () => {
+    await buy('month')
+    expect((await getSubscription(deps)).subscription?.canWithdraw).toBe(true)
+    at('2027-02-11T12:00:00')
+
+    expect((await getSubscription(deps)).subscription?.canWithdraw).toBe(false)
+    expect(await withdrawPurchase(deps, 'Annika')).toEqual({
+      ok: false,
+      reason: 'withdrawal_closed',
+    })
+  })
+
+  test('The refund fails at first', async () => {
+    await buy()
+    fakeProvider.fail('unavailable')
+
+    expect(await withdrawPurchase(deps, 'Annika')).toEqual({
+      ok: true,
+      refunded: false,
+    })
+
+    const row = await subscriptions.findByUser('annika')
+    expect(row?.withdrawnAt).not.toBeNull()
+    expect(row?.refundedAt).toBeNull()
+    expect(orderEmails()).toHaveLength(1)
+    expect(lines.at(-1)).toMatchObject({
+      level: 'error',
+      event: 'plus.withdrawal_refund_failed',
+      failure: 'unavailable',
+    })
+  })
+
+  test('Withdrawing twice refunds once', async () => {
+    const refunds = await buy()
+
+    const results = await Promise.all([
+      withdrawPurchase(deps, 'Annika'),
+      withdrawPurchase(deps, 'Annika'),
+    ])
+
+    expect(results.every((result) => result.ok)).toBe(true)
+    expect(refunds).toHaveLength(1)
+    expect(refunded()).toBe(4900)
+    expect(orderEmails()).toHaveLength(1)
+    expect(await withdrawPurchase(deps, 'Annika')).toEqual({
+      ok: true,
+      refunded: true,
+    })
+    expect(refunds).toHaveLength(1)
+  })
+
+  test('a failed confirmation email does not undo the withdrawal', async () => {
+    await buy()
+    const failing = {
+      ...deps,
+      sendEmail: () => Promise.reject(new EmailError('quota', 'Full')),
+    }
+
+    expect(await withdrawPurchase(failing, 'Annika')).toEqual({
+      ok: true,
+      refunded: true,
+    })
+    expect(events()).toContain('plus.withdrawal_email_failed')
+  })
+
+  test('Plus granted by hand has no purchase to withdraw from', async () => {
+    await grantPlus('annika')
+
+    expect(await withdrawPurchase(deps, 'Annika')).toEqual({
+      ok: false,
+      reason: 'withdrawal_closed',
+    })
+    expect(await plans.hasPlus('annika')).toBe(true)
   })
 })
