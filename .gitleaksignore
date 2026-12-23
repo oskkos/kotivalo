@@ -6,3 +6,6 @@
 8cb472fdc0c650ed0f89ed0751b68406e3989bf1:src/server/platform/auth.server.test.ts:generic-api-key:15
 93b806f8b1a70437d51feb7b78d48b41a4cf5f07:src/test/auth-browser.server.ts:generic-api-key:17
 bf06291a6f97befce7e3e41590a2fbae2b94de8c:src/server/push/encrypt.test.ts:generic-api-key:16
+# Staging's ACCESS_AUD, a public identifier, in the generated types, which keep
+# no comment. Without a commit, so that it holds for staged changes too.
+worker-configuration.d.ts:generic-api-key:54

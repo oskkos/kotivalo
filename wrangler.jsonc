@@ -189,9 +189,9 @@
         "VAPID_PUBLIC_KEY": "BFC5kZSNxmnmmnw9oTZNk58VDVJHWwJnc28YCkdnRE5bj_gA92DybEGH9FTpwBppPvDih24gv2NIrpPWM91dRN8",
         "LOG_LEVEL": "info",
         // Cloudflare Access (platform/access.server.ts). Public identifiers,
-        // not secrets; placeholders until the Access application exists.
-        "ACCESS_TEAM_DOMAIN": "placeholder.cloudflareaccess.com",
-        "ACCESS_AUD": "placeholder",
+        // not secrets: the team, and the application staging.kotivalo.app in it.
+        "ACCESS_TEAM_DOMAIN": "steep-thunder-47ad.cloudflareaccess.com",
+        "ACCESS_AUD": "5ff4dfac92a4ec291b70157123f5ad460aad818c94dc80a33f6a7d401ee24c15", // gitleaks:allow (public: it is in the address of the Access sign-in page)
       },
     },
   },
