@@ -23,7 +23,7 @@
 //   `series` (per time bucket, with `lastSeen` as `YYYY-MM-DD HH:MM:SS.mmm`
 //   in UTC). No log line reaches the monitor.
 
-import { createHash, createHmac } from 'node:crypto'
+import { signS3 } from '../r2/s3.ts'
 
 export const SITE_ORIGIN = 'https://kotivalo.app'
 export const SITE_PATHS = ['/', '/sign-in'] as const
@@ -586,64 +586,6 @@ interface ListedObject {
   size: number
 }
 
-const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
-const hmac = (key: string | Buffer, text: string) =>
-  createHmac('sha256', key).update(text).digest()
-/** RFC 3986, as SigV4 wants a query encoded. */
-const encode = (text: string) =>
-  encodeURIComponent(text).replace(
-    /[!'()*]/g,
-    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
-  )
-
-/**
- * A GET to R2's S3 API, signed with SigV4. A token limited to one bucket
- * lists it there only: the REST API's object listing wants the account's
- * R2 read. The S3 credentials come from the same token: its id is the
- * access key, the SHA-256 of its value the secret.
- */
-function signedGet(
-  deps: CloudflareDeps,
-  keyId: string,
-  bucket: string,
-  params: Record<string, string>,
-) {
-  const host = `${deps.accountId}.eu.r2.cloudflarestorage.com`
-  const query = Object.keys(params)
-    .sort()
-    .map((name) => `${encode(name)}=${encode(params[name])}`)
-    .join('&')
-  const time = deps.now.toISOString().replace(/[-:]|\.\d{3}/g, '')
-  const day = time.slice(0, 8)
-  const payload = sha256('')
-  const signed = 'host;x-amz-content-sha256;x-amz-date'
-  const request = [
-    'GET',
-    `/${bucket}`,
-    query,
-    `host:${host}\nx-amz-content-sha256:${payload}\nx-amz-date:${time}\n`,
-    signed,
-    payload,
-  ].join('\n')
-  const scope = `${day}/auto/s3/aws4_request`
-  const toSign = ['AWS4-HMAC-SHA256', time, scope, sha256(request)].join('\n')
-  let key = hmac(`AWS4${sha256(deps.token)}`, day)
-  for (const part of ['auto', 's3', 'aws4_request']) {
-    key = hmac(key, part)
-  }
-  const signature = createHmac('sha256', key).update(toSign).digest('hex')
-  return {
-    url: `https://${host}/${bucket}?${query}`,
-    init: () => ({
-      headers: {
-        'x-amz-date': time,
-        'x-amz-content-sha256': payload,
-        authorization: `AWS4-HMAC-SHA256 Credential=${keyId}/${scope}, SignedHeaders=${signed}, Signature=${signature}`,
-      },
-    }),
-  }
-}
-
 const unescapeXml = (text: string) =>
   text
     .replaceAll('&lt;', '<')
@@ -673,12 +615,20 @@ async function listObjects(
   const objects: ListedObject[] = []
   let token: string | undefined
   do {
-    const { url, init } = signedGet(deps, keyId, bucket, {
-      'list-type': '2',
-      prefix,
-      ...(token === undefined ? {} : { 'continuation-token': token }),
-    })
-    const xml = await (await send(deps, url, init)).text()
+    const { url, headers } = signS3(
+      { accountId: deps.accountId, keyId, token: deps.token },
+      {
+        method: 'GET',
+        bucket,
+        params: {
+          'list-type': '2',
+          prefix,
+          ...(token === undefined ? {} : { 'continuation-token': token }),
+        },
+      },
+      deps.now,
+    )
+    const xml = await (await send(deps, url, () => ({ headers }))).text()
     if (!xml.includes('<ListBucketResult')) {
       throw new Unknown('unexpected response')
     }

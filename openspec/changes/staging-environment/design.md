@@ -94,7 +94,7 @@ Chrome fetches the manifest without cookies unless the link has `crossorigin="us
 
 ### 12. The workflow's secrets
 
-The deploy needs a Cloudflare API token that can deploy a Worker and write D1 and R2. Those permissions are account-wide in Cloudflare (a token can't be limited to one Worker or database), so a staging token could also deploy over production. To keep that exposure small:
+The deploy needs a Cloudflare API token that can deploy a Worker and write D1 and R2. An account API token can be limited to one Worker (Editor on `kotivalo-staging`) and one bucket, so it can't deploy over production or reach its files or the backups. A bucket's permission works only through R2's S3 API, so the files are uploaded with it (`scripts/r2/s3.ts`, the signing the monitor already used) and not with Wrangler. D1 can't be limited to one database, nor Workers Routes to one address of the zone, so the token could still change production's database and move its address. To keep that exposure small:
 - a token of its own, `CLOUDFLARE_STAGING_TOKEN`, in the GitHub environment `staging` only;
 - the jobs that install dependencies and run the app (build, seed) have no secrets; only the last job's steps that run Wrangler on the seed job's artifacts get the token, not its install; the build's name, database, bucket and address are checked against `env.staging` first;
 - Renovate's and forks' PRs never reach that job (decision 2), and pnpm's release age and trust checks apply to every install.
