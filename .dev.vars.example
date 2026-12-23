@@ -11,3 +11,13 @@
 # Better Auth's secret. wrangler.jsonc has a public development value, so this
 # is needed only to test with a different one.
 # BETTER_AUTH_SECRET=...
+
+# Stripe's test mode, to try buying Kotivalo Plus against Stripe instead of the
+# fake (README, "Payments"). Also override PAYMENTS and STRIPE_PRODUCT_ID.
+# Keys are checked: a live key (sk_live_...) is refused outside production.
+# PAYMENTS=stripe
+# STRIPE_PRODUCT_ID=prod_...
+# STRIPE_SECRET_KEY=sk_test_...
+# The signing secret `stripe listen` prints, for webhooks on this machine.
+# STRIPE_WEBHOOK_SECRET=whsec_...
+

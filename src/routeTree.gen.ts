@@ -32,6 +32,7 @@ import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documen
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
 import { Route as ApiTestInboxRouteImport } from './routes/api/test/inbox'
 import { Route as ApiTestOutboxRouteImport } from './routes/api/test/outbox'
+import { Route as ApiTestPaymentsRouteImport } from './routes/api/test/payments'
 import { Route as ApiTestPlusRouteImport } from './routes/api/test/plus'
 import { Route as ApiTestPushRouteImport } from './routes/api/test/push'
 import { Route as ApiTestRemindersRouteImport } from './routes/api/test/reminders'
@@ -187,6 +188,11 @@ const ApiTestInboxRoute = ApiTestInboxRouteImport.update({
 const ApiTestOutboxRoute = ApiTestOutboxRouteImport.update({
   id: '/api/test/outbox',
   path: '/api/test/outbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTestPaymentsRoute = ApiTestPaymentsRouteImport.update({
+  id: '/api/test/payments',
+  path: '/api/test/payments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTestPlusRoute = ApiTestPlusRouteImport.update({
@@ -454,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/outbox': typeof ApiTestOutboxRoute
+  '/api/test/payments': typeof ApiTestPaymentsRoute
   '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
@@ -519,6 +526,7 @@ export interface FileRoutesByTo {
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/outbox': typeof ApiTestOutboxRoute
+  '/api/test/payments': typeof ApiTestPaymentsRoute
   '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
@@ -586,6 +594,7 @@ export interface FileRoutesById {
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/outbox': typeof ApiTestOutboxRoute
+  '/api/test/payments': typeof ApiTestPaymentsRoute
   '/api/test/plus': typeof ApiTestPlusRoute
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
@@ -653,6 +662,7 @@ export interface FileRouteTypes {
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
     | '/api/test/outbox'
+    | '/api/test/payments'
     | '/api/test/plus'
     | '/api/test/push'
     | '/api/test/reminders'
@@ -718,6 +728,7 @@ export interface FileRouteTypes {
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
     | '/api/test/outbox'
+    | '/api/test/payments'
     | '/api/test/plus'
     | '/api/test/push'
     | '/api/test/reminders'
@@ -784,6 +795,7 @@ export interface FileRouteTypes {
     | '/api/receipts/$receiptId'
     | '/api/test/inbox'
     | '/api/test/outbox'
+    | '/api/test/payments'
     | '/api/test/plus'
     | '/api/test/push'
     | '/api/test/reminders'
@@ -842,6 +854,7 @@ export interface RootRouteChildren {
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
   ApiTestInboxRoute: typeof ApiTestInboxRoute
   ApiTestOutboxRoute: typeof ApiTestOutboxRoute
+  ApiTestPaymentsRoute: typeof ApiTestPaymentsRoute
   ApiTestPlusRoute: typeof ApiTestPlusRoute
   ApiTestPushRoute: typeof ApiTestPushRoute
   ApiTestRemindersRoute: typeof ApiTestRemindersRoute
@@ -1009,6 +1022,13 @@ declare module '@tanstack/react-router' {
       path: '/api/test/outbox'
       fullPath: '/api/test/outbox'
       preLoaderRoute: typeof ApiTestOutboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/test/payments': {
+      id: '/api/test/payments'
+      path: '/api/test/payments'
+      fullPath: '/api/test/payments'
+      preLoaderRoute: typeof ApiTestPaymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/test/plus': {
@@ -1452,6 +1472,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,
   ApiTestInboxRoute: ApiTestInboxRoute,
   ApiTestOutboxRoute: ApiTestOutboxRoute,
+  ApiTestPaymentsRoute: ApiTestPaymentsRoute,
   ApiTestPlusRoute: ApiTestPlusRoute,
   ApiTestPushRoute: ApiTestPushRoute,
   ApiTestRemindersRoute: ApiTestRemindersRoute,

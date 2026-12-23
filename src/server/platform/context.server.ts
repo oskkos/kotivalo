@@ -1,11 +1,13 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { getRequest } from '@tanstack/react-start/server'
 import type { Auth } from '#/server/auth/auth'
+import type { Billing } from '#/server/billing/billing'
 import type { SendEmail } from '#/server/email/email'
 import type { FileStorage } from '#/server/files/storage'
 import type { Logger } from '#/server/log/log'
 import type { SendPush } from '#/server/push/message'
 import { createAuth } from './auth.server'
+import { createBilling } from './billing.server'
 import { createDb, type Db } from './db.server'
 import { createSendEmail, testHooksOpen } from './mailer.server'
 import { createSendPush } from './push.server'
@@ -33,6 +35,12 @@ export interface RequestContext {
    * src/server/auth/auth.ts. Created on first use.
    */
   readonly auth: Auth
+  /**
+   * The payment provider, created on first use; `undefined` when nothing is
+   * sold (`PAYMENTS` is `off`, or the fake with `x-test-payments: off`). See
+   * src/server/billing/billing.ts.
+   */
+  readonly billing: Billing | undefined
   /** The client's IP address, for abuse limits; "unknown" without one. */
   clientIp(): string
   /**
@@ -52,6 +60,7 @@ export function getRequestContext(): RequestContext {
   const db = createDb(env.DB)
   const log = createRequestLogger()
   let auth: Auth | undefined
+  let billing: { provider: Billing | undefined } | undefined
   return {
     db,
     sendEmail: createSendEmail(env, log),
@@ -70,6 +79,10 @@ export function getRequestContext(): RequestContext {
         log,
       })
       return auth
+    },
+    get billing() {
+      billing ??= { provider: createRequestBilling() }
+      return billing.provider
     },
     clientIp: () => clientIp(getRequest().headers, testHooksOpen(env)),
     afterResponse: (promise) => {
@@ -96,4 +109,25 @@ function requireSecret(secret: string | undefined): string {
 export function clientIp(headers: Headers, hooksOpen: boolean): string {
   const testIp = hooksOpen ? headers.get('x-test-client-ip') : null
   return testIp ?? headers.get('cf-connecting-ip') ?? 'unknown'
+}
+
+/**
+ * The payment provider of the current request. The fake alone honours
+ * `x-test-payments: off`, which closes selling for that request (the user
+ * guide's capture and the closed scenarios of the browser tests).
+ */
+function createRequestBilling(): Billing | undefined {
+  // STRIPE_WEBHOOK_SECRET is a secret that only the live deployments that
+  // receive webhooks have, so wrangler's generated types don't list it.
+  const secrets = env as { STRIPE_WEBHOOK_SECRET?: string }
+  return createBilling(
+    {
+      PAYMENTS: env.PAYMENTS,
+      APP_ENVIRONMENT: env.APP_ENVIRONMENT,
+      STRIPE_PRODUCT_ID: env.STRIPE_PRODUCT_ID,
+      STRIPE_SECRET_KEY: env.STRIPE_SECRET_KEY,
+      STRIPE_WEBHOOK_SECRET: secrets.STRIPE_WEBHOOK_SECRET,
+    },
+    { closed: getRequest().headers.get('x-test-payments') === 'off' },
+  )
 }

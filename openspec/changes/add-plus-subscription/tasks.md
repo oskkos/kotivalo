@@ -10,12 +10,12 @@
 
 ## 2. The payment provider in the platform
 
-- [ ] 2.1 `wrangler.jsonc`: `PAYMENTS` (`fake`, staging `stripe`, production `off`) and `STRIPE_PRODUCT_ID` in all three places, `STRIPE_SECRET_KEY` in staging's required secrets. Run `pnpm cf-typegen`. `.dev.vars.example`: how to try Stripe's test mode locally.
-- [ ] 2.2 `platform/billing.server.ts`: `createStripeBilling()` with `fetch`, the pinned API version and idempotency keys, per decisions 2, 3, 6 and 7. Before writing, read the current reference for Checkout Sessions, refunds and invoice payments.
-- [ ] 2.3 The event signature over Web Crypto: `v1` only, constant time, 5 minutes, several signatures while a secret is changed.
-- [ ] 2.4 `createFakeBilling()` and its page `GET|POST /api/test/payments` (decision 10), 404 unless `PAYMENTS` is `fake`; the `x-test-payments: off` header.
-- [ ] 2.5 The context's `billing`, `undefined` when nothing is sold. `scripts/docs/layers.ts`: `src/server/billing/` in the server core's files.
-- [ ] 2.6 Workers tests: the adapter's requests and answers with an injected `fetch`, each failure's `BillingError`, the signature cases, and the key checks (`A live key is refused outside production`). `wrangler-config.test.ts`: `Selling is closed in production`, and that `PAYMENTS` opens there only with the legal texts (decision 1).
+- [x] 2.1 `wrangler.jsonc`: `PAYMENTS` (`fake`, staging `stripe`, production `off`) and `STRIPE_PRODUCT_ID` in all three places, `STRIPE_SECRET_KEY` in staging's required secrets. Run `pnpm cf-typegen`. `.dev.vars.example`: how to try Stripe's test mode locally.
+- [x] 2.2 `platform/billing.server.ts`: `createStripeBilling()` with `fetch`, the pinned API version and idempotency keys, per decisions 2, 3, 6 and 7. Before writing, read the current reference for Checkout Sessions, refunds and invoice payments.
+- [x] 2.3 The event signature over Web Crypto: `v1` only, constant time, 5 minutes, several signatures while a secret is changed.
+- [x] 2.4 `createFakeBilling()` and its page `GET|POST /api/test/payments` (decision 10), 404 unless `PAYMENTS` is `fake`; the `x-test-payments: off` header.
+- [x] 2.5 The context's `billing`, `undefined` when nothing is sold. `scripts/docs/layers.ts`: `src/server/billing/` in the server core's files.
+- [x] 2.6 Workers tests: the adapter's requests and answers with an injected `fetch`, each failure's `BillingError`, the signature cases, and the key checks (`A live key is refused outside production`). `wrangler-config.test.ts`: `Selling is closed in production`, and that `PAYMENTS` opens there only with the legal texts (decision 1).
 - [ ] 2.7 README, "Payments": what the settings are, setting up Stripe's test mode (the product, the portal with ending at the period's end and without changing plans, failed payments ending the subscription after the retries), `stripe listen`, and the staging secret. **By hand (the user):** create the Stripe account and its test mode product and portal, and set `STRIPE_SECRET_KEY` on staging before the PR is marked ready.
 
 ## 3. Terms and shared texts

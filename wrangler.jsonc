@@ -62,6 +62,14 @@
     "PUSH_TRANSPORT": "capture",
     "VAPID_PUBLIC_KEY": "BCOA_5jupoLPQVqXYWi0Bf8OAS0W8nrUFaftJ5eWhOACBO1MO0FNdeF1GBvOAJpFkQj5mTWDlda02QUoJwjlREc",
     "VAPID_PRIVATE_KEY": "Eo9OALAIdB7yUBv3avw8AsWw7zhvzPQPw87dF2Htb3E", // gitleaks:allow (public development key, see above)
+    // Payments for Kotivalo Plus (platform/billing.server.ts; openspec:
+    // plus-subscription): "off" sells nothing, "fake" keeps customers and
+    // subscriptions in memory (local runs and tests, no network), "stripe"
+    // calls Stripe. STRIPE_PRODUCT_ID is the product the prices belong to.
+    // The secrets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are never
+    // here: wrangler secret put <NAME> --env <environment>.
+    "PAYMENTS": "fake",
+    "STRIPE_PRODUCT_ID": "prod_local",
     // The lowest log level written (src/server/log/log.ts).
     "LOG_LEVEL": "debug",
   },
@@ -136,6 +144,10 @@
         // every device's push reminders off.
         "PUSH_TRANSPORT": "webpush",
         "VAPID_PUBLIC_KEY": "BBj3Ks4p7TCgB1QOw4nUi6HdoxyEPI27VS2tjVSgiSnVAk_IQt8fOkHtSjuoGv9_74rImX3QPeQ2T-dkEfX0ePU",
+        // Nothing is sold until the terms of sale and the privacy notice
+        // are in place (wrangler-config.test.ts checks it).
+        "PAYMENTS": "off",
+        "STRIPE_PRODUCT_ID": "",
         // Debug lines would use up the free plan's daily log events.
         "LOG_LEVEL": "info",
       },
@@ -148,7 +160,13 @@
     // refuses a request without a valid Access token (platform/access.server.ts).
     "staging": {
       "name": "kotivalo-staging",
-      "secrets": { "required": ["BETTER_AUTH_SECRET", "VAPID_PRIVATE_KEY"] },
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET",
+          "STRIPE_SECRET_KEY",
+          "VAPID_PRIVATE_KEY",
+        ],
+      },
       // Triggers aren't inherited: written out so staging runs no jobs.
       "triggers": { "crons": [] },
       "preview_urls": false,
@@ -188,6 +206,10 @@
         "PUSH_TRANSPORT": "webpush",
         "VAPID_PUBLIC_KEY": "BFC5kZSNxmnmmnw9oTZNk58VDVJHWwJnc28YCkdnRE5bj_gA92DybEGH9FTpwBppPvDih24gv2NIrpPWM91dRN8",
         "LOG_LEVEL": "info",
+        // Stripe's test mode (README, "Payments"): the product of the test
+        // account, made by hand. A live key is refused outside production.
+        "PAYMENTS": "stripe",
+        "STRIPE_PRODUCT_ID": "prod_SET_IN_STRIPE_TEST_MODE",
         // Cloudflare Access (platform/access.server.ts). Public identifiers,
         // not secrets: the team, and the application staging.kotivalo.app in it.
         "ACCESS_TEAM_DOMAIN": "steep-thunder-47ad.cloudflareaccess.com",
