@@ -228,6 +228,42 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
 
 Check who has Plus: `SELECT u.email, p.granted_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
 
+## Payments
+
+Kotivalo Plus is bought through Stripe Checkout and managed in Stripe's customer portal (openspec: `plus-subscription`). The Worker calls Stripe with `fetch`; there is no SDK. `PAYMENTS` in `wrangler.jsonc` picks the provider, as `EMAIL_TRANSPORT` does:
+
+| `PAYMENTS` | Where                           | What it does                                                                                 |
+| ---------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `off`      | production, until selling opens | Nothing is sold: no purchase page, no button, no call to Stripe, and the webhook answers 404 |
+| `fake`     | local runs, tests, CI           | A provider in memory; its payment page is `/api/test/payments`; no network                   |
+| `stripe`   | staging                         | Stripe's **test mode**                                                                       |
+
+`STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` stops `PAYMENTS` from opening in production before the privacy notice names Stripe and the terms have the terms of sale.
+
+### Setting up Stripe's test mode (once)
+
+1. In the Stripe Dashboard, make an account and stay in **test mode**. It needs no business verification.
+2. Make a product, _Kotivalo Plus_. Put its id (`prod_…`) in `env.staging.vars.STRIPE_PRODUCT_ID`.
+3. Settings → Billing → Customer portal: let customers update their payment method and see their invoices; let them cancel subscriptions **at the end of the billing period**; do not let them switch plans (changing between the monthly and the yearly price is not offered). Save.
+4. Settings → Billing → Subscriptions and emails: after the retries of a failed payment, **cancel the subscription**. Without it a customer who can't pay keeps Plus.
+5. Developers → API keys: make a restricted or secret test key, and set it as staging's secret. Do it before the pull request is marked ready, or staging's deploy fails (it lists the secret as required):
+
+```sh
+pnpm exec wrangler secret put STRIPE_SECRET_KEY --env staging
+```
+
+Staging sits behind Cloudflare Access, so Stripe's servers can't send it webhooks. The app reads the subscription itself when the user returns from Stripe's pages, so buying and managing work there without them.
+
+### Webhooks on your own machine
+
+To try events against Stripe's test mode locally, put the settings from `.dev.vars.example` in `.dev.vars` and forward events:
+
+```sh
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
+
+It prints the signing secret (`whsec_…`): that is `STRIPE_WEBHOOK_SECRET`. `stripe trigger` and the test clocks make renewals, and a card that fails them, without waiting.
+
 ## Changing an address by hand
 
 A user who can't open the mailbox of their account's address can't use the app's email change (`/account/email`), which needs a code sent there. They write to support, and an operator changes the address:

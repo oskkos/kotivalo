@@ -164,6 +164,7 @@ describe('Staging shares nothing with production', () => {
     expect(staging.vars).not.toHaveProperty('BETTER_AUTH_SECRET')
     expect(staging.secrets?.required).toEqual([
       'BETTER_AUTH_SECRET',
+      'STRIPE_SECRET_KEY',
       'VAPID_PRIVATE_KEY',
     ])
   })
@@ -192,5 +193,57 @@ describe('Staging shares nothing with production', () => {
     const { production } = wranglerConfig().env
     expect(production.vars.EMAIL_TRANSPORT).toBe('resend')
     expect(production.vars.PUSH_TRANSPORT).toBe('webpush')
+  })
+})
+
+describe('Where Kotivalo Plus is sold', () => {
+  const read = (path: string) =>
+    readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+  test('Selling is closed in production', () => {
+    expect(wranglerConfig().env.production.vars.PAYMENTS).toBe('off')
+  })
+
+  test('Payments open in production only with the legal texts', () => {
+    // Opening selling is a setting; this makes it fail CI until the privacy
+    // notice names Stripe and the terms have the terms of sale.
+    if (wranglerConfig().env.production.vars.PAYMENTS === 'off') {
+      return
+    }
+    expect(read('src/features/privacy/content/privacy.fi.ts')).toContain(
+      'Stripe',
+    )
+    expect(read('src/features/privacy/content/terms.fi.ts')).toMatch(
+      /heading: '[^']*[Mm]yyntiehdot/,
+    )
+  })
+
+  test('Local runs use the fake and staging uses Stripe', () => {
+    const config = wranglerConfig()
+    expect(config.vars.PAYMENTS).toBe('fake')
+    expect(config.env.staging.vars.PAYMENTS).toBe('stripe')
+  })
+
+  test('Every environment names the product its prices belong to', () => {
+    const config = wranglerConfig()
+    for (const vars of [
+      config.vars,
+      config.env.production.vars,
+      config.env.staging.vars,
+    ]) {
+      expect(vars).toHaveProperty('STRIPE_PRODUCT_ID')
+    }
+  })
+
+  test('Stripe’s secret key is a secret, never a var', () => {
+    const config = wranglerConfig()
+    for (const vars of [
+      config.vars,
+      config.env.production.vars,
+      config.env.staging.vars,
+    ]) {
+      expect(vars).not.toHaveProperty('STRIPE_SECRET_KEY')
+      expect(vars).not.toHaveProperty('STRIPE_WEBHOOK_SECRET')
+    }
   })
 })

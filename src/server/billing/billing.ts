@@ -47,6 +47,11 @@ export interface CheckoutRequest {
   locale: string
   successUrl: string
   cancelUrl: string
+  /**
+   * Text by the pay button: the renewal and the right to withdraw, in the
+   * page's language.
+   */
+  submitMessage?: string
 }
 
 export interface PortalRequest {
