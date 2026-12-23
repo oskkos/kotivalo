@@ -141,7 +141,7 @@ The sync that finds a subscription not in `confirmed_subscription_id` claims it 
 
 ### 9. Deleting the account ends the subscription first
 
-After the code is checked and before the batch: `endNow()`. If that fails, the deletion is refused; the opposite order could keep charging a person who no longer has an account to end it from. `anonymiseStatements` deletes the `plus_billing` row. The customer stays at Stripe, because its receipts are bookkeeping material that must be kept.
+After the code is checked and before the batch: the customer's open payment pages are closed, then every live subscription at the provider is ended with `endNow()`. If that fails, the deletion is refused; the opposite order could keep charging a person who no longer has an account to end it from. `anonymiseStatements` deletes the `plus_billing` row. The customer stays at Stripe, because its receipts are bookkeeping material that must be kept.
 
 ### 10. The fake is a small provider, not a stub
 

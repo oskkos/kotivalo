@@ -19,7 +19,8 @@ const OVER = new Set(['canceled', 'incomplete_expired'])
 /**
  * Ends the user's subscriptions at once, before the account is deleted: a
  * person without an account could not end them. Read from the provider, so one
- * the app hasn't heard of ends too. Returns false when it couldn't be done.
+ * the app hasn't heard of ends too, and a payment page left open can't be
+ * paid afterwards. Returns false when it couldn't be done.
  */
 export async function endForDeletion(
   deps: AccountBillingDeps,
@@ -38,6 +39,8 @@ export async function endForDeletion(
     return false
   }
   try {
+    // First, so a page paid at this moment is in the list that is ended.
+    await billing.closeCheckouts(row.customerId)
     for (const { id, status } of await billing.subscriptions(row.customerId)) {
       if (!OVER.has(status)) {
         await billing.endNow(id)

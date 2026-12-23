@@ -122,6 +122,14 @@ function run<T>(work: () => T): Promise<T> {
   })
 }
 
+function closeSessions(customerId: string): void {
+  for (const session of sessions.values()) {
+    if (session.customerId === customerId) {
+      session.open = false
+    }
+  }
+}
+
 export function createFakeBilling(): Billing {
   return {
     createCustomer: ({ userId, email, locale }) =>
@@ -148,11 +156,7 @@ export function createFakeBilling(): Billing {
 
     openCheckout: (request) =>
       run(() => {
-        for (const session of sessions.values()) {
-          if (session.customerId === request.customerId) {
-            session.open = false
-          }
-        }
+        closeSessions(request.customerId)
         const session: FakeSession = {
           id: nextId('cs'),
           customerId: request.customerId,
@@ -165,6 +169,11 @@ export function createFakeBilling(): Billing {
         sessions.set(session.id, session)
         const origin = new URL(request.successUrl).origin
         return { url: `${origin}/api/test/payments?session=${session.id}` }
+      }),
+
+    closeCheckouts: (customerId) =>
+      run(() => {
+        closeSessions(customerId)
       }),
 
     openPortal: (request) =>
