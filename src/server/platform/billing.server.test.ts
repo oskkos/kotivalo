@@ -660,7 +660,7 @@ describe('createStripeBilling events', () => {
 const fixtureKey = (kind: string, mode: string, rest: string) =>
   [kind, mode, rest].join('_')
 
-describe('createBilling', () => {
+describe('Where Kotivalo Plus is sold', () => {
   const env = (overrides: Partial<PaymentsEnv>): PaymentsEnv => ({
     PAYMENTS: 'stripe',
     APP_ENVIRONMENT: 'staging',
