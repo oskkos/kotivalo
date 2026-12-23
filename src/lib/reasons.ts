@@ -95,6 +95,13 @@ export type FieldReason =
 export type AlertReason =
   | 'rent_invoice_no_plus'
   | 'rent_account_missing'
+  /** Plus is not on sale: `PAYMENTS` is off (openspec: plus-subscription). */
+  | 'plus_not_for_sale'
+  | 'plus_already_active'
+  /** The payment provider can't be reached; nothing was changed. */
+  | 'payment_unavailable'
+  /** The withdrawal function has closed: the right is 14 days, the function 18. */
+  | 'withdrawal_closed'
   | 'code_expired'
   | 'code_attempts_used'
   | 'limit_reached'
@@ -180,6 +187,22 @@ const texts: Record<Reason, () => ReasonText> = {
     text: m.reason_rent_invoice_no_plus(),
   }),
   rent_account_missing: () => ({ text: m.reason_rent_account_missing() }),
+  plus_not_for_sale: () => ({
+    title: m.reason_plus_not_for_sale_title(),
+    text: m.reason_plus_not_for_sale(),
+  }),
+  plus_already_active: () => ({
+    title: m.reason_plus_already_active_title(),
+    text: m.reason_plus_already_active(),
+  }),
+  payment_unavailable: () => ({
+    title: m.reason_payment_unavailable_title(),
+    text: m.reason_payment_unavailable(),
+  }),
+  withdrawal_closed: () => ({
+    title: m.reason_withdrawal_closed_title(),
+    text: m.reason_withdrawal_closed(),
+  }),
   email_invalid: () => ({ text: m.reason_email_invalid() }),
   email_required: () => ({ text: m.reason_email_required() }),
   email_unchanged: () => ({ text: m.reason_email_unchanged() }),

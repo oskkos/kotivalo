@@ -20,8 +20,8 @@
 
 ## 3. Terms and shared texts
 
-- [ ] 3.1 With the `translate` skill, add to `i18n/terms.json` the terms for the subscription (_tilaus_), withdrawing from the purchase (_osto_, _peruuttaminen_, kept apart from ending the subscription), renewal and refund, each in three languages with sources. The `term-critic` agent reviews the diff.
-- [ ] 3.2 `src/lib/reasons.ts`: `plus_not_for_sale`, `plus_already_active`, `payment_unavailable` and `withdrawal_closed` as alert reasons, with messages in fi, sv and en.
+- [x] 3.1 With the `translate` skill, add to `i18n/terms.json` the terms for the subscription (_tilaus_), withdrawing from the purchase (_osto_, _peruuttaminen_, kept apart from ending the subscription), renewal and refund, each in three languages with sources. The `term-critic` agent reviews the diff.
+- [x] 3.2 `src/lib/reasons.ts`: `plus_not_for_sale`, `plus_already_active`, `payment_unavailable` and `withdrawal_closed` as alert reasons, with messages in fi, sv and en.
 
 ## 4. Buying and following the subscription on the server
 
