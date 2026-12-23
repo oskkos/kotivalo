@@ -4,6 +4,7 @@ import { getRequest } from '@tanstack/react-start/server'
 import { setLocaleCookie } from '#/features/authentication/locale-cookie.server'
 import { localeInput } from '#/features/authentication/schemas'
 import { userRepository } from '#/features/authentication/user.repository.server'
+import { billingRepository } from '#/features/plus-subscription/billing.repository.server'
 import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -99,6 +100,8 @@ async function deletionDeps(): Promise<AccountDeletionDeps> {
     properties: propertyRepository(context.db),
     users: userRepository(context.db),
     storage: context.storage,
+    billing: context.billing,
+    subscriptions: billingRepository(context.db),
     now: () => new Date(),
   }
 }
@@ -138,6 +141,11 @@ async function emailChangeDeps(): Promise<EmailChangeDeps> {
     db: context.db,
     users: userRepository(context.db),
     pushSubscriptions: pushSubscriptionRepository(context.db),
+    billing: context.billing,
+    subscriptions: billingRepository(context.db),
+    afterResponse: (promise) => {
+      context.afterResponse(promise)
+    },
   }
 }
 

@@ -3,6 +3,7 @@
 // `document.id`) and the people shown by display name, never by email
 // address. Every table is a flat list of rows; `export-files.ts` turns them
 // into the spreadsheets in the browser.
+import type { PlusInterval } from '#/lib/plus-price'
 import type { IsoDate } from '#/lib/dates'
 import type {
   ChargeBasis,
@@ -33,6 +34,20 @@ export interface ExportAccount {
   termsVersion: number | null
   /** When they were accepted, an instant (ISO 8601); null if never. */
   termsAcceptedAt: string | null
+  /** When the user got Kotivalo Plus, an instant; null without Plus. */
+  plusSince: string | null
+  /** The subscription they bought, without the payment provider's ids. */
+  subscription: ExportSubscription | null
+}
+
+export interface ExportSubscription {
+  interval: PlusInterval
+  /** In cents, as bought. */
+  amount: number
+  /** Dates in Finland. */
+  startedOn: string
+  renewsOn: string | null
+  endsOn: string | null
 }
 
 /**

@@ -6,11 +6,14 @@
 import { EMAIL_REASONS } from '#/features/authentication/sign-in.server'
 import type { UserRepository } from '#/features/authentication/user.repository.server'
 import { sortByStreetAddress } from '#/features/properties/property'
+import { endForDeletion } from '#/features/plus-subscription/account.server'
+import type { BillingRepository } from '#/features/plus-subscription/billing.repository.server'
 import { userFlats } from '#/features/properties/property-data.server'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { Locale } from '#/paraglide/runtime.js'
 import type { Auth } from '#/server/auth/auth'
+import type { Billing } from '#/server/billing/billing'
 import { EmailError, type SendEmail } from '#/server/email/email'
 import { deleteStoredFiles } from '#/server/files/delete'
 import type { FileStorage } from '#/server/files/storage'
@@ -34,6 +37,9 @@ export interface AccountDeletionDeps {
   properties: PropertyRepository
   users: UserRepository
   storage: FileStorage
+  /** Undefined when nothing is sold. */
+  billing: Billing | undefined
+  subscriptions: BillingRepository
   now: () => Date
 }
 
@@ -111,7 +117,8 @@ export type DeleteAccountResult =
   { ok: true } | { ok: false; reason: FieldReason | AlertReason }
 
 /**
- * Deletes the account when the code is right, in one batch: the flats
+ * Deletes the account when the code is right. A paid subscription ends first:
+ * when it can't be ended, nothing is deleted. Then, in one batch: the flats
  * nobody else has owned (each guarded, so a flat that got another owner in
  * the meantime stays) and the anonymising of the user. Then the files of
  * the flats that are gone; a failed file delete is logged and doesn't undo
@@ -125,6 +132,10 @@ export async function deleteAccount(
   if (!checked.ok) {
     deps.log.info('account.deletion_refused', { reason: checked.failure })
     return { ok: false, reason: checked.failure }
+  }
+
+  if (!(await endForDeletion(deps))) {
+    return { ok: false, reason: 'payment_unavailable' }
   }
 
   const flatIds = await deps.properties.soleOwnedIds(deps.userId)

@@ -11,6 +11,7 @@ import { useId, useState } from 'react'
 import { Page } from '#/components/Page'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { CodeField } from '#/features/authentication/CodeField'
+import type { SubscriptionView } from '#/features/plus-subscription/subscription.server'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import { personName } from '#/lib/person-name'
@@ -29,6 +30,8 @@ interface Props {
   deleted: readonly string[]
   /** Street addresses of the flats that stay with other people. */
   staying: readonly string[]
+  /** The user's paid subscription, which ends with the account. */
+  subscription?: Pick<SubscriptionView, 'canWithdraw'> | null
   onCancel: () => void
   /** The account is gone: leave for the sign-in page. */
   onDeleted: () => void
@@ -178,6 +181,19 @@ export function DeleteAccountPage(props: Props) {
             text={m.account_delete_stays_text({ name: personName(null) })}
             flats={props.staying}
           />
+        ) : null}
+        {props.subscription ? (
+          <Typography>
+            {m.account_delete_subscription()}{' '}
+            {props.subscription.canWithdraw ? (
+              <>
+                {m.account_delete_subscription_withdraw()}{' '}
+                <Link href="/plus/withdraw" sx={{ fontWeight: 800 }}>
+                  {m.plus_withdraw()}
+                </Link>
+              </>
+            ) : null}
+          </Typography>
         ) : null}
         <Typography variant="body2" color="text.secondary">
           {m.account_delete_download_text()}{' '}

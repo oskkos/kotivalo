@@ -316,6 +316,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
     date: () => m.data_export_col_date({}, opts(locale)),
   }
 
+  const bought = data.account.subscription
   const sheets: Record<SheetKey, string> = {
     account: csvTable(
       h(
@@ -326,6 +327,13 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         () => m.data_export_col_created({}, opts(locale)),
         () => m.data_export_col_terms_version({}, opts(locale)),
         () => m.data_export_col_terms_accepted({}, opts(locale)),
+        () => m.data_export_col_plus({}, opts(locale)),
+        () => m.data_export_col_plus_since({}, opts(locale)),
+        () => m.data_export_col_plus_interval({}, opts(locale)),
+        () => m.data_export_col_plus_price({}, opts(locale)),
+        () => m.data_export_col_plus_started({}, opts(locale)),
+        () => m.data_export_col_plus_renews({}, opts(locale)),
+        () => m.data_export_col_plus_ends({}, opts(locale)),
       ),
       [
         [
@@ -343,6 +351,19 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
           data.account.termsAcceptedAt === null
             ? ''
             : day(data.account.termsAcceptedAt),
+          data.account.plusSince === null
+            ? m.data_export_no({}, opts(locale))
+            : m.data_export_yes({}, opts(locale)),
+          data.account.plusSince === null ? '' : day(data.account.plusSince),
+          bought === null
+            ? ''
+            : bought.interval === 'year'
+              ? m.plus_interval_year({}, opts(locale))
+              : m.plus_interval_month({}, opts(locale)),
+          bought === null ? '' : e(bought.amount),
+          bought?.startedOn ?? '',
+          bought?.renewsOn ?? '',
+          bought?.endsOn ?? '',
         ],
       ],
       locale,

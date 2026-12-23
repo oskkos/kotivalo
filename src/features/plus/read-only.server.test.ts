@@ -25,6 +25,8 @@ import {
   updateDocument,
 } from '#/features/documents/documents.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { billingRepository } from '#/features/plus-subscription/billing.repository.server'
+import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import {
@@ -561,7 +563,11 @@ describe('What a read-only flat allows', () => {
     ).toBe(200)
     const summary = await loadYearSummary(reader, 2026)
     expect(JSON.stringify(summary)).toContain(koivupolku)
-    const exported = await loadExportData(reader)
+    const exported = await loadExportData({
+      ...reader,
+      plans: planRepository(db),
+      subscriptions: billingRepository(db),
+    })
     expect(JSON.stringify(exported)).toContain(document)
   })
 

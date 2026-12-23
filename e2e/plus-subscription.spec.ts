@@ -2,6 +2,7 @@
 // fake payment provider (PAYMENTS=fake). The server's scenarios are Workers
 // tests in src/features/plus-subscription/.
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { deleteAccount, openDeleteAccount } from './support/account-deletion'
 import { checkAccessibility } from './support/axe'
 import { useFinnish } from './support/data-export'
 import { addFlat, flatId, kuusikuja } from './support/flats'
@@ -349,5 +350,31 @@ test.describe('Withdrawing from the purchase', () => {
 
     await expect(page).toHaveURL(/\/account$/)
     await expect(plusCard(page)).toContainText('Renews on')
+  })
+})
+
+test.describe('The subscription ends with the account', () => {
+  test('The deletion page tells about the subscription', async ({ page }) => {
+    const email = await annika(page)
+    await buyPlus(page)
+
+    await openDeleteAccount(page)
+
+    await expect(
+      page.getByText('Your Kotivalo Plus subscription ends at once'),
+    ).toContainText('the time left is not refunded')
+    await expect(
+      page.getByRole('link', { name: 'Withdraw from the purchase' }),
+    ).toHaveAttribute('href', '/plus/withdraw')
+
+    await deleteAccount(page, email)
+  })
+
+  test('a free user reads nothing about a subscription', async ({ page }) => {
+    await annika(page)
+
+    await openDeleteAccount(page)
+
+    await expect(page.getByText(/subscription/)).toHaveCount(0)
   })
 })

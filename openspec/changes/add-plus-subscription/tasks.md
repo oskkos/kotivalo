@@ -49,9 +49,9 @@
 
 ## 7. The account's deletion, address and export
 
-- [ ] 7.1 `deleteAccount` ends the subscription first (decision 9), and `/account/delete` tells about it. Workers tests and Playwright of `The subscription ends with the account`.
-- [ ] 7.2 `changeAccountEmail` updates the customer through `afterResponse`; `plus.customer_email_failed` is logged as an error. Workers tests of `The payment provider has the current email address`.
-- [ ] 7.3 The subscription's fields in the export's account file, in three languages, with Vitest of `The subscription in the data export`.
+- [x] 7.1 `deleteAccount` ends the subscription first (decision 9), and `/account/delete` tells about it. Workers tests and Playwright of `The subscription ends with the account`.
+- [x] 7.2 `changeAccountEmail` updates the customer through `afterResponse`; `plus.customer_email_failed` is logged as an error. Workers tests of `The payment provider has the current email address`.
+- [x] 7.3 The subscription's fields in the export's account file, in three languages, with Vitest of `The subscription in the data export`.
 
 ## 8. Documentation and trying it on staging
 

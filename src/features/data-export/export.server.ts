@@ -9,6 +9,13 @@ import type { UserRepository } from '#/features/authentication/user.repository.s
 import type { DepositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import type { DocumentRepository } from '#/features/documents/document.repository.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
+import type {
+  BillingRepository,
+  PlusBillingRow,
+} from '#/features/plus-subscription/billing.repository.server'
+import { givesPlus } from '#/features/plus-subscription/state'
+import type { PlanRepository } from '#/features/plus/plan.repository.server'
+import { isoDateInFinland } from '#/lib/dates'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import {
@@ -27,6 +34,7 @@ import type {
   ExportFlat,
   ExportOwnership,
   ExportRole,
+  ExportSubscription,
 } from './export-data'
 
 import type { PushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
@@ -45,6 +53,8 @@ export interface ExportDeps {
   documents: DocumentRepository
   pushSubscriptions: PushSubscriptionRepository
   changes: ChangeRepository
+  plans: Pick<PlanRepository, 'plusSince'>
+  subscriptions: Pick<BillingRepository, 'findByUser'>
   now: () => Date
 }
 
@@ -68,12 +78,16 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
     roles,
     devices,
     changes,
+    plusSince,
+    billing,
   ] = await Promise.all([
     deps.users.accountFor(deps.userId),
     userFlats(deps, { former: true }),
     deps.properties.rolesForUser(deps.userId),
     deps.pushSubscriptions.listForExport(deps.userId),
     deps.changes.forExport(deps.userId),
+    deps.plans.plusSince(deps.userId),
+    deps.subscriptions.findByUser(deps.userId),
   ])
   if (!account) {
     throw new Error('No such account')
@@ -153,6 +167,8 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       createdAt: account.createdAt.toISOString(),
       termsVersion: account.termsVersion,
       termsAcceptedAt: account.termsAcceptedAt?.toISOString() ?? null,
+      plusSince: plusSince?.toISOString() ?? null,
+      subscription: billing ? exportSubscription(billing) : null,
     },
     pushDevices: devices.map((device) => ({
       createdAt: device.createdAt.toISOString(),
@@ -333,6 +349,29 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       date: d.date,
       filename: d.filename,
     })),
+  }
+}
+
+/** A bought subscription, also an ended one; a payment never made is none. */
+function exportSubscription(row: PlusBillingRow): ExportSubscription | null {
+  const { status, interval, amount, startedAt, periodEnd } = row
+  if (
+    !interval ||
+    amount === null ||
+    !startedAt ||
+    !periodEnd ||
+    status === 'incomplete' ||
+    status === 'incomplete_expired'
+  ) {
+    return null
+  }
+  const endsAt = row.endsAt ?? (givesPlus(status) ? null : periodEnd)
+  return {
+    interval,
+    amount,
+    startedOn: isoDateInFinland(startedAt),
+    renewsOn: endsAt ? null : isoDateInFinland(periodEnd),
+    endsOn: endsAt && isoDateInFinland(endsAt),
   }
 }
 
