@@ -4,11 +4,16 @@ import { changeRepository } from '#/features/change-history/change.repository.se
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { billingRepository } from '#/features/plus-subscription/billing.repository.server'
 import type { PropertyDetails } from '#/features/properties/property'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import { EmailError } from '#/server/email/email'
 import { session, verification } from '#/server/db/schema'
+import {
+  createFakeBilling,
+  fakeProvider,
+} from '#/server/platform/billing-fake.server'
 import { createDb } from '#/server/platform/db.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import {
@@ -63,6 +68,8 @@ function deps(
     properties: propertyRepository(db),
     users: userRepository(db),
     storage,
+    billing: createFakeBilling(),
+    subscriptions: billingRepository(db),
     now: () => now,
     ...overrides,
   }
@@ -192,10 +199,12 @@ async function addFiles(userId: string, propertyId: string) {
 
 beforeEach(async () => {
   capturedEmails.clear()
+  fakeProvider.reset()
   await emptyTables(
     'rate_limit',
     'push_subscriptions',
     'sent_reminders',
+    'plus_billing',
     'plus_subscriptions',
     'verification',
     'session',
@@ -724,5 +733,79 @@ describe('Holding Kotivalo Plus', () => {
 
     expect(await count('plus_subscriptions', 'user_id = ?', 'annika')).toBe(0)
     expect(await count('plus_subscriptions', 'user_id = ?', 'jussi')).toBe(1)
+  })
+})
+
+describe('The subscription ends with the account', () => {
+  /** Annika has paid for a subscription; the app may not have heard of it. */
+  async function subscribe() {
+    const { customerId } = await createFakeBilling().createCustomer({
+      userId: 'annika',
+      email: 'annika@example.com',
+      locale: 'fi',
+    })
+    await billingRepository(db).storeCustomer('annika', customerId)
+    await createFakeBilling().openCheckout({
+      customerId,
+      interval: 'year',
+      locale: 'fi',
+      successUrl: 'https://kotivalo.example/plus/ready',
+      cancelUrl: 'https://kotivalo.example/plus',
+    })
+    fakeProvider.payOpenSession(customerId)
+    return customerId
+  }
+  const statuses = (customerId: string) =>
+    fakeProvider.subscriptions(customerId).map((s) => s.status)
+
+  test('Deleting the account ends the subscription', async () => {
+    const browser = await signIn('annika')
+    const customerId = await subscribe()
+    const code = await requestCode('annika', browser)
+
+    expect(await deleteAccount(deps('annika', browser), code)).toEqual({
+      ok: true,
+    })
+
+    expect(statuses(customerId)).toEqual(['canceled'])
+    expect(fakeProvider.subscriptions(customerId)[0].refunded).toBe(0)
+    expect(await count('plus_billing')).toBe(0)
+  })
+
+  test("The account stays when the subscription can't be ended", async () => {
+    const browser = await signIn('annika')
+    const customerId = await subscribe()
+    const flat = await addFlat('annika', 'Mäntytie 9 A 2')
+    const code = await requestCode('annika', browser)
+    fakeProvider.fail('unavailable')
+
+    expect(await deleteAccount(deps('annika', browser), code)).toEqual({
+      ok: false,
+      reason: 'payment_unavailable',
+    })
+
+    expect(await count('user', 'email = ?', 'annika@example.com')).toBe(1)
+    expect(await flatExists(flat)).toBe(true)
+    expect(await count('plus_billing')).toBe(1)
+    expect(statuses(customerId)).toEqual(['active'])
+    expect(lines.map((line) => line.event)).toContain(
+      'plus.end_for_deletion_failed',
+    )
+
+    // The same code works once the provider answers again.
+    fakeProvider.fail(undefined)
+    expect(await deleteAccount(deps('annika', browser), code)).toEqual({
+      ok: true,
+    })
+  })
+
+  test('a wrong code ends nothing', async () => {
+    const browser = await signIn('annika')
+    const customerId = await subscribe()
+    const code = await requestCode('annika', browser)
+
+    await deleteAccount(deps('annika', browser), wrongOf(code))
+
+    expect(statuses(customerId)).toEqual(['active'])
   })
 })

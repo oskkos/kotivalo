@@ -6,6 +6,8 @@ import { userRepository } from '#/features/authentication/user.repository.server
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { billingRepository } from '#/features/plus-subscription/billing.repository.server'
+import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
@@ -31,6 +33,8 @@ function deps(userId = 'annika', database = db): ExportDeps {
     users: userRepository(database),
     pushSubscriptions: pushSubscriptionRepository(database),
     changes: changeRepository(database),
+    plans: planRepository(database),
+    subscriptions: billingRepository(database),
     properties: propertyRepository(database),
     ownership: ownershipRepository(database),
     tenancies: tenancyRepository(database),
@@ -112,6 +116,7 @@ beforeEach(async () => {
     'push_subscriptions',
     'property_documents',
     'deposit_returns',
+    'plus_billing',
     'usage_charge_amounts',
     'usage_charges',
     'rent_payments',
@@ -386,7 +391,7 @@ describe('What the data export contains', () => {
     expect(heading).toContain(
       'Hyväksytyt käyttöehdot (versio);Käyttöehdot hyväksytty',
     )
-    expect(row.endsWith(';1;2027-01-15')).toBe(true)
+    expect(row).toContain(';1;2027-01-15;')
   })
 
   test('An archived flat is included', async () => {
@@ -756,6 +761,8 @@ describe('What the data export contains', () => {
       createdAt: '2026-11-19T00:00:00.000Z',
       termsVersion: null,
       termsAcceptedAt: null,
+      plusSince: '2026-11-19T00:00:00.000Z',
+      subscription: null,
     })
     expect(data.exportedAt).toBe(now.toISOString())
   })
@@ -813,3 +820,57 @@ async function seedMantytieData() {
     now,
   )
 }
+
+describe('The subscription in the data export', () => {
+  const bought = {
+    id: 'sub_secret',
+    status: 'active' as const,
+    interval: 'year' as const,
+    amount: 4900,
+    startedAt: new Date('2027-01-10T12:00:00Z'),
+    periodEnd: new Date('2028-01-10T12:00:00Z'),
+    endsAt: null as Date | null,
+  }
+  async function buy(changes: Partial<typeof bought> = {}) {
+    const subscriptions = billingRepository(db)
+    await removePlus('annika')
+    await subscriptions.storeCustomer('annika', 'cus_secret')
+    await subscriptions.sync(
+      'annika',
+      { subscription: { ...bought, ...changes }, startedAt: bought.startedAt },
+      bought.startedAt,
+    )
+  }
+  const accountRow = async (user = 'annika') => {
+    const files = exportFiles(await loadExportData(deps(user)), 'fi')
+    return {
+      row: files
+        .find((file) => file.name === 'tili.csv')
+        ?.text.trim()
+        .split('\r\n')
+        .at(-1),
+      all: JSON.stringify(files),
+    }
+  }
+
+  test('A paid subscription is in the account file', async () => {
+    await buy()
+
+    const { row, all } = await accountRow()
+
+    expect(row).toMatch(/;Kyllä;2027-01-10;Vuosi;49,00;2027-01-10;2028-01-10;$/)
+    expect(all).not.toMatch(/cus_secret|sub_secret/)
+  })
+
+  test('an ended subscription has its end and no renewal', async () => {
+    await buy({ endsAt: new Date('2027-06-01T12:00:00Z') })
+
+    expect((await accountRow()).row).toMatch(/;49,00;2027-01-10;;2027-06-01$/)
+  })
+
+  test("A free user's account file", async () => {
+    await removePlus('jussi')
+
+    expect((await accountRow('jussi')).row).toMatch(/;Ei;;;;;;$/)
+  })
+})

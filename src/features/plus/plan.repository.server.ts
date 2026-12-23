@@ -34,6 +34,16 @@ export function planRepository(db: Db) {
       return row !== undefined
     },
 
+    /** When the user got Plus, or null without it. */
+    async plusSince(userId: string): Promise<Date | null> {
+      const row = await db
+        .select({ grantedAt: plusSubscriptions.grantedAt })
+        .from(plusSubscriptions)
+        .where(eq(plusSubscriptions.userId, userId))
+        .get()
+      return row?.grantedAt ?? null
+    },
+
     /**
      * The user's standing for each flat they have access to, in two
      * queries: their access rows with whether each flat is covered and, for a

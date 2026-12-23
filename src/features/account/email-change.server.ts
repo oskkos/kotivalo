@@ -9,10 +9,13 @@ import {
   emailKey,
 } from '#/features/authentication/sign-in.server'
 import type { UserRepository } from '#/features/authentication/user.repository.server'
+import { updateCustomerEmail } from '#/features/plus-subscription/account.server'
+import type { BillingRepository } from '#/features/plus-subscription/billing.repository.server'
 import type { PushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import type { Locale } from '#/paraglide/runtime.js'
 import type { Auth } from '#/server/auth/auth'
+import type { Billing } from '#/server/billing/billing'
 import { EmailError, type SendEmail } from '#/server/email/email'
 import type { Logger } from '#/server/log/log'
 import { atomicallyAll, type Db } from '#/server/platform/db.server'
@@ -39,6 +42,11 @@ export interface EmailChangeDeps {
   db: Db
   users: UserRepository
   pushSubscriptions: PushSubscriptionRepository
+  /** Undefined when nothing is sold. */
+  billing: Billing | undefined
+  subscriptions: BillingRepository
+  /** Work that may finish after the response. */
+  afterResponse: (promise: Promise<unknown>) => void
 }
 
 /** Codes an hour: to the current address, and to new addresses. */
@@ -197,6 +205,8 @@ export async function changeAccountEmail(
     return refuse(deps, 'new', changed.failure)
   }
   deps.log.info('account.email_changed')
+  // Receipts and notices of a failed payment go to the new address.
+  deps.afterResponse(updateCustomerEmail(deps, newEmail))
 
   try {
     await atomicallyAll(deps.db, [

@@ -5,8 +5,13 @@ import {
   emailKey,
 } from '#/features/authentication/sign-in.server'
 import { userRepository } from '#/features/authentication/user.repository.server'
+import { billingRepository } from '#/features/plus-subscription/billing.repository.server'
 import { pushSubscriptionRepository } from '#/features/reminders/push-subscription.repository.server'
 import { EmailError } from '#/server/email/email'
+import {
+  createFakeBilling,
+  fakeProvider,
+} from '#/server/platform/billing-fake.server'
 import { createDb } from '#/server/platform/db.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import {
@@ -30,12 +35,17 @@ import {
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 19, 12, 0, 0))
 let lines: LogLine[] = []
+/** What runs after the response. */
+let background: Promise<unknown>[] = []
 
 beforeEach(async () => {
   capturedEmails.clear()
+  fakeProvider.reset()
+  background = []
   await emptyTables(
     'rate_limit',
     'push_subscriptions',
+    'plus_billing',
     'verification',
     'session',
     'account',
@@ -78,6 +88,11 @@ async function deps(
     db,
     users: userRepository(db),
     pushSubscriptions: pushSubscriptionRepository(db),
+    billing: createFakeBilling(),
+    subscriptions: billingRepository(db),
+    afterResponse: (promise) => {
+      background.push(promise)
+    },
     ...overrides,
   }
 }
@@ -538,5 +553,45 @@ describe('Limiting email change codes', () => {
       await requestNewCode(await deps('annika', browser), code, NEW),
     ).toEqual({ ok: false, code: 'new', reason: 'limit_reached' })
     expect(capturedEmails.all()).toEqual([])
+  })
+})
+
+describe('The payment provider has the current email address', () => {
+  async function changeAddress(fails: boolean) {
+    const browser = await signIn('annika')
+    const { customerId } = await createFakeBilling().createCustomer({
+      userId: 'annika',
+      email: 'annika@example.com',
+      locale: 'fi',
+    })
+    await billingRepository(db).storeCustomer('annika', customerId)
+    const { currentCode, newCode } = await bothCodes(browser)
+    fakeProvider.fail(fails ? 'unavailable' : undefined)
+    const result = await changeAccountEmail(await deps('annika', browser), {
+      currentCode,
+      newEmail: NEW,
+      newCode,
+    })
+    await Promise.all(background)
+    return result
+  }
+
+  test('The address changes at the provider', async () => {
+    expect(await changeAddress(false)).toEqual({ ok: true })
+
+    expect(fakeProvider.customerOf('annika')?.email).toBe(NEW)
+  })
+
+  test("The account's change stays when the provider fails", async () => {
+    expect(await changeAddress(true)).toEqual({ ok: true })
+
+    expect(await emailOf('annika')).toBe(NEW)
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        level: 'error',
+        event: 'plus.customer_email_failed',
+      }),
+    )
+    expect(JSON.stringify(lines)).not.toContain('@example.com')
   })
 })
