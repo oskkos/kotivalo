@@ -11,3 +11,6 @@ const SUPPORT_ADDRESS: Record<Locale, string> = {
 export function supportAddress(locale: Locale): string {
   return SUPPORT_ADDRESS[locale]
 }
+
+/** Who sells Kotivalo Plus, as the terms of use name them. */
+export const SELLER_NAME = 'Oskari Kosonen'

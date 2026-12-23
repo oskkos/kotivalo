@@ -30,6 +30,7 @@ import { Route as AuthedYearSummaryIndexRouteImport } from './routes/_authed/yea
 import { Route as AuthedYearSummaryPropertyIdRouteImport } from './routes/_authed/year-summary/$propertyId'
 import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documents/$documentId'
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 import { Route as ApiTestInboxRouteImport } from './routes/api/test/inbox'
 import { Route as ApiTestOutboxRouteImport } from './routes/api/test/outbox'
 import { Route as ApiTestPaymentsRouteImport } from './routes/api/test/payments'
@@ -178,6 +179,11 @@ const ApiDocumentsDocumentIdRoute = ApiDocumentsDocumentIdRouteImport.update({
 const ApiReceiptsReceiptIdRoute = ApiReceiptsReceiptIdRouteImport.update({
   id: '/api/receipts/$receiptId',
   path: '/api/receipts/$receiptId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe/webhook',
+  path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTestInboxRoute = ApiTestInboxRouteImport.update({
@@ -458,6 +464,7 @@ export interface FileRoutesByFullPath {
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/outbox': typeof ApiTestOutboxRoute
   '/api/test/payments': typeof ApiTestPaymentsRoute
@@ -524,6 +531,7 @@ export interface FileRoutesByTo {
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/outbox': typeof ApiTestOutboxRoute
   '/api/test/payments': typeof ApiTestPaymentsRoute
@@ -592,6 +600,7 @@ export interface FileRoutesById {
   '/_authed/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/test/inbox': typeof ApiTestInboxRoute
   '/api/test/outbox': typeof ApiTestOutboxRoute
   '/api/test/payments': typeof ApiTestPaymentsRoute
@@ -660,6 +669,7 @@ export interface FileRouteTypes {
     | '/year-summary/$propertyId'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
+    | '/api/stripe/webhook'
     | '/api/test/inbox'
     | '/api/test/outbox'
     | '/api/test/payments'
@@ -726,6 +736,7 @@ export interface FileRouteTypes {
     | '/year-summary/$propertyId'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
+    | '/api/stripe/webhook'
     | '/api/test/inbox'
     | '/api/test/outbox'
     | '/api/test/payments'
@@ -793,6 +804,7 @@ export interface FileRouteTypes {
     | '/_authed/year-summary/$propertyId'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
+    | '/api/stripe/webhook'
     | '/api/test/inbox'
     | '/api/test/outbox'
     | '/api/test/payments'
@@ -852,6 +864,7 @@ export interface RootRouteChildren {
   ApiLogRoute: typeof ApiLogRoute
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiTestInboxRoute: typeof ApiTestInboxRoute
   ApiTestOutboxRoute: typeof ApiTestOutboxRoute
   ApiTestPaymentsRoute: typeof ApiTestPaymentsRoute
@@ -1008,6 +1021,13 @@ declare module '@tanstack/react-router' {
       path: '/api/receipts/$receiptId'
       fullPath: '/api/receipts/$receiptId'
       preLoaderRoute: typeof ApiReceiptsReceiptIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stripe/webhook': {
+      id: '/api/stripe/webhook'
+      path: '/api/stripe/webhook'
+      fullPath: '/api/stripe/webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/test/inbox': {
@@ -1470,6 +1490,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLogRoute: ApiLogRoute,
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiTestInboxRoute: ApiTestInboxRoute,
   ApiTestOutboxRoute: ApiTestOutboxRoute,
   ApiTestPaymentsRoute: ApiTestPaymentsRoute,
