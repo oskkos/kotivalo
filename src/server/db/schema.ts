@@ -3,6 +3,7 @@
 // (OpenSpec changes) that need them; build columns with the helpers in
 // ./columns.ts.
 import { CHARGE_BASES, CHARGE_KINDS } from '#/lib/charges'
+import { PLUS_INTERVALS } from '#/lib/plus-price'
 import { sql } from 'drizzle-orm'
 import {
   index,
@@ -192,8 +193,11 @@ export const propertyAccess = sqliteTable(
   ],
 )
 
-/** Where a Plus subscription came from: by hand until payments land (#185). */
-export const PLUS_SOURCES = ['manual'] as const
+/**
+ * Where a Plus subscription came from: an operator's hand, or a paid
+ * subscription at the payment provider (openspec: plus-subscription).
+ */
+export const PLUS_SOURCES = ['manual', 'stripe'] as const
 
 /**
  * A user has Kotivalo Plus when they have a row here; ending it deletes the
@@ -205,6 +209,34 @@ export const plusSubscriptions = sqliteTable('plus_subscriptions', {
     .references(() => user.id, { onDelete: 'cascade' }),
   source: text('source', { enum: PLUS_SOURCES }).notNull(),
   grantedAt: instant('granted_at').notNull(),
+})
+
+/**
+ * The payment side of Kotivalo Plus, one row per user who has started a
+ * purchase. `plus_subscriptions` stays the one answer to "has Plus"; the sync
+ * from the payment provider writes both (openspec: plus-subscription,
+ * design decision 4). The subscription columns are null until the first
+ * subscription is read.
+ */
+export const plusBilling = sqliteTable('plus_billing', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  customerId: text('customer_id').notNull().unique(),
+  subscriptionId: text('subscription_id'),
+  status: text('status'),
+  interval: text('interval', { enum: PLUS_INTERVALS }),
+  amount: cents('amount'),
+  startedAt: instant('started_at'),
+  periodEnd: instant('period_end'),
+  /** The planned end, when the user has ended the subscription. */
+  endsAt: instant('ends_at'),
+  withdrawnAt: instant('withdrawn_at'),
+  refundedAt: instant('refunded_at'),
+  /** The subscription whose order confirmation has been sent. */
+  confirmedSubscriptionId: text('confirmed_subscription_id'),
+  /** When the reading behind this row started; an older reading is ignored. */
+  syncedAt: instant('synced_at'),
 })
 
 /**

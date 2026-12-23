@@ -129,6 +129,23 @@ describe('userRepository.afterEmailChangeStatements', () => {
   })
 })
 
+describe('userRepository.anonymiseStatements and the subscription', () => {
+  test("removes the user's stored billing ids and keeps another user's", async () => {
+    await emptyTables('plus_billing')
+    await env.DB.prepare(
+      "INSERT INTO plus_billing (user_id, customer_id) VALUES ('anna', 'cus_anna'), ('bertta', 'cus_bertta')",
+    ).run()
+
+    await atomicallyAll(
+      createDb(env.DB),
+      users.anonymiseStatements('anna', 'anna@example.com', now, [], 'x:'),
+    )
+
+    const left = await env.DB.prepare('SELECT user_id FROM plus_billing').all()
+    expect(left.results).toEqual([{ user_id: 'bertta' }])
+  })
+})
+
 describe('userRepository.anonymiseStatements', () => {
   const count = async (table: string, where: string, ...values: string[]) =>
     (

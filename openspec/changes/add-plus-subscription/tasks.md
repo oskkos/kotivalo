@@ -1,12 +1,12 @@
 ## 1. The table and the subscription's state
 
-- [ ] 1.1 `src/server/db/schema.ts`: `plusBilling` (`plus_billing`) per design.md, decision 4, and `stripe` in `PLUS_SOURCES`. Run `pnpm db:generate` and check that the migration only adds the table.
-- [ ] 1.2 `src/lib/plus-price.ts`: the two prices in cents and the yearly saving, with Vitest.
-- [ ] 1.3 `src/server/billing/billing.ts`: the `Billing` interface, its types and `BillingError` (decision 2).
-- [ ] 1.4 `features/plus-subscription/state.ts`, pure, with Vitest: whether a status gives Plus, which of several subscriptions counts, and whether withdrawing is open (18 days, Finland's time, the boundaries of the spec's scenarios across the daylight saving change).
-- [ ] 1.5 `features/plus-subscription/billing.repository.server.ts`: the user's row, the user of a customer, storing a customer, and the statements of a sync, a withdrawal and the confirmation's claim. The sync writes `plus_billing` and `plus_subscriptions` in one `atomicBatch()`, guarded by `synced_at`.
-- [ ] 1.6 Workers tests: the sync's cases, `An older reading doesn't replace a newer one`, `Plus granted by hand outlives the subscription`, and the claims under two parallel calls.
-- [ ] 1.7 `anonymiseStatements` deletes the `plus_billing` row, with a Workers test.
+- [x] 1.1 `src/server/db/schema.ts`: `plusBilling` (`plus_billing`) per design.md, decision 4, and `stripe` in `PLUS_SOURCES`. Run `pnpm db:generate` and check that the migration only adds the table.
+- [x] 1.2 `src/lib/plus-price.ts`: the two prices in cents and the yearly saving, with Vitest.
+- [x] 1.3 `src/server/billing/billing.ts`: the `Billing` interface, its types and `BillingError` (decision 2).
+- [x] 1.4 `features/plus-subscription/state.ts`, pure, with Vitest: whether a status gives Plus, which of several subscriptions counts, and whether withdrawing is open (18 days, Finland's time, the boundaries of the spec's scenarios across the daylight saving change).
+- [x] 1.5 `features/plus-subscription/billing.repository.server.ts`: the user's row, the user of a customer, storing a customer, and the statements of a sync, a withdrawal and the confirmation's claim. The sync writes `plus_billing` and `plus_subscriptions` in one `atomicBatch()`, guarded by `synced_at`.
+- [x] 1.6 Workers tests: the sync's cases, `An older reading doesn't replace a newer one`, `Plus granted by hand outlives the subscription`, and the claims under two parallel calls.
+- [x] 1.7 `anonymiseStatements` deletes the `plus_billing` row, with a Workers test.
 
 ## 2. The payment provider in the platform
 

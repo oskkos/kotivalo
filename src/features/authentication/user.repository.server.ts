@@ -7,6 +7,7 @@ import type { Locale } from '#/paraglide/runtime.js'
 import {
   account,
   propertyAccess,
+  plusBilling,
   plusSubscriptions,
   propertyInvitations,
   pushSubscriptions,
@@ -96,6 +97,9 @@ export function userRepository(db: Db) {
         db
           .delete(plusSubscriptions)
           .where(eq(plusSubscriptions.userId, userId)),
+        // The customer stays at the payment provider (its receipts are
+        // bookkeeping); only the ids stored here go.
+        db.delete(plusBilling).where(eq(plusBilling.userId, userId)),
         db.delete(account).where(eq(account.userId, userId)),
         // The `user` row stays, so the cascade never removes the record of
         // reminders sent to them.
