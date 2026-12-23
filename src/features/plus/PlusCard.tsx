@@ -1,9 +1,11 @@
 // The Kotivalo Plus card on the account page (openspec: plus, "The Kotivalo
 // Plus card on the account page"), plum like the Design canvas's Tilaus card:
 // the plan, what it includes, the flats against the free tier's limit and
-// the storage use. No buy button yet (#185).
+// the storage use. Buying and managing come from the plus-subscription
+// feature as `children`, at the bottom.
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import type { ReactNode } from 'react'
 import { PlusLine, PlusMark } from '#/components/PlusMark'
 import { formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -11,7 +13,7 @@ import { radii } from '#/theme/tokens'
 import { FREE_STORAGE_BYTES, PLUS_STORAGE_BYTES } from '#/server/files/quota'
 import type { PlanStatus } from './plus.server'
 
-export function PlusCard(props: { status: PlanStatus }) {
+export function PlusCard(props: { status: PlanStatus; children?: ReactNode }) {
   const { status } = props
   const plusStorage = formatFileSize(PLUS_STORAGE_BYTES)
   return (
@@ -72,6 +74,7 @@ export function PlusCard(props: { status: PlanStatus }) {
           {m.plus_card_upgrade({ storage: plusStorage })}
         </PlusLine>
       )}
+      {props.children}
     </Stack>
   )
 }

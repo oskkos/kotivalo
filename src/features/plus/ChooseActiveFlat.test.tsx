@@ -104,7 +104,7 @@ describe('Choosing the active flat', () => {
 
 describe('Read-only and covered flats in the app', () => {
   test('the new flat page at the limit has the Plus line', () => {
-    render(<FreeLimitNotice />)
+    render(<FreeLimitNotice forSale={false} />)
 
     const line = screen.getByText('Kotivalo Plus has no limit on flats.')
     expect(line.previousElementSibling?.querySelector('svg')).not.toBeNull()

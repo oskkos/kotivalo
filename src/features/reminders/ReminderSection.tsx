@@ -13,21 +13,16 @@ import { PlusLine } from '#/components/PlusMark'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
-import {
-  currentSubscription,
-  pushSupport,
-  subscribe,
-  unsubscribe,
-} from '#/lib/push'
+import { currentSubscription, subscribe, unsubscribe } from '#/lib/push'
 import type { Reason } from '#/lib/reasons'
 import { InstallHowLink } from '#/features/install/InstallHowLink'
 import { m } from '#/paraglide/messages.js'
 import {
-  getPushDevice,
   removePushSubscription,
   savePushSubscription,
   setReminderEmails,
 } from './functions'
+import { readPushDevice, type PushDevice } from './push-device'
 
 interface Props {
   /** The stored email switch. */
@@ -85,7 +80,7 @@ export function ReminderSection(props: Props) {
  * What the device switch shows. Only the browser knows its subscription, so
  * the server renders `checking` and the browser resolves it.
  */
-type DeviceState = 'checking' | 'unsupported' | 'denied' | 'off' | 'on'
+type DeviceState = 'checking' | PushDevice
 
 function DeviceSwitch({ publicKey }: { publicKey: string }) {
   const [state, setState] = useState<DeviceState>('checking')
@@ -97,24 +92,9 @@ function DeviceSwitch({ publicKey }: { publicKey: string }) {
     const mounted = { current: true }
     void (async () => {
       try {
-        const support = await pushSupport()
-        if (support !== 'available') {
-          if (mounted.current) {
-            setState(support)
-          }
-          return
-        }
-        const subscription = await currentSubscription()
-        const stored =
-          subscription === undefined
-            ? false
-            : (
-                await getPushDevice({
-                  data: { endpoint: subscription.endpoint },
-                })
-              ).on
+        const device = await readPushDevice()
         if (mounted.current) {
-          setState(stored ? 'on' : 'off')
+          setState(device)
         }
       } catch (error) {
         clientLog.error('reminders.push_state_failed', {}, error)
