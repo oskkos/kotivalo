@@ -1,0 +1,1 @@
+ALTER TABLE `plus_billing` ADD `confirmation_claimed_at` integer;

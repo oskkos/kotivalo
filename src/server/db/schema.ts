@@ -233,8 +233,10 @@ export const plusBilling = sqliteTable('plus_billing', {
   endsAt: instant('ends_at'),
   withdrawnAt: instant('withdrawn_at'),
   refundedAt: instant('refunded_at'),
-  /** The subscription whose order confirmation has been sent. */
+  /** The subscription whose order confirmation is sent, or being sent. */
   confirmedSubscriptionId: text('confirmed_subscription_id'),
+  /** When the sending was claimed; null once the confirmation is sent. */
+  confirmationClaimedAt: instant('confirmation_claimed_at'),
   /** When the reading behind this row started; an older reading is ignored. */
   syncedAt: instant('synced_at'),
 })

@@ -4,7 +4,10 @@ import type { ProviderSubscription } from '#/server/billing/billing'
 import { createDb } from '#/server/platform/db.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
-import { billingRepository } from './billing.repository.server'
+import {
+  billingRepository,
+  CONFIRMATION_CLAIM_MS,
+} from './billing.repository.server'
 
 const billing = billingRepository(createDb(env.DB))
 const now = new Date(Date.UTC(2027, 0, 10, 12, 0, 0))
@@ -227,24 +230,42 @@ describe('billingRepository.claimConfirmation', () => {
     await billing.sync('annika', reading(subscription(), 0), now)
 
     const results = await Promise.all([
-      billing.claimConfirmation('annika', 'sub_1'),
-      billing.claimConfirmation('annika', 'sub_1'),
+      billing.claimConfirmation('annika', 'sub_1', now),
+      billing.claimConfirmation('annika', 'sub_1', now),
     ])
 
     expect(results.filter(Boolean)).toHaveLength(1)
   })
 
   test('is claimed again after it was released', async () => {
-    await billing.claimConfirmation('annika', 'sub_1')
-    await billing.releaseConfirmation('annika', 'sub_1')
+    await billing.claimConfirmation('annika', 'sub_1', now)
+    await billing.releaseConfirmation('annika', 'sub_1', now)
 
-    expect(await billing.claimConfirmation('annika', 'sub_1')).toBe(true)
+    expect(await billing.claimConfirmation('annika', 'sub_1', now)).toBe(true)
+  })
+
+  test('an unfinished claim is taken over after a while, a sent one never', async () => {
+    await billing.sync('annika', reading(subscription(), 0), now)
+    const later = (ms: number) => new Date(now.getTime() + ms)
+    const claim = (at: Date) => billing.claimConfirmation('annika', 'sub_1', at)
+
+    expect(await claim(now)).toBe(true)
+    expect(await claim(later(CONFIRMATION_CLAIM_MS - 1))).toBe(false)
+    const takenOver = later(CONFIRMATION_CLAIM_MS)
+    expect(await claim(takenOver)).toBe(true)
+
+    // The first sender fails late: the claim is no longer its to give back.
+    await billing.releaseConfirmation('annika', 'sub_1', now)
+    expect(await claim(takenOver)).toBe(false)
+
+    await billing.markConfirmed('annika', 'sub_1')
+    expect(await claim(later(10 * CONFIRMATION_CLAIM_MS))).toBe(false)
   })
 
   test('a later subscription is confirmed on its own', async () => {
-    await billing.claimConfirmation('annika', 'sub_1')
+    await billing.claimConfirmation('annika', 'sub_1', now)
 
-    expect(await billing.claimConfirmation('annika', 'sub_2')).toBe(true)
-    expect(await billing.claimConfirmation('annika', 'sub_2')).toBe(false)
+    expect(await billing.claimConfirmation('annika', 'sub_2', now)).toBe(true)
+    expect(await billing.claimConfirmation('annika', 'sub_2', now)).toBe(false)
   })
 })

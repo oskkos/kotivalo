@@ -40,7 +40,11 @@ export async function webhookResponse(
       { ...deps, billing },
       event.customerId,
     )
-    // 500 makes the provider deliver the event again.
+    // Anything but a 2xx makes the provider deliver the event again. 409, not
+    // 500, for an overlap with another call: a 5xx raises an alert.
+    if (outcome === 'confirmation_pending') {
+      return answer(409)
+    }
     return answer(outcome === 'confirmation_failed' ? 500 : 200)
   } catch (error) {
     if (!(error instanceof BillingError)) {

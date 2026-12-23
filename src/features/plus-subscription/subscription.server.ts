@@ -88,6 +88,8 @@ export type SyncOutcome =
   | 'unknown_customer'
   /** The state is saved, but the order confirmation wasn't sent. */
   | 'confirmation_failed'
+  /** The state is saved; another call is sending the order confirmation. */
+  | 'confirmation_pending'
 
 /**
  * Reads the customer's subscriptions from the provider and saves what they
@@ -142,12 +144,13 @@ function logTransition(
 
 /**
  * Sends the order confirmation of a subscription once: claimed first, given
- * back when sending fails (design decision 8). Plus is saved before this.
+ * back when sending fails (design decision 8). Plus is saved before this. A
+ * claim another call holds isn't known to be sent yet.
  */
 async function confirmOrder(
   deps: SyncDeps,
   userId: string,
-): Promise<'synced' | 'confirmation_failed'> {
+): Promise<Exclude<SyncOutcome, 'unknown_customer'>> {
   const row = await deps.subscriptions.findByUser(userId)
   if (
     !row?.subscriptionId ||
@@ -156,16 +159,24 @@ async function confirmOrder(
     !row.startedAt ||
     !row.periodEnd ||
     !givesPlus(row.status) ||
-    row.confirmedSubscriptionId === row.subscriptionId
+    (row.confirmedSubscriptionId === row.subscriptionId &&
+      row.confirmationClaimedAt === null)
   ) {
     return 'synced'
   }
   const account = await deps.users.accountFor(userId)
-  if (
-    !account ||
-    !(await deps.subscriptions.claimConfirmation(userId, row.subscriptionId))
-  ) {
+  if (!account) {
     return 'synced'
+  }
+  const claimedAt = deps.now()
+  if (
+    !(await deps.subscriptions.claimConfirmation(
+      userId,
+      row.subscriptionId,
+      claimedAt,
+    ))
+  ) {
+    return 'confirmation_pending'
   }
   try {
     await deps.sendEmail(
@@ -181,10 +192,15 @@ async function confirmOrder(
       }),
     )
   } catch (error) {
-    await deps.subscriptions.releaseConfirmation(userId, row.subscriptionId)
+    await deps.subscriptions.releaseConfirmation(
+      userId,
+      row.subscriptionId,
+      claimedAt,
+    )
     deps.log.error('plus.confirmation_failed', { userId }, error)
     return 'confirmation_failed'
   }
+  await deps.subscriptions.markConfirmed(userId, row.subscriptionId)
   return 'synced'
 }
 
