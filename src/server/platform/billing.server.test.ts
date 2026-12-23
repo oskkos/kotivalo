@@ -152,6 +152,22 @@ describe('createStripeBilling requests', () => {
     )
   })
 
+  test('closes the open payment pages, also one paid in the meantime', async () => {
+    const { billing, calls } = billingWith(
+      json({ data: [{ id: 'cs_paid' }, { id: 'cs_open' }] }),
+      stripeError('resource_missing'),
+      json({ id: 'cs_open' }),
+    )
+
+    await billing.closeCheckouts('cus_1')
+
+    expect(calls.map((call) => call.url.pathname)).toEqual([
+      '/v1/checkout/sessions',
+      '/v1/checkout/sessions/cs_paid/expire',
+      '/v1/checkout/sessions/cs_open/expire',
+    ])
+  })
+
   test('charges the monthly price for the month', async () => {
     const { billing, calls } = billingWith(
       json({ data: [] }),

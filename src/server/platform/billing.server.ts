@@ -235,7 +235,27 @@ export function createStripeBilling(options: {
     )
   }
 
+  async function closeCheckouts(customerId: string): Promise<void> {
+    const open = await call(listOf(idOnly), 'GET', '/checkout/sessions', {
+      customer: customerId,
+      status: 'open',
+      limit: 100,
+    })
+    for (const session of open.data) {
+      try {
+        await call(idOnly, 'POST', `/checkout/sessions/${session.id}/expire`)
+      } catch (error) {
+        // Paid or expired in the meantime: nothing left to close.
+        if (!(error instanceof StripeError) || error.failure !== 'rejected') {
+          throw error
+        }
+      }
+    }
+  }
+
   return {
+    closeCheckouts,
+
     async createCustomer({ userId, email, locale }) {
       const customer = await call(
         idOnly,
@@ -257,21 +277,7 @@ export function createStripeBilling(options: {
 
     async openCheckout(request) {
       // A forgotten tab must not buy a second subscription (design decision 6).
-      const open = await call(listOf(idOnly), 'GET', '/checkout/sessions', {
-        customer: request.customerId,
-        status: 'open',
-        limit: 100,
-      })
-      for (const session of open.data) {
-        try {
-          await call(idOnly, 'POST', `/checkout/sessions/${session.id}/expire`)
-        } catch (error) {
-          // Paid or expired in the meantime: nothing left to close.
-          if (!(error instanceof StripeError) || error.failure !== 'rejected') {
-            throw error
-          }
-        }
-      }
+      await closeCheckouts(request.customerId)
       const session = await call(urlOnly, 'POST', '/checkout/sessions', {
         mode: 'subscription',
         customer: request.customerId,

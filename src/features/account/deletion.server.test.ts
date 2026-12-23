@@ -799,6 +799,24 @@ describe('The subscription ends with the account', () => {
     })
   })
 
+  test('a payment page left open cannot be paid afterwards', async () => {
+    const browser = await signIn('annika')
+    const customerId = await subscribe()
+    await createFakeBilling().openCheckout({
+      customerId,
+      interval: 'month',
+      locale: 'fi',
+      successUrl: 'https://kotivalo.example/plus/ready',
+      cancelUrl: 'https://kotivalo.example/plus',
+    })
+    expect(fakeProvider.openSessions(customerId)).toHaveLength(1)
+    const code = await requestCode('annika', browser)
+
+    await deleteAccount(deps('annika', browser), code)
+
+    expect(fakeProvider.openSessions(customerId)).toEqual([])
+  })
+
   test('a wrong code ends nothing', async () => {
     const browser = await signIn('annika')
     const customerId = await subscribe()

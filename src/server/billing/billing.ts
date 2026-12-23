@@ -81,6 +81,8 @@ export interface Billing {
   updateCustomerEmail(customerId: string, email: string): Promise<void>
   /** Opens a payment page, expiring the customer's earlier open ones. */
   openCheckout(request: CheckoutRequest): Promise<ProviderPage>
+  /** Closes the customer's open payment pages, so none can be paid later. */
+  closeCheckouts(customerId: string): Promise<void>
   openPortal(request: PortalRequest): Promise<ProviderPage>
   /** Every subscription of the customer. */
   subscriptions(customerId: string): Promise<ProviderSubscription[]>
