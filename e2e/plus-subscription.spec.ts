@@ -58,6 +58,21 @@ test.describe('Where Kotivalo Plus is sold', () => {
     await expect(freeCard(page)).toBeVisible()
     await expect(buyLink(page)).toHaveCount(0)
   })
+
+  test('the withdrawal page is closed when nothing is sold', async ({
+    page,
+  }) => {
+    await annika(page)
+    // With a purchase to withdraw from, only the closed selling redirects.
+    await buyPlus(page)
+    await page.goto('/plus/withdraw')
+    await expect(page).toHaveURL(/\/plus\/withdraw$/)
+
+    await closeSelling(page)
+    await page.goto('/plus/withdraw')
+
+    await expect(page).toHaveURL(/\/account$/)
+  })
 })
 
 test.describe('The Kotivalo Plus card on the account page', () => {
