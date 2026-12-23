@@ -16,7 +16,7 @@
 - [x] 2.4 `createFakeBilling()` and its page `GET|POST /api/test/payments` (decision 10), 404 unless `PAYMENTS` is `fake`; the `x-test-payments: off` header.
 - [x] 2.5 The context's `billing`, `undefined` when nothing is sold. `scripts/docs/layers.ts`: `src/server/billing/` in the server core's files.
 - [x] 2.6 Workers tests: the adapter's requests and answers with an injected `fetch`, each failure's `BillingError`, the signature cases, and the key checks (`A live key is refused outside production`). `wrangler-config.test.ts`: `Selling is closed in production`, and that `PAYMENTS` opens there only with the legal texts (decision 1).
-- [ ] 2.7 README, "Payments": what the settings are, setting up Stripe's test mode (the product, the portal with ending at the period's end and without changing plans, failed payments ending the subscription after the retries), `stripe listen`, and the staging secret. **By hand (the user):** create the Stripe account and its test mode product and portal, and set `STRIPE_SECRET_KEY` on staging before the PR is marked ready.
+- [x] 2.7 README, "Payments": what the settings are, setting up Stripe's test mode (the product, the portal with ending at the period's end and without changing plans, failed payments ending the subscription after the retries), `stripe listen`, and the staging secret. **By hand (the user):** create the Stripe account and its test mode product and portal, and set `STRIPE_SECRET_KEY` on staging before the PR is marked ready.
 
 ## 3. Terms and shared texts
 
@@ -58,12 +58,12 @@
 - [x] 8.1 `docs/guide/not-in-guide.json`: the new requirements, with the reason that Plus isn't on sale yet. `docs/guide/capture/base-config.ts` sends `x-test-payments: off`. Update the citations of the changed `plus` requirements, and pass `pnpm guide:check`.
 - [x] 8.2 CONCEPT.md (§4.6, §5.2), CLAUDE.md (payments among the constraints, the test hook and the header), `docs/agents/current-state.md` and README ("Granting Plus by hand" beside bought Plus).
 - [x] 8.3 Open an issue for the change that opens selling, with the list from proposal.md, and correct #185's point on the waiver.
-- [ ] 8.4 Mark the PR ready, and on staging with Stripe's test cards try: a yearly and a monthly purchase, a card that needs confirming, a declined card, ending in the portal, withdrawing with its refund in the Dashboard, and deleting the account. Locally with `stripe listen`: a renewal that fails and one that succeeds. Record what was tried in the PR.
+- [x] 8.4 Mark the PR ready, and on staging with Stripe's test cards try: a yearly and a monthly purchase, a card that needs confirming, a declined card, ending in the portal, withdrawing with its refund in the Dashboard, and deleting the account. Locally with `stripe listen`: a renewal that fails and one that succeeds. Record what was tried in the PR.
 - [x] 8.5 Run the `pr-review` skill, and take its questions and spec decisions to the user.
 
 - [x] 8.6 Found on staging: the payment page without `submit_type`, _Päätä tilaus_ and the return with the back button (design decision 11), with Workers, component and Playwright tests.
 
 ## 9. Archive
 
-- [ ] 9.1 CI is green on the last push.
-- [ ] 9.2 `openspec archive add-plus-subscription` as the PR's last commit (`docs(openspec): archive add-plus-subscription`).
+- [x] 9.1 CI is green on the last push.
+- [x] 9.2 `openspec archive add-plus-subscription` as the PR's last commit (`docs(openspec): archive add-plus-subscription`).

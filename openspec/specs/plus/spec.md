@@ -4,9 +4,9 @@
 Kotivalo Plus and the free tier: holding Plus, which covers every flat its holder owns; without Plus, recording on one counted flat (the free tier's flat limit) while the other counted flats are read-only, choosing the active flat, what a read-only flat allows and how read-only and covered flats are shown, the storage quota by plan, and the Kotivalo Plus card on the account page. Plus is granted by hand until payments land (#185); email reminders, which come with Plus, are in reminders.
 ## Requirements
 ### Requirement: Holding Kotivalo Plus
-A user SHALL either have Kotivalo Plus or be on the free tier (*Ilmaisversio*). Until payments land (#185), an operator SHALL grant and remove Plus by hand, one row per user in the database (README, "Granting Plus by hand"). Plus SHALL take effect on the user's next request, without signing in again. Deleting the account ("Deleting one's account") SHALL end the user's Plus.
+A user SHALL either have Kotivalo Plus or be on the free tier (*Ilmaisversio*). Plus SHALL come from a paid subscription ("Plus follows the paid subscription") or from an operator, who grants and removes it by hand, one row per user in the database (README, "Granting Plus by hand"). Plus SHALL take effect on the user's next request, without signing in again. Deleting the account ("Deleting one's account") SHALL end the user's Plus.
 
-**No Playwright test:** Plus is granted by an operator in the database until payments land; Workers tests cover the status, and the browser tests of "Flats covered by Plus" and "The Kotivalo Plus card on the account page" grant it through the test hook.
+**No Playwright test:** Plus granted by hand is set in the database by an operator; Workers tests cover the status, the browser tests of "Flats covered by Plus" and "The Kotivalo Plus card on the account page" grant it through the test hook, and those of "Paying for Kotivalo Plus" buy it.
 
 #### Scenario: A granted user has Plus
 - **WHEN** an operator grants Plus to Annika
@@ -291,7 +291,7 @@ The account page ("The account page") SHALL show a *Kotivalo Plus* card below th
 - Without Plus, the card SHALL show *Ilmaisversio*, its limits (one flat, 100 MB), the number of the user's counted flats against the limit ("The free tier's flat limit"), and that Kotivalo Plus has no flat limit, 5 GB of storage, reminders by email and as notifications, the change history, the statistics, rent invoices and change notifications.
 - Both SHALL show how much of the quota is used, counted as in "Storage quota by plan".
 
-Buying Plus SHALL NOT be offered yet (#185).
+Where Plus is sold ("Where Kotivalo Plus is sold"), the card of a user without Plus SHALL have the button *Hanki Kotivalo Plus*, which opens the purchase page ("The purchase page"). The card of a user with a paid subscription SHALL show it as in "Managing the subscription".
 
 #### Scenario: A free user sees the free tier and their use
 - **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, has uploaded receipts of 31 457 280 bytes and documents of 12 582 912 bytes, and opens `/account`
@@ -304,6 +304,10 @@ Buying Plus SHALL NOT be offered yet (#185).
 #### Scenario: Being over the limit shows on the card
 - **WHEN** Annika, without Plus, has three counted flats and opens `/account`
 - **THEN** the card shows 3 of 1 flat
+
+#### Scenario: A free user can buy Plus from the card
+- **WHEN** Annika, without Plus, opens `/account` where Plus is sold
+- **THEN** the card has the button *Hanki Kotivalo Plus*
 
 ### Requirement: The Plus mark in the app
 The app SHALL mark what comes with Kotivalo Plus with one Plus mark: the logo's sun under its roof with a plus in the sun, in the colours of the surface it is on in both colour schemes. The roof and the plus SHALL have a contrast of at least 3:1 against what is behind them. The mark SHALL have the accessible name *Kotivalo Plus* in the user's language where it stands alone, and SHALL be hidden from assistive technology where the word Plus is shown beside it.
