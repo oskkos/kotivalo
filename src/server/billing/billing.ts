@@ -88,7 +88,9 @@ export interface Billing {
   subscriptions(customerId: string): Promise<ProviderSubscription[]>
   /**
    * Refunds everything paid for the subscription and ends it at once. Safe to
-   * repeat: it refunds once (design decision 7).
+   * repeat: it refunds once (design decision 7). Throws, and leaves the
+   * subscription as it is, when it finds no payment it can refund or the
+   * refund fails.
    */
   refundAndEnd(subscriptionId: string): Promise<void>
   /** Ends the subscription at once without a refund. */

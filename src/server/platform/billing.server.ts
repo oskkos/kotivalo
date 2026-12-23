@@ -76,6 +76,7 @@ const listOf = <T extends z.ZodType>(item: T) =>
   z.object({ data: z.array(item) })
 
 const idOnly = z.object({ id: z.string() })
+const refundSchema = z.object({ status: z.string().nullish() })
 const urlOnly = z.object({ url: z.string().nullable() })
 const invoicePayments = listOf(
   z.object({
@@ -339,15 +340,21 @@ export function createStripeBilling(options: {
           { invoice: invoice.id, status: 'paid', limit: 10 },
         )
         for (const { payment } of payments.data) {
-          if (payment.type === 'payment_intent' && payment.payment_intent) {
-            paymentIntents.add(payment.payment_intent)
+          if (payment.type !== 'payment_intent' || !payment.payment_intent) {
+            throw new StripeError('rejected', 'A payment cannot be refunded')
           }
+          paymentIntents.add(payment.payment_intent)
         }
       }
+      // Never "refunded" without a refund: an operator looks at it instead.
+      if (paymentIntents.size === 0) {
+        throw new StripeError('rejected', 'Found no payment to refund')
+      }
       for (const paymentIntent of paymentIntents) {
+        let refund: z.infer<typeof refundSchema>
         try {
-          await call(
-            idOnly,
+          refund = await call(
+            refundSchema,
             'POST',
             '/refunds',
             { payment_intent: paymentIntent },
@@ -361,6 +368,10 @@ export function createStripeBilling(options: {
           ) {
             throw error
           }
+          continue
+        }
+        if (refund.status === 'failed' || refund.status === 'canceled') {
+          throw new StripeError('rejected', `The refund is ${refund.status}`)
         }
       }
       await endNow(subscriptionId)

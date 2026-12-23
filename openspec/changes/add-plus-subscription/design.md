@@ -131,7 +131,7 @@ The function stays available through day 18, while the texts promise 14. A last 
 
 The wording keeps two things apart: *Peruuta osto* (withdrawal, money back) and ending the subscription in the portal (no more renewals).
 
-Order of the writes: `withdrawn_at` is claimed first with a guarded update, because the notice counts when it is sent. Then the refund with the idempotency key `withdraw-<subscription id>`, `refunded_at`, ending the subscription, the sync and the email. If Stripe fails, the notice is kept, the user is told, and the error line raises an alert (README gets the steps to finish by hand).
+Order of the writes: `withdrawn_at` is claimed first with a guarded update, because the notice counts when it is sent. Then the refund with the idempotency key `withdraw-<subscription id>`, `refunded_at`, ending the subscription, the sync and the email. If Stripe fails, shows no payment that can be refunded, or answers that the refund failed, the notice is kept, the user is told, and the error line raises an alert (README gets the steps to finish by hand).
 
 The full, automatic refund without a waiver was agreed with the owner on 2026-12-23 and replaces #185's decision. It rests on a reading of the authority's guidance, not on legal advice (Open Questions).
 

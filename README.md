@@ -256,7 +256,7 @@ Staging sits behind Cloudflare Access, so Stripe's servers can't send it webhook
 
 ### Finishing a failed refund
 
-`plus.withdrawal_refund_failed` in the logs (and its alert issue) means that a user withdrew from the purchase, but Stripe couldn't be reached. The notice counts from the moment it was sent, the user has its confirmation, and they have been told that the refund follows. The line has the `subscriptionId`; finish it the same day:
+`plus.withdrawal_refund_failed` in the logs (and its alert issue) means that a user withdrew from the purchase, but the refund didn't go through: Stripe couldn't be reached, refused it, or showed no payment the app can refund. The notice counts from the moment it was sent, the user has its confirmation, and they have been told that the refund follows. The line has the `subscriptionId`; finish it the same day:
 
 1. In the Stripe Dashboard, open the subscription by its id. Refund its payment **in full**, unless it already shows as refunded.
 2. Cancel the subscription **immediately**, without a prorated credit. Its webhook then takes Plus away.
