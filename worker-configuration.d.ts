@@ -12,7 +12,7 @@ interface __BaseEnv_Env {
 	PUSH_TRANSPORT: "webpush" | "capture";
 	VAPID_PUBLIC_KEY: "BBj3Ks4p7TCgB1QOw4nUi6HdoxyEPI27VS2tjVSgiSnVAk_IQt8fOkHtSjuoGv9_74rImX3QPeQ2T-dkEfX0ePU" | "BFC5kZSNxmnmmnw9oTZNk58VDVJHWwJnc28YCkdnRE5bj_gA92DybEGH9FTpwBppPvDih24gv2NIrpPWM91dRN8" | "BCOA_5jupoLPQVqXYWi0Bf8OAS0W8nrUFaftJ5eWhOACBO1MO0FNdeF1GBvOAJpFkQj5mTWDlda02QUoJwjlREc";
 	PAYMENTS: "off" | "stripe" | "fake";
-	STRIPE_PRODUCT_ID: "" | "prod_SET_IN_STRIPE_TEST_MODE" | "prod_local";
+	STRIPE_PRODUCT_ID: "" | "prod_VrfM0JcrECKUfZ" | "prod_local";
 	LOG_LEVEL: "info" | "debug";
 	BETTER_AUTH_SECRET: string | "local-development-only-not-a-secret-0123456789";
 	RESEND_API_KEY?: string;
@@ -56,7 +56,7 @@ declare namespace Cloudflare {
 		VAPID_PUBLIC_KEY: "BFC5kZSNxmnmmnw9oTZNk58VDVJHWwJnc28YCkdnRE5bj_gA92DybEGH9FTpwBppPvDih24gv2NIrpPWM91dRN8";
 		LOG_LEVEL: "info";
 		PAYMENTS: "stripe";
-		STRIPE_PRODUCT_ID: "prod_SET_IN_STRIPE_TEST_MODE";
+		STRIPE_PRODUCT_ID: "prod_VrfM0JcrECKUfZ";
 		ACCESS_TEAM_DOMAIN: "steep-thunder-47ad.cloudflareaccess.com";
 		ACCESS_AUD: "5ff4dfac92a4ec291b70157123f5ad460aad818c94dc80a33f6a7d401ee24c15";
 		BETTER_AUTH_SECRET: string;

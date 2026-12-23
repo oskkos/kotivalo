@@ -209,7 +209,7 @@
         // Stripe's test mode (README, "Payments"): the product of the test
         // account, made by hand. A live key is refused outside production.
         "PAYMENTS": "stripe",
-        "STRIPE_PRODUCT_ID": "prod_SET_IN_STRIPE_TEST_MODE",
+        "STRIPE_PRODUCT_ID": "prod_VrfM0JcrECKUfZ",
         // Cloudflare Access (platform/access.server.ts). Public identifiers,
         // not secrets: the team, and the application staging.kotivalo.app in it.
         "ACCESS_TEAM_DOMAIN": "steep-thunder-47ad.cloudflareaccess.com",
