@@ -204,12 +204,19 @@ describe('Where Kotivalo Plus is sold', () => {
     expect(wranglerConfig().env.production.vars.PAYMENTS).toBe('off')
   })
 
-  test('Payments open in production only with the legal texts', () => {
+  test('Payments open in production only with the legal texts and the secrets', () => {
     // Opening selling is a setting; this makes it fail CI until the privacy
-    // notice names Stripe and the terms have the terms of sale.
-    if (wranglerConfig().env.production.vars.PAYMENTS === 'off') {
+    // notice names Stripe, the terms have the terms of sale, and a deploy
+    // needs Stripe's secrets. Without the webhook's, every event is refused.
+    const { vars, secrets } = wranglerConfig().env.production
+    if (vars.PAYMENTS === 'off') {
       return
     }
+    expect(secrets?.required).toEqual(
+      expect.arrayContaining(['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']),
+    )
+    // A product's id, not empty or a placeholder.
+    expect(vars.STRIPE_PRODUCT_ID).toMatch(/^prod_[A-Za-z0-9]+$/)
     expect(read('src/features/privacy/content/privacy.fi.ts')).toContain(
       'Stripe',
     )

@@ -44,7 +44,7 @@ Checked in Stripe's documentation on 2026-12-23:
 
 `createBilling()` throws when `stripe` lacks its key, when a live key (`sk_live_`, `rk_live_`) is used outside production, and when a test key is used in it. The error names the variable, never the value.
 
-`wrangler-config.test.ts` checks that production is `off` until `privacy.fi.ts` names Stripe and `terms.fi.ts` has a section of the terms of sale. Opening selling without the texts then fails CI, not just a checklist.
+`wrangler-config.test.ts` checks that production is `off` until `privacy.fi.ts` names Stripe and `terms.fi.ts` has a section of the terms of sale. It also checks that the two Stripe secrets are required for the deploy and that the product id is set. Opening selling without them then fails CI, not just a checklist.
 
 With the fake, a request header `x-test-payments: off` closes selling for that request. The user guide's capture sends it (`base-config.ts`), so its screenshots don't show a button that production doesn't have. Playwright uses it for the closed scenarios. The header is read only when `PAYMENTS` is `fake`.
 
