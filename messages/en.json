@@ -1351,6 +1351,8 @@
   "reason_storage_quota_full": "Storage is full and this file no longer fits. Delete old receipts or documents.",
   "reason_storage_quota_full_title": "Storage is full",
   "reason_street_address_required": "Enter the street address.",
+  "reason_subscription_unread": "The details on this card may be out of date. Changes you made in the payment service are in effect. Reload the page in a moment.",
+  "reason_subscription_unread_title": "Could not update the subscription's details",
   "reason_tenancy_already_ended": "The tenancy's last day has passed, so the ending can't be cancelled. If the tenancy continues, edit the ending, move the last day of the tenancy to a future date, and then cancel the ending.",
   "reason_tenancy_already_ended_title": "The tenancy has already ended",
   "reason_tenancy_already_ending": "An ending is already recorded for the tenancy. Cancel it first to record another.",
