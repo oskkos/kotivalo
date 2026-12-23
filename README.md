@@ -274,10 +274,10 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
 To try events against Stripe's test mode locally, put the settings from `.dev.vars.example` in `.dev.vars` and forward events:
 
 ```sh
-stripe listen --forward-to localhost:3000/api/stripe/webhook
+stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook
 ```
 
-It prints the signing secret (`whsec_…`): that is `STRIPE_WEBHOOK_SECRET`. `stripe trigger` and the test clocks make renewals, and a card that fails them, without waiting.
+It prints the signing secret (`whsec_…`): that is `STRIPE_WEBHOOK_SECRET`. Test clocks make renewals, and a card that fails them, without waiting: make a customer on a clock (`test_clock`), put its id in the local account's `plus_billing.customer_id`, subscribe it through the API and advance the clock (`pm_card_chargeCustomerFail` as the default card fails the next renewal). Remove `.dev.vars` afterwards, or the Playwright tests use Stripe too.
 
 ## Changing an address by hand
 
