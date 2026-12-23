@@ -223,7 +223,7 @@ While it is available, the *Kotivalo Plus* card SHALL have the link *Peruuta ost
 - say that Plus ends at once, that the whole price is refunded to the card, and what happens to the flats over the free tier's limit
 - have the button *Vahvista peruutus*, which sends the notice, and *Palaa*, which changes nothing
 
-Sending the notice SHALL record it with its time first, then refund the payment, end the subscription and Plus at once, and email a confirmation with the content of the withdrawal and the date and time it was sent. When the provider can't be reached, the notice SHALL stay recorded and confirmed, the user SHALL be told that the refund follows, and the failure SHALL raise an alert to the operator. Sending it again SHALL NOT refund twice.
+Sending the notice SHALL record it with its time first, then refund the payment, end the subscription and Plus at once, and email a confirmation with the content of the withdrawal and the date and time it was sent. When the provider can't be reached or the payment can't be refunded, the notice SHALL stay recorded and confirmed, the user SHALL be told that the refund follows, and the failure SHALL raise an alert to the operator. Sending it again SHALL NOT refund twice.
 
 After the function has closed, `/plus/withdraw` SHALL send the user to `/account`, and a notice sent to the server SHALL be refused with the reason `withdrawal_closed`.
 

@@ -333,7 +333,7 @@ describe('createStripeBilling requests', () => {
       json({
         data: [{ payment: { type: 'payment_intent', payment_intent: 'pi_1' } }],
       }),
-      json({ id: 're_1' }),
+      json({ id: 're_1', status: 'succeeded' }),
       json(stripeSubscription()),
       json(stripeSubscription({ status: 'canceled' })),
     )
@@ -366,19 +366,51 @@ describe('createStripeBilling requests', () => {
     await expect(billing.refundAndEnd('sub_1')).resolves.toBeUndefined()
   })
 
-  test('ends a subscription with nothing paid without a refund', async () => {
-    const { billing, calls } = billingWith(
-      json({ data: [] }),
-      json(stripeSubscription({ status: 'incomplete' })),
-      json(stripeSubscription({ status: 'canceled' })),
-    )
+  test.each([
+    ['no paid invoice', [json({ data: [] })]],
+    ['no payment', [json({ data: [{ id: 'in_1' }] }), json({ data: [] })]],
+    [
+      'a payment of another type',
+      [
+        json({ data: [{ id: 'in_1' }] }),
+        json({
+          data: [
+            { payment: { type: 'payment_intent', payment_intent: 'pi_1' } },
+            { payment: { type: 'charge', charge: 'ch_1' } },
+          ],
+        }),
+      ],
+    ],
+  ])('fails and ends nothing when it finds %s', async (_, answers) => {
+    const { billing, calls } = billingWith(...answers)
 
-    await billing.refundAndEnd('sub_1')
-
-    expect(calls.some((call) => call.url.pathname === '/v1/refunds')).toBe(
-      false,
-    )
+    await expect(billing.refundAndEnd('sub_1')).rejects.toMatchObject({
+      name: 'StripeError',
+      failure: 'rejected',
+    })
+    expect(calls.every((call) => call.method === 'GET')).toBe(true)
   })
+
+  test.each(['failed', 'canceled'])(
+    'fails and ends nothing when the refund is %s',
+    async (status) => {
+      const { billing, calls } = billingWith(
+        json({ data: [{ id: 'in_1' }] }),
+        json({
+          data: [
+            { payment: { type: 'payment_intent', payment_intent: 'pi_1' } },
+          ],
+        }),
+        json({ id: 're_1', status }),
+      )
+
+      await expect(billing.refundAndEnd('sub_1')).rejects.toMatchObject({
+        name: 'StripeError',
+        failure: 'rejected',
+      })
+      expect(calls.some((call) => call.method === 'DELETE')).toBe(false)
+    },
+  )
 
   test('ending a subscription that has ended asks for nothing more', async () => {
     const { billing, calls } = billingWith(
