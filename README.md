@@ -242,7 +242,7 @@ Kotivalo Plus is bought through Stripe Checkout and managed in Stripe's customer
 
 ### Setting up Stripe's test mode (once)
 
-1. In the Stripe Dashboard, make an account and stay in **test mode**. It needs no business verification.
+1. In the Stripe Dashboard, make an account and a sandbox of its own, _Kotivalo staging_ (Sandboxes; the ready-made _Test mode_ is left alone). It needs no business verification. Do the rest inside the sandbox.
 2. Make a product, _Kotivalo Plus_. Put its id (`prod_…`) in `env.staging.vars.STRIPE_PRODUCT_ID`.
 3. Settings → Billing → Customer portal: let customers update their payment method and see their invoices; let them cancel subscriptions **at the end of the billing period**; do not let them switch plans (changing between the monthly and the yearly price is not offered). Save.
 4. Settings → Billing → Subscriptions and emails: after the retries of a failed payment, **cancel the subscription**. Without it a customer who can't pay keeps Plus.
