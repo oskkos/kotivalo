@@ -15,7 +15,7 @@ describe('GitHub workflows', () => {
     expect(open).toEqual([])
   })
 
-  // The staging token can change production too, and the job installs the
+  // The staging token can change production's database too, and the job installs the
   // dependencies of a pull request that isn't merged yet.
   test('staging.yml gives its token only to the steps that call Cloudflare', () => {
     const { jobs } = parse(readFileSync(`${DIR}/staging.yml`, 'utf8')) as {

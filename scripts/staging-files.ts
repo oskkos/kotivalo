@@ -25,6 +25,22 @@ if (action === 'collect') {
   console.log(`Collected ${String(files.length)} files`)
 } else {
   const files = JSON.parse(readFileSync(list, 'utf8')) as SeedFile[]
-  uploadFiles(wrangler, folder, files)
+  const { CLOUDFLARE_ACCOUNT_ID: accountId, CLOUDFLARE_API_TOKEN: token } =
+    process.env
+  if (!accountId || !token) {
+    console.error('CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are needed')
+    process.exit(1)
+  }
+  await uploadFiles(
+    {
+      fetch,
+      read: (path) => new Uint8Array(readFileSync(path)),
+      now: () => new Date(),
+      accountId,
+      token,
+    },
+    folder,
+    files,
+  )
   console.log(`Uploaded ${String(files.length)} files`)
 }
