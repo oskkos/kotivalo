@@ -124,6 +124,11 @@ export const NOT_RECORDED = {
   'property.archived': "the user's own choice, not the flat's data",
   'property.restored': "the user's own choice, not the flat's data",
   'plus.active_flat_chosen': "the user's own choice, not the flat's data",
+  'plus.payment_failed': "the user's own subscription, not the flat's data",
+  'plus.purchase_started': "the user's own subscription, not the flat's data",
+  'plus.subscription_ended': "the user's own subscription, not the flat's data",
+  'plus.subscription_started':
+    "the user's own subscription, not the flat's data",
   'property.deleted': 'the history goes with the flat',
   'sharing.invitation_sent':
     "a pending invitation isn't a member yet and is shown on the sharing page",

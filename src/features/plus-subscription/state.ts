@@ -4,6 +4,9 @@
 import { addDays, isoDateInFinland } from '#/lib/dates'
 import type { ProviderSubscription } from '#/server/billing/billing'
 
+/** Days after the purchase that the right to withdraw lasts, as the texts say. */
+export const WITHDRAWAL_RIGHT_DAYS = 14
+
 /** Days after the purchase that the withdrawal function stays available. */
 export const WITHDRAWAL_FUNCTION_DAYS = 18
 

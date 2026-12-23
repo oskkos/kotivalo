@@ -25,11 +25,11 @@
 
 ## 4. Buying and following the subscription on the server
 
-- [ ] 4.1 `features/plus-subscription/subscription.server.ts`: `startPurchase`, `syncSubscription`, `openManagement` and `getSubscription`, with their limits. Log `plus.purchase_started`, `plus.subscription_started`, `plus.subscription_ended` and `plus.payment_failed` (`info`), `plus.purchase_refused` (`warn`), `plus.payment_provider_failed` and `plus.double_subscription` (`error`), with ids only.
-- [ ] 4.2 The order confirmation email with `renderEmail()`, in three languages, claimed as in decision 8, with a test of its content per language.
-- [ ] 4.3 `POST /api/stripe/webhook`: the raw body with `readAtMost()` (512 KB), the signature, the sync; 400, 404 and 500 as in the spec. Add it to the routes the developer reference lists, if it lists them by hand.
-- [ ] 4.4 `functions.ts`: the server functions with the session check and the Zod schema of the interval.
-- [ ] 4.5 Workers tests: every scenario of `Plus follows the paid subscription`, and the server's scenarios of `Where Kotivalo Plus is sold`, `Paying for Kotivalo Plus` and `The order confirmation email`, asserting the log events.
+- [x] 4.1 `features/plus-subscription/subscription.server.ts`: `startPurchase`, `syncSubscription`, `openManagement` and `getSubscription`, with their limits. Log `plus.purchase_started`, `plus.subscription_started`, `plus.subscription_ended` and `plus.payment_failed` (`info`), `plus.purchase_refused` (`warn`), `plus.payment_provider_failed` and `plus.double_subscription` (`error`), with ids only.
+- [x] 4.2 The order confirmation email with `renderEmail()`, in three languages, claimed as in decision 8, with a test of its content per language.
+- [x] 4.3 `POST /api/stripe/webhook`: the raw body with `readAtMost()` (512 KB), the signature, the sync; 400, 404 and 500 as in the spec. Add it to the routes the developer reference lists, if it lists them by hand.
+- [x] 4.4 `functions.ts`: the server functions with the session check and the Zod schema of the interval.
+- [x] 4.5 Workers tests: every scenario of `Plus follows the paid subscription`, and the server's scenarios of `Where Kotivalo Plus is sold`, `Paying for Kotivalo Plus` and `The order confirmation email`, asserting the log events.
 
 ## 5. The purchase page and the page after buying
 
