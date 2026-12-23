@@ -55,6 +55,13 @@
     "authority": "reference",
     "useFor": "Finnish meaning, spelling and inflection, for the match patterns."
   },
+  "kkv": {
+    "name": "Kilpailu- ja kuluttajavirasto (Finnish Competition and Consumer Authority)",
+    "url": "https://www.kkv.fi/",
+    "languages": ["fi", "sv", "en"],
+    "authority": "authoritative",
+    "useFor": "Consumer rights terms in Finnish, Finland-Swedish and English: online purchases, the right of withdrawal, refunds."
+  },
   "svenska_se": {
     "name": "Svenska.se (Svenska Akademiens ordböcker)",
     "url": "https://svenska.se/",

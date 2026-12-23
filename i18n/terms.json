@@ -1954,6 +1954,51 @@
     },
     "notes": "The Act on Residential Leases says asuinhuoneisto / bostadslägenhet / residential apartment; the UI uses the everyday asunto / bostad / flat."
   },
+  "purchase_withdrawal": {
+    "code": "purchaseWithdrawal",
+    "definition": "The consumer's right to withdraw from a purchase within 14 days without a reason and get the money back; the app offers it as a function. Not the same as ending a subscription, which only stops later renewals.",
+    "notes": "The Consumer Authority says peruuttamisoikeus and perua ostos / ångerrätt and ångra inköp / right of withdrawal. The UI names the action, oston peruuttaminen / ångra köpet, and keeps it apart from ending the subscription (päättää / avsluta / end). The right lasts 14 days; the app's function stays open to day 18, so a last day on a weekend or a holiday is covered.",
+    "fi": {
+      "term": "oston peruuttaminen",
+      "match": [
+        "osto\\p{L}* peruut\\p{L}*",
+        "peruuta osto\\p{L}*",
+        "peruuttamisoikeu\\p{L}*"
+      ],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/kuluttaja-asiat/verkkokauppa/",
+          "quote": "on 14 päivän peruuttamisoikeus, jonka aikana voit perua ostoksesi ilman erityistä syytä"
+        }
+      ]
+    },
+    "sv": {
+      "term": "ångra köpet",
+      "match": ["ångra köpet", "ångerrätt\\p{L}*", "frånträd\\p{L}*"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/sv/konsumentarenden/nathandel/",
+          "quote": "har 14 dagars ångerrätt, under vilken du kan ångra ditt inköp utan särskilda skäl"
+        }
+      ]
+    },
+    "en": {
+      "term": "withdrawal",
+      "match": ["withdraw\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/en/consumer-affairs/online-stores/right-of-withdrawal-in-e-commerce/",
+          "quote": "Most products purchased online have a 14-day right of withdrawal during which you can cancel your purchase"
+        }
+      ]
+    }
+  },
   "read_only": {
     "code": "readOnly",
     "definition": "A flat on which its owner can see everything but not record tenancies or money, because the free tier's flat limit is exceeded.",
@@ -2069,6 +2114,47 @@
       ]
     },
     "notes": "The Swedish word is the common one in Finnish banks' Swedish, but no Swedish source was opened (the Finance Finland guide has no Swedish text and the pages of OP and Nordea did not use it in a page that could be opened): it needs a fluent speaker."
+  },
+  "refund": {
+    "code": "refund",
+    "definition": "Money returned to the card a purchase was paid with.",
+    "notes": "The Consumer Authority says maksun palauttaminen / återbetalning / refund of payment. Bare palautus and återbetalning are also the deposit's return, so the term names what is paid back: the payment (maksun palautus, återbetalning av köpesumman). The Swedish qualifier köpesumman is our own addition, not the authority's.",
+    "fi": {
+      "term": "maksun palautus",
+      "match": ["maksun palau\\p{L}*"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/kuluttaja-asiat/verkkokauppa/",
+          "quote": "Maksun palauttaminen verkkokaupassa"
+        }
+      ]
+    },
+    "sv": {
+      "term": "återbetalning av köpesumman",
+      "match": ["återbetal\\p{L}* (av )?köpesumman"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/sv/konsumentarenden/nathandel/",
+          "quote": "Återbetalning när du häver ett köp i webbutik"
+        }
+      ]
+    },
+    "en": {
+      "term": "refund",
+      "match": ["refund\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/en/consumer-affairs/online-stores/right-of-withdrawal-in-e-commerce/",
+          "quote": "Refund of payment when you withdraw from an online purchase"
+        }
+      ]
+    }
   },
   "rent": {
     "code": "rent",
@@ -2363,6 +2449,74 @@
           "quote": "You can also report the apartment's modernisation costs if you want them to be deducted from the rental income based on straight-line depreciation over a 10-year period"
         }
       ]
+    }
+  },
+  "subscription": {
+    "code": "subscription",
+    "definition": "The paid, renewing Kotivalo Plus a user buys, month by month or year by year until they end it.",
+    "notes": "No source yet. The Swedish card label used abonnemang while a statistics message used prenumeration; the bank picks prenumeration. A Finland-Swedish speaker should confirm it against abonnemang.",
+    "fi": {
+      "term": "tilaus",
+      "match": ["tilau[ks]\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "prenumeration",
+      "match": ["prenumeration\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "subscription",
+      "match": ["subscriptions?"],
+      "status": "proposed"
+    }
+  },
+  "subscription_end": {
+    "code": "subscriptionEnd",
+    "definition": "Ending a subscription so that it does not renew; Plus stays until the paid period ends.",
+    "fi": {
+      "term": "tilauksen päättäminen",
+      "match": [
+        "tilauksen päättä\\p{L}*",
+        "päätt\\p{L}* tilau\\p{L}*",
+        "tilau\\p{L}* päätt\\p{L}*"
+      ],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "avsluta prenumerationen",
+      "match": [
+        "avslut\\p{L}* (av )?prenumeration\\p{L}*",
+        "prenumeration\\p{L}* (avslut|upphör)\\p{L}*"
+      ],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "end the subscription",
+      "match": [
+        "end\\p{L}* (the |your )?subscriptions?",
+        "subscriptions? (ends?|ended)"
+      ],
+      "status": "proposed"
+    }
+  },
+  "subscription_renewal": {
+    "code": "subscriptionRenewal",
+    "definition": "A subscription starting its next period at the same price, with a new payment, unless it has been ended.",
+    "fi": {
+      "term": "uusiutuminen",
+      "match": ["uusiutu\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "förnyelse",
+      "match": ["förnyelse\\p{L}*", "förnyas", "förnyar"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "renewal",
+      "match": ["renewals?", "renews?"],
+      "status": "proposed"
     }
   },
   "tax_year": {
