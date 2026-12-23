@@ -82,7 +82,8 @@ Stripe's SDK isn't used: a handful of form-encoded calls and one HMAC over Web C
 | `subscription_id`, `status`, `interval`, `amount` | null until the first subscription; `amount` with `cents()` |
 | `started_at`, `period_end`, `ends_at` | `instant()`, nullable; `ends_at` is when it ended, or the planned end |
 | `withdrawn_at`, `refunded_at` | `instant()`, nullable |
-| `confirmed_subscription_id` | the subscription whose order confirmation was sent |
+| `confirmed_subscription_id` | the subscription whose order confirmation is sent, or being sent |
+| `confirmation_claimed_at` | `instant()`: when the sending was claimed; null once it is sent |
 | `synced_at` | `instant()`: when the reading behind the row started |
 
 `plus_subscriptions` stays the one answer to "has Plus". The sync writes both tables in one `atomically()`:
@@ -137,7 +138,7 @@ The full, automatic refund without a waiver was agreed with the owner on 2026-12
 
 ### 8. The order confirmation is claimed, then sent
 
-The sync that finds a subscription not in `confirmed_subscription_id` claims it with a guarded update, sends the email and releases the claim if sending fails. The webhook then answers 500, and Stripe's next delivery sends it. Plus itself was saved before, so a full email quota never delays what was paid for.
+The sync that finds a subscription not in `confirmed_subscription_id` claims it with a guarded update, sends the email and releases the claim if sending fails. The webhook then answers 500, and Stripe's next delivery sends it. A successful send clears `confirmation_claimed_at`. An event that meets a claim still being sent is answered 409, so Stripe delivers it again in case that send fails; it isn't a 5xx, because the overlap with the user's return is ordinary and a 5xx raises an alert. A claim unfinished for 5 minutes (the Worker stopped) is taken over; the email's idempotency key keeps that from sending it twice within 24 hours. Plus itself was saved before, so a full email quota never delays what was paid for.
 
 ### 9. Deleting the account ends the subscription first
 

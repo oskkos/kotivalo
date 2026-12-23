@@ -177,7 +177,7 @@ While the payment is still being confirmed, the page SHALL say so instead and of
 - **THEN** the page says that the payment is being confirmed, and doesn't say that Plus is in use
 
 ### Requirement: The order confirmation email
-When a user's subscription starts, Kotivalo SHALL email them an order confirmation once, in the account's language. It SHALL state what was bought, the price and the interval, the date it started and next renews, that it renews until ended and how to end it, the right to withdraw within 14 days with a full refund and how to use it, the seller's name and support address, and a link to the terms of use. A renewal SHALL NOT send it again. When sending fails, it SHALL be tried again with the provider's next delivery of the event.
+When a user's subscription starts, Kotivalo SHALL email them an order confirmation once, in the account's language. It SHALL state what was bought, the price and the interval, the date it started and next renews, that it renews until ended and how to end it, the right to withdraw within 14 days with a full refund and how to use it, the seller's name and support address, and a link to the terms of use. A renewal SHALL NOT send it again. When sending fails, it SHALL be tried again with the provider's next delivery of the event. An event that arrives while the confirmation is still being sent SHALL be answered so that the provider delivers it again.
 
 #### Scenario: The confirmation arrives after buying
 - **WHEN** Annika, with Finnish as her language, buys a year of Plus
@@ -190,6 +190,10 @@ When a user's subscription starts, Kotivalo SHALL email them an order confirmati
 #### Scenario: A failed confirmation is sent later
 - **WHEN** sending the confirmation fails while an event is handled, and the provider delivers the event again
 - **THEN** Annika has Plus after the first, and the confirmation is sent on the second
+
+#### Scenario: An event during a failing send is delivered again
+- **WHEN** Annika's return from the payment page is sending the confirmation, an event arrives, and the sending then fails
+- **THEN** the event is answered 409, and the confirmation is sent when the provider delivers it again
 
 ### Requirement: Managing the subscription
 For a user with a paid subscription, the *Kotivalo Plus* card on the account page SHALL show the price and the interval, and one of:

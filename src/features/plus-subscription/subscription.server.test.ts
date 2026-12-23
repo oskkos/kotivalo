@@ -20,7 +20,10 @@ import {
 } from '#/server/platform/mailer.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
-import { billingRepository } from './billing.repository.server'
+import {
+  billingRepository,
+  CONFIRMATION_CLAIM_MS,
+} from './billing.repository.server'
 import {
   getSubscription,
   openManagement,
@@ -375,6 +378,50 @@ describe('The order confirmation email', () => {
     expect(await deliver({}, failing)).toBe(500)
     expect(await plans.hasPlus('annika')).toBe(true)
     expect(events()).toContain('plus.confirmation_failed')
+
+    expect(await deliver()).toBe(200)
+    expect(orderEmails()).toHaveLength(1)
+  })
+
+  /** Annika returns; the confirmation is being sent until `fail` is called. */
+  async function returnWithHeldSend() {
+    let fail: (error: Error) => void = () => undefined
+    const sending = new Promise<void>((_, reject) => {
+      fail = reject
+    })
+    let returning: ReturnType<typeof refreshSubscription> | undefined
+    await new Promise<void>((started) => {
+      returning = refreshSubscription({
+        ...deps,
+        sendEmail: () => {
+          started()
+          return sending
+        },
+      })
+    })
+    return { fail, returning }
+  }
+
+  test('An event during a failing send is delivered again', async () => {
+    await pay()
+    const { fail, returning } = await returnWithHeldSend()
+
+    // Not a 5xx: an overlap with the user's return is no fault to alert about.
+    expect(await deliver()).toBe(409)
+    fail(new EmailError('quota', 'Used up'))
+    expect(await returning).toEqual({ ok: true })
+    expect(orderEmails()).toEqual([])
+
+    expect(await deliver()).toBe(200)
+    expect(orderEmails()).toHaveLength(1)
+  })
+
+  test('a send that never finished is taken over', async () => {
+    await pay()
+    await returnWithHeldSend()
+    expect(await deliver()).toBe(409)
+
+    clock += CONFIRMATION_CLAIM_MS
 
     expect(await deliver()).toBe(200)
     expect(orderEmails()).toHaveLength(1)

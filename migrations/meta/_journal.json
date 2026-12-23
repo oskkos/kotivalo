@@ -225,6 +225,13 @@
       "when": 1798054064848,
       "tag": "0031_naive_iceman",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798056956162,
+      "tag": "0032_chubby_roxanne_simpson",
+      "breakpoints": true
     }
   ]
 }

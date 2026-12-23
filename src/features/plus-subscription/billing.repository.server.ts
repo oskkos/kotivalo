@@ -2,13 +2,16 @@
 // started a purchase (openspec: plus-subscription). `plus_subscriptions`
 // stays the one answer to "has Plus"; a sync writes both in one batch, so a
 // reader of Plus never learns about the statuses (design decisions 4 and 5).
-import { and, eq, exists, isNull, lt, ne, or, sql } from 'drizzle-orm'
+import { and, eq, exists, isNull, lt, lte, ne, or, sql } from 'drizzle-orm'
 import { plusBilling, plusSubscriptions } from '#/server/db/schema'
 import type { ProviderSubscription } from '#/server/billing/billing'
 import { atomicBatch, type Db } from '#/server/platform/db.server'
 import { givesPlus } from './state'
 
 export type PlusBillingRow = typeof plusBilling.$inferSelect
+
+/** A claim to send the order confirmation this old was left unfinished. */
+export const CONFIRMATION_CLAIM_MS = 5 * 60 * 1000
 
 /**
  * One reading of a customer's subscriptions at the provider: what it said, and
@@ -178,21 +181,30 @@ export function billingRepository(db: Db) {
 
     /**
      * Claims the order confirmation of a subscription: true for the one call
-     * that may send it (design decision 8).
+     * that may send it (design decision 8). A claim left unfinished for
+     * `CONFIRMATION_CLAIM_MS` can be taken over.
      */
     async claimConfirmation(
       userId: string,
       subscriptionId: string,
+      now: Date,
     ): Promise<boolean> {
       const rows = await db
         .update(plusBilling)
-        .set({ confirmedSubscriptionId: subscriptionId })
+        .set({
+          confirmedSubscriptionId: subscriptionId,
+          confirmationClaimedAt: now,
+        })
         .where(
           and(
             eq(plusBilling.userId, userId),
             or(
               isNull(plusBilling.confirmedSubscriptionId),
               ne(plusBilling.confirmedSubscriptionId, subscriptionId),
+              lte(
+                plusBilling.confirmationClaimedAt,
+                new Date(now.getTime() - CONFIRMATION_CLAIM_MS),
+              ),
             ),
           ),
         )
@@ -200,18 +212,36 @@ export function billingRepository(db: Db) {
       return rows.length > 0
     },
 
-    /** Gives the claim back when sending failed, so the next delivery sends. */
-    async releaseConfirmation(
-      userId: string,
-      subscriptionId: string,
-    ): Promise<void> {
+    /** Records that the claimed confirmation was sent. */
+    async markConfirmed(userId: string, subscriptionId: string): Promise<void> {
       await db
         .update(plusBilling)
-        .set({ confirmedSubscriptionId: null })
+        .set({ confirmationClaimedAt: null })
         .where(
           and(
             eq(plusBilling.userId, userId),
             eq(plusBilling.confirmedSubscriptionId, subscriptionId),
+          ),
+        )
+    },
+
+    /**
+     * Gives the claim made at `claimedAt` back when sending failed, so the
+     * next delivery sends. A claim taken over since stays.
+     */
+    async releaseConfirmation(
+      userId: string,
+      subscriptionId: string,
+      claimedAt: Date,
+    ): Promise<void> {
+      await db
+        .update(plusBilling)
+        .set({ confirmedSubscriptionId: null, confirmationClaimedAt: null })
+        .where(
+          and(
+            eq(plusBilling.userId, userId),
+            eq(plusBilling.confirmedSubscriptionId, subscriptionId),
+            eq(plusBilling.confirmationClaimedAt, claimedAt),
           ),
         )
     },
