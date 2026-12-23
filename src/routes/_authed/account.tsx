@@ -1,6 +1,7 @@
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { BottomNav } from '#/components/BottomNav'
 import { NavigationNotice } from '#/components/NavigationNotice'
+import { ReasonAlert } from '#/components/ReasonAlert'
 import { AccountPage } from '#/features/account/AccountPage'
 import { signOut } from '#/features/authentication/functions'
 import { getPlanStatus } from '#/features/plus/functions'
@@ -18,13 +19,13 @@ import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
 export const Route = createFileRoute('/_authed/account')({
   // The way back from the payment provider's management page: read the state
-  // again, then the page without the parameter.
+  // again, then the page without the parameter. When the state can't be read,
+  // the parameter stays, so that reloading the page tries again.
   validateSearch: (search): { subscription?: 'updated' } =>
     search.subscription === 'updated' ? { subscription: 'updated' } : {},
   loaderDeps: ({ search }) => ({ updated: search.subscription === 'updated' }),
   loader: async ({ deps }) => {
-    if (deps.updated) {
-      await refreshOwnSubscription()
+    if (deps.updated && (await refreshOwnSubscription()).ok) {
       throw redirect({ to: '/account', replace: true })
     }
     const [planStatus, reminders, subscription] = await Promise.all([
@@ -32,7 +33,7 @@ export const Route = createFileRoute('/_authed/account')({
       getReminderSettings(),
       getOwnSubscription(),
     ])
-    return { planStatus, reminders, subscription }
+    return { planStatus, reminders, subscription, unread: deps.updated }
   },
   head: () => ({ meta: [{ title: m.account_page_title() }] }),
   component: AccountRoute,
@@ -40,7 +41,7 @@ export const Route = createFileRoute('/_authed/account')({
 
 function AccountRoute() {
   const { user } = Route.useRouteContext()
-  const { planStatus, reminders, subscription } = Route.useLoaderData()
+  const { planStatus, reminders, subscription, unread } = Route.useLoaderData()
   const router = useRouter()
   const applyColorScheme = useApplyColorScheme()
   return (
@@ -54,6 +55,7 @@ function AccountRoute() {
         bottomNav={<BottomNav current="account" />}
         plusCard={
           <PlusCard status={planStatus}>
+            {unread ? <ReasonAlert reason="subscription_unread" /> : null}
             {subscription.forSale && !subscription.hasPlus ? (
               <BuyPlusLink />
             ) : null}

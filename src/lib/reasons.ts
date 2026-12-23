@@ -100,6 +100,8 @@ export type AlertReason =
   | 'plus_already_active'
   /** The payment provider can't be reached; nothing was changed. */
   | 'payment_unavailable'
+  /** Back from the provider's management page, but the state wasn't read. */
+  | 'subscription_unread'
   /** The withdrawal function has closed: the right is 14 days, the function 18. */
   | 'withdrawal_closed'
   | 'code_expired'
@@ -198,6 +200,10 @@ const texts: Record<Reason, () => ReasonText> = {
   payment_unavailable: () => ({
     title: m.reason_payment_unavailable_title(),
     text: m.reason_payment_unavailable(),
+  }),
+  subscription_unread: () => ({
+    title: m.reason_subscription_unread_title(),
+    text: m.reason_subscription_unread(),
   }),
   withdrawal_closed: () => ({
     title: m.reason_withdrawal_closed_title(),

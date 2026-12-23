@@ -1351,6 +1351,8 @@
   "reason_storage_quota_full": "Lagringsutrymmet är fullt, och den här filen ryms inte längre. Ta bort gamla kvitton eller dokument.",
   "reason_storage_quota_full_title": "Lagringsutrymmet är fullt",
   "reason_street_address_required": "Skriv gatuadressen.",
+  "reason_subscription_unread": "Uppgifterna på det här kortet kan vara gamla. Ändringar som du gjorde i betaltjänsten gäller. Ladda om sidan om en stund.",
+  "reason_subscription_unread_title": "Prenumerationens uppgifter kunde inte uppdateras",
   "reason_tenancy_already_ended": "Sista hyresdagen har passerat, så upphörandet kan inte längre ångras. Om hyresförhållandet fortsätter, redigera upphörandet och flytta sista hyresdagen till ett datum som inte har passerat, och ångra sedan upphörandet.",
   "reason_tenancy_already_ended_title": "Hyresförhållandet har redan upphört",
   "reason_tenancy_already_ending": "Hyresförhållandets upphörande har redan registrerats. Ångra det först om du vill registrera ett annat.",

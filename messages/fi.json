@@ -1351,6 +1351,8 @@
   "reason_storage_quota_full": "Tallennustila on täynnä, eikä tämä tiedosto enää mahdu. Poista vanhoja kuitteja tai dokumentteja.",
   "reason_storage_quota_full_title": "Tallennustila on täynnä",
   "reason_street_address_required": "Kirjoita katuosoite.",
+  "reason_subscription_unread": "Tämän kortin tiedot voivat olla vanhoja. Maksupalvelussa tekemäsi muutokset ovat voimassa. Lataa sivu hetken päästä uudelleen.",
+  "reason_subscription_unread_title": "Tilauksen tietoja ei saatu päivitettyä",
   "reason_tenancy_already_ended": "Viimeinen vuokrapäivä on jo ohi, joten päättymistä ei voi enää perua. Jos vuokrasuhde jatkuu, muokkaa päättymistä ja siirrä viimeinen vuokrapäivä tulevaisuuteen, ja peru päättyminen sitten.",
   "reason_tenancy_already_ended_title": "Vuokrasuhde on jo päättynyt",
   "reason_tenancy_already_ending": "Vuokrasuhteelle on jo kirjattu päättyminen. Peru se ensin, jos haluat kirjata toisen.",

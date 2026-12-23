@@ -201,7 +201,7 @@ For a user with a paid subscription, the *Kotivalo Plus* card on the account pag
 - the date it ends, when the user has ended it: Plus stays until then
 - that the last payment failed and the card needs updating
 
-*Hallitse tilausta* SHALL open the provider's own page in the user's language, for the payment card, the receipts and ending the subscription at the end of the paid period. Returning from it SHALL show the current state. A user whose Plus was granted by hand SHALL see neither a price nor *Hallitse tilausta*. A user SHALL only ever get the management page of their own subscription.
+*Hallitse tilausta* SHALL open the provider's own page in the user's language, for the payment card, the receipts and ending the subscription at the end of the paid period. Returning from it SHALL show the current state; when the state can't be read, the card SHALL say that its details may be out of date and that the changes made at the provider are in effect. A user whose Plus was granted by hand SHALL see neither a price nor *Hallitse tilausta*. A user SHALL only ever get the management page of their own subscription.
 
 #### Scenario: The card shows the renewal date
 - **WHEN** Annika bought a year of Plus on `2027-01-10` and opens `/account`
@@ -210,6 +210,10 @@ For a user with a paid subscription, the *Kotivalo Plus* card on the account pag
 #### Scenario: Ending the subscription keeps Plus until the period ends
 - **WHEN** Annika selects *Hallitse tilausta*, ends the subscription and returns
 - **THEN** the card shows the date Plus ends, and she still has Plus
+
+#### Scenario: The state can't be read after returning
+- **WHEN** Annika ends the subscription on the provider's page and returns while the provider can't be reached
+- **THEN** the card says that its details may be out of date, and reloading the page reads the state again
 
 #### Scenario: A failed payment is shown
 - **WHEN** Annika's renewal payment has failed and she opens `/account`
