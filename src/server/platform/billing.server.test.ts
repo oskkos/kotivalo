@@ -82,6 +82,13 @@ const stripeSubscription = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
+const oldSession = { id: 'cs_old', created: seconds - 60 }
+const newSession = {
+  id: 'cs_new',
+  created: seconds,
+  url: 'https://checkout.stripe.com/c/pay/cs_new',
+}
+
 describe('createStripeBilling requests', () => {
   test('creates a customer with an idempotency key of its own', async () => {
     const { billing, calls } = billingWith(json({ id: 'cus_1' }))
@@ -112,11 +119,11 @@ describe('createStripeBilling requests', () => {
     expect(calls[0].body.get('email')).toBe('annika.uusi@example.com')
   })
 
-  test('opens a payment page for the price on the server, after closing open ones', async () => {
+  test('opens a payment page for the price on the server, then closes the earlier ones', async () => {
     const { billing, calls } = billingWith(
-      json({ data: [{ id: 'cs_old' }] }),
+      json(newSession),
+      json({ data: [newSession, oldSession] }),
       json({ id: 'cs_old' }),
-      json({ url: 'https://checkout.stripe.com/c/pay/cs_new' }),
     )
 
     const page = await billing.openCheckout({
@@ -130,13 +137,13 @@ describe('createStripeBilling requests', () => {
 
     expect(page.url).toBe('https://checkout.stripe.com/c/pay/cs_new')
     expect(calls.map((call) => `${call.method} ${call.url.pathname}`)).toEqual([
+      'POST /v1/checkout/sessions',
       'GET /v1/checkout/sessions',
       'POST /v1/checkout/sessions/cs_old/expire',
-      'POST /v1/checkout/sessions',
     ])
-    expect(calls[0].url.searchParams.get('customer')).toBe('cus_1')
-    expect(calls[0].url.searchParams.get('status')).toBe('open')
-    const body = calls[2].body
+    expect(calls[1].url.searchParams.get('customer')).toBe('cus_1')
+    expect(calls[1].url.searchParams.get('status')).toBe('open')
+    const body = calls[0].body
     expect(body.get('mode')).toBe('subscription')
     expect(body.get('customer')).toBe('cus_1')
     expect(body.get('locale')).toBe('fi')
@@ -152,9 +159,60 @@ describe('createStripeBilling requests', () => {
     )
   })
 
+  test('two starts at the same time leave one open payment page', async () => {
+    // Stripe's sessions, as its API lists, creates and expires them.
+    const sessions: { id: string; created: number; status: string }[] = []
+    const stripe = (input: RequestInfo | URL, init?: RequestInit) => {
+      const { pathname } = new URL(input instanceof Request ? input.url : input)
+      const expired = /sessions\/(.+)\/expire$/.exec(pathname)?.[1]
+      if (expired !== undefined) {
+        const session = sessions.find(({ id }) => id === expired)
+        if (session?.status !== 'open') {
+          return Promise.resolve(stripeError('resource_invalid'))
+        }
+        session.status = 'expired'
+        return Promise.resolve(json(session))
+      }
+      if (init?.method === 'POST') {
+        const id = `cs_${String(sessions.length + 1)}`
+        const session = { id, created: seconds, status: 'open' }
+        sessions.push(session)
+        return Promise.resolve(
+          json({ ...session, url: `https://checkout.stripe.com/c/pay/${id}` }),
+        )
+      }
+      return Promise.resolve(
+        json({ data: sessions.filter(({ status }) => status === 'open') }),
+      )
+    }
+    const billing = createStripeBilling({
+      secretKey: 'sk_test_fixture',
+      productId: 'prod_kotivalo',
+      fetch: stripe,
+    })
+    const start = () =>
+      billing.openCheckout({
+        customerId: 'cus_1',
+        interval: 'year',
+        locale: 'fi',
+        successUrl: 'https://kotivalo.app/plus/ready',
+        cancelUrl: 'https://kotivalo.app/plus',
+      })
+
+    await Promise.all([start(), start()])
+
+    expect(sessions).toHaveLength(2)
+    expect(sessions.filter(({ status }) => status === 'open')).toHaveLength(1)
+  })
+
   test('closes the open payment pages, also one paid in the meantime', async () => {
     const { billing, calls } = billingWith(
-      json({ data: [{ id: 'cs_paid' }, { id: 'cs_open' }] }),
+      json({
+        data: [
+          { id: 'cs_paid', created: seconds },
+          { id: 'cs_open', created: seconds },
+        ],
+      }),
       stripeError('resource_missing'),
       json({ id: 'cs_open' }),
     )
@@ -170,8 +228,8 @@ describe('createStripeBilling requests', () => {
 
   test('charges the monthly price for the month', async () => {
     const { billing, calls } = billingWith(
-      json({ data: [] }),
-      json({ url: 'https://checkout.stripe.com/c/pay/cs_2' }),
+      json(newSession),
+      json({ data: [newSession] }),
     )
 
     await billing.openCheckout({
@@ -182,17 +240,17 @@ describe('createStripeBilling requests', () => {
       cancelUrl: 'https://kotivalo.app/plus',
     })
 
-    expect(calls[1].body.get('line_items[0][price_data][unit_amount]')).toBe(
+    expect(calls[0].body.get('line_items[0][price_data][unit_amount]')).toBe(
       '490',
     )
-    expect(calls[1].body.has('custom_text[submit][message]')).toBe(false)
+    expect(calls[0].body.has('custom_text[submit][message]')).toBe(false)
   })
 
   test('goes on when an open payment page has already closed', async () => {
     const { billing } = billingWith(
-      json({ data: [{ id: 'cs_old' }] }),
+      json(newSession),
+      json({ data: [newSession, oldSession] }),
       stripeError('resource_invalid'),
-      json({ url: 'https://checkout.stripe.com/c/pay/cs_new' }),
     )
 
     const page = await billing.openCheckout({
