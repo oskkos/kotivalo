@@ -16,7 +16,7 @@ Checked in Stripe's documentation on 2026-12-23:
 - New subscriptions use the billing mode `flexible` by default, where a planned end shows in `cancel_at`, not in `cancel_at_period_end`.
 - The period's end is on the subscription's item (`items.data[].current_period_end`), not on the subscription.
 - Cancelling a subscription refunds nothing by itself; a refund is made on a payment intent or a charge.
-- The pay button of a subscription Checkout can be set with `submit_type`.
+- The order button of a subscription Checkout can't say "Pay": Stripe answers 400 to `submit_type` `pay` in `subscription` mode (tried on staging on 2026-12-23; the documentation doesn't say so).
 
 ## Goals / Non-Goals
 
@@ -114,7 +114,7 @@ If a customer has two entitling subscriptions, the newest is stored and `plus.do
 
 The customer is created before the first Checkout and stored at once, with the idempotency key `customer-<user id>`. The webhook can then always map a customer to a user, and the user id never has to come back from the browser.
 
-After opening a new Checkout, the customer's open ones are listed and all but the newest expired, so a forgotten tab can't buy a second subscription. Listing after creating means that two starts at the same time see each other and leave the same one open, without a lock. The button is Stripe's `submit_type` `pay` instead of the default "Subscribe", because the law wants the order button to say that it obliges to pay. `custom_text[submit]` repeats the renewal and the withdrawal right.
+After opening a new Checkout, the customer's open ones are listed and all but the newest expired, so a forgotten tab can't buy a second subscription. Listing after creating means that two starts at the same time see each other and leave the same one open, without a lock. The button is Stripe's default, "Subscribe", because Stripe refuses `pay` for a subscription. `custom_text[submit]`, shown by the button, says that ordering obliges to pay and repeats the price, the renewal and the withdrawal right. The law wants the order button itself to say that it obliges to pay, so whether this is enough is open and has to be settled before selling opens (#303).
 
 ### 7. Withdrawal: a full refund and no waiver
 

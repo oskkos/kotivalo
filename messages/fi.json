@@ -1004,7 +1004,7 @@
   "plus_card_renews": "Uusiutuu {date}",
   "plus_card_storage": "Tallennustilaa käytetty {used} / {limit}",
   "plus_card_upgrade": "Kotivalo Plussassa ei ole asuntorajaa. Saat {storage} tallennustilaa, muistutukset sähköpostiin ja ilmoituksina, asuntojen muutoshistorian, tilaston ja vuokralaskut sekä ilmoitukset muiden tekemistä muutoksista.",
-  "plus_checkout_terms": "Tilaus maksaa {price} ja uusiutuu samaan hintaan, kunnes päätät sen. Voit peruuttaa oston 14 päivän kuluessa, ja saat koko maksun takaisin.",
+  "plus_checkout_terms": "Tilaamalla sitoudut maksamaan. Tilaus maksaa {price} ja uusiutuu samaan hintaan, kunnes päätät sen. Voit peruuttaa oston 14 päivän kuluessa, ja saat koko maksun takaisin.",
   "plus_choose_cancel": "Peru",
   "plus_choose_confirm": "Vahvista valinta",
   "plus_choose_final": "Valintaa ei voi muuttaa myöhemmin.",

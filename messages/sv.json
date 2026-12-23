@@ -1004,7 +1004,7 @@
   "plus_card_renews": "Förnyas {date}",
   "plus_card_storage": "Använt lagringsutrymme {used} av {limit}",
   "plus_card_upgrade": "Kotivalo Plus har ingen gräns för antalet bostäder, {storage} lagringsutrymme, påminnelser till e-post och som aviseringar, ändringshistorik, statistik, hyresfakturor samt aviseringar om andras ändringar.",
-  "plus_checkout_terms": "Prenumerationen kostar {price} och förnyas till samma pris tills du avslutar den. Du kan ångra köpet inom 14 dagar och får då hela betalningen tillbaka.",
+  "plus_checkout_terms": "När du prenumererar förbinder du dig att betala. Prenumerationen kostar {price} och förnyas till samma pris tills du avslutar den. Du kan ångra köpet inom 14 dagar och får då hela betalningen tillbaka.",
   "plus_choose_cancel": "Avbryt",
   "plus_choose_confirm": "Bekräfta valet",
   "plus_choose_final": "Valet kan inte ändras senare.",

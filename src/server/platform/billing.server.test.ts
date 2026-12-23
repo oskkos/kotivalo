@@ -119,6 +119,22 @@ describe('createStripeBilling requests', () => {
     expect(calls[0].body.get('email')).toBe('annika.uusi@example.com')
   })
 
+  test('a refused request is named by its id in Stripe, not by its message', async () => {
+    const { billing } = billingWith(
+      new Response(
+        JSON.stringify({
+          error: { type: 'invalid_request_error', message: 'About Annika' },
+        }),
+        { status: 400, headers: { 'request-id': 'req_1' } },
+      ),
+    )
+
+    await expect(billing.subscriptions('cus_1')).rejects.toMatchObject({
+      failure: 'rejected',
+      message: 'Stripe responded 400 (req_1)',
+    })
+  })
+
   test('opens a payment page for the price on the server, then closes the earlier ones', async () => {
     const { billing, calls } = billingWith(
       json(newSession),
@@ -147,7 +163,8 @@ describe('createStripeBilling requests', () => {
     expect(body.get('mode')).toBe('subscription')
     expect(body.get('customer')).toBe('cus_1')
     expect(body.get('locale')).toBe('fi')
-    expect(body.get('submit_type')).toBe('pay')
+    // Stripe answers 400 to `pay` in subscription mode.
+    expect(body.has('submit_type')).toBe(false)
     expect(body.get('custom_text[submit][message]')).toBe(
       'Uusiutuu vuosittain.',
     )

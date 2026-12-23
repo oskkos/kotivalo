@@ -186,10 +186,12 @@ export function createStripeBilling(options: {
       } catch {
         // No readable error body: the status says enough.
       }
-      // Stripe's own code, never the request: errors end up in logs.
+      // Stripe's own code and the id that finds the request in its Dashboard,
+      // never the message or the request: errors end up in logs.
+      const requestId = response.headers.get('request-id')
       throw new StripeError(
         billingFailureOfStatus(response.status),
-        `Stripe responded ${String(response.status)}${code ? ` ${code}` : ''}`,
+        `Stripe responded ${String(response.status)}${code ? ` ${code}` : ''}${requestId ? ` (${requestId})` : ''}`,
         code,
       )
     }
@@ -307,8 +309,8 @@ export function createStripeBilling(options: {
         locale: request.locale,
         success_url: request.successUrl,
         cancel_url: request.cancelUrl,
-        // The law wants the order button to say that it obliges to pay.
-        submit_type: 'pay',
+        // Stripe refuses `submit_type: 'pay'` for a subscription, so the text
+        // by the button says that the order obliges to pay (design decision 6).
         'custom_text[submit][message]': request.submitMessage,
         'line_items[0][quantity]': 1,
         'line_items[0][price_data][currency]': 'eur',
