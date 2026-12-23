@@ -33,12 +33,14 @@ import { parseReasons, reasonsPage, type Messages } from './docs/reasons.ts'
 import { findRoutes, findServerFunctions, routesPage } from './docs/routes.ts'
 import { parseSchema, schemaPage } from './docs/schema.ts'
 import type { SourceFile } from './docs/source.ts'
+import { TERM_BANK, termWeek, termsPage } from './docs/terms.ts'
 import {
   capabilityCounts,
   capabilityPage,
   specsIndexPage,
 } from './docs/specs.ts'
 import { readSpecs } from './traceability/files.ts'
+import { readTermBank } from './terms/term-bank.ts'
 import { listTests } from './traceability/tests.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -105,6 +107,15 @@ const pages: Record<string, () => string> = {
         changes: changes(),
       },
     }),
+  'reference/terms': () =>
+    termsPage(
+      readTermBank(),
+      points?.flatMap(({ date, sha }) =>
+        filesAt(sha, (path) => path === TERM_BANK).map((file) =>
+          termWeek(date, file.text),
+        ),
+      ),
+    ),
 }
 
 const specs = readSpecs()

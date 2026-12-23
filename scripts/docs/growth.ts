@@ -208,7 +208,7 @@ function trends(weeks: readonly Figures[]): string[] {
   ]
 }
 
-const NO_HISTORY =
+export const NO_HISTORY =
   'Git has only the latest commits here. Fetch the whole history (`git fetch --unshallow`) before `pnpm docs:generate`.'
 
 export function growthPage(input: {
