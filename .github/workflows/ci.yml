@@ -199,6 +199,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      # What a rollback returns to (scripts/ci/roll-back.ts).
+      - name: Read the running version
+        id: running
+        run: node scripts/roll-back.ts current
       # Migrations first: the new code may need the new schema. Migrations
       # must therefore keep the running version working (add, don't rename
       # or drop in the same deploy).
@@ -214,7 +218,7 @@ jobs:
       # did while this one was being deployed. The job stays red.
       - name: Roll back to the previous version
         if: failure() && steps.smoke.outputs.broken == 'true'
-        run: pnpm exec wrangler rollback -c wrangler.jsonc --env production --yes --message "Smoke test failed for ${{ github.sha }}"
+        run: node scripts/roll-back.ts to "${{ steps.running.outputs.version }}" "Smoke test failed for ${{ github.sha }}"
       # The backup Worker (README, "Backups and restore"). Its own secret,
       # D1_EXPORT_TOKEN, is set once by hand.
       - run: pnpm backup:deploy --tag "${{ github.sha }}" --var "ACCOUNT_ID:${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
