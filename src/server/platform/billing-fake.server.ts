@@ -39,6 +39,8 @@ interface FakePortal {
   id: string
   customerId: string
   returnUrl: string
+  /** Only the ending of this subscription. */
+  endSubscriptionId: string | undefined
 }
 
 interface FakeSubscription extends ProviderSubscription {
@@ -182,6 +184,7 @@ export function createFakeBilling(): Billing {
           id: nextId('bps'),
           customerId: request.customerId,
           returnUrl: request.returnUrl,
+          endSubscriptionId: request.endSubscriptionId,
         }
         portals.set(portal.id, portal)
         const origin = new URL(request.returnUrl).origin

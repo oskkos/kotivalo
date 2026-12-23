@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { openSubscriptionManagement } from './functions'
+import { openSubscriptionEnding, openSubscriptionManagement } from './functions'
 import { SubscriptionPanel } from './SubscriptionPanel'
 import type { SubscriptionView } from './subscription.server'
 
@@ -13,7 +13,10 @@ vi.mock('@tanstack/react-router', () => ({
     <a href={to}>{children}</a>
   ),
 }))
-vi.mock('./functions', () => ({ openSubscriptionManagement: vi.fn() }))
+vi.mock('./functions', () => ({
+  openSubscriptionEnding: vi.fn(),
+  openSubscriptionManagement: vi.fn(),
+}))
 
 const subscription: SubscriptionView = {
   interval: 'year',
@@ -41,6 +44,9 @@ describe('Managing the subscription', () => {
 
     expect(container).toHaveTextContent('The subscription ends on 10/01/2028')
     expect(container).not.toHaveTextContent('Renews')
+    expect(
+      screen.queryByRole('button', { name: 'End subscription' }),
+    ).toBeNull()
   })
 
   test('the price is the one that was bought, not the current one', () => {
@@ -65,6 +71,27 @@ describe('Managing the subscription', () => {
     )
     expect(
       screen.getByRole('button', { name: 'Manage subscription' }),
+    ).toBeEnabled()
+  })
+})
+
+describe('Managing the subscription: ending', () => {
+  test('a failure to open the ending is told', async () => {
+    vi.mocked(openSubscriptionEnding).mockResolvedValue({
+      ok: false,
+      reason: 'payment_unavailable',
+    })
+    show()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'End subscription' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The payment service is not responding',
+    )
+    expect(
+      screen.getByRole('button', { name: 'End subscription' }),
     ).toBeEnabled()
   })
 })

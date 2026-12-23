@@ -61,6 +61,8 @@
 - [ ] 8.4 Mark the PR ready, and on staging with Stripe's test cards try: a yearly and a monthly purchase, a card that needs confirming, a declined card, ending in the portal, withdrawing with its refund in the Dashboard, and deleting the account. Locally with `stripe listen`: a renewal that fails and one that succeeds. Record what was tried in the PR.
 - [x] 8.5 Run the `pr-review` skill, and take its questions and spec decisions to the user.
 
+- [x] 8.6 Found on staging: the payment page without `submit_type`, _Päätä tilaus_ and the return with the back button (design decision 11), with Workers, component and Playwright tests.
+
 ## 9. Archive
 
 - [ ] 9.1 CI is green on the last push.

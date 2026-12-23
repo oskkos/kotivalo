@@ -5,6 +5,7 @@ import { planRepository } from '#/features/plus/plan.repository.server'
 import { EmailError } from '#/server/email/email'
 import {
   changeFakeSubscription,
+  fakeCheckout,
   createFakeBilling,
   fakeProvider,
 } from '#/server/platform/billing-fake.server'
@@ -26,6 +27,7 @@ import {
 } from './billing.repository.server'
 import {
   getSubscription,
+  openEnding,
   openManagement,
   refreshSubscription,
   startPurchase,
@@ -447,6 +449,24 @@ describe('Managing the subscription', () => {
 
     expect(await openManagement(deps)).toMatchObject({ ok: true })
     await expect(openManagement({ ...deps, userId: 'jussi' })).rejects.toThrow(
+      'no subscription',
+    )
+  })
+
+  test('opens the ending of the own subscription only', async () => {
+    await addTestUser('jussi')
+    await pay()
+    await deliver()
+
+    const page = await openEnding(deps)
+
+    const portal = page.ok
+      ? fakeCheckout.findPortal(
+          new URL(page.url).searchParams.get('portal') ?? '',
+        )
+      : undefined
+    expect(portal?.endSubscriptionId).toBe(subscriptionId())
+    await expect(openEnding({ ...deps, userId: 'jussi' })).rejects.toThrow(
       'no subscription',
     )
   })

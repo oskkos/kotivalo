@@ -332,6 +332,16 @@ export function createStripeBilling(options: {
         customer: request.customerId,
         locale: request.locale,
         return_url: request.returnUrl,
+        ...(request.endSubscriptionId === undefined
+          ? {}
+          : {
+              'flow_data[type]': 'subscription_cancel',
+              'flow_data[subscription_cancel][subscription]':
+                request.endSubscriptionId,
+              'flow_data[after_completion][type]': 'redirect',
+              'flow_data[after_completion][redirect][return_url]':
+                request.returnUrl,
+            }),
       })
       if (session.url === null) {
         throw new StripeError('rejected', 'Stripe gave no management page')

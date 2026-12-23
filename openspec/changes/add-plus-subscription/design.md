@@ -56,7 +56,7 @@ With the fake, a request header `x-test-payments: off` closes selling for that r
 
 - `createCustomer({ userId, email, locale })`, `updateCustomerEmail(customerId, email)`
 - `openCheckout({ customerId, interval, locale, successUrl, cancelUrl })` → `url`
-- `openPortal({ customerId, locale, returnUrl })` → `url`
+- `openPortal({ customerId, locale, returnUrl, endSubscriptionId? })` → `url`
 - `subscriptions(customerId)` → every subscription with its status, interval, amount, start, period end and planned end
 - `refundAndEnd(subscriptionId)`, `endNow(subscriptionId)`
 - `customerOfEvent(rawBody, signature)` → the customer's id, or why it was refused
@@ -149,6 +149,15 @@ After the code is checked and before the batch: the customer's open payment page
 `createFakeBilling()` answers the same interface from memory, as the capture mailer does. Its "payment page" is `GET /api/test/payments`, a plain operator's page in English with buttons for paying, leaving, a payment left unconfirmed, a failed renewal and ending. It responds 404 unless `PAYMENTS` is `fake`. Playwright walks the same redirects as with Stripe.
 
 The Stripe adapter is tested in Workers tests with an injected `fetch`: the exact requests, the parsing of recorded test mode answers, and signatures made with a known secret. What only Stripe can show is tried by hand on staging (tasks, group 8).
+
+### 12. Ending has a link of its own, and coming back is noticed
+
+Tried on staging on 2026-12-23: Stripe's portal showed no link back to Kotivalo, on the confirmation or on its first page, although the session had a `return_url` and the portal's settings a default redirect link. So nothing relies on that link:
+
+- _Päätä tilaus_ opens the portal's `subscription_cancel` flow with `after_completion` `redirect`, so Stripe itself sends the user back once the subscription is ended.
+- From the whole portal (the card, the receipts) users come back with the browser's back button. Leaving is remembered in the tab's `sessionStorage`, and the account page then reads the state again, also when the browser shows the page as it was left.
+
+*Alternative:* opening the portal in a new tab. The address is known only after a server call, and browsers block a tab opened that late.
 
 ## Risks / Trade-offs
 
