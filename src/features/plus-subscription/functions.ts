@@ -14,6 +14,7 @@ import { flatsWithoutRentAccount } from './ready.server'
 import { startPurchaseInput } from './schemas'
 import {
   getSubscription,
+  openEnding,
   openManagement,
   refreshSubscription,
   startPurchase,
@@ -60,6 +61,11 @@ export const startPlusPurchase = createServerFn({ method: 'POST' })
 export const openSubscriptionManagement = createServerFn({
   method: 'POST',
 }).handler(async () => openManagement(await subscriptionDeps()))
+
+/** The address of the provider's page for ending the subscription. */
+export const openSubscriptionEnding = createServerFn({
+  method: 'POST',
+}).handler(async () => openEnding(await subscriptionDeps()))
 
 /** Withdraws from the user's own purchase; the name goes on the notice. */
 export const withdrawOwnPurchase = createServerFn({ method: 'POST' })

@@ -1,6 +1,7 @@
 // Leaving for one of the payment provider's own pages: asks the server for
-// its address and opens it, or gives the reason why not.
-import { useEffect, useState } from 'react'
+// its address and opens it, or gives the reason why not. And coming back from
+// one with the browser's back button, which the provider can't tell us about.
+import { useEffect, useEffectEvent, useState } from 'react'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
@@ -42,4 +43,49 @@ export function useProviderPage(open: () => Promise<PageResult>) {
   }
 
   return { busy, alert, go }
+}
+
+const LEFT_KEY = 'kotivalo:left-for-provider'
+
+/** Remembers in this tab that the user went to change their subscription. */
+export function rememberLeaving(): void {
+  try {
+    window.sessionStorage.setItem(LEFT_KEY, '1')
+  } catch {
+    // Storage is blocked: the webhook still brings the new state.
+  }
+}
+
+function takeLeaving(): boolean {
+  try {
+    const left = window.sessionStorage.getItem(LEFT_KEY) !== null
+    window.sessionStorage.removeItem(LEFT_KEY)
+    return left
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Calls `onReturn` once when the user is back after `rememberLeaving()`,
+ * whether the page loads again or the browser shows it as it was left.
+ */
+export function useReturnFromProvider(onReturn: () => void): void {
+  const returned = useEffectEvent(() => {
+    if (takeLeaving()) {
+      onReturn()
+    }
+  })
+  useEffect(() => {
+    returned()
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        returned()
+      }
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => {
+      window.removeEventListener('pageshow', onShow)
+    }
+  }, [])
 }

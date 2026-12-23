@@ -265,8 +265,18 @@ export async function startPurchase(
 }
 
 /** Opens the provider's page for the card, the receipts and the ending. */
-export async function openManagement(
+export function openManagement(deps: SubscriptionDeps): Promise<PageResult> {
+  return openPortal(deps, 'open_management')
+}
+
+/** Opens the provider's page for ending the subscription, and nothing else. */
+export function openEnding(deps: SubscriptionDeps): Promise<PageResult> {
+  return openPortal(deps, 'open_ending')
+}
+
+async function openPortal(
   deps: SubscriptionDeps,
+  operation: 'open_management' | 'open_ending',
 ): Promise<PageResult> {
   if (!deps.billing) {
     return { ok: false, reason: 'plus_not_for_sale' }
@@ -281,10 +291,12 @@ export async function openManagement(
       customerId: row.customerId,
       locale: deps.locale,
       returnUrl: new URL('/account?subscription=updated', deps.appUrl).href,
+      endSubscriptionId:
+        operation === 'open_ending' ? row.subscriptionId : undefined,
     })
     return { ok: true, url }
   } catch (error) {
-    return providerFailed(deps.log, 'open_management', error)
+    return providerFailed(deps.log, operation, error)
   }
 }
 

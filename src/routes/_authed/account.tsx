@@ -13,6 +13,7 @@ import {
   refreshOwnSubscription,
 } from '#/features/plus-subscription/functions'
 import { SubscriptionPanel } from '#/features/plus-subscription/SubscriptionPanel'
+import { useReturnFromProvider } from '#/features/plus-subscription/use-provider-page'
 import { PlusCard } from '#/features/plus/PlusCard'
 import { m } from '#/paraglide/messages.js'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
@@ -44,6 +45,14 @@ function AccountRoute() {
   const { planStatus, reminders, subscription, unread } = Route.useLoaderData()
   const router = useRouter()
   const applyColorScheme = useApplyColorScheme()
+  // The browser's back button brings no parameter: read the state all the same.
+  useReturnFromProvider(() => {
+    void router.navigate({
+      to: '/account',
+      search: { subscription: 'updated' },
+      replace: true,
+    })
+  })
   return (
     <>
       <NavigationNotice />

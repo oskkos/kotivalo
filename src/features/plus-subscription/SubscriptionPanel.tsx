@@ -11,10 +11,28 @@ import { Link } from '@tanstack/react-router'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { openSubscriptionManagement } from './functions'
+import { openSubscriptionEnding, openSubscriptionManagement } from './functions'
 import { plusPriceText } from './price-text'
-import type { SubscriptionView } from './subscription.server'
-import { useProviderPage } from './use-provider-page'
+import type { PageResult, SubscriptionView } from './subscription.server'
+import { rememberLeaving, useProviderPage } from './use-provider-page'
+
+/** The links under the button, on the card's plum surface. */
+const linkStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  alignSelf: 'flex-start',
+  minHeight: 44,
+  fontWeight: 800,
+} as const
+
+/** Opens a page where the subscription may change. */
+async function leaveFor(open: () => Promise<PageResult>): Promise<PageResult> {
+  const result = await open()
+  if (result.ok) {
+    rememberLeaving()
+  }
+  return result
+}
 
 function statusText(subscription: SubscriptionView): string {
   if (subscription.paymentFailed) {
@@ -27,9 +45,11 @@ function statusText(subscription: SubscriptionView): string {
 
 export function SubscriptionPanel(props: { subscription: SubscriptionView }) {
   const { subscription } = props
-  const { busy, alert, go } = useProviderPage(() =>
-    openSubscriptionManagement(),
+  const managing = useProviderPage(() =>
+    leaveFor(() => openSubscriptionManagement()),
   )
+  const ending = useProviderPage(() => leaveFor(() => openSubscriptionEnding()))
+  const alert = managing.alert ?? ending.alert
   return (
     <Stack sx={{ gap: 0.75, mt: 1 }}>
       <Typography sx={{ fontSize: 18, fontWeight: 900 }}>
@@ -42,27 +62,36 @@ export function SubscriptionPanel(props: { subscription: SubscriptionView }) {
       <Box sx={{ mt: 0.5 }}>
         <Button
           color="accent"
-          loading={busy}
+          loading={managing.busy}
+          disabled={ending.busy}
           loadingPosition="start"
           onClick={() => {
-            void go()
+            void managing.go()
           }}
         >
           {m.plus_manage()}
         </Button>
       </Box>
+      {subscription.endsOn === null ? (
+        <MuiLink
+          component="button"
+          type="button"
+          color="inherit"
+          disabled={managing.busy || ending.busy}
+          onClick={() => {
+            void ending.go()
+          }}
+          sx={linkStyle}
+        >
+          {m.plus_end()}
+        </MuiLink>
+      ) : null}
       {subscription.canWithdraw ? (
         <MuiLink
           component={Link}
           to="/plus/withdraw"
           color="inherit"
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            alignSelf: 'flex-start',
-            minHeight: 44,
-            fontWeight: 800,
-          }}
+          sx={linkStyle}
         >
           {m.plus_withdraw()}
         </MuiLink>

@@ -297,6 +297,31 @@ describe('createStripeBilling requests', () => {
     expect(calls[0].body.get('return_url')).toBe(
       'https://kotivalo.app/account?subscription=updated',
     )
+    expect(calls[0].body.has('flow_data[type]')).toBe(false)
+  })
+
+  test('opens only the ending of a subscription, which returns by itself', async () => {
+    const { billing, calls } = billingWith(
+      json({ url: 'https://billing.stripe.com/p/session/x/flow' }),
+    )
+
+    await billing.openPortal({
+      customerId: 'cus_1',
+      locale: 'fi',
+      returnUrl: 'https://kotivalo.app/account?subscription=updated',
+      endSubscriptionId: 'sub_1',
+    })
+
+    expect(Object.fromEntries(calls[0].body)).toEqual({
+      customer: 'cus_1',
+      locale: 'fi',
+      return_url: 'https://kotivalo.app/account?subscription=updated',
+      'flow_data[type]': 'subscription_cancel',
+      'flow_data[subscription_cancel][subscription]': 'sub_1',
+      'flow_data[after_completion][type]': 'redirect',
+      'flow_data[after_completion][redirect][return_url]':
+        'https://kotivalo.app/account?subscription=updated',
+    })
   })
 
   test('reads every subscription of a customer', async () => {

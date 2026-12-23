@@ -201,15 +201,19 @@ For a user with a paid subscription, the *Kotivalo Plus* card on the account pag
 - the date it ends, when the user has ended it: Plus stays until then
 - that the last payment failed and the card needs updating
 
-*Hallitse tilausta* SHALL open the provider's own page in the user's language, for the payment card, the receipts and ending the subscription at the end of the paid period. Returning from it SHALL show the current state; when the state can't be read, the card SHALL say that its details may be out of date and that the changes made at the provider are in effect. A user whose Plus was granted by hand SHALL see neither a price nor *Hallitse tilausta*. A user SHALL only ever get the management page of their own subscription.
+*Hallitse tilausta* SHALL open the provider's own page in the user's language, for the payment card, the receipts and ending the subscription at the end of the paid period. *Päätä tilaus* SHALL open the provider's page for only ending it, which sends the user back to `/account` once the subscription is ended; the card of a subscription that has been ended SHALL NOT have it. Returning from either page, also with the browser's back button, SHALL show the current state; when the state can't be read, the card SHALL say that its details may be out of date and that the changes made at the provider are in effect. A user whose Plus was granted by hand SHALL see neither a price nor *Hallitse tilausta*. A user SHALL only ever get the management page of their own subscription.
 
 #### Scenario: The card shows the renewal date
 - **WHEN** Annika bought a year of Plus on `2027-01-10` and opens `/account`
 - **THEN** the card shows `49,00 €` a year and that it renews on `10.1.2028`
 
 #### Scenario: Ending the subscription keeps Plus until the period ends
-- **WHEN** Annika selects *Hallitse tilausta*, ends the subscription and returns
-- **THEN** the card shows the date Plus ends, and she still has Plus
+- **WHEN** Annika selects *Päätä tilaus* and confirms it on the provider's page
+- **THEN** she is back on `/account`, the card shows the date Plus ends, and she still has Plus
+
+#### Scenario: Going back with the browser shows the current state
+- **WHEN** Annika selects *Hallitse tilausta*, ends the subscription there and comes back with the browser's back button
+- **THEN** the card shows the date Plus ends
 
 #### Scenario: The state can't be read after returning
 - **WHEN** Annika ends the subscription on the provider's page and returns while the provider can't be reached

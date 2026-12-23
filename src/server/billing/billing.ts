@@ -58,6 +58,11 @@ export interface PortalRequest {
   customerId: string
   locale: string
   returnUrl: string
+  /**
+   * Opens only the ending of this subscription, and sends the user to
+   * `returnUrl` once it is done. Without it the whole management page opens.
+   */
+  endSubscriptionId?: string
 }
 
 /**

@@ -88,6 +88,13 @@ ${button('action', 'leave', 'Go back without paying')}
   const portalId = url.searchParams.get('portal')
   const portal =
     portalId === null ? undefined : fakeCheckout.findPortal(portalId)
+  if (portalId !== null && portal?.endSubscriptionId !== undefined) {
+    return html(`<h1>Fake ending page</h1>
+<form method="post" action="?portal=${escape(portalId)}">
+${button('action', `end_at_period_end:${portal.endSubscriptionId}`, CHANGE_LABELS.end_at_period_end)}
+${button('action', 'back', 'Return to Kotivalo')}
+</form>`)
+  }
   if (portalId !== null && portal) {
     const rows = fakeCheckout
       .subscriptionsOf(portal.customerId)

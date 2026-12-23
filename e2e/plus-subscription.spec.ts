@@ -10,6 +10,7 @@ import {
   answerPayment,
   buyPlus,
   closeSelling,
+  endSubscription,
   manageSubscription,
   openPayment,
 } from './support/payments'
@@ -275,7 +276,7 @@ test.describe('Managing the subscription', () => {
     await annika(page)
     await buyPlus(page)
 
-    await manageSubscription(page, 'end_at_period_end')
+    await endSubscription(page)
 
     await expect(page).toHaveURL(/\/account$/)
     await expect(plusCard(page)).toContainText(
@@ -283,6 +284,27 @@ test.describe('Managing the subscription', () => {
         `The subscription ends on \\d\\d/\\d\\d/${String(new Date().getFullYear() + 1)}`,
       ),
     )
+  })
+
+  test('Going back with the browser shows the current state', async ({
+    page,
+  }) => {
+    await annika(page)
+    await buyPlus(page)
+    await openAccount(page)
+    await page.getByRole('button', { name: 'Manage subscription' }).click()
+    const end = page.locator('button[value^="end_at_period_end:"]').first()
+    await expect(end).toBeVisible()
+    // Ends it there without the provider sending her back.
+    await page.request.post(page.url(), {
+      form: { action: (await end.getAttribute('value')) ?? '' },
+      maxRedirects: 0,
+    })
+
+    await page.goBack()
+
+    await expect(plusCard(page)).toContainText('The subscription ends on')
+    await expect(page).toHaveURL(/\/account$/)
   })
 
   test('A failed payment is shown', async ({ page }, testInfo) => {
