@@ -1,0 +1,300 @@
+# plus-subscription Specification
+
+## Purpose
+Buying Kotivalo Plus by the year or the month, managing and ending the subscription, and withdrawing from the purchase within 14 days for a full refund. The payment provider takes the payment and keeps the card details; Plus follows the subscription as the provider reports it. Selling is closed in production until the terms of sale and the privacy notice are in place.
+## Requirements
+### Requirement: Where Kotivalo Plus is sold
+Buying Kotivalo Plus SHALL be possible only where the deployment's payments setting (`PAYMENTS`) is open: `stripe` (staging, in Stripe's test mode) or `fake` (local runs and tests, no network). In production it SHALL be `off` until the terms of use have the terms of sale and the privacy notice names Stripe.
+
+While it is `off`:
+- no page SHALL offer buying
+- `/plus`, `/plus/ready` and `/plus/withdraw` SHALL send a signed-in user to `/account`
+- starting a purchase SHALL be refused with the reason `plus_not_for_sale`
+- the payment provider's webhook SHALL answer 404
+- no request SHALL be made to Stripe
+
+A live key SHALL be refused outside production, and a test key in production.
+
+#### Scenario: Selling is closed in production
+- **WHEN** the production settings are read
+- **THEN** `PAYMENTS` is `off`
+
+#### Scenario: The purchase page is closed when nothing is sold
+- **WHEN** payments are `off` and Annika, without Plus, opens `/plus`
+- **THEN** she is on `/account`, and the *Kotivalo Plus* card has no *Hanki Kotivalo Plus*
+
+#### Scenario: A purchase is refused when nothing is sold
+- **WHEN** payments are `off` and Annika sends the start of a yearly purchase to the server
+- **THEN** it is refused with the reason `plus_not_for_sale`, and no customer is created
+
+#### Scenario: The webhook is closed when nothing is sold
+- **WHEN** payments are `off` and an event is sent to `POST /api/stripe/webhook`
+- **THEN** it answers 404
+
+#### Scenario: A live key is refused outside production
+- **WHEN** the environment is `staging` and the secret key starts with `sk_live_`
+- **THEN** using payments fails with an error that names the setting and not the key
+
+### Requirement: The purchase page
+A signed-in user without Plus SHALL have a purchase page at `/plus`, the same for everyone whatever their number of flats. It SHALL show, in this order:
+- the heading *Kotivalo Plus* and one line under it
+- five benefits, each a bold title with a line of explanation: no flat limit; reminders; rent invoices with a reference number and a barcode; one Plus covering all of a flat's owners, with the change history and change notifications; the statistics and 5 GB of storage
+- the price as two choices: *Vuosi* 4900 cents, selected at first, with what it saves against twelve months (980 cents), and *Kuukausi* 490 cents
+- that the subscription renews at the same price until it is ended, that it can be ended at any time on the account page, and that the purchase can be withdrawn within 14 days with a full refund
+- the button *Hanki Kotivalo Plus*, and a link to the terms of use
+- a card of its own, *Tulossa Plussaan*, with what is coming, without dates, and a note that these aren't in use yet and that the price is based on what Plus has now
+
+The benefits SHALL say that a reminder means a payment isn't recorded, not that it is unpaid, as Kotivalo doesn't see the bank account.
+
+The page SHALL be reached from the *Kotivalo Plus* card of a user without Plus, and from the new flat page at the free tier's limit ("The free tier's flat limit"). A user who has Plus SHALL be sent from `/plus` to `/account`.
+
+#### Scenario: The purchase page shows both prices
+- **WHEN** Annika, without Plus and with Finnish as her language, opens `/plus`
+- **THEN** the page shows *Vuosi* with `49,00 €` selected, a saving of `9,80 €`, *Kuukausi* with `4,90 €`, the renewal and withdrawal terms above the button *Hanki Kotivalo Plus*, and the card *Tulossa Plussaan* after it
+
+#### Scenario: Opening the purchase page from the account page
+- **WHEN** Annika, without Plus, selects *Hanki Kotivalo Plus* on `/account`
+- **THEN** `/plus` opens
+
+#### Scenario: Opening the purchase page at the flat limit
+- **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, opens the new flat page and selects *Tutustu Kotivalo Plussaan*
+- **THEN** `/plus` opens
+
+#### Scenario: A Plus user is not sold a second Plus
+- **WHEN** Annika has Plus and opens `/plus`
+- **THEN** she is on `/account`
+
+#### Scenario: The purchase page needs a signed-in user
+- **WHEN** a visitor who is not signed in opens `/plus`
+- **THEN** they are redirected to `/sign-in`
+
+### Requirement: Paying for Kotivalo Plus
+*Hanki Kotivalo Plus* SHALL open the payment provider's own payment page in the user's language, for the chosen price. Kotivalo SHALL NOT ask for, receive or store card details. The payment page SHALL state by its order button that ordering obliges to pay, the price, the renewal and the 14-day withdrawal.
+
+The price SHALL be decided on the server from the chosen interval, never taken from the browser. A user SHALL have one customer at the provider however many times they start, and at most one open payment page: starting again SHALL close the earlier one. Starting SHALL be refused with:
+- `plus_already_active` when the user has Plus
+- `limit_reached` after 10 starts in an hour
+- `payment_unavailable` when the provider can't be reached, leaving everything unchanged
+
+Leaving the payment page without paying SHALL bring the user back to `/plus` with nothing bought.
+
+#### Scenario: Buying a year of Plus
+- **WHEN** Annika, without Plus, selects *Hanki Kotivalo Plus* on `/plus` with *Vuosi* selected and pays on the payment page
+- **THEN** she lands on `/plus/ready`, she has Plus, and `/account` shows `49,00 €` a year
+
+#### Scenario: Buying by the month
+- **WHEN** Annika chooses *Kuukausi* and pays
+- **THEN** she has Plus, and `/account` shows `4,90 €` a month
+
+#### Scenario: Leaving the payment page buys nothing
+- **WHEN** Annika opens the payment page and goes back without paying
+- **THEN** she is on `/plus` and is on the free tier
+
+#### Scenario: A user with Plus can't start a purchase
+- **WHEN** Annika has Plus granted by hand and sends the start of a purchase to the server
+- **THEN** it is refused with the reason `plus_already_active`, and no payment page is opened
+
+#### Scenario: Starting again closes the earlier payment page
+- **WHEN** Annika starts a yearly purchase, goes back and starts a monthly one
+- **THEN** both have the same customer, and only the monthly payment page can be paid
+
+#### Scenario: The eleventh start in an hour is refused
+- **WHEN** Annika has started 10 purchases within an hour and starts another
+- **THEN** it is refused with the reason `limit_reached`
+
+#### Scenario: The payment provider can't be reached
+- **WHEN** Annika starts a purchase and the provider doesn't answer
+- **THEN** it is refused with the reason `payment_unavailable`, and she is on the free tier
+
+### Requirement: Plus follows the paid subscription
+A user SHALL have Plus while their subscription at the provider is active or its renewal payment is being retried. Plus SHALL end when the subscription has ended, or when the provider has given up on the payment. A first payment that hasn't succeeded SHALL NOT give Plus.
+
+The status SHALL be read from the provider, never from what the browser says or from an event's own content:
+- when an event about the customer arrives at `POST /api/stripe/webhook`
+- when the user returns from the payment page or from managing the subscription
+
+An event SHALL be accepted only with a valid signature that is at most 5 minutes old; any other SHALL be answered 400 and change nothing. Events SHALL have the same result in any order and when repeated, and an older reading of the status SHALL NOT replace a newer one. When the status can't be read or saved, the webhook SHALL answer 500 so that the provider sends the event again. An event about a customer Kotivalo doesn't know SHALL be answered 200 and change nothing.
+
+A subscription's end SHALL NOT remove Plus granted by hand.
+
+**No Playwright test:** the events come from the payment provider's servers; Workers tests sign them as the provider does, and the browser tests of "Paying for Kotivalo Plus" and "Managing the subscription" cover the returns.
+
+#### Scenario: A paid subscription gives Plus
+- **WHEN** Annika's subscription is active at the provider and a signed event about it arrives
+- **THEN** Annika has Plus on her next request
+
+#### Scenario: Plus stays while the payment is retried
+- **WHEN** Annika's renewal payment fails, the subscription is past due, and an event arrives
+- **THEN** Annika still has Plus
+
+#### Scenario: Plus ends when the retries run out
+- **WHEN** the provider ends Annika's subscription after the last retry and an event arrives
+- **THEN** Annika is on the free tier on her next request, and none of her data is deleted
+
+#### Scenario: An unfinished first payment gives no Plus
+- **WHEN** Annika's first payment needs a confirmation she hasn't given and the subscription is incomplete
+- **THEN** Annika is on the free tier
+
+#### Scenario: Events in the wrong order
+- **WHEN** Annika's subscription has ended, and the event of its end arrives before the event of its last renewal
+- **THEN** Annika is on the free tier after both
+
+#### Scenario: An older reading doesn't replace a newer one
+- **WHEN** a reading started at 12:00:00 is saved after a reading started at 12:00:01
+- **THEN** the status of 12:00:01 stays
+
+#### Scenario: A wrong signature is refused
+- **WHEN** an event signed with another secret arrives
+- **THEN** it is answered 400, and nothing changes
+
+#### Scenario: An old signature is refused
+- **WHEN** an event arrives with a valid signature made 6 minutes ago
+- **THEN** it is answered 400, and nothing changes
+
+#### Scenario: A failed reading is tried again
+- **WHEN** a signed event arrives and the provider can't be reached to read the status
+- **THEN** the webhook answers 500, and Annika's Plus is unchanged
+
+#### Scenario: Plus granted by hand outlives the subscription
+- **WHEN** Annika's subscription ends and an operator has granted her Plus by hand
+- **THEN** Annika still has Plus
+
+### Requirement: The page after buying
+After paying, the user SHALL land on `/plus/ready`, headed *Kotivalo Plus on käytössäsi*, with:
+- *Ota vielä käyttöön*: what needs the user, each with a link to where it is done: the account for rent invoices (when the user owns a flat with a current tenancy that has none) and notifications on this device
+- *Toimii jo*: what works without doing anything: reminders by email, the statistics, the change history and no flat limit, with links to the statistics and to adding a flat
+- the button *Valmis*, which opens the flats list
+
+While the payment is still being confirmed, the page SHALL say so instead and offer checking again. A user without Plus and without such a payment SHALL be sent to `/plus`.
+
+#### Scenario: What to turn on after buying
+- **WHEN** Annika has just bought Plus and owns `Kuusikuja 3 B 12`, where `Aino Koski` lives and no rent account is set
+- **THEN** `/plus/ready` lists the rent account with a link to the Tenancy page of `Kuusikuja 3 B 12`, notifications on this device, and under *Toimii jo* the statistics
+
+#### Scenario: Nothing to set up for rent invoices
+- **WHEN** Annika has just bought Plus and has no flats
+- **THEN** `/plus/ready` doesn't list the rent account, and links to adding a flat
+
+#### Scenario: The payment is still being confirmed
+- **WHEN** Annika returns from the payment page and her subscription is incomplete
+- **THEN** the page says that the payment is being confirmed, and doesn't say that Plus is in use
+
+### Requirement: The order confirmation email
+When a user's subscription starts, Kotivalo SHALL email them an order confirmation once, in the account's language. It SHALL state what was bought, the price and the interval, the date it started and next renews, that it renews until ended and how to end it, the right to withdraw within 14 days with a full refund and how to use it, the seller's name and support address, and a link to the terms of use. A renewal SHALL NOT send it again. When sending fails, it SHALL be tried again with the provider's next delivery of the event. An event that arrives while the confirmation is still being sent SHALL be answered so that the provider delivers it again.
+
+#### Scenario: The confirmation arrives after buying
+- **WHEN** Annika, with Finnish as her language, buys a year of Plus
+- **THEN** `annika@example.com` gets one email with `49,00 €`, the renewal date, how to end the subscription, and how to withdraw within 14 days
+
+#### Scenario: The confirmation is sent once
+- **WHEN** Annika's return from the payment page and two events about the same new subscription are handled
+- **THEN** one confirmation is sent
+
+#### Scenario: A failed confirmation is sent later
+- **WHEN** sending the confirmation fails while an event is handled, and the provider delivers the event again
+- **THEN** Annika has Plus after the first, and the confirmation is sent on the second
+
+#### Scenario: An event during a failing send is delivered again
+- **WHEN** Annika's return from the payment page is sending the confirmation, an event arrives, and the sending then fails
+- **THEN** the event is answered 409, and the confirmation is sent when the provider delivers it again
+
+### Requirement: Managing the subscription
+For a user with a paid subscription, the *Kotivalo Plus* card on the account page SHALL show the price and the interval, and one of:
+- the date it next renews
+- the date it ends, when the user has ended it: Plus stays until then
+- that the last payment failed and the card needs updating
+
+*Hallitse tilausta* SHALL open the provider's own page in the user's language, for the payment card, the receipts and ending the subscription at the end of the paid period. *Päätä tilaus* SHALL open the provider's page for only ending it, which sends the user back to `/account` once the subscription is ended; the card of a subscription that has been ended SHALL NOT have it. Returning from either page, also with the browser's back button, SHALL show the current state; when the state can't be read, the card SHALL say that its details may be out of date and that the changes made at the provider are in effect. A user whose Plus was granted by hand SHALL see neither a price nor *Hallitse tilausta*. A user SHALL only ever get the management page of their own subscription.
+
+#### Scenario: The card shows the renewal date
+- **WHEN** Annika bought a year of Plus on `2027-01-10` and opens `/account`
+- **THEN** the card shows `49,00 €` a year and that it renews on `10.1.2028`
+
+#### Scenario: Ending the subscription keeps Plus until the period ends
+- **WHEN** Annika selects *Päätä tilaus* and confirms it on the provider's page
+- **THEN** she is back on `/account`, the card shows the date Plus ends, and she still has Plus
+
+#### Scenario: Going back with the browser shows the current state
+- **WHEN** Annika selects *Hallitse tilausta*, ends the subscription there and comes back with the browser's back button
+- **THEN** the card shows the date Plus ends
+
+#### Scenario: The state can't be read after returning
+- **WHEN** Annika ends the subscription on the provider's page and returns while the provider can't be reached
+- **THEN** the card says that its details may be out of date, and reloading the page reads the state again
+
+#### Scenario: A failed payment is shown
+- **WHEN** Annika's renewal payment has failed and she opens `/account`
+- **THEN** the card says that the payment failed and offers *Hallitse tilausta*, and she still has Plus
+
+#### Scenario: Plus granted by hand has nothing to manage
+- **WHEN** Annika has Plus granted by hand and opens `/account`
+- **THEN** the card shows *Kotivalo Plus* without a price and without *Hallitse tilausta*
+
+### Requirement: Withdrawing from the purchase
+A user who has bought Plus SHALL be able to withdraw from the purchase in the app, without giving a reason, and get back everything they paid for that subscription. The right lasts 14 days from the day after the purchase. The function SHALL stay available through the 18th day after the purchase, in Finland's time, so that a last day on a weekend or a holiday is covered. A renewal SHALL NOT start a new period; a new subscription bought after the earlier one ended SHALL.
+
+While it is available, the *Kotivalo Plus* card SHALL have the link *Peruuta osto*, which opens `/plus/withdraw`. The page SHALL:
+- show the purchase (Kotivalo Plus, the interval, the price, the date), the user's name, which can be edited, and the address the confirmation goes to
+- say that Plus ends at once, that the whole price is refunded to the card, and what happens to the flats over the free tier's limit
+- have the button *Vahvista peruutus*, which sends the notice, and *Palaa*, which changes nothing
+
+Sending the notice SHALL record it with its time first, then refund the payment, end the subscription and Plus at once, and email a confirmation with the content of the withdrawal and the date and time it was sent. When the provider can't be reached or the payment can't be refunded, the notice SHALL stay recorded and confirmed, the user SHALL be told that the refund follows, and the failure SHALL raise an alert to the operator. Sending it again SHALL NOT refund twice.
+
+After the function has closed, `/plus/withdraw` SHALL send the user to `/account`, and a notice sent to the server SHALL be refused with the reason `withdrawal_closed`.
+
+#### Scenario: Withdrawing refunds and ends Plus
+- **WHEN** Annika bought a year of Plus today, opens *Peruuta osto* on `/account` and selects *Vahvista peruutus*
+- **THEN** `4900` cents are refunded, she is on the free tier, and `annika@example.com` gets a confirmation with the purchase and the date and time of the withdrawal
+
+#### Scenario: Going back withdraws nothing
+- **WHEN** Annika opens `/plus/withdraw` and selects *Palaa*
+- **THEN** she is on `/account`, still has Plus, and nothing is refunded
+
+#### Scenario: The last day of the withdrawal function
+- **WHEN** Annika bought Plus on `2027-01-10` and sends the notice on `2027-01-28` at 23:30 in Finland
+- **THEN** it is accepted
+
+#### Scenario: The withdrawal function has closed
+- **WHEN** Annika bought Plus on `2027-01-10` and sends the notice on `2027-01-29` at 00:30 in Finland
+- **THEN** it is refused with the reason `withdrawal_closed`, and nothing is refunded
+
+#### Scenario: A renewal can't be withdrawn from
+- **WHEN** Annika's monthly subscription started on `2027-01-10` and renewed on `2027-02-10`, and she opens `/account` on `2027-02-11`
+- **THEN** the card has no *Peruuta osto*
+
+#### Scenario: The refund fails at first
+- **WHEN** Annika sends the notice and the provider can't be reached
+- **THEN** the notice is stored with its time, the confirmation is sent, she is told that the refund follows, and `plus.withdrawal_refund_failed` is logged as an error
+
+#### Scenario: Withdrawing twice refunds once
+- **WHEN** Annika's notice is sent twice at the same time
+- **THEN** `4900` cents are refunded once
+
+### Requirement: The subscription ends with the account
+Deleting the account SHALL end the user's subscription at the provider at once, before anything is deleted, and SHALL remove its stored data. For a user with a paid subscription, `/account/delete` SHALL say that the subscription ends at once without a refund of the time left, and, while withdrawing is possible, link to it. When the provider can't be reached, the deletion SHALL be refused with the reason `payment_unavailable`, and nothing SHALL be deleted.
+
+#### Scenario: The deletion page tells about the subscription
+- **WHEN** Annika bought Plus today and opens `/account/delete`
+- **THEN** the page says that the subscription ends at once without a refund, and links to `/plus/withdraw`
+
+#### Scenario: Deleting the account ends the subscription
+- **WHEN** Annika has a paid subscription and deletes her account
+- **THEN** the subscription has ended at the provider, and no customer or subscription id is stored for her
+
+#### Scenario: The account stays when the subscription can't be ended
+- **WHEN** Annika deletes her account and the provider can't be reached
+- **THEN** it is refused with the reason `payment_unavailable`, and her account, flats and subscription are unchanged
+
+### Requirement: The payment provider has the current email address
+When a user with a customer at the provider changes the account's email address ("Confirming the new email address"), the customer's address SHALL be changed too, so that receipts and notices of a failed payment reach them. A failure SHALL be logged and SHALL NOT undo the change of the account's address.
+
+**No Playwright test:** the address at the provider isn't visible in the app; Workers tests cover it.
+
+#### Scenario: The address changes at the provider
+- **WHEN** Annika has a paid subscription and changes her address to `annika.uusi@example.com`
+- **THEN** her customer at the provider has the address `annika.uusi@example.com`
+
+#### Scenario: The account's change stays when the provider fails
+- **WHEN** Annika changes her address and the provider can't be reached
+- **THEN** her account has the new address, and `plus.customer_email_failed` is logged
+
