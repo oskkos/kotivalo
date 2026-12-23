@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { openSubscriptionManagement } from './functions'
 import { SubscriptionPanel } from './SubscriptionPanel'
@@ -7,6 +8,11 @@ import type { SubscriptionView } from './subscription.server'
 
 // jsdom's browser language is English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, children }: { to: string; children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
 vi.mock('./functions', () => ({ openSubscriptionManagement: vi.fn() }))
 
 const subscription: SubscriptionView = {
@@ -60,5 +66,21 @@ describe('Managing the subscription', () => {
     expect(
       screen.getByRole('button', { name: 'Manage subscription' }),
     ).toBeEnabled()
+  })
+})
+
+describe('Withdrawing from the purchase', () => {
+  test('the link shows while the withdrawal is open', () => {
+    show({ canWithdraw: true })
+
+    expect(
+      screen.getByRole('link', { name: 'Withdraw from the purchase' }),
+    ).toHaveAttribute('href', '/plus/withdraw')
+  })
+
+  test('the link is gone when the withdrawal has closed', () => {
+    show()
+
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })

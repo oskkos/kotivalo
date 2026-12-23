@@ -305,3 +305,49 @@ test.describe('Managing the subscription', () => {
     await expect(buyLink(page)).toBeVisible()
   })
 })
+
+test.describe('Withdrawing from the purchase', () => {
+  test('Withdrawing refunds and ends Plus', async ({ page }, testInfo) => {
+    const email = await annika(page)
+    await buyPlus(page)
+    await openAccount(page)
+
+    await page.getByRole('link', { name: 'Withdraw from the purchase' }).click()
+    await expect(page).toHaveURL(/\/plus\/withdraw$/)
+    await expect(page.getByLabel('Your name')).toHaveValue('Annika')
+    await checkBothSchemes(page, testInfo, 'withdrawal page')
+    await page.getByRole('button', { name: 'Confirm withdrawal' }).click()
+
+    await expect(page.getByRole('status')).toContainText(
+      '€49.00 has been refunded',
+    )
+    await checkAccessibility(page, testInfo, 'withdrawal done')
+    const confirmations = (await inbox(page.request, email)).filter(
+      ({ subject }) => subject.startsWith('Confirmation: you have withdrawn'),
+    )
+    expect(confirmations).toHaveLength(1)
+    expect(confirmations[0].text).toMatch(
+      /Annika gave notice .* \d\d\/\d\d\/\d{4}.*\d\d:\d\d/,
+    )
+    await page
+      .getByRole('button', { name: 'Back to the account' })
+      .last()
+      .click()
+    await expect(freeCard(page)).toBeVisible()
+
+    await page.goto('/plus/withdraw')
+    await expect(page).toHaveURL(/\/account$/)
+  })
+
+  test('Going back withdraws nothing', async ({ page }) => {
+    await annika(page)
+    await buyPlus(page)
+    await page.goto('/plus/withdraw')
+    await waitForHydration(page)
+
+    await page.getByRole('button', { name: 'Go back' }).click()
+
+    await expect(page).toHaveURL(/\/account$/)
+    await expect(plusCard(page)).toContainText('Renews on')
+  })
+})

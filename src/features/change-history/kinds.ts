@@ -125,6 +125,7 @@ export const NOT_RECORDED = {
   'property.restored': "the user's own choice, not the flat's data",
   'plus.active_flat_chosen': "the user's own choice, not the flat's data",
   'plus.payment_failed': "the user's own subscription, not the flat's data",
+  'plus.purchase_withdrawn': "the user's own subscription, not the flat's data",
   'plus.purchase_started': "the user's own subscription, not the flat's data",
   'plus.subscription_ended': "the user's own subscription, not the flat's data",
   'plus.subscription_started':

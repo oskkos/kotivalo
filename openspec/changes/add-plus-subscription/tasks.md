@@ -41,11 +41,11 @@
 
 ## 6. Managing and withdrawing
 
-- [ ] 6.1 `PlusCard.tsx`: the price, the renewal, end or failed payment line, _Hallitse tilausta_ and _Peruuta osto_. The return from the portal syncs and then drops the search parameter.
-- [ ] 6.2 `withdrawPurchase` on the server, in decision 7's order, with the confirmation email. Log `plus.purchase_withdrawn` (`info`) and `plus.withdrawal_refund_failed` (`error`). README, "Payments": finishing a failed refund by hand.
-- [ ] 6.3 `/plus/withdraw`: `WithdrawPage.tsx`, with its messages in three languages.
-- [ ] 6.4 Workers tests: the server's scenarios of `Withdrawing from the purchase` (the boundaries, the failure, twice at once). Component tests of the card's states.
-- [ ] 6.5 Playwright: the browser's scenarios of `Managing the subscription` and `Withdrawing from the purchase`, with an axe scan.
+- [x] 6.1 `PlusCard.tsx`: the price, the renewal, end or failed payment line, _Hallitse tilausta_ and _Peruuta osto_. The return from the portal syncs and then drops the search parameter.
+- [x] 6.2 `withdrawPurchase` on the server, in decision 7's order, with the confirmation email. Log `plus.purchase_withdrawn` (`info`) and `plus.withdrawal_refund_failed` (`error`). README, "Payments": finishing a failed refund by hand.
+- [x] 6.3 `/plus/withdraw`: `WithdrawPage.tsx`, with its messages in three languages.
+- [x] 6.4 Workers tests: the server's scenarios of `Withdrawing from the purchase` (the boundaries, the failure, twice at once). Component tests of the card's states.
+- [x] 6.5 Playwright: the browser's scenarios of `Managing the subscription` and `Withdrawing from the purchase`, with an axe scan.
 
 ## 7. The account's deletion, address and export
 

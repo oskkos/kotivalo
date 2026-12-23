@@ -4,8 +4,10 @@
 // the provider's own page.
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import MuiLink from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { Link } from '@tanstack/react-router'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -49,6 +51,22 @@ export function SubscriptionPanel(props: { subscription: SubscriptionView }) {
           {m.plus_manage()}
         </Button>
       </Box>
+      {subscription.canWithdraw ? (
+        <MuiLink
+          component={Link}
+          to="/plus/withdraw"
+          color="inherit"
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            alignSelf: 'flex-start',
+            minHeight: 44,
+            fontWeight: 800,
+          }}
+        >
+          {m.plus_withdraw()}
+        </MuiLink>
+      ) : null}
     </Stack>
   )
 }

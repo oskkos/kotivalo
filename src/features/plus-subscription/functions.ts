@@ -2,6 +2,7 @@
 // plus-subscription).
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
+import { displayNameInput } from '#/features/authentication/schemas'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -18,6 +19,7 @@ import {
   startPurchase,
   type SubscriptionDeps,
 } from './subscription.server'
+import { withdrawPurchase } from './withdrawal.server'
 
 /** The signed-in user's dependencies; without a session this throws. */
 async function subscriptionDeps(): Promise<SubscriptionDeps> {
@@ -58,6 +60,13 @@ export const startPlusPurchase = createServerFn({ method: 'POST' })
 export const openSubscriptionManagement = createServerFn({
   method: 'POST',
 }).handler(async () => openManagement(await subscriptionDeps()))
+
+/** Withdraws from the user's own purchase; the name goes on the notice. */
+export const withdrawOwnPurchase = createServerFn({ method: 'POST' })
+  .validator(displayNameInput)
+  .handler(async ({ data }) =>
+    withdrawPurchase(await subscriptionDeps(), data.name),
+  )
 
 /**
  * The page after buying: reads the state from the provider, then what to

@@ -26,6 +26,7 @@ import { Route as ApiLogRouteImport } from './routes/api/log'
 import { Route as AuthedAccountDeleteRouteImport } from './routes/_authed/account_.delete'
 import { Route as AuthedAccountEmailRouteImport } from './routes/_authed/account_.email'
 import { Route as AuthedPlusReadyRouteImport } from './routes/_authed/plus_.ready'
+import { Route as AuthedPlusWithdrawRouteImport } from './routes/_authed/plus_.withdraw'
 import { Route as AuthedPropertiesNewRouteImport } from './routes/_authed/properties/new'
 import { Route as AuthedTransactionsNewRouteImport } from './routes/_authed/transactions/new'
 import { Route as AuthedYearSummaryIndexRouteImport } from './routes/_authed/year-summary/index'
@@ -160,6 +161,11 @@ const AuthedAccountEmailRoute = AuthedAccountEmailRouteImport.update({
 const AuthedPlusReadyRoute = AuthedPlusReadyRouteImport.update({
   id: '/plus_/ready',
   path: '/plus/ready',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedPlusWithdrawRoute = AuthedPlusWithdrawRouteImport.update({
+  id: '/plus_/withdraw',
+  path: '/plus/withdraw',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedPropertiesNewRoute = AuthedPropertiesNewRouteImport.update({
@@ -473,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/account/delete': typeof AuthedAccountDeleteRoute
   '/account/email': typeof AuthedAccountEmailRoute
   '/plus/ready': typeof AuthedPlusReadyRoute
+  '/plus/withdraw': typeof AuthedPlusWithdrawRoute
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -542,6 +549,7 @@ export interface FileRoutesByTo {
   '/account/delete': typeof AuthedAccountDeleteRoute
   '/account/email': typeof AuthedAccountEmailRoute
   '/plus/ready': typeof AuthedPlusReadyRoute
+  '/plus/withdraw': typeof AuthedPlusWithdrawRoute
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -613,6 +621,7 @@ export interface FileRoutesById {
   '/_authed/account_/delete': typeof AuthedAccountDeleteRoute
   '/_authed/account_/email': typeof AuthedAccountEmailRoute
   '/_authed/plus_/ready': typeof AuthedPlusReadyRoute
+  '/_authed/plus_/withdraw': typeof AuthedPlusWithdrawRoute
   '/_authed/properties/new': typeof AuthedPropertiesNewRoute
   '/_authed/transactions/new': typeof AuthedTransactionsNewRoute
   '/_authed/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -684,6 +693,7 @@ export interface FileRouteTypes {
     | '/account/delete'
     | '/account/email'
     | '/plus/ready'
+    | '/plus/withdraw'
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
@@ -753,6 +763,7 @@ export interface FileRouteTypes {
     | '/account/delete'
     | '/account/email'
     | '/plus/ready'
+    | '/plus/withdraw'
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
@@ -823,6 +834,7 @@ export interface FileRouteTypes {
     | '/_authed/account_/delete'
     | '/_authed/account_/email'
     | '/_authed/plus_/ready'
+    | '/_authed/plus_/withdraw'
     | '/_authed/properties/new'
     | '/_authed/transactions/new'
     | '/_authed/year-summary/$propertyId'
@@ -1017,6 +1029,13 @@ declare module '@tanstack/react-router' {
       path: '/plus/ready'
       fullPath: '/plus/ready'
       preLoaderRoute: typeof AuthedPlusReadyRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/plus_/withdraw': {
+      id: '/_authed/plus_/withdraw'
+      path: '/plus/withdraw'
+      fullPath: '/plus/withdraw'
+      preLoaderRoute: typeof AuthedPlusWithdrawRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/properties/new': {
@@ -1388,6 +1407,7 @@ interface AuthedRouteChildren {
   AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
   AuthedAccountEmailRoute: typeof AuthedAccountEmailRoute
   AuthedPlusReadyRoute: typeof AuthedPlusReadyRoute
+  AuthedPlusWithdrawRoute: typeof AuthedPlusWithdrawRoute
   AuthedPropertiesNewRoute: typeof AuthedPropertiesNewRoute
   AuthedTransactionsNewRoute: typeof AuthedTransactionsNewRoute
   AuthedYearSummaryPropertyIdRoute: typeof AuthedYearSummaryPropertyIdRoute
@@ -1440,6 +1460,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAccountDeleteRoute: AuthedAccountDeleteRoute,
   AuthedAccountEmailRoute: AuthedAccountEmailRoute,
   AuthedPlusReadyRoute: AuthedPlusReadyRoute,
+  AuthedPlusWithdrawRoute: AuthedPlusWithdrawRoute,
   AuthedPropertiesNewRoute: AuthedPropertiesNewRoute,
   AuthedTransactionsNewRoute: AuthedTransactionsNewRoute,
   AuthedYearSummaryPropertyIdRoute: AuthedYearSummaryPropertyIdRoute,
