@@ -14,7 +14,7 @@ export function coveragePage(
     report === undefined
       ? 'No coverage report was found. Run `pnpm test:coverage` before `pnpm docs:generate`.'
       : [
-          `Vitest's three projects (unit, component, Workers) measured together with Istanbul over \`src/\`, generated code and tests left out. There is no threshold yet. The [full HTML report](${COVERAGE_PATH}index.html) shows each file line by line.`,
+          `Vitest's three projects (unit, component, Workers) measured together with Istanbul over \`src/\`, generated code and tests left out. CI fails under the floor in \`vitest.config.ts\` (\`thresholds\`). The [full HTML report](${COVERAGE_PATH}index.html) shows each file line by line.`,
           '',
           // The table's own heading is a level-2 one, as in CI's job summary.
           coverageTable(report),
