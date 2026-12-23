@@ -214,7 +214,7 @@ What the numbers show and don't: a step counts what the account has _now_ (a fla
 
 ## Granting Plus by hand
 
-Until payments land (#185), an operator gives a user Kotivalo Plus with one row in `plus_subscriptions`, and takes it away by deleting the row. It takes effect on the user's next request. Replace the address, and run them against production (without `--env production --remote` they change the local database):
+An operator can give a user Kotivalo Plus without a payment, with one row in `plus_subscriptions` whose `source` is `manual`, and take it away by deleting the row. A paid subscription ("Payments") has the source `stripe` and is never granted or removed here: the next reading from Stripe would put it back. Granting by hand to someone who already pays makes the row theirs for good, also after the subscription ends, so check first who has Plus. It takes effect on the user's next request. Replace the address, and run them against production (without `--env production --remote` they change the local database):
 
 ```sh
 # Grant Plus
@@ -223,10 +223,10 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
 
 # Remove Plus
 pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
-  "DELETE FROM plus_subscriptions WHERE user_id IN (SELECT id FROM user WHERE email = 'person@example.com')"
+  "DELETE FROM plus_subscriptions WHERE source = 'manual' AND user_id IN (SELECT id FROM user WHERE email = 'person@example.com')"
 ```
 
-Check who has Plus: `SELECT u.email, p.granted_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
+Check who has Plus: `SELECT u.email, p.source, p.granted_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
 
 ## Payments
 

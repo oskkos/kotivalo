@@ -228,5 +228,60 @@
     "spec": "staging",
     "name": "The manifest is requested with the sign-in cookies",
     "reason": "The installed app works as before for a user; the attribute only lets the app be installed from staging."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "Where Kotivalo Plus is sold",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "The purchase page",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "Paying for Kotivalo Plus",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "Plus follows the paid subscription",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "The page after buying",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "The order confirmation email",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "Managing the subscription",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "Withdrawing from the purchase",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "The subscription ends with the account",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
+    "name": "The payment provider has the current email address",
+    "reason": "What the server does at the payment provider; nothing of it shows in the app."
+  },
+  {
+    "spec": "data-export",
+    "name": "The subscription in the data export",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
   }
 ]
