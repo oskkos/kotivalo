@@ -4,9 +4,12 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
+import { propertyRepository } from '#/features/properties/property.repository.server'
+import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import { billingRepository } from './billing.repository.server'
+import { flatsWithoutRentAccount } from './ready.server'
 import { startPurchaseInput } from './schemas'
 import {
   getSubscription,
@@ -56,11 +59,39 @@ export const openSubscriptionManagement = createServerFn({
   method: 'POST',
 }).handler(async () => openManagement(await subscriptionDeps()))
 
+/**
+ * The page after buying: reads the state from the provider, then what to
+ * show. A state that couldn't be read is a payment to check again, not a
+ * purchase that didn't happen.
+ */
+export const openReadyPage = createServerFn({ method: 'POST' }).handler(
+  async () => {
+    const deps = await subscriptionDeps()
+    const refreshed = await refreshSubscription(deps)
+    const { forSale, hasPlus, confirming } = await getSubscription(deps)
+    if (!hasPlus) {
+      const waiting = confirming || !refreshed.ok
+      return {
+        forSale,
+        show: waiting ? ('confirming' as const) : ('purchase' as const),
+        flats: [],
+      }
+    }
+    const { db } = getRequestContext()
+    return {
+      forSale,
+      show: 'ready' as const,
+      flats: await flatsWithoutRentAccount({
+        userId: deps.userId,
+        properties: propertyRepository(db),
+        tenancies: tenancyRepository(db),
+        now: deps.now,
+      }),
+    }
+  },
+)
+
 /** Reads the state from the provider after returning from its pages. */
 export const refreshOwnSubscription = createServerFn({
   method: 'POST',
-}).handler(async () => {
-  const deps = await subscriptionDeps()
-  const result = await refreshSubscription(deps)
-  return { result, state: await getSubscription(deps) }
-})
+}).handler(async () => refreshSubscription(await subscriptionDeps()))

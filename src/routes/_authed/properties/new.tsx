@@ -7,18 +7,25 @@ import {
 import { FreeLimitNotice } from '#/features/plus/FreeLimitNotice'
 import { getPlanStanding } from '#/features/plus/functions'
 import { mayAddFlat } from '#/features/plus/standing'
+import { getOwnSubscription } from '#/features/plus-subscription/functions'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute('/_authed/properties/new')({
-  loader: async () => ({ allowed: mayAddFlat(await getPlanStanding()) }),
+  loader: async () => {
+    const [standing, { forSale }] = await Promise.all([
+      getPlanStanding(),
+      getOwnSubscription(),
+    ])
+    return { allowed: mayAddFlat(standing), forSale }
+  },
   // At the free tier's limit the page explains it instead of the form.
   head: () => ({ meta: [{ title: m.property_new_page_title() }] }),
   component: NewPropertyRoute,
 })
 
 function NewPropertyRoute() {
-  const { allowed } = Route.useLoaderData()
-  return allowed ? <NewPropertyForm /> : <FreeLimitNotice />
+  const { allowed, forSale } = Route.useLoaderData()
+  return allowed ? <NewPropertyForm /> : <FreeLimitNotice forSale={forSale} />
 }
 
 function NewPropertyForm() {

@@ -33,6 +33,14 @@ describe('the fake provider', () => {
     expect(fakeProvider.customers()).toHaveLength(1)
   })
 
+  test('does not use a customer id again after a restart', async () => {
+    // The local database still has the earlier one.
+    const before = await customer()
+    fakeProvider.reset()
+
+    expect(await customer('jussi')).not.toBe(before)
+  })
+
   test('a started purchase gives nothing until it is paid', async () => {
     const customerId = await customer()
     await billing.openCheckout({

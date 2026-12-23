@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { BottomNav } from '#/components/BottomNav'
 import { NavigationNotice } from '#/components/NavigationNotice'
 import { AccountPage } from '#/features/account/AccountPage'
@@ -6,17 +6,33 @@ import { signOut } from '#/features/authentication/functions'
 import { getPlanStatus } from '#/features/plus/functions'
 import { getReminderSettings } from '#/features/reminders/functions'
 import { currentSubscription, unsubscribe } from '#/lib/push'
+import { BuyPlusLink } from '#/features/plus-subscription/BuyPlusLink'
+import {
+  getOwnSubscription,
+  refreshOwnSubscription,
+} from '#/features/plus-subscription/functions'
+import { SubscriptionPanel } from '#/features/plus-subscription/SubscriptionPanel'
 import { PlusCard } from '#/features/plus/PlusCard'
 import { m } from '#/paraglide/messages.js'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
 export const Route = createFileRoute('/_authed/account')({
-  loader: async () => {
-    const [planStatus, reminders] = await Promise.all([
+  // The way back from the payment provider's management page: read the state
+  // again, then the page without the parameter.
+  validateSearch: (search): { subscription?: 'updated' } =>
+    search.subscription === 'updated' ? { subscription: 'updated' } : {},
+  loaderDeps: ({ search }) => ({ updated: search.subscription === 'updated' }),
+  loader: async ({ deps }) => {
+    if (deps.updated) {
+      await refreshOwnSubscription()
+      throw redirect({ to: '/account', replace: true })
+    }
+    const [planStatus, reminders, subscription] = await Promise.all([
       getPlanStatus(),
       getReminderSettings(),
+      getOwnSubscription(),
     ])
-    return { planStatus, reminders }
+    return { planStatus, reminders, subscription }
   },
   head: () => ({ meta: [{ title: m.account_page_title() }] }),
   component: AccountRoute,
@@ -24,7 +40,7 @@ export const Route = createFileRoute('/_authed/account')({
 
 function AccountRoute() {
   const { user } = Route.useRouteContext()
-  const { planStatus, reminders } = Route.useLoaderData()
+  const { planStatus, reminders, subscription } = Route.useLoaderData()
   const router = useRouter()
   const applyColorScheme = useApplyColorScheme()
   return (
@@ -36,7 +52,16 @@ function AccountRoute() {
         locale={user.locale}
         colorScheme={user.colorScheme}
         bottomNav={<BottomNav current="account" />}
-        plusCard={<PlusCard status={planStatus} />}
+        plusCard={
+          <PlusCard status={planStatus}>
+            {subscription.forSale && !subscription.hasPlus ? (
+              <BuyPlusLink />
+            ) : null}
+            {subscription.subscription ? (
+              <SubscriptionPanel subscription={subscription.subscription} />
+            ) : null}
+          </PlusCard>
+        }
         reminderEmails={reminders.reminderEmails}
         hasCoveredFlat={reminders.hasCoveredFlat}
         pushPublicKey={reminders.pushPublicKey}

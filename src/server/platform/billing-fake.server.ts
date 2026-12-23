@@ -52,11 +52,12 @@ const customers = new Map<string, FakeCustomer>()
 const sessions = new Map<string, FakeSession>()
 const portals = new Map<string, FakePortal>()
 const subscriptions = new Map<string, FakeSubscription>()
-let counter = 0
 let failure: BillingFailure | undefined
 let clock: (() => Date) | undefined
 
-const nextId = (prefix: string) => `${prefix}_fake_${String(++counter)}`
+// Random, not counted: the local database outlives the server, so an id used
+// before a restart may still be stored.
+const nextId = (prefix: string) => `${prefix}_fake_${crypto.randomUUID()}`
 const currentTime = () => (clock ?? (() => new Date()))()
 
 function periodEndOf(start: Date, interval: PlusInterval): Date {
@@ -287,7 +288,6 @@ export const fakeProvider = {
     sessions.clear()
     portals.clear()
     subscriptions.clear()
-    counter = 0
     failure = undefined
     clock = undefined
   },

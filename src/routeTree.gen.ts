@@ -19,11 +19,13 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthedAcceptTermsRouteImport } from './routes/_authed/accept-terms'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
+import { Route as AuthedPlusRouteImport } from './routes/_authed/plus'
 import { Route as AuthedStatisticsRouteImport } from './routes/_authed/statistics'
 import { Route as AuthedWelcomeRouteImport } from './routes/_authed/welcome'
 import { Route as ApiLogRouteImport } from './routes/api/log'
 import { Route as AuthedAccountDeleteRouteImport } from './routes/_authed/account_.delete'
 import { Route as AuthedAccountEmailRouteImport } from './routes/_authed/account_.email'
+import { Route as AuthedPlusReadyRouteImport } from './routes/_authed/plus_.ready'
 import { Route as AuthedPropertiesNewRouteImport } from './routes/_authed/properties/new'
 import { Route as AuthedTransactionsNewRouteImport } from './routes/_authed/transactions/new'
 import { Route as AuthedYearSummaryIndexRouteImport } from './routes/_authed/year-summary/index'
@@ -125,6 +127,11 @@ const AuthedAccountRoute = AuthedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedPlusRoute = AuthedPlusRouteImport.update({
+  id: '/plus',
+  path: '/plus',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedStatisticsRoute = AuthedStatisticsRouteImport.update({
   id: '/statistics',
   path: '/statistics',
@@ -148,6 +155,11 @@ const AuthedAccountDeleteRoute = AuthedAccountDeleteRouteImport.update({
 const AuthedAccountEmailRoute = AuthedAccountEmailRouteImport.update({
   id: '/account_/email',
   path: '/account/email',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedPlusReadyRoute = AuthedPlusReadyRouteImport.update({
+  id: '/plus_/ready',
+  path: '/plus/ready',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedPropertiesNewRoute = AuthedPropertiesNewRouteImport.update({
@@ -454,11 +466,13 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
+  '/plus': typeof AuthedPlusRoute
   '/statistics': typeof AuthedStatisticsRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/account/delete': typeof AuthedAccountDeleteRoute
   '/account/email': typeof AuthedAccountEmailRoute
+  '/plus/ready': typeof AuthedPlusReadyRoute
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -521,11 +535,13 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/accept-terms': typeof AuthedAcceptTermsRoute
   '/account': typeof AuthedAccountRoute
+  '/plus': typeof AuthedPlusRoute
   '/statistics': typeof AuthedStatisticsRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/account/delete': typeof AuthedAccountDeleteRoute
   '/account/email': typeof AuthedAccountEmailRoute
+  '/plus/ready': typeof AuthedPlusReadyRoute
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -590,11 +606,13 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authed/accept-terms': typeof AuthedAcceptTermsRoute
   '/_authed/account': typeof AuthedAccountRoute
+  '/_authed/plus': typeof AuthedPlusRoute
   '/_authed/statistics': typeof AuthedStatisticsRoute
   '/_authed/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
   '/_authed/account_/delete': typeof AuthedAccountDeleteRoute
   '/_authed/account_/email': typeof AuthedAccountEmailRoute
+  '/_authed/plus_/ready': typeof AuthedPlusReadyRoute
   '/_authed/properties/new': typeof AuthedPropertiesNewRoute
   '/_authed/transactions/new': typeof AuthedTransactionsNewRoute
   '/_authed/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
@@ -659,11 +677,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/accept-terms'
     | '/account'
+    | '/plus'
     | '/statistics'
     | '/welcome'
     | '/api/log'
     | '/account/delete'
     | '/account/email'
+    | '/plus/ready'
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
@@ -726,11 +746,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/accept-terms'
     | '/account'
+    | '/plus'
     | '/statistics'
     | '/welcome'
     | '/api/log'
     | '/account/delete'
     | '/account/email'
+    | '/plus/ready'
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
@@ -794,11 +816,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authed/accept-terms'
     | '/_authed/account'
+    | '/_authed/plus'
     | '/_authed/statistics'
     | '/_authed/welcome'
     | '/api/log'
     | '/_authed/account_/delete'
     | '/_authed/account_/email'
+    | '/_authed/plus_/ready'
     | '/_authed/properties/new'
     | '/_authed/transactions/new'
     | '/_authed/year-summary/$propertyId'
@@ -946,6 +970,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAccountRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/plus': {
+      id: '/_authed/plus'
+      path: '/plus'
+      fullPath: '/plus'
+      preLoaderRoute: typeof AuthedPlusRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/statistics': {
       id: '/_authed/statistics'
       path: '/statistics'
@@ -979,6 +1010,13 @@ declare module '@tanstack/react-router' {
       path: '/account/email'
       fullPath: '/account/email'
       preLoaderRoute: typeof AuthedAccountEmailRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/plus_/ready': {
+      id: '/_authed/plus_/ready'
+      path: '/plus/ready'
+      fullPath: '/plus/ready'
+      preLoaderRoute: typeof AuthedPlusReadyRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/properties/new': {
@@ -1344,10 +1382,12 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedAcceptTermsRoute: typeof AuthedAcceptTermsRoute
   AuthedAccountRoute: typeof AuthedAccountRoute
+  AuthedPlusRoute: typeof AuthedPlusRoute
   AuthedStatisticsRoute: typeof AuthedStatisticsRoute
   AuthedWelcomeRoute: typeof AuthedWelcomeRoute
   AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
   AuthedAccountEmailRoute: typeof AuthedAccountEmailRoute
+  AuthedPlusReadyRoute: typeof AuthedPlusReadyRoute
   AuthedPropertiesNewRoute: typeof AuthedPropertiesNewRoute
   AuthedTransactionsNewRoute: typeof AuthedTransactionsNewRoute
   AuthedYearSummaryPropertyIdRoute: typeof AuthedYearSummaryPropertyIdRoute
@@ -1394,10 +1434,12 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAcceptTermsRoute: AuthedAcceptTermsRoute,
   AuthedAccountRoute: AuthedAccountRoute,
+  AuthedPlusRoute: AuthedPlusRoute,
   AuthedStatisticsRoute: AuthedStatisticsRoute,
   AuthedWelcomeRoute: AuthedWelcomeRoute,
   AuthedAccountDeleteRoute: AuthedAccountDeleteRoute,
   AuthedAccountEmailRoute: AuthedAccountEmailRoute,
+  AuthedPlusReadyRoute: AuthedPlusReadyRoute,
   AuthedPropertiesNewRoute: AuthedPropertiesNewRoute,
   AuthedTransactionsNewRoute: AuthedTransactionsNewRoute,
   AuthedYearSummaryPropertyIdRoute: AuthedYearSummaryPropertyIdRoute,

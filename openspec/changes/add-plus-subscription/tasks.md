@@ -33,11 +33,11 @@
 
 ## 5. The purchase page and the page after buying
 
-- [ ] 5.1 `/plus`: `PurchasePage.tsx` with the benefits, the price as two radio choices, the terms above the button and the card of what is coming. Its messages in fi, then sv and en with the `translate` skill.
-- [ ] 5.2 `/plus/ready`: `PlusReadyPage.tsx` with what to turn on and what works already, and the state of a payment being confirmed. Notifications on this device reuse the reminders feature's check.
-- [ ] 5.3 The links: _Hanki Kotivalo Plus_ on the free tier's card and _Tutustu Kotivalo Plussaan_ on `FreeLimitNotice`, only where Plus is sold.
-- [ ] 5.4 `e2e/support/payments.ts`: paying, leaving and changing the subscription on the fake's page, listed in the helpers' README.
-- [ ] 5.5 Playwright `e2e/plus-subscription.spec.ts`: the scenarios of `The purchase page`, `Paying for Kotivalo Plus`, `The page after buying`, `The order confirmation email` and `Where Kotivalo Plus is sold`, and the new scenario of `The Kotivalo Plus card on the account page`, with axe scans in both colour schemes.
+- [x] 5.1 `/plus`: `PurchasePage.tsx` with the benefits, the price as two radio choices, the terms above the button and the card of what is coming. Its messages in fi, then sv and en with the `translate` skill.
+- [x] 5.2 `/plus/ready`: `PlusReadyPage.tsx` with what to turn on and what works already, and the state of a payment being confirmed. Notifications on this device reuse the reminders feature's check.
+- [x] 5.3 The links: _Hanki Kotivalo Plus_ on the free tier's card and _Tutustu Kotivalo Plussaan_ on `FreeLimitNotice`, only where Plus is sold.
+- [x] 5.4 `e2e/support/payments.ts`: paying, leaving and changing the subscription on the fake's page, listed in the helpers' README.
+- [x] 5.5 Playwright `e2e/plus-subscription.spec.ts`: the scenarios of `The purchase page`, `Paying for Kotivalo Plus`, `The page after buying`, `The order confirmation email` and `Where Kotivalo Plus is sold`, and the new scenario of `The Kotivalo Plus card on the account page`, with axe scans in both colour schemes.
 
 ## 6. Managing and withdrawing
 
