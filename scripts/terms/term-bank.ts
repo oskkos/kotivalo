@@ -95,6 +95,18 @@ const source = z.strictObject({
 export const sourcesSchema = z.record(termId, source)
 export type Sources = z.infer<typeof sourcesSchema>
 
+/** How many terms have each status in a language. */
+export function countStatuses(
+  bank: Record<string, Record<Language, { status: Status }>>,
+  language: Language,
+): Record<Status, number> {
+  const counts = { proposed: 0, derived: 0, verified: 0, reviewed: 0 }
+  for (const term of Object.values(bank)) {
+    counts[term[language].status]++
+  }
+  return counts
+}
+
 /** A pattern as it is matched: whole words only, case-insensitive. */
 export function wordPattern(source: string, flags = 'iu'): RegExp {
   return new RegExp(`(?<!\\p{L})(?:${source})(?!\\p{L})`, flags)
