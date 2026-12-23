@@ -66,7 +66,7 @@ The page SHALL be reached from the *Kotivalo Plus* card of a user without Plus, 
 - **THEN** they are redirected to `/sign-in`
 
 ### Requirement: Paying for Kotivalo Plus
-*Hanki Kotivalo Plus* SHALL open the payment provider's own payment page in the user's language, for the chosen price. Kotivalo SHALL NOT ask for, receive or store card details. The payment page SHALL state the renewal and the 14-day withdrawal by the pay button, and the button SHALL say that it pays.
+*Hanki Kotivalo Plus* SHALL open the payment provider's own payment page in the user's language, for the chosen price. Kotivalo SHALL NOT ask for, receive or store card details. The payment page SHALL state by its order button that ordering obliges to pay, the price, the renewal and the 14-day withdrawal.
 
 The price SHALL be decided on the server from the chosen interval, never taken from the browser. A user SHALL have one customer at the provider however many times they start, and at most one open payment page: starting again SHALL close the earlier one. Starting SHALL be refused with:
 - `plus_already_active` when the user has Plus
