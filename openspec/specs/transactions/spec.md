@@ -88,7 +88,7 @@ Selecting an entry on the Entries page SHALL open its details: the signed amount
 - **THEN** the details show that it is added to the flat's acquisition cost and is not on form 7H
 
 ### Requirement: Attaching a receipt
-An entry SHALL be able to have one receipt: a JPEG, PNG or WebP image or a PDF, of at most 10 MB. The form SHALL open the device's camera or files from one button. Images SHALL be resized in the browser before upload so that their long edge is at most 2000 px; PDFs SHALL be sent as they are. The receipt SHALL be sent with the entry when it is saved, and the server SHALL check its type from the file's first bytes and store it under a generated key. A file of another type SHALL be refused with the reason `receipt_unsupported_type`, and a file over 10 MB with `receipt_too_large`; nothing SHALL be stored then.
+An entry SHALL be able to have one receipt: a JPEG, PNG or WebP image or a PDF, of at most 10 MB. The form's receipt card SHALL be its first section after the choice of income or expense, before the amount, on a new entry and an edited one alike. It SHALL open the device's camera or files from one button. Images SHALL be resized in the browser before upload so that their long edge is at most 2000 px; PDFs SHALL be sent as they are. The receipt SHALL be sent with the entry when it is saved, and the server SHALL check its type from the file's first bytes and store it under a generated key. A file of another type SHALL be refused with the reason `receipt_unsupported_type`, and a file over 10 MB with `receipt_too_large`; nothing SHALL be stored then.
 
 #### Scenario: Logging an expense with a receipt photo
 - **WHEN** an owner attaches a 4000 × 3000 JPEG photo to a new expense and saves
@@ -105,6 +105,10 @@ An entry SHALL be able to have one receipt: a JPEG, PNG or WebP image or a PDF, 
 #### Scenario: A file over 10 MB is refused
 - **WHEN** an owner sends an entry with an 11 MB PDF as its receipt to the server
 - **THEN** it is refused with the reason `receipt_too_large`, and neither the entry nor a file is stored
+
+#### Scenario: The receipt card comes before the amount
+- **WHEN** an owner opens the new entry form of a flat
+- **THEN** the receipt card is below the choice of income or expense and above the amount
 
 ### Requirement: Viewing and downloading a receipt
 Everyone with access to a flat SHALL be able to open and download the receipts of its entries. The receipt SHALL be served by the app only after checking that the user has access to the entry's flat, inline for viewing and as an attachment for downloading, under the file name it was uploaded with. An image receipt SHALL open full screen from the details page; a PDF SHALL open in the browser's own viewer. A user without access, or a visitor who is not signed in, SHALL get a not-found response.
