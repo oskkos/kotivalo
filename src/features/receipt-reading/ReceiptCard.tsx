@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 import { FileField } from '#/components/form/FileField'
-import { PlusMark } from '#/components/PlusMark'
+import { PlusLine } from '#/components/PlusMark'
 import { m } from '#/paraglide/messages.js'
 import type { ReadingStatus } from './useReceiptReading'
 
@@ -40,17 +40,6 @@ function About() {
         {m.legal_privacy_link()}
       </Link>
     </Typography>
-  )
-}
-
-function PlusLine() {
-  return (
-    <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-      <PlusMark size={20} />
-      <Typography variant="body2" color="text.secondary">
-        {m.receipt_reading_plus()}
-      </Typography>
-    </Stack>
   )
 }
 
@@ -111,7 +100,11 @@ export function ReceiptCard({ mode, status, propertyId, ...file }: Props) {
       <FileField
         {...file}
         description={
-          mode === 'reads' ? <About /> : mode === 'plus' ? <PlusLine /> : null
+          mode === 'reads' ? (
+            <About />
+          ) : mode === 'plus' ? (
+            <PlusLine>{m.receipt_reading_plus()}</PlusLine>
+          ) : null
         }
       />
       {mode === 'reads' ? (
