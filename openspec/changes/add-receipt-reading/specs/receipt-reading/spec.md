@@ -18,6 +18,8 @@ While the file is read:
 
 When the reading comes, the form SHALL fill in the amount, the category, the date and the note as "What a receipt reading fills in" says, but only where the user hasn't changed the field since the form opened. Each filled field SHALL be marked *Kuitista* until the user changes it, and the card SHALL say that the details were filled in from the receipt and are to be checked. A field the reading leaves empty SHALL keep its value.
 
+Changing the entry's flat SHALL NOT drop a reading that has started or remove its marks, also when no Plus covers the new flat: what a receipt says doesn't depend on the flat, and its pages are already counted. The card SHALL go on saying how the reading went.
+
 Removing or replacing the file SHALL drop the reading of the earlier file. A reading that comes after the entry was saved SHALL be dropped. A new income and an edited entry SHALL NOT be read. Choosing *Tulo* after a reading SHALL drop it and remove the marks; the amount, the date and the note SHALL keep their values.
 
 #### Scenario: A photo fills in the entry
@@ -31,6 +33,10 @@ Removing or replacing the file SHALL drop the reading of the earlier file. A rea
 #### Scenario: The reading is shown on the file and the fields
 - **WHEN** Annika types `60,00` as the amount and chooses a photo
 - **THEN** until the reading comes, the card says that the receipt is being read, and the file, the category, the date and the note are shown as being read but the amount is not
+
+#### Scenario: Changing the flat while a receipt is read
+- **WHEN** Annika opens New entry from the bottom bar, chooses a photo for `Koivupolku 7 A 4`, which her Plus covers, and changes the flat to `Kuusikuja 3 B 12`, which no Plus covers, before the reading comes
+- **THEN** the form is filled in from the reading with the marks *Kuitista*, the card says that the details are to be checked, and the entry's flat is `Kuusikuja 3 B 12`
 
 #### Scenario: A field the user typed in is kept
 - **WHEN** Annika types `60,00` as the amount after choosing the photo and before its reading comes

@@ -207,6 +207,7 @@ Decided with the user on 2026-12-24.
 - **The word AI is in the switch's label**, because the card no longer names the provider. The provider, the place of processing and the privacy notice are behind the information button, and in the notice itself.
 - **Turning it on reads a file already chosen**, or the switch would seem to do nothing.
 - **If the choice can't be stored, the form follows it anyway**: a receipt must not be sent after the user turned the reading off.
+- **Changing the flat keeps the reading** (decided with the user): the receipt's values are the same for every flat, and the pages are already counted.
 - **The look:** a light sweeping over the file and glowing field outlines, drawn with CSS only. They don't cover text, so its contrast stays, and `prefers-reduced-motion` stops them.
 
 ## Risks / Trade-offs

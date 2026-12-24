@@ -66,13 +66,13 @@ const receipt: Suggestion = {
 const pdf = (name = 'kuitti.pdf') =>
   new File(['%PDF-1.7'], name, { type: 'application/pdf' })
 
-function setup(readable: string[] = ['k'], on = true) {
+function setup(readable: string[] = ['k'], on = true, flats = [flat]) {
   const user = userEvent.setup()
   render(
     <TransactionForm
-      flats={[flat]}
+      flats={flats}
       initialFlatId="k"
-      pickFlat={false}
+      pickFlat={flats.length > 1}
       today="2026-12-24"
       onSaved={() => Promise.resolve()}
       onClose={vi.fn()}
@@ -182,6 +182,27 @@ describe('Reading a receipt into the entry form', () => {
     expect(
       within(dialog).getByRole('link', { name: 'Privacy notice' }),
     ).toHaveAttribute('href', '/privacy')
+  })
+
+  test('Changing the flat while a receipt is read', async () => {
+    const finish = slowReading()
+    const other = { ...flat, id: 'u', streetAddress: 'Kuusikuja 3 B 12' }
+    const { user, choose } = setup(['k'], true, [flat, other])
+    await choose()
+
+    await user.click(screen.getByRole('button', { name: /Koivupolku 7 A 4/ }))
+    await user.click(screen.getByRole('radio', { name: /Kuusikuja 3 B 12/ }))
+    finish({ ok: true, suggestion: receipt })
+
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+    expect(amount()).toHaveAccessibleDescription('From the receipt')
+    expect(card()).toHaveTextContent('Check them.')
+    expect(
+      await screen.findByRole('button', { name: /Kuusikuja 3 B 12/ }),
+    ).toBeInTheDocument()
+    expect(readReceipt).toHaveBeenCalledTimes(1)
   })
 
   test('A field the user typed in is kept', async () => {
