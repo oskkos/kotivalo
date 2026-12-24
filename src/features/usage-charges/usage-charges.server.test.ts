@@ -564,7 +564,7 @@ describe("Recording a flat's changes", () => {
       ['usage_charge.exception_removed', id, 'annika'],
     ])
     const rows = await env.DB.prepare(
-      'SELECT * FROM property_changes WHERE kind LIKE ?',
+      'SELECT kind FROM property_changes WHERE kind LIKE ?',
     )
       .bind('usage_charge.exception%')
       .all()
