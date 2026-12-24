@@ -36,21 +36,21 @@
 
 ## 4. The receipt card and the form
 
-- [ ] 4.1 `features/receipt-reading/ReceiptCard.tsx` per decision 8: the shared `FileField`, the line on what reading does with the link to `/privacy`, the Plus line with `PlusMark`, and the status line for each state, including when readings come back (a pure function for today or tomorrow in Finland, with Vitest of `The time readings come back is told as today or tomorrow`) and the housing charge invoice's link to `/properties/$propertyId/documents/new?kind=charge_notice`.
-- [ ] 4.2 `useReceiptReading()`: reads the prepared file once it is chosen, keeps a sequence number, drops a stale or post-save answer, and logs a lost connection through `clientLog` as `network`.
-- [ ] 4.3 `TransactionForm.tsx`:
+- [x] 4.1 `features/receipt-reading/ReceiptCard.tsx` per decision 8: the shared `FileField`, the line on what reading does with the link to `/privacy`, the Plus line with `PlusMark`, and the status line for each state, including when readings come back (a pure function for today or tomorrow in Finland, with Vitest of `The time readings come back is told as today or tomorrow`) and the housing charge invoice's link to `/properties/$propertyId/documents/new?kind=charge_notice`.
+- [x] 4.2 `useReceiptReading()`: reads the prepared file once it is chosen, keeps a sequence number, drops a stale or post-save answer, and logs a lost connection through `clientLog` as `network`.
+- [x] 4.3 `TransactionForm.tsx`:
   - the receipt card after the income-or-expense choice, on new and edited entries
   - the `changed` set and the prefill flag
   - the *Kuitista* marks in the fields' descriptions, the date's invoice line, and the category's "couldn't be told" line
   - `receipt_reading.reviewed` on save
   - no reading for an income or an edited entry
-- [ ] 4.4 Messages in Finnish, then Swedish and English with the `translate` skill: the card's lines, each status, the mark, the invoice and category lines, the link, and the refusal codes. If a term bank entry is added, the `term-critic` agent reviews the diff.
-- [ ] 4.5 Component tests:
+- [x] 4.4 Messages in Finnish, then Swedish and English with the `translate` skill: the card's lines, each status, the mark, the invoice and category lines, the link, and the refusal codes. If a term bank entry is added, the `term-critic` agent reviews the diff.
+- [x] 4.5 Component tests:
   - that a prefill doesn't count as the user's change
   - `Changing a filled field removes its mark`, `A replaced photo's reading is dropped` and `Saving while the receipt is read` with a mocked `readReceipt`
   - each card state, `Reading turned off says nothing` and `A lost connection is not an error`
-- [ ] 4.6 `e2e/support/receipts.ts`: choosing a receipt file with an `x-test-reading` answer, listed in the helpers' README. Test images that hold no personal data (generated, as `keksitty.jpg` was).
-- [ ] 4.7 Playwright, `e2e/receipt-reading.spec.ts`:
+- [x] 4.6 `e2e/support/receipts.ts`: choosing a receipt file with an `x-test-reading` answer, listed in the helpers' README. Test images that hold no personal data (generated, as `keksitty.jpg` was).
+- [x] 4.7 Playwright, `e2e/receipt-reading.spec.ts`:
   - `A photo fills in the entry`, `The card tells what reading does`, `A field the user typed in is kept` (with `slow`)
   - `A co-owner's flat covered by another's Plus is read`, `An income is not read`, `Editing an entry doesn't read its new receipt`
   - `A housing charge invoice is pointed to the documents`, `The link opens a new document of the right kind`

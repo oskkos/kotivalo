@@ -47,6 +47,34 @@ export function byImpact(violations: AxeViolation[]): Findings {
   return findings
 }
 
+/**
+ * Runs `scan` with a viewport as tall as the page, then puts the size back.
+ * A sticky bar (the entry form's save button) covers the end of a long page
+ * in a phone-sized viewport, and axe takes the bar's colour for the
+ * background of the text under it: a contrast no one sees.
+ */
+async function withFullHeight<T>(
+  page: Page,
+  scan: () => Promise<T>,
+): Promise<T> {
+  const size = page.viewportSize()
+  if (!size) {
+    return scan()
+  }
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  )
+  if (height <= size.height) {
+    return scan()
+  }
+  await page.setViewportSize({ width: size.width, height })
+  try {
+    return await scan()
+  } finally {
+    await page.setViewportSize(size)
+  }
+}
+
 /** Scans the page as it is now, with axe's default rules. */
 export async function analyzeAccessibility(page: Page): Promise<Findings> {
   const { violations } = await new AxeBuilder({ page }).analyze()
@@ -80,7 +108,9 @@ export async function checkAccessibility(
         .map((animation) => animation.finished),
     ),
   )
-  const { blocking, reported } = await analyzeAccessibility(page)
+  const { blocking, reported } = await withFullHeight(page, () =>
+    analyzeAccessibility(page),
+  )
   if (reported.length > 0) {
     await testInfo.attach(`axe ${label}`, {
       body: JSON.stringify(reported, null, 2),

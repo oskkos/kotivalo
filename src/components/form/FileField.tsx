@@ -9,7 +9,7 @@ import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useId, useRef } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { formatFileSize } from '#/lib/format'
 import { reasonText, type FieldReason } from '#/lib/reasons'
 import { UPLOAD_ACCEPT } from '#/lib/resize-image'
@@ -41,6 +41,8 @@ function Icon(props: { path: string; size: number; width: number }) {
 interface Props {
   /** The section's heading. */
   title: string
+  /** A line under the title, before the file: what the file is used for. */
+  description?: ReactNode
   /** The chosen file, if any. */
   file: File | undefined
   /** A file the edited record already has; shown until removed or replaced. */
@@ -87,6 +89,7 @@ export function FileField(props: Props) {
       >
         {props.title}
       </Typography>
+      {props.description}
       <input
         ref={inputRef}
         type="file"

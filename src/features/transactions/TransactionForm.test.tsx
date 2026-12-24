@@ -16,6 +16,8 @@ vi.mock('./functions', () => ({
   deleteTransaction: (input: unknown) => deleteTransaction(input),
 }))
 
+vi.mock('#/features/receipt-reading/functions', () => ({}))
+
 const flat = (id: string, streetAddress: string) => ({
   id,
   streetAddress,
