@@ -106,8 +106,8 @@
 ## 10. The switch, the information and the look of a reading
 
 - [x] 10.1 `user.receipt_reading` with its migration, its repository and the server function, the refusal in `readReceipt`, and `readingOn` in the new entry's options, with Workers tests.
-- [ ] 10.2 The receipt card: the switch, the information dialog, the light over the file and the glow of the fields, in fi, sv and en, with component and Playwright tests.
-- [ ] 10.3 The privacy notice, the record of processing, the guide in fi, sv and en, and `docs/agents/current-state.md`.
+- [x] 10.2 The receipt card: the switch, the information dialog, the light over the file and the glow of the fields, in fi, sv and en, with component and Playwright tests.
+- [x] 10.3 The privacy notice, the record of processing, the guide in fi, sv and en, and `docs/agents/current-state.md`.
 
 ## 11. Review and archive
 

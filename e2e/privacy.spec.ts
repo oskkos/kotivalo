@@ -79,6 +79,9 @@ test.describe('The privacy notice', () => {
 
     await expect(page.getByText('Mistral AI SAS')).toBeVisible()
     await expect(
+      page.getByText(/luetaanko kuittisi tekoälyllä \(oletuksena päällä\)/),
+    ).toBeVisible()
+    await expect(
       page.getByText(/käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa/),
     ).toBeVisible()
     await expect(

@@ -24,7 +24,10 @@ requirements:
     hash: '1e0891e0ca09'
   - spec: receipt-reading
     name: 'Reading a receipt into the entry form'
-    hash: '0895297273c5'
+    hash: 'd88f7eb9f4fb'
+  - spec: receipt-reading
+    name: 'Choosing whether receipts are read'
+    hash: '70501aa0e4e4'
   - spec: receipt-reading
     name: 'What a receipt reading fills in'
     hash: '80e4f9b37ece'
@@ -127,11 +130,15 @@ saved without it.
 ## Reading a receipt into the entry
 
 <Plus /> On a new expense the receipt card is at the start of the form. When
-someone's Plus covers the expense's flat, the card says that the amount, the
-date and the category are filled in from the photo and that the receipt is read
-by Mistral AI in the EU (with a link to the privacy notice). When you choose a
-photo or a PDF it is read at once, and the card says that the receipt is being
-read. You can use and save the form while it is read.
+someone's Plus covers the expense's flat, the card has the switch
+<Ui key="receipt_reading_switch" />, which is on to begin with. When you choose
+a photo or a PDF it is read at once: a light sweeps over the chosen file, and
+the fields the reading may fill in glow. You can use and save the form while it
+is read.
+
+The button <Ui key="receipt_reading_info" /> tells what is filled in from the receipt, who reads it and where, and links to the privacy notice.
+
+If you don't want your receipts to be read, turn the switch off: the receipt is only attached to the entry and isn't sent to be read. The choice is saved on your account and covers all your devices and flats, but not the flat's other users. If you turn it off while a receipt is being read, the reading is dropped. When you turn it back on, a receipt already chosen is read.
 
 After the reading the form fills in the amount, the category, the date and the note in the fields you haven't changed yourself. A filled field says <Ui key="receipt_reading_mark" /> until you change it, and the card asks you to check the details. Nothing is saved until you save the entry. A new income and an entry being edited aren't read.
 

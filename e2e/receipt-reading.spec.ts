@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import {
   amountField,
@@ -11,6 +11,7 @@ import {
   noteField,
   openNewEntry,
   readingAs,
+  readingSwitch,
   receiptStatus,
 } from './support/receipts'
 import { coOwned, ownerWithFlat } from './support/sharing'
@@ -48,14 +49,41 @@ test.describe('Reading a receipt into the entry form', () => {
 
     await openNewEntry(page, id)
 
+    await expect(readingSwitch(page)).toBeChecked()
+    await page.getByRole('button', { name: 'How the receipt is read' }).click()
+    const dialog = page.getByRole('dialog', { name: 'How the receipt is read' })
+    await expect(dialog).toContainText(
+      'fills in the amount, date, category and description',
+    )
+    await expect(dialog).toContainText('Mistral AI in the EU or the EEA')
+    await expect(dialog).toContainText('Up to 20 pages')
     await expect(
-      page.getByText(
-        'A photo fills in the amount, date and category. The receipt is read by Mistral AI in the EU.',
-      ),
-    ).toBeVisible()
-    await expect(
-      page.getByRole('link', { name: 'Privacy notice' }),
+      dialog.getByRole('link', { name: 'Privacy notice' }),
     ).toHaveAttribute('href', '/privacy')
+  })
+
+  test('The reading is shown on the file and the fields', async ({ page }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+    await readingAs(page, 'slow')
+    await openNewEntry(page, id)
+    await amountField(page).fill('60.00')
+    const glow = (field: Locator) =>
+      field.evaluate(
+        (input) =>
+          getComputedStyle(
+            input.parentElement?.querySelector('fieldset') ?? input,
+          ).animationName,
+      )
+
+    await chooseReceipt(page, await jpegPhoto(page, 800, 600))
+
+    await expect(receiptStatus(page)).toHaveText('Reading the receipt…')
+    expect(await glow(amountField(page))).toBe('none')
+    expect(await glow(dateField(page))).not.toBe('none')
+    expect(await glow(noteField(page))).not.toBe('none')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    expect(await glow(dateField(page))).toBe('none')
+    await expect(receiptStatus(page)).toHaveText(filled, { timeout: 10_000 })
   })
 
   test('A field the user typed in is kept', async ({ page }) => {
@@ -170,6 +198,55 @@ test.describe('What a receipt reading fills in', () => {
     ).toBeVisible()
     const category = page.getByRole('group', { name: 'Category' })
     await expect(category.getByText(MARK, { exact: true })).toHaveCount(0)
+  })
+})
+
+test.describe('Choosing whether receipts are read', () => {
+  test('Turning receipt reading off', async ({ page }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+    await openNewEntry(page, id)
+    const stored = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().includes('/_serverFn/'),
+    )
+    await readingSwitch(page).click()
+    await stored
+    const calls: string[] = []
+    page.on('request', (request) => {
+      if (
+        request.method() === 'POST' &&
+        request.url().includes('/_serverFn/')
+      ) {
+        calls.push(request.url())
+      }
+    })
+
+    await chooseReceipt(page, await jpegPhoto(page, 800, 600))
+
+    await expect(
+      page.getByRole('button', { name: 'Remove the receipt' }),
+    ).toBeVisible()
+    await expect(receiptStatus(page)).toBeEmpty()
+    await expect(amountField(page)).toHaveValue('')
+    expect(calls).toEqual([])
+    await openNewEntry(page, id)
+    await expect(readingSwitch(page)).not.toBeChecked()
+  })
+
+  test('Turning receipt reading on reads the chosen file', async ({ page }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+    await openNewEntry(page, id)
+    await readingSwitch(page).click()
+    await chooseReceipt(page, await jpegPhoto(page, 800, 600))
+    await expect(
+      page.getByRole('button', { name: 'Remove the receipt' }),
+    ).toBeVisible()
+
+    await readingSwitch(page).click()
+
+    await expect(receiptStatus(page)).toHaveText(filled)
+    await expectFilledFromReceipt(page)
   })
 })
 
@@ -320,13 +397,23 @@ test.describe('Attaching a receipt', () => {
 
 test.describe('The receipt card', () => {
   test('The card is accessible in every state', async ({ page }, testInfo) => {
-    // Twelve scans and as many readings, in both colour schemes.
+    // Fourteen scans and twelve readings, in both colour schemes.
     test.slow()
     const id = await ownerWithFlat(page, { plus: true })
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme })
       await openNewEntry(page, id)
       await checkAccessibility(page, testInfo, `card, ${colorScheme}`)
+      await page
+        .getByRole('button', { name: 'How the receipt is read' })
+        .click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await checkAccessibility(page, testInfo, `information, ${colorScheme}`)
+      await page
+        .getByRole('button', { name: 'Close', exact: true })
+        .last()
+        .click()
+      await expect(page.getByRole('dialog')).toBeHidden()
 
       await chooseAndWait(page, await jpegPhoto(page, 800, 600))
       await expect(receiptStatus(page)).toHaveText(filled)

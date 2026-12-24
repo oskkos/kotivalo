@@ -45,6 +45,11 @@ import {
   applySuggestion,
   type PrefilledField,
 } from '#/features/receipt-reading/prefill'
+import { setReceiptReading } from '#/features/receipt-reading/functions'
+import {
+  readingChoice,
+  readingField,
+} from '#/features/receipt-reading/reading-glow'
 import {
   ReceiptCard,
   type ReadingMode,
@@ -72,7 +77,11 @@ interface Props {
    * it is done for. Without it, or for an edited entry, the card says nothing
    * about reading.
    */
-  receiptReading?: { readable: readonly string[] }
+  receiptReading?: {
+    readable: readonly string[]
+    /** The user's choice to have their receipts read. */
+    on: boolean
+  }
 }
 
 export const CATEGORY_HINTS: Record<TransactionCategory, () => string> = {
@@ -287,6 +296,11 @@ export function TransactionForm(props: Props) {
   // overwrites them; `prefilling` tells a reading's own writes from the
   // user's; `filled` is what is marked *Kuitista*, until the user changes it.
   const changedRef = useRef(new Set<PrefilledField>())
+  // The same for rendering: a field the user changed doesn't glow.
+  const [changed, setChanged] = useState<ReadonlySet<PrefilledField>>(
+    () => new Set(),
+  )
+  const [readingOn, setReadingOn] = useState(props.receiptReading?.on ?? true)
   const prefillingRef = useRef(false)
   const [filled, setFilled] = useState<ReadonlySet<PrefilledField>>(
     () => new Set(),
@@ -308,6 +322,9 @@ export function TransactionForm(props: Props) {
       return
     }
     changedRef.current.add(field)
+    setChanged((current) =>
+      current.has(field) ? current : new Set([...current, field]),
+    )
     setFilled((current) => {
       if (!current.has(field)) {
         return current
@@ -458,6 +475,30 @@ export function TransactionForm(props: Props) {
     prefilledRef.current = undefined
   }
 
+  /**
+   * Turns reading off or on, for the account. The form follows the choice
+   * also when storing it fails: a receipt is never sent after it was turned
+   * off.
+   */
+  async function turnReading(on: boolean) {
+    setReadingOn(on)
+    if (!on) {
+      // The reading in flight; what was already filled in stays marked.
+      if (readingStatus.name === 'reading') {
+        reading.drop()
+      }
+    } else if (receipt && readingStatus.name === 'idle') {
+      void reading.read(receipt)
+    }
+    try {
+      setAlert(undefined)
+      await setReceiptReading({ data: { on } })
+    } catch (error) {
+      clientLog.error('receipt_reading.setting_failed', {}, error)
+      setAlert(failureReason(error))
+    }
+  }
+
   const type = useSelector(form.store, (s) => s.values.type)
   const category = useSelector(form.store, (s) => s.values.category)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
@@ -469,6 +510,9 @@ export function TransactionForm(props: Props) {
         ? 'reads'
         : 'plus'
   const readingStatus = reading.status
+  /** The reading in flight may fill the field in. */
+  const glowing = (field: PrefilledField) =>
+    readingStatus.name === 'reading' && !changed.has(field)
   const marked = (field: PrefilledField) =>
     filled.has(field) ? m.receipt_reading_mark() : undefined
   // An invoice doesn't show the day it was paid, which is the entry's date.
@@ -586,6 +630,8 @@ export function TransactionForm(props: Props) {
         </form.Field>
         <ReceiptCard
           mode={readingMode}
+          on={readingOn}
+          onTurn={(on) => void turnReading(on)}
           status={readingStatus}
           propertyId={flatId}
           title={m.transactions_receipt()}
@@ -597,7 +643,7 @@ export function TransactionForm(props: Props) {
             setReceipt(chosen)
             clearReason('receipt')
             forgetReading()
-            if (readingMode === 'reads') {
+            if (readingMode === 'reads' && readingOn) {
               void reading.read(chosen)
             }
           }}
@@ -631,6 +677,7 @@ export function TransactionForm(props: Props) {
               field={field}
               reason={reasons.amount}
               hint={marked('amount')}
+              sx={glowing('amount') ? readingField : undefined}
               label={m.transactions_amount()}
               placeholder={m.transactions_amount_placeholder()}
               slotProps={{
@@ -692,6 +739,7 @@ export function TransactionForm(props: Props) {
                           borderColor: 'primary.main',
                           color: 'primary.contrastText',
                           '&:hover': { bgcolor: 'primary.main' },
+                          ...(glowing('category') ? readingChoice : {}),
                         }
                       : {}),
                   }}
@@ -802,6 +850,7 @@ export function TransactionForm(props: Props) {
                   field={field}
                   reason={reasons.date}
                   hint={dateHint}
+                  sx={glowing('date') ? readingField : undefined}
                   label={m.transactions_date()}
                   placeholder={m.date_placeholder()}
                 />
@@ -822,6 +871,7 @@ export function TransactionForm(props: Props) {
                   field={field}
                   reason={reasons.note}
                   hint={marked('note')}
+                  sx={glowing('note') ? readingField : undefined}
                   label={m.transactions_note()}
                   placeholder={m.transactions_note_placeholder()}
                 />
@@ -849,6 +899,8 @@ export function TransactionForm(props: Props) {
         sx={{
           position: 'sticky',
           bottom: 0,
+          // Above the text fields' labels, which MUI lifts to 1.
+          zIndex: 2,
           bgcolor: 'background.default',
           px: 2.5,
           pt: 1.5,
