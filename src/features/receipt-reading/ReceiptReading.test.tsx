@@ -99,6 +99,18 @@ function slowReading() {
   }
 }
 
+/** Chooses a file whose reading ends in `answer`. */
+const finishWith = async (answer: Answer | Error) => {
+  if (answer instanceof Error) {
+    readReceipt.mockRejectedValue(answer)
+  } else {
+    readReceipt.mockResolvedValue(answer)
+  }
+  const view = setup()
+  await view.choose()
+  return view
+}
+
 beforeEach(() => {
   readReceipt.mockReset()
   createTransaction.mockReset()
@@ -239,7 +251,7 @@ describe('Reading a receipt into the entry form', () => {
     expect(amount()).toHaveValue('64.15')
   })
 
-  test('A replaced photo’s reading is dropped', async () => {
+  test("A replaced photo's reading is dropped", async () => {
     const first = slowReading()
     const { choose } = setup()
     await choose(pdf('eka.pdf'))
@@ -338,18 +350,54 @@ describe('Reading a receipt into the entry form', () => {
   })
 })
 
-describe('When a receipt can’t be read', () => {
-  const finishWith = async (answer: Answer | Error) => {
-    if (answer instanceof Error) {
-      readReceipt.mockRejectedValue(answer)
-    } else {
-      readReceipt.mockResolvedValue(answer)
-    }
-    const view = setup()
-    await view.choose()
-    return view
-  }
+describe('What a receipt reading fills in', () => {
+  test('An offer fills in nothing', async () => {
+    await finishWith({
+      ok: true,
+      suggestion: {
+        kind: 'other',
+        amount: null,
+        date: null,
+        category: null,
+        note: null,
+      },
+    })
 
+    await waitFor(() => {
+      expect(card()).toHaveTextContent(
+        "The file doesn't look like a receipt or an invoice. Fill in the details yourself.",
+      )
+    })
+    expect(amount()).toHaveValue('')
+  })
+})
+
+describe('A housing charge invoice on the entry form', () => {
+  test('A housing charge invoice is pointed to the documents', async () => {
+    await finishWith({
+      ok: true,
+      suggestion: {
+        kind: 'housing_charge',
+        amount: null,
+        date: null,
+        category: null,
+        note: null,
+      },
+    })
+
+    await waitFor(() => {
+      expect(card()).toHaveTextContent(
+        "Housing charges are calculated from the flat's charge amounts and are not recorded as expenses.",
+      )
+    })
+    expect(
+      within(card()).getByRole('link', { name: "Add to the flat's documents" }),
+    ).toBeVisible()
+    expect(screen.getByText('kuitti.pdf')).toBeVisible()
+  })
+})
+
+describe("When a receipt can't be read", () => {
   test('The provider fails', async () => {
     await finishWith({ ok: false, reason: 'reading_unavailable' })
 
@@ -362,7 +410,7 @@ describe('When a receipt can’t be read', () => {
     expect(screen.getByText('kuitti.pdf')).toBeVisible()
   })
 
-  test('Today’s readings are used up', async () => {
+  test("Today's readings are used up", async () => {
     const backAt = new Date(Date.now() + 3 * 3600_000).toISOString()
     await finishWith({
       ok: false,
@@ -375,6 +423,33 @@ describe('When a receipt can’t be read', () => {
         /Today's receipt readings are used up\. Receipts can be read again (today|tomorrow) at \d{1,2}\.\d{2}\./,
       )
     })
+  })
+
+  test('The time readings come back is told as today or tomorrow', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      readReceipt.mockResolvedValue({
+        ok: false,
+        reason: 'reading_limit_reached',
+        // 08:00 in Finland on 5 January.
+        availableAt: '2027-01-05T06:00:00.000Z',
+      })
+      const { choose } = setup()
+
+      vi.setSystemTime('2027-01-04T13:00:00.000Z')
+      await choose()
+      await waitFor(() => {
+        expect(card()).toHaveTextContent('again tomorrow at 8.00.')
+      })
+
+      vi.setSystemTime('2027-01-05T05:00:00.000Z')
+      await choose(pdf('toinen.pdf'))
+      await waitFor(() => {
+        expect(card()).toHaveTextContent('again today at 8.00.')
+      })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test('A large PDF is attached without reading', async () => {
@@ -412,61 +487,39 @@ describe('When a receipt can’t be read', () => {
     })
   })
 
-  test('An offer fills in nothing', async () => {
-    await finishWith({
-      ok: true,
-      suggestion: {
-        kind: 'other',
-        amount: null,
-        date: null,
-        category: null,
-        note: null,
-      },
-    })
-
-    await waitFor(() => {
-      expect(card()).toHaveTextContent(
-        "The file doesn't look like a receipt or an invoice.",
-      )
-    })
-    expect(amount()).toHaveValue('')
-  })
-
-  test('A housing charge invoice is pointed to the documents', async () => {
-    await finishWith({
-      ok: true,
-      suggestion: {
-        kind: 'housing_charge',
-        amount: null,
-        date: null,
-        category: null,
-        note: null,
-      },
-    })
-
-    await waitFor(() => {
-      expect(card()).toHaveTextContent(
-        "Housing charges are calculated from the flat's charge amounts and are not recorded as expenses.",
-      )
-    })
-    expect(
-      within(card()).getByRole('link', { name: "Add to the flat's documents" }),
-    ).toBeVisible()
-    expect(screen.getByText('kuitti.pdf')).toBeVisible()
-  })
-
   test('A lost connection is not an error', async () => {
-    await finishWith(new TypeError('Failed to fetch'))
-
-    await waitFor(() => {
-      expect(card()).toHaveTextContent("couldn't be read right now")
+    // The real clientLog, which decides the level, with its request caught.
+    const { clientLog, flushClientLog } =
+      await vi.importActual<typeof import('#/lib/client-log')>(
+        '#/lib/client-log',
+      )
+    clientLogError.mockImplementation((...args) => {
+      clientLog.error(...(args as Parameters<typeof clientLog.error>))
     })
-    // clientLog.error turns a connection failure into a warning itself.
-    expect(clientLogError).toHaveBeenCalledWith(
-      'receipt_reading.failed',
-      {},
-      expect.any(TypeError),
+    const send = vi.fn<typeof fetch>(() =>
+      Promise.resolve(new Response(null, { status: 204 })),
     )
+    vi.stubGlobal('fetch', send)
+    try {
+      await finishWith(new TypeError('Failed to fetch'))
+
+      await waitFor(() => {
+        expect(card()).toHaveTextContent("couldn't be read right now")
+      })
+      flushClientLog()
+      expect(send).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(send.mock.calls[0][1]?.body as string)).toMatchObject({
+        events: [
+          {
+            level: 'warn',
+            event: 'receipt_reading.failed',
+            fields: { network: true },
+          },
+        ],
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

@@ -126,6 +126,53 @@ test.describe('Reading a receipt into the entry form', () => {
   })
 })
 
+test.describe('What a receipt reading fills in', () => {
+  test('An invoice gives no date', async ({ page }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+    await readingAs(page, 'invoice')
+    await openNewEntry(page, id)
+    const today = await dateField(page).inputValue()
+
+    await chooseAndWait(page, pdfReceipt())
+
+    await expect(amountField(page)).toHaveValue('121.36')
+    await expect(noteField(page)).toHaveValue(
+      'Suihkuletkun vaihto · LV-Huolto J.Kork',
+    )
+    await expect(
+      page.getByRole('button', { name: 'Annual repair' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(amountField(page)).toHaveAccessibleDescription(MARK)
+    await expect(noteField(page)).toHaveAccessibleDescription(MARK)
+    const category = page.getByRole('group', { name: 'Category' })
+    await expect(category.getByText(MARK)).toBeVisible()
+    await expect(dateField(page)).toHaveValue(today)
+    await expect(dateField(page)).toHaveAccessibleDescription(
+      "An invoice doesn't show when it was paid. The entry's date is the day it was paid.",
+    )
+  })
+
+  test("A receipt without a category keeps the form's category", async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+    await readingAs(page, 'no_category')
+    await openNewEntry(page, id)
+
+    await chooseAndWait(page, await jpegPhoto(page, 800, 600))
+
+    await expect(amountField(page)).toHaveValue('64.15')
+    await expect(
+      page.getByRole('button', { name: 'Annual repair' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(
+      page.getByText("The category couldn't be told from the receipt."),
+    ).toBeVisible()
+    const category = page.getByRole('group', { name: 'Category' })
+    await expect(category.getByText(MARK, { exact: true })).toHaveCount(0)
+  })
+})
+
 test.describe('Receipt reading comes with Kotivalo Plus', () => {
   test('A free user sees the Plus line', async ({ page }) => {
     const id = await ownerWithFlat(page)
@@ -181,7 +228,7 @@ test.describe('A housing charge invoice on the entry form', () => {
   })
 })
 
-test.describe('When a receipt can’t be read', () => {
+test.describe("When a receipt can't be read", () => {
   test('The provider fails', async ({ page }) => {
     const id = await ownerWithFlat(page, { plus: true })
     await readingAs(page, 'fail')
@@ -251,45 +298,9 @@ test.describe('When a receipt can’t be read', () => {
       'No details were found on the receipt. Fill them in yourself.',
     )
   })
-
-  test('An invoice gives no date', async ({ page }) => {
-    const id = await ownerWithFlat(page, { plus: true })
-    await readingAs(page, 'invoice')
-    await openNewEntry(page, id)
-    const today = await dateField(page).inputValue()
-
-    await chooseAndWait(page, pdfReceipt())
-
-    await expect(amountField(page)).toHaveValue('121.36')
-    await expect(noteField(page)).toHaveValue(
-      'Suihkuletkun vaihto · LV-Huolto J.Kork',
-    )
-    await expect(dateField(page)).toHaveValue(today)
-    await expect(dateField(page)).toHaveAccessibleDescription(
-      "An invoice doesn't show when it was paid. The entry's date is the day it was paid.",
-    )
-  })
-
-  test('A receipt without a category keeps the form’s category', async ({
-    page,
-  }) => {
-    const id = await ownerWithFlat(page, { plus: true })
-    await readingAs(page, 'no_category')
-    await openNewEntry(page, id)
-
-    await chooseAndWait(page, await jpegPhoto(page, 800, 600))
-
-    await expect(amountField(page)).toHaveValue('64.15')
-    await expect(
-      page.getByRole('button', { name: 'Annual repair' }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    await expect(
-      page.getByText("The category couldn't be told from the receipt."),
-    ).toBeVisible()
-  })
 })
 
-test.describe('The receipt card', () => {
+test.describe('Attaching a receipt', () => {
   test('The receipt card comes before the amount', async ({ page }) => {
     const id = await ownerWithFlat(page, { plus: true })
 
@@ -298,10 +309,16 @@ test.describe('The receipt card', () => {
     const card = await page
       .getByRole('heading', { name: 'Receipt', exact: true })
       .boundingBox()
+    const type = await page
+      .getByRole('button', { name: 'Expense', exact: true })
+      .boundingBox()
     const amount = await amountField(page).boundingBox()
+    expect(card?.y).toBeGreaterThan(type?.y ?? Infinity)
     expect(card?.y).toBeLessThan(amount?.y ?? 0)
   })
+})
 
+test.describe('The receipt card', () => {
   test('The card is accessible in every state', async ({ page }, testInfo) => {
     // Twelve scans and as many readings, in both colour schemes.
     test.slow()

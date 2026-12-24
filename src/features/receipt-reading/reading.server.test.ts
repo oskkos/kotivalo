@@ -157,7 +157,7 @@ beforeEach(async () => {
     .run()
 })
 
-describe('What a reading answers', () => {
+describe('What a receipt reading fills in', () => {
   test('a receipt gives the suggestion the form is filled in from', async () => {
     expect(await read()).toEqual({
       ok: true,
@@ -176,7 +176,7 @@ describe('What a reading answers', () => {
     })
   })
 
-  test('The description is in the user’s language', async () => {
+  test("The description is in the user's language", async () => {
     await readReceipt({ ...deps(), locale: 'sv' }, flat, uploadOf(jpeg()))
 
     expect(requests[0]?.instructions).toContain('in Swedish')
@@ -398,7 +398,7 @@ describe('The daily AI allowance', () => {
     expect(await read()).toMatchObject({ reason: 'reading_limit_reached' })
   })
 
-  test('One user’s readings don’t use another’s', async () => {
+  test("One user's readings don't use another's", async () => {
     await readImages(20, 'annika', 8)
 
     expect(await read('jussi')).toMatchObject({ ok: true })
@@ -424,7 +424,7 @@ describe('The daily AI allowance', () => {
     )
   })
 
-  test('A refused flat doesn’t count', async () => {
+  test("A refused flat doesn't count", async () => {
     for (let i = 0; i < 25; i += 1) {
       expect(await read('pekka', jpeg(), rantatie)).toMatchObject({
         reason: 'reading_not_available',
@@ -436,6 +436,14 @@ describe('The daily AI allowance', () => {
     expect(await countOf(userAllowance('pekka').key)).toBe(1)
   })
 
+  test('a reading counts on the shared cap too', async () => {
+    await readImages(2)
+
+    expect(await countOf(sharedAllowance.key)).toBe(2)
+  })
+})
+
+describe('What AI calls log', () => {
   test('Reaching the allowance is a warning', async () => {
     await readImages(20)
 
@@ -448,11 +456,5 @@ describe('The daily AI allowance', () => {
         userId: 'annika',
       }),
     )
-  })
-
-  test('a reading counts on the shared cap too', async () => {
-    await readImages(2)
-
-    expect(await countOf(sharedAllowance.key)).toBe(2)
   })
 })

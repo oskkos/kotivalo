@@ -82,7 +82,7 @@ describe('receiptInstructions', () => {
     expect(text).toContain('A wrong value is worse than null')
   })
 
-  test('The description is in the user’s language', () => {
+  test("The description is in the user's language", () => {
     expect(receiptInstructions('sv')).toContain('in Swedish')
     expect(receiptInstructions('en')).toContain('in English')
     expect(receiptInstructions('fi')).toContain('in Finnish')
