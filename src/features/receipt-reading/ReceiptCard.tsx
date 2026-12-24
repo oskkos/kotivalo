@@ -239,7 +239,8 @@ export function ReceiptCard({
           ) : null
         }
       />
-      {mode === 'reads' ? (
+      {/* Also without Plus: a reading goes on when the flat is changed. */}
+      {mode === 'reads' || (mode === 'plus' && status.name !== 'idle') ? (
         <Status status={status} propertyId={propertyId} />
       ) : null}
     </Stack>
