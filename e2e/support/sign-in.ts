@@ -95,7 +95,11 @@ export async function enterCode(page: Page, email: string): Promise<void> {
  * the browser's way, without the app's handlers.
  */
 export async function waitForHydration(page: Page): Promise<void> {
-  await page.waitForFunction(() => !('$_TSR' in window))
+  // `$_TSR` is also missing before the page's own script has set it, e.g. while
+  // a page that reloaded itself is still arriving, so wait for the load too.
+  await page.waitForFunction(
+    () => document.readyState === 'complete' && !('$_TSR' in window),
+  )
 }
 
 /** Fills in the name step on `/welcome`. */
