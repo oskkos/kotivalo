@@ -1,18 +1,18 @@
 ## 1. The AI interface, the Mistral provider and the capture
 
-- [ ] 1.1 `src/server/ai/ai.ts`: `ReadRequest`, `Reading`, `ReadDocument`, `AiFailure`, `AiError` and `MAX_PDF_PAGES` (design.md, decision 1). `scripts/docs/layers.ts`: `src/server/ai/` in the server core's files.
-- [ ] 1.2 `platform/ai.server.ts`:
+- [x] 1.1 `src/server/ai/ai.ts`: `ReadRequest`, `Reading`, `ReadDocument`, `AiFailure`, `AiError` and `MAX_PDF_PAGES` (design.md, decision 1). `scripts/docs/layers.ts`: `src/server/ai/` in the server core's files.
+- [x] 1.2 `platform/ai.server.ts`:
   - `createMistralAi()` over an injected `fetch`, per decision 2: the fixed EU address, the request body for an image and for a PDF (`pages: [0, 1, 2, 3]`), the 20 s timeout, the status classes and the `ai.call_succeeded` / `ai.call_failed` lines
   - base64 with `toBase64()`
   - `createCaptureAi()` with `capturedReadings` and the `x-test-reading` answers of decision 4
-- [ ] 1.3 The context's `ai`, `undefined` when `AI_PROVIDER` is `off`; `x-test-reading` read only for the capture.
-- [ ] 1.4 `wrangler.jsonc`: `AI_PROVIDER` at the top level `capture`, staging `mistral`, production `off` until group 7. Add `MISTRAL_API_KEY` to staging's `secrets.required`, then run `pnpm cf-typegen`. `.dev.vars.example`: trying Mistral locally with a key of one's own.
-- [ ] 1.5 `consumeLimit(db, key, rule, now, amount = 1)` adds `amount` in the same single upsert. Add a Workers test of a weighted count crossing `max`.
-- [ ] 1.6 Workers tests:
+- [x] 1.3 The context's `ai`, `undefined` when `AI_PROVIDER` is `off`; `x-test-reading` read only for the capture.
+- [x] 1.4 `wrangler.jsonc`: `AI_PROVIDER` at the top level `capture`, staging `mistral`, production `off` until group 7. Add `MISTRAL_API_KEY` to staging's `secrets.required`, then run `pnpm cf-typegen`. `.dev.vars.example`: trying Mistral locally with a key of one's own.
+- [x] 1.5 `consumeLimit(db, key, rule, now, amount = 1)` adds `amount` in the same single upsert. Add a Workers test of a weighted count crossing `max`.
+- [x] 1.6 Workers tests:
   - with an injected `fetch`: `A reading goes to the EU endpoint`, `A PDF is read from its first four pages`, `Tests never call Mistral`
   - each failure scenario of `When the AI provider fails`, a body that doesn't parse, and `A reading logs no content` (the provider's lines)
   - `AI can be turned off` (the context side)
-- [ ] 1.7 CLAUDE.md: an "AI" paragraph among the platform constraints (the interface, `AI_PROVIDER`, the EU address, the capture, `x-test-reading`, the allowance's keys). Add the provider to `docs/agents/current-state.md`.
+- [x] 1.7 CLAUDE.md: an "AI" paragraph among the platform constraints (the interface, `AI_PROVIDER`, the EU address, the capture, `x-test-reading`, the allowance's keys). Add the provider to `docs/agents/current-state.md`.
 
 ## 2. The receipt's instructions and the suggestion, as pure functions
 

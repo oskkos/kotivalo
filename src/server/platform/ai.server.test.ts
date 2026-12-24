@@ -1,0 +1,333 @@
+import { beforeEach, describe, expect, test } from 'vitest'
+import { AiError } from '#/server/ai/ai'
+import {
+  capturedReadings,
+  createAi,
+  createCaptureAi,
+  createMistralAi,
+  MISTRAL_MODEL,
+  MISTRAL_URL,
+} from './ai.server'
+import { createCaptureLogger } from './logger.server'
+
+const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
+const pdf = new TextEncoder().encode('%PDF-1.7 six pages')
+const request = (
+  file: { bytes: Uint8Array; contentType: 'image/jpeg' | 'application/pdf' } = {
+    bytes: jpeg,
+    contentType: 'image/jpeg',
+  },
+) => ({
+  feature: 'receipt' as const,
+  file,
+  instructions: 'Read the receipt.',
+  schema: { type: 'object' },
+})
+
+const annotation = {
+  kind: 'receipt',
+  total: 64.15,
+  date: '2026-11-14',
+  vendor: 'Rauta-Esimerkki Oy',
+}
+
+const ocrAnswer = (pages = 1) =>
+  new Response(
+    JSON.stringify({
+      model: MISTRAL_MODEL,
+      document_annotation: JSON.stringify(annotation),
+      usage_info: { pages_processed: pages },
+    }),
+  )
+
+interface Call {
+  url: string
+  headers: Headers
+  body: Record<string, unknown>
+}
+
+/** A `fetch` that answers from a list, in order, and records what it got. */
+function scriptedFetch(...answers: (Response | Error)[]) {
+  const calls: Call[] = []
+  const remaining = [...answers]
+  const doFetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({
+      url: input instanceof Request ? input.url : input.toString(),
+      headers: new Headers(init?.headers),
+      body: JSON.parse(
+        typeof init?.body === 'string' ? init.body : '{}',
+      ) as Record<string, unknown>,
+    })
+    const answer = remaining.shift()
+    if (answer === undefined) {
+      throw new Error('Unexpected request')
+    }
+    return answer instanceof Error
+      ? Promise.reject(answer)
+      : Promise.resolve(answer)
+  }
+  return { calls, fetch: doFetch }
+}
+
+function mistral(...answers: (Response | Error)[]) {
+  const scripted = scriptedFetch(...answers)
+  const logged = createCaptureLogger()
+  const ai = createMistralAi({
+    apiKey: 'test-key',
+    log: logged.log,
+    fetch: scripted.fetch,
+  })
+  return { ai, lines: logged.lines, calls: scripted.calls }
+}
+
+describe('Where AI processing happens', () => {
+  test('A reading goes to the EU endpoint', async () => {
+    const { ai, calls } = mistral(ocrAnswer())
+
+    const reading = await ai.readDocument(request())
+
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.url).toBe('https://api.eu.mistral.ai/v1/ocr')
+    expect(MISTRAL_URL).toBe('https://api.eu.mistral.ai/v1/ocr')
+    expect(calls[0]?.headers.get('authorization')).toBe('Bearer test-key')
+    expect(calls[0]?.body).toMatchObject({
+      model: 'mistral-ocr-4-1',
+      include_image_base64: false,
+      document: {
+        type: 'image_url',
+        image_url: `data:image/jpeg;base64,${btoa(String.fromCharCode(...jpeg))}`,
+      },
+      document_annotation_prompt: 'Read the receipt.',
+      document_annotation_format: {
+        type: 'json_schema',
+        json_schema: { strict: true, schema: { type: 'object' } },
+      },
+    })
+    expect(calls[0]?.body).not.toHaveProperty('pages')
+    expect(reading).toEqual({
+      answer: annotation,
+      pages: 1,
+      model: 'mistral-ocr-4-1',
+    })
+  })
+
+  test('A PDF is read from its first four pages', async () => {
+    const { ai, calls } = mistral(ocrAnswer(4))
+
+    const reading = await ai.readDocument(
+      request({ bytes: pdf, contentType: 'application/pdf' }),
+    )
+
+    expect(calls[0]?.body).toMatchObject({
+      pages: [0, 1, 2, 3],
+      document: { type: 'document_url' },
+    })
+    expect(
+      (calls[0]?.body.document as Record<string, string>).document_url,
+    ).toMatch(/^data:application\/pdf;base64,/)
+    expect(reading.pages).toBe(4)
+  })
+
+  test('Tests never call Mistral', async () => {
+    capturedReadings.clear()
+    const ai = createCaptureAi({})
+
+    const reading = await ai.readDocument(request())
+
+    expect(reading.answer).toMatchObject({ kind: 'receipt', total: 64.15 })
+    expect(capturedReadings.all()).toHaveLength(1)
+    expect(capturedReadings.last()?.contentType).toBe('image/jpeg')
+  })
+
+  test('AI can be turned off', () => {
+    const { log } = createCaptureLogger()
+
+    expect(createAi({ AI_PROVIDER: 'off' }, { log })).toBeUndefined()
+  })
+
+  test('a Mistral setting without its key fails loudly, and an unknown one too', () => {
+    const { log } = createCaptureLogger()
+
+    expect(() => createAi({ AI_PROVIDER: 'mistral' }, { log })).toThrow(
+      'MISTRAL_API_KEY',
+    )
+    expect(() => createAi({ AI_PROVIDER: 'other' }, { log })).toThrow(
+      'AI_PROVIDER',
+    )
+  })
+
+  test('the capture answers by the test header and only the capture reads it', async () => {
+    const { log } = createCaptureLogger()
+    const capture = createAi(
+      { AI_PROVIDER: 'capture' },
+      { log, scenario: 'invoice' },
+    )
+
+    expect((await capture?.readDocument(request()))?.answer).toMatchObject({
+      kind: 'invoice',
+      total: 121.36,
+    })
+    await expect(
+      createCaptureAi({ scenario: 'fail' }).readDocument(request()),
+    ).rejects.toMatchObject({ failure: 'unavailable' })
+    await expect(
+      createCaptureAi({ scenario: 'nonsense' }).readDocument(request()),
+    ).rejects.toThrow('x-test-reading')
+  })
+
+  test('the capture answers slowly when asked', async () => {
+    const waited: number[] = []
+    const ai = createCaptureAi({
+      scenario: 'slow',
+      sleep: (ms) => {
+        waited.push(ms)
+        return Promise.resolve()
+      },
+    })
+
+    await ai.readDocument(request())
+
+    expect(waited).toEqual([1500])
+  })
+})
+
+describe('When the AI provider fails', () => {
+  const failing = (status: number) => mistral(new Response('{}', { status }))
+
+  test('A slow provider times out', async () => {
+    const logged = createCaptureLogger()
+    const ai = createMistralAi({
+      apiKey: 'test-key',
+      log: logged.log,
+      timeoutMs: 20,
+      fetch: (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(init.signal?.reason as Error)
+          })
+        }),
+    })
+
+    await expect(ai.readDocument(request())).rejects.toMatchObject({
+      failure: 'unavailable',
+    })
+    expect(logged.lines.at(-1)).toMatchObject({
+      event: 'ai.call_failed',
+      level: 'warn',
+      failure: 'unavailable',
+    })
+  })
+
+  test('A key the provider refuses is an error', async () => {
+    const { ai, lines } = failing(401)
+
+    await expect(ai.readDocument(request())).rejects.toMatchObject({
+      failure: 'unauthorized',
+    })
+    expect(lines.at(-1)).toMatchObject({
+      event: 'ai.call_failed',
+      level: 'error',
+      failure: 'unauthorized',
+    })
+  })
+
+  test('Used-up credits are an error', async () => {
+    const { ai, lines } = failing(402)
+
+    await expect(ai.readDocument(request())).rejects.toMatchObject({
+      failure: 'quota',
+    })
+    expect(lines.at(-1)).toMatchObject({
+      event: 'ai.call_failed',
+      level: 'error',
+      failure: 'quota',
+    })
+  })
+
+  test("A file the provider can't read is a warning", async () => {
+    const { ai, lines } = failing(422)
+
+    await expect(ai.readDocument(request())).rejects.toMatchObject({
+      failure: 'rejected',
+    })
+    expect(lines.at(-1)).toMatchObject({
+      event: 'ai.call_failed',
+      level: 'warn',
+      failure: 'rejected',
+    })
+  })
+
+  test.each([
+    [400, 'rejected'],
+    [403, 'unauthorized'],
+    [429, 'rate_limited'],
+    [500, 'unavailable'],
+    [503, 'unavailable'],
+  ])('a status %i is %s and is not retried', async (status, failure) => {
+    const { ai, calls } = failing(status)
+
+    await expect(ai.readDocument(request())).rejects.toMatchObject({ failure })
+    expect(calls).toHaveLength(1)
+  })
+
+  test('no connection is unavailable', async () => {
+    const { ai } = mistral(new TypeError('fetch failed'))
+
+    await expect(ai.readDocument(request())).rejects.toBeInstanceOf(AiError)
+  })
+
+  test.each([
+    ['a body that is not JSON', new Response('<html>')],
+    [
+      'an annotation that is not JSON',
+      new Response(JSON.stringify({ document_annotation: 'not json' })),
+    ],
+    ['a body of the wrong shape', new Response('[]')],
+  ])('%s is unavailable', async (_name, answer) => {
+    const { ai, lines } = mistral(answer)
+
+    await expect(ai.readDocument(request())).rejects.toMatchObject({
+      failure: 'unavailable',
+    })
+    expect(lines.at(-1)).toMatchObject({ event: 'ai.call_failed' })
+  })
+})
+
+describe('What AI calls log', () => {
+  beforeEach(() => {
+    capturedReadings.clear()
+  })
+
+  test('A reading logs no content', async () => {
+    const { ai, lines } = mistral(ocrAnswer())
+
+    await ai.readDocument(request())
+
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({
+      event: 'ai.call_succeeded',
+      level: 'info',
+      feature: 'receipt',
+      model: 'mistral-ocr-4-1',
+      pages: 1,
+    })
+    expect(typeof lines[0]?.durationMs).toBe('number')
+    const text = JSON.stringify(lines)
+    for (const content of ['64.15', '6415', '2026-11-14', 'Rauta-Esimerkki']) {
+      expect(text).not.toContain(content)
+    }
+    expect(text).not.toContain('test-key')
+  })
+
+  test('a failure logs no content either', async () => {
+    const { ai, lines } = mistral(
+      new Response('{"echo":"Rauta-Esimerkki 64.15"}', { status: 422 }),
+    )
+
+    await expect(ai.readDocument(request())).rejects.toThrow()
+
+    const text = JSON.stringify(lines)
+    expect(text).not.toContain('Rauta-Esimerkki')
+    expect(text).not.toContain('test-key')
+  })
+})
