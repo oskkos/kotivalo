@@ -189,16 +189,16 @@ says so in the same paragraph. It too is needed for what the user asked.
 
 ### 1.12 Receipt reading
 
-|               |                                                                                                                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Purpose       | Suggesting an expense's amount, date, category and note from a photo or PDF of a receipt or invoice, on a flat that Kotivalo Plus covers (openspec: receipt-reading)                                                                         |
-| Legal basis   | Contract: a feature of Kotivalo Plus that the user starts by choosing a file; nothing is read otherwise                                                                                                                                      |
-| Data subjects | Users who record an expense. The file may also show names, addresses and the last digits of a payment card (a vendor's staff, a tenant or a housing company's customers)                                                                     |
-| Data          | The file's image or PDF, sent in the request; the allowance counters `ai:user:<id>` and `ai:all` (pages read in a day, no content); a log line with the feature, the model, the page count and the duration, never the file or the answer    |
-| Recipients    | Mistral AI SAS (France), see `subprocessors.md`: only the EU endpoint, never its Files API or batch jobs                                                                                                                                     |
-| Transfers     | None: processed in data centres in the EU or the EEA                                                                                                                                                                                         |
-| Retention     | Not kept by Mistral after the reading (zero data retention on the organization; training off); last checked: not yet (by hand, group 7 of add-receipt-reading: fill in the date). The counters: a day's window, removed by the daily cleanup |
-| Security      | As 1.3. Over HTTPS with an API key held as a Worker secret (`MISTRAL_API_KEY`); the suggestion is checked by the app and the user before it is saved                                                                                         |
+|               |                                                                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Suggesting an expense's amount, date, category and note from a photo or PDF of a receipt or invoice, on a flat that Kotivalo Plus covers (openspec: receipt-reading)                                                                      |
+| Legal basis   | Contract: a feature of Kotivalo Plus that the user starts by choosing a file; nothing is read otherwise                                                                                                                                   |
+| Data subjects | Users who record an expense. The file may also show names, addresses and the last digits of a payment card (a vendor's staff, a tenant or a housing company's customers)                                                                  |
+| Data          | The file's image or PDF, sent in the request; the allowance counters `ai:user:<id>` and `ai:all` (pages read in a day, no content); a log line with the feature, the model, the page count and the duration, never the file or the answer |
+| Recipients    | Mistral AI SAS (France), see `subprocessors.md`: only the EU endpoint, never its Files API or batch jobs                                                                                                                                  |
+| Transfers     | None: processed in data centres in the EU or the EEA                                                                                                                                                                                      |
+| Retention     | Not kept by Mistral after the reading (zero data retention on the organization; training off); last checked: 2026-12-24. The counters: a day's window, removed by the daily cleanup                                                       |
+| Security      | As 1.3. Over HTTPS with an API key held as a Worker secret (`MISTRAL_API_KEY`); the suggestion is checked by the app and the user before it is saved                                                                                      |
 
 ## Part 2: Kotivalo as a processor
 
