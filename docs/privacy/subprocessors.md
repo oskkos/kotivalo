@@ -31,7 +31,16 @@ request to the EU endpoint `https://api.eu.mistral.ai` (OCR, model
   is on and training on the data is off. Last checked
   by hand in Mistral's console: 2026-12-24.
 - DPA: https://legal.mistral.ai/terms/data-processing-addendum
-- Transfer basis: none needed, France and the EEA.
+- Transfer basis: the reading itself is in the EU or the EEA. Mistral's list of
+  subprocessors (https://trust.mistral.ai/subprocessors, read 2026-12-24) also
+  has some outside it that apply to all its products: Cloudflare (traffic
+  routing, "Worldwide", "Local to Customer"), CrowdStrike (security, EEA and
+  United States) and Mistral's affiliates, some of them outside the EEA. The
+  list doesn't say which of them handle a file sent to the EU endpoint. The DPA
+  (effective 2026-07-27, section 8) allows transfers under an adequacy decision,
+  the standard contractual clauses or other adequate safeguards.
+- Changes: Mistral emails subscribers of the list about a new subprocessor;
+  objections within 10 days of the notice (DPA, section 7).
 - Plan: pay as you go with a spending limit.
 
 ## Not subprocessors

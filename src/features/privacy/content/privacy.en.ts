@@ -144,7 +144,7 @@ export const privacyEn: LegalDocument = {
           ],
         ),
         p(
-          'Data is transferred to the United States under the EU–US Data Privacy Framework; both companies are certified under it. The European Commission’s standard contractual clauses are the fallback.',
+          'Data is transferred to the United States under the EU–US Data Privacy Framework; Cloudflare and Resend are certified under it. The European Commission’s standard contractual clauses are the fallback.',
         ),
         p(
           'You can check the companies’ certification in the framework’s list (',
