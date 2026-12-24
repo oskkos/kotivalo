@@ -180,7 +180,7 @@ Worst case for one user: 23 pages × 0.55 ¢ = 13 ¢ a day, about 3.80 € a mon
 ### 8. The form: the card moves up, and the reading is a hook beside the form
 
 - **The card.** `TransactionForm.tsx` renders the receipt card right after the income-or-expense choice. `features/receipt-reading/ReceiptCard.tsx` wraps the shared `FileField` and adds:
-  - the line on what reading does, or the Plus line with `PlusMark`, or nothing when reading is off
+  - the switch with its information dialog (decision 10), or the Plus line with `PlusMark`, or nothing when reading is off
   - one status line (`role="status"`) for reading, done, failed, limit, nothing found, a housing charge invoice with its link, or another kind
 - **The hook.** `useReceiptReading({ propertyId, enabled })` sends the prepared file with `readReceipt` and keeps a sequence number. Only the latest file's answer is applied, and none after the form has submitted.
 - **What the user changed.** The form keeps a `changed` set, added to in each field's listener when the change didn't come from a prefill. A flag set around `form.setFieldValue` tells the two apart. A component test checks that a prefill doesn't count as the user's change.
@@ -206,7 +206,7 @@ Decided with the user on 2026-12-24.
 - **A switch on the receipt card**, on by default, because the reading is what Plus offers and starts only when a file is chosen. It is the user's choice of where their receipts go, so it is stored on the account (`user.receipt_reading`) and the server follows it too. A device's own storage would forget it on the next device.
 - **The word AI is in the switch's label**, because the card no longer names the provider. The provider, the place of processing and the privacy notice are behind the information button, and in the notice itself.
 - **Turning it on reads a file already chosen**, or the switch would seem to do nothing.
-- **If the choice can't be stored, the form follows it anyway**: a receipt must not be sent after the user turned the reading off.
+- **If turning it off can't be stored, the form stays off anyway**: a receipt must not be sent after the user turned the reading off. If turning it on can't be stored, the switch goes back to off, since the server would refuse.
 - **Changing the flat keeps the reading** (decided with the user): the receipt's values are the same for every flat, and the pages are already counted.
 - **The look:** a light sweeping over the file and glowing field outlines, drawn with CSS only. They don't cover text, so its contrast stays, and `prefers-reduced-motion` stops them.
 
@@ -244,10 +244,10 @@ Decided with the user on 2026-12-24.
    - sets `MISTRAL_API_KEY` on production and staging (`wrangler secret put MISTRAL_API_KEY --env production|staging`)
    - sets the spending limit
    - checks zero data retention and the training switch
-2. No migration. The terms' version bump asks users to accept on their next page.
-3. **Rollback:** set `AI_PROVIDER` to `off` and deploy, or roll back the Worker. Nothing is stored, so nothing needs undoing. Rolling back past this change brings back `TERMS_VERSION` 3, which users have already passed, so they aren't asked again.
+2. One migration adds `user.receipt_reading`, on by default, so the previous version keeps working. The terms' version bump asks users to accept on their next page.
+3. **Rollback:** set `AI_PROVIDER` to `off` and deploy, or roll back the Worker. Only the user's choice is stored, in a column the previous version ignores, so nothing needs undoing. Rolling back past this change brings back `TERMS_VERSION` 3, which users have already passed, so they aren't asked again.
 
 ## Open Questions
 
-- None. The 2 MB limit was measured on staging and stays (Risks).
+- Whether a file close to 2 MB costs clearly more CPU than the ones measured: the sizes read on staging were not noted. The limit stays for now (Risks).
 - The Swedish and English wording of the card's lines and the *Kuitista* mark, which the translate skill researches. Whether "receipt reading" becomes a term bank entry is decided there.
