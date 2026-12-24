@@ -16,8 +16,7 @@ export async function setReceiptReading(
   deps: ReadingChoiceDeps,
   on: boolean,
 ): Promise<{ ok: true }> {
-  if ((await deps.choice.isOn(deps.userId)) !== on) {
-    await deps.choice.set(deps.userId, on, deps.now())
+  if (await deps.choice.set(deps.userId, on, deps.now())) {
     deps.log.info('receipt_reading.setting_changed', { enabled: on })
   }
   return { ok: true }
