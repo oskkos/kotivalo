@@ -281,6 +281,65 @@ describe('Reading a receipt into the entry form', () => {
     expect(card()).toBeEmptyDOMElement()
   })
 
+  test('removing the file after its reading removes the marks', async () => {
+    readReceipt.mockResolvedValue({ ok: true, suggestion: receipt })
+    createTransaction.mockResolvedValue({ ok: true, transactionId: 't1' })
+    const { user, choose } = setup()
+    await choose()
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Remove the receipt' }))
+
+    expect(screen.queryByText('From the receipt')).toBeNull()
+    expect(amount()).toHaveValue('64.15')
+    await user.click(screen.getByRole('button', { name: 'Save expense' }))
+    await waitFor(() => {
+      expect(createTransaction).toHaveBeenCalledTimes(1)
+    })
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Save expense' })).toBeEnabled()
+    })
+    expect(clientLogInfo).not.toHaveBeenCalled()
+  })
+
+  test("a new file whose reading fails has none of the first one's marks", async () => {
+    readReceipt
+      .mockResolvedValueOnce({ ok: true, suggestion: receipt })
+      .mockResolvedValueOnce({ ok: false, reason: 'reading_unavailable' })
+    const { choose } = setup()
+    await choose()
+    await waitFor(() => {
+      expect(screen.getAllByText('From the receipt')).not.toHaveLength(0)
+    })
+
+    await choose(pdf('toinen.pdf'))
+
+    await waitFor(() => {
+      expect(card()).toHaveTextContent(/couldn't be read/)
+    })
+    expect(screen.queryByText('From the receipt')).toBeNull()
+  })
+
+  test('pressing the chosen type again keeps the category and its mark', async () => {
+    readReceipt.mockResolvedValue({ ok: true, suggestion: receipt })
+    const { user, choose } = setup()
+    await choose()
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+    const marks = screen.getAllByText('From the receipt').length
+
+    await user.click(screen.getByRole('button', { name: 'Expense' }))
+
+    expect(screen.getByRole('button', { name: 'Insurance' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getAllByText('From the receipt')).toHaveLength(marks)
+  })
+
   test('An income is not read', async () => {
     const { user, choose } = setup()
     await user.click(screen.getByRole('button', { name: 'Income' }))
