@@ -619,11 +619,11 @@ The rate SHALL be fixed. A former owner's flats count for the years of their sha
 - **THEN** the rental income after costs and the estimate include both flats' cards
 
 ### Requirement: A rental loss in the estimate
-When the own share's rental income after costs is below 0, the card SHALL show it as a negative amount, show no tax, and say that the loss is deducted from other capital income and that a deficit can reduce the tax on earned income, as the Tax Administration computes (CONCEPT.md §4.5). The deficit credit SHALL NOT be computed. A rental income after costs of exactly 0 SHALL give an estimate of 0 €.
+When the own share's rental income after costs is below 0, the card SHALL show it as a negative amount, show no tax, and say that the loss is deducted from other capital income and that a deficit can reduce the tax on earned income, as the Tax Administration computes (CONCEPT.md §4.5). It SHALL also say that the loss from a flat whose rent is below market rent can't be deducted; the figures themselves don't take this into account. The deficit credit SHALL NOT be computed. A rental income after costs of exactly 0 SHALL give an estimate of 0 €.
 
 #### Scenario: A loss in the year
 - **WHEN** Annika's only flat in 2025 has row 2.1 of 178000 cents and rows 2.2–2.5 summing to 302000 cents
-- **THEN** the card shows the rental income after costs `−1 240,00 €`, no estimated tax, and the note on deducting the loss
+- **THEN** the card shows the rental income after costs `−1 240,00 €`, no estimated tax, and the note on deducting the loss, with the exception for a rent below market rent
 
 #### Scenario: No income after costs
 - **WHEN** row 2.1 equals the sum of rows 2.2–2.5
@@ -790,14 +790,14 @@ An improvement entry with the ten-year deduction ("Choosing how an improvement i
 ### Requirement: What to remember on the tax return
 For the own share of a finished year (a year before the current one) with at least one flat in the summary, the year summary page SHALL show a card *Muista veroilmoituksessa* after the rental income after costs ("Rental income after costs"). The card SHALL say that what it lists is not in the figures or the tax estimate, unless the user has recorded it as a flat's expense. It SHALL list:
 - **the user's own costs**, with a landlord association's membership fee as the example: it may be deductible, and if the user deducts it, it is reported in one flat's other costs (row 2.5), and only once
-- **the purpose of the loan**: to check that the loan of a let flat is marked as an income-generation loan (*tulonhankkimislaina*) on the pre-filled tax return, because otherwise its interest may be left undeducted
-- **the loan's other costs**, with the arrangement fee (*järjestelypalkkio*) and the bank's service fee (*toimitusmaksu*) as examples: they are not interest and are deducted separately
+- **the purpose of the loan**: to check that the loan of a let flat is marked as an income-generation loan (*tulonhankkimislaina*) on the pre-filled tax return, because otherwise its interest may be left undeducted; and that when the rent is below market rent, for example when letting to a relative, the loan's interest is reported under other debt (*Muu velka*) and can't be deducted
+- **the loan's other costs**, with the arrangement fee (*järjestelypalkkio*) and the bank's service fee (*toimitusmaksu*) as examples: they are not interest and are deducted separately, except when the rent is below market rent, when they can't be deducted either
 
-In Swedish and English, the loan's purpose SHALL be followed by the Finnish word in brackets. The card SHALL be the same whatever the user has recorded, and SHALL change no figure. It SHALL NOT be shown for another owner, the whole flats, the current year or a year without flats in the summary, nor in the PDF.
+In Swedish and English, the loan's purpose and market rent (*käypä vuokra*) SHALL be followed by the Finnish word in brackets. The card SHALL be the same whatever the user has recorded, and SHALL change no figure. It SHALL NOT be shown for another owner, the whole flats, the current year or a year without flats in the summary, nor in the PDF.
 
 #### Scenario: The reminders of a finished year
 - **WHEN** Annika owns 5000 basis points of `Kuusikuja 3 B 12` since `2024-05-01`, today is `2026-12-17`, and she opens her year summary of 2025
-- **THEN** the page shows the card *Muista veroilmoituksessa* with her own costs, the loan's purpose and the loan's other costs, and says that they are not in the figures or the tax estimate unless recorded
+- **THEN** the page shows the card *Muista veroilmoituksessa* with her own costs, the loan's purpose and the loan's other costs, says that they are not in the figures or the tax estimate unless recorded, and says how the loan's interest is reported when the rent is below market rent
 
 #### Scenario: No reminders in the current year
 - **WHEN** today is `2026-12-17`, and Annika opens her year summary of 2026

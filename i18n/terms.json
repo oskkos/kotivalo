@@ -1416,6 +1416,50 @@
     },
     "notes": "Not a term of the Limited Liability Housing Companies Act, whose general word is yhtiövastike / bolagsvederlag; hoitovastike is the Tax Administration's and landlords' word."
   },
+  "market_rent": {
+    "code": "marketRent",
+    "codeNotes": "Not stored; only named in the year summary's loss text and tax return reminders",
+    "definition": "The reasonable rent generally paid for a similar flat in the same locality. Below it, costs are deductible only up to the rent, and a loss and the loan's interest are not.",
+    "fi": {
+      "term": "käypä vuokra",
+      "match": [
+        "käy(pä|vä|pi)\\p{L}* vuokr(a|an|aa|at|ia|ien|ista|ille|ana|aan|asta|alle|alla|assa|aksi|alta|ineen|issa|illa|ilta|iin|iksi|ina)(?!-)"
+      ],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/asunnon-vuokraaminen-alihintaan/",
+          "quote": "Käypä vuokra on kohtuullinen vuokra, jota vastaavasta kohteesta yleisesti maksetaan samalla paikkakunnalla."
+        }
+      ]
+    },
+    "sv": {
+      "term": "gängse hyra",
+      "match": ["gängse hyr(a|an|or|orna|ans|ornas)"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_sv",
+          "url": "https://www.vero.fi/sv/privatpersoner/egendom/hyresinkomster/uthyrning-av-en-bostad-till-underpris/",
+          "quote": "Gängse hyra är en skälig hyra som generellt betalas för ett motsvarande objekt på samma ort."
+        }
+      ]
+    },
+    "en": {
+      "term": "market rent",
+      "match": ["market rents?"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_en",
+          "url": "https://www.vero.fi/en/individuals/property/rental_income/deductible-expenses-in-the-case-of-below-market-rent/",
+          "quote": "Market rent refers to charging reasonable rent in line with the rent levels charged for similar properties in the same local district."
+        }
+      ]
+    },
+    "showOriginal": true
+  },
   "member": {
     "code": "member",
     "codeNotes": "property_access role; a 0 % share",
