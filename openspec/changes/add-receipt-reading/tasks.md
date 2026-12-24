@@ -16,10 +16,10 @@
 
 ## 2. The receipt's instructions and the suggestion, as pure functions
 
-- [ ] 2.1 `features/receipt-reading/instructions.ts`: the prompt from `CATEGORIES` as tested on 2026-12-24 (the kinds, the paid date, the description in the request's language), `receiptAnswer` in Zod, and its JSON Schema with `z.toJSONSchema()`. A test checks that the schema is strict: every property required, no additional properties.
-- [ ] 2.2 `features/receipt-reading/suggestion.ts`: `toSuggestion(answer, { today, ownedFrom })` per decision 5, reusing the transaction schema's bounds (amount, date, note length), and euros to cents only when exact.
-- [ ] 2.3 `features/receipt-reading/prefill.ts`: `applySuggestion(values, changed, suggestion)` giving `{ values, filled }`; the note only when unchanged.
-- [ ] 2.4 Vitest:
+- [x] 2.1 `features/receipt-reading/instructions.ts`: the prompt from `CATEGORIES` as tested on 2026-12-24 (the kinds, the paid date, the description in the request's language), `receiptAnswer` in Zod, and its JSON Schema with `z.toJSONSchema()`. A test checks that the schema is strict: every property required, no additional properties.
+- [x] 2.2 `features/receipt-reading/suggestion.ts`: `toSuggestion(answer, { today, ownedFrom })` per decision 5, reusing the transaction schema's bounds (amount, date, note length), and euros to cents only when exact.
+- [x] 2.3 `features/receipt-reading/prefill.ts`: `applySuggestion(values, changed, suggestion)` giving `{ values, filled }`; the note only when unchanged.
+- [x] 2.4 Vitest:
   - the server-side scenarios of `What a receipt reading fills in`: `An invoice gives no date`, `A negative amount is left empty`, `A future date is left out`, `A date before the ownership is left out`, `A receipt without a category keeps the form's category`, `An offer fills in nothing`, `The description is in the user's language`, `A note without a description has the vendor`
   - a housing charge invoice filling in nothing, and the prefill's rules, including `A field the user typed in is kept` at the function level
 
