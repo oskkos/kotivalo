@@ -283,5 +283,25 @@
     "spec": "data-export",
     "name": "The subscription in the data export",
     "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "ai-services",
+    "name": "Where AI processing happens",
+    "reason": "Describes the server: where the provider runs, its allowance, its failures and its logs. What a user sees of them is on Tulot ja menot (Kuitin lukeminen kirjaukseen)."
+  },
+  {
+    "spec": "ai-services",
+    "name": "The daily AI allowance",
+    "reason": "Describes the server: where the provider runs, its allowance, its failures and its logs. What a user sees of them is on Tulot ja menot (Kuitin lukeminen kirjaukseen)."
+  },
+  {
+    "spec": "ai-services",
+    "name": "When the AI provider fails",
+    "reason": "Describes the server: where the provider runs, its allowance, its failures and its logs. What a user sees of them is on Tulot ja menot (Kuitin lukeminen kirjaukseen)."
+  },
+  {
+    "spec": "ai-services",
+    "name": "What AI calls log",
+    "reason": "Describes the server: where the provider runs, its allowance, its failures and its logs. What a user sees of them is on Tulot ja menot (Kuitin lukeminen kirjaukseen)."
   }
 ]

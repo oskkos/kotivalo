@@ -21,7 +21,22 @@ requirements:
     hash: 'd651b4d3a50b'
   - spec: transactions
     name: 'Attaching a receipt'
-    hash: '9e5e63f0dc6c'
+    hash: '1e0891e0ca09'
+  - spec: receipt-reading
+    name: 'Reading a receipt into the entry form'
+    hash: 'f0a301ac00a4'
+  - spec: receipt-reading
+    name: 'What a receipt reading fills in'
+    hash: '80e4f9b37ece'
+  - spec: receipt-reading
+    name: 'A housing charge invoice on the entry form'
+    hash: '361f567aa69a'
+  - spec: receipt-reading
+    name: "When a receipt can't be read"
+    hash: '90f29cd8dc89'
+  - spec: receipt-reading
+    name: 'Receipt reading comes with Kotivalo Plus'
+    hash: '748bf16a4062'
   - spec: transactions
     name: 'Viewing and downloading a receipt'
     hash: 'cec33a7152b4'
@@ -108,6 +123,28 @@ Alla bostadens användare kan öppna och ladda ned kvittona. En bild öppnas på
 <Plus /> Kvitton och dokument delar samma lagringsutrymme, vars storlek beror på
 Kotivalo Plus. Om ett kvitto inte ryms avvisas det, och registreringen kan
 sparas utan kvitto.
+
+## Läsa ett kvitto in i registreringen
+
+<Plus /> På en ny utgift finns kvittokortet i början av formuläret. När någons
+Plus omfattar utgiftens bostad berättar kortet att beloppet, datumet och
+kategorin fylls i från bilden och att kvittot läses av Mistral AI i EU (med en
+länk till dataskyddsbeskrivningen). När du väljer en bild eller en PDF läses den
+genast, och kortet säger att kvittot läses. Formuläret kan användas och sparas
+medan kvittot läses.
+
+Efter läsningen fyller formuläret i beloppet, kategorin, datumet och beskrivningen i de fält som du inte själv har ändrat. Vid ett ifyllt fält står <Ui key="receipt_reading_mark" /> tills du ändrar det, och kortet uppmanar dig att kontrollera uppgifterna. Ingenting sparas förrän du sparar registreringen. En ny intäkt och en registrering som redigeras läses inte.
+
+- Fakturan säger inte när den betalades, så datumet fylls inte i: registreringens datum är betalningsdagen.
+- Om kategorin inte kan avgöras säger formuläret det, och du väljer kategorin själv.
+- Om filen är en vederlagsfaktura berättar formuläret att vederlagen räknas från bostadens vederlagsbelopp och inte registreras som kostnader, och länken <Ui key="receipt_reading_housing_charge_link" /> leder till att lägga till den bland bostadens dokument.
+- Av en PDF läses högst de fyra första sidorna, så kontrollera slutsumman på en lång faktura.
+- Om kvittot inte kan läsas (filen är inget kvitto, uppgifterna hittas inte, filen är för stor för att läsas eller tjänsten svarar inte) säger formuläret det, och kvittot bifogas ändå. Du fyller i uppgifterna själv.
+- Högst 20 sidor läses per dag: en bild är en sida och en PDF lika många sidor som den har. När gränsen nås berättar kortet när du kan läsa igen, det vill säga ett dygn efter den första läsningen.
+
+Om ingen Plus omfattar bostaden har kortet en rad med Plus-märket som säger att Kotivalo Plus fyller i uppgifterna från kvittot, och kvittot bifogas bara.
+
+<Shot id="receipt-reading-filled" alt="Utgiftsformuläret ifyllt från kvittot" />
 
 ## Ändra och radera
 

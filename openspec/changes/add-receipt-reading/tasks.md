@@ -89,13 +89,13 @@
 
 ## 8. The user guide
 
-- [ ] 8.1 With the `generate-user-guides` skill, in fi, sv and en:
+- [x] 8.1 With the `generate-user-guides` skill, in fi, sv and en:
   - `tulot-ja-menot.mdx` gets the receipt card, the reading, the marks, the invoice date, the housing charge invoice and the daily limit (20 pages, an image being one page, back 24 hours after the first reading), and that only the first four pages of a PDF are read, so the total of a longer one is to be checked, with a capture script using the capture's default answer and `housing_charge`
   - `kotivalo-plus.mdx` gets receipt reading among the benefits
   - `tietosuoja.mdx` gets Mistral
 
   Cite the new and changed requirements with `pnpm guide:hash`. Put the `ai-services` requirements in `docs/guide/not-in-guide.json` with the reason that they describe the server.
-- [ ] 8.2 `pnpm guide:check`, and `pnpm guide:capture docs/guide/capture/tulot-ja-menot.capture.ts` with a fresh `GUIDE_DEMO_TAG`; `TERMS_VERSION` 4 needs new demo accounts.
+- [x] 8.2 `pnpm guide:check`, and `pnpm guide:capture docs/guide/capture/tulot-ja-menot.capture.ts` with a fresh `GUIDE_DEMO_TAG`; `TERMS_VERSION` 4 needs new demo accounts.
 
 ## 9. Measuring on staging and the remaining docs
 

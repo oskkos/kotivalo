@@ -2,6 +2,8 @@
 // The form is filled in but not saved.
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
+import { jpegPhoto } from '../../../e2e/support/transactions'
+import { openNewEntry } from '../../../e2e/support/receipts'
 import { koivukatu } from './demo'
 import { demoFlatId, ui } from './ui'
 import { shot } from './shot'
@@ -53,4 +55,22 @@ test('The entries, the form and an entry', async ({ page }) => {
   await waitForHydration(page)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await shot(page, 'entry-details', { fullPage: true })
+})
+
+test('A receipt read into the form', async ({ page }) => {
+  const id = await demoFlatId(page, koivukatu.streetAddress)
+  await openNewEntry(page, id)
+  // The capture provider answers with a fixed receipt, not a read photo.
+  const photo = await jpegPhoto(page, 400, 300)
+  const answered = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().includes('/_serverFn/'),
+  )
+  await page.getByLabel(ui('transactions_attach')).setInputFiles(photo)
+  await answered
+  await expect(
+    page.getByRole('status').filter({ hasText: ui('receipt_reading_done') }),
+  ).toBeVisible()
+  await shot(page, 'receipt-reading-filled')
 })
