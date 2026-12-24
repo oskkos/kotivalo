@@ -21,7 +21,22 @@ requirements:
     hash: 'd651b4d3a50b'
   - spec: transactions
     name: 'Attaching a receipt'
-    hash: '9e5e63f0dc6c'
+    hash: '1e0891e0ca09'
+  - spec: receipt-reading
+    name: 'Reading a receipt into the entry form'
+    hash: 'f0a301ac00a4'
+  - spec: receipt-reading
+    name: 'What a receipt reading fills in'
+    hash: '80e4f9b37ece'
+  - spec: receipt-reading
+    name: 'A housing charge invoice on the entry form'
+    hash: '361f567aa69a'
+  - spec: receipt-reading
+    name: "When a receipt can't be read"
+    hash: '90f29cd8dc89'
+  - spec: receipt-reading
+    name: 'Receipt reading comes with Kotivalo Plus'
+    hash: '748bf16a4062'
   - spec: transactions
     name: 'Viewing and downloading a receipt'
     hash: 'cec33a7152b4'
@@ -108,6 +123,28 @@ Kaikki asunnon käyttäjät voivat avata ja ladata kuitit. Kuva avautuu koko nä
 <Plus /> Kuitit ja dokumentit jakavat saman tallennustilan, jonka koko riippuu
 Kotivalo Plussasta. Jos kuitti ei mahdu, se hylätään, ja kirjauksen voi
 tallentaa ilman kuittia.
+
+## Kuitin lukeminen kirjaukseen
+
+<Plus /> Uudella menolla kuittikortti on lomakkeen alussa. Kun menon asuntoa
+kattaa jonkun Plus, kortti kertoo, että kuvasta täytetään summa, päivä ja
+kategoria ja että kuitin lukee Mistral AI EU:ssa (linkki
+tietosuojaselosteeseen). Kun valitset kuvan tai PDF:n, se luetaan heti, ja
+kortti kertoo, että kuittia luetaan. Lomaketta voi käyttää ja tallentaa
+lukemisen aikana.
+
+Lukemisen jälkeen lomake täyttää summan, kategorian, päivän ja selitteen niihin kenttiin, joita et ole itse muuttanut. Täytetyn kentän vieressä lukee <Ui key="receipt_reading_mark" />, kunnes muutat sitä, ja kortti kehottaa tarkistamaan tiedot. Mitään ei tallenneta ennen kuin tallennat kirjauksen. Uutta tuloa ja muokattavaa kirjausta ei lueta.
+
+- Lasku ei kerro maksupäivää, joten päivää ei täytetä: kirjauksen päivä on maksupäivä.
+- Jos kategoriaa ei voi päätellä, lomake sanoo sen, ja valitset kategorian itse.
+- Jos tiedosto on vastikelasku, lomake kertoo, että vastikkeet lasketaan asunnon vastikemääristä eikä niitä kirjata kuluina, ja linkki <Ui key="receipt_reading_housing_charge_link" /> vie liittämään sen asunnon dokumentteihin.
+- PDF:stä luetaan enintään neljä ensimmäistä sivua, joten pitkän laskun loppusumma kannattaa tarkistaa.
+- Jos kuittia ei voi lukea (tiedosto ei ole kuitti, tietoja ei löydy, tiedosto on liian suuri luettavaksi tai palvelu ei vastaa), lomake sanoo sen ja kuitti liitetään silti. Täytät tiedot itse.
+- Päivässä luetaan enintään 20 sivua: kuva on yksi sivu ja PDF sen sivujen verran. Kun raja täyttyy, kortti kertoo kellonajan, jolloin lukea voi taas, eli vuorokauden kuluttua ensimmäisestä lukemisesta.
+
+Jos asuntoa ei kata mikään Plus, kortilla on rivi Plus-merkillä, joka kertoo, että Kotivalo Plus täyttää tiedot kuitista, ja kuitti vain liitetään.
+
+<Shot id="receipt-reading-filled" alt="Kuitista täytetty menon lomake" />
 
 ## Muokkaa ja poista
 

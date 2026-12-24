@@ -21,7 +21,22 @@ requirements:
     hash: 'd651b4d3a50b'
   - spec: transactions
     name: 'Attaching a receipt'
-    hash: '9e5e63f0dc6c'
+    hash: '1e0891e0ca09'
+  - spec: receipt-reading
+    name: 'Reading a receipt into the entry form'
+    hash: 'f0a301ac00a4'
+  - spec: receipt-reading
+    name: 'What a receipt reading fills in'
+    hash: '80e4f9b37ece'
+  - spec: receipt-reading
+    name: 'A housing charge invoice on the entry form'
+    hash: '361f567aa69a'
+  - spec: receipt-reading
+    name: "When a receipt can't be read"
+    hash: '90f29cd8dc89'
+  - spec: receipt-reading
+    name: 'Receipt reading comes with Kotivalo Plus'
+    hash: '748bf16a4062'
   - spec: transactions
     name: 'Viewing and downloading a receipt'
     hash: 'cec33a7152b4'
@@ -108,6 +123,31 @@ Every user of the flat can open and download the receipts. An image opens on the
 <Plus /> Receipts and documents share the same storage, and its size depends on
 Kotivalo Plus. If a receipt doesn't fit, it is refused, and the entry can be
 saved without it.
+
+## Reading a receipt into the entry
+
+<Plus /> On a new expense the receipt card is at the start of the form. When
+someone's Plus covers the expense's flat, the card says that the amount, the
+date and the category are filled in from the photo and that the receipt is read
+by Mistral AI in the EU (with a link to the privacy notice). When you choose a
+photo or a PDF it is read at once, and the card says that the receipt is being
+read. You can use and save the form while it is read.
+
+After the reading the form fills in the amount, the category, the date and the note in the fields you haven't changed yourself. A filled field says <Ui key="receipt_reading_mark" /> until you change it, and the card asks you to check the details. Nothing is saved until you save the entry. A new income and an entry being edited aren't read.
+
+- An invoice doesn't say when it was paid, so the date isn't filled in: the entry's date is the day it was paid.
+- If the category can't be worked out, the form says so and you choose the category yourself.
+- If the file is a housing charge invoice, the form says that the charges are calculated from the flat's charge amounts and not recorded as costs, and the link <Ui key="receipt_reading_housing_charge_link" /> takes you to add it to the flat's documents.
+- At most the first four pages of a PDF are read, so check the total of a long invoice.
+- If the receipt can't be read (the file isn't a receipt, nothing is found, the file is too large to read or the service doesn't answer), the form says so and the receipt is attached anyway. You fill in the details yourself.
+- At most 20 pages are read a day: a photo is one page and a PDF as many pages as it has. When the limit is reached, the card says when you can read again, which is 24 hours after the first reading.
+
+If no Plus covers the flat, the card has a line with the Plus mark saying that Kotivalo Plus fills in the details from the receipt, and the receipt is only attached.
+
+<Shot
+  id="receipt-reading-filled"
+  alt="The expense form filled in from the receipt"
+/>
 
 ## Edit and delete
 
