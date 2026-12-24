@@ -62,6 +62,23 @@ describe('Push reminders in production', () => {
   })
 })
 
+describe('Receipt reading in production', () => {
+  // The capture provider answers with fixed readings: it must never run in
+  // production. The key is a secret, never a var.
+  test('Production reads with Mistral', () => {
+    const { vars, secrets } = wranglerConfig().env.production
+    expect(vars.AI_PROVIDER).toBe('mistral')
+    expect(vars).not.toHaveProperty('MISTRAL_API_KEY')
+    expect(secrets?.required).toContain('MISTRAL_API_KEY')
+  })
+
+  test('No deployed environment uses the capture provider', () => {
+    const { production, staging } = wranglerConfig().env
+    expect(production.vars.AI_PROVIDER).not.toBe('capture')
+    expect(staging.vars.AI_PROVIDER).not.toBe('capture')
+  })
+})
+
 describe('Secrets in production', () => {
   // `wrangler deploy` refuses a deploy when a required secret isn't set.
   // Without the list it deploys fine and the feature breaks silently.
@@ -164,6 +181,7 @@ describe('Staging shares nothing with production', () => {
     expect(staging.vars).not.toHaveProperty('BETTER_AUTH_SECRET')
     expect(staging.secrets?.required).toEqual([
       'BETTER_AUTH_SECRET',
+      'MISTRAL_API_KEY',
       'STRIPE_SECRET_KEY',
       'VAPID_PRIVATE_KEY',
     ])

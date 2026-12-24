@@ -29,7 +29,7 @@ request to the EU endpoint `https://api.eu.mistral.ai` (OCR, model
 - Region: the EU endpoint; processed in data centres in the EU or the EEA.
 - Retention: none after the reading; the organization's zero data retention
   is on and training on the data is off. **Checked by hand in the Mistral
-  console: not yet (task 7.4). Fill in the date here when it has been.**
+  console: not yet (the by-hand step of group 7 in add-receipt-reading). Fill in the date here when it has been.**
 - DPA: https://legal.mistral.ai/terms/data-processing-addendum
 - Transfer basis: none needed, France and the EEA.
 - Plan: pay as you go with a spending limit.
