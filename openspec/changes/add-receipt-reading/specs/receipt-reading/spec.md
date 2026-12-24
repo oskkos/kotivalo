@@ -18,7 +18,7 @@ While the file is read:
 
 When the reading comes, the form SHALL fill in the amount, the category, the date and the note as "What a receipt reading fills in" says, but only where the user hasn't changed the field since the form opened. Each filled field SHALL be marked *Kuitista* until the user changes it, and the card SHALL say that the details were filled in from the receipt and are to be checked. A field the reading leaves empty SHALL keep its value.
 
-Changing the entry's flat SHALL NOT drop a reading that has started or remove its marks, also when no Plus covers the new flat: what a receipt says doesn't depend on the flat, and its pages are already counted. The card SHALL go on saying how the reading went.
+Changing the entry's flat SHALL NOT drop a reading that has started or remove its marks, also when no Plus covers the new flat: what a receipt says doesn't depend on the flat, and its pages are already counted. The card SHALL go on saying how the reading went. The date is checked against the flat the reading started for, so a date before the new flat's ownership is filled in, and saving refuses it.
 
 Removing or replacing the file SHALL drop the reading of the earlier file. A reading that comes after the entry was saved SHALL be dropped. A new income and an edited entry SHALL NOT be read. Choosing *Tulo* after a reading SHALL drop it and remove the marks; the amount, the date and the note SHALL keep their values.
 
