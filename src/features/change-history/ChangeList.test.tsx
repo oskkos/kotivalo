@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { ChangeList } from './ChangeList'
+import type { ChangeKind } from './kinds'
 import type { ChangeView } from './view'
 
 // jsdom's browser language is English. Links render as plain anchors; the
@@ -146,5 +147,15 @@ describe('How a change reads', () => {
     renderList({ ...base, kind: null })
 
     expect(screen.queryByRole('listitem')).toBeNull()
+  })
+
+  test('a kind of a newer server is left out of a page opened before the deploy', () => {
+    renderList(
+      { ...base, id: 'c2', kind: 'future.thing' as ChangeKind },
+      { ...base, kind: 'transaction.deleted' },
+    )
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByRole('listitem')).toHaveTextContent('Entry deleted')
   })
 })

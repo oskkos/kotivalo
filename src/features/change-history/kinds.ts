@@ -111,8 +111,8 @@ export const CHANGE_KINDS = {
 
 export type ChangeKind = keyof typeof CHANGE_KINDS
 
-export function isChangeKind(kind: string): kind is ChangeKind {
-  return Object.hasOwn(CHANGE_KINDS, kind)
+export function isChangeKind(kind: string | null): kind is ChangeKind {
+  return kind !== null && Object.hasOwn(CHANGE_KINDS, kind)
 }
 
 /**
