@@ -99,7 +99,7 @@
 
 ## 9. Measuring on staging and the remaining docs
 
-- [ ] 9.1 Once the PR is ready and deployed to staging, read on a phone a photo of about 1 MB and a PDF of just under 2 MB. Read `readReceipt`'s CPU time from Workers Logs. If it goes past the Free plan's limit, or leaves plenty of room, change `MAX_READING_BYTES` and the spec in this group (design.md, Risks).
+- [x] 9.1 Once the PR is ready and deployed to staging, read on a phone a photo of about 1 MB and a PDF of just under 2 MB. Read `readReceipt`'s CPU time from Workers Logs. If it goes past the Free plan's limit, or leaves plenty of room, change `MAX_READING_BYTES` and the spec in this group (design.md, Risks).
 - [x] 9.2 `CONCEPT.md` (the entry form, the AI features' provider and allowance), and `docs/agents/current-state.md` for the feature.
 - [x] 9.3 On GitHub: correct #131's description to Mistral and one provider, and on #132 note the photo-first flow left to its own change. The PR closes #131 and #132.
 

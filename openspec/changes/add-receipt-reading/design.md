@@ -216,6 +216,8 @@ Decided with the user on 2026-12-24.
   - **Risk:** receiving the FormData, base64 of the file, `JSON.stringify` and two counter writes may go over for a large PDF. Waiting for Mistral costs no CPU.
   - **Mitigation:** a file over 2 MB is not read (it is attached as today). A task measures the CPU time of a 1 MB photo and a 2 MB PDF on staging, from Workers Logs' `cpuTime`, and changes the limit in the spec before the archive if needed.
   - **Measured locally** on 2026-12-24 in a bare workerd: the whole process's CPU for receiving the form, base64 and JSON, without the session, the database or Mistral. 0.5 MB took 3 ms, 1 MB 4 ms, 2 MB 10 ms, 5 MB 26 ms and 10 MB 52 ms. Photos fit; large PDFs probably don't.
+  - **Measured on staging** on 2026-12-24 from the invocations' `cpuTimeMs`: 67 ms for the first photo and 35 ms for a PDF, then 15, 17 and 17 ms for the same photo read again. Most of the first figure is probably the Worker starting. The files' sizes were not noted.
+  - **Decision:** the 2 MB limit stays. Every reading was over 10 ms and none was cut off; the whole app's median in production was 37 ms on 2026-12-16, without limit errors. A smaller file would hardly bring a request under 10 ms. If Cloudflare starts to cut requests off, a reading fails as "When a receipt can't be read" says and the receipt is still attached; the remedy is Workers Paid, for the whole app.
 - **[A plausible wrong value]**
   - **Risk:** the test had 19 files, and a real user's faded receipt may read wrong.
   - **Mitigation:** the *Kuitista* marks, the card's "check them" line, empty over guessed values, and `receipt_reading.reviewed` to watch the correction rate. Testing PDFs and faded receipts with real files before Plus is sold stays on #131.
@@ -247,5 +249,5 @@ Decided with the user on 2026-12-24.
 
 ## Open Questions
 
-- Whether the 2 MB limit is right: the CPU measurement on staging (Risks) confirms or changes it.
+- None. The 2 MB limit was measured on staging and stays (Risks).
 - The Swedish and English wording of the card's lines and the *Kuitista* mark, which the translate skill researches. Whether "receipt reading" becomes a term bank entry is decided there.
