@@ -9,6 +9,8 @@ import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { getLocale } from '#/paraglide/runtime.js'
 import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
+import { readingChoiceRepository } from './reading-choice.repository.server'
+import { setReceiptReading as setReading } from './reading-choice.server'
 import { readReceipt as read, type ReadingDeps } from './reading.server'
 
 const input = z.object({ propertyId: z.string().min(1).max(64) })
@@ -26,6 +28,7 @@ async function readingDeps(): Promise<ReadingDeps> {
     sharing: sharingRepository(context.db),
     ownership: ownershipRepository(context.db),
     plans: planRepository(context.db),
+    choice: readingChoiceRepository(context.db),
     ai: context.ai,
     consumeLimit: (key, rule, amount) =>
       consumeLimit(context.db, key, rule, now(), amount),
@@ -34,6 +37,15 @@ async function readingDeps(): Promise<ReadingDeps> {
     locale: getLocale(),
   }
 }
+
+/** Turns the reading of the signed-in user's receipts on or off. */
+export const setReceiptReading = createServerFn({ method: 'POST' })
+  .validator(z.object({ on: z.boolean() }))
+  .handler(async ({ data }) => {
+    const { userId, log, now } = await readingDeps()
+    const choice = readingChoiceRepository(getRequestContext().db)
+    return setReading({ userId, choice, log, now }, data.on)
+  })
 
 /** The flat and the file of the form's FormData; anything else is a bug. */
 function readForm(data: unknown): { propertyId: string; receipt: File | null } {

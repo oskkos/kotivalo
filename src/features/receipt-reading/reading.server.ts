@@ -9,6 +9,7 @@ import {
 import type { PlanRepository } from '#/features/plus/plan.repository.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
+import type { ReadingChoiceRepository } from './reading-choice.repository.server'
 import { isoDateInFinland } from '#/lib/dates'
 import { AI_PAGES_PER_DAY, MAX_READING_BYTES } from '#/lib/receipt-reading'
 import type { Locale } from '#/paraglide/runtime.js'
@@ -50,6 +51,8 @@ export interface ReadingDeps {
   sharing: Pick<SharingRepository, 'recordingAccess'>
   ownership: Pick<OwnershipRepository, 'history'>
   plans: Pick<PlanRepository, 'isCovered'>
+  /** The user's own choice to have their receipts read. */
+  choice: Pick<ReadingChoiceRepository, 'isOn'>
   /** `undefined` when AI is off. */
   ai: Ai | undefined
   /** Counts `amount` pages against a key (`consumeLimit`). */
@@ -163,6 +166,9 @@ export async function readReceipt(
     return refused
   }
   if (!(await deps.plans.isCovered(propertyId))) {
+    return refuse('reading_not_available')
+  }
+  if (!(await deps.choice.isOn(deps.userId))) {
     return refuse('reading_not_available')
   }
   if (!deps.ai) {

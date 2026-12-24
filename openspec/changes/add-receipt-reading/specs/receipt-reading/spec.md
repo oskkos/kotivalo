@@ -1,10 +1,19 @@
 ## ADDED Requirements
 
 ### Requirement: Reading a receipt into the entry form
-On a new expense for a flat Kotivalo Plus covers ("Receipt reading comes with Kotivalo Plus"), the receipt card ("Attaching a receipt") SHALL say that a photo of the receipt fills in the amount, the date and the category, and that the receipt is read by Mistral AI in the EU, with a link to the privacy notice. Choosing a photo or a PDF SHALL start reading it, after the image has been resized.
+On a new expense for a flat Kotivalo Plus covers ("Receipt reading comes with Kotivalo Plus"), the receipt card ("Attaching a receipt") SHALL have the switch *Täytä tiedot tekoälyllä* ("Choosing whether receipts are read") and beside it an information button, *Näin kuitti luetaan*. The button SHALL open a dialog that says:
+- AI reads the receipt and fills in the amount, the date, the category and the note, which are to be checked before saving
+- the receipt is read by Mistral AI in the EU or the EEA, which doesn't keep it or use it to train AI
+- at most 20 pages a day are read ("The daily AI allowance")
+- with the switch off, the receipt is only attached, and the choice covers all the user's devices
+- a link to the privacy notice
+
+While the switch is on, choosing a photo or a PDF SHALL start reading it, after the image has been resized.
 
 While the file is read:
-- the card SHALL say that the receipt is being read
+- the card SHALL say that the receipt is being read, and show it with a light sweeping over the chosen file
+- the fields the reading may fill in SHALL glow, except those the user has changed
+- when the device asks for reduced motion, the light and the glow SHALL NOT move; the text and a small progress circle stay
 - the form SHALL stay usable, and saving SHALL NOT wait for the reading
 
 When the reading comes, the form SHALL fill in the amount, the category, the date and the note as "What a receipt reading fills in" says, but only where the user hasn't changed the field since the form opened. Each filled field SHALL be marked *Kuitista* until the user changes it, and the card SHALL say that the details were filled in from the receipt and are to be checked. A field the reading leaves empty SHALL keep its value.
@@ -17,7 +26,11 @@ Removing or replacing the file SHALL drop the reading of the earlier file. A rea
 
 #### Scenario: The card tells what reading does
 - **WHEN** Annika has Plus and opens New entry for `Koivupolku 7 A 4`
-- **THEN** the receipt card says that a photo fills in the amount, the date and the category, and that Mistral AI reads it in the EU, with a link to `/privacy`
+- **THEN** the receipt card has the switch *Täytä tiedot tekoälyllä*, on, and selecting *Näin kuitti luetaan* opens a dialog that says what is filled in, that Mistral AI reads the receipt in the EU or the EEA, and the limit of 20 pages a day, with a link to `/privacy`
+
+#### Scenario: The reading is shown on the file and the fields
+- **WHEN** Annika types `60,00` as the amount and chooses a photo
+- **THEN** until the reading comes, the card says that the receipt is being read, and the file, the category, the date and the note are shown as being read but the amount is not
 
 #### Scenario: A field the user typed in is kept
 - **WHEN** Annika types `60,00` as the amount after choosing the photo and before its reading comes
@@ -50,6 +63,39 @@ Removing or replacing the file SHALL drop the reading of the earlier file. A rea
 #### Scenario: Editing an entry doesn't read its new receipt
 - **WHEN** Annika edits an expense and replaces its receipt with a photo
 - **THEN** nothing is read, and the fields keep their values
+
+### Requirement: Choosing whether receipts are read
+A user SHALL be able to turn receipt reading off and on with the switch *Täytä tiedot tekoälyllä* on the receipt card. It SHALL be on until the user turns it off. The choice SHALL be stored on the user's account, so it holds on all their devices and for every flat, and it SHALL NOT affect the other users of a flat.
+
+While it is off, choosing a file SHALL only attach it. The server SHALL refuse a reading of a user who has turned it off with the reason `reading_not_available`, send nothing to the provider and count nothing against the allowance.
+
+Turning it off while a receipt is read SHALL drop the reading. Values already filled in SHALL stay with their marks. Turning it on with a file chosen that hasn't been read SHALL read it.
+
+When the choice can't be stored, the form SHALL say so and follow the choice until it is closed.
+
+#### Scenario: Turning receipt reading off
+- **WHEN** Annika has Plus, turns *Täytä tiedot tekoälyllä* off on a new expense and chooses a photo
+- **THEN** the photo is attached, nothing is sent for reading and no field is filled in, and the switch is off when she opens the form again
+
+#### Scenario: Turning receipt reading on reads the chosen file
+- **WHEN** Annika's switch is off, she has chosen a photo, and she turns the switch on
+- **THEN** the photo is read and the form is filled in from it
+
+#### Scenario: Turning it off while a receipt is read
+- **WHEN** Annika turns the switch off before the photo's reading comes
+- **THEN** the reading fills in nothing, and the photo stays attached
+
+#### Scenario: The server refuses a reading that was turned off
+- **WHEN** Annika has turned receipt reading off and sends a reading of a photo to the server
+- **THEN** it is refused with the reason `reading_not_available`, nothing is sent to the provider, and her allowance is not counted
+
+#### Scenario: One user's choice doesn't affect another's
+- **WHEN** Annika has turned receipt reading off, and Jussi, a co-owner of `Kuusikuja 3 B 12`, which her Plus covers, chooses a photo on its new expense
+- **THEN** Jussi's form is filled in from the reading
+
+#### Scenario: A choice that can't be stored holds on the form
+- **WHEN** the connection is lost while Annika turns the switch off
+- **THEN** the form says that the connection was lost, the switch is off, and choosing a photo sends nothing for reading
 
 ### Requirement: What a receipt reading fills in
 The reading SHALL tell the document's kind:

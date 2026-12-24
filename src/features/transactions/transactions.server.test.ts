@@ -8,6 +8,7 @@ import { propertyRepository } from '#/features/properties/property.repository.se
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import type { FileStorage } from '#/server/files/storage'
 import { usageOf } from '#/server/db/storage-usage'
+import { readingChoiceRepository } from '#/features/receipt-reading/reading-choice.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { createDb } from '#/server/platform/db.server'
 import {
@@ -57,6 +58,7 @@ function deps(
     sharing: sharingRepository(db),
     plans: planRepository(db),
     aiOn: true,
+    readingChoice: readingChoiceRepository(db),
     storage,
     log: capture.log,
     changes: changeRepository(db),
@@ -929,6 +931,11 @@ describe('Which flats a receipt is read on', () => {
     expect(options.owned.map((o) => o.id)).toEqual([flat])
     expect(options.readable).toEqual([flat])
     expect(options.aiOn).toBe(true)
+    expect(options.readingOn).toBe(true)
+    await readingChoiceRepository(db).set('annika', false, now)
+    expect((await getNewTransactionOptions(deps('annika'))).readingOn).toBe(
+      false,
+    )
   })
 
   test('a flat no Plus covers is offered but not readable', async () => {

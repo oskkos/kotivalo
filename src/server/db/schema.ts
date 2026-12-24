@@ -48,6 +48,13 @@ export const user = sqliteTable('user', {
     .notNull()
     .default(true),
   /**
+   * Whether the user's receipts are read into the entry form (openspec:
+   * receipt-reading). On until they turn it off.
+   */
+  receiptReading: integer('receipt_reading', { mode: 'boolean' })
+    .notNull()
+    .default(true),
+  /**
    * When the user deleted their account. The row stays, anonymised, because
    * other people's records refer to it; null for a live account.
    */

@@ -13,6 +13,8 @@ import { consumeLimit } from '#/server/platform/limits.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
+import { readingChoiceRepository } from './reading-choice.repository.server'
+import { setReceiptReading } from './reading-choice.server'
 import {
   AI_PAGES_ALL_PER_DAY,
   readReceipt,
@@ -64,6 +66,7 @@ function deps(userId = 'annika', ai: Ai | undefined = provider): ReadingDeps {
     sharing: sharingRepository(db),
     ownership: ownershipRepository(db),
     plans: planRepository(db),
+    choice: readingChoiceRepository(db),
     ai,
     consumeLimit: (key, rule, amount) =>
       consumeLimit(db, key, rule, clock, amount),
@@ -155,6 +158,53 @@ beforeEach(async () => {
   )
     .bind(flat, MORNING.getTime(), flat, MORNING.getTime())
     .run()
+})
+
+describe('Choosing whether receipts are read', () => {
+  const choose = (on: boolean, userId = 'annika') =>
+    setReceiptReading(
+      {
+        userId,
+        choice: readingChoiceRepository(db),
+        log: capture.log,
+        now: () => clock,
+      },
+      on,
+    )
+
+  test('The server refuses a reading that was turned off', async () => {
+    await choose(false)
+
+    expect(await read()).toEqual({ ok: false, reason: 'reading_not_available' })
+
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+    expect(await countOf(sharedAllowance.key)).toBeUndefined()
+  })
+
+  test("One user's choice doesn't affect another's", async () => {
+    await choose(false)
+
+    expect(await read('jussi')).toMatchObject({ ok: true })
+  })
+
+  test('it is on until turned off, and a change is logged once', async () => {
+    const choice = readingChoiceRepository(db)
+    expect(await choice.isOn('annika')).toBe(true)
+
+    await choose(true)
+    await choose(false)
+    await choose(false)
+
+    expect(await choice.isOn('annika')).toBe(false)
+    expect(
+      capture.lines.filter(
+        (line) => line.event === 'receipt_reading.setting_changed',
+      ),
+    ).toHaveLength(1)
+    await choose(true)
+    expect(await read()).toMatchObject({ ok: true })
+  })
 })
 
 describe('What a receipt reading fills in', () => {
