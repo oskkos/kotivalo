@@ -205,6 +205,14 @@ describe('Choosing whether receipts are read', () => {
     await choose(true)
     expect(await read()).toMatchObject({ ok: true })
   })
+
+  test('the last of two choices that overlap stays', async () => {
+    await choose(false)
+
+    await Promise.all([choose(true), choose(false)])
+
+    expect(await readingChoiceRepository(db).isOn('annika')).toBe(false)
+  })
 })
 
 describe('What a receipt reading fills in', () => {
