@@ -20,6 +20,11 @@ overrides:
   # 8 differs by being ESM only, which is how svgo loads it. Drop this when
   # svgo asks for css-what 8.
   css-what: ^8.1.0
+  # The same chain: svgo asks for css-select 6, which brings domutils 3 with
+  # six advisories (GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf and four more).
+  # Version 7 brings the fixed domutils 4. Drop this when svgo asks for
+  # css-select 7.
+  css-select: ^7.0.0
 # Supply chain: a version published less than three days ago is not
 # resolved, also for a `pnpm add` by hand (Renovate waits the same three days
 # for its own PRs). A compromised release is usually pulled within that time.
