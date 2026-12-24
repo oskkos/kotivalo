@@ -537,7 +537,10 @@ export function TransactionForm(props: Props) {
                     disabled={submitting}
                     onClick={() => {
                       if (option === 'income') {
+                        // An income isn't read: the values stay, unmarked.
                         reading.drop()
+                        setFilled(new Set())
+                        prefilledRef.current = undefined
                       }
                       field.handleChange(option)
                       form.setFieldValue(

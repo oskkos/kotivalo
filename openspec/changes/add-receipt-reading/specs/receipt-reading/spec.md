@@ -9,7 +9,7 @@ While the file is read:
 
 When the reading comes, the form SHALL fill in the amount, the category, the date and the note as "What a receipt reading fills in" says, but only where the user hasn't changed the field since the form opened. Each filled field SHALL be marked *Kuitista* until the user changes it, and the card SHALL say that the details were filled in from the receipt and are to be checked. A field the reading leaves empty SHALL keep its value.
 
-Removing or replacing the file SHALL drop the reading of the earlier file. A reading that comes after the entry was saved SHALL be dropped. A new income and an edited entry SHALL NOT be read.
+Removing or replacing the file SHALL drop the reading of the earlier file. A reading that comes after the entry was saved SHALL be dropped. A new income and an edited entry SHALL NOT be read. Choosing *Tulo* after a reading SHALL drop it and remove the marks; the amount, the date and the note SHALL keep their values.
 
 #### Scenario: A photo fills in the entry
 - **WHEN** Annika has Plus, opens New entry for `Koivupolku 7 A 4` on 2026-12-24 and chooses a photo of a receipt from `Rauta-Esimerkki Oy` dated 14.11.2026 of `64,15 €` for paint and a roller
@@ -42,6 +42,10 @@ Removing or replacing the file SHALL drop the reading of the earlier file. A rea
 #### Scenario: An income is not read
 - **WHEN** Annika chooses *Tulo* on the new entry form and attaches a photo
 - **THEN** nothing is read, and the card says nothing about filling in
+
+#### Scenario: Choosing income removes the marks
+- **WHEN** a photo's reading filled in the amount `64,15`, the date, the category and the note, and Annika chooses *Tulo*
+- **THEN** no field has the *Kuitista* mark, and the amount, the date and the note keep their values
 
 #### Scenario: Editing an entry doesn't read its new receipt
 - **WHEN** Annika edits an expense and replaces its receipt with a photo
