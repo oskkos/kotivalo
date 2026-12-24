@@ -101,7 +101,7 @@ describe('What a receipt reading fills in', () => {
     },
   )
 
-  test('A receipt without a category keeps the form’s category', () => {
+  test("A receipt without a category keeps the form's category", () => {
     const suggestion = toSuggestion(
       answer({ total: 11.08, category: null }),
       limits,

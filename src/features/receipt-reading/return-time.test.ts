@@ -5,7 +5,7 @@ import { returnTime } from './return-time'
 const finland = (day: number, hour: number, minute = 0) =>
   new Date(Date.UTC(2027, 0, day, hour - 2, minute))
 
-describe('When a receipt can’t be read', () => {
+describe("When a receipt can't be read", () => {
   test('The time readings come back is told as today or tomorrow', () => {
     const backAt = finland(5, 8)
 

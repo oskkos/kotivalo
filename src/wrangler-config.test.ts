@@ -62,7 +62,7 @@ describe('Push reminders in production', () => {
   })
 })
 
-describe('Receipt reading in production', () => {
+describe('Where AI processing happens', () => {
   // The capture provider answers with fixed readings: it must never run in
   // production. The key is a secret, never a var.
   test('Production reads with Mistral', () => {
