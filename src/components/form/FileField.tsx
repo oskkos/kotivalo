@@ -9,6 +9,7 @@ import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import type { CSSObject } from '@mui/material/styles'
 import { useId, useRef, type ReactNode } from 'react'
 import { formatFileSize } from '#/lib/format'
 import { reasonText, type FieldReason } from '#/lib/reasons'
@@ -43,6 +44,8 @@ interface Props {
   title: string
   /** A line under the title, before the file: what the file is used for. */
   description?: ReactNode
+  /** How the chosen file's tile looks, e.g. while the file is read. */
+  fileSx?: CSSObject
   /** The chosen file, if any. */
   file: File | undefined
   /** A file the edited record already has; shown until removed or replaced. */
@@ -132,7 +135,7 @@ export function FileField(props: Props) {
           </IconButton>
         </Stack>
       ) : file ? (
-        <Stack direction="row" sx={tile}>
+        <Stack direction="row" sx={[tile, props.fileSx ?? {}]}>
           <Stack sx={{ flex: 1, minWidth: 0 }}>
             <Typography noWrap sx={{ fontSize: 14, fontWeight: 900 }}>
               {file.name}

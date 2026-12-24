@@ -24,7 +24,10 @@ requirements:
     hash: '1e0891e0ca09'
   - spec: receipt-reading
     name: 'Reading a receipt into the entry form'
-    hash: '0895297273c5'
+    hash: 'd88f7eb9f4fb'
+  - spec: receipt-reading
+    name: 'Choosing whether receipts are read'
+    hash: '70501aa0e4e4'
   - spec: receipt-reading
     name: 'What a receipt reading fills in'
     hash: '80e4f9b37ece'
@@ -127,11 +130,14 @@ tallentaa ilman kuittia.
 ## Kuitin lukeminen kirjaukseen
 
 <Plus /> Uudella menolla kuittikortti on lomakkeen alussa. Kun menon asuntoa
-kattaa jonkun Plus, kortti kertoo, että kuvasta täytetään summa, päivä ja
-kategoria ja että kuitin lukee Mistral AI EU:ssa (linkki
-tietosuojaselosteeseen). Kun valitset kuvan tai PDF:n, se luetaan heti, ja
-kortti kertoo, että kuittia luetaan. Lomaketta voi käyttää ja tallentaa
-lukemisen aikana.
+kattaa jonkun Plus, kortilla on valinta <Ui key="receipt_reading_switch" />,
+joka on aluksi päällä. Kun valitset kuvan tai PDF:n, se luetaan heti: valitun
+tiedoston yli kulkee valo, ja kentät, jotka lukeminen voi täyttää, hohtavat.
+Lomaketta voi käyttää ja tallentaa lukemisen aikana.
+
+Painike <Ui key="receipt_reading_info" /> kertoo, mitä kuitista täytetään, kuka sen lukee ja missä, ja vie tietosuojaselosteeseen.
+
+Jos et halua, että kuittisi luetaan, ota valinta pois päältä: kuitti vain liitetään kirjaukseen, eikä sitä lähetetä luettavaksi. Valinta tallentuu tilillesi ja koskee kaikkia laitteitasi ja asuntojasi, mutta ei muita asunnon käyttäjiä. Jos otat sen pois lukemisen aikana, lukeminen hylätään. Kun otat sen takaisin päälle, jo valittu kuitti luetaan.
 
 Lukemisen jälkeen lomake täyttää summan, kategorian, päivän ja selitteen niihin kenttiin, joita et ole itse muuttanut. Täytetyn kentän vieressä lukee <Ui key="receipt_reading_mark" />, kunnes muutat sitä, ja kortti kehottaa tarkistamaan tiedot. Mitään ei tallenneta ennen kuin tallennat kirjauksen. Uutta tuloa ja muokattavaa kirjausta ei lueta.
 

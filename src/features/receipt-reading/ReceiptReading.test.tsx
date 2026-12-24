@@ -10,7 +10,11 @@ type Answer =
   | { ok: true; suggestion: Suggestion }
   | { ok: false; reason: string; availableAt?: string }
 const readReceipt = vi.fn<(input: { data: FormData }) => Promise<Answer>>()
+const setReceiptReading =
+  vi.fn<(input: { data: { on: boolean } }) => Promise<unknown>>()
 vi.mock('./functions', () => ({
+  setReceiptReading: (input: { data: { on: boolean } }) =>
+    setReceiptReading(input),
   readReceipt: (input: { data: FormData }) => readReceipt(input),
 }))
 const createTransaction =
@@ -62,7 +66,7 @@ const receipt: Suggestion = {
 const pdf = (name = 'kuitti.pdf') =>
   new File(['%PDF-1.7'], name, { type: 'application/pdf' })
 
-function setup(readable: string[] = ['k']) {
+function setup(readable: string[] = ['k'], on = true) {
   const user = userEvent.setup()
   render(
     <TransactionForm
@@ -72,7 +76,7 @@ function setup(readable: string[] = ['k']) {
       today="2026-12-24"
       onSaved={() => Promise.resolve()}
       onClose={vi.fn()}
-      receiptReading={{ readable }}
+      receiptReading={{ readable, on }}
     />,
   )
   const choose = (file = pdf()) =>
@@ -83,6 +87,8 @@ function setup(readable: string[] = ['k']) {
 const amount = () => screen.getByRole('textbox', { name: 'Amount' })
 const date = () => screen.getByRole('textbox', { name: 'Date' })
 const note = () => screen.getByRole('textbox', { name: 'Description' })
+const readingSwitch = () =>
+  screen.getByRole('switch', { name: 'Fill in the details with AI' })
 // The card's status comes first; the category's tax hint is a status too.
 const card = () => screen.getAllByRole('status')[0]
 
@@ -113,6 +119,8 @@ const finishWith = async (answer: Answer | Error) => {
 
 beforeEach(() => {
   readReceipt.mockReset()
+  setReceiptReading.mockReset()
+  setReceiptReading.mockResolvedValue({ ok: true })
   createTransaction.mockReset()
   clientLogInfo.mockReset()
   clientLogError.mockReset()
@@ -155,14 +163,24 @@ describe('Reading a receipt into the entry form', () => {
     expect((sent.get('receipt') as File).name).toBe('kuitti.pdf')
   })
 
-  test('The card tells what reading does', () => {
-    setup()
+  test('The card tells what reading does', async () => {
+    const { user } = setup()
 
+    expect(readingSwitch()).toBeChecked()
+    await user.click(
+      screen.getByRole('button', { name: 'How the receipt is read' }),
+    )
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'How the receipt is read',
+    })
+    expect(dialog).toHaveTextContent(
+      'fills in the amount, date, category and description',
+    )
+    expect(dialog).toHaveTextContent('Mistral AI in the EU or the EEA')
+    expect(dialog).toHaveTextContent('Up to 20 pages')
     expect(
-      screen.getByText(/A photo fills in the amount, date and category/),
-    ).toHaveTextContent('Mistral AI in the EU')
-    expect(
-      screen.getByRole('link', { name: 'Privacy notice' }),
+      within(dialog).getByRole('link', { name: 'Privacy notice' }),
     ).toHaveAttribute('href', '/privacy')
   })
 
@@ -480,6 +498,64 @@ describe('A housing charge invoice on the entry form', () => {
       within(card()).getByRole('link', { name: "Add to the flat's documents" }),
     ).toBeVisible()
     expect(screen.getByText('kuitti.pdf')).toBeVisible()
+  })
+})
+
+describe('Choosing whether receipts are read', () => {
+  test('Turning receipt reading off', async () => {
+    const { user, choose } = setup()
+
+    await user.click(readingSwitch())
+    await choose()
+
+    expect(readingSwitch()).not.toBeChecked()
+    expect(setReceiptReading).toHaveBeenCalledWith({ data: { on: false } })
+    expect(readReceipt).not.toHaveBeenCalled()
+    expect(screen.getByText('kuitti.pdf')).toBeInTheDocument()
+  })
+
+  test('Turning receipt reading on reads the chosen file', async () => {
+    readReceipt.mockResolvedValue({ ok: true, suggestion: receipt })
+    const { user, choose } = setup(['k'], false)
+    await choose()
+    expect(readReceipt).not.toHaveBeenCalled()
+
+    await user.click(readingSwitch())
+
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+    // It has been read: off and on again doesn't use another page.
+    await user.click(readingSwitch())
+    await user.click(readingSwitch())
+    expect(readReceipt).toHaveBeenCalledTimes(1)
+    expect(screen.getAllByText('From the receipt')).not.toHaveLength(0)
+  })
+
+  test('Turning it off while a receipt is read', async () => {
+    const finish = slowReading()
+    const { user, choose } = setup()
+    await choose()
+
+    await user.click(readingSwitch())
+    finish({ ok: true, suggestion: receipt })
+
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(amount()).toHaveValue('')
+    expect(card()).toBeEmptyDOMElement()
+    expect(screen.getByText('kuitti.pdf')).toBeInTheDocument()
+  })
+
+  test("A choice that can't be stored holds on the form", async () => {
+    setReceiptReading.mockRejectedValue(new TypeError('Failed to fetch'))
+    const { user, choose } = setup()
+
+    await user.click(readingSwitch())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/connection/i)
+    expect(readingSwitch()).not.toBeChecked()
+    await choose()
+    expect(readReceipt).not.toHaveBeenCalled()
   })
 })
 

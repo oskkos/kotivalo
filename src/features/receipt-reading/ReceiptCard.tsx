@@ -1,14 +1,25 @@
 // The entry form's receipt card (openspec: receipt-reading, design decision
-// 8): the shared file field, the line that says what reading the receipt
-// does or that Kotivalo Plus does it, and one status line for the reading.
+// 8): the shared file field, the switch for reading the receipt with its
+// information or the line that Kotivalo Plus does it, and one status line.
+import Button from '@mui/material/Button'
+import CircularProgress from '@mui/material/CircularProgress'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
+import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
+import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import type { ComponentProps } from 'react'
+import { useId, useState, type ComponentProps } from 'react'
 import { FileField } from '#/components/form/FileField'
 import { PlusLine } from '#/components/PlusMark'
+import { AI_PAGES_PER_DAY } from '#/lib/receipt-reading'
 import { m } from '#/paraglide/messages.js'
+import { TOUCH_TARGET } from '#/theme/theme'
+import { readingTile } from './reading-glow'
 import type { ReadingStatus } from './useReceiptReading'
 
 const RouterLink = createLink(Link)
@@ -20,26 +31,130 @@ const RouterLink = createLink(Link)
  */
 export type ReadingMode = 'off' | 'plus' | 'reads'
 
-type Props = Omit<ComponentProps<typeof FileField>, 'description'> & {
+type Props = Omit<
+  ComponentProps<typeof FileField>,
+  'description' | 'fileSx'
+> & {
   mode: ReadingMode
+  /** The user's choice to have their receipts read. */
+  on: boolean
+  onTurn: (on: boolean) => void
   status: ReadingStatus
   /** The flat the receipt is for, for the housing charge invoice's link. */
   propertyId: string
 }
 
-function About() {
+const INFO = 'M12 3 a9 9 0 1 0 0 18 a9 9 0 1 0 0 -18 M12 11 V16.5 M12 7.6 V7.7'
+const SPARKLES =
+  'M10 4 C10.6 8.4 12.6 10.4 17 11 C12.6 11.6 10.6 13.6 10 18 C9.4 13.6 7.4 11.6 3 11 C7.4 10.4 9.4 8.4 10 4 Z M18.5 3 V8 M16 5.5 H21 M18.5 16 V20 M16.5 18 H20.5'
+
+function Icon(props: { path: string; size: number }) {
   return (
-    <Typography variant="body2" color="text.secondary">
-      {m.receipt_reading_about()}{' '}
-      <Link
-        href="/privacy"
-        target="_blank"
-        rel="noopener"
-        sx={{ fontWeight: 800 }}
+    <svg
+      width={props.size}
+      height={props.size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <path d={props.path} />
+    </svg>
+  )
+}
+
+/** What reading a receipt does and who does it. */
+function ReadingInfo() {
+  const [open, setOpen] = useState(false)
+  const titleId = useId()
+  const close = () => {
+    setOpen(false)
+  }
+  return (
+    <>
+      <IconButton
+        aria-label={m.receipt_reading_info()}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(true)
+        }}
+        sx={{ width: TOUCH_TARGET, height: TOUCH_TARGET }}
       >
-        {m.legal_privacy_link()}
-      </Link>
-    </Typography>
+        <Icon path={INFO} size={20} />
+      </IconButton>
+      <Dialog open={open} onClose={close} aria-labelledby={titleId}>
+        <DialogTitle
+          id={titleId}
+          sx={{ fontSize: 20, fontWeight: 900, lineHeight: 1.3 }}
+        >
+          {m.receipt_reading_info()}
+        </DialogTitle>
+        <DialogContent>
+          <Stack sx={{ gap: 1.5, alignItems: 'flex-start' }}>
+            <Typography>{m.receipt_reading_info_what()}</Typography>
+            <Typography>{m.receipt_reading_info_who()}</Typography>
+            <Typography>
+              {m.receipt_reading_info_limit({
+                pages: String(AI_PAGES_PER_DAY),
+              })}
+            </Typography>
+            <Typography>{m.receipt_reading_info_off()}</Typography>
+            {/* A new tab, so the entry being written stays. */}
+            <Link
+              href="/privacy"
+              target="_blank"
+              rel="noopener"
+              sx={{ fontWeight: 800 }}
+            >
+              {m.legal_privacy_link()}
+            </Link>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button color="inherit" onClick={close}>
+            {m.receipt_reading_info_close()}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  )
+}
+
+/** The switch that turns reading off and on, and the information about it. */
+function ReadingSwitch(props: {
+  on: boolean
+  disabled: boolean
+  onChange: (on: boolean) => void
+}) {
+  const id = useId()
+  return (
+    <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5 }}>
+      <Stack
+        direction="row"
+        component="label"
+        htmlFor={id}
+        sx={{ alignItems: 'center', gap: 0.75, minHeight: TOUCH_TARGET }}
+      >
+        <Icon path={SPARKLES} size={20} />
+        <Typography component="span" variant="body2" sx={{ fontWeight: 800 }}>
+          {m.receipt_reading_switch()}
+        </Typography>
+      </Stack>
+      <ReadingInfo />
+      <Switch
+        checked={props.on}
+        disabled={props.disabled}
+        onChange={(event) => {
+          props.onChange(event.target.checked)
+        }}
+        slotProps={{ input: { id } }}
+        sx={{ ml: 'auto' }}
+      />
+    </Stack>
   )
 }
 
@@ -76,9 +191,14 @@ function Status(props: { status: ReadingStatus; propertyId: string }) {
     // text that appears in it.
     <Stack role="status" sx={{ gap: 0.5 }}>
       {text === undefined ? null : (
-        <Typography variant="body2" sx={{ fontWeight: 700 }}>
-          {text}
-        </Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+          {props.status.name === 'reading' ? (
+            <CircularProgress size={18} thickness={6} aria-hidden="true" />
+          ) : null}
+          <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            {text}
+          </Typography>
+        </Stack>
       )}
       {props.status.name === 'housing_charge' ? (
         <RouterLink
@@ -94,14 +214,26 @@ function Status(props: { status: ReadingStatus; propertyId: string }) {
   )
 }
 
-export function ReceiptCard({ mode, status, propertyId, ...file }: Props) {
+export function ReceiptCard({
+  mode,
+  on,
+  onTurn,
+  status,
+  propertyId,
+  ...file
+}: Props) {
   return (
     <Stack sx={{ gap: 0.75 }}>
       <FileField
         {...file}
+        fileSx={status.name === 'reading' ? readingTile : undefined}
         description={
           mode === 'reads' ? (
-            <About />
+            <ReadingSwitch
+              on={on}
+              disabled={file.submitting}
+              onChange={onTurn}
+            />
           ) : mode === 'plus' ? (
             <PlusLine>{m.receipt_reading_plus()}</PlusLine>
           ) : null

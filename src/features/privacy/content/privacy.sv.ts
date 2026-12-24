@@ -41,7 +41,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Kotivalo Plus.'),
-          ' Om du har Kotivalo Plus och när det beviljades, samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Grund: avtal.',
+          ' Om du har Kotivalo Plus och när det beviljades, samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Dessutom om dina kvitton läses med AI (förvalt på); du kan ändra valet i formuläret för en ny utgift. Grund: avtal.',
         ),
         p(
           strong('Registreringsrätt.'),

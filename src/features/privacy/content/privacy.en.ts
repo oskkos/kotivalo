@@ -41,7 +41,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Kotivalo Plus.'),
-          ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Basis: contract.',
+          ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Also whether your receipts are read with AI (on by default); you can change the choice on the form for a new expense. Basis: contract.',
         ),
         p(
           strong('Recording rights.'),

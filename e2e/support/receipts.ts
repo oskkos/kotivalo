@@ -57,6 +57,10 @@ export async function chooseAndWait(
   await answered
 }
 
+/** The switch that turns receipt reading off and on. */
+export const readingSwitch = (page: Page): Locator =>
+  page.getByRole('switch', { name: 'Fill in the details with AI' })
+
 /** The receipt card's status line, the first status on the form. */
 export const receiptStatus = (page: Page): Locator =>
   page.getByRole('status').first()
