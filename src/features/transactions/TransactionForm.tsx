@@ -448,6 +448,16 @@ export function TransactionForm(props: Props) {
     })
   }
 
+  /**
+   * Drops the reading with its marks and its snapshot, when its file is no
+   * longer the entry's. The values it filled in stay, unmarked.
+   */
+  function forgetReading() {
+    reading.drop()
+    setFilled(new Set())
+    prefilledRef.current = undefined
+  }
+
   const type = useSelector(form.store, (s) => s.values.type)
   const category = useSelector(form.store, (s) => s.values.category)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
@@ -536,11 +546,13 @@ export function TransactionForm(props: Props) {
                     startIcon={pressed ? <CheckMark /> : undefined}
                     disabled={submitting}
                     onClick={() => {
+                      // Pressing the chosen type again changes nothing.
+                      if (pressed) {
+                        return
+                      }
                       if (option === 'income') {
-                        // An income isn't read: the values stay, unmarked.
-                        reading.drop()
-                        setFilled(new Set())
-                        prefilledRef.current = undefined
+                        // An income isn't read.
+                        forgetReading()
                       }
                       field.handleChange(option)
                       form.setFieldValue(
@@ -584,14 +596,14 @@ export function TransactionForm(props: Props) {
           onChoose={(chosen) => {
             setReceipt(chosen)
             clearReason('receipt')
+            forgetReading()
             if (readingMode === 'reads') {
               void reading.read(chosen)
             }
           }}
           onRemove={() => {
             setReceipt(undefined)
-            reading.drop()
-            setFilled(new Set())
+            forgetReading()
           }}
           onRemoveKept={() => {
             setKept(null)
