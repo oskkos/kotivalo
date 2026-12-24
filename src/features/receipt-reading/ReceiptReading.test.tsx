@@ -292,6 +292,33 @@ describe('Reading a receipt into the entry form', () => {
     expect(screen.getAllByRole('status')).toHaveLength(1)
   })
 
+  test('Choosing income removes the marks', async () => {
+    readReceipt.mockResolvedValue({ ok: true, suggestion: receipt })
+    createTransaction.mockResolvedValue({ ok: true, transactionId: 't1' })
+    const { user, choose } = setup()
+    await choose()
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Income' }))
+
+    expect(screen.queryByText('From the receipt')).toBeNull()
+    expect(amount()).toHaveValue('64.15')
+    expect(date()).toHaveValue('14/11/2026')
+    expect(note()).toHaveValue(receipt.note)
+
+    // The saved income is no reviewed reading.
+    await user.click(screen.getByRole('button', { name: 'Save income' }))
+    await waitFor(() => {
+      expect(createTransaction).toHaveBeenCalledTimes(1)
+    })
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Save income' })).toBeEnabled()
+    })
+    expect(clientLogInfo).not.toHaveBeenCalled()
+  })
+
   test('an invoice has no date, and says why', async () => {
     readReceipt.mockResolvedValue({
       ok: true,
