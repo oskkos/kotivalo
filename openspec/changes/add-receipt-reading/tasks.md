@@ -60,9 +60,9 @@
 
 ## 5. What Plus includes
 
-- [ ] 5.1 The purchase page: a sixth benefit, receipt reading with its limit from `AI_PAGES_PER_DAY`, and `plus_coming_receipts` removed from *Tulossa Plussaan*.
-- [ ] 5.2 The account page's Plus card: `plus_card_plus_includes` and `plus_card_upgrade` list receipt reading. `front_page_plans_plus` lists it too, keeping the front page in step, though its spec names no list. All three languages, with the `translate` skill.
-- [ ] 5.3 Playwright:
+- [x] 5.1 The purchase page: a sixth benefit, receipt reading with its limit from `AI_PAGES_PER_DAY`, and `plus_coming_receipts` removed from *Tulossa Plussaan*.
+- [x] 5.2 The account page's Plus card: `plus_card_plus_includes` and `plus_card_upgrade` list receipt reading. `front_page_plans_plus` lists it too, keeping the front page in step, though its spec names no list. All three languages, with the `translate` skill.
+- [x] 5.3 Playwright:
   - `Receipt reading is a benefit, not coming`
   - the changed scenarios of `The Kotivalo Plus card on the account page`
   - `The receipt card's Plus line is marked`

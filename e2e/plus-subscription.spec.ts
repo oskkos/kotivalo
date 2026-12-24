@@ -110,6 +110,19 @@ test.describe('The purchase page', () => {
     await checkBothSchemes(page, testInfo, 'purchase page')
   })
 
+  test('Receipt reading is a benefit, not coming', async ({ page }) => {
+    await annika(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+
+    await expect(
+      page.getByText('Receipt reading', { exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText('Up to 20 pages are read a day.')).toBeVisible()
+    const coming = page.getByRole('region', { name: 'Coming to Plus' })
+    await expect(coming).not.toContainText(/receipt/i)
+  })
+
   test('Opening the purchase page from the account page', async ({ page }) => {
     await annika(page)
     await openAccount(page)

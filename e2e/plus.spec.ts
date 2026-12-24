@@ -598,7 +598,7 @@ test.describe('The Kotivalo Plus card on the account page', () => {
     await expect(card).toContainText('Flats 1 of 1')
     await expect(card).toContainText(/Storage used \d+ kB of 100 MB/)
     await expect(card).toContainText(
-      "reminders by email and as notifications, the change history, the statistics, rent invoices and notifications of others' changes",
+      "reminders by email and as notifications, the change history, the statistics, receipt reading, rent invoices and notifications of others' changes",
     )
     await checkAccessibility(page, testInfo, 'Plus card, free')
   })
@@ -612,7 +612,7 @@ test.describe('The Kotivalo Plus card on the account page', () => {
 
     const card = plusCard(page, 'Kotivalo Plus')
     await expect(card).toContainText(
-      "No limit on flats, 5 GB of storage, reminders by email and as notifications, the change history, the statistics, rent invoices and notifications of others' changes",
+      "No limit on flats, 5 GB of storage, reminders by email and as notifications, the change history, the statistics, receipt reading, rent invoices and notifications of others' changes",
     )
     await expect(card).toContainText('of 5 GB')
     await expect(card).not.toContainText('Flats')
@@ -655,6 +655,21 @@ test.describe('The Plus mark in the app', () => {
 
     await expect(
       markBefore(page, /Kotivalo Plus has no limit on flats/),
+    ).toBeVisible()
+  })
+
+  test("The receipt card's Plus line is marked", async ({ page }) => {
+    await signIn(page, uniqueEmail('merkki'), 'Annika')
+    await addFlat(page, { ...kuusikuja, ownedSince: '12/06/2022' })
+    const id = await flatId(page, kuusikuja.streetAddress)
+
+    await openPage(page, `/transactions/new?propertyId=${id}`)
+
+    await expect(
+      markBefore(
+        page,
+        'Kotivalo Plus fills in the amount, date and category from the receipt.',
+      ),
     ).toBeVisible()
   })
 

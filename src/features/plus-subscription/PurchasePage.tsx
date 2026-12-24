@@ -25,6 +25,7 @@ import { m } from '#/paraglide/messages.js'
 import { PLUS_STORAGE_BYTES } from '#/server/files/quota'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
+import { AI_PAGES_PER_DAY } from '#/lib/receipt-reading'
 import { startPlusPurchase } from './functions'
 import { SubscriptionHeader } from './SubscriptionHeader'
 import { useProviderPage } from './use-provider-page'
@@ -34,6 +35,10 @@ const benefits = () => [
   {
     title: m.plus_benefit_reminders_title(),
     text: m.plus_benefit_reminders_text(),
+  },
+  {
+    title: m.plus_benefit_receipts_title(),
+    text: m.plus_benefit_receipts_text({ pages: String(AI_PAGES_PER_DAY) }),
   },
   {
     title: m.plus_benefit_invoices_title(),
@@ -191,15 +196,13 @@ export function PurchasePage(props: { onBack: () => void }) {
             {m.plus_coming_title()}
           </Typography>
           <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-            {[
-              m.plus_coming_receipts(),
-              m.front_page_coming_lease(),
-              m.front_page_coming_tenant(),
-            ].map((text) => (
-              <Typography component="li" key={text} variant="body2">
-                {text}
-              </Typography>
-            ))}
+            {[m.front_page_coming_lease(), m.front_page_coming_tenant()].map(
+              (text) => (
+                <Typography component="li" key={text} variant="body2">
+                  {text}
+                </Typography>
+              ),
+            )}
           </Box>
           <Typography variant="body2" color="text.secondary">
             {m.plus_coming_note()}
