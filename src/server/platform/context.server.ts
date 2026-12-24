@@ -1,11 +1,13 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { getRequest } from '@tanstack/react-start/server'
+import type { Ai } from '#/server/ai/ai'
 import type { Auth } from '#/server/auth/auth'
 import type { Billing } from '#/server/billing/billing'
 import type { SendEmail } from '#/server/email/email'
 import type { FileStorage } from '#/server/files/storage'
 import type { Logger } from '#/server/log/log'
 import type { SendPush } from '#/server/push/message'
+import { createAi } from './ai.server'
 import { createAuth } from './auth.server'
 import { createBilling } from './billing.server'
 import { createDb, type Db } from './db.server'
@@ -41,6 +43,11 @@ export interface RequestContext {
    * src/server/billing/billing.ts.
    */
   readonly billing: Billing | undefined
+  /**
+   * The AI provider, created on first use; `undefined` when AI is off
+   * (`AI_PROVIDER` is `off`). See src/server/ai/ai.ts.
+   */
+  readonly ai: Ai | undefined
   /** The client's IP address, for abuse limits; "unknown" without one. */
   clientIp(): string
   /**
@@ -61,6 +68,7 @@ export function getRequestContext(): RequestContext {
   const log = createRequestLogger()
   let auth: Auth | undefined
   let billing: { provider: Billing | undefined } | undefined
+  let ai: { provider: Ai | undefined } | undefined
   return {
     db,
     sendEmail: createSendEmail(env, log),
@@ -83,6 +91,22 @@ export function getRequestContext(): RequestContext {
     get billing() {
       billing ??= { provider: createRequestBilling() }
       return billing.provider
+    },
+    get ai() {
+      ai ??= {
+        provider: createAi(
+          {
+            AI_PROVIDER: env.AI_PROVIDER,
+            MISTRAL_API_KEY: env.MISTRAL_API_KEY,
+          },
+          {
+            log,
+            // Only the capture reads it.
+            scenario: getRequest().headers.get('x-test-reading'),
+          },
+        ),
+      }
+      return ai.provider
     },
     clientIp: () => clientIp(getRequest().headers, testHooksOpen(env)),
     afterResponse: (promise) => {

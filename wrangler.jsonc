@@ -70,6 +70,11 @@
     // here: wrangler secret put <NAME> --env <environment>.
     "PAYMENTS": "fake",
     "STRIPE_PRODUCT_ID": "prod_local",
+    // AI features (platform/ai.server.ts; openspec: ai-services): "capture"
+    // answers with fixed readings and sends nothing (local runs, tests and
+    // CI), "mistral" reads with Mistral's EU endpoint, "off" offers no AI.
+    // The secret MISTRAL_API_KEY is never here.
+    "AI_PROVIDER": "capture",
     // The lowest log level written (src/server/log/log.ts).
     "LOG_LEVEL": "debug",
   },
@@ -148,6 +153,9 @@
         // are in place (wrangler-config.test.ts checks it).
         "PAYMENTS": "off",
         "STRIPE_PRODUCT_ID": "",
+        // Off until the receipt reading is turned on (group 7 of
+        // add-receipt-reading).
+        "AI_PROVIDER": "off",
         // Debug lines would use up the free plan's daily log events.
         "LOG_LEVEL": "info",
       },
@@ -163,6 +171,7 @@
       "secrets": {
         "required": [
           "BETTER_AUTH_SECRET",
+          "MISTRAL_API_KEY",
           "STRIPE_SECRET_KEY",
           "VAPID_PRIVATE_KEY",
         ],
@@ -210,6 +219,8 @@
         // account, made by hand. A live key is refused outside production.
         "PAYMENTS": "stripe",
         "STRIPE_PRODUCT_ID": "prod_VrfM0JcrECKUfZ",
+        // Real readings, so a phone can try them before production.
+        "AI_PROVIDER": "mistral",
         // Cloudflare Access (platform/access.server.ts). Public identifiers,
         // not secrets: the team, and the application staging.kotivalo.app in it.
         "ACCESS_TEAM_DOMAIN": "steep-thunder-47ad.cloudflareaccess.com",

@@ -21,3 +21,10 @@
 # The signing secret `stripe listen` prints, for webhooks on this machine.
 # STRIPE_WEBHOOK_SECRET=whsec_...
 
+
+# Mistral, to try receipt reading against the real thing instead of the
+# capture's fixed answers (README, "Receipt reading"). Also override
+# AI_PROVIDER. Your own key: it is sent your own receipts, and the
+# organization's zero data retention holds only for the project's own key.
+# AI_PROVIDER=mistral
+# MISTRAL_API_KEY=...

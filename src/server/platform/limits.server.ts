@@ -21,8 +21,9 @@ export interface LimitResult {
 }
 
 /**
- * Counts one request against `key` and tells whether it is within the rule.
- * A refused request still counts, so hammering a key keeps it refused until
+ * Counts one request against `key` (or `amount` of them, for work that costs
+ * more than one: the AI allowance counts pages) and tells whether it is
+ * within the rule. A refused request still counts, so hammering a key keeps it refused until
  * the window resets.
  *
  * One statement (an upsert that resets an expired window or adds one), so
@@ -34,16 +35,17 @@ export async function consumeLimit(
   key: string,
   rule: LimitRule,
   now: Date = new Date(),
+  amount = 1,
 ): Promise<LimitResult> {
   const windowMs = rule.windowSeconds * 1000
   const expired = sql`${rateLimit.windowStart} <= ${now.getTime() - windowMs}`
   const rows = await db
     .insert(rateLimit)
-    .values({ key, count: 1, windowStart: now })
+    .values({ key, count: amount, windowStart: now })
     .onConflictDoUpdate({
       target: rateLimit.key,
       set: {
-        count: sql`CASE WHEN ${expired} THEN 1 ELSE ${rateLimit.count} + 1 END`,
+        count: sql`CASE WHEN ${expired} THEN ${amount} ELSE ${rateLimit.count} + ${amount} END`,
         windowStart: sql`CASE WHEN ${expired} THEN ${now.getTime()} ELSE ${rateLimit.windowStart} END`,
       },
     })

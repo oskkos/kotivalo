@@ -63,6 +63,28 @@ describe('consumeLimit', () => {
   })
 })
 
+describe('consumeLimit with an amount', () => {
+  test('adds the amount in one count, and refuses a count that crosses the limit', async () => {
+    const first = await consumeLimit(db, 'pages:1', rule, at(0), 2)
+    expect(first).toEqual({ allowed: true, count: 2, retryAfterSeconds: 0 })
+
+    const crossing = await consumeLimit(db, 'pages:1', rule, at(10), 2)
+    expect(crossing).toEqual({
+      allowed: false,
+      count: 4,
+      retryAfterSeconds: 50,
+    })
+  })
+
+  test('starts a new window at the amount', async () => {
+    await consumeLimit(db, 'pages:1', rule, at(0), 3)
+    const next = await consumeLimit(db, 'pages:1', rule, at(60), 2)
+    expect(next.count).toBe(2)
+    const [row] = await db.select().from(rateLimit)
+    expect(row).toEqual({ key: 'pages:1', count: 2, windowStart: at(60) })
+  })
+})
+
 describe('LONGEST_LIMIT_WINDOW_SECONDS', () => {
   test('is at least as long as every limit rule in the app', () => {
     const windows = [

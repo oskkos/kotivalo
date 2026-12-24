@@ -1,0 +1,306 @@
+// The AI providers behind the context's `ai` (src/server/ai/ai.ts; openspec:
+// ai-services):
+// - mistral: Mistral OCR on the EU endpoint over `fetch`, with the file
+//   inside the request. Mistral's SDK is not used: one request.
+// - capture (local runs, tests, CI): fixed answers, and what it was sent is
+//   kept in memory, so nothing ever calls Mistral
+// - off: no AI feature is offered; `createAi()` returns undefined
+// AI_PROVIDER in wrangler.jsonc picks one, as PAYMENTS does.
+import { z } from 'zod'
+import {
+  AiError,
+  aiFailureLevel,
+  aiFailureOfStatus,
+  MAX_PDF_PAGES,
+  type Ai,
+  type AiFailure,
+  type ReadDocument,
+  type ReadRequest,
+  type Reading,
+} from '#/server/ai/ai'
+import type { Logger } from '#/server/log/log'
+
+/**
+ * The only address the app sends AI requests to: Mistral's EU endpoint, the
+ * one that processes in the EU or EEA under the organization's zero data
+ * retention. Fixed here, not a setting, so no configuration can send a
+ * receipt elsewhere.
+ */
+export const MISTRAL_URL = 'https://api.eu.mistral.ai/v1/ocr'
+
+export const MISTRAL_MODEL = 'mistral-ocr-4-1'
+
+/** A call that takes longer is given up and not retried. */
+export const AI_TIMEOUT_MS = 20_000
+
+const answerSchema = z.object({
+  model: z.string().optional(),
+  document_annotation: z.string().nullish(),
+  usage_info: z.object({ pages_processed: z.number() }).partial().nullish(),
+})
+
+function toBase64(bytes: Uint8Array): string {
+  return (bytes as Uint8Array & { toBase64(): string }).toBase64()
+}
+
+/** The request's `document`: an image or a PDF as a data URL. */
+function documentOf(file: ReadRequest['file']) {
+  const url = `data:${file.contentType};base64,${toBase64(file.bytes)}`
+  if (file.contentType === 'application/pdf') {
+    return {
+      document: { type: 'document_url', document_url: url },
+      // Pages a PDF doesn't have are skipped, not charged and not an error.
+      pages: Array.from({ length: MAX_PDF_PAGES }, (_, page) => page),
+    }
+  }
+  return { document: { type: 'image_url', image_url: url } }
+}
+
+export function createMistralAi(options: {
+  apiKey: string
+  log: Logger
+  fetch?: typeof fetch
+  now?: () => Date
+  timeoutMs?: number
+}): Ai {
+  // Called through a closure: Workers throws "Illegal invocation" when the
+  // global fetch is called detached from its receiver.
+  const doFetch =
+    options.fetch ??
+    ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init))
+  const now = options.now ?? (() => new Date())
+  const timeoutMs = options.timeoutMs ?? AI_TIMEOUT_MS
+
+  async function call(request: ReadRequest): Promise<Reading> {
+    const body = {
+      model: MISTRAL_MODEL,
+      ...documentOf(request.file),
+      document_annotation_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: request.feature,
+          schema: request.schema,
+          strict: true,
+        },
+      },
+      document_annotation_prompt: request.instructions,
+      include_image_base64: false,
+    }
+    let response: Response
+    try {
+      response = await doFetch(MISTRAL_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${options.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      })
+    } catch (cause) {
+      throw new AiError('unavailable', 'Could not reach the AI provider', {
+        cause,
+      })
+    }
+    if (!response.ok) {
+      // The status only: the body may echo what was sent.
+      throw new AiError(
+        aiFailureOfStatus(response.status),
+        `The AI provider responded ${String(response.status)}`,
+      )
+    }
+    let answer: z.infer<typeof answerSchema>
+    let annotation: unknown
+    try {
+      answer = answerSchema.parse(await response.json())
+      annotation = JSON.parse(answer.document_annotation ?? 'null')
+    } catch (cause) {
+      throw new AiError(
+        'unavailable',
+        'The AI provider sent an unreadable answer',
+        { cause },
+      )
+    }
+    return {
+      answer: annotation,
+      pages: answer.usage_info?.pages_processed ?? 1,
+      model: answer.model ?? MISTRAL_MODEL,
+    }
+  }
+
+  const readDocument: ReadDocument = async (request) => {
+    const started = now().getTime()
+    try {
+      const reading = await call(request)
+      // The feature, the model, the pages and the time: never the file, the
+      // answer or anything read from it.
+      options.log.info('ai.call_succeeded', {
+        feature: request.feature,
+        model: reading.model,
+        pages: reading.pages,
+        durationMs: now().getTime() - started,
+      })
+      return reading
+    } catch (error) {
+      const failure: AiFailure =
+        error instanceof AiError ? error.failure : 'unavailable'
+      const fields = {
+        feature: request.feature,
+        model: MISTRAL_MODEL,
+        failure,
+        durationMs: now().getTime() - started,
+      }
+      if (aiFailureLevel(failure) === 'error') {
+        options.log.error('ai.call_failed', fields, error)
+      } else {
+        options.log.warn('ai.call_failed', fields)
+      }
+      throw error instanceof AiError
+        ? error
+        : new AiError('unavailable', 'The AI call failed', { cause: error })
+    }
+  }
+
+  return { readDocument }
+}
+
+/** What the capture answers, by the test header `x-test-reading`. */
+const RECEIPT = {
+  kind: 'receipt',
+  total: 64.15,
+  date: '2026-11-14',
+  vendor: 'Rauta-Esimerkki Oy',
+  description: 'Seinämaali ja maalitela',
+  category: 'annual_repair',
+}
+
+const NOTHING = {
+  kind: 'receipt',
+  total: null,
+  date: null,
+  vendor: null,
+  description: null,
+  category: null,
+}
+
+const ANSWERS: Record<string, unknown> = {
+  receipt: RECEIPT,
+  invoice: {
+    kind: 'invoice',
+    total: 121.36,
+    date: '2026-05-18',
+    vendor: 'LV-Huolto J.Kork',
+    description: 'Suihkuletkun vaihto',
+    category: 'annual_repair',
+  },
+  housing_charge: {
+    kind: 'housing_charge',
+    total: 187.5,
+    date: '2026-11-01',
+    vendor: 'As Oy Esimerkkikatu',
+    description: 'Hoitovastike',
+    category: null,
+  },
+  other: { ...NOTHING, kind: 'other' },
+  empty: NOTHING,
+  negative: { ...RECEIPT, total: -64.15 },
+  future: { ...RECEIPT, date: '2999-01-01' },
+  no_category: { ...RECEIPT, category: null },
+}
+
+/** How long the capture's `slow` answer takes, so a browser test can act meanwhile. */
+export const CAPTURE_SLOW_MS = 1500
+
+/** What the capture was asked to read, for tests. */
+export interface CapturedReading {
+  feature: ReadRequest['feature']
+  contentType: ReadRequest['file']['contentType']
+  size: number
+  instructions: string
+  schema: ReadRequest['schema']
+}
+
+const captured: CapturedReading[] = []
+
+/** For tests: what the capture was sent, and a way to start from none. */
+export const capturedReadings = {
+  all: (): readonly CapturedReading[] => [...captured],
+  last: (): CapturedReading | undefined => captured.at(-1),
+  clear: (): void => {
+    captured.length = 0
+  },
+}
+
+/**
+ * The capture: keeps the request and answers from `ANSWERS` by `scenario`, the
+ * request's `x-test-reading` (the default is a receipt). `fail` is a failed
+ * call, `slow` a receipt after `CAPTURE_SLOW_MS`. An unknown name is a bug in
+ * the test, so it throws.
+ */
+export function createCaptureAi(options: {
+  scenario?: string | null
+  sleep?: (ms: number) => Promise<void>
+}): Ai {
+  const scenario = options.scenario ?? 'receipt'
+  const sleep =
+    options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
+  return {
+    async readDocument(request) {
+      captured.push({
+        feature: request.feature,
+        contentType: request.file.contentType,
+        size: request.file.bytes.byteLength,
+        instructions: request.instructions,
+        schema: request.schema,
+      })
+      if (scenario === 'fail') {
+        throw new AiError('unavailable', 'The capture was told to fail')
+      }
+      if (scenario === 'slow') {
+        await sleep(CAPTURE_SLOW_MS)
+        return { answer: RECEIPT, pages: 1, model: 'capture' }
+      }
+      if (!(scenario in ANSWERS)) {
+        throw new Error(`Unknown x-test-reading "${scenario}"`)
+      }
+      return { answer: ANSWERS[scenario], pages: 1, model: 'capture' }
+    },
+  }
+}
+
+export interface AiEnv {
+  AI_PROVIDER: string
+  MISTRAL_API_KEY?: string
+}
+
+/**
+ * The provider for this environment, or undefined when AI is off.
+ * Misconfiguration fails loudly, naming the setting and never the key.
+ * `scenario` (the request's `x-test-reading`) is honoured only by the capture,
+ * so a header can never change what the real provider does.
+ */
+export function createAi(
+  env: AiEnv,
+  options: { log: Logger; scenario?: string | null; fetch?: typeof fetch },
+): Ai | undefined {
+  switch (env.AI_PROVIDER) {
+    case 'off':
+      return undefined
+    case 'capture':
+      return createCaptureAi({ scenario: options.scenario })
+    case 'mistral': {
+      if (!env.MISTRAL_API_KEY) {
+        throw new Error(
+          'AI_PROVIDER is "mistral" but MISTRAL_API_KEY is not set',
+        )
+      }
+      return createMistralAi({
+        apiKey: env.MISTRAL_API_KEY,
+        log: options.log,
+        fetch: options.fetch,
+      })
+    }
+    default:
+      throw new Error(`Unknown AI_PROVIDER "${env.AI_PROVIDER}"`)
+  }
+}
