@@ -111,5 +111,5 @@
 
 ## 11. Review and archive
 
-- [ ] 11.1 After the last implementation push and green CI, run the `pr-review` skill; take questions and spec decisions to the user.
-- [ ] 11.2 `openspec archive add-receipt-reading` as the PR's last commit.
+- [x] 11.1 After the last implementation push and green CI, run the `pr-review` skill; take questions and spec decisions to the user.
+- [x] 11.2 `openspec archive add-receipt-reading` as the PR's last commit.
