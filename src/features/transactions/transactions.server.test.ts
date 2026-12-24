@@ -29,7 +29,7 @@ import {
   getEntriesSince,
   getTransactions,
   updateTransaction,
-  type TransactionDeps,
+  type NewTransactionOptionsDeps,
   type Upload,
 } from './transactions.server'
 
@@ -46,7 +46,7 @@ function deps(
   userId: string,
   storage: FileStorage = r2,
   transactions = transactionRepository(db),
-): TransactionDeps {
+): NewTransactionOptionsDeps {
   const capture = createCaptureLogger()
   captured.push(capture.lines)
   return {
@@ -55,6 +55,8 @@ function deps(
     properties: propertyRepository(db),
     ownership: ownershipRepository(db),
     sharing: sharingRepository(db),
+    plans: planRepository(db),
+    aiOn: true,
     storage,
     log: capture.log,
     changes: changeRepository(db),
@@ -915,6 +917,46 @@ describe('New entry from the bottom bar', () => {
     expect(
       (await getNewTransactionOptions(deps('annika'), other.id)).fixed,
     ).toBeNull()
+  })
+})
+
+describe('Which flats a receipt is read on', () => {
+  test('A co-owner’s flat covered by another’s Plus is readable', async () => {
+    await grantPlus('annika')
+
+    const options = await getNewTransactionOptions(deps('jussi'))
+
+    expect(options.owned.map((o) => o.id)).toEqual([flat])
+    expect(options.readable).toEqual([flat])
+    expect(options.aiOn).toBe(true)
+  })
+
+  test('a flat no Plus covers is offered but not readable', async () => {
+    // Annika has one flat and no Plus: she may record on it, nothing is read.
+    const options = await getNewTransactionOptions(deps('annika'))
+
+    expect(options.owned.map((o) => o.id)).toEqual([flat])
+    expect(options.readable).toEqual([])
+  })
+
+  test('a flat’s own page is readable when covered', async () => {
+    await grantPlus('annika')
+
+    const options = await getNewTransactionOptions(deps('annika'), flat)
+
+    expect(options.readable).toEqual([flat])
+  })
+
+  test('nothing is readable when AI is off', async () => {
+    await grantPlus('annika')
+
+    const options = await getNewTransactionOptions(
+      { ...deps('annika'), aiOn: false },
+      flat,
+    )
+
+    expect(options.readable).toEqual([])
+    expect(options.aiOn).toBe(false)
   })
 })
 

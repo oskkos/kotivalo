@@ -12,6 +12,7 @@ import {
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
+import type { PlanRepository } from '#/features/plus/plan.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
@@ -44,6 +45,13 @@ export interface TransactionDeps {
   /** Tells the others of a recorded change (openspec: change-notifications). */
   notify: ChangeNotifier
   now: () => Date
+}
+
+/** What the new entry form's options need besides the entries' own. */
+export interface NewTransactionOptionsDeps extends TransactionDeps {
+  plans: Pick<PlanRepository, 'isCovered'>
+  /** Receipts can be read: an AI provider is on (openspec: ai-services). */
+  aiOn: boolean
 }
 
 /** A receipt file as it arrived. */
@@ -313,7 +321,7 @@ export async function getTransaction(
  * owns it, archived or not: archiving leaves a flat out of the choice only.
  */
 export async function getNewTransactionOptions(
-  deps: TransactionDeps,
+  deps: NewTransactionOptionsDeps,
   propertyId?: string,
 ): Promise<{
   ok: true
@@ -334,6 +342,13 @@ export async function getNewTransactionOptions(
    * for its owners (openspec: plus).
    */
   recordsReadOnly: boolean
+  /**
+   * The ids of the offered flats some Plus covers, where a receipt is read
+   * (openspec: receipt-reading); empty when AI is off.
+   */
+  readable: string[]
+  /** Reading receipts is on, so the card may tell about it. */
+  aiOn: boolean
   today: IsoDate
 }> {
   const [flats, fixed] = await Promise.all([
@@ -346,10 +361,24 @@ export async function getNewTransactionOptions(
   const ownsAny = access.some((a) => a?.role === 'owner')
   // Only the flats the user can record on: a read-only flat is not offered.
   const owned = flats.filter((_, i) => access[i]?.canRecord === true)
+  const offered = [
+    ...new Set([...owned.map((flat) => flat.id), ...(fixed ? [fixed.id] : [])]),
+  ]
+  const readable = deps.aiOn
+    ? (
+        await Promise.all(
+          offered.map(async (id) =>
+            (await deps.plans.isCovered(id)) ? id : null,
+          ),
+        )
+      ).filter((id) => id !== null)
+    : []
   return {
     ok: true,
     owned,
     fixed,
+    readable,
+    aiOn: deps.aiOn,
     hasFlats: flats.length > 0,
     ownsReadOnly: ownsAny && owned.length === 0 && fixed === null,
     recordsReadOnly: access.some(

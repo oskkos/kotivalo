@@ -7,6 +7,7 @@ import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { isReason, type Reason } from '#/lib/reasons'
@@ -121,9 +122,17 @@ export const getTransaction = createServerFn({ method: 'GET' })
 
 export const getNewTransactionOptions = createServerFn({ method: 'GET' })
   .validator(z.object({ propertyId: z.string().max(64).optional() }))
-  .handler(async ({ data }) =>
-    newOptions(await transactionDeps(), data.propertyId),
-  )
+  .handler(async ({ data }) => {
+    const context = getRequestContext()
+    return newOptions(
+      {
+        ...(await transactionDeps()),
+        plans: planRepository(context.db),
+        aiOn: context.ai !== undefined,
+      },
+      data.propertyId,
+    )
+  })
 
 export const createTransaction = createServerFn({ method: 'POST' })
   .validator(readForm)
