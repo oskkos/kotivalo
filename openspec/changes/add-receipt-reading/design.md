@@ -199,6 +199,16 @@ Worst case for one user: 23 pages × 0.55 ¢ = 13 ¢ a day, about 3.80 € a mon
 
 The tenants' data in a receipt (rare: an invoice addressed to a tenant) is processed for the user as the processor terms already say, through a subprocessor named in the notice. The personal identity code question of #131 belongs to leases (#134), not here.
 
+### 10. The switch, the information and the look of a reading (after trying it on staging)
+
+Decided with the user on 2026-12-24.
+
+- **A switch on the receipt card**, on by default, because the reading is what Plus offers and starts only when a file is chosen. It is the user's choice of where their receipts go, so it is stored on the account (`user.receipt_reading`) and the server follows it too. A device's own storage would forget it on the next device.
+- **The word AI is in the switch's label**, because the card no longer names the provider. The provider, the place of processing and the privacy notice are behind the information button, and in the notice itself.
+- **Turning it on reads a file already chosen**, or the switch would seem to do nothing.
+- **If the choice can't be stored, the form follows it anyway**: a receipt must not be sent after the user turned the reading off.
+- **The look:** a light sweeping over the file and glowing field outlines, drawn with CSS only. They don't cover text, so its contrast stays, and `prefers-reduced-motion` stops them.
+
 ## Risks / Trade-offs
 
 - **[The Free plan's 10 ms of CPU]**

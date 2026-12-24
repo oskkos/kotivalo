@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `receipt_reading` integer DEFAULT true NOT NULL;

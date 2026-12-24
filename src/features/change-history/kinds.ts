@@ -121,6 +121,7 @@ export function isChangeKind(kind: string | null): kind is ChangeKind {
  * neither this list nor `CHANGE_KINDS`, and on an entry nothing logs.
  */
 export const NOT_RECORDED = {
+  'receipt_reading.setting_changed': "The user's own choice.",
   'property.archived': "the user's own choice, not the flat's data",
   'property.restored': "the user's own choice, not the flat's data",
   'plus.active_flat_chosen': "the user's own choice, not the flat's data",

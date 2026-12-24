@@ -12,6 +12,7 @@ import { propertyRepository } from '#/features/properties/property.repository.se
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { isReason, type Reason } from '#/lib/reasons'
 import { MAX_UPLOAD_BYTES } from '#/server/files/upload'
+import { readingChoiceRepository } from '#/features/receipt-reading/reading-choice.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
 import {
   createTransactionInput,
@@ -129,6 +130,7 @@ export const getNewTransactionOptions = createServerFn({ method: 'GET' })
         ...(await transactionDeps()),
         plans: planRepository(context.db),
         aiOn: context.ai !== undefined,
+        readingChoice: readingChoiceRepository(context.db),
       },
       data.propertyId,
     )

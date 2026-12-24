@@ -103,7 +103,13 @@
 - [x] 9.2 `CONCEPT.md` (the entry form, the AI features' provider and allowance), and `docs/agents/current-state.md` for the feature.
 - [x] 9.3 On GitHub: correct #131's description to Mistral and one provider, and on #132 note the photo-first flow left to its own change. The PR closes #131 and #132.
 
-## 10. Review and archive
+## 10. The switch, the information and the look of a reading
 
-- [ ] 10.1 After the last implementation push and green CI, run the `pr-review` skill; take questions and spec decisions to the user.
-- [ ] 10.2 `openspec archive add-receipt-reading` as the PR's last commit.
+- [x] 10.1 `user.receipt_reading` with its migration, its repository and the server function, the refusal in `readReceipt`, and `readingOn` in the new entry's options, with Workers tests.
+- [ ] 10.2 The receipt card: the switch, the information dialog, the light over the file and the glow of the fields, in fi, sv and en, with component and Playwright tests.
+- [ ] 10.3 The privacy notice, the record of processing, the guide in fi, sv and en, and `docs/agents/current-state.md`.
+
+## 11. Review and archive
+
+- [ ] 11.1 After the last implementation push and green CI, run the `pr-review` skill; take questions and spec decisions to the user.
+- [ ] 11.2 `openspec archive add-receipt-reading` as the PR's last commit.

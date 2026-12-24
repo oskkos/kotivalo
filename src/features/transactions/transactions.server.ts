@@ -13,6 +13,7 @@ import type { OwnershipRepository } from '#/features/ownership/ownership.reposit
 import type { Property } from '#/features/properties/property'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { PlanRepository } from '#/features/plus/plan.repository.server'
+import type { ReadingChoiceRepository } from '#/features/receipt-reading/reading-choice.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
@@ -52,6 +53,8 @@ export interface NewTransactionOptionsDeps extends TransactionDeps {
   plans: Pick<PlanRepository, 'isCovered'>
   /** Receipts can be read: an AI provider is on (openspec: ai-services). */
   aiOn: boolean
+  /** Whether the user has receipt reading on (openspec: receipt-reading). */
+  readingChoice: Pick<ReadingChoiceRepository, 'isOn'>
 }
 
 /** A receipt file as it arrived. */
@@ -349,11 +352,14 @@ export async function getNewTransactionOptions(
   readable: string[]
   /** Reading receipts is on, so the card may tell about it. */
   aiOn: boolean
+  /** The user's own choice to have their receipts read. */
+  readingOn: boolean
   today: IsoDate
 }> {
-  const [flats, fixed] = await Promise.all([
+  const [flats, fixed, readingOn] = await Promise.all([
     deps.properties.listForUser(deps.userId),
     propertyId === undefined ? null : ownedFlat(deps, propertyId),
+    deps.readingChoice.isOn(deps.userId),
   ])
   const access = await Promise.all(
     flats.map((flat) => deps.sharing.recordingAccess(deps.userId, flat.id)),
@@ -379,6 +385,7 @@ export async function getNewTransactionOptions(
     fixed,
     readable,
     aiOn: deps.aiOn,
+    readingOn,
     hasFlats: flats.length > 0,
     ownsReadOnly: ownsAny && owned.length === 0 && fixed === null,
     recordsReadOnly: access.some(
