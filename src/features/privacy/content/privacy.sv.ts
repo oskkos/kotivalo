@@ -146,7 +146,7 @@ export const privacySv: LegalDocument = {
           ],
         ),
         p(
-          'Uppgifter överförs till USA med stöd av ramverket för dataskydd mellan EU och USA (Data Privacy Framework); båda företagen har anslutit sig till det. Som reserv gäller Europeiska kommissionens standardavtalsklausuler.',
+          'Uppgifter överförs till USA med stöd av ramverket för dataskydd mellan EU och USA (Data Privacy Framework); Cloudflare och Resend har anslutit sig till det. Som reserv gäller Europeiska kommissionens standardavtalsklausuler.',
         ),
         p(
           'Att företagen har anslutit sig kan du kontrollera i ramverkets förteckning (',

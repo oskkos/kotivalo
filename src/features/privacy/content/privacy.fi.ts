@@ -144,7 +144,7 @@ export const privacyFi: LegalDocument = {
           ],
         ),
         p(
-          'Tietoja siirretään Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) perusteella; molemmat yritykset ovat sitoutuneet siihen. Varalla ovat Euroopan komission vakiosopimuslausekkeet.',
+          'Tietoja siirretään Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) perusteella; Cloudflare ja Resend ovat sitoutuneet siihen. Varalla ovat Euroopan komission vakiosopimuslausekkeet.',
         ),
         p(
           'Yritysten sitoutumisen voit tarkistaa tietosuojakehyksen luettelosta (',
