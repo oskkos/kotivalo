@@ -604,6 +604,7 @@ test.describe('A rental loss in the estimate', () => {
     const box = estimateCard(page)
     await expect(box).toContainText('Result-€2,400.00')
     await expect(box).toContainText('A loss for the year')
+    await expect(box).toContainText('If a flat’s rent is below market rent')
     await expect(box).not.toContainText('approx.')
   })
 })
@@ -737,6 +738,7 @@ test.describe('What to remember on the tax return', () => {
     await expect(reminders).toContainText(
       'not in the figures or the tax estimate',
     )
+    await expect(reminders).toContainText('interest under Other debt')
 
     // The current year has no reminders yet.
     const thisYear = Number(todayInFinland().slice(0, 4))

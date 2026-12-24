@@ -39,10 +39,10 @@ requirements:
     hash: '09d69ba6fe1b'
   - spec: year-summary
     name: 'A rental loss in the estimate'
-    hash: '74343b07cd3e'
+    hash: 'a84377227a19'
   - spec: year-summary
     name: 'What to remember on the tax return'
-    hash: '829f7cc4b9dc'
+    hash: 'fbf58faec1fa'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -83,15 +83,15 @@ Under the flat cards is the card <Ui key="year_summary_estimate_title" />: the r
 
 For your own share the card also shows <Ui key="year_summary_estimate_tax_label" />: 30% of a positive result, rounded to whole euros. The estimate covers only the flats in Kotivalo: loan interest, other capital income and its costs are not included. On capital income above €30,000 the tax is 34%, estates are not supported yet, and the final tax is worked out by the Tax Administration.
 
-If the result is a loss, the card shows the loss with no tax. The loss is deducted from other capital income, and a deficit can lower the tax on earned income, as the Tax Administration works it out.
+If the result is a loss, the card shows the loss with no tax. The loss is deducted from other capital income, and a deficit can lower the tax on earned income, as the Tax Administration works it out. If a flat’s rent is below market rent, a loss from letting it can’t be deducted. Kotivalo doesn’t know whether a rent is market rent, so the loss is still in the figures and the tax estimate.
 
 ## Remember on your tax return
 
 When you look at your own share of a year that has already ended, the card <Ui key="year_summary_reminders_title" /> is under the tax estimate. It changes no figure. It reminds you of three things that are not in the figures or the tax estimate, unless you have recorded them as a flat’s expenses:
 
 - **Your own costs:** a landlord association’s membership fee, for example, may be deductible. If you deduct it, report it in one flat’s other costs, and only once.
-- **The loan’s purpose:** if you have a loan for a let flat, check on the pre-completed tax return that it is an income generation loan (tulonhankkimislaina). Otherwise you may miss the interest deduction.
-- **The loan’s other costs:** the arrangement fee and the bank’s service fee are not interest, so they are deducted separately.
+- **The loan’s purpose:** if you have a loan for a let flat, check on the pre-completed tax return that it is an income generation loan (tulonhankkimislaina). Otherwise you may miss the interest deduction. If the rent is below market rent (käypä vuokra), for example when you let to a relative, report the loan’s interest under Other debt. Then it can’t be deducted.
+- **The loan’s other costs:** the arrangement fee and the bank’s service fee are not interest, so they are deducted separately. If the rent is below market rent, they can’t be deducted either.
 
 The card is the same for everyone. It is not shown for the current year, for another owner’s figures or for the whole flats, and it is not in the PDF.
 

@@ -39,10 +39,10 @@ requirements:
     hash: '09d69ba6fe1b'
   - spec: year-summary
     name: 'A rental loss in the estimate'
-    hash: '74343b07cd3e'
+    hash: 'a84377227a19'
   - spec: year-summary
     name: 'What to remember on the tax return'
-    hash: '829f7cc4b9dc'
+    hash: 'fbf58faec1fa'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -83,15 +83,15 @@ Under bostadskorten finns kortet <Ui key="year_summary_estimate_title" />: hyres
 
 För den egna andelen visar kortet också <Ui key="year_summary_estimate_tax_label" />: 30 % av ett positivt resultat avrundat till hela euro. Uppskattningen gäller bara bostäderna i Kotivalo: räntor på lån, andra kapitalinkomster och deras kostnader är inte med. På kapitalinkomster över 30 000 € är skatten 34 %, dödsbon stöds inte ännu, och den slutliga skatten räknas ut av Skatteförvaltningen.
 
-Om resultatet är en förlust visar kortet förlusten utan skatt. Förlusten dras av från andra kapitalinkomster, och ett underskott kan minska skatten på förvärvsinkomst enligt Skatteförvaltningens beräkning.
+Om resultatet är en förlust visar kortet förlusten utan skatt. Förlusten dras av från andra kapitalinkomster, och ett underskott kan minska skatten på förvärvsinkomst enligt Skatteförvaltningens beräkning. Om hyran för en bostad är lägre än gängse hyra kan förlusten av uthyrningen inte dras av. Kotivalo vet inte om hyran är gängse, så förlusten är ändå med i siffrorna och skatteuppskattningen.
 
 ## Kom ihåg i skattedeklarationen
 
 När du tittar på din egen andel för ett år som redan har tagit slut finns under skatteuppskattningen kortet <Ui key="year_summary_reminders_title" />. Det ändrar inga siffror. Det påminner om tre saker som inte ingår i siffrorna eller skatteuppskattningen, om du inte har registrerat dem som utgifter för en bostad:
 
 - **Dina egna utgifter:** till exempel medlemsavgiften till en hyresvärdsförening kan vara avdragbar. Om du drar av den, ange den bland övriga kostnader för en enda bostad, och bara en gång.
-- **Lånets användningsändamål:** om du har ett lån för en bostad som du hyr ut, kontrollera i den förhandsifyllda skattedeklarationen att det är ett lån för förvärvande av inkomst (tulonhankkimislaina). Annars kan ränteavdraget utebli.
-- **Lånets övriga kostnader:** regleringsprovisionen och expeditionsavgiften är inte ränta, så de dras av separat.
+- **Lånets användningsändamål:** om du har ett lån för en bostad som du hyr ut, kontrollera i den förhandsifyllda skattedeklarationen att det är ett lån för förvärvande av inkomst (tulonhankkimislaina). Annars kan ränteavdraget utebli. Om hyran är lägre än gängse hyra (käypä vuokra), till exempel när du hyr ut till en släkting, anteckna räntorna på lånet i punkten Annan skuld. Då kan de inte dras av.
+- **Lånets övriga kostnader:** regleringsprovisionen och expeditionsavgiften är inte ränta, så de dras av separat. Om hyran är lägre än gängse hyra kan inte heller de dras av.
 
 Kortet är detsamma för alla. Det visas inte för det pågående året, för en annan ägares siffror eller för hela bostäderna, och det finns inte i PDF-filen.
 
