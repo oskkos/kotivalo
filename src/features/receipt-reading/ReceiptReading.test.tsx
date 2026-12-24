@@ -105,6 +105,27 @@ function slowReading() {
   }
 }
 
+/** A stored choice that is answered when `finish` is called. */
+function slowStore() {
+  let finish: () => void = () => undefined
+  setReceiptReading.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = () => {
+        resolve({ ok: true })
+      }
+    }),
+  )
+  return () => {
+    finish()
+  }
+}
+
+/** The choices sent to be stored, in order. */
+const storedChoices = () =>
+  setReceiptReading.mock.calls.map(([input]) => input.data.on)
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
 /** Chooses a file whose reading ends in `answer`. */
 const finishWith = async (answer: Answer | Error) => {
   if (answer instanceof Error) {
@@ -537,11 +558,18 @@ describe('Choosing whether receipts are read', () => {
 
   test('Turning receipt reading on reads the chosen file', async () => {
     readReceipt.mockResolvedValue({ ok: true, suggestion: receipt })
+    const finishStore = slowStore()
     const { user, choose } = setup(['k'], false)
     await choose()
     expect(readReceipt).not.toHaveBeenCalled()
 
     await user.click(readingSwitch())
+
+    // The server refuses a reading until the choice is stored.
+    await settle()
+    expect(storedChoices()).toEqual([true])
+    expect(readReceipt).not.toHaveBeenCalled()
+    finishStore()
 
     await waitFor(() => {
       expect(amount()).toHaveValue('64.15')
@@ -551,6 +579,102 @@ describe('Choosing whether receipts are read', () => {
     await user.click(readingSwitch())
     expect(readReceipt).toHaveBeenCalledTimes(1)
     expect(screen.getAllByText('From the receipt')).not.toHaveLength(0)
+  })
+
+  test('a file chosen while the choice is being stored is read after it', async () => {
+    readReceipt.mockResolvedValue({ ok: true, suggestion: receipt })
+    const finishStore = slowStore()
+    const { user, choose } = setup(['k'], false)
+    await choose(pdf('eka.pdf'))
+    await user.click(readingSwitch())
+
+    await choose(pdf('toka.pdf'))
+    await settle()
+    expect(readReceipt).not.toHaveBeenCalled()
+    finishStore()
+
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+    expect(readReceipt).toHaveBeenCalledTimes(1)
+    const sent = readReceipt.mock.calls[0][0].data.get('receipt') as File
+    expect(sent.name).toBe('toka.pdf')
+  })
+
+  test("Turning it on can't be stored", async () => {
+    setReceiptReading.mockRejectedValue(new TypeError('Failed to fetch'))
+    const { user, choose } = setup(['k'], false)
+    await choose()
+
+    await user.click(readingSwitch())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/connection/i)
+    expect(readingSwitch()).not.toBeChecked()
+    expect(card()).toBeEmptyDOMElement()
+    await settle()
+    expect(readReceipt).not.toHaveBeenCalled()
+  })
+
+  test('Turning the switch on and off quickly', async () => {
+    const finishStore = slowStore()
+    const { user, choose } = setup(['k'], false)
+    await choose()
+
+    await user.click(readingSwitch())
+    await user.click(readingSwitch())
+    await settle()
+    // The second choice waits for the first, so they can't change places.
+    expect(storedChoices()).toEqual([true])
+    finishStore()
+
+    await waitFor(() => {
+      expect(storedChoices()).toEqual([true, false])
+    })
+    await settle()
+    expect(readingSwitch()).not.toBeChecked()
+    expect(readReceipt).not.toHaveBeenCalled()
+  })
+
+  test('off and on again reads a file whose reading failed', async () => {
+    const { user } = await finishWith({
+      ok: false,
+      reason: 'reading_unavailable',
+    })
+    await waitFor(() => {
+      expect(card()).toHaveTextContent(/couldn't be read/)
+    })
+    readReceipt.mockResolvedValue({ ok: true, suggestion: receipt })
+
+    await user.click(readingSwitch())
+    await user.click(readingSwitch())
+
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+    expect(readReceipt).toHaveBeenCalledTimes(2)
+  })
+
+  test("off and on after a refused save doesn't read a read file again", async () => {
+    const { user } = await finishWith({ ok: true, suggestion: receipt })
+    await waitFor(() => {
+      expect(amount()).toHaveValue('64.15')
+    })
+    await user.clear(date())
+    await user.type(date(), '31/12/2026')
+    await user.click(screen.getByRole('button', { name: 'Save expense' }))
+    await waitFor(() => {
+      expect(date()).toBeInvalid()
+    })
+    expect(createTransaction).not.toHaveBeenCalled()
+
+    await user.click(readingSwitch())
+    await user.click(readingSwitch())
+    await waitFor(() => {
+      expect(storedChoices()).toEqual([false, true])
+    })
+
+    await settle()
+    expect(readReceipt).toHaveBeenCalledTimes(1)
   })
 
   test('Turning it off while a receipt is read', async () => {

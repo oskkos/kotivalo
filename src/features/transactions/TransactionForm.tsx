@@ -301,6 +301,8 @@ export function TransactionForm(props: Props) {
     () => new Set(),
   )
   const [readingOn, setReadingOn] = useState(props.receiptReading?.on ?? true)
+  // The latest choice being stored; answers whether the server may read.
+  const choiceStoredRef = useRef(Promise.resolve(true))
   const prefillingRef = useRef(false)
   const [filled, setFilled] = useState<ReadonlySet<PrefilledField>>(
     () => new Set(),
@@ -476,26 +478,42 @@ export function TransactionForm(props: Props) {
   }
 
   /**
-   * Turns reading off or on, for the account. The form follows the choice
-   * also when storing it fails: a receipt is never sent after it was turned
-   * off.
+   * Stores the choice after the ones made before it, so the last one stays,
+   * and answers whether the server may read. When the latest choice can't be
+   * stored, the form says so and the switch is off: a receipt is never sent
+   * after reading was turned off, and the server would refuse one if turning
+   * it on wasn't stored.
    */
-  async function turnReading(on: boolean) {
+  function storeChoice(on: boolean): Promise<boolean> {
+    const stored: Promise<boolean> = choiceStoredRef.current.then(async () => {
+      try {
+        await setReceiptReading({ data: { on } })
+        return on
+      } catch (error) {
+        clientLog.error('receipt_reading.setting_failed', {}, error)
+        if (choiceStoredRef.current === stored) {
+          setReadingOn(false)
+          setAlert(failureReason(error))
+        }
+        return false
+      }
+    })
+    choiceStoredRef.current = stored
+    return stored
+  }
+
+  /** Turns reading off or on, for the account. */
+  function turnReading(on: boolean) {
     setReadingOn(on)
+    setAlert(undefined)
+    const stored = storeChoice(on)
     if (!on) {
       // The reading in flight; what was already filled in stays marked.
       if (readingStatus.name === 'reading') {
         reading.drop()
       }
-    } else if (receipt && readingStatus.name === 'idle') {
-      void reading.read(receipt)
-    }
-    try {
-      setAlert(undefined)
-      await setReceiptReading({ data: { on } })
-    } catch (error) {
-      clientLog.error('receipt_reading.setting_failed', {}, error)
-      setAlert(failureReason(error))
+    } else if (receipt && !reading.hasRead(receipt)) {
+      void reading.read(receipt, stored)
     }
   }
 
@@ -631,7 +649,7 @@ export function TransactionForm(props: Props) {
         <ReceiptCard
           mode={readingMode}
           on={readingOn}
-          onTurn={(on) => void turnReading(on)}
+          onTurn={turnReading}
           status={readingStatus}
           propertyId={flatId}
           title={m.transactions_receipt()}
@@ -644,7 +662,7 @@ export function TransactionForm(props: Props) {
             clearReason('receipt')
             forgetReading()
             if (readingMode === 'reads' && readingOn) {
-              void reading.read(chosen)
+              void reading.read(chosen, choiceStoredRef.current)
             }
           }}
           onRemove={() => {

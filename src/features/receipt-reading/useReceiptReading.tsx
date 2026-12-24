@@ -49,6 +49,8 @@ export function useReceiptReading(options: {
 }) {
   const [status, setStatus] = useState<ReadingStatus>({ name: 'idle' })
   const sequenceRef = useRef(0)
+  // The latest file whose reading came, so it isn't read twice.
+  const readFileRef = useRef<File>(undefined)
 
   /** Ends the reading in flight: its answer is dropped when it comes. */
   const drop = () => {
@@ -56,11 +58,23 @@ export function useReceiptReading(options: {
     setStatus({ name: 'idle' })
   }
 
-  const read = async (file: File) => {
+  /**
+   * Reads the file once `allowed` answers true: the server refuses a reading
+   * until the user's choice to turn it on is stored.
+   */
+  const read = async (file: File, allowed: Promise<boolean>) => {
     sequenceRef.current += 1
     const mine = sequenceRef.current
     setStatus({ name: 'reading' })
     try {
+      const mayRead = await allowed
+      if (mine !== sequenceRef.current) {
+        return
+      }
+      if (!mayRead) {
+        setStatus({ name: 'idle' })
+        return
+      }
       const prepared = await prepareUpload(file)
       if (mine !== sequenceRef.current) {
         return
@@ -77,6 +91,7 @@ export function useReceiptReading(options: {
         return
       }
       if (result.ok) {
+        readFileRef.current = file
         setStatus(statusOf(result.suggestion))
         options.onSuggestion(result.suggestion)
       } else if (
@@ -111,5 +126,8 @@ export function useReceiptReading(options: {
     }
   }
 
-  return { status, read, drop }
+  /** Whether the file's reading has come; a failed one can be tried again. */
+  const hasRead = (file: File) => readFileRef.current === file
+
+  return { status, read, hasRead, drop }
 }
