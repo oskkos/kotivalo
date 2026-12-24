@@ -75,9 +75,9 @@ A user SHALL be able to turn receipt reading off and on with the switch *Täytä
 
 While it is off, choosing a file SHALL only attach it. The server SHALL refuse a reading of a user who has turned it off with the reason `reading_not_available`, send nothing to the provider and count nothing against the allowance.
 
-Turning it off while a receipt is read SHALL drop the reading. Values already filled in SHALL stay with their marks. Turning it on with a file chosen that hasn't been read SHALL read it.
+Turning it off while a receipt is read SHALL drop the reading. Values already filled in SHALL stay with their marks. Turning it on with a file chosen that hasn't been read SHALL read it once the choice is stored. Choices made in quick succession SHALL be stored in the order they were made, so the last one stays.
 
-When the choice can't be stored, the form SHALL say so and follow the choice until it is closed.
+When turning it off can't be stored, the form SHALL say so and stay off until it is closed. When turning it on can't be stored, the form SHALL say so and the switch SHALL go back to off, because the server would refuse a reading.
 
 #### Scenario: Turning receipt reading off
 - **WHEN** Annika has Plus, turns *Täytä tiedot tekoälyllä* off on a new expense and chooses a photo
@@ -102,6 +102,14 @@ When the choice can't be stored, the form SHALL say so and follow the choice unt
 #### Scenario: A choice that can't be stored holds on the form
 - **WHEN** the connection is lost while Annika turns the switch off
 - **THEN** the form says that the connection was lost, the switch is off, and choosing a photo sends nothing for reading
+
+#### Scenario: Turning it on can't be stored
+- **WHEN** Annika's switch is off, she has chosen a photo, and the connection is lost while she turns the switch on
+- **THEN** the form says that the connection was lost, the switch goes back to off, and nothing is sent for reading
+
+#### Scenario: Turning the switch on and off quickly
+- **WHEN** Annika's switch is off, and she turns it on and at once off again
+- **THEN** the choice stored on her account is off
 
 ### Requirement: What a receipt reading fills in
 The reading SHALL tell the document's kind:

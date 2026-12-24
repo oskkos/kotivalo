@@ -10,7 +10,7 @@ export const READING_REFUSALS = [
   'reading_limit_reached',
   // The file is over `MAX_READING_BYTES`.
   'reading_file_too_large',
-  // No Plus covers the flat.
+  // No Plus covers the flat, or the user has turned reading off.
   'reading_not_available',
 ] as const
 
