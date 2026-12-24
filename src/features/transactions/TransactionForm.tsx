@@ -14,12 +14,11 @@ import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { TextField } from '#/components/form/TextField'
 import type { Property } from '#/features/properties/property'
-import { FileField } from '#/components/form/FileField'
 import { clientLog } from '#/lib/client-log'
 import { parseFiDate, type IsoDate } from '#/lib/dates'
 import { formatAmountInput, formatDate } from '#/lib/format'
@@ -42,6 +41,16 @@ import type { TransactionDetails } from './transaction.repository.server'
 import { typedNote, typedTransactionAmount } from './schemas'
 import { Page } from '#/components/Page'
 import { CheckMark } from '#/components/CheckMark'
+import {
+  applySuggestion,
+  type PrefilledField,
+} from '#/features/receipt-reading/prefill'
+import {
+  ReceiptCard,
+  type ReadingMode,
+} from '#/features/receipt-reading/ReceiptCard'
+import type { Suggestion } from '#/features/receipt-reading/suggestion'
+import { useReceiptReading } from '#/features/receipt-reading/useReceiptReading'
 
 interface Props {
   /** The flats the entry can be for; one means it's fixed. */
@@ -58,6 +67,12 @@ interface Props {
   editing?: TransactionDetails
   /** After deleting the edited entry. */
   onDeleted?: () => Promise<void>
+  /**
+   * Reading receipts is on (openspec: receipt-reading): the ids of the flats
+   * it is done for. Without it, or for an edited entry, the card says nothing
+   * about reading.
+   */
+  receiptReading?: { readable: readonly string[] }
 }
 
 export const CATEGORY_HINTS: Record<TransactionCategory, () => string> = {
@@ -267,6 +282,42 @@ export function TransactionForm(props: Props) {
   const categoryId = useId()
   const flat = props.flats.find((candidate) => candidate.id === flatId)
 
+  // Reading the receipt (openspec: receipt-reading). `changed` holds the
+  // fields the user has changed since the form opened, so a reading never
+  // overwrites them; `prefilling` tells a reading's own writes from the
+  // user's; `filled` is what is marked *Kuitista*, until the user changes it.
+  const changedRef = useRef(new Set<PrefilledField>())
+  const prefillingRef = useRef(false)
+  const [filled, setFilled] = useState<ReadonlySet<PrefilledField>>(
+    () => new Set(),
+  )
+  const prefilledRef = useRef<{
+    kind: Suggestion['kind']
+    values: Partial<Record<PrefilledField, string>>
+  }>(undefined)
+  const reading = useReceiptReading({
+    propertyId: flatId,
+    onSuggestion: (suggestion) => {
+      fillIn(suggestion)
+    },
+  })
+
+  /** The user changed a field: it is theirs now, and its mark goes. */
+  const touched = (field: PrefilledField) => {
+    if (prefillingRef.current) {
+      return
+    }
+    changedRef.current.add(field)
+    setFilled((current) => {
+      if (!current.has(field)) {
+        return current
+      }
+      const next = new Set(current)
+      next.delete(field)
+      return next
+    })
+  }
+
   const clearReason = (name: FieldName) => {
     setReasons((current) => ({ ...current, [name]: undefined }))
   }
@@ -283,6 +334,8 @@ export function TransactionForm(props: Props) {
       note: editing?.note ?? '',
     },
     onSubmit: async ({ value }) => {
+      // The reading of the file doesn't wait for, and doesn't follow, the save.
+      reading.drop()
       setAlert(undefined)
       setReasons({})
       const date = parseFiDate(value.date)
@@ -322,6 +375,7 @@ export function TransactionForm(props: Props) {
           ? await updateTransaction({ data })
           : await createTransaction({ data })
         if (result.ok) {
+          logReviewed(value)
           await props.onSaved({ propertyId: flatId, date: date ?? props.today })
           return
         }
@@ -342,10 +396,76 @@ export function TransactionForm(props: Props) {
     },
   })
 
+  /** Puts a reading's suggestion into the fields the user hasn't changed. */
+  function fillIn(suggestion: Suggestion) {
+    const { values, filled: newlyFilled } = applySuggestion(
+      form.state.values,
+      changedRef.current,
+      suggestion,
+    )
+    prefillingRef.current = true
+    try {
+      if (newlyFilled.has('amount')) {
+        form.setFieldValue('amount', values.amount)
+      }
+      if (newlyFilled.has('category')) {
+        form.setFieldValue('category', values.category)
+      }
+      if (newlyFilled.has('date')) {
+        form.setFieldValue('date', values.date)
+      }
+      if (newlyFilled.has('note')) {
+        form.setFieldValue('note', values.note)
+      }
+    } finally {
+      prefillingRef.current = false
+    }
+    const snapshot: Partial<Record<PrefilledField, string>> = {
+      ...prefilledRef.current?.values,
+    }
+    for (const field of newlyFilled) {
+      snapshot[field] = values[field]
+    }
+    prefilledRef.current = { kind: suggestion.kind, values: snapshot }
+    setFilled((current) => new Set([...current, ...newlyFilled]))
+  }
+
+  /**
+   * What the user did with a reading, counts only: how many fields it filled
+   * in and how many of them were changed before saving, so production shows
+   * how often the model is corrected (design decision 8).
+   */
+  function logReviewed(saved: Record<PrefilledField, string>) {
+    const snapshot = prefilledRef.current
+    if (!snapshot) {
+      return
+    }
+    const fields = Object.entries(snapshot.values) as [PrefilledField, string][]
+    clientLog.info('receipt_reading.reviewed', {
+      kind: snapshot.kind,
+      filled: fields.length,
+      changed: fields.filter(([field, value]) => saved[field] !== value).length,
+    })
+  }
+
   const type = useSelector(form.store, (s) => s.values.type)
   const category = useSelector(form.store, (s) => s.values.category)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
   const income = type === 'income'
+  const readingMode: ReadingMode =
+    props.receiptReading === undefined || editing || income
+      ? 'off'
+      : props.receiptReading.readable.includes(flatId)
+        ? 'reads'
+        : 'plus'
+  const readingStatus = reading.status
+  const marked = (field: PrefilledField) =>
+    filled.has(field) ? m.receipt_reading_mark() : undefined
+  // An invoice doesn't show the day it was paid, which is the entry's date.
+  const dateHint =
+    readingStatus.name === 'done' && readingStatus.kind === 'invoice'
+      ? m.receipt_reading_invoice_date()
+      : marked('date')
 
   return (
     <Page
@@ -416,6 +536,9 @@ export function TransactionForm(props: Props) {
                     startIcon={pressed ? <CheckMark /> : undefined}
                     disabled={submitting}
                     onClick={() => {
+                      if (option === 'income') {
+                        reading.drop()
+                      }
                       field.handleChange(option)
                       form.setFieldValue(
                         'category',
@@ -446,12 +569,45 @@ export function TransactionForm(props: Props) {
             </Box>
           )}
         </form.Field>
+        <ReceiptCard
+          mode={readingMode}
+          status={readingStatus}
+          propertyId={flatId}
+          title={m.transactions_receipt()}
+          file={receipt}
+          kept={kept}
+          reason={reasons.receipt}
+          submitting={submitting}
+          onChoose={(chosen) => {
+            setReceipt(chosen)
+            clearReason('receipt')
+            if (readingMode === 'reads') {
+              void reading.read(chosen)
+            }
+          }}
+          onRemove={() => {
+            setReceipt(undefined)
+            reading.drop()
+            setFilled(new Set())
+          }}
+          onRemoveKept={() => {
+            setKept(null)
+          }}
+          labels={{
+            attach: m.transactions_attach(),
+            hint: m.transactions_attach_hint(),
+            saving: m.transactions_saving(),
+            remove: m.transactions_remove_receipt(),
+            replace: m.transactions_replace_receipt(),
+          }}
+        />
         <form.Field
           name="amount"
           validators={{ onChange: typedTransactionAmount }}
           listeners={{
             onChange: () => {
               clearReason('amount')
+              touched('amount')
             },
           }}
         >
@@ -459,6 +615,7 @@ export function TransactionForm(props: Props) {
             <TextField
               field={field}
               reason={reasons.amount}
+              hint={marked('amount')}
               label={m.transactions_amount()}
               placeholder={m.transactions_amount_placeholder()}
               slotProps={{
@@ -506,6 +663,7 @@ export function TransactionForm(props: Props) {
                   onClick={() => {
                     form.setFieldValue('category', option)
                     clearReason('category')
+                    touched('category')
                   }}
                   sx={{
                     minHeight: 44,
@@ -532,6 +690,16 @@ export function TransactionForm(props: Props) {
             id={`${categoryId}-reason`}
             reason={reasons.category}
           />
+          {filled.has('category') ? (
+            <Typography variant="body2" color="text.secondary">
+              {m.receipt_reading_mark()}
+            </Typography>
+          ) : null}
+          {readingStatus.name === 'done' && readingStatus.categoryMissing ? (
+            <Typography variant="body2" color="text.secondary">
+              {m.receipt_reading_no_category()}
+            </Typography>
+          ) : null}
         </Stack>
         <Stack
           role="status"
@@ -610,6 +778,7 @@ export function TransactionForm(props: Props) {
               listeners={{
                 onChange: () => {
                   clearReason('date')
+                  touched('date')
                 },
               }}
             >
@@ -617,6 +786,7 @@ export function TransactionForm(props: Props) {
                 <TextField
                   field={field}
                   reason={reasons.date}
+                  hint={dateHint}
                   label={m.transactions_date()}
                   placeholder={m.date_placeholder()}
                 />
@@ -628,6 +798,7 @@ export function TransactionForm(props: Props) {
               listeners={{
                 onChange: () => {
                   clearReason('note')
+                  touched('note')
                 },
               }}
             >
@@ -635,6 +806,7 @@ export function TransactionForm(props: Props) {
                 <TextField
                   field={field}
                   reason={reasons.note}
+                  hint={marked('note')}
                   label={m.transactions_note()}
                   placeholder={m.transactions_note_placeholder()}
                 />
@@ -642,30 +814,6 @@ export function TransactionForm(props: Props) {
             </form.Field>
           </Stack>
         </Stack>
-        <FileField
-          title={m.transactions_receipt()}
-          file={receipt}
-          kept={kept}
-          reason={reasons.receipt}
-          submitting={submitting}
-          onChoose={(chosen) => {
-            setReceipt(chosen)
-            clearReason('receipt')
-          }}
-          onRemove={() => {
-            setReceipt(undefined)
-          }}
-          onRemoveKept={() => {
-            setKept(null)
-          }}
-          labels={{
-            attach: m.transactions_attach(),
-            hint: m.transactions_attach_hint(),
-            saving: m.transactions_saving(),
-            remove: m.transactions_remove_receipt(),
-            replace: m.transactions_replace_receipt(),
-          }}
-        />
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
         {editing ? (
           <Button

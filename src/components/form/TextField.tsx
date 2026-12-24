@@ -15,9 +15,14 @@ type Props = Omit<
    * `code_wrong`. Shown instead of the validators' error.
    */
   reason?: Reason | undefined
+  /**
+   * A line of help under the field, read with it (`aria-describedby`): e.g.
+   * where the value came from. Shown beside the reason when there is one.
+   */
+  hint?: string | undefined
 }
 
-export function TextField({ field, reason, disabled, ...props }: Props) {
+export function TextField({ field, reason, hint, disabled, ...props }: Props) {
   const errors = useSelector(field.store, (s): unknown[] => s.meta.errors)
   const blurred = useSelector(field.store, (s) => s.meta.isBlurred)
   const submitted = useSelector(
@@ -47,7 +52,24 @@ export function TextField({ field, reason, disabled, ...props }: Props) {
       }}
       disabled={disabled === true || submitting}
       error={shown !== undefined}
-      helperText={shown === undefined ? undefined : reasonText(shown).text}
+      helperText={helperText(shown, hint)}
     />
+  )
+}
+
+/** The reason, then the hint, in one description. */
+function helperText(shown: Reason | undefined, hint: string | undefined) {
+  if (shown === undefined) {
+    return hint
+  }
+  const reason = reasonText(shown).text
+  return hint === undefined ? (
+    reason
+  ) : (
+    <>
+      {reason}
+      <br />
+      {hint}
+    </>
   )
 }

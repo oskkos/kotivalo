@@ -6,7 +6,7 @@ import { requestCodeInput } from '#/features/authentication/schemas'
 import type { Reason } from '#/lib/reasons'
 import { TextField } from './TextField'
 
-function EmailForm({ reason }: { reason?: Reason }) {
+function EmailForm({ reason, hint }: { reason?: Reason; hint?: string }) {
   const form = useForm({
     defaultValues: { email: '' },
     validators: { onChange: requestCodeInput },
@@ -19,7 +19,9 @@ function EmailForm({ reason }: { reason?: Reason }) {
       }}
     >
       <form.Field name="email">
-        {(field) => <TextField field={field} label="Email" reason={reason} />}
+        {(field) => (
+          <TextField field={field} label="Email" reason={reason} hint={hint} />
+        )}
       </form.Field>
       <button type="submit">Send</button>
     </form>
@@ -64,5 +66,25 @@ describe('TextField', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
     await userEvent.type(input, '.fi')
     expect(input).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
+  test('describes the field with its hint', () => {
+    render(<EmailForm hint="From the receipt" />)
+
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(
+      'From the receipt',
+    )
+  })
+
+  test('describes the field with the reason and the hint together', () => {
+    render(<EmailForm reason="email_invalid" hint="From the receipt" />)
+
+    const description = screen
+      .getByLabelText('Email')
+      .getAttribute('aria-describedby')
+    expect(description).toBeTruthy()
+    expect(document.getElementById(description ?? '')?.textContent).toContain(
+      'From the receipt',
+    )
   })
 })

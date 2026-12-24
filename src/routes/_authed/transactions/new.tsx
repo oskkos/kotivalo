@@ -197,6 +197,7 @@ function NewTransactionRoute() {
       initialFlatId={initial.id}
       pickFlat={!fixed}
       today={options.today}
+      receiptReading={options.aiOn ? { readable: options.readable } : undefined}
       onClose={() => {
         if (fixed) {
           void router.navigate({
