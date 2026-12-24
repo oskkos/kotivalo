@@ -138,6 +138,10 @@ export const privacyFi: LegalDocument = {
             strong('Resend, Inc.'),
             ': sähköpostien lähetys: kirjautumis-, poisto- ja osoitteenvaihtokoodit, ilmoitus vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), jakokutsut ja muistutukset, joissa on asunnon osoite, vuokralaisen nimi, summia ja päivämääriä. Vastaanottajan osoite ja viestin sisältö tallentuvat Yhdysvaltoihin.',
           ],
+          [
+            strong('Mistral AI SAS'),
+            ': kuitin tai laskun lukeminen Kotivalo Plussassa. Palveluun lähtee tiedoston kuva tai PDF, jossa voi näkyä nimiä, osoitteita ja maksukortin viimeisiä numeroita. Palvelu käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa tietokeskuksissa, eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen.',
+          ],
         ),
         p(
           'Tietoja siirretään Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) perusteella; molemmat yritykset ovat sitoutuneet siihen. Varalla ovat Euroopan komission vakiosopimuslausekkeet.',

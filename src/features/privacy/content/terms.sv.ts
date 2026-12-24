@@ -47,6 +47,14 @@ export const termsSv: LegalDocument = {
       ],
     },
     {
+      heading: 'Läsning av kvitton',
+      blocks: [
+        p(
+          'Kotivalo Plus kan läsa ett kvitto eller en faktura och föreslå registreringens belopp, datum och kategori. Förslaget är ett hjälpmedel: kontrollera uppgifterna innan du sparar dem.',
+        ),
+      ],
+    },
+    {
       heading: 'Ansvar',
       blocks: [
         p(

@@ -47,6 +47,14 @@ export const termsFi: LegalDocument = {
       ],
     },
     {
+      heading: 'Kuitin luku',
+      blocks: [
+        p(
+          'Kotivalo Plus voi lukea kuitin tai laskun ja ehdottaa kirjauksen summaa, päivää ja kategoriaa. Ehdotus on apuväline: tarkista tiedot ennen kuin tallennat ne.',
+        ),
+      ],
+    },
+    {
       heading: 'Vastuu',
       blocks: [
         p(

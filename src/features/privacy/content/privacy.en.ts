@@ -138,6 +138,10 @@ export const privacyEn: LegalDocument = {
             strong('Resend, Inc.'),
             ': sending email: sign-in, deletion and email change codes, a notice to the old address that the email address was changed (which shows the new address), invitations, and reminders with the flat’s address, the tenant’s name, amounts and dates. The recipient’s address and the content of the message are stored in the United States.',
           ],
+          [
+            strong('Mistral AI SAS'),
+            ': reading a receipt or an invoice in Kotivalo Plus. The file’s image or PDF is sent to the service, and it may show names, addresses and the last digits of a payment card. The service processes it in data centres in the EU or the EEA, does not keep it after the reading and does not use it to train models.',
+          ],
         ),
         p(
           'Data is transferred to the United States under the EU–US Data Privacy Framework; both companies are certified under it. The European Commission’s standard contractual clauses are the fallback.',
