@@ -303,6 +303,8 @@ test.describe('The receipt card', () => {
   })
 
   test('The card is accessible in every state', async ({ page }, testInfo) => {
+    // Twelve scans and as many readings, in both colour schemes.
+    test.slow()
     const id = await ownerWithFlat(page, { plus: true })
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme })
