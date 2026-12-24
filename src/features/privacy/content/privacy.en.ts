@@ -144,7 +144,7 @@ export const privacyEn: LegalDocument = {
           ],
         ),
         p(
-          'Data is transferred to the United States under the EU–US Data Privacy Framework; Cloudflare and Resend are certified under it. The European Commission’s standard contractual clauses are the fallback.',
+          'Data is transferred to the United States under the EU–US Data Privacy Framework; Cloudflare and Resend are certified under it. The European Commission’s standard contractual clauses are the fallback. Some of Mistral AI’s own subprocessors, such as security services, may be outside the EEA; those transfers are then based on a European Commission adequacy decision or on the standard contractual clauses.',
         ),
         p(
           'You can check the companies’ certification in the framework’s list (',
