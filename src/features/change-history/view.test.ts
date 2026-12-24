@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { ChangeRow } from './change'
+import type { ChangeKind } from './kinds'
 import { changeLink, changeView } from './view'
 
 const base: ChangeRow = {
@@ -227,5 +228,8 @@ describe('How a change reads', () => {
 
     expect(view.kind).toBeNull()
     expect(changeLink(view, 'flat')).toBeNull()
+    // From a newer server, to a page opened before the deploy.
+    const newer = { ...view, kind: 'future.thing' as ChangeKind }
+    expect(changeLink(newer, 'flat')).toBeNull()
   })
 })

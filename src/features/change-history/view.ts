@@ -27,7 +27,11 @@ export type ChangeDetails =
 
 export interface ChangeView {
   id: string
-  /** `null` for a kind this version doesn't know (a row of a later version). */
+  /**
+   * `null` for a kind the server doesn't know (a row of a later version). A
+   * page left open over a deploy can get a kind of the new server that it
+   * doesn't know itself, so the UI checks with `isChangeKind` too.
+   */
   kind: ChangeKind | null
   createdAt: Date
   /** The viewer made the change: shown as *Sinä*. */
@@ -138,7 +142,7 @@ export function changeLink(
   view: ChangeView,
   propertyId: string,
 ): ChangeLink | null {
-  if (!view.kind) {
+  if (!isChangeKind(view.kind)) {
     return null
   }
   const { page } = CHANGE_KINDS[view.kind]

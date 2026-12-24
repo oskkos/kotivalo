@@ -13,6 +13,7 @@ import { personName } from '#/lib/person-name'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
+import { isChangeKind } from './kinds'
 import { changeText } from './texts'
 import { changeLink, type ChangeDetails, type ChangeView } from './view'
 
@@ -57,7 +58,7 @@ function ChangeRow(props: {
   first: boolean
 }) {
   const { change, propertyId } = props
-  if (!change.kind) {
+  if (!isChangeKind(change.kind)) {
     return null
   }
   const details = detailsText(change.details)
