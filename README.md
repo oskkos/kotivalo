@@ -320,7 +320,7 @@ Reading a receipt or invoice into a new expense (Kotivalo Plus; openspec: receip
 - **Setting the key:** `wrangler secret put MISTRAL_API_KEY --env production`, and the same with `--env staging`. A deploy fails while it is missing, so set it before merging. Locally the capture provider needs no key; for a real reading put it in `.dev.vars` and set `AI_PROVIDER` to `mistral` there.
 - **Spending limit:** set it in Mistral's console (Admin, Billing) before the launch. The app's own allowance is 20 pages a day per user and 3,000 a day for everyone (`AI_PAGES_PER_DAY`, `AI_PAGES_ALL_PER_DAY`); the shared one keeps a runaway day from costing more than the limit.
 - **Before each launch and after a plan change**, check in the console that the organization's zero data retention is on and that training on the data is off, and write the date in `docs/privacy/subprocessors.md` and in the record of processing, 1.12.
-- **Turning it off:** set `AI_PROVIDER` to `off` and deploy. The entry form then shows no receipt reading and the server refuses a reading with `reading_not_available`.
+- **Turning it off:** set `AI_PROVIDER` to `off` and deploy. The entry form then shows no receipt reading and the server refuses a reading with `reading_unavailable`.
 
 ## License
 
