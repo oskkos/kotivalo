@@ -36,6 +36,12 @@ export const WORKERS = ['kotivalo', 'kotivalo-backup'] as const
 export const ERROR_WINDOW_HOURS = 24
 export const NO_EVENT = '(no event)'
 /**
+ * The runtime's own error when a request's connection breaks, mostly a bot
+ * that hangs up. An error the app throws while handling a request is logged
+ * as `http.unhandled_error`, with an event, so it still counts.
+ */
+export const CONNECTION_LOST = 'Network connection lost.'
+/**
  * The browser's own error events, named in the errors issue. Every other
  * browser event is counted in one row, so a name an outsider sent to
  * `/api/log` never reaches the public issue.
@@ -404,7 +410,9 @@ async function countBy(
  * The server's `error` lines per Worker and event, the browser's per event
  * in `BROWSER_ERRORS` and the rest of them as `BROWSER_OTHER`, and failed
  * invocations per Worker and outcome (not `ok`, not `canceled`), in the
- * last 24 hours.
+ * last 24 hours. Requests' `CONNECTION_LOST` lines without an event are
+ * counted on their own and subtracted, not filtered out: `neq` would also
+ * drop every line without the key.
  */
 export async function checkErrors(deps: CloudflareDeps): Promise<CheckResult> {
   try {
@@ -415,39 +423,58 @@ export async function checkErrors(deps: CloudflareDeps): Promise<CheckResult> {
     ]
     const serverLines = [...errorLines, fromServer]
     const browserLines = [...errorLines, fromBrowser]
-    const [byEvent, byWorker, invocations, browserByEvent, browserByWorker] =
-      await Promise.all([
-        countBy(
-          deps,
-          ERROR_WINDOW_HOURS,
-          ['$workers.scriptName', 'event'],
-          serverLines,
-        ),
-        countBy(deps, ERROR_WINDOW_HOURS, ['$workers.scriptName'], serverLines),
-        countBy(
-          deps,
-          ERROR_WINDOW_HOURS,
-          ['$workers.scriptName', '$workers.outcome'],
-          [
-            ourWorkers,
-            eq('$metadata.type', 'cf-worker-event'),
-            neq('$workers.outcome', 'ok'),
-            neq('$workers.outcome', 'canceled'),
-          ],
-        ),
-        countBy(
-          deps,
-          ERROR_WINDOW_HOURS,
-          ['$workers.scriptName', 'event'],
-          [...browserLines, anyOf('event', BROWSER_ERRORS)],
-        ),
-        countBy(
-          deps,
-          ERROR_WINDOW_HOURS,
-          ['$workers.scriptName'],
-          browserLines,
-        ),
-      ])
+    const [
+      byEvent,
+      byWorker,
+      connectionsLost,
+      invocations,
+      browserByEvent,
+      browserByWorker,
+    ] = await Promise.all([
+      countBy(
+        deps,
+        ERROR_WINDOW_HOURS,
+        ['$workers.scriptName', 'event'],
+        serverLines,
+      ),
+      countBy(deps, ERROR_WINDOW_HOURS, ['$workers.scriptName'], serverLines),
+      countBy(
+        deps,
+        ERROR_WINDOW_HOURS,
+        ['$workers.scriptName'],
+        [
+          ...serverLines,
+          eq('$workers.eventType', 'fetch'),
+          { key: 'event', operation: 'is_null', type: 'string' },
+          {
+            kind: 'group',
+            filterCombination: 'or',
+            filters: [
+              eq('$metadata.error', CONNECTION_LOST),
+              eq('$metadata.message', CONNECTION_LOST),
+            ],
+          },
+        ],
+      ),
+      countBy(
+        deps,
+        ERROR_WINDOW_HOURS,
+        ['$workers.scriptName', '$workers.outcome'],
+        [
+          ourWorkers,
+          eq('$metadata.type', 'cf-worker-event'),
+          neq('$workers.outcome', 'ok'),
+          neq('$workers.outcome', 'canceled'),
+        ],
+      ),
+      countBy(
+        deps,
+        ERROR_WINDOW_HOURS,
+        ['$workers.scriptName', 'event'],
+        [...browserLines, anyOf('event', BROWSER_ERRORS)],
+      ),
+      countBy(deps, ERROR_WINDOW_HOURS, ['$workers.scriptName'], browserLines),
+    ])
     const named = browserByEvent.aggregates.filter((a) =>
       (BROWSER_ERRORS as readonly string[]).includes(a.keys[1]),
     )
@@ -465,8 +492,11 @@ export async function checkErrors(deps: CloudflareDeps): Promise<CheckResult> {
       const withEvent = byEvent.aggregates
         .filter((a) => a.keys[0] === keys[0])
         .reduce((sum, a) => sum + a.count, 0)
-      if (count > withEvent) {
-        rows.push([keys[0], NO_EVENT, count - withEvent])
+      const lost = connectionsLost.aggregates
+        .filter((a) => a.keys[0] === keys[0])
+        .reduce((sum, a) => sum + a.count, 0)
+      if (count > withEvent + lost) {
+        rows.push([keys[0], NO_EVENT, count - withEvent - lost])
       }
     }
     for (const { keys, count } of browserByWorker.aggregates) {

@@ -21,7 +21,7 @@ Every hour the monitor SHALL request `https://kotivalo.app/` and `https://kotiva
 - **THEN** the site check could not run, and the site is not reported as down
 
 ### Requirement: Alerting on errors in production
-Every hour the monitor SHALL count, through the Workers Observability query API, the `error`-level log lines and the failed invocations (an outcome other than `ok` and `canceled`) of the Workers `kotivalo` and `kotivalo-backup` in the last 24 hours, per Worker and per event (the line's `event` field, or for a failed invocation its outcome). The check SHALL fail while any count is above zero, and SHALL ask the API only for counts, never for the log lines themselves. Anyone can send the browser's lines (`source` `client`, through `/api/log`), so the check SHALL name a browser line's event only for the browser's own errors (`app.uncaught_error`, `app.unhandled_rejection`, `app.render_error`) and SHALL count every other browser `error` line in one row, `(browser: other event)`; the server's lines are those without `source`.
+Every hour the monitor SHALL count, through the Workers Observability query API, the `error`-level log lines and the failed invocations (an outcome other than `ok` and `canceled`) of the Workers `kotivalo` and `kotivalo-backup` in the last 24 hours, per Worker and per event (the line's `event` field, or for a failed invocation its outcome). The check SHALL fail while any count is above zero, and SHALL ask the API only for counts, never for the log lines themselves. Anyone can send the browser's lines (`source` `client`, through `/api/log`), so the check SHALL name a browser line's event only for the browser's own errors (`app.uncaught_error`, `app.unhandled_rejection`, `app.render_error`) and SHALL count every other browser `error` line in one row, `(browser: other event)`; the server's lines are those without `source`. The runtime's own error `Network connection lost.` of a request, a line without an `event`, SHALL NOT count: it means that the connection broke, mostly a bot hanging up, while an error thrown in the app's handling of a request has an event.
 
 **No Playwright test:** the monitor runs in GitHub Actions against production; Vitest covers it over fake responses.
 
@@ -35,6 +35,10 @@ Every hour the monitor SHALL count, through the Workers Observability query API,
 
 #### Scenario: Cancelled requests and warnings are not errors
 - **WHEN** the last 24 hours hold 40 invocations with the outcome `canceled` and 12 `warn` lines `authentication.limit_reached`
+- **THEN** the errors check passes
+
+#### Scenario: A lost connection is not an error
+- **WHEN** the last 24 hours hold four `error` lines `Network connection lost.` without an event from requests to `kotivalo`, and nothing else
 - **THEN** the errors check passes
 
 #### Scenario: A browser line with an invented event is not named

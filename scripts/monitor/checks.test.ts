@@ -425,12 +425,57 @@ describe('Alerting on errors in production', () => {
     expect(invocations[0]).toContain(
       '"operation":"neq","type":"string","value":"ok"',
     )
-    expect(lines).toHaveLength(4)
+    expect(lines).toHaveLength(5)
     for (const body of lines) {
       expect(body).toContain(
         '"key":"$metadata.level","operation":"eq","type":"string","value":"error"',
       )
     }
+  })
+
+  const lost = (key: string, event?: string, more: Fields = {}) => ({
+    fields: serverLine('kotivalo', event, {
+      [key]: 'Network connection lost.',
+      ...more,
+    }),
+    count: 4,
+  })
+
+  test('A lost connection is not an error', async () => {
+    // The text is looked for in both of the API's fields for it.
+    for (const key of ['$metadata.error', '$metadata.message']) {
+      const result = await checkErrors(deps(telemetry([lost(key)])))
+      expect(result.status).toBe('pass')
+    }
+  })
+
+  test('errors beside a lost connection still count', async () => {
+    const result = await checkErrors(
+      deps(
+        telemetry([
+          lost('$metadata.error'),
+          lost('$metadata.error', 'http.unhandled_error'),
+          {
+            fields: serverLine('kotivalo', undefined, {
+              '$metadata.error': 'Something else',
+            }),
+            count: 2,
+          },
+        ]),
+      ),
+    )
+    expect(failing(result)).toEqual([
+      ['kotivalo', 'http.unhandled_error', '4'],
+      ['kotivalo', '(no event)', '2'],
+    ])
+  })
+
+  test('a connection lost in a scheduled run counts', async () => {
+    const scheduled = { '$workers.eventType': 'scheduled' }
+    const result = await checkErrors(
+      deps(telemetry([lost('$metadata.error', undefined, scheduled)])),
+    )
+    expect(failing(result)).toEqual([['kotivalo', '(no event)', '4']])
   })
 
   test('The query asks only for counts', async () => {
@@ -480,7 +525,7 @@ describe('Alerting on errors in production', () => {
       )
       .map((q) => JSON.stringify(q.parameters.filters))
     const server = lines.filter((f) => !f.includes('"value":"client"'))
-    expect(server).toHaveLength(2)
+    expect(server).toHaveLength(3)
     for (const filters of server) {
       expect(filters).toContain(
         '{"key":"source","operation":"is_null","type":"string"}',
