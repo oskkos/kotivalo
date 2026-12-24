@@ -76,9 +76,9 @@
 
 ## 7. Turning reading on
 
-- [ ] 7.1 `wrangler.jsonc`: production `AI_PROVIDER` `mistral`, `MISTRAL_API_KEY` in its `secrets.required`, then `pnpm cf-typegen`.
-- [ ] 7.2 `src/wrangler-config.test.ts`: `Production reads with Mistral`, and production never `capture`.
-- [ ] 7.3 README, "Receipt reading":
+- [x] 7.1 `wrangler.jsonc`: production `AI_PROVIDER` `mistral`, `MISTRAL_API_KEY` in its `secrets.required`, then `pnpm cf-typegen`.
+- [x] 7.2 `src/wrangler-config.test.ts`: `Production reads with Mistral`, and production never `capture`.
+- [x] 7.3 README, "Receipt reading":
   - the settings
   - setting the key on production and staging
   - the spending limit in Mistral's console
