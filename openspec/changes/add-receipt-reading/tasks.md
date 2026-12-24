@@ -25,10 +25,10 @@
 
 ## 3. Reading a receipt on the server
 
-- [ ] 3.1 `features/receipt-reading/reading.server.ts`: the steps of decision 6, with `ReadingRefusal`, the two allowance keys of decision 7 consumed in order (one page before the call, the rest of a PDF's pages after it), `availableAt` with `reading_limit_reached`, `AI_PAGES_PER_DAY` in `src/lib/`, and `ai.allowance_reached` (`warn`) and `ai.allowance_exhausted` (`error`).
-- [ ] 3.2 `features/receipt-reading/functions.ts`: `readReceipt` (POST, FormData, the session check, the size against `MAX_READING_BYTES` before the bytes are read).
-- [ ] 3.3 `getNewTransactionOptions` returns `readable` (the offered flats some Plus covers) and `aiOn`. Update its Workers tests, and the mock of the new `functions.ts` in `router.test`.
-- [ ] 3.4 Workers tests:
+- [x] 3.1 `features/receipt-reading/reading.server.ts`: the steps of decision 6, with `ReadingRefusal`, the two allowance keys of decision 7 consumed in order (one page before the call, the rest of a PDF's pages after it), `availableAt` with `reading_limit_reached`, `AI_PAGES_PER_DAY` in `src/lib/`, and `ai.allowance_reached` (`warn`) and `ai.allowance_exhausted` (`error`).
+- [x] 3.2 `features/receipt-reading/functions.ts`: `readReceipt` (POST, FormData, the session check, the size against `MAX_READING_BYTES` before the bytes are read).
+- [x] 3.3 `getNewTransactionOptions` returns `readable` (the offered flats some Plus covers) and `aiOn`. Update its Workers tests, and the mock of the new `functions.ts` in `router.test`.
+- [x] 3.4 Workers tests:
   - every scenario of `The daily AI allowance` with a fixed clock, and `Reaching the allowance is a warning`
   - the server's scenarios of `Receipt reading comes with Kotivalo Plus`: `The server refuses a flat no Plus covers`, `A member without recording rights is refused`, `A file of the wrong type is refused before reading`, `The server refuses a file too large to read`
   - `AI can be turned off` through `readReceipt`
