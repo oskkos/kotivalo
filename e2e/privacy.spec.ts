@@ -74,6 +74,20 @@ test.describe('The privacy notice', () => {
     await expect(page.getByText(/lukitusnäytöllä/)).toBeVisible()
   })
 
+  test('The privacy notice names the receipt reading', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(page.getByText('Mistral AI SAS')).toBeVisible()
+    await expect(
+      page.getByText(/käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen/,
+      ),
+    ).toBeVisible()
+  })
+
   test('The privacy notice names the change history', async ({ page }) => {
     await page.goto('/privacy')
 
@@ -175,7 +189,7 @@ test.describe('The terms of use', () => {
       page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
     ).toBeVisible()
     await expect(
-      page.getByText(/^Versio 3, voimassa \d+\.\d+\.\d+ alkaen$/),
+      page.getByText(/^Versio 4, voimassa \d+\.\d+\.\d+ alkaen$/),
     ).toBeVisible()
     await expect(
       page.getByRole('heading', {
@@ -209,6 +223,19 @@ test.describe('The terms of use', () => {
       ),
     ).toBeVisible()
     await expect(page.getByText(/Mitään ei poisteta\./)).toBeVisible()
+  })
+
+  test('The terms state that a receipt reading is a suggestion', async ({
+    page,
+  }) => {
+    await page.goto('/terms')
+
+    await expect(
+      page.getByText(/ehdottaa kirjauksen summaa, päivää ja kategoriaa/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/tarkista tiedot ennen kuin tallennat ne/),
+    ).toBeVisible()
   })
 
   test("The terms state the members' recording rights", async ({ page }) => {

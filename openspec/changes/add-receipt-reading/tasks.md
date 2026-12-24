@@ -70,9 +70,9 @@
 
 ## 6. Privacy notice and terms
 
-- [ ] 6.1 `privacy.{fi,sv,en}.ts`: Mistral AI as a recipient per the spec, and `PRIVACY_DATE`. `terms.{fi,sv,en}.ts`: the line that a reading is a suggestion. `TERMS_VERSION` 3 → 4.
-- [ ] 6.2 `docs/privacy/record-of-processing.md`: Mistral as a subprocessor, per decision 9, with the date the organization's settings were last checked.
-- [ ] 6.3 Tests: `content.test.ts`, and Playwright of `The privacy notice names the receipt reading` and `The terms state that a receipt reading is a suggestion`. Check the e2e and guide helpers that accept the terms still pass with version 4.
+- [x] 6.1 `privacy.{fi,sv,en}.ts`: Mistral AI as a recipient per the spec, and `PRIVACY_DATE`. `terms.{fi,sv,en}.ts`: the line that a reading is a suggestion. `TERMS_VERSION` 3 → 4.
+- [x] 6.2 `docs/privacy/record-of-processing.md`: Mistral as a subprocessor, per decision 9, with the date the organization's settings were last checked.
+- [x] 6.3 Tests: `content.test.ts`, and Playwright of `The privacy notice names the receipt reading` and `The terms state that a receipt reading is a suggestion`. Check the e2e and guide helpers that accept the terms still pass with version 4.
 
 ## 7. Turning reading on
 

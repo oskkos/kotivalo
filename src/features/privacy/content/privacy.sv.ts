@@ -140,6 +140,10 @@ export const privacySv: LegalDocument = {
             strong('Resend, Inc.'),
             ': utskick av e-post: inloggnings-, raderings- och e-postbytskoder, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar och påminnelser med bostadens adress, hyresgästens namn, belopp och datum. Mottagarens adress och meddelandets innehåll lagras i USA.',
           ],
+          [
+            strong('Mistral AI SAS'),
+            ': läsning av ett kvitto eller en faktura i Kotivalo Plus. Till tjänsten skickas filens bild eller PDF, som kan visa namn, adresser och de sista siffrorna i ett betalkort. Tjänsten behandlar den i datacenter i EU eller EES, sparar den inte efter läsningen och använder den inte för att träna modeller.',
+          ],
         ),
         p(
           'Uppgifter överförs till USA med stöd av ramverket för dataskydd mellan EU och USA (Data Privacy Framework); båda företagen har anslutit sig till det. Som reserv gäller Europeiska kommissionens standardavtalsklausuler.',

@@ -187,6 +187,19 @@ says so in the same paragraph. It too is needed for what the user asked.
 | Retention     | As the tenancy: until the user deletes it, the flat or their account; backups 30 days after. The data is hidden, not deleted, when Plus stops covering the flat, and returns with Plus                                                                                                                                   |
 | Security      | Read and written only through the flat's access check and Plus coverage; an owner-only write that checks coverage in the same statement (`setRentAccount`). The logs hold ids and the event `tenancy.rent_account_set`, never the account, the holder's name or the reference. The data export has it for a covered flat |
 
+### 1.12 Receipt reading
+
+|               |                                                                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Suggesting an expense's amount, date, category and note from a photo or PDF of a receipt or invoice, on a flat that Kotivalo Plus covers (openspec: receipt-reading)                                                                      |
+| Legal basis   | Contract: a feature of Kotivalo Plus that the user starts by choosing a file; nothing is read otherwise                                                                                                                                   |
+| Data subjects | Users who record an expense. The file may also show names, addresses and the last digits of a payment card (a vendor's staff, a tenant or a housing company's customers)                                                                  |
+| Data          | The file's image or PDF, sent in the request; the allowance counters `ai:user:<id>` and `ai:all` (pages read in a day, no content); a log line with the feature, the model, the page count and the duration, never the file or the answer |
+| Recipients    | Mistral AI SAS (France), see `subprocessors.md`: only the EU endpoint, never its Files API or batch jobs                                                                                                                                  |
+| Transfers     | None: processed in data centres in the EU or the EEA                                                                                                                                                                                      |
+| Retention     | Not kept by Mistral after the reading (zero data retention on the organization; training off); last checked: not yet (task 7.4, fill in the date). The counters: a day's window, removed by the daily cleanup                             |
+| Security      | As 1.3. Over HTTPS with an API key held as a Worker secret (`MISTRAL_API_KEY`); the suggestion is checked by the app and the user before it is saved                                                                                      |
+
 ## Part 2: Kotivalo as a processor
 
 |               |                                                                                                                                                                                                                                                                                                                                                                                                                                           |
