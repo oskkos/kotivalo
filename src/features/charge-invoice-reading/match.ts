@@ -168,6 +168,12 @@ export function usageAmountIn(
 const inEffect = (periods: readonly Period<number>[], month: Month) =>
   (valueInMonth(periods, month) ?? 0) > 0
 
+/** Whether the latest period starts after `month`: the invoice is older. */
+const startsLater = (periods: readonly Period<number>[], month: Month) => {
+  const latest = periods.at(-1)
+  return latest !== undefined && latest.validFrom > `${month}-01`
+}
+
 /** The only element satisfying `test`, or undefined for none or several. */
 function only<T>(items: readonly T[], test: (item: T) => boolean) {
   const found = items.filter(test)
@@ -273,7 +279,11 @@ export function matchLines(
         return { type: 'financing', id: sameAmount.id }
       }
     }
-    if (current.length === 0 && canNameNewCharge(line)) {
+    const later = charges.filter((charge) => startsLater(charge.periods, month))
+    if (current.length === 0 && later.length === 1) {
+      return { type: 'financing', id: later[0].id }
+    }
+    if (current.length === 0 && later.length === 0 && canNameNewCharge(line)) {
       const wanted = cleanName(line.name, leaveOut).toLowerCase()
       const taken = charges.some(
         (charge) => (charge.name ?? '').toLowerCase() === wanted,
@@ -304,7 +314,7 @@ export function matchLines(
     }
     const current = charges.filter((charge) => inEffect(charge.periods, month))
     if (current.length === 0) {
-      return { type: 'new' }
+      return notInEffect(charges, kind) ?? { type: 'new' }
     }
     if (current.length === 1) {
       return { type: 'usage', ids: [current[0].id] }
@@ -360,10 +370,33 @@ export function matchLines(
       }
     }
     const current = charges.filter((charge) => inEffect(charge.periods, month))
-    if (current.length === 0 && canNameNewCharge(line)) {
-      return { type: 'new' }
+    if (current.length === 0) {
+      const later = notInEffect(charges, 'other')
+      if (later) {
+        return later
+      }
+      if (canNameNewCharge(line)) {
+        return { type: 'new' }
+      }
     }
     return { type: 'choice', options: usageOptions('other') }
+  }
+
+  /**
+   * With no charge of the kind in effect: the one that starts later, a choice
+   * among several such, or undefined when there is none.
+   */
+  function notInEffect(
+    charges: readonly UsageSet[],
+    kind: ChargeKind,
+  ): LineResolution | undefined {
+    const later = charges.filter((charge) => startsLater(charge.periods, month))
+    if (later.length === 0) {
+      return undefined
+    }
+    return later.length === 1
+      ? { type: 'usage', ids: [later[0].id] }
+      : { type: 'choice', options: usageOptions(kind) }
   }
 }
 

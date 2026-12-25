@@ -164,6 +164,114 @@ describe('What a charge invoice suggests', () => {
     ])
   })
 
+  describe('an older invoice makes no new charge beside one that starts later', () => {
+    const firstHalf = { start: '2026-01-01', end: '2026-06-30' }
+    const fixed = (
+      id: string,
+      kind: 'parking' | 'other',
+      description: string | null,
+    ) => ({
+      id,
+      kind,
+      basis: 'fixed' as const,
+      description,
+      periods: [period(700, '2026-07-01')],
+    })
+
+    test('for water, a financing charge and another usage charge', () => {
+      const suggestion = suggestChanges(
+        invoice([
+          invoicePeriod(
+            [
+              line('water', 'Vesimaksu', 4400, {
+                unitPrice: 2200,
+                quantity: 2,
+              }),
+              line('financing', 'Pääomavastike 1', 8600),
+              line('telecom', 'Tietoliikenne', 650),
+            ],
+            firstHalf,
+          ),
+        ]),
+        flat({
+          financing: [
+            {
+              id: 'putki',
+              name: 'Putkiremontti',
+              periods: [period(9310, '2026-07-01')],
+            },
+          ],
+          usage: [
+            water(2400, '2026-07-01'),
+            fixed('netti', 'other', 'Laajakaista'),
+          ],
+          tenancies: [tenancyOf(2)],
+        }),
+        unreviewed,
+      )
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking).toEqual([])
+      expect(suggestion.mentions).toEqual([
+        {
+          type: 'older_than_charges',
+          period: 0,
+          target: { type: 'usage', id: 'vesi' },
+        },
+        {
+          type: 'older_than_charges',
+          period: 0,
+          target: { type: 'financing', id: 'putki' },
+        },
+        {
+          type: 'older_than_charges',
+          period: 0,
+          target: { type: 'usage', id: 'netti' },
+        },
+      ])
+    })
+
+    test('and several such charges need a choice', () => {
+      const financing = (id: string, name: string) => ({
+        id,
+        name,
+        periods: [period(9310, '2026-07-01')],
+      })
+      const suggestion = suggestChanges(
+        invoice([
+          invoicePeriod(
+            [
+              line('financing', 'Pääomavastike 1', 8600),
+              line('parking', 'Autopaikka', 650),
+              line('other', 'Tietoliikenne', 650),
+            ],
+            firstHalf,
+          ),
+        ]),
+        flat({
+          financing: [
+            financing('putki', 'Putkiremontti'),
+            financing('hissi', 'Hissi'),
+          ],
+          usage: [
+            fixed('p1', 'parking', null),
+            fixed('p2', 'parking', null),
+            fixed('o1', 'other', 'Laajakaista'),
+            fixed('o2', 'other', 'Pesutupa'),
+          ],
+        }),
+        unreviewed,
+      )
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking.map((p) => p.type)).toEqual([
+        'needs_choice',
+        'needs_choice',
+        'needs_choice',
+      ])
+    })
+  })
+
   test('An invoice from before the ownership starts at the ownership', () => {
     const suggestion = suggestChanges(
       invoice([
