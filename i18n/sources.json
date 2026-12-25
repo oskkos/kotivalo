@@ -48,6 +48,13 @@
     "authority": "reference",
     "useFor": "Cross-checking equivalents between the three languages. Its Swedish is often Sweden's, so check Finland-Swedish usage elsewhere."
   },
+  "kela": {
+    "name": "Kela: the Social Insurance Institution's benefit forms",
+    "url": "https://www.kela.fi/forms",
+    "languages": ["fi", "sv", "en"],
+    "authority": "authoritative",
+    "useFor": "Everyday housing cost words as a Finnish public authority uses them. The same form is published in Finnish, Swedish and English (AE1.pdf, AE1r.pdf, AE1e.pdf)."
+  },
   "kielitoimisto": {
     "name": "Kielitoimiston sanakirja",
     "url": "https://www.kielitoimistonsanakirja.fi/",

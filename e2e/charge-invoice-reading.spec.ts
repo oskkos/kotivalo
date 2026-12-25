@@ -228,7 +228,9 @@ test.describe('The charge invoice card', () => {
     await addChargeInvoice(page, id, { name: 'Yhtiökokoustiedote 2026' })
 
     await expect(
-      chargeCard(page).getByText(/Charges aren't suggested from a notice/),
+      chargeCard(page).getByText(
+        /Charges aren't suggested from a charge notice/,
+      ),
     ).toBeVisible({ timeout: 15_000 })
     await expect(chargeCard(page).getByText('Suggested changes')).toHaveCount(0)
   })
