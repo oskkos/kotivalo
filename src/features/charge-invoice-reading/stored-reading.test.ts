@@ -1,0 +1,229 @@
+import { describe, expect, test } from 'vitest'
+import type { ChargeInvoiceAnswer } from './instructions'
+import {
+  NOTHING_FOUND,
+  parseStoredReading,
+  stringifyStoredReading,
+  toStoredReading,
+} from './stored-reading'
+
+type Line = ChargeInvoiceAnswer['periods'][number]['lines'][number]
+
+function line(
+  type: Line['type'],
+  name: string,
+  monthlyAmount: number | null,
+  more: Partial<Line> = {},
+): Line {
+  return {
+    type,
+    name,
+    premises: 'any',
+    unit_price: null,
+    basis: null,
+    quantity: null,
+    monthly_amount: monthlyAmount,
+    ...more,
+  }
+}
+
+function answer(
+  lines: Line[],
+  period: Partial<ChargeInvoiceAnswer['periods'][number]> = {},
+  more: Partial<ChargeInvoiceAnswer> = {},
+): ChargeInvoiceAnswer {
+  return {
+    kind: 'charge_invoice',
+    company: 'As Oy Koivupolku 7',
+    unit: 'A 4',
+    periods: [
+      {
+        start: '2026-07-01',
+        end: '2027-06-30',
+        monthly_total: 376.1,
+        lines,
+        ...period,
+      },
+    ],
+    ...more,
+  }
+}
+
+describe('What a charge invoice reading holds', () => {
+  test("An invoice's reading is stored in cents", () => {
+    const stored = toStoredReading(
+      answer([
+        line('maintenance', 'Hoitovastike', 228),
+        line('financing', 'Pääomavastike 1', 93.1),
+        line('water', 'Vesimaksu', 48, {
+          unit_price: 24,
+          quantity: 2,
+          basis: 'person',
+        }),
+        line('telecom', 'Tietoliikenne', 7),
+      ]),
+    )
+
+    expect(stored).toEqual({
+      version: 1,
+      kind: 'charge_invoice',
+      company: 'As Oy Koivupolku 7',
+      unit: 'A 4',
+      periods: [
+        {
+          start: '2026-07-01',
+          end: '2027-06-30',
+          total: 37610,
+          lines: [
+            {
+              type: 'maintenance',
+              name: 'Hoitovastike',
+              amount: 22800,
+              unitPrice: null,
+              quantity: null,
+            },
+            {
+              type: 'financing',
+              name: 'Pääomavastike 1',
+              amount: 9310,
+              unitPrice: null,
+              quantity: null,
+            },
+            {
+              type: 'water',
+              name: 'Vesimaksu',
+              amount: 4800,
+              unitPrice: 2400,
+              quantity: 2,
+            },
+            {
+              type: 'telecom',
+              name: 'Tietoliikenne',
+              amount: 700,
+              unitPrice: null,
+              quantity: null,
+            },
+          ],
+        },
+      ],
+    })
+  })
+
+  test('An amount with fractions of a cent is unknown', () => {
+    const stored = toStoredReading(
+      answer([line('financing', 'Pääomavastike', 93.105)]),
+    )
+
+    expect(stored.periods[0].lines[0].amount).toBeNull()
+  })
+
+  test('A zero line is left out', () => {
+    const stored = toStoredReading(
+      answer([
+        line('maintenance', 'Hoitovastike', 228),
+        line('sauna', 'Saunamaksu', 0),
+      ]),
+    )
+
+    expect(stored.periods[0].lines.map((l) => l.type)).toEqual(['maintenance'])
+  })
+
+  test('a notice line with a unit price of zero and no amount is left out', () => {
+    const stored = toStoredReading(
+      answer([line('sauna', 'Sauna', null, { unit_price: 0 })]),
+    )
+
+    expect(stored.periods[0].lines).toEqual([])
+  })
+
+  test('an amount below 0 or above 99 999,99 € is unknown', () => {
+    const stored = toStoredReading(
+      answer([
+        line('maintenance', 'Hoitovastike', -5),
+        line('financing', 'Pääomavastike', 100_000),
+        line('water', 'Vesimaksu', 99_999.99),
+      ]),
+    )
+
+    expect(stored.periods[0].lines.map((l) => l.amount)).toEqual([
+      null,
+      null,
+      9_999_999,
+    ])
+  })
+
+  test('a date that is not a valid date is unknown', () => {
+    const stored = toStoredReading(
+      answer([], { start: '2026-02-30', end: '31.12.2026' }),
+    )
+
+    expect(stored.periods[0]).toMatchObject({ start: null, end: null })
+  })
+
+  test('a name or a unit over 100 characters is unknown', () => {
+    const long = 'x'.repeat(101)
+    const stored = toStoredReading(
+      answer([line('other', long, 5)], {}, { company: long, unit: long }),
+    )
+
+    expect(stored.company).toBeNull()
+    expect(stored.unit).toBeNull()
+    expect(stored.periods[0].lines[0].name).toBe('')
+  })
+
+  test('names are trimmed and an empty one is unknown', () => {
+    const stored = toStoredReading(
+      answer([], {}, { company: '  As Oy Koivupolku  ', unit: '   ' }),
+    )
+
+    expect(stored.company).toBe('As Oy Koivupolku')
+    expect(stored.unit).toBeNull()
+  })
+
+  test('a quantity that is not positive is unknown', () => {
+    const stored = toStoredReading(
+      answer([
+        line('water', 'Vesimaksu', 24, { quantity: 0 }),
+        line('water', 'Vesimaksu', 24, { quantity: 2.5 }),
+      ]),
+    )
+
+    expect(stored.periods[0].lines.map((l) => l.quantity)).toEqual([null, 2.5])
+  })
+
+  test('a document of another kind has no periods to keep', () => {
+    expect(
+      toStoredReading(answer([], {}, { kind: 'other', periods: [] })),
+    ).toMatchObject({ kind: 'other', periods: [] })
+  })
+})
+
+describe('the stored JSON', () => {
+  test('is parsed back as it was written', () => {
+    const stored = toStoredReading(
+      answer([line('maintenance', 'Hoitovastike', 228)]),
+    )
+
+    expect(parseStoredReading(stringifyStoredReading(stored))).toEqual(stored)
+  })
+
+  test('keeps a correction on a line', () => {
+    const stored = toStoredReading(
+      answer([line('financing', 'Pääomavastike', 93.1)]),
+    )
+    stored.periods[0].lines[0].target = 'new'
+
+    expect(
+      parseStoredReading(stringifyStoredReading(stored))?.periods[0].lines[0]
+        .target,
+    ).toBe('new')
+  })
+
+  test('is undefined when it is not JSON or not the shape', () => {
+    expect(parseStoredReading('not json')).toBeUndefined()
+    expect(parseStoredReading('{"version":2}')).toBeUndefined()
+    expect(parseStoredReading(JSON.stringify(NOTHING_FOUND))).toEqual(
+      NOTHING_FOUND,
+    )
+  })
+})

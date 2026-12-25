@@ -11,9 +11,10 @@ import type { OwnershipRepository } from '#/features/ownership/ownership.reposit
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import type { ReadingChoiceRepository } from './reading-choice.repository.server'
 import { isoDateInFinland } from '#/lib/dates'
-import { AI_PAGES_PER_DAY, MAX_READING_BYTES } from '#/lib/receipt-reading'
+import { MAX_READING_BYTES } from '#/lib/receipt-reading'
 import type { Locale } from '#/paraglide/runtime.js'
 import { AiError, type Ai } from '#/server/ai/ai'
+import { countFirstPage, countOtherPages } from '#/server/ai/allowance'
 import { checkUpload, UploadError } from '#/server/files/upload'
 import type { Logger } from '#/server/log/log'
 import type { LimitResult, LimitRule } from '#/server/platform/limits.server'
@@ -24,26 +25,6 @@ import {
 } from './instructions'
 import type { ReadingRefusal } from './refusals'
 import { toSuggestion, type Suggestion } from './suggestion'
-
-/** One window for the allowance: 24 hours from a user's first counted page. */
-const ALLOWANCE_WINDOW_SECONDS = 86_400
-
-/** Pages all users together may have read in a window. */
-export const AI_PAGES_ALL_PER_DAY = 3000
-
-/** The key and rule of one user's allowance. */
-export const userAllowance = (
-  userId: string,
-): { key: string; rule: LimitRule } => ({
-  key: `ai:user:${userId}`,
-  rule: { windowSeconds: ALLOWANCE_WINDOW_SECONDS, max: AI_PAGES_PER_DAY },
-})
-
-/** The key and rule of the cap of all users. */
-export const sharedAllowance: { key: string; rule: LimitRule } = {
-  key: 'ai:all',
-  rule: { windowSeconds: ALLOWANCE_WINDOW_SECONDS, max: AI_PAGES_ALL_PER_DAY },
-}
 
 export interface ReadingDeps {
   /** The signed-in user. */
@@ -91,51 +72,6 @@ const NOTHING_FOUND: Suggestion = {
   date: null,
   category: null,
   note: null,
-}
-
-/**
- * The allowance's two counters, in order: the user's own first, so a user over
- * their allowance doesn't use up the shared one. One page is counted before
- * the call, because a PDF's length is known only from the answer.
- */
-async function countFirstPage(
-  deps: ReadingDeps,
-  propertyId: string,
-): Promise<ReturnType<typeof refuse> | { availableAt: string } | undefined> {
-  const own = userAllowance(deps.userId)
-  const mine = await deps.consumeLimit(own.key, own.rule, 1)
-  if (!mine.allowed) {
-    deps.log.warn('ai.allowance_reached', { userId: deps.userId, propertyId })
-    return {
-      availableAt: new Date(
-        deps.now().getTime() + mine.retryAfterSeconds * 1000,
-      ).toISOString(),
-    }
-  }
-  const all = await deps.consumeLimit(
-    sharedAllowance.key,
-    sharedAllowance.rule,
-    1,
-  )
-  if (!all.allowed) {
-    deps.log.error('ai.allowance_exhausted', { propertyId })
-    return refuse('reading_unavailable')
-  }
-  return undefined
-}
-
-/** The pages beyond the first that the provider read, counted without refusing. */
-async function countOtherPages(
-  deps: ReadingDeps,
-  pages: number,
-): Promise<void> {
-  const more = Math.floor(pages) - 1
-  if (more < 1) {
-    return
-  }
-  const own = userAllowance(deps.userId)
-  await deps.consumeLimit(own.key, own.rule, more)
-  await deps.consumeLimit(sharedAllowance.key, sharedAllowance.rule, more)
 }
 
 /**

@@ -12,7 +12,7 @@ export type JsonSchema = Record<string, unknown>
 /** What a feature asks the provider to read. */
 export interface ReadRequest {
   /** The feature, named in the log lines; grows with each AI feature. */
-  feature: 'receipt'
+  feature: 'receipt' | 'charge_invoice'
   file: { bytes: Uint8Array; contentType: UploadType }
   /** The feature's prompt: what to look for and when to answer null. */
   instructions: string

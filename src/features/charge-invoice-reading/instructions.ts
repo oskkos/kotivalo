@@ -1,0 +1,86 @@
+// What the model is asked to read from a housing company's charge invoice or
+// notice, and the shape of its answer (openspec: charge-invoice-reading, design
+// decision 3). The prompt and the schema are the ones tested on 2026-12-25
+// (61 of 63 documents right, reported on #133); fields the suggestion doesn't
+// use (`premises`, `basis`) stay, because the tested accuracy came with them.
+// The prompt is in English whatever the user's language: names are taken as
+// printed. Pure.
+import { z } from 'zod'
+import type { JsonSchema } from '#/server/ai/ai'
+import { LINE_TYPES, READING_KINDS } from './stored-reading'
+
+const PREMISES = [
+  'residential',
+  'commercial',
+  'storage',
+  'garage',
+  'any',
+] as const
+const BASES = [
+  'area',
+  'shares',
+  'person',
+  'flat',
+  'piece',
+  'cubic_metre',
+] as const
+
+/** The answer, as the model gives it: euros, not yet checked by `toStoredReading`. */
+export const chargeInvoiceAnswer = z.object({
+  kind: z.enum(READING_KINDS),
+  company: z.string().nullable(),
+  unit: z.string().nullable(),
+  periods: z.array(
+    z.object({
+      start: z.string().nullable(),
+      end: z.string().nullable(),
+      monthly_total: z.number().nullable(),
+      lines: z.array(
+        z.object({
+          type: z.enum(LINE_TYPES),
+          name: z.string(),
+          premises: z.enum(PREMISES),
+          unit_price: z.number().nullable(),
+          basis: z.enum(BASES).nullable(),
+          quantity: z.number().nullable(),
+          monthly_amount: z.number().nullable(),
+        }),
+      ),
+    }),
+  ),
+})
+export type ChargeInvoiceAnswer = z.infer<typeof chargeInvoiceAnswer>
+
+/** The answer's JSON Schema, strict: every property required, none extra. */
+export function chargeInvoiceSchema(): JsonSchema {
+  const schema: JsonSchema = z.toJSONSchema(chargeInvoiceAnswer, {
+    target: 'draft-7',
+  })
+  delete schema.$schema
+  return schema
+}
+
+/** The prompt. */
+export const CHARGE_INVOICE_INSTRUCTIONS = `Read this document from a Finnish housing company (asunto-osakeyhtiö) or its property manager. It is usually in Finnish, sometimes in Swedish or English.
+
+Return a JSON object with exactly these fields:
+- "kind":
+  - "charge_invoice": an invoice of the monthly charges (vastikkeet) of one flat or space, for one month or many. If the file also holds a notice, it is still a charge_invoice.
+  - "charge_notice": tells the charges that have been decided or confirmed, usually after a general meeting, with no invoice.
+  - "charge_proposal": an invitation to a general meeting, a budget or another document where the charges are only proposed and not yet decided.
+  - "other": anything that states no charges.
+- "company": the housing company's name as printed, not the property manager's.
+- "unit": the flat or space an invoice is for, as printed, such as "A 6". Not the payer's home address. Null for a document sent to all shareholders.
+- "periods": one item for each period the document gives charges for, in its order. An empty list for "other". When old and new prices are side by side, give only the new ones.
+  - "start", "end": the first and the last day the charges are for, as YYYY-MM-DD. A period of months starts on the first day of its first month and ends on the last day of its last month. An invoice for one month without a stated period is for the month it falls due. Null if the document doesn't say.
+  - "monthly_total": what is paid in one month in that period, in euros, as printed, or null.
+  - "lines": every charge or fee of that period, in its order, each once:
+    - "type": "maintenance" (hoitovastike, yhtiövastike, asuinhuoneistovastike), "extra_maintenance" (ylimääräinen hoitovastike), "financing" (pääomavastike, rahoitusvastike), "water", "telecom" (tietoliikenne, laajakaista, kaapeli-tv), "sauna", "parking" (autopaikka, autohalli, autokatos), "project" (hankeosuus) or "other"
+    - "name": as printed, with its number
+    - "premises": whose charge it is when the document has separate prices for flats, business premises, storage rooms or garages, otherwise "any"
+    - "unit_price": the price of one unit as printed
+    - "basis": what the price is for: "area" (m2, jm2), "shares" (osake), "person" (hlö), "flat" (huoneisto, asunto), "piece" (kpl, autopaikka), "cubic_metre" (m3), or null
+    - "quantity": as printed, or null
+    - "monthly_amount": the flat's charge for one month in euros as printed, or null when the document gives only the unit price
+
+Never calculate or guess a missing value: use null. Return only the JSON object.`

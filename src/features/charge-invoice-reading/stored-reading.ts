@@ -3,6 +3,7 @@
 // The JSON is parsed and written only here, so the database needs no JSON
 // functions. `version` lets a later change widen the shape. Pure.
 import { z } from 'zod'
+import type { ChargeInvoiceAnswer } from './instructions'
 
 /** What a housing company document is, as the model sorts it. */
 export const READING_KINDS = [
@@ -87,4 +88,69 @@ export function parseStoredReading(json: string): StoredReading | undefined {
 
 export function stringifyStoredReading(reading: StoredReading): string {
   return JSON.stringify(reading)
+}
+
+/** The largest amount kept, in cents (99 999,99 €). */
+const MAX_CENTS = 9_999_999
+
+/** Euros as whole cents, or null for a value that isn't a sum of whole cents in range. */
+function toCents(euros: number | null): number | null {
+  if (euros === null || !Number.isFinite(euros)) {
+    return null
+  }
+  const cents = Math.round(euros * 100)
+  if (Math.abs(euros * 100 - cents) > 1e-6 || cents < 0 || cents > MAX_CENTS) {
+    return null
+  }
+  return cents
+}
+
+/** A name trimmed; null when empty or over the length kept (unknown, not cut). */
+function toName(text: string | null): string | null {
+  const name = text?.trim()
+  return name && name.length <= MAX_NAME_LENGTH ? name : null
+}
+
+function toDate(text: string | null): string | null {
+  const parsed = isoDate.safeParse(text?.trim())
+  return parsed.success ? parsed.data : null
+}
+
+/**
+ * Checks every value of the provider's answer and keeps what is sound: sums
+ * as whole cents, dates as real dates, names trimmed. A value out of
+ * range becomes null rather than failing the reading, and a line of 0 € is
+ * dropped (the invitation's misread).
+ */
+export function toStoredReading(answer: ChargeInvoiceAnswer): StoredReading {
+  return {
+    version: 1,
+    kind: answer.kind,
+    company: toName(answer.company),
+    unit: toName(answer.unit),
+    periods: answer.periods.map((period) => ({
+      start: toDate(period.start),
+      end: toDate(period.end),
+      total: toCents(period.monthly_total),
+      lines: period.lines
+        .map((line): StoredLine => ({
+          type: line.type,
+          // A line's unknown name is empty: the card names the line by its type.
+          name: toName(line.name) ?? '',
+          amount: toCents(line.monthly_amount),
+          unitPrice: toCents(line.unit_price),
+          quantity:
+            line.quantity !== null &&
+            Number.isFinite(line.quantity) &&
+            line.quantity > 0
+              ? line.quantity
+              : null,
+        }))
+        .filter(
+          (line) =>
+            line.amount !== 0 &&
+            !(line.amount === null && line.unitPrice === 0),
+        ),
+    })),
+  }
 }
