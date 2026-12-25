@@ -1356,6 +1356,15 @@ const recordingRepositories = {
 
 /** The methods of the recording repositories that write nothing. */
 const notRecording = [
+  // The builders of a period change write nothing themselves: the writes
+  // that apply them (setAmount, addFinancingCharge, …) are listed above, and
+  // prove the guard of the same statement.
+  'amounts.amountChange',
+  'amounts.addFinancingChargeChange',
+  'amounts.exceptionChange',
+  'usage.addChange',
+  'usage.amountChange',
+  'usage.exceptionChange',
   'transactions.forPropertyYear',
   'transactions.forYearSummary',
   'transactions.forStatistics',

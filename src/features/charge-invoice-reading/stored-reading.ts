@@ -12,7 +12,6 @@ export const READING_KINDS = [
   'charge_proposal',
   'other',
 ] as const
-export type ReadingKind = (typeof READING_KINDS)[number]
 
 /** What a line of an invoice is a charge for. */
 export const LINE_TYPES = [
