@@ -90,6 +90,12 @@ function DocumentRoute() {
             view={chargeInvoice}
             autoRead={autoRead}
             onChanged={() => router.invalidate()}
+            onFix={() => {
+              void router.navigate({
+                to: '/properties/$propertyId/documents/$documentId/charges',
+                params: { propertyId: property.id, documentId: document.id },
+              })
+            }}
           />
         ) : null
       }

@@ -44,9 +44,9 @@
 
 ## 7. The correction page
 
-- [ ] 7.1 Route `src/routes/_authed/properties/$propertyId/documents/$documentId/charges.tsx` and `ChargeInvoiceCorrections.tsx` per "Correcting a charge invoice's reading": a period's start month, each line's amount and its choice, the sum against the total; *Peru* and *Tallenna korjaukset*. Messages in three languages.
-- [ ] 7.2 Component tests of the choices offered by line type and of the required start month.
-- [ ] 7.3 Playwright: `Choosing the charge of a line`, `Setting a missing start`, `A checked sum allows accepting`, `Leaving a line out`, `A correction changes no charge`, with an axe scan.
+- [x] 7.1 Route `src/routes/_authed/properties/$propertyId/documents/$documentId/charges.tsx` and `ChargeInvoiceCorrections.tsx` per "Correcting a charge invoice's reading": a period's start month, each line's amount and its choice, the sum against the total; *Peru* and *Tallenna korjaukset*. Messages in three languages.
+- [x] 7.2 Component tests of the choices offered by line type and of the required start month.
+- [x] 7.3 Playwright: `Choosing the charge of a line`, `Setting a missing start`, `A checked sum allows accepting`, `Leaving a line out`, `A correction changes no charge`, with an axe scan.
 
 ## 8. Bringing the file from the entry form
 

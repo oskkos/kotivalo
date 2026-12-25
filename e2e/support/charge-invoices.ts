@@ -16,6 +16,7 @@ export type ChargeReading =
   | 'charge_invoice'
   | 'charge_invoice_two_periods'
   | 'charge_invoice_unbalanced'
+  | 'charge_invoice_two_financing'
   | 'charge_invoice_no_start'
   | 'charge_notice'
   | 'other'

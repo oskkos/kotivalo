@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import {
   addChargeInvoice,
@@ -12,7 +12,7 @@ import {
 import { addDocument, pdfFile } from './support/documents'
 import { accepted, grantRecording } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
-import { openAmounts } from './support/amounts'
+import { addFinancingCharge, openAmounts } from './support/amounts'
 import { openUsageCharges } from './support/usage-charges'
 
 // The browser's language is English, so the app is in English. The capture
@@ -215,6 +215,7 @@ test.describe('The charge invoice card', () => {
     await expect(
       card.getByRole('button', { name: 'Accept the changes' }),
     ).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Correct' })).toBeVisible()
     await expect(
       card.getByText(/undone on the Charges or Usage charges page/),
     ).toBeVisible()
@@ -313,5 +314,173 @@ test.describe('The charge invoice card', () => {
         `charge invoice card, ${colorScheme}`,
       )
     }
+  })
+})
+
+// The correction page: `Correct` on the card.
+const correct = (page: Page) =>
+  chargeCard(page).getByRole('button', { name: 'Correct', exact: true })
+
+const saveCorrections = (page: Page) =>
+  page.getByRole('button', { name: 'Save corrections' })
+
+test.describe("Correcting a charge invoice's reading", () => {
+  test('Choosing the charge of a line', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openAmounts(page, id)
+    await addFinancingCharge(page, 'Julkisivu', '42,00', '01/01/2026')
+    await addFinancingCharge(page, 'Hissi', '24,00', '01/01/2026')
+    await chargeReadingAs(page, 'charge_invoice_two_financing')
+    await addChargeInvoice(page, id)
+    await expect(
+      chargeCard(page).getByText(/Pääomavastike 4: choose under Correct/),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(
+      chargeCard(page).getByRole('button', { name: 'Accept the changes' }),
+    ).toHaveCount(0)
+
+    await correct(page).click()
+    await waitForHydration(page)
+    await page
+      .getByRole('combobox', { name: 'Which charge: Pääomavastike 4' })
+      .selectOption('Julkisivu')
+    await page
+      .getByRole('combobox', { name: 'Which charge: Pääomavastike 5' })
+      .selectOption('Hissi')
+    await saveCorrections(page).click()
+
+    const card = chargeCard(page)
+    await expect(
+      card.getByText('Julkisivu: €42.00 → €45.00/month, from 01/01/2027'),
+    ).toBeVisible()
+    await expect(
+      card.getByText('Hissi: €24.00 → €26.00/month, from 01/01/2027'),
+    ).toBeVisible()
+    await expect(
+      card.getByRole('button', { name: 'Accept the changes' }),
+    ).toBeVisible()
+  })
+
+  test('Setting a missing start', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'charge_invoice_no_start')
+    await addChargeInvoice(page, id)
+    await expect(
+      chargeCard(page).getByText(/The period has no start date/),
+    ).toBeVisible({ timeout: 15_000 })
+
+    await correct(page).click()
+    await waitForHydration(page)
+    await saveCorrections(page).click()
+    await expect(
+      page.getByText('Choose the month the charges apply from.'),
+    ).toBeVisible()
+    await page.getByRole('combobox', { name: 'Month' }).selectOption('January')
+    await page.getByRole('combobox', { name: 'Year' }).selectOption('2027')
+    await saveCorrections(page).click()
+
+    await expect(chargeCard(page).getByText(MAINTENANCE)).toBeVisible()
+    await expect(
+      chargeCard(page).getByRole('button', { name: 'Accept the changes' }),
+    ).toBeVisible()
+  })
+
+  test('A checked sum allows accepting', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'charge_invoice_unbalanced')
+    await addChargeInvoice(page, id)
+    await expect(
+      chargeCard(page).getByText(/The lines don't add up/),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(
+      chargeCard(page).getByRole('button', { name: 'Accept the changes' }),
+    ).toHaveCount(0)
+
+    await correct(page).click()
+    await waitForHydration(page)
+    await saveCorrections(page).click()
+
+    await expect(
+      chargeCard(page).getByText(/The lines don't add up/),
+    ).toBeVisible()
+    await expect(
+      chargeCard(page).getByRole('button', { name: 'Accept the changes' }),
+    ).toBeVisible()
+  })
+
+  test('Leaving a line out', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+    await expectCardRead(page)
+
+    await correct(page).click()
+    await waitForHydration(page)
+    await page
+      .getByRole('combobox', { name: 'Which charge: Tietoliikenne' })
+      .selectOption('Not recorded')
+    await saveCorrections(page).click()
+
+    await expect(chargeCard(page).getByText(MAINTENANCE)).toBeVisible()
+    await expect(chargeCard(page).getByText(TELECOM)).toHaveCount(0)
+  })
+
+  test('A correction changes no charge', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+    await expectCardRead(page)
+
+    await correct(page).click()
+    await waitForHydration(page)
+    await page
+      .getByRole('textbox', { name: 'Amount (€/month): Hoitovastike A 6' })
+      .fill('230,00')
+    await saveCorrections(page).click()
+
+    await expect(
+      chargeCard(page).getByText(
+        'Maintenance charge: €214.00 → €230.00/month, from 01/01/2027',
+      ),
+    ).toBeVisible()
+    await openAmounts(page, id)
+    await expect(page.getByText('€214.00/month').first()).toBeVisible()
+    await expect(page.getByText(/€230\.00/)).toHaveCount(0)
+  })
+
+  test('The correction page is accessible in both colour schemes', async ({
+    page,
+  }, testInfo) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+    await expectCardRead(page)
+    await correct(page).click()
+    await waitForHydration(page)
+    await expect(saveCorrections(page)).toBeVisible()
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.reload()
+      await expect(saveCorrections(page)).toBeVisible()
+      await checkAccessibility(
+        page,
+        testInfo,
+        `charge invoice corrections, ${colorScheme}`,
+      )
+    }
+  })
+
+  test('Correcting is not offered without recording rights', async ({
+    page,
+    browser,
+  }) => {
+    test.slow()
+    const { id, jussi } = await accepted(page, browser, { plus: true })
+    const document = await addChargeInvoice(page, id)
+    await expectCardRead(page)
+
+    await jussi.goto(`/properties/${id}/documents/${document}/charges`)
+
+    // Back on the document, without the card.
+    await expect(jussi).toHaveURL(new RegExp(`/documents/${document}$`))
+    await expect(chargeCard(jussi)).toHaveCount(0)
   })
 })

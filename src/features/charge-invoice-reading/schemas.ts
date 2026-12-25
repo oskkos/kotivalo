@@ -42,6 +42,8 @@ export const saveCorrectionsInput = chargeInvoiceRefInput.extend({
     .max(24),
 })
 export type SaveCorrectionsInput = z.infer<typeof saveCorrectionsInput>
+/** What the page sends: amounts as typed, before the schema makes them cents. */
+export type SaveCorrectionsFields = z.input<typeof saveCorrectionsInput>
 
 export const acceptChargeInvoiceInput = chargeInvoiceRefInput.extend({
   /** The key of the suggestion the user saw. */
