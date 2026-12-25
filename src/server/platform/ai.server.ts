@@ -254,6 +254,7 @@ const YEAR_PERIOD = {
 
 const CHARGE_INVOICE = {
   kind: 'charge_invoice',
+  category: 'charges',
   company: 'As Oy Esimerkkikatu',
   unit: 'A 6',
   periods: [YEAR_PERIOD],
@@ -262,6 +263,7 @@ const CHARGE_INVOICE = {
 
 const CHARGE_NOTICE = {
   kind: 'charge_notice',
+  category: 'notice',
   company: 'As Oy Esimerkkikatu',
   unit: null,
   periods: [
@@ -356,14 +358,57 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
         'Yhtiökokous päätti, että rahoitusvastikkeet rahastoidaan tilikaudesta 2027 alkaen.',
     },
   },
+  // Financial statements: no charges, only the treatment from a sentence that
+  // names the financing charges.
+  financial_statement: {
+    kind: 'other',
+    category: 'financial_statement',
+    company: 'As Oy Esimerkkikatu',
+    unit: null,
+    periods: [],
+    financing_treatment: {
+      treatment: 'income',
+      decided: true,
+      from: '2026-01-01',
+      quote:
+        'Rahoitusvastikkeet on tuloutettu tilikaudella 2026 yhtiökokouksen päätöksen mukaisesti.',
+    },
+  },
+  // A sentence only about the loan share payments: no treatment may follow.
+  loan_shares_only: {
+    kind: 'other',
+    category: 'financial_statement',
+    company: 'As Oy Esimerkkikatu',
+    unit: null,
+    periods: [],
+    financing_treatment: {
+      treatment: 'fund',
+      decided: true,
+      from: null,
+      quote: 'Päätettiin osakkaiden lainaosuuksien rahastoinnista.',
+    },
+  },
+  // A meeting invitation of 36 pages, so a reading is cut at its page limit.
+  long_paper: {
+    kind: 'other',
+    category: 'meeting_invitation',
+    company: 'As Oy Esimerkkikatu',
+    unit: null,
+    periods: [],
+    financing_treatment: NO_TREATMENT,
+  },
   other: {
     kind: 'other',
+    category: null,
     company: null,
     unit: null,
     periods: [],
     financing_treatment: NO_TREATMENT,
   },
 }
+
+/** The pages of the file a capture answer stands for; one when not listed. */
+const ANSWER_PAGES: Record<string, number> = { long_paper: 36 }
 
 /** The capture's answers by feature, and the scenario each uses by default. */
 const ANSWERS: Record<
@@ -437,7 +482,12 @@ export function createCaptureAi(options: {
           `Unknown x-test-reading "${scenario}" for ${request.feature}`,
         )
       }
-      return { answer: scenarios[scenario], pages: 1, model: 'capture' }
+      // A PDF is read up to the pages it was asked for; an image is one page.
+      const pages =
+        request.file.contentType === 'application/pdf'
+          ? Math.min(request.maxPages, ANSWER_PAGES[scenario] ?? 1)
+          : 1
+      return { answer: scenarios[scenario], pages, model: 'capture' }
     },
   }
 }

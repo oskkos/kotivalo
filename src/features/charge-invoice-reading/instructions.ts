@@ -1,5 +1,5 @@
-// What the model is asked to read from a housing company's charge invoice or
-// notice, and the shape of its answer (openspec: charge-invoice-reading, design
+// What the model is asked to read from a housing company paper (an invoice,
+// a notice, an invitation, minutes or financial statements), and the shape of its answer (openspec: charge-invoice-reading, design
 // decision 3). The prompt and the schema are the ones tested on 2026-12-25
 // (61 of 63 documents right, reported on #133); a field the suggestion doesn't
 // use (`premises`) stays, because the tested accuracy came with it. The
@@ -9,6 +9,7 @@
 // printed. Pure.
 import { z } from 'zod'
 import type { JsonSchema } from '#/server/ai/ai'
+import { DOCUMENT_CATEGORIES } from '#/server/db/schema'
 import { LINE_TYPES, PRICE_BASES, READING_KINDS } from './stored-reading'
 
 const PREMISES = [
@@ -25,6 +26,8 @@ const TREATMENT_WORDS = ['income', 'fund', 'not_stated'] as const
 /** The answer, as the model gives it: euros, not yet checked by `toStoredReading`. */
 export const chargeInvoiceAnswer = z.object({
   kind: z.enum(READING_KINDS),
+  // Unknown rather than an unreadable answer: the paper is then uncategorised.
+  category: z.enum(DOCUMENT_CATEGORIES).nullable().catch(null),
   company: z.string().nullable(),
   unit: z.string().nullable(),
   periods: z.array(
@@ -77,6 +80,13 @@ Return a JSON object with exactly these fields:
   - "charge_notice": tells the charges that have been decided or confirmed, usually after a general meeting, with no invoice.
   - "charge_proposal": an invitation to a general meeting, a budget or another document where the charges are only proposed and not yet decided.
   - "other": anything that states no charges.
+- "category": what the document as a whole is, by its own title and purpose. A file with attachments is what its first document is:
+  - "charges": an invoice of the monthly charges, or a letter whose only purpose is to tell the new charges
+  - "notice": a notice or bulletin (tiedote) to shareholders or residents, also one that tells what a general meeting decided
+  - "meeting_invitation": an invitation to a general meeting (yhtiökokouskutsu), with or without its attachments
+  - "minutes": the minutes of a general meeting (yhtiökokouksen pöytäkirja)
+  - "financial_statement": the financial statements or the annual report (tilinpäätös, toimintakertomus)
+  - null: none of these, or not clear
 - "company": the housing company's name as printed, not the property manager's.
 - "unit": the flat or space an invoice is for, as printed, such as "A 6". Not the payer's home address. Null for a document sent to all shareholders.
 - "periods": one item for each period the document gives charges for, in its order. An empty list for "other". When old and new prices are side by side, give only the new ones.
