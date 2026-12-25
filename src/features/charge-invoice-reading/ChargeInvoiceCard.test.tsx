@@ -311,7 +311,7 @@ describe('The charge invoice card', () => {
     ).toBeInTheDocument()
   })
 
-  test('A long paper says that its first 12 pages were read', () => {
+  test('Twelve pages were read', () => {
     setup(read({ pages: 12, pagesAsked: 12 }))
 
     expect(
@@ -324,7 +324,7 @@ describe('The charge invoice card', () => {
     ).toBeNull()
   })
 
-  test('A short paper says nothing of its pages', () => {
+  test('A short file says nothing about pages', () => {
     setup(read({ pages: 3, pagesAsked: 12 }))
 
     expect(screen.queryByText(/pages of the file were read/)).toBeNull()

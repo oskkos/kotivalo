@@ -410,6 +410,50 @@ describe('Reading a charge invoice', () => {
       expect(text).not.toContain(secret)
     }
   })
+
+  test('Reading a financial statement', async () => {
+    answer = statementAnswer()
+
+    expect(await readDoc()).toMatchObject({
+      ok: true,
+      reading: {
+        kind: 'other',
+        category: 'financial_statement',
+        periods: [],
+        treatment: { value: 'income_recognised', decided: 'decided' },
+      },
+    })
+
+    const card = await readCard()
+    expect(card.suggestion.changes).toEqual([])
+    expect(card.treatment).toBeDefined()
+  })
+
+  test('A long paper is read from its first 12 pages', async () => {
+    answer = statementAnswer({ category: 'meeting_invitation' })
+    pages = 36
+
+    const result = await readDoc()
+
+    expect(requests[0]?.maxPages).toBe(12)
+    expect(result).toMatchObject({ ok: true, pages: 12 })
+    expect(await readings.find('doc')).toMatchObject({
+      pages: 12,
+      pagesAsked: 12,
+    })
+    expect(await countOf(userAllowance('annika').key)).toBe(12)
+  })
+
+  test('A document of the kind Muu has no card', async () => {
+    await addDocument('muu', 'other')
+
+    expect(await readDoc('muu')).toEqual({
+      ok: false,
+      reason: 'document_not_found',
+    })
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+  })
 })
 
 describe('The daily AI allowance', () => {
@@ -1633,52 +1677,6 @@ const categoryOf = async (id = 'doc') =>
       .bind(id)
       .first<{ category: string | null }>()
   )?.category
-
-describe('Reading a charge invoice: every housing company paper', () => {
-  test('Reading a financial statement', async () => {
-    answer = statementAnswer()
-
-    expect(await readDoc()).toMatchObject({
-      ok: true,
-      reading: {
-        kind: 'other',
-        category: 'financial_statement',
-        periods: [],
-        treatment: { value: 'income_recognised', decided: 'decided' },
-      },
-    })
-
-    const card = await readCard()
-    expect(card.suggestion.changes).toEqual([])
-    expect(card.treatment).toBeDefined()
-  })
-
-  test('A long paper is read from its first 12 pages', async () => {
-    answer = statementAnswer({ category: 'meeting_invitation' })
-    pages = 36
-
-    const result = await readDoc()
-
-    expect(requests[0]?.maxPages).toBe(12)
-    expect(result).toMatchObject({ ok: true, pages: 12 })
-    expect(await readings.find('doc')).toMatchObject({
-      pages: 12,
-      pagesAsked: 12,
-    })
-    expect(await countOf(userAllowance('annika').key)).toBe(12)
-  })
-
-  test('A document of the kind Muu has no card', async () => {
-    await addDocument('muu', 'other')
-
-    expect(await readDoc('muu')).toEqual({
-      ok: false,
-      reason: 'document_not_found',
-    })
-    expect(requests).toEqual([])
-    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
-  })
-})
 
 describe("A housing company paper's category", () => {
   test('The reading fills in an empty category', async () => {
