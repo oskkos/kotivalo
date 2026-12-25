@@ -10,6 +10,7 @@ import {
   properties,
   propertyDocuments,
   usageCharges,
+  type DocumentKind,
 } from '#/server/db/schema'
 import { mayRecord } from '#/server/db/plan'
 import type { Db } from '#/server/platform/db.server'
@@ -41,8 +42,34 @@ export interface RememberedName {
 export type NameTarget =
   { financingChargeId: string } | { usageChargeId: string }
 
+/** What a reading needs of a document: where its file is and what it is. */
+export interface ReadableDocument {
+  id: string
+  propertyId: string
+  kind: DocumentKind
+  name: string
+  key: string
+  size: number
+}
+
 export function readingRepository(db: Db) {
   return {
+    /** The document, or undefined when there is none. */
+    async document(documentId: string): Promise<ReadableDocument | undefined> {
+      return await db
+        .select({
+          id: propertyDocuments.id,
+          propertyId: propertyDocuments.propertyId,
+          kind: propertyDocuments.kind,
+          name: propertyDocuments.name,
+          key: propertyDocuments.key,
+          size: propertyDocuments.size,
+        })
+        .from(propertyDocuments)
+        .where(eq(propertyDocuments.id, documentId))
+        .get()
+    },
+
     /** The document's reading, or undefined when it hasn't been read. */
     async find(documentId: string): Promise<ReadingRow | undefined> {
       const row = await db
@@ -196,3 +223,5 @@ export function readingRepository(db: Db) {
     },
   }
 }
+
+export type ReadingRepository = ReturnType<typeof readingRepository>

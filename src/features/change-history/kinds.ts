@@ -61,6 +61,7 @@ export const CHANGE_KINDS = {
   'document.added': document,
   'document.changed': document,
   'document.deleted': document,
+  'charge_invoice.accepted': document,
   'recurring_amount.set': amounts,
   'recurring_amount.undone': amounts,
   'recurring_amount.exception_set': amounts,
@@ -121,6 +122,10 @@ export function isChangeKind(kind: string | null): kind is ChangeKind {
  * neither this list nor `CHANGE_KINDS`, and on an entry nothing logs.
  */
 export const NOT_RECORDED = {
+  'charge_invoice.read':
+    'a reading is a suggestion: nothing of the flat changes until it is accepted',
+  'charge_invoice.corrected':
+    "the user's corrections of a reading: nothing of the flat changes until it is accepted",
   'receipt_reading.setting_changed': "The user's own choice.",
   'property.archived': "the user's own choice, not the flat's data",
   'property.restored': "the user's own choice, not the flat's data",

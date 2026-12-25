@@ -29,6 +29,8 @@ export const changeText: Record<
   'document.added': (options) => m.change_document_added({}, options),
   'document.changed': (options) => m.change_document_changed({}, options),
   'document.deleted': (options) => m.change_document_deleted({}, options),
+  'charge_invoice.accepted': (options) =>
+    m.change_charge_invoice_accepted({}, options),
   'recurring_amount.set': (options) =>
     m.change_recurring_amount_set({}, options),
   'recurring_amount.undone': (options) =>
