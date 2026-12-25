@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { documentRepository } from '#/features/documents/document.repository.server'
 import type { RecordedChange } from '#/features/change-history/record.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
@@ -1752,6 +1753,28 @@ describe("A housing company paper's category", () => {
     })
     expect(JSON.stringify(capture.lines)).not.toContain('tuloutettu')
     expect(JSON.stringify(capture.lines)).not.toContain('Koivupolku 7')
+  })
+})
+
+describe('What a housing company paper fills in', () => {
+  test('A paper read from its card keeps its name', async () => {
+    await addDocument('liite')
+    await exec(
+      "UPDATE property_documents SET name = 'Liite 1', date = '2026-06-02' WHERE id = 'liite'",
+    )
+    answer = statementAnswer({
+      name: 'Tilinpäätös 2025',
+      date: '2026-03-01',
+      about_date: null,
+    })
+
+    await readDoc('liite')
+
+    const details = await documentRepository(db).findDetails('liite')
+    expect(details).toMatchObject({ name: 'Liite 1', date: '2026-06-02' })
+    expect((await readings.find('liite'))?.reading.category).toBe(
+      'financial_statement',
+    )
   })
 })
 
