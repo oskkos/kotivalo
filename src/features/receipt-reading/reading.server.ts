@@ -62,10 +62,10 @@ const refuse = <R extends Extract<ReadReceiptResult, { ok: false }>['reason']>(
   reason: R,
 ) => ({ ok: false, reason }) as const
 
-/** Before the first ownership period every date is too early. */
 /** A receipt PDF is read from its first four pages at most. */
 const RECEIPT_PAGES = 4
 
+/** Before the first ownership period every date is too early. */
 const NO_OWNERSHIP = '1900-01-01'
 
 /** What a failed answer counts as: a receipt with nothing found on it. */

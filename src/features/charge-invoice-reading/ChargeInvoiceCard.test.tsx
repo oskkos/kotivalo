@@ -345,7 +345,7 @@ describe('The charge invoice card', () => {
     setup(read())
 
     expect(
-      screen.getByRole('heading', { name: 'Read with AI', level: 2 }),
+      screen.getByRole('heading', { name: 'Read by AI', level: 2 }),
     ).toBeInTheDocument()
   })
 

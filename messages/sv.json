@@ -408,7 +408,7 @@
   "charge_invoice_reading": "Dokumentet läses…",
   "charge_invoice_saved": "Ändringarna sparades.",
   "charge_invoice_switch": "Läs med AI",
-  "charge_invoice_switch_pages": "Högst filens första {pages} sidor läses.",
+  "charge_invoice_switch_pages": "Högst de första {pages} sidorna av filen läses.",
   "charge_invoice_title": "Läst med AI",
   "charge_invoice_too_large": "Filen är för stor för att läsas. Ange vederlagen själv på sidorna Vederlag och Bruksavgifter.",
   "charge_invoice_treatment_change": "Ändra behandlingen",

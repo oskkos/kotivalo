@@ -326,12 +326,14 @@ test.describe('Reading a housing company paper again', () => {
     await expect(
       chargeCard(page).getByText(/The first 12 pages of the file/),
     ).toBeVisible({ timeout: 15_000 })
+    await page.setExtraHTTPHeaders({ 'x-test-reading': 'receipt' })
     await openNewEntry(page, id)
     const photo = await jpegPhoto(page, 400, 300)
     for (let i = 0; i < 5; i += 1) {
       await chooseAndWait(page, photo)
     }
 
+    await chargeReadingAs(page, 'long_paper')
     await addChargeInvoice(page, id, { name: 'Kutsu 2', category: null })
 
     const card = chargeCard(page)

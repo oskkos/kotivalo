@@ -1,6 +1,6 @@
 // What the model is asked to read from a housing company paper (an invoice,
-// a notice, an invitation, minutes or financial statements), and the shape of its answer (openspec: charge-invoice-reading, design
-// decision 3). The prompt and the schema are the ones tested on 2026-12-25
+// a notice, an invitation, minutes or financial statements), and the shape of
+// its answer (openspec: charge-invoice-reading, design decision 3). The prompt and the schema are the ones tested on 2026-12-25
 // (61 of 63 documents right, reported on #133); a field the suggestion doesn't
 // use (`premises`) stays, because the tested accuracy came with it. The
 // financing charge treatment (openspec: add-treatment-reading) is read in the

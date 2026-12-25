@@ -744,7 +744,7 @@
   },
   "document": {
     "code": "document",
-    "codeNotes": "The table is property_documents; the kinds are lease, financial_statement, charge_notice, minutes and other.",
+    "codeNotes": "The table is property_documents; the kinds are lease, housing_company and other. A housing_company document may have a category: charges, notice, meeting_invitation, minutes or financial_statement.",
     "definition": "A file kept with a flat, such as a lease or a financial statement.",
     "fi": {
       "term": "dokumentti",
