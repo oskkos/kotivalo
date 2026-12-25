@@ -7,12 +7,14 @@ import type { SendEmail } from '#/server/email/email'
 import type { FileStorage } from '#/server/files/storage'
 import type { Logger } from '#/server/log/log'
 import type { SendPush } from '#/server/push/message'
+import type { Seal } from '#/server/seal/seal'
 import { createAi } from './ai.server'
 import { createAuth } from './auth.server'
 import { createBilling } from './billing.server'
 import { createDb, type Db } from './db.server'
 import { createSendEmail, testHooksOpen } from './mailer.server'
 import { createSendPush } from './push.server'
+import { createSeal } from './seal.server'
 import { createR2Storage } from './storage.server'
 import { createRequestLogger } from './version.server'
 
@@ -48,6 +50,11 @@ export interface RequestContext {
    * (`AI_PROVIDER` is `off`). See src/server/ai/ai.ts.
    */
   readonly ai: Ai | undefined
+  /**
+   * Text only this server can have made, signed with a key derived from
+   * `BETTER_AUTH_SECRET`; created on first use. See src/server/seal/seal.ts.
+   */
+  readonly seal: Seal
   /** The client's IP address, for abuse limits; "unknown" without one. */
   clientIp(): string
   /**
@@ -69,6 +76,7 @@ export function getRequestContext(): RequestContext {
   let auth: Auth | undefined
   let billing: { provider: Billing | undefined } | undefined
   let ai: { provider: Ai | undefined } | undefined
+  let seal: Seal | undefined
   return {
     db,
     sendEmail: createSendEmail(env, log),
@@ -107,6 +115,10 @@ export function getRequestContext(): RequestContext {
         ),
       }
       return ai.provider
+    },
+    get seal() {
+      seal ??= createSeal(requireSecret(env.BETTER_AUTH_SECRET))
+      return seal
     },
     clientIp: () => clientIp(getRequest().headers, testHooksOpen(env)),
     afterResponse: (promise) => {
