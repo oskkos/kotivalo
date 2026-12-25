@@ -11,6 +11,7 @@ import type { SharingRepository } from '#/features/sharing/sharing.repository.se
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { occupiedTenancies } from '#/features/usage-charges/usage-charges.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
+import { MAX_READING_BYTES } from '#/lib/receipt-reading'
 import type { Ai } from '#/server/ai/ai'
 import type { AllowanceDeps } from '#/server/ai/allowance'
 import type { FileStorage } from '#/server/files/storage'
@@ -60,7 +61,13 @@ export type ChargeInvoiceView =
   /** The Plus line: no one's Plus covers the flat. */
   | { ok: true; card: 'plus' }
   /** No reading yet: the button, or the switch when reading is off. */
-  | { ok: true; card: 'unread'; readingOn: boolean }
+  | {
+      ok: true
+      card: 'unread'
+      readingOn: boolean
+      /** The file is over the size that is read: the card says so, with no button. */
+      tooLarge: boolean
+    }
   | {
       ok: true
       card: 'read'
@@ -166,6 +173,7 @@ export async function getChargeInvoice(
       ok: true,
       card: 'unread',
       readingOn: await deps.choice.isOn(deps.userId),
+      tooLarge: document.size > MAX_READING_BYTES,
     }
   }
   const loaded = await loadFlat(deps, propertyId)

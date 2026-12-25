@@ -27,14 +27,19 @@ export async function openAddDocument(page: Page, flatId: string) {
   await waitForHydration(page)
 }
 
-/** Fills in the add form without saving it. */
+/**
+ * Fills in the add form without saving it. The kind comes first, as a
+ * housing company paper's file is read when it is chosen (a file chosen
+ * before the kind is read only from its button), and a name or date typed
+ * later is the user's own and the reading leaves it.
+ */
 export async function fillDocument(page: Page, document: DocumentInput) {
-  await page
-    .getByLabel('Take a photo or choose a file')
-    .setInputFiles(document.file)
   if (document.kind !== undefined) {
     await page.getByRole('button', { name: document.kind, exact: true }).click()
   }
+  await page
+    .getByLabel('Take a photo or choose a file')
+    .setInputFiles(document.file)
   if (document.category !== undefined) {
     await page
       .getByRole('button', { name: document.category, exact: true })

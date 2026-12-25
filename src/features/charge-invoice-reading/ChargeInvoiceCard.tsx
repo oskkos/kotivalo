@@ -10,7 +10,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { PlusLine } from '#/components/PlusMark'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { setReceiptReading } from '#/features/receipt-reading/functions'
@@ -42,8 +42,6 @@ interface Props {
   propertyId: string
   documentId: string
   view: Shown
-  /** Start reading at once: the document was just added with the switch on. */
-  autoRead: boolean
   /** Load the page's data again. */
   onChanged: () => Promise<void>
   /** Opens the correction page; the button is left out without it. */
@@ -475,7 +473,7 @@ function ReadCard(
   )
 }
 
-function Shell(props: { children: ReactNode }) {
+function Shell(props: { title: string; children: ReactNode }) {
   return (
     <Box component="section" aria-labelledby="charge-invoice-title" sx={card}>
       <Stack sx={{ gap: 1.25 }}>
@@ -485,7 +483,7 @@ function Shell(props: { children: ReactNode }) {
           component="h2"
           sx={{ fontSize: 17 }}
         >
-          {m.charge_invoice_title()}
+          {props.title}
         </Typography>
         {props.children}
       </Stack>
@@ -498,19 +496,10 @@ export function ChargeInvoiceCard(props: Props) {
   const reading = useChargeInvoiceReading({
     propertyId: props.propertyId,
     documentId: props.documentId,
+    tooLarge: view.card === 'unread' && view.tooLarge,
     onRead: props.onChanged,
   })
   const [turning, setTurning] = useState(false)
-  const autoStartedRef = useRef(false)
-  const unread = view.card === 'unread'
-  const readingOn = view.card === 'unread' && view.readingOn
-  // A document just added with the switch on is read once its page opens.
-  useEffect(() => {
-    if (unread && readingOn && props.autoRead && !autoStartedRef.current) {
-      autoStartedRef.current = true
-      void reading.start()
-    }
-  }, [unread, readingOn, props.autoRead, reading])
 
   const turn = async (on: boolean) => {
     setTurning(true)
@@ -526,14 +515,14 @@ export function ChargeInvoiceCard(props: Props) {
 
   if (view.card === 'plus') {
     return (
-      <Shell>
+      <Shell title={m.charge_invoice_title_unread()}>
         <PlusLine>{m.charge_invoice_plus()}</PlusLine>
       </Shell>
     )
   }
   if (view.card === 'unread') {
     return (
-      <Shell>
+      <Shell title={m.charge_invoice_title_unread()}>
         <UnreadCard
           readingOn={view.readingOn}
           status={reading.status}
@@ -549,7 +538,7 @@ export function ChargeInvoiceCard(props: Props) {
     )
   }
   return (
-    <Shell>
+    <Shell title={m.charge_invoice_title()}>
       <ReadCard {...props} view={view} reading={reading} />
     </Shell>
   )

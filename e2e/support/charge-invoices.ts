@@ -27,6 +27,8 @@ export type ChargeReading =
   | 'charge_notice_proposed'
   | 'charge_notice_capitalised'
   | 'financial_statement'
+  | 'minutes'
+  | 'notice_no_date'
   | 'long_paper'
   | 'other'
   | 'fail'
@@ -111,16 +113,17 @@ export async function addChargeInvoice(
   await page.goto(`/properties/${flatId}/documents/new`)
   await waitForHydration(page)
   await page
-    .getByLabel('Take a photo or choose a file')
-    .setInputFiles(pdfFile('vastikelasku_2027.pdf'))
-  await page
     .getByRole('button', { name: 'Housing company paper', exact: true })
     .click()
+  // The switch is turned off before the file is chosen, so it isn't read.
+  await readingSwitch(page).click()
+  await page
+    .getByLabel('Take a photo or choose a file')
+    .setInputFiles(pdfFile('vastikelasku_2027.pdf'))
   if (category !== null) {
     await page.getByRole('button', { name: category, exact: true }).click()
   }
   await page.getByRole('textbox', { name: 'Name' }).fill(name)
-  await readingSwitch(page).click()
   await page.getByRole('button', { name: 'Save document', exact: true }).click()
   await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
   return /documents\/([0-9a-f-]{36})$/.exec(page.url())?.[1] ?? ''
@@ -149,9 +152,12 @@ export async function addUnreadChargeInvoice(
 export const readingSwitch = (page: Page): Locator =>
   page.getByRole('switch', { name: 'Read with AI' })
 
-/** The card on a charge invoice's details page. */
+/**
+ * The card on a charge invoice's details page: titled *AI reading* until the
+ * document has a reading, then *Read by AI*.
+ */
 export const chargeCard = (page: Page): Locator =>
-  page.getByRole('region', { name: 'Read by AI', exact: true })
+  page.getByRole('region', { name: /^(Read by AI|AI reading)$/ })
 
 /** The card once it shows a reading: the changes are listed. */
 export async function expectCardRead(page: Page) {

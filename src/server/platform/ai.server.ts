@@ -421,10 +421,10 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
     financing_treatment: NO_TREATMENT,
     ...named('Yhtiökokouksen pöytäkirja 7.4.2026', null, '2026-04-07'),
   },
-  // A notice that prints no date at all.
+  // A notice that prints a name and no date, and no category.
   notice_no_date: {
     kind: 'other',
-    category: 'notice',
+    category: null,
     company: 'As Oy Esimerkkikatu',
     unit: null,
     periods: [],

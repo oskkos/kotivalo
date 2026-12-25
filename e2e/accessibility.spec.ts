@@ -229,7 +229,7 @@ test.describe('Automated accessibility check of the pages', () => {
   test('The housing company paper pages pass axe', async ({
     page,
   }, testInfo) => {
-    const id = await ownerWithFlat(page)
+    const id = await ownerWithFlat(page, { plus: true })
     const document = await addDocument(page, id, {
       file: statement,
       kind: 'Housing company paper',
@@ -241,6 +241,14 @@ test.describe('Automated accessibility check of the pages', () => {
         'new housing company paper form',
         `${flat}/documents/new?kind=housing_company&category=charges`,
       )
+      // The form filled in from the file's reading, with its marks.
+      await page
+        .getByLabel('Take a photo or choose a file')
+        .setInputFiles(statement)
+      await expect(page.getByText('From the document')).toHaveCount(3, {
+        timeout: 15_000,
+      })
+      await scan('new housing company paper form filled in')
       await scan(
         'housing company paper details',
         `${flat}/documents/${document}`,

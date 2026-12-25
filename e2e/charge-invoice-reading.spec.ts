@@ -12,7 +12,12 @@ import {
   treatmentPart,
 } from './support/charge-invoices'
 import { openChangeHistory } from './support/changes'
-import { addDocument, pdfFile } from './support/documents'
+import {
+  addDocument,
+  fillDocument,
+  openAddDocument,
+  pdfFile,
+} from './support/documents'
 import { chooseAndWait, largePdf, openNewEntry } from './support/receipts'
 import { accepted, grantRecording, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
@@ -225,7 +230,10 @@ test.describe('Choosing whether charge invoices are read', () => {
 
     const dialog = page.getByRole('dialog', { name: 'How the receipt is read' })
     await expect(dialog).toContainText(
-      "A housing company paper is read to suggest changes to the flat's charges",
+      'A housing company paper is read when its file is chosen',
+    )
+    await expect(dialog).toContainText(
+      "fills in the document's name, date and category and suggests changes to the flat's charges",
     )
     await expect(dialog).toContainText(
       'The choice covers receipts and housing company papers',
@@ -236,11 +244,14 @@ test.describe('Choosing whether charge invoices are read', () => {
 test.describe("When a charge invoice can't be read", () => {
   test('The provider fails on a charge invoice', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
+    await addUnreadChargeInvoice(page, id)
     await chargeReadingAs(page, 'fail')
 
-    await addChargeInvoice(page, id)
-
     const card = chargeCard(page)
+    await card
+      .getByRole('button', { name: 'Read with AI', exact: true })
+      .click()
+
     await expect(
       card.getByText(/The document couldn't be read right now/),
     ).toBeVisible({ timeout: 15_000 })
@@ -264,6 +275,9 @@ test.describe("When a charge invoice can't be read", () => {
     await addChargeInvoice(page, id)
 
     const card = chargeCard(page)
+    await card
+      .getByRole('button', { name: 'Read with AI', exact: true })
+      .click()
     await expect(
       card.getByText(
         /Today's readings are used up\. The document can be read again (today|tomorrow) at \d{1,2}\.\d{2}\./,
@@ -276,20 +290,33 @@ test.describe("When a charge invoice can't be read", () => {
 
   test('A charge invoice too large to read', async ({ page }) => {
     const id = await ownerWithFlat(page, { plus: true })
-
-    await addDocument(page, id, {
+    await openAddDocument(page, id)
+    await fillDocument(page, {
       file: largePdf(3 * 1024 * 1024),
       kind: 'Housing company paper',
       category: 'Charge notice or invoice',
       name: 'Vastikkeet 2027',
     })
 
+    await expect(
+      page.getByText(
+        'The file is too large to be read. Fill in the details yourself.',
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Read with AI', exact: true }),
+    ).toHaveCount(0)
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+
     const card = chargeCard(page)
     await expect(
       card.getByText(
         'The file is too large to be read. Set the charges yourself on the Charges and Usage charges pages.',
       ),
-    ).toBeVisible({ timeout: 15_000 })
+    ).toBeVisible()
     await expect(
       card.getByRole('button', { name: 'Read with AI', exact: true }),
     ).toHaveCount(0)
@@ -920,5 +947,375 @@ test.describe('Setting the treatment a document suggests', () => {
         `treatment form from a document, ${colorScheme}`,
       )
     }
+  })
+})
+
+// The add form reads a housing company paper when its file is chosen: the
+// capture's default answer is the invoice named below, dated 1 December 2026.
+const PAPER_NAME = 'Vastikelasku 1/2027–12/2027'
+const PAPER_DATE = '01/12/2026'
+const MARK = 'From the document'
+
+const nameField = (page: Page) => page.getByRole('textbox', { name: 'Name' })
+const dateField = (page: Page) =>
+  page.getByRole('textbox', { name: 'Document date' })
+const marks = (page: Page) => page.getByText(MARK, { exact: true })
+const kindButton = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true })
+const choosePaper = (page: Page, name = 'vastikelasku_2027.pdf') =>
+  page.getByLabel('Take a photo or choose a file').setInputFiles(pdfFile(name))
+
+/** The add form on the kind *Housing company paper*, before a file is chosen. */
+async function openPaperForm(page: Page, flatId: string) {
+  await openAddDocument(page, flatId)
+  await kindButton(page, 'Housing company paper').click()
+}
+
+/** The requests that carry a file: reading it and saving it. */
+function filesSent(page: Page): () => number {
+  let count = 0
+  page.on('request', (request) => {
+    if (
+      request.method() === 'POST' &&
+      (request.headers()['content-type'] ?? '').startsWith(
+        'multipart/form-data',
+      )
+    ) {
+      count += 1
+    }
+  })
+  return () => count
+}
+
+const filled = async (page: Page) => {
+  await expect(nameField(page)).toHaveValue(PAPER_NAME, { timeout: 15_000 })
+}
+
+test.describe('Filling in a document from its paper', () => {
+  test('A paper fills in the document', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openPaperForm(page, id)
+
+    await choosePaper(page, '529605414308779.pdf')
+
+    await filled(page)
+    await expect(dateField(page)).toHaveValue(PAPER_DATE)
+    await expect(kindButton(page, 'Charge notice or invoice')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(marks(page)).toHaveCount(3)
+    await expect(
+      page.getByText(/The details were filled in from the document/),
+    ).toBeVisible()
+  })
+
+  test('A field the user changed is kept', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'slow')
+    await openPaperForm(page, id)
+    await choosePaper(page)
+
+    await nameField(page).fill('Uudet vastikkeet')
+    await kindButton(page, 'Minutes').click()
+
+    await expect(dateField(page)).toHaveValue(PAPER_DATE, { timeout: 15_000 })
+    await expect(nameField(page)).toHaveValue('Uudet vastikkeet')
+    await expect(kindButton(page, 'Minutes')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(marks(page)).toHaveCount(1)
+  })
+
+  test('Changing a field filled in from the paper removes its mark', async ({
+    page,
+  }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openPaperForm(page, id)
+    await choosePaper(page)
+    await filled(page)
+
+    await nameField(page).fill('Vastikkeet 2026')
+
+    await expect(marks(page)).toHaveCount(2)
+    await expect(dateField(page)).toHaveValue(PAPER_DATE)
+    await expect(kindButton(page, 'Charge notice or invoice')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  test('A file chosen before the kind waits for the button', async ({
+    page,
+  }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openAddDocument(page, id)
+    await choosePaper(page, 'vuokrasopimus.pdf')
+
+    await kindButton(page, 'Housing company paper').click()
+
+    await expect(nameField(page)).toHaveValue('vuokrasopimus')
+    const read = page.getByRole('button', { name: 'Read with AI', exact: true })
+    await expect(read).toBeVisible()
+    await read.click()
+    await filled(page)
+    await expect(read).toHaveCount(0)
+  })
+
+  test("A replaced paper's reading is dropped", async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openPaperForm(page, id)
+    const today = await dateField(page).inputValue()
+    await choosePaper(page)
+    await filled(page)
+
+    await chargeReadingAs(page, 'notice_no_date')
+    await choosePaper(page, 'Kutsu.pdf')
+
+    await expect(nameField(page)).toHaveValue('Pihatalkoot', {
+      timeout: 15_000,
+    })
+    await expect(dateField(page)).toHaveValue(today)
+    await expect(kindButton(page, 'None')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(marks(page)).toHaveCount(1)
+  })
+
+  test('Changing the kind and back reads once', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    const sent = filesSent(page)
+    await openPaperForm(page, id)
+    await choosePaper(page)
+    await filled(page)
+
+    await kindButton(page, 'Other').click()
+
+    await expect(nameField(page)).toHaveValue(PAPER_NAME)
+    await expect(dateField(page)).toHaveValue(PAPER_DATE)
+    await expect(marks(page)).toHaveCount(0)
+    await kindButton(page, 'Housing company paper').click()
+    await expect(marks(page)).toHaveCount(3)
+    await expect(kindButton(page, 'Charge notice or invoice')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(sent()).toBe(1)
+  })
+
+  test('A document saved as another kind has no reading', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openPaperForm(page, id)
+    await choosePaper(page)
+    await filled(page)
+    await kindButton(page, 'Other').click()
+
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    await expect(page.getByText(PAPER_NAME).first()).toBeVisible()
+    await expect(chargeCard(page)).toHaveCount(0)
+  })
+})
+
+test.describe('What a housing company paper fills in', () => {
+  test('Minutes are dated by the meeting', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'minutes')
+    await openPaperForm(page, id)
+
+    await choosePaper(page, 'pöytäkirja.pdf')
+
+    await expect(dateField(page)).toHaveValue('07/04/2026', {
+      timeout: 15_000,
+    })
+    await expect(nameField(page)).toHaveValue(
+      'Yhtiökokouksen pöytäkirja 7.4.2026',
+    )
+  })
+
+  test('A paper without a date keeps today', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'notice_no_date')
+    await openPaperForm(page, id)
+    const today = await dateField(page).inputValue()
+
+    await choosePaper(page, 'tiedote.pdf')
+
+    await expect(nameField(page)).toHaveValue('Pihatalkoot', {
+      timeout: 15_000,
+    })
+    await expect(dateField(page)).toHaveValue(today)
+    await expect(marks(page)).toHaveCount(1)
+  })
+})
+
+test.describe("Saving before a paper's reading has come", () => {
+  test('Saving while the paper is read', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'slow')
+    await openPaperForm(page, id)
+    await choosePaper(page, 'Liite 1.pdf')
+
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    await expect(page.getByText('Reading the document…')).toBeVisible()
+    await expectCardRead(page)
+    await expect(page.getByText('Liite 1').first()).toBeVisible()
+    await expect(page.getByText('Charge notice or invoice')).toBeVisible()
+  })
+
+  test('Leaving the page while the paper is read', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'slow')
+    await openPaperForm(page, id)
+    await choosePaper(page, 'Liite 1.pdf')
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+
+    await page.getByRole('button', { name: 'Back to the flat' }).click()
+    await expect(page).toHaveURL(/\/documents$/)
+    // The reading comes while the documents page is open.
+    await page.waitForTimeout(3000)
+    await page.getByText('Liite 1').first().click()
+
+    await expectCardRead(page)
+  })
+
+  test('Reloading while the paper is read', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'slow')
+    await openPaperForm(page, id)
+    await choosePaper(page, 'Liite 1.pdf')
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+
+    await page.reload()
+    await waitForHydration(page)
+
+    await expect(
+      chargeCard(page).getByRole('button', {
+        name: 'Read with AI',
+        exact: true,
+      }),
+    ).toBeVisible()
+    await expect(chargeCard(page).getByText('Suggested changes')).toHaveCount(0)
+  })
+})
+
+test.describe('Choosing whether charge invoices are read: the form', () => {
+  test('Turning reading on reads the chosen paper', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openPaperForm(page, id)
+    await readingSwitch(page).click()
+    await choosePaper(page)
+    await expect(nameField(page)).toHaveValue('vastikelasku_2027')
+
+    await readingSwitch(page).click()
+
+    await filled(page)
+    await expect(dateField(page)).toHaveValue(PAPER_DATE)
+  })
+
+  test("Turning reading off drops the paper's reading", async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openPaperForm(page, id)
+    await choosePaper(page)
+    await filled(page)
+
+    await readingSwitch(page).click()
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    await expect(page.getByText(PAPER_NAME).first()).toBeVisible()
+    await expect(page.getByText(PAPER_DATE).first()).toBeVisible()
+    await expect(chargeCard(page).getByText('Suggested changes')).toHaveCount(0)
+    await expect(
+      chargeCard(page).getByText(/Reading with AI is off/),
+    ).toBeVisible()
+  })
+})
+
+test.describe("When a charge invoice can't be read: the form", () => {
+  test('A reading that fails on the form', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'fail')
+    await openPaperForm(page, id)
+
+    await choosePaper(page, 'Liite 1.pdf')
+
+    await expect(
+      page.getByText(
+        "The document couldn't be read right now. Fill in the details yourself.",
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Read with AI', exact: true }),
+    ).toBeVisible()
+    await expect(nameField(page)).toHaveValue('Liite 1')
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    await expect(chargeCard(page).getByText('Suggested changes')).toHaveCount(0)
+  })
+
+  test('Nothing to fill in was found', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'other')
+    await openPaperForm(page, id)
+
+    await choosePaper(page, 'Valtakirja.pdf')
+
+    await expect(
+      page.getByText(/No name, date or category was found in the document/),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(nameField(page)).toHaveValue('Valtakirja')
+    await expect(marks(page)).toHaveCount(0)
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    // The reading is stored all the same: the card shows it.
+    await expect(
+      page.getByRole('region', { name: 'Read by AI', exact: true }),
+    ).toBeVisible({ timeout: 15_000 })
+  })
+})
+
+test.describe('The charge invoice card: a paper not read yet', () => {
+  test('A paper not read yet', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addUnreadChargeInvoice(page, id)
+    await chargeReadingAs(page, 'slow')
+
+    await expect(
+      page.getByRole('region', { name: 'AI reading', exact: true }),
+    ).toBeVisible()
+    await chargeCard(page)
+      .getByRole('button', { name: 'Read with AI', exact: true })
+      .click()
+
+    await expect(page.getByText('Reading the document…')).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'AI reading', exact: true }),
+    ).toBeVisible()
+    await expectCardRead(page)
+    await expect(
+      page.getByRole('region', { name: 'Read by AI', exact: true }),
+    ).toBeVisible()
   })
 })
