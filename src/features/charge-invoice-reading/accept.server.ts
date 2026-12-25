@@ -8,7 +8,7 @@ import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { IsoDate } from '#/lib/dates'
 import { atomicBatch, type Statement } from '#/server/platform/db.server'
 import type { Change } from './suggest'
-import { suggestChanges } from './suggest'
+import { suggestChanges, withCreatedCharges } from './suggest'
 import { loadFlat, type ChargeInvoiceDeps } from './view.server'
 
 const documentNotFound = { ok: false, reason: 'document_not_found' } as const
@@ -89,6 +89,12 @@ export async function acceptChargeInvoice(
     // A new charge gets its real id now; the suggestion names it `new:<n>`.
     const real = new Map<string, string>()
     const idOf = (id: string) => real.get(id) ?? id
+    const created = { financing: [] as string[], usage: [] as string[] }
+    // A new charge has no latest period to guard it: it is stored only while
+    // the reading is the one the suggestion came from. The batch then points
+    // the reading's lines at the new charges, so of two accepts at the same
+    // moment only one creates them.
+    const whileUnchanged = deps.readings.unchanged(documentId, stored.stored)
     // The latest period's start of each sequence as the batch leaves it, which
     // is what each statement's guard expects to find.
     const latest = new Map<string, IsoDate | null>([
@@ -127,6 +133,19 @@ export async function acceptChargeInvoice(
           target.type === 'financing'
             ? { financingChargeId: idOf(target.id) }
             : { usageChargeId: idOf(target.id) },
+        ),
+      )
+    }
+
+    if (created.financing.length + created.usage.length > 0) {
+      // Last: the inserts look at the reading as it was.
+      statements.push(
+        deps.readings.acceptedCharges(
+          documentId,
+          stored.stored,
+          withCreatedCharges(stored.reading, suggestion, idOf),
+          created,
+          deps.now(),
         ),
       )
     }
@@ -175,19 +194,24 @@ export async function acceptChargeInvoice(
         case 'new_financing': {
           const chargeId = crypto.randomUUID()
           real.set(change.id, chargeId)
+          created.financing.push(chargeId)
           latest.set(`financing:${chargeId}`, change.from)
-          return recurring.addFinancingChargeChange({
-            propertyId,
-            actorId,
-            chargeId,
-            name: change.name,
-            amount: change.amount,
-            from: change.from,
-          })
+          return recurring.addFinancingChargeChange(
+            {
+              propertyId,
+              actorId,
+              chargeId,
+              name: change.name,
+              amount: change.amount,
+              from: change.from,
+            },
+            whileUnchanged,
+          )
         }
         case 'new_usage': {
           const chargeId = crypto.randomUUID()
           real.set(change.id, chargeId)
+          created.usage.push(chargeId)
           latest.set(`usage:${chargeId}`, change.from)
           return usage.addChange(
             {
@@ -200,6 +224,7 @@ export async function acceptChargeInvoice(
               from: change.from,
             },
             chargeId,
+            whileUnchanged,
           )
         }
         case 'one_off':

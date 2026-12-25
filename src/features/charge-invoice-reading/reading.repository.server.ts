@@ -2,7 +2,7 @@
 // invoices (openspec: charge-invoice-reading). Writes carry their guards in
 // the statement: the document is the flat's and of the kind `charge_notice`,
 // and the actor may record on the flat.
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, exists, sql, type SQL } from 'drizzle-orm'
 import {
   chargeInvoiceNames,
   chargeInvoiceReadings,
@@ -24,6 +24,8 @@ import {
 /** A document's reading as stored. */
 export interface ReadingRow {
   reading: StoredReading
+  /** The reading's text in the database, to tell whether it has changed since. */
+  stored: string
   pages: number
   model: string
   readAt: Date
@@ -53,7 +55,23 @@ export interface ReadableDocument {
 }
 
 export function readingRepository(db: Db) {
+  /** The document's reading is still `stored`, as it was found. */
+  const unchanged = (documentId: string, stored: string): SQL =>
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(chargeInvoiceReadings)
+        .where(
+          and(
+            eq(chargeInvoiceReadings.documentId, documentId),
+            eq(chargeInvoiceReadings.reading, stored),
+          ),
+        ),
+    )
+
   return {
+    unchanged,
+
     /** The document, or undefined when there is none. */
     async document(documentId: string): Promise<ReadableDocument | undefined> {
       return await db
@@ -83,6 +101,7 @@ export function readingRepository(db: Db) {
       return {
         // A stored value that no longer parses is a reading that found nothing.
         reading: parseStoredReading(row.reading) ?? NOTHING_FOUND,
+        stored: row.reading,
         pages: row.pages,
         model: row.model,
         readAt: row.readAt,
@@ -165,6 +184,47 @@ export function readingRepository(db: Db) {
         )
         .returning({ documentId: chargeInvoiceReadings.documentId })
       return updated.length > 0
+    },
+
+    /**
+     * The statement that points the lines of an accepted reading at the
+     * charges created from them, to run in the batch after their inserts. It
+     * applies only to the reading as it was found and when every one of the
+     * charges was stored, so no line points at a charge that isn't there.
+     */
+    acceptedCharges(
+      documentId: string,
+      stored: string,
+      reading: StoredReading,
+      created: { financing: readonly string[]; usage: readonly string[] },
+      now: Date,
+    ) {
+      return db
+        .update(chargeInvoiceReadings)
+        .set({ reading: stringifyStoredReading(reading), updatedAt: now })
+        .where(
+          and(
+            eq(chargeInvoiceReadings.documentId, documentId),
+            eq(chargeInvoiceReadings.reading, stored),
+            ...created.financing.map((id) =>
+              exists(
+                db
+                  .select({ one: sql`1` })
+                  .from(financingCharges)
+                  .where(eq(financingCharges.id, id)),
+              ),
+            ),
+            ...created.usage.map((id) =>
+              exists(
+                db
+                  .select({ one: sql`1` })
+                  .from(usageCharges)
+                  .where(eq(usageCharges.id, id)),
+              ),
+            ),
+          ),
+        )
+        .returning({ documentId: chargeInvoiceReadings.documentId })
     },
 
     names: {

@@ -1129,6 +1129,228 @@ describe("Accepting a charge invoice's changes", () => {
     ])
   })
 
+  describe('a new charge after an accept', () => {
+    const total = (amount: number) => {
+      ;(answer as { periods: { monthly_total: number }[] }).periods.forEach(
+        (p) => {
+          p.monthly_total = amount
+        },
+      )
+    }
+    const chargesOf = async (kind: string) =>
+      (await usage.forProperty(flat)).filter((c) => c.kind === kind)
+
+    /** Accepts what the card suggests and expects nothing left to accept. */
+    async function acceptAll() {
+      const { suggestion } = await readCard()
+      expect(suggestion.blocking).toEqual([])
+      const count = suggestion.changes.length
+      expect(await accept(suggestion.key)).toEqual({
+        ok: true,
+        changes: count,
+        missed: 0,
+      })
+      const after = (await readCard()).suggestion
+      expect(after.changes).toEqual([])
+      expect(after.blocking).toEqual([])
+    }
+
+    test('An accepted new charge stays matched to its line', async () => {
+      await usage.add({
+        actorId: 'annika',
+        propertyId: flat,
+        kind: 'parking',
+        basis: 'fixed',
+        description: null,
+        amount: 1000,
+        from: '2026-01-01',
+      })
+      answer = newYearAnswer([
+        line('parking', 'Autopaikka', 15),
+        line('financing', 'Pääomavastike 2', 40),
+      ])
+      total(55)
+      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+      await saveChargeInvoiceCorrections(deps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        periods: [
+          {
+            start: null,
+            lines: [
+              { amount: null, target: 'new' },
+              { amount: null, target: 'new' },
+            ],
+          },
+        ],
+      })
+
+      await acceptAll()
+
+      expect(
+        (await chargesOf('parking')).map((c) => c.periods[0].value).sort(),
+      ).toEqual([1000, 1500])
+      expect((await recurring.forProperty(flat)).financingCharges).toHaveLength(
+        2,
+      )
+    })
+
+    test('stays matched in both periods of an invoice', async () => {
+      await exec(`DELETE FROM usage_charges WHERE property_id = ?`, flat)
+      const lines = (cold: number, hot: number) => [
+        line('water', 'Kylmä vesi', cold),
+        line('water', 'Lämmin vesi', hot),
+      ]
+      answer = newYearAnswer(lines(10, 20))
+      const { periods } = answer as { periods: Record<string, unknown>[] }
+      periods[0].end = '2026-12-31'
+      periods[0].monthly_total = 30
+      periods.push({
+        start: '2027-01-01',
+        end: '2027-06-30',
+        monthly_total: 34,
+        lines: lines(12, 22),
+      })
+      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+      const chosen = {
+        start: null,
+        lines: [
+          { amount: null, target: 'new' },
+          { amount: null, target: 'new' },
+        ],
+      }
+      await saveChargeInvoiceCorrections(deps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        periods: [chosen, chosen],
+      })
+
+      await acceptAll()
+
+      expect(
+        (await chargesOf('water'))
+          .map((c) => c.periods.map((p) => p.value))
+          .sort((a, b) => a[0] - b[0]),
+      ).toEqual([
+        [1000, 1200],
+        [2000, 2200],
+      ])
+    })
+
+    test('stays matched when two lines were new without a choice', async () => {
+      await exec(`DELETE FROM usage_charges WHERE property_id = ?`, flat)
+      answer = newYearAnswer([
+        line('water', 'Kylmä vesi', 10),
+        line('water', 'Lämmin vesi', 20),
+        line('telecom', 'Tietoliikenne', 7),
+        line('telecom', 'Tietoliikenne', 8),
+      ])
+      total(45)
+      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+
+      await acceptAll()
+
+      expect(await chargesOf('water')).toHaveLength(2)
+      expect(await chargesOf('other')).toHaveLength(2)
+    })
+  })
+
+  test('A new charge is created once when two accept at the same moment', async () => {
+    // Two new charges: a usage charge and a financing charge.
+    answer = newYearAnswer([
+      line('maintenance', 'Hoitovastike', 228),
+      line('financing', 'Pääomavastike 2', 40),
+      line('telecom', 'Tietoliikenne', 7),
+    ])
+    ;(
+      answer as { periods: { monthly_total: number }[] }
+    ).periods[0].monthly_total = 275
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    await saveChargeInvoiceCorrections(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+      periods: [
+        {
+          start: null,
+          lines: [
+            { amount: null, target: null },
+            { amount: null, target: 'new' },
+            { amount: null, target: null },
+          ],
+        },
+      ],
+    })
+    const { key } = (await readCard()).suggestion
+
+    // Both have checked the suggestion before either one writes.
+    const waiting: (() => void)[] = []
+    const batch = async (...args: Parameters<typeof db.batch>) => {
+      await new Promise<void>((resolve) => {
+        waiting.push(resolve)
+        if (waiting.length === 2) {
+          waiting.forEach((go) => {
+            go()
+          })
+        }
+      })
+      return db.batch(...args)
+    }
+    const held = Object.create(db, { batch: { value: batch } }) as typeof db
+
+    const results = await Promise.all([
+      accept(key, 'annika', { db: held }),
+      accept(key, 'jussi', { db: held }),
+    ])
+
+    expect(results).toContainEqual({ ok: true, changes: 3, missed: 0 })
+    expect(results).toContainEqual({ ok: false, reason: 'amount_changed' })
+    expect(
+      (await usage.forProperty(flat)).filter((c) => c.kind === 'other'),
+    ).toHaveLength(1)
+    expect((await recurring.forProperty(flat)).financingCharges).toHaveLength(2)
+    expect((await readCard()).suggestion.changes).toEqual([])
+  })
+
+  test('a correction saved meanwhile leaves the new charges out', async () => {
+    const key = await suggestionKey()
+    const meanwhile = {
+      ...readings,
+      find: async (documentId: string) => {
+        const found = await readings.find(documentId)
+        await saveChargeInvoiceCorrections(deps(), {
+          propertyId: flat,
+          documentId,
+          periods: [
+            {
+              start: null,
+              lines: [
+                { amount: null, target: null },
+                { amount: null, target: null },
+                { amount: null, target: null },
+                { amount: null, target: 'skip' },
+              ],
+            },
+          ],
+        })
+        return found
+      },
+    }
+
+    expect(await accept(key, 'annika', { readings: meanwhile })).toEqual({
+      ok: true,
+      changes: 3,
+      missed: 1,
+    })
+
+    expect(
+      (await usage.forProperty(flat)).filter((c) => c.kind === 'other'),
+    ).toEqual([])
+    // The correction is kept, with no target to a charge that isn't there.
+    expect(
+      (await readings.find('doc'))?.reading.periods[0].lines[3].target,
+    ).toBe('skip')
+  })
+
   test('an accept of a document without a reading is not found', async () => {
     expect(await accept('x')).toEqual({
       ok: false,

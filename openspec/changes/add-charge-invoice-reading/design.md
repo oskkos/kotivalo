@@ -134,6 +134,7 @@ The correction page edits the stored reading: each period's start month, each li
 
 - the two charge repositories get statement builders next to their methods (`amountChange`, `addFinancingChargeChange`, `exceptionChange`; `usageAmountChange`, `addUsageChargeChange`, `usageExceptionChange`), each returning a `PeriodChange`-like `{ statements, appliedBy }`, and their existing methods run them, so their tests keep covering them
 - a new charge and its first period are chained as `addFinancingCharge` is
+- a new charge has no latest period to guard it, so its insert requires that the stored reading's text is still the one the suggestion was computed from; the batch's last statement writes the new charges' ids into the reading as the targets of the lines they came from, in every period, only when all of them were stored. That keeps the lines matched after the accept, and of two accepts at the same moment the second finds a changed reading and creates nothing
 - the remembered names are upserted in the same batch, for every line whose target came from a choice or from a new charge
 
 Each change keeps its own guard (the latest period as read, the actor's recording right). A guard that misses doesn't stop the others; the response then says the charges changed meanwhile (`amount_changed`), and the card, computed again, shows what is left. This keeps the write simple, and nothing is left inconsistent: every applied change is a valid period change on its own.
