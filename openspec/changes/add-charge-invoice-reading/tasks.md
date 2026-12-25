@@ -61,8 +61,8 @@
 
 ## 10. The user guide and the docs
 
-- [ ] 10.1 With the `generate-user-guides` skill: `dokumentit.mdx` (reading a charge invoice, the card, accepting, correcting) and `vastikkeet.mdx` / `kayttomaksut.mdx` where they say how charges are set, in fi, sv and en, with their capture scripts and the `x-test-reading` answer; `kotivalo-plus.mdx` and `tietosuoja.mdx` for the new texts. Requirements left out go in `docs/guide/not-in-guide.json` with a reason. `pnpm guide:check`; capture the pages whose scripts changed with a fresh `GUIDE_DEMO_TAG`.
-- [ ] 10.2 `docs/agents/current-state.md`: the charge invoice reading paragraph, and the allowance's new place in the AI services paragraph. CLAUDE.md: the AI paragraph names `server/ai/allowance.ts` and the charge invoice capture answers.
+- [x] 10.1 With the `generate-user-guides` skill: `dokumentit.mdx` (reading a charge invoice, the card, accepting, correcting) and `vastikkeet.mdx` / `kayttomaksut.mdx` where they say how charges are set, in fi, sv and en, with their capture scripts and the `x-test-reading` answer; `kotivalo-plus.mdx` and `tietosuoja.mdx` for the new texts. Requirements left out go in `docs/guide/not-in-guide.json` with a reason. `pnpm guide:check`; capture the pages whose scripts changed with a fresh `GUIDE_DEMO_TAG`.
+- [x] 10.2 `docs/agents/current-state.md`: the charge invoice reading paragraph, and the allowance's new place in the AI services paragraph. CLAUDE.md: the AI paragraph names `server/ai/allowance.ts` and the charge invoice capture answers.
 
 ## 11. Review and archive
 

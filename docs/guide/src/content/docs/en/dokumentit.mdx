@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: '39b5335088f9'
+    hash: '18659f5dd5d2'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -18,7 +18,7 @@ requirements:
     hash: 'ee8835f26b36'
   - spec: documents
     name: 'The documents page'
-    hash: 'aa752e0ad0d2'
+    hash: '56ae527a95fd'
   - spec: documents
     name: 'Document details'
     hash: 'f304c33a6db2'
@@ -34,6 +34,36 @@ requirements:
   - spec: documents
     name: 'The lease on the tenancy page'
     hash: '042a5dcc519d'
+  - spec: charge-invoice-reading
+    name: 'Reading a charge invoice'
+    hash: '659574dec16d'
+  - spec: charge-invoice-reading
+    name: 'Charge invoice reading comes with Kotivalo Plus'
+    hash: '1800f1d58d5c'
+  - spec: charge-invoice-reading
+    name: 'Choosing whether charge invoices are read'
+    hash: '33d5f6eb1f4a'
+  - spec: charge-invoice-reading
+    name: 'What a charge invoice reading holds'
+    hash: 'b7e48115b268'
+  - spec: charge-invoice-reading
+    name: "When a charge invoice can't be read"
+    hash: 'de3a2fc640d1'
+  - spec: charge-invoice-reading
+    name: "Matching an invoice's lines to the flat's charges"
+    hash: 'b92df08bc2f2'
+  - spec: charge-invoice-reading
+    name: 'What a charge invoice suggests'
+    hash: '8795a701db89'
+  - spec: charge-invoice-reading
+    name: 'The charge invoice card'
+    hash: '197372166876'
+  - spec: charge-invoice-reading
+    name: "Accepting a charge invoice's changes"
+    hash: 'dc210dd31c86'
+  - spec: charge-invoice-reading
+    name: "Correcting a charge invoice's reading"
+    hash: 'b0ffb7f3462f'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -75,6 +105,35 @@ Kotivalo Plus. If the file doesn't fit, nothing is saved.
 For the kind <Ui key="documents_kind_lease" />, the form also asks for the tenancy. The current tenancy is chosen already, and the others follow, the latest first. You can also choose <Ui key="documents_no_tenancy" />. The tenancy page and another tenancy's own page have a lease card that lists the tenancy's leases. From there an owner can add a lease directly, and then the kind and the tenancy are chosen already, and the form returns to that tenancy's page. See [Tenant](/en/vuokralainen/).
 
 If a lease's tenancy is removed, the lease stays with the flat without a tenancy.
+
+## Reading a charge invoice
+
+<Plus /> When you add a document of the kind
+<Ui key="documents_kind_charge_notice" />, the form has the choice
+<Ui key="charge_invoice_switch" />. When it is on, the document's details open
+after saving and Kotivalo reads the invoice with AI. The same choice covers
+receipts, and the form's information button says what the reading does. A
+document of another kind is not read, because a lease may hold personal identity
+codes.
+
+The document's details have the card <Ui key="charge_invoice_title" />. If the document hasn't been read, for example because it was added before you had Plus or while the choice was off, the card has the button <Ui key="charge_invoice_read" />. A document is read only once. The card is shown to those who may record on the flat, on a flat that someone's Plus covers. Others see a line with the Plus mark in its place, or nothing.
+
+<Shot
+  id="charge-invoice-card"
+  alt="The document's details and the charge invoice card with its suggestions"
+/>
+
+The card compares the invoice's lines with the flat's charges (maintenance charge, financing charge, water charge and others) and lists <Ui key="charge_invoice_changes" />: new amounts, and new usage charges and financing charges. A line that isn't a charge, or whose amount couldn't be read, goes under <Ui key="charge_invoice_notes" />. If the invoice doesn't add up, the card says so: the company or the unit isn't this one, the lines don't match the period's total, or the period has no start date. Then the changes can't be accepted until you correct the reading. No charges are suggested from a charge notice.
+
+If the reading fails (the file is too large, the service doesn't answer or the day's readings are used up), the card says so in one line and keeps the button <Ui key="charge_invoice_read" />.
+
+### Correct the reading
+
+Select <Ui key="charge_invoice_fix" />. On the page you can correct a period's start month and the lines' amounts, and choose which charge a line is or that it isn't recorded. The corrections are saved in the invoice's reading, and the flat's charges don't change yet.
+
+### Accept the changes
+
+Select <Ui key="charge_invoice_accept" />. The changes are saved at once as new amounts from the month shown: all of them or none. If the charges had time to change, the card updates and shows what can still be accepted. An accepted change can be undone on the Charges or Usage charges page.
 
 ## A document's details
 
