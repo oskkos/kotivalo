@@ -58,7 +58,12 @@ function receipt(changes: Record<string, unknown> = {}) {
 const provider: Ai = {
   readDocument: (request) => {
     requests.push(request)
-    return Promise.resolve({ answer, pages, model: 'test' })
+    // The provider reads no more pages than it was asked for.
+    return Promise.resolve({
+      answer,
+      pages: Math.min(pages, request.maxPages),
+      model: 'test',
+    })
   },
 }
 
@@ -412,7 +417,8 @@ describe('The daily AI allowance', () => {
 
   test('A PDF counts as the pages read', async () => {
     await readImages(16)
-    pages = 4
+    // A PDF of six pages: the first four are read.
+    pages = 6
 
     expect(await read('annika', pdf())).toMatchObject({ ok: true })
     pages = 1
@@ -431,17 +437,28 @@ describe('The daily AI allowance', () => {
     expect(await read()).toMatchObject({ ok: true })
   })
 
-  test('The last reading may go over the allowance', async () => {
+  test('The last reading stays within the allowance', async () => {
     await readImages(19)
     pages = 4
 
     expect(await read('annika', pdf())).toMatchObject({ ok: true })
+    expect(requests.at(-1)?.maxPages).toBe(1)
+    expect(await countOf(userAllowance('annika').key)).toBe(20)
     pages = 1
 
     expect(await read()).toMatchObject({
       ok: false,
       reason: 'reading_limit_reached',
     })
+  })
+
+  test('A receipt PDF is read from its first four pages', async () => {
+    pages = 6
+
+    expect(await read('annika', pdf())).toMatchObject({ ok: true })
+
+    expect(requests.at(-1)?.maxPages).toBe(4)
+    expect(await countOf(userAllowance('annika').key)).toBe(4)
   })
 
   test('The allowance comes back after 24 hours', async () => {

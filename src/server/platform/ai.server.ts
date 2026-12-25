@@ -11,7 +11,6 @@ import {
   AiError,
   aiFailureLevel,
   aiFailureOfStatus,
-  MAX_PDF_PAGES,
   type Ai,
   type AiFailure,
   type ReadDocument,
@@ -44,13 +43,13 @@ function toBase64(bytes: Uint8Array): string {
 }
 
 /** The request's `document`: an image or a PDF as a data URL. */
-function documentOf(file: ReadRequest['file']) {
+function documentOf(file: ReadRequest['file'], maxPages: number) {
   const url = `data:${file.contentType};base64,${toBase64(file.bytes)}`
   if (file.contentType === 'application/pdf') {
     return {
       document: { type: 'document_url', document_url: url },
       // Pages a PDF doesn't have are skipped, not charged and not an error.
-      pages: Array.from({ length: MAX_PDF_PAGES }, (_, page) => page),
+      pages: Array.from({ length: maxPages }, (_, page) => page),
     }
   }
   return { document: { type: 'image_url', image_url: url } }
@@ -74,7 +73,7 @@ export function createMistralAi(options: {
   async function call(request: ReadRequest): Promise<Reading> {
     const body = {
       model: MISTRAL_MODEL,
-      ...documentOf(request.file),
+      ...documentOf(request.file, request.maxPages),
       document_annotation_format: {
         type: 'json_schema',
         json_schema: {
@@ -386,6 +385,7 @@ export interface CapturedReading {
   feature: ReadRequest['feature']
   contentType: ReadRequest['file']['contentType']
   size: number
+  maxPages: number
   instructions: string
   schema: ReadRequest['schema']
 }
@@ -419,6 +419,7 @@ export function createCaptureAi(options: {
         feature: request.feature,
         contentType: request.file.contentType,
         size: request.file.bytes.byteLength,
+        maxPages: request.maxPages,
         instructions: request.instructions,
         schema: request.schema,
       })
