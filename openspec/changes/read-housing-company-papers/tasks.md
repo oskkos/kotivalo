@@ -37,10 +37,10 @@
 
 ## 6. The card
 
-- [ ] 6.1 `ChargeInvoiceCard.tsx`: the title *Luettu tekoälyllä*, the button *Lue tekoälyllä*, the progress and failure lines, `chargesPart` by reading kind and category, the line when nothing was found, the page note, and *Lue tekoälyllä uudelleen* through `useChargeInvoiceReading` (decision 7); the Plus line's new wording.
-- [ ] 6.2 Messages in fi, then sv and en with the `translate` skill.
-- [ ] 6.3 Component tests of each charges part by kind and category, the nothing-found line, every row of the page note table, and the re-read button shown and hidden.
-- [ ] 6.4 Playwright in `e2e/charge-invoice-reading.spec.ts`: the existing tests moved to *Taloyhtiön paperi* and the new names, `Reading a financial statement`, `A document of the kind Muu has no card`, `A document without charges`, `A charge paper without charges`, `A statement shows only the treatment`, `Twelve pages were read`, `The reading fills in an empty category`, and the allowance cut with `Reading again` (two `long_paper` readings: 12 pages, then 8). The card in the existing axe scans in both colour schemes. Scenarios the browser can't set up (a stored reading of four pages from before, `A short file says nothing about pages`, the server's refusals) stay in Vitest and Workers tests.
+- [x] 6.1 `ChargeInvoiceCard.tsx`: the title *Luettu tekoälyllä*, the button *Lue tekoälyllä*, the progress and failure lines, `chargesPart` by reading kind and category, the line when nothing was found, the page note, and *Lue tekoälyllä uudelleen* through `useChargeInvoiceReading` (decision 7); the Plus line's new wording.
+- [x] 6.2 Messages in fi, then sv and en with the `translate` skill.
+- [x] 6.3 Component tests of each charges part by kind and category, the nothing-found line, every row of the page note table, and the re-read button shown and hidden.
+- [x] 6.4 Playwright in `e2e/charge-invoice-reading.spec.ts`: the existing tests moved to *Taloyhtiön paperi* and the new names, `Reading a financial statement`, `A document of the kind Muu has no card`, `A document without charges`, `A charge paper without charges`, `A statement shows only the treatment`, `Twelve pages were read`, `The reading fills in an empty category`, and the allowance cut with `Reading again` (two `long_paper` readings: 12 pages, then 8). The card in the existing axe scans in both colour schemes. Scenarios the browser can't set up (a stored reading of four pages from before, `A short file says nothing about pages`, the server's refusals) stay in Vitest and Workers tests.
 
 ## 7. Privacy, the user guide and the docs
 

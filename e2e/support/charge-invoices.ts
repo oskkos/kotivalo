@@ -26,6 +26,8 @@ export type ChargeReading =
   | 'charge_notice'
   | 'charge_notice_proposed'
   | 'charge_notice_capitalised'
+  | 'financial_statement'
+  | 'long_paper'
   | 'other'
   | 'fail'
   | 'slow'
@@ -87,13 +89,22 @@ export async function chargeInvoiceFlat(
 export async function addChargeInvoice(
   page: Page,
   flatId: string,
-  { name = 'Vastikkeet 2027', read = true } = {},
+  {
+    name = 'Vastikkeet 2027',
+    read = true,
+    category = 'Charge notice or invoice',
+  }: {
+    name?: string
+    read?: boolean
+    /** The category's button; none when `undefined` is given as null. */
+    category?: string | null
+  } = {},
 ): Promise<string> {
   if (read) {
     return addDocument(page, flatId, {
       file: pdfFile('vastikelasku_2027.pdf'),
       kind: 'Housing company paper',
-      category: 'Charge notice or invoice',
+      category: category ?? undefined,
       name,
     })
   }
@@ -105,9 +116,9 @@ export async function addChargeInvoice(
   await page
     .getByRole('button', { name: 'Housing company paper', exact: true })
     .click()
-  await page
-    .getByRole('button', { name: 'Charge notice or invoice', exact: true })
-    .click()
+  if (category !== null) {
+    await page.getByRole('button', { name: category, exact: true }).click()
+  }
   await page.getByRole('textbox', { name: 'Name' }).fill(name)
   await readingSwitch(page).click()
   await page.getByRole('button', { name: 'Save document', exact: true }).click()
@@ -117,7 +128,7 @@ export async function addChargeInvoice(
 
 /**
  * Adds a charge invoice whose reading fails, so the document has no reading
- * and the card has *Read the charges*; the page then asks for the default
+ * and the card has *Read with AI*; the page then asks for the default
  * answer again.
  */
 export async function addUnreadChargeInvoice(
@@ -128,7 +139,7 @@ export async function addUnreadChargeInvoice(
   await chargeReadingAs(page, 'fail')
   const id = await addChargeInvoice(page, flatId, { name })
   await expect(
-    chargeCard(page).getByRole('button', { name: 'Read the charges' }),
+    chargeCard(page).getByRole('button', { name: 'Read with AI' }),
   ).toBeVisible({ timeout: 15_000 })
   await chargeReadingAs(page, 'charge_invoice')
   return id
@@ -140,7 +151,7 @@ export const readingSwitch = (page: Page): Locator =>
 
 /** The card on a charge invoice's details page. */
 export const chargeCard = (page: Page): Locator =>
-  page.getByRole('region', { name: 'Charges from the invoice' })
+  page.getByRole('region', { name: 'Read with AI', exact: true })
 
 /** The card once it shows a reading: the changes are listed. */
 export async function expectCardRead(page: Page) {

@@ -54,12 +54,57 @@ test.describe('Reading a charge invoice', () => {
 
     const card = chargeCard(page)
     await expect(card.getByText('Suggested changes')).toHaveCount(0)
-    await card.getByRole('button', { name: 'Read the charges' }).click()
+    await card
+      .getByRole('button', { name: 'Read with AI', exact: true })
+      .click()
 
     await expectCardRead(page)
     await expect(card.getByText(MAINTENANCE)).toBeVisible()
     await expect(
-      card.getByRole('button', { name: 'Read the charges' }),
+      card.getByRole('button', { name: 'Read with AI', exact: true }),
+    ).toHaveCount(0)
+  })
+
+  test('Reading a financial statement', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'financial_statement')
+
+    await addChargeInvoice(page, id, {
+      name: 'Tilinpäätös 2025',
+      category: 'Financial statement',
+    })
+
+    await expect(treatmentPart(page)).toContainText('Recorded as revenue', {
+      timeout: 15_000,
+    })
+  })
+
+  test('The reading fills in an empty category', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeInvoice(page, id, { category: null })
+
+    await expectCardRead(page)
+    await expect(page.getByText('Charge notice or invoice')).toBeVisible()
+  })
+
+  test('Twelve pages were read', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'long_paper')
+
+    await addChargeInvoice(page, id, {
+      name: 'Yhtiökokouskutsu 2025',
+      category: null,
+    })
+
+    const card = chargeCard(page)
+    await expect(
+      card.getByText(
+        'The first 12 pages of the file were read. Check any later pages yourself.',
+      ),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(
+      card.getByRole('button', { name: 'Read with AI again' }),
     ).toHaveCount(0)
   })
 
@@ -73,7 +118,10 @@ test.describe('Reading a charge invoice', () => {
 
     await expect(chargeCard(page).getByText(MAINTENANCE)).toBeVisible()
     await expect(
-      chargeCard(page).getByRole('button', { name: 'Read the charges' }),
+      chargeCard(page).getByRole('button', {
+        name: 'Read with AI',
+        exact: true,
+      }),
     ).toHaveCount(0)
   })
 
@@ -102,7 +150,10 @@ test.describe('Charge invoice reading comes with Kotivalo Plus', () => {
       chargeCard(page).getByText(/Kotivalo Plus reads the charges/),
     ).toBeVisible()
     await expect(
-      chargeCard(page).getByRole('button', { name: 'Read the charges' }),
+      chargeCard(page).getByRole('button', {
+        name: 'Read with AI',
+        exact: true,
+      }),
     ).toHaveCount(0)
   })
 
@@ -119,7 +170,7 @@ test.describe('Charge invoice reading comes with Kotivalo Plus', () => {
     await waitForHydration(jussi)
 
     await chargeCard(jussi)
-      .getByRole('button', { name: 'Read the charges' })
+      .getByRole('button', { name: 'Read with AI', exact: true })
       .click()
 
     await expectCardRead(jussi)
@@ -172,7 +223,7 @@ test.describe('Choosing whether charge invoices are read', () => {
     await addChargeInvoice(page, id, { read: false })
 
     const card = chargeCard(page)
-    await expect(card.getByText(/Reading charges is off/)).toBeVisible()
+    await expect(card.getByText(/Reading with AI is off/)).toBeVisible()
     await expect(readingSwitch(page)).not.toBeChecked()
     await expect(card.getByText('Suggested changes')).toHaveCount(0)
     await page.goto(`/transactions/new?propertyId=${id}`)
@@ -194,10 +245,10 @@ test.describe('Choosing whether charge invoices are read', () => {
 
     const dialog = page.getByRole('dialog', { name: 'How the receipt is read' })
     await expect(dialog).toContainText(
-      "A charge invoice is read to suggest changes to the flat's charges",
+      "A housing company paper is read to suggest changes to the flat's charges",
     )
     await expect(dialog).toContainText(
-      'The choice covers receipts and charge invoices',
+      'The choice covers receipts and housing company papers',
     )
   })
 })
@@ -211,10 +262,10 @@ test.describe("When a charge invoice can't be read", () => {
 
     const card = chargeCard(page)
     await expect(
-      card.getByText(/The charges couldn't be read right now/),
+      card.getByText(/The document couldn't be read right now/),
     ).toBeVisible({ timeout: 15_000 })
     await expect(
-      card.getByRole('button', { name: 'Read the charges' }),
+      card.getByRole('button', { name: 'Read with AI', exact: true }),
     ).toBeVisible()
   })
 
@@ -235,11 +286,11 @@ test.describe("When a charge invoice can't be read", () => {
     const card = chargeCard(page)
     await expect(
       card.getByText(
-        /Today's readings are used up\. Charges can be read again (today|tomorrow) at \d{1,2}\.\d{2}\./,
+        /Today's readings are used up\. The document can be read again (today|tomorrow) at \d{1,2}\.\d{2}\./,
       ),
     ).toBeVisible({ timeout: 15_000 })
     await expect(
-      card.getByRole('button', { name: 'Read the charges' }),
+      card.getByRole('button', { name: 'Read with AI', exact: true }),
     ).toHaveCount(0)
   })
 
@@ -260,8 +311,36 @@ test.describe("When a charge invoice can't be read", () => {
       ),
     ).toBeVisible({ timeout: 15_000 })
     await expect(
-      card.getByRole('button', { name: 'Read the charges' }),
+      card.getByRole('button', { name: 'Read with AI', exact: true }),
     ).toHaveCount(0)
+  })
+})
+
+test.describe('Reading a housing company paper again', () => {
+  test('Reading again', async ({ page }) => {
+    test.slow()
+    const id = await ownerWithFlat(page, { plus: true })
+    await chargeReadingAs(page, 'long_paper')
+    // 12 pages of the 20 for the day, then 5 photos, leave 3 for the paper.
+    await addChargeInvoice(page, id, { name: 'Kutsu 1', category: null })
+    await expect(
+      chargeCard(page).getByText(/The first 12 pages of the file/),
+    ).toBeVisible({ timeout: 15_000 })
+    await openNewEntry(page, id)
+    const photo = await jpegPhoto(page, 400, 300)
+    for (let i = 0; i < 5; i += 1) {
+      await chooseAndWait(page, photo)
+    }
+
+    await addChargeInvoice(page, id, { name: 'Kutsu 2', category: null })
+
+    const card = chargeCard(page)
+    await expect(
+      card.getByText(/The first 3 pages of the file were read because/),
+    ).toBeVisible({ timeout: 15_000 })
+    // Nothing is left of the day: reading again is refused as the first was.
+    await card.getByRole('button', { name: 'Read with AI again' }).click()
+    await expect(card.getByText(/Today's readings are used up/)).toBeVisible()
   })
 })
 
@@ -303,13 +382,54 @@ test.describe('The charge invoice card', () => {
     const id = await chargeInvoiceFlat(page)
     await chargeReadingAs(page, 'other')
 
-    await addChargeInvoice(page, id, { name: 'Kuntotarkastus 2026' })
+    await addChargeInvoice(page, id, {
+      name: 'Kuntotarkastus 2026',
+      category: 'Notice',
+    })
+
+    const card = chargeCard(page)
+    await expect(
+      card.getByText(
+        'No charges or financing charge treatment were found on the pages read.',
+      ),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(
+      card.getByText("The document doesn't give the flat's charges."),
+    ).toHaveCount(0)
+  })
+
+  test('A charge paper without charges', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'other')
+
+    await addChargeInvoice(page, id)
 
     await expect(
       chargeCard(page).getByText(
         "The document doesn't give the flat's charges.",
       ),
     ).toBeVisible({ timeout: 15_000 })
+  })
+
+  test('A statement shows only the treatment', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'financial_statement')
+
+    await addChargeInvoice(page, id, {
+      name: 'Tilinpäätös 2025',
+      category: 'Financial statement',
+    })
+
+    const card = chargeCard(page)
+    await expect(treatmentPart(page)).toBeVisible({ timeout: 15_000 })
+    await expect(treatmentPart(page)).toContainText('Recorded as revenue')
+    await expect(card.getByText('Suggested changes')).toHaveCount(0)
+    await expect(card.getByText(/No charges or financing charge/)).toHaveCount(
+      0,
+    )
+    await expect(card.getByText(/doesn't give the flat's charges/)).toHaveCount(
+      0,
+    )
   })
 
   test('The card says the charges are up to date', async ({ page }) => {
