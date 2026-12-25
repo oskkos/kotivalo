@@ -35,8 +35,8 @@
 ## 6. Privacy, the user guide and the docs
 
 - [x] 6.1 `privacy.{fi,sv,en}.ts`: a file is sent when it is chosen, also when nothing is saved; `PRIVACY_DATE`. `docs/privacy/record-of-processing.md` the same, with the sealed reading held by the browser for at most 24 hours. `TERMS_VERSION` stays. The scenario `The privacy notice names the charge invoice reading` covers the sentence.
-- [ ] 6.2 With the `generate-user-guides` skill: `dokumentit.mdx` in fi, sv and en (kind, switch, file, then checking the filled-in details; the button for a file chosen first; saving without waiting) and its capture script; other pages that cite the changed requirements. `pnpm guide:check`, and capture the changed page with a fresh `GUIDE_DEMO_TAG`.
-- [ ] 6.3 `docs/agents/current-state.md` (documents and charge invoice reading) and CLAUDE.md (the context's `seal`).
+- [x] 6.2 With the `generate-user-guides` skill: `dokumentit.mdx` in fi, sv and en (kind, switch, file, then checking the filled-in details; the button for a file chosen first; saving without waiting) and its capture script; other pages that cite the changed requirements. `pnpm guide:check`, and capture the changed page with a fresh `GUIDE_DEMO_TAG`.
+- [x] 6.3 `docs/agents/current-state.md` (documents and charge invoice reading) and CLAUDE.md (the context's `seal`).
 
 ## 7. Review and archive
 

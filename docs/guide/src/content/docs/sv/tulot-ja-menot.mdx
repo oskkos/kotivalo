@@ -33,7 +33,7 @@ requirements:
     hash: '80e4f9b37ece'
   - spec: receipt-reading
     name: 'A housing charge invoice on the entry form'
-    hash: '4b4f7be1a72e'
+    hash: 'a6ad464b3657'
   - spec: receipt-reading
     name: "When a receipt can't be read"
     hash: '90f29cd8dc89'
@@ -146,7 +146,7 @@ Efter läsningen fyller formuläret i beloppet, kategorin, datumet och beskrivni
 
 - Fakturan säger inte när den betalades, så datumet fylls inte i: registreringens datum är betalningsdagen.
 - Om kategorin inte kan avgöras säger formuläret det, och du väljer kategorin själv.
-- Om filen är en vederlagsfaktura berättar formuläret att vederlagen räknas från bostadens vederlagsbelopp och inte registreras som kostnader, och länken <Ui key="receipt_reading_housing_charge_link" /> leder till att lägga till den bland bostadens dokument, och filen följer med.
+- Om filen är en vederlagsfaktura berättar formuläret att vederlagen räknas från bostadens vederlagsbelopp och inte registreras som kostnader, och länken <Ui key="receipt_reading_housing_charge_link" /> leder till att lägga till den bland bostadens dokument, och filen följer med och läses där genast när formuläret öppnas.
 - Av en PDF läses högst de fyra första sidorna, så kontrollera slutsumman på en lång faktura.
 - Om kvittot inte kan läsas (filen är inget kvitto, uppgifterna hittas inte, filen är för stor för att läsas eller tjänsten svarar inte) säger formuläret det, och kvittot bifogas ändå. Du fyller i uppgifterna själv.
 - Högst 20 sidor läses per dag: en bild är en sida och en PDF lika många sidor som den har. När gränsen nås berättar kortet när du kan läsa igen, det vill säga ett dygn efter den första läsningen.
