@@ -22,6 +22,7 @@ import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
 import { describeChange, describeMention, describeProblem } from './describe'
 import { acceptChargeInvoice } from './functions'
+import { withNewCharges } from './labels'
 import {
   useChargeInvoiceReading,
   type ChargeReadingStatus,
@@ -174,7 +175,8 @@ function summary(view: ReadView): string | undefined {
 
 function ReadCard(props: Props & { view: ReadView }) {
   const { view } = props
-  const { suggestion, reading, labels } = view
+  const { suggestion, reading } = view
+  const labels = withNewCharges(view.labels, suggestion.changes)
   const [accepting, setAccepting] = useState(false)
   const [saved, setSaved] = useState<'saved' | 'missed'>()
   const [alert, setAlert] = useState<AlertReason>()

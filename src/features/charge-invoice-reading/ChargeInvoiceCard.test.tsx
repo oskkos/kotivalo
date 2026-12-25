@@ -2,8 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ChargeInvoiceCard } from './ChargeInvoiceCard'
-import type { Suggestion } from './suggest'
-import { invoice, invoicePeriod, line } from './test-data'
+import { suggestChanges, type Suggestion } from './suggest'
+import { flat, invoice, invoicePeriod, line, tenancyOf } from './test-data'
 import type { ChargeLabels } from './labels'
 import type { ChargeInvoiceView } from './view.server'
 
@@ -240,6 +240,44 @@ describe('The charge invoice card', () => {
       screen.queryByRole('button', { name: 'Accept the changes' }),
     ).toBeNull()
     expect(screen.getByRole('button', { name: 'Correct' })).toBeInTheDocument()
+  })
+
+  test("a later period's change to a new charge has its name and basis", () => {
+    const lines = (water: number, telecom: number, financing: number) => [
+      line('water', 'Vesimaksu', water * 2, {
+        unitPrice: water,
+        quantity: 2,
+      }),
+      line('telecom', 'Tietoliikenne', telecom),
+      line('financing', 'Pääomavastike 1', financing),
+    ]
+    const twoPeriods = invoice([
+      invoicePeriod(lines(2200, 690, 9310), { end: '2026-12-31' }),
+      invoicePeriod(lines(2400, 790, 9500), { start: '2027-01-01' }),
+    ])
+
+    setup(
+      read(
+        { reading: twoPeriods, labels: { financing: [], usage: [] } },
+        suggestChanges(twoPeriods, flat({ tenancies: [tenancyOf(2)] }), {
+          reviewed: false,
+        }),
+      ),
+    )
+
+    expect(
+      screen.getByText(
+        'Water charge: €22.00 → €24.00/occupant/month, from 01/01/2027',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Tietoliikenne: €6.90 → €7.90/month, from 01/01/2027'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Pääomavastike 1: €93.10 → €95.00/month, from 01/01/2027',
+      ),
+    ).toBeInTheDocument()
   })
 
   test('mentions and warnings are listed', () => {

@@ -93,6 +93,9 @@ export type Change = Origin &
       }
   )
 
+/** Whether an id is that of a charge the suggestion creates. */
+export const isNewCharge = (id: string) => id.startsWith('new:')
+
 /** What is said and nothing changed. */
 export type Mention =
   | { type: 'project_fee'; period: number; line: number }
