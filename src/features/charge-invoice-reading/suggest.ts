@@ -96,6 +96,54 @@ export type Change = Origin &
 /** Whether an id is that of a charge the suggestion creates. */
 export const isNewCharge = (id: string) => id.startsWith('new:')
 
+/**
+ * The reading with each line that a charge was created from, or that an
+ * earlier period's new charge continues on, set to that charge. `idOf` gives
+ * the stored id of a `new:<n>`. After an accept the lines then stand for the
+ * charges they created and don't suggest them again.
+ */
+export function withCreatedCharges(
+  reading: StoredReading,
+  suggestion: Pick<Suggestion, 'changes' | 'resolutions'>,
+  idOf: (id: string) => string,
+): StoredReading {
+  const createdFrom = (p: number, index: number): string | undefined => {
+    const resolution = suggestion.resolutions.find(
+      (r) => r.period === p && r.line === index,
+    )?.resolution
+    switch (resolution?.type) {
+      case 'new': {
+        const change = suggestion.changes.find(
+          (c) =>
+            c.period === p &&
+            c.line === index &&
+            (c.type === 'new_financing' || c.type === 'new_usage'),
+        )
+        return change && 'id' in change ? change.id : undefined
+      }
+      case 'financing':
+        return isNewCharge(resolution.id) ? resolution.id : undefined
+      case 'usage':
+        // A line that is several charges' sum has no single one to stand for.
+        return resolution.ids.length === 1 && isNewCharge(resolution.ids[0])
+          ? resolution.ids[0]
+          : undefined
+      default:
+        return undefined
+    }
+  }
+  return {
+    ...reading,
+    periods: reading.periods.map((period, p) => ({
+      ...period,
+      lines: period.lines.map((line, index) => {
+        const id = createdFrom(p, index)
+        return id === undefined ? line : { ...line, target: idOf(id) }
+      }),
+    })),
+  }
+}
+
 /** What is said and nothing changed. */
 export type Mention =
   | { type: 'project_fee'; period: number; line: number }

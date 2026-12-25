@@ -110,6 +110,7 @@ describe('readingRepository', () => {
     ).toBe(true)
     expect(await repository.find('notice')).toEqual({
       reading,
+      stored: JSON.stringify(reading),
       pages: 2,
       model: 'ocr',
       readAt: now,

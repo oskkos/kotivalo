@@ -15,6 +15,7 @@ import {
   isNull,
   gte,
   sql,
+  type SQL,
 } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import {
@@ -434,9 +435,13 @@ export function recurringAmountRepository(db: Db) {
      * The statements that add a financing charge with its first period, both
      * or neither: the period's statements require the charge the first
      * statement adds. For `atomicBatch`, alone (`addFinancingCharge`) or with
-     * other changes; `appliedBy` tells whether it applied.
+     * other changes; `appliedBy` tells whether it applied. `onlyIf` is a
+     * further condition for adding the charge.
      */
-    addFinancingChargeChange(add: NewFinancingCharge): PeriodChange {
+    addFinancingChargeChange(
+      add: NewFinancingCharge,
+      onlyIf?: SQL,
+    ): PeriodChange {
       const { propertyId, actorId, chargeId, name, from } = add
       const amount = amountChange({
         propertyId,
@@ -461,6 +466,7 @@ export function recurringAmountRepository(db: Db) {
                 and(
                   eq(properties.id, propertyId),
                   mayRecordOn(actorId, propertyId),
+                  onlyIf,
                 ),
               ),
           ),

@@ -299,7 +299,7 @@ The card SHALL say that changes are set as new amounts from the month shown, and
 - **THEN** the card says that only the first four pages of the file were read
 
 ### Requirement: Accepting a charge invoice's changes
-*Hyväksy muutokset* SHALL store every change of the suggestion at once, each with the rules and checks of setting it by hand ("Setting a charge", "Adding a financing charge", "A one-off charge for a month", "Adding a usage charge", "Changing a usage charge", "A one-off usage charge for a month"). Afterwards the card SHALL show the reading again, computed from the flat's new charges, and say that the changes were saved.
+*Hyväksy muutokset* SHALL store every change of the suggestion at once, each with the rules and checks of setting it by hand ("Setting a charge", "Adding a financing charge", "A one-off charge for a month", "Adding a usage charge", "Changing a usage charge", "A one-off usage charge for a month"). A line that a new charge was created from, in every period of the invoice, SHALL stay matched to that charge, so the reading doesn't suggest it again. Afterwards the card SHALL show the reading again, computed from the flat's new charges, and say that the changes were saved.
 
 The server SHALL compute the suggestion again and refuse:
 - with the reason `charge_invoice_changed`, storing nothing, when it differs from the one the user saw
@@ -307,6 +307,8 @@ The server SHALL compute the suggestion again and refuse:
 - as setting a charge refuses, when the user may not record on the flat
 
 When another user changes one of the charges at the same moment, the changes that still apply SHALL be stored, the card SHALL say that the charges changed meanwhile (`amount_changed`), and it SHALL show what is left to accept.
+
+A new charge SHALL be stored only while the reading is the one the suggestion was computed from, so two accepts at the same moment create it once.
 
 An accept that stored a change SHALL be one change of the flat (`charge_invoice.accepted`, "Recording a flat's changes") with the document as its record, however many charges it changed, and SHALL therefore send the others one change notification ("Who gets a change notification"). It SHALL be logged with the flat's and the document's ids and the number of changes, never the amounts.
 
@@ -321,6 +323,14 @@ An accept that stored a change SHALL be one change of the flat (`charge_invoice.
 #### Scenario: A changed suggestion is refused
 - **WHEN** Jussi sets the maintenance charge to `228` from `1.7.2026` while Annika's card still suggests it, and Annika then selects *Hyväksy muutokset*
 - **THEN** it is refused with the reason `charge_invoice_changed`, nothing is stored, and the card shows the suggestion without the maintenance charge
+
+#### Scenario: An accepted new charge stays matched to its line
+- **WHEN** the flat has a parking usage charge of 1000 cents, Annika sets the line `Autopaikka` of 1500 cents to *Uusi* and accepts
+- **THEN** the flat has the two parking usage charges, and the card suggests no changes and needs no choice
+
+#### Scenario: A new charge is created once when two accept at the same moment
+- **WHEN** Annika and Jussi accept the same suggestion with a new usage charge `Tietoliikenne` at the same moment
+- **THEN** the flat has one usage charge `Tietoliikenne`, and one of the accepts is refused with the reason `amount_changed`
 
 #### Scenario: A blocked suggestion is refused by the server
 - **WHEN** the suggestion has a line that needs a choice, and an accept of it is sent to the server

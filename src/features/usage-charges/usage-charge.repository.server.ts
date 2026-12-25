@@ -16,6 +16,7 @@ import {
   notExists,
   or,
   sql,
+  type SQL,
 } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import {
@@ -216,11 +217,13 @@ export function usageChargeRepository(db: Db) {
      * The statements that add a usage charge with its first period, both or
      * neither, for `atomicBatch` alone (`add`) or with other changes. The
      * charge gets `chargeId`, so later statements of the batch can name it;
-     * `appliedBy` tells whether the actor could add it.
+     * `appliedBy` tells whether it was added. `onlyIf` is a further condition
+     * for adding it.
      */
     addChange(
       charge: NewUsageCharge,
       chargeId: string = crypto.randomUUID(),
+      onlyIf?: SQL,
     ): PeriodChange {
       const { actorId, propertyId } = charge
       const insert = db
@@ -241,6 +244,7 @@ export function usageChargeRepository(db: Db) {
               and(
                 eq(properties.id, propertyId),
                 mayRecordOn(actorId, propertyId),
+                onlyIf,
               ),
             ),
         )
