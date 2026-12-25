@@ -16,6 +16,7 @@ import { createLink } from '@tanstack/react-router'
 import { useId, useState, type ComponentProps } from 'react'
 import { FileField } from '#/components/form/FileField'
 import { PlusLine } from '#/components/PlusMark'
+import { handOver } from '#/features/documents/handoff'
 import { AI_PAGES_PER_DAY } from '#/lib/receipt-reading'
 import { m } from '#/paraglide/messages.js'
 import { TOUCH_TARGET } from '#/theme/theme'
@@ -187,7 +188,12 @@ function statusText(status: ReadingStatus): string | undefined {
   }
 }
 
-function Status(props: { status: ReadingStatus; propertyId: string }) {
+function Status(props: {
+  status: ReadingStatus
+  propertyId: string
+  /** The chosen file, handed to the new document page by the link. */
+  file: File | undefined
+}) {
   const text = statusText(props.status)
   return (
     // Always there while reading is offered, so a screen reader hears the
@@ -208,6 +214,11 @@ function Status(props: { status: ReadingStatus; propertyId: string }) {
           to="/properties/$propertyId/documents/new"
           params={{ propertyId: props.propertyId }}
           search={{ kind: 'charge_notice' }}
+          onClick={() => {
+            if (props.file) {
+              handOver(props.propertyId, props.file)
+            }
+          }}
           sx={{ fontWeight: 800, alignSelf: 'flex-start' }}
         >
           {m.receipt_reading_housing_charge_link()}
@@ -244,7 +255,7 @@ export function ReceiptCard({
       />
       {/* Also without Plus: a reading goes on when the flat is changed. */}
       {mode === 'reads' || (mode === 'plus' && status.name !== 'idle') ? (
-        <Status status={status} propertyId={propertyId} />
+        <Status status={status} propertyId={propertyId} file={file.file} />
       ) : null}
     </Stack>
   )

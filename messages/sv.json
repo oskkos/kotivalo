@@ -1484,7 +1484,7 @@
   "reason_withdrawal_closed": "Tiden för att ångra köpet har gått ut.",
   "reason_withdrawal_closed_title": "Det går inte längre att ångra köpet",
   "receipt_reading_done": "Uppgifterna fylldes i utifrån kvittot. Kontrollera dem.",
-  "receipt_reading_housing_charge": "Vederlagen beräknas utifrån bostadens vederlagsbelopp och registreras inte som utgifter.",
+  "receipt_reading_housing_charge": "Vederlagen beräknas utifrån bostadens vederlagsbelopp och registreras inte som utgifter. Vederlagsfakturan kan läggas till i bostadens dokument, där Kotivalo Plus läser vederlagen.",
   "receipt_reading_housing_charge_link": "Lägg till i bostadens dokument",
   "receipt_reading_info": "Så läses kvittot",
   "receipt_reading_info_charges": "Vederlagsfakturan läses för att föreslå ändringar i bostadens vederlag. Du godkänner dem på dokumentets sida. Valet gäller kvitton och vederlagsfakturor.",

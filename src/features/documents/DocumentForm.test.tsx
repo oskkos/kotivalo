@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { DocumentDetails } from './document.repository.server'
 import { DocumentForm } from './DocumentForm'
+import { handOver, takeHandedOver } from './handoff'
 
 // jsdom's browser language is English, so the form is in English. jsdom has
 // no image decoding, so the file is a PDF, which is sent as it is.
@@ -36,7 +37,7 @@ function setup(
   } = {},
 ) {
   const onSaved = vi.fn(() => Promise.resolve())
-  render(
+  const { unmount } = render(
     <DocumentForm
       propertyId="flat"
       streetAddress="Kuusikuja 3 B 12"
@@ -48,7 +49,7 @@ function setup(
       onSaved={onSaved}
     />,
   )
-  return { user: userEvent.setup(), onSaved }
+  return { user: userEvent.setup(), onSaved, unmount }
 }
 
 const pdf = (name: string) =>
@@ -296,5 +297,52 @@ describe('Choosing whether charge invoices are read', () => {
       expect(onSaved).toHaveBeenCalledWith('d1')
     })
     expect(setReceiptReading).toHaveBeenCalledWith({ data: { on: false } })
+  })
+})
+
+describe('A file handed over from the entry form', () => {
+  test('The link brings the file along', async () => {
+    handOver('flat', pdf('vastikelasku.pdf'))
+    setup()
+
+    expect(await screen.findByText('vastikelasku.pdf')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue(
+      'vastikelasku',
+    )
+  })
+
+  test('the file is taken once: a reload opens the form without it', async () => {
+    handOver('flat', pdf('vastikelasku.pdf'))
+    const first = setup()
+    expect(await screen.findByText('vastikelasku.pdf')).toBeInTheDocument()
+    expect(takeHandedOver('flat')).toBeUndefined()
+    first.unmount()
+
+    setup()
+
+    expect(screen.queryByText('vastikelasku.pdf')).toBeNull()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('')
+  })
+
+  test("a flat's form doesn't take another flat's file", () => {
+    handOver('another', pdf('muu.pdf'))
+    setup()
+
+    expect(screen.queryByText('muu.pdf')).toBeNull()
+    expect(takeHandedOver('another')?.name).toBe('muu.pdf')
+  })
+
+  test('editing a document takes no file', () => {
+    handOver('flat', pdf('vastikelasku.pdf'))
+    setup({
+      id: 'd1',
+      kind: 'other',
+      name: 'Vanha',
+      date: '2026-11-01',
+      tenancyId: null,
+    } as DocumentDetails)
+
+    expect(screen.queryByText('vastikelasku.pdf')).toBeNull()
+    expect(takeHandedOver('flat')).toBeDefined()
   })
 })

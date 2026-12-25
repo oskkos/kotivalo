@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { FileField } from '#/components/form/FileField'
@@ -28,6 +28,7 @@ import type { DocumentDetails } from './document.repository.server'
 import type { TenancyChoice } from './documents.server'
 import { addDocument, updateDocument } from './functions'
 import { DOCUMENT_KINDS, kindLabel } from './kinds'
+import { takeHandedOver } from './handoff'
 import { documentFields } from './schemas'
 import { Page } from '#/components/Page'
 
@@ -193,6 +194,34 @@ export function DocumentForm(props: Props) {
     },
   })
 
+  /** Takes a chosen file, and suggests its name while the user has not typed one. */
+  function chooseFile(chosen: File) {
+    setFile(chosen)
+    clearReason('file')
+    const current = form.getFieldValue('name')
+    if (current === '' || current === suggested) {
+      const next = nameOf(chosen)
+      setSuggested(next)
+      form.setFieldValue('name', next)
+    }
+  }
+
+  // The file chosen on the entry form's receipt card, if the user came from
+  // its link. It is read after mount, because only the browser has it: reading
+  // it while rendering would make the browser's first render differ from the
+  // server's.
+  /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps, @eslint-react/set-state-in-effect, @eslint-react/exhaustive-deps -- once, when the form opens */
+  useEffect(() => {
+    if (editing) {
+      return
+    }
+    const handed = takeHandedOver(props.propertyId)
+    if (handed) {
+      chooseFile(handed)
+    }
+  }, [])
+  /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps, @eslint-react/set-state-in-effect, @eslint-react/exhaustive-deps */
+
   const kind = useSelector(form.store, (s) => s.values.kind)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
 
@@ -326,16 +355,7 @@ export function DocumentForm(props: Props) {
             file={file}
             reason={reasons.file}
             submitting={submitting}
-            onChoose={(chosen) => {
-              setFile(chosen)
-              clearReason('file')
-              const current = form.getFieldValue('name')
-              if (current === '' || current === suggested) {
-                const next = nameOf(chosen)
-                setSuggested(next)
-                form.setFieldValue('name', next)
-              }
-            }}
+            onChoose={chooseFile}
             onRemove={() => {
               setFile(undefined)
             }}
