@@ -55,6 +55,11 @@ export const chargeInvoiceAnswer = z.object({
     from: z.string().nullable(),
     quote: z.string().nullable(),
   }),
+  // What fills in the document form (openspec: read-paper-on-file-choice). A
+  // value that isn't text is none, and doesn't spoil the rest of the answer.
+  name: z.string().nullable().catch(null),
+  date: z.string().nullable().catch(null),
+  about_date: z.string().nullable().catch(null),
 })
 export type ChargeInvoiceAnswer = z.infer<typeof chargeInvoiceAnswer>
 
@@ -105,5 +110,15 @@ Return a JSON object with exactly these fields:
   - "decided": true if the general meeting has decided it, false if it is only proposed, null if not stated.
   - "from": the first day of the financial year the decision is for, as YYYY-MM-DD, only when the document prints that year's dates; otherwise null.
   - "quote": the sentence it is from, word for word, or null.
+- "name": a short name for the document in a list, at most 60 characters, in the document's own language: what it is, and the time or the matter it is about.
+  - An invoice of charges: the months it covers, such as "Vastikelasku 7/2026–6/2027" or "Vastikelasku 1/2026".
+  - An invitation, the minutes or a notice of a general meeting: the day of the meeting, such as "Yhtiökokouskutsu 7.4.2023", "Yhtiökokouksen pöytäkirja 7.4.2023" or "Yhtiökokoustiedote 7.4.2023".
+  - Financial statements: the financial year, such as "Tilinpäätös 2022".
+  - Another notice: its subject, such as "Vesikatkotiedote 3.2.2026" or "Pihatalkoot 9.5.2026".
+  - Never a person's name, an invoice or reference number, a flat's number or the housing company's name.
+- "date": the document's own date as printed, as YYYY-MM-DD: the date of the invoice (laskun päiväys), the letter, the notice or the invitation, or the date the financial statements were signed. Null if none is printed. Never a due date (eräpäivä), the first day of a charge, the day of a meeting or another event, or how long the document must be kept.
+- "about_date": as YYYY-MM-DD, only for these two, otherwise null:
+  - minutes, or a notice of a general meeting that has been held: the day of that meeting
+  - financial statements: the last day of the financial year they are for
 
 Never calculate or guess a missing value: use null. Return only the JSON object.`

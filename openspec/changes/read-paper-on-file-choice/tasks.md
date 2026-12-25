@@ -1,9 +1,9 @@
 ## 1. The prompt and the suggestion
 
-- [ ] 1.1 `instructions.ts`: `name`, `date` and `about_date` in the prompt, word for word as in design.md, decision 5, and in `chargeInvoiceAnswer` and the strict JSON Schema; a bad value of theirs becomes `null` without spoiling the rest of the answer. `StoredReading` stays as it is.
-- [ ] 1.2 `paper-suggestion.ts`: the pure `toPaperSuggestion(answer, today)` giving `{ name, date, category }`.
-- [ ] 1.3 The capture's answers in `platform/ai.server.ts` get names and dates (decision 9), one with no name, date or category and one with no date. CLAUDE.md's list of `x-test-reading` answers names any new one.
-- [ ] 1.4 Vitest in `paper-suggestion.test.ts` under `What a housing company paper fills in`: `A paper's own date comes before the meeting's`, `A statement without a signing date is dated by its financial year`, `A date over a year ahead is left out`, `A name that is too long is left out`; in `instructions.test.ts` the schema's new fields as strict and required, and that a stored reading holds neither name nor dates.
+- [x] 1.1 `instructions.ts`: `name`, `date` and `about_date` in the prompt, word for word as in design.md, decision 5, and in `chargeInvoiceAnswer` and the strict JSON Schema; a bad value of theirs becomes `null` without spoiling the rest of the answer. `StoredReading` stays as it is.
+- [x] 1.2 `paper-suggestion.ts`: the pure `toPaperSuggestion(answer, today)` giving `{ name, date, category }`.
+- [x] 1.3 The capture's answers in `platform/ai.server.ts` get names and dates (decision 9), one with no name, date or category and one with no date. CLAUDE.md's list of `x-test-reading` answers names any new one.
+- [x] 1.4 Vitest in `paper-suggestion.test.ts` under `What a housing company paper fills in`: `A paper's own date comes before the meeting's`, `A statement without a signing date is dated by its financial year`, `A date over a year ahead is left out`, `A name that is too long is left out`; in `instructions.test.ts` the schema's new fields as strict and required, and that a stored reading holds neither name nor dates.
 
 ## 2. The seal
 

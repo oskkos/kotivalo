@@ -52,6 +52,9 @@ function answer(
       from: null,
       quote: null,
     },
+    name: null,
+    date: null,
+    about_date: null,
     ...more,
   }
 }
