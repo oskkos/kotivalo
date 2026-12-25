@@ -24,6 +24,7 @@ import {
   type ChargeSet,
   type FinancingSet,
   type LineMatch,
+  type LineResolution,
   type NameMemory,
   type UsageSet,
 } from './match'
@@ -134,6 +135,13 @@ export interface Remembered {
   target: ChargeRef
 }
 
+/** How a line was matched, for the correction page. */
+export interface ResolvedLine {
+  period: number
+  line: number
+  resolution: LineResolution
+}
+
 export interface Suggestion {
   /** What the document is: only a charge invoice suggests changes. */
   kind: StoredReading['kind']
@@ -144,6 +152,8 @@ export interface Suggestion {
   /** The same kind of problems, once the reading has been corrected and saved. */
   warnings: Problem[]
   remembered: Remembered[]
+  /** How each line of a period with a start was matched. */
+  resolutions: ResolvedLine[]
   /** A hash of the changes: what the user saw is what is accepted. */
   key: string
 }
@@ -330,6 +340,7 @@ export function suggestChanges(
     blocking: [],
     warnings: [],
     remembered: [],
+    resolutions: [],
     key: '',
   }
   if (reading.kind !== 'charge_invoice') {
@@ -423,6 +434,13 @@ export function suggestChanges(
       ownedMonth !== null && startMonth < ownedMonth ? ownedMonth : startMonth
     const from = firstDay(month)
     const matches = matchLines(period, month, set, context)
+    for (const match of matches) {
+      suggestion.resolutions.push({
+        period: p,
+        line: match.index,
+        resolution: match.resolution,
+      })
+    }
 
     const before = set
     const covered = new Set<string>()

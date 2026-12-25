@@ -1,0 +1,49 @@
+// Input for the charge invoice reading's server functions, shared with the
+// correction page. Errors are reason codes (src/lib/reasons.ts), never text.
+import { z } from 'zod'
+import { typedAmount } from '#/features/recurring-amounts/schemas'
+import type { FieldReason } from '#/lib/reasons'
+
+const id = z.string().min(1).max(64)
+
+export const chargeInvoiceRefInput = z.object({
+  propertyId: id,
+  documentId: id,
+})
+
+/** A start month as chosen: `YYYY-MM`. */
+const startMonth = z
+  .string({ error: 'charge_invoice_start_required' satisfies FieldReason })
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, {
+    error: 'charge_invoice_start_required' satisfies FieldReason,
+  })
+
+/**
+ * The corrections of a reading, period by period and line by line as the
+ * reading has them. A null value keeps what is stored: the start month, the
+ * amount, or (a target) the automatic match.
+ */
+export const saveCorrectionsInput = chargeInvoiceRefInput.extend({
+  periods: z
+    .array(
+      z.object({
+        start: startMonth.nullable(),
+        lines: z
+          .array(
+            z.object({
+              amount: typedAmount.nullable(),
+              /** `new`, `skip` or a charge's id; null is the automatic match. */
+              target: z.string().min(1).max(64).nullable(),
+            }),
+          )
+          .max(50),
+      }),
+    )
+    .max(24),
+})
+export type SaveCorrectionsInput = z.infer<typeof saveCorrectionsInput>
+
+export const acceptChargeInvoiceInput = chargeInvoiceRefInput.extend({
+  /** The key of the suggestion the user saw. */
+  key: z.string().min(1).max(32),
+})

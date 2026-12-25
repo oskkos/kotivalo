@@ -38,6 +38,8 @@ export type FieldReason =
   | 'floor_area_invalid'
   | 'amount_invalid'
   | 'month_exception_no_amount'
+  /** A corrected charge invoice period has no start month. */
+  | 'charge_invoice_start_required'
   | 'month_exception_same_amount'
   | 'month_exception_note_too_long'
   | 'amount_date_not_month_start'
@@ -159,6 +161,10 @@ export type AlertReason =
   | 'rent_payments_changed'
   /** The amounts changed since they were read; the page reloads them. */
   | 'amount_changed'
+  /** The charge invoice's suggestion differs from the one the user saw. */
+  | 'charge_invoice_changed'
+  /** The suggestion has a problem the user must correct first. */
+  | 'charge_invoice_blocked'
   | 'month_exception_not_found'
   /** A request never reached the server: offline or cancelled. */
   | 'network'
@@ -242,6 +248,9 @@ const texts: Record<Reason, () => ReasonText> = {
   ownership_no_owner: () => ({ text: m.reason_ownership_no_owner() }),
   floor_area_invalid: () => ({ text: m.reason_floor_area_invalid() }),
   amount_invalid: () => ({ text: m.reason_amount_invalid() }),
+  charge_invoice_start_required: () => ({
+    text: m.reason_charge_invoice_start_required(),
+  }),
   month_exception_no_amount: () => ({
     text: m.reason_month_exception_no_amount(),
   }),
@@ -574,6 +583,14 @@ const texts: Record<Reason, () => ReasonText> = {
   amount_changed: () => ({
     title: m.reason_amount_changed_title(),
     text: m.reason_amount_changed(),
+  }),
+  charge_invoice_changed: () => ({
+    title: m.reason_charge_invoice_changed_title(),
+    text: m.reason_charge_invoice_changed(),
+  }),
+  charge_invoice_blocked: () => ({
+    title: m.reason_charge_invoice_blocked_title(),
+    text: m.reason_charge_invoice_blocked(),
   }),
   network: () => ({
     title: m.reason_network_title(),

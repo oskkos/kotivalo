@@ -1,0 +1,1039 @@
+import { env } from 'cloudflare:workers'
+import { beforeEach, describe, expect, test } from 'vitest'
+import { changeRepository } from '#/features/change-history/change.repository.server'
+import type { RecordedChange } from '#/features/change-history/record.server'
+import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
+import { planRepository } from '#/features/plus/plan.repository.server'
+import { propertyRepository } from '#/features/properties/property.repository.server'
+import { readingChoiceRepository } from '#/features/receipt-reading/reading-choice.repository.server'
+import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
+import { sharingRepository } from '#/features/sharing/sharing.repository.server'
+import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
+import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
+import { MAX_READING_BYTES } from '#/lib/receipt-reading'
+import { AiError, type Ai, type ReadRequest } from '#/server/ai/ai'
+import { sharedAllowance, userAllowance } from '#/server/ai/allowance'
+import { rateLimit } from '#/server/db/schema'
+import { createDb } from '#/server/platform/db.server'
+import { consumeLimit } from '#/server/platform/limits.server'
+import { createCaptureLogger } from '#/server/platform/logger.server'
+import { createR2Storage } from '#/server/platform/storage.server'
+import { recordedChanges } from '#/test/changes'
+import { grantPlus } from '#/test/plus'
+import { addTestUser, emptyTables } from '#/test/users.server'
+import { acceptChargeInvoice } from './accept.server'
+import { saveChargeInvoiceCorrections } from './corrections.server'
+import { readingRepository } from './reading.repository.server'
+import { readChargeInvoice } from './reading.server'
+import { suggestChanges } from './suggest'
+import {
+  getChargeInvoice,
+  loadFlat,
+  type ChargeInvoiceDeps,
+} from './view.server'
+
+const db = createDb(env.DB)
+const r2 = createR2Storage(env.FILES)
+
+/** Annika's first reading of the day, in Finland 10:00 on 4 January 2027. */
+const MORNING = new Date(Date.UTC(2027, 0, 4, 8, 0, 0))
+
+let capture = createCaptureLogger()
+let clock = MORNING
+let flat = ''
+let rantatie = ''
+let requests: ReadRequest[] = []
+let notified: RecordedChange[] = []
+let pages = 1
+let fails = false
+let answer: unknown = newYearAnswer()
+
+function line(
+  type: string,
+  name: string,
+  monthlyAmount: number | null,
+  more: Record<string, unknown> = {},
+) {
+  return {
+    type,
+    name,
+    premises: 'any',
+    unit_price: null,
+    basis: null,
+    quantity: null,
+    monthly_amount: monthlyAmount,
+    ...more,
+  }
+}
+
+/** The invoice of "A new year's charges". */
+function newYearAnswer(lines?: unknown[], more: Record<string, unknown> = {}) {
+  return {
+    kind: 'charge_invoice',
+    company: 'As Oy Koivupolku 7',
+    unit: 'A 4',
+    periods: [
+      {
+        start: '2026-07-01',
+        end: '2027-06-30',
+        monthly_total: 376.1,
+        lines: lines ?? [
+          line('maintenance', 'Hoitovastike', 228),
+          line('financing', 'Pääomavastike 1', 93.1),
+          line('water', 'Vesimaksu', 48, {
+            unit_price: 24,
+            quantity: 2,
+            basis: 'person',
+          }),
+          line('telecom', 'Tietoliikenne', 7),
+        ],
+      },
+    ],
+    ...more,
+  }
+}
+
+const provider: Ai = {
+  readDocument: (request) => {
+    requests.push(request)
+    if (fails) {
+      return Promise.reject(new AiError('unavailable', 'down'))
+    }
+    return Promise.resolve({ answer, pages, model: 'test' })
+  },
+}
+
+const recurring = recurringAmountRepository(db)
+const usage = usageChargeRepository(db)
+const readings = readingRepository(db)
+
+function deps(
+  userId = 'annika',
+  more: Partial<ChargeInvoiceDeps> = {},
+): ChargeInvoiceDeps {
+  return {
+    userId,
+    db,
+    sharing: sharingRepository(db),
+    plans: planRepository(db),
+    choice: readingChoiceRepository(db),
+    readings,
+    recurring,
+    usage,
+    tenancies: tenancyRepository(db),
+    properties: propertyRepository(db),
+    ownership: ownershipRepository(db),
+    storage: r2,
+    changes: changeRepository(db),
+    notify: (change) => notified.push(change),
+    ai: provider,
+    consumeLimit: (key, rule, amount) =>
+      consumeLimit(db, key, rule, clock, amount),
+    log: capture.log,
+    now: () => clock,
+    ...more,
+  }
+}
+
+const pdf = (size = 5000) => {
+  const bytes = new Uint8Array(size)
+  bytes.set(new TextEncoder().encode('%PDF-1.7\n'))
+  return bytes
+}
+
+async function exec(sql: string, ...values: (string | number | null)[]) {
+  await env.DB.prepare(sql)
+    .bind(...values)
+    .run()
+}
+
+/** A document of the flat with its file in storage. */
+async function addDocument(
+  id: string,
+  kind = 'charge_notice',
+  options: { propertyId?: string; size?: number } = {},
+) {
+  await exec(
+    `INSERT INTO property_documents (id, property_id, kind, name, date, key, content_type, size, filename, uploaded_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, '2026-12-01', ?, 'application/pdf', ?, 'vastike.pdf', 'annika', 0, 0)`,
+    id,
+    options.propertyId ?? flat,
+    kind,
+    `Vastikkeet ${id}`,
+    `attachments/${id}`,
+    options.size ?? 5000,
+  )
+  await r2.put(`attachments/${id}`, pdf(), 'application/pdf')
+}
+
+/** The card of the document's reading; a test of it fails if there is none. */
+async function readCard(userId = 'annika') {
+  const view = await getChargeInvoice(deps(userId), flat, 'doc')
+  if (!view.ok || view.card !== 'read') {
+    throw new Error('The document has no reading card')
+  }
+  return view
+}
+
+const countOf = async (key: string) =>
+  (await db.select().from(rateLimit)).find((row) => row.key === key)?.count
+
+const events = () => capture.lines.map((l) => l.event)
+
+const periodsOf = async (kind: 'maintenance_charge') =>
+  (await recurring.forProperty(flat)).amounts[kind]
+
+beforeEach(async () => {
+  capture = createCaptureLogger()
+  clock = MORNING
+  requests = []
+  notified = []
+  pages = 1
+  fails = false
+  answer = newYearAnswer()
+  await emptyTables(
+    'rate_limit',
+    'charge_invoice_names',
+    'charge_invoice_readings',
+    'property_changes',
+    'property_documents',
+    'usage_charge_exceptions',
+    'usage_charge_amounts',
+    'usage_charges',
+    'recurring_amount_exceptions',
+    'recurring_amounts',
+    'financing_charges',
+    'tenancy_occupants',
+    'tenancies',
+    'plus_subscriptions',
+    'ownership_periods',
+    'property_access',
+    'properties',
+    'user',
+  )
+  for (const name of ['annika', 'jussi', 'liisa', 'pekka']) {
+    await addTestUser(name)
+  }
+  await grantPlus('annika')
+  const address = (streetAddress: string) => ({
+    streetAddress,
+    postcode: '33100',
+    city: 'Tampere',
+    roomCount: 2 as const,
+    floorArea: 485,
+    housingCompanyName: 'As Oy Koivupolku 7',
+    apartmentNumber: 'A 4',
+  })
+  flat = (
+    await propertyRepository(db).create(
+      'annika',
+      address('Koivupolku 7 A 4'),
+      MORNING,
+      '2025-03-01',
+    )
+  ).id
+  rantatie = (
+    await propertyRepository(db).create(
+      'pekka',
+      address('Rantatie 15 C 21'),
+      MORNING,
+      '2025-03-01',
+    )
+  ).id
+  // Jussi is a member with recording rights, Liisa one without.
+  await exec(
+    `INSERT INTO property_access (property_id, user_id, role, created_at, recording_granted_at) VALUES (?, 'jussi', 'member', 0, 1), (?, 'liisa', 'member', 0, NULL)`,
+    flat,
+    flat,
+  )
+  // The flat's charges of "A new year's charges".
+  await recurring.setAmount({
+    propertyId: flat,
+    actorId: 'annika',
+    kind: 'maintenance_charge',
+    amount: 21400,
+    from: '2026-01-01',
+    latestStart: null,
+  })
+  await recurring.addFinancingCharge({
+    propertyId: flat,
+    actorId: 'annika',
+    chargeId: 'putki',
+    name: 'Putkiremontti',
+    amount: 8600,
+    from: '2025-03-01',
+  })
+  await usage.add({
+    actorId: 'annika',
+    propertyId: flat,
+    kind: 'water',
+    basis: 'per_occupant',
+    description: null,
+    amount: 2200,
+    from: '2026-01-01',
+  })
+  await exec(
+    `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
+     VALUES ('aino', ?, 'Aino Koski', 'indefinite', '2025-02-01', '2025-03-01', 5, 'annika', 0, 0)`,
+    flat,
+  )
+  await exec(
+    `INSERT INTO tenancy_occupants (id, tenancy_id, persons, valid_from) VALUES ('o1', 'aino', 2, '2025-03-01')`,
+  )
+  await addDocument('doc')
+})
+
+describe('Reading a charge invoice', () => {
+  test('Reading a document added earlier', async () => {
+    const result = await readChargeInvoice(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+    })
+
+    expect(result).toMatchObject({
+      ok: true,
+      pages: 1,
+      reading: { kind: 'charge_invoice', unit: 'A 4' },
+    })
+    expect(requests).toHaveLength(1)
+    expect(requests[0]).toMatchObject({
+      feature: 'charge_invoice',
+      file: { contentType: 'application/pdf' },
+    })
+    expect((await readings.find('doc'))?.reading.periods[0].total).toBe(37610)
+    expect(await countOf(userAllowance('annika').key)).toBe(1)
+    expect(events()).toContain('charge_invoice.read')
+  })
+
+  test('A document is read once', async () => {
+    const ask = () =>
+      readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    const first = await ask()
+    const again = await ask()
+
+    expect(again).toEqual(first)
+    expect(requests).toHaveLength(1)
+    expect(await countOf(userAllowance('annika').key)).toBe(1)
+  })
+
+  test('A lease is never read', async () => {
+    await addDocument('lease', 'lease')
+
+    expect(
+      await readChargeInvoice(deps(), {
+        propertyId: flat,
+        documentId: 'lease',
+      }),
+    ).toEqual({ ok: false, reason: 'document_not_found' })
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+  })
+
+  test('a document of another flat is not found', async () => {
+    await addDocument('other', 'charge_notice', { propertyId: rantatie })
+
+    expect(
+      await readChargeInvoice(deps(), {
+        propertyId: flat,
+        documentId: 'other',
+      }),
+    ).toEqual({ ok: false, reason: 'document_not_found' })
+  })
+
+  test('The server refuses a charge invoice on a flat no Plus covers', async () => {
+    await addDocument('rannan', 'charge_notice', { propertyId: rantatie })
+
+    expect(
+      await readChargeInvoice(deps('pekka'), {
+        propertyId: rantatie,
+        documentId: 'rannan',
+      }),
+    ).toEqual({ ok: false, reason: 'reading_not_available' })
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('pekka').key)).toBeUndefined()
+  })
+
+  test('A member without recording rights is refused a reading', async () => {
+    expect(
+      await readChargeInvoice(deps('liisa'), {
+        propertyId: flat,
+        documentId: 'doc',
+      }),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect(requests).toEqual([])
+  })
+
+  test('A member with recording rights reads a charge invoice', async () => {
+    expect(
+      await readChargeInvoice(deps('jussi'), {
+        propertyId: flat,
+        documentId: 'doc',
+      }),
+    ).toMatchObject({ ok: true })
+  })
+
+  test('The server refuses a charge invoice reading that was turned off', async () => {
+    await readingChoiceRepository(db).set('annika', false, MORNING)
+
+    expect(
+      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' }),
+    ).toEqual({ ok: false, reason: 'reading_not_available' })
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+  })
+
+  test('An unreadable answer stores nothing found', async () => {
+    answer = { kind: 'something else' }
+
+    const result = await readChargeInvoice(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+    })
+
+    expect(result).toMatchObject({
+      ok: true,
+      reading: { kind: 'other', periods: [] },
+    })
+    expect((await readings.find('doc'))?.reading.kind).toBe('other')
+    expect(capture.lines).toContainEqual(
+      expect.objectContaining({
+        level: 'warn',
+        event: 'charge_invoice.answer_invalid',
+        propertyId: flat,
+        documentId: 'doc',
+      }),
+    )
+  })
+
+  test('The reading goes with its document', async () => {
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    await exec(`DELETE FROM property_documents WHERE id = 'doc'`)
+
+    expect(await readings.find('doc')).toBeUndefined()
+  })
+
+  test('A charge invoice too large to read', async () => {
+    await addDocument('big', 'charge_notice', { size: MAX_READING_BYTES + 1 })
+    let fetched = false
+    const storage = {
+      get: (key: string) => {
+        fetched = true
+        return r2.get(key)
+      },
+    }
+
+    expect(
+      await readChargeInvoice(
+        deps('annika', { storage: { ...r2, ...storage } }),
+        {
+          propertyId: flat,
+          documentId: 'big',
+        },
+      ),
+    ).toEqual({ ok: false, reason: 'reading_file_too_large' })
+    expect(fetched).toBe(false)
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+  })
+
+  test('The provider fails on a charge invoice', async () => {
+    fails = true
+
+    expect(
+      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' }),
+    ).toEqual({ ok: false, reason: 'reading_unavailable' })
+    expect(await readings.find('doc')).toBeUndefined()
+  })
+
+  test("The day's readings are used up on a charge invoice", async () => {
+    await consumeLimit(
+      db,
+      userAllowance('annika').key,
+      userAllowance('annika').rule,
+      clock,
+      20,
+    )
+
+    const result = await readChargeInvoice(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+    })
+
+    expect(result).toMatchObject({
+      ok: false,
+      reason: 'reading_limit_reached',
+      availableAt: expect.any(String) as string,
+    })
+    expect(requests).toEqual([])
+  })
+
+  test('the cap of all users is used up', async () => {
+    await consumeLimit(
+      db,
+      sharedAllowance.key,
+      sharedAllowance.rule,
+      clock,
+      sharedAllowance.rule.max,
+    )
+
+    expect(
+      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' }),
+    ).toEqual({ ok: false, reason: 'reading_unavailable' })
+  })
+
+  test('Only four pages were read: the pages are counted and stored', async () => {
+    pages = 4
+
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+
+    expect((await readings.find('doc'))?.pages).toBe(4)
+    expect(await countOf(userAllowance('annika').key)).toBe(4)
+  })
+
+  test('AI off reads nothing', async () => {
+    expect(
+      await readChargeInvoice(deps('annika', { ai: undefined }), {
+        propertyId: flat,
+        documentId: 'doc',
+      }),
+    ).toEqual({ ok: false, reason: 'reading_unavailable' })
+  })
+
+  test('the log lines carry no amounts or names', async () => {
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    const text = JSON.stringify(capture.lines)
+
+    for (const secret of [
+      'Hoitovastike',
+      'Tietoliikenne',
+      'Koivupolku',
+      '22800',
+      '228',
+    ]) {
+      expect(text).not.toContain(secret)
+    }
+  })
+})
+
+describe('The charge invoice card is offered', () => {
+  const view = (userId = 'annika', documentId = 'doc', propertyId = flat) =>
+    getChargeInvoice(deps(userId), propertyId, documentId)
+
+  test('to those who may record on a flat Plus covers', async () => {
+    expect(await view()).toEqual({ ok: true, card: 'unread', readingOn: true })
+    expect(await view('jussi')).toMatchObject({ card: 'unread' })
+  })
+
+  test('A member without recording rights sees no card', async () => {
+    expect(await view('liisa')).toEqual({ ok: true, card: 'none' })
+  })
+
+  test('A free user sees the Plus line', async () => {
+    await addDocument('rannan', 'charge_notice', { propertyId: rantatie })
+
+    expect(await view('pekka', 'rannan', rantatie)).toEqual({
+      ok: true,
+      card: 'plus',
+    })
+  })
+
+  test('A minutes document has no card', async () => {
+    await addDocument('minutes', 'minutes')
+
+    expect(await view('annika', 'minutes')).toEqual({ ok: true, card: 'none' })
+  })
+
+  test('No card when AI is off', async () => {
+    expect(
+      await getChargeInvoice(deps('annika', { ai: undefined }), flat, 'doc'),
+    ).toEqual({ ok: true, card: 'none' })
+  })
+
+  test('with reading off, the card is the switch', async () => {
+    await readingChoiceRepository(db).set('annika', false, MORNING)
+
+    expect(await view()).toEqual({ ok: true, card: 'unread', readingOn: false })
+  })
+
+  test('a read document shows its suggestion', async () => {
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+
+    const result = await readCard()
+
+    expect(result.reviewed).toBe(false)
+    expect(result.suggestion.changes).toHaveLength(4)
+    expect(result.labels.financing).toEqual([
+      { id: 'putki', name: 'Putkiremontti' },
+    ])
+  })
+
+  test('another flat or a missing document is not found', async () => {
+    expect(await view('annika', 'nope')).toEqual({
+      ok: false,
+      reason: 'document_not_found',
+    })
+    expect(await view('pekka')).toEqual({
+      ok: false,
+      reason: 'property_not_found',
+    })
+  })
+})
+
+describe("Correcting a charge invoice's reading", () => {
+  async function read() {
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+  }
+  const same = (count: number) =>
+    Array.from({ length: count }, () => ({ amount: null, target: null }))
+  const fix = (
+    lines: { amount: number | null; target: string | null }[],
+    start: string | null = null,
+    userId = 'annika',
+  ) =>
+    saveChargeInvoiceCorrections(deps(userId), {
+      propertyId: flat,
+      documentId: 'doc',
+      periods: [{ start, lines }],
+    })
+
+  test('Setting a missing start', async () => {
+    answer = newYearAnswer(undefined)
+    ;(answer as { periods: { start: string | null }[] }).periods[0].start = null
+    await read()
+
+    expect(await fix(same(4))).toEqual({
+      ok: false,
+      reason: 'charge_invoice_start_required',
+    })
+    expect(await fix(same(4), '2026-07')).toEqual({ ok: true })
+
+    const stored = await readings.find('doc')
+    expect(stored?.reading.periods[0].start).toBe('2026-07-01')
+    expect(stored?.reviewedAt).toEqual(clock)
+    expect(events()).toContain('charge_invoice.corrected')
+  })
+
+  test('A correction changes no charge', async () => {
+    await read()
+
+    expect(await fix([{ amount: 23000, target: null }, ...same(3)])).toEqual({
+      ok: true,
+    })
+
+    expect((await periodsOf('maintenance_charge')).map((p) => p.value)).toEqual(
+      [21400],
+    )
+    const view = await readCard()
+    expect(view.reviewed).toBe(true)
+    expect(view.suggestion.changes[0]).toMatchObject({
+      type: 'amount',
+      amount: 23000,
+    })
+  })
+
+  test('Leaving a line out', async () => {
+    await read()
+
+    await fix([...same(3), { amount: null, target: 'skip' }])
+
+    const view = await readCard()
+    expect(view.suggestion.changes.map((c) => c.type)).toEqual([
+      'amount',
+      'amount',
+      'amount',
+    ])
+  })
+
+  test('Choosing the charge of a line', async () => {
+    await recurring.addFinancingCharge({
+      propertyId: flat,
+      actorId: 'annika',
+      chargeId: 'hissi',
+      name: 'Hissi',
+      amount: 2400,
+      from: '2025-03-01',
+    })
+    answer = newYearAnswer([
+      line('financing', 'Pääomavastike 4', 45),
+      line('financing', 'Pääomavastike 5', 26),
+    ])
+    ;(
+      answer as { periods: { monthly_total: number }[] }
+    ).periods[0].monthly_total = 71
+    await read()
+    const before = await readCard()
+    expect(before.suggestion.blocking.map((p) => p.type)).toEqual([
+      'needs_choice',
+      'needs_choice',
+    ])
+
+    await fix([
+      { amount: null, target: 'putki' },
+      { amount: null, target: 'hissi' },
+    ])
+
+    const view = await readCard()
+    expect(view.suggestion.blocking).toEqual([])
+    expect(view.suggestion.changes).toMatchObject([
+      { target: { id: 'putki' }, amount: 4500, previous: 8600 },
+      { target: { id: 'hissi' }, amount: 2600, previous: 2400 },
+    ])
+  })
+
+  test('A checked sum allows accepting', async () => {
+    answer = newYearAnswer([
+      line('maintenance', 'Hoitovastike', 228),
+      line('financing', 'Pääomavastike 1', 93.1),
+    ])
+    await read()
+    const before = await readCard()
+    expect(before.suggestion.blocking.map((p) => p.type)).toEqual([
+      'total_differs',
+    ])
+
+    await fix(same(2))
+
+    const view = await readCard()
+    expect(view.suggestion.blocking).toEqual([])
+    expect(view.suggestion.warnings.map((p) => p.type)).toEqual([
+      'total_differs',
+    ])
+  })
+
+  test('a target that does not fit the line, or a stale shape, is refused', async () => {
+    await read()
+
+    // A financing line can't be set to the maintenance charge.
+    expect(
+      await fix([
+        { amount: null, target: null },
+        { amount: null, target: 'maintenance' },
+        ...same(2),
+      ]),
+    ).toEqual({ ok: false, reason: 'amount_changed' })
+    // One line too few.
+    expect(await fix(same(3))).toEqual({ ok: false, reason: 'amount_changed' })
+    expect((await readings.find('doc'))?.reviewedAt).toBeNull()
+  })
+
+  test("a member without recording rights can't correct", async () => {
+    await read()
+
+    expect(await fix(same(4), null, 'liisa')).toEqual({
+      ok: false,
+      reason: 'sharing_owner_only',
+    })
+  })
+})
+
+describe("Accepting a charge invoice's changes", () => {
+  async function suggestionKey() {
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    const view = await getChargeInvoice(deps(), flat, 'doc')
+    if (!view.ok || view.card !== 'read') {
+      throw new Error('no reading')
+    }
+    return view.suggestion.key
+  }
+  const accept = (
+    key: string,
+    userId = 'annika',
+    more: Partial<ChargeInvoiceDeps> = {},
+  ) =>
+    acceptChargeInvoice(deps(userId, more), {
+      propertyId: flat,
+      documentId: 'doc',
+      key,
+    })
+
+  test("Accepting a new year's charges", async () => {
+    const key = await suggestionKey()
+
+    expect(await accept(key)).toEqual({ ok: true, changes: 4, missed: 0 })
+
+    expect((await periodsOf('maintenance_charge')).map((p) => p.value)).toEqual(
+      [21400, 22800],
+    )
+    const stored = await recurring.forProperty(flat)
+    expect(stored.financingCharges[0].periods.map((p) => p.value)).toEqual([
+      8600, 9310,
+    ])
+    const charges = await usage.forProperty(flat)
+    expect(charges.find((c) => c.kind === 'water')?.periods).toMatchObject([
+      { value: 2200, validTo: '2026-06-30' },
+      { value: 2400, validFrom: '2026-07-01' },
+    ])
+    expect(charges.find((c) => c.kind === 'other')).toMatchObject({
+      description: 'Tietoliikenne',
+      basis: 'fixed',
+      periods: [{ value: 700, validFrom: '2026-07-01' }],
+    })
+    // The card computed again says the charges are up to date.
+    const view = await readCard()
+    expect(view.suggestion.changes).toEqual([])
+  })
+
+  test('Accepting is one change in the history', async () => {
+    await exec(
+      `INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'pekka', 'owner', 0)`,
+      flat,
+    )
+    const key = await suggestionKey()
+
+    await accept(key)
+
+    expect(
+      (await recordedChanges(flat)).filter(([kind]) =>
+        kind.startsWith('charge_invoice'),
+      ),
+    ).toEqual([['charge_invoice.accepted', 'doc', 'annika']])
+    expect(notified).toHaveLength(1)
+    expect(notified[0]).toMatchObject({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'charge_invoice.accepted',
+    })
+  })
+
+  test('the accept logs the counts and no amounts or names', async () => {
+    const key = await suggestionKey()
+    await accept(key)
+
+    expect(capture.lines).toContainEqual(
+      expect.objectContaining({
+        event: 'charge_invoice.accepted',
+        propertyId: flat,
+        changes: 4,
+      }),
+    )
+    const text = JSON.stringify(capture.lines)
+    for (const secret of [
+      'Hoitovastike',
+      'Tietoliikenne',
+      'Putkiremontti',
+      '22800',
+    ]) {
+      expect(text).not.toContain(secret)
+    }
+  })
+
+  test('A changed suggestion is refused', async () => {
+    const key = await suggestionKey()
+    await recurring.setAmount({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      amount: 22800,
+      from: '2026-07-01',
+      latestStart: '2026-01-01',
+    })
+
+    expect(await accept(key)).toEqual({
+      ok: false,
+      reason: 'charge_invoice_changed',
+    })
+
+    expect((await periodsOf('maintenance_charge')).map((p) => p.value)).toEqual(
+      [21400, 22800],
+    )
+    expect(
+      (await usage.forProperty(flat)).filter((c) => c.kind === 'other'),
+    ).toEqual([])
+    const view = await readCard()
+    expect(view.suggestion.changes).toHaveLength(3)
+  })
+
+  test('A blocked suggestion is refused by the server', async () => {
+    await recurring.addFinancingCharge({
+      propertyId: flat,
+      actorId: 'annika',
+      chargeId: 'hissi',
+      name: 'Hissi',
+      amount: 2400,
+      from: '2025-03-01',
+    })
+    answer = newYearAnswer(
+      [
+        line('financing', 'Pääomavastike 4', 45),
+        line('financing', 'Pääomavastike 5', 26),
+      ],
+      {},
+    )
+    ;(
+      answer as { periods: { monthly_total: number }[] }
+    ).periods[0].monthly_total = 71
+    const key = await suggestionKey()
+
+    expect(await accept(key)).toEqual({
+      ok: false,
+      reason: 'charge_invoice_blocked',
+    })
+    expect(
+      (await recurring.forProperty(flat)).financingCharges[0].periods,
+    ).toHaveLength(1)
+  })
+
+  test("A member without recording rights can't accept", async () => {
+    const key = await suggestionKey()
+
+    expect(await accept(key, 'liisa')).toEqual({
+      ok: false,
+      reason: 'sharing_owner_only',
+    })
+    expect((await periodsOf('maintenance_charge')).map((p) => p.value)).toEqual(
+      [21400],
+    )
+  })
+
+  test('a member with recording rights can accept', async () => {
+    const key = await suggestionKey()
+
+    expect(await accept(key, 'jussi')).toMatchObject({ ok: true, changes: 4 })
+  })
+
+  test('a guard that misses stores the rest', async () => {
+    const key = await suggestionKey()
+    // Another owner changed the water charge between the read and the batch.
+    const stale = {
+      ...usage,
+      amountChange: (write: Parameters<typeof usage.amountChange>[0]) =>
+        usage.amountChange({ ...write, latestStart: '2000-01-01' }),
+    }
+
+    expect(await accept(key, 'annika', { usage: stale })).toEqual({
+      ok: true,
+      changes: 3,
+      missed: 1,
+    })
+
+    expect((await periodsOf('maintenance_charge')).map((p) => p.value)).toEqual(
+      [21400, 22800],
+    )
+    const water = (await usage.forProperty(flat)).find(
+      (c) => c.kind === 'water',
+    )
+    expect(water?.periods).toHaveLength(1)
+    expect(
+      (await recordedChanges(flat)).filter(
+        ([kind]) => kind === 'charge_invoice.accepted',
+      ),
+    ).toHaveLength(1)
+  })
+
+  test('when every guard misses, nothing is recorded', async () => {
+    // No new charge in this invoice: every change is a guarded amount.
+    answer = newYearAnswer([
+      line('maintenance', 'Hoitovastike', 228),
+      line('financing', 'Pääomavastike 1', 93.1),
+      line('water', 'Vesimaksu', 48, { unit_price: 24, quantity: 2 }),
+    ])
+    ;(
+      answer as { periods: { monthly_total: number }[] }
+    ).periods[0].monthly_total = 369.1
+    const key = await suggestionKey()
+    const staleRecurring = {
+      ...recurring,
+      amountChange: (write: Parameters<typeof recurring.amountChange>[0]) =>
+        recurring.amountChange({ ...write, latestStart: '2000-01-01' }),
+    }
+    const staleUsage = {
+      ...usage,
+      amountChange: (write: Parameters<typeof usage.amountChange>[0]) =>
+        usage.amountChange({ ...write, latestStart: '2000-01-01' }),
+    }
+
+    expect(
+      await accept(key, 'annika', {
+        recurring: staleRecurring,
+        usage: staleUsage,
+      }),
+    ).toEqual({ ok: false, reason: 'amount_changed' })
+
+    expect(await recordedChanges(flat)).toEqual([])
+    expect((await periodsOf('maintenance_charge')).map((p) => p.value)).toEqual(
+      [21400],
+    )
+  })
+
+  test('A remembered name matches the next invoice', async () => {
+    await recurring.addFinancingCharge({
+      propertyId: flat,
+      actorId: 'annika',
+      chargeId: 'hissi',
+      name: 'Hissi',
+      amount: 2400,
+      from: '2025-03-01',
+    })
+    answer = newYearAnswer([
+      line('financing', 'Pääomavastike 4', 45),
+      line('financing', 'Pääomavastike 5', 26),
+    ])
+    ;(
+      answer as { periods: { monthly_total: number }[] }
+    ).periods[0].monthly_total = 71
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    await saveChargeInvoiceCorrections(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+      periods: [
+        {
+          start: null,
+          lines: [
+            { amount: null, target: 'putki' },
+            { amount: null, target: 'hissi' },
+          ],
+        },
+      ],
+    })
+    const view = await getChargeInvoice(deps(), flat, 'doc')
+    if (!view.ok || view.card !== 'read') {
+      throw new Error('no reading')
+    }
+    await accept(view.suggestion.key)
+
+    expect(await readings.names.forProperty(flat)).toEqual(
+      expect.arrayContaining([
+        { name: '4', financingChargeId: 'putki', usageChargeId: null },
+        { name: '5', financingChargeId: 'hissi', usageChargeId: null },
+      ]),
+    )
+    // The next invoice's lines are matched by the remembered names.
+    const loaded = await loadFlat(deps(), flat)
+    const next = suggestChanges(
+      {
+        version: 1,
+        kind: 'charge_invoice',
+        company: 'As Oy Koivupolku 7',
+        unit: 'A 4',
+        periods: [
+          {
+            start: '2027-07-01',
+            end: null,
+            total: null,
+            lines: [
+              {
+                type: 'financing',
+                name: 'Pääomavastike 4',
+                amount: 4700,
+                unitPrice: null,
+                quantity: null,
+              },
+            ],
+          },
+        ],
+      },
+      loaded?.flat ?? (undefined as never),
+      { reviewed: false },
+    )
+    expect(next.changes).toMatchObject([
+      { target: { id: 'putki' }, amount: 4700 },
+    ])
+  })
+
+  test('an accept of a document without a reading is not found', async () => {
+    expect(await accept('x')).toEqual({
+      ok: false,
+      reason: 'document_not_found',
+    })
+  })
+})
