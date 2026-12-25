@@ -1,0 +1,348 @@
+## ADDED Requirements
+
+### Requirement: Reading a charge invoice
+A document of the kind *Vastikeilmoitus tai -lasku* (`charge_notice`, "Adding a document") SHALL be read with AI:
+- right after it is added, when the add form's switch *Lue vastikkeet tekoälyllä* is on ("Choosing whether charge invoices are read"): saving opens the document's details page, which starts the reading
+- from the button *Lue vastikkeet* on the charge invoice card ("The charge invoice card") of a document that has no reading, such as one added earlier, added with the switch off, or one whose reading failed
+
+A document of another kind SHALL NOT be read, and the server SHALL refuse it with the reason `document_not_found`, because a lease may hold personal identity codes. Changing a read document to another kind SHALL keep its reading but not show the card.
+
+While the file is read, the card SHALL say that the charges are being read, with a progress circle, and the rest of the page SHALL stay usable. A document SHALL be read once: when it has a reading, *Lue vastikkeet* SHALL NOT be shown, and a request to read it SHALL return the stored reading without sending anything or counting the allowance.
+
+The file SHALL be read from the document's stored file, at most its first four pages ("Where AI processing happens"), and counted against the user's allowance ("The daily AI allowance") as a receipt is.
+
+#### Scenario: Adding a charge invoice reads it
+- **WHEN** Annika, who has Plus and owns `Koivupolku 7 A 4`, adds the PDF `vastikelasku_7_2026.pdf` as *Vastikeilmoitus tai -lasku* with *Lue vastikkeet tekoälyllä* on
+- **THEN** the document's details page opens, the card says that the charges are being read, and then it lists the suggested changes
+
+#### Scenario: Reading a document added earlier
+- **WHEN** `Koivupolku 7 A 4` has the charge invoice `Vastikkeet 2026` added before Annika had Plus, and she opens it and selects *Lue vastikkeet*
+- **THEN** the file is read, and the card lists the suggested changes
+
+#### Scenario: A document is read once
+- **WHEN** `Vastikkeet 2026` has been read, and Annika sends a reading of it to the server again
+- **THEN** the stored reading is returned, nothing is sent to the provider, and her allowance is not counted
+
+#### Scenario: A lease is never read
+- **WHEN** Annika sends a reading of the lease `Vuokrasopimus Aino Koski` to the server
+- **THEN** it is refused with the reason `document_not_found`, and nothing is sent to the provider
+
+#### Scenario: A minutes document has no card
+- **WHEN** Annika opens the details page of the minutes `Yhtiökokous 2026`
+- **THEN** the page has no charge invoice card and no *Lue vastikkeet*
+
+### Requirement: Charge invoice reading comes with Kotivalo Plus
+The card and the reading SHALL be offered only to those who may record on the flat ("What a read-only flat allows", "What a member with recording rights may do"), on a flat someone's Plus covers ("Flats covered by Plus"). Others SHALL see the document's details without the card.
+
+On a flat no Plus covers, the card of a *Vastikeilmoitus tai -lasku* SHALL be a line with the Plus mark saying that Kotivalo Plus reads the charges from the invoice and suggests the changes to the flat's charges, for those who may record. Where `AI_PROVIDER` is `off`, there SHALL be no card.
+
+The server SHALL refuse a reading for a flat no Plus covers with the reason `reading_not_available`, and one by a user who may not record on the flat as it refuses adding a document there. Neither SHALL send anything or count against the allowance.
+
+#### Scenario: A free user sees the Plus line
+- **WHEN** Pekka, without Plus, owns `Rantatie 15 C 21`, which no one's Plus covers, and opens its charge invoice `Vastikkeet 2026`
+- **THEN** the page has a line with the Plus mark saying that Kotivalo Plus reads the charges from the invoice, and no *Lue vastikkeet*
+
+#### Scenario: The server refuses a charge invoice on a flat no Plus covers
+- **WHEN** Pekka sends a reading of `Vastikkeet 2026` of `Rantatie 15 C 21` to the server
+- **THEN** it is refused with the reason `reading_not_available`, nothing is sent to the provider, and his allowance is not counted
+
+#### Scenario: A member with recording rights reads a charge invoice
+- **WHEN** Jussi, without Plus, is a member with recording rights of `Kuusikuja 3 B 12`, which Annika's Plus covers, and selects *Lue vastikkeet* on its charge invoice
+- **THEN** the file is read, and the card lists the suggested changes
+
+#### Scenario: A member without recording rights sees no card
+- **WHEN** Liisa is a member of `Kuusikuja 3 B 12` without recording rights and opens its charge invoice
+- **THEN** the page shows the document's details without the charge invoice card
+
+#### Scenario: A member without recording rights is refused a reading
+- **WHEN** Liisa sends a reading of the charge invoice of `Kuusikuja 3 B 12` to the server
+- **THEN** it is refused with the reason `sharing_owner_only`, and nothing is sent to the provider
+
+#### Scenario: No card when AI is off
+- **WHEN** `AI_PROVIDER` is `off` and Annika, who has Plus, opens the charge invoice of `Koivupolku 7 A 4`
+- **THEN** the page has no charge invoice card
+
+### Requirement: Choosing whether charge invoices are read
+The switch that decides whether receipts are read ("Choosing whether receipts are read") SHALL decide charge invoices too: one choice, stored on the user's account. It SHALL be shown on the add document form, labelled *Lue vastikkeet tekoälyllä*, below the file, while the kind is *Vastikeilmoitus tai -lasku* and the flat can be read ("Charge invoice reading comes with Kotivalo Plus"), with the information button of the receipt card. On the charge invoice card of a document without a reading, with the switch off, the card SHALL show the switch instead of *Lue vastikkeet*.
+
+The information dialog, on the receipt card and on documents alike, SHALL also say that a document of the kind *Vastikeilmoitus tai -lasku* is read to suggest changes to the flat's charges, which are accepted on the document, and that the choice covers receipts and charge invoices.
+
+The server SHALL refuse the reading of a user who has turned it off with the reason `reading_not_available`, send nothing and count nothing.
+
+#### Scenario: The switch is on the add form for a charge invoice
+- **WHEN** Annika, who has Plus, opens the add document page of `Koivupolku 7 A 4` and chooses *Vastikeilmoitus tai -lasku*
+- **THEN** the form shows *Lue vastikkeet tekoälyllä*, on, with the information button, and choosing *Muu* hides it
+
+#### Scenario: Turning reading off on the add form
+- **WHEN** Annika turns *Lue vastikkeet tekoälyllä* off and adds a charge invoice
+- **THEN** the document is saved and not read, the card shows the switch, off, and a new expense's receipt card shows *Täytä tiedot tekoälyllä* off
+
+#### Scenario: The dialog names charge invoices
+- **WHEN** Annika selects the information button on the add document form
+- **THEN** the dialog says that a charge invoice is read to suggest changes to the flat's charges, accepted on the document, and that the choice covers receipts and charge invoices
+
+#### Scenario: The server refuses a charge invoice reading that was turned off
+- **WHEN** Annika has turned reading off and sends a reading of a charge invoice to the server
+- **THEN** it is refused with the reason `reading_not_available`, nothing is sent to the provider, and her allowance is not counted
+
+### Requirement: What a charge invoice reading holds
+The reading SHALL tell the document's kind:
+- a charge invoice: an invoice of one flat's or space's monthly charges, for one month or many, also when the file holds a notice behind it
+- a charge notice: tells the charges decided, usually after a general meeting, without an invoice
+- a charge proposal: an invitation to a general meeting or a budget, where the charges are only proposed
+- something else
+
+It SHALL hold the housing company's name and the unit as printed, and for each period on the document its first and last day, its monthly total and its lines, each with its type (*maintenance*, *extra maintenance*, *financing*, *water*, *telecom*, *sauna*, *parking*, *project*, *other*), its printed name, its unit price, its quantity and its monthly amount. It SHALL NOT hold names of people, addresses, reference numbers or account numbers.
+
+Every value SHALL be checked before it is stored, and one that fails SHALL be stored as unknown:
+- an amount or a unit price that is not whole cents, below 0 or above 99 999,99 €
+- a date that is not a valid date
+- a name or a unit over 100 characters after trimming
+
+A line whose monthly amount is 0 SHALL be left out. An answer the app can't parse SHALL be stored as a document with no charges, and `charge_invoice.answer_invalid` logged at `warn`.
+
+The reading SHALL be stored with the document, together with the user's corrections ("Correcting a charge invoice's reading"), and deleted when the document or the flat is deleted. Storing and correcting it SHALL NOT be changes of the flat ("Recording a flat's changes"): nothing of the flat changes until a suggestion is accepted.
+
+**No Playwright test:** the checks are a pure function and the storage a repository; Vitest and Workers tests cover them, and the browser tests of the card read a stored reading.
+
+#### Scenario: An invoice's reading is stored in cents
+- **WHEN** the reading of `vastikelasku_7_2026.pdf` gives `As Oy Koivupolku 7`, `A 4`, one period from `2026-07-01` to `2027-06-30` with the total `376.10`, and the lines `Hoitovastike` `228`, `Pääomavastike 1` `93.1`, `Vesimaksu` `24` × `2` = `48` and `Tietoliikenne` `7`
+- **THEN** the stored reading is a charge invoice with the total 37610 cents and the lines 22800, 9310, 4800 with the unit price 2400 and the quantity 2, and 700 cents
+
+#### Scenario: An amount with fractions of a cent is unknown
+- **WHEN** a line's monthly amount is read as `93.105`
+- **THEN** the line is stored with no amount
+
+#### Scenario: A zero line is left out
+- **WHEN** a period has the line `Saunamaksu` `0`
+- **THEN** the stored period has no sauna line
+
+#### Scenario: An unreadable answer stores nothing found
+- **WHEN** the provider's answer is not valid against the schema
+- **THEN** the reading is stored as a document with no charges, and `charge_invoice.answer_invalid` is logged at `warn` with the flat's and the document's ids
+
+#### Scenario: The reading goes with its document
+- **WHEN** Annika deletes `Vastikkeet 2026`, which has a reading
+- **THEN** no reading of it is stored
+
+### Requirement: When a charge invoice can't be read
+When a reading isn't made, the card SHALL say so in one line and keep *Lue vastikkeet*, except where it says otherwise:
+- the reading failed or the cap of all users is used up (`reading_unavailable`), or the connection was lost: the charges couldn't be read right now
+- the user's allowance is used up (`reading_limit_reached`): the day's readings are used up and when they come back, as today or tomorrow with the time in Finland, without the button
+- the file is over 2 MB (2 097 152 bytes) (`reading_file_too_large`): the file is too large to be read, and the charges are set by hand on the *Vastikkeet* and *Käyttömaksut* pages, without the button
+
+A failed reading SHALL store nothing. A lost connection SHALL be logged in the browser at `warn` with `network: true`.
+
+#### Scenario: The provider fails on a charge invoice
+- **WHEN** Annika selects *Lue vastikkeet* and the reading fails with `reading_unavailable`
+- **THEN** the card says that the charges couldn't be read right now, *Lue vastikkeet* is still shown, and no reading is stored
+
+#### Scenario: The day's readings are used up on a charge invoice
+- **WHEN** Annika has used her 20 pages today and selects *Lue vastikkeet*
+- **THEN** the card says that the day's readings are used up and when they come back, without *Lue vastikkeet*
+
+#### Scenario: A charge invoice too large to read
+- **WHEN** Annika adds a scanned PDF of 3 MB as *Vastikeilmoitus tai -lasku* with the switch on
+- **THEN** the card says that the file is too large to be read and that the charges are set by hand, nothing is sent to the provider, and her allowance is not counted
+
+### Requirement: Matching an invoice's lines to the flat's charges
+Each line of a period SHALL be matched to the flat's charges in effect in the period's first month ("Charges are recorded as monthly periods", "Usage charges are recorded as monthly periods"), by its type, its amounts and its name, not by the price basis the model gives:
+- **maintenance**: the maintenance charge
+- **financing**: in order, the charge chosen for the line ("Correcting a charge invoice's reading"); the charge remembered for the line's name; a financing charge with the same name; the flat's only financing charge, when the period also has only one financing line; the only financing charge with the same amount. Otherwise the line needs a choice.
+- **water**: the water usage charge. A per-occupant one is compared by the unit price (the line's, or its amount divided by its quantity when that is whole cents), a fixed one by the monthly amount.
+- **parking** and **sauna**: the sum of the flat's usage charges of that kind. With one such charge, it is that one; with several whose sum differs, the line needs a choice.
+- **telecom** and **other**: a usage charge of the kind *other*, matched as a financing charge, by its description as the name
+- **extra maintenance** and **project**: no charge ("What a charge invoice suggests")
+
+Before names are compared, they SHALL be compared ignoring case, the flat's apartment number and the invoice's unit, groups of three or more digits (accounting codes), punctuation, and the words *rahoitusvastike*, *pääomavastike*, *finansieringsvederlag* and *kapitalvederlag*. A number of one or two digits SHALL count, so `Pääomavastike 4` and `Pääomavastike 5` differ.
+
+When a suggestion is accepted, each line's name SHALL be remembered for the charge it was matched to by a choice, or for the charge it created, so the next invoice of the flat matches it without asking. Remembering a name again SHALL replace the charge it was remembered for.
+
+**No Playwright test:** a pure function over the reading and the flat's charges; Vitest covers it, and the browser tests of the card and the correction page use it.
+
+#### Scenario: The only financing charge matches the only financing line
+- **WHEN** the flat's only financing charge is `Putkiremontti`, 8600 cents, and the period has one financing line `Pääomavastike 1` of 9310 cents
+- **THEN** the line is matched to `Putkiremontti`
+
+#### Scenario: A financing charge matches by its name
+- **WHEN** the flat has `Julkisivu` 4200 cents and `Hissi` 2400 cents, and the period has the financing lines `Rahoitusvastike Julkisivu 1100` of 4500 cents and `Rahoitusvastike Hissi` of 2400 cents
+- **THEN** the first line is matched to `Julkisivu` and the second to `Hissi`
+
+#### Scenario: Two financing lines that don't match need a choice
+- **WHEN** the flat has `Julkisivu` 4200 cents and `Hissi` 2400 cents, and the period has `Pääomavastike 4` of 4500 cents and `Pääomavastike 5` of 2600 cents
+- **THEN** both lines need a choice
+
+#### Scenario: A remembered name matches the next invoice
+- **WHEN** Annika chose `Julkisivu` for `Pääomavastike 4` and accepted, and the next invoice has `Pääomavastike 4` of 4700 cents
+- **THEN** the line is matched to `Julkisivu`
+
+#### Scenario: The water charge is compared by its unit price
+- **WHEN** the water usage charge is 2200 cents per occupant, and the line `Vesimaksu` is `24` × `2` = `48,00`
+- **THEN** the line is matched to the water usage charge with the unit price 2400 cents
+
+#### Scenario: Two parking spaces are compared as their sum
+- **WHEN** the flat has two parking usage charges, 1500 and 2500 cents, and the period has the line `Autohallipaikka` of 4000 cents
+- **THEN** the line matches both, with no change and no choice
+
+#### Scenario: The unit and the accounting code are left out of a name
+- **WHEN** the flat's apartment number is `A 4`, it has the usage charge `Tietoliikenne` of the kind *other*, and the line is `2150 Tietoliikennemaksu A 4`
+- **THEN** the line's name is compared as `tietoliikennemaksu`, so it doesn't match `Tietoliikenne` by name
+
+### Requirement: What a charge invoice suggests
+Each matched line SHALL be compared in the first month of its period with its charge's periods' amount, not a one-off amount, and suggest:
+- nothing, when the amounts are the same
+- a new amount from the period's first month, when they differ and the charge's latest period starts earlier ("Setting a charge", "Changing a usage charge")
+- a correction of the latest period, showing the old and the new amount, when they differ and that period starts in the same month
+- nothing, when the latest period starts later, because the invoice is older than the stored charges
+- a new financing charge or usage charge from the period's first month, when the line has no counterpart: water per occupant when the line's unit price times its quantity is its amount, otherwise fixed; telecom and other lines as *other* with the printed name, without the unit and accounting codes, as the description
+- a one-off maintenance month of the sum of both lines ("A one-off charge for a month"), for an extra maintenance charge in a period of one month
+
+A change SHALL start from the first month of the flat's first ownership period when the period starts before it and continues into it, and a period that ends before it SHALL suggest nothing. Several periods SHALL be compared in order, each against the charges as the earlier periods' changes leave them.
+
+These SHALL be mentioned and suggest nothing:
+- a project fee, or an extra maintenance charge in a longer period, which are left for the user to record
+- a charge of the flat in effect in the period's first month that is on no line, as it may be billed separately; it SHALL NOT be ended
+- a per-occupant water line whose quantity differs from the occupants in the period's first month ("Usage charges of a month")
+- a period that ends before the ownership
+
+The suggestion SHALL have no one-step accept ("Accepting a charge invoice's changes") when a period has no start date or a line needs a choice, and, until the reading has been corrected and saved, when a period's lines don't add up to its total, or the invoice's unit or housing company isn't the flat's apartment number or housing company (compared ignoring case, spaces and *Asunto Oy*, *As Oy*, *Bostads Ab*, and not when either is missing). After such a save, the last two SHALL stay as warnings.
+
+**No Playwright test:** a pure calculation from the reading and the flat's periods; Vitest covers it, and the browser tests of "The charge invoice card" show it.
+
+#### Scenario: A new year's charges
+- **WHEN** `Koivupolku 7 A 4` has the maintenance charge 21400 cents from `2026-01-01`, `Putkiremontti` 8600 cents from `2025-03-01`, water 2200 cents per occupant from `2026-01-01` with two occupants, and no other usage charge, and its invoice's period from `2026-07-01` has `Hoitovastike` 22800, `Pääomavastike 1` 9310, `Vesimaksu` 2400 × 2 and `Tietoliikenne` 700 cents with the total 37610 cents
+- **THEN** the suggestion is the maintenance charge 22800 cents, `Putkiremontti` 9310 cents and water 2400 cents per occupant from `2026-07-01`, and a new usage charge *other* `Tietoliikenne` of 700 cents from `2026-07-01`, with a one-step accept
+
+#### Scenario: The same amounts suggest nothing
+- **WHEN** the flat's charges in July 2026 are those of the invoice
+- **THEN** the suggestion has no changes, and says that the charges are up to date
+
+#### Scenario: An amount set from the same month is corrected
+- **WHEN** the maintenance charge's latest period is 22600 cents from `2026-07-01`, and the invoice's period from `2026-07-01` has `Hoitovastike` 22800 cents
+- **THEN** the suggestion is a correction of the period from `2026-07-01` from 22600 to 22800 cents
+
+#### Scenario: An older invoice suggests nothing
+- **WHEN** the maintenance charge's latest period is 22800 cents from `2026-07-01`, and the invoice's period from `2026-01-01` has `Hoitovastike` 21000 cents
+- **THEN** the maintenance charge has no change, and the suggestion says that the invoice is older than the flat's charges
+
+#### Scenario: An invoice from before the ownership starts at the ownership
+- **WHEN** Annika's first ownership period starts on `2026-03-15`, and the invoice's period from `2026-01-01` to `2026-06-30` has `Hoitovastike` 21000 cents and the flat has no maintenance charge
+- **THEN** the suggestion is the maintenance charge 21000 cents from `2026-03-01`
+
+#### Scenario: An extra maintenance charge is a one-off month
+- **WHEN** the maintenance charge is 22800 cents from `2026-01-01`, and the invoice's period from `2026-01-01` to `2026-01-31` has `Hoitovastike` 22800 and `Ylimääräinen hoitovastike` 22800 cents
+- **THEN** the suggestion is a one-off maintenance charge of 45600 cents for January 2026, and the periods don't change
+
+#### Scenario: Two periods on one invoice
+- **WHEN** the maintenance charge is 2880 cents from `2026-01-01`, and the invoice has a period from `2026-06-01` to `2026-06-30` with `Hoitovastike` 2880 and `Hankeosuusmaksu` 20000 cents, and a period from `2026-07-01` to `2027-06-30` with `Hoitovastike` 20160 cents
+- **THEN** the suggestion is the maintenance charge 20160 cents from `2026-07-01`, and it mentions the project fee of 20000 cents in June 2026 as left for the user to record
+
+#### Scenario: A charge missing from the invoice is only mentioned
+- **WHEN** the flat has the parking usage charge 1500 cents, and the invoice has no parking line
+- **THEN** the suggestion mentions the parking usage charge and doesn't end it
+
+#### Scenario: A different number of occupants is only mentioned
+- **WHEN** the water usage charge is 2400 cents per occupant with two occupants in July 2026, and the line `Vesimaksu` is 2400 × 3
+- **THEN** the water usage charge has no change, and the suggestion mentions that the invoice counts 3 occupants and the tenancy 2
+
+#### Scenario: Lines that don't add up stop the one-step accept
+- **WHEN** the period's total is 37610 cents and its lines add up to 36910 cents
+- **THEN** the suggestion says that the lines don't add up to the monthly total and has no one-step accept
+
+#### Scenario: Another flat's invoice stops the one-step accept
+- **WHEN** the flat's apartment number is `A 4` and the invoice's unit is `B 12`
+- **THEN** the suggestion says that the invoice is for `B 12` and has no one-step accept
+
+#### Scenario: A missing start stops the one-step accept
+- **WHEN** the invoice's period has no start date
+- **THEN** the suggestion says that the start month is missing and has no one-step accept
+
+### Requirement: The charge invoice card
+The details page of a document of the kind *Vastikeilmoitus tai -lasku* SHALL have a card *Vastikkeet laskulta* below the document's details, for those offered the reading ("Charge invoice reading comes with Kotivalo Plus"). With a reading, it SHALL show:
+- for a charge invoice with changes: each change with the charge's name, the old and the new monthly amount, the month it starts from, or that it is a correction, a new charge or a one-off month; then the mentions, the warnings and the reasons there is no one-step accept; then *Hyväksy muutokset* when there is a one-step accept, and *Korjaa* ("Correcting a charge invoice's reading")
+- for a charge invoice without changes: that the flat's charges are up to date with the invoice, or that the invoice is older than them, with the mentions, and *Korjaa*
+- for a charge notice: that charges are suggested from the charge invoice, not from a notice's unit prices
+- for a charge proposal or something else: that the document doesn't give the flat's charges
+- when four pages were read: that only the first four pages of the file were read
+
+The card SHALL say that changes are set as new amounts from the month shown, and that an accepted change is undone on the *Vastikkeet* or *Käyttömaksut* page.
+
+#### Scenario: The card lists the changes
+- **WHEN** Annika opens the charge invoice of "A new year's charges"
+- **THEN** the card shows *Hoitovastike* `214,00 €` → `228,00 €`, *Putkiremontti* `86,00 €` → `93,10 €`, *Vesimaksu* `22,00 €` → `24,00 €` per occupant, each from `1.7.2026`, and a new usage charge `Tietoliikenne` `7,00 €/kk` from `1.7.2026`, with *Hyväksy muutokset* and *Korjaa*
+
+#### Scenario: The card says the charges are up to date
+- **WHEN** Annika opens a charge invoice whose amounts are the flat's charges
+- **THEN** the card says that the charges are up to date with the invoice, without *Hyväksy muutokset*
+
+#### Scenario: A notice points to the invoice
+- **WHEN** the reading of `Yhtiökokoustiedote 2026` is a charge notice
+- **THEN** the card says that charges are suggested from the charge invoice, and lists no changes
+
+#### Scenario: A document without charges
+- **WHEN** the reading of `Kuntotarkastus 2026` is something else
+- **THEN** the card says that the document doesn't give the flat's charges
+
+#### Scenario: Only four pages were read
+- **WHEN** the reading of a PDF of six pages counted four pages
+- **THEN** the card says that only the first four pages of the file were read
+
+### Requirement: Accepting a charge invoice's changes
+*Hyväksy muutokset* SHALL store every change of the suggestion at once, each with the rules and checks of setting it by hand ("Setting a charge", "Adding a financing charge", "A one-off charge for a month", "Adding a usage charge", "Changing a usage charge", "A one-off usage charge for a month"). Afterwards the card SHALL show the reading again, computed from the flat's new charges, and say that the changes were saved.
+
+The server SHALL compute the suggestion again and refuse:
+- with the reason `charge_invoice_changed`, storing nothing, when it differs from the one the user saw
+- with the reason `charge_invoice_blocked`, storing nothing, when it has no one-step accept
+- as setting a charge refuses, when the user may not record on the flat
+
+When another user changes one of the charges at the same moment, the changes that still apply SHALL be stored, the card SHALL say that the charges changed meanwhile (`amount_changed`), and it SHALL show what is left to accept.
+
+An accept that stored a change SHALL be one change of the flat (`charge_invoice.accepted`, "Recording a flat's changes") with the document as its record, however many charges it changed, and SHALL therefore send the others one change notification ("Who gets a change notification"). It SHALL be logged with the flat's and the document's ids and the number of changes, never the amounts.
+
+#### Scenario: Accepting a new year's charges
+- **WHEN** Annika selects *Hyväksy muutokset* on the card of "The card lists the changes"
+- **THEN** the *Vastikkeet* page shows the maintenance charge with "1.7.2026 alkaen 228,00 €/kk" and *Putkiremontti* with "1.7.2026 alkaen 93,10 €/kk", the *Käyttömaksut* page shows *Vesimaksu* with "1.7.2026 alkaen 24,00 €/asukas/kk" and `Tietoliikenne` `7,00 €/kk`, and the card says that the charges are up to date
+
+#### Scenario: Accepting is one change in the history
+- **WHEN** Annika, with Plus, accepts four changes on `Koivupolku 7 A 4`, which she owns with Jussi
+- **THEN** the change history has one change *Vastikkeet päivitetty laskulta* with the document's name, opening the document, and Jussi's devices get one change notification
+
+#### Scenario: A changed suggestion is refused
+- **WHEN** Jussi sets the maintenance charge to `228` from `1.7.2026` while Annika's card still suggests it, and Annika then selects *Hyväksy muutokset*
+- **THEN** it is refused with the reason `charge_invoice_changed`, nothing is stored, and the card shows the suggestion without the maintenance charge
+
+#### Scenario: A blocked suggestion is refused by the server
+- **WHEN** the suggestion has a line that needs a choice, and an accept of it is sent to the server
+- **THEN** it is refused with the reason `charge_invoice_blocked`, and nothing is stored
+
+#### Scenario: A member without recording rights can't accept
+- **WHEN** Liisa, a member of `Kuusikuja 3 B 12` without recording rights, sends an accept of its charge invoice to the server
+- **THEN** it is refused with the reason `sharing_owner_only`, and nothing is stored
+
+### Requirement: Correcting a charge invoice's reading
+*Korjaa* on the card SHALL open the page *Korjaa vastikkeet* of the document, for those who may record. For each period it SHALL show the period's dates, its total and the sum of its lines, a start month to choose (required to save), and each line with its printed name, its monthly amount to edit (`amount_invalid`, as a charge amount), and a choice of what it is:
+- the flat's charges that fit its type ("Matching an invoice's lines to the flat's charges"), the matched one chosen
+- *Uusi* (a new financing charge or usage charge)
+- *Ei kirjata* (nothing suggested from the line)
+
+A project fee and an extra maintenance charge SHALL have no choice. Saving SHALL store the corrections with the reading and return to the document's details page, where the card is computed from them. Corrections SHALL NOT change the flat's charges until the suggestion is accepted.
+
+#### Scenario: Choosing the charge of a line
+- **WHEN** both lines of "Two financing lines that don't match need a choice" need a choice, and Annika opens *Korjaa*, chooses `Julkisivu` for `Pääomavastike 4` and `Hissi` for `Pääomavastike 5`, and saves
+- **THEN** the card suggests `Julkisivu` `42,00 €` → `45,00 €` and `Hissi` `24,00 €` → `26,00 €` and has *Hyväksy muutokset*
+
+#### Scenario: Setting a missing start
+- **WHEN** the invoice's period has no start date, and Annika chooses July 2026 on *Korjaa vastikkeet* and saves
+- **THEN** the card suggests the changes from `1.7.2026`
+
+#### Scenario: A checked sum allows accepting
+- **WHEN** the lines don't add up to the period's total, and Annika corrects nothing on *Korjaa vastikkeet* and saves
+- **THEN** the card still says that the lines don't add up, and has *Hyväksy muutokset*
+
+#### Scenario: Leaving a line out
+- **WHEN** Annika chooses *Ei kirjata* for `Tietoliikenne` and saves
+- **THEN** the card suggests no usage charge `Tietoliikenne`
+
+#### Scenario: A correction changes no charge
+- **WHEN** Annika changes the amount of `Hoitovastike` to `230,00` and saves, without accepting
+- **THEN** the *Vastikkeet* page still shows the maintenance charge `214,00 €/kk`, and the card suggests `230,00 €`
