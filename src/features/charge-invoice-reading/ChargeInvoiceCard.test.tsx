@@ -212,6 +212,20 @@ describe('The charge invoice card', () => {
     }
   })
 
+  test('an invoice read without periods or lines gives no charges', () => {
+    for (const periods of [[], [invoicePeriod([])]]) {
+      const { unmount } = setup(
+        read({ reading: invoice(periods) }, suggestion({ changes: [] })),
+      )
+
+      expect(
+        screen.getByText("The document doesn't give the flat's charges."),
+      ).toBeInTheDocument()
+      expect(screen.queryByText(/up to date/)).toBeNull()
+      unmount()
+    }
+  })
+
   test('the card says the invoice is older than the charges', () => {
     setup(
       read(

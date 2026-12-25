@@ -172,11 +172,13 @@ const UNCOMPARED = new Set<Mention['type']>([
 
 /** What the card says before the changes: the kind of document and the pages. */
 function summary(view: ReadView): string | undefined {
-  const { suggestion } = view
+  const { suggestion, reading } = view
   if (suggestion.kind === 'charge_notice') {
     return m.charge_invoice_notice()
   }
-  if (suggestion.kind !== 'charge_invoice') {
+  // An invoice whose charges weren't found has nothing to compare either.
+  const empty = reading.periods.every((period) => period.lines.length === 0)
+  if (suggestion.kind !== 'charge_invoice' || empty) {
     return m.charge_invoice_no_charges()
   }
   if (suggestion.changes.length > 0) {
