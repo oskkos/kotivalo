@@ -6,11 +6,11 @@ A flat's documents (lease, financial statement, charge notice, minutes or other)
 ### Requirement: Adding a document
 An owner of a flat SHALL be able to add a document to it with *Lisää dokumentti*, on a page of its own, with:
 - the file, from one button that opens the device's camera or files
-- the kind, one of *Vuokrasopimus* (`lease`), *Tilinpäätös* (`financial_statement`), *Vastikeilmoitus* (`charge_notice`), *Pöytäkirja* (`minutes`) and *Muu* (`other`), *Muu* by default
+- the kind, one of *Vuokrasopimus* (`lease`), *Tilinpäätös* (`financial_statement`), *Vastikeilmoitus tai -lasku* (`charge_notice`), *Pöytäkirja* (`minutes`) and *Muu* (`other`), *Muu* by default
 - the name, required, at most 100 characters, prefilled from the file's name without its extension
 - the date, required, today by default
 
-For a lease the form SHALL also ask for its tenancy ("A lease's tenancy"). Opened from a tenancy's lease card ("The lease on the tenancy page"), the form SHALL open with *Vuokrasopimus* and that tenancy selected, and SHALL return to that tenancy's page ("The page of another tenancy") when closed. A kind or tenancy in the address that the flat doesn't have SHALL be ignored, leaving the defaults. After saving, the owner SHALL land on the document's details page. A member SHALL NOT be able to add a document; the server SHALL refuse it with the reason `sharing_owner_only`. A flat the user has no access to SHALL be refused as not found.
+For a lease the form SHALL also ask for its tenancy ("A lease's tenancy"). For a *Vastikeilmoitus tai -lasku* on a flat whose charges can be read, the form SHALL show the switch *Lue vastikkeet tekoälyllä* ("Choosing whether charge invoices are read"). Opened from a tenancy's lease card ("The lease on the tenancy page"), the form SHALL open with *Vuokrasopimus* and that tenancy selected, and SHALL return to that tenancy's page ("The page of another tenancy") when closed. Opened from the entry form's housing charge invoice ("A housing charge invoice on the entry form"), it SHALL open with *Vastikeilmoitus tai -lasku* and the file chosen there. A kind or tenancy in the address that the flat doesn't have SHALL be ignored, leaving the defaults. After saving, the owner SHALL land on the document's details page. A member SHALL NOT be able to add a document; the server SHALL refuse it with the reason `sharing_owner_only`. A flat the user has no access to SHALL be refused as not found.
 
 #### Scenario: Adding a financial statement
 - **WHEN** Annika, the owner of `Kuusikuja 3 B 12`, adds the PDF `tilinpaatos_2025.pdf` of 3 400 000 bytes as *Tilinpäätös* named `Tilinpäätös 2025` dated `2026-04-28`
@@ -67,13 +67,17 @@ A document of the kind *Vuokrasopimus* SHALL be able to name one tenancy of the 
 - **THEN** the lease is still on the documents page, without a tenancy
 
 ### Requirement: The documents page
-Everyone with access to a flat SHALL be able to open its documents page from the *Dokumentit* section of the details page or the menu ("The flat details page"). It SHALL list the documents grouped by kind in the order lease, financial statement, charge notice, minutes, other, under the headings *Vuokrasopimukset*, *Tilinpäätökset*, *Vastikeilmoitukset*, *Pöytäkirjat* and *Muut*, newest first by date within a kind, each with its name, kind, date and file size, opening its details. A document whose name is its kind's name in the viewer's language, ignoring case and surrounding spaces (a lease named `Vuokrasopimus`), SHALL show the kind only once, as its name; the same rows SHALL be used in the *Dokumentit* section of the details page. Kinds without documents SHALL be left out. Filter buttons *Kaikki* and one per kind that has documents SHALL show only that kind. A flat without documents SHALL show an explanation of what documents are for instead.
+Everyone with access to a flat SHALL be able to open its documents page from the *Dokumentit* section of the details page or the menu ("The flat details page"). It SHALL list the documents grouped by kind in the order lease, financial statement, charge notice, minutes, other, under the headings *Vuokrasopimukset*, *Tilinpäätökset*, *Vastikeilmoitukset ja -laskut*, *Pöytäkirjat* and *Muut*, newest first by date within a kind, each with its name, kind, date and file size, opening its details. A document whose name is its kind's name in the viewer's language, ignoring case and surrounding spaces (a lease named `Vuokrasopimus`), SHALL show the kind only once, as its name; the same rows SHALL be used in the *Dokumentit* section of the details page. Kinds without documents SHALL be left out. Filter buttons *Kaikki* and one per kind that has documents SHALL show only that kind. A flat without documents SHALL show an explanation of what documents are for instead.
 
 Owners who can record on the flat ("What a read-only flat allows") SHALL see *Lisää dokumentti*. Owners of a flat that is read-only for them SHALL see the documents with a line that the flat is read-only. Members SHALL see the documents with a note that only owners add and delete them. The storage use SHALL be shown on the account page ("The Kotivalo Plus card on the account page"), not here.
 
 #### Scenario: Documents are grouped by kind, newest first
 - **WHEN** the flat has the financial statements `Tilinpäätös 2024` dated `2025-04-30` and `Tilinpäätös 2025` dated `2026-04-28`, and the minutes `Yhtiökokous 2026` dated `2026-05-15`
 - **THEN** the page shows *Tilinpäätökset* with `Tilinpäätös 2025` before `Tilinpäätös 2024`, then *Pöytäkirjat* with `Yhtiökokous 2026`, and no other headings
+
+#### Scenario: Charge invoices under their heading
+- **WHEN** the flat has the charge invoice `Vastikkeet 2026` of the kind `charge_notice`
+- **THEN** the page lists it under *Vastikeilmoitukset ja -laskut*, with the kind *Vastikeilmoitus tai -lasku*
 
 #### Scenario: Filtering by kind
 - **WHEN** the page lists financial statements and minutes, and the user selects *Pöytäkirjat*
