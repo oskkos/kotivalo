@@ -347,6 +347,44 @@ describe('Reading a charge invoice', () => {
     ).toEqual({ ok: false, reason: 'document_not_found' })
   })
 
+  test('Only four pages were read: the pages are counted and stored', async () => {
+    pages = 4
+
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+
+    expect((await readings.find('doc'))?.pages).toBe(4)
+    expect(await countOf(userAllowance('annika').key)).toBe(4)
+  })
+
+  test('AI off reads nothing', async () => {
+    expect(
+      await readChargeInvoice(deps('annika', { ai: undefined }), {
+        propertyId: flat,
+        documentId: 'doc',
+      }),
+    ).toEqual({ ok: false, reason: 'reading_unavailable' })
+  })
+
+  test('the log lines carry no amounts or names', async () => {
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    const text = JSON.stringify(capture.lines)
+
+    for (const secret of [
+      'Hoitovastike',
+      'Tietoliikenne',
+      'Koivupolku',
+      '22800',
+      '228',
+    ]) {
+      expect(text).not.toContain(secret)
+    }
+  })
+})
+
+describe('Charge invoice reading comes with Kotivalo Plus', () => {
+  const view = (userId = 'annika', documentId = 'doc', propertyId = flat) =>
+    getChargeInvoice(deps(userId), propertyId, documentId)
+
   test('The server refuses a charge invoice on a flat no Plus covers', async () => {
     await addDocument('rannan', 'charge_notice', { propertyId: rantatie })
 
@@ -379,16 +417,27 @@ describe('Reading a charge invoice', () => {
     ).toMatchObject({ ok: true })
   })
 
-  test('The server refuses a charge invoice reading that was turned off', async () => {
-    await readingChoiceRepository(db).set('annika', false, MORNING)
-
-    expect(
-      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' }),
-    ).toEqual({ ok: false, reason: 'reading_not_available' })
-    expect(requests).toEqual([])
-    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+  test('A member without recording rights sees no card', async () => {
+    expect(await view('liisa')).toEqual({ ok: true, card: 'none' })
   })
 
+  test('A free user sees the Plus line', async () => {
+    await addDocument('rannan', 'charge_notice', { propertyId: rantatie })
+
+    expect(await view('pekka', 'rannan', rantatie)).toEqual({
+      ok: true,
+      card: 'plus',
+    })
+  })
+
+  test('No card when AI is off', async () => {
+    expect(
+      await getChargeInvoice(deps('annika', { ai: undefined }), flat, 'doc'),
+    ).toEqual({ ok: true, card: 'none' })
+  })
+})
+
+describe('What a charge invoice reading holds', () => {
   test('An unreadable answer stores nothing found', async () => {
     answer = { kind: 'something else' }
 
@@ -418,7 +467,9 @@ describe('Reading a charge invoice', () => {
 
     expect(await readings.find('doc')).toBeUndefined()
   })
+})
 
+describe("When a charge invoice can't be read", () => {
   test('A charge invoice too large to read', async () => {
     await addDocument('big', 'charge_notice', { size: MAX_READING_BYTES + 1 })
     let fetched = false
@@ -487,39 +538,6 @@ describe('Reading a charge invoice', () => {
       await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' }),
     ).toEqual({ ok: false, reason: 'reading_unavailable' })
   })
-
-  test('Only four pages were read: the pages are counted and stored', async () => {
-    pages = 4
-
-    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
-
-    expect((await readings.find('doc'))?.pages).toBe(4)
-    expect(await countOf(userAllowance('annika').key)).toBe(4)
-  })
-
-  test('AI off reads nothing', async () => {
-    expect(
-      await readChargeInvoice(deps('annika', { ai: undefined }), {
-        propertyId: flat,
-        documentId: 'doc',
-      }),
-    ).toEqual({ ok: false, reason: 'reading_unavailable' })
-  })
-
-  test('the log lines carry no amounts or names', async () => {
-    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
-    const text = JSON.stringify(capture.lines)
-
-    for (const secret of [
-      'Hoitovastike',
-      'Tietoliikenne',
-      'Koivupolku',
-      '22800',
-      '228',
-    ]) {
-      expect(text).not.toContain(secret)
-    }
-  })
 })
 
 describe('The charge invoice card is offered', () => {
@@ -531,29 +549,10 @@ describe('The charge invoice card is offered', () => {
     expect(await view('jussi')).toMatchObject({ card: 'unread' })
   })
 
-  test('A member without recording rights sees no card', async () => {
-    expect(await view('liisa')).toEqual({ ok: true, card: 'none' })
-  })
-
-  test('A free user sees the Plus line', async () => {
-    await addDocument('rannan', 'charge_notice', { propertyId: rantatie })
-
-    expect(await view('pekka', 'rannan', rantatie)).toEqual({
-      ok: true,
-      card: 'plus',
-    })
-  })
-
   test('A minutes document has no card', async () => {
     await addDocument('minutes', 'minutes')
 
     expect(await view('annika', 'minutes')).toEqual({ ok: true, card: 'none' })
-  })
-
-  test('No card when AI is off', async () => {
-    expect(
-      await getChargeInvoice(deps('annika', { ai: undefined }), flat, 'doc'),
-    ).toEqual({ ok: true, card: 'none' })
   })
 
   test('with reading off, the card is the switch', async () => {
@@ -1147,6 +1146,16 @@ describe('Choosing whether charge invoices are read', () => {
     expect(await offer('jussi')).toEqual({ offered: true, on: true })
   })
 
+  test('The server refuses a charge invoice reading that was turned off', async () => {
+    await readingChoiceRepository(db).set('annika', false, MORNING)
+
+    expect(
+      await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' }),
+    ).toEqual({ ok: false, reason: 'reading_not_available' })
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+  })
+
   test('Turning reading off on the add form', async () => {
     await readingChoiceRepository(db).set('annika', false, MORNING)
 
@@ -1158,5 +1167,29 @@ describe('Choosing whether charge invoices are read', () => {
     expect(await offer('liisa')).toEqual(none)
     expect(await offer('annika', { ai: undefined })).toEqual(none)
     expect(await getReadingOffer(deps('pekka'), rantatie)).toEqual(none)
+  })
+})
+
+describe("Recording a flat's changes", () => {
+  test('Accepting a charge invoice is one change', async () => {
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    const { suggestion } = await readCard()
+    // Three new amounts and a new usage charge.
+    expect(suggestion.changes.map((change) => change.type)).toEqual([
+      'amount',
+      'amount',
+      'amount',
+      'new_usage',
+    ])
+
+    await acceptChargeInvoice(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+      key: suggestion.key,
+    })
+
+    expect(await recordedChanges(flat)).toEqual([
+      ['charge_invoice.accepted', 'doc', 'annika'],
+    ])
   })
 })

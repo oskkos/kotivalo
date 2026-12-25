@@ -10,9 +10,11 @@ import {
   readingSwitch,
 } from './support/charge-invoices'
 import { addDocument, pdfFile } from './support/documents'
-import { accepted, grantRecording } from './support/sharing'
+import { chooseAndWait, largePdf, openNewEntry } from './support/receipts'
+import { accepted, grantRecording, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import { addFinancingCharge, openAmounts } from './support/amounts'
+import { jpegPhoto } from './support/transactions'
 import { openUsageCharges } from './support/usage-charges'
 
 // The browser's language is English, so the app is in English. The capture
@@ -84,7 +86,9 @@ test.describe('Reading a charge invoice', () => {
     await expect(page.getByText('Yhtiökokous 2026').first()).toBeVisible()
     await expect(chargeCard(page)).toHaveCount(0)
   })
+})
 
+test.describe('Charge invoice reading comes with Kotivalo Plus', () => {
   test('A free user sees the Plus line', async ({ page }) => {
     const id = await chargeInvoiceFlat(page, { plus: false })
 
@@ -99,21 +103,6 @@ test.describe('Reading a charge invoice', () => {
     ).toHaveCount(0)
   })
 
-  test('The provider fails on a charge invoice', async ({ page }) => {
-    const id = await chargeInvoiceFlat(page)
-    await chargeReadingAs(page, 'fail')
-
-    await addChargeInvoice(page, id)
-
-    const card = chargeCard(page)
-    await expect(
-      card.getByText(/The charges couldn't be read right now/),
-    ).toBeVisible({ timeout: 15_000 })
-    await expect(
-      card.getByRole('button', { name: 'Read the charges' }),
-    ).toBeVisible()
-  })
-
   test('A member with recording rights reads a charge invoice', async ({
     page,
     browser,
@@ -126,9 +115,18 @@ test.describe('Reading a charge invoice', () => {
     await jussi.goto(`/properties/${id}/documents/${document}`)
     await waitForHydration(jussi)
 
+    await chargeCard(jussi)
+      .getByRole('button', { name: 'Read the charges' })
+      .click()
+
+    await expectCardRead(jussi)
+    // The flat has no charges yet: each line is a new amount.
     await expect(
-      chargeCard(jussi).getByRole('button', { name: 'Read the charges' }),
+      chargeCard(jussi).getByText(
+        'Maintenance charge: €228.00/month, from 01/01/2027',
+      ),
     ).toBeVisible()
+    await expect(chargeCard(jussi).getByText(TELECOM)).toBeVisible()
   })
 
   test('A member without recording rights sees no card', async ({
@@ -201,6 +199,68 @@ test.describe('Choosing whether charge invoices are read', () => {
   })
 })
 
+test.describe("When a charge invoice can't be read", () => {
+  test('The provider fails on a charge invoice', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'fail')
+
+    await addChargeInvoice(page, id)
+
+    const card = chargeCard(page)
+    await expect(
+      card.getByText(/The charges couldn't be read right now/),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(
+      card.getByRole('button', { name: 'Read the charges' }),
+    ).toBeVisible()
+  })
+
+  test("The day's readings are used up on a charge invoice", async ({
+    page,
+  }) => {
+    test.slow()
+    const id = await ownerWithFlat(page, { plus: true })
+    // The allowance is shared with receipts: 20 pages, one for each photo.
+    await openNewEntry(page, id)
+    const photo = await jpegPhoto(page, 400, 300)
+    for (let i = 0; i < 20; i += 1) {
+      await chooseAndWait(page, photo)
+    }
+
+    await addChargeInvoice(page, id)
+
+    const card = chargeCard(page)
+    await expect(
+      card.getByText(
+        /Today's readings are used up\. Charges can be read again (today|tomorrow) at \d{1,2}\.\d{2}\./,
+      ),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(
+      card.getByRole('button', { name: 'Read the charges' }),
+    ).toHaveCount(0)
+  })
+
+  test('A charge invoice too large to read', async ({ page }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+
+    await addDocument(page, id, {
+      file: largePdf(3 * 1024 * 1024),
+      kind: 'Charge notice or invoice',
+      name: 'Vastikkeet 2027',
+    })
+
+    const card = chargeCard(page)
+    await expect(
+      card.getByText(
+        'The file is too large to be read. Set the charges yourself on the Charges and Usage charges pages.',
+      ),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(
+      card.getByRole('button', { name: 'Read the charges' }),
+    ).toHaveCount(0)
+  })
+})
+
 test.describe('The charge invoice card', () => {
   test('The card lists the changes', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
@@ -248,33 +308,6 @@ test.describe('The charge invoice card', () => {
     ).toBeVisible({ timeout: 15_000 })
   })
 
-  test("Accepting a new year's charges", async ({ page }) => {
-    const id = await chargeInvoiceFlat(page)
-    await addChargeInvoice(page, id)
-    await expectCardRead(page)
-
-    await chargeCard(page)
-      .getByRole('button', { name: 'Accept the changes' })
-      .click()
-
-    const card = chargeCard(page)
-    await expect(card.getByText('The changes were saved.')).toBeVisible()
-    // The card is computed again from the new charges.
-    await expect(
-      card.getByText("The flat's charges are up to date with the invoice."),
-    ).toBeVisible()
-    await expect(
-      card.getByRole('button', { name: 'Accept the changes' }),
-    ).toHaveCount(0)
-
-    await openAmounts(page, id)
-    await expect(
-      page.getByText(/From 01\/01\/2027: €228\.00\/month/).first(),
-    ).toBeVisible()
-    await openUsageCharges(page, id)
-    await expect(page.getByText('Tietoliikenne').first()).toBeVisible()
-  })
-
   test('The card says the charges are up to date', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
     await addChargeInvoice(page, id)
@@ -316,6 +349,35 @@ test.describe('The charge invoice card', () => {
         `charge invoice card, ${colorScheme}`,
       )
     }
+  })
+})
+
+test.describe("Accepting a charge invoice's changes", () => {
+  test("Accepting a new year's charges", async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+    await expectCardRead(page)
+
+    await chargeCard(page)
+      .getByRole('button', { name: 'Accept the changes' })
+      .click()
+
+    const card = chargeCard(page)
+    await expect(card.getByText('The changes were saved.')).toBeVisible()
+    // The card is computed again from the new charges.
+    await expect(
+      card.getByText("The flat's charges are up to date with the invoice."),
+    ).toBeVisible()
+    await expect(
+      card.getByRole('button', { name: 'Accept the changes' }),
+    ).toHaveCount(0)
+
+    await openAmounts(page, id)
+    await expect(
+      page.getByText(/From 01\/01\/2027: €228\.00\/month/).first(),
+    ).toBeVisible()
+    await openUsageCharges(page, id)
+    await expect(page.getByText('Tietoliikenne').first()).toBeVisible()
   })
 })
 

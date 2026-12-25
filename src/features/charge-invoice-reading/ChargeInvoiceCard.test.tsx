@@ -126,7 +126,9 @@ beforeEach(() => {
   setReceiptReading.mockReset()
 })
 
-describe('The charge invoice card', () => {
+const unread: Shown = { ok: true, card: 'unread', readingOn: true }
+
+describe('Charge invoice reading comes with Kotivalo Plus', () => {
   test('A free user sees the Plus line', () => {
     setup({ ok: true, card: 'plus' })
 
@@ -135,7 +137,9 @@ describe('The charge invoice card', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
   })
+})
 
+describe('The charge invoice card', () => {
   test('The card lists the changes', () => {
     setup(read(), { onFix: vi.fn() })
 
@@ -382,8 +386,6 @@ describe('The charge invoice card', () => {
 })
 
 describe('Reading a charge invoice from the card', () => {
-  const unread: Shown = { ok: true, card: 'unread', readingOn: true }
-
   test('Reading a document added earlier', async () => {
     readChargeInvoice.mockResolvedValue({ ok: true })
     const { user, onChanged } = setup(unread)
@@ -425,6 +427,32 @@ describe('Reading a charge invoice from the card', () => {
     ).toBeNull()
   })
 
+  test('with reading off the card shows the switch, not the button', async () => {
+    setReceiptReading.mockResolvedValue({ ok: true })
+    const { user, onChanged } = setup({
+      ok: true,
+      card: 'unread',
+      readingOn: false,
+    })
+
+    expect(
+      screen.queryByRole('button', { name: 'Read the charges' }),
+    ).toBeNull()
+    const turn = screen.getByRole('switch', {
+      name: 'Read the charges with AI',
+    })
+    expect(turn).not.toBeChecked()
+
+    await user.click(turn)
+
+    expect(setReceiptReading).toHaveBeenCalledWith({ data: { on: true } })
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled()
+    })
+  })
+})
+
+describe("When a charge invoice can't be read", () => {
   test('The provider fails on a charge invoice', async () => {
     readChargeInvoice.mockResolvedValue({
       ok: false,
@@ -477,30 +505,6 @@ describe('Reading a charge invoice from the card', () => {
     expect(
       screen.queryByRole('button', { name: 'Read the charges' }),
     ).toBeNull()
-  })
-
-  test('with reading off the card shows the switch, not the button', async () => {
-    setReceiptReading.mockResolvedValue({ ok: true })
-    const { user, onChanged } = setup({
-      ok: true,
-      card: 'unread',
-      readingOn: false,
-    })
-
-    expect(
-      screen.queryByRole('button', { name: 'Read the charges' }),
-    ).toBeNull()
-    const turn = screen.getByRole('switch', {
-      name: 'Read the charges with AI',
-    })
-    expect(turn).not.toBeChecked()
-
-    await user.click(turn)
-
-    expect(setReceiptReading).toHaveBeenCalledWith({ data: { on: true } })
-    await waitFor(() => {
-      expect(onChanged).toHaveBeenCalled()
-    })
   })
 })
 
