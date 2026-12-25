@@ -280,6 +280,20 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
       { ...YEAR_PERIOD, lines: [YEAR_LINES[0], ...YEAR_LINES.slice(2)] },
     ],
   },
+  // Two financing lines no charge of the flat is named after: a choice is needed.
+  charge_invoice_two_financing: {
+    ...CHARGE_INVOICE,
+    periods: [
+      {
+        ...YEAR_PERIOD,
+        monthly_total: 71,
+        lines: [
+          line('financing', 'Pääomavastike 4', 45),
+          line('financing', 'Pääomavastike 5', 26),
+        ],
+      },
+    ],
+  },
   charge_invoice_no_start: {
     ...CHARGE_INVOICE,
     periods: [{ ...YEAR_PERIOD, start: null, end: null }],

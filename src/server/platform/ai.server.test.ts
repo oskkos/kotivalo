@@ -198,6 +198,13 @@ describe('Where AI processing happens', () => {
         }
       ).periods[0].lines,
     ).toHaveLength(3)
+    expect(
+      (
+        (await ask('charge_invoice_two_financing')).answer as {
+          periods: { lines: { type: string }[] }[]
+        }
+      ).periods[0].lines.map((l) => l.type),
+    ).toEqual(['financing', 'financing'])
     expect((await ask('charge_invoice_no_start')).answer).toMatchObject({
       periods: [{ start: null }],
     })
