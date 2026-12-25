@@ -236,6 +236,9 @@ describe('propertyRepository', () => {
       receipts:
         'transaction_id IN (SELECT id FROM transactions WHERE property_id',
       property_documents: 'property_id',
+      charge_invoice_readings:
+        'document_id IN (SELECT id FROM property_documents WHERE property_id',
+      charge_invoice_names: 'property_id',
       sent_reminders: 'property_id',
       property_changes: 'property_id',
     } as const
@@ -376,6 +379,18 @@ describe('propertyRepository', () => {
         `t-${id}`,
         `documents/${key}`,
         userId,
+      )
+      await exec(
+        `INSERT INTO charge_invoice_readings (document_id, reading, pages, model, read_at, updated_at)
+         VALUES (?, '{}', 1, 'ocr', 0, 0)`,
+        `pd-${id}`,
+      )
+      await exec(
+        `INSERT INTO charge_invoice_names (id, property_id, name, financing_charge_id)
+         VALUES (?, ?, 'putkiremontti', ?)`,
+        `cin-${id}`,
+        id,
+        `fc-${id}`,
       )
       await exec(
         `INSERT INTO sent_reminders (id, user_id, property_id, kind, subject, first_sent_on)
