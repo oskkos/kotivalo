@@ -693,6 +693,111 @@ describe('What a charge invoice suggests', () => {
     })
   })
 
+  describe('a line set to a new charge follows the rules of adding one by hand', () => {
+    const putki = {
+      id: 'putki',
+      name: 'Putkiremontti',
+      periods: [period(8600, '2025-03-01')],
+    }
+    const autumn = { start: '2026-07-01', end: '2026-12-31' }
+    const spring = { start: '2027-01-01', end: '2027-06-30' }
+
+    test('a financing charge with a taken name needs a choice', () => {
+      const suggestion = suggestChanges(
+        invoice([
+          invoicePeriod([
+            line('financing', 'putkiremontti', 9310, { target: 'new' }),
+          ]),
+        ]),
+        flat({ financing: [putki] }),
+        unreviewed,
+      )
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking).toMatchObject([
+        { type: 'needs_choice', options: [{ type: 'financing', id: 'putki' }] },
+      ])
+    })
+
+    test('two new financing charges with one name need a choice', () => {
+      for (const target of [undefined, 'new']) {
+        const suggestion = suggestChanges(
+          invoice([
+            invoicePeriod([
+              line('financing', 'Rahoitusvastike', 7000, { target }),
+              line('financing', 'Rahoitusvastike', 2000, { target }),
+            ]),
+          ]),
+          flat(),
+          unreviewed,
+        )
+
+        expect(suggestion.changes).toEqual([])
+        expect(suggestion.blocking.map((p) => p.type)).toEqual([
+          'needs_choice',
+          'needs_choice',
+        ])
+      }
+    })
+
+    test('a charge without a name needs a choice', () => {
+      const suggestion = suggestChanges(
+        invoice([
+          invoicePeriod([
+            line('financing', '', 7000, { target: 'new' }),
+            line('other', '', 500, { target: 'new' }),
+          ]),
+        ]),
+        flat(),
+        unreviewed,
+      )
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking.map((p) => p.type)).toEqual([
+        'needs_choice',
+        'needs_choice',
+      ])
+    })
+
+    test('a later period continues the charge an earlier one created', () => {
+      const lines = (financing: number, space: number) => [
+        line('financing', 'Pääomavastike 2', financing, { target: 'new' }),
+        line('parking', 'Autopaikka', 1500, { target: 'new' }),
+        line('parking', 'Autopaikka', space, { target: 'new' }),
+      ]
+      const suggestion = suggestChanges(
+        invoice([
+          invoicePeriod(lines(4000, 2500), autumn),
+          invoicePeriod(lines(4200, 2600), spring),
+        ]),
+        flat({ financing: [putki] }),
+        unreviewed,
+      )
+
+      expect(suggestion.blocking).toEqual([])
+      expect(suggestion.changes).toMatchObject([
+        { type: 'new_financing', id: 'new:0', name: 'Pääomavastike 2' },
+        { type: 'new_usage', id: 'new:1', amount: 1500 },
+        { type: 'new_usage', id: 'new:2', amount: 2500 },
+        {
+          type: 'amount',
+          target: { type: 'financing', id: 'new:0' },
+          from: '2027-01-01',
+          amount: 4200,
+          previous: 4000,
+        },
+        {
+          type: 'amount',
+          target: { type: 'usage', id: 'new:2' },
+          from: '2027-01-01',
+          amount: 2600,
+          previous: 2500,
+        },
+      ])
+      expect(suggestion.changes).toHaveLength(5)
+    })
+  })
+
   test('a notice or another document suggests nothing', () => {
     for (const kind of ['charge_notice', 'charge_proposal', 'other'] as const) {
       const suggestion = suggestChanges(

@@ -10,6 +10,7 @@ const context = {
     financingChargeId: string | null
     usageChargeId: string | null
   }[],
+  created: [],
   occupants: () => 2,
 }
 

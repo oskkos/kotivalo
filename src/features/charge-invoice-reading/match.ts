@@ -49,12 +49,25 @@ export type ChargeRef =
   | { type: 'financing'; id: string }
   | { type: 'usage'; id: string }
 
+/** What a new charge can be: the kinds of charge lines are matched within. */
+type LineGroup = 'financing' | ChargeKind
+
+/** A charge an earlier period of the same invoice creates. */
+export interface CreatedCharge {
+  id: string
+  group: LineGroup
+  /** The printed name it was created from, cleaned (`cleanName`). */
+  name: string
+}
+
 export interface MatchContext {
   /** The flat's apartment number, left out of printed names. */
   apartmentNumber: string | null
   /** The invoice's unit, left out of printed names. */
   unit: string | null
   names: readonly NameMemory[]
+  /** The charges the invoice's earlier periods create. */
+  created: readonly CreatedCharge[]
   /** The occupants counted on a month's first day. */
   occupants: (month: Month) => number
 }
@@ -90,6 +103,10 @@ const GENERIC_WORDS = [
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const collapse = (text: string) => text.replace(/\s+/g, ' ').trim()
+
+/** Charge names are compared ignoring case, as when a charge is added by hand. */
+const sameName = (a: string, b: string) =>
+  a.toLocaleLowerCase('fi') === b.toLocaleLowerCase('fi')
 
 /** Removes `part` from `text` where it stands as a whole word or words. */
 function removePart(text: string, part: string | null): string {
@@ -196,6 +213,8 @@ export function matchLines(
     apartmentNumber: context.apartmentNumber,
     unit: context.unit,
   }
+  // The created charges a line of this period has been matched to already.
+  const continued = new Set<string>()
   const financingLines = period.lines.filter((l) => l.type === 'financing')
 
   const financingOptions = (): ChargeRef[] =>
@@ -214,7 +233,11 @@ export function matchLines(
         (resolution.type === 'financing' || resolution.type === 'usage'))
     return { index, line, resolution, remember }
   })
-  return markSharedCharges(matches, financingOptions, usageOptions)
+  return markSharedCharges(
+    markSharedNames(matches, leaveOut, financingOptions),
+    financingOptions,
+    usageOptions,
+  )
 
   function resolve(line: StoredLine): LineResolution {
     if (line.target === 'skip') {
@@ -238,10 +261,47 @@ export function matchLines(
     }
   }
 
+  /**
+   * A line the user set to a new charge: the charge an earlier period created
+   * from the same name, or a new one under the rules of adding it by hand (a
+   * financing charge's name is given and not taken, another charge has a
+   * description). Otherwise it needs a choice.
+   */
+  function chosenNew(line: StoredLine, group: LineGroup): LineResolution {
+    const name = cleanName(line.name, leaveOut)
+    const earlier = context.created.find(
+      (charge) =>
+        charge.group === group &&
+        sameName(charge.name, name) &&
+        !continued.has(charge.id),
+    )
+    if (earlier) {
+      continued.add(earlier.id)
+      return group === 'financing'
+        ? { type: 'financing', id: earlier.id }
+        : { type: 'usage', ids: [earlier.id] }
+    }
+    if (group === 'financing') {
+      return name === '' || isTaken(name)
+        ? { type: 'choice', options: financingOptions() }
+        : { type: 'new' }
+    }
+    return group === 'other' && name === ''
+      ? { type: 'choice', options: usageOptions('other') }
+      : { type: 'new' }
+  }
+
+  /** Whether a financing charge of the flat, ended or not, has the name. */
+  function isTaken(name: string): boolean {
+    return set.financing.some(
+      (charge) => charge.name !== null && sameName(charge.name, name),
+    )
+  }
+
   function financing(line: StoredLine): LineResolution {
     const charges = set.financing
     if (line.target === 'new') {
-      return { type: 'new' }
+      return chosenNew(line, 'financing')
     }
     const target = charges.find((charge) => charge.id === line.target)
     if (target) {
@@ -283,14 +343,13 @@ export function matchLines(
     if (current.length === 0 && later.length === 1) {
       return { type: 'financing', id: later[0].id }
     }
-    if (current.length === 0 && later.length === 0 && canNameNewCharge(line)) {
-      const wanted = cleanName(line.name, leaveOut).toLowerCase()
-      const taken = charges.some(
-        (charge) => (charge.name ?? '').toLowerCase() === wanted,
-      )
-      if (!taken) {
-        return { type: 'new' }
-      }
+    if (
+      current.length === 0 &&
+      later.length === 0 &&
+      canNameNewCharge(line) &&
+      !isTaken(cleanName(line.name, leaveOut))
+    ) {
+      return { type: 'new' }
     }
     return { type: 'choice', options: financingOptions() }
   }
@@ -306,7 +365,7 @@ export function matchLines(
   ): LineResolution {
     const charges = set.usage.filter((charge) => charge.kind === kind)
     if (line.target === 'new') {
-      return { type: 'new' }
+      return chosenNew(line, kind)
     }
     const target = charges.find((charge) => charge.id === line.target)
     if (target) {
@@ -333,7 +392,7 @@ export function matchLines(
   function otherUsage(line: StoredLine): LineResolution {
     const charges = set.usage.filter((charge) => charge.kind === 'other')
     if (line.target === 'new') {
-      return { type: 'new' }
+      return chosenNew(line, 'other')
     }
     const target = charges.find((charge) => charge.id === line.target)
     if (target) {
@@ -398,6 +457,33 @@ export function matchLines(
       ? { type: 'usage', ids: [later[0].id] }
       : { type: 'choice', options: usageOptions(kind) }
   }
+}
+
+/** Two new financing charges can't have the same name: both need a choice. */
+function markSharedNames(
+  matches: LineMatch[],
+  leaveOut: { apartmentNumber: string | null; unit: string | null },
+  financingOptions: () => ChargeRef[],
+): LineMatch[] {
+  const isNew = ({ line, resolution }: LineMatch) =>
+    line.type === 'financing' && resolution.type === 'new'
+  return matches.map((match) => {
+    const name = cleanName(match.line.name, leaveOut)
+    const shared =
+      isNew(match) &&
+      matches.some(
+        (other) =>
+          other !== match &&
+          isNew(other) &&
+          sameName(cleanName(other.line.name, leaveOut), name),
+      )
+    return shared
+      ? {
+          ...match,
+          resolution: { type: 'choice', options: financingOptions() },
+        }
+      : match
+  })
 }
 
 /** The charges a resolution stands for, as keys. */
