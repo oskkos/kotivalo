@@ -9,10 +9,12 @@ import Stack from '@mui/material/Stack'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { FileField } from '#/components/form/FileField'
+import { setReceiptReading } from '#/features/receipt-reading/functions'
+import { ReadingSwitch } from '#/features/receipt-reading/ReceiptCard'
 import { TextField } from '#/components/form/TextField'
 import { clientLog } from '#/lib/client-log'
 import { parseFiDate, type IsoDate } from '#/lib/dates'
@@ -41,8 +43,20 @@ interface Props {
   /** The document being edited; without it the form adds one. */
   editing?: DocumentDetails
   onClose: () => void
-  /** After saving: reload and show the document. */
-  onSaved: (documentId: string) => Promise<void>
+  /**
+   * Adding: whether a charge invoice can be read for the flat, and the user's
+   * choice (openspec: charge-invoice-reading). Without it the switch is not
+   * shown.
+   */
+  chargeReading?: { offered: boolean; on: boolean }
+  /**
+   * After saving: reload and show the document. `readCharges` asks its page
+   * to read the document at once.
+   */
+  onSaved: (
+    documentId: string,
+    options?: { readCharges: boolean },
+  ) => Promise<void>
 }
 
 type FieldName = 'file' | 'name' | 'date'
@@ -78,6 +92,10 @@ export function DocumentForm(props: Props) {
     Partial<Record<FieldName, FieldReason>>
   >({})
   const [alert, setAlert] = useState<AlertReason>()
+  // The user's choice to have charge invoices (and receipts) read, stored
+  // when it changes: the server refuses a reading until it is.
+  const [readOn, setReadOn] = useState(props.chargeReading?.on ?? true)
+  const choiceStoredRef = useRef<Promise<unknown>>(Promise.resolve())
   const clearReason = (name: FieldName) => {
     setReasons((current) => ({ ...current, [name]: undefined }))
   }
@@ -151,7 +169,16 @@ export function DocumentForm(props: Props) {
         }
         const result = await addDocument({ data })
         if (result.ok) {
-          await props.onSaved(result.documentId)
+          const readCharges =
+            value.kind === 'charge_notice' &&
+            props.chargeReading?.offered === true &&
+            readOn
+          if (readCharges) {
+            await choiceStoredRef.current
+          }
+          await (readCharges
+            ? props.onSaved(result.documentId, { readCharges })
+            : props.onSaved(result.documentId))
           return
         }
         showReason(result.reason)
@@ -321,6 +348,24 @@ export function DocumentForm(props: Props) {
             }}
           />
         )}
+        {!editing &&
+        kind === 'charge_notice' &&
+        props.chargeReading?.offered ? (
+          <ReadingSwitch
+            label={m.charge_invoice_switch()}
+            on={readOn}
+            disabled={submitting}
+            onChange={(on) => {
+              setReadOn(on)
+              choiceStoredRef.current = setReceiptReading({
+                data: { on },
+              }).catch((error: unknown) => {
+                clientLog.error('charge_invoice.setting_failed', {}, error)
+                setReadOn(false)
+              })
+            }}
+          />
+        ) : null}
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
       </Stack>
       <Stack

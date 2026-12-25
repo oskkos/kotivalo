@@ -1,0 +1,363 @@
+// The card on a charge invoice's details page (Design canvas: the documents
+// pages; openspec: charge-invoice-reading, "The charge invoice card"): the
+// button that reads the file, what the reading suggests for the flat's
+// charges, and the accept. Its state comes from the server on every load; the
+// parts that need a reading are `ReadCard`.
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import CircularProgress from '@mui/material/CircularProgress'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { PlusLine } from '#/components/PlusMark'
+import { ReasonAlert } from '#/components/ReasonAlert'
+import { setReceiptReading } from '#/features/receipt-reading/functions'
+import { ReadingSwitch } from '#/features/receipt-reading/ReceiptCard'
+import { clientLog } from '#/lib/client-log'
+import { failureReason } from '#/lib/network-error'
+import type { AlertReason } from '#/lib/reasons'
+import { m } from '#/paraglide/messages.js'
+import { roles } from '#/theme/roles'
+import { radii } from '#/theme/tokens'
+import { describeChange, describeMention, describeProblem } from './describe'
+import { acceptChargeInvoice } from './functions'
+import {
+  useChargeInvoiceReading,
+  type ChargeReadingStatus,
+} from './useChargeInvoiceReading'
+import type { ChargeInvoiceView } from './view.server'
+
+/** The view of a card that is shown, without the failures and `none`. */
+type Shown = Exclude<Extract<ChargeInvoiceView, { ok: true }>, { card: 'none' }>
+
+interface Props {
+  propertyId: string
+  documentId: string
+  view: Shown
+  /** Start reading at once: the document was just added with the switch on. */
+  autoRead: boolean
+  /** Load the page's data again. */
+  onChanged: () => Promise<void>
+  /** Opens the correction page; the button is left out without it. */
+  onFix?: () => void
+}
+
+const card = {
+  bgcolor: 'background.paper',
+  border: `1px solid ${roles.line.card}`,
+  borderRadius: `${String(radii.card)}px`,
+  px: 2,
+  py: 1.75,
+} as const
+
+function List(props: { items: readonly string[]; label: string }) {
+  if (props.items.length === 0) {
+    return null
+  }
+  return (
+    <Stack sx={{ gap: 0.5 }}>
+      <Typography
+        variant="body2"
+        component="h3"
+        sx={{ fontWeight: 800, color: 'text.secondary' }}
+      >
+        {props.label}
+      </Typography>
+      <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+        {props.items.map((text, index) => (
+          <Typography
+            key={`${String(index)}-${text}`}
+            component="li"
+            variant="body2"
+            sx={{ fontWeight: 700 }}
+          >
+            {text}
+          </Typography>
+        ))}
+      </Box>
+    </Stack>
+  )
+}
+
+/** What a reading that failed or is not allowed says. */
+function statusText(status: ChargeReadingStatus): string | undefined {
+  switch (status.name) {
+    case 'failed':
+      return m.charge_invoice_failed()
+    case 'too_large':
+      return m.charge_invoice_too_large()
+    case 'limit':
+      return status.returns.day === 'today'
+        ? m.charge_invoice_limit_today({ time: status.returns.time })
+        : m.charge_invoice_limit_tomorrow({ time: status.returns.time })
+    case 'idle':
+    case 'reading':
+      return undefined
+  }
+}
+
+/** The card of a document without a reading. */
+function UnreadCard(props: {
+  readingOn: boolean
+  status: ChargeReadingStatus
+  onRead: () => void
+  onTurnOn: (on: boolean) => void
+  turning: boolean
+}) {
+  if (props.status.name === 'reading') {
+    return (
+      <Stack
+        role="status"
+        direction="row"
+        sx={{ alignItems: 'center', gap: 1 }}
+      >
+        <CircularProgress size={18} thickness={6} aria-hidden="true" />
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          {m.charge_invoice_reading()}
+        </Typography>
+      </Stack>
+    )
+  }
+  const text = statusText(props.status)
+  return (
+    <Stack sx={{ gap: 1.25 }}>
+      {props.readingOn ? (
+        <Button
+          variant="outlined"
+          onClick={props.onRead}
+          sx={{ minHeight: 48, borderRadius: 999, alignSelf: 'flex-start' }}
+        >
+          {m.charge_invoice_read()}
+        </Button>
+      ) : (
+        <>
+          <Typography variant="body2">{m.charge_invoice_off()}</Typography>
+          <ReadingSwitch
+            label={m.charge_invoice_switch()}
+            on={false}
+            disabled={props.turning}
+            onChange={props.onTurnOn}
+          />
+        </>
+      )}
+      <Box role="status">
+        {text === undefined ? null : (
+          <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            {text}
+          </Typography>
+        )}
+      </Box>
+    </Stack>
+  )
+}
+
+type ReadView = Extract<Shown, { card: 'read' }>
+
+/** What the card says before the changes: the kind of document and the pages. */
+function summary(view: ReadView): string | undefined {
+  const { suggestion } = view
+  if (suggestion.kind === 'charge_notice') {
+    return m.charge_invoice_notice()
+  }
+  if (suggestion.kind !== 'charge_invoice') {
+    return m.charge_invoice_no_charges()
+  }
+  if (suggestion.changes.length > 0) {
+    return undefined
+  }
+  const older = suggestion.mentions.some(
+    (mention) => mention.type === 'older_than_charges',
+  )
+  return older ? m.charge_invoice_older() : m.charge_invoice_up_to_date()
+}
+
+function ReadCard(props: Props & { view: ReadView }) {
+  const { view } = props
+  const { suggestion, reading, labels } = view
+  const [accepting, setAccepting] = useState(false)
+  const [saved, setSaved] = useState<'saved' | 'missed'>()
+  const [alert, setAlert] = useState<AlertReason>()
+  const sentence = summary(view)
+  const accept = async () => {
+    setAccepting(true)
+    setAlert(undefined)
+    setSaved(undefined)
+    try {
+      const result = await acceptChargeInvoice({
+        data: {
+          propertyId: props.propertyId,
+          documentId: props.documentId,
+          key: suggestion.key,
+        },
+      })
+      if (result.ok) {
+        setSaved(result.missed > 0 ? 'missed' : 'saved')
+      } else {
+        setAlert(result.reason)
+      }
+      // Also after a refusal: the card shows what is left.
+      await props.onChanged()
+    } catch (error) {
+      clientLog.error('charge_invoice.accept_failed', {}, error)
+      setAlert(failureReason(error))
+    } finally {
+      setAccepting(false)
+    }
+  }
+  return (
+    <Stack sx={{ gap: 1.5 }}>
+      {saved === undefined ? null : (
+        <Alert
+          severity={saved === 'saved' ? 'success' : 'warning'}
+          role="status"
+        >
+          {saved === 'saved'
+            ? m.charge_invoice_saved()
+            : m.charge_invoice_changed_meanwhile()}
+        </Alert>
+      )}
+      {alert === undefined ? null : <ReasonAlert reason={alert} />}
+      {sentence === undefined ? null : (
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          {sentence}
+        </Typography>
+      )}
+      <List
+        label={m.charge_invoice_changes()}
+        items={suggestion.changes.map((change) =>
+          describeChange(change, labels),
+        )}
+      />
+      <List
+        label={m.charge_invoice_notes()}
+        items={[
+          ...suggestion.mentions.map((mention) =>
+            describeMention(mention, reading, labels),
+          ),
+          ...suggestion.blocking.map((problem) =>
+            describeProblem(problem, reading),
+          ),
+          ...suggestion.warnings.map((problem) =>
+            describeProblem(problem, reading),
+          ),
+        ]}
+      />
+      {view.pages >= 4 ? (
+        <Typography variant="body2" color="text.secondary">
+          {m.charge_invoice_four_pages()}
+        </Typography>
+      ) : null}
+      {suggestion.changes.length > 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          {m.charge_invoice_footnote()}
+        </Typography>
+      ) : null}
+      <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+        {suggestion.changes.length > 0 && suggestion.blocking.length === 0 ? (
+          <Button
+            variant="contained"
+            disabled={accepting}
+            onClick={() => {
+              void accept()
+            }}
+            sx={{ minHeight: 48, borderRadius: 999 }}
+          >
+            {accepting
+              ? m.charge_invoice_accepting()
+              : m.charge_invoice_accept()}
+          </Button>
+        ) : null}
+        {props.onFix && suggestion.kind === 'charge_invoice' ? (
+          <Button
+            variant="outlined"
+            onClick={props.onFix}
+            sx={{ minHeight: 48, borderRadius: 999 }}
+          >
+            {m.charge_invoice_fix()}
+          </Button>
+        ) : null}
+      </Stack>
+    </Stack>
+  )
+}
+
+function Shell(props: { children: ReactNode }) {
+  return (
+    <Box component="section" aria-labelledby="charge-invoice-title" sx={card}>
+      <Stack sx={{ gap: 1.25 }}>
+        <Typography
+          id="charge-invoice-title"
+          variant="h3"
+          component="h2"
+          sx={{ fontSize: 17 }}
+        >
+          {m.charge_invoice_title()}
+        </Typography>
+        {props.children}
+      </Stack>
+    </Box>
+  )
+}
+
+export function ChargeInvoiceCard(props: Props) {
+  const { view } = props
+  const reading = useChargeInvoiceReading({
+    propertyId: props.propertyId,
+    documentId: props.documentId,
+    onRead: props.onChanged,
+  })
+  const [turning, setTurning] = useState(false)
+  const autoStartedRef = useRef(false)
+  const unread = view.card === 'unread'
+  const readingOn = view.card === 'unread' && view.readingOn
+  // A document just added with the switch on is read once its page opens.
+  useEffect(() => {
+    if (unread && readingOn && props.autoRead && !autoStartedRef.current) {
+      autoStartedRef.current = true
+      void reading.start()
+    }
+  }, [unread, readingOn, props.autoRead, reading])
+
+  const turn = async (on: boolean) => {
+    setTurning(true)
+    try {
+      await setReceiptReading({ data: { on } })
+      await props.onChanged()
+    } catch (error) {
+      clientLog.error('charge_invoice.setting_failed', {}, error)
+    } finally {
+      setTurning(false)
+    }
+  }
+
+  if (view.card === 'plus') {
+    return (
+      <Shell>
+        <PlusLine>{m.charge_invoice_plus()}</PlusLine>
+      </Shell>
+    )
+  }
+  if (view.card === 'unread') {
+    return (
+      <Shell>
+        <UnreadCard
+          readingOn={view.readingOn}
+          status={reading.status}
+          turning={turning}
+          onRead={() => {
+            void reading.start()
+          }}
+          onTurnOn={(on) => {
+            void turn(on)
+          }}
+        />
+      </Shell>
+    )
+  }
+  return (
+    <Shell>
+      <ReadCard {...props} view={view} />
+    </Shell>
+  )
+}

@@ -300,7 +300,10 @@ test.describe('A housing charge invoice on the entry form', () => {
     )
     await waitForHydration(page)
     await expect(
-      page.getByRole('button', { name: 'Charge notice', exact: true }),
+      page.getByRole('button', {
+        name: 'Charge notice or invoice',
+        exact: true,
+      }),
     ).toHaveAttribute('aria-pressed', 'true')
   })
 })

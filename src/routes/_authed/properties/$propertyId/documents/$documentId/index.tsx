@@ -3,9 +3,12 @@ import {
   createFileRoute,
   createLink,
   notFound,
+  useLocation,
   useRouter,
 } from '@tanstack/react-router'
 import { NotFoundView } from '#/components/NotFoundView'
+import { ChargeInvoiceCard } from '#/features/charge-invoice-reading/ChargeInvoiceCard'
+import { getChargeInvoice } from '#/features/charge-invoice-reading/functions'
 import { getDocument } from '#/features/documents/functions'
 import { DocumentDetails } from '#/features/documents/DocumentDetails'
 import { m } from '#/paraglide/messages.js'
@@ -21,7 +24,17 @@ export const Route = createFileRoute(
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    return result
+    // Only a charge invoice has a card.
+    const chargeInvoice =
+      result.document.kind === 'charge_notice'
+        ? await getChargeInvoice({
+            data: {
+              propertyId: params.propertyId,
+              documentId: params.documentId,
+            },
+          })
+        : undefined
+    return { ...result, chargeInvoice }
   },
   head: () => ({ meta: [{ title: m.documents_page_title() }] }),
   component: DocumentRoute,
@@ -37,9 +50,14 @@ export const Route = createFileRoute(
 const ButtonLink = createLink(Button)
 
 function DocumentRoute() {
-  const { document, property, role, canRecord, addedByYou } =
+  const { document, property, role, canRecord, addedByYou, chargeInvoice } =
     Route.useLoaderData()
   const router = useRouter()
+  // Set by the add form after saving a charge invoice to be read.
+  const autoRead = useLocation({
+    select: (location) =>
+      (location.state as { readCharges?: boolean }).readCharges === true,
+  })
   const toList = async () => {
     await router.invalidate()
     await router.navigate({
@@ -63,6 +81,17 @@ function DocumentRoute() {
         >
           {m.documents_edit()}
         </ButtonLink>
+      }
+      card={
+        chargeInvoice?.ok && chargeInvoice.card !== 'none' ? (
+          <ChargeInvoiceCard
+            propertyId={property.id}
+            documentId={document.id}
+            view={chargeInvoice}
+            autoRead={autoRead}
+            onChanged={() => router.invalidate()}
+          />
+        ) : null
       }
       onBack={() => {
         void router.navigate({
