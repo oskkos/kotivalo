@@ -1,0 +1,420 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { ChargeInvoiceCard } from './ChargeInvoiceCard'
+import type { Suggestion } from './suggest'
+import { invoice, invoicePeriod, line } from './test-data'
+import type { ChargeLabels } from './labels'
+import type { ChargeInvoiceView } from './view.server'
+
+// jsdom's browser language is English, so the card is in English.
+const readChargeInvoice = vi.hoisted(() => vi.fn())
+const acceptChargeInvoice = vi.hoisted(() => vi.fn())
+vi.mock('./functions', () => ({ readChargeInvoice, acceptChargeInvoice }))
+const setReceiptReading = vi.hoisted(() => vi.fn())
+vi.mock('#/features/receipt-reading/functions', () => ({ setReceiptReading }))
+
+type Shown = Exclude<Extract<ChargeInvoiceView, { ok: true }>, { card: 'none' }>
+
+const labels: ChargeLabels = {
+  financing: [{ id: 'putki', name: 'Putkiremontti' }],
+  usage: [
+    { id: 'vesi', kind: 'water', basis: 'per_occupant', description: null },
+  ],
+}
+
+const reading = invoice([
+  invoicePeriod([
+    line('maintenance', 'Hoitovastike', 22800),
+    line('financing', 'Pääomavastike 1', 9310),
+    line('water', 'Vesimaksu', 4800, { unitPrice: 2400, quantity: 2 }),
+    line('telecom', 'Tietoliikenne', 700),
+  ]),
+])
+
+function suggestion(more: Partial<Suggestion> = {}): Suggestion {
+  return {
+    kind: 'charge_invoice',
+    changes: [
+      {
+        type: 'amount',
+        period: 0,
+        line: 0,
+        target: { type: 'maintenance' },
+        from: '2026-07-01',
+        amount: 22800,
+        previous: 21400,
+        correction: false,
+      },
+      {
+        type: 'amount',
+        period: 0,
+        line: 1,
+        target: { type: 'financing', id: 'putki' },
+        from: '2026-07-01',
+        amount: 9310,
+        previous: 8600,
+        correction: false,
+      },
+      {
+        type: 'amount',
+        period: 0,
+        line: 2,
+        target: { type: 'usage', id: 'vesi' },
+        from: '2026-07-01',
+        amount: 2400,
+        previous: 2200,
+        correction: false,
+      },
+      {
+        type: 'new_usage',
+        period: 0,
+        line: 3,
+        id: 'new:0',
+        kind: 'other',
+        basis: 'fixed',
+        description: 'Tietoliikenne',
+        from: '2026-07-01',
+        amount: 700,
+      },
+    ],
+    mentions: [],
+    blocking: [],
+    warnings: [],
+    remembered: [],
+    resolutions: [],
+    key: 'k1',
+    ...more,
+  }
+}
+
+const read = (
+  more: Partial<Extract<Shown, { card: 'read' }>> = {},
+  s: Suggestion = suggestion(),
+): Shown => ({
+  ok: true,
+  card: 'read',
+  reading,
+  pages: 1,
+  reviewed: false,
+  suggestion: s,
+  labels,
+  ...more,
+})
+
+function setup(
+  view: Shown,
+  more: { autoRead?: boolean; onFix?: () => void } = {},
+) {
+  const onChanged = vi.fn(() => Promise.resolve())
+  render(
+    <ChargeInvoiceCard
+      propertyId="flat"
+      documentId="doc"
+      view={view}
+      autoRead={more.autoRead ?? false}
+      onChanged={onChanged}
+      onFix={more.onFix}
+    />,
+  )
+  return { user: userEvent.setup(), onChanged }
+}
+
+beforeEach(() => {
+  readChargeInvoice.mockReset()
+  acceptChargeInvoice.mockReset()
+  setReceiptReading.mockReset()
+})
+
+describe('The charge invoice card', () => {
+  test('A free user sees the Plus line', () => {
+    setup({ ok: true, card: 'plus' })
+
+    expect(
+      screen.getByText(/Kotivalo Plus reads the charges/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  test('The card lists the changes', () => {
+    setup(read(), { onFix: vi.fn() })
+
+    expect(
+      screen.getByText(
+        'Maintenance charge: €214.00 → €228.00/month, from 01/07/2026',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Putkiremontti: €86.00 → €93.10/month, from 01/07/2026'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Water charge: €22.00 → €24.00/occupant/month, from 01/07/2026',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'New usage charge Tietoliikenne: €7.00/month, from 01/07/2026',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Accept the changes' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Correct' })).toBeInTheDocument()
+    expect(
+      screen.getByText(/undone on the Charges or Usage charges page/),
+    ).toBeInTheDocument()
+  })
+
+  test('The card says the charges are up to date', () => {
+    setup(read({}, suggestion({ changes: [] })))
+
+    expect(
+      screen.getByText("The flat's charges are up to date with the invoice."),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Accept the changes' }),
+    ).toBeNull()
+  })
+
+  test('the card says the invoice is older than the charges', () => {
+    setup(
+      read(
+        {},
+        suggestion({
+          changes: [],
+          mentions: [
+            {
+              type: 'older_than_charges',
+              period: 0,
+              target: { type: 'maintenance' },
+            },
+          ],
+        }),
+      ),
+    )
+
+    expect(
+      screen.getByText("The invoice is older than the flat's charges."),
+    ).toBeInTheDocument()
+  })
+
+  test('A notice points to the invoice', () => {
+    setup(read({}, suggestion({ kind: 'charge_notice', changes: [] })))
+
+    expect(
+      screen.getByText(/Charges aren't suggested from a notice/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Correct' })).toBeNull()
+  })
+
+  test('A document without charges', () => {
+    setup(read({}, suggestion({ kind: 'other', changes: [] })))
+
+    expect(
+      screen.getByText("The document doesn't give the flat's charges."),
+    ).toBeInTheDocument()
+  })
+
+  test('Only four pages were read', () => {
+    setup(read({ pages: 4 }))
+
+    expect(
+      screen.getByText('Only the first four pages of the file were read.'),
+    ).toBeInTheDocument()
+  })
+
+  test('a blocked suggestion lists why and has no accept', () => {
+    setup(
+      read(
+        {},
+        suggestion({
+          blocking: [{ type: 'start_missing', period: 0 }],
+        }),
+      ),
+      { onFix: vi.fn() },
+    )
+
+    expect(screen.getByText(/The period has no start date/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Accept the changes' }),
+    ).toBeNull()
+    expect(screen.getByRole('button', { name: 'Correct' })).toBeInTheDocument()
+  })
+
+  test('mentions and warnings are listed', () => {
+    setup(
+      read(
+        {},
+        suggestion({
+          mentions: [{ type: 'project_fee', period: 0, line: 3 }],
+          warnings: [
+            { type: 'total_differs', period: 0, total: 37610, sum: 32000 },
+          ],
+        }),
+      ),
+    )
+
+    expect(screen.getByText(/Tietoliikenne: a project fee/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/The lines don't add up to the period's total/),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('Reading a charge invoice from the card', () => {
+  const unread: Shown = { ok: true, card: 'unread', readingOn: true }
+
+  test('Reading a document added earlier', async () => {
+    readChargeInvoice.mockResolvedValue({ ok: true })
+    const { user, onChanged } = setup(unread)
+
+    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+
+    expect(readChargeInvoice).toHaveBeenCalledWith({
+      data: { propertyId: 'flat', documentId: 'doc' },
+    })
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled()
+    })
+  })
+
+  test('A document added with the switch on is read at once', async () => {
+    readChargeInvoice.mockResolvedValue({ ok: true })
+    setup(unread, { autoRead: true })
+
+    await waitFor(() => {
+      expect(readChargeInvoice).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  test('a document is not read at once without the router state', () => {
+    setup(unread)
+
+    expect(readChargeInvoice).not.toHaveBeenCalled()
+  })
+
+  test('the card says the charges are being read', async () => {
+    readChargeInvoice.mockReturnValue(new Promise(() => undefined))
+    const { user } = setup(unread)
+
+    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+
+    expect(screen.getByText('Reading the charges…')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Read the charges' }),
+    ).toBeNull()
+  })
+
+  test('The provider fails on a charge invoice', async () => {
+    readChargeInvoice.mockResolvedValue({
+      ok: false,
+      reason: 'reading_unavailable',
+    })
+    const { user } = setup(unread)
+
+    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+
+    expect(
+      await screen.findByText(/The charges couldn't be read right now/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Read the charges' }),
+    ).toBeInTheDocument()
+  })
+
+  test("The day's readings are used up on a charge invoice", async () => {
+    readChargeInvoice.mockResolvedValue({
+      ok: false,
+      reason: 'reading_limit_reached',
+      availableAt: new Date(Date.now() + 3 * 3_600_000).toISOString(),
+    })
+    const { user } = setup(unread)
+
+    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+
+    expect(
+      await screen.findByText(/Today's readings are used up/),
+    ).toBeInTheDocument()
+  })
+
+  test('A charge invoice too large to read', async () => {
+    readChargeInvoice.mockResolvedValue({
+      ok: false,
+      reason: 'reading_file_too_large',
+    })
+    const { user } = setup(unread)
+
+    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+
+    expect(
+      await screen.findByText('The file is too large to be read.'),
+    ).toBeInTheDocument()
+  })
+
+  test('with reading off the card shows the switch, not the button', async () => {
+    setReceiptReading.mockResolvedValue({ ok: true })
+    const { user, onChanged } = setup({
+      ok: true,
+      card: 'unread',
+      readingOn: false,
+    })
+
+    expect(
+      screen.queryByRole('button', { name: 'Read the charges' }),
+    ).toBeNull()
+    const turn = screen.getByRole('switch', {
+      name: 'Read the charges with AI',
+    })
+    expect(turn).not.toBeChecked()
+
+    await user.click(turn)
+
+    expect(setReceiptReading).toHaveBeenCalledWith({ data: { on: true } })
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled()
+    })
+  })
+})
+
+describe('Accepting from the card', () => {
+  test("Accepting a new year's charges", async () => {
+    acceptChargeInvoice.mockResolvedValue({ ok: true, changes: 4, missed: 0 })
+    const { user, onChanged } = setup(read())
+
+    await user.click(screen.getByRole('button', { name: 'Accept the changes' }))
+
+    expect(acceptChargeInvoice).toHaveBeenCalledWith({
+      data: { propertyId: 'flat', documentId: 'doc', key: 'k1' },
+    })
+    expect(
+      await screen.findByText('The changes were saved.'),
+    ).toBeInTheDocument()
+    expect(onChanged).toHaveBeenCalled()
+  })
+
+  test('a charge that changed meanwhile is told', async () => {
+    acceptChargeInvoice.mockResolvedValue({ ok: true, changes: 3, missed: 1 })
+    const { user } = setup(read())
+
+    await user.click(screen.getByRole('button', { name: 'Accept the changes' }))
+
+    expect(
+      await screen.findByText(/The charges changed meanwhile/),
+    ).toBeInTheDocument()
+  })
+
+  test('A changed suggestion is refused', async () => {
+    acceptChargeInvoice.mockResolvedValue({
+      ok: false,
+      reason: 'charge_invoice_changed',
+    })
+    const { user, onChanged } = setup(read())
+
+    await user.click(screen.getByRole('button', { name: 'Accept the changes' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    // The card is loaded again to show what is left.
+    expect(onChanged).toHaveBeenCalled()
+  })
+})

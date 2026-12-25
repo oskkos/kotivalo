@@ -1,0 +1,138 @@
+// Reading a charge invoice from Playwright (openspec: charge-invoice-reading).
+// The capture provider answers with fixed readings, and the request header
+// `x-test-reading` picks which; it is honoured only by the capture. The app is
+// in English (the browser's language).
+import { expect, type Locator, type Page } from '@playwright/test'
+import { addFinancingCharge, openAmounts, setAmount } from './amounts'
+import { addDocument, pdfFile } from './documents'
+import { addFlat, flatId } from './flats'
+import { setPlus } from './plus'
+import { signIn, uniqueEmail, waitForHydration } from './sign-in'
+import { addTenant, aino } from './tenancies'
+import { addUsageCharge } from './usage-charges'
+
+/** What the capture answers for a charge invoice (`CHARGE_INVOICE_ANSWERS`). */
+export type ChargeReading =
+  | 'charge_invoice'
+  | 'charge_invoice_two_periods'
+  | 'charge_invoice_unbalanced'
+  | 'charge_invoice_no_start'
+  | 'charge_notice'
+  | 'other'
+  | 'fail'
+  | 'slow'
+
+/** Makes every request of the page ask for the reading. */
+export async function chargeReadingAs(page: Page, reading: ChargeReading) {
+  await page.setExtraHTTPHeaders({ 'x-test-reading': reading })
+}
+
+/** The flat the capture's invoice is about: its company and unit. */
+export const esimerkkikatu = {
+  streetAddress: 'Esimerkkikatu 5 A 6',
+  postcode: '33100',
+  city: 'Tampere',
+  rooms: '2 rooms',
+  floorArea: '48,5',
+  housingCompanyName: 'As Oy Esimerkkikatu',
+  apartmentNumber: 'A 6',
+  ownedSince: '12/06/2022',
+}
+
+/**
+ * Signs in as a new owner named Annika (with Kotivalo Plus unless `plus` is
+ * false) and adds the flat with the charges the capture's invoice changes: the
+ * maintenance charge `214,00`, the financing charge `Putkiremontti` `86,00` and
+ * the water charge `20,00` per occupant and a tenant with two occupants, all
+ * from 1 January 2026. Returns its id.
+ */
+export async function chargeInvoiceFlat(
+  page: Page,
+  { plus = true }: { plus?: boolean } = {},
+): Promise<string> {
+  const email = uniqueEmail('omistaja')
+  await signIn(page, email, 'Annika')
+  if (plus) {
+    await setPlus(page.request, email)
+  }
+  await addFlat(page, esimerkkikatu)
+  const id = await flatId(page, esimerkkikatu.streetAddress)
+  await openAmounts(page, id)
+  await setAmount(page, 'Maintenance charge', '214,00', '01/01/2026')
+  await addFinancingCharge(page, 'Putkiremontti', '86,00', '01/01/2026')
+  await addUsageCharge(page, id, {
+    kind: 'Water charge',
+    basis: 'Per occupant',
+    amount: '20,00',
+    from: '01/01/2026',
+  })
+  // The invoice's water line is for two occupants: a line for another number
+  // is mentioned only.
+  await addTenant(page, id, { ...aino, start: '01/01/2026', occupants: '2' })
+  return id
+}
+
+/**
+ * Adds a charge invoice through the add form and lands on its details page.
+ * With `read` false the switch is turned off first, so it is not read.
+ */
+export async function addChargeInvoice(
+  page: Page,
+  flatId: string,
+  { name = 'Vastikkeet 2027', read = true } = {},
+): Promise<string> {
+  if (read) {
+    return addDocument(page, flatId, {
+      file: pdfFile('vastikelasku_2027.pdf'),
+      kind: 'Charge notice or invoice',
+      name,
+    })
+  }
+  await page.goto(`/properties/${flatId}/documents/new`)
+  await waitForHydration(page)
+  await page
+    .getByLabel('Take a photo or choose a file')
+    .setInputFiles(pdfFile('vastikelasku_2027.pdf'))
+  await page
+    .getByRole('button', { name: 'Charge notice or invoice', exact: true })
+    .click()
+  await page.getByRole('textbox', { name: 'Name' }).fill(name)
+  await readingSwitch(page).click()
+  await page.getByRole('button', { name: 'Save document', exact: true }).click()
+  await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+  return /documents\/([0-9a-f-]{36})$/.exec(page.url())?.[1] ?? ''
+}
+
+/**
+ * Adds a charge invoice whose reading fails, so the document has no reading
+ * and the card has *Read the charges*; the page then asks for the default
+ * answer again.
+ */
+export async function addUnreadChargeInvoice(
+  page: Page,
+  flatId: string,
+  name = 'Vastikkeet 2027',
+): Promise<string> {
+  await chargeReadingAs(page, 'fail')
+  const id = await addChargeInvoice(page, flatId, { name })
+  await expect(
+    chargeCard(page).getByRole('button', { name: 'Read the charges' }),
+  ).toBeVisible({ timeout: 15_000 })
+  await chargeReadingAs(page, 'charge_invoice')
+  return id
+}
+
+/** The add form's and the card's switch. */
+export const readingSwitch = (page: Page): Locator =>
+  page.getByRole('switch', { name: 'Read the charges with AI' })
+
+/** The card on a charge invoice's details page. */
+export const chargeCard = (page: Page): Locator =>
+  page.getByRole('region', { name: 'Charges from the invoice' })
+
+/** The card once it shows a reading: the changes are listed. */
+export async function expectCardRead(page: Page) {
+  await expect(chargeCard(page).getByText('Suggested changes')).toBeVisible({
+    timeout: 15_000,
+  })
+}

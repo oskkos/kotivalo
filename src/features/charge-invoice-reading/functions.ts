@@ -2,6 +2,7 @@
 // charge-invoice-reading). The logic is in the *.server.ts files; these check
 // the session, wire in the request context and validate the input.
 import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
 import { changeRepository } from '#/features/change-history/change.repository.server'
 import { changeNotifier } from '#/features/change-notifications/send.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
@@ -25,6 +26,7 @@ import {
 } from './schemas'
 import {
   getChargeInvoice as getView,
+  getReadingOffer as getOffer,
   type ChargeInvoiceDeps,
 } from './view.server'
 
@@ -80,3 +82,10 @@ export const saveChargeInvoiceCorrections = createServerFn({ method: 'POST' })
 export const acceptChargeInvoice = createServerFn({ method: 'POST' })
   .validator(acceptChargeInvoiceInput)
   .handler(async ({ data }) => accept(await chargeInvoiceDeps(), data))
+
+/** Whether the add form offers to read a charge invoice, and the user's choice. */
+export const getChargeReadingOffer = createServerFn({ method: 'GET' })
+  .validator(z.object({ propertyId: z.string().min(1).max(64) }))
+  .handler(async ({ data }) =>
+    getOffer(await chargeInvoiceDeps(), data.propertyId),
+  )

@@ -67,8 +67,8 @@ function Icon(props: { path: string; size: number }) {
   )
 }
 
-/** What reading a receipt does and who does it. */
-function ReadingInfo() {
+/** What reading a receipt or a charge invoice does and who does it. */
+export function ReadingInfo() {
   const [open, setOpen] = useState(false)
   const titleId = useId()
   const close = () => {
@@ -96,6 +96,7 @@ function ReadingInfo() {
         <DialogContent>
           <Stack sx={{ gap: 1.5, alignItems: 'flex-start' }}>
             <Typography>{m.receipt_reading_info_what()}</Typography>
+            <Typography>{m.receipt_reading_info_charges()}</Typography>
             <Typography>{m.receipt_reading_info_who()}</Typography>
             <Typography>
               {m.receipt_reading_info_limit({
@@ -125,7 +126,9 @@ function ReadingInfo() {
 }
 
 /** The switch that turns reading off and on, and the information about it. */
-function ReadingSwitch(props: {
+export function ReadingSwitch(props: {
+  /** The switch's label: receipts' by default. */
+  label?: string
   on: boolean
   disabled: boolean
   onChange: (on: boolean) => void
@@ -141,7 +144,7 @@ function ReadingSwitch(props: {
       >
         <Icon path={SPARKLES} size={20} />
         <Typography component="span" variant="body2" sx={{ fontWeight: 800 }}>
-          {m.receipt_reading_switch()}
+          {props.label ?? m.receipt_reading_switch()}
         </Typography>
       </Stack>
       <ReadingInfo />

@@ -9,6 +9,8 @@ import { DocumentForm } from './DocumentForm'
 const addDocument = vi.hoisted(() => vi.fn())
 const updateDocument = vi.hoisted(() => vi.fn())
 vi.mock('./functions', () => ({ addDocument, updateDocument }))
+const setReceiptReading = vi.hoisted(() => vi.fn())
+vi.mock('#/features/receipt-reading/functions', () => ({ setReceiptReading }))
 
 const tenancies = [
   {
@@ -27,7 +29,11 @@ const tenancies = [
 
 function setup(
   editing?: DocumentDetails,
-  defaults: { defaultKind?: 'lease'; defaultTenancyId?: string } = {},
+  defaults: {
+    defaultKind?: 'lease'
+    defaultTenancyId?: string
+    chargeReading?: { offered: boolean; on: boolean }
+  } = {},
 ) {
   const onSaved = vi.fn(() => Promise.resolve())
   render(
@@ -51,6 +57,8 @@ const pdf = (name: string) =>
 beforeEach(() => {
   addDocument.mockReset()
   updateDocument.mockReset()
+  setReceiptReading.mockReset()
+  setReceiptReading.mockResolvedValue({ ok: true })
 })
 
 describe('Adding a document', () => {
@@ -220,5 +228,73 @@ describe('A lease opened from the tenancy page', () => {
       'aria-pressed',
       'true',
     )
+  })
+})
+
+describe('Choosing whether charge invoices are read', () => {
+  const switchName = 'Read the charges with AI'
+  const choose = (user: ReturnType<typeof userEvent.setup>, kind: string) =>
+    user.click(screen.getByRole('button', { name: kind }))
+
+  test('The switch is on the add form for a charge invoice', async () => {
+    const { user } = setup(undefined, {
+      chargeReading: { offered: true, on: true },
+    })
+    expect(screen.queryByRole('switch', { name: switchName })).toBeNull()
+
+    await choose(user, 'Charge notice or invoice')
+
+    expect(screen.getByRole('switch', { name: switchName })).toBeChecked()
+    expect(
+      screen.getByRole('button', { name: 'How the receipt is read' }),
+    ).toBeInTheDocument()
+
+    await choose(user, 'Other')
+
+    expect(screen.queryByRole('switch', { name: switchName })).toBeNull()
+  })
+
+  test('no switch where the flat cannot be read', async () => {
+    const { user } = setup(undefined, {
+      chargeReading: { offered: false, on: false },
+    })
+    await choose(user, 'Charge notice or invoice')
+    expect(screen.queryByRole('switch', { name: switchName })).toBeNull()
+  })
+
+  test('Adding a charge invoice reads it', async () => {
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, {
+      chargeReading: { offered: true, on: true },
+    })
+    await user.upload(
+      screen.getByLabelText('Take a photo or choose a file'),
+      pdf('vastike.pdf'),
+    )
+    await choose(user, 'Charge notice or invoice')
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1', { readCharges: true })
+    })
+  })
+
+  test('Turning reading off on the add form', async () => {
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, {
+      chargeReading: { offered: true, on: true },
+    })
+    await user.upload(
+      screen.getByLabelText('Take a photo or choose a file'),
+      pdf('vastike.pdf'),
+    )
+    await choose(user, 'Charge notice or invoice')
+    await user.click(screen.getByRole('switch', { name: switchName }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+    expect(setReceiptReading).toHaveBeenCalledWith({ data: { on: false } })
   })
 })

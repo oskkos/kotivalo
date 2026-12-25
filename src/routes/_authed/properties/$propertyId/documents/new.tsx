@@ -9,6 +9,7 @@ import {
 import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { DocumentForm } from '#/features/documents/DocumentForm'
+import { getChargeReadingOffer } from '#/features/charge-invoice-reading/functions'
 import { getNewDocument } from '#/features/documents/functions'
 import { DOCUMENT_KINDS } from '#/features/documents/kinds'
 import { m } from '#/paraglide/messages.js'
@@ -39,7 +40,10 @@ export const Route = createFileRoute(
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    return result
+    const chargeReading = await getChargeReadingOffer({
+      data: { propertyId: params.propertyId },
+    })
+    return { ...result, chargeReading }
   },
   head: () => ({ meta: [{ title: m.documents_page_title() }] }),
   component: NewDocumentRoute,
@@ -53,7 +57,7 @@ export const Route = createFileRoute(
 })
 
 function NewDocumentRoute() {
-  const { property, tenancies, today } = Route.useLoaderData()
+  const { property, tenancies, today, chargeReading } = Route.useLoaderData()
   const router = useRouter()
   const search = Route.useSearch()
   // Only the flat's own tenancy is preselected.
@@ -66,6 +70,7 @@ function NewDocumentRoute() {
       streetAddress={property.streetAddress}
       tenancies={tenancies}
       today={today}
+      chargeReading={chargeReading}
       defaultKind={search.kind}
       defaultTenancyId={tenancyId}
       onClose={() => {
@@ -82,11 +87,15 @@ function NewDocumentRoute() {
               },
         )
       }}
-      onSaved={async (documentId) => {
+      onSaved={async (documentId, options) => {
         await router.invalidate()
         await router.navigate({
           to: '/properties/$propertyId/documents/$documentId',
           params: { propertyId: property.id, documentId },
+          // The details page reads a charge invoice added with the switch on.
+          state: options?.readCharges
+            ? (previous) => ({ ...previous, readCharges: true })
+            : undefined,
         })
       }}
     />

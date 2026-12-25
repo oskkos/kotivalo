@@ -28,6 +28,7 @@ import { readChargeInvoice } from './reading.server'
 import { suggestChanges } from './suggest'
 import {
   getChargeInvoice,
+  getReadingOffer,
   loadFlat,
   type ChargeInvoiceDeps,
 } from './view.server'
@@ -1035,5 +1036,28 @@ describe("Accepting a charge invoice's changes", () => {
       ok: false,
       reason: 'document_not_found',
     })
+  })
+})
+
+describe('Choosing whether charge invoices are read', () => {
+  const offer = (userId = 'annika', more: Partial<ChargeInvoiceDeps> = {}) =>
+    getReadingOffer(deps(userId, more), flat)
+
+  test('The switch is on the add form for a charge invoice', async () => {
+    expect(await offer()).toEqual({ offered: true, on: true })
+    expect(await offer('jussi')).toEqual({ offered: true, on: true })
+  })
+
+  test('Turning reading off on the add form', async () => {
+    await readingChoiceRepository(db).set('annika', false, MORNING)
+
+    expect(await offer()).toEqual({ offered: true, on: false })
+  })
+
+  test('no switch without Plus, rights or AI', async () => {
+    const none = { offered: false, on: false }
+    expect(await offer('liisa')).toEqual(none)
+    expect(await offer('annika', { ai: undefined })).toEqual(none)
+    expect(await getReadingOffer(deps('pekka'), rantatie)).toEqual(none)
   })
 })

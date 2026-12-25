@@ -34,6 +34,8 @@ interface Props {
   onBack: () => void
   /** The edit button, for owners. */
   editAction?: ReactNode
+  /** A card below the details, e.g. a charge invoice's reading. */
+  card?: ReactNode
   /** After deleting the document. */
   onDeleted: () => Promise<void>
 }
@@ -178,6 +180,7 @@ export function DocumentDetails(props: Props) {
             date: formatDay(document.createdAt),
           })}
         </Typography>
+        {props.card}
         <Box
           sx={{
             mt: 'auto',

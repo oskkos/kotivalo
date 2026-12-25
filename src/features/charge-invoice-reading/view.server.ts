@@ -11,13 +11,13 @@ import type { SharingRepository } from '#/features/sharing/sharing.repository.se
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { occupiedTenancies } from '#/features/usage-charges/usage-charges.server'
 import type { UsageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
-import type { ChargeKind, ChargeBasis } from '#/lib/charges'
 import type { Ai } from '#/server/ai/ai'
 import type { AllowanceDeps } from '#/server/ai/allowance'
 import type { FileStorage } from '#/server/files/storage'
 import type { Db } from '#/server/platform/db.server'
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
 import type { ChangeNotifier } from '#/features/change-history/record.server'
+import type { ChargeLabels } from './labels'
 import type { ReadingRepository } from './reading.repository.server'
 import {
   suggestChanges,
@@ -46,16 +46,7 @@ export interface ChargeInvoiceDeps extends AllowanceDeps {
   ai: Ai | undefined
 }
 
-/** The flat's charges as names, so a change can say which charge it is. */
-export interface ChargeLabels {
-  financing: { id: string; name: string | null }[]
-  usage: {
-    id: string
-    kind: ChargeKind
-    basis: ChargeBasis
-    description: string | null
-  }[]
-}
+export type { ChargeLabels } from './labels'
 
 export type ChargeInvoiceView =
   | { ok: false; reason: 'property_not_found' | 'document_not_found' }
@@ -168,4 +159,25 @@ export async function getChargeInvoice(
     suggestion: suggestChanges(stored.reading, loaded.flat, { reviewed }),
     labels: loaded.labels,
   }
+}
+
+/**
+ * Whether the add form offers the reading for the flat (the user may record,
+ * Plus covers it and AI is on) and the user's choice to have documents read
+ * ("Choosing whether charge invoices are read"). Never an error: the form is
+ * just without the switch.
+ */
+export async function getReadingOffer(
+  deps: ChargeInvoiceDeps,
+  propertyId: string,
+): Promise<{ offered: boolean; on: boolean }> {
+  const access = await deps.sharing.recordingAccess(deps.userId, propertyId)
+  if (
+    !deps.ai ||
+    !access?.canRecord ||
+    !(await deps.plans.isCovered(propertyId))
+  ) {
+    return { offered: false, on: false }
+  }
+  return { offered: true, on: await deps.choice.isOn(deps.userId) }
 }
