@@ -203,7 +203,7 @@ describe('The charge invoice card', () => {
     setup(read({}, suggestion({ kind: 'charge_notice', changes: [] })))
 
     expect(
-      screen.getByText(/Charges aren't suggested from a notice/),
+      screen.getByText(/Charges aren't suggested from a charge notice/),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Correct' })).toBeNull()
   })

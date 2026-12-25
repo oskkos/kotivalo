@@ -580,6 +580,61 @@
     },
     "notes": "The general word, used where both charges are meant (Vuokra ja vastikkeet, the charges page). Yhtiövastike / bolagsvederlag (the bank's maintenance_charge notes give it as the housing companies act's general word; not checked against Finlex here) and kuukausivastike / månadsvederlag are accepted by the patterns; the UI uses the shorter vastike / vederlag, as the Tax Administration's pages do. The fi patterns list the forms explicitly because vastik- also starts vastikään (recently); the sv pattern lists the forms so that vederlagsfri (free of charge) doesn't count. Compounds of the specific charges (hoitovastike, rahoitusvastike) are not matched: the patterns need a word boundary before them, and the longer compound terms win where they overlap. Charge in code and in the English UI never covers water charges, although the en pattern also matches water charge(s), charge as a verb and the specific charges; the check runs from the Finnish side, so this only weakens it."
   },
+  "charge_invoice": {
+    "code": "chargeInvoice",
+    "definition": "A housing company's invoice for one flat's charges and usage charges (water, parking, …), for one month or many.",
+    "fi": {
+      "term": "vastikelasku",
+      "match": ["vastikelasku\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kela",
+          "url": "https://www.kela.fi/benefit-forms/AE1.pdf",
+          "quote": "Vuokrankorotusilmoitus, vastikelasku tai muu tosite, josta käy ilmi eriteltynä vuokra tai vastike ja muut maksut."
+        }
+      ]
+    },
+    "sv": {
+      "term": "vederlagsfaktura",
+      "match": ["vederlagsfaktur\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kela",
+          "url": "https://www.kela.fi/benefit-forms/AE1r.pdf",
+          "quote": "Meddelande om höjning av hyran, vederlagsfaktura eller annat verifikat av vilket framgår specificerat hyran eller vederlaget samt övriga avgifter."
+        }
+      ]
+    },
+    "en": {
+      "term": "charge invoice",
+      "match": ["charge[ -]invoices?"],
+      "status": "proposed"
+    },
+    "notes": "The English form of the same Kela application (AE 1e) says maintenance charge bill, which can't be used because maintenance charge is the bank's word for hoitovastike; charge invoice has no source. The shortened labels (Vastikeilmoitus tai -lasku) are not matched."
+  },
+  "charge_notice": {
+    "code": "chargeNotice",
+    "codeNotes": "The document kind charge_notice (documents.kind) covers both the notice and the invoice; the reading's kind charge_notice means the notice only",
+    "definition": "A housing company's notice of the charges it has decided, without an invoice.",
+    "fi": {
+      "term": "vastikeilmoitus",
+      "match": ["vastikeilmoitu\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "vederlagsavi",
+      "match": ["vederlagsavi\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "charge notice",
+      "match": ["charge[ -]notices?"],
+      "status": "proposed"
+    },
+    "notes": "No source was found for any of the compounds. In Swedish an avi about housing costs is often the payment slip, so vederlagsavi may be read as the invoice; meddelande om vederlag is the alternative for a Finland-Swedish speaker to decide. In English, charge notice may recall a parking fine."
+  },
   "deductible": {
     "definition": "An expense that can be subtracted from rental income in taxation.",
     "showOriginal": true,
