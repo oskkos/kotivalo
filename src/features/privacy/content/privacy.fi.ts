@@ -45,7 +45,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Vastikelaskujen lukemiset.'),
-          ' Kun Kotivalo Plus lukee vastikelaskun, tallennamme lukemisen dokumentin yhteyteen: laskun yhtiön ja asunnon tunnuksen, jaksot, rivien nimet ja summat sekä korjaukset, jotka teet. Lisäksi tallennamme nimet, jotka olet yhdistänyt asunnon vastikkeeseen, jotta seuraava lasku tunnistetaan. Ne näkyvät niille, jotka saavat kirjata asunnon tietoja. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
+          ' Kun Kotivalo Plus lukee vastikelaskun, tallennamme lukemisen dokumentin yhteyteen: laskun yhtiön ja asunnon tunnuksen, jaksot, rivien nimet ja summat, rahoitusvastikkeen käsittelyn ja lauseen, josta se luettiin, sekä korjaukset, jotka teet. Lisäksi tallennamme nimet, jotka olet yhdistänyt asunnon vastikkeeseen, jotta seuraava lasku tunnistetaan. Ne näkyvät niille, jotka saavat kirjata asunnon tietoja. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
         ),
         p(
           strong('Kirjausoikeus.'),

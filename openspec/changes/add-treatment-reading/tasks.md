@@ -29,8 +29,8 @@
 
 ## 5. Privacy
 
-- [ ] 5.1 `privacy.{fi,sv,en}.ts`: the paragraph on charge invoice readings names the treatment and the sentence it was read from (decision 7); `PRIVACY_DATE`. `docs/privacy/record-of-processing.md` 1.12, *Data*: the same. `TERMS_VERSION` stays at 5.
-- [ ] 5.2 `content.test.ts` passes; the Playwright test `The privacy notice names the charge invoice reading` still passes with the new wording.
+- [x] 5.1 `privacy.{fi,sv,en}.ts`: the paragraph on charge invoice readings names the treatment and the sentence it was read from (decision 7); `PRIVACY_DATE`. `docs/privacy/record-of-processing.md` 1.12, *Data*: the same. `TERMS_VERSION` stays at 5.
+- [x] 5.2 `content.test.ts` passes; the Playwright test `The privacy notice names the charge invoice reading` still passes with the new wording.
 
 ## 6. The user guide and the docs
 

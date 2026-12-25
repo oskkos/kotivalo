@@ -45,7 +45,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Läsningar av vederlagsfakturor.'),
-          ' När Kotivalo Plus läser en vederlagsfaktura sparar vi läsningen tillsammans med dokumentet: fakturans bolag och bostadsbeteckning, perioderna, radernas namn och belopp samt de korrigeringar du gör. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Grund: avtal (en funktion i Kotivalo Plus).',
+          ' När Kotivalo Plus läser en vederlagsfaktura sparar vi läsningen tillsammans med dokumentet: fakturans bolag och bostadsbeteckning, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Grund: avtal (en funktion i Kotivalo Plus).',
         ),
         p(
           strong('Registreringsrätt.'),
