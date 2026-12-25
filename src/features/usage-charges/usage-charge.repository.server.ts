@@ -17,12 +17,12 @@ import {
   or,
   sql,
 } from 'drizzle-orm'
-import type { BatchItem } from 'drizzle-orm/batch'
 import type { IsoDate } from '#/lib/dates'
 import {
   periodUndo,
   periodWrite,
   usageChargeSequence,
+  type PeriodChange,
 } from '#/server/db/periods'
 import { monthOf } from '#/features/recurring-amounts/periods'
 import {
@@ -213,12 +213,16 @@ export function usageChargeRepository(db: Db) {
     },
 
     /**
-     * Adds a usage charge with its first period, both or neither. Returns
-     * its id, or null when the actor isn't an owner.
+     * The statements that add a usage charge with its first period, both or
+     * neither, for `atomicBatch` alone (`add`) or with other changes. The
+     * charge gets `chargeId`, so later statements of the batch can name it;
+     * `appliedBy` tells whether the actor could add it.
      */
-    async add(charge: NewUsageCharge): Promise<string | null> {
+    addChange(
+      charge: NewUsageCharge,
+      chargeId: string = crypto.randomUUID(),
+    ): PeriodChange {
       const { actorId, propertyId } = charge
-      const chargeId = crypto.randomUUID()
       const insert = db
         .insert(usageCharges)
         .select(
@@ -241,49 +245,67 @@ export function usageChargeRepository(db: Db) {
             ),
         )
         .returning({ id: usageCharges.id })
-      const statements: [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]] = [
-        insert,
-        ...periodWrite(
-          db,
-          usageChargeSequence(
-            chargeId,
-            ownsCharge(actorId, propertyId, chargeId),
-          ),
-          { value: charge.amount, from: charge.from, latestStart: null },
-        ).statements,
-      ]
-      const outcome = await atomicBatch(db, statements)
-      return outcome.applied(insert) ? chargeId : null
+      return {
+        statements: [
+          insert,
+          ...periodWrite(
+            db,
+            usageChargeSequence(
+              chargeId,
+              ownsCharge(actorId, propertyId, chargeId),
+            ),
+            { value: charge.amount, from: charge.from, latestStart: null },
+          ).statements,
+        ],
+        appliedBy: insert,
+      }
+    },
+
+    /**
+     * Adds a usage charge with its first period, both or neither. Returns
+     * its id, or null when the actor isn't an owner.
+     */
+    async add(charge: NewUsageCharge): Promise<string | null> {
+      const chargeId = crypto.randomUUID()
+      return (await applyPeriodChange(db, this.addChange(charge, chargeId)))
+        ? chargeId
+        : null
+    },
+
+    /**
+     * The statements of a new amount from `write.from`, or a correction of
+     * the latest period, for `atomicBatch`.
+     */
+    amountChange(write: UsageChargeWrite): PeriodChange {
+      return periodWrite(
+        db,
+        usageChargeSequence(
+          write.chargeId,
+          ownsCharge(write.actorId, write.propertyId, write.chargeId),
+        ),
+        {
+          value: write.amount,
+          from: write.from,
+          latestStart: write.latestStart,
+          corrects: write.corrects,
+        },
+      )
     },
 
     /** A new amount from `write.from`, or a correction of the latest. */
     setAmount(write: UsageChargeWrite): Promise<boolean> {
-      return applyPeriodChange(
-        db,
-        periodWrite(
-          db,
-          usageChargeSequence(
-            write.chargeId,
-            ownsCharge(write.actorId, write.propertyId, write.chargeId),
-          ),
-          {
-            value: write.amount,
-            from: write.from,
-            latestStart: write.latestStart,
-            corrects: write.corrects,
-          },
-        ),
-      )
+      return applyPeriodChange(db, this.amountChange(write))
     },
 
     /**
-     * Sets a usage charge's one-off amount for a month, replacing the one it
-     * has (openspec: usage-charges, "A one-off usage charge for a month").
-     * The delete and the insert carry the same guards, so both apply or
-     * neither: the actor owns the flat, the charge is the flat's and a period
-     * of it covers the month. Returns whether it applied.
+     * The statements that set a usage charge's one-off amount for a month,
+     * replacing the one it has (openspec: usage-charges, "A one-off usage
+     * charge for a month"). The delete and the insert carry the same guards,
+     * so both apply or neither: the actor owns the flat, the charge is the
+     * flat's and a period of it covers the month. `appliedBy` tells whether
+     * it applied.
      */
-    async setException(write: UsageChargeExceptionWrite): Promise<boolean> {
+    exceptionChange(write: UsageChargeExceptionWrite): PeriodChange {
       const { actorId, propertyId, chargeId } = write
       const first = `${write.month}-01`
       const guard = and(
@@ -325,19 +347,26 @@ export function usageChargeRepository(db: Db) {
             ),
         )
         .returning({ id: usageChargeExceptions.id })
-      const outcome = await atomicBatch(db, [
-        db
-          .delete(usageChargeExceptions)
-          .where(
-            and(
-              eq(usageChargeExceptions.usageChargeId, chargeId),
-              eq(usageChargeExceptions.month, first),
-              guard,
+      return {
+        statements: [
+          db
+            .delete(usageChargeExceptions)
+            .where(
+              and(
+                eq(usageChargeExceptions.usageChargeId, chargeId),
+                eq(usageChargeExceptions.month, first),
+                guard,
+              ),
             ),
-          ),
-        insert,
-      ])
-      return outcome.applied(insert)
+          insert,
+        ],
+        appliedBy: insert,
+      }
+    },
+
+    /** Sets a one-off amount for a month (exceptionChange). Returns whether it applied. */
+    setException(write: UsageChargeExceptionWrite): Promise<boolean> {
+      return applyPeriodChange(db, this.exceptionChange(write))
     },
 
     /**
