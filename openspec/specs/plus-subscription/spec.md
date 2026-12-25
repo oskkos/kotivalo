@@ -38,7 +38,7 @@ A live key SHALL be refused outside production, and a test key in production.
 ### Requirement: The purchase page
 A signed-in user without Plus SHALL have a purchase page at `/plus`, the same for everyone whatever their number of flats. It SHALL show, in this order:
 - the heading *Kotivalo Plus* and one line under it
-- six benefits, each a bold title with a line of explanation: no flat limit; reminders; receipt reading, a photo or PDF filling in an expense's amount, date and category, with its limit of 20 pages a day ("The daily AI allowance"); rent invoices with a reference number and a barcode; one Plus covering all of a flat's owners, with the change history and change notifications; the statistics and 5 GB of storage
+- six benefits, each a bold title with a line of explanation: no flat limit; reminders; reading receipts and charge invoices, a photo or PDF filling in an expense's amount, date and category, and a charge invoice suggesting the changes to the flat's charges, with the limit of 20 pages a day ("The daily AI allowance"); rent invoices with a reference number and a barcode; one Plus covering all of a flat's owners, with the change history and change notifications; the statistics and 5 GB of storage
 - the price as two choices: *Vuosi* 4900 cents, selected at first, with what it saves against twelve months (980 cents), and *Kuukausi* 490 cents
 - that the subscription renews at the same price until it is ended, that it can be ended at any time on the account page, and that the purchase can be withdrawn within 14 days with a full refund
 - the button *Hanki Kotivalo Plus*, and a link to the terms of use
@@ -70,7 +70,7 @@ The page SHALL be reached from the *Kotivalo Plus* card of a user without Plus, 
 
 #### Scenario: Receipt reading is a benefit, not coming
 - **WHEN** Annika, without Plus, opens `/plus`
-- **THEN** the benefits include receipt reading with its limit of 20 pages a day, and the card *Tulossa Plussaan* doesn't list it
+- **THEN** the benefits include reading receipts and charge invoices with the limit of 20 pages a day, and the card *Tulossa Plussaan* doesn't list it
 
 ### Requirement: Paying for Kotivalo Plus
 *Hanki Kotivalo Plus* SHALL open the payment provider's own payment page in the user's language, for the chosen price. Kotivalo SHALL NOT ask for, receive or store card details. The payment page SHALL state by its order button that ordering obliges to pay, the price, the renewal and the 14-day withdrawal.

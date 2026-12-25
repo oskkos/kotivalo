@@ -66,7 +66,7 @@
 
 ## 11. Review and archive
 
-- [ ] 11.1 After the last push, read CI (`gh pr checks`), fix every failure in one go, and push once.
-- [ ] 11.2 Before marking the PR ready: on staging, read one real charge invoice as a PDF and one as a phone photo, and read `cpuTimeMs` of the readings.
-- [ ] 11.3 Run the `pr-review` skill; spec questions go to the user.
-- [ ] 11.4 `openspec archive add-charge-invoice-reading` as the PR's last commit.
+- [x] 11.1 After the last push, read CI (`gh pr checks`), fix every failure in one go, and push once.
+- [x] 11.2 Before marking the PR ready: on staging, read one real charge invoice as a PDF and one as a phone photo, and read `cpuTimeMs` of the readings. (Tried on staging by the user on 2026-12-25 and found working; `cpuTimeMs` was not read, and is checked from the first readings in production, design.md, Risks.)
+- [x] 11.3 Run the `pr-review` skill; spec questions go to the user.
+- [x] 11.4 `openspec archive add-charge-invoice-reading` as the PR's last commit.

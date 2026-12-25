@@ -13,6 +13,7 @@ The changes recorded SHALL be every change to the flat's shared data:
 - rent payments: recorded and deleted, and a year's rent marked as paid ("Marking a year's rent as paid"), which is one change however many payments it records
 - deposit returns: recorded, corrected and deleted
 - documents: added, corrected and deleted
+- charge invoices: a charge invoice's suggested changes accepted ("Accepting a charge invoice's changes"), which is one change however many charges it changes, with the document as its record
 - the maintenance charge and each financing charge: an amount set, corrected or undone, a one-off month set or removed, a financing charge added, renamed or removed, and the financing charge treatment set or undone
 - tenancies: a tenant added, the tenancy corrected, ended, its ending corrected ("Correcting an ending") or cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed; its rent account set ("Setting a tenancy's rent account")
 - usage charges: added, an amount set or corrected, a change undone, a one-off month set or removed, or the charge removed
@@ -67,6 +68,10 @@ The change SHALL be recorded after it succeeded, and SHALL NOT be undone when re
 #### Scenario: Marking a year's rent as paid is one change
 - **WHEN** Annika marks the 12 months of 2014 as paid on `Kuusikuja 3 B 12`, which her Plus covers
 - **THEN** one change is recorded for the flat, not twelve
+
+#### Scenario: Accepting a charge invoice is one change
+- **WHEN** Annika accepts a charge invoice's suggestion of three new amounts and a new usage charge on `Koivupolku 7 A 4`, which her Plus covers
+- **THEN** one change is recorded for the flat with the kind `charge_invoice.accepted` and the document's id, not four
 
 ### Requirement: The latest changes on the flat details page
 On a flat Plus covers, the flat details page ("The flat details page") SHALL show the section *Viimeisimmät muutokset* below *Dokumentit*, to everyone with access to the flat, members with a 0 % share included. It SHALL show the five latest changes ("Recording a flat's changes"), newest first, each as in "How a change reads", and *Näytä kaikki* opening the change history page ("The change history page"). When the flat has no changes in the last 90 days, it SHALL say so.
