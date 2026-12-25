@@ -39,7 +39,7 @@
 
 ## 7. Review and archive
 
-- [ ] 7.1 After the last push, read CI (`gh pr checks`), fix every failure in one go, and push once.
-- [ ] 7.2 Before marking the PR ready: on staging, read a real notice that states the treatment, and one invoice, to see that the charges still read right with the combined schema (design.md, Risks). A capitalising company's notice when one is available.
-- [ ] 7.3 Run the `pr-review` skill; spec questions go to the user.
-- [ ] 7.4 `openspec archive add-treatment-reading` as the PR's last commit.
+- [x] 7.1 After the last push, read CI (`gh pr checks`), fix every failure in one go, and push once.
+- [x] 7.2 Before marking the PR ready: on staging, read a real notice that states the treatment, and one invoice, to see that the charges still read right with the combined schema (design.md, Risks). A capitalising company's notice when one is available. Done 2026-12-25 with a notice, a meeting invitation and an invoice; no capitalising notice was available.
+- [x] 7.3 Run the `pr-review` skill; spec questions go to the user.
+- [x] 7.4 `openspec archive add-treatment-reading` as the PR's last commit.
