@@ -267,75 +267,76 @@ describe('Filling in a document from its paper', () => {
       category: null,
     })
     expect(events()).toContain('charge_invoice.answer_invalid')
+    test('A form left unsaved stores nothing', async () => {
+      pages = 3
+
+      await readSealed()
+
+      expect(await rows('property_documents')).toBe(0)
+      expect(await rows('charge_invoice_readings')).toBe(0)
+      expect(
+        (await env.FILES.list({ prefix: 'attachments/' })).objects,
+      ).toEqual([])
+      expect(await countOf(userAllowance('annika').key)).toBe(3)
+      expect(await countOf(sharedAllowance.key)).toBe(3)
+    })
   })
 
-  test('A form left unsaved stores nothing', async () => {
-    pages = 3
+  describe('Reading a charge invoice', () => {
+    test("A lease's file is not read before saving", async () => {
+      for (const kind of ['lease', 'other']) {
+        const result = await readPaper(paperDeps(), {
+          propertyId: flat,
+          kind,
+          upload: upload(),
+        })
 
-    await readSealed()
-
-    expect(await rows('property_documents')).toBe(0)
-    expect(await rows('charge_invoice_readings')).toBe(0)
-    expect((await env.FILES.list({ prefix: 'attachments/' })).objects).toEqual(
-      [],
-    )
-    expect(await countOf(userAllowance('annika').key)).toBe(3)
-    expect(await countOf(sharedAllowance.key)).toBe(3)
-  })
-
-  test("A lease's file is not read before saving", async () => {
-    for (const kind of ['lease', 'other']) {
-      const result = await readPaper(paperDeps(), {
-        propertyId: flat,
-        kind,
-        upload: upload(),
-      })
-
-      expect(result).toEqual({ ok: false, reason: 'document_not_found' })
-    }
-    expect(requests).toEqual([])
-    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
-  })
-
-  test.each([
-    [
-      'without Plus',
-      async () => {
-        await emptyTables('plus_subscriptions')
-      },
-      'reading_not_available',
-    ],
-    [
-      'with the switch off',
-      async () => {
-        await readingChoiceRepository(db).set('annika', false, MORNING)
-      },
-      'reading_not_available',
-    ],
-    [
-      'with AI off',
-      () => {
-        aiOn = false
-        return Promise.resolve()
-      },
-      'reading_unavailable',
-    ],
-  ])(
-    'A file is refused %s: nothing sent or counted',
-    async (_name, setUp, reason) => {
-      await setUp()
-
-      const result = await readPaper(paperDeps(), {
-        propertyId: flat,
-        kind: 'housing_company',
-        upload: upload(),
-      })
-
-      expect(result).toEqual({ ok: false, reason })
+        expect(result).toEqual({ ok: false, reason: 'document_not_found' })
+      }
       expect(requests).toEqual([])
       expect(await countOf(userAllowance('annika').key)).toBeUndefined()
-    },
-  )
+    })
+
+    test.each([
+      [
+        'without Plus',
+        async () => {
+          await emptyTables('plus_subscriptions')
+        },
+        'reading_not_available',
+      ],
+      [
+        'with the switch off',
+        async () => {
+          await readingChoiceRepository(db).set('annika', false, MORNING)
+        },
+        'reading_not_available',
+      ],
+      [
+        'with AI off',
+        () => {
+          aiOn = false
+          return Promise.resolve()
+        },
+        'reading_unavailable',
+      ],
+    ])(
+      'A file is refused %s: nothing sent or counted',
+      async (_name, setUp, reason) => {
+        await setUp()
+
+        const result = await readPaper(paperDeps(), {
+          propertyId: flat,
+          kind: 'housing_company',
+          upload: upload(),
+        })
+
+        expect(result).toEqual({ ok: false, reason })
+        expect(requests).toEqual([])
+        expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+      },
+    )
+  })
 
   test('A file over 2 MB is refused by its size without reading it', async () => {
     let read = false
@@ -474,43 +475,44 @@ describe("Saving before a paper's reading has come", () => {
       (await readings.document(id))?.category
     expect(await categories('empty')).toBe('notice')
     expect(await categories('chosen')).toBe('minutes')
+    test("A member without recording rights can't attach a reading", async () => {
+      const bytes = pdf()
+      await addDocument('doc', { bytes })
+      const { sealed } = await readSealed(bytes)
+
+      const result = await attachReading(attachDeps('liisa'), {
+        propertyId: flat,
+        documentId: 'doc',
+        sealed,
+      })
+
+      expect(result).toEqual({ ok: false, reason: 'sharing_owner_only' })
+      expect(await readings.find('doc')).toBeUndefined()
+    })
   })
 
-  test("A member without recording rights can't attach a reading", async () => {
-    const bytes = pdf()
-    await addDocument('doc', { bytes })
-    const { sealed } = await readSealed(bytes)
+  describe('A reading is stored with the file it was made from', () => {
+    test('The first stored reading stays', async () => {
+      const bytes = pdf()
+      await addDocument('doc', { bytes })
+      const first = (await readSealed(bytes)).sealed
+      answer = noticeAnswer({ category: 'minutes' })
+      const second = (await readSealed(bytes)).sealed
 
-    const result = await attachReading(attachDeps('liisa'), {
-      propertyId: flat,
-      documentId: 'doc',
-      sealed,
+      await attachReading(attachDeps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        sealed: first,
+      })
+      const result = await attachReading(attachDeps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        sealed: second,
+      })
+
+      expect(result).toEqual({ ok: true, stored: false })
+      expect((await readings.find('doc'))?.reading.category).toBe('notice')
     })
-
-    expect(result).toEqual({ ok: false, reason: 'sharing_owner_only' })
-    expect(await readings.find('doc')).toBeUndefined()
-  })
-
-  test('The first stored reading stays', async () => {
-    const bytes = pdf()
-    await addDocument('doc', { bytes })
-    const first = (await readSealed(bytes)).sealed
-    answer = noticeAnswer({ category: 'minutes' })
-    const second = (await readSealed(bytes)).sealed
-
-    await attachReading(attachDeps(), {
-      propertyId: flat,
-      documentId: 'doc',
-      sealed: first,
-    })
-    const result = await attachReading(attachDeps(), {
-      propertyId: flat,
-      documentId: 'doc',
-      sealed: second,
-    })
-
-    expect(result).toEqual({ ok: true, stored: false })
-    expect((await readings.find('doc'))?.reading.category).toBe('notice')
   })
 
   test('A reading of another file, another user or another flat is refused', async () => {

@@ -815,16 +815,20 @@ describe('A reading is stored with the file it was made from', () => {
     expect(refusals()).toMatchObject([{ problem: 'not_stored' }])
   })
 
-  test('A category removed on the form stays away', async () => {
-    const upload = pdf()
-    const text = await sealed(upload, {}, reading({ category: 'notice' }))
+  describe("A housing company paper's category", () => {
+    test('A category removed on the form stays away', async () => {
+      const upload = pdf()
+      const text = await sealed(upload, {}, reading({ category: 'notice' }))
 
-    const id = await addWith(text, upload)
+      const id = await addWith(text, upload)
 
-    expect((await documentRepository(db).findDetails(id))?.category).toBeNull()
-    expect((await readingRepository(db).find(id))?.reading.category).toBe(
-      'notice',
-    )
+      expect(
+        (await documentRepository(db).findDetails(id))?.category,
+      ).toBeNull()
+      expect((await readingRepository(db).find(id))?.reading.category).toBe(
+        'notice',
+      )
+    })
   })
 
   test('A reading that fails to store leaves the document saved', async () => {

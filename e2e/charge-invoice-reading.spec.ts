@@ -1214,7 +1214,7 @@ test.describe("Saving before a paper's reading has come", () => {
   })
 })
 
-test.describe('Choosing whether charge invoices are read: the form', () => {
+test.describe('Choosing whether charge invoices are read', () => {
   test('Turning reading on reads the chosen paper', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
     await openPaperForm(page, id)
@@ -1249,7 +1249,7 @@ test.describe('Choosing whether charge invoices are read: the form', () => {
   })
 })
 
-test.describe("When a charge invoice can't be read: the form", () => {
+test.describe("When a charge invoice can't be read", () => {
   test('A reading that fails on the form', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
     await chargeReadingAs(page, 'fail')
@@ -1296,7 +1296,7 @@ test.describe("When a charge invoice can't be read: the form", () => {
   })
 })
 
-test.describe('The charge invoice card: a paper not read yet', () => {
+test.describe('The charge invoice card', () => {
   test('A paper not read yet', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
     await addUnreadChargeInvoice(page, id)
