@@ -5,6 +5,7 @@
 import { missed, recordOnFlat } from '#/features/plus/recording.server'
 import type { LineType, StoredReading } from './stored-reading'
 import type { SaveCorrectionsInput } from './schemas'
+import { withTypedAmount } from './suggest'
 import {
   loadFlat,
   type ChargeInvoiceDeps,
@@ -80,7 +81,10 @@ function corrected(
     const lines = []
     for (const [index, line] of period.lines.entries()) {
       const edit = fix.lines[index]
-      const next = { ...line, amount: edit.amount ?? line.amount }
+      const next =
+        edit.amount === null
+          ? { ...line }
+          : { ...withTypedAmount(line, edit.amount) }
       delete next.target
       // "maintenance" for a maintenance line is the automatic match.
       const target =
