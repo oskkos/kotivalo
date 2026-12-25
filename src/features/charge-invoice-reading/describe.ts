@@ -3,7 +3,12 @@
 // language. Kept apart from the component so each sentence is a plain
 // function of the suggestion, the reading and the flat's charge names.
 import { chargeName } from '#/lib/charge-labels'
-import { formatDate, formatMoney, formatMonth } from '#/lib/format'
+import {
+  formatDate,
+  formatMoney,
+  formatMonth,
+  formatMonthRange,
+} from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { ChargeRef } from './match'
 import type { Change, Mention, Problem } from './suggest'
@@ -86,6 +91,28 @@ export function describeChange(change: Change, labels: ChargeLabels): string {
 const lineName = (reading: StoredReading, period: number, line: number) =>
   reading.periods[period]?.lines[line]?.name ?? ''
 
+/** A project fee with its amount and months, for the user to record. */
+function describeProjectFee(
+  reading: StoredReading,
+  period: number,
+  line: number,
+): string {
+  const { start, end, lines } = reading.periods[period]
+  const name = lineName(reading, period, line)
+  const { amount } = lines[line]
+  // A period without a start has no mentions.
+  const from = (start ?? '').slice(0, 7)
+  const to = (end ?? start ?? '').slice(0, 7)
+  const month = formatMonthRange(from, to)
+  return amount === null
+    ? m.charge_invoice_mention_project_fee_unknown({ name, month })
+    : m.charge_invoice_mention_project_fee({
+        name,
+        month,
+        amount: from === to ? formatMoney(amount) : perMonth(amount, false),
+      })
+}
+
 /** One mention as a sentence. */
 export function describeMention(
   mention: Mention,
@@ -94,9 +121,7 @@ export function describeMention(
 ): string {
   switch (mention.type) {
     case 'project_fee':
-      return m.charge_invoice_mention_project_fee({
-        name: lineName(reading, mention.period, mention.line),
-      })
+      return describeProjectFee(reading, mention.period, mention.line)
     case 'extra_maintenance_left':
       return m.charge_invoice_mention_extra_maintenance({
         name: lineName(reading, mention.period, mention.line),
