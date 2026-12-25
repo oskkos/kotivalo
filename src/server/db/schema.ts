@@ -6,6 +6,7 @@ import { CHARGE_BASES, CHARGE_KINDS } from '#/lib/charges'
 import { PLUS_INTERVALS } from '#/lib/plus-price'
 import { sql } from 'drizzle-orm'
 import {
+  check,
   index,
   integer,
   primaryKey,
@@ -791,6 +792,61 @@ export const usageChargeExceptions = sqliteTable(
     uniqueIndex('usage_charge_exceptions_charge_month_idx').on(
       t.usageChargeId,
       t.month,
+    ),
+  ],
+)
+
+/**
+ * A charge invoice's reading (openspec: charge-invoice-reading): the checked
+ * answer of the provider for a `charge_notice` document, read once. `reading`
+ * is JSON, parsed and written only in TypeScript (`stored-reading.ts`), with
+ * the user's corrections once `reviewed_at` is set. A row exists only after a
+ * successful reading, so a failure leaves the document unread.
+ */
+export const chargeInvoiceReadings = sqliteTable('charge_invoice_readings', {
+  documentId: text('document_id')
+    .primaryKey()
+    .references(() => propertyDocuments.id, { onDelete: 'cascade' }),
+  reading: text('reading').notNull(),
+  /** The pages the provider counted. */
+  pages: integer('pages', { mode: 'number' }).notNull(),
+  model: text('model').notNull(),
+  readAt: instant('read_at').notNull(),
+  /** Set when the correction page is saved. */
+  reviewedAt: instant('reviewed_at'),
+  updatedAt: instant('updated_at').notNull(),
+})
+
+/**
+ * The charge a printed name on a charge invoice stands for, remembered when
+ * an invoice is accepted, so the next invoice's line finds it. `name` is the
+ * normalised printed name. Exactly one of the two charge ids is set; deleting
+ * the charge deletes the memory.
+ */
+export const chargeInvoiceNames = sqliteTable(
+  'charge_invoice_names',
+  {
+    id: id(),
+    propertyId: text('property_id')
+      .notNull()
+      .references(() => properties.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    financingChargeId: text('financing_charge_id').references(
+      () => financingCharges.id,
+      { onDelete: 'cascade' },
+    ),
+    usageChargeId: text('usage_charge_id').references(() => usageCharges.id, {
+      onDelete: 'cascade',
+    }),
+  },
+  (t) => [
+    uniqueIndex('charge_invoice_names_property_name_idx').on(
+      t.propertyId,
+      t.name,
+    ),
+    check(
+      'charge_invoice_names_one_charge',
+      sql`(${t.financingChargeId} is null) <> (${t.usageChargeId} is null)`,
     ),
   ],
 )

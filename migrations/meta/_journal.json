@@ -239,6 +239,13 @@
       "when": 1798143317822,
       "tag": "0033_old_chimera",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1798178405948,
+      "tag": "0034_complex_gateway",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,198 @@
+// A charge invoice's stored reading and the names remembered from accepted
+// invoices (openspec: charge-invoice-reading). Writes carry their guards in
+// the statement: the document is the flat's and of the kind `charge_notice`,
+// and the actor may record on the flat.
+import { and, eq, sql } from 'drizzle-orm'
+import {
+  chargeInvoiceNames,
+  chargeInvoiceReadings,
+  financingCharges,
+  properties,
+  propertyDocuments,
+  usageCharges,
+} from '#/server/db/schema'
+import { mayRecord } from '#/server/db/plan'
+import type { Db } from '#/server/platform/db.server'
+import {
+  NOTHING_FOUND,
+  parseStoredReading,
+  stringifyStoredReading,
+  type StoredReading,
+} from './stored-reading'
+
+/** A document's reading as stored. */
+export interface ReadingRow {
+  reading: StoredReading
+  pages: number
+  model: string
+  readAt: Date
+  /** When the correction page was last saved; null if never. */
+  reviewedAt: Date | null
+}
+
+/** The charge a printed name stands for: exactly one id is set. */
+export interface RememberedName {
+  name: string
+  financingChargeId: string | null
+  usageChargeId: string | null
+}
+
+/** Which of the flat's charges a name is remembered for. */
+export type NameTarget =
+  { financingChargeId: string } | { usageChargeId: string }
+
+export function readingRepository(db: Db) {
+  return {
+    /** The document's reading, or undefined when it hasn't been read. */
+    async find(documentId: string): Promise<ReadingRow | undefined> {
+      const row = await db
+        .select()
+        .from(chargeInvoiceReadings)
+        .where(eq(chargeInvoiceReadings.documentId, documentId))
+        .get()
+      if (!row) {
+        return undefined
+      }
+      return {
+        // A stored value that no longer parses is a reading that found nothing.
+        reading: parseStoredReading(row.reading) ?? NOTHING_FOUND,
+        pages: row.pages,
+        model: row.model,
+        readAt: row.readAt,
+        reviewedAt: row.reviewedAt,
+      }
+    },
+
+    /**
+     * Stores the reading of a document. The first write wins: a second
+     * reading of the same document stores nothing. Nothing is stored either
+     * when the document is not the flat's or not a `charge_notice`. Returns
+     * whether it stored.
+     */
+    async store(
+      documentId: string,
+      propertyId: string,
+      reading: StoredReading,
+      pages: number,
+      model: string,
+      now: Date,
+    ): Promise<boolean> {
+      const stored = await db
+        .insert(chargeInvoiceReadings)
+        .select(
+          db
+            .select({
+              documentId: sql<string>`${propertyDocuments.id}`.as(
+                'document_id',
+              ),
+              reading: sql<string>`${stringifyStoredReading(reading)}`.as(
+                'reading',
+              ),
+              pages: sql<number>`${pages}`.as('pages'),
+              model: sql<string>`${model}`.as('model'),
+              readAt: sql<number>`${now.getTime()}`.as('read_at'),
+              reviewedAt: sql<number | null>`null`.as('reviewed_at'),
+              updatedAt: sql<number>`${now.getTime()}`.as('updated_at'),
+            })
+            .from(propertyDocuments)
+            .where(
+              and(
+                eq(propertyDocuments.id, documentId),
+                eq(propertyDocuments.propertyId, propertyId),
+                eq(propertyDocuments.kind, 'charge_notice'),
+              ),
+            ),
+        )
+        .onConflictDoNothing()
+        .returning({ documentId: chargeInvoiceReadings.documentId })
+      return stored.length > 0
+    },
+
+    /**
+     * Replaces the reading with the user's corrected one and marks it
+     * reviewed. Returns whether it applied: false when the document has no
+     * reading or the actor may not record on its flat.
+     */
+    async saveCorrections(
+      actorId: string,
+      documentId: string,
+      reading: StoredReading,
+      now: Date,
+    ): Promise<boolean> {
+      const updated = await db
+        .update(chargeInvoiceReadings)
+        .set({
+          reading: stringifyStoredReading(reading),
+          reviewedAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(chargeInvoiceReadings.documentId, documentId),
+            mayRecord(
+              db,
+              actorId,
+              sql`(select ${propertyDocuments.propertyId} from ${propertyDocuments} where ${propertyDocuments.id} = ${documentId})`,
+            ),
+          ),
+        )
+        .returning({ documentId: chargeInvoiceReadings.documentId })
+      return updated.length > 0
+    },
+
+    names: {
+      /** What the flat's printed names stand for. */
+      forProperty(propertyId: string): Promise<RememberedName[]> {
+        return db
+          .select({
+            name: chargeInvoiceNames.name,
+            financingChargeId: chargeInvoiceNames.financingChargeId,
+            usageChargeId: chargeInvoiceNames.usageChargeId,
+          })
+          .from(chargeInvoiceNames)
+          .where(eq(chargeInvoiceNames.propertyId, propertyId))
+      },
+    },
+
+    /**
+     * The statement that remembers a name for one of the flat's charges, to
+     * run in a batch with the accepted changes. It stores nothing when the
+     * charge isn't the flat's; a name already remembered is pointed at the
+     * new charge.
+     */
+    rememberName(propertyId: string, name: string, target: NameTarget) {
+      const financing = 'financingChargeId' in target
+      const charge = financing ? financingCharges : usageCharges
+      const chargeId = financing
+        ? target.financingChargeId
+        : target.usageChargeId
+      return db
+        .insert(chargeInvoiceNames)
+        .select(
+          db
+            .select({
+              id: sql<string>`${crypto.randomUUID()}`.as('id'),
+              propertyId: properties.id,
+              name: sql<string>`${name}`.as('name'),
+              financingChargeId: financing
+                ? sql<string | null>`${charge.id}`.as('financing_charge_id')
+                : sql<string | null>`null`.as('financing_charge_id'),
+              usageChargeId: financing
+                ? sql<string | null>`null`.as('usage_charge_id')
+                : sql<string | null>`${charge.id}`.as('usage_charge_id'),
+            })
+            .from(charge)
+            .innerJoin(properties, eq(properties.id, charge.propertyId))
+            .where(and(eq(charge.id, chargeId), eq(properties.id, propertyId))),
+        )
+        .onConflictDoUpdate({
+          target: [chargeInvoiceNames.propertyId, chargeInvoiceNames.name],
+          set: {
+            financingChargeId: financing ? chargeId : null,
+            usageChargeId: financing ? null : chargeId,
+          },
+        })
+        .returning({ id: chargeInvoiceNames.id })
+    },
+  }
+}
