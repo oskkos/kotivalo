@@ -367,6 +367,7 @@
   "charge_invoice_limit_tomorrow": "Päivän lukukerrat on käytetty. Vastikkeita voi lukea taas huomenna klo {time}.",
   "charge_invoice_mention_before_ownership": "Jakso päättyi ennen omistuksesi alkua, joten siitä ei ehdoteta muutoksia.",
   "charge_invoice_mention_extra_maintenance": "{name}: lisähoitovastike on usean kuukauden jaksolla. Kirjaa se itse.",
+  "charge_invoice_mention_extra_maintenance_alone": "{name}: jaksolla ei ole kirjattavaa hoitovastiketta, johon lisähoitovastikkeen voisi lisätä. Kirjaa se itse.",
   "charge_invoice_mention_missing": "{name} on asunnolla käytössä, mutta ei ole laskulla.",
   "charge_invoice_mention_occupants": "{name}: laskulla {invoice} asukasta, vuokrasuhteessa {tenancy}. Tarkista asukasmäärä.",
   "charge_invoice_mention_older": "{name}: asunnon vastikkeella on jo uudempi summa kuin laskulla.",

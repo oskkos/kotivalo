@@ -367,6 +367,7 @@
   "charge_invoice_limit_tomorrow": "Dagens läsningar är använda. Vederlag kan läsas igen i morgon kl. {time}.",
   "charge_invoice_mention_before_ownership": "Perioden slutade innan ditt ägande började, så inga ändringar föreslås utifrån den.",
   "charge_invoice_mention_extra_maintenance": "{name}: tilläggsvederlaget gäller en period på flera månader. Registrera det själv.",
+  "charge_invoice_mention_extra_maintenance_alone": "{name}: perioden har inget skötselvederlag att registrera som tilläggsvederlaget kunde läggas till. Registrera det själv.",
   "charge_invoice_mention_missing": "{name} används för bostaden men finns inte på fakturan.",
   "charge_invoice_mention_occupants": "{name}: fakturan anger {invoice} boende, hyresförhållandet {tenancy}. Kontrollera antalet boende.",
   "charge_invoice_mention_older": "{name}: bostadens vederlag har redan ett nyare belopp än fakturan.",

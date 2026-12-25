@@ -100,6 +100,8 @@ export const isNewCharge = (id: string) => id.startsWith('new:')
 export type Mention =
   | { type: 'project_fee'; period: number; line: number }
   | { type: 'extra_maintenance_left'; period: number; line: number }
+  /** The period has no maintenance line that is recorded, so no sum to set. */
+  | { type: 'extra_maintenance_alone'; period: number; line: number }
   | { type: 'missing_from_invoice'; period: number; target: ChargeRef }
   | {
       type: 'occupants_differ'
@@ -692,6 +694,17 @@ export function suggestChanges(
               line.type === 'extra_maintenance') &&
             line.target !== 'skip',
         )
+      if (!lines.some((line) => line.type === 'maintenance')) {
+        // A one-off replaces the month's amount: the extra alone isn't it.
+        for (const { index } of extras) {
+          suggestion.mentions.push({
+            type: 'extra_maintenance_alone',
+            period: at,
+            line: index,
+          })
+        }
+        return
+      }
       const total = sumOf(lines)
       if (total === null) {
         suggestion.mentions.push({

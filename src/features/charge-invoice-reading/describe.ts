@@ -101,6 +101,10 @@ export function describeMention(
       return m.charge_invoice_mention_extra_maintenance({
         name: lineName(reading, mention.period, mention.line),
       })
+    case 'extra_maintenance_alone':
+      return m.charge_invoice_mention_extra_maintenance_alone({
+        name: lineName(reading, mention.period, mention.line),
+      })
     case 'missing_from_invoice':
       return m.charge_invoice_mention_missing({
         name: chargeLabel(mention.target, labels),

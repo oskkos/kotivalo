@@ -206,7 +206,7 @@ Each matched line SHALL be compared in the first month of its period with its ch
 A change SHALL start from the first month of the flat's first ownership period when the period starts before it and continues into it, and a period that ends before it SHALL suggest nothing. Several periods SHALL be compared in order, each against the charges as the earlier periods' changes leave them.
 
 These SHALL be mentioned and suggest nothing:
-- a project fee, an extra maintenance charge in a longer period, or one without a maintenance line in its period, which are left for the user to record
+- a project fee, an extra maintenance charge in a longer period, or one without a maintenance line in its period or whose maintenance line is set to *Ei kirjata*, which are left for the user to record
 - a charge of the flat in effect in the period's first month that is on no line, as it may be billed separately; it SHALL NOT be ended
 - a per-occupant water line whose quantity differs from the occupants in the period's first month ("Usage charges of a month")
 - a period that ends before the ownership

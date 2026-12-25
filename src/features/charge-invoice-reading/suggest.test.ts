@@ -384,6 +384,36 @@ describe('What a charge invoice suggests', () => {
     ])
   })
 
+  test('an extra maintenance charge without a recorded maintenance line is left to the user', () => {
+    const january = { start: '2026-01-01', end: '2026-01-31' }
+    const extra = line('extra_maintenance', 'Ylimääräinen hoitovastike', 22800)
+    const suggest = (lines: Parameters<typeof invoicePeriod>[0]) =>
+      suggestChanges(
+        invoice([invoicePeriod(lines, january)]),
+        flat({ maintenance: [period(22800, '2025-01-01')] }),
+        unreviewed,
+      )
+
+    const alone = suggest([extra])
+    expect(alone.changes).toEqual([])
+    expect(alone.mentions).toContainEqual({
+      type: 'extra_maintenance_alone',
+      period: 0,
+      line: 0,
+    })
+
+    const leftOut = suggest([
+      line('maintenance', 'Hoitovastike', 22800, { target: 'skip' }),
+      extra,
+    ])
+    expect(leftOut.changes).toEqual([])
+    expect(leftOut.mentions).toContainEqual({
+      type: 'extra_maintenance_alone',
+      period: 0,
+      line: 1,
+    })
+  })
+
   test('Two periods on one invoice', () => {
     const suggestion = suggestChanges(
       invoice([
