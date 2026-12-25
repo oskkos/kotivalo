@@ -11,6 +11,7 @@ import {
   propertyDocuments,
   tenancies,
   user,
+  type DocumentCategory,
   type DocumentKind,
 } from '#/server/db/schema'
 import { fitsStorageQuota, quotaAllows } from '#/server/db/storage-usage'
@@ -20,6 +21,8 @@ import { type Db } from '#/server/platform/db.server'
 
 export interface DocumentFields {
   kind: DocumentKind
+  /** Only a housing company paper has one; for another kind it is dropped. */
+  category: DocumentCategory | null
   name: string
   date: IsoDate
   /** Only a lease has a tenancy; for another kind it is dropped. */
@@ -37,6 +40,7 @@ export interface DocumentFile {
 export interface DocumentRow {
   id: string
   kind: DocumentKind
+  category: DocumentCategory | null
   name: string
   date: IsoDate
   contentType: string
@@ -72,6 +76,7 @@ export interface DocumentFileInfo {
 const rowColumns = {
   id: propertyDocuments.id,
   kind: propertyDocuments.kind,
+  category: propertyDocuments.category,
   name: propertyDocuments.name,
   date: propertyDocuments.date,
   contentType: propertyDocuments.contentType,
@@ -105,6 +110,10 @@ export function documentRepository(db: Db) {
   /** Only a lease keeps a tenancy. */
   const leaseTenancy = (fields: DocumentFields) =>
     fields.kind === 'lease' ? fields.tenancyId : null
+
+  /** Only a housing company paper keeps a category. */
+  const paperCategory = (fields: DocumentFields) =>
+    fields.kind === 'housing_company' ? fields.category : null
 
   return {
     /** Every document of the flats, oldest first, for the data export. */
@@ -142,6 +151,7 @@ export function documentRepository(db: Db) {
     ): Promise<string | null> {
       const id = crypto.randomUUID()
       const tenancyId = leaseTenancy(fields)
+      const category = paperCategory(fields)
       const inserted = await db
         .insert(propertyDocuments)
         .select(
@@ -151,6 +161,9 @@ export function documentRepository(db: Db) {
               propertyId: properties.id,
               tenancyId: sql<string | null>`${tenancyId}`.as('tenancy_id'),
               kind: sql<DocumentKind>`${fields.kind}`.as('kind'),
+              category: sql<DocumentCategory | null>`${category}`.as(
+                'category',
+              ),
               name: sql<string>`${fields.name}`.as('name'),
               date: sql<string>`${fields.date}`.as('date'),
               key: sql<string>`${file.key}`.as('key'),
@@ -176,7 +189,8 @@ export function documentRepository(db: Db) {
     },
 
     /**
-     * Changes a document's kind, name, date and tenancy, never its file.
+     * Changes a document's kind, category, name, date and tenancy, never its
+     * file.
      * Returns whether it applied: false when the document is gone, the actor
      * doesn't own its flat or the tenancy isn't the flat's.
      */
@@ -191,6 +205,7 @@ export function documentRepository(db: Db) {
         .update(propertyDocuments)
         .set({
           kind: fields.kind,
+          category: paperCategory(fields),
           name: fields.name,
           date: fields.date,
           tenancyId,
@@ -320,6 +335,7 @@ export function documentRepository(db: Db) {
         id: document.id,
         propertyId: document.propertyId,
         kind: document.kind,
+        category: document.category,
         name: document.name,
         date: document.date,
         contentType: document.contentType,

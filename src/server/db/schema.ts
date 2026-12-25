@@ -678,14 +678,22 @@ export const tenancyRentExceptions = sqliteTable(
  * The kinds of a flat's document (openspec: documents), in the order the
  * documents page groups them.
  */
-export const DOCUMENT_KINDS = [
-  'lease',
-  'financial_statement',
-  'charge_notice',
-  'minutes',
-  'other',
-] as const
+export const DOCUMENT_KINDS = ['lease', 'housing_company', 'other'] as const
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number]
+
+/**
+ * What a housing company paper is, in the order the documents page groups
+ * them (openspec: documents). Set by the user or, when empty, filled in once
+ * by the reading; only a `housing_company` document has one.
+ */
+export const DOCUMENT_CATEGORIES = [
+  'charges',
+  'notice',
+  'meeting_invitation',
+  'minutes',
+  'financial_statement',
+] as const
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number]
 
 /**
  * A file kept with a flat (openspec: documents): the file is in FileStorage
@@ -705,6 +713,8 @@ export const propertyDocuments = sqliteTable(
       onDelete: 'set null',
     }),
     kind: text('kind', { enum: DOCUMENT_KINDS }).notNull(),
+    /** Only for the kind `housing_company`; null otherwise or when unknown. */
+    category: text('category', { enum: DOCUMENT_CATEGORIES }),
     name: text('name').notNull(),
     date: isoDate('date').notNull(),
     key: text('key').notNull(),
@@ -798,7 +808,7 @@ export const usageChargeExceptions = sqliteTable(
 
 /**
  * A charge invoice's reading (openspec: charge-invoice-reading): the checked
- * answer of the provider for a `charge_notice` document, read once. `reading`
+ * answer of the provider for a `housing_company` document, read once. `reading`
  * is JSON, parsed and written only in TypeScript (`stored-reading.ts`), with
  * the user's corrections once `reviewed_at` is set. A row exists only after a
  * successful reading, so a failure leaves the document unread.
@@ -810,6 +820,8 @@ export const chargeInvoiceReadings = sqliteTable('charge_invoice_readings', {
   reading: text('reading').notNull(),
   /** The pages the provider counted. */
   pages: integer('pages', { mode: 'number' }).notNull(),
+  /** The pages the reading asked for; null for one read before this column. */
+  pagesAsked: integer('pages_asked', { mode: 'number' }),
   model: text('model').notNull(),
   readAt: instant('read_at').notNull(),
   /** Set when the correction page is saved. */

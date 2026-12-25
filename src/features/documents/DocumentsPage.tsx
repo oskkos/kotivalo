@@ -11,12 +11,16 @@ import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
 import { useState } from 'react'
 import { m } from '#/paraglide/messages.js'
-import type { DocumentKind } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import type { DocumentRow } from './document.repository.server'
 import type { DocumentsView } from './documents.server'
-import { documentLine, groupByKind, kindHeading } from './kinds'
+import {
+  documentLine,
+  groupDocuments,
+  groupHeading,
+  type DocumentGroup,
+} from './kinds'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -115,10 +119,10 @@ export function DocumentsPage(props: Props) {
   const { view } = props
   // An owner of a read-only flat sees the data but adds nothing (plus).
   const canRecord = view.canRecord
-  const [filter, setFilter] = useState<DocumentKind>()
-  const groups = groupByKind(view.documents)
+  const [filter, setFilter] = useState<DocumentGroup>()
+  const groups = groupDocuments(view.documents)
   const shown = filter
-    ? groups.filter((group) => group.kind === filter)
+    ? groups.filter((entry) => entry.group === filter)
     : groups
   return (
     <Page width="page">
@@ -176,28 +180,30 @@ export function DocumentsPage(props: Props) {
               direction="row"
               sx={{ gap: 1, flexWrap: 'wrap' }}
             >
-              {[undefined, ...groups.map((group) => group.kind)].map((kind) => {
-                const pressed = kind === filter
-                return (
-                  <Button
-                    key={kind ?? 'all'}
-                    variant={pressed ? 'contained' : 'outlined'}
-                    aria-pressed={pressed}
-                    onClick={() => {
-                      setFilter(kind)
-                    }}
-                    sx={{ borderRadius: 999, minHeight: 44, px: 2.25 }}
-                  >
-                    {kind ? kindHeading[kind]() : m.documents_all()}
-                  </Button>
-                )
-              })}
+              {[undefined, ...groups.map((entry) => entry.group)].map(
+                (group) => {
+                  const pressed = group === filter
+                  return (
+                    <Button
+                      key={group ?? 'all'}
+                      variant={pressed ? 'contained' : 'outlined'}
+                      aria-pressed={pressed}
+                      onClick={() => {
+                        setFilter(group)
+                      }}
+                      sx={{ borderRadius: 999, minHeight: 44, px: 2.25 }}
+                    >
+                      {group ? groupHeading[group]() : m.documents_all()}
+                    </Button>
+                  )
+                },
+              )}
             </Stack>
-            {shown.map((group) => (
+            {shown.map((entry) => (
               <Stack
-                key={group.kind}
+                key={entry.group}
                 component="section"
-                aria-label={kindHeading[group.kind]()}
+                aria-label={groupHeading[entry.group]()}
                 sx={{ gap: 0.75 }}
               >
                 <Typography
@@ -205,7 +211,7 @@ export function DocumentsPage(props: Props) {
                   component="h2"
                   sx={{ fontSize: 15, mt: 0.5 }}
                 >
-                  {kindHeading[group.kind]()}
+                  {groupHeading[entry.group]()}
                 </Typography>
                 <Box
                   component="ul"
@@ -217,7 +223,7 @@ export function DocumentsPage(props: Props) {
                     overflow: 'hidden',
                   }}
                 >
-                  {group.documents.map((document, i) => (
+                  {entry.documents.map((document, i) => (
                     <DocumentRowItem
                       key={document.id}
                       document={document}

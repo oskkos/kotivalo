@@ -393,7 +393,8 @@ describe('The flat details page', () => {
 describe('The documents section', () => {
   const doc = (id: string, name: string) => ({
     id,
-    kind: 'financial_statement' as const,
+    kind: 'housing_company' as const,
+    category: 'financial_statement' as const,
     name,
     date: '2026-04-28',
     contentType: 'application/pdf',

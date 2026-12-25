@@ -213,7 +213,7 @@ function Status(props: {
         <RouterLink
           to="/properties/$propertyId/documents/new"
           params={{ propertyId: props.propertyId }}
-          search={{ kind: 'charge_notice' }}
+          search={{ kind: 'housing_company', category: 'charges' }}
           onClick={() => {
             if (props.file) {
               handOver(props.propertyId, props.file)

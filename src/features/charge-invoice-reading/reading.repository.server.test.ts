@@ -101,18 +101,19 @@ beforeEach(async () => {
   await addAccess('kuusikuja', 'annika', 'owner')
   await addAccess('kuusikuja', 'jussi', 'member')
   await addAccess('koivupolku', 'annika', 'owner')
-  await addDocument('notice', 'kuusikuja', 'charge_notice')
+  await addDocument('notice', 'kuusikuja', 'housing_company')
 })
 
 describe('readingRepository', () => {
   test('a stored reading is found as it was stored', async () => {
     expect(
-      await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now),
+      await repository.store('notice', 'kuusikuja', reading, 2, 4, 'ocr', now),
     ).toBe(true)
     expect(await repository.find('notice')).toEqual({
       reading,
       stored: JSON.stringify(reading),
       pages: 2,
+      pagesAsked: 4,
       model: 'ocr',
       readAt: now,
       reviewedAt: null,
@@ -124,10 +125,10 @@ describe('readingRepository', () => {
   })
 
   test('the first write wins', async () => {
-    await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
+    await repository.store('notice', 'kuusikuja', reading, 2, 4, 'ocr', now)
     const second: StoredReading = { ...reading, company: 'Toinen' }
     expect(
-      await repository.store('notice', 'kuusikuja', second, 3, 'ocr', now),
+      await repository.store('notice', 'kuusikuja', second, 3, 4, 'ocr', now),
     ).toBe(false)
     expect((await repository.find('notice'))?.reading.company).toBe(
       'Asunto Oy Esimerkki',
@@ -137,14 +138,14 @@ describe('readingRepository', () => {
   test('a document of another kind stores nothing', async () => {
     await addDocument('lease', 'kuusikuja', 'lease')
     expect(
-      await repository.store('lease', 'kuusikuja', reading, 1, 'ocr', now),
+      await repository.store('lease', 'kuusikuja', reading, 1, 4, 'ocr', now),
     ).toBe(false)
     expect(await rows('charge_invoice_readings')).toEqual([])
   })
 
   test('a document of another flat stores nothing', async () => {
     expect(
-      await repository.store('notice', 'koivupolku', reading, 1, 'ocr', now),
+      await repository.store('notice', 'koivupolku', reading, 1, 4, 'ocr', now),
     ).toBe(false)
     expect(await rows('charge_invoice_readings')).toEqual([])
   })
@@ -160,7 +161,7 @@ describe('readingRepository', () => {
   })
 
   test('corrections replace the reading and mark it reviewed', async () => {
-    await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
+    await repository.store('notice', 'kuusikuja', reading, 2, 4, 'ocr', now)
     const text = (await repository.find('notice'))?.stored ?? ''
     const later = new Date(now.getTime() + 60_000)
     const corrected: StoredReading = {
@@ -183,14 +184,14 @@ describe('readingRepository', () => {
   })
 
   test('corrections of a reading that has changed since apply to nothing', async () => {
-    await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
+    await repository.store('notice', 'kuusikuja', reading, 2, 4, 'ocr', now)
     expect(
       await repository.saveCorrections('annika', 'notice', '{}', reading, now),
     ).toBe(false)
   })
 
   test("a member without recording rights can't save corrections", async () => {
-    await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
+    await repository.store('notice', 'kuusikuja', reading, 2, 4, 'ocr', now)
     const text = (await repository.find('notice'))?.stored ?? ''
     expect(
       await repository.saveCorrections('jussi', 'notice', text, reading, now),
@@ -205,7 +206,7 @@ describe('readingRepository', () => {
   })
 
   test('deleting the document deletes its reading', async () => {
-    await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
+    await repository.store('notice', 'kuusikuja', reading, 2, 4, 'ocr', now)
     await exec(`DELETE FROM property_documents WHERE id = 'notice'`)
     expect(await rows('charge_invoice_readings')).toEqual([])
   })

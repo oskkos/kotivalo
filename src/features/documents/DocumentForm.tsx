@@ -23,7 +23,7 @@ import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { ImageProblem, prepareUpload } from '#/lib/resize-image'
 import { m } from '#/paraglide/messages.js'
-import type { DocumentKind } from '#/server/db/schema'
+import type { DocumentCategory, DocumentKind } from '#/server/db/schema'
 import type { DocumentDetails } from './document.repository.server'
 import type { TenancyChoice } from './documents.server'
 import { addDocument, updateDocument } from './functions'
@@ -39,6 +39,8 @@ interface Props {
   today: IsoDate
   /** Adding: the kind to start with, e.g. a lease from the Tenancy page. */
   defaultKind?: DocumentKind
+  /** Adding: the category to start with, for a housing company paper. */
+  defaultCategory?: DocumentCategory
   /** Adding: the tenancy to start with, one of `tenancies`. */
   defaultTenancyId?: string
   /** The document being edited; without it the form adds one. */
@@ -117,6 +119,9 @@ export function DocumentForm(props: Props) {
   const form = useForm({
     defaultValues: {
       kind: editing?.kind ?? props.defaultKind ?? 'other',
+      category: editing
+        ? (editing.category ?? '')
+        : (props.defaultCategory ?? ''),
       name: editing?.name ?? '',
       date: formatDate(editing?.date ?? props.today),
       tenancyId: editing ? (editing.tenancyId ?? NO_TENANCY) : defaultTenancy,
@@ -146,6 +151,7 @@ export function DocumentForm(props: Props) {
         const fields = {
           propertyId: props.propertyId,
           kind: value.kind,
+          category: value.kind === 'housing_company' ? value.category : '',
           name: value.name,
           date: value.date,
           tenancyId: value.kind === 'lease' ? value.tenancyId : '',
@@ -171,7 +177,7 @@ export function DocumentForm(props: Props) {
         const result = await addDocument({ data })
         if (result.ok) {
           const readCharges =
-            value.kind === 'charge_notice' &&
+            value.kind === 'housing_company' &&
             props.chargeReading?.offered === true &&
             readOn
           if (readCharges) {
@@ -369,7 +375,7 @@ export function DocumentForm(props: Props) {
           />
         )}
         {!editing &&
-        kind === 'charge_notice' &&
+        kind === 'housing_company' &&
         props.chargeReading?.offered ? (
           <ReadingSwitch
             label={m.charge_invoice_switch()}

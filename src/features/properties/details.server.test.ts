@@ -243,7 +243,7 @@ describe('The flat details page', () => {
       repository.add(
         'annika',
         flat,
-        { kind: 'other', name, date, tenancyId: null },
+        { kind: 'other', category: null, name, date, tenancyId: null },
         {
           key: `attachments/${name}`,
           contentType: 'application/pdf',

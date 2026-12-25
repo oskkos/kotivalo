@@ -319,7 +319,9 @@ test.describe('A housing charge invoice on the entry form', () => {
       .click()
 
     await expect(page).toHaveURL(
-      new RegExp(`/properties/${id}/documents/new\\?kind=charge_notice`),
+      new RegExp(
+        `/properties/${id}/documents/new\\?kind=housing_company&category=charges`,
+      ),
     )
     await waitForHydration(page)
     await expect(

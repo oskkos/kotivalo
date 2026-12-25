@@ -2,26 +2,76 @@
 // The order is the documents page's group order.
 import { formatDate, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { DOCUMENT_KINDS, type DocumentKind } from '#/server/db/schema'
+import {
+  DOCUMENT_CATEGORIES,
+  DOCUMENT_KINDS,
+  type DocumentCategory,
+  type DocumentKind,
+} from '#/server/db/schema'
 
-export { DOCUMENT_KINDS }
+export { DOCUMENT_CATEGORIES, DOCUMENT_KINDS }
 
 /** A kind's name for one document, e.g. in the form and on details. */
 export const kindLabel: Record<DocumentKind, () => string> = {
   lease: () => m.documents_kind_lease(),
-  financial_statement: () => m.documents_kind_financial_statement(),
-  charge_notice: () => m.documents_kind_charge_notice(),
-  minutes: () => m.documents_kind_minutes(),
+  housing_company: () => m.documents_kind_housing_company(),
   other: () => m.documents_kind_other(),
 }
 
-/** A kind's name for a group of documents: the heading and the filter. */
-export const kindHeading: Record<DocumentKind, () => string> = {
+/** A housing company paper's category, in the form and on details. */
+export const categoryLabel: Record<DocumentCategory, () => string> = {
+  charges: () => m.documents_category_charges(),
+  notice: () => m.documents_category_notice(),
+  meeting_invitation: () => m.documents_category_meeting_invitation(),
+  minutes: () => m.documents_category_minutes(),
+  financial_statement: () => m.documents_category_financial_statement(),
+}
+
+/**
+ * The groups of the documents page, in its order: the lease, each category,
+ * the housing company papers without one, other.
+ */
+export const DOCUMENT_GROUPS = [
+  'lease',
+  ...DOCUMENT_CATEGORIES,
+  'housing_company',
+  'other',
+] as const
+export type DocumentGroup = (typeof DOCUMENT_GROUPS)[number]
+
+/** A group's name: the heading and the filter. */
+export const groupHeading: Record<DocumentGroup, () => string> = {
   lease: () => m.documents_heading_lease(),
-  financial_statement: () => m.documents_heading_financial_statement(),
-  charge_notice: () => m.documents_heading_charge_notice(),
+  charges: () => m.documents_heading_charges(),
+  notice: () => m.documents_heading_notice(),
+  meeting_invitation: () => m.documents_heading_meeting_invitation(),
   minutes: () => m.documents_heading_minutes(),
+  financial_statement: () => m.documents_heading_financial_statement(),
+  housing_company: () => m.documents_heading_housing_company(),
   other: () => m.documents_heading_other(),
+}
+
+/** The group a document belongs to. */
+export function groupOf(document: {
+  kind: DocumentKind
+  category: DocumentCategory | null
+}): DocumentGroup {
+  return document.kind === 'housing_company' && document.category !== null
+    ? document.category
+    : document.kind
+}
+
+/**
+ * What a document is called: its category, or without one its kind (a
+ * housing company paper's category says more than its kind).
+ */
+export function documentTypeLabel(document: {
+  kind: DocumentKind
+  category: DocumentCategory | null
+}): string {
+  return document.kind === 'housing_company' && document.category !== null
+    ? categoryLabel[document.category]()
+    : kindLabel[document.kind]()
 }
 
 /** Where a document's file is served; `download` sends it as an attachment. */
@@ -30,28 +80,30 @@ export function documentUrl(documentId: string, download = false) {
   return download ? `${path}?download=1` : path
 }
 
-/** The documents grouped by kind in the fixed order, keeping their order. */
-export function groupByKind<T extends { kind: DocumentKind }>(
-  documents: readonly T[],
-): { kind: DocumentKind; documents: T[] }[] {
-  return DOCUMENT_KINDS.map((kind) => ({
-    kind,
-    documents: documents.filter((document) => document.kind === kind),
-  })).filter((group) => group.documents.length > 0)
+/** The documents grouped in the fixed order, keeping their order. */
+export function groupDocuments<
+  T extends { kind: DocumentKind; category: DocumentCategory | null },
+>(documents: readonly T[]): { group: DocumentGroup; documents: T[] }[] {
+  return DOCUMENT_GROUPS.map((group) => ({
+    group,
+    documents: documents.filter((document) => groupOf(document) === group),
+  })).filter((entry) => entry.documents.length > 0)
 }
 
 /**
- * The parts of a document's row under its name: the kind, the date and the
- * size. The kind is left out when the name is the kind's own name (a lease
- * named "Vuokrasopimus"), ignoring case and spaces, so it isn't said twice.
+ * The parts of a document's row under its name: the category (or without one
+ * the kind), the date and the size. The first is left out when the name is
+ * its own name (a lease named "Vuokrasopimus"), ignoring case and spaces, so
+ * it isn't said twice.
  */
 export function documentLine(document: {
   name: string
   kind: DocumentKind
+  category: DocumentCategory | null
   date: string
   size: number
 }): string[] {
-  const kind = kindLabel[document.kind]()
+  const kind = documentTypeLabel(document)
   const sameName =
     document.name.trim().toLocaleLowerCase() === kind.toLocaleLowerCase()
   return [

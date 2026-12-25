@@ -64,7 +64,8 @@ function deps(
 }
 
 const statement: DocumentFields = {
-  kind: 'financial_statement',
+  kind: 'housing_company',
+  category: 'financial_statement',
   name: 'Tilinpäätös 2025',
   date: '2026-04-28',
   tenancyId: null,
@@ -605,5 +606,38 @@ describe("Recording a flat's changes", () => {
     expect(await recordedChanges(flat)).toEqual([
       ['document.added', result.documentId, 'annika'],
     ])
+  })
+})
+
+describe("A housing company paper's category", () => {
+  test('A lease has no category', async () => {
+    const id = await added('annika', {
+      ...statement,
+      kind: 'lease',
+      category: 'minutes',
+    })
+    expect((await documentRepository(db).findDetails(id))?.category).toBeNull()
+  })
+
+  test('The user chooses the category', async () => {
+    const id = await added('annika', {
+      ...statement,
+      category: 'meeting_invitation',
+    })
+    expect((await documentRepository(db).findDetails(id))?.category).toBe(
+      'meeting_invitation',
+    )
+  })
+
+  test('Changing a housing company paper to another kind removes its category', async () => {
+    const id = await added()
+    const result = await updateDocument(deps('annika'), flat, id, {
+      ...statement,
+      kind: 'other',
+    })
+    expect(result.ok).toBe(true)
+    const details = await documentRepository(db).findDetails(id)
+    expect(details?.kind).toBe('other')
+    expect(details?.category).toBeNull()
   })
 })

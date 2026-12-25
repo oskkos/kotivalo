@@ -9,6 +9,7 @@ import type {
   ChargeBasis,
   ChargeKind,
   ContractType,
+  DocumentCategory,
   DocumentKind,
   FinancingTreatment,
   ImprovementDeduction,
@@ -226,6 +227,7 @@ export interface ExportDocument {
   propertyId: string
   tenancyId: string | null
   kind: DocumentKind
+  category: DocumentCategory | null
   name: string
   date: IsoDate
   filename: string

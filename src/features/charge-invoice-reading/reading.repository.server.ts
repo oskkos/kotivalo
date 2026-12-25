@@ -1,6 +1,6 @@
 // A charge invoice's stored reading and the names remembered from accepted
 // invoices (openspec: charge-invoice-reading). Writes carry their guards in
-// the statement: the document is the flat's and of the kind `charge_notice`,
+// the statement: the document is the flat's and of the kind `housing_company`,
 // and the actor may record on the flat.
 import { and, eq, exists, sql, type SQL } from 'drizzle-orm'
 import {
@@ -27,6 +27,8 @@ export interface ReadingRow {
   /** The reading's text in the database, to tell whether it has changed since. */
   stored: string
   pages: number
+  /** The pages the reading asked for; null for one read before it was kept. */
+  pagesAsked: number | null
   model: string
   readAt: Date
   /** When the correction page was last saved; null if never. */
@@ -103,6 +105,7 @@ export function readingRepository(db: Db) {
         reading: parseStoredReading(row.reading) ?? NOTHING_FOUND,
         stored: row.reading,
         pages: row.pages,
+        pagesAsked: row.pagesAsked,
         model: row.model,
         readAt: row.readAt,
         reviewedAt: row.reviewedAt,
@@ -112,7 +115,7 @@ export function readingRepository(db: Db) {
     /**
      * Stores the reading of a document. The first write wins: a second
      * reading of the same document stores nothing. Nothing is stored either
-     * when the document is not the flat's or not a `charge_notice`. Returns
+     * when the document is not the flat's or not a `housing_company` paper. Returns
      * whether it stored.
      */
     async store(
@@ -120,6 +123,7 @@ export function readingRepository(db: Db) {
       propertyId: string,
       reading: StoredReading,
       pages: number,
+      pagesAsked: number,
       model: string,
       now: Date,
     ): Promise<boolean> {
@@ -135,6 +139,7 @@ export function readingRepository(db: Db) {
                 'reading',
               ),
               pages: sql<number>`${pages}`.as('pages'),
+              pagesAsked: sql<number>`${pagesAsked}`.as('pages_asked'),
               model: sql<string>`${model}`.as('model'),
               readAt: sql<number>`${now.getTime()}`.as('read_at'),
               reviewedAt: sql<number | null>`null`.as('reviewed_at'),
@@ -145,7 +150,7 @@ export function readingRepository(db: Db) {
               and(
                 eq(propertyDocuments.id, documentId),
                 eq(propertyDocuments.propertyId, propertyId),
-                eq(propertyDocuments.kind, 'charge_notice'),
+                eq(propertyDocuments.kind, 'housing_company'),
               ),
             ),
         )
