@@ -480,6 +480,39 @@ describe('What a charge invoice reading holds', () => {
     )
   })
 
+  test('A reading from before the treatment has none', async () => {
+    answer = newYearAnswer(undefined, {
+      financing_treatment: {
+        treatment: 'income',
+        decided: true,
+        from: null,
+        quote: 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.',
+      },
+    })
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+    // As stored by change 1's code: the same JSON without the key.
+    const stored = JSON.parse(
+      (await readings.find('doc'))?.stored ?? '{}',
+    ) as Record<string, unknown>
+    delete stored.treatment
+    await exec(
+      `UPDATE charge_invoice_readings SET reading = ? WHERE document_id = 'doc'`,
+      JSON.stringify(stored),
+    )
+    requests = []
+
+    const view = await readCard()
+    const again = await readChargeInvoice(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+    })
+
+    expect(view.treatment).toBeUndefined()
+    expect(view.reading.treatment).toBeNull()
+    expect(again).toMatchObject({ ok: true })
+    expect(requests).toEqual([])
+  })
+
   test('The reading goes with its document', async () => {
     await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
     await exec(`DELETE FROM property_documents WHERE id = 'doc'`)
