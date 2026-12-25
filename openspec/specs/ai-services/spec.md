@@ -6,6 +6,8 @@ How the app reads a document with an AI provider: where it is sent, what is logg
 ### Requirement: Where AI processing happens
 Kotivalo's AI features SHALL send what they read only to Mistral AI's EU endpoint `https://api.eu.mistral.ai`, with the file inside the request. They SHALL NOT use Mistral's Files API, batch jobs or a model in public preview, which the organization's zero data retention doesn't cover. The address SHALL be fixed in the code, not a setting.
 
+A PDF SHALL be read from its first pages only, as many as the feature asks for: at most its own limit (four for a receipt, 12 for a housing company paper), and fewer when the user's allowance has fewer left ("The daily AI allowance"). The request SHALL name those pages.
+
 The setting `AI_PROVIDER` SHALL choose the provider:
 - `mistral`: production and staging, with the secret `MISTRAL_API_KEY`
 - `capture`: local runs, tests and CI. No request leaves the Worker; the provider answers with fixed answers and keeps what it was sent in memory.
@@ -20,8 +22,12 @@ Production SHALL NOT use `capture`.
 - **THEN** one `POST` request goes to `https://api.eu.mistral.ai/v1/ocr`, with the model `mistral-ocr-4-1` and the image as a base64 `data:image/jpeg` URL in its body, and no other address is called
 
 #### Scenario: A PDF is read from its first four pages
-- **WHEN** a PDF of six pages is read with `AI_PROVIDER` `mistral`
+- **WHEN** a receipt PDF of six pages is read with `AI_PROVIDER` `mistral`
 - **THEN** the request names the pages `0`, `1`, `2` and `3` only
+
+#### Scenario: A housing company paper is read from its first 12 pages
+- **WHEN** a housing company paper's PDF of 36 pages is read with `AI_PROVIDER` `mistral` by a user who has read nothing today
+- **THEN** the request names the pages `0` to `11` only
 
 #### Scenario: Tests never call Mistral
 - **WHEN** a JPEG is read with `AI_PROVIDER` `capture`
@@ -36,7 +42,7 @@ Production SHALL NOT use `capture`.
 - **THEN** it is refused with the reason `reading_unavailable`, and nothing is sent
 
 ### Requirement: The daily AI allowance
-Each user SHALL have an AI allowance of 20 pages a day, shared by every AI feature. An image SHALL count as one page, and a PDF as the pages read from it, at most its first four. One page SHALL be counted before the file is sent, and the rest once the provider has told how many it read, so a user's last reading of a day may go over the allowance by at most three pages. The window SHALL start at the user's first counted page and last 24 hours. All users together SHALL have 3000 pages in a window of 24 hours.
+Each user SHALL have an AI allowance of 20 pages a day, shared by every AI feature. An image SHALL count as one page, and a PDF as the pages read from it. One page SHALL be counted before the file is sent; what is then left of the user's allowance, that page included, SHALL cap the pages asked for ("Where AI processing happens"), and the rest of the pages read SHALL be counted once the provider has told how many it read. A reading SHALL therefore not go over the user's allowance. The window SHALL start at the user's first counted page and last 24 hours. All users together SHALL have 3000 pages in a window of 24 hours.
 
 A reading over the user's allowance SHALL be refused with the reason `reading_limit_reached` and the time the user's window ends. One over the cap of all users SHALL be refused with the reason `reading_unavailable`, because the user's own allowance isn't used up. Neither SHALL send anything, and the refused pages SHALL still count. A reading the feature refuses before the allowance (no Plus, no access, a file of the wrong type or too large) SHALL NOT count. A reading that the provider fails SHALL count as one page.
 
@@ -47,16 +53,20 @@ A reading over the user's allowance SHALL be refused with the reason `reading_li
 - **THEN** it is refused with the reason `reading_limit_reached` and the time 08:00 on 2027-01-05, and nothing is sent to the provider
 
 #### Scenario: A PDF counts as the pages read
-- **WHEN** Annika has read 16 images today, reads a PDF of six pages and then an image
-- **THEN** the PDF is read and counts as 4 pages, and the image is refused with the reason `reading_limit_reached`
+- **WHEN** Annika has read 16 images today, reads a receipt PDF of six pages and then an image
+- **THEN** the PDF is read from four pages and counts as 4, and the image is refused with the reason `reading_limit_reached`
 
 #### Scenario: A PDF of one page counts as one
 - **WHEN** Annika has read 18 images today, reads a PDF of one page and then an image
 - **THEN** both readings are made
 
-#### Scenario: The last reading may go over the allowance
-- **WHEN** Annika has read 19 images today, reads a PDF of four pages and then an image
-- **THEN** the PDF is read, and the image is refused with the reason `reading_limit_reached`
+#### Scenario: The last reading stays within the allowance
+- **WHEN** Annika has read 19 images today and reads a receipt PDF of four pages
+- **THEN** the request names the page `0` only, the PDF counts as 1 page, and her allowance is used up without going over
+
+#### Scenario: The allowance caps a housing company paper's pages
+- **WHEN** Annika has read 17 images today and reads a housing company paper's PDF of 11 pages
+- **THEN** the request names the pages `0`, `1` and `2`, and the PDF counts as 3 pages
 
 #### Scenario: The allowance comes back after 24 hours
 - **WHEN** Annika's first reading was at 08:00 on 2027-01-04, she used her 20 pages that day, and she reads an image at 08:00 on 2027-01-05
