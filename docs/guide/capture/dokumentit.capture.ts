@@ -86,3 +86,34 @@ test('A charge invoice and its reading', async ({ page }) => {
   ).toBeVisible()
   await shot(page, 'charge-invoice-card', { fullPage: true })
 })
+
+test('A charge notice and its treatment', async ({ page }) => {
+  // A flat of its own, as above. The capture provider answers with a notice
+  // that states a decided treatment; the flat has none, so the card offers it.
+  const id = await addFlat(page, {
+    streetAddress: 'Vastiketie 6 C 9',
+    postcode: '33100',
+    city: 'Tampere',
+    rooms: 2,
+    floorArea: '48,5',
+    ownedSince: typedDate(LAST_YEAR, 1, 1),
+  })
+  await page.setExtraHTTPHeaders({ 'x-test-reading': 'charge_notice' })
+  await page.goto(`/properties/${id}/documents/new`)
+  await waitForHydration(page)
+  await page
+    .getByLabel(ui('documents_attach'))
+    .setInputFiles(pdfFile('yhtiokokoustiedote.pdf'))
+  await page
+    .getByRole('button', {
+      name: ui('documents_kind_charge_notice'),
+      exact: true,
+    })
+    .click()
+  await page.getByRole('button', { name: ui('documents_save') }).click()
+  await expect(page.getByText(ui('charge_invoice_title'))).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: ui('charge_invoice_treatment_set') }),
+  ).toBeVisible()
+  await shot(page, 'charge-notice-treatment', { fullPage: true })
+})

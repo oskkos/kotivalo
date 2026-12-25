@@ -34,8 +34,8 @@
 
 ## 6. The user guide and the docs
 
-- [ ] 6.1 With the `generate-user-guides` skill: `dokumentit.mdx` (the treatment part on the card and setting it from the document) and `vastikkeet.mdx` where it says how the treatment is set, in fi, sv and en, with their capture scripts using the `charge_notice` answer. Refresh the citations of the modified requirements (`pnpm guide:hash charge-invoice-reading`), and run `pnpm guide:check`. Capture the pages whose scripts changed with a fresh `GUIDE_DEMO_TAG`.
-- [ ] 6.2 `docs/agents/current-state.md`: the charge invoice reading paragraph names the treatment, `treatment.ts` and the filled-in treatment form.
+- [x] 6.1 With the `generate-user-guides` skill: `dokumentit.mdx` (the treatment part on the card and setting it from the document) and `vastikkeet.mdx` where it says how the treatment is set, in fi, sv and en, with their capture scripts using the `charge_notice` answer. Refresh the citations of the modified requirements (`pnpm guide:hash charge-invoice-reading`), and run `pnpm guide:check`. Capture the pages whose scripts changed with a fresh `GUIDE_DEMO_TAG`.
+- [x] 6.2 `docs/agents/current-state.md`: the charge invoice reading paragraph names the treatment, `treatment.ts` and the filled-in treatment form.
 
 ## 7. Review and archive
 

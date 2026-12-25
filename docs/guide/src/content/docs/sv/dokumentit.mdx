@@ -45,7 +45,7 @@ requirements:
     hash: '33d5f6eb1f4a'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: 'cf480feb7970'
+    hash: '3717a4006fae'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
     hash: 'de3a2fc640d1'
@@ -57,13 +57,19 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: '2def55311579'
+    hash: '292194bd77b5'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
   - spec: charge-invoice-reading
     name: "Correcting a charge invoice's reading"
     hash: '65c6ad827249'
+  - spec: charge-invoice-reading
+    name: 'The financing charge treatment from a document'
+    hash: '7bfac58c0e7d'
+  - spec: charge-invoice-reading
+    name: 'Setting the treatment a document suggests'
+    hash: '9dd0f85b9f29'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -134,6 +140,21 @@ Välj <Ui key="charge_invoice_fix" />. På sidan kan du rätta periodens startm�
 ### Godkänn ändringarna
 
 Välj <Ui key="charge_invoice_accept" />. Ändringarna sparas på en gång som nya belopp från den visade månaden. Om vederlagen hann ändras innan du godkände sparas ingenting, och kortet visar ett nytt förslag. Om någon ändrar ett vederlag i exakt samma ögonblick sparas de andra ändringarna, och kortet visar det som ännu kan godkännas. En godkänd ändring kan ångras på sidan Vederlag eller Bruksavgifter.
+
+### Behandlingen av finansieringsvederlaget från dokumentet
+
+När ett läst dokument säger hur husbolaget behandlar finansieringsvederlagen har kortet delen <Ui key="charge_invoice_treatment_title" />. Den visar dokumentets mening ord för ord, behandlingen enligt dokumentet och bostadens senaste behandling med startdag, eller att ingen behandling är angiven. Delen finns också på en vederlagsavi och annat läst dokument, och den är skild från förslagen om vederlag: <Ui key="charge_invoice_accept" /> anger inte behandlingen.
+
+- Om bolagsstämman har beslutat om behandlingen och den skiljer sig från bostadens har delen <Ui key="charge_invoice_treatment_set" />, eller <Ui key="charge_invoice_treatment_change" /> när bostaden redan har en behandling.
+- Om bostadens behandling är densamma säger delen det.
+- Om dokumentet bara föreslår behandlingen, eller inte säger om den är beslutad, säger delen det och erbjuder ingen knapp. Ange behandlingen först när bolagsstämman har beslutat om den.
+
+<Shot
+  id="charge-notice-treatment"
+  alt="Kortet för en vederlagsavi med behandlingen av finansieringsvederlaget"
+/>
+
+Knappen öppnar formuläret för behandlingen ifyllt: dokumentets behandling är vald, och månaden är ifylld om dokumentet säger från vilken dag behandlingen gäller. Annars blir månaden tom. Formuläret säger att uppgifterna är ifyllda från dokumentet, så kontrollera dem innan du sparar. Att spara är detsamma som att ange behandlingen för hand, och efter att du har sparat eller stängt formuläret kommer du tillbaka till dokumentets uppgifter. Se [Vederlag](/sv/vastikkeet/).
 
 ## Ett dokuments uppgifter
 
