@@ -225,6 +225,7 @@
   "amounts_treatment_capitalised": "Placed in reserve",
   "amounts_treatment_capitalised_note": "added to the acquisition cost, not deducted from rental income",
   "amounts_treatment_capitalised_text": "The charge is placed in reserve by the housing company. It isn't deducted but added to the flat's acquisition cost, which counts when the flat is sold.",
+  "amounts_treatment_form_from_document": "The details are filled in from the document. Check them before you save.",
   "amounts_treatment_form_hint": "Usually the start of the housing company's financial year. The treatment always changes from the start of a month.",
   "amounts_treatment_form_history": "History",
   "amounts_treatment_form_intro": "How does the housing company book the financing charge? The property manager knows, and it is often in the financial statements too.",

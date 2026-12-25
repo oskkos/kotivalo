@@ -2,6 +2,7 @@
 // income-recognised or capitalised, from a date, with the history and
 // undoing the latest change (spec: "The financing charge treatment",
 // "Undoing the latest treatment change").
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -14,6 +15,7 @@ import { ChoiceField } from '#/components/form/ChoiceField'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { TextField } from '#/components/form/TextField'
 import { clientLog } from '#/lib/client-log'
+import type { IsoDate } from '#/lib/dates'
 import { formatDate } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
@@ -35,6 +37,10 @@ interface Props {
   propertyId: string
   view: RecurringAmountsView
   address: string
+  /** The treatment and the month to open the form with, as a document gives them. */
+  initial?: { treatment?: FinancingTreatment; from?: IsoDate }
+  /** The values come from a document: the form says to check them. */
+  fromDocument?: boolean
   /** After saving: reload and go back to the page. */
   onDone: () => Promise<void>
   onClose: () => void
@@ -87,8 +93,14 @@ export function TreatmentForm(props: Props) {
   const previous = treatments.at(-2)
   const [undoing, setUndoing] = useState(false)
 
+  const initialTreatment: FinancingTreatment | '' =
+    props.initial?.treatment ?? ''
+
   const form = useForm({
-    defaultValues: { treatment: '' as FinancingTreatment | '', from: '' },
+    defaultValues: {
+      treatment: initialTreatment,
+      from: props.initial?.from ? formatDate(props.initial.from) : '',
+    },
     onSubmit: async ({ value }) => {
       setAlert(undefined)
       setDateReason(undefined)
@@ -158,6 +170,11 @@ export function TreatmentForm(props: Props) {
         sx={{ flex: 1, gap: 2, px: 2.5, pt: 1.25, pb: 2.5 }}
       >
         <Typography>{m.amounts_treatment_form_intro()}</Typography>
+        {props.fromDocument ? (
+          <Alert severity="info">
+            {m.amounts_treatment_form_from_document()}
+          </Alert>
+        ) : null}
         <form.Field name="treatment" validators={{ onSubmit: treatmentChoice }}>
           {(field) => (
             <ChoiceField

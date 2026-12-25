@@ -225,6 +225,7 @@
   "amounts_treatment_capitalised": "Fonderat",
   "amounts_treatment_capitalised_note": "läggs till anskaffningsutgiften, dras inte av från hyresinkomsten",
   "amounts_treatment_capitalised_text": "Husbolaget fonderar vederlaget. Det dras inte av utan läggs till bostadens anskaffningsutgift, som beaktas vid en försäljning.",
+  "amounts_treatment_form_from_document": "Uppgifterna har fyllts i från dokumentet. Kontrollera dem innan du sparar.",
   "amounts_treatment_form_hint": "Oftast början av husbolagets räkenskapsperiod. Behandlingen ändras alltid från början av en månad.",
   "amounts_treatment_form_history": "Historik",
   "amounts_treatment_form_intro": "Hur bokför husbolaget finansieringsvederlaget? Disponenten vet, och det framgår ofta också av bokslutet.",

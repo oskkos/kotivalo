@@ -7,12 +7,16 @@ import {
 import { NotFoundView } from '#/components/NotFoundView'
 import { getProperty } from '#/features/properties/functions'
 import { getRecurringAmounts } from '#/features/recurring-amounts/functions'
+import { treatmentSearch } from '#/features/recurring-amounts/schemas'
 import { TreatmentForm } from '#/features/recurring-amounts/TreatmentForm'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/amounts/treatment',
 )({
+  // Filled in from a document's card; anything else is ignored (openspec:
+  // charge-invoice-reading, "Setting the treatment a document suggests").
+  validateSearch: treatmentSearch,
   loader: async ({ params }) => {
     const [view, property] = await Promise.all([
       getRecurringAmounts({ data: { propertyId: params.propertyId } }),
@@ -53,17 +57,26 @@ export const Route = createFileRoute(
 function TreatmentRoute() {
   const { view, address } = Route.useLoaderData()
   const { propertyId } = Route.useParams()
+  const { treatment, from, document } = Route.useSearch()
   const router = useRouter()
+  // Back to the document the values came from, otherwise to the amounts page.
   const toPage = () =>
-    router.navigate({
-      to: '/properties/$propertyId/amounts',
-      params: { propertyId },
-    })
+    document === undefined
+      ? router.navigate({
+          to: '/properties/$propertyId/amounts',
+          params: { propertyId },
+        })
+      : router.navigate({
+          to: '/properties/$propertyId/documents/$documentId',
+          params: { propertyId, documentId: document },
+        })
   return (
     <TreatmentForm
       propertyId={propertyId}
       view={view}
       address={address}
+      initial={{ treatment, from }}
+      fromDocument={document !== undefined}
       onDone={() => router.invalidate().then(toPage)}
       onClose={() => {
         void toPage()

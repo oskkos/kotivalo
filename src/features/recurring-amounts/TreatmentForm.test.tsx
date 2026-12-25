@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { setFinancingTreatment, undoFinancingTreatment } from './functions'
 import type { RecurringAmountsView } from './recurring-amounts.server'
@@ -31,7 +32,10 @@ const view: RecurringAmountsView = {
   treatments: [],
 }
 
-function setup(data = view) {
+function setup(
+  data = view,
+  more: Partial<ComponentProps<typeof TreatmentForm>> = {},
+) {
   const user = userEvent.setup()
   const onDone = vi.fn(() => Promise.resolve())
   render(
@@ -41,6 +45,7 @@ function setup(data = view) {
       address="Kuusikuja 3 B 12"
       onDone={onDone}
       onClose={vi.fn()}
+      {...more}
     />,
   )
   return { user, onDone }
@@ -171,5 +176,37 @@ describe('Undoing the latest treatment change', () => {
     expect(
       screen.queryByRole('button', { name: 'Undo the latest change' }),
     ).toBeNull()
+  })
+})
+
+describe('Setting the treatment a document suggests', () => {
+  test('The form opens filled in', () => {
+    setup(view, {
+      initial: { treatment: 'income_recognised', from: '2027-01-01' },
+      fromDocument: true,
+    })
+
+    expect(
+      screen.getByRole('button', { name: 'Recorded as revenue' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('textbox', { name: 'Valid from' })).toHaveValue(
+      '01/01/2027',
+    )
+    expect(screen.getByText(/filled in from the document/)).toBeVisible()
+  })
+
+  test('the note says the values come from the document', () => {
+    setup(view, { initial: { treatment: 'capitalised' }, fromDocument: true })
+
+    expect(screen.getByText(/filled in from the document/)).toBeVisible()
+    expect(screen.getByRole('textbox', { name: 'Valid from' })).toHaveValue('')
+  })
+
+  test('the form without values opens as before, with no note', () => {
+    setup()
+
+    expect(screen.queryByText(/filled in from the document/)).toBeNull()
+    expect(screen.getByRole('textbox', { name: 'Valid from' })).toHaveValue('')
+    expect(screen.queryAllByRole('button', { pressed: true })).toEqual([])
   })
 })

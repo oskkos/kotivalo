@@ -121,6 +121,22 @@ export const renameFinancingChargeInput = z.object({
   name: financingChargeName,
 })
 
+/**
+ * What the treatment form is opened with (openspec: charge-invoice-reading,
+ * "Setting the treatment a document suggests"): the treatment, the first of a
+ * month and the document it comes from. A value the form wouldn't accept is
+ * dropped, and the rest is kept.
+ */
+export const treatmentSearch = z.object({
+  treatment: z.enum(FINANCING_TREATMENTS).optional().catch(undefined),
+  from: z.iso
+    .date()
+    .refine((date) => date.endsWith('-01'))
+    .optional()
+    .catch(undefined),
+  document: id.optional().catch(undefined),
+})
+
 export const setTreatmentInput = z.object({
   propertyId: id,
   treatment: z.enum(FINANCING_TREATMENTS),

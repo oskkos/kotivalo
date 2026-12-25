@@ -225,6 +225,7 @@
   "amounts_treatment_capitalised": "Rahastoitu",
   "amounts_treatment_capitalised_note": "lisätään hankintamenoon, ei vähennetä vuokratulosta",
   "amounts_treatment_capitalised_text": "Taloyhtiö rahastoi vastikkeen. Sitä ei vähennetä, vaan se lisätään asunnon hankintamenoon, joka huomioidaan myynnissä.",
+  "amounts_treatment_form_from_document": "Tiedot on täytetty dokumentista. Tarkista ne ennen tallentamista.",
   "amounts_treatment_form_hint": "Yleensä taloyhtiön tilikauden alku. Käsittely muuttuu aina kuukauden alusta.",
   "amounts_treatment_form_history": "Historia",
   "amounts_treatment_form_intro": "Miten taloyhtiö kirjaa rahoitusvastikkeen? Isännöitsijä tietää, ja tieto löytyy usein myös tilinpäätöksestä.",

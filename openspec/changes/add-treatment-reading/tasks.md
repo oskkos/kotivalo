@@ -15,9 +15,9 @@
 
 ## 3. The treatment form filled in from a document
 
-- [ ] 3.1 `amounts/treatment.tsx`: `validateSearch` with `treatment`, `from` (the first of a month) and `document`, each `.catch(undefined)` (decision 5); with `document`, saving and closing go to the document's details page, after `router.invalidate()` when saved.
-- [ ] 3.2 `TreatmentForm.tsx`: `initial` for the default treatment and month (the date as the field takes it), and `fromDocument` for the note that the values come from the document and are to be checked. The note's message in fi, then sv and en with the `translate` skill.
-- [ ] 3.3 Tests: a unit test of the search schema (`A value the form doesn't accept is ignored`, and a valid set kept); component tests of the form opening filled in, with the note, and of the form without them as before.
+- [x] 3.1 `amounts/treatment.tsx`: `validateSearch` with `treatment`, `from` (the first of a month) and `document`, each `.catch(undefined)` (decision 5); with `document`, saving and closing go to the document's details page, after `router.invalidate()` when saved.
+- [x] 3.2 `TreatmentForm.tsx`: `initial` for the default treatment and month (the date as the field takes it), and `fromDocument` for the note that the values come from the document and are to be checked. The note's message in fi, then sv and en with the `translate` skill.
+- [x] 3.3 Tests: a unit test of the search schema (`A value the form doesn't accept is ignored`, and a valid set kept); component tests of the form opening filled in, with the note, and of the form without them as before.
 
 ## 4. The card's part
 
