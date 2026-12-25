@@ -100,12 +100,12 @@ test.describe('The privacy notice', () => {
 
     await expect(
       page.getByText(
-        /kuitin, laskun tai vastikelaskun lukeminen Kotivalo Plussassa/,
+        /kuitin, laskun tai taloyhtiön paperin lukeminen Kotivalo Plussassa/,
       ),
     ).toBeVisible()
     await expect(
       page.getByText(
-        /Kun Kotivalo Plus lukee vastikelaskun, tallennamme lukemisen/,
+        /Kun Kotivalo Plus lukee taloyhtiön paperin .*, tallennamme lukemisen/,
       ),
     ).toBeVisible()
     await expect(
@@ -113,7 +113,7 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
     await expect(
       page.getByText(
-        /Vastikelaskun lukeminen säilyy niin kauan kuin sen dokumentti/,
+        /Taloyhtiön paperin lukeminen säilyy niin kauan kuin sen dokumentti/,
       ),
     ).toBeVisible()
   })
