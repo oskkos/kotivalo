@@ -92,7 +92,8 @@ export async function addChargeInvoice(
   if (read) {
     return addDocument(page, flatId, {
       file: pdfFile('vastikelasku_2027.pdf'),
-      kind: 'Charge notice or invoice',
+      kind: 'Housing company paper',
+      category: 'Charge notice or invoice',
       name,
     })
   }
@@ -101,6 +102,9 @@ export async function addChargeInvoice(
   await page
     .getByLabel('Take a photo or choose a file')
     .setInputFiles(pdfFile('vastikelasku_2027.pdf'))
+  await page
+    .getByRole('button', { name: 'Housing company paper', exact: true })
+    .click()
   await page
     .getByRole('button', { name: 'Charge notice or invoice', exact: true })
     .click()
@@ -132,7 +136,7 @@ export async function addUnreadChargeInvoice(
 
 /** The add form's and the card's switch. */
 export const readingSwitch = (page: Page): Locator =>
-  page.getByRole('switch', { name: 'Read the charges with AI' })
+  page.getByRole('switch', { name: 'Read with AI' })
 
 /** The card on a charge invoice's details page. */
 export const chargeCard = (page: Page): Locator =>

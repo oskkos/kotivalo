@@ -77,16 +77,16 @@ test.describe('Reading a charge invoice', () => {
     ).toHaveCount(0)
   })
 
-  test('A minutes document has no card', async ({ page }) => {
+  test('A document of the kind Muu has no card', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
 
     await addDocument(page, id, {
-      file: pdfFile('poytakirja.pdf'),
-      kind: 'Minutes',
-      name: 'Yhtiökokous 2026',
+      file: pdfFile('valokuvat.pdf'),
+      kind: 'Other',
+      name: 'Valokuvat 2026',
     })
 
-    await expect(page.getByText('Yhtiökokous 2026').first()).toBeVisible()
+    await expect(page.getByText('Valokuvat 2026').first()).toBeVisible()
     await expect(chargeCard(page)).toHaveCount(0)
   })
 })
@@ -158,7 +158,7 @@ test.describe('Choosing whether charge invoices are read', () => {
     await expect(readingSwitch(page)).toHaveCount(0)
 
     await page
-      .getByRole('button', { name: 'Charge notice or invoice', exact: true })
+      .getByRole('button', { name: 'Housing company paper', exact: true })
       .click()
 
     await expect(readingSwitch(page)).toBeChecked()
@@ -187,7 +187,7 @@ test.describe('Choosing whether charge invoices are read', () => {
     await page.goto(`/properties/${id}/documents/new`)
     await waitForHydration(page)
     await page
-      .getByRole('button', { name: 'Charge notice or invoice', exact: true })
+      .getByRole('button', { name: 'Housing company paper', exact: true })
       .click()
 
     await page.getByRole('button', { name: 'How the receipt is read' }).click()
@@ -248,7 +248,8 @@ test.describe("When a charge invoice can't be read", () => {
 
     await addDocument(page, id, {
       file: largePdf(3 * 1024 * 1024),
-      kind: 'Charge notice or invoice',
+      kind: 'Housing company paper',
+      category: 'Charge notice or invoice',
       name: 'Vastikkeet 2027',
     })
 

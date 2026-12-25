@@ -65,6 +65,7 @@ describe('Document details', () => {
     expect(
       screen.getByRole('heading', { name: 'Tilinpäätös 2025' }),
     ).toBeInTheDocument()
+    expect(screen.getByText('Housing company paper')).toBeInTheDocument()
     expect(screen.getByText('Financial statement')).toBeInTheDocument()
     expect(screen.getByText('28/04/2026')).toBeInTheDocument()
     expect(screen.getByText(/tilinpaatos_2025\.pdf/)).toBeInTheDocument()
@@ -86,6 +87,12 @@ describe('Document details', () => {
     expect(screen.getByRole('link', { name: 'Download' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Delete document' })).toBeNull()
+  })
+
+  test('a paper without a category shows no category', () => {
+    setup({ category: null })
+    expect(screen.getByText('Housing company paper')).toBeInTheDocument()
+    expect(screen.queryByText('Financial statement')).toBeNull()
   })
 
   test('a lease shows its tenancy', () => {

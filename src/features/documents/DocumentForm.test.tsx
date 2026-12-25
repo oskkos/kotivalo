@@ -31,7 +31,8 @@ const tenancies = [
 function setup(
   editing?: DocumentDetails,
   defaults: {
-    defaultKind?: 'lease'
+    defaultKind?: 'lease' | 'housing_company'
+    defaultCategory?: 'charges'
     defaultTenancyId?: string
     chargeReading?: { offered: boolean; on: boolean }
   } = {},
@@ -235,7 +236,7 @@ describe('A lease opened from the tenancy page', () => {
 })
 
 describe('Choosing whether charge invoices are read', () => {
-  const switchName = 'Read the charges with AI'
+  const switchName = 'Read with AI'
   const choose = (user: ReturnType<typeof userEvent.setup>, kind: string) =>
     user.click(screen.getByRole('button', { name: kind }))
 
@@ -250,6 +251,9 @@ describe('Choosing whether charge invoices are read', () => {
     expect(screen.getByRole('switch', { name: switchName })).toBeChecked()
     expect(
       screen.getByRole('button', { name: 'How the receipt is read' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('At most the first 12 pages of the file are read.'),
     ).toBeInTheDocument()
 
     await choose(user, 'Other')
@@ -346,5 +350,153 @@ describe('A file handed over from the entry form', () => {
 
     expect(screen.queryByText('vastikelasku.pdf')).toBeNull()
     expect(takeHandedOver('flat')).toBeDefined()
+  })
+})
+
+describe("A housing company paper's category", () => {
+  const categoryButtons = () =>
+    screen
+      .getAllByRole('button')
+      .filter((button) => button.hasAttribute('aria-pressed'))
+      .map((button) => button.textContent)
+
+  test('The category is asked only of a housing company paper', async () => {
+    const { user } = setup()
+    expect(screen.queryByRole('button', { name: 'Minutes' })).toBeNull()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Housing company paper' }),
+    )
+
+    expect(categoryButtons()).toEqual(
+      expect.arrayContaining([
+        'None',
+        'Charge notice or invoice',
+        'Notice',
+        'General meeting invitation',
+        'Minutes',
+        'Financial statement',
+      ]),
+    )
+    expect(screen.getByRole('button', { name: 'None' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Lease' }))
+
+    expect(screen.queryByRole('button', { name: 'Minutes' })).toBeNull()
+  })
+
+  test('The user chooses the category', async () => {
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup()
+    await user.upload(
+      screen.getByLabelText('Take a photo or choose a file'),
+      pdf('kokous.pdf'),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Housing company paper' }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'General meeting invitation' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+    const data = addDocument.mock.calls[0]?.[0] as { data: FormData }
+    expect(data.data.get('kind')).toBe('housing_company')
+    expect(data.data.get('category')).toBe('meeting_invitation')
+  })
+
+  test('a lease sends no category', async () => {
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user } = setup()
+    await user.upload(
+      screen.getByLabelText('Take a photo or choose a file'),
+      pdf('sopimus.pdf'),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Housing company paper' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Minutes' }))
+    await user.click(screen.getByRole('button', { name: 'Lease' }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+
+    await waitFor(() => {
+      expect(addDocument).toHaveBeenCalled()
+    })
+    const data = addDocument.mock.calls[0]?.[0] as { data: FormData }
+    expect(data.data.get('category')).toBe('')
+  })
+
+  test('the link from the entry form opens with the category charges', () => {
+    setup(undefined, {
+      defaultKind: 'housing_company',
+      defaultCategory: 'charges',
+    })
+
+    expect(
+      screen.getByRole('button', { name: 'Charge notice or invoice' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('the form says an empty category is filled in while the switch is on', async () => {
+    const { user } = setup(undefined, {
+      defaultKind: 'housing_company',
+      chargeReading: { offered: true, on: true },
+    })
+    const line =
+      'If you leave the category empty, AI fills it in from the reading.'
+
+    expect(screen.getByText(line)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Minutes' }))
+    expect(screen.queryByText(line)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'None' }))
+    await user.click(screen.getByRole('switch', { name: 'Read with AI' }))
+    expect(screen.queryByText(line)).toBeNull()
+  })
+
+  test('editing opens with the document kind and category', async () => {
+    const paper: DocumentDetails = {
+      id: 'd2',
+      propertyId: 'flat',
+      kind: 'housing_company',
+      category: 'minutes',
+      name: 'Yhtiökokous 2025',
+      date: '2025-05-15',
+      contentType: 'application/pdf',
+      size: 1000,
+      tenancyId: null,
+      tenantName: null,
+      filename: 'k.pdf',
+      uploadedBy: { id: 'annika', name: 'Annika' },
+      createdAt: new Date(0),
+    }
+    updateDocument.mockResolvedValue({ ok: true })
+    const { user, onSaved } = setup(paper)
+
+    expect(screen.getByRole('button', { name: 'Minutes' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.queryByRole('switch', { name: 'Read with AI' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Notice' }))
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d2')
+    })
+    expect(updateDocument).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        kind: 'housing_company',
+        category: 'notice',
+      }) as unknown,
+    })
   })
 })

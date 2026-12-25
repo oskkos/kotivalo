@@ -222,7 +222,8 @@ test.describe('Receipts and documents in the data export', () => {
     const file = pdfFile('tilinpaatos.pdf')
     await addDocument(page, flat, {
       file,
-      kind: 'Financial statement',
+      kind: 'Housing company paper',
+      category: 'Financial statement',
       name: 'Tilinpäätös 2025',
       date: '28/04/2026',
     })

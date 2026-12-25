@@ -128,6 +128,45 @@ describe('The documents page', () => {
     ).toHaveTextContent('Charge notice or invoice · 20/06/2026')
   })
 
+  test('A paper without a category', () => {
+    setup({
+      documents: [
+        document('k', 'housing_company', 'Kokouskutsu 2026', '2026-03-02'),
+      ],
+    })
+
+    const papers = screen.getByRole('region', {
+      name: 'Housing company papers',
+    })
+    expect(
+      within(papers).getByRole('link', { name: /Kokouskutsu 2026/ }),
+    ).toHaveTextContent('Housing company paper · 02/03/2026')
+  })
+
+  test('The groups follow the order of the categories', () => {
+    setup({
+      documents: [
+        document('o', 'other', 'Valokuvat', '2026-01-01'),
+        document('p', 'housing_company', 'Kutsu', '2026-01-02'),
+        document('n', 'housing_company', 'Tiedote', '2026-01-03', 'notice'),
+        document('l', 'lease', 'Sopimus', '2026-01-04'),
+        document('c', 'housing_company', 'Vastikkeet', '2026-01-05', 'charges'),
+      ],
+    })
+
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      'Leases',
+      'Charge notices and invoices',
+      'Notices',
+      'Housing company papers',
+      'Other',
+    ])
+  })
+
   test('A document named as its kind', () => {
     setup({
       documents: [

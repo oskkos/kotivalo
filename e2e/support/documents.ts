@@ -5,8 +5,10 @@ import { waitForHydration } from './sign-in'
 
 export interface DocumentInput {
   file: { name: string; mimeType: string; buffer: Buffer }
-  /** The kind's button, e.g. 'Financial statement'; the form's default otherwise. */
+  /** The kind's button, e.g. 'Housing company paper'; the form's default otherwise. */
   kind?: string
+  /** A housing company paper's category button, e.g. 'Minutes'; none otherwise. */
+  category?: string
   /** The name; suggested from the file otherwise. */
   name?: string
   /** dd/mm/yyyy; today otherwise. */
@@ -32,6 +34,11 @@ export async function fillDocument(page: Page, document: DocumentInput) {
     .setInputFiles(document.file)
   if (document.kind !== undefined) {
     await page.getByRole('button', { name: document.kind, exact: true }).click()
+  }
+  if (document.category !== undefined) {
+    await page
+      .getByRole('button', { name: document.category, exact: true })
+      .click()
   }
   if (document.name !== undefined) {
     await page.getByRole('textbox', { name: 'Name' }).fill(document.name)
