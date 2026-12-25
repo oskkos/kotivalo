@@ -29,6 +29,7 @@ import {
 import {
   periodUndo,
   periodWrite,
+  type PeriodChange,
   type PeriodSequence,
 } from '#/server/db/periods'
 import {
@@ -81,6 +82,16 @@ export interface ChargeExceptionWrite extends Sequence {
 export interface Sequence {
   kind: RecurringAmountKind
   chargeId?: string
+}
+
+/** A financing charge to add with its first period. */
+export interface NewFinancingCharge {
+  propertyId: string
+  actorId: string
+  chargeId: string
+  name: string
+  amount: number
+  from: IsoDate
 }
 
 /** An undo's expectation: the latest and previous periods' starts as read. */
@@ -345,6 +356,13 @@ export function recurringAmountRepository(db: Db) {
       )
     },
 
+    /**
+     * The statements that set an amount from `from`: on the latest period's
+     * start they correct that period, otherwise they close it the day before
+     * and add a new one. For `atomicBatch` with other changes.
+     */
+    amountChange,
+
     /** Sets an amount from `from` (amountChange). Returns whether it applied. */
     setAmount(
       write: Expected & Sequence & { amount: number },
@@ -413,18 +431,12 @@ export function recurringAmountRepository(db: Db) {
     },
 
     /**
-     * Adds a financing charge with its first period, both or neither: the
-     * period's statements require the charge the first statement adds.
-     * Returns whether it applied.
+     * The statements that add a financing charge with its first period, both
+     * or neither: the period's statements require the charge the first
+     * statement adds. For `atomicBatch`, alone (`addFinancingCharge`) or with
+     * other changes; `appliedBy` tells whether it applied.
      */
-    async addFinancingCharge(add: {
-      propertyId: string
-      actorId: string
-      chargeId: string
-      name: string
-      amount: number
-      from: IsoDate
-    }): Promise<boolean> {
+    addFinancingChargeChange(add: NewFinancingCharge): PeriodChange {
       const { propertyId, actorId, chargeId, name, from } = add
       const amount = amountChange({
         propertyId,
@@ -435,25 +447,32 @@ export function recurringAmountRepository(db: Db) {
         from,
         latestStart: null,
       })
-      const outcome = await atomicBatch(db, [
-        db.insert(financingCharges).select(
-          db
-            .select({
-              id: sql<string>`${chargeId}`.as('id'),
-              propertyId: properties.id,
-              name: sql<string>`${name}`.as('name'),
-            })
-            .from(properties)
-            .where(
-              and(
-                eq(properties.id, propertyId),
-                mayRecordOn(actorId, propertyId),
+      return {
+        statements: [
+          db.insert(financingCharges).select(
+            db
+              .select({
+                id: sql<string>`${chargeId}`.as('id'),
+                propertyId: properties.id,
+                name: sql<string>`${name}`.as('name'),
+              })
+              .from(properties)
+              .where(
+                and(
+                  eq(properties.id, propertyId),
+                  mayRecordOn(actorId, propertyId),
+                ),
               ),
-            ),
-        ),
-        ...amount.statements,
-      ])
-      return outcome.applied(amount.appliedBy)
+          ),
+          ...amount.statements,
+        ],
+        appliedBy: amount.appliedBy,
+      }
+    },
+
+    /** Adds a financing charge with its first period. Returns whether it applied. */
+    addFinancingCharge(add: NewFinancingCharge): Promise<boolean> {
+      return applyPeriodChange(db, this.addFinancingChargeChange(add))
     },
 
     /** Renames a financing charge of the flat. Returns whether it applied. */
@@ -481,13 +500,13 @@ export function recurringAmountRepository(db: Db) {
     },
 
     /**
-     * Sets a sequence's one-off amount for a month, replacing the one it has
-     * (openspec: recurring-amounts, "A one-off charge for a month"). The
-     * delete and the insert carry the same guards, so both apply or neither:
-     * the actor owns the flat, the charge is the flat's and a period of it
-     * covers the month. Returns whether it applied.
+     * The statements that set a sequence's one-off amount for a month,
+     * replacing the one it has (openspec: recurring-amounts, "A one-off charge
+     * for a month"). The delete and the insert carry the same guards, so both
+     * apply or neither: the actor owns the flat, the charge is the flat's and
+     * a period of it covers the month. `appliedBy` tells whether it applied.
      */
-    async setException(write: ChargeExceptionWrite): Promise<boolean> {
+    exceptionChange(write: ChargeExceptionWrite): PeriodChange {
       const { propertyId, actorId, kind, chargeId } = write
       const first = `${write.month}-01`
       const sequence = exceptionScope(propertyId, write)
@@ -529,15 +548,22 @@ export function recurringAmountRepository(db: Db) {
             .where(and(eq(properties.id, propertyId), guard)),
         )
         .returning({ id: recurringAmountExceptions.id })
-      const outcome = await atomicBatch(db, [
-        db
-          .delete(recurringAmountExceptions)
-          .where(
-            and(sequence, eq(recurringAmountExceptions.month, first), guard),
-          ),
-        insert,
-      ])
-      return outcome.applied(insert)
+      return {
+        statements: [
+          db
+            .delete(recurringAmountExceptions)
+            .where(
+              and(sequence, eq(recurringAmountExceptions.month, first), guard),
+            ),
+          insert,
+        ],
+        appliedBy: insert,
+      }
+    },
+
+    /** Sets a one-off amount for a month (exceptionChange). Returns whether it applied. */
+    setException(write: ChargeExceptionWrite): Promise<boolean> {
+      return applyPeriodChange(db, this.exceptionChange(write))
     },
 
     /**

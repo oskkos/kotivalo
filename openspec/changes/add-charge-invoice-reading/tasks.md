@@ -19,9 +19,9 @@
 
 ## 4. The charge repositories' changes as statements
 
-- [ ] 4.1 `recurring-amount.repository.server.ts`: statement builders for setting an amount, adding a financing charge with its first period and setting a one-off month, returning `{ statements, appliedBy }`; the existing methods run them (decision 10).
-- [ ] 4.2 `usage-charge.repository.server.ts`: the same for setting an amount, adding a usage charge with its first period and setting a one-off month.
-- [ ] 4.3 The existing Workers tests of both repositories pass unchanged; add one that runs two builders of different sequences in one `atomicBatch` and reads `applied()` of each.
+- [x] 4.1 `recurring-amount.repository.server.ts`: statement builders for setting an amount, adding a financing charge with its first period and setting a one-off month, returning `{ statements, appliedBy }`; the existing methods run them (decision 10).
+- [x] 4.2 `usage-charge.repository.server.ts`: the same for setting an amount, adding a usage charge with its first period and setting a one-off month.
+- [x] 4.3 The existing Workers tests of both repositories pass unchanged; add one that runs two builders of different sequences in one `atomicBatch` and reads `applied()` of each.
 
 ## 5. Reading, correcting and accepting on the server
 

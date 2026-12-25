@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
-import { createDb } from '#/server/platform/db.server'
+import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
+import { atomicBatch, createDb } from '#/server/platform/db.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
@@ -257,5 +258,128 @@ describe('The usage charge repository', () => {
       ).first<{ n: number }>()
       expect(left?.n).toBe(0)
     })
+  })
+})
+
+describe('Changes of both charge repositories in one batch', () => {
+  const recurring = recurringAmountRepository(db)
+
+  test('each change is read by its own statement, and a guard that misses stops only its change', async () => {
+    const waterId = (await repo.add(water())) ?? ''
+    await recurring.setAmount({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      amount: 21400,
+      from: '2026-01-01',
+      latestStart: null,
+    })
+
+    const maintenance = recurring.amountChange({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      amount: 22800,
+      from: '2026-07-01',
+      latestStart: '2026-01-01',
+    })
+    const financing = recurring.addFinancingChargeChange({
+      propertyId: flat,
+      actorId: 'annika',
+      chargeId: 'putki',
+      name: 'Putkiremontti',
+      amount: 9310,
+      from: '2026-07-01',
+    })
+    const usage = repo.amountChange({
+      actorId: 'annika',
+      propertyId: flat,
+      chargeId: waterId,
+      amount: 2400,
+      from: '2026-07-01',
+      // The latest period starts on 2026-01-01: this guard misses.
+      latestStart: '2025-06-01',
+    })
+    const telecom = repo.addChange(
+      {
+        actorId: 'annika',
+        propertyId: flat,
+        kind: 'other',
+        basis: 'fixed',
+        description: 'Tietoliikenne',
+        amount: 700,
+        from: '2026-07-01',
+      },
+      'tele',
+    )
+    const oneOff = recurring.exceptionChange({
+      propertyId: flat,
+      actorId: 'annika',
+      kind: 'maintenance_charge',
+      month: '2026-07',
+      amount: 45600,
+      note: null,
+    })
+
+    const outcome = await atomicBatch(db, [
+      ...maintenance.statements,
+      ...financing.statements,
+      ...usage.statements,
+      ...telecom.statements,
+      ...oneOff.statements,
+    ])
+
+    expect(outcome.applied(maintenance.appliedBy)).toBe(true)
+    expect(outcome.applied(financing.appliedBy)).toBe(true)
+    expect(outcome.applied(usage.appliedBy)).toBe(false)
+    expect(outcome.applied(telecom.appliedBy)).toBe(true)
+    expect(outcome.applied(oneOff.appliedBy)).toBe(true)
+
+    const stored = await recurring.forProperty(flat)
+    expect(stored.amounts.maintenance_charge.map((p) => p.value)).toEqual([
+      21400, 22800,
+    ])
+    expect(stored.financingCharges.map((c) => c.id)).toEqual(['putki'])
+    expect(stored.exceptions.maintenance).toMatchObject([
+      { month: '2026-07', amount: 45600 },
+    ])
+    const charges = await repo.forProperty(flat)
+    expect(charges.find((c) => c.id === waterId)?.periods).toHaveLength(1)
+    expect(charges.find((c) => c.id === 'tele')).toMatchObject({
+      kind: 'other',
+      description: 'Tietoliikenne',
+    })
+  })
+
+  test('a member without recording rights changes nothing in the batch', async () => {
+    const maintenance = recurring.amountChange({
+      propertyId: flat,
+      actorId: 'jussi',
+      kind: 'maintenance_charge',
+      amount: 22800,
+      from: '2026-07-01',
+      latestStart: null,
+    })
+    const telecom = repo.addChange(
+      {
+        actorId: 'jussi',
+        propertyId: flat,
+        kind: 'other',
+        basis: 'fixed',
+        description: 'Tietoliikenne',
+        amount: 700,
+        from: '2026-07-01',
+      },
+      'tele',
+    )
+
+    const outcome = await atomicBatch(db, [
+      ...maintenance.statements,
+      ...telecom.statements,
+    ])
+
+    expect(outcome.applied(maintenance.appliedBy)).toBe(false)
+    expect(outcome.applied(telecom.appliedBy)).toBe(false)
+    expect(await repo.forProperty(flat)).toEqual([])
   })
 })
