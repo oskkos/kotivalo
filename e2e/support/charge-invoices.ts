@@ -3,7 +3,12 @@
 // `x-test-reading` picks which; it is honoured only by the capture. The app is
 // in English (the browser's language).
 import { expect, type Locator, type Page } from '@playwright/test'
-import { addFinancingCharge, openAmounts, setAmount } from './amounts'
+import {
+  addFinancingCharge,
+  openAmounts,
+  setAmount,
+  setTreatment,
+} from './amounts'
 import { addDocument, pdfFile } from './documents'
 import { addFlat, flatId } from './flats'
 import { setPlus } from './plus'
@@ -19,6 +24,8 @@ export type ChargeReading =
   | 'charge_invoice_two_financing'
   | 'charge_invoice_no_start'
   | 'charge_notice'
+  | 'charge_notice_proposed'
+  | 'charge_notice_capitalised'
   | 'other'
   | 'fail'
   | 'slow'
@@ -136,4 +143,36 @@ export async function expectCardRead(page: Page) {
   await expect(chargeCard(page).getByText('Suggested changes')).toBeVisible({
     timeout: 15_000,
   })
+}
+
+/** The card's part about the financing charge treatment. */
+export const treatmentPart = (page: Page): Locator =>
+  chargeCard(page).getByRole('region', {
+    name: 'Treatment of the financing charge',
+  })
+
+/**
+ * Adds a charge notice the capture reads as `reading` (a `charge_notice…`
+ * answer) and waits for its card. With `treatment`, the flat's treatment is
+ * set first on the Charges page, as `setTreatment` does. Returns the
+ * document's id.
+ */
+export async function addChargeNotice(
+  page: Page,
+  flatId: string,
+  reading: ChargeReading = 'charge_notice',
+  treatment?: { label: string; from: string },
+): Promise<string> {
+  if (treatment) {
+    await openAmounts(page, flatId)
+    await setTreatment(page, treatment.label, treatment.from)
+  }
+  await chargeReadingAs(page, reading)
+  const id = await addChargeInvoice(page, flatId, {
+    name: 'Yhtiökokoustiedote 2026',
+  })
+  await expect(
+    chargeCard(page).getByText(/Charges aren't suggested from a charge notice/),
+  ).toBeVisible({ timeout: 15_000 })
+  return id
 }

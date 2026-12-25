@@ -9,12 +9,15 @@ import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { createLink } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PlusLine } from '#/components/PlusMark'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { setReceiptReading } from '#/features/receipt-reading/functions'
 import { ReadingSwitch } from '#/features/receipt-reading/ReceiptCard'
+import { treatmentLabel } from '#/features/recurring-amounts/labels'
 import { clientLog } from '#/lib/client-log'
+import { formatDate } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
@@ -28,6 +31,7 @@ import {
   type ChargeReadingStatus,
 } from './useChargeInvoiceReading'
 import type { Mention } from './suggest'
+import type { TreatmentSuggestion } from './treatment'
 import type { ChargeInvoiceView } from './view.server'
 
 /** The view of a card that is shown, without the failures and `none`. */
@@ -197,6 +201,83 @@ function summary(view: ReadView): string | undefined {
   return uncompared ? undefined : m.charge_invoice_up_to_date()
 }
 
+const TreatmentButton = createLink(Button)
+
+/**
+ * What the document says of the financing charges' treatment, with the flat's
+ * own, and the button to set it when it is decided and differs (openspec:
+ * charge-invoice-reading, "The financing charge treatment from a document").
+ */
+function TreatmentPart(props: {
+  propertyId: string
+  documentId: string
+  treatment: TreatmentSuggestion
+}) {
+  const { treatment } = props
+  const { latest, status } = treatment
+  const line = {
+    same: m.charge_invoice_treatment_same(),
+    proposed: m.charge_invoice_treatment_proposed(),
+    undecided: m.charge_invoice_treatment_undecided(),
+    set: undefined,
+    change: undefined,
+  }[status]
+  return (
+    <Stack
+      component="section"
+      aria-labelledby="charge-invoice-treatment-title"
+      sx={{ gap: 0.75 }}
+    >
+      <Typography
+        id="charge-invoice-treatment-title"
+        variant="body2"
+        component="h3"
+        sx={{ fontWeight: 800, color: 'text.secondary' }}
+      >
+        {m.charge_invoice_treatment_title()}
+      </Typography>
+      <Typography variant="body2">
+        {m.charge_invoice_treatment_quote({ sentence: treatment.sentence })}
+      </Typography>
+      <Typography variant="body2" sx={{ fontWeight: 700 }}>
+        {m.charge_invoice_treatment_document({
+          treatment: treatmentLabel[treatment.treatment](),
+        })}
+      </Typography>
+      <Typography variant="body2" sx={{ fontWeight: 700 }}>
+        {latest
+          ? m.charge_invoice_treatment_flat({
+              treatment: treatmentLabel[latest.value](),
+              date: formatDate(latest.validFrom),
+            })
+          : m.charge_invoice_treatment_flat_none()}
+      </Typography>
+      {line === undefined ? null : (
+        <Typography variant="body2" color="text.secondary">
+          {line}
+        </Typography>
+      )}
+      {status === 'set' || status === 'change' ? (
+        <TreatmentButton
+          variant="outlined"
+          to="/properties/$propertyId/amounts/treatment"
+          params={{ propertyId: props.propertyId }}
+          search={{
+            treatment: treatment.treatment,
+            from: treatment.month ?? undefined,
+            document: props.documentId,
+          }}
+          sx={{ minHeight: 48, borderRadius: 999, alignSelf: 'flex-start' }}
+        >
+          {status === 'set'
+            ? m.charge_invoice_treatment_set()
+            : m.charge_invoice_treatment_change()}
+        </TreatmentButton>
+      ) : null}
+    </Stack>
+  )
+}
+
 function ReadCard(props: Props & { view: ReadView }) {
   const { view } = props
   const { suggestion, reading } = view
@@ -304,6 +385,13 @@ function ReadCard(props: Props & { view: ReadView }) {
           </Button>
         ) : null}
       </Stack>
+      {view.treatment === undefined ? null : (
+        <TreatmentPart
+          propertyId={props.propertyId}
+          documentId={props.documentId}
+          treatment={view.treatment}
+        />
+      )}
     </Stack>
   )
 }

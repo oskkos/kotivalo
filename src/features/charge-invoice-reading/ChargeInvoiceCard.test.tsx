@@ -1,10 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ChargeInvoiceCard } from './ChargeInvoiceCard'
 import { suggestChanges, type Suggestion } from './suggest'
 import { flat, invoice, invoicePeriod, line, tenancyOf } from './test-data'
 import type { ChargeLabels } from './labels'
+import { treatmentSuggestion } from './treatment'
+import type { StoredTreatment } from './stored-reading'
 import type { ChargeInvoiceView } from './view.server'
 
 // jsdom's browser language is English, so the card is in English.
@@ -13,6 +16,30 @@ const acceptChargeInvoice = vi.hoisted(() => vi.fn())
 vi.mock('./functions', () => ({ readChargeInvoice, acceptChargeInvoice }))
 const setReceiptReading = vi.hoisted(() => vi.fn())
 vi.mock('#/features/receipt-reading/functions', () => ({ setReceiptReading }))
+
+// Links render as plain anchors with their target filled in; the router
+// isn't under test here.
+vi.mock('@tanstack/react-router', () => ({
+  createLink:
+    () =>
+    (props: {
+      children: ReactNode
+      to: string
+      params?: Record<string, string>
+      search?: Record<string, string | undefined>
+    }) => {
+      const path = props.to.replace(
+        /\$(\w+)/g,
+        (_, name: string) => props.params?.[name] ?? '',
+      )
+      const query = new URLSearchParams(
+        Object.entries(props.search ?? {}).flatMap(([k, v]) =>
+          v === undefined ? [] : [[k, v]],
+        ),
+      ).toString()
+      return <a href={`${path}${query ? `?${query}` : ''}`}>{props.children}</a>
+    },
+}))
 
 type Shown = Exclude<Extract<ChargeInvoiceView, { ok: true }>, { card: 'none' }>
 
@@ -563,5 +590,130 @@ describe('Accepting from the card', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     // The card is loaded again to show what is left.
     expect(onChanged).toHaveBeenCalled()
+  })
+})
+
+describe('The financing charge treatment from a document', () => {
+  const sentence = 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.'
+  const stated = (more: Partial<StoredTreatment> = {}): StoredTreatment => ({
+    value: 'income_recognised',
+    decided: 'decided',
+    from: null,
+    sentence,
+    ...more,
+  })
+  const withTreatment = (
+    document: StoredTreatment | null,
+    treatments: {
+      validFrom: string
+      value: 'income_recognised' | 'capitalised'
+    }[] = [],
+  ) =>
+    read({
+      treatment: treatmentSuggestion(document, {
+        treatments: treatments.map((t) => ({ ...t, validTo: null })),
+        ownedFrom: '2025-01-01',
+      }),
+    })
+  const title = 'Treatment of the financing charge'
+
+  test("A decided treatment differs from the flat's", () => {
+    setup(
+      withTreatment(stated(), [
+        { validFrom: '2025-01-01', value: 'capitalised' },
+      ]),
+    )
+
+    expect(screen.getByRole('heading', { name: title })).toBeVisible()
+    expect(screen.getByText(`“${sentence}”`)).toBeVisible()
+    expect(
+      screen.getByText('According to the document: Recorded as revenue'),
+    ).toBeVisible()
+    expect(
+      screen.getByText('Flat: Placed in reserve from 01/01/2025'),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Change the treatment' }),
+    ).toBeVisible()
+  })
+
+  test('A decided treatment on a flat without one', () => {
+    setup(withTreatment(stated()))
+
+    expect(screen.getByText('No treatment is set for the flat.')).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Set the treatment' }),
+    ).toBeVisible()
+  })
+
+  test("The flat's treatment matches the document", () => {
+    setup(
+      withTreatment(stated(), [
+        { validFrom: '2026-01-01', value: 'income_recognised' },
+      ]),
+    )
+
+    expect(
+      screen.getByText("The flat's treatment matches the document."),
+    ).toBeVisible()
+    expect(screen.queryByRole('link', { name: /treatment/ })).toBeNull()
+  })
+
+  test('A capitalised treatment is suggested', () => {
+    setup(withTreatment(stated({ value: 'capitalised' })))
+
+    expect(
+      screen.getByText('According to the document: Placed in reserve'),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Set the treatment' }),
+    ).toBeVisible()
+  })
+
+  test('A proposed treatment is not suggested', () => {
+    setup(withTreatment(stated({ decided: 'proposed' })))
+
+    expect(screen.getByText(`“${sentence}”`)).toBeVisible()
+    expect(
+      screen.getByText(/The document only proposes the treatment/),
+    ).toBeVisible()
+    expect(screen.queryByRole('link', { name: /treatment/ })).toBeNull()
+  })
+
+  test('A treatment not known to be decided is not suggested', () => {
+    setup(withTreatment(stated({ decided: 'unknown' })))
+
+    expect(
+      screen.getByText(/The document doesn't say whether the general meeting/),
+    ).toBeVisible()
+    expect(screen.queryByRole('link', { name: /treatment/ })).toBeNull()
+  })
+
+  test('No part without a treatment', () => {
+    setup(withTreatment(null))
+
+    expect(screen.queryByRole('heading', { name: title })).toBeNull()
+  })
+
+  test("the link opens the treatment form with the document's values", () => {
+    setup(withTreatment(stated({ value: 'capitalised', from: '2027-03-15' })))
+
+    expect(
+      screen.getByRole('link', { name: 'Set the treatment' }),
+    ).toHaveAttribute(
+      'href',
+      '/properties/flat/amounts/treatment?treatment=capitalised&from=2027-03-01&document=doc',
+    )
+  })
+
+  test('the link has no month when the document gives no date', () => {
+    setup(withTreatment(stated()))
+
+    expect(
+      screen.getByRole('link', { name: 'Set the treatment' }),
+    ).toHaveAttribute(
+      'href',
+      '/properties/flat/amounts/treatment?treatment=income_recognised&document=doc',
+    )
   })
 })
