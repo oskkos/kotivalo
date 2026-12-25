@@ -3,6 +3,7 @@
 // The JSON is parsed and written only here, so the database needs no JSON
 // functions. `version` lets a later change widen the shape. Pure.
 import { z } from 'zod'
+import { DOCUMENT_CATEGORIES } from '#/server/db/schema'
 import type { ChargeInvoiceAnswer } from './instructions'
 
 /** What a housing company document is, as the model sorts it. */
@@ -91,6 +92,11 @@ export type StoredTreatment = z.infer<typeof storedTreatment>
 export const storedReadingSchema = z.object({
   version: z.literal(1),
   kind: z.enum(READING_KINDS),
+  /**
+   * What the paper is as a whole; null when none fits, and in a reading
+   * stored before the category was read (`version` stays 1).
+   */
+  category: z.enum(DOCUMENT_CATEGORIES).nullable().default(null),
   company: z.string().max(MAX_NAME_LENGTH).nullable(),
   unit: z.string().max(MAX_NAME_LENGTH).nullable(),
   periods: z.array(storedPeriod),
@@ -106,6 +112,7 @@ export type StoredReading = z.infer<typeof storedReadingSchema>
 export const NOTHING_FOUND: StoredReading = {
   version: 1,
   kind: 'other',
+  category: null,
   company: null,
   unit: null,
   periods: [],
@@ -153,9 +160,17 @@ function toDate(text: string | null): string | null {
 }
 
 /**
+ * A sentence that names the financing charge: a sentence only about the loan
+ * share payments (lainaosuudet) or the maintenance charge gives no treatment.
+ * The stems cover every inflection and the Swedish definite forms.
+ */
+const NAMES_FINANCING_CHARGE =
+  /rahoitusvastik|pääomavastik|finansieringsvederlag|kapitalvederlag/iu
+
+/**
  * The treatment of the answer; null when it states none or has no sentence to
  * show, because a treatment is never suggested without the sentence it was
- * read from.
+ * read from, and that sentence must name the financing charge.
  */
 function toTreatment(
   answer: ChargeInvoiceAnswer['financing_treatment'],
@@ -164,7 +179,11 @@ function toTreatment(
     return null
   }
   const sentence = answer.quote?.trim()
-  if (!sentence || sentence.length > MAX_SENTENCE_LENGTH) {
+  if (
+    !sentence ||
+    sentence.length > MAX_SENTENCE_LENGTH ||
+    !NAMES_FINANCING_CHARGE.test(sentence)
+  ) {
     return null
   }
   let decided: StoredTreatment['decided'] = 'unknown'
@@ -189,6 +208,7 @@ export function toStoredReading(answer: ChargeInvoiceAnswer): StoredReading {
   return {
     version: 1,
     kind: answer.kind,
+    category: answer.category,
     company: toName(answer.company),
     unit: toName(answer.unit),
     periods: answer.periods.map((period) => ({

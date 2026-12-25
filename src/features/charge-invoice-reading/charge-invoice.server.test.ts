@@ -493,6 +493,7 @@ describe('What a charge invoice reading holds', () => {
     })
     expect((await readings.find('doc'))?.reading.kind).toBe('other')
     expect((await readings.find('doc'))?.reading.treatment).toBeNull()
+    expect((await readings.find('doc'))?.reading.category).toBeNull()
     expect(capture.lines).toContainEqual(
       expect.objectContaining({
         level: 'warn',
@@ -1277,6 +1278,7 @@ describe("Accepting a charge invoice's changes", () => {
       {
         version: 1,
         kind: 'charge_invoice',
+        category: 'charges',
         company: 'As Oy Koivupolku 7',
         unit: 'A 4',
         periods: [

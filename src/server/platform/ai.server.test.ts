@@ -248,10 +248,63 @@ describe('Where AI processing happens', () => {
     })
     expect((await ask('other')).answer).toMatchObject({
       kind: 'other',
+      category: null,
       periods: [],
+    })
+    expect((await ask('charge_invoice')).answer).toMatchObject({
+      category: 'charges',
+    })
+    expect((await ask('charge_notice')).answer).toMatchObject({
+      category: 'notice',
+    })
+    expect((await ask('financial_statement')).answer).toMatchObject({
+      category: 'financial_statement',
+      periods: [],
+      financing_treatment: { treatment: 'income', decided: true },
+    })
+    expect((await ask('loan_shares_only')).answer).toMatchObject({
+      financing_treatment: {
+        treatment: 'fund',
+        quote: expect.stringContaining('lainaosuuksien') as string,
+      },
+    })
+    expect((await ask('long_paper')).answer).toMatchObject({
+      category: 'meeting_invitation',
     })
     // A receipt's scenario is not a charge invoice's.
     await expect(ask('invoice')).rejects.toThrow('charge_invoice')
+  })
+
+  test('the capture counts the pages it was asked for, up to the file', async () => {
+    const pdfOf = (maxPages: number) => ({
+      feature: 'charge_invoice' as const,
+      file: { bytes: pdf, contentType: 'application/pdf' as const },
+      instructions: '',
+      schema: {},
+      maxPages,
+    })
+    const ai = createCaptureAi({ scenario: 'long_paper' })
+    capturedReadings.clear()
+
+    expect((await ai.readDocument(pdfOf(12))).pages).toBe(12)
+    expect((await ai.readDocument(pdfOf(8))).pages).toBe(8)
+    expect(capturedReadings.all().map((r) => r.maxPages)).toEqual([12, 8])
+    // A short file, an image and any other answer are one page.
+    expect(
+      (
+        await createCaptureAi({ scenario: 'charge_invoice' }).readDocument(
+          pdfOf(12),
+        )
+      ).pages,
+    ).toBe(1)
+    expect(
+      (
+        await ai.readDocument({
+          ...pdfOf(12),
+          file: { bytes: jpeg, contentType: 'image/jpeg' },
+        })
+      ).pages,
+    ).toBe(1)
   })
 
   test('the capture answers slowly when asked', async () => {

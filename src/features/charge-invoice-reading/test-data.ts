@@ -47,6 +47,7 @@ export function invoice(
   return {
     version: 1,
     kind: 'charge_invoice',
+    category: 'charges',
     company: 'As Oy Koivupolku 7',
     unit: 'A 4',
     periods,

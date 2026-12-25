@@ -15,10 +15,10 @@
 
 ## 3. The reading: category, treatment check, capture answers
 
-- [ ] 3.1 `instructions.ts`: `category` in `chargeInvoiceAnswer` with `catch(null)`, and the prompt's lines as tested in `~/kuittitesti/kategoria.ts` (decision 3). The JSON Schema test covers the field as strict and required.
-- [ ] 3.2 `stored-reading.ts`: `category` with `.default(null)`, `version` staying `1`; `toStoredReading` keeps a known category and stores `null` otherwise, and stores no treatment when the sentence doesn't name the financing charge (decision 4); `NOTHING_FOUND` has `category: null`.
-- [ ] 3.3 Capture in `platform/ai.server.ts` (decision 8): `category` in every charge answer, the new answers `financial_statement`, `loan_shares_only` and `long_paper`, `pages` as `min(maxPages, the answer's pages)`, and `maxPages` in `capturedReadings`. CLAUDE.md's list of `x-test-reading` answers names the new three.
-- [ ] 3.4 Vitest in `stored-reading.test.ts` and `instructions.test.ts`: `The reading's category is stored`, `A category the reading doesn't know is none`, `A sentence about the loan share payments gives no treatment`, the pattern against Swedish and inflected sentences, `A treatment's start date is checked` with its new sentence, `An unreadable answer stores nothing found` with no category, and a reading stored before the category parsing with `category: null`.
+- [x] 3.1 `instructions.ts`: `category` in `chargeInvoiceAnswer` with `catch(null)`, and the prompt's lines as tested in `~/kuittitesti/kategoria.ts` (decision 3). The JSON Schema test covers the field as strict and required.
+- [x] 3.2 `stored-reading.ts`: `category` with `.default(null)`, `version` staying `1`; `toStoredReading` keeps a known category and stores `null` otherwise, and stores no treatment when the sentence doesn't name the financing charge (decision 4); `NOTHING_FOUND` has `category: null`.
+- [x] 3.3 Capture in `platform/ai.server.ts` (decision 8): `category` in every charge answer, the new answers `financial_statement`, `loan_shares_only` and `long_paper`, `pages` as `min(maxPages, the answer's pages)`, and `maxPages` in `capturedReadings`. CLAUDE.md's list of `x-test-reading` answers names the new three.
+- [x] 3.4 Vitest in `stored-reading.test.ts` and `instructions.test.ts`: `The reading's category is stored`, `A category the reading doesn't know is none`, `A sentence about the loan share payments gives no treatment`, the pattern against Swedish and inflected sentences, `A treatment's start date is checked` with its new sentence, `An unreadable answer stores nothing found` with no category, and a reading stored before the category parsing with `category: null`.
 
 ## 4. Reading every housing company paper, and reading again
 

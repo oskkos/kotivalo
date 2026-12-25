@@ -13,6 +13,7 @@ const now = new Date(Date.UTC(2026, 11, 25, 12, 0, 0))
 const reading: StoredReading = {
   version: 1,
   kind: 'charge_invoice',
+  category: 'charges',
   company: 'Asunto Oy Esimerkki',
   unit: 'A 6',
   periods: [

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import type { ChargeInvoiceAnswer } from './instructions'
+import { chargeInvoiceAnswer, type ChargeInvoiceAnswer } from './instructions'
 import {
   NOTHING_FOUND,
   parseStoredReading,
@@ -34,6 +34,7 @@ function answer(
 ): ChargeInvoiceAnswer {
   return {
     kind: 'charge_invoice',
+    category: 'charges',
     company: 'As Oy Koivupolku 7',
     unit: 'A 4',
     periods: [
@@ -56,6 +57,50 @@ function answer(
 }
 
 describe('What a charge invoice reading holds', () => {
+  test("The reading's category is stored", () => {
+    expect(
+      toStoredReading(
+        answer([], {}, { kind: 'other', category: 'financial_statement' }),
+      ).category,
+    ).toBe('financial_statement')
+    expect(toStoredReading(answer([])).category).toBe('charges')
+  })
+
+  test("A category the reading doesn't know is none", () => {
+    const parsed = chargeInvoiceAnswer.parse({
+      ...answer([line('maintenance', 'Hoitovastike', 228)]),
+      category: 'budget',
+    })
+
+    const stored = toStoredReading(parsed)
+
+    expect(stored.category).toBeNull()
+    expect(stored.periods[0].lines).toHaveLength(1)
+  })
+
+  test('A sentence about the loan share payments gives no treatment', () => {
+    for (const quote of [
+      'Yhtiökokouksessa 29.5.2024 päätetty osakkaiden lainaosuuksien rahastoinnista lainanlyhennysrahastoon.',
+      'Hallitus saa periä tai jättää perimättä tarvittaessa 1-2 hoitovastiketta.',
+    ]) {
+      expect(
+        toStoredReading(withTreatment({ treatment: 'fund', quote })).treatment,
+      ).toBeNull()
+    }
+  })
+
+  test('The sentence names the financing charge in any inflection and language', () => {
+    for (const quote of [
+      'Rahoitusvastikkeet tuloutetaan.',
+      'Pääomavastikkeiden tuloutuksesta päätettiin.',
+      'PÄÄOMAVASTIKE rahastoidaan.',
+      'Finansieringsvederlaget redovisas som intäkt.',
+      'Kapitalvederlagen fonderas.',
+    ]) {
+      expect(toStoredReading(withTreatment({ quote })).treatment).not.toBeNull()
+    }
+  })
+
   test("An invoice's reading is stored in cents", () => {
     const stored = toStoredReading(
       answer([
@@ -73,6 +118,7 @@ describe('What a charge invoice reading holds', () => {
     expect(stored).toEqual({
       version: 1,
       kind: 'charge_invoice',
+      category: 'charges',
       company: 'As Oy Koivupolku 7',
       unit: 'A 4',
       periods: [
@@ -247,12 +293,14 @@ describe('What a charge invoice reading holds', () => {
   })
 
   test('a sentence over 500 characters is not stated', () => {
+    const long = (length: number) =>
+      `Rahoitusvastikkeet ${'x'.repeat(length - 'Rahoitusvastikkeet '.length)}`
     expect(
-      toStoredReading(withTreatment({ quote: 'x'.repeat(501) })).treatment,
+      toStoredReading(withTreatment({ quote: long(501) })).treatment,
     ).toBeNull()
     expect(
-      toStoredReading(withTreatment({ quote: ` ${'x'.repeat(500)} ` }))
-        .treatment?.sentence,
+      toStoredReading(withTreatment({ quote: ` ${long(500)} ` })).treatment
+        ?.sentence,
     ).toHaveLength(500)
   })
 
@@ -309,6 +357,22 @@ describe('the stored JSON', () => {
 
     expect(old).not.toContain('basis')
     expect(parseStoredReading(old)?.periods[0].lines[0].basis).toBeNull()
+  })
+
+  test('a reading stored before the category has none', () => {
+    const stored = toStoredReading(
+      answer([line('financing', 'Pääomavastike', 93.1)]),
+    )
+    const old = JSON.parse(stringifyStoredReading(stored)) as Record<
+      string,
+      unknown
+    >
+    delete old.category
+
+    const parsed = parseStoredReading(JSON.stringify(old))
+
+    expect(parsed?.category).toBeNull()
+    expect(parsed?.periods).toEqual(stored.periods)
   })
 
   test('a reading stored before the treatment has none', () => {

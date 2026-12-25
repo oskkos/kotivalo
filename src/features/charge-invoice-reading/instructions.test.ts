@@ -57,7 +57,31 @@ describe('chargeInvoiceSchema', () => {
   test('asks for the tested fields', () => {
     expect(
       Object.keys((schema as unknown as Schema).properties).sort(),
-    ).toEqual(['company', 'financing_treatment', 'kind', 'periods', 'unit'])
+    ).toEqual([
+      'category',
+      'company',
+      'financing_treatment',
+      'kind',
+      'periods',
+      'unit',
+    ])
+  })
+
+  test('asks for the category as a required field of a fixed list', () => {
+    const category = JSON.stringify(
+      (schema as unknown as Schema).properties.category,
+    )
+    for (const word of [
+      'charges',
+      'notice',
+      'meeting_invitation',
+      'minutes',
+      'financial_statement',
+      'null',
+    ]) {
+      expect(category).toContain(`"${word}"`)
+    }
+    expect((schema as unknown as Schema).required).toContain('category')
   })
 
   test('asks for a basis without the default an unknown one gets', () => {
@@ -111,6 +135,22 @@ describe('chargeInvoiceAnswer', () => {
     expect(parsed.data?.periods[0].lines[0].basis).toBeNull()
   })
 
+  test("A category the reading doesn't know is none", () => {
+    const answer = (category: unknown) =>
+      chargeInvoiceAnswer.safeParse({
+        kind: 'other',
+        category,
+        company: null,
+        unit: null,
+        periods: [],
+        financing_treatment: NO_TREATMENT,
+      })
+
+    expect(answer('budget').data?.category).toBeNull()
+    expect(answer(undefined).data?.category).toBeNull()
+    expect(answer('minutes').data?.category).toBe('minutes')
+  })
+
   test('refuses a kind it does not know', () => {
     expect(
       chargeInvoiceAnswer.safeParse({
@@ -157,6 +197,20 @@ describe('CHARGE_INVOICE_INSTRUCTIONS', () => {
     expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('"financing_treatment"')
     expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('lainaosuussuoritukset')
     expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('"quote"')
+  })
+
+  test('names the five categories, with a null for none', () => {
+    for (const category of [
+      'charges',
+      'notice',
+      'meeting_invitation',
+      'minutes',
+      'financial_statement',
+    ]) {
+      expect(CHARGE_INVOICE_INSTRUCTIONS).toContain(`"${category}"`)
+    }
+    expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('"category"')
+    expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('null: none of these')
   })
 
   test('names the four kinds and ends asking for only the JSON', () => {
