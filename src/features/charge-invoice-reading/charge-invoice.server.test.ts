@@ -22,9 +22,15 @@ import { recordedChanges } from '#/test/changes'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { acceptChargeInvoice } from './accept.server'
+import {
+  correctionDefaults,
+  correctionInput,
+  type CorrectionValues,
+} from './correction'
 import { saveChargeInvoiceCorrections } from './corrections.server'
 import { readingRepository } from './reading.repository.server'
 import { readChargeInvoice } from './reading.server'
+import { saveCorrectionsInput } from './schemas'
 import { suggestChanges } from './suggest'
 import {
   getChargeInvoice,
@@ -710,6 +716,67 @@ describe("Correcting a charge invoice's reading", () => {
       { target: { id: 'putki' }, amount: 4500, previous: 8600 },
       { target: { id: 'hissi' }, amount: 2600, previous: 2400 },
     ])
+  })
+
+  test('saving again keeps the earlier choices', async () => {
+    await recurring.addFinancingCharge({
+      propertyId: flat,
+      actorId: 'annika',
+      chargeId: 'hissi',
+      name: 'Hissi',
+      amount: 2400,
+      from: '2025-03-01',
+    })
+    answer = newYearAnswer([
+      line('maintenance', 'Hoitovastike', 228),
+      line('financing', 'Pääomavastike 4', 45),
+      line('telecom', 'Tietoliikenne', 7),
+    ])
+    await read()
+    /** Opens the page, changes the first period's lines and saves. */
+    const save = async (
+      change: (lines: CorrectionValues['periods'][number]['lines']) => void,
+    ) => {
+      const { reading, suggestion, labels } = await readCard()
+      const initial = correctionDefaults(
+        reading,
+        suggestion.resolutions,
+        labels,
+      )
+      const values = structuredClone(initial)
+      change(values.periods[0].lines)
+      return saveChargeInvoiceCorrections(
+        deps(),
+        saveCorrectionsInput.parse(
+          correctionInput(
+            { propertyId: flat, documentId: 'doc' },
+            reading,
+            values,
+            initial,
+          ),
+        ),
+      )
+    }
+
+    expect(
+      await save((lines) => {
+        lines[1].target = 'putki'
+        lines[2].target = 'skip'
+      }),
+    ).toEqual({ ok: true })
+    expect(
+      await save((lines) => {
+        lines[0].amount = '230,00'
+      }),
+    ).toEqual({ ok: true })
+
+    const { suggestion } = await readCard()
+    expect(suggestion.blocking).toEqual([])
+    expect(suggestion.changes).toMatchObject([
+      { target: { type: 'maintenance' }, amount: 23000 },
+      { target: { id: 'putki' }, amount: 4500 },
+    ])
+    expect(suggestion.changes).toHaveLength(2)
   })
 
   test('A checked sum allows accepting', async () => {

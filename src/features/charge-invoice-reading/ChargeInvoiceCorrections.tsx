@@ -87,6 +87,7 @@ export function ChargeInvoiceCorrections(props: Props) {
         const result = await saveChargeInvoiceCorrections({
           data: correctionInput(
             { propertyId: props.propertyId, documentId: props.documentId },
+            reading,
             value,
             initial,
           ),
