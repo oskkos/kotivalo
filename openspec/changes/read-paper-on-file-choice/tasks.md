@@ -20,10 +20,10 @@
 
 ## 4. The form's logic
 
-- [ ] 4.1 `paper-prefill.ts`: the pure rules of the table in design.md, decision 6: applying a suggestion, removing marks, taking back what a dropped file filled in. Vitest for each row and for fields the user has changed.
-- [ ] 4.2 `usePaperReading.tsx`: preparing the file once, reading, the remembered outcome, the failures as statuses (decisions 4 and 6).
-- [ ] 4.3 `pending-readings.ts`: the readings that outlive the form, attached when they come (decision 7). Vitest: attached once, a failed reading and a failed attach give the card's statuses, the entry goes when settled.
-- [ ] 4.4 Messages in fi, then sv and en with the `translate` skill: the mark *Dokumentista*, the lines while reading, when filled in, when nothing was found and for each failure with "Täytä tiedot itse", the card's title *Tekoälyluku*, and the dialog's sentence.
+- [x] 4.1 `paper-prefill.ts`: the pure rules of the table in design.md, decision 6: applying a suggestion, removing marks, taking back what a dropped file filled in. Vitest for each row and for fields the user has changed.
+- [x] 4.2 `usePaperReading.tsx`: preparing the file once, reading, the remembered outcome, the failures as statuses (decisions 4 and 6).
+- [x] 4.3 `pending-readings.ts`: the readings that outlive the form, attached when they come (decision 7). Vitest: attached once, a failed reading and a failed attach give the card's statuses, the entry goes when settled.
+- [x] 4.4 Messages in fi, then sv and en with the `translate` skill: the mark *Dokumentista*, the lines while reading, when filled in, when nothing was found and for each failure with "Täytä tiedot itse", the card's title *Tekoälyluku*, and the dialog's sentence.
 
 ## 5. The form and the card
 
