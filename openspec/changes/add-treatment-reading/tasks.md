@@ -8,10 +8,10 @@
 
 ## 2. Comparing the treatment
 
-- [ ] 2.1 `features/charge-invoice-reading/treatment.ts`: `treatmentSuggestion(treatment, { treatments, ownedFrom })` per decision 3: the status `set` / `change` / `same` / `proposed` / `undecided` against the latest period, and the month for `set` and `change` (the first of `from`'s month, or the ownership's first month when later; `null` without `from`).
-- [ ] 2.2 `view.server.ts`: `loadFlat` passes the treatments from `recurring.forProperty` (no new query); the `read` view gets `treatment`.
-- [ ] 2.3 Vitest in `treatment.test.ts`: each scenario of "The financing charge treatment from a document" as a comparison (`A decided treatment differs from the flat's`, `A decided treatment on a flat without one`, `The flat's treatment matches the document`, `The latest period is the one compared`, `A capitalised treatment is suggested`, `A proposed treatment is not suggested`, `A treatment not known to be decided is not suggested`, `No part without a treatment`), and the month of `A start date from the document fills in the month` and `A start before the ownership fills in the ownership's month`.
-- [ ] 2.4 Workers test: `A reading from before the treatment has none` (a stored row without the key: the view's `treatment` is undefined, and a reading request returns it without sending anything).
+- [x] 2.1 `features/charge-invoice-reading/treatment.ts`: `treatmentSuggestion(treatment, { treatments, ownedFrom })` per decision 3: the status `set` / `change` / `same` / `proposed` / `undecided` against the latest period, and the month for `set` and `change` (the first of `from`'s month, or the ownership's first month when later; `null` without `from`).
+- [x] 2.2 `view.server.ts`: `loadFlat` passes the treatments from `recurring.forProperty` (no new query); the `read` view gets `treatment`.
+- [x] 2.3 Vitest in `treatment.test.ts`: each scenario of "The financing charge treatment from a document" as a comparison (`A decided treatment differs from the flat's`, `A decided treatment on a flat without one`, `The flat's treatment matches the document`, `The latest period is the one compared`, `A capitalised treatment is suggested`, `A proposed treatment is not suggested`, `A treatment not known to be decided is not suggested`, `No part without a treatment`), and the month of `A start date from the document fills in the month` and `A start before the ownership fills in the ownership's month`.
+- [x] 2.4 Workers test: `A reading from before the treatment has none` (a stored row without the key: the view's `treatment` is undefined, and a reading request returns it without sending anything).
 
 ## 3. The treatment form filled in from a document
 

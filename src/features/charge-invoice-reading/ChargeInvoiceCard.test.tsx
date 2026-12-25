@@ -99,6 +99,7 @@ const read = (
   pages: 1,
   reviewed: false,
   suggestion: s,
+  treatment: undefined,
   labels,
   ...more,
 })

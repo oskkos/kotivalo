@@ -26,6 +26,9 @@ import {
   type Suggestion,
 } from './suggest'
 import type { StoredReading } from './stored-reading'
+import { treatmentSuggestion, type TreatmentSuggestion } from './treatment'
+import type { FinancingTreatment } from '#/server/db/schema'
+import type { Period } from '#/features/recurring-amounts/periods'
 
 /** Everything the charge invoice reading's server parts depend on. */
 export interface ChargeInvoiceDeps extends AllowanceDeps {
@@ -67,6 +70,8 @@ export type ChargeInvoiceView =
       /** The correction page was saved. */
       reviewed: boolean
       suggestion: Suggestion
+      /** What the document says of the financing charges' treatment, if it does. */
+      treatment: TreatmentSuggestion | undefined
       labels: ChargeLabels
     }
 
@@ -74,7 +79,14 @@ export type ChargeInvoiceView =
 export async function loadFlat(
   deps: ChargeInvoiceDeps,
   propertyId: string,
-): Promise<{ flat: FlatForSuggestion; labels: ChargeLabels } | undefined> {
+): Promise<
+  | {
+      flat: FlatForSuggestion
+      labels: ChargeLabels
+      treatments: Period<FinancingTreatment>[]
+    }
+  | undefined
+> {
   const [property, history, amounts, usage, tenancies, names] =
     await Promise.all([
       deps.properties.findForUser(deps.userId, propertyId),
@@ -105,6 +117,7 @@ export async function loadFlat(
       tenancies,
       names,
     },
+    treatments: amounts.treatments,
     labels: {
       financing: amounts.financingCharges.map(({ id, name }) => ({ id, name })),
       usage: usage.map(({ id, kind, basis, description }) => ({
@@ -161,6 +174,10 @@ export async function getChargeInvoice(
     pages: stored.pages,
     reviewed,
     suggestion: suggestChanges(stored.reading, loaded.flat, { reviewed }),
+    treatment: treatmentSuggestion(stored.reading.treatment, {
+      treatments: loaded.treatments,
+      ownedFrom: loaded.flat.ownedFrom,
+    }),
     labels: loaded.labels,
   }
 }
