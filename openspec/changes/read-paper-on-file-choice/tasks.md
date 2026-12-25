@@ -7,9 +7,9 @@
 
 ## 2. The seal
 
-- [ ] 2.1 `src/server/seal/seal.ts` (the interface) and `platform/seal.server.ts` (HKDF from `BETTER_AUTH_SECRET`, HMAC-SHA-256 over Web Crypto), and `seal` in the request context (decision 2). The layer model (`scripts/docs/layers.ts`) if the new folder needs it.
-- [ ] 2.2 `sealed-reading.ts` in the feature: the sealed value's Zod schema, making it, and opening it against the user, flat, file hash and time, with the reason when it is refused; the 24 hours and the longest text as constants (decision 1).
-- [ ] 2.3 Tests: the seal opens its own text, and not a changed one, one of another purpose, one of another secret or garbage; each refusal of `sealed-reading.ts`, the 24-hour boundary included.
+- [x] 2.1 `src/server/seal/seal.ts` (the interface) and `platform/seal.server.ts` (HKDF from `BETTER_AUTH_SECRET`, HMAC-SHA-256 over Web Crypto), and `seal` in the request context (decision 2). The layer model (`scripts/docs/layers.ts`) if the new folder needs it.
+- [x] 2.2 `sealed-reading.ts` in the feature: the sealed value's Zod schema, making it, and opening it against the user, flat, file hash and time, with the reason when it is refused; the 24 hours and the longest text as constants (decision 1).
+- [x] 2.3 Tests: the seal opens its own text, and not a changed one, one of another purpose, one of another secret or garbage; each refusal of `sealed-reading.ts`, the 24-hour boundary included.
 
 ## 3. Reading before the save and storing with the document
 
