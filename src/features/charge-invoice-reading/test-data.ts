@@ -50,6 +50,7 @@ export function invoice(
     company: 'As Oy Koivupolku 7',
     unit: 'A 4',
     periods,
+    treatment: null,
     ...more,
   }
 }

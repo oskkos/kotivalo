@@ -5,6 +5,13 @@ import {
   chargeInvoiceSchema,
 } from './instructions'
 
+const NO_TREATMENT = {
+  treatment: 'not_stated',
+  decided: null,
+  from: null,
+  quote: null,
+}
+
 interface Schema {
   type: string
   properties: Record<string, unknown>
@@ -37,6 +44,7 @@ describe('chargeInvoiceSchema', () => {
       'answer',
       'answer.properties.periods.items',
       'answer.properties.periods.items.properties.lines.items',
+      'answer.properties.financing_treatment',
     ])
     for (const [, object] of all) {
       expect(object.additionalProperties).toBe(false)
@@ -49,7 +57,7 @@ describe('chargeInvoiceSchema', () => {
   test('asks for the tested fields', () => {
     expect(
       Object.keys((schema as unknown as Schema).properties).sort(),
-    ).toEqual(['company', 'kind', 'periods', 'unit'])
+    ).toEqual(['company', 'financing_treatment', 'kind', 'periods', 'unit'])
   })
 
   test('asks for a basis without the default an unknown one gets', () => {
@@ -69,6 +77,7 @@ describe('chargeInvoiceAnswer', () => {
         company: null,
         unit: null,
         periods: [],
+        financing_treatment: NO_TREATMENT,
       }).success,
     ).toBe(true)
   })
@@ -78,6 +87,7 @@ describe('chargeInvoiceAnswer', () => {
       kind: 'charge_invoice',
       company: null,
       unit: null,
+      financing_treatment: NO_TREATMENT,
       periods: [
         {
           start: null,
@@ -108,12 +118,47 @@ describe('chargeInvoiceAnswer', () => {
         company: null,
         unit: null,
         periods: [],
+        financing_treatment: NO_TREATMENT,
+      }).success,
+    ).toBe(false)
+  })
+})
+
+describe('chargeInvoiceAnswer: the treatment', () => {
+  const base = { kind: 'charge_notice', company: null, unit: null, periods: [] }
+
+  test('takes a treatment with its sentence', () => {
+    expect(
+      chargeInvoiceAnswer.safeParse({
+        ...base,
+        financing_treatment: {
+          treatment: 'fund',
+          decided: false,
+          from: '2027-01-01',
+          quote: 'Rahoitusvastikkeet rahastoidaan.',
+        },
+      }).success,
+    ).toBe(true)
+  })
+
+  test('refuses an answer without the treatment or with a word it does not know', () => {
+    expect(chargeInvoiceAnswer.safeParse(base).success).toBe(false)
+    expect(
+      chargeInvoiceAnswer.safeParse({
+        ...base,
+        financing_treatment: { ...NO_TREATMENT, treatment: 'capitalised' },
       }).success,
     ).toBe(false)
   })
 })
 
 describe('CHARGE_INVOICE_INSTRUCTIONS', () => {
+  test('asks for the treatment and warns about the loan share payments', () => {
+    expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('"financing_treatment"')
+    expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('lainaosuussuoritukset')
+    expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('"quote"')
+  })
+
   test('names the four kinds and ends asking for only the JSON', () => {
     for (const kind of [
       'charge_invoice',

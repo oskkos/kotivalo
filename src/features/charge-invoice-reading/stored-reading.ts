@@ -72,12 +72,33 @@ const storedPeriod = z.object({
 })
 export type StoredPeriod = z.infer<typeof storedPeriod>
 
+/** The longest sentence of the treatment kept. */
+export const MAX_SENTENCE_LENGTH = 500
+
+/** The treatment a housing company's document states for the financing charges. */
+const storedTreatment = z.object({
+  /** The code names of `financing_treatments`. */
+  value: z.enum(['income_recognised', 'capitalised']),
+  /** Whether the general meeting decided it, or the document says it only as a proposal. */
+  decided: z.enum(['decided', 'proposed', 'unknown']),
+  /** The first day of the financial year it is for, when the document prints it. */
+  from: isoDate.nullable(),
+  /** The sentence it was read from, word for word. */
+  sentence: z.string().min(1).max(MAX_SENTENCE_LENGTH),
+})
+export type StoredTreatment = z.infer<typeof storedTreatment>
+
 export const storedReadingSchema = z.object({
   version: z.literal(1),
   kind: z.enum(READING_KINDS),
   company: z.string().max(MAX_NAME_LENGTH).nullable(),
   unit: z.string().max(MAX_NAME_LENGTH).nullable(),
   periods: z.array(storedPeriod),
+  /**
+   * Null when the document states none, and in a reading stored before the
+   * treatment was read (`version` stays 1: change 1's code ignores the key).
+   */
+  treatment: storedTreatment.nullable().default(null),
 })
 export type StoredReading = z.infer<typeof storedReadingSchema>
 
@@ -88,6 +109,7 @@ export const NOTHING_FOUND: StoredReading = {
   company: null,
   unit: null,
   periods: [],
+  treatment: null,
 }
 
 /** The stored JSON as a reading; undefined when it doesn't match the shape. */
@@ -131,6 +153,33 @@ function toDate(text: string | null): string | null {
 }
 
 /**
+ * The treatment of the answer; null when it states none or has no sentence to
+ * show, because a treatment is never suggested without the sentence it was
+ * read from.
+ */
+function toTreatment(
+  answer: ChargeInvoiceAnswer['financing_treatment'],
+): StoredTreatment | null {
+  if (answer.treatment === 'not_stated') {
+    return null
+  }
+  const sentence = answer.quote?.trim()
+  if (!sentence || sentence.length > MAX_SENTENCE_LENGTH) {
+    return null
+  }
+  let decided: StoredTreatment['decided'] = 'unknown'
+  if (answer.decided !== null) {
+    decided = answer.decided ? 'decided' : 'proposed'
+  }
+  return {
+    value: answer.treatment === 'income' ? 'income_recognised' : 'capitalised',
+    decided,
+    from: toDate(answer.from),
+    sentence,
+  }
+}
+
+/**
  * Checks every value of the provider's answer and keeps what is sound: sums
  * as whole cents, dates as real dates, names trimmed. A value out of
  * range becomes null rather than failing the reading, and a line of 0 € is
@@ -167,5 +216,6 @@ export function toStoredReading(answer: ChargeInvoiceAnswer): StoredReading {
             !(line.amount === null && line.unitPrice === 0),
         ),
     })),
+    treatment: toTreatment(answer.financing_treatment),
   }
 }

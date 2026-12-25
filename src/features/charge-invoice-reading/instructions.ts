@@ -2,7 +2,9 @@
 // notice, and the shape of its answer (openspec: charge-invoice-reading, design
 // decision 3). The prompt and the schema are the ones tested on 2026-12-25
 // (61 of 63 documents right, reported on #133); a field the suggestion doesn't
-// use (`premises`) stays, because the tested accuracy came with it.
+// use (`premises`) stays, because the tested accuracy came with it. The
+// financing charge treatment (openspec: add-treatment-reading) is read in the
+// same call, with the prompt and schema tested in `~/kuittitesti/yhdistetty.ts`.
 // The prompt is in English whatever the user's language: names are taken as
 // printed. Pure.
 import { z } from 'zod'
@@ -16,6 +18,9 @@ const PREMISES = [
   'garage',
   'any',
 ] as const
+
+/** What the model says of the financing charges' treatment, as tested. */
+const TREATMENT_WORDS = ['income', 'fund', 'not_stated'] as const
 
 /** The answer, as the model gives it: euros, not yet checked by `toStoredReading`. */
 export const chargeInvoiceAnswer = z.object({
@@ -41,6 +46,12 @@ export const chargeInvoiceAnswer = z.object({
       ),
     }),
   ),
+  financing_treatment: z.object({
+    treatment: z.enum(TREATMENT_WORDS),
+    decided: z.boolean().nullable(),
+    from: z.string().nullable(),
+    quote: z.string().nullable(),
+  }),
 })
 export type ChargeInvoiceAnswer = z.infer<typeof chargeInvoiceAnswer>
 
@@ -79,5 +90,10 @@ Return a JSON object with exactly these fields:
     - "basis": what the price is for: "area" (m2, jm2), "shares" (osake), "person" (hlö), "flat" (huoneisto, asunto), "piece" (kpl, autopaikka), "cubic_metre" (m3), or null
     - "quantity": as printed, or null
     - "monthly_amount": the flat's charge for one month in euros as printed, or null when the document gives only the unit price
+- "financing_treatment": how the company books the monthly financing charges (pääomavastike, rahoitusvastike) the shareholders pay:
+  - "treatment": "income" (tuloutetaan), "fund" (rahastoidaan) or "not_stated". Don't confuse it with the one-off loan share payments (lainaosuussuoritukset), which are often booked in another way in the same sentence.
+  - "decided": true if the general meeting has decided it, false if it is only proposed, null if not stated.
+  - "from": the first day of the financial year the decision is for, as YYYY-MM-DD, only when the document prints that year's dates; otherwise null.
+  - "quote": the sentence it is from, word for word, or null.
 
 Never calculate or guess a missing value: use null. Return only the JSON object.`

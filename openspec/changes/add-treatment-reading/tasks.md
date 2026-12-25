@@ -1,10 +1,10 @@
 ## 1. Reading and storing the treatment
 
-- [ ] 1.1 `instructions.ts`: `financing_treatment` in `chargeInvoiceAnswer` (`treatment`, `decided`, `from`, `quote`) and the prompt's four lines as tested in `~/kuittitesti/yhdistetty.ts` (design.md, decision 1). The JSON Schema test in `instructions.test.ts` covers the new field as strict and required.
-- [ ] 1.2 `stored-reading.ts`: `treatment` in `storedReadingSchema` with `.default(null)`, `version` staying `1` (decision 2); `toStoredReading` maps `income` / `fund` to `income_recognised` / `capitalised`, `decided` to `decided` / `proposed` / `unknown`, checks `from` as a date and the sentence (trimmed, 1–500 characters, otherwise no treatment); `NOTHING_FOUND` has `treatment: null`.
-- [ ] 1.3 Capture answers in `platform/ai.server.ts` (decision 6): `charge_notice` with a decided income treatment and a fictional sentence, `not_stated` in the others, new `charge_notice_proposed` and `charge_notice_capitalised`. CLAUDE.md's list of `x-test-reading` answers names the new two.
-- [ ] 1.4 Vitest in `stored-reading.test.ts`: `A notice's treatment is stored with its sentence`, `A treatment without its sentence is not stated`, `A treatment's start date is checked`, a sentence over 500 characters, a reading stored before the treatment parsing with `treatment: null`, and that parsing a reading with an unknown key keeps working (the rollback, decision 2). `An unreadable answer stores nothing found` also asserts no treatment.
-- [ ] 1.5 Workers test in `charge-invoice.server.test.ts`: saving corrections keeps the stored treatment.
+- [x] 1.1 `instructions.ts`: `financing_treatment` in `chargeInvoiceAnswer` (`treatment`, `decided`, `from`, `quote`) and the prompt's four lines as tested in `~/kuittitesti/yhdistetty.ts` (design.md, decision 1). The JSON Schema test in `instructions.test.ts` covers the new field as strict and required.
+- [x] 1.2 `stored-reading.ts`: `treatment` in `storedReadingSchema` with `.default(null)`, `version` staying `1` (decision 2); `toStoredReading` maps `income` / `fund` to `income_recognised` / `capitalised`, `decided` to `decided` / `proposed` / `unknown`, checks `from` as a date and the sentence (trimmed, 1–500 characters, otherwise no treatment); `NOTHING_FOUND` has `treatment: null`.
+- [x] 1.3 Capture answers in `platform/ai.server.ts` (decision 6): `charge_notice` with a decided income treatment and a fictional sentence, `not_stated` in the others, new `charge_notice_proposed` and `charge_notice_capitalised`. CLAUDE.md's list of `x-test-reading` answers names the new two.
+- [x] 1.4 Vitest in `stored-reading.test.ts`: `A notice's treatment is stored with its sentence`, `A treatment without its sentence is not stated`, `A treatment's start date is checked`, a sentence over 500 characters, a reading stored before the treatment parsing with `treatment: null`, and that parsing a reading with an unknown key keeps working (the rollback, decision 2). `An unreadable answer stores nothing found` also asserts no treatment.
+- [x] 1.5 Workers test in `charge-invoice.server.test.ts`: saving corrections keeps the stored treatment.
 
 ## 2. Comparing the treatment
 

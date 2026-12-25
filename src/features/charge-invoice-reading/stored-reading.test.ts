@@ -45,6 +45,12 @@ function answer(
         ...period,
       },
     ],
+    financing_treatment: {
+      treatment: 'not_stated',
+      decided: null,
+      from: null,
+      quote: null,
+    },
     ...more,
   }
 }
@@ -110,6 +116,7 @@ describe('What a charge invoice reading holds', () => {
           ],
         },
       ],
+      treatment: null,
     })
   })
 
@@ -202,6 +209,89 @@ describe('What a charge invoice reading holds', () => {
   })
 })
 
+const SENTENCE = 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.'
+
+function withTreatment(
+  more: Partial<ChargeInvoiceAnswer['financing_treatment']>,
+) {
+  return answer(
+    [],
+    {},
+    {
+      kind: 'charge_notice',
+      financing_treatment: {
+        treatment: 'income',
+        decided: true,
+        from: null,
+        quote: SENTENCE,
+        ...more,
+      },
+    },
+  )
+}
+
+describe('What a charge invoice reading holds: the treatment', () => {
+  test("A notice's treatment is stored with its sentence", () => {
+    expect(toStoredReading(withTreatment({})).treatment).toEqual({
+      value: 'income_recognised',
+      decided: 'decided',
+      from: null,
+      sentence: SENTENCE,
+    })
+    expect(
+      toStoredReading(
+        withTreatment({
+          treatment: 'fund',
+          decided: false,
+          from: '2027-01-01',
+        }),
+      ).treatment,
+    ).toEqual({
+      value: 'capitalised',
+      decided: 'proposed',
+      from: '2027-01-01',
+      sentence: SENTENCE,
+    })
+    expect(
+      toStoredReading(withTreatment({ decided: null })).treatment?.decided,
+    ).toBe('unknown')
+  })
+
+  test('A treatment not stated is none', () => {
+    expect(
+      toStoredReading(withTreatment({ treatment: 'not_stated', quote: null }))
+        .treatment,
+    ).toBeNull()
+  })
+
+  test('A treatment without its sentence is not stated', () => {
+    expect(toStoredReading(withTreatment({ quote: null })).treatment).toBeNull()
+    expect(toStoredReading(withTreatment({ quote: '  ' })).treatment).toBeNull()
+  })
+
+  test('a sentence over 500 characters is not stated', () => {
+    expect(
+      toStoredReading(withTreatment({ quote: 'x'.repeat(501) })).treatment,
+    ).toBeNull()
+    expect(
+      toStoredReading(withTreatment({ quote: ` ${'x'.repeat(500)} ` }))
+        .treatment?.sentence,
+    ).toHaveLength(500)
+  })
+
+  test("A treatment's start date is checked", () => {
+    expect(
+      toStoredReading(withTreatment({ from: '2027-01-01' })).treatment?.from,
+    ).toBe('2027-01-01')
+    expect(
+      toStoredReading(withTreatment({ from: '2027-02-30' })).treatment?.from,
+    ).toBeNull()
+    expect(
+      toStoredReading(withTreatment({ from: 'vuonna 2027' })).treatment,
+    ).toMatchObject({ from: null, value: 'income_recognised' })
+  })
+})
+
 describe('the stored JSON', () => {
   test('is parsed back as it was written', () => {
     const stored = toStoredReading(
@@ -221,6 +311,35 @@ describe('the stored JSON', () => {
 
     expect(old).not.toContain('basis')
     expect(parseStoredReading(old)?.periods[0].lines[0].basis).toBeNull()
+  })
+
+  test('a reading stored before the treatment has none', () => {
+    const stored = toStoredReading(
+      answer([line('financing', 'Pääomavastike', 93.1)]),
+    )
+    const old = JSON.parse(stringifyStoredReading(stored)) as Record<
+      string,
+      unknown
+    >
+    delete old.treatment
+
+    expect(parseStoredReading(JSON.stringify(old))?.treatment).toBeNull()
+  })
+
+  test('a treatment is parsed back as it was written', () => {
+    const stored = toStoredReading(withTreatment({ from: '2027-01-01' }))
+
+    expect(parseStoredReading(stringifyStoredReading(stored))).toEqual(stored)
+  })
+
+  test('a reading with a key it does not know still parses (the rollback)', () => {
+    // Change 1's schema had no `treatment`; the reverse is a newer reading
+    // parsed by older code, which Zod strips. Here: today's code ignores a
+    // key a later change adds.
+    const stored = toStoredReading(withTreatment({}))
+    const later = { ...stored, somethingLater: { a: 1 } }
+
+    expect(parseStoredReading(JSON.stringify(later))).toEqual(stored)
   })
 
   test('keeps a correction on a line', () => {
