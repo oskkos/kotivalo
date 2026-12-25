@@ -207,30 +207,7 @@ describe('What a charge invoice reading holds', () => {
       toStoredReading(answer([], {}, { kind: 'other', periods: [] })),
     ).toMatchObject({ kind: 'other', periods: [] })
   })
-})
 
-const SENTENCE = 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.'
-
-function withTreatment(
-  more: Partial<ChargeInvoiceAnswer['financing_treatment']>,
-) {
-  return answer(
-    [],
-    {},
-    {
-      kind: 'charge_notice',
-      financing_treatment: {
-        treatment: 'income',
-        decided: true,
-        from: null,
-        quote: SENTENCE,
-        ...more,
-      },
-    },
-  )
-}
-
-describe('What a charge invoice reading holds: the treatment', () => {
   test("A notice's treatment is stored with its sentence", () => {
     expect(toStoredReading(withTreatment({})).treatment).toEqual({
       value: 'income_recognised',
@@ -291,6 +268,27 @@ describe('What a charge invoice reading holds: the treatment', () => {
     ).toMatchObject({ from: null, value: 'income_recognised' })
   })
 })
+
+const SENTENCE = 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.'
+
+function withTreatment(
+  more: Partial<ChargeInvoiceAnswer['financing_treatment']>,
+) {
+  return answer(
+    [],
+    {},
+    {
+      kind: 'charge_notice',
+      financing_treatment: {
+        treatment: 'income',
+        decided: true,
+        from: null,
+        quote: SENTENCE,
+        ...more,
+      },
+    },
+  )
+}
 
 describe('the stored JSON', () => {
   test('is parsed back as it was written', () => {

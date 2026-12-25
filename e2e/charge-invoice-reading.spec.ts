@@ -353,6 +353,19 @@ test.describe('The charge invoice card', () => {
       )
     }
   })
+
+  test('A notice with a treatment shows both parts', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id)
+
+    await expect(
+      chargeCard(page).getByText(
+        /Charges aren't suggested from a charge notice/,
+      ),
+    ).toBeVisible()
+    await expect(treatmentPart(page)).toBeVisible()
+  })
 })
 
 test.describe("Accepting a charge invoice's changes", () => {
@@ -555,21 +568,6 @@ test.describe("Correcting a charge invoice's reading", () => {
 const SENTENCE = 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.'
 const INCOME = 'Recorded as revenue'
 const RESERVE = 'Placed in reserve'
-
-test.describe('The charge invoice card: the treatment', () => {
-  test('A notice with a treatment shows both parts', async ({ page }) => {
-    const id = await chargeInvoiceFlat(page)
-
-    await addChargeNotice(page, id)
-
-    await expect(
-      chargeCard(page).getByText(
-        /Charges aren't suggested from a charge notice/,
-      ),
-    ).toBeVisible()
-    await expect(treatmentPart(page)).toBeVisible()
-  })
-})
 
 test.describe('The financing charge treatment from a document', () => {
   test("A decided treatment differs from the flat's", async ({ page }) => {
