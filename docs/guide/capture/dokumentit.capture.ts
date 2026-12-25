@@ -1,10 +1,11 @@
 // Dokumentit: the documents page, the add form and a document's details.
 // The form is filled in but not saved.
-import { test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { pdfFile } from '../../../e2e/support/documents'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { koivukatu } from './demo'
-import { demoFlatId, ui } from './ui'
+import { LAST_YEAR } from './demo'
+import { action, addFlat, demoFlatId, typedDate, ui } from './ui'
 import { shot } from './shot'
 
 test('The documents, the form and a document', async ({ page }) => {
@@ -31,4 +32,57 @@ test('The documents, the form and a document', async ({ page }) => {
   await page.getByRole('link', { name: /Vuokrasopimus Aino Koski/ }).click()
   await waitForHydration(page)
   await shot(page, 'document-details', { fullPage: true })
+})
+
+test('A charge invoice and its reading', async ({ page }) => {
+  // A flat of its own, so the demo flats stay as other pages show them. The
+  // capture provider answers with a fixed charge invoice (`x-test-reading`).
+  const id = await addFlat(page, {
+    streetAddress: 'Vastiketie 4 B 7',
+    postcode: '33100',
+    city: 'Tampere',
+    rooms: 2,
+    floorArea: '48,5',
+    ownedSince: typedDate(LAST_YEAR, 1, 1),
+  })
+  await page.goto(`/properties/${id}/amounts`)
+  await waitForHydration(page)
+  await page
+    .getByRole('button', {
+      name: action('amounts_set', 'amounts_maintenance_charge'),
+      exact: true,
+    })
+    .click()
+  await waitForHydration(page)
+  await page
+    .getByRole('textbox', { name: ui('amounts_form_amount') })
+    .fill('214')
+  await page
+    .getByRole('textbox', { name: ui('amounts_form_from') })
+    .fill(typedDate(LAST_YEAR, 1, 1))
+  await page
+    .getByRole('button', { name: ui('amounts_form_save_first') })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: ui('amounts_title'), exact: true }),
+  ).toBeVisible()
+
+  await page.setExtraHTTPHeaders({ 'x-test-reading': 'charge_invoice' })
+  await page.goto(`/properties/${id}/documents/new`)
+  await waitForHydration(page)
+  await page
+    .getByLabel(ui('documents_attach'))
+    .setInputFiles(pdfFile('vastikelasku.pdf'))
+  await page
+    .getByRole('button', {
+      name: ui('documents_kind_charge_notice'),
+      exact: true,
+    })
+    .click()
+  await page.getByRole('button', { name: ui('documents_save') }).click()
+  await expect(page.getByText(ui('charge_invoice_title'))).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: ui('charge_invoice_accept') }),
+  ).toBeVisible()
+  await shot(page, 'charge-invoice-card', { fullPage: true })
 })

@@ -33,7 +33,7 @@ requirements:
     hash: '80e4f9b37ece'
   - spec: receipt-reading
     name: 'A housing charge invoice on the entry form'
-    hash: '361f567aa69a'
+    hash: '4b4f7be1a72e'
   - spec: receipt-reading
     name: "When a receipt can't be read"
     hash: '90f29cd8dc89'
@@ -146,7 +146,7 @@ After the reading the form fills in the amount, the category, the date and the n
 
 - An invoice doesn't say when it was paid, so the date isn't filled in: the entry's date is the day it was paid.
 - If the category can't be worked out, the form says so and you choose the category yourself.
-- If the file is a housing charge invoice, the form says that the charges are calculated from the flat's charge amounts and not recorded as costs, and the link <Ui key="receipt_reading_housing_charge_link" /> takes you to add it to the flat's documents.
+- If the file is a housing charge invoice, the form says that the charges are calculated from the flat's charge amounts and not recorded as costs, and the link <Ui key="receipt_reading_housing_charge_link" /> takes you to add it to the flat's documents, and the file comes along.
 - At most the first four pages of a PDF are read, so check the total of a long invoice.
 - If the receipt can't be read (the file isn't a receipt, nothing is found, the file is too large to read or the service doesn't answer), the form says so and the receipt is attached anyway. You fill in the details yourself.
 - At most 20 pages are read a day: a photo is one page and a PDF as many pages as it has. When the limit is reached, the card says when you can read again, which is 24 hours after the first reading.

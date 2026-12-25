@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: '39b5335088f9'
+    hash: '18659f5dd5d2'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -18,7 +18,7 @@ requirements:
     hash: 'ee8835f26b36'
   - spec: documents
     name: 'The documents page'
-    hash: 'aa752e0ad0d2'
+    hash: '56ae527a95fd'
   - spec: documents
     name: 'Document details'
     hash: 'f304c33a6db2'
@@ -34,6 +34,36 @@ requirements:
   - spec: documents
     name: 'The lease on the tenancy page'
     hash: '042a5dcc519d'
+  - spec: charge-invoice-reading
+    name: 'Reading a charge invoice'
+    hash: '659574dec16d'
+  - spec: charge-invoice-reading
+    name: 'Charge invoice reading comes with Kotivalo Plus'
+    hash: '1800f1d58d5c'
+  - spec: charge-invoice-reading
+    name: 'Choosing whether charge invoices are read'
+    hash: '33d5f6eb1f4a'
+  - spec: charge-invoice-reading
+    name: 'What a charge invoice reading holds'
+    hash: 'b7e48115b268'
+  - spec: charge-invoice-reading
+    name: "When a charge invoice can't be read"
+    hash: 'de3a2fc640d1'
+  - spec: charge-invoice-reading
+    name: "Matching an invoice's lines to the flat's charges"
+    hash: 'b92df08bc2f2'
+  - spec: charge-invoice-reading
+    name: 'What a charge invoice suggests'
+    hash: '8795a701db89'
+  - spec: charge-invoice-reading
+    name: 'The charge invoice card'
+    hash: '197372166876'
+  - spec: charge-invoice-reading
+    name: "Accepting a charge invoice's changes"
+    hash: 'dc210dd31c86'
+  - spec: charge-invoice-reading
+    name: "Correcting a charge invoice's reading"
+    hash: 'b0ffb7f3462f'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -75,6 +105,35 @@ Kotivalo Plus. Om filen inte ryms sparas ingenting.
 För slaget <Ui key="documents_kind_lease" /> frågar formuläret också efter hyresförhållandet. Det nuvarande hyresförhållandet är redan valt, och de andra kommer med det senaste först. Du kan också välja <Ui key="documents_no_tenancy" />. Hyresförhållandets sida och ett annat hyresförhållandes egen sida har ett kort för hyresavtalet som räknar upp hyresförhållandets avtal. Därifrån kan en ägare lägga till ett avtal direkt, och då är slaget och hyresförhållandet redan valda, och formuläret återvänder till det hyresförhållandets sida. Se [Hyresgäst](/sv/vuokralainen/).
 
 Om hyresavtalets hyresförhållande tas bort blir avtalet kvar i bostaden utan hyresförhållande.
+
+## Läsning av en vederlagsfaktura
+
+<Plus /> När du lägger till ett dokument av typen
+<Ui key="documents_kind_charge_notice" /> har formuläret valet
+<Ui key="charge_invoice_switch" />. När det är på öppnas dokumentets uppgifter
+efter sparandet och Kotivalo läser fakturan med AI. Samma val gäller kvitton,
+och formulärets informationsknapp förklarar vad läsningen gör. Ett dokument av
+en annan typ läses inte, eftersom ett hyresavtal kan innehålla
+personbeteckningar.
+
+I dokumentets uppgifter finns kortet <Ui key="charge_invoice_title" />. Om dokumentet inte har lästs, till exempel för att det lades till innan du hade Plus eller medan valet var av, har kortet knappen <Ui key="charge_invoice_read" />. Ett dokument läses bara en gång. Kortet syns för dem som får föra in bostadens uppgifter, i en bostad som någons Plus täcker. För andra finns på kortets plats en rad med Plus-märket eller ingenting.
+
+<Shot
+  id="charge-invoice-card"
+  alt="Dokumentets uppgifter och vederlagsfakturans kort med förslag"
+/>
+
+Kortet jämför fakturans rader med bostadens vederlag (underhållsvederlag, finansieringsvederlag, vattenavgift och andra) och listar <Ui key="charge_invoice_changes" />: nya belopp samt nya användningsavgifter och finansieringsvederlag. En rad som inte är ett vederlag eller vars belopp inte kunde läsas hamnar under <Ui key="charge_invoice_notes" />. Om fakturan inte stämmer säger kortet det: bolaget eller bostaden är inte denna, raderna stämmer inte med periodens summa eller perioden saknar startdag. Då kan ändringarna inte godkännas förrän du har rättat läsningen. Från ett vederlagsavi föreslås inga vederlag.
+
+Om läsningen inte lyckas (filen är för stor, tjänsten svarar inte eller dagens läsningar är slut) säger kortet det på en rad och behåller knappen <Ui key="charge_invoice_read" />.
+
+### Rätta läsningen
+
+Välj <Ui key="charge_invoice_fix" />. På sidan kan du rätta periodens startmånad och radernas belopp och välja vilket vederlag en rad är eller att den inte registreras. Rättelserna sparas i fakturans läsning, och bostadens vederlag ändras inte ännu.
+
+### Godkänn ändringarna
+
+Välj <Ui key="charge_invoice_accept" />. Ändringarna sparas på en gång som nya belopp från den visade månaden: antingen alla eller inga. Om vederlagen hann ändras uppdateras kortet och visar det som ännu kan godkännas. En godkänd ändring kan ångras på sidan Vederlag eller Användningsavgifter.
 
 ## Ett dokuments uppgifter
 

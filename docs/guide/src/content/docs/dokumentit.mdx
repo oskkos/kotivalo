@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: '39b5335088f9'
+    hash: '18659f5dd5d2'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -18,7 +18,7 @@ requirements:
     hash: 'ee8835f26b36'
   - spec: documents
     name: 'The documents page'
-    hash: 'aa752e0ad0d2'
+    hash: '56ae527a95fd'
   - spec: documents
     name: 'Document details'
     hash: 'f304c33a6db2'
@@ -34,6 +34,36 @@ requirements:
   - spec: documents
     name: 'The lease on the tenancy page'
     hash: '042a5dcc519d'
+  - spec: charge-invoice-reading
+    name: 'Reading a charge invoice'
+    hash: '659574dec16d'
+  - spec: charge-invoice-reading
+    name: 'Charge invoice reading comes with Kotivalo Plus'
+    hash: '1800f1d58d5c'
+  - spec: charge-invoice-reading
+    name: 'Choosing whether charge invoices are read'
+    hash: '33d5f6eb1f4a'
+  - spec: charge-invoice-reading
+    name: 'What a charge invoice reading holds'
+    hash: 'b7e48115b268'
+  - spec: charge-invoice-reading
+    name: "When a charge invoice can't be read"
+    hash: 'de3a2fc640d1'
+  - spec: charge-invoice-reading
+    name: "Matching an invoice's lines to the flat's charges"
+    hash: 'b92df08bc2f2'
+  - spec: charge-invoice-reading
+    name: 'What a charge invoice suggests'
+    hash: '8795a701db89'
+  - spec: charge-invoice-reading
+    name: 'The charge invoice card'
+    hash: '197372166876'
+  - spec: charge-invoice-reading
+    name: "Accepting a charge invoice's changes"
+    hash: 'dc210dd31c86'
+  - spec: charge-invoice-reading
+    name: "Correcting a charge invoice's reading"
+    hash: 'b0ffb7f3462f'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -75,6 +105,34 @@ Kotivalo Plussasta. Jos tiedosto ei mahdu, mitään ei tallenneta.
 Lajille <Ui key="documents_kind_lease" /> lomake kysyy myös vuokrasuhteen. Nykyinen vuokrasuhde on valittu valmiiksi, ja muut ovat uusimmasta alkaen. Voit valita myös <Ui key="documents_no_tenancy" />. Vuokrasuhteen sivulla ja muun vuokrasuhteen omalla sivulla on vuokrasopimuksen kortti, joka listaa vuokrasuhteen sopimukset. Sieltä omistaja voi lisätä sopimuksen suoraan, jolloin laji ja vuokrasuhde on valittu valmiiksi, ja lomake palaa sen vuokrasuhteen sivulle. Katso [Vuokralainen](/vuokralainen/).
 
 Jos vuokrasopimuksen vuokrasuhde poistetaan, sopimus jää asunnolle ilman vuokrasuhdetta.
+
+## Vastikelaskun lukeminen
+
+<Plus /> Kun lisäät dokumentin lajilla <Ui key="documents_kind_charge_notice" />
+, lomakkeella on valinta <Ui key="charge_invoice_switch" />. Kun se on päällä,
+tallennuksen jälkeen dokumentin tiedot avautuvat ja Kotivalo lukee laskun
+tekoälyllä. Sama valinta koskee kuitteja, ja lomakkeen tietopainike kertoo, mitä
+lukeminen tekee. Muun lajin dokumenttia ei lueta, koska vuokrasopimuksessa voi
+olla henkilötunnuksia.
+
+Dokumentin tiedoissa on kortti <Ui key="charge_invoice_title" />. Jos dokumenttia ei ole luettu, esimerkiksi koska se lisättiin ennen kuin sinulla oli Plus tai valinta oli pois päältä, kortissa on painike <Ui key="charge_invoice_read" />. Dokumentti luetaan vain kerran. Kortin näkevät ne, jotka saavat kirjata asunnon tietoja, asunnossa, jonka jonkun Plus kattaa. Muille kortin paikalla on Plus-merkillä rivi tai ei mitään.
+
+<Shot
+  id="charge-invoice-card"
+  alt="Dokumentin tiedot ja vastikelaskun kortti ehdotuksineen"
+/>
+
+Kortti vertaa laskun rivejä asunnon vastikkeisiin (hoitovastike, rahoitusvastike, vesimaksu ja muut) ja listaa <Ui key="charge_invoice_changes" />: uudet summat sekä uudet käyttömaksut ja rahoitusvastikkeet. Rivi, joka ei ole vastike tai jonka summaa ei saatu luettua, tulee kohtaan <Ui key="charge_invoice_notes" />. Jos lasku ei täsmää, kortti sanoo sen: yhtiö tai asunto ei ole tämä, rivit eivät täsmää jakson summaan tai jaksolla ei ole alkupäivää. Silloin muutoksia ei voi hyväksyä, ennen kuin korjaat laskun lukeman. Vastikeilmoituksesta ei ehdoteta vastikkeita.
+
+Jos lukeminen ei onnistu (tiedosto on liian suuri, palvelu ei vastaa tai päivän lukukerrat on käytetty), kortti sanoo sen yhdellä rivillä ja jättää painikkeen <Ui key="charge_invoice_read" />.
+
+### Korjaa lukema
+
+Valitse <Ui key="charge_invoice_fix" />. Sivulla voit korjata jakson alkukuukauden ja rivien summat sekä valita, mikä vastike rivi on tai ettei sitä kirjata. Korjaukset tallentuvat laskun lukemaan, eivätkä asunnon vastikkeet muutu vielä.
+
+### Hyväksy muutokset
+
+Valitse <Ui key="charge_invoice_accept" />. Muutokset tallentuvat kerralla uusina summina näytetystä kuukaudesta alkaen: joko kaikki tai ei yhtään. Jos vastikkeet ehtivät muuttua, kortti päivittyy ja näyttää vielä hyväksyttävissä olevat. Hyväksytyn muutoksen voi kumota Vastikkeet- tai Käyttömaksut-sivulla.
 
 ## Dokumentin tiedot
 
