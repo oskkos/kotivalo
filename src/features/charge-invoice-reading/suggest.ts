@@ -238,8 +238,11 @@ function companyKey(name: string): string {
   return text.replace(/\s+/g, '')
 }
 
-/** An unrelated 53-bit string hash (cyrb53): equal changes, equal key. */
-function hash(text: string): string {
+/**
+ * An unrelated 53-bit string hash (cyrb53): equal changes, equal key, and an
+ * equal stored reading, equal version.
+ */
+export function hash(text: string): string {
   let h1 = 0xdeadbeef
   let h2 = 0x41c6ce57
   for (let i = 0; i < text.length; i += 1) {

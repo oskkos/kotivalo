@@ -68,6 +68,7 @@ function CorrectionsRoute() {
       streetAddress={document.property.streetAddress}
       today={document.today}
       reading={card.reading}
+      version={card.version}
       resolutions={card.suggestion.resolutions}
       labels={card.labels}
       onClose={() => {

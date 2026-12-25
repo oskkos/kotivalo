@@ -24,6 +24,8 @@ const startMonth = z
  * amount, or (a target) the automatic match.
  */
 export const saveCorrectionsInput = chargeInvoiceRefInput.extend({
+  /** The version of the reading the page was opened with. */
+  version: z.string().min(1).max(32),
   periods: z
     .array(
       z.object({

@@ -346,7 +346,11 @@ An accept that stored a change SHALL be one change of the flat (`charge_invoice.
 - *Uusi* (a new financing charge or usage charge)
 - *Ei kirjata* (nothing suggested from the line)
 
-A project fee and an extra maintenance charge SHALL have no choice. Saving SHALL store the corrections with the reading and return to the document's details page, where the card is computed from them. Corrections SHALL NOT change the flat's charges until the suggestion is accepted.
+A project fee and an extra maintenance charge SHALL have no choice. Saving SHALL store the corrections with the reading and return to the document's details page, where the card is computed from them. A save from a page opened before the reading was corrected or a new charge was accepted from it SHALL be refused with the reason `amount_changed` and store nothing. Corrections SHALL NOT change the flat's charges until the suggestion is accepted.
+
+#### Scenario: A correction from a page opened before an accept is refused
+- **WHEN** Annika opens *Korjaa vastikkeet* with a line set to *Uusi*, Jussi accepts the suggestion, and Annika saves her page
+- **THEN** it is refused with the reason `amount_changed`, and the line stays matched to the charge that the accept created
 
 #### Scenario: Choosing the charge of a line
 - **WHEN** both lines of "Two financing lines that don't match need a choice" need a choice, and Annika opens *Korjaa*, chooses `Julkisivu` for `Pääomavastike 4` and `Hissi` for `Pääomavastike 5`, and saves

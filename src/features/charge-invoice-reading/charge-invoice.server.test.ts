@@ -30,8 +30,8 @@ import {
 import { saveChargeInvoiceCorrections } from './corrections.server'
 import { readingRepository } from './reading.repository.server'
 import { readChargeInvoice } from './reading.server'
-import { saveCorrectionsInput } from './schemas'
-import { suggestChanges } from './suggest'
+import { saveCorrectionsInput, type SaveCorrectionsInput } from './schemas'
+import { hash, suggestChanges } from './suggest'
 import {
   getChargeInvoice,
   getReadingOffer,
@@ -174,6 +174,18 @@ async function addDocument(
 }
 
 /** The card of the document's reading; a test of it fails if there is none. */
+/** Saves corrections of the reading as it is stored now. */
+async function saveCurrent(
+  input: Omit<SaveCorrectionsInput, 'version'>,
+  userId = 'annika',
+) {
+  const stored = await readings.find(input.documentId)
+  return saveChargeInvoiceCorrections(deps(userId), {
+    ...input,
+    version: hash(stored?.stored ?? ''),
+  })
+}
+
 async function readCard(userId = 'annika') {
   const view = await getChargeInvoice(deps(userId), flat, 'doc')
   if (!view.ok || view.card !== 'read') {
@@ -596,11 +608,14 @@ describe("Correcting a charge invoice's reading", () => {
     start: string | null = null,
     userId = 'annika',
   ) =>
-    saveChargeInvoiceCorrections(deps(userId), {
-      propertyId: flat,
-      documentId: 'doc',
-      periods: [{ start, lines }],
-    })
+    saveCurrent(
+      {
+        propertyId: flat,
+        documentId: 'doc',
+        periods: [{ start, lines }],
+      },
+      userId,
+    )
 
   test('Setting a missing start', async () => {
     answer = newYearAnswer(undefined)
@@ -617,6 +632,31 @@ describe("Correcting a charge invoice's reading", () => {
     expect(stored?.reading.periods[0].start).toBe('2026-07-01')
     expect(stored?.reviewedAt).toEqual(clock)
     expect(events()).toContain('charge_invoice.corrected')
+  })
+
+  test('A correction from a page opened before an accept is refused', async () => {
+    await read()
+    await fix([...same(3), { amount: null, target: 'new' }])
+    const { version, suggestion } = await readCard()
+    await acceptChargeInvoice(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+      key: suggestion.key,
+    })
+    const accepted = await readings.find('doc')
+
+    expect(
+      await saveChargeInvoiceCorrections(deps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        version,
+        periods: [
+          { start: null, lines: [...same(3), { amount: null, target: 'new' }] },
+        ],
+      }),
+    ).toEqual({ ok: false, reason: 'amount_changed' })
+    expect(await readings.find('doc')).toEqual(accepted)
+    expect((await readCard()).suggestion.changes).toEqual([])
   })
 
   test('A correction changes no charge', async () => {
@@ -758,7 +798,7 @@ describe("Correcting a charge invoice's reading", () => {
     const save = async (
       change: (lines: CorrectionValues['periods'][number]['lines']) => void,
     ) => {
-      const { reading, suggestion, labels } = await readCard()
+      const { reading, version, suggestion, labels } = await readCard()
       const initial = correctionDefaults(
         reading,
         suggestion.resolutions,
@@ -770,7 +810,7 @@ describe("Correcting a charge invoice's reading", () => {
         deps(),
         saveCorrectionsInput.parse(
           correctionInput(
-            { propertyId: flat, documentId: 'doc' },
+            { propertyId: flat, documentId: 'doc', version },
             reading,
             values,
             initial,
@@ -1092,7 +1132,7 @@ describe("Accepting a charge invoice's changes", () => {
       answer as { periods: { monthly_total: number }[] }
     ).periods[0].monthly_total = 71
     await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
-    await saveChargeInvoiceCorrections(deps(), {
+    await saveCurrent({
       propertyId: flat,
       documentId: 'doc',
       periods: [
@@ -1193,7 +1233,7 @@ describe("Accepting a charge invoice's changes", () => {
       ])
       total(55)
       await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
-      await saveChargeInvoiceCorrections(deps(), {
+      await saveCurrent({
         propertyId: flat,
         documentId: 'doc',
         periods: [
@@ -1241,7 +1281,7 @@ describe("Accepting a charge invoice's changes", () => {
           { amount: null, target: 'new' },
         ],
       }
-      await saveChargeInvoiceCorrections(deps(), {
+      await saveCurrent({
         propertyId: flat,
         documentId: 'doc',
         periods: [chosen, chosen],
@@ -1288,7 +1328,7 @@ describe("Accepting a charge invoice's changes", () => {
       answer as { periods: { monthly_total: number }[] }
     ).periods[0].monthly_total = 275
     await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
-    await saveChargeInvoiceCorrections(deps(), {
+    await saveCurrent({
       propertyId: flat,
       documentId: 'doc',
       periods: [
@@ -1339,7 +1379,7 @@ describe("Accepting a charge invoice's changes", () => {
       ...readings,
       find: async (documentId: string) => {
         const found = await readings.find(documentId)
-        await saveChargeInvoiceCorrections(deps(), {
+        await saveCurrent({
           propertyId: flat,
           documentId,
           periods: [

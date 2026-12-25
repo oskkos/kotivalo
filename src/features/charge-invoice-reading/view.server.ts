@@ -20,6 +20,7 @@ import type { ChangeNotifier } from '#/features/change-history/record.server'
 import type { ChargeLabels } from './labels'
 import type { ReadingRepository } from './reading.repository.server'
 import {
+  hash,
   suggestChanges,
   type FlatForSuggestion,
   type Suggestion,
@@ -60,6 +61,8 @@ export type ChargeInvoiceView =
       ok: true
       card: 'read'
       reading: StoredReading
+      /** Tells the correction page's save which reading it corrects. */
+      version: string
       pages: number
       /** The correction page was saved. */
       reviewed: boolean
@@ -154,6 +157,7 @@ export async function getChargeInvoice(
     ok: true,
     card: 'read',
     reading: stored.reading,
+    version: hash(stored.stored),
     pages: stored.pages,
     reviewed,
     suggestion: suggestChanges(stored.reading, loaded.flat, { reviewed }),

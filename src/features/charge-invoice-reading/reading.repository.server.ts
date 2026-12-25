@@ -156,12 +156,13 @@ export function readingRepository(db: Db) {
 
     /**
      * Replaces the reading with the user's corrected one and marks it
-     * reviewed. Returns whether it applied: false when the document has no
-     * reading or the actor may not record on its flat.
+     * reviewed. Returns whether it applied: false when the document's reading
+     * is no longer `stored`, as it was found, or the actor may not record on its flat.
      */
     async saveCorrections(
       actorId: string,
       documentId: string,
+      stored: string,
       reading: StoredReading,
       now: Date,
     ): Promise<boolean> {
@@ -175,6 +176,7 @@ export function readingRepository(db: Db) {
         .where(
           and(
             eq(chargeInvoiceReadings.documentId, documentId),
+            eq(chargeInvoiceReadings.reading, stored),
             mayRecord(
               db,
               actorId,
