@@ -16,7 +16,15 @@ export function line(
   amount: number | null,
   more: Partial<StoredLine> = {},
 ): StoredLine {
-  return { type, name, amount, unitPrice: null, quantity: null, ...more }
+  return {
+    type,
+    name,
+    amount,
+    unitPrice: null,
+    quantity: null,
+    basis: null,
+    ...more,
+  }
 }
 
 export function invoicePeriod(

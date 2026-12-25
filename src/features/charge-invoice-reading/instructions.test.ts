@@ -52,6 +52,10 @@ describe('chargeInvoiceSchema', () => {
     ).toEqual(['company', 'kind', 'periods', 'unit'])
   })
 
+  test('asks for a basis without the default an unknown one gets', () => {
+    expect(JSON.stringify(schema)).not.toContain('"default"')
+  })
+
   test('has no draft marker the provider would have to know', () => {
     expect(schema).not.toHaveProperty('$schema')
   })
@@ -67,6 +71,34 @@ describe('chargeInvoiceAnswer', () => {
         periods: [],
       }).success,
     ).toBe(true)
+  })
+
+  test('takes an unknown basis as none', () => {
+    const parsed = chargeInvoiceAnswer.safeParse({
+      kind: 'charge_invoice',
+      company: null,
+      unit: null,
+      periods: [
+        {
+          start: null,
+          end: null,
+          monthly_total: null,
+          lines: [
+            {
+              type: 'water',
+              name: 'Vesimaksu',
+              premises: 'any',
+              unit_price: 5.5,
+              basis: 'litre',
+              quantity: 8,
+              monthly_amount: 44,
+            },
+          ],
+        },
+      ],
+    })
+
+    expect(parsed.data?.periods[0].lines[0].basis).toBeNull()
   })
 
   test('refuses a kind it does not know', () => {

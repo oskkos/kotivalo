@@ -27,6 +27,7 @@ const reading: StoredReading = {
           amount: 22800,
           unitPrice: null,
           quantity: null,
+          basis: null,
         },
         {
           type: 'financing',
@@ -34,6 +35,7 @@ const reading: StoredReading = {
           amount: 9200,
           unitPrice: null,
           quantity: null,
+          basis: null,
         },
       ],
     },

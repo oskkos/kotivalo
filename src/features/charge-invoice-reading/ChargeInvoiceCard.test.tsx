@@ -307,6 +307,7 @@ describe('The charge invoice card', () => {
       line('water', 'Vesimaksu', water * 2, {
         unitPrice: water,
         quantity: 2,
+        basis: 'person',
       }),
       line('telecom', 'Tietoliikenne', telecom),
       line('financing', 'Pääomavastike 1', financing),

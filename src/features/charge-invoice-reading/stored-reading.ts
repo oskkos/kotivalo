@@ -27,6 +27,16 @@ export const LINE_TYPES = [
 ] as const
 export type LineType = (typeof LINE_TYPES)[number]
 
+/** What a line's unit price is for, as the model gives it. */
+export const PRICE_BASES = [
+  'area',
+  'shares',
+  'person',
+  'flat',
+  'piece',
+  'cubic_metre',
+] as const
+
 /** The longest name, company or unit kept. */
 export const MAX_NAME_LENGTH = 100
 
@@ -40,6 +50,11 @@ const storedLine = z.object({
   /** The unit price in cents (per person, piece, …). */
   unitPrice: z.number().int().nonnegative().nullable(),
   quantity: z.number().positive().nullable(),
+  /**
+   * What the unit price is for; null when unknown, as in a reading stored
+   * before the basis was. Used only for a new water charge.
+   */
+  basis: z.enum(PRICE_BASES).nullable().default(null),
   /**
    * The user's choice on the correction page: `maintenance`, a financing
    * charge's or a usage charge's id, `new` or `skip`.
@@ -144,6 +159,7 @@ export function toStoredReading(answer: ChargeInvoiceAnswer): StoredReading {
             line.quantity > 0
               ? line.quantity
               : null,
+          basis: line.basis,
         }))
         .filter(
           (line) =>

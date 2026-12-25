@@ -1,13 +1,13 @@
 // What the model is asked to read from a housing company's charge invoice or
 // notice, and the shape of its answer (openspec: charge-invoice-reading, design
 // decision 3). The prompt and the schema are the ones tested on 2026-12-25
-// (61 of 63 documents right, reported on #133); fields the suggestion doesn't
-// use (`premises`, `basis`) stay, because the tested accuracy came with them.
+// (61 of 63 documents right, reported on #133); a field the suggestion doesn't
+// use (`premises`) stays, because the tested accuracy came with it.
 // The prompt is in English whatever the user's language: names are taken as
 // printed. Pure.
 import { z } from 'zod'
 import type { JsonSchema } from '#/server/ai/ai'
-import { LINE_TYPES, READING_KINDS } from './stored-reading'
+import { LINE_TYPES, PRICE_BASES, READING_KINDS } from './stored-reading'
 
 const PREMISES = [
   'residential',
@@ -15,14 +15,6 @@ const PREMISES = [
   'storage',
   'garage',
   'any',
-] as const
-const BASES = [
-  'area',
-  'shares',
-  'person',
-  'flat',
-  'piece',
-  'cubic_metre',
 ] as const
 
 /** The answer, as the model gives it: euros, not yet checked by `toStoredReading`. */
@@ -41,7 +33,8 @@ export const chargeInvoiceAnswer = z.object({
           name: z.string(),
           premises: z.enum(PREMISES),
           unit_price: z.number().nullable(),
-          basis: z.enum(BASES).nullable(),
+          // Unknown rather than an unreadable answer: only a new water charge uses it.
+          basis: z.enum(PRICE_BASES).nullable().catch(null),
           quantity: z.number().nullable(),
           monthly_amount: z.number().nullable(),
         }),
@@ -55,6 +48,10 @@ export type ChargeInvoiceAnswer = z.infer<typeof chargeInvoiceAnswer>
 export function chargeInvoiceSchema(): JsonSchema {
   const schema: JsonSchema = z.toJSONSchema(chargeInvoiceAnswer, {
     target: 'draft-7',
+    // What `catch` falls back to is ours, not part of what the model is asked.
+    override: ({ jsonSchema }) => {
+      delete jsonSchema.default
+    },
   })
   delete schema.$schema
   return schema

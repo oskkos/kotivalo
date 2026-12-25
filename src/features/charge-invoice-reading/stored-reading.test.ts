@@ -81,6 +81,7 @@ describe('What a charge invoice reading holds', () => {
               amount: 22800,
               unitPrice: null,
               quantity: null,
+              basis: null,
             },
             {
               type: 'financing',
@@ -88,6 +89,7 @@ describe('What a charge invoice reading holds', () => {
               amount: 9310,
               unitPrice: null,
               quantity: null,
+              basis: null,
             },
             {
               type: 'water',
@@ -95,6 +97,7 @@ describe('What a charge invoice reading holds', () => {
               amount: 4800,
               unitPrice: 2400,
               quantity: 2,
+              basis: 'person',
             },
             {
               type: 'telecom',
@@ -102,6 +105,7 @@ describe('What a charge invoice reading holds', () => {
               amount: 700,
               unitPrice: null,
               quantity: null,
+              basis: null,
             },
           ],
         },
@@ -205,6 +209,18 @@ describe('the stored JSON', () => {
     )
 
     expect(parseStoredReading(stringifyStoredReading(stored))).toEqual(stored)
+  })
+
+  test('a reading stored without the basis has it unknown', () => {
+    const stored = toStoredReading(
+      answer([line('water', 'Vesimaksu', 48, { basis: 'person' })]),
+    )
+    expect(stored.periods[0].lines[0].basis).toBe('person')
+
+    const old = stringifyStoredReading(stored).replace(',"basis":"person"', '')
+
+    expect(old).not.toContain('basis')
+    expect(parseStoredReading(old)?.periods[0].lines[0].basis).toBeNull()
   })
 
   test('keeps a correction on a line', () => {
