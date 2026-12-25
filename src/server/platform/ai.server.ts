@@ -183,7 +183,7 @@ const NOTHING = {
   category: null,
 }
 
-const ANSWERS: Record<string, unknown> = {
+const RECEIPT_ANSWERS: Record<string, unknown> = {
   receipt: RECEIPT,
   invoice: {
     kind: 'invoice',
@@ -206,6 +206,120 @@ const ANSWERS: Record<string, unknown> = {
   negative: { ...RECEIPT, total: -64.15 },
   future: { ...RECEIPT, date: '2999-01-01' },
   no_category: { ...RECEIPT, category: null },
+}
+
+/** A charge invoice line as the model gives it: euros, snake_case. */
+function line(
+  type: string,
+  name: string,
+  monthlyAmount: number | null,
+  more: Record<string, unknown> = {},
+) {
+  return {
+    type,
+    name,
+    premises: 'any',
+    unit_price: null,
+    basis: null,
+    quantity: null,
+    monthly_amount: monthlyAmount,
+    ...more,
+  }
+}
+
+const YEAR_LINES = [
+  line('maintenance', 'Hoitovastike A 6', 228),
+  line('financing', 'Pääomavastike 1', 93.1),
+  line('water', 'Vesimaksu', 44, {
+    unit_price: 22,
+    basis: 'person',
+    quantity: 2,
+  }),
+  line('telecom', 'Tietoliikenne', 6.9),
+]
+
+const YEAR_PERIOD = {
+  start: '2027-01-01',
+  end: '2027-12-31',
+  monthly_total: 372,
+  lines: YEAR_LINES,
+}
+
+const CHARGE_INVOICE = {
+  kind: 'charge_invoice',
+  company: 'As Oy Esimerkkikatu',
+  unit: 'A 6',
+  periods: [YEAR_PERIOD],
+}
+
+const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
+  charge_invoice: CHARGE_INVOICE,
+  // Two periods: the maintenance charge changes in July.
+  charge_invoice_two_periods: {
+    ...CHARGE_INVOICE,
+    periods: [
+      {
+        ...YEAR_PERIOD,
+        end: '2027-06-30',
+      },
+      {
+        ...YEAR_PERIOD,
+        start: '2027-07-01',
+        monthly_total: 380,
+        lines: [
+          line('maintenance', 'Hoitovastike A 6', 236),
+          ...YEAR_LINES.slice(1),
+        ],
+      },
+    ],
+  },
+  // The financing line is missing, so the lines don't add up to the total.
+  charge_invoice_unbalanced: {
+    ...CHARGE_INVOICE,
+    periods: [
+      { ...YEAR_PERIOD, lines: [YEAR_LINES[0], ...YEAR_LINES.slice(2)] },
+    ],
+  },
+  charge_invoice_no_start: {
+    ...CHARGE_INVOICE,
+    periods: [{ ...YEAR_PERIOD, start: null, end: null }],
+  },
+  // A notice gives unit prices only.
+  charge_notice: {
+    kind: 'charge_notice',
+    company: 'As Oy Esimerkkikatu',
+    unit: null,
+    periods: [
+      {
+        start: '2027-01-01',
+        end: null,
+        monthly_total: null,
+        lines: [
+          line('maintenance', 'Hoitovastike', null, {
+            unit_price: 4.8,
+            basis: 'area',
+          }),
+          line('financing', 'Pääomavastike', null, {
+            unit_price: 1.7,
+            basis: 'area',
+          }),
+        ],
+      },
+    ],
+  },
+  other: { kind: 'other', company: null, unit: null, periods: [] },
+}
+
+/** The capture's answers by feature, and the scenario each uses by default. */
+const ANSWERS: Record<
+  ReadRequest['feature'],
+  { scenarios: Record<string, unknown>; fallback: string }
+> = {
+  receipt: { scenarios: RECEIPT_ANSWERS, fallback: 'receipt' },
+  charge_invoice: {
+    scenarios: CHARGE_INVOICE_ANSWERS,
+    fallback: 'charge_invoice',
+  },
 }
 
 /** How long the capture's `slow` answer takes, so a browser test can act meanwhile. */
@@ -233,15 +347,14 @@ export const capturedReadings = {
 
 /**
  * The capture: keeps the request and answers from `ANSWERS` by `scenario`, the
- * request's `x-test-reading` (the default is a receipt). `fail` is a failed
- * call, `slow` a receipt after `CAPTURE_SLOW_MS`. An unknown name is a bug in
+ * request's `x-test-reading` (the default is the feature's own first answer). `fail` is a failed
+ * call, `slow` the default answer after `CAPTURE_SLOW_MS`. An unknown name is a bug in
  * the test, so it throws.
  */
 export function createCaptureAi(options: {
   scenario?: string | null
   sleep?: (ms: number) => Promise<void>
 }): Ai {
-  const scenario = options.scenario ?? 'receipt'
   const sleep =
     options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
   return {
@@ -253,17 +366,21 @@ export function createCaptureAi(options: {
         instructions: request.instructions,
         schema: request.schema,
       })
+      const { scenarios, fallback } = ANSWERS[request.feature]
+      const scenario = options.scenario ?? fallback
       if (scenario === 'fail') {
         throw new AiError('unavailable', 'The capture was told to fail')
       }
       if (scenario === 'slow') {
         await sleep(CAPTURE_SLOW_MS)
-        return { answer: RECEIPT, pages: 1, model: 'capture' }
+        return { answer: scenarios[fallback], pages: 1, model: 'capture' }
       }
-      if (!(scenario in ANSWERS)) {
-        throw new Error(`Unknown x-test-reading "${scenario}"`)
+      if (!(scenario in scenarios)) {
+        throw new Error(
+          `Unknown x-test-reading "${scenario}" for ${request.feature}`,
+        )
       }
-      return { answer: ANSWERS[scenario], pages: 1, model: 'capture' }
+      return { answer: scenarios[scenario], pages: 1, model: 'capture' }
     },
   }
 }

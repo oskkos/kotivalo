@@ -6,6 +6,11 @@ import { propertyRepository } from '#/features/properties/property.repository.se
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { MAX_READING_BYTES } from '#/lib/receipt-reading'
 import { AiError, type Ai, type ReadRequest } from '#/server/ai/ai'
+import {
+  AI_PAGES_ALL_PER_DAY,
+  sharedAllowance,
+  userAllowance,
+} from '#/server/ai/allowance'
 import { rateLimit } from '#/server/db/schema'
 import { createCaptureAi } from '#/server/platform/ai.server'
 import { createDb } from '#/server/platform/db.server'
@@ -16,11 +21,8 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { readingChoiceRepository } from './reading-choice.repository.server'
 import { setReceiptReading } from './reading-choice.server'
 import {
-  AI_PAGES_ALL_PER_DAY,
   readReceipt,
-  sharedAllowance,
   uploadOf,
-  userAllowance,
   type ReadingDeps,
   type ReadingUpload,
 } from './reading.server'

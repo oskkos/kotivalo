@@ -175,6 +175,43 @@ describe('Where AI processing happens', () => {
     ).rejects.toThrow('x-test-reading')
   })
 
+  test('the capture answers a charge invoice by its own scenarios', async () => {
+    const ask = (scenario?: string) =>
+      createCaptureAi({ scenario }).readDocument({
+        ...request(),
+        feature: 'charge_invoice',
+      })
+
+    expect((await ask()).answer).toMatchObject({
+      kind: 'charge_invoice',
+      unit: 'A 6',
+      periods: [{ start: '2027-01-01', monthly_total: 372 }],
+    })
+    expect(
+      ((await ask('charge_invoice_two_periods')).answer as { periods: [] })
+        .periods,
+    ).toHaveLength(2)
+    expect(
+      (
+        (await ask('charge_invoice_unbalanced')).answer as {
+          periods: { lines: [] }[]
+        }
+      ).periods[0].lines,
+    ).toHaveLength(3)
+    expect((await ask('charge_invoice_no_start')).answer).toMatchObject({
+      periods: [{ start: null }],
+    })
+    expect((await ask('charge_notice')).answer).toMatchObject({
+      kind: 'charge_notice',
+    })
+    expect((await ask('other')).answer).toMatchObject({
+      kind: 'other',
+      periods: [],
+    })
+    // A receipt's scenario is not a charge invoice's.
+    await expect(ask('invoice')).rejects.toThrow('charge_invoice')
+  })
+
   test('the capture answers slowly when asked', async () => {
     const waited: number[] = []
     const ai = createCaptureAi({

@@ -6,10 +6,10 @@
 
 ## 2. Shared AI parts, the prompt and the stored reading
 
-- [ ] 2.1 Move `userAllowance`, `sharedAllowance`, `countFirstPage` and `countOtherPages` from `receipt-reading/reading.server.ts` to `server/ai/allowance.ts` unchanged (decision 6); the receipt reading's Workers tests stay green. `ReadRequest.feature` gets `charge_invoice`.
-- [ ] 2.2 `platform/ai.server.ts`: the capture's answers by feature, and the charge invoice scenarios of decision 14 with fictional companies and amounts.
-- [ ] 2.3 `features/charge-invoice-reading/instructions.ts`: the prompt and the Zod answer of `~/kuittitesti/sekalaiset.ts` (decision 3), converted with `z.toJSONSchema()`; a test that the schema is strict.
-- [ ] 2.4 `stored-reading.ts`: the stored shape with `version: 1` and `toStoredReading(answer)` per decision 4. Vitest: `An invoice's reading is stored in cents`, `An amount with fractions of a cent is unknown`, `A zero line is left out`, and the date and length checks.
+- [x] 2.1 Move `userAllowance`, `sharedAllowance`, `countFirstPage` and `countOtherPages` from `receipt-reading/reading.server.ts` to `server/ai/allowance.ts` unchanged (decision 6); the receipt reading's Workers tests stay green. `ReadRequest.feature` gets `charge_invoice`.
+- [x] 2.2 `platform/ai.server.ts`: the capture's answers by feature, and the charge invoice scenarios of decision 14 with fictional companies and amounts.
+- [x] 2.3 `features/charge-invoice-reading/instructions.ts`: the prompt and the Zod answer of `~/kuittitesti/sekalaiset.ts` (decision 3), converted with `z.toJSONSchema()`; a test that the schema is strict.
+- [x] 2.4 `stored-reading.ts`: the stored shape with `version: 1` and `toStoredReading(answer)` per decision 4. Vitest: `An invoice's reading is stored in cents`, `An amount with fractions of a cent is unknown`, `A zero line is left out`, and the date and length checks.
 
 ## 3. Matching and the suggestion, as pure functions
 
