@@ -27,6 +27,7 @@ import {
   useChargeInvoiceReading,
   type ChargeReadingStatus,
 } from './useChargeInvoiceReading'
+import type { Mention } from './suggest'
 import type { ChargeInvoiceView } from './view.server'
 
 /** The view of a card that is shown, without the failures and `none`. */
@@ -155,6 +156,15 @@ function UnreadCard(props: {
 
 type ReadView = Extract<Shown, { card: 'read' }>
 
+/** The mentions of a line or a period that wasn't compared with the charges. */
+const UNCOMPARED = new Set<Mention['type']>([
+  'occupants_differ',
+  'amount_unknown',
+  'before_ownership',
+  'extra_maintenance_left',
+  'extra_maintenance_alone',
+])
+
 /** What the card says before the changes: the kind of document and the pages. */
 function summary(view: ReadView): string | undefined {
   const { suggestion } = view
@@ -170,7 +180,14 @@ function summary(view: ReadView): string | undefined {
   const older = suggestion.mentions.some(
     (mention) => mention.type === 'older_than_charges',
   )
-  return older ? m.charge_invoice_older() : m.charge_invoice_up_to_date()
+  if (older) {
+    return m.charge_invoice_older()
+  }
+  // Up to date only when every line could be compared; else the notes say why.
+  const uncompared =
+    suggestion.blocking.length > 0 ||
+    suggestion.mentions.some((mention) => UNCOMPARED.has(mention.type))
+  return uncompared ? undefined : m.charge_invoice_up_to_date()
 }
 
 function ReadCard(props: Props & { view: ReadView }) {

@@ -177,6 +177,37 @@ describe('The charge invoice card', () => {
     ).toBeNull()
   })
 
+  test("the card doesn't say up to date when a line wasn't compared", () => {
+    const uncompared: Partial<Suggestion>[] = [
+      { blocking: [{ type: 'start_missing', period: 0 }] },
+      {
+        blocking: [{ type: 'needs_choice', period: 0, line: 1, options: [] }],
+      },
+      {
+        mentions: [
+          {
+            type: 'occupants_differ',
+            period: 0,
+            line: 2,
+            target: { type: 'usage', id: 'vesi' },
+            invoice: 3,
+            tenancy: 2,
+          },
+        ],
+      },
+      { mentions: [{ type: 'amount_unknown', period: 0, line: 0 }] },
+      { mentions: [{ type: 'before_ownership', period: 0 }] },
+      { mentions: [{ type: 'extra_maintenance_alone', period: 0, line: 0 }] },
+    ]
+    for (const more of uncompared) {
+      const { unmount } = setup(read({}, suggestion({ changes: [], ...more })))
+
+      expect(screen.queryByText(/up to date/)).toBeNull()
+      expect(screen.getByRole('listitem')).toBeInTheDocument()
+      unmount()
+    }
+  })
+
   test('the card says the invoice is older than the charges', () => {
     setup(
       read(
