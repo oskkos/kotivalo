@@ -22,7 +22,8 @@ const property = {
 const statement: Details = {
   id: 'd1',
   propertyId: 'flat',
-  kind: 'financial_statement',
+  kind: 'housing_company',
+  category: 'financial_statement',
   name: 'Tilinpäätös 2025',
   date: '2026-04-28',
   contentType: 'application/pdf',

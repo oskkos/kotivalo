@@ -181,7 +181,8 @@ async function addFiles(userId: string, propertyId: string) {
     userId,
     propertyId,
     {
-      kind: 'financial_statement',
+      kind: 'housing_company',
+      category: 'financial_statement',
       name: 'Tilinpäätös 2025',
       date: '2026-04-28',
       tenancyId: null,

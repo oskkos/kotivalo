@@ -12,7 +12,7 @@ import type { ReadingChoiceRepository } from '#/features/receipt-reading/reading
 import type { ReadingRefusal } from '#/features/receipt-reading/refusals'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { MAX_READING_BYTES } from '#/lib/receipt-reading'
-import { AiError, type Ai } from '#/server/ai/ai'
+import { AiError, MAX_PDF_PAGES, type Ai } from '#/server/ai/ai'
 import {
   countFirstPage,
   countOtherPages,
@@ -78,7 +78,7 @@ export async function readChargeInvoice(
   // A lease may hold personal identity codes, so only this kind is read.
   if (
     document?.propertyId !== propertyId ||
-    document.kind !== 'charge_notice'
+    document.kind !== 'housing_company'
   ) {
     return refuse('document_not_found')
   }
@@ -156,6 +156,7 @@ export async function readChargeInvoice(
     propertyId,
     reading,
     pages,
+    MAX_PDF_PAGES,
     read.model,
     deps.now(),
   )

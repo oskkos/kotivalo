@@ -21,7 +21,7 @@ test('The documents, the form and a document', async ({ page }) => {
     .setInputFiles(pdfFile('tilinpaatos-2025.pdf'))
   await page
     .getByRole('button', {
-      name: ui('documents_kind_financial_statement'),
+      name: ui('documents_kind_housing_company'),
       exact: true,
     })
     .click()
@@ -75,7 +75,7 @@ test('A charge invoice and its reading', async ({ page }) => {
     .setInputFiles(pdfFile('vastikelasku.pdf'))
   await page
     .getByRole('button', {
-      name: ui('documents_kind_charge_notice'),
+      name: ui('documents_kind_housing_company'),
       exact: true,
     })
     .click()
@@ -106,7 +106,7 @@ test('A charge notice and its treatment', async ({ page }) => {
     .setInputFiles(pdfFile('yhtiokokoustiedote.pdf'))
   await page
     .getByRole('button', {
-      name: ui('documents_kind_charge_notice'),
+      name: ui('documents_kind_housing_company'),
       exact: true,
     })
     .click()

@@ -114,11 +114,18 @@ const DEDUCTION_TEXT: Record<ImprovementDeduction, (l: Locale) => string> = {
 
 const DOCUMENT_TEXT = {
   lease: (l: Locale) => m.documents_kind_lease({}, opts(l)),
-  financial_statement: (l: Locale) =>
-    m.documents_kind_financial_statement({}, opts(l)),
-  charge_notice: (l: Locale) => m.documents_kind_charge_notice({}, opts(l)),
-  minutes: (l: Locale) => m.documents_kind_minutes({}, opts(l)),
+  housing_company: (l: Locale) => m.documents_kind_housing_company({}, opts(l)),
   other: (l: Locale) => m.documents_kind_other({}, opts(l)),
+}
+
+const DOCUMENT_CATEGORY_TEXT = {
+  charges: (l: Locale) => m.documents_category_charges({}, opts(l)),
+  notice: (l: Locale) => m.documents_category_notice({}, opts(l)),
+  meeting_invitation: (l: Locale) =>
+    m.documents_category_meeting_invitation({}, opts(l)),
+  minutes: (l: Locale) => m.documents_category_minutes({}, opts(l)),
+  financial_statement: (l: Locale) =>
+    m.documents_category_financial_statement({}, opts(l)),
 }
 
 const SCHEME_TEXT: Record<string, (l: Locale) => string> = {
@@ -701,7 +708,10 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
       ),
       data.documents.map((d) => [
         flat(d.propertyId),
-        DOCUMENT_TEXT[d.kind](locale),
+        // A housing company paper's category says more than its kind.
+        d.category === null
+          ? DOCUMENT_TEXT[d.kind](locale)
+          : DOCUMENT_CATEGORY_TEXT[d.category](locale),
         d.name,
         d.date,
         d.tenancyId === null ? null : tenant(d.tenancyId),

@@ -564,6 +564,7 @@ describe('The lease on the tenancy page', () => {
   const lease = {
     id: 'd1',
     kind: 'lease' as const,
+    category: null,
     name: 'Vuokrasopimus Aino K.',
     date: '2025-02-12',
     contentType: 'application/pdf',

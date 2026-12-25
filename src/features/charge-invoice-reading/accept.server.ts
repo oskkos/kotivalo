@@ -65,7 +65,7 @@ export async function acceptChargeInvoice(
     ])
     if (
       document?.propertyId !== propertyId ||
-      document.kind !== 'charge_notice' ||
+      document.kind !== 'housing_company' ||
       !stored ||
       !loaded
     ) {

@@ -6,12 +6,11 @@ import {
   redirect,
   useRouter,
 } from '@tanstack/react-router'
-import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { DocumentForm } from '#/features/documents/DocumentForm'
 import { getChargeReadingOffer } from '#/features/charge-invoice-reading/functions'
 import { getNewDocument } from '#/features/documents/functions'
-import { DOCUMENT_KINDS } from '#/features/documents/kinds'
+import { newDocumentSearch } from '#/features/documents/schemas'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
@@ -19,10 +18,7 @@ export const Route = createFileRoute(
 )({
   // A lease's kind and tenancy from the Tenancy page; anything else is
   // ignored (openspec: documents, "Adding a document").
-  validateSearch: z.object({
-    kind: z.enum(DOCUMENT_KINDS).optional().catch(undefined),
-    tenancyId: z.string().max(64).optional().catch(undefined),
-  }),
+  validateSearch: newDocumentSearch,
   loader: async ({ params }) => {
     const result = await getNewDocument({
       data: { propertyId: params.propertyId },
@@ -72,6 +68,7 @@ function NewDocumentRoute() {
       today={today}
       chargeReading={chargeReading}
       defaultKind={search.kind}
+      defaultCategory={search.category}
       defaultTenancyId={tenancyId}
       onClose={() => {
         // Opened from a tenancy's lease card, back to the tenancy's page.

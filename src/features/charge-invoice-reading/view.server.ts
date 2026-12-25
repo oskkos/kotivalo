@@ -147,7 +147,7 @@ export async function getChargeInvoice(
     return { ok: false, reason: 'document_not_found' }
   }
   // A read document of another kind keeps its reading but has no card.
-  if (document.kind !== 'charge_notice' || !access.canRecord || !deps.ai) {
+  if (document.kind !== 'housing_company' || !access.canRecord || !deps.ai) {
     return { ok: true, card: 'none' }
   }
   if (!(await deps.plans.isCovered(propertyId))) {

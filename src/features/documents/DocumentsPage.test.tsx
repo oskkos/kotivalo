@@ -44,9 +44,11 @@ const document = (
   kind: DocumentRow['kind'],
   name: string,
   date: string,
+  category: DocumentRow['category'] = null,
 ): DocumentRow => ({
   id,
   kind,
+  category,
   name,
   date,
   contentType: 'application/pdf',
@@ -54,9 +56,21 @@ const document = (
 })
 
 const documents = [
-  document('a', 'minutes', 'Yhtiökokous 2026', '2026-05-15'),
-  document('b', 'financial_statement', 'Tilinpäätös 2025', '2026-04-28'),
-  document('c', 'financial_statement', 'Tilinpäätös 2024', '2025-04-30'),
+  document('a', 'housing_company', 'Yhtiökokous 2026', '2026-05-15', 'minutes'),
+  document(
+    'b',
+    'housing_company',
+    'Tilinpäätös 2025',
+    '2026-04-28',
+    'financial_statement',
+  ),
+  document(
+    'c',
+    'housing_company',
+    'Tilinpäätös 2024',
+    '2025-04-30',
+    'financial_statement',
+  ),
 ]
 
 function setup(over: Partial<DocumentsView> = {}) {
@@ -78,7 +92,7 @@ describe('The documents page', () => {
     const headings = screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent)
-    expect(headings).toEqual(['Financial statements', 'Minutes'])
+    expect(headings).toEqual(['Minutes', 'Financial statements'])
     const statements = screen.getByRole('region', {
       name: 'Financial statements',
     })
@@ -96,7 +110,13 @@ describe('The documents page', () => {
   test('Charge invoices under their heading', () => {
     setup({
       documents: [
-        document('v', 'charge_notice', 'Vastikkeet 2026', '2026-06-20'),
+        document(
+          'v',
+          'housing_company',
+          'Vastikkeet 2026',
+          '2026-06-20',
+          'charges',
+        ),
       ],
     })
 

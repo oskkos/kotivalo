@@ -163,7 +163,7 @@ async function exec(sql: string, ...values: (string | number | null)[]) {
 /** A document of the flat with its file in storage. */
 async function addDocument(
   id: string,
-  kind = 'charge_notice',
+  kind = 'housing_company',
   options: { propertyId?: string; size?: number } = {},
 ) {
   await exec(
@@ -355,7 +355,7 @@ describe('Reading a charge invoice', () => {
   })
 
   test('a document of another flat is not found', async () => {
-    await addDocument('other', 'charge_notice', { propertyId: rantatie })
+    await addDocument('other', 'housing_company', { propertyId: rantatie })
 
     expect(
       await readChargeInvoice(deps(), {
@@ -404,7 +404,7 @@ describe('Charge invoice reading comes with Kotivalo Plus', () => {
     getChargeInvoice(deps(userId), propertyId, documentId)
 
   test('The server refuses a charge invoice on a flat no Plus covers', async () => {
-    await addDocument('rannan', 'charge_notice', { propertyId: rantatie })
+    await addDocument('rannan', 'housing_company', { propertyId: rantatie })
 
     expect(
       await readChargeInvoice(deps('pekka'), {
@@ -440,7 +440,7 @@ describe('Charge invoice reading comes with Kotivalo Plus', () => {
   })
 
   test('A free user sees the Plus line', async () => {
-    await addDocument('rannan', 'charge_notice', { propertyId: rantatie })
+    await addDocument('rannan', 'housing_company', { propertyId: rantatie })
 
     expect(await view('pekka', 'rannan', rantatie)).toEqual({
       ok: true,
@@ -523,7 +523,7 @@ describe('What a charge invoice reading holds', () => {
 
 describe("When a charge invoice can't be read", () => {
   test('A charge invoice too large to read', async () => {
-    await addDocument('big', 'charge_notice', { size: MAX_READING_BYTES + 1 })
+    await addDocument('big', 'housing_company', { size: MAX_READING_BYTES + 1 })
     let fetched = false
     const storage = {
       get: (key: string) => {
@@ -601,10 +601,10 @@ describe('The charge invoice card is offered', () => {
     expect(await view('jussi')).toMatchObject({ card: 'unread' })
   })
 
-  test('A minutes document has no card', async () => {
-    await addDocument('minutes', 'minutes')
+  test('A document of the kind Muu has no card', async () => {
+    await addDocument('muu', 'other')
 
-    expect(await view('annika', 'minutes')).toEqual({ ok: true, card: 'none' })
+    expect(await view('annika', 'muu')).toEqual({ ok: true, card: 'none' })
   })
 
   test('with reading off, the card is the switch', async () => {

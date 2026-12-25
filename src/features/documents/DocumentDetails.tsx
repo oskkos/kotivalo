@@ -20,7 +20,7 @@ import { roles } from '#/theme/roles'
 import { DeleteDocumentDialog } from './DeleteDocumentDialog'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { Icon } from './DocumentsPage'
-import { documentUrl, kindLabel } from './kinds'
+import { categoryLabel, documentUrl, kindLabel } from './kinds'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -162,6 +162,12 @@ export function DocumentDetails(props: Props) {
             label={m.documents_kind()}
             value={kindLabel[document.kind]()}
           />
+          {document.category ? (
+            <Row
+              label={m.documents_category()}
+              value={categoryLabel[document.category]()}
+            />
+          ) : null}
           <Row label={m.documents_date()} value={formatDate(document.date)} />
           {document.kind === 'lease' && document.tenantName ? (
             <Row

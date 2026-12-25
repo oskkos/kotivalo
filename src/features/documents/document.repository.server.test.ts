@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import migration from '../../../migrations/0035_happy_sprite.sql?raw'
 import { createDb } from '#/server/platform/db.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
@@ -14,7 +15,8 @@ const repository = documentRepository(db)
 const now = new Date(Date.UTC(2026, 10, 25, 12, 0, 0))
 
 const statement: DocumentFields = {
-  kind: 'financial_statement',
+  kind: 'housing_company',
+  category: 'financial_statement',
   name: 'Tilinpäätös 2025',
   date: '2026-04-28',
   tenancyId: null,
@@ -103,7 +105,8 @@ describe('documentRepository', () => {
     )
     expect(id).not.toBeNull()
     expect(await repository.findDetails(id ?? '')).toMatchObject({
-      kind: 'financial_statement',
+      kind: 'housing_company',
+      category: 'financial_statement',
       name: 'Tilinpäätös 2025',
       date: '2026-04-28',
       size: 3400,
@@ -185,6 +188,7 @@ describe('documentRepository', () => {
         id,
         {
           kind: 'lease',
+          category: null,
           name: 'Sopimus',
           date: '2025-03-01',
           tenancyId: 'aino',
@@ -330,6 +334,7 @@ describe('documentRepository', () => {
       'kuusikuja',
       {
         kind: 'lease',
+        category: null,
         name: 'Vuokrasopimus',
         date: '2025-03-01',
         tenancyId: 'aino',
@@ -373,5 +378,111 @@ describe("A deleted account's name in the document reads", () => {
       id: 'annika',
       name: null,
     })
+  })
+})
+
+describe("A housing company paper's category", () => {
+  beforeEach(async () => {
+    await emptyTables(
+      'property_documents',
+      'tenancies',
+      'property_access',
+      'properties',
+      'user',
+    )
+    await addTestUser('annika')
+    await addFlat('kuusikuja')
+    await setAccess('kuusikuja', 'annika', 'owner')
+  })
+
+  /** The migration's own statements that rewrite the old kinds. */
+  const rewriting = migration
+    .split('--> statement-breakpoint')
+    .filter((statement) => /^\s*(--.*\n\s*)*UPDATE/.test(statement))
+
+  async function storeOld(id: string, kind: string) {
+    await exec(
+      `INSERT INTO property_documents (id, property_id, kind, name, date, key, content_type, size, filename, uploaded_by, created_at, updated_at)
+       VALUES (?, 'kuusikuja', ?, 'Paperi', '2025-05-15', ?, 'application/pdf', 10, 'p.pdf', 'annika', 0, 0)`,
+      id,
+      kind,
+      `attachments/${id}`,
+    )
+  }
+
+  test('A lease has no category', async () => {
+    const id = await repository.add(
+      'annika',
+      'kuusikuja',
+      { ...statement, kind: 'lease', category: 'minutes' },
+      file(),
+      now,
+    )
+    expect((await repository.findDetails(id ?? ''))?.category).toBeNull()
+  })
+
+  test('A housing company paper keeps its category', async () => {
+    const id = await repository.add(
+      'annika',
+      'kuusikuja',
+      statement,
+      file(),
+      now,
+    )
+    expect((await repository.findDetails(id ?? ''))?.category).toBe(
+      'financial_statement',
+    )
+  })
+
+  test('Changing a housing company paper to another kind removes its category', async () => {
+    const id =
+      (await repository.add('annika', 'kuusikuja', statement, file(), now)) ??
+      ''
+    expect(
+      await repository.update(
+        'annika',
+        id,
+        { ...statement, kind: 'other', category: 'financial_statement' },
+        now,
+      ),
+    ).toBe(true)
+    const details = await repository.findDetails(id)
+    expect(details?.kind).toBe('other')
+    expect(details?.category).toBeNull()
+  })
+
+  test('An old kind is a housing company paper', async () => {
+    await storeOld('notice', 'charge_notice')
+    await storeOld('statement', 'financial_statement')
+    await storeOld('minutes', 'minutes')
+    await storeOld('lease', 'lease')
+    await storeOld('other', 'other')
+    expect(rewriting).toHaveLength(2)
+    for (const statement of rewriting) {
+      await env.DB.prepare(statement).run()
+    }
+    const found = async (id: string) => {
+      const details = await repository.findDetails(id)
+      return [details?.kind, details?.category]
+    }
+    expect(await found('notice')).toEqual(['housing_company', 'charges'])
+    expect(await found('statement')).toEqual([
+      'housing_company',
+      'financial_statement',
+    ])
+    expect(await found('minutes')).toEqual(['housing_company', 'minutes'])
+    expect(await found('lease')).toEqual(['lease', null])
+    expect(await found('other')).toEqual(['other', null])
+  })
+
+  test('Running the migration again changes nothing more', async () => {
+    await storeOld('notice', 'charge_notice')
+    // Run once more after the deploy (the migration's comment).
+    for (let run = 0; run < 2; run += 1) {
+      for (const statement of rewriting) {
+        await env.DB.prepare(statement).run()
+      }
+    }
+    expect((await repository.findDetails('notice'))?.category).toBe('charges')
   })
 })

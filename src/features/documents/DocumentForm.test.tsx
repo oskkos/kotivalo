@@ -178,6 +178,7 @@ describe('Editing a document', () => {
     id: 'd1',
     propertyId: 'flat',
     kind: 'lease',
+    category: null,
     name: 'Vuokrasopimus Aino',
     date: '2025-03-01',
     contentType: 'application/pdf',
@@ -202,6 +203,7 @@ describe('Editing a document', () => {
       data: {
         propertyId: 'flat',
         documentId: 'd1',
+        category: '',
         kind: 'other',
         name: 'Vuokrasopimus Aino',
         date: '01/03/2025',
@@ -243,7 +245,7 @@ describe('Choosing whether charge invoices are read', () => {
     })
     expect(screen.queryByRole('switch', { name: switchName })).toBeNull()
 
-    await choose(user, 'Charge notice or invoice')
+    await choose(user, 'Housing company paper')
 
     expect(screen.getByRole('switch', { name: switchName })).toBeChecked()
     expect(
@@ -259,7 +261,7 @@ describe('Choosing whether charge invoices are read', () => {
     const { user } = setup(undefined, {
       chargeReading: { offered: false, on: false },
     })
-    await choose(user, 'Charge notice or invoice')
+    await choose(user, 'Housing company paper')
     expect(screen.queryByRole('switch', { name: switchName })).toBeNull()
   })
 
@@ -272,7 +274,7 @@ describe('Choosing whether charge invoices are read', () => {
       screen.getByLabelText('Take a photo or choose a file'),
       pdf('vastike.pdf'),
     )
-    await choose(user, 'Charge notice or invoice')
+    await choose(user, 'Housing company paper')
     await user.click(screen.getByRole('button', { name: 'Save document' }))
 
     await waitFor(() => {
@@ -289,7 +291,7 @@ describe('Choosing whether charge invoices are read', () => {
       screen.getByLabelText('Take a photo or choose a file'),
       pdf('vastike.pdf'),
     )
-    await choose(user, 'Charge notice or invoice')
+    await choose(user, 'Housing company paper')
     await user.click(screen.getByRole('switch', { name: switchName }))
     await user.click(screen.getByRole('button', { name: 'Save document' }))
 

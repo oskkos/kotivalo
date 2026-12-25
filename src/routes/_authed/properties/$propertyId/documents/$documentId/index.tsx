@@ -26,7 +26,7 @@ export const Route = createFileRoute(
     }
     // Only a charge invoice has a card.
     const chargeInvoice =
-      result.document.kind === 'charge_notice'
+      result.document.kind === 'housing_company'
         ? await getChargeInvoice({
             data: {
               propertyId: params.propertyId,

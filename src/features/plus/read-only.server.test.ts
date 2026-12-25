@@ -143,7 +143,8 @@ const repair = {
 }
 
 const statement = {
-  kind: 'financial_statement' as const,
+  kind: 'housing_company' as const,
+  category: 'financial_statement' as const,
   name: 'Tilinpäätös 2025',
   date: '2026-04-28',
   tenancyId: null,

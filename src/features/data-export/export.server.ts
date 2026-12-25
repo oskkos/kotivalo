@@ -345,6 +345,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       propertyId: d.propertyId,
       tenancyId: d.tenancyId,
       kind: d.kind,
+      category: d.category,
       name: d.name,
       date: d.date,
       filename: d.filename,

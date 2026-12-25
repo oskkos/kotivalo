@@ -648,6 +648,7 @@ describe('What the data export contains', () => {
       kuusikuja,
       {
         kind: 'lease',
+        category: null,
         name: 'Vuokrasopimus',
         date: '2025-03-15',
         tenancyId: tenancy,
@@ -811,7 +812,13 @@ async function seedMantytieData() {
   await documentRepository(db).add(
     'jussi',
     mantytie,
-    { kind: 'other', name: 'Muu', date: '2025-08-01', tenancyId: null },
+    {
+      kind: 'other',
+      category: null,
+      name: 'Muu',
+      date: '2025-08-01',
+      tenancyId: null,
+    },
     {
       key: 'attachments/2',
       contentType: 'application/pdf',
