@@ -367,6 +367,7 @@
   "charge_invoice_limit_tomorrow": "Today's readings are used up. Charges can be read again tomorrow at {time}.",
   "charge_invoice_mention_before_ownership": "The period ended before your ownership began, so no changes are suggested from it.",
   "charge_invoice_mention_extra_maintenance": "{name}: the extra maintenance charge covers several months. Record it yourself.",
+  "charge_invoice_mention_extra_maintenance_alone": "{name}: the period has no maintenance charge to record that the extra maintenance charge could be added to. Record it yourself.",
   "charge_invoice_mention_missing": "{name} is in use on the flat but isn't on the invoice.",
   "charge_invoice_mention_occupants": "{name}: the invoice has {invoice} occupants, the tenancy {tenancy}. Check the number of occupants.",
   "charge_invoice_mention_older": "{name}: the flat's charge already has a newer amount than the invoice.",
