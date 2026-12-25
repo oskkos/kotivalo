@@ -652,6 +652,28 @@ describe("Correcting a charge invoice's reading", () => {
     )
   })
 
+  test('a corrected amount without a quantity is divided by the occupants', async () => {
+    answer = newYearAnswer([
+      line('water', 'Vesimaksu', 41, { unit_price: 22, basis: 'person' }),
+    ])
+    await read()
+
+    await fix([{ amount: 4800, target: null }])
+    expect((await readCard()).suggestion.changes).toMatchObject([
+      { type: 'amount', amount: 2400, previous: 2200 },
+    ])
+
+    // Two occupants can't share 48,01 € in whole cents.
+    await fix([{ amount: 4801, target: null }])
+    const { suggestion } = await readCard()
+    expect(suggestion.changes).toEqual([])
+    expect(suggestion.mentions).toContainEqual({
+      type: 'amount_unknown',
+      period: 0,
+      line: 0,
+    })
+  })
+
   test('a corrected per-occupant line without a counterpart is still per occupant', async () => {
     await exec(`DELETE FROM usage_charges WHERE property_id = ?`, flat)
     await read()

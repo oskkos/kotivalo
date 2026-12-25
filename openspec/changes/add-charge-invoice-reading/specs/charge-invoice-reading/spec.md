@@ -150,7 +150,7 @@ A failed reading SHALL store nothing. A lost connection SHALL be logged in the b
 Each line of a period SHALL be matched to the flat's charges in effect in the period's first month ("Charges are recorded as monthly periods", "Usage charges are recorded as monthly periods"), by its type, its amounts and its name, not by the price basis the model gives:
 - **maintenance**: the maintenance charge
 - **financing**: in order, the charge chosen for the line ("Correcting a charge invoice's reading"); the charge remembered for the line's name; a financing charge with the same name; the flat's only financing charge, when the period also has only one financing line; the only financing charge with the same amount. Otherwise the line needs a choice.
-- **water**: the water usage charge. A per-occupant one is compared by the unit price (the line's, or its amount divided by its quantity when that is whole cents), a fixed one by the monthly amount.
+- **water**: the water usage charge. A per-occupant one is compared by the unit price (the line's, or its amount divided by its quantity when that is whole cents; an amount the user corrected is divided by the quantity, or by the occupants in that month when the line has none), a fixed one by the monthly amount.
 - **parking** and **sauna**: the sum of the flat's usage charges of that kind. With one such charge, it is that one; with several whose sum differs, the line needs a choice.
 - **telecom** and **other**: a usage charge of the kind *other*, matched as a financing charge, by its description as the name
 - **extra maintenance** and **project**: no charge ("What a charge invoice suggests")
