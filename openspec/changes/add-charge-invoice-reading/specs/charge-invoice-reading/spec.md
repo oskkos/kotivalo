@@ -154,6 +154,8 @@ Each line of a period SHALL be matched to the flat's charges in effect in the pe
 - **telecom** and **other**: a usage charge of the kind *other*, matched as a financing charge, by its description as the name
 - **extra maintenance** and **project**: no charge ("What a charge invoice suggests")
 
+Two lines of a period matched to the same charge, by a choice or without one, SHALL both need a choice.
+
 Before names are compared, they SHALL be compared ignoring case, the flat's apartment number and the invoice's unit, groups of three or more digits (accounting codes), punctuation, and the words *rahoitusvastike*, *pääomavastike*, *finansieringsvederlag* and *kapitalvederlag*. A number of one or two digits SHALL count, so `Pääomavastike 4` and `Pääomavastike 5` differ.
 
 When a suggestion is accepted, each line's name SHALL be remembered for the charge it was matched to by a choice, or for the charge it created, so the next invoice of the flat matches it without asking. Remembering a name again SHALL replace the charge it was remembered for.
@@ -195,12 +197,12 @@ Each matched line SHALL be compared in the first month of its period with its ch
 - a correction of the latest period, showing the old and the new amount, when they differ and that period starts in the same month
 - nothing, when the latest period starts later, because the invoice is older than the stored charges
 - a new financing charge or usage charge from the period's first month, when the line has no counterpart: water per occupant when the line's unit price times its quantity is its amount, otherwise fixed; telecom and other lines as *other* with the printed name, without the unit and accounting codes, as the description
-- a one-off maintenance month of the sum of both lines ("A one-off charge for a month"), for an extra maintenance charge in a period of one month
+- a one-off maintenance month of the sum of both lines ("A one-off charge for a month"), for an extra maintenance charge in a period of one month that also has a maintenance line
 
 A change SHALL start from the first month of the flat's first ownership period when the period starts before it and continues into it, and a period that ends before it SHALL suggest nothing. Several periods SHALL be compared in order, each against the charges as the earlier periods' changes leave them.
 
 These SHALL be mentioned and suggest nothing:
-- a project fee, or an extra maintenance charge in a longer period, which are left for the user to record
+- a project fee, an extra maintenance charge in a longer period, or one without a maintenance line in its period, which are left for the user to record
 - a charge of the flat in effect in the period's first month that is on no line, as it may be billed separately; it SHALL NOT be ended
 - a per-occupant water line whose quantity differs from the occupants in the period's first month ("Usage charges of a month")
 - a period that ends before the ownership
