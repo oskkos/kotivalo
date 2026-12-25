@@ -1,5 +1,10 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
+import { definePageLocale } from '#/lib/page-locale'
 import { routeTree } from './routeTree.gen'
+
+if (typeof document !== 'undefined') {
+  definePageLocale()
+}
 
 export function getRouter() {
   const router = createTanStackRouter({

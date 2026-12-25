@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { waitForHydration } from './support/sign-in'
 
 // Before sign-in the language comes from the cookie, then the browser
 // language, then defaults to Finnish (project.inlang/paraglide.config.ts).
@@ -52,6 +53,22 @@ test.describe('Language before sign-in', () => {
     test('defaults to Finnish', async ({ page }) => {
       await page.goto('/')
       await expectLanguage(page, 'fi')
+    })
+
+    // Some clients send no Accept-Language, or another one than
+    // navigator.languages says (#312).
+    test("keeps the server's language when the browser reports another", async ({
+      page,
+    }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'languages', { get: () => ['en-US'] })
+      })
+      await page.goto('/')
+      await waitForHydration(page)
+      await expectLanguage(page, 'fi')
+      expect(errors).toEqual([])
     })
   })
 })
