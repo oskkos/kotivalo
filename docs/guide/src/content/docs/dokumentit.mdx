@@ -45,7 +45,7 @@ requirements:
     hash: '33d5f6eb1f4a'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: 'cf480feb7970'
+    hash: '3717a4006fae'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
     hash: 'de3a2fc640d1'
@@ -57,13 +57,19 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: '2def55311579'
+    hash: '292194bd77b5'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
   - spec: charge-invoice-reading
     name: "Correcting a charge invoice's reading"
     hash: '65c6ad827249'
+  - spec: charge-invoice-reading
+    name: 'The financing charge treatment from a document'
+    hash: '7bfac58c0e7d'
+  - spec: charge-invoice-reading
+    name: 'Setting the treatment a document suggests'
+    hash: '9dd0f85b9f29'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -133,6 +139,21 @@ Valitse <Ui key="charge_invoice_fix" />. Sivulla voit korjata jakson alkukuukaud
 ### Hyväksy muutokset
 
 Valitse <Ui key="charge_invoice_accept" />. Muutokset tallentuvat kerralla uusina summina näytetystä kuukaudesta alkaen. Jos vastikkeet ehtivät muuttua ennen kuin hyväksyit, mitään ei tallenneta, ja kortti näyttää uuden ehdotuksen. Jos joku muuttaa jotakin vastiketta juuri samalla hetkellä, muut muutokset tallentuvat, ja kortti näyttää, mitä on vielä hyväksyttävissä. Hyväksytyn muutoksen voi kumota Vastikkeet- tai Käyttömaksut-sivulla.
+
+### Rahoitusvastikkeen käsittely dokumentista
+
+Kun luettu dokumentti kertoo, miten taloyhtiö käsittelee rahoitusvastikkeet, kortissa on osa <Ui key="charge_invoice_treatment_title" />. Se näyttää dokumentin lauseen sanasta sanaan, dokumentin mukaisen käsittelyn ja asunnon viimeisimmän käsittelyn alkupäivineen tai sen, ettei käsittelyä ole asetettu. Osa on myös vastikeilmoituksella ja muulla luetulla dokumentilla, ja se on erillään vastikkeiden ehdotuksesta: <Ui key="charge_invoice_accept" /> ei aseta käsittelyä.
+
+- Jos yhtiökokous on päättänyt käsittelystä ja se poikkeaa asunnon käsittelystä, osassa on <Ui key="charge_invoice_treatment_set" />, tai <Ui key="charge_invoice_treatment_change" />, kun asunnolla on jo käsittely.
+- Jos asunnon käsittely on sama, osa kertoo sen.
+- Jos dokumentti vain ehdottaa käsittelyä tai siitä ei selviä, onko se päätetty, osa kertoo sen eikä tarjoa painiketta. Aseta käsittely vasta, kun yhtiökokous on päättänyt siitä.
+
+<Shot
+  id="charge-notice-treatment"
+  alt="Vastikeilmoituksen kortti, jossa rahoitusvastikkeen käsittely"
+/>
+
+Painike avaa käsittelyn lomakkeen täytettynä: dokumentin käsittely on valittuna, ja kuukausi on täytetty, jos dokumentti kertoo, mistä alkaen käsittely on voimassa. Muuten kuukausi jää tyhjäksi. Lomake sanoo, että tiedot on täytetty dokumentista, joten tarkista ne ennen kuin tallennat. Tallennus on sama kuin käsittelyn asettaminen käsin, ja tallennuksen jälkeen tai lomakkeen sulkemisen jälkeen palaat dokumentin tietoihin. Katso [Vastikkeet](/vastikkeet/).
 
 ## Dokumentin tiedot
 

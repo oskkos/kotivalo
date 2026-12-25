@@ -45,7 +45,7 @@ requirements:
     hash: '33d5f6eb1f4a'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: 'cf480feb7970'
+    hash: '3717a4006fae'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
     hash: 'de3a2fc640d1'
@@ -57,13 +57,19 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: '2def55311579'
+    hash: '292194bd77b5'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
   - spec: charge-invoice-reading
     name: "Correcting a charge invoice's reading"
     hash: '65c6ad827249'
+  - spec: charge-invoice-reading
+    name: 'The financing charge treatment from a document'
+    hash: '7bfac58c0e7d'
+  - spec: charge-invoice-reading
+    name: 'Setting the treatment a document suggests'
+    hash: '9dd0f85b9f29'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -134,6 +140,21 @@ Select <Ui key="charge_invoice_fix" />. On the page you can correct a period's s
 ### Accept the changes
 
 Select <Ui key="charge_invoice_accept" />. The changes are saved at once as new amounts from the month shown. If the charges changed before you accepted, nothing is saved and the card shows a new suggestion. If someone changes one of the charges at the very same moment, the other changes are saved, and the card shows what can still be accepted. An accepted change can be undone on the Charges or Usage charges page.
+
+### The financing charge treatment from the document
+
+When a document that has been read says how the housing company treats the financing charges, the card has the part <Ui key="charge_invoice_treatment_title" />. It shows the document's sentence word for word, the treatment according to the document, and the flat's latest treatment with its start date, or that no treatment is set. The part is also on a charge notice and on any other document that has been read, and it is separate from the suggestions for the charges: <Ui key="charge_invoice_accept" /> does not set the treatment.
+
+- If the general meeting has decided the treatment and it differs from the flat's, the part has <Ui key="charge_invoice_treatment_set" />, or <Ui key="charge_invoice_treatment_change" /> when the flat already has a treatment.
+- If the flat's treatment is the same, the part says so.
+- If the document only proposes the treatment, or doesn't say whether it is decided, the part says so and offers no button. Set the treatment only once the general meeting has decided it.
+
+<Shot
+  id="charge-notice-treatment"
+  alt="The card of a charge notice with the treatment of the financing charge"
+/>
+
+The button opens the treatment form filled in: the document's treatment is chosen, and the month is filled in if the document says the date it applies from. Otherwise the month stays empty. The form says that the details are filled in from the document, so check them before you save. Saving is the same as setting the treatment by hand, and after saving or closing the form you return to the document's details. See [Charges](/en/vastikkeet/).
 
 ## A document's details
 
