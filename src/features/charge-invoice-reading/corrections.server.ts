@@ -3,9 +3,14 @@
 // and chosen charges are stored with the reading. Nothing of the flat changes
 // until the suggestion is accepted.
 import { missed, recordOnFlat } from '#/features/plus/recording.server'
+import { occupantsOn } from '#/features/usage-charges/months'
 import type { LineType, StoredReading } from './stored-reading'
 import type { SaveCorrectionsInput } from './schemas'
-import { withTypedAmount } from './suggest'
+import {
+  comparedMonth,
+  withTypedAmount,
+  type FlatForSuggestion,
+} from './suggest'
 import {
   loadFlat,
   type ChargeInvoiceDeps,
@@ -63,7 +68,7 @@ export type SaveCorrectionsResult =
 function corrected(
   reading: StoredReading,
   input: SaveCorrectionsInput,
-  labels: ChargeLabels,
+  { flat, labels }: { flat: FlatForSuggestion; labels: ChargeLabels },
 ): StoredReading | typeof startRequired | undefined {
   if (input.periods.length !== reading.periods.length) {
     return undefined
@@ -78,13 +83,17 @@ function corrected(
     if (start === null) {
       return startRequired
     }
+    const occupants = occupantsOn(
+      flat.tenancies,
+      `${comparedMonth(start, flat.ownedFrom)}-01`,
+    )
     const lines = []
     for (const [index, line] of period.lines.entries()) {
       const edit = fix.lines[index]
       const next =
         edit.amount === null
           ? { ...line }
-          : { ...withTypedAmount(line, edit.amount) }
+          : { ...withTypedAmount(line, edit.amount, occupants) }
       delete next.target
       // "maintenance" for a maintenance line is the automatic match.
       const target =
@@ -126,7 +135,7 @@ export async function saveChargeInvoiceCorrections(
     ) {
       return documentNotFound
     }
-    const result = corrected(stored.reading, input, loaded.labels)
+    const result = corrected(stored.reading, input, loaded)
     if (result === undefined) {
       return changed
     }

@@ -311,16 +311,29 @@ function withAmount(
   ]
 }
 
+/** The month a period is compared in: its first, or the ownership's if later. */
+export function comparedMonth(start: IsoDate, ownedFrom: IsoDate | null) {
+  const month = monthOf(start)
+  const owned = ownedFrom === null ? month : monthOf(ownedFrom)
+  return month < owned ? owned : month
+}
+
 /**
  * A line with the monthly amount the user typed. The printed unit price no
- * longer holds, so it becomes the amount over the quantity, when whole cents.
+ * longer holds, so it becomes the amount over the quantity, or over the
+ * occupants when the line has no quantity, when whole cents.
  */
-export function withTypedAmount(line: StoredLine, amount: number): StoredLine {
+export function withTypedAmount(
+  line: StoredLine,
+  amount: number,
+  occupants: number,
+): StoredLine {
   if (amount === line.amount) {
     return line
   }
   const typed = { ...line, amount, unitPrice: null }
-  return { ...typed, unitPrice: unitPriceOf(typed) }
+  const quantity = line.quantity ?? (occupants > 0 ? occupants : null)
+  return { ...typed, unitPrice: unitPriceOf({ ...typed, quantity }) }
 }
 
 /** The unit price of a line: its own, or its amount over its quantity when whole cents. */
@@ -499,8 +512,7 @@ export function suggestChanges(
       suggestion.mentions.push({ type: 'before_ownership', period: p })
       return
     }
-    const month =
-      ownedMonth !== null && startMonth < ownedMonth ? ownedMonth : startMonth
+    const month = comparedMonth(period.start, flat.ownedFrom)
     const from = firstDay(month)
     const matches = matchLines(period, month, set, context)
     for (const match of matches) {
