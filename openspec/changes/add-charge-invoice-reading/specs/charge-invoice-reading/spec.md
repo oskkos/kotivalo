@@ -273,7 +273,7 @@ The details page of a document of the kind *Vastikeilmoitus tai -lasku* SHALL ha
 - for a charge invoice with changes: each change with the charge's name, the old and the new monthly amount, the month it starts from, or that it is a correction, a new charge or a one-off month; then the mentions, the warnings and the reasons there is no one-step accept; then *Hyväksy muutokset* when there is a one-step accept, and *Korjaa* ("Correcting a charge invoice's reading")
 - for a charge invoice without changes: that the flat's charges are up to date with the invoice, or that the invoice is older than them, with the mentions, and *Korjaa*; when a line or a period couldn't be compared, only the mentions and the reasons there is no one-step accept, not that the charges are up to date
 - for a charge notice: that charges are suggested from the charge invoice, not from a notice's unit prices
-- for a charge proposal or something else: that the document doesn't give the flat's charges
+- for a charge proposal, something else, or a charge invoice on which no charges were found: that the document doesn't give the flat's charges
 - when four pages were read: that only the first four pages of the file were read
 
 The card SHALL say that changes are set as new amounts from the month shown, and that an accepted change is undone on the *Vastikkeet* or *Käyttömaksut* page.
