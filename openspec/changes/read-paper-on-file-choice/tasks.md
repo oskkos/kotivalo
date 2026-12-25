@@ -41,6 +41,6 @@
 ## 7. Review and archive
 
 - [x] 7.1 Run `pnpm check:traceability` before the archive and fix what it reports as pending for this change. After the last push, read CI (`gh pr checks`), fix every failure in one go, and push once.
-- [ ] 7.2 Run the `pr-review` skill; spec questions go to the user.
+- [x] 7.2 Run the `pr-review` skill; spec questions go to the user.
 - [ ] 7.3 Before marking the PR ready: on staging, the user reads real papers from the form: two charge invoices, checking that every charge line is there, a long meeting invitation with attachments, checking its name and category, and a phone photo, saved once before its reading comes (design.md, Risks).
 - [ ] 7.4 `openspec archive read-paper-on-file-choice` as the PR's last commit.
