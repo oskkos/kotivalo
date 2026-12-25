@@ -96,6 +96,31 @@ describe("Correcting a charge invoice's reading", () => {
     expect(screen.queryByRole('combobox', { name: /Projektimaksu/ })).toBeNull()
   })
 
+  test('a line whose name is unknown is named by its type', () => {
+    setup(
+      invoice([
+        invoicePeriod([
+          line('water', '', 4800),
+          line('telecom', '', 700),
+          line('project', '', 1000),
+        ]),
+      ]),
+      [],
+    )
+
+    expect(
+      screen.getByRole('textbox', { name: 'Amount (€/month): Water charge' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('combobox', {
+        name: 'Which charge: Telecommunications',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Project fee: not suggested as a charge'),
+    ).toBeInTheDocument()
+  })
+
   test('a line that needs a choice starts unchosen, the others are matched', () => {
     setup()
 

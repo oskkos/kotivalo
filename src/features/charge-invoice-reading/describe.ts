@@ -2,7 +2,7 @@
 // card"): a suggestion's changes, mentions and problems in the user's
 // language. Kept apart from the component so each sentence is a plain
 // function of the suggestion, the reading and the flat's charge names.
-import { chargeName } from '#/lib/charge-labels'
+import { chargeKindLabel, chargeName } from '#/lib/charge-labels'
 import {
   formatDate,
   formatMoney,
@@ -12,7 +12,7 @@ import {
 import { m } from '#/paraglide/messages.js'
 import type { ChargeRef } from './match'
 import type { Change, Mention, Problem } from './suggest'
-import type { StoredReading } from './stored-reading'
+import type { StoredLine, StoredReading } from './stored-reading'
 import type { ChargeLabels } from './labels'
 
 /** A charge's name: the flat's own for a financing or usage charge. */
@@ -87,9 +87,34 @@ export function describeChange(change: Change, labels: ChargeLabels): string {
   }
 }
 
-/** The printed name of a period's line. */
+/** What a line is called: as printed, or by its type when the name is unknown. */
+export function lineLabel(line: Pick<StoredLine, 'type' | 'name'>): string {
+  if (line.name !== '') {
+    return line.name
+  }
+  switch (line.type) {
+    case 'maintenance':
+      return m.amounts_maintenance_charge()
+    case 'extra_maintenance':
+      return m.charge_invoice_line_extra_maintenance()
+    case 'financing':
+      return m.amounts_financing_charge()
+    case 'water':
+    case 'parking':
+    case 'sauna':
+      return chargeKindLabel[line.type]()
+    case 'telecom':
+      return m.charge_invoice_line_telecom()
+    case 'project':
+      return m.charge_invoice_line_project()
+    case 'other':
+      return m.charge_invoice_line_other()
+  }
+}
+
+/** What a period's line is called. */
 const lineName = (reading: StoredReading, period: number, line: number) =>
-  reading.periods[period]?.lines[line]?.name ?? ''
+  lineLabel(reading.periods[period].lines[line])
 
 /** A project fee with its amount and months, for the user to record. */
 function describeProjectFee(
