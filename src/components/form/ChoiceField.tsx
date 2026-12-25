@@ -5,6 +5,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import FormHelperText from '@mui/material/FormHelperText'
 import Typography from '@mui/material/Typography'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { useSelector, type AnyFieldApi } from '@tanstack/react-form'
 import { reasonText, type Reason } from '#/lib/reasons'
 import { radii } from '#/theme/tokens'
@@ -26,6 +27,10 @@ interface Props<T> {
   stacked?: boolean
   /** Chips that wrap onto more rows, for many short choices. */
   wrap?: boolean
+  /** A line under the group: e.g. where the value came from. */
+  hint?: string | undefined
+  /** A style on the chosen one, e.g. while a reading may change it. */
+  chosenSx?: SxProps<Theme> | undefined
 }
 
 export function ChoiceField<T extends string | number>({
@@ -35,6 +40,8 @@ export function ChoiceField<T extends string | number>({
   reason,
   stacked = false,
   wrap = false,
+  hint,
+  chosenSx,
 }: Props<T>) {
   const errors = useSelector(field.store, (s): unknown[] => s.meta.errors)
   const submitted = useSelector(
@@ -103,6 +110,7 @@ export function ChoiceField<T extends string | number>({
                       borderColor: 'primary.main',
                       color: 'primary.contrastText',
                       '&:hover': { bgcolor: 'primary.main' },
+                      ...(chosenSx as object | undefined),
                     }
                   : { '&:hover': { bgcolor: roles.tint.sand } }),
               }}
@@ -116,6 +124,11 @@ export function ChoiceField<T extends string | number>({
         <FormHelperText id={helperId} error sx={{ mx: '14px' }}>
           {reasonText(shown).text}
         </FormHelperText>
+      )}
+      {hint === undefined ? null : (
+        <Typography variant="body2" color="text.secondary">
+          {hint}
+        </Typography>
       )}
     </Box>
   )

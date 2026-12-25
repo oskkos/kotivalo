@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
+import { chargeCard, chargeReadingAs } from './support/charge-invoices'
 import {
   amountField,
   CAPTURED_RECEIPT,
@@ -291,6 +292,8 @@ test.describe('A housing charge invoice on the entry form', () => {
     await openNewEntry(page, id)
     await chooseAndWait(page, await jpegPhoto(page, 800, 600))
 
+    // The document form reads the file with the charge invoice's answers.
+    await chargeReadingAs(page, 'charge_invoice')
     await page
       .getByRole('link', { name: "Add to the flat's documents" })
       .click()
@@ -298,8 +301,32 @@ test.describe('A housing charge invoice on the entry form', () => {
 
     await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
-      'IMG_0001',
+      'Vastikelasku 1/2027–12/2027',
+      { timeout: 15_000 },
     )
+    await expect(
+      page.getByRole('textbox', { name: 'Document date' }),
+    ).toHaveValue('01/12/2026')
+    await page
+      .getByRole('button', { name: 'Save document', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    await expect(chargeCard(page).getByText('Suggested changes')).toBeVisible({
+      timeout: 15_000,
+    })
+  })
+
+  test('A reload loses the file the link brought', async ({ page }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+    await readingAs(page, 'housing_charge')
+    await openNewEntry(page, id)
+    await chooseAndWait(page, await jpegPhoto(page, 800, 600))
+    await chargeReadingAs(page, 'charge_invoice')
+    await page
+      .getByRole('link', { name: "Add to the flat's documents" })
+      .click()
+    await waitForHydration(page)
+    await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
 
     // A reload loses the file: the form opens without one.
     await page.reload()
@@ -314,6 +341,7 @@ test.describe('A housing charge invoice on the entry form', () => {
     await openNewEntry(page, id)
     await chooseAndWait(page, await jpegPhoto(page, 800, 600))
 
+    await chargeReadingAs(page, 'charge_invoice')
     await page
       .getByRole('link', { name: "Add to the flat's documents" })
       .click()

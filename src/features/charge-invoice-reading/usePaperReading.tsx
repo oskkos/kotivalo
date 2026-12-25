@@ -174,6 +174,13 @@ export function usePaperReading(options: {
   return {
     status,
     read,
+    /** Shows the status of a reading that has come, after the switch was off. */
+    restore: (file: File) => {
+      const outcome = outcomesRef.current.get(file)
+      if (outcome) {
+        setStatus(paperStatusOf(outcome.suggestion))
+      }
+    },
     drop,
     prepared,
     /** The outcome of the file's reading, if it has come. */

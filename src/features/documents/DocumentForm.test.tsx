@@ -12,6 +12,12 @@ const updateDocument = vi.hoisted(() => vi.fn())
 vi.mock('./functions', () => ({ addDocument, updateDocument }))
 const setReceiptReading = vi.hoisted(() => vi.fn())
 vi.mock('#/features/receipt-reading/functions', () => ({ setReceiptReading }))
+const readPaper = vi.hoisted(() => vi.fn())
+const attachReading = vi.hoisted(() => vi.fn())
+vi.mock('#/features/charge-invoice-reading/functions', () => ({
+  readPaper,
+  attachReading,
+}))
 
 const tenancies = [
   {
@@ -61,6 +67,8 @@ beforeEach(() => {
   updateDocument.mockReset()
   setReceiptReading.mockReset()
   setReceiptReading.mockResolvedValue({ ok: true })
+  readPaper.mockReset()
+  attachReading.mockReset()
 })
 
 describe('Adding a document', () => {
@@ -267,23 +275,6 @@ describe('Choosing whether charge invoices are read', () => {
     })
     await choose(user, 'Housing company paper')
     expect(screen.queryByRole('switch', { name: switchName })).toBeNull()
-  })
-
-  test('Adding a charge invoice reads it', async () => {
-    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
-    const { user, onSaved } = setup(undefined, {
-      chargeReading: { offered: true, on: true },
-    })
-    await user.upload(
-      screen.getByLabelText('Take a photo or choose a file'),
-      pdf('vastike.pdf'),
-    )
-    await choose(user, 'Housing company paper')
-    await user.click(screen.getByRole('button', { name: 'Save document' }))
-
-    await waitFor(() => {
-      expect(onSaved).toHaveBeenCalledWith('d1', { readCharges: true })
-    })
   })
 
   test('Turning reading off on the add form', async () => {
@@ -498,5 +489,384 @@ describe("A housing company paper's category", () => {
         category: 'notice',
       }) as unknown,
     })
+  })
+})
+
+describe('Filling in a document from its paper', () => {
+  const reading = (more: Record<string, unknown> = {}) => ({
+    ok: true,
+    suggestion: {
+      name: 'Vastikelasku 7/2026–6/2027',
+      date: '2026-07-01',
+      category: 'charges',
+    },
+    sealed: 'sealed text',
+    ...more,
+  })
+  const housing = {
+    defaultKind: 'housing_company' as const,
+    chargeReading: { offered: true, on: true },
+  }
+  const fileInput = () => screen.getByLabelText('Take a photo or choose a file')
+  const name = () => screen.getByRole('textbox', { name: 'Name' })
+  const date = () => screen.getByRole('textbox', { name: 'Document date' })
+  const pressed = (label: string) =>
+    screen.getByRole('button', { name: label }).getAttribute('aria-pressed')
+
+  test('The fields are in order: kind, switch, file, category, name, date', () => {
+    setup(undefined, housing)
+
+    const order = [
+      screen.getByRole('group', { name: 'Kind' }),
+      screen.getByRole('switch', { name: 'Read with AI' }),
+      fileInput(),
+      screen.getByRole('group', { name: 'Category' }),
+      name(),
+      date(),
+    ]
+    for (let i = 1; i < order.length; i += 1) {
+      expect(
+        order[i - 1]?.compareDocumentPosition(order[i]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+  })
+
+  test('A paper fills in the document', async () => {
+    readPaper.mockResolvedValue(reading())
+    const { user } = setup(undefined, housing)
+
+    await user.upload(fileInput(), pdf('529605414308779.pdf'))
+
+    await waitFor(() => {
+      expect(name()).toHaveValue('Vastikelasku 7/2026–6/2027')
+    })
+    expect(date()).toHaveValue('01/07/2026')
+    expect(pressed('Charge notice or invoice')).toBe('true')
+    expect(screen.getAllByText('From the document')).toHaveLength(3)
+    expect(
+      screen.getByText(/The details were filled in from the document/),
+    ).toBeInTheDocument()
+    expect(readPaper).toHaveBeenCalledTimes(1)
+    const sent = (readPaper.mock.calls[0]?.[0] as { data: FormData }).data
+    expect(sent.get('kind')).toBe('housing_company')
+    expect(sent.get('propertyId')).toBe('flat')
+  })
+
+  test('A field the user changed is kept', async () => {
+    let finish: (value: unknown) => void = () => {
+      // Replaced below.
+    }
+    readPaper.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
+    const { user } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('a.pdf'))
+
+    await user.clear(name())
+    await user.type(name(), 'Uudet vastikkeet')
+    await user.click(screen.getByRole('button', { name: 'Minutes' }))
+    finish(
+      reading({
+        suggestion: {
+          name: 'Muu nimi',
+          date: '2026-07-01',
+          category: 'notice',
+        },
+      }),
+    )
+
+    await waitFor(() => {
+      expect(date()).toHaveValue('01/07/2026')
+    })
+    expect(name()).toHaveValue('Uudet vastikkeet')
+    expect(pressed('Minutes')).toBe('true')
+    expect(screen.getAllByText('From the document')).toHaveLength(1)
+  })
+
+  test('Changing a field filled in from the paper removes its mark', async () => {
+    readPaper.mockResolvedValue(reading())
+    const { user } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('a.pdf'))
+    await waitFor(() => {
+      expect(screen.getAllByText('From the document')).toHaveLength(3)
+    })
+
+    await user.clear(name())
+    await user.type(name(), 'Vastikkeet 2026')
+
+    expect(screen.getAllByText('From the document')).toHaveLength(2)
+    expect(date()).toHaveValue('01/07/2026')
+    expect(pressed('Charge notice or invoice')).toBe('true')
+  })
+
+  test('A file chosen before the kind waits for the button', async () => {
+    readPaper.mockResolvedValue(reading())
+    const { user } = setup(undefined, {
+      chargeReading: { offered: true, on: true },
+    })
+    await user.upload(fileInput(), pdf('vuokrasopimus.pdf'))
+
+    await user.click(
+      screen.getByRole('button', { name: 'Housing company paper' }),
+    )
+
+    expect(readPaper).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Read with AI' }))
+    await waitFor(() => {
+      expect(name()).toHaveValue('Vastikelasku 7/2026–6/2027')
+    })
+    expect(readPaper).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
+  })
+
+  test("A replaced paper's reading is dropped", async () => {
+    readPaper.mockResolvedValueOnce(reading())
+    readPaper.mockResolvedValueOnce(
+      reading({
+        suggestion: { name: 'Kutsu', date: null, category: null },
+      }),
+    )
+    const { user } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('eka.pdf'))
+    await waitFor(() => {
+      expect(name()).toHaveValue('Vastikelasku 7/2026–6/2027')
+    })
+
+    await user.upload(fileInput(), pdf('Kutsu.pdf'))
+
+    await waitFor(() => {
+      expect(readPaper).toHaveBeenCalledTimes(2)
+    })
+    await waitFor(() => {
+      expect(name()).toHaveValue('Kutsu')
+    })
+    expect(date()).toHaveValue('25/11/2026')
+    expect(pressed('None')).toBe('true')
+    expect(screen.queryAllByText('From the document')).toHaveLength(1)
+  })
+
+  test('Changing the kind and back reads once', async () => {
+    readPaper.mockResolvedValue(reading())
+    const { user } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('a.pdf'))
+    await waitFor(() => {
+      expect(screen.getAllByText('From the document')).toHaveLength(3)
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Other' }))
+
+    expect(name()).toHaveValue('Vastikelasku 7/2026–6/2027')
+    expect(date()).toHaveValue('01/07/2026')
+    expect(screen.queryByText('From the document')).toBeNull()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Housing company paper' }),
+    )
+
+    expect(screen.getAllByText('From the document')).toHaveLength(3)
+    expect(pressed('Charge notice or invoice')).toBe('true')
+    expect(readPaper).toHaveBeenCalledTimes(1)
+  })
+
+  test('A document saved as another kind has no reading', async () => {
+    readPaper.mockResolvedValue(reading())
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('a.pdf'))
+    await waitFor(() => {
+      expect(screen.getAllByText('From the document')).toHaveLength(3)
+    })
+    await user.click(screen.getByRole('button', { name: 'Other' }))
+
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+    const sent = (addDocument.mock.calls[0]?.[0] as { data: FormData }).data
+    expect(sent.get('name')).toBe('Vastikelasku 7/2026–6/2027')
+    expect(sent.get('category')).toBe('')
+    expect(sent.has('reading')).toBe(false)
+  })
+
+  test('Saving sends the reading with the file that was read', async () => {
+    readPaper.mockResolvedValue(reading())
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('a.pdf'))
+    await waitFor(() => {
+      expect(screen.getAllByText('From the document')).toHaveLength(3)
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+    const sent = (addDocument.mock.calls[0]?.[0] as { data: FormData }).data
+    expect(sent.get('reading')).toBe('sealed text')
+    const read = (readPaper.mock.calls[0]?.[0] as { data: FormData }).data
+    // The same prepared file is read and saved.
+    expect(sent.get('file')).toBe(read.get('file'))
+    expect(attachReading).not.toHaveBeenCalled()
+  })
+
+  test('Saving before the reading has come follows it', async () => {
+    let finish: (value: unknown) => void = () => {
+      // Replaced below.
+    }
+    readPaper.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
+    attachReading.mockResolvedValue({ ok: true, stored: true })
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('Liite 1.pdf'))
+
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+
+    const sent = (addDocument.mock.calls[0]?.[0] as { data: FormData }).data
+    expect(sent.get('name')).toBe('Liite 1')
+    expect(sent.has('reading')).toBe(false)
+    finish(reading())
+    await waitFor(() => {
+      expect(attachReading).toHaveBeenCalledWith({
+        data: { propertyId: 'flat', documentId: 'd1', reading: 'sealed text' },
+      })
+    })
+  })
+
+  test('Turning reading off keeps what was filled in and stores no reading', async () => {
+    readPaper.mockResolvedValue(reading())
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, housing)
+    await user.upload(fileInput(), pdf('a.pdf'))
+    await waitFor(() => {
+      expect(screen.getAllByText('From the document')).toHaveLength(3)
+    })
+
+    await user.click(screen.getByRole('switch', { name: 'Read with AI' }))
+
+    expect(name()).toHaveValue('Vastikelasku 7/2026–6/2027')
+    expect(screen.getAllByText('From the document')).toHaveLength(3)
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+    const sent = (addDocument.mock.calls[0]?.[0] as { data: FormData }).data
+    expect(sent.has('reading')).toBe(false)
+  })
+
+  test('Turning reading on reads the chosen paper', async () => {
+    readPaper.mockResolvedValue(reading())
+    const { user } = setup(undefined, {
+      defaultKind: 'housing_company',
+      chargeReading: { offered: true, on: false },
+    })
+    await user.upload(fileInput(), pdf('a.pdf'))
+    expect(readPaper).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('switch', { name: 'Read with AI' }))
+
+    await waitFor(() => {
+      expect(name()).toHaveValue('Vastikelasku 7/2026–6/2027')
+    })
+    expect(setReceiptReading).toHaveBeenCalledWith({ data: { on: true } })
+  })
+
+  test('A reading that fails on the form', async () => {
+    readPaper.mockResolvedValue({ ok: false, reason: 'reading_unavailable' })
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, housing)
+
+    await user.upload(fileInput(), pdf('Liite 1.pdf'))
+
+    expect(
+      await screen.findByText(/The document couldn't be read right now/),
+    ).toBeInTheDocument()
+    expect(name()).toHaveValue('Liite 1')
+    expect(
+      screen.getByRole('button', { name: 'Read with AI' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+    expect(
+      (addDocument.mock.calls[0]?.[0] as { data: FormData }).data.has(
+        'reading',
+      ),
+    ).toBe(false)
+  })
+
+  test("The day's readings are used up on the form", async () => {
+    readPaper.mockResolvedValue({
+      ok: false,
+      reason: 'reading_limit_reached',
+      availableAt: new Date(Date.now() + 3_600_000).toISOString(),
+    })
+    const { user } = setup(undefined, housing)
+
+    await user.upload(fileInput(), pdf('a.pdf'))
+
+    expect(
+      await screen.findByText(/Today's readings are used up/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
+  })
+
+  test('A charge invoice too large to read', async () => {
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup(undefined, housing)
+    const large = new File([new Uint8Array(2_097_153)], 'skannaus.pdf', {
+      type: 'application/pdf',
+    })
+
+    await user.upload(fileInput(), large)
+
+    expect(
+      await screen.findByText(/The file is too large to be read/),
+    ).toBeInTheDocument()
+    expect(readPaper).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Save document' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('d1')
+    })
+  })
+
+  test('Nothing to fill in was found', async () => {
+    readPaper.mockResolvedValue(
+      reading({ suggestion: { name: null, date: null, category: null } }),
+    )
+    const { user } = setup(undefined, housing)
+
+    await user.upload(fileInput(), pdf('Valtakirja.pdf'))
+
+    expect(
+      await screen.findByText(/No name, date or category was found/),
+    ).toBeInTheDocument()
+    expect(name()).toHaveValue('Valtakirja')
+    expect(screen.queryByText('From the document')).toBeNull()
+  })
+
+  test('The file brought from the entry form is read when the form opens', async () => {
+    readPaper.mockResolvedValue(reading())
+    handOver('flat', pdf('vastikelasku.pdf'))
+
+    setup(undefined, housing)
+
+    await waitFor(() => {
+      expect(name()).toHaveValue('Vastikelasku 7/2026–6/2027')
+    })
+    expect(readPaper).toHaveBeenCalledTimes(1)
   })
 })

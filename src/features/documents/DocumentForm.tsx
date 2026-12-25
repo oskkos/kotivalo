@@ -1,7 +1,9 @@
 // Adding or editing a document (Design canvas: "Lisää dokumentti", "Muokkaa
-// dokumenttia"): the file (when adding), kind, name, date and, for a lease,
-// its tenancy (openspec: documents, "Adding a document", "Editing a
-// document"). Adding sends the file with the fields as form data.
+// dokumenttia"): kind, for a lease its tenancy, the file (when adding),
+// category, name and date (openspec: documents, "Adding a document", "Editing
+// a document"). Adding sends the file with the fields as form data. A housing
+// company paper's file is read when it is chosen and fills in the name, the
+// date and an empty category (openspec: read-paper-on-file-choice).
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -13,7 +15,24 @@ import { useEffect, useRef, useState } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { FileField } from '#/components/form/FileField'
+import {
+  applyPaperSuggestion,
+  leaveHousingCompany,
+  takeBackReading,
+  type PaperField,
+} from '#/features/charge-invoice-reading/paper-prefill'
+import { PaperStatusLine } from '#/features/charge-invoice-reading/PaperStatus'
+import { followReading } from '#/features/charge-invoice-reading/pending-readings'
+import {
+  usePaperReading,
+  type PaperOutcome,
+} from '#/features/charge-invoice-reading/usePaperReading'
 import { setReceiptReading } from '#/features/receipt-reading/functions'
+import {
+  readingChoice,
+  readingField,
+  readingTile,
+} from '#/features/receipt-reading/reading-glow'
 import { ReadingSwitch } from '#/features/receipt-reading/ReceiptCard'
 import { TextField } from '#/components/form/TextField'
 import { clientLog } from '#/lib/client-log'
@@ -21,7 +40,7 @@ import { parseFiDate, type IsoDate } from '#/lib/dates'
 import { formatDate } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
-import { ImageProblem, prepareUpload } from '#/lib/resize-image'
+import { ImageProblem } from '#/lib/resize-image'
 import { m } from '#/paraglide/messages.js'
 import type { DocumentCategory, DocumentKind } from '#/server/db/schema'
 import type { DocumentDetails } from './document.repository.server'
@@ -58,14 +77,8 @@ interface Props {
    * shown.
    */
   chargeReading?: { offered: boolean; on: boolean }
-  /**
-   * After saving: reload and show the document. `readCharges` asks its page
-   * to read the document at once.
-   */
-  onSaved: (
-    documentId: string,
-    options?: { readCharges: boolean },
-  ) => Promise<void>
+  /** After saving: reload and show the document. */
+  onSaved: (documentId: string) => Promise<void>
 }
 
 type FieldName = 'file' | 'name' | 'date'
@@ -104,7 +117,35 @@ export function DocumentForm(props: Props) {
   // The user's choice to have charge invoices (and receipts) read, stored
   // when it changes: the server refuses a reading until it is.
   const [readOn, setReadOn] = useState(props.chargeReading?.on ?? true)
-  const choiceStoredRef = useRef<Promise<unknown>>(Promise.resolve())
+  const readOnRef = useRef(readOn)
+  // The latest choice being stored; answers whether the server may read.
+  const choiceStoredRef = useRef(Promise.resolve(true))
+  const readOffered = !editing && props.chargeReading?.offered === true
+  // Reading the paper. `changed` holds the fields the user has changed, so a
+  // reading never overwrites them; `fromReading` the fields whose value is
+  // a reading's, which a new file takes back; `programmaticRef` tells the
+  // form's own writes from the user's.
+  const changedRef = useRef(new Set<PaperField>())
+  const [changed, setChanged] = useState<ReadonlySet<PaperField>>(
+    () => new Set(),
+  )
+  const fromReadingRef = useRef<ReadonlySet<PaperField>>(new Set())
+  const [fromReading, setFromReading] = useState<ReadonlySet<PaperField>>(
+    () => new Set(),
+  )
+  const programmaticRef = useRef(false)
+  const savedRef = useRef(false)
+  const fileRef = useRef<File>(undefined)
+  const updateFromReading = (next: ReadonlySet<PaperField>) => {
+    fromReadingRef.current = next
+    setFromReading(next)
+  }
+  const reading = usePaperReading({
+    propertyId: props.propertyId,
+    onOutcome: (outcome) => {
+      applyOutcome(outcome)
+    },
+  })
   const clearReason = (name: FieldName) => {
     setReasons((current) => ({ ...current, [name]: undefined }))
   }
@@ -122,12 +163,13 @@ export function DocumentForm(props: Props) {
     }
   }
 
+  const initialCategory: DocumentCategory | '' = editing
+    ? (editing.category ?? '')
+    : (props.defaultCategory ?? '')
   const form = useForm({
     defaultValues: {
       kind: editing?.kind ?? props.defaultKind ?? 'other',
-      category: editing
-        ? (editing.category ?? '')
-        : (props.defaultCategory ?? ''),
+      category: initialCategory,
       name: editing?.name ?? '',
       date: formatDate(editing?.date ?? props.today),
       tenancyId: editing ? (editing.tenancyId ?? NO_TENANCY) : defaultTenancy,
@@ -153,6 +195,12 @@ export function DocumentForm(props: Props) {
         setReasons({ file: 'document_unsupported_type' })
         return
       }
+      // The reading of the file is stored with the document when it has come,
+      // and followed when it hasn't: saving doesn't wait for it.
+      const stored =
+        file && value.kind === 'housing_company' && readOffered && readOn
+          ? { done: reading.outcomeOf(file), flying: reading.inFlight(file) }
+          : undefined
       try {
         const fields = {
           propertyId: props.propertyId,
@@ -178,20 +226,24 @@ export function DocumentForm(props: Props) {
           data.set(key, text)
         }
         if (file) {
-          data.set('file', await prepareUpload(file))
+          // The prepared file that was read, so that the server can tell that
+          // its reading is of the file it stores.
+          data.set('file', await reading.prepared(file))
+        }
+        if (stored?.done) {
+          data.set('reading', stored.done.sealed)
         }
         const result = await addDocument({ data })
         if (result.ok) {
-          const readCharges =
-            value.kind === 'housing_company' &&
-            props.chargeReading?.offered === true &&
-            readOn
-          if (readCharges) {
-            await choiceStoredRef.current
+          savedRef.current = true
+          if (stored?.flying) {
+            followReading({
+              propertyId: props.propertyId,
+              documentId: result.documentId,
+              reading: stored.flying,
+            })
           }
-          await (readCharges
-            ? props.onSaved(result.documentId, { readCharges })
-            : props.onSaved(result.documentId))
+          await props.onSaved(result.documentId)
           return
         }
         showReason(result.reason)
@@ -206,16 +258,161 @@ export function DocumentForm(props: Props) {
     },
   })
 
-  /** Takes a chosen file, and suggests its name while the user has not typed one. */
+  /** Runs the form's own writes, which are not the user's changes. */
+  function programmatic(write: () => void) {
+    programmaticRef.current = true
+    try {
+      write()
+    } finally {
+      programmaticRef.current = false
+    }
+  }
+
+  /** The user changed a field: it is theirs now, and its mark goes. */
+  const touched = (field: PaperField) => {
+    if (programmaticRef.current) {
+      return
+    }
+    changedRef.current.add(field)
+    setChanged((current) =>
+      current.has(field) ? current : new Set([...current, field]),
+    )
+    if (fromReadingRef.current.has(field)) {
+      const next = new Set(fromReadingRef.current)
+      next.delete(field)
+      updateFromReading(next)
+    }
+  }
+
+  /** Puts a reading into the fields the user hasn't changed. */
+  function applyOutcome(outcome: PaperOutcome) {
+    if (
+      savedRef.current ||
+      !readOnRef.current ||
+      form.getFieldValue('kind') !== 'housing_company'
+    ) {
+      return
+    }
+    const { values, filled } = applyPaperSuggestion(
+      form.state.values,
+      changedRef.current,
+      outcome.suggestion,
+    )
+    programmatic(() => {
+      for (const field of filled) {
+        form.setFieldValue(field, values[field])
+      }
+    })
+    updateFromReading(new Set([...fromReadingRef.current, ...filled]))
+  }
+
+  /** Reads the chosen file, if the kind and the switch say it is read. */
+  function readIfAsked(chosen: File) {
+    if (
+      readOffered &&
+      readOnRef.current &&
+      form.getFieldValue('kind') === 'housing_company'
+    ) {
+      reading.read(chosen, choiceStoredRef.current)
+    }
+  }
+
+  /**
+   * Takes a chosen file: the earlier file's reading is dropped, and the
+   * fields it filled in that the user hasn't changed go back to what they are
+   * without one. The name is suggested from the file while the user has not
+   * typed one.
+   */
   function chooseFile(chosen: File) {
+    fileRef.current = chosen
     setFile(chosen)
     clearReason('file')
+    dropReading()
     const current = form.getFieldValue('name')
     if (current === '' || current === suggested) {
       const next = nameOf(chosen)
       setSuggested(next)
-      form.setFieldValue('name', next)
+      programmatic(() => {
+        form.setFieldValue('name', next)
+      })
     }
+    readIfAsked(chosen)
+  }
+
+  /** Drops the reading and what it filled in, as its file is no longer the form's. */
+  function dropReading() {
+    reading.drop()
+    if (fromReadingRef.current.size > 0) {
+      const back = takeBackReading(
+        form.state.values,
+        fromReadingRef.current,
+        props.today,
+      )
+      programmatic(() => {
+        form.setFieldValue('name', back.name)
+        form.setFieldValue('date', back.date)
+        form.setFieldValue('category', back.category)
+      })
+      updateFromReading(new Set())
+    }
+  }
+
+  /** Stores the choice after the ones made before it, and answers whether the server may read. */
+  function storeChoice(on: boolean): Promise<boolean> {
+    const stored: Promise<boolean> = choiceStoredRef.current.then(async () => {
+      try {
+        await setReceiptReading({ data: { on } })
+        return on
+      } catch (error) {
+        clientLog.error('charge_invoice.setting_failed', {}, error)
+        if (choiceStoredRef.current === stored) {
+          readOnRef.current = false
+          setReadOn(false)
+          setAlert(failureReason(error))
+        }
+        return false
+      }
+    })
+    choiceStoredRef.current = stored
+    return stored
+  }
+
+  /** Turns reading off or on, for the account. */
+  function turnReading(on: boolean) {
+    readOnRef.current = on
+    setReadOn(on)
+    setAlert(undefined)
+    const allowed = storeChoice(on)
+    const chosen = fileRef.current
+    if (!on) {
+      // A reading in flight fills in nothing; one that came leaves its values.
+      reading.drop()
+    } else if (chosen && form.getFieldValue('kind') === 'housing_company') {
+      const outcome = reading.outcomeOf(chosen)
+      if (outcome) {
+        reading.restore(chosen)
+        applyOutcome(outcome)
+      } else {
+        reading.read(chosen, allowed)
+      }
+    }
+  }
+
+  /** The kind changed: the reading's category goes, or comes back. */
+  function kindChanged(kind: string) {
+    const chosen = fileRef.current
+    if (kind === 'housing_company') {
+      const outcome = chosen ? reading.outcomeOf(chosen) : undefined
+      if (outcome) {
+        applyOutcome(outcome)
+      }
+      return
+    }
+    const left = leaveHousingCompany(form.state.values, fromReadingRef.current)
+    programmatic(() => {
+      form.setFieldValue('category', left.values.category)
+    })
+    updateFromReading(left.fromReading)
   }
 
   // The file chosen on the entry form's receipt card, if the user came from
@@ -237,6 +434,16 @@ export function DocumentForm(props: Props) {
   const kind = useSelector(form.store, (s) => s.values.kind)
   const category = useSelector(form.store, (s) => s.values.category)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
+  /** The reading in flight may fill the field in. */
+  const glowing = (field: PaperField) =>
+    reading.status.name === 'reading' &&
+    kind === 'housing_company' &&
+    !changed.has(field)
+  /** A field filled in from the paper says so until the user changes it. */
+  const marked = (field: PaperField) =>
+    kind === 'housing_company' && fromReading.has(field)
+      ? m.charge_invoice_mark()
+      : undefined
 
   return (
     <Page
@@ -292,7 +499,14 @@ export function DocumentForm(props: Props) {
         component="main"
         sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1, pb: 2.5 }}
       >
-        <form.Field name="kind">
+        <form.Field
+          name="kind"
+          listeners={{
+            onChange: ({ value }) => {
+              kindChanged(value)
+            },
+          }}
+        >
           {(field) => (
             <ChoiceField
               field={field}
@@ -305,24 +519,6 @@ export function DocumentForm(props: Props) {
             />
           )}
         </form.Field>
-        {kind === 'housing_company' ? (
-          <form.Field name="category">
-            {(field) => (
-              <ChoiceField
-                field={field}
-                label={m.documents_category()}
-                wrap
-                choices={[
-                  { value: '', label: m.documents_category_none() },
-                  ...DOCUMENT_CATEGORIES.map((value) => ({
-                    value,
-                    label: categoryLabel[value](),
-                  })),
-                ]}
-              />
-            )}
-          </form.Field>
-        ) : null}
         {kind === 'lease' ? (
           <Alert severity="warning">{m.documents_lease_warning()}</Alert>
         ) : (
@@ -346,76 +542,13 @@ export function DocumentForm(props: Props) {
             )}
           </form.Field>
         ) : null}
-        <form.Field
-          name="name"
-          validators={{ onChange: documentFields.shape.name }}
-          listeners={{
-            onChange: () => {
-              clearReason('name')
-            },
-          }}
-        >
-          {(field) => (
-            <TextField
-              field={field}
-              reason={reasons.name}
-              label={m.documents_name()}
-            />
-          )}
-        </form.Field>
-        <form.Field
-          name="date"
-          listeners={{
-            onChange: () => {
-              clearReason('date')
-            },
-          }}
-        >
-          {(field) => (
-            <TextField
-              field={field}
-              reason={reasons.date}
-              label={m.documents_date()}
-              placeholder={m.date_placeholder()}
-            />
-          )}
-        </form.Field>
-        {editing ? null : (
-          <FileField
-            title={m.documents_file()}
-            file={file}
-            reason={reasons.file}
-            submitting={submitting}
-            onChoose={chooseFile}
-            onRemove={() => {
-              setFile(undefined)
-            }}
-            labels={{
-              attach: m.documents_attach(),
-              hint: m.documents_attach_hint(),
-              saving: m.documents_saving(),
-              remove: m.documents_remove_file(),
-              replace: m.documents_attach(),
-            }}
-          />
-        )}
-        {!editing &&
-        kind === 'housing_company' &&
-        props.chargeReading?.offered ? (
+        {readOffered && kind === 'housing_company' ? (
           <Stack sx={{ gap: 0.25 }}>
             <ReadingSwitch
               label={m.charge_invoice_switch()}
               on={readOn}
               disabled={submitting}
-              onChange={(on) => {
-                setReadOn(on)
-                choiceStoredRef.current = setReceiptReading({
-                  data: { on },
-                }).catch((error: unknown) => {
-                  clientLog.error('charge_invoice.setting_failed', {}, error)
-                  setReadOn(false)
-                })
-              }}
+              onChange={turnReading}
             />
             <Typography variant="body2" color="text.secondary">
               {m.charge_invoice_switch_pages({
@@ -429,6 +562,114 @@ export function DocumentForm(props: Props) {
             ) : null}
           </Stack>
         ) : null}
+        {editing ? null : (
+          <Stack sx={{ gap: 0.75 }}>
+            <FileField
+              title={m.documents_file()}
+              file={file}
+              reason={reasons.file}
+              submitting={submitting}
+              onChoose={chooseFile}
+              onRemove={() => {
+                fileRef.current = undefined
+                setFile(undefined)
+                dropReading()
+              }}
+              fileSx={
+                reading.status.name === 'reading' ? readingTile : undefined
+              }
+              labels={{
+                attach: m.documents_attach(),
+                hint: m.documents_attach_hint(),
+                saving: m.documents_saving(),
+                remove: m.documents_remove_file(),
+                replace: m.documents_attach(),
+              }}
+            />
+            {readOffered && kind === 'housing_company' && readOn ? (
+              <PaperStatusLine
+                status={reading.status}
+                disabled={submitting}
+                onRead={
+                  file &&
+                  (reading.status.name === 'idle' ||
+                    reading.status.name === 'failed')
+                    ? () => {
+                        reading.read(file, choiceStoredRef.current)
+                      }
+                    : undefined
+                }
+              />
+            ) : null}
+          </Stack>
+        )}
+        {kind === 'housing_company' ? (
+          <form.Field
+            name="category"
+            listeners={{
+              onChange: () => {
+                touched('category')
+              },
+            }}
+          >
+            {(field) => (
+              <ChoiceField
+                field={field}
+                label={m.documents_category()}
+                wrap
+                hint={marked('category')}
+                chosenSx={glowing('category') ? readingChoice : undefined}
+                choices={[
+                  { value: '', label: m.documents_category_none() },
+                  ...DOCUMENT_CATEGORIES.map((value) => ({
+                    value,
+                    label: categoryLabel[value](),
+                  })),
+                ]}
+              />
+            )}
+          </form.Field>
+        ) : null}
+        <form.Field
+          name="name"
+          validators={{ onChange: documentFields.shape.name }}
+          listeners={{
+            onChange: () => {
+              clearReason('name')
+              touched('name')
+            },
+          }}
+        >
+          {(field) => (
+            <TextField
+              field={field}
+              reason={reasons.name}
+              label={m.documents_name()}
+              hint={marked('name')}
+              sx={glowing('name') ? readingField : undefined}
+            />
+          )}
+        </form.Field>
+        <form.Field
+          name="date"
+          listeners={{
+            onChange: () => {
+              clearReason('date')
+              touched('date')
+            },
+          }}
+        >
+          {(field) => (
+            <TextField
+              field={field}
+              reason={reasons.date}
+              label={m.documents_date()}
+              placeholder={m.date_placeholder()}
+              hint={marked('date')}
+              sx={glowing('date') ? readingField : undefined}
+            />
+          )}
+        </form.Field>
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
       </Stack>
       <Stack

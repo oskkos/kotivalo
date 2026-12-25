@@ -674,7 +674,12 @@ describe('The charge invoice card is offered', () => {
     getChargeInvoice(deps(userId), propertyId, documentId)
 
   test('to those who may record on a flat Plus covers', async () => {
-    expect(await view()).toEqual({ ok: true, card: 'unread', readingOn: true })
+    expect(await view()).toEqual({
+      ok: true,
+      card: 'unread',
+      readingOn: true,
+      tooLarge: false,
+    })
     expect(await view('jussi')).toMatchObject({ card: 'unread' })
   })
 
@@ -687,7 +692,12 @@ describe('The charge invoice card is offered', () => {
   test('with reading off, the card is the switch', async () => {
     await readingChoiceRepository(db).set('annika', false, MORNING)
 
-    expect(await view()).toEqual({ ok: true, card: 'unread', readingOn: false })
+    expect(await view()).toEqual({
+      ok: true,
+      card: 'unread',
+      readingOn: false,
+      tooLarge: false,
+    })
   })
 
   test('a read document shows its suggestion', async () => {

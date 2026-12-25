@@ -3,7 +3,6 @@ import {
   createFileRoute,
   createLink,
   notFound,
-  useLocation,
   useRouter,
 } from '@tanstack/react-router'
 import { NotFoundView } from '#/components/NotFoundView'
@@ -53,11 +52,6 @@ function DocumentRoute() {
   const { document, property, role, canRecord, addedByYou, chargeInvoice } =
     Route.useLoaderData()
   const router = useRouter()
-  // Set by the add form after saving a charge invoice to be read.
-  const autoRead = useLocation({
-    select: (location) =>
-      (location.state as { readCharges?: boolean }).readCharges === true,
-  })
   const toList = async () => {
     await router.invalidate()
     await router.navigate({
@@ -88,7 +82,6 @@ function DocumentRoute() {
             propertyId={property.id}
             documentId={document.id}
             view={chargeInvoice}
-            autoRead={autoRead}
             onChanged={() => router.invalidate()}
             onFix={() => {
               void router.navigate({

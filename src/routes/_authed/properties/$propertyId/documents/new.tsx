@@ -84,15 +84,11 @@ function NewDocumentRoute() {
               },
         )
       }}
-      onSaved={async (documentId, options) => {
+      onSaved={async (documentId) => {
         await router.invalidate()
         await router.navigate({
           to: '/properties/$propertyId/documents/$documentId',
           params: { propertyId: property.id, documentId },
-          // The details page reads a charge invoice added with the switch on.
-          state: options?.readCharges
-            ? (previous) => ({ ...previous, readCharges: true })
-            : undefined,
         })
       }}
     />

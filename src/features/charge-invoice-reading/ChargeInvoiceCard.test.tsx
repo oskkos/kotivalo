@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ChargeInvoiceCard } from './ChargeInvoiceCard'
+import { followReading } from './pending-readings'
 import { suggestChanges, type Suggestion } from './suggest'
 import { flat, invoice, invoicePeriod, line, tenancyOf } from './test-data'
 import type { ChargeLabels } from './labels'
@@ -14,10 +15,12 @@ import type { ChargeInvoiceView } from './view.server'
 const readChargeInvoice = vi.hoisted(() => vi.fn())
 const rereadChargeInvoice = vi.hoisted(() => vi.fn())
 const acceptChargeInvoice = vi.hoisted(() => vi.fn())
+const attachReading = vi.hoisted(() => vi.fn())
 vi.mock('./functions', () => ({
   readChargeInvoice,
   rereadChargeInvoice,
   acceptChargeInvoice,
+  attachReading,
 }))
 const setReceiptReading = vi.hoisted(() => vi.fn())
 vi.mock('#/features/receipt-reading/functions', () => ({ setReceiptReading }))
@@ -139,17 +142,13 @@ const read = (
   ...more,
 })
 
-function setup(
-  view: Shown,
-  more: { autoRead?: boolean; onFix?: () => void } = {},
-) {
+function setup(view: Shown, more: { onFix?: () => void } = {}) {
   const onChanged = vi.fn(() => Promise.resolve())
   const { unmount } = render(
     <ChargeInvoiceCard
       propertyId="flat"
       documentId="doc"
       view={view}
-      autoRead={more.autoRead ?? false}
       onChanged={onChanged}
       onFix={more.onFix}
     />,
@@ -162,9 +161,15 @@ beforeEach(() => {
   rereadChargeInvoice.mockReset()
   acceptChargeInvoice.mockReset()
   setReceiptReading.mockReset()
+  attachReading.mockReset()
 })
 
-const unread: Shown = { ok: true, card: 'unread', readingOn: true }
+const unread: Shown = {
+  ok: true,
+  card: 'unread',
+  readingOn: true,
+  tooLarge: false,
+}
 
 describe('Charge invoice reading comes with Kotivalo Plus', () => {
   test('A free user sees the Plus line', () => {
@@ -543,16 +548,7 @@ describe('Reading a charge invoice from the card', () => {
     })
   })
 
-  test('A document added with the switch on is read at once', async () => {
-    readChargeInvoice.mockResolvedValue({ ok: true })
-    setup(unread, { autoRead: true })
-
-    await waitFor(() => {
-      expect(readChargeInvoice).toHaveBeenCalledTimes(1)
-    })
-  })
-
-  test('a document is not read at once without the router state', () => {
+  test('Opening the details page does not start a reading', () => {
     setup(unread)
 
     expect(readChargeInvoice).not.toHaveBeenCalled()
@@ -574,6 +570,7 @@ describe('Reading a charge invoice from the card', () => {
       ok: true,
       card: 'unread',
       readingOn: false,
+      tooLarge: false,
     })
 
     expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
@@ -591,7 +588,101 @@ describe('Reading a charge invoice from the card', () => {
   })
 })
 
+describe('The title of a card without a reading', () => {
+  test('A paper not read yet', async () => {
+    readChargeInvoice.mockReturnValue(new Promise(() => undefined))
+    const { user } = setup(unread)
+    expect(
+      screen.getByRole('heading', { name: 'AI reading' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Read with AI' }))
+
+    expect(screen.getByText('Reading the document…')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'AI reading' }),
+    ).toBeInTheDocument()
+  })
+
+  test('A card with a reading is titled Read by AI', () => {
+    setup(read())
+
+    expect(
+      screen.getByRole('heading', { name: 'Read by AI' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('A reading that comes from the add form', () => {
+  test('is followed and the card loaded again when it is stored', async () => {
+    attachReading.mockResolvedValue({ ok: true, stored: true })
+    let finish: (value: { ok: true; sealed: string }) => void = () => {
+      // Replaced below.
+    }
+    followReading({
+      propertyId: 'flat',
+      documentId: 'doc',
+      reading: new Promise((resolve) => {
+        finish = resolve
+      }),
+    })
+
+    const { onChanged } = setup(unread)
+
+    expect(screen.getByText('Reading the document…')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
+    expect(readChargeInvoice).not.toHaveBeenCalled()
+    finish({ ok: true, sealed: 'sealed text' })
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled()
+    })
+    expect(attachReading).toHaveBeenCalledTimes(1)
+  })
+
+  test('says so when it failed, and offers the button again', async () => {
+    followReading({
+      propertyId: 'flat',
+      documentId: 'doc',
+      reading: Promise.resolve({ ok: false, status: { name: 'failed' } }),
+    })
+
+    setup(unread)
+
+    expect(
+      await screen.findByText(/The document couldn't be read right now/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Read with AI' }),
+    ).toBeInTheDocument()
+  })
+
+  test('says so when it could not be stored', async () => {
+    attachReading.mockResolvedValue({ ok: true, stored: false })
+    followReading({
+      propertyId: 'flat',
+      documentId: 'doc',
+      reading: Promise.resolve({ ok: true, sealed: 'sealed text' }),
+    })
+
+    setup(unread)
+
+    expect(
+      await screen.findByText(/The document couldn't be read right now/),
+    ).toBeInTheDocument()
+  })
+})
+
 describe("When a charge invoice can't be read", () => {
+  test('A file too large to read is told when the card opens', () => {
+    setup({ ...unread, tooLarge: true })
+
+    expect(
+      screen.getByText(/The file is too large to be read/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
+    expect(readChargeInvoice).not.toHaveBeenCalled()
+  })
+
   test('The provider fails on a charge invoice', async () => {
     readChargeInvoice.mockResolvedValue({
       ok: false,
