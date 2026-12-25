@@ -45,7 +45,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Housing company paper readings.'),
-          ' When Kotivalo Plus reads a housing company paper (a charge invoice or notice, a notice, a general meeting invitation, minutes or a financial statement), we store the reading with the document: the paper’s company and unit, its category, its periods, the names and amounts of its lines, the financing charge’s treatment and the sentence it was read from, and the corrections you make. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. Basis: contract (a feature of Kotivalo Plus).',
+          ' When Kotivalo Plus reads a housing company paper (a charge invoice or notice, a notice, a general meeting invitation, minutes or a financial statement), we store the reading with the document: the paper’s company and unit, its category, its periods, the names and amounts of its lines, the financing charge’s treatment and the sentence it was read from, and the corrections you make. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. The paper’s file is sent for reading as soon as you choose it on the document form, even if you don’t save the document. When the reading is done, your browser keeps it sealed for at most 24 hours, and it is stored only when you save the document; a sealed reading is not kept on the server. Basis: contract (a feature of Kotivalo Plus).',
         ),
         p(
           strong('Recording rights.'),

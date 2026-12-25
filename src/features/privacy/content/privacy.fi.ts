@@ -45,7 +45,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Taloyhtiön papereiden lukemiset.'),
-          ' Kun Kotivalo Plus lukee taloyhtiön paperin (vastikelaskun tai -ilmoituksen, tiedotteen, yhtiökokouskutsun, pöytäkirjan tai tilinpäätöksen), tallennamme lukemisen dokumentin yhteyteen: paperin yhtiön ja asunnon tunnuksen, sen luokan, jaksot, rivien nimet ja summat, rahoitusvastikkeen käsittelyn ja lauseen, josta se luettiin, sekä korjaukset, jotka teet. Lisäksi tallennamme nimet, jotka olet yhdistänyt asunnon vastikkeeseen, jotta seuraava lasku tunnistetaan. Ne näkyvät niille, jotka saavat kirjata asunnon tietoja. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
+          ' Kun Kotivalo Plus lukee taloyhtiön paperin (vastikelaskun tai -ilmoituksen, tiedotteen, yhtiökokouskutsun, pöytäkirjan tai tilinpäätöksen), tallennamme lukemisen dokumentin yhteyteen: paperin yhtiön ja asunnon tunnuksen, sen luokan, jaksot, rivien nimet ja summat, rahoitusvastikkeen käsittelyn ja lauseen, josta se luettiin, sekä korjaukset, jotka teet. Lisäksi tallennamme nimet, jotka olet yhdistänyt asunnon vastikkeeseen, jotta seuraava lasku tunnistetaan. Ne näkyvät niille, jotka saavat kirjata asunnon tietoja. Paperin tiedosto lähtee lukemiseen heti, kun valitset sen dokumentin lomakkeella, myös jos et tallenna dokumenttia. Kun lukeminen on valmis, selain pitää sen sinetöitynä enintään 24 tuntia, ja se tallennetaan vasta, kun tallennat dokumentin; sinetöityä lukemista ei säilytetä palvelimella. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
         ),
         p(
           strong('Kirjausoikeus.'),
