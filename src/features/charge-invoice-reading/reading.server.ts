@@ -9,8 +9,10 @@ import {
   type RecordingRefusal,
 } from '#/features/plus/recording.server'
 import type { ReadingChoiceRepository } from '#/features/receipt-reading/reading-choice.repository.server'
+import type { ReadingUpload } from '#/features/receipt-reading/reading.server'
 import type { ReadingRefusal } from '#/features/receipt-reading/refusals'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
+import { isoDateInFinland } from '#/lib/dates'
 import { MAX_READING_BYTES } from '#/lib/receipt-reading'
 import { AiError, type Ai } from '#/server/ai/ai'
 import {
@@ -20,13 +22,17 @@ import {
 } from '#/server/ai/allowance'
 import { checkUpload, UploadError } from '#/server/files/upload'
 import type { FileStorage } from '#/server/files/storage'
+import type { Seal } from '#/server/seal/seal'
 import {
   CHARGE_INVOICE_INSTRUCTIONS,
   chargeInvoiceAnswer,
   chargeInvoiceSchema,
+  type ChargeInvoiceAnswer,
 } from './instructions'
 import type { ReadingRepository } from './reading.repository.server'
 import { cutShort, HOUSING_COMPANY_PAGES, isAsRead } from './pages'
+import { toPaperSuggestion, type PaperSuggestion } from './paper-suggestion'
+import { hashFile, openSealedReading, sealReading } from './sealed-reading'
 import {
   NOTHING_FOUND,
   toStoredReading,
@@ -107,6 +113,82 @@ async function checkReadable(
   return { ok: true, document }
 }
 
+/** What the provider read, checked into a reading. */
+interface ReadOutcome {
+  ok: true
+  reading: StoredReading
+  /** The checked answer; undefined when the model broke its schema. */
+  answer: ChargeInvoiceAnswer | undefined
+  pages: number
+  maxPages: number
+  model: string
+}
+
+/**
+ * Sends the file to the provider and checks what comes back, for a stored
+ * document and for a paper read before it is saved alike. The first page is
+ * already counted; the other pages are counted here.
+ */
+async function readBytes(
+  deps: AllowanceDeps,
+  ai: Ai,
+  ids: { propertyId: string; documentId?: string },
+  file: {
+    bytes: Uint8Array
+    contentType: ReturnType<typeof checkUpload>['contentType']
+  },
+  maxPages: number,
+): Promise<ReadOutcome | Extract<ReadChargeInvoiceResult, { ok: false }>> {
+  let read: Awaited<ReturnType<Ai['readDocument']>>
+  try {
+    read = await ai.readDocument({
+      feature: 'charge_invoice',
+      file,
+      instructions: CHARGE_INVOICE_INSTRUCTIONS,
+      schema: chargeInvoiceSchema(),
+      maxPages,
+    })
+  } catch (error) {
+    if (error instanceof AiError) {
+      // The provider has logged it with its class.
+      return refuse('reading_unavailable')
+    }
+    throw error
+  }
+  await countOtherPages(deps, read.pages)
+
+  const answer = chargeInvoiceAnswer.safeParse(read.answer)
+  if (!answer.success) {
+    // The model broke its schema: the document is stored as holding no charges.
+    deps.log.warn('charge_invoice.answer_invalid', ids)
+  }
+  return {
+    ok: true,
+    reading: answer.success ? toStoredReading(answer.data) : NOTHING_FOUND,
+    answer: answer.success ? answer.data : undefined,
+    pages: Math.floor(read.pages),
+    maxPages,
+    model: read.model,
+  }
+}
+
+/** The file's type, or the refusal after logging why. */
+function checkFile(
+  deps: AllowanceDeps,
+  ids: { propertyId: string; documentId?: string },
+  bytes: Uint8Array,
+): ReturnType<typeof checkUpload> | undefined {
+  try {
+    return checkUpload(bytes)
+  } catch (error) {
+    if (!(error instanceof UploadError)) {
+      throw error
+    }
+    deps.log.warn('charge_invoice.refused', { ...ids, problem: error.problem })
+    return undefined
+  }
+}
+
 /**
  * Counts the allowance and reads the document's file from its first pages: as
  * many as the limit allows and the user's allowance has left. Refusals count
@@ -116,16 +198,7 @@ async function readFile(
   deps: ChargeReadingDeps,
   document: Document,
   ai: Ai,
-): Promise<
-  | {
-      ok: true
-      reading: StoredReading
-      pages: number
-      maxPages: number
-      model: string
-    }
-  | Extract<ReadChargeInvoiceResult, { ok: false }>
-> {
+): Promise<ReadOutcome | Extract<ReadChargeInvoiceResult, { ok: false }>> {
   const { propertyId } = document
   const documentId = document.id
   if (document.size > MAX_READING_BYTES) {
@@ -146,51 +219,17 @@ async function readFile(
     return refuse('document_not_found')
   }
   const bytes = new Uint8Array(await new Response(stored.body).arrayBuffer())
-  let file: ReturnType<typeof checkUpload>
-  try {
-    file = checkUpload(bytes)
-  } catch (error) {
-    if (!(error instanceof UploadError)) {
-      throw error
-    }
-    deps.log.warn('charge_invoice.refused', {
-      propertyId,
-      documentId,
-      problem: error.problem,
-    })
+  const file = checkFile(deps, { propertyId, documentId }, bytes)
+  if (!file) {
     return refuse('reading_unavailable')
   }
-
-  let read: Awaited<ReturnType<Ai['readDocument']>>
-  try {
-    read = await ai.readDocument({
-      feature: 'charge_invoice',
-      file: { bytes, contentType: file.contentType },
-      instructions: CHARGE_INVOICE_INSTRUCTIONS,
-      schema: chargeInvoiceSchema(),
-      maxPages,
-    })
-  } catch (error) {
-    if (error instanceof AiError) {
-      // The provider has logged it with its class.
-      return refuse('reading_unavailable')
-    }
-    throw error
-  }
-  await countOtherPages(deps, read.pages)
-
-  const answer = chargeInvoiceAnswer.safeParse(read.answer)
-  if (!answer.success) {
-    // The model broke its schema: the document is stored as holding no charges.
-    deps.log.warn('charge_invoice.answer_invalid', { propertyId, documentId })
-  }
-  return {
-    ok: true,
-    reading: answer.success ? toStoredReading(answer.data) : NOTHING_FOUND,
-    pages: Math.floor(read.pages),
+  return readBytes(
+    deps,
+    ai,
+    { propertyId, documentId },
+    { bytes, contentType: file.contentType },
     maxPages,
-    model: read.model,
-  }
+  )
 }
 
 /**
@@ -300,4 +339,250 @@ export async function rereadChargeInvoice(
     again: true,
   })
   return { ok: true, reading, pages }
+}
+
+/** What `readPaper` needs: what a reading needs, and the seal. */
+export interface PaperReadingDeps extends AllowanceDeps {
+  sharing: Pick<SharingRepository, 'recordingAccess'>
+  plans: Pick<PlanRepository, 'isCovered'>
+  choice: Pick<ReadingChoiceRepository, 'isOn'>
+  /** `undefined` when AI is off. */
+  ai: Ai | undefined
+  seal: Seal
+}
+
+export type ReadPaperResult =
+  | {
+      ok: true
+      /** What fills in the form; each part may be none. */
+      suggestion: PaperSuggestion
+      /** The reading, sealed for the browser to send with the document. */
+      sealed: string
+    }
+  | Extract<ReadChargeInvoiceResult, { ok: false }>
+
+/**
+ * Reads a housing company paper's file before there is a document
+ * (openspec: read-paper-on-file-choice, design decision 3). Nothing is
+ * stored: the reading goes back sealed. The checks are a receipt's, in the
+ * same order, and a refusal sends nothing and counts nothing but the page the
+ * allowance counted first.
+ */
+export async function readPaper(
+  deps: PaperReadingDeps,
+  request: { propertyId: string; kind: string; upload: ReadingUpload },
+): Promise<ReadPaperResult> {
+  const { propertyId, upload } = request
+  const refused = await recordingCheck(
+    { userId: deps.userId, sharing: deps.sharing, log: deps.log },
+    propertyId,
+  )
+  if (refused) {
+    return refused
+  }
+  // A lease or another document may hold personal identity codes.
+  if (request.kind !== 'housing_company') {
+    return refuse('document_not_found')
+  }
+  if (
+    !(await deps.plans.isCovered(propertyId)) ||
+    !(await deps.choice.isOn(deps.userId))
+  ) {
+    return refuse('reading_not_available')
+  }
+  const { ai } = deps
+  if (!ai) {
+    return refuse('reading_unavailable')
+  }
+  if (upload.size > MAX_READING_BYTES) {
+    return refuse('reading_file_too_large')
+  }
+  const bytes = new Uint8Array(await upload.bytes())
+  const file = checkFile(deps, { propertyId }, bytes)
+  if (!file) {
+    return refuse('reading_unavailable')
+  }
+
+  const counted = await countFirstPage(deps, propertyId)
+  if (!('left' in counted)) {
+    return 'availableAt' in counted
+      ? { ...refuse('reading_limit_reached'), availableAt: counted.availableAt }
+      : refuse('reading_unavailable')
+  }
+  const read = await readBytes(
+    deps,
+    ai,
+    { propertyId },
+    { bytes, contentType: file.contentType },
+    Math.min(HOUSING_COMPANY_PAGES, counted.left),
+  )
+  if (!read.ok) {
+    return read
+  }
+  const now = deps.now()
+  deps.log.info('charge_invoice.read', {
+    propertyId,
+    pages: read.pages,
+    category: read.reading.category,
+  })
+  return {
+    ok: true,
+    suggestion: read.answer
+      ? toPaperSuggestion(read.answer, isoDateInFinland(now))
+      : { name: null, date: null, category: null },
+    sealed: await sealReading(
+      deps.seal,
+      {
+        userId: deps.userId,
+        propertyId,
+        file: await hashFile(bytes),
+        reading: read.reading,
+        pages: read.pages,
+        pagesAsked: read.maxPages,
+        model: read.model,
+      },
+      now,
+    ),
+  }
+}
+
+/** What storing a sealed reading needs. */
+export interface StoreSealedDeps {
+  userId: string
+  seal: Seal
+  readings: Pick<ReadingRepository, 'store'>
+  log: ChargeReadingDeps['log']
+  now: () => Date
+}
+
+/**
+ * Stores a reading the browser sends back, when the server made it itself,
+ * for this user and flat, from exactly this file, at most 24 hours ago, and
+ * the document has no reading yet (design decision 3). Nothing is sent to the
+ * provider and nothing is counted. A reading that fails a check is logged at
+ * `warn` with the problem and no value from it; the caller decides what that
+ * means for the document. Returns whether it stored.
+ */
+export async function storeSealedReading(
+  deps: StoreSealedDeps,
+  request: {
+    propertyId: string
+    documentId: string
+    sealed: string
+    bytes: Uint8Array<ArrayBuffer>
+    fillCategory: boolean
+  },
+): Promise<boolean> {
+  const { propertyId, documentId } = request
+  const now = deps.now()
+  const opened = await openSealedReading(
+    deps.seal,
+    request.sealed,
+    {
+      userId: deps.userId,
+      propertyId,
+      file: await hashFile(request.bytes),
+    },
+    now,
+  )
+  if (!opened.ok) {
+    deps.log.warn('charge_invoice.reading_refused', {
+      propertyId,
+      documentId,
+      problem: opened.problem,
+    })
+    return false
+  }
+  const { reading, pages, pagesAsked, model } = opened.reading
+  const stored = await deps.readings.store(
+    documentId,
+    propertyId,
+    reading,
+    pages,
+    pagesAsked,
+    model,
+    now,
+    request.fillCategory,
+  )
+  if (!stored) {
+    // Not a housing company paper of the flat, or it has a reading already.
+    deps.log.warn('charge_invoice.reading_refused', {
+      propertyId,
+      documentId,
+      problem: 'not_stored',
+    })
+    return false
+  }
+  deps.log.info('charge_invoice.reading_stored', {
+    propertyId,
+    documentId,
+    pages,
+    category: reading.category,
+  })
+  return true
+}
+
+/** What `attachReading` needs. */
+export interface AttachReadingDeps extends StoreSealedDeps {
+  sharing: Pick<SharingRepository, 'recordingAccess'>
+  readings: Pick<ReadingRepository, 'document' | 'store'>
+  storage: Pick<FileStorage, 'get'>
+}
+
+export type AttachReadingResult =
+  /** `stored`: not when the reading was refused or another one came first. */
+  | { ok: true; stored: boolean }
+  | Extract<ReadChargeInvoiceResult, { ok: false }>
+
+/**
+ * Stores a reading that came after its document was saved (design decisions
+ * 3 and 7). It hashes the stored file, which is at most 2 MB because larger
+ * ones are never read, and checks the right to record and the kind. Plus, the
+ * user's choice and the allowance were checked when the file was read. An
+ * empty category is filled in from the reading. A document that already has a
+ * reading keeps it, and that is not a failure.
+ */
+export async function attachReading(
+  deps: AttachReadingDeps,
+  request: { propertyId: string; documentId: string; sealed: string },
+): Promise<AttachReadingResult> {
+  const { propertyId, documentId } = request
+  const refused = await recordingCheck(
+    { userId: deps.userId, sharing: deps.sharing, log: deps.log },
+    propertyId,
+  )
+  if (refused) {
+    return refused
+  }
+  const document = await deps.readings.document(documentId)
+  if (
+    document?.propertyId !== propertyId ||
+    document.kind !== 'housing_company'
+  ) {
+    return refuse('document_not_found')
+  }
+  if (document.size > MAX_READING_BYTES) {
+    deps.log.warn('charge_invoice.reading_refused', {
+      propertyId,
+      documentId,
+      problem: 'other_file',
+    })
+    return refuse('reading_unavailable')
+  }
+  const stored = await deps.storage.get(document.key)
+  if (!stored) {
+    deps.log.warn('charge_invoice.file_missing', { propertyId, documentId })
+    return refuse('document_not_found')
+  }
+  const bytes = new Uint8Array(await new Response(stored.body).arrayBuffer())
+  return {
+    ok: true,
+    stored: await storeSealedReading(deps, {
+      propertyId,
+      documentId,
+      sealed: request.sealed,
+      bytes,
+      fillCategory: true,
+    }),
+  }
 }

@@ -13,10 +13,10 @@
 
 ## 3. Reading before the save and storing with the document
 
-- [ ] 3.1 `reading.server.ts`: split `readFile` into fetching the stored bytes and `readBytes`; `readPaper` with the checks in design.md, decision 3, returning the suggestion and the sealed reading; `attachReading`. The server functions in `functions.ts`, with their input schemas.
-- [ ] 3.2 `readings.store` takes whether it fills in an empty category; `addDocument` takes the sealed reading, stores it after the document, and never fails because of it.
-- [ ] 3.3 Logs: `charge_invoice.read` without a document id before the save, `charge_invoice.reading_stored`, `charge_invoice.reading_refused` at `warn` with the problem. `attachReading` in `NOT_RECORDED` of `recorded.test.ts` with its reason, if the test asks for it.
-- [ ] 3.4 Workers tests in `charge-invoice.server.test.ts` and `documents.server.test.ts`: every scenario of `A reading is stored with the file it was made from`; `A lease's file is not read before saving` and `A form left unsaved stores nothing`; the refusals of `readPaper` (no Plus, switch off, AI off, too large, wrong type, no recording rights, allowance used up) sending and counting nothing where they shouldn't; `A paper read from its card keeps its name`; `A category removed on the form stays away`; a late reading filling in an empty category and keeping a chosen one; the log lines with no value read from the file.
+- [x] 3.1 `reading.server.ts`: split `readFile` into fetching the stored bytes and `readBytes`; `readPaper` with the checks in design.md, decision 3, returning the suggestion and the sealed reading; `attachReading`. The server functions in `functions.ts`, with their input schemas.
+- [x] 3.2 `readings.store` takes whether it fills in an empty category; `addDocument` takes the sealed reading, stores it after the document, and never fails because of it.
+- [x] 3.3 Logs: `charge_invoice.read` without a document id before the save, `charge_invoice.reading_stored`, `charge_invoice.reading_refused` at `warn` with the problem. `attachReading` in `NOT_RECORDED` of `recorded.test.ts` with its reason, if the test asks for it.
+- [x] 3.4 Workers tests in `charge-invoice.server.test.ts` and `documents.server.test.ts`: every scenario of `A reading is stored with the file it was made from`; `A lease's file is not read before saving` and `A form left unsaved stores nothing`; the refusals of `readPaper` (no Plus, switch off, AI off, too large, wrong type, no recording rights, allowance used up) sending and counting nothing where they shouldn't; `A paper read from its card keeps its name`; `A category removed on the form stays away`; a late reading filling in an empty category and keeping a chosen one; the log lines with no value read from the file.
 
 ## 4. The form's logic
 

@@ -18,6 +18,7 @@ import {
   recordDepositReturn,
   updateDepositReturn,
 } from '#/features/deposits/deposits.server'
+import { readingRepository } from '#/features/charge-invoice-reading/reading.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import {
   addDocument,
@@ -77,6 +78,7 @@ import {
   undoUsageCharge,
 } from '#/features/usage-charges/usage-charges.server'
 import { createDb } from '#/server/platform/db.server'
+import { createSeal } from '#/server/platform/seal.server'
 import {
   createCaptureLogger,
   type LogLine,
@@ -99,6 +101,8 @@ function deps(userId = 'annika') {
     userId,
     transactions: transactionRepository(db),
     documents: documentRepository(db),
+    readings: readingRepository(db),
+    seal: createSeal('a secret of at least some length'),
     pushSubscriptions: pushSubscriptionRepository(db),
     payments: rentPaymentRepository(db),
     deposits: depositReturnRepository(db),

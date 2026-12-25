@@ -153,8 +153,9 @@ export function readingRepository(db: Db) {
      * reading of the same document stores nothing. Nothing is stored either
      * when the document is not the flat's or not a `housing_company` paper.
      * In the same batch, a document without a category gets the reading's
-     * (the statement's guard keeps one the user set meanwhile). Returns
-     * whether it stored.
+     * (the statement's guard keeps one the user set meanwhile) unless
+     * `fillCategory` is false: a document saved with its reading has the
+     * category its form showed, also none. Returns whether it stored.
      */
     async store(
       documentId: string,
@@ -164,6 +165,7 @@ export function readingRepository(db: Db) {
       pagesAsked: number,
       model: string,
       now: Date,
+      fillCategory = true,
     ): Promise<boolean> {
       const text = stringifyStoredReading(reading)
       const insert = db
@@ -193,9 +195,11 @@ export function readingRepository(db: Db) {
         )
         .onConflictDoNothing()
         .returning({ documentId: chargeInvoiceReadings.documentId })
-      const fillCategory = fillEmptyCategory(documentId, reading, text)
-      const statements: [Statement, ...Statement[]] = fillCategory
-        ? [insert, fillCategory]
+      const fill = fillCategory
+        ? fillEmptyCategory(documentId, reading, text)
+        : undefined
+      const statements: [Statement, ...Statement[]] = fill
+        ? [insert, fill]
         : [insert]
       return (await atomicBatch(db, statements)).applied(insert)
     },
