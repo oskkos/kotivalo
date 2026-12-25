@@ -309,6 +309,22 @@ describe('The charge invoice card', () => {
     ).toBeInTheDocument()
   })
 
+  test('a line whose name is unknown is named by its type', () => {
+    setup(
+      read(
+        { reading: invoice([invoicePeriod([line('financing', '', 9310)])]) },
+        suggestion({
+          changes: [],
+          blocking: [{ type: 'needs_choice', period: 0, line: 0, options: [] }],
+        }),
+      ),
+    )
+
+    expect(
+      screen.getByText(/^Financing charge: choose under Correct/),
+    ).toBeInTheDocument()
+  })
+
   test('mentions and warnings are listed', () => {
     setup(
       read(

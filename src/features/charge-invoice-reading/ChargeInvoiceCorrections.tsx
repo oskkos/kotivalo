@@ -29,6 +29,7 @@ import {
   optionsFor,
   UNCHOSEN,
 } from './correction'
+import { lineLabel } from './describe'
 import { saveChargeInvoiceCorrections } from './functions'
 import type { ChargeLabels } from './labels'
 import { typedAmount } from '#/features/recurring-amounts/schemas'
@@ -223,6 +224,7 @@ export function ChargeInvoiceCorrections(props: Props) {
               </form.Field>
               {period.lines.map((line, index) => {
                 const options = optionsFor(line.type, labels)
+                const name = lineLabel(line)
                 const path = `periods[${String(at)}].lines[${String(index)}]`
                 return (
                   <Stack
@@ -234,7 +236,7 @@ export function ChargeInvoiceCorrections(props: Props) {
                     }}
                   >
                     <Typography variant="body2" sx={{ fontWeight: 800 }}>
-                      {line.name}
+                      {name}
                     </Typography>
                     <form.Field
                       name={`${path}.amount` as 'periods[0].lines[0].amount'}
@@ -250,7 +252,7 @@ export function ChargeInvoiceCorrections(props: Props) {
                         <TextField
                           field={field}
                           label={m.charge_invoice_fix_amount({
-                            name: line.name,
+                            name: name,
                           })}
                           slotProps={{ htmlInput: { inputMode: 'decimal' } }}
                         />
@@ -258,7 +260,7 @@ export function ChargeInvoiceCorrections(props: Props) {
                     </form.Field>
                     {options === undefined ? (
                       <Typography variant="body2" color="text.secondary">
-                        {m.charge_invoice_fix_no_choice({ name: line.name })}
+                        {m.charge_invoice_fix_no_choice({ name: name })}
                       </Typography>
                     ) : (
                       <form.Field
@@ -268,7 +270,7 @@ export function ChargeInvoiceCorrections(props: Props) {
                           <MuiTextField
                             select
                             label={m.charge_invoice_fix_target({
-                              name: line.name,
+                              name: name,
                             })}
                             value={field.state.value}
                             disabled={submitting}
