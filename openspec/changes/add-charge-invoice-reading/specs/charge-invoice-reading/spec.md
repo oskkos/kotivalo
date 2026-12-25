@@ -156,6 +156,8 @@ Each line of a period SHALL be matched to the flat's charges in effect in the pe
 
 A line without a counterpart in effect in that month, while a charge of its kind starts later, SHALL be matched to that charge, because the invoice is older than it; with several such charges the line SHALL need a choice.
 
+A line SHALL make a new charge only by the rules of adding it by hand: a financing charge's name is given and not taken, by the flat's charges or by another line, and an *other* usage charge has a description; otherwise it needs a choice. A line set to a new charge in a later period SHALL be matched to the charge that an earlier period of the invoice creates from the same name.
+
 Two lines of a period matched to the same charge, by a choice or without one, SHALL both need a choice.
 
 Before names are compared, they SHALL be compared ignoring case, the flat's apartment number and the invoice's unit, groups of three or more digits (accounting codes), punctuation, and the words *rahoitusvastike*, *pääomavastike*, *finansieringsvederlag* and *kapitalvederlag*. A number of one or two digits SHALL count, so `Pääomavastike 4` and `Pääomavastike 5` differ.

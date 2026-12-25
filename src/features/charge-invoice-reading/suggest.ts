@@ -22,6 +22,7 @@ import {
   usageAmountIn,
   type ChargeRef,
   type ChargeSet,
+  type CreatedCharge,
   type FinancingSet,
   type LineMatch,
   type LineResolution,
@@ -362,10 +363,12 @@ export function suggestChanges(
   }
   const occupants = (month: Month) =>
     occupantsOn(flat.tenancies, firstDay(month))
+  const created: CreatedCharge[] = []
   const context = {
     apartmentNumber: flat.apartmentNumber,
     unit: reading.unit,
     names: flat.names,
+    created,
     occupants,
   }
 
@@ -578,6 +581,7 @@ export function suggestChanges(
         const id = `new:${String(nextNew)}`
         nextNew += 1
         const name = cleanName(line.name, leaveOut)
+        created.push({ id, group: 'financing', name })
         suggestion.changes.push({
           type: 'new_financing',
           ...origin,
@@ -607,6 +611,11 @@ export function suggestChanges(
       }
       const id = `new:${String(nextNew)}`
       nextNew += 1
+      created.push({
+        id,
+        group: made.kind,
+        name: cleanName(line.name, leaveOut),
+      })
       suggestion.changes.push({
         type: 'new_usage',
         ...origin,
