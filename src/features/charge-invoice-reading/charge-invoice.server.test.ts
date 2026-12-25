@@ -632,6 +632,37 @@ describe("Correcting a charge invoice's reading", () => {
     })
   })
 
+  test('a corrected amount of a per-occupant line changes its price per occupant', async () => {
+    await read()
+
+    await fix([...same(2), { amount: 5000, target: null }, ...same(1)])
+
+    expect((await readCard()).suggestion.changes).toContainEqual(
+      expect.objectContaining({
+        type: 'amount',
+        line: 2,
+        amount: 2500,
+        previous: 2200,
+      }),
+    )
+  })
+
+  test('a corrected per-occupant line without a counterpart is still per occupant', async () => {
+    await exec(`DELETE FROM usage_charges WHERE property_id = ?`, flat)
+    await read()
+
+    await fix([...same(2), { amount: 5000, target: null }, ...same(1)])
+
+    expect((await readCard()).suggestion.changes).toContainEqual(
+      expect.objectContaining({
+        type: 'new_usage',
+        kind: 'water',
+        basis: 'per_occupant',
+        amount: 2500,
+      }),
+    )
+  })
+
   test('Leaving a line out', async () => {
     await read()
 

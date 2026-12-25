@@ -263,6 +263,20 @@ function withAmount(
   ]
 }
 
+/**
+ * A line with the monthly amount the user typed. The printed unit price no
+ * longer holds, so it becomes the amount over the quantity, when whole cents.
+ */
+export function withTypedAmount(line: StoredLine, amount: number): StoredLine {
+  if (amount === line.amount) {
+    return line
+  }
+  const typed = { ...line, amount, unitPrice: null }
+  return line.unitPrice === null
+    ? typed
+    : { ...typed, unitPrice: unitPriceOf(typed) }
+}
+
 /** The unit price of a line: its own, or its amount over its quantity when whole cents. */
 function unitPriceOf(line: StoredLine): number | null {
   if (line.unitPrice !== null) {
