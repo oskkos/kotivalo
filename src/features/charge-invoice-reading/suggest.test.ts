@@ -603,6 +603,96 @@ describe('What a charge invoice suggests', () => {
     expect(suggestion.changes).toEqual([])
   })
 
+  describe('two lines of a period set to the same charge both need a choice', () => {
+    const suggest = (
+      lines: Parameters<typeof invoicePeriod>[0],
+      more: Parameters<typeof flat>[0] = {},
+    ) =>
+      suggestChanges(
+        invoice([invoicePeriod(lines)]),
+        flat({
+          financing: [
+            {
+              id: 'putki',
+              name: 'Putkiremontti',
+              periods: [period(8600, '2025-03-01')],
+            },
+          ],
+          ...more,
+        }),
+        unreviewed,
+      )
+    const bothBlocked = [
+      { type: 'needs_choice', line: 0 },
+      { type: 'needs_choice', line: 1 },
+    ]
+
+    test('when the user chose it for both', () => {
+      const suggestion = suggest([
+        line('financing', 'Lyhennys', 7000, { target: 'putki' }),
+        line('financing', 'Korko', 2000, { target: 'putki' }),
+      ])
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking).toMatchObject(bothBlocked)
+    })
+
+    test('when one is chosen and the other matched by its name', () => {
+      const suggestion = suggest([
+        line('financing', 'Korko', 2000, { target: 'putki' }),
+        line('financing', 'Putkiremontti', 7000),
+      ])
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking).toMatchObject(bothBlocked)
+    })
+
+    test('until the other line is left out', () => {
+      const suggestion = suggest([
+        line('financing', 'Lyhennys', 7000, { target: 'putki' }),
+        line('financing', 'Korko', 2000, { target: 'skip' }),
+      ])
+
+      expect(suggestion.blocking).toEqual([])
+      expect(suggestion.changes).toMatchObject([
+        { target: { id: 'putki' }, amount: 7000 },
+      ])
+    })
+
+    test('for the maintenance charge', () => {
+      const suggestion = suggest(
+        [
+          line('maintenance', 'Hoitovastike', 22800),
+          line('maintenance', 'Hoitovastike, tontti', 3000),
+        ],
+        { financing: [], maintenance: [period(21400, '2026-01-01')] },
+      )
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking).toMatchObject(bothBlocked)
+    })
+
+    test('for one of the charges whose sum another line is', () => {
+      const parking = (id: string, amount: number) => ({
+        id,
+        kind: 'parking' as const,
+        basis: 'fixed' as const,
+        description: null,
+        periods: [period(amount, '2025-03-01')],
+      })
+      const suggestion = suggest(
+        [
+          line('parking', 'Autopaikat', 4000),
+          line('parking', 'Autopaikka', 1700, { target: 'a' }),
+        ],
+        { usage: [parking('a', 1500), parking('b', 2500)] },
+      )
+
+      expect(suggestion.changes).toEqual([])
+      expect(suggestion.blocking).toMatchObject(bothBlocked)
+    })
+  })
+
   test('a notice or another document suggests nothing', () => {
     for (const kind of ['charge_notice', 'charge_proposal', 'other'] as const) {
       const suggestion = suggestChanges(
