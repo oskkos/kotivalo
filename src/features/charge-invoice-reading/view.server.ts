@@ -27,7 +27,8 @@ import {
 } from './suggest'
 import type { StoredReading } from './stored-reading'
 import { treatmentSuggestion, type TreatmentSuggestion } from './treatment'
-import type { FinancingTreatment } from '#/server/db/schema'
+import type { DocumentCategory, FinancingTreatment } from '#/server/db/schema'
+import { canReadAgain } from './pages'
 import type { Period } from '#/features/recurring-amounts/periods'
 
 /** Everything the charge invoice reading's server parts depend on. */
@@ -67,6 +68,12 @@ export type ChargeInvoiceView =
       /** Tells the correction page's save which reading it corrects. */
       version: string
       pages: number
+      /** The pages the reading asked for; null for one stored before. */
+      pagesAsked: number | null
+      /** The document's category, the user's or the reading's. */
+      category: DocumentCategory | null
+      /** *Lue tekoälyllä uudelleen* is offered ("Reading a housing company paper again"). */
+      canReadAgain: boolean
       /** The correction page was saved. */
       reviewed: boolean
       suggestion: Suggestion
@@ -172,6 +179,9 @@ export async function getChargeInvoice(
     reading: stored.reading,
     version: hash(stored.stored),
     pages: stored.pages,
+    pagesAsked: stored.pagesAsked,
+    category: document.category,
+    canReadAgain: canReadAgain(stored),
     reviewed,
     suggestion: suggestChanges(stored.reading, loaded.flat, { reviewed }),
     treatment: treatmentSuggestion(stored.reading.treatment, {

@@ -118,6 +118,7 @@ describe('readingRepository', () => {
       model: 'ocr',
       readAt: now,
       reviewedAt: null,
+      updatedAt: now,
     })
   })
 

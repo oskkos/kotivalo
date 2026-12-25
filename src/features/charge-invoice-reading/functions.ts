@@ -18,7 +18,10 @@ import { consumeLimit } from '#/server/platform/limits.server'
 import { acceptChargeInvoice as accept } from './accept.server'
 import { saveChargeInvoiceCorrections as saveCorrections } from './corrections.server'
 import { readingRepository } from './reading.repository.server'
-import { readChargeInvoice as read } from './reading.server'
+import {
+  readChargeInvoice as read,
+  rereadChargeInvoice as reread,
+} from './reading.server'
 import {
   acceptChargeInvoiceInput,
   chargeInvoiceRefInput,
@@ -72,6 +75,11 @@ export const getChargeInvoice = createServerFn({ method: 'GET' })
 export const readChargeInvoice = createServerFn({ method: 'POST' })
   .validator(chargeInvoiceRefInput)
   .handler(async ({ data }) => read(await chargeInvoiceDeps(), data))
+
+/** Reads the file again after the allowance cut the first reading short. */
+export const rereadChargeInvoice = createServerFn({ method: 'POST' })
+  .validator(chargeInvoiceRefInput)
+  .handler(async ({ data }) => reread(await chargeInvoiceDeps(), data))
 
 /** Stores the user's corrections of the reading. */
 export const saveChargeInvoiceCorrections = createServerFn({ method: 'POST' })
