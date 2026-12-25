@@ -96,6 +96,12 @@ function newYearAnswer(lines?: unknown[], more: Record<string, unknown> = {}) {
         ],
       },
     ],
+    financing_treatment: {
+      treatment: 'not_stated',
+      decided: null,
+      from: null,
+      quote: null,
+    },
     ...more,
   }
 }
@@ -463,6 +469,7 @@ describe('What a charge invoice reading holds', () => {
       reading: { kind: 'other', periods: [] },
     })
     expect((await readings.find('doc'))?.reading.kind).toBe('other')
+    expect((await readings.find('doc'))?.reading.treatment).toBeNull()
     expect(capture.lines).toContainEqual(
       expect.objectContaining({
         level: 'warn',
@@ -657,6 +664,27 @@ describe("Correcting a charge invoice's reading", () => {
     ).toEqual({ ok: false, reason: 'amount_changed' })
     expect(await readings.find('doc')).toEqual(accepted)
     expect((await readCard()).suggestion.changes).toEqual([])
+  })
+
+  test('Saving corrections keeps the stored treatment', async () => {
+    answer = newYearAnswer(undefined, {
+      kind: 'charge_notice',
+      financing_treatment: {
+        treatment: 'income',
+        decided: true,
+        from: null,
+        quote: 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.',
+      },
+    })
+    await read()
+    const stored = (await readings.find('doc'))?.reading.treatment
+
+    expect(stored).toMatchObject({ value: 'income_recognised' })
+    expect(await fix([{ amount: 23000, target: null }, ...same(3)])).toEqual({
+      ok: true,
+    })
+
+    expect((await readings.find('doc'))?.reading.treatment).toEqual(stored)
   })
 
   test('A correction changes no charge', async () => {
@@ -1182,6 +1210,7 @@ describe("Accepting a charge invoice's changes", () => {
             ],
           },
         ],
+        treatment: null,
       },
       loaded?.flat ?? (undefined as never),
       { reviewed: false },

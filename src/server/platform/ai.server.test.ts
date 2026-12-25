@@ -210,6 +210,16 @@ describe('Where AI processing happens', () => {
     })
     expect((await ask('charge_notice')).answer).toMatchObject({
       kind: 'charge_notice',
+      financing_treatment: { treatment: 'income', decided: true },
+    })
+    expect((await ask('charge_notice_proposed')).answer).toMatchObject({
+      financing_treatment: { treatment: 'income', decided: false },
+    })
+    expect((await ask('charge_notice_capitalised')).answer).toMatchObject({
+      financing_treatment: { treatment: 'fund', from: '2027-01-01' },
+    })
+    expect((await ask('charge_invoice')).answer).toMatchObject({
+      financing_treatment: { treatment: 'not_stated' },
     })
     expect((await ask('other')).answer).toMatchObject({
       kind: 'other',

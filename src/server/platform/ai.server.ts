@@ -227,6 +227,14 @@ function line(
   }
 }
 
+/** The treatment of a document that states none. */
+const NO_TREATMENT = {
+  treatment: 'not_stated',
+  decided: null,
+  from: null,
+  quote: null,
+}
+
 const YEAR_LINES = [
   line('maintenance', 'Hoitovastike A 6', 228),
   line('financing', 'Pääomavastike 1', 93.1),
@@ -250,6 +258,36 @@ const CHARGE_INVOICE = {
   company: 'As Oy Esimerkkikatu',
   unit: 'A 6',
   periods: [YEAR_PERIOD],
+  financing_treatment: NO_TREATMENT,
+}
+
+const CHARGE_NOTICE = {
+  kind: 'charge_notice',
+  company: 'As Oy Esimerkkikatu',
+  unit: null,
+  periods: [
+    {
+      start: '2027-01-01',
+      end: null,
+      monthly_total: null,
+      lines: [
+        line('maintenance', 'Hoitovastike', null, {
+          unit_price: 4.8,
+          basis: 'area',
+        }),
+        line('financing', 'Pääomavastike', null, {
+          unit_price: 1.7,
+          basis: 'area',
+        }),
+      ],
+    },
+  ],
+  financing_treatment: {
+    treatment: 'income',
+    decided: true,
+    from: null,
+    quote: 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.',
+  },
 }
 
 const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
@@ -298,30 +336,34 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
     ...CHARGE_INVOICE,
     periods: [{ ...YEAR_PERIOD, start: null, end: null }],
   },
-  // A notice gives unit prices only.
-  charge_notice: {
-    kind: 'charge_notice',
-    company: 'As Oy Esimerkkikatu',
-    unit: null,
-    periods: [
-      {
-        start: '2027-01-01',
-        end: null,
-        monthly_total: null,
-        lines: [
-          line('maintenance', 'Hoitovastike', null, {
-            unit_price: 4.8,
-            basis: 'area',
-          }),
-          line('financing', 'Pääomavastike', null, {
-            unit_price: 1.7,
-            basis: 'area',
-          }),
-        ],
-      },
-    ],
+  // A notice gives unit prices only, and the treatment the meeting decided.
+  charge_notice: CHARGE_NOTICE,
+  // The treatment is only proposed.
+  charge_notice_proposed: {
+    ...CHARGE_NOTICE,
+    financing_treatment: {
+      ...CHARGE_NOTICE.financing_treatment,
+      decided: false,
+    },
   },
-  other: { kind: 'other', company: null, unit: null, periods: [] },
+  // Capitalised, from the financial year's first day.
+  charge_notice_capitalised: {
+    ...CHARGE_NOTICE,
+    financing_treatment: {
+      treatment: 'fund',
+      decided: true,
+      from: '2027-01-01',
+      quote:
+        'Yhtiökokous päätti, että rahoitusvastikkeet rahastoidaan tilikaudesta 2027 alkaen.',
+    },
+  },
+  other: {
+    kind: 'other',
+    company: null,
+    unit: null,
+    periods: [],
+    financing_treatment: NO_TREATMENT,
+  },
 }
 
 /** The capture's answers by feature, and the scenario each uses by default. */
