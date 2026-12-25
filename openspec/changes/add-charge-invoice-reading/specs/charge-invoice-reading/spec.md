@@ -266,7 +266,7 @@ The suggestion SHALL have no one-step accept ("Accepting a charge invoice's chan
 ### Requirement: The charge invoice card
 The details page of a document of the kind *Vastikeilmoitus tai -lasku* SHALL have a card *Vastikkeet laskulta* below the document's details, for those offered the reading ("Charge invoice reading comes with Kotivalo Plus"). With a reading, it SHALL show:
 - for a charge invoice with changes: each change with the charge's name, the old and the new monthly amount, the month it starts from, or that it is a correction, a new charge or a one-off month; then the mentions, the warnings and the reasons there is no one-step accept; then *Hyväksy muutokset* when there is a one-step accept, and *Korjaa* ("Correcting a charge invoice's reading")
-- for a charge invoice without changes: that the flat's charges are up to date with the invoice, or that the invoice is older than them, with the mentions, and *Korjaa*
+- for a charge invoice without changes: that the flat's charges are up to date with the invoice, or that the invoice is older than them, with the mentions, and *Korjaa*; when a line or a period couldn't be compared, only the mentions and the reasons there is no one-step accept, not that the charges are up to date
 - for a charge notice: that charges are suggested from the charge invoice, not from a notice's unit prices
 - for a charge proposal or something else: that the document doesn't give the flat's charges
 - when four pages were read: that only the first four pages of the file were read
