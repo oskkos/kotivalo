@@ -45,7 +45,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Läsningar av husbolagets handlingar.'),
-          ' När Kotivalo Plus läser en av husbolagets handlingar (en vederlagsfaktura eller ett vederlagsmeddelande, ett meddelande, en kallelse till bolagsstämma, ett protokoll eller en bokslutshandling) sparar vi läsningen tillsammans med dokumentet: handlingens bolag och bostadsbeteckning, dess kategori, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Grund: avtal (en funktion i Kotivalo Plus).',
+          ' När Kotivalo Plus läser en av husbolagets handlingar (en vederlagsfaktura eller ett vederlagsmeddelande, ett meddelande, en kallelse till bolagsstämma, ett protokoll eller en bokslutshandling) sparar vi läsningen tillsammans med dokumentet: handlingens bolag och bostadsbeteckning, dess kategori, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Handlingens fil skickas för läsning så fort du väljer den på dokumentets formulär, också om du inte sparar dokumentet. När läsningen är klar håller webbläsaren den förseglad i högst 24 timmar, och den sparas först när du sparar dokumentet; en förseglad läsning sparas inte på servern. Grund: avtal (en funktion i Kotivalo Plus).',
         ),
         p(
           strong('Registreringsrätt.'),

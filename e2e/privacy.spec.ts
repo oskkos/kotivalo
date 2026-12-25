@@ -113,6 +113,11 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
     await expect(
       page.getByText(
+        /Paperin tiedosto lähtee lukemiseen heti, kun valitset sen dokumentin lomakkeella, myös jos et tallenna dokumenttia/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
         /Taloyhtiön paperin lukeminen säilyy niin kauan kuin sen dokumentti/,
       ),
     ).toBeVisible()
