@@ -41,7 +41,11 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Kotivalo Plus.'),
-          ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Also whether your receipts are read with AI (on by default); you can change the choice on the form for a new expense. Basis: contract.',
+          ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Also whether your receipts and charge invoices are read with AI (on by default); you can change the choice on the form for a new expense and a new document. Basis: contract.',
+        ),
+        p(
+          strong('Charge invoice readings.'),
+          ' When Kotivalo Plus reads a charge invoice, we store the reading with the document: the invoice’s company and unit, its periods, the names and amounts of its lines and the corrections you make. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. Basis: contract (a feature of Kotivalo Plus).',
         ),
         p(
           strong('Recording rights.'),
@@ -119,6 +123,9 @@ export const privacyEn: LegalDocument = {
             'The change history is kept for 90 days. Changes made by a deleted account stay in the flats’ history as Deleted user for that time.',
           ],
           [
+            'A charge invoice’s reading is kept as long as its document, and the line names you have matched to a charge as long as the charge.',
+          ],
+          [
             'Backups are kept for 30 days. Data deleted in the app therefore disappears completely after 30 days at the latest.',
           ],
           ['Resend keeps the emails it sends for 30 days.'],
@@ -140,7 +147,7 @@ export const privacyEn: LegalDocument = {
           ],
           [
             strong('Mistral AI SAS'),
-            ': reading a receipt or an invoice in Kotivalo Plus. The file’s image or PDF is sent to the service, and it may show names, addresses and the last digits of a payment card. The service processes it in data centres in the EU or the EEA, does not keep it after the reading and does not use it to train models.',
+            ': reading a receipt, an invoice or a charge invoice in Kotivalo Plus. The file’s image or PDF is sent to the service, and it may show names, addresses and the last digits of a payment card. The service processes it in data centres in the EU or the EEA, does not keep it after the reading and does not use it to train models.',
           ],
         ),
         p(

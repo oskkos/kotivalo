@@ -55,9 +55,9 @@
 
 ## 9. Plus texts, privacy and terms
 
-- [ ] 9.1 `plus_benefit_receipts_*`, `plus_card_plus_includes`, `plus_card_upgrade` and `front_page_plans_plus` name charge invoices, in three languages with the `translate` skill.
-- [ ] 9.2 `privacy.{fi,sv,en}.ts` per the privacy delta, `PRIVACY_DATE`; `terms.{fi,sv,en}.ts` per decision 11, `TERMS_VERSION` 4 → 5. `docs/privacy/record-of-processing.md`: 1.12 widened to charge invoices, the stored reading and the remembered names.
-- [ ] 9.3 Tests: `content.test.ts`; Playwright of `The privacy notice names the charge invoice reading`, `The terms state that a receipt reading is a suggestion` with its new wording, `Receipt reading is a benefit, not coming` and the account card's scenarios; check that the e2e and guide helpers that accept the terms pass with version 5.
+- [x] 9.1 `plus_benefit_receipts_*`, `plus_card_plus_includes`, `plus_card_upgrade` and `front_page_plans_plus` name charge invoices, in three languages with the `translate` skill.
+- [x] 9.2 `privacy.{fi,sv,en}.ts` per the privacy delta, `PRIVACY_DATE`; `terms.{fi,sv,en}.ts` per decision 11, `TERMS_VERSION` 4 → 5. `docs/privacy/record-of-processing.md`: 1.12 widened to charge invoices, the stored reading and the remembered names.
+- [x] 9.3 Tests: `content.test.ts`; Playwright of `The privacy notice names the charge invoice reading`, `The terms state that a receipt reading is a suggestion` with its new wording, `Receipt reading is a benefit, not coming` and the account card's scenarios; check that the e2e and guide helpers that accept the terms pass with version 5.
 
 ## 10. The user guide and the docs
 
