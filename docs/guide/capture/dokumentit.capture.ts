@@ -25,6 +25,12 @@ test('The documents, the form and a document', async ({ page }) => {
       exact: true,
     })
     .click()
+  await page
+    .getByRole('button', {
+      name: ui('documents_category_financial_statement'),
+      exact: true,
+    })
+    .click()
   await shot(page, 'document-form', { fullPage: true })
 
   await page.goto(`/properties/${id}/documents`)

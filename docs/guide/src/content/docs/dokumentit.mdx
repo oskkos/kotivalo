@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: '18659f5dd5d2'
+    hash: 'c048a8e4e687'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -18,16 +18,16 @@ requirements:
     hash: 'ee8835f26b36'
   - spec: documents
     name: 'The documents page'
-    hash: '56ae527a95fd'
+    hash: '54d7a8fa2dad'
   - spec: documents
     name: 'Document details'
-    hash: 'f304c33a6db2'
+    hash: '90771b3e7852'
   - spec: documents
     name: 'Viewing and downloading a document'
     hash: '7a38aeefaa13'
   - spec: documents
     name: 'Editing a document'
-    hash: 'cd806e384ecb'
+    hash: '563549133b2c'
   - spec: documents
     name: 'Deleting a document'
     hash: 'e85f2e8b5402'
@@ -36,19 +36,19 @@ requirements:
     hash: '042a5dcc519d'
   - spec: charge-invoice-reading
     name: 'Reading a charge invoice'
-    hash: '659574dec16d'
+    hash: '279308d1e0d7'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
-    hash: '1800f1d58d5c'
+    hash: '14962089e288'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '33d5f6eb1f4a'
+    hash: '083f9c19fcd8'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: '3717a4006fae'
+    hash: 'effb59bbcc4c'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
-    hash: 'de3a2fc640d1'
+    hash: '5b4158648da3'
   - spec: charge-invoice-reading
     name: "Matching an invoice's lines to the flat's charges"
     hash: '235a924c8436'
@@ -57,7 +57,7 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: '292194bd77b5'
+    hash: 'd2c21414fea4'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
@@ -70,17 +70,23 @@ requirements:
   - spec: charge-invoice-reading
     name: 'Setting the treatment a document suggests'
     hash: '9dd0f85b9f29'
+  - spec: documents
+    name: "A housing company paper's category"
+    hash: '3b95435e8d7c'
+  - spec: charge-invoice-reading
+    name: 'Reading a housing company paper again'
+    hash: '93ad7f94432c'
 ---
 
 import Ui from '../../components/Ui.astro'
 import Shot from '../../components/Shot.astro'
 import Plus from '../../components/Plus.astro'
 
-Asunnon paperit, kuten vuokrasopimuksen, taloyhtiön tilinpäätöksen, vastikeilmoituksen ja pöytäkirjat, voi tallentaa Kotivaloon asunnon dokumenteiksi. Kaikki asunnon käyttäjät näkevät ne ja voivat ladata ne.
+Asunnon paperit, kuten vuokrasopimuksen ja taloyhtiön paperit (vastikeilmoitukset, tiedotteet, yhtiökokouskutsut, pöytäkirjat ja tilinpäätökset), voi tallentaa Kotivaloon asunnon dokumenteiksi. Kaikki asunnon käyttäjät näkevät ne ja voivat ladata ne.
 
 ## Dokumentit-sivu
 
-Avaa asunnon tietojen osio <Ui key="documents_title" /> ja valitse <Ui key="documents_all" />, tai valitse dokumentit valikosta. Sivu ryhmittelee dokumentit lajin mukaan: <Ui key="documents_heading_lease" />, <Ui key="documents_heading_financial_statement" />, <Ui key="documents_heading_charge_notice" />, <Ui key="documents_heading_minutes" /> ja <Ui key="documents_heading_other" />. Lajin sisällä uusin on ensin. Jokaisesta näkyvät nimi, laji, päivä ja tiedoston koko. Laji jätetään pois, jos nimi on sama kuin lajin nimi, esimerkiksi vuokrasopimus nimeltä ”Vuokrasopimus”. Ylhäällä olevilla painikkeilla voi näyttää vain yhden lajin.
+Avaa asunnon tietojen osio <Ui key="documents_title" /> ja valitse <Ui key="documents_all" />, tai valitse dokumentit valikosta. Sivu ryhmittelee dokumentit otsikoiden alle: <Ui key="documents_heading_lease" />, taloyhtiön papereille niiden tyypin mukaan (<Ui key="documents_heading_charges" />, <Ui key="documents_heading_notice" />, <Ui key="documents_heading_meeting_invitation" />, <Ui key="documents_heading_minutes" /> ja <Ui key="documents_heading_financial_statement" />), <Ui key="documents_heading_housing_company" /> ilman tyyppiä ja <Ui key="documents_heading_other" />. Ryhmän sisällä uusin on ensin. Jokaisesta näkyvät nimi, tyyppi tai laji, päivä ja tiedoston koko. Se jätetään pois, jos nimi on sama kuin sen nimi, esimerkiksi vuokrasopimus nimeltä ”Vuokrasopimus”. Ylhäällä olevilla painikkeilla voi näyttää vain yhden ryhmän.
 
 <Shot id="documents-page" alt="Dokumentit-sivu" />
 
@@ -92,7 +98,8 @@ Vain omistaja voi lisätä dokumentteja, eikä silloinkaan asuntoon, joka on hä
 
 1. Valitse <Ui key="documents_new" />.
 2. Valitse tiedosto painikkeella <Ui key="documents_attach" />. Se voi olla kuva (JPEG, PNG tai WebP) tai PDF, enintään 10 Mt.
-3. Valitse <Ui key="documents_kind" />. Oletus on <Ui key="documents_kind_other" />.
+3. Valitse <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> tai <Ui key="documents_kind_other" />. Oletus on <Ui key="documents_kind_other" />.
+   Taloyhtiön paperille valitaan lisäksi <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> tai <Ui key="documents_category_financial_statement" />. Valinta voi jäädä tekemättä (<Ui key="documents_category_none" />): kun tekoälyn luku on päällä, se täyttää tyypin luvun perusteella eikä koskaan korvaa valitsemaasi.
 4. Tarkista <Ui key="documents_name" /> (enintään 100 merkkiä). Se täytetään tiedoston nimestä.
 5. Tarkista <Ui key="documents_date" />. Oletus on tämä päivä.
 6. Valitse <Ui key="documents_save" />.
@@ -112,12 +119,17 @@ Lajille <Ui key="documents_kind_lease" /> lomake kysyy myös vuokrasuhteen. Nyky
 
 Jos vuokrasopimuksen vuokrasuhde poistetaan, sopimus jää asunnolle ilman vuokrasuhdetta.
 
-## Vastikelaskun lukeminen
+## Taloyhtiön paperin lukeminen
 
-<Plus /> Kun lisäät dokumentin lajilla <Ui key="documents_kind_charge_notice" />
-, lomakkeella on valinta <Ui key="charge_invoice_switch" />. Kun se on päällä,
-tallennuksen jälkeen dokumentin tiedot avautuvat ja Kotivalo lukee laskun
-tekoälyllä. Sama valinta koskee kuitteja, ja lomakkeen tietopainike kertoo, mitä
+<Plus /> Kun lisäät dokumentin lajilla
+<Ui key="documents_kind_housing_company" />, lomakkeella on valinta
+<Ui key="charge_invoice_switch" />. Kun se on päällä, tallennuksen jälkeen
+dokumentin tiedot avautuvat ja Kotivalo lukee paperin tekoälyllä. Kaikki
+taloyhtiön paperit luetaan, ei vain vastikelaskuja: tiedotteet,
+yhtiökokouskutsut, pöytäkirjat ja tilinpäätökset kertovat usein
+rahoitusvastikkeen käsittelystä. Lukemisessa luetaan enintään 12 ensimmäistä
+sivua tai niin monta kuin päivän lukukerroista on jäljellä, ja lomake kertoo
+sen. Sama valinta koskee kuitteja, ja lomakkeen tietopainike kertoo, mitä
 lukeminen tekee. Muun lajin dokumenttia ei lueta, koska vuokrasopimuksessa voi
 olla henkilötunnuksia.
 
@@ -125,10 +137,12 @@ Dokumentin tiedoissa on kortti <Ui key="charge_invoice_title" />. Jos dokumentti
 
 <Shot
   id="charge-invoice-card"
-  alt="Dokumentin tiedot ja vastikelaskun kortti ehdotuksineen"
+  alt="Dokumentin tiedot ja kortti vastikkeiden ehdotuksineen"
 />
 
-Kortti vertaa laskun rivejä asunnon vastikkeisiin (hoitovastike, rahoitusvastike, vesimaksu ja muut) ja listaa <Ui key="charge_invoice_changes" />: uudet summat sekä uudet käyttömaksut ja rahoitusvastikkeet. Rivi, joka ei ole vastike tai jonka summaa ei saatu luettua, tulee kohtaan <Ui key="charge_invoice_notes" />. Jos lasku ei täsmää, kortti sanoo sen: yhtiö tai asunto ei ole tämä, rivit eivät täsmää jakson summaan tai jaksolla ei ole alkupäivää. Silloin muutoksia ei voi hyväksyä, ennen kuin korjaat laskun lukeman. Vastikeilmoituksesta ei ehdoteta vastikkeita.
+Kortti vertaa laskun rivejä asunnon vastikkeisiin (hoitovastike, rahoitusvastike, vesimaksu ja muut) ja listaa <Ui key="charge_invoice_changes" />: uudet summat sekä uudet käyttömaksut ja rahoitusvastikkeet. Rivi, joka ei ole vastike tai jonka summaa ei saatu luettua, tulee kohtaan <Ui key="charge_invoice_notes" />. Jos lasku ei täsmää, kortti sanoo sen: yhtiö tai asunto ei ole tämä, rivit eivät täsmää jakson summaan tai jaksolla ei ole alkupäivää. Silloin muutoksia ei voi hyväksyä, ennen kuin korjaat laskun lukeman. Vastikeilmoituksesta ei ehdoteta vastikkeita. Kun paperi ei kerro vastikkeita, kortti ei puhu niistä: vain tyypin <Ui key="documents_category_charges" /> paperista se sanoo, ettei dokumentti anna asunnon vastikkeita, ja muusta paperista, ettei sivuilta löytynyt vastikkeita eikä rahoitusvastikkeen käsittelyä.
+
+Kortti kertoo myös, montako sivua luettiin: kun luettiin 12 ensimmäistä sivua, myöhemmät sivut kannattaa tarkistaa itse. Pidemmän tiedoston loppu kannattaa tallentaa omaksi tiedostokseen ja lisätä dokumentiksi, jolloin se luetaan omana papereenaan. Jos päivän lukukerrat loppuivat kesken ja luettiin vähemmän kuin 12 sivua, kortissa on <Ui key="charge_invoice_read_again" />. Se lukee tiedoston uudelleen, kun lukukertoja on taas, ja korvaa aiemman luvun. Painike on vain, kun lukemaa ei ole korjattu eikä siitä ole luotu vastikkeita.
 
 Jos lukeminen ei onnistu, kortti sanoo sen. Kun palvelu ei vastaa, painike <Ui key="charge_invoice_read" /> jää korttiin, ja voit yrittää myöhemmin uudelleen. Painiketta ei ole, kun päivän lukukerrat on käytetty (kortti kertoo, milloin voit lukea taas) tai kun tiedosto on liian suuri luettavaksi, yli 2 Mt. Silloin voit asettaa vastikkeet itse sivuilla <Ui key="amounts_title" /> ja <Ui key="usage_charges_title" />.
 
@@ -163,7 +177,7 @@ Dokumentti avautuu valitsemalla se. Tiedoissa ovat esikatselu, nimi, laji ja pä
 
 ## Muokkaa ja poista
 
-Omistaja voi muokata dokumentin lajia, nimeä, päivää ja vuokrasopimuksen vuokrasuhdetta painikkeella <Ui key="documents_edit" />. Tiedostoa ei voi vaihtaa: väärä tiedosto poistetaan ja lisätään uudelleen. Jos vuokrasopimuksen laji vaihdetaan, sen vuokrasuhde poistuu.
+Omistaja voi muokata dokumentin lajia, taloyhtiön paperin tyyppiä, nimeä, päivää ja vuokrasopimuksen vuokrasuhdetta painikkeella <Ui key="documents_edit" />. Tiedostoa ei voi vaihtaa: väärä tiedosto poistetaan ja lisätään uudelleen. Jos vuokrasopimuksen laji vaihdetaan, sen vuokrasuhde poistuu.
 
 <Ui key="documents_delete" /> poistaa dokumentin ja sen tiedoston kaikilta
 asunnon käyttäjiltä vahvistuksen jälkeen, eikä poistoa voi perua. Sen jälkeen

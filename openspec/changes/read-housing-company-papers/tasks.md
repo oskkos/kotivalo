@@ -44,9 +44,9 @@
 
 ## 7. Privacy, the user guide and the docs
 
-- [ ] 7.1 `privacy.{fi,sv,en}.ts`: the AI reading and Mistral's paragraph name the housing company papers (notices, meeting invitations, minutes, financial statements and charge invoices) and that the reading stores the paper's category; `PRIVACY_DATE`. `docs/privacy/record-of-processing.md` the same. `TERMS_VERSION` stays at 5 (the terms name "taloyhtiön asiakirjat").
-- [ ] 7.2 With the `generate-user-guides` skill: `dokumentit.mdx` in fi, sv and en (the three kinds, the category and its filling in, reading every housing company paper, 12 pages or what the allowance has left, the page notes and reading again, the tip of saving later pages as a file of their own with the new number) and its capture script, and any other page that names the old kinds or four pages (`grep` the guide). Refresh the citations (`pnpm guide:hash documents`, `charge-invoice-reading`, `ai-services`), run `pnpm guide:check`, and capture the changed pages with a fresh `GUIDE_DEMO_TAG`.
-- [ ] 7.3 `docs/agents/current-state.md`: documents (the kinds, the category) and the charge invoice reading (every housing company paper, the pages, reading again, the category).
+- [x] 7.1 `privacy.{fi,sv,en}.ts`: the AI reading and Mistral's paragraph name the housing company papers (notices, meeting invitations, minutes, financial statements and charge invoices) and that the reading stores the paper's category; `PRIVACY_DATE`. `docs/privacy/record-of-processing.md` the same. `TERMS_VERSION` stays at 5 (the terms name "taloyhtiön asiakirjat").
+- [x] 7.2 With the `generate-user-guides` skill: `dokumentit.mdx` in fi, sv and en (the three kinds, the category and its filling in, reading every housing company paper, 12 pages or what the allowance has left, the page notes and reading again, the tip of saving later pages as a file of their own with the new number) and its capture script, and any other page that names the old kinds or four pages (`grep` the guide). Refresh the citations (`pnpm guide:hash documents`, `charge-invoice-reading`, `ai-services`), run `pnpm guide:check`, and capture the changed pages with a fresh `GUIDE_DEMO_TAG`.
+- [x] 7.3 `docs/agents/current-state.md`: documents (the kinds, the category) and the charge invoice reading (every housing company paper, the pages, reading again, the category).
 
 ## 8. Review and archive
 

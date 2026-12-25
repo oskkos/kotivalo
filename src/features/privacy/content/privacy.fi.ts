@@ -44,8 +44,8 @@ export const privacyFi: LegalDocument = {
           ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Lisäksi se, luetaanko kuittisi ja vastikelaskusi tekoälyllä (oletuksena päällä); voit muuttaa valintaa uuden menon ja uuden dokumentin lomakkeella. Peruste: sopimus.',
         ),
         p(
-          strong('Vastikelaskujen lukemiset.'),
-          ' Kun Kotivalo Plus lukee vastikelaskun, tallennamme lukemisen dokumentin yhteyteen: laskun yhtiön ja asunnon tunnuksen, jaksot, rivien nimet ja summat, rahoitusvastikkeen käsittelyn ja lauseen, josta se luettiin, sekä korjaukset, jotka teet. Lisäksi tallennamme nimet, jotka olet yhdistänyt asunnon vastikkeeseen, jotta seuraava lasku tunnistetaan. Ne näkyvät niille, jotka saavat kirjata asunnon tietoja. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
+          strong('Taloyhtiön papereiden lukemiset.'),
+          ' Kun Kotivalo Plus lukee taloyhtiön paperin (vastikelaskun tai -ilmoituksen, tiedotteen, yhtiökokouskutsun, pöytäkirjan tai tilinpäätöksen), tallennamme lukemisen dokumentin yhteyteen: paperin yhtiön ja asunnon tunnuksen, sen luokan, jaksot, rivien nimet ja summat, rahoitusvastikkeen käsittelyn ja lauseen, josta se luettiin, sekä korjaukset, jotka teet. Lisäksi tallennamme nimet, jotka olet yhdistänyt asunnon vastikkeeseen, jotta seuraava lasku tunnistetaan. Ne näkyvät niille, jotka saavat kirjata asunnon tietoja. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
         ),
         p(
           strong('Kirjausoikeus.'),
@@ -123,7 +123,7 @@ export const privacyFi: LegalDocument = {
             'Muutoshistoria säilyy 90 päivää. Poistetun tilin tekemät muutokset säilyvät asuntojen historiassa nimellä Poistettu käyttäjä tämän ajan.',
           ],
           [
-            'Vastikelaskun lukeminen säilyy niin kauan kuin sen dokumentti, ja laskun rivien nimet, jotka olet yhdistänyt vastikkeeseen, niin kauan kuin vastike.',
+            'Taloyhtiön paperin lukeminen säilyy niin kauan kuin sen dokumentti, ja rivien nimet, jotka olet yhdistänyt vastikkeeseen, niin kauan kuin vastike.',
           ],
           [
             'Varmuuskopiot säilyvät 30 päivää. Sovelluksessa poistetut tiedot poistuvat siis kokonaan viimeistään 30 päivän kuluttua.',
@@ -147,7 +147,7 @@ export const privacyFi: LegalDocument = {
           ],
           [
             strong('Mistral AI SAS'),
-            ': kuitin, laskun tai vastikelaskun lukeminen Kotivalo Plussassa. Palveluun lähtee tiedoston kuva tai PDF, jossa voi näkyä nimiä, osoitteita ja maksukortin viimeisiä numeroita. Palvelu käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa tietokeskuksissa, eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen.',
+            ': kuitin, laskun tai taloyhtiön paperin lukeminen Kotivalo Plussassa. Palveluun lähtee tiedoston kuva tai PDF, jossa voi näkyä nimiä, osoitteita ja maksukortin viimeisiä numeroita. Palvelu käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa tietokeskuksissa, eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen.',
           ],
         ),
         p(

@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: '18659f5dd5d2'
+    hash: 'c048a8e4e687'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -18,16 +18,16 @@ requirements:
     hash: 'ee8835f26b36'
   - spec: documents
     name: 'The documents page'
-    hash: '56ae527a95fd'
+    hash: '54d7a8fa2dad'
   - spec: documents
     name: 'Document details'
-    hash: 'f304c33a6db2'
+    hash: '90771b3e7852'
   - spec: documents
     name: 'Viewing and downloading a document'
     hash: '7a38aeefaa13'
   - spec: documents
     name: 'Editing a document'
-    hash: 'cd806e384ecb'
+    hash: '563549133b2c'
   - spec: documents
     name: 'Deleting a document'
     hash: 'e85f2e8b5402'
@@ -36,19 +36,19 @@ requirements:
     hash: '042a5dcc519d'
   - spec: charge-invoice-reading
     name: 'Reading a charge invoice'
-    hash: '659574dec16d'
+    hash: '279308d1e0d7'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
-    hash: '1800f1d58d5c'
+    hash: '14962089e288'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '33d5f6eb1f4a'
+    hash: '083f9c19fcd8'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: '3717a4006fae'
+    hash: 'effb59bbcc4c'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
-    hash: 'de3a2fc640d1'
+    hash: '5b4158648da3'
   - spec: charge-invoice-reading
     name: "Matching an invoice's lines to the flat's charges"
     hash: '235a924c8436'
@@ -57,7 +57,7 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: '292194bd77b5'
+    hash: 'd2c21414fea4'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
@@ -70,17 +70,23 @@ requirements:
   - spec: charge-invoice-reading
     name: 'Setting the treatment a document suggests'
     hash: '9dd0f85b9f29'
+  - spec: documents
+    name: "A housing company paper's category"
+    hash: '3b95435e8d7c'
+  - spec: charge-invoice-reading
+    name: 'Reading a housing company paper again'
+    hash: '93ad7f94432c'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
-Bostadens papper, som hyresavtalet, husbolagets bokslut, vederlagsavin och protokoll, kan du spara i Kotivalo som bostadens dokument. Alla bostadens användare ser dem och kan ladda ned dem.
+Bostadens papper, som hyresavtalet och husbolagets handlingar (vederlagsavier, meddelanden, kallelser till bolagsstämma, protokoll och bokslut), kan du spara i Kotivalo som bostadens dokument. Alla bostadens användare ser dem och kan ladda ned dem.
 
 ## Sidan med dokumenten
 
-Öppna avsnittet <Ui key="documents_title" /> på sidan med bostadens uppgifter och välj <Ui key="documents_all" />, eller välj dokumenten i menyn. Sidan grupperar dokumenten efter slag: <Ui key="documents_heading_lease" />, <Ui key="documents_heading_financial_statement" />, <Ui key="documents_heading_charge_notice" />, <Ui key="documents_heading_minutes" /> och <Ui key="documents_heading_other" />. Inom ett slag kommer det senaste först. För varje dokument syns namn, slag, datum och filens storlek. Slaget utelämnas när namnet är detsamma som slagets namn, till exempel ett hyresavtal som heter ”Hyresavtal”. Med knapparna högst upp kan du visa bara ett slag.
+Öppna avsnittet <Ui key="documents_title" /> på sidan med bostadens uppgifter och välj <Ui key="documents_all" />, eller välj dokumenten i menyn. Sidan grupperar dokumenten under rubriker: <Ui key="documents_heading_lease" />, för husbolagets handlingar efter kategori (<Ui key="documents_heading_charges" />, <Ui key="documents_heading_notice" />, <Ui key="documents_heading_meeting_invitation" />, <Ui key="documents_heading_minutes" /> och <Ui key="documents_heading_financial_statement" />), <Ui key="documents_heading_housing_company" /> utan kategori och <Ui key="documents_heading_other" />. Inom en grupp kommer det senaste först. För varje dokument syns namn, kategori eller typ, datum och filens storlek. Kategorin eller typen utelämnas när namnet är detsamma som dess namn, till exempel ett hyresavtal som heter ”Hyresavtal”. Med knapparna högst upp kan du visa bara en grupp.
 
 <Shot id="documents-page" alt="Sidan med dokumenten" />
 
@@ -92,7 +98,8 @@ Bara en ägare kan lägga till dokument, men inte för en bostad som är skrivsk
 
 1. Välj <Ui key="documents_new" />.
 2. Välj en fil med knappen <Ui key="documents_attach" />. Det kan vara en bild (JPEG, PNG eller WebP) eller en PDF, högst 10 MB.
-3. Välj <Ui key="documents_kind" />. Standard är <Ui key="documents_kind_other" />.
+3. Välj <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> eller <Ui key="documents_kind_other" />. Standard är <Ui key="documents_kind_other" />.
+   För en av husbolagets handlingar väljer du dessutom <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> eller <Ui key="documents_category_financial_statement" />. Valet kan lämnas tomt (<Ui key="documents_category_none" />): när AI-läsningen är på fyller den i kategorin utifrån läsningen och ersätter aldrig ditt val.
 4. Kontrollera <Ui key="documents_name" /> (högst 100 tecken). Det fylls i från filens namn.
 5. Kontrollera <Ui key="documents_date" />. Standard är i dag.
 6. Välj <Ui key="documents_save" />.
@@ -112,24 +119,30 @@ För slaget <Ui key="documents_kind_lease" /> frågar formuläret också efter h
 
 Om hyresavtalets hyresförhållande tas bort blir avtalet kvar i bostaden utan hyresförhållande.
 
-## Läsning av en vederlagsfaktura
+## Läsning av en av husbolagets handlingar
 
 <Plus /> När du lägger till ett dokument av typen
-<Ui key="documents_kind_charge_notice" /> har formuläret valet
+<Ui key="documents_kind_housing_company" /> har formuläret valet
 <Ui key="charge_invoice_switch" />. När det är på öppnas dokumentets uppgifter
-efter sparandet och Kotivalo läser fakturan med AI. Samma val gäller kvitton,
-och formulärets informationsknapp förklarar vad läsningen gör. Ett dokument av
-en annan typ läses inte, eftersom ett hyresavtal kan innehålla
+efter sparandet och Kotivalo läser handlingen med AI. Alla husbolagets
+handlingar läses, inte bara vederlagsfakturor: meddelanden, kallelser till
+bolagsstämma, protokoll och bokslut talar ofta om behandlingen av
+finansieringsvederlaget. Högst de 12 första sidorna läses, eller så många som
+dagens läsningar räcker till, och formuläret säger det. Samma val gäller
+kvitton, och formulärets informationsknapp förklarar vad läsningen gör. Ett
+dokument av en annan typ läses inte, eftersom ett hyresavtal kan innehålla
 personbeteckningar.
 
 I dokumentets uppgifter finns kortet <Ui key="charge_invoice_title" />. Om dokumentet inte har lästs, till exempel för att det lades till innan du hade Plus eller medan valet var av, har kortet knappen <Ui key="charge_invoice_read" />. Ett dokument läses bara en gång. Kortet syns för dem som får föra in bostadens uppgifter, i en bostad som någons Plus täcker. För andra finns på kortets plats en rad med Plus-märket eller ingenting.
 
 <Shot
   id="charge-invoice-card"
-  alt="Dokumentets uppgifter och vederlagsfakturans kort med förslag"
+  alt="Dokumentets uppgifter och kortet med förslag på vederlag"
 />
 
-Kortet jämför fakturans rader med bostadens vederlag (skötselvederlag, finansieringsvederlag, vattenavgift och andra) och listar <Ui key="charge_invoice_changes" />: nya belopp samt nya bruksavgifter och finansieringsvederlag. En rad som inte är ett vederlag eller vars belopp inte kunde läsas hamnar under <Ui key="charge_invoice_notes" />. Om fakturan inte stämmer säger kortet det: bolaget eller bostaden är inte denna, raderna stämmer inte med periodens summa eller perioden saknar startdag. Då kan ändringarna inte godkännas förrän du har rättat läsningen. Från en vederlagsavi föreslås inga vederlag.
+Kortet jämför fakturans rader med bostadens vederlag (skötselvederlag, finansieringsvederlag, vattenavgift och andra) och listar <Ui key="charge_invoice_changes" />: nya belopp samt nya bruksavgifter och finansieringsvederlag. En rad som inte är ett vederlag eller vars belopp inte kunde läsas hamnar under <Ui key="charge_invoice_notes" />. Om fakturan inte stämmer säger kortet det: bolaget eller bostaden är inte denna, raderna stämmer inte med periodens summa eller perioden saknar startdag. Då kan ändringarna inte godkännas förrän du har rättat läsningen. Från en vederlagsavi föreslås inga vederlag. När handlingen inte anger vederlag nämner kortet dem inte: bara för en handling i kategorin <Ui key="documents_category_charges" /> säger det att dokumentet inte ger bostadens vederlag, och för en annan att inga vederlag eller någon behandling av finansieringsvederlaget hittades på de lästa sidorna.
+
+Kortet säger också hur många sidor som lästes: när de 12 första sidorna lästes bör du kontrollera de senare sidorna själv. Slutet av en längre fil kan du spara som en egen fil och lägga till som ett dokument, och då läses det som en egen handling. Om dagens läsningar tog slut och färre än 12 sidor lästes har kortet <Ui key="charge_invoice_read_again" />. Den läser filen på nytt när det finns läsningar igen och ersätter den tidigare läsningen. Knappen finns bara när läsningen inte har rättats och inga vederlag har skapats av den.
 
 Om läsningen inte lyckas säger kortet det. När tjänsten inte svarar blir knappen <Ui key="charge_invoice_read" /> kvar på kortet, och du kan försöka igen senare. Knappen visas inte när dagens läsningar är slut (kortet berättar när du kan läsa igen) eller när filen är för stor för att läsas, över 2 MB. Då kan du själv ange vederlagen på sidorna <Ui key="amounts_title" /> och <Ui key="usage_charges_title" />.
 
@@ -164,7 +177,7 @@ Ett dokument öppnas när du väljer det. Uppgifterna visar en förhandsvisning,
 
 ## Ändra och radera
 
-En ägare kan ändra dokumentets slag, namn, datum och hyresavtalets hyresförhållande med knappen <Ui key="documents_edit" />. Filen kan inte bytas: en felaktig fil raderas och läggs till på nytt. Om slaget för ett hyresavtal byts tas dess hyresförhållande bort.
+En ägare kan ändra dokumentets typ, husbolagshandlingens kategori, namn, datum och hyresavtalets hyresförhållande med knappen <Ui key="documents_edit" />. Filen kan inte bytas: en felaktig fil raderas och läggs till på nytt. Om slaget för ett hyresavtal byts tas dess hyresförhållande bort.
 
 <Ui key="documents_delete" /> raderar dokumentet och dess fil för alla bostadens
 användare efter en bekräftelse, och raderingen kan inte ångras. Därefter kommer

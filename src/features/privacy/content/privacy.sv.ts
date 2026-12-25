@@ -44,8 +44,8 @@ export const privacySv: LegalDocument = {
           ' Om du har Kotivalo Plus och när det beviljades, samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Dessutom om dina kvitton och vederlagsfakturor läses med AI (förvalt på); du kan ändra valet i formuläret för en ny utgift och ett nytt dokument. Grund: avtal.',
         ),
         p(
-          strong('Läsningar av vederlagsfakturor.'),
-          ' När Kotivalo Plus läser en vederlagsfaktura sparar vi läsningen tillsammans med dokumentet: fakturans bolag och bostadsbeteckning, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Grund: avtal (en funktion i Kotivalo Plus).',
+          strong('Läsningar av husbolagets handlingar.'),
+          ' När Kotivalo Plus läser en av husbolagets handlingar (en vederlagsfaktura eller ett vederlagsmeddelande, ett meddelande, en kallelse till bolagsstämma, ett protokoll eller en bokslutshandling) sparar vi läsningen tillsammans med dokumentet: handlingens bolag och bostadsbeteckning, dess kategori, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Grund: avtal (en funktion i Kotivalo Plus).',
         ),
         p(
           strong('Registreringsrätt.'),
@@ -123,7 +123,7 @@ export const privacySv: LegalDocument = {
             'Ändringshistoriken sparas i 90 dagar. Ändringar som ett raderat konto har gjort finns kvar i bostädernas historik som Raderad användare under den tiden.',
           ],
           [
-            'Läsningen av en vederlagsfaktura sparas så länge dokumentet finns, och radnamnen du har kopplat till ett vederlag så länge vederlaget finns.',
+            'Läsningen av en av husbolagets handlingar sparas så länge dokumentet finns, och radnamnen du har kopplat till ett vederlag så länge vederlaget finns.',
           ],
           [
             'Säkerhetskopior sparas i 30 dagar. Uppgifter som raderats i appen försvinner alltså helt senast efter 30 dagar.',
@@ -149,7 +149,7 @@ export const privacySv: LegalDocument = {
           ],
           [
             strong('Mistral AI SAS'),
-            ': läsning av ett kvitto, en faktura eller en vederlagsfaktura i Kotivalo Plus. Till tjänsten skickas filens bild eller PDF, som kan visa namn, adresser och de sista siffrorna i ett betalkort. Tjänsten behandlar den i datacenter i EU eller EES, sparar den inte efter läsningen och använder den inte för att träna modeller.',
+            ': läsning av ett kvitto, en faktura eller en av husbolagets handlingar i Kotivalo Plus. Till tjänsten skickas filens bild eller PDF, som kan visa namn, adresser och de sista siffrorna i ett betalkort. Tjänsten behandlar den i datacenter i EU eller EES, sparar den inte efter läsningen och använder den inte för att träna modeller.',
           ],
         ),
         p(

@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: '18659f5dd5d2'
+    hash: 'c048a8e4e687'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -18,16 +18,16 @@ requirements:
     hash: 'ee8835f26b36'
   - spec: documents
     name: 'The documents page'
-    hash: '56ae527a95fd'
+    hash: '54d7a8fa2dad'
   - spec: documents
     name: 'Document details'
-    hash: 'f304c33a6db2'
+    hash: '90771b3e7852'
   - spec: documents
     name: 'Viewing and downloading a document'
     hash: '7a38aeefaa13'
   - spec: documents
     name: 'Editing a document'
-    hash: 'cd806e384ecb'
+    hash: '563549133b2c'
   - spec: documents
     name: 'Deleting a document'
     hash: 'e85f2e8b5402'
@@ -36,19 +36,19 @@ requirements:
     hash: '042a5dcc519d'
   - spec: charge-invoice-reading
     name: 'Reading a charge invoice'
-    hash: '659574dec16d'
+    hash: '279308d1e0d7'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
-    hash: '1800f1d58d5c'
+    hash: '14962089e288'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '33d5f6eb1f4a'
+    hash: '083f9c19fcd8'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: '3717a4006fae'
+    hash: 'effb59bbcc4c'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
-    hash: 'de3a2fc640d1'
+    hash: '5b4158648da3'
   - spec: charge-invoice-reading
     name: "Matching an invoice's lines to the flat's charges"
     hash: '235a924c8436'
@@ -57,7 +57,7 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: '292194bd77b5'
+    hash: 'd2c21414fea4'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
@@ -70,17 +70,23 @@ requirements:
   - spec: charge-invoice-reading
     name: 'Setting the treatment a document suggests'
     hash: '9dd0f85b9f29'
+  - spec: documents
+    name: "A housing company paper's category"
+    hash: '3b95435e8d7c'
+  - spec: charge-invoice-reading
+    name: 'Reading a housing company paper again'
+    hash: '93ad7f94432c'
 ---
 
 import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
-The flat's papers, such as the lease, the housing company's financial statement, the charge notice and minutes, can be stored in Kotivalo as the flat's documents. Every user of the flat sees them and can download them.
+The flat's papers, such as the lease and the housing company's papers (charge notices and invoices, notices, general meeting invitations, minutes and financial statements), can be stored in Kotivalo as the flat's documents. Every user of the flat sees them and can download them.
 
 ## The documents page
 
-Open the section <Ui key="documents_title" /> on the flat details page and choose <Ui key="documents_all" />, or choose the documents in the menu. The page groups the documents by kind: <Ui key="documents_heading_lease" />, <Ui key="documents_heading_financial_statement" />, <Ui key="documents_heading_charge_notice" />, <Ui key="documents_heading_minutes" /> and <Ui key="documents_heading_other" />. Within a kind, the latest is first. Each shows its name, kind, date and file size. The kind is left out when the name is the kind’s own name, for example a lease named “Lease”. The buttons at the top show one kind only.
+Open the section <Ui key="documents_title" /> on the flat details page and choose <Ui key="documents_all" />, or choose the documents in the menu. The page groups the documents under headings: <Ui key="documents_heading_lease" />, for housing company papers by category (<Ui key="documents_heading_charges" />, <Ui key="documents_heading_notice" />, <Ui key="documents_heading_meeting_invitation" />, <Ui key="documents_heading_minutes" /> and <Ui key="documents_heading_financial_statement" />), <Ui key="documents_heading_housing_company" /> without a category and <Ui key="documents_heading_other" />. Within a group, the latest is first. Each shows its name, category or kind, date and file size. The category or kind is left out when the name is its own name, for example a lease named “Lease”. The buttons at the top show one group only.
 
 <Shot id="documents-page" alt="The documents page" />
 
@@ -92,7 +98,8 @@ Only an owner can add documents, and not to a flat that is read-only for them: t
 
 1. Choose <Ui key="documents_new" />.
 2. Choose a file with the button <Ui key="documents_attach" />. It can be an image (JPEG, PNG or WebP) or a PDF, at most 10 MB.
-3. Choose <Ui key="documents_kind" />. The default is <Ui key="documents_kind_other" />.
+3. Choose <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> or <Ui key="documents_kind_other" />. The default is <Ui key="documents_kind_other" />.
+   For a housing company paper you also choose <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> or <Ui key="documents_category_financial_statement" />. You may leave it empty (<Ui key="documents_category_none" />): when reading with AI is on, it fills the category in from the reading and never replaces your choice.
 4. Check <Ui key="documents_name" /> (at most 100 characters). It is filled in from the file's name.
 5. Check <Ui key="documents_date" />. The default is today.
 6. Choose <Ui key="documents_save" />.
@@ -112,24 +119,29 @@ For the kind <Ui key="documents_kind_lease" />, the form also asks for the tenan
 
 If a lease's tenancy is removed, the lease stays with the flat without a tenancy.
 
-## Reading a charge invoice
+## Reading a housing company paper
 
 <Plus /> When you add a document of the kind
-<Ui key="documents_kind_charge_notice" />, the form has the choice
+<Ui key="documents_kind_housing_company" />, the form has the choice
 <Ui key="charge_invoice_switch" />. When it is on, the document's details open
-after saving and Kotivalo reads the invoice with AI. The same choice covers
-receipts, and the form's information button says what the reading does. A
-document of another kind is not read, because a lease may hold personal identity
-codes.
+after saving and Kotivalo reads the paper with AI. Every housing company paper
+is read, not only charge invoices: notices, meeting invitations, minutes and
+financial statements often say how the financing charge is treated. At most the
+first 12 pages are read, or as many as the day's readings allow, and the form
+says so. The same choice covers receipts, and the form's information button says
+what the reading does. A document of another kind is not read, because a lease
+may hold personal identity codes.
 
 The document's details have the card <Ui key="charge_invoice_title" />. If the document hasn't been read, for example because it was added before you had Plus or while the choice was off, the card has the button <Ui key="charge_invoice_read" />. A document is read only once. The card is shown to those who may record on the flat, on a flat that someone's Plus covers. Others see a line with the Plus mark in its place, or nothing.
 
 <Shot
   id="charge-invoice-card"
-  alt="The document's details and the charge invoice card with its suggestions"
+  alt="The document's details and the card with its suggestions for the charges"
 />
 
-The card compares the invoice's lines with the flat's charges (maintenance charge, financing charge, water charge and others) and lists <Ui key="charge_invoice_changes" />: new amounts, and new usage charges and financing charges. A line that isn't a charge, or whose amount couldn't be read, goes under <Ui key="charge_invoice_notes" />. If the invoice doesn't add up, the card says so: the company or the unit isn't this one, the lines don't match the period's total, or the period has no start date. Then the changes can't be accepted until you correct the reading. No charges are suggested from a charge notice.
+The card compares the invoice's lines with the flat's charges (maintenance charge, financing charge, water charge and others) and lists <Ui key="charge_invoice_changes" />: new amounts, and new usage charges and financing charges. A line that isn't a charge, or whose amount couldn't be read, goes under <Ui key="charge_invoice_notes" />. If the invoice doesn't add up, the card says so: the company or the unit isn't this one, the lines don't match the period's total, or the period has no start date. Then the changes can't be accepted until you correct the reading. No charges are suggested from a charge notice. When the paper gives no charges, the card doesn't speak of them: only for a paper of the category <Ui key="documents_category_charges" /> does it say that the document doesn't give the flat's charges, and for any other that no charges or financing charge treatment were found on the pages read.
+
+The card also says how many pages were read: when the first 12 pages were read, check the later pages yourself. The end of a longer file can be saved as a file of its own and added as a document, and then it is read as a paper of its own. If the day's readings ran out and fewer than 12 pages were read, the card has <Ui key="charge_invoice_read_again" />. It reads the file again when there are readings again and replaces the earlier reading. The button is there only while the reading hasn't been corrected and no charge has been created from it.
 
 If the reading fails, the card says so. When the service doesn't answer, the button <Ui key="charge_invoice_read" /> stays on the card, and you can try again later. The button isn't shown when the day's readings are used up (the card tells when you can read again) or when the file is too large to be read, over 2 MB. Then you can set the charges yourself on the pages <Ui key="amounts_title" /> and <Ui key="usage_charges_title" />.
 
@@ -164,7 +176,7 @@ A document opens when you choose it. The details show a preview, the name, kind 
 
 ## Edit and delete
 
-An owner can edit a document's kind, name, date and a lease's tenancy with the button <Ui key="documents_edit" />. The file can't be replaced: a wrong file is deleted and added again. If a lease's kind is changed, its tenancy is removed.
+An owner can edit a document's kind, a housing company paper's category, name, date and a lease's tenancy with the button <Ui key="documents_edit" />. The file can't be replaced: a wrong file is deleted and added again. If a lease's kind is changed, its tenancy is removed.
 
 <Ui key="documents_delete" /> deletes the document and its file for every user
 of the flat after a confirmation, and the deletion can't be undone. You then go
