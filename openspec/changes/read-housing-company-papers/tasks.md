@@ -51,7 +51,7 @@
 ## 8. Review and archive
 
 - [ ] 8.1 After the last push, read CI (`gh pr checks`), fix every failure in one go, and push once.
-- [ ] 8.2 Run the `pr-review` skill; spec questions go to the user.
+- [x] 8.2 Run the `pr-review` skill; spec questions go to the user.
 - [ ] 8.3 Before marking the PR ready: on staging, the user reads real papers: a meeting invitation with attachments, a financial statement, real minutes if one is found, a charge invoice to see the charges still read right, and a capitalising company's paper when one is available (design.md, Risks).
 - [ ] 8.4 `openspec archive read-housing-company-papers` as the PR's last commit.
 

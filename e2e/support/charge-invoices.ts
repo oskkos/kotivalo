@@ -151,7 +151,7 @@ export const readingSwitch = (page: Page): Locator =>
 
 /** The card on a charge invoice's details page. */
 export const chargeCard = (page: Page): Locator =>
-  page.getByRole('region', { name: 'Read with AI', exact: true })
+  page.getByRole('region', { name: 'Read by AI', exact: true })
 
 /** The card once it shows a reading: the changes are listed. */
 export async function expectCardRead(page: Page) {
