@@ -15,7 +15,8 @@ import {
 
 const statement = {
   file: pdfFile('tilinpaatos_2025.pdf'),
-  kind: 'Financial statement',
+  kind: 'Housing company paper',
+  category: 'Financial statement',
   name: 'Tilinpäätös 2025',
   date: '28/04/2026',
 }
@@ -36,6 +37,7 @@ test.describe('Adding a document', () => {
     await expect(
       page.getByRole('heading', { name: 'Tilinpäätös 2025', level: 1 }),
     ).toBeVisible()
+    await expect(page.getByText('Housing company paper')).toBeVisible()
     await expect(page.getByText('Financial statement').first()).toBeVisible()
     await expect(page.getByText('28/04/2026')).toBeVisible()
     await expect(page.getByText(/tilinpaatos_2025\.pdf/)).toBeVisible()
@@ -214,22 +216,24 @@ test.describe('The documents page', () => {
     const flat = await ownerWithFlat(page)
     await addDocument(page, flat, {
       file: pdfFile('a.pdf'),
-      kind: 'Financial statement',
+      kind: 'Housing company paper',
+      category: 'Financial statement',
       name: 'Tilinpäätös 2024',
       date: '30/04/2025',
     })
     await addDocument(page, flat, statement)
     await addDocument(page, flat, {
       file: pdfFile('c.pdf'),
-      kind: 'Minutes',
+      kind: 'Housing company paper',
+      category: 'Minutes',
       name: 'Yhtiökokous 2026',
       date: '15/05/2026',
     })
 
     await openDocuments(page, flat)
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-      'Financial statements',
       'Minutes',
+      'Financial statements',
     ])
     await expect(
       page
@@ -238,12 +242,48 @@ test.describe('The documents page', () => {
     ).toHaveText([/Tilinpäätös 2025/, /Tilinpäätös 2024/])
   })
 
+  test('Charge invoices under their heading', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addDocument(page, flat, {
+      file: pdfFile('vastikkeet.pdf'),
+      kind: 'Housing company paper',
+      category: 'Charge notice or invoice',
+      name: 'Vastikkeet 2026',
+      date: '20/06/2026',
+    })
+
+    await openDocuments(page, flat)
+    const group = page.getByRole('region', {
+      name: 'Charge notices and invoices',
+    })
+    await expect(
+      group.getByRole('link', { name: /Vastikkeet 2026/ }),
+    ).toContainText('Charge notice or invoice · 20/06/2026')
+  })
+
+  test('A paper without a category', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addDocument(page, flat, {
+      file: pdfFile('kokouskutsu.pdf'),
+      kind: 'Housing company paper',
+      name: 'Kokouskutsu 2026',
+      date: '02/03/2026',
+    })
+
+    await openDocuments(page, flat)
+    const group = page.getByRole('region', { name: 'Housing company papers' })
+    await expect(
+      group.getByRole('link', { name: /Kokouskutsu 2026/ }),
+    ).toContainText('Housing company paper · 02/03/2026')
+  })
+
   test('Filtering by kind', async ({ page }) => {
     const flat = await ownerWithFlat(page)
     await addDocument(page, flat, statement)
     await addDocument(page, flat, {
       file: pdfFile('c.pdf'),
-      kind: 'Minutes',
+      kind: 'Housing company paper',
+      category: 'Minutes',
       name: 'Yhtiökokous 2026',
     })
     await openDocuments(page, flat)
@@ -300,6 +340,8 @@ test.describe('Document details', () => {
     const flat = await ownerWithFlat(page)
     await addDocument(page, flat, statement)
 
+    await expect(page.getByText('Housing company paper')).toBeVisible()
+    await expect(page.getByText('Financial statement')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Download' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible()
     await expect(
@@ -402,6 +444,24 @@ test.describe('Editing a document', () => {
       }),
     ).toBeVisible()
     await expect(page.getByText(/tilinpaatos_2025\.pdf/)).toBeVisible()
+  })
+
+  test('Changing a housing company paper to another kind removes its category', async ({
+    page,
+  }) => {
+    const flat = await ownerWithFlat(page)
+    await addDocument(page, flat, statement)
+    await page.getByRole('link', { name: 'Edit' }).click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Other', exact: true }).click()
+    await save(page).click()
+
+    await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible()
+    await expect(page.getByText('Financial statement')).toHaveCount(0)
+    await openDocuments(page, flat)
+    await expect(
+      page.getByRole('region', { name: 'Other' }).getByText('Tilinpäätös 2025'),
+    ).toBeVisible()
   })
 
   test('Changing a lease to another kind removes its tenancy', async ({
@@ -598,5 +658,27 @@ test.describe('A note on personal identity codes in documents', () => {
     // The edit form warns the same way.
     await page.goto(`${page.url()}/edit`)
     await expect(page.getByText(warning)).toBeVisible()
+  })
+})
+
+test.describe("A housing company paper's category", () => {
+  test('The user chooses the category', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addDocument(page, flat, {
+      file: pdfFile('kevatkokous_2026.pdf'),
+      kind: 'Housing company paper',
+      category: 'General meeting invitation',
+      name: 'Kevätkokous 2026',
+    })
+
+    await expect(
+      page.getByText('General meeting invitation').first(),
+    ).toBeVisible()
+    await openDocuments(page, flat)
+    await expect(
+      page
+        .getByRole('region', { name: 'General meeting invitations' })
+        .getByText('Kevätkokous 2026'),
+    ).toBeVisible()
   })
 })

@@ -27,7 +27,13 @@ import type { DocumentCategory, DocumentKind } from '#/server/db/schema'
 import type { DocumentDetails } from './document.repository.server'
 import type { TenancyChoice } from './documents.server'
 import { addDocument, updateDocument } from './functions'
-import { DOCUMENT_KINDS, kindLabel } from './kinds'
+import { HOUSING_COMPANY_PAGES } from '#/features/charge-invoice-reading/pages'
+import {
+  categoryLabel,
+  DOCUMENT_CATEGORIES,
+  DOCUMENT_KINDS,
+  kindLabel,
+} from './kinds'
 import { takeHandedOver } from './handoff'
 import { documentFields } from './schemas'
 import { Page } from '#/components/Page'
@@ -229,6 +235,7 @@ export function DocumentForm(props: Props) {
   /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps, @eslint-react/set-state-in-effect, @eslint-react/exhaustive-deps */
 
   const kind = useSelector(form.store, (s) => s.values.kind)
+  const category = useSelector(form.store, (s) => s.values.category)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
 
   return (
@@ -298,6 +305,24 @@ export function DocumentForm(props: Props) {
             />
           )}
         </form.Field>
+        {kind === 'housing_company' ? (
+          <form.Field name="category">
+            {(field) => (
+              <ChoiceField
+                field={field}
+                label={m.documents_category()}
+                wrap
+                choices={[
+                  { value: '', label: m.documents_category_none() },
+                  ...DOCUMENT_CATEGORIES.map((value) => ({
+                    value,
+                    label: categoryLabel[value](),
+                  })),
+                ]}
+              />
+            )}
+          </form.Field>
+        ) : null}
         {kind === 'lease' ? (
           <Alert severity="warning">{m.documents_lease_warning()}</Alert>
         ) : (
@@ -377,20 +402,32 @@ export function DocumentForm(props: Props) {
         {!editing &&
         kind === 'housing_company' &&
         props.chargeReading?.offered ? (
-          <ReadingSwitch
-            label={m.charge_invoice_switch()}
-            on={readOn}
-            disabled={submitting}
-            onChange={(on) => {
-              setReadOn(on)
-              choiceStoredRef.current = setReceiptReading({
-                data: { on },
-              }).catch((error: unknown) => {
-                clientLog.error('charge_invoice.setting_failed', {}, error)
-                setReadOn(false)
-              })
-            }}
-          />
+          <Stack sx={{ gap: 0.25 }}>
+            <ReadingSwitch
+              label={m.charge_invoice_switch()}
+              on={readOn}
+              disabled={submitting}
+              onChange={(on) => {
+                setReadOn(on)
+                choiceStoredRef.current = setReceiptReading({
+                  data: { on },
+                }).catch((error: unknown) => {
+                  clientLog.error('charge_invoice.setting_failed', {}, error)
+                  setReadOn(false)
+                })
+              }}
+            />
+            <Typography variant="body2" color="text.secondary">
+              {m.charge_invoice_switch_pages({
+                pages: String(HOUSING_COMPANY_PAGES),
+              })}
+            </Typography>
+            {readOn && category === '' ? (
+              <Typography variant="body2" color="text.secondary">
+                {m.documents_category_fill()}
+              </Typography>
+            ) : null}
+          </Stack>
         ) : null}
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
       </Stack>

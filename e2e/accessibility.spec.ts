@@ -226,6 +226,29 @@ test.describe('Automated accessibility check of the pages', () => {
     })
   })
 
+  test('The housing company paper pages pass axe', async ({
+    page,
+  }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    const document = await addDocument(page, id, {
+      file: statement,
+      kind: 'Housing company paper',
+      category: 'Financial statement',
+    })
+    const flat = `/properties/${id}`
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await scan(
+        'new housing company paper form',
+        `${flat}/documents/new?kind=housing_company&category=charges`,
+      )
+      await scan(
+        'housing company paper details',
+        `${flat}/documents/${document}`,
+      )
+      await scan('documents by category', `${flat}/documents`)
+    })
+  })
+
   test('The statistics page passes axe', async ({ page }, testInfo) => {
     const email = uniqueEmail('tilasto')
     await signIn(page, email, 'Annika')

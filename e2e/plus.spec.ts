@@ -454,7 +454,8 @@ async function readOnlyKoivupolku(page: Page) {
   })
   await addDocument(page, id, {
     file: pdfFile('tilinpaatos_2025.pdf'),
-    kind: 'Financial statement',
+    kind: 'Housing company paper',
+    category: 'Financial statement',
     name: 'Tilinpäätös 2025',
     date: '28/04/2026',
   })

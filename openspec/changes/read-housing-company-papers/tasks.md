@@ -29,11 +29,11 @@
 
 ## 5. The documents' forms and pages
 
-- [ ] 5.1 `DocumentForm.tsx`: the three kinds, the category field for a housing company paper (*Tyyppi*, *Ei valittu* first) with the line that an empty one is filled in from the reading while the switch is on, the switch *Lue tekoälyllä* with the line about 12 pages; the edit form the same. `ReceiptCard.tsx`'s link opens the form with `housing_company` and `charges`.
-- [ ] 5.2 `DocumentsPage.tsx` groups and filters by `kinds.ts`'s groups; `DocumentDetails.tsx` shows the category.
-- [ ] 5.3 Messages in fi (the kind *Taloyhtiön paperi*, the categories' singular and group words, *Taloyhtiön paperit*, the field and its line, the switch and the page line, the dialog's new sentence), then sv and en with the `translate` skill and the `term-critic` review for a term bank change.
-- [ ] 5.4 Component tests of the form's kinds and category, the grouping and the details.
-- [ ] 5.5 Playwright in `e2e/documents.spec.ts` (and the helpers in `e2e/support/`, listed in its README): `Adding a financial statement`, `Documents are grouped by kind, newest first`, `Charge invoices under their heading`, `A paper without a category`, `Filtering by kind`, `An owner opens a document`, `Changing a housing company paper to another kind removes its category`, `The user chooses the category`, and the existing tests that choose a kind moved to the new kinds. The form and the page in the existing axe scans.
+- [x] 5.1 `DocumentForm.tsx`: the three kinds, the category field for a housing company paper (*Tyyppi*, *Ei valittu* first) with the line that an empty one is filled in from the reading while the switch is on, the switch *Lue tekoälyllä* with the line about 12 pages; the edit form the same. `ReceiptCard.tsx`'s link opens the form with `housing_company` and `charges`.
+- [x] 5.2 `DocumentsPage.tsx` groups and filters by `kinds.ts`'s groups; `DocumentDetails.tsx` shows the category.
+- [x] 5.3 Messages in fi (the kind *Taloyhtiön paperi*, the categories' singular and group words, *Taloyhtiön paperit*, the field and its line, the switch and the page line, the dialog's new sentence), then sv and en with the `translate` skill and the `term-critic` review for a term bank change.
+- [x] 5.4 Component tests of the form's kinds and category, the grouping and the details.
+- [x] 5.5 Playwright in `e2e/documents.spec.ts` (and the helpers in `e2e/support/`, listed in its README): `Adding a financial statement`, `Documents are grouped by kind, newest first`, `Charge invoices under their heading`, `A paper without a category`, `Filtering by kind`, `An owner opens a document`, `Changing a housing company paper to another kind removes its category`, `The user chooses the category`, and the existing tests that choose a kind moved to the new kinds. The form and the page in the existing axe scans.
 
 ## 6. The card
 
