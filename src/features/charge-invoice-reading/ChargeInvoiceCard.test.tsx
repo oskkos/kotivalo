@@ -107,7 +107,7 @@ function setup(
   more: { autoRead?: boolean; onFix?: () => void } = {},
 ) {
   const onChanged = vi.fn(() => Promise.resolve())
-  render(
+  const { unmount } = render(
     <ChargeInvoiceCard
       propertyId="flat"
       documentId="doc"
@@ -117,7 +117,7 @@ function setup(
       onFix={more.onFix}
     />,
   )
-  return { user: userEvent.setup(), onChanged }
+  return { user: userEvent.setup(), onChanged, unmount }
 }
 
 beforeEach(() => {
@@ -242,6 +242,35 @@ describe('The charge invoice card', () => {
     expect(screen.getByRole('button', { name: 'Correct' })).toBeInTheDocument()
   })
 
+  test('a project fee is mentioned with its amount and month', () => {
+    const june = (amount: number | null) =>
+      invoice([
+        invoicePeriod([line('project', 'Hankeosuusmaksu', amount)], {
+          start: '2026-06-01',
+          end: '2026-06-30',
+        }),
+      ])
+    const fee = suggestion({
+      changes: [],
+      mentions: [{ type: 'project_fee', period: 0, line: 0 }],
+    })
+
+    const { unmount } = setup(read({ reading: june(20000) }, fee))
+    expect(
+      screen.getByText(
+        "Hankeosuusmaksu (June 2026): €200.00. A project fee isn't suggested as a charge. Record it yourself.",
+      ),
+    ).toBeInTheDocument()
+    unmount()
+
+    setup(read({ reading: june(null) }, fee))
+    expect(
+      screen.getByText(
+        "Hankeosuusmaksu (June 2026): a project fee isn't suggested as a charge. Record it yourself.",
+      ),
+    ).toBeInTheDocument()
+  })
+
   test("a later period's change to a new charge has its name and basis", () => {
     const lines = (water: number, telecom: number, financing: number) => [
       line('water', 'Vesimaksu', water * 2, {
@@ -293,7 +322,11 @@ describe('The charge invoice card', () => {
       ),
     )
 
-    expect(screen.getByText(/Tietoliikenne: a project fee/)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        /Tietoliikenne \(July 2026–June 2027\): €7\.00\/month\./,
+      ),
+    ).toBeInTheDocument()
     expect(
       screen.getByText(/The lines don't add up to the period's total/),
     ).toBeInTheDocument()
