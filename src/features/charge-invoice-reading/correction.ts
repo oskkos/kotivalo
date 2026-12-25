@@ -8,7 +8,7 @@ import type { LineResolution } from './match'
 import type { ChargeLabels } from './labels'
 import type { SaveCorrectionsFields } from './schemas'
 import type { LineType, StoredReading } from './stored-reading'
-import type { ResolvedLine } from './suggest'
+import { isNewCharge, type ResolvedLine } from './suggest'
 
 export const NEW = 'new'
 export const SKIP = 'skip'
@@ -59,6 +59,9 @@ export function optionsFor(
   ]
 }
 
+/** A charge an earlier period of the invoice creates is still a new one. */
+const chargeOption = (id: string) => (isNewCharge(id) ? NEW : id)
+
 /** The value a line's choice starts with: the user's earlier one, else the match. */
 export function initialChoice(
   stored: string | undefined,
@@ -71,11 +74,11 @@ export function initialChoice(
     case 'maintenance':
       return 'maintenance'
     case 'financing':
-      return resolution.id
+      return chargeOption(resolution.id)
     case 'usage':
       // Several charges as a whole have no single option: automatic.
       return resolution.ids.length === 1
-        ? (resolution.ids[0] ?? UNCHOSEN)
+        ? chargeOption(resolution.ids[0])
         : UNCHOSEN
     case 'new':
       return NEW

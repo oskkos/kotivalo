@@ -69,6 +69,15 @@ describe('What a line starts as', () => {
     expect(initialChoice(undefined, { type: 'none' })).toBe('skip')
   })
 
+  test('a charge an earlier period creates is a new one', () => {
+    expect(initialChoice(undefined, { type: 'financing', id: 'new:0' })).toBe(
+      'new',
+    )
+    expect(initialChoice(undefined, { type: 'usage', ids: ['new:1'] })).toBe(
+      'new',
+    )
+  })
+
   test('a line that needs a choice, or sums several charges, starts unchosen', () => {
     expect(
       initialChoice(undefined, {
