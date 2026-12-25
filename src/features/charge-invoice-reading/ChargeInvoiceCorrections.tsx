@@ -27,6 +27,7 @@ import {
   correctionDefaults,
   correctionInput,
   optionsFor,
+  typedSum,
   UNCHOSEN,
 } from './correction'
 import { lineLabel } from './describe'
@@ -108,6 +109,7 @@ export function ChargeInvoiceCorrections(props: Props) {
     },
   })
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
+  const values = useSelector(form.store, (s) => s.values)
 
   return (
     <Page
@@ -171,10 +173,7 @@ export function ChargeInvoiceCorrections(props: Props) {
         </Typography>
         {reading.periods.map((period, at) => {
           const dates = datesOf(period.start, period.end)
-          const amounts = period.lines.map((line) => line.amount)
-          const sum = amounts.every((amount) => amount !== null)
-            ? amounts.reduce((total, amount) => total + amount, 0)
-            : undefined
+          const sum = typedSum(values.periods[at].lines)
           return (
             <Box
               key={at}
@@ -243,7 +242,8 @@ export function ChargeInvoiceCorrections(props: Props) {
                       name={`${path}.amount` as 'periods[0].lines[0].amount'}
                       validators={{
                         onBlur: ({ value }) =>
-                          value.trim() === '' ||
+                          // Empty is right only for an amount never read.
+                          (value.trim() === '' && line.amount === null) ||
                           typedAmount.safeParse(value).success
                             ? undefined
                             : ('amount_invalid' satisfies FieldReason),
