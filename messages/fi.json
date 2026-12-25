@@ -1484,7 +1484,7 @@
   "reason_withdrawal_closed": "Oston peruuttamisaika on päättynyt.",
   "reason_withdrawal_closed_title": "Oston peruuttaminen ei ole enää mahdollista",
   "receipt_reading_done": "Tiedot täytettiin kuitista. Tarkista ne.",
-  "receipt_reading_housing_charge": "Vastikkeet lasketaan asunnon vastikemääristä, eikä niitä kirjata menoina.",
+  "receipt_reading_housing_charge": "Vastikkeet lasketaan asunnon vastikemääristä, eikä niitä kirjata menoina. Vastikelaskun voi lisätä asunnon dokumentteihin, jossa Kotivalo Plus lukee sen vastikkeet.",
   "receipt_reading_housing_charge_link": "Lisää asunnon dokumentteihin",
   "receipt_reading_info": "Näin kuitti luetaan",
   "receipt_reading_info_charges": "Vastikelasku luetaan, jotta asunnon vastikkeisiin voi ehdottaa muutokset. Hyväksyt ne asiakirjan sivulla. Valinta koskee kuitteja ja vastikelaskuja.",

@@ -1484,7 +1484,7 @@
   "reason_withdrawal_closed": "The time to withdraw from the purchase has ended.",
   "reason_withdrawal_closed_title": "Withdrawing from the purchase is no longer possible",
   "receipt_reading_done": "The details were filled in from the receipt. Check them.",
-  "receipt_reading_housing_charge": "Housing charges are calculated from the flat's charge amounts and are not recorded as expenses.",
+  "receipt_reading_housing_charge": "Housing charges are calculated from the flat's charge amounts and are not recorded as expenses. The invoice can be added to the flat's documents, where Kotivalo Plus reads its charges.",
   "receipt_reading_housing_charge_link": "Add to the flat's documents",
   "receipt_reading_info": "How the receipt is read",
   "receipt_reading_info_charges": "A charge invoice is read to suggest changes to the flat's charges. You accept them on the document. The choice covers receipts and charge invoices.",

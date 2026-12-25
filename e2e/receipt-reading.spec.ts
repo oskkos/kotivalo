@@ -285,6 +285,29 @@ test.describe('A housing charge invoice on the entry form', () => {
     await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
   })
 
+  test('The link brings the file along', async ({ page }) => {
+    const id = await ownerWithFlat(page, { plus: true })
+    await readingAs(page, 'housing_charge')
+    await openNewEntry(page, id)
+    await chooseAndWait(page, await jpegPhoto(page, 800, 600))
+
+    await page
+      .getByRole('link', { name: "Add to the flat's documents" })
+      .click()
+    await waitForHydration(page)
+
+    await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
+      'IMG_0001',
+    )
+
+    // A reload loses the file: the form opens without one.
+    await page.reload()
+    await waitForHydration(page)
+    await expect(page.getByText('IMG_0001.jpg')).toHaveCount(0)
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('')
+  })
+
   test('The link opens a new document of the right kind', async ({ page }) => {
     const id = await ownerWithFlat(page, { plus: true })
     await readingAs(page, 'housing_charge')

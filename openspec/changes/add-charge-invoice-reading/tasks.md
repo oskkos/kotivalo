@@ -50,8 +50,8 @@
 
 ## 8. Bringing the file from the entry form
 
-- [ ] 8.1 `features/documents/handoff.ts` (decision 13); `ReceiptCard`'s link puts the file in it; `DocumentForm` takes it once on mount. The card's line on adding the invoice to the documents, in three languages.
-- [ ] 8.2 Component test that a reload's empty handoff opens the form without a file. Playwright in `e2e/receipt-reading.spec.ts`: `The link brings the file along`, and the existing `A housing charge invoice is pointed to the documents` and `The link opens a new document of the right kind` updated to the new kind's name.
+- [x] 8.1 `features/documents/handoff.ts` (decision 13); `ReceiptCard`'s link puts the file in it; `DocumentForm` takes it once on mount. The card's line on adding the invoice to the documents, in three languages.
+- [x] 8.2 Component test that a reload's empty handoff opens the form without a file. Playwright in `e2e/receipt-reading.spec.ts`: `The link brings the file along`, and the existing `A housing charge invoice is pointed to the documents` and `The link opens a new document of the right kind` updated to the new kind's name.
 
 ## 9. Plus texts, privacy and terms
 
