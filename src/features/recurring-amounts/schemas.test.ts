@@ -8,6 +8,7 @@ import {
   financingChargeName,
   setAmountInput,
   setTreatmentInput,
+  treatmentSearch,
   typedAmount,
 } from './schemas'
 
@@ -163,5 +164,39 @@ describe('A one-off charge for a month', () => {
         exceptionId: 'e1',
       }).success,
     ).toBe(true)
+  })
+})
+
+describe('treatmentSearch', () => {
+  test('keeps a valid set', () => {
+    expect(
+      treatmentSearch.parse({
+        treatment: 'capitalised',
+        from: '2027-01-01',
+        document: 'doc-1',
+      }),
+    ).toEqual({
+      treatment: 'capitalised',
+      from: '2027-01-01',
+      document: 'doc-1',
+    })
+    expect(treatmentSearch.parse({})).toEqual({})
+  })
+
+  test("A value the form doesn't accept is ignored", () => {
+    expect(
+      treatmentSearch.parse({
+        treatment: 'free',
+        from: '2027-01-15',
+        document: 'doc-1',
+      }),
+    ).toEqual({ document: 'doc-1' })
+    expect(
+      treatmentSearch.parse({
+        treatment: 'income_recognised',
+        from: 'soon',
+        document: 'x'.repeat(65),
+      }),
+    ).toEqual({ treatment: 'income_recognised' })
   })
 })
