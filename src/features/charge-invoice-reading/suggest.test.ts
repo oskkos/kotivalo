@@ -414,6 +414,32 @@ describe('What a charge invoice suggests', () => {
     })
   })
 
+  test("an extra maintenance charge before the maintenance charge's first period is left to the user", () => {
+    const suggestion = suggestChanges(
+      invoice([
+        invoicePeriod(
+          [
+            line('maintenance', 'Hoitovastike', 20000),
+            line('extra_maintenance', 'Ylimääräinen hoitovastike', 20000),
+          ],
+          { start: '2025-04-01', end: '2025-04-30' },
+        ),
+      ]),
+      flat({ maintenance: [period(22800, '2026-01-01')] }),
+      unreviewed,
+    )
+
+    expect(suggestion.changes).toEqual([])
+    expect(suggestion.mentions).toEqual([
+      {
+        type: 'older_than_charges',
+        period: 0,
+        target: { type: 'maintenance' },
+      },
+      { type: 'extra_maintenance_alone', period: 0, line: 1 },
+    ])
+  })
+
   test('Two periods on one invoice', () => {
     const suggestion = suggestChanges(
       invoice([
