@@ -8,7 +8,7 @@ import {
   returnTime,
   type ReturnTime,
 } from '#/features/receipt-reading/return-time'
-import { readChargeInvoice } from './functions'
+import { readChargeInvoice, rereadChargeInvoice } from './functions'
 
 /** What the card says about a reading that isn't there yet. */
 export type ChargeReadingStatus =
@@ -28,20 +28,21 @@ export function useChargeInvoiceReading(options: {
   // One reading at a time, also across a re-render in development.
   const runningRef = useRef(false)
 
-  const start = async () => {
+  const run = async (read: typeof readChargeInvoice) => {
     if (runningRef.current) {
       return
     }
     runningRef.current = true
     setStatus({ name: 'reading' })
     try {
-      const result = await readChargeInvoice({
+      const result = await read({
         data: {
           propertyId: options.propertyId,
           documentId: options.documentId,
         },
       })
-      if (result.ok) {
+      // A reading that changed meanwhile can't be read again: the card shows it.
+      if (result.ok || result.reason === 'charge_invoice_changed') {
         await options.onRead()
         setStatus({ name: 'idle' })
       } else if (
@@ -66,5 +67,10 @@ export function useChargeInvoiceReading(options: {
     }
   }
 
-  return { status, start }
+  return {
+    status,
+    start: () => run(readChargeInvoice),
+    /** Reads the file again after the allowance cut the first reading. */
+    again: () => run(rereadChargeInvoice),
+  }
 }

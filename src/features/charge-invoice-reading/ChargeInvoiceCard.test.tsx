@@ -12,8 +12,13 @@ import type { ChargeInvoiceView } from './view.server'
 
 // jsdom's browser language is English, so the card is in English.
 const readChargeInvoice = vi.hoisted(() => vi.fn())
+const rereadChargeInvoice = vi.hoisted(() => vi.fn())
 const acceptChargeInvoice = vi.hoisted(() => vi.fn())
-vi.mock('./functions', () => ({ readChargeInvoice, acceptChargeInvoice }))
+vi.mock('./functions', () => ({
+  readChargeInvoice,
+  rereadChargeInvoice,
+  acceptChargeInvoice,
+}))
 const setReceiptReading = vi.hoisted(() => vi.fn())
 vi.mock('#/features/receipt-reading/functions', () => ({ setReceiptReading }))
 
@@ -154,6 +159,7 @@ function setup(
 
 beforeEach(() => {
   readChargeInvoice.mockReset()
+  rereadChargeInvoice.mockReset()
   acceptChargeInvoice.mockReset()
   setReceiptReading.mockReset()
 })
@@ -298,10 +304,101 @@ describe('The charge invoice card', () => {
   })
 
   test('Only four pages were read', () => {
-    setup(read({ pages: 4 }))
+    setup(read({ pages: 4, pagesAsked: null }))
 
     expect(
-      screen.getByText('Only the first four pages of the file were read.'),
+      screen.getByText('The first four pages of the file were read.'),
+    ).toBeInTheDocument()
+  })
+
+  test('A long paper says that its first 12 pages were read', () => {
+    setup(read({ pages: 12, pagesAsked: 12 }))
+
+    expect(
+      screen.getByText(
+        'The first 12 pages of the file were read. Check any later pages yourself.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Read with AI again' }),
+    ).toBeNull()
+  })
+
+  test('A short paper says nothing of its pages', () => {
+    setup(read({ pages: 3, pagesAsked: 12 }))
+
+    expect(screen.queryByText(/pages of the file were read/)).toBeNull()
+  })
+
+  test('The allowance cut a reading short', () => {
+    setup(read({ pages: 3, pagesAsked: 3, canReadAgain: true }))
+
+    expect(
+      screen.getByText(/The first 3 pages of the file were read because/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Read with AI again' }),
+    ).toBeInTheDocument()
+  })
+
+  test('The title is neutral', () => {
+    setup(read())
+
+    expect(
+      screen.getByRole('heading', { name: 'Read with AI', level: 2 }),
+    ).toBeInTheDocument()
+  })
+
+  test('Minutes with no charges and no treatment say that nothing was found', () => {
+    setup(
+      read({ category: 'minutes' }, suggestion({ kind: 'other', changes: [] })),
+    )
+
+    expect(
+      screen.getByText(
+        'No charges or financing charge treatment were found on the pages read.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText("The document doesn't give the flat's charges."),
+    ).toBeNull()
+  })
+
+  test('A paper that is not a charge notice has no charges part', () => {
+    setup(
+      read({ category: 'notice' }, suggestion({ kind: 'other', changes: [] })),
+    )
+
+    expect(screen.queryByText('Suggested changes')).toBeNull()
+    expect(
+      screen.queryByText("The document doesn't give the flat's charges."),
+    ).toBeNull()
+  })
+
+  test('A paper with a treatment but no charges shows only the treatment', () => {
+    setup(
+      read(
+        {
+          category: 'financial_statement',
+          treatment: treatmentSuggestion(
+            {
+              value: 'capitalised',
+              decided: 'decided',
+              from: null,
+              sentence: 'Rahoitusvastikkeet aktivoidaan.',
+            },
+            { treatments: [], ownedFrom: '2025-01-01' },
+          ),
+        },
+        suggestion({ kind: 'other', changes: [] }),
+      ),
+    )
+
+    expect(
+      screen.queryByText(/No charges or financing charge treatment/),
+    ).toBeNull()
+    expect(
+      screen.getByText('Treatment of the financing charge'),
     ).toBeInTheDocument()
   })
 
@@ -436,7 +533,7 @@ describe('Reading a charge invoice from the card', () => {
     readChargeInvoice.mockResolvedValue({ ok: true })
     const { user, onChanged } = setup(unread)
 
-    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+    await user.click(screen.getByRole('button', { name: 'Read with AI' }))
 
     expect(readChargeInvoice).toHaveBeenCalledWith({
       data: { propertyId: 'flat', documentId: 'doc' },
@@ -465,12 +562,10 @@ describe('Reading a charge invoice from the card', () => {
     readChargeInvoice.mockReturnValue(new Promise(() => undefined))
     const { user } = setup(unread)
 
-    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+    await user.click(screen.getByRole('button', { name: 'Read with AI' }))
 
-    expect(screen.getByText('Reading the charges…')).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Read the charges' }),
-    ).toBeNull()
+    expect(screen.getByText('Reading the document…')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
   })
 
   test('with reading off the card shows the switch, not the button', async () => {
@@ -481,11 +576,9 @@ describe('Reading a charge invoice from the card', () => {
       readingOn: false,
     })
 
-    expect(
-      screen.queryByRole('button', { name: 'Read the charges' }),
-    ).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
     const turn = screen.getByRole('switch', {
-      name: 'Read the charges with AI',
+      name: 'Read with AI',
     })
     expect(turn).not.toBeChecked()
 
@@ -506,13 +599,13 @@ describe("When a charge invoice can't be read", () => {
     })
     const { user } = setup(unread)
 
-    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+    await user.click(screen.getByRole('button', { name: 'Read with AI' }))
 
     expect(
-      await screen.findByText(/The charges couldn't be read right now/),
+      await screen.findByText(/The document couldn't be read right now/),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Read the charges' }),
+      screen.getByRole('button', { name: 'Read with AI' }),
     ).toBeInTheDocument()
   })
 
@@ -524,14 +617,12 @@ describe("When a charge invoice can't be read", () => {
     })
     const { user } = setup(unread)
 
-    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+    await user.click(screen.getByRole('button', { name: 'Read with AI' }))
 
     expect(
       await screen.findByText(/Today's readings are used up/),
     ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Read the charges' }),
-    ).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
   })
 
   test('A charge invoice too large to read', async () => {
@@ -541,16 +632,74 @@ describe("When a charge invoice can't be read", () => {
     })
     const { user } = setup(unread)
 
-    await user.click(screen.getByRole('button', { name: 'Read the charges' }))
+    await user.click(screen.getByRole('button', { name: 'Read with AI' }))
 
     expect(
       await screen.findByText(
         'The file is too large to be read. Set the charges yourself on the Charges and Usage charges pages.',
       ),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull()
+  })
+})
+
+describe('Reading a housing company paper again', () => {
+  const cut = read({ pages: 3, pagesAsked: 3, canReadAgain: true })
+
+  test('Reading again', async () => {
+    rereadChargeInvoice.mockResolvedValue({ ok: true })
+    const { user, onChanged } = setup(cut)
+
+    await user.click(screen.getByRole('button', { name: 'Read with AI again' }))
+
+    expect(rereadChargeInvoice).toHaveBeenCalledWith({
+      data: { propertyId: 'flat', documentId: 'doc' },
+    })
+    expect(readChargeInvoice).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled()
+    })
+  })
+
+  test('the card says the document is being read again', async () => {
+    rereadChargeInvoice.mockReturnValue(new Promise(() => undefined))
+    const { user } = setup(cut)
+
+    await user.click(screen.getByRole('button', { name: 'Read with AI again' }))
+
+    expect(screen.getByText('Reading the document…')).toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Read the charges' }),
+      screen.queryByRole('button', { name: 'Read with AI again' }),
     ).toBeNull()
+  })
+
+  test("the day's readings are used up", async () => {
+    rereadChargeInvoice.mockResolvedValue({
+      ok: false,
+      reason: 'reading_limit_reached',
+      availableAt: new Date(Date.now() + 3 * 3_600_000).toISOString(),
+    })
+    const { user } = setup(cut)
+
+    await user.click(screen.getByRole('button', { name: 'Read with AI again' }))
+
+    expect(
+      await screen.findByText(/Today's readings are used up/),
+    ).toBeInTheDocument()
+  })
+
+  test('a reading that changed meanwhile is shown as it is', async () => {
+    rereadChargeInvoice.mockResolvedValue({
+      ok: false,
+      reason: 'charge_invoice_changed',
+    })
+    const { user, onChanged } = setup(cut)
+
+    await user.click(screen.getByRole('button', { name: 'Read with AI again' }))
+
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled()
+    })
   })
 })
 

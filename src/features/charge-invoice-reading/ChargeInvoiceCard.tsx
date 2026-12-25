@@ -24,6 +24,7 @@ import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
 import { describeChange, describeMention, describeProblem } from './describe'
+import { pageNote } from './pages'
 import { acceptChargeInvoice } from './functions'
 import { withNewCharges } from './labels'
 import {
@@ -174,31 +175,60 @@ const UNCOMPARED = new Set<Mention['type']>([
   'extra_maintenance_alone',
 ])
 
-/** What the card says before the changes: the kind of document and the pages. */
-function summary(view: ReadView): string | undefined {
+/**
+ * What the card says of the charges before the changes. `shown` tells whether
+ * the card has a charges part at all: a charge invoice or notice always has;
+ * for a proposal, something else or an invoice with no lines, only a paper of
+ * the category *Vastikeilmoitus tai -lasku* says that it gives no charges,
+ * and any other paper says nothing about them.
+ */
+function chargesPart(view: ReadView): {
+  shown: boolean
+  sentence: string | undefined
+} {
   const { suggestion, reading } = view
   if (suggestion.kind === 'charge_notice') {
-    return m.charge_invoice_notice()
+    return { shown: true, sentence: m.charge_invoice_notice() }
   }
   // An invoice whose charges weren't found has nothing to compare either.
   const empty = reading.periods.every((period) => period.lines.length === 0)
   if (suggestion.kind !== 'charge_invoice' || empty) {
-    return m.charge_invoice_no_charges()
+    return view.category === 'charges'
+      ? { shown: true, sentence: m.charge_invoice_no_charges() }
+      : { shown: false, sentence: undefined }
   }
   if (suggestion.changes.length > 0) {
-    return undefined
+    return { shown: true, sentence: undefined }
   }
   const older = suggestion.mentions.some(
     (mention) => mention.type === 'older_than_charges',
   )
   if (older) {
-    return m.charge_invoice_older()
+    return { shown: true, sentence: m.charge_invoice_older() }
   }
   // Up to date only when every line could be compared; else the notes say why.
   const uncompared =
     suggestion.blocking.length > 0 ||
     suggestion.mentions.some((mention) => UNCOMPARED.has(mention.type))
-  return uncompared ? undefined : m.charge_invoice_up_to_date()
+  return {
+    shown: true,
+    sentence: uncompared ? undefined : m.charge_invoice_up_to_date(),
+  }
+}
+
+/** What the card says of the pages read, if anything. */
+function pageText(view: ReadView): string | undefined {
+  const note = pageNote(view.pages, view.pagesAsked)
+  switch (note?.kind) {
+    case 'limit':
+      return m.charge_invoice_pages_limit({ pages: String(note.pages) })
+    case 'cut':
+      return m.charge_invoice_pages_cut({ pages: note.pages })
+    case 'earlier':
+      return m.charge_invoice_four_pages()
+    case undefined:
+      return undefined
+  }
 }
 
 const TreatmentButton = createLink(Button)
@@ -278,14 +308,23 @@ function TreatmentPart(props: {
   )
 }
 
-function ReadCard(props: Props & { view: ReadView }) {
+function ReadCard(
+  props: Props & {
+    view: ReadView
+    reading: ReturnType<typeof useChargeInvoiceReading>
+  },
+) {
   const { view } = props
   const { suggestion, reading } = view
   const labels = withNewCharges(view.labels, suggestion.changes)
   const [accepting, setAccepting] = useState(false)
   const [saved, setSaved] = useState<'saved' | 'missed'>()
   const [alert, setAlert] = useState<AlertReason>()
-  const sentence = summary(view)
+  const charges = chargesPart(view)
+  const { sentence } = charges
+  const pages = pageText(view)
+  const againText = statusText(props.reading.status)
+  const readingAgain = props.reading.status.name === 'reading'
   const accept = async () => {
     setAccepting(true)
     setAlert(undefined)
@@ -330,31 +369,40 @@ function ReadCard(props: Props & { view: ReadView }) {
           {sentence}
         </Typography>
       )}
-      <List
-        label={m.charge_invoice_changes()}
-        items={suggestion.changes.map((change) =>
-          describeChange(change, labels),
-        )}
-      />
-      <List
-        label={m.charge_invoice_notes()}
-        items={[
-          ...suggestion.mentions.map((mention) =>
-            describeMention(mention, reading, labels),
-          ),
-          ...suggestion.blocking.map((problem) =>
-            describeProblem(problem, reading),
-          ),
-          ...suggestion.warnings.map((problem) =>
-            describeProblem(problem, reading),
-          ),
-        ]}
-      />
-      {view.pages >= 4 ? (
-        <Typography variant="body2" color="text.secondary">
-          {m.charge_invoice_four_pages()}
+      {charges.shown ? (
+        <>
+          <List
+            label={m.charge_invoice_changes()}
+            items={suggestion.changes.map((change) =>
+              describeChange(change, labels),
+            )}
+          />
+          <List
+            label={m.charge_invoice_notes()}
+            items={[
+              ...suggestion.mentions.map((mention) =>
+                describeMention(mention, reading, labels),
+              ),
+              ...suggestion.blocking.map((problem) =>
+                describeProblem(problem, reading),
+              ),
+              ...suggestion.warnings.map((problem) =>
+                describeProblem(problem, reading),
+              ),
+            ]}
+          />
+        </>
+      ) : null}
+      {!charges.shown && view.treatment === undefined ? (
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          {m.charge_invoice_nothing()}
         </Typography>
       ) : null}
+      {pages === undefined ? null : (
+        <Typography variant="body2" color="text.secondary">
+          {pages}
+        </Typography>
+      )}
       {suggestion.changes.length > 0 ? (
         <Typography variant="body2" color="text.secondary">
           {m.charge_invoice_footnote()}
@@ -375,6 +423,17 @@ function ReadCard(props: Props & { view: ReadView }) {
               : m.charge_invoice_accept()}
           </Button>
         ) : null}
+        {view.canReadAgain && !readingAgain ? (
+          <Button
+            variant="outlined"
+            onClick={() => {
+              void props.reading.again()
+            }}
+            sx={{ minHeight: 48, borderRadius: 999 }}
+          >
+            {m.charge_invoice_read_again()}
+          </Button>
+        ) : null}
         {props.onFix && suggestion.kind === 'charge_invoice' ? (
           <Button
             variant="outlined"
@@ -385,6 +444,26 @@ function ReadCard(props: Props & { view: ReadView }) {
           </Button>
         ) : null}
       </Stack>
+      {readingAgain ? (
+        <Stack
+          role="status"
+          direction="row"
+          sx={{ alignItems: 'center', gap: 1 }}
+        >
+          <CircularProgress size={18} thickness={6} aria-hidden="true" />
+          <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            {m.charge_invoice_reading()}
+          </Typography>
+        </Stack>
+      ) : (
+        <Box role="status">
+          {againText === undefined ? null : (
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              {againText}
+            </Typography>
+          )}
+        </Box>
+      )}
       {view.treatment === undefined ? null : (
         <TreatmentPart
           propertyId={props.propertyId}
@@ -471,7 +550,7 @@ export function ChargeInvoiceCard(props: Props) {
   }
   return (
     <Shell>
-      <ReadCard {...props} view={view} />
+      <ReadCard {...props} view={view} reading={reading} />
     </Shell>
   )
 }
