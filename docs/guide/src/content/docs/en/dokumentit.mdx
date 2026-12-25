@@ -125,7 +125,7 @@ The document's details have the card <Ui key="charge_invoice_title" />. If the d
 
 The card compares the invoice's lines with the flat's charges (maintenance charge, financing charge, water charge and others) and lists <Ui key="charge_invoice_changes" />: new amounts, and new usage charges and financing charges. A line that isn't a charge, or whose amount couldn't be read, goes under <Ui key="charge_invoice_notes" />. If the invoice doesn't add up, the card says so: the company or the unit isn't this one, the lines don't match the period's total, or the period has no start date. Then the changes can't be accepted until you correct the reading. No charges are suggested from a charge notice.
 
-If the reading fails (the file is too large, the service doesn't answer or the day's readings are used up), the card says so in one line and keeps the button <Ui key="charge_invoice_read" />.
+If the reading fails, the card says so. When the service doesn't answer, the button <Ui key="charge_invoice_read" /> stays on the card, and you can try again later. The button isn't shown when the day's readings are used up (the card tells when you can read again) or when the file is too large to be read, over 2 MB. Then you can set the charges yourself on the pages <Ui key="amounts_title" /> and <Ui key="usage_charges_title" />.
 
 ### Correct the reading
 

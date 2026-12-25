@@ -395,7 +395,7 @@
   "charge_invoice_saved": "The changes were saved.",
   "charge_invoice_switch": "Read the charges with AI",
   "charge_invoice_title": "Charges from the invoice",
-  "charge_invoice_too_large": "The file is too large to be read.",
+  "charge_invoice_too_large": "The file is too large to be read. Set the charges yourself on the Charges and Usage charges pages.",
   "charge_invoice_up_to_date": "The flat's charges are up to date with the invoice.",
   "charge_kind_other": "Other",
   "charge_kind_parking": "Parking space",

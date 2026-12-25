@@ -124,7 +124,7 @@ Dokumentin tiedoissa on kortti <Ui key="charge_invoice_title" />. Jos dokumentti
 
 Kortti vertaa laskun rivejä asunnon vastikkeisiin (hoitovastike, rahoitusvastike, vesimaksu ja muut) ja listaa <Ui key="charge_invoice_changes" />: uudet summat sekä uudet käyttömaksut ja rahoitusvastikkeet. Rivi, joka ei ole vastike tai jonka summaa ei saatu luettua, tulee kohtaan <Ui key="charge_invoice_notes" />. Jos lasku ei täsmää, kortti sanoo sen: yhtiö tai asunto ei ole tämä, rivit eivät täsmää jakson summaan tai jaksolla ei ole alkupäivää. Silloin muutoksia ei voi hyväksyä, ennen kuin korjaat laskun lukeman. Vastikeilmoituksesta ei ehdoteta vastikkeita.
 
-Jos lukeminen ei onnistu (tiedosto on liian suuri, palvelu ei vastaa tai päivän lukukerrat on käytetty), kortti sanoo sen yhdellä rivillä ja jättää painikkeen <Ui key="charge_invoice_read" />.
+Jos lukeminen ei onnistu, kortti sanoo sen. Kun palvelu ei vastaa, painike <Ui key="charge_invoice_read" /> jää korttiin, ja voit yrittää myöhemmin uudelleen. Painiketta ei ole, kun päivän lukukerrat on käytetty (kortti kertoo, milloin voit lukea taas) tai kun tiedosto on liian suuri luettavaksi, yli 2 Mt. Silloin voit asettaa vastikkeet itse sivuilla <Ui key="amounts_title" /> ja <Ui key="usage_charges_title" />.
 
 ### Korjaa lukema
 

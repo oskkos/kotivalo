@@ -454,6 +454,9 @@ describe('Reading a charge invoice from the card', () => {
     expect(
       await screen.findByText(/Today's readings are used up/),
     ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Read the charges' }),
+    ).toBeNull()
   })
 
   test('A charge invoice too large to read', async () => {
@@ -466,8 +469,13 @@ describe('Reading a charge invoice from the card', () => {
     await user.click(screen.getByRole('button', { name: 'Read the charges' }))
 
     expect(
-      await screen.findByText('The file is too large to be read.'),
+      await screen.findByText(
+        'The file is too large to be read. Set the charges yourself on the Charges and Usage charges pages.',
+      ),
     ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Read the charges' }),
+    ).toBeNull()
   })
 
   test('with reading off the card shows the switch, not the button', async () => {
