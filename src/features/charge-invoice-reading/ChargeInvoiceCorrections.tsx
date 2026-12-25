@@ -45,6 +45,8 @@ interface Props {
   /** The Finnish date of today, for the months offered. */
   today: string
   reading: StoredReading
+  /** The version of the reading, sent back with the corrections. */
+  version: string
   resolutions: readonly ResolvedLine[]
   labels: ChargeLabels
   onClose: () => void
@@ -87,7 +89,11 @@ export function ChargeInvoiceCorrections(props: Props) {
       try {
         const result = await saveChargeInvoiceCorrections({
           data: correctionInput(
-            { propertyId: props.propertyId, documentId: props.documentId },
+            {
+              propertyId: props.propertyId,
+              documentId: props.documentId,
+              version: props.version,
+            },
             reading,
             value,
             initial,

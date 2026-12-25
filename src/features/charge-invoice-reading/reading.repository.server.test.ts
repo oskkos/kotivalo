@@ -160,13 +160,20 @@ describe('readingRepository', () => {
 
   test('corrections replace the reading and mark it reviewed', async () => {
     await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
+    const text = (await repository.find('notice'))?.stored ?? ''
     const later = new Date(now.getTime() + 60_000)
     const corrected: StoredReading = {
       ...reading,
       periods: [{ ...reading.periods[0], start: '2027-02-01' }],
     }
     expect(
-      await repository.saveCorrections('annika', 'notice', corrected, later),
+      await repository.saveCorrections(
+        'annika',
+        'notice',
+        text,
+        corrected,
+        later,
+      ),
     ).toBe(true)
     expect(await repository.find('notice')).toMatchObject({
       reading: corrected,
@@ -174,17 +181,25 @@ describe('readingRepository', () => {
     })
   })
 
-  test("a member without recording rights can't save corrections", async () => {
+  test('corrections of a reading that has changed since apply to nothing', async () => {
     await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
     expect(
-      await repository.saveCorrections('jussi', 'notice', reading, now),
+      await repository.saveCorrections('annika', 'notice', '{}', reading, now),
+    ).toBe(false)
+  })
+
+  test("a member without recording rights can't save corrections", async () => {
+    await repository.store('notice', 'kuusikuja', reading, 2, 'ocr', now)
+    const text = (await repository.find('notice'))?.stored ?? ''
+    expect(
+      await repository.saveCorrections('jussi', 'notice', text, reading, now),
     ).toBe(false)
     expect((await repository.find('notice'))?.reviewedAt).toBeNull()
   })
 
   test('corrections of a document without a reading apply to nothing', async () => {
     expect(
-      await repository.saveCorrections('annika', 'notice', reading, now),
+      await repository.saveCorrections('annika', 'notice', '', reading, now),
     ).toBe(false)
   })
 

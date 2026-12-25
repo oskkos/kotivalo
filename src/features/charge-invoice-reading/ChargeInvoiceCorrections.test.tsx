@@ -59,6 +59,7 @@ function setup(
       streetAddress="Koivupolku 7 A 4"
       today="2026-12-25"
       reading={reading}
+      version="v1"
       resolutions={resolutions}
       labels={labels}
       onClose={onClose}

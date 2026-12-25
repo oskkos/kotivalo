@@ -114,7 +114,7 @@ describe('The form and what it sends', () => {
       },
     },
   ]
-  const ids = { propertyId: 'flat', documentId: 'doc' }
+  const ids = { propertyId: 'flat', documentId: 'doc', version: 'v1' }
 
   test('the form starts from the reading', () => {
     expect(correctionDefaults(reading, resolutions, labels)).toEqual({

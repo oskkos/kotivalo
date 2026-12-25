@@ -94,6 +94,7 @@ const read = (
 ): Shown => ({
   ok: true,
   card: 'read',
+  version: 'v1',
   reading,
   pages: 1,
   reviewed: false,

@@ -8,6 +8,7 @@ import type { LineType, StoredReading } from './stored-reading'
 import type { SaveCorrectionsInput } from './schemas'
 import {
   comparedMonth,
+  hash,
   withTypedAmount,
   type FlatForSuggestion,
 } from './suggest'
@@ -135,6 +136,11 @@ export async function saveChargeInvoiceCorrections(
     ) {
       return documentNotFound
     }
+    // Accepted or corrected since the page was opened: saving would undo it,
+    // e.g. set a line back to a new charge that exists by now.
+    if (hash(stored.stored) !== input.version) {
+      return changed
+    }
     const result = corrected(stored.reading, input, loaded)
     if (result === undefined) {
       return changed
@@ -145,6 +151,7 @@ export async function saveChargeInvoiceCorrections(
     const saved = await deps.readings.saveCorrections(
       deps.userId,
       documentId,
+      stored.stored,
       result,
       deps.now(),
     )

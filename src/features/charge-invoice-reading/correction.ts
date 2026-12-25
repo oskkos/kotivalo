@@ -149,7 +149,7 @@ export function typedSum(
  * target is the automatic match, so a charge chosen earlier is sent again.
  */
 export function correctionInput(
-  ids: { propertyId: string; documentId: string },
+  ids: { propertyId: string; documentId: string; version: string },
   reading: StoredReading,
   values: CorrectionValues,
   initial: CorrectionValues,
