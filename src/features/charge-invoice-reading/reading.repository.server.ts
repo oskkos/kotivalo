@@ -2,7 +2,7 @@
 // invoices (openspec: charge-invoice-reading). Writes carry their guards in
 // the statement: the document is the flat's and of the kind `housing_company`,
 // and the actor may record on the flat.
-import { and, eq, exists, sql, type SQL } from 'drizzle-orm'
+import { and, eq, exists, isNull, sql, type SQL } from 'drizzle-orm'
 import {
   chargeInvoiceNames,
   chargeInvoiceReadings,
@@ -10,10 +10,15 @@ import {
   properties,
   propertyDocuments,
   usageCharges,
+  type DocumentCategory,
   type DocumentKind,
 } from '#/server/db/schema'
 import { mayRecord } from '#/server/db/plan'
-import type { Db } from '#/server/platform/db.server'
+import {
+  atomicBatch,
+  type Db,
+  type Statement,
+} from '#/server/platform/db.server'
 import {
   NOTHING_FOUND,
   parseStoredReading,
@@ -33,6 +38,8 @@ export interface ReadingRow {
   readAt: Date
   /** When the correction page was last saved; null if never. */
   reviewedAt: Date | null
+  /** When the row last changed, to tell that a reading again is still on it. */
+  updatedAt: Date
 }
 
 /** The charge a printed name stands for: exactly one id is set. */
@@ -51,6 +58,7 @@ export interface ReadableDocument {
   id: string
   propertyId: string
   kind: DocumentKind
+  category: DocumentCategory | null
   name: string
   key: string
   size: number
@@ -71,6 +79,32 @@ export function readingRepository(db: Db) {
         ),
     )
 
+  /**
+   * A document without a category gets the reading's, if it has one. The
+   * guard keeps a category the user set meanwhile, and the update applies
+   * only while `text` is the document's stored reading. Not a change of the
+   * flat: `updated_at` stays.
+   */
+  const fillEmptyCategory = (
+    documentId: string,
+    reading: StoredReading,
+    text: string,
+  ) =>
+    reading.category === null
+      ? undefined
+      : db
+          .update(propertyDocuments)
+          .set({ category: reading.category })
+          .where(
+            and(
+              eq(propertyDocuments.id, documentId),
+              eq(propertyDocuments.kind, 'housing_company'),
+              isNull(propertyDocuments.category),
+              unchanged(documentId, text),
+            ),
+          )
+          .returning({ id: propertyDocuments.id })
+
   return {
     unchanged,
 
@@ -81,6 +115,7 @@ export function readingRepository(db: Db) {
           id: propertyDocuments.id,
           propertyId: propertyDocuments.propertyId,
           kind: propertyDocuments.kind,
+          category: propertyDocuments.category,
           name: propertyDocuments.name,
           key: propertyDocuments.key,
           size: propertyDocuments.size,
@@ -109,13 +144,16 @@ export function readingRepository(db: Db) {
         model: row.model,
         readAt: row.readAt,
         reviewedAt: row.reviewedAt,
+        updatedAt: row.updatedAt,
       }
     },
 
     /**
      * Stores the reading of a document. The first write wins: a second
      * reading of the same document stores nothing. Nothing is stored either
-     * when the document is not the flat's or not a `housing_company` paper. Returns
+     * when the document is not the flat's or not a `housing_company` paper.
+     * In the same batch, a document without a category gets the reading's
+     * (the statement's guard keeps one the user set meanwhile). Returns
      * whether it stored.
      */
     async store(
@@ -127,7 +165,8 @@ export function readingRepository(db: Db) {
       model: string,
       now: Date,
     ): Promise<boolean> {
-      const stored = await db
+      const text = stringifyStoredReading(reading)
+      const insert = db
         .insert(chargeInvoiceReadings)
         .select(
           db
@@ -135,9 +174,7 @@ export function readingRepository(db: Db) {
               documentId: sql<string>`${propertyDocuments.id}`.as(
                 'document_id',
               ),
-              reading: sql<string>`${stringifyStoredReading(reading)}`.as(
-                'reading',
-              ),
+              reading: sql<string>`${text}`.as('reading'),
               pages: sql<number>`${pages}`.as('pages'),
               pagesAsked: sql<number>`${pagesAsked}`.as('pages_asked'),
               model: sql<string>`${model}`.as('model'),
@@ -156,7 +193,52 @@ export function readingRepository(db: Db) {
         )
         .onConflictDoNothing()
         .returning({ documentId: chargeInvoiceReadings.documentId })
-      return stored.length > 0
+      const fillCategory = fillEmptyCategory(documentId, reading, text)
+      const statements: [Statement, ...Statement[]] = fillCategory
+        ? [insert, fillCategory]
+        : [insert]
+      return (await atomicBatch(db, statements)).applied(insert)
+    },
+
+    /**
+     * Replaces the reading by a new one read from the file again, as
+     * `store` stores a first one. Applies only when the row is still as it
+     * was found (`found.updatedAt`), so a correction or an accept that landed
+     * meanwhile wins. Returns whether it replaced.
+     */
+    async replace(
+      documentId: string,
+      found: Date,
+      reading: StoredReading,
+      pages: number,
+      pagesAsked: number,
+      model: string,
+      now: Date,
+    ): Promise<boolean> {
+      const text = stringifyStoredReading(reading)
+      const update = db
+        .update(chargeInvoiceReadings)
+        .set({
+          reading: text,
+          pages,
+          pagesAsked,
+          model,
+          readAt: now,
+          reviewedAt: null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(chargeInvoiceReadings.documentId, documentId),
+            eq(chargeInvoiceReadings.updatedAt, found),
+          ),
+        )
+        .returning({ documentId: chargeInvoiceReadings.documentId })
+      const fill = fillEmptyCategory(documentId, reading, text)
+      const statements: [Statement, ...Statement[]] = fill
+        ? [update, fill]
+        : [update]
+      return (await atomicBatch(db, statements)).applied(update)
     },
 
     /**

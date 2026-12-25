@@ -29,7 +29,7 @@ import {
 } from './correction'
 import { saveChargeInvoiceCorrections } from './corrections.server'
 import { readingRepository } from './reading.repository.server'
-import { readChargeInvoice } from './reading.server'
+import { readChargeInvoice, rereadChargeInvoice } from './reading.server'
 import { saveCorrectionsInput, type SaveCorrectionsInput } from './schemas'
 import { hash, suggestChanges } from './suggest'
 import {
@@ -53,6 +53,8 @@ let requests: ReadRequest[] = []
 let notified: RecordedChange[] = []
 let pages = 1
 let fails = false
+/** Runs while the provider is reading: something that happens meanwhile. */
+let meanwhile: (() => Promise<void>) | undefined
 let answer: unknown = newYearAnswer()
 
 function line(
@@ -107,16 +109,17 @@ function newYearAnswer(lines?: unknown[], more: Record<string, unknown> = {}) {
 }
 
 const provider: Ai = {
-  readDocument: (request) => {
+  readDocument: async (request) => {
     requests.push(request)
     if (fails) {
-      return Promise.reject(new AiError('unavailable', 'down'))
+      throw new AiError('unavailable', 'down')
     }
-    return Promise.resolve({
+    await meanwhile?.()
+    return {
       answer,
       pages: Math.min(pages, request.maxPages),
       model: 'test',
-    })
+    }
   },
 }
 
@@ -168,14 +171,19 @@ async function exec(sql: string, ...values: (string | number | null)[]) {
 async function addDocument(
   id: string,
   kind = 'housing_company',
-  options: { propertyId?: string; size?: number } = {},
+  options: {
+    propertyId?: string
+    size?: number
+    category?: string
+  } = {},
 ) {
   await exec(
-    `INSERT INTO property_documents (id, property_id, kind, name, date, key, content_type, size, filename, uploaded_by, created_at, updated_at)
-     VALUES (?, ?, ?, ?, '2026-12-01', ?, 'application/pdf', ?, 'vastike.pdf', 'annika', 0, 0)`,
+    `INSERT INTO property_documents (id, property_id, kind, category, name, date, key, content_type, size, filename, uploaded_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, '2026-12-01', ?, 'application/pdf', ?, 'vastike.pdf', 'annika', 0, 0)`,
     id,
     options.propertyId ?? flat,
     kind,
+    options.category ?? null,
     `Vastikkeet ${id}`,
     `attachments/${id}`,
     options.size ?? 5000,
@@ -219,6 +227,7 @@ beforeEach(async () => {
   notified = []
   pages = 1
   fails = false
+  meanwhile = undefined
   answer = newYearAnswer()
   await emptyTables(
     'rate_limit',
@@ -1592,5 +1601,341 @@ describe("Recording a flat's changes", () => {
     expect(await recordedChanges(flat)).toEqual([
       ['charge_invoice.accepted', 'doc', 'annika'],
     ])
+  })
+})
+
+/** The statement's answer: no charges, a treatment from a sentence about them. */
+function statementAnswer(more: Record<string, unknown> = {}) {
+  return {
+    kind: 'other',
+    category: 'financial_statement',
+    company: 'As Oy Koivupolku 7',
+    unit: null,
+    periods: [],
+    financing_treatment: {
+      treatment: 'income',
+      decided: true,
+      from: null,
+      quote: 'Rahoitusvastikkeet on tuloutettu.',
+    },
+    ...more,
+  }
+}
+
+const readDoc = (id = 'doc') =>
+  readChargeInvoice(deps(), { propertyId: flat, documentId: id })
+const rereadDoc = (id = 'doc') =>
+  rereadChargeInvoice(deps(), { propertyId: flat, documentId: id })
+
+const categoryOf = async (id = 'doc') =>
+  (
+    await env.DB.prepare('SELECT category FROM property_documents WHERE id = ?')
+      .bind(id)
+      .first<{ category: string | null }>()
+  )?.category
+
+describe('Reading a charge invoice: every housing company paper', () => {
+  test('Reading a financial statement', async () => {
+    answer = statementAnswer()
+
+    expect(await readDoc()).toMatchObject({
+      ok: true,
+      reading: {
+        kind: 'other',
+        category: 'financial_statement',
+        periods: [],
+        treatment: { value: 'income_recognised', decided: 'decided' },
+      },
+    })
+
+    const card = await readCard()
+    expect(card.suggestion.changes).toEqual([])
+    expect(card.treatment).toBeDefined()
+  })
+
+  test('A long paper is read from its first 12 pages', async () => {
+    answer = statementAnswer({ category: 'meeting_invitation' })
+    pages = 36
+
+    const result = await readDoc()
+
+    expect(requests[0]?.maxPages).toBe(12)
+    expect(result).toMatchObject({ ok: true, pages: 12 })
+    expect(await readings.find('doc')).toMatchObject({
+      pages: 12,
+      pagesAsked: 12,
+    })
+    expect(await countOf(userAllowance('annika').key)).toBe(12)
+  })
+
+  test('A document of the kind Muu has no card', async () => {
+    await addDocument('muu', 'other')
+
+    expect(await readDoc('muu')).toEqual({
+      ok: false,
+      reason: 'document_not_found',
+    })
+    expect(requests).toEqual([])
+    expect(await countOf(userAllowance('annika').key)).toBeUndefined()
+  })
+})
+
+describe("A housing company paper's category", () => {
+  test('The reading fills in an empty category', async () => {
+    answer = statementAnswer({ category: 'notice' })
+
+    await readDoc()
+
+    expect(await categoryOf()).toBe('notice')
+    // Not a change of the flat: nothing is recorded for it.
+    expect(
+      (
+        await env.DB.prepare(
+          'SELECT COUNT(*) AS n FROM property_changes',
+        ).first<{
+          n: number
+        }>()
+      )?.n,
+    ).toBe(0)
+    expect(notified).toEqual([])
+  })
+
+  test("The reading doesn't replace the user's category", async () => {
+    await addDocument('minutes', 'housing_company', { category: 'minutes' })
+    answer = statementAnswer({ category: 'notice' })
+
+    await readDoc('minutes')
+
+    expect(await categoryOf('minutes')).toBe('minutes')
+    expect((await readings.find('minutes'))?.reading.category).toBe('notice')
+  })
+
+  test('A reading without a category leaves it empty', async () => {
+    answer = statementAnswer({ category: null })
+
+    await readDoc()
+
+    expect(await categoryOf()).toBeNull()
+  })
+
+  test('A category the user sets while the file is read is kept', async () => {
+    answer = statementAnswer({ category: 'notice' })
+    meanwhile = () =>
+      exec(
+        "UPDATE property_documents SET category = 'minutes' WHERE id = 'doc'",
+      )
+
+    await readDoc()
+
+    expect(await categoryOf()).toBe('minutes')
+  })
+
+  test('the log line names the category and no value read from the file', async () => {
+    answer = statementAnswer({ category: 'notice' })
+
+    await readDoc()
+
+    const line = capture.lines.find((l) => l.event === 'charge_invoice.read')
+    expect(line).toMatchObject({
+      propertyId: flat,
+      documentId: 'doc',
+      pages: 1,
+      category: 'notice',
+    })
+    expect(JSON.stringify(capture.lines)).not.toContain('tuloutettu')
+    expect(JSON.stringify(capture.lines)).not.toContain('Koivupolku 7')
+  })
+})
+
+describe('Reading a housing company paper again', () => {
+  /** The allowance has 3 pages left: an invitation of 11 pages is cut at 3. */
+  async function readCut(more: Record<string, unknown> = {}) {
+    answer = statementAnswer({ category: 'meeting_invitation', ...more })
+    await consumeLimit(
+      db,
+      userAllowance('annika').key,
+      userAllowance('annika').rule,
+      clock,
+      17,
+    )
+    pages = 11
+    await readDoc()
+  }
+
+  const tomorrow = () => {
+    clock = new Date(MORNING.getTime() + 25 * 60 * 60 * 1000)
+  }
+
+  test('The allowance cuts a reading short', async () => {
+    await readCut()
+
+    expect(requests[0]?.maxPages).toBe(3)
+    expect(await readings.find('doc')).toMatchObject({
+      pages: 3,
+      pagesAsked: 3,
+    })
+    expect(await readCard()).toMatchObject({
+      pages: 3,
+      pagesAsked: 3,
+      canReadAgain: true,
+    })
+  })
+
+  test('Reading again the next day', async () => {
+    await readCut()
+    tomorrow()
+
+    const result = await rereadDoc()
+
+    expect(requests[1]?.maxPages).toBe(12)
+    expect(result).toMatchObject({ ok: true, pages: 11 })
+    expect(await readings.find('doc')).toMatchObject({
+      pages: 11,
+      pagesAsked: 12,
+      reviewedAt: null,
+    })
+    expect(await readCard()).toMatchObject({ canReadAgain: false })
+    expect(capture.lines).toContainEqual(
+      expect.objectContaining({
+        event: 'charge_invoice.read',
+        again: true,
+        pages: 11,
+      }),
+    )
+  })
+
+  test('Reading again keeps the document category', async () => {
+    await readCut()
+    await exec(
+      "UPDATE property_documents SET category = 'notice' WHERE id = 'doc'",
+    )
+    tomorrow()
+
+    await rereadDoc()
+
+    expect(await categoryOf()).toBe('notice')
+  })
+
+  test('A corrected reading is not read again', async () => {
+    await readCut({ kind: 'charge_invoice' })
+    await saveCurrent({
+      propertyId: flat,
+      documentId: 'doc',
+      start: null,
+      periods: [],
+    } as unknown as Omit<SaveCorrectionsInput, 'version'>)
+    expect((await readings.find('doc'))?.reviewedAt).not.toBeNull()
+    tomorrow()
+    const asked = requests.length
+    const counted = await countOf(userAllowance('annika').key)
+
+    expect(await rereadDoc()).toEqual({
+      ok: false,
+      reason: 'charge_invoice_changed',
+    })
+    expect(requests).toHaveLength(asked)
+    expect(await countOf(userAllowance('annika').key)).toBe(counted)
+    expect(await readCard()).toMatchObject({ canReadAgain: false })
+  })
+
+  test('A reading that created a charge is not read again', async () => {
+    await consumeLimit(
+      db,
+      userAllowance('annika').key,
+      userAllowance('annika').rule,
+      clock,
+      17,
+    )
+    pages = 11
+    await readDoc()
+    const { suggestion } = await readCard()
+    expect(
+      await acceptChargeInvoice(deps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        key: suggestion.key,
+      }),
+    ).toMatchObject({ ok: true })
+    tomorrow()
+    const asked = requests.length
+
+    expect(await rereadDoc()).toEqual({
+      ok: false,
+      reason: 'charge_invoice_changed',
+    })
+    expect(requests).toHaveLength(asked)
+    expect((await readCard()).canReadAgain).toBe(false)
+  })
+
+  test('A full reading is not read again', async () => {
+    answer = statementAnswer({ category: 'meeting_invitation' })
+    pages = 36
+    await readDoc()
+    const counted = await countOf(userAllowance('annika').key)
+
+    expect(await rereadDoc()).toMatchObject({ ok: true, pages: 12 })
+    expect(requests).toHaveLength(1)
+    expect(await countOf(userAllowance('annika').key)).toBe(counted)
+  })
+
+  test('A short file is not read again', async () => {
+    answer = statementAnswer()
+    pages = 3
+    await readDoc()
+
+    expect(await rereadDoc()).toMatchObject({ ok: true, pages: 3 })
+    expect(requests).toHaveLength(1)
+  })
+
+  test('The allowance cuts a second reading short as well', async () => {
+    await readCut()
+    // Tomorrow 15 pages are used; 5 are left for the invitation's 11.
+    tomorrow()
+    await consumeLimit(
+      db,
+      userAllowance('annika').key,
+      userAllowance('annika').rule,
+      clock,
+      15,
+    )
+
+    await rereadDoc()
+
+    expect(requests[1]?.maxPages).toBe(5)
+    expect(await readings.find('doc')).toMatchObject({
+      pages: 5,
+      pagesAsked: 5,
+    })
+    expect(await readCard()).toMatchObject({ canReadAgain: true })
+  })
+
+  test('A reading changed while the file is read wins', async () => {
+    await readCut()
+    tomorrow()
+    meanwhile = async () => {
+      await exec(
+        "UPDATE charge_invoice_readings SET updated_at = updated_at + 1 WHERE document_id = 'doc'",
+      )
+    }
+
+    expect(await rereadDoc()).toEqual({
+      ok: false,
+      reason: 'charge_invoice_changed',
+    })
+    expect((await readings.find('doc'))?.pages).toBe(3)
+  })
+
+  test('a reading again of a document without a reading reads it', async () => {
+    expect(await rereadDoc()).toMatchObject({ ok: true })
+    expect(requests).toHaveLength(1)
+  })
+
+  test('a lease is not read again', async () => {
+    await addDocument('lease', 'lease')
+
+    expect(await rereadDoc('lease')).toEqual({
+      ok: false,
+      reason: 'document_not_found',
+    })
   })
 })
