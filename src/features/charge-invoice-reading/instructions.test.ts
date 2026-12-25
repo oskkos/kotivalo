@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { toStoredReading } from './stored-reading'
 import {
   CHARGE_INVOICE_INSTRUCTIONS,
   chargeInvoiceAnswer,
@@ -58,13 +59,25 @@ describe('chargeInvoiceSchema', () => {
     expect(
       Object.keys((schema as unknown as Schema).properties).sort(),
     ).toEqual([
+      'about_date',
       'category',
       'company',
+      'date',
       'financing_treatment',
       'kind',
+      'name',
       'periods',
       'unit',
     ])
+  })
+
+  test('asks for the name and the two dates as required text or none', () => {
+    const properties = (schema as unknown as Schema).properties
+    for (const field of ['name', 'date', 'about_date']) {
+      expect(JSON.stringify(properties[field])).toContain('"string"')
+      expect(JSON.stringify(properties[field])).toContain('"null"')
+      expect((schema as unknown as Schema).required).toContain(field)
+    }
   })
 
   test('asks for the category as a required field of a fixed list', () => {
@@ -151,6 +164,28 @@ describe('chargeInvoiceAnswer', () => {
     expect(answer('minutes').data?.category).toBe('minutes')
   })
 
+  test('A name or a date that is not text is none, and the rest of the answer stays', () => {
+    const parsed = chargeInvoiceAnswer.safeParse({
+      kind: 'other',
+      category: 'minutes',
+      company: 'As Oy Koivupolku 7',
+      unit: null,
+      periods: [],
+      financing_treatment: NO_TREATMENT,
+      name: 42,
+      date: { day: 1 },
+    })
+
+    expect(parsed.success).toBe(true)
+    expect(parsed.data).toMatchObject({
+      category: 'minutes',
+      company: 'As Oy Koivupolku 7',
+      name: null,
+      date: null,
+      about_date: null,
+    })
+  })
+
   test('refuses a kind it does not know', () => {
     expect(
       chargeInvoiceAnswer.safeParse({
@@ -189,6 +224,39 @@ describe('chargeInvoiceAnswer: the treatment', () => {
         financing_treatment: { ...NO_TREATMENT, treatment: 'capitalised' },
       }).success,
     ).toBe(false)
+  })
+})
+
+describe('chargeInvoiceAnswer: what is stored', () => {
+  test('A stored reading holds neither the name nor the dates', () => {
+    const stored = toStoredReading(
+      chargeInvoiceAnswer.parse({
+        kind: 'other',
+        category: 'notice',
+        company: null,
+        unit: null,
+        periods: [],
+        financing_treatment: NO_TREATMENT,
+        name: 'Pihatalkoot 9.5.2026',
+        date: '2026-04-20',
+        about_date: '2026-05-09',
+      }),
+    )
+
+    expect(Object.keys(stored)).not.toContain('name')
+    expect(Object.keys(stored)).not.toContain('date')
+    expect(Object.keys(stored)).not.toContain('about_date')
+    expect(JSON.stringify(stored)).not.toContain('Pihatalkoot')
+    expect(JSON.stringify(stored)).not.toContain('2026-04-20')
+  })
+})
+
+describe('CHARGE_INVOICE_INSTRUCTIONS: the name and the dates', () => {
+  test('ask for the name, the paper’s own date and the date it is about', () => {
+    for (const field of ['"name"', '"date"', '"about_date"']) {
+      expect(CHARGE_INVOICE_INSTRUCTIONS).toContain(field)
+    }
+    expect(CHARGE_INVOICE_INSTRUCTIONS).toContain('Never a due date (eräpäivä)')
   })
 })
 

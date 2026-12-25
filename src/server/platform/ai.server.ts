@@ -252,6 +252,15 @@ const YEAR_PERIOD = {
   lines: YEAR_LINES,
 }
 
+/** What fills in the document form: a name and the paper's own date, or the one it is about. */
+function named(
+  name: string | null,
+  date: string | null = null,
+  aboutDate: string | null = null,
+) {
+  return { name, date, about_date: aboutDate }
+}
+
 const CHARGE_INVOICE = {
   kind: 'charge_invoice',
   category: 'charges',
@@ -259,6 +268,7 @@ const CHARGE_INVOICE = {
   unit: 'A 6',
   periods: [YEAR_PERIOD],
   financing_treatment: NO_TREATMENT,
+  ...named('Vastikelasku 1/2027–12/2027', '2026-12-01'),
 }
 
 const CHARGE_NOTICE = {
@@ -289,6 +299,7 @@ const CHARGE_NOTICE = {
     from: null,
     quote: 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.',
   },
+  ...named('Vastikeilmoitus 2027', '2026-11-20'),
 }
 
 const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
@@ -373,6 +384,7 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
       quote:
         'Rahoitusvastikkeet on tuloutettu tilikaudella 2026 yhtiökokouksen päätöksen mukaisesti.',
     },
+    ...named('Tilinpäätös 2026', null, '2026-12-31'),
   },
   // A sentence only about the loan share payments: no treatment may follow.
   loan_shares_only: {
@@ -387,6 +399,7 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
       from: null,
       quote: 'Päätettiin osakkaiden lainaosuuksien rahastoinnista.',
     },
+    ...named('Tilinpäätös 2026', null, '2026-12-31'),
   },
   // A meeting invitation of 36 pages, so a reading is cut at its page limit.
   long_paper: {
@@ -396,7 +409,29 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
     unit: null,
     periods: [],
     financing_treatment: NO_TREATMENT,
+    ...named('Yhtiökokouskutsu 7.4.2027', '2027-03-10'),
   },
+  // Minutes: no date of their own, only the day of the meeting.
+  minutes: {
+    kind: 'other',
+    category: 'minutes',
+    company: 'As Oy Esimerkkikatu',
+    unit: null,
+    periods: [],
+    financing_treatment: NO_TREATMENT,
+    ...named('Yhtiökokouksen pöytäkirja 7.4.2026', null, '2026-04-07'),
+  },
+  // A notice that prints no date at all.
+  notice_no_date: {
+    kind: 'other',
+    category: 'notice',
+    company: 'As Oy Esimerkkikatu',
+    unit: null,
+    periods: [],
+    financing_treatment: NO_TREATMENT,
+    ...named('Pihatalkoot'),
+  },
+  // Nothing to fill in: no name, no date, no category.
   other: {
     kind: 'other',
     category: null,
@@ -404,6 +439,7 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
     unit: null,
     periods: [],
     financing_treatment: NO_TREATMENT,
+    ...named(null),
   },
 }
 
