@@ -400,9 +400,26 @@ export function matchLines(
   }
 }
 
+/** The charges a resolution stands for, as keys. */
+function chargeKeys(resolution: LineResolution): string[] {
+  switch (resolution.type) {
+    case 'maintenance':
+      return ['maintenance']
+    case 'financing':
+      return [`financing:${resolution.id}`]
+    case 'usage':
+      return resolution.ids.map((id) => `usage:${id}`)
+    case 'new':
+    case 'choice':
+    case 'none':
+      return []
+  }
+}
+
 /**
- * Two lines matched to one financing or usage charge is a mistake somewhere:
- * both need a choice, unless the user has chosen for them.
+ * Two lines matched to one charge is a mistake somewhere, and the later one
+ * would overwrite the earlier: both need a choice, also when the user chose
+ * the charge for one of them or for both.
  */
 function markSharedCharges(
   matches: LineMatch[],
@@ -410,14 +427,8 @@ function markSharedCharges(
   usageOptions: (kind: ChargeKind) => ChargeRef[],
 ): LineMatch[] {
   const claims = new Map<string, number[]>()
-  matches.forEach(({ resolution, line, remember }, at) => {
-    const key =
-      resolution.type === 'financing'
-        ? `financing:${resolution.id}`
-        : resolution.type === 'usage' && resolution.ids.length === 1
-          ? `usage:${resolution.ids[0]}`
-          : undefined
-    if (key !== undefined && line.target === undefined && !remember) {
+  matches.forEach(({ resolution }, at) => {
+    for (const key of chargeKeys(resolution)) {
       claims.set(key, [...(claims.get(key) ?? []), at])
     }
   })
@@ -429,14 +440,16 @@ function markSharedCharges(
       return match
     }
     const kind = match.line.type
-    const options =
-      match.resolution.type === 'financing'
-        ? financingOptions()
-        : usageOptions(
-            kind === 'water' || kind === 'parking' || kind === 'sauna'
-              ? kind
-              : 'other',
-          )
+    const options: readonly ChargeRef[] =
+      match.resolution.type === 'maintenance'
+        ? [{ type: 'maintenance' }]
+        : match.resolution.type === 'financing'
+          ? financingOptions()
+          : usageOptions(
+              kind === 'water' || kind === 'parking' || kind === 'sauna'
+                ? kind
+                : 'other',
+            )
     return { ...match, resolution: { type: 'choice', options } }
   })
 }
