@@ -33,7 +33,7 @@ requirements:
     hash: '80e4f9b37ece'
   - spec: receipt-reading
     name: 'A housing charge invoice on the entry form'
-    hash: '4b4f7be1a72e'
+    hash: 'a6ad464b3657'
   - spec: receipt-reading
     name: "When a receipt can't be read"
     hash: '90f29cd8dc89'
@@ -145,7 +145,7 @@ Lukemisen jälkeen lomake täyttää summan, kategorian, päivän ja selitteen n
 
 - Lasku ei kerro maksupäivää, joten päivää ei täytetä: kirjauksen päivä on maksupäivä.
 - Jos kategoriaa ei voi päätellä, lomake sanoo sen, ja valitset kategorian itse.
-- Jos tiedosto on vastikelasku, lomake kertoo, että vastikkeet lasketaan asunnon vastikemääristä eikä niitä kirjata menoina, ja linkki <Ui key="receipt_reading_housing_charge_link" /> vie liittämään sen asunnon dokumentteihin, ja tiedosto tulee mukana.
+- Jos tiedosto on vastikelasku, lomake kertoo, että vastikkeet lasketaan asunnon vastikemääristä eikä niitä kirjata menoina, ja linkki <Ui key="receipt_reading_housing_charge_link" /> vie liittämään sen asunnon dokumentteihin, ja tiedosto tulee mukana ja luetaan siellä heti, kun lomake aukeaa.
 - PDF:stä luetaan enintään neljä ensimmäistä sivua, joten pitkän laskun loppusumma kannattaa tarkistaa.
 - Jos kuittia ei voi lukea (tiedosto ei ole kuitti, tietoja ei löydy, tiedosto on liian suuri luettavaksi tai palvelu ei vastaa), lomake sanoo sen ja kuitti liitetään silti. Täytät tiedot itse.
 - Päivässä luetaan enintään 20 sivua: kuva on yksi sivu ja PDF sen sivujen verran. Kun raja täyttyy, kortti kertoo kellonajan, jolloin lukea voi taas, eli vuorokauden kuluttua ensimmäisestä lukemisesta.

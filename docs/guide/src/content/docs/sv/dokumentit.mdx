@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: 'c048a8e4e687'
+    hash: 'aeefeb61f731'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -36,19 +36,19 @@ requirements:
     hash: '042a5dcc519d'
   - spec: charge-invoice-reading
     name: 'Reading a charge invoice'
-    hash: '279308d1e0d7'
+    hash: '822737cb7224'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
     hash: '14962089e288'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '083f9c19fcd8'
+    hash: '969834a57993'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
     hash: 'effb59bbcc4c'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
-    hash: '5b4158648da3'
+    hash: 'baf2274384c8'
   - spec: charge-invoice-reading
     name: "Matching an invoice's lines to the flat's charges"
     hash: '235a924c8436'
@@ -57,7 +57,7 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: 'd2c21414fea4'
+    hash: 'ab8a0156394f'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
@@ -72,10 +72,19 @@ requirements:
     hash: '9dd0f85b9f29'
   - spec: documents
     name: "A housing company paper's category"
-    hash: '3b95435e8d7c'
+    hash: '4475523bd87f'
   - spec: charge-invoice-reading
     name: 'Reading a housing company paper again'
     hash: '93ad7f94432c'
+  - spec: charge-invoice-reading
+    name: 'Filling in a document from its paper'
+    hash: '4483ae7a7eb9'
+  - spec: charge-invoice-reading
+    name: 'What a housing company paper fills in'
+    hash: '56c339fa8984'
+  - spec: charge-invoice-reading
+    name: "Saving before a paper's reading has come"
+    hash: '9731bca000f2'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -97,12 +106,12 @@ Avsnittet på sidan med bostadens uppgifter visar de tre senaste dokumenten.
 Bara en ägare kan lägga till dokument, men inte för en bostad som är skrivskyddad för hen: sidan säger det i stället för knappen.
 
 1. Välj <Ui key="documents_new" />.
-2. Välj en fil med knappen <Ui key="documents_attach" />. Det kan vara en bild (JPEG, PNG eller WebP) eller en PDF, högst 10 MB.
-3. Välj <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> eller <Ui key="documents_kind_other" />. Standard är <Ui key="documents_kind_other" />.
-   För en av husbolagets handlingar väljer du dessutom <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> eller <Ui key="documents_category_financial_statement" />. Valet kan lämnas tomt (<Ui key="documents_category_none" />): när AI-läsningen är på fyller den i kategorin utifrån läsningen och ersätter aldrig ditt val.
-4. Kontrollera <Ui key="documents_name" /> (högst 100 tecken). Det fylls i från filens namn.
-5. Kontrollera <Ui key="documents_date" />. Standard är i dag.
-6. Välj <Ui key="documents_save" />.
+2. Välj <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> eller <Ui key="documents_kind_other" />. Standard är <Ui key="documents_kind_other" />.
+3. Välj en fil med knappen <Ui key="documents_attach" />. Det kan vara en bild (JPEG, PNG eller WebP) eller en PDF, högst 10 MB.
+4. För en av husbolagets handlingar väljer du dessutom <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> eller <Ui key="documents_category_financial_statement" />. Valet kan lämnas tomt (<Ui key="documents_category_none" />): när AI-läsningen är på fyller den i kategorin utifrån läsningen och ersätter aldrig ditt val.
+5. Kontrollera <Ui key="documents_name" /> (högst 100 tecken). Det fylls i från filens namn eller, för en av husbolagets handlingar, från läsningen.
+6. Kontrollera <Ui key="documents_date" />. Standard är i dag eller, för en av husbolagets handlingar, handlingens eget datum.
+7. Välj <Ui key="documents_save" />.
 
 Formuläret påminner om att dokumenten syns för alla som har åtkomst till bostaden, och att ett dokument som gäller en hyresgäst bara bör sparas om du behöver det. För slaget <Ui key="documents_kind_lease" /> varnar formulären för att lägga till och ändra dessutom för att ett hyresavtal oftast innehåller hyresgästens personbeteckning. Påminnelsen hindrar inte att du sparar.
 
@@ -123,17 +132,24 @@ Om hyresavtalets hyresförhållande tas bort blir avtalet kvar i bostaden utan h
 
 <Plus /> När du lägger till ett dokument av typen
 <Ui key="documents_kind_housing_company" /> har formuläret valet
-<Ui key="charge_invoice_switch" />. När det är på öppnas dokumentets uppgifter
-efter sparandet och Kotivalo läser handlingen med AI. Alla husbolagets
+<Ui key="charge_invoice_switch" />. När det är på läser Kotivalo handlingen med
+AI genast när du väljer dess fil, inte först efter sparandet. Alla husbolagets
 handlingar läses, inte bara vederlagsfakturor: meddelanden, kallelser till
 bolagsstämma, protokoll och bokslut talar ofta om behandlingen av
 finansieringsvederlaget. Högst de 12 första sidorna läses, eller så många som
 dagens läsningar räcker till, och formuläret säger det. Samma val gäller
 kvitton, och formulärets informationsknapp förklarar vad läsningen gör. Ett
 dokument av en annan typ läses inte, eftersom ett hyresavtal kan innehålla
-personbeteckningar.
+personbeteckningar. Att byta typ startar aldrig en läsning. Om du väljer filen
+före typen <Ui key="documents_kind_housing_company" /> finns knappen
+<Ui key="charge_invoice_read" /> vid filen, och den läser filen. Knappen finns
+också när läsningen misslyckades.
 
-I dokumentets uppgifter finns kortet <Ui key="charge_invoice_title" />. Om dokumentet inte har lästs, till exempel för att det lades till innan du hade Plus eller medan valet var av, har kortet knappen <Ui key="charge_invoice_read" />. Ett dokument läses bara en gång. Kortet syns för dem som får föra in bostadens uppgifter, i en bostad som någons Plus täcker. För andra finns på kortets plats en rad med Plus-märket eller ingenting.
+Medan filen läses säger formuläret att dokumentet läses, och namnet, datumet och kategorin glöder. Formuläret går att använda hela tiden, och sparandet väntar inte på läsningen. När läsningen är klar fyller den i dokumentets namn och datum om du inte har ändrat dem, och kategorin bara om du inte har valt någon. Vid ett ifyllt fält finns märket <Ui key="charge_invoice_mark" />, som försvinner när du ändrar fältet, och formuläret ber dig kontrollera uppgifterna. Handlingens datum är dess eget; saknas det används mötesdagen för ett protokoll och räkenskapsperiodens sista dag för ett bokslut, och annars blir datumet i dag. Om du byter eller tar bort filen förkastas dess läsning, och de fält som läsningen fyllde i och som du inte har ändrat återgår till det de var. När du byter typ från en av husbolagets handlingar försvinner märkena och kategorin, men namnet och datumet blir kvar, och läsningen sparas inte. När du byter tillbaka fyller läsningen i fälten igen utan en ny läsning. Om läsningen misslyckas säger formuläret det och ber dig fylla i uppgifterna själv.
+
+Om du sparar innan läsningen är klar sparas dokumentet genast, och kortet i dess uppgifter säger att det läses. När läsningen är klar sparas den med dokumentet, även om du har gått till en annan sida. Läsningen fyller i kategorin bara om dokumentet inte har någon, och den ändrar inte namnet eller datumet. Om du stänger sidan eller laddar om den under läsningen blir dokumentet utan läsning, och kortet har <Ui key="charge_invoice_read" />.
+
+I dokumentets uppgifter finns kortet <Ui key="charge_invoice_title_unread" />, och när dokumentet har lästs <Ui key="charge_invoice_title" />. Läsningen startar inte av sig själv när uppgifterna öppnas. Om dokumentet inte har lästs, till exempel för att det lades till innan du hade Plus eller medan valet var av, har kortet knappen <Ui key="charge_invoice_read" />. Ett dokument läses bara en gång. Kortet syns för dem som får föra in bostadens uppgifter, i en bostad som någons Plus täcker. För andra finns på kortets plats en rad med Plus-märket eller ingenting.
 
 <Shot
   id="charge-invoice-card"

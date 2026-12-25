@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: 'c048a8e4e687'
+    hash: 'aeefeb61f731'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -36,19 +36,19 @@ requirements:
     hash: '042a5dcc519d'
   - spec: charge-invoice-reading
     name: 'Reading a charge invoice'
-    hash: '279308d1e0d7'
+    hash: '822737cb7224'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
     hash: '14962089e288'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '083f9c19fcd8'
+    hash: '969834a57993'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
     hash: 'effb59bbcc4c'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
-    hash: '5b4158648da3'
+    hash: 'baf2274384c8'
   - spec: charge-invoice-reading
     name: "Matching an invoice's lines to the flat's charges"
     hash: '235a924c8436'
@@ -57,7 +57,7 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: 'd2c21414fea4'
+    hash: 'ab8a0156394f'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
@@ -72,10 +72,19 @@ requirements:
     hash: '9dd0f85b9f29'
   - spec: documents
     name: "A housing company paper's category"
-    hash: '3b95435e8d7c'
+    hash: '4475523bd87f'
   - spec: charge-invoice-reading
     name: 'Reading a housing company paper again'
     hash: '93ad7f94432c'
+  - spec: charge-invoice-reading
+    name: 'Filling in a document from its paper'
+    hash: '4483ae7a7eb9'
+  - spec: charge-invoice-reading
+    name: 'What a housing company paper fills in'
+    hash: '56c339fa8984'
+  - spec: charge-invoice-reading
+    name: "Saving before a paper's reading has come"
+    hash: '9731bca000f2'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -97,12 +106,12 @@ Asunnon tietojen osio näyttää kolme uusinta dokumenttia.
 Vain omistaja voi lisätä dokumentteja, eikä silloinkaan asuntoon, joka on hänelle vain luku -tilassa: sivu kertoo sen painikkeen paikalla.
 
 1. Valitse <Ui key="documents_new" />.
-2. Valitse tiedosto painikkeella <Ui key="documents_attach" />. Se voi olla kuva (JPEG, PNG tai WebP) tai PDF, enintään 10 Mt.
-3. Valitse <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> tai <Ui key="documents_kind_other" />. Oletus on <Ui key="documents_kind_other" />.
-   Taloyhtiön paperille valitaan lisäksi <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> tai <Ui key="documents_category_financial_statement" />. Valinta voi jäädä tekemättä (<Ui key="documents_category_none" />): kun tekoälyn luku on päällä, se täyttää tyypin luvun perusteella eikä koskaan korvaa valitsemaasi.
-4. Tarkista <Ui key="documents_name" /> (enintään 100 merkkiä). Se täytetään tiedoston nimestä.
-5. Tarkista <Ui key="documents_date" />. Oletus on tämä päivä.
-6. Valitse <Ui key="documents_save" />.
+2. Valitse <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> tai <Ui key="documents_kind_other" />. Oletus on <Ui key="documents_kind_other" />.
+3. Valitse tiedosto painikkeella <Ui key="documents_attach" />. Se voi olla kuva (JPEG, PNG tai WebP) tai PDF, enintään 10 Mt.
+4. Taloyhtiön paperille valitaan lisäksi <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> tai <Ui key="documents_category_financial_statement" />. Valinta voi jäädä tekemättä (<Ui key="documents_category_none" />): kun tekoälyn luku on päällä, se täyttää tyypin luvun perusteella eikä koskaan korvaa valitsemaasi.
+5. Tarkista <Ui key="documents_name" /> (enintään 100 merkkiä). Se täytetään tiedoston nimestä tai, taloyhtiön paperilla, luvusta.
+6. Tarkista <Ui key="documents_date" />. Oletus on tämä päivä tai, taloyhtiön paperilla, paperin oma päivä.
+7. Valitse <Ui key="documents_save" />.
 
 Lomake muistuttaa, että dokumentit näkyvät kaikille, joilla on pääsy asuntoon, ja että vuokralaista koskeva dokumentti kannattaa tallentaa vain, jos tarvitset sitä. Lajille <Ui key="documents_kind_lease" /> lisäys- ja muokkauslomake varoittaa lisäksi, että vuokrasopimuksessa on yleensä vuokralaisen henkilötunnus. Muistutus ei estä tallentamista.
 
@@ -123,17 +132,24 @@ Jos vuokrasopimuksen vuokrasuhde poistetaan, sopimus jää asunnolle ilman vuokr
 
 <Plus /> Kun lisäät dokumentin lajilla
 <Ui key="documents_kind_housing_company" />, lomakkeella on valinta
-<Ui key="charge_invoice_switch" />. Kun se on päällä, tallennuksen jälkeen
-dokumentin tiedot avautuvat ja Kotivalo lukee paperin tekoälyllä. Kaikki
+<Ui key="charge_invoice_switch" />. Kun se on päällä, paperi luetaan tekoälyllä
+heti, kun valitset sen tiedoston, eikä vasta tallennuksen jälkeen. Kaikki
 taloyhtiön paperit luetaan, ei vain vastikelaskuja: tiedotteet,
 yhtiökokouskutsut, pöytäkirjat ja tilinpäätökset kertovat usein
 rahoitusvastikkeen käsittelystä. Lukemisessa luetaan enintään 12 ensimmäistä
 sivua tai niin monta kuin päivän lukukerroista on jäljellä, ja lomake kertoo
 sen. Sama valinta koskee kuitteja, ja lomakkeen tietopainike kertoo, mitä
 lukeminen tekee. Muun lajin dokumenttia ei lueta, koska vuokrasopimuksessa voi
-olla henkilötunnuksia.
+olla henkilötunnuksia. Lajin vaihtaminen ei koskaan aloita lukemista. Jos
+valitset tiedoston ennen lajia <Ui key="documents_kind_housing_company" />,
+tiedoston vieressä on painike <Ui key="charge_invoice_read" />, joka lukee sen.
+Painike on myös silloin, kun lukeminen ei onnistunut.
 
-Dokumentin tiedoissa on kortti <Ui key="charge_invoice_title" />. Jos dokumenttia ei ole luettu, esimerkiksi koska se lisättiin ennen kuin sinulla oli Plus tai valinta oli pois päältä, kortissa on painike <Ui key="charge_invoice_read" />. Dokumentti luetaan vain kerran. Kortin näkevät ne, jotka saavat kirjata asunnon tietoja, asunnossa, jonka jonkun Plus kattaa. Muille kortin paikalla on Plus-merkillä rivi tai ei mitään.
+Lukemisen aikana lomake kertoo, että dokumenttia luetaan, ja nimi, päivä ja tyyppi hehkuvat. Lomaketta voi käyttää koko ajan, eikä tallennus odota lukemista. Kun luku valmistuu, se täyttää dokumentin nimen ja päivän, ellet ole muuttanut niitä, ja tyypin vain, jos et ole valinnut sitä. Täytetyn kentän vieressä on merkki <Ui key="charge_invoice_mark" />, joka poistuu, kun muutat kenttää, ja lomake pyytää tarkistamaan tiedot. Paperin päivä on sen oma päivämäärä; jos paperilla ei ole sellaista, pöytäkirjalle käytetään kokouksen päivää ja tilinpäätökselle tilikauden viimeistä päivää, ja muuten päivä jää tähän päivään. Tiedoston vaihtaminen tai poistaminen hylkää sen luvun, ja luvun täyttämät kentät, joita et ole muuttanut, palaavat entiselleen. Kun vaihdat lajin pois taloyhtiön paperista, merkit ja tyyppi poistuvat, mutta nimi ja päivä jäävät, eikä lukua tallenneta. Kun vaihdat lajin takaisin, luku täyttää kentät uudelleen ilman uutta lukemista. Jos lukeminen ei onnistu, lomake sanoo sen ja pyytää täyttämään tiedot itse.
+
+Jos tallennat ennen kuin luku on valmis, dokumentti tallentuu heti ja sen tiedoissa kortti kertoo, että sitä luetaan. Kun luku valmistuu, se tallentuu dokumentille, vaikka olisit jo siirtynyt toiselle sivulle. Luku täyttää tyypin vain, jos dokumentilla ei ole sitä, eikä se muuta nimeä tai päivää. Jos suljet sivun tai lataat sen uudelleen kesken lukemisen, dokumentti jää ilman lukua, ja kortissa on <Ui key="charge_invoice_read" />.
+
+Dokumentin tiedoissa on kortti <Ui key="charge_invoice_title_unread" />, ja kun dokumentti on luettu, <Ui key="charge_invoice_title" />. Tiedoissa lukeminen ei käynnisty itsestään. Jos dokumenttia ei ole luettu, esimerkiksi koska se lisättiin ennen kuin sinulla oli Plus tai valinta oli pois päältä, kortissa on painike <Ui key="charge_invoice_read" />. Dokumentti luetaan vain kerran. Kortin näkevät ne, jotka saavat kirjata asunnon tietoja, asunnossa, jonka jonkun Plus kattaa. Muille kortin paikalla on Plus-merkillä rivi tai ei mitään.
 
 <Shot
   id="charge-invoice-card"

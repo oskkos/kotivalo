@@ -9,7 +9,7 @@ requirements:
     hash: '6439d511844e'
   - spec: documents
     name: 'Adding a document'
-    hash: 'c048a8e4e687'
+    hash: 'aeefeb61f731'
   - spec: documents
     name: 'Document files'
     hash: '1240dcd9fe7a'
@@ -36,19 +36,19 @@ requirements:
     hash: '042a5dcc519d'
   - spec: charge-invoice-reading
     name: 'Reading a charge invoice'
-    hash: '279308d1e0d7'
+    hash: '822737cb7224'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
     hash: '14962089e288'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '083f9c19fcd8'
+    hash: '969834a57993'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
     hash: 'effb59bbcc4c'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
-    hash: '5b4158648da3'
+    hash: 'baf2274384c8'
   - spec: charge-invoice-reading
     name: "Matching an invoice's lines to the flat's charges"
     hash: '235a924c8436'
@@ -57,7 +57,7 @@ requirements:
     hash: '314aba030f7c'
   - spec: charge-invoice-reading
     name: 'The charge invoice card'
-    hash: 'd2c21414fea4'
+    hash: 'ab8a0156394f'
   - spec: charge-invoice-reading
     name: "Accepting a charge invoice's changes"
     hash: '3930348f72a0'
@@ -72,10 +72,19 @@ requirements:
     hash: '9dd0f85b9f29'
   - spec: documents
     name: "A housing company paper's category"
-    hash: '3b95435e8d7c'
+    hash: '4475523bd87f'
   - spec: charge-invoice-reading
     name: 'Reading a housing company paper again'
     hash: '93ad7f94432c'
+  - spec: charge-invoice-reading
+    name: 'Filling in a document from its paper'
+    hash: '4483ae7a7eb9'
+  - spec: charge-invoice-reading
+    name: 'What a housing company paper fills in'
+    hash: '56c339fa8984'
+  - spec: charge-invoice-reading
+    name: "Saving before a paper's reading has come"
+    hash: '9731bca000f2'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -97,12 +106,12 @@ The section on the flat details page shows the three latest documents.
 Only an owner can add documents, and not to a flat that is read-only for them: the page says so in place of the button.
 
 1. Choose <Ui key="documents_new" />.
-2. Choose a file with the button <Ui key="documents_attach" />. It can be an image (JPEG, PNG or WebP) or a PDF, at most 10 MB.
-3. Choose <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> or <Ui key="documents_kind_other" />. The default is <Ui key="documents_kind_other" />.
-   For a housing company paper you also choose <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> or <Ui key="documents_category_financial_statement" />. You may leave it empty (<Ui key="documents_category_none" />): when reading with AI is on, it fills the category in from the reading and never replaces your choice.
-4. Check <Ui key="documents_name" /> (at most 100 characters). It is filled in from the file's name.
-5. Check <Ui key="documents_date" />. The default is today.
-6. Choose <Ui key="documents_save" />.
+2. Choose <Ui key="documents_kind" />: <Ui key="documents_kind_lease" />, <Ui key="documents_kind_housing_company" /> or <Ui key="documents_kind_other" />. The default is <Ui key="documents_kind_other" />.
+3. Choose a file with the button <Ui key="documents_attach" />. It can be an image (JPEG, PNG or WebP) or a PDF, at most 10 MB.
+4. For a housing company paper you also choose <Ui key="documents_category" />: <Ui key="documents_category_charges" />, <Ui key="documents_category_notice" />, <Ui key="documents_category_meeting_invitation" />, <Ui key="documents_category_minutes" /> or <Ui key="documents_category_financial_statement" />. You may leave it empty (<Ui key="documents_category_none" />): when reading with AI is on, it fills the category in from the reading and never replaces your choice.
+5. Check <Ui key="documents_name" /> (at most 100 characters). It is filled in from the file's name or, for a housing company paper, from the reading.
+6. Check <Ui key="documents_date" />. The default is today or, for a housing company paper, the paper's own date.
+7. Choose <Ui key="documents_save" />.
 
 The form reminds you that documents are seen by everyone with access to the flat, and that a document about a tenant is worth storing only if you need it. For the kind <Ui key="documents_kind_lease" />, the add and edit forms also warn that a lease usually has the tenant's personal identity code. The reminder doesn't stop you saving.
 
@@ -123,16 +132,24 @@ If a lease's tenancy is removed, the lease stays with the flat without a tenancy
 
 <Plus /> When you add a document of the kind
 <Ui key="documents_kind_housing_company" />, the form has the choice
-<Ui key="charge_invoice_switch" />. When it is on, the document's details open
-after saving and Kotivalo reads the paper with AI. Every housing company paper
-is read, not only charge invoices: notices, meeting invitations, minutes and
-financial statements often say how the financing charge is treated. At most the
-first 12 pages are read, or as many as the day's readings allow, and the form
-says so. The same choice covers receipts, and the form's information button says
-what the reading does. A document of another kind is not read, because a lease
-may hold personal identity codes.
+<Ui key="charge_invoice_switch" />. When it is on, Kotivalo reads the paper with
+AI as soon as you choose its file, not only after saving. Every housing company
+paper is read, not only charge invoices: notices, meeting invitations, minutes
+and financial statements often say how the financing charge is treated. At most
+the first 12 pages are read, or as many as the day's readings allow, and the
+form says so. The same choice covers receipts, and the form's information button
+says what the reading does. A document of another kind is not read, because a
+lease may hold personal identity codes. Changing the kind never starts a
+reading. If you choose the file before the kind
+<Ui key="documents_kind_housing_company" />, the button
+<Ui key="charge_invoice_read" /> is shown by the file and reads it. The button
+is also shown after a reading that failed.
 
-The document's details have the card <Ui key="charge_invoice_title" />. If the document hasn't been read, for example because it was added before you had Plus or while the choice was off, the card has the button <Ui key="charge_invoice_read" />. A document is read only once. The card is shown to those who may record on the flat, on a flat that someone's Plus covers. Others see a line with the Plus mark in its place, or nothing.
+While the file is read, the form says that the document is being read, and the name, the date and the category glow. The form stays usable, and saving doesn't wait for the reading. When the reading comes, it fills in the document's name and date unless you have changed them, and the category only if you haven't chosen one. A filled-in field is marked <Ui key="charge_invoice_mark" />, which goes away when you change the field, and the form asks you to check the details. The paper's date is its own printed date; without one, minutes use the day of the meeting and financial statements the last day of the financial year, and otherwise the date stays today. Replacing or removing the file drops its reading, and the fields it filled in that you haven't changed return to what they were. When you change the kind away from a housing company paper, the marks and the category go, but the name and the date stay, and the reading is not stored. Changing the kind back fills the fields in again without a new reading. If the reading fails, the form says so and asks you to fill in the details yourself.
+
+If you save before the reading is done, the document is saved at once and the card on its details page says it is being read. When the reading comes, it is stored with the document, even if you have gone to another page. It fills in the category only if the document has none, and it doesn't change the name or the date. If you close or reload the page while the paper is being read, the document stays without a reading, and the card has <Ui key="charge_invoice_read" />.
+
+The document's details have the card <Ui key="charge_invoice_title_unread" />, and once the document has been read, <Ui key="charge_invoice_title" />. Opening the details doesn't start a reading. If the document hasn't been read, for example because it was added before you had Plus or while the choice was off, the card has the button <Ui key="charge_invoice_read" />. A document is read only once. The card is shown to those who may record on the flat, on a flat that someone's Plus covers. Others see a line with the Plus mark in its place, or nothing.
 
 <Shot
   id="charge-invoice-card"

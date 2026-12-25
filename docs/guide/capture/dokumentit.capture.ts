@@ -17,14 +17,14 @@ test('The documents, the form and a document', async ({ page }) => {
   await page.goto(`/properties/${id}/documents/new`)
   await waitForHydration(page)
   await page
-    .getByLabel(ui('documents_attach'))
-    .setInputFiles(pdfFile('tilinpaatos-2025.pdf'))
-  await page
     .getByRole('button', {
       name: ui('documents_kind_housing_company'),
       exact: true,
     })
     .click()
+  await page
+    .getByLabel(ui('documents_attach'))
+    .setInputFiles(pdfFile('tilinpaatos-2025.pdf'))
   await page
     .getByRole('button', {
       name: ui('documents_category_financial_statement'),
@@ -77,14 +77,14 @@ test('A charge invoice and its reading', async ({ page }) => {
   await page.goto(`/properties/${id}/documents/new`)
   await waitForHydration(page)
   await page
-    .getByLabel(ui('documents_attach'))
-    .setInputFiles(pdfFile('vastikelasku.pdf'))
-  await page
     .getByRole('button', {
       name: ui('documents_kind_housing_company'),
       exact: true,
     })
     .click()
+  await page
+    .getByLabel(ui('documents_attach'))
+    .setInputFiles(pdfFile('vastikelasku.pdf'))
   await page.getByRole('button', { name: ui('documents_save') }).click()
   await expect(page.getByText(ui('charge_invoice_title'))).toBeVisible()
   await expect(
@@ -108,14 +108,14 @@ test('A charge notice and its treatment', async ({ page }) => {
   await page.goto(`/properties/${id}/documents/new`)
   await waitForHydration(page)
   await page
-    .getByLabel(ui('documents_attach'))
-    .setInputFiles(pdfFile('yhtiokokoustiedote.pdf'))
-  await page
     .getByRole('button', {
       name: ui('documents_kind_housing_company'),
       exact: true,
     })
     .click()
+  await page
+    .getByLabel(ui('documents_attach'))
+    .setInputFiles(pdfFile('yhtiokokoustiedote.pdf'))
   await page.getByRole('button', { name: ui('documents_save') }).click()
   await expect(page.getByText(ui('charge_invoice_title'))).toBeVisible()
   await expect(

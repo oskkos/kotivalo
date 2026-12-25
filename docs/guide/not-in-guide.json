@@ -303,5 +303,10 @@
     "spec": "ai-services",
     "name": "What AI calls log",
     "reason": "Describes the server: where the provider runs, its allowance, its failures and its logs. What a user sees of them is on Tulot ja menot (Kuitin lukeminen kirjaukseen)."
+  },
+  {
+    "spec": "charge-invoice-reading",
+    "name": "A reading is stored with the file it was made from",
+    "reason": "The server's checks on a reading sent with a document; a user sees only that the reading is stored, which the page describes under Filling in a document from its paper."
   }
 ]
