@@ -111,21 +111,30 @@ export function correctionDefaults(
         const resolution = resolutions.find(
           (r) => r.period === at && r.line === index,
         )?.resolution
+        const options = optionsFor(line.type, labels)
+        // A chosen charge removed since is no option: back to the match.
+        const stored = options?.some((option) => option.value === line.target)
+          ? line.target
+          : undefined
         return {
           amount: line.amount === null ? '' : formatAmountInput(line.amount),
           target:
-            optionsFor(line.type, labels) === undefined
+            options === undefined
               ? UNCHOSEN
-              : initialChoice(line.target, resolution),
+              : initialChoice(stored, resolution),
         }
       }),
     })),
   }
 }
 
-/** The server function's input: null for what the user left as it was. */
+/**
+ * The server function's input: null for what the user left as it was. A null
+ * target is the automatic match, so a charge chosen earlier is sent again.
+ */
 export function correctionInput(
   ids: { propertyId: string; documentId: string },
+  reading: StoredReading,
   values: CorrectionValues,
   initial: CorrectionValues,
 ): SaveCorrectionsFields {
@@ -146,7 +155,9 @@ export function correctionInput(
                 ? null
                 : line.amount,
             target:
-              line.target === UNCHOSEN || line.target === before.target
+              line.target === UNCHOSEN ||
+              (line.target === before.target &&
+                line.target !== reading.periods[at].lines[index].target)
                 ? null
                 : line.target,
           }

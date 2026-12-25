@@ -134,7 +134,7 @@ describe('The form and what it sends', () => {
   test('nothing changed sends nothing', () => {
     const initial = correctionDefaults(reading, resolutions, labels)
 
-    expect(correctionInput(ids, initial, initial)).toEqual({
+    expect(correctionInput(ids, reading, initial, initial)).toEqual({
       ...ids,
       periods: [
         {
@@ -164,7 +164,7 @@ describe('The form and what it sends', () => {
       ],
     }
 
-    expect(correctionInput(ids, changed, initial).periods).toEqual([
+    expect(correctionInput(ids, reading, changed, initial).periods).toEqual([
       {
         start: '2026-07',
         lines: [
@@ -174,5 +174,41 @@ describe('The form and what it sends', () => {
         ],
       },
     ])
+  })
+
+  describe('a charge chosen earlier', () => {
+    const stored = (target: string) =>
+      invoice([
+        invoicePeriod([line('financing', 'Pääomavastike 4', 4500, { target })]),
+      ])
+    const resolved = [
+      {
+        period: 0,
+        line: 0,
+        resolution: { type: 'financing' as const, id: 'hissi' },
+      },
+    ]
+    const sent = (target: string, chosen?: string) => {
+      const initial = correctionDefaults(stored(target), resolved, labels)
+      const values = structuredClone(initial)
+      if (chosen !== undefined) {
+        values.periods[0].lines[0].target = chosen
+      }
+      return correctionInput(ids, stored(target), values, initial).periods[0]
+        .lines[0].target
+    }
+
+    test('is sent again when it is left as it was', () => {
+      expect(sent('julkisivu')).toBe('julkisivu')
+      expect(sent('skip')).toBe('skip')
+    })
+
+    test('is replaced by another choice', () => {
+      expect(sent('skip', 'hissi')).toBe('hissi')
+    })
+
+    test('is dropped when the charge has been removed since', () => {
+      expect(sent('poistettu')).toBeNull()
+    })
   })
 })
