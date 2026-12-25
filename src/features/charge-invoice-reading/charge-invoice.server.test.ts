@@ -112,7 +112,11 @@ const provider: Ai = {
     if (fails) {
       return Promise.reject(new AiError('unavailable', 'down'))
     }
-    return Promise.resolve({ answer, pages, model: 'test' })
+    return Promise.resolve({
+      answer,
+      pages: Math.min(pages, request.maxPages),
+      model: 'test',
+    })
   },
 }
 
@@ -396,6 +400,25 @@ describe('Reading a charge invoice', () => {
     ]) {
       expect(text).not.toContain(secret)
     }
+  })
+})
+
+describe('The daily AI allowance', () => {
+  test("The allowance caps a housing company paper's pages", async () => {
+    await consumeLimit(
+      db,
+      userAllowance('annika').key,
+      userAllowance('annika').rule,
+      clock,
+      17,
+    )
+    pages = 11
+
+    await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
+
+    expect(requests.at(-1)?.maxPages).toBe(3)
+    expect((await readings.find('doc'))?.pages).toBe(3)
+    expect(await countOf(userAllowance('annika').key)).toBe(20)
   })
 })
 

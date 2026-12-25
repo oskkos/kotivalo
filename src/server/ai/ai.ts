@@ -18,6 +18,12 @@ export interface ReadRequest {
   instructions: string
   /** The shape of the answer. The feature checks every value itself. */
   schema: JsonSchema
+  /**
+   * A PDF is read from its first `maxPages` pages only (the feature's own
+   * limit, or fewer when the user's allowance has fewer left); an image is
+   * one page whatever this says.
+   */
+  maxPages: number
 }
 
 /** What the provider read. */
@@ -35,12 +41,6 @@ export type ReadDocument = (request: ReadRequest) => Promise<Reading>
 export interface Ai {
   readDocument: ReadDocument
 }
-
-/**
- * A PDF is read from its first pages only; the provider skips pages a PDF
- * doesn't have, without an error and without charging them.
- */
-export const MAX_PDF_PAGES = 4
 
 /**
  * Why a call failed:

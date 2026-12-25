@@ -8,10 +8,10 @@
 
 ## 2. Pages per feature, capped by the allowance
 
-- [ ] 2.1 `server/ai/ai.ts`: `maxPages` in `ReadRequest` in place of `MAX_PDF_PAGES`; `platform/ai.server.ts` sends `pages: [0 … maxPages - 1]` for a PDF (decision 5).
-- [ ] 2.2 `server/ai/allowance.ts`: `countFirstPage` also returns `left`, the pages the user may still read, the counted one included.
-- [ ] 2.3 `features/receipt-reading/reading.server.ts`: asks for `Math.min(RECEIPT_PAGES, left)`, `RECEIPT_PAGES = 4`; `features/charge-invoice-reading/reading.server.ts` for `Math.min(4, left)` for now, so this commit changes no page count but the allowance's.
-- [ ] 2.4 Workers tests: `A PDF is read from its first four pages`, `A housing company paper is read from its first 12 pages` (with `maxPages: 12` and an injected `fetch`), `A PDF counts as the pages read`, `The last reading stays within the allowance`, `The allowance caps a housing company paper's pages` (on the allowance and the request). The old test `The last reading may go over the allowance` goes, renamed.
+- [x] 2.1 `server/ai/ai.ts`: `maxPages` in `ReadRequest` in place of `MAX_PDF_PAGES`; `platform/ai.server.ts` sends `pages: [0 … maxPages - 1]` for a PDF (decision 5).
+- [x] 2.2 `server/ai/allowance.ts`: `countFirstPage` also returns `left`, the pages the user may still read, the counted one included.
+- [x] 2.3 `features/receipt-reading/reading.server.ts`: asks for `Math.min(RECEIPT_PAGES, left)`, `RECEIPT_PAGES = 4`; `features/charge-invoice-reading/reading.server.ts` for `Math.min(4, left)` for now, so this commit changes no page count but the allowance's.
+- [x] 2.4 Workers tests: `A PDF is read from its first four pages`, `A housing company paper is read from its first 12 pages` (with `maxPages: 12` and an injected `fetch`), `A PDF counts as the pages read`, `The last reading stays within the allowance`, `The allowance caps a housing company paper's pages` (on the allowance and the request). The old test `The last reading may go over the allowance` goes, renamed.
 
 ## 3. The reading: category, treatment check, capture answers
 

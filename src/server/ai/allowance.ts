@@ -44,9 +44,10 @@ export interface AllowanceDeps {
 /**
  * The allowance's two counters, in order: the user's own first, so a user over
  * their allowance doesn't use up the shared one. One page is counted before
- * the call, because a PDF's length is known only from the answer. Undefined
- * when the page was counted; otherwise when the user's own allowance ends, or
- * the refusal when the shared one is used up.
+ * the call, because a PDF's length is known only from the answer. `left` is
+ * the pages the user may still read, the counted one included, which caps the
+ * pages the feature asks for. Otherwise when the user's own allowance ends,
+ * or the refusal when the shared one is used up.
  */
 export async function countFirstPage(
   deps: AllowanceDeps,
@@ -54,7 +55,7 @@ export async function countFirstPage(
 ): Promise<
   | { ok: false; reason: 'reading_unavailable' }
   | { availableAt: string }
-  | undefined
+  | { left: number }
 > {
   const own = userAllowance(deps.userId)
   const mine = await deps.consumeLimit(own.key, own.rule, 1)
@@ -75,7 +76,7 @@ export async function countFirstPage(
     deps.log.error('ai.allowance_exhausted', { propertyId })
     return { ok: false, reason: 'reading_unavailable' }
   }
-  return undefined
+  return { left: AI_PAGES_PER_DAY - mine.count + 1 }
 }
 
 /** The pages beyond the first that the provider read, counted without refusing. */

@@ -17,11 +17,13 @@ const request = (
     bytes: jpeg,
     contentType: 'image/jpeg',
   },
+  maxPages = 4,
 ) => ({
   feature: 'receipt' as const,
   file,
   instructions: 'Read the receipt.',
   schema: { type: 'object' },
+  maxPages,
 })
 
 const annotation = {
@@ -126,6 +128,29 @@ describe('Where AI processing happens', () => {
       (calls[0]?.body.document as Record<string, string>).document_url,
     ).toMatch(/^data:application\/pdf;base64,/)
     expect(reading.pages).toBe(4)
+  })
+
+  test('A housing company paper is read from its first 12 pages', async () => {
+    const { ai, calls } = mistral(ocrAnswer(12))
+
+    const reading = await ai.readDocument(
+      request({ bytes: pdf, contentType: 'application/pdf' }, 12),
+    )
+
+    expect(calls[0]?.body).toMatchObject({
+      pages: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    })
+    expect(reading.pages).toBe(12)
+  })
+
+  test('A PDF is read from the pages the allowance has left', async () => {
+    const { ai, calls } = mistral(ocrAnswer(3))
+
+    await ai.readDocument(
+      request({ bytes: pdf, contentType: 'application/pdf' }, 3),
+    )
+
+    expect(calls[0]?.body).toMatchObject({ pages: [0, 1, 2] })
   })
 
   test('Tests never call Mistral', async () => {

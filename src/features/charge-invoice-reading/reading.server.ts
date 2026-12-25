@@ -12,7 +12,7 @@ import type { ReadingChoiceRepository } from '#/features/receipt-reading/reading
 import type { ReadingRefusal } from '#/features/receipt-reading/refusals'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import { MAX_READING_BYTES } from '#/lib/receipt-reading'
-import { AiError, MAX_PDF_PAGES, type Ai } from '#/server/ai/ai'
+import { AiError, type Ai } from '#/server/ai/ai'
 import {
   countFirstPage,
   countOtherPages,
@@ -51,6 +51,9 @@ export type ReadChargeInvoiceResult =
       /** When the user's own allowance ends, as an ISO instant. */
       availableAt?: string
     }
+
+/** For now four pages, as before; the housing company papers' limit follows. */
+const CHARGE_INVOICE_PAGES = 4
 
 const refuse = <
   R extends Extract<ReadChargeInvoiceResult, { ok: false }>['reason'],
@@ -100,11 +103,12 @@ export async function readChargeInvoice(
   }
 
   const counted = await countFirstPage(deps, propertyId)
-  if (counted) {
+  if (!('left' in counted)) {
     return 'availableAt' in counted
       ? { ...refuse('reading_limit_reached'), availableAt: counted.availableAt }
       : refuse('reading_unavailable')
   }
+  const maxPages = Math.min(CHARGE_INVOICE_PAGES, counted.left)
 
   const stored = await deps.storage.get(document.key)
   if (!stored) {
@@ -134,6 +138,7 @@ export async function readChargeInvoice(
       file: { bytes, contentType: file.contentType },
       instructions: CHARGE_INVOICE_INSTRUCTIONS,
       schema: chargeInvoiceSchema(),
+      maxPages,
     })
   } catch (error) {
     if (error instanceof AiError) {
@@ -156,7 +161,7 @@ export async function readChargeInvoice(
     propertyId,
     reading,
     pages,
-    MAX_PDF_PAGES,
+    maxPages,
     read.model,
     deps.now(),
   )

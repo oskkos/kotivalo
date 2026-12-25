@@ -63,6 +63,9 @@ const refuse = <R extends Extract<ReadReceiptResult, { ok: false }>['reason']>(
 ) => ({ ok: false, reason }) as const
 
 /** Before the first ownership period every date is too early. */
+/** A receipt PDF is read from its first four pages at most. */
+const RECEIPT_PAGES = 4
+
 const NO_OWNERSHIP = '1900-01-01'
 
 /** What a failed answer counts as: a receipt with nothing found on it. */
@@ -129,7 +132,7 @@ export async function readReceipt(
   }
 
   const counted = await countFirstPage(deps, propertyId)
-  if (counted) {
+  if (!('left' in counted)) {
     return 'availableAt' in counted
       ? { ...refuse('reading_limit_reached'), availableAt: counted.availableAt }
       : counted
@@ -142,6 +145,7 @@ export async function readReceipt(
       file: { bytes, contentType: file.contentType },
       instructions: receiptInstructions(deps.locale),
       schema: receiptSchema(),
+      maxPages: Math.min(RECEIPT_PAGES, counted.left),
     })
   } catch (error) {
     if (error instanceof AiError) {
