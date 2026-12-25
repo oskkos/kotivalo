@@ -1,6 +1,7 @@
 // The correction page's form (openspec: charge-invoice-reading, "Correcting a
 // charge invoice's reading"): what each line may be set to, the values the
 // form starts with, and the input the server function gets back. Pure.
+import { typedAmount } from '#/features/recurring-amounts/schemas'
 import { formatAmountInput } from '#/lib/format'
 import { chargeName } from '#/lib/charge-labels'
 import { m } from '#/paraglide/messages.js'
@@ -126,6 +127,21 @@ export function correctionDefaults(
       }),
     })),
   }
+}
+
+/** The sum of a period's amounts as typed; undefined when one isn't a sum. */
+export function typedSum(
+  lines: CorrectionValues['periods'][number]['lines'],
+): number | undefined {
+  let sum = 0
+  for (const line of lines) {
+    const amount = typedAmount.safeParse(line.amount)
+    if (!amount.success) {
+      return undefined
+    }
+    sum += amount.data
+  }
+  return sum
 }
 
 /**

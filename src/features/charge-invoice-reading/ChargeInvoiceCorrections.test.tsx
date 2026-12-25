@@ -204,6 +204,55 @@ describe("Correcting a charge invoice's reading", () => {
     ])
   })
 
+  test('the sum follows the typed amounts', async () => {
+    const { user } = setup()
+
+    const field = screen.getByRole('textbox', {
+      name: 'Amount (€/month): Hoitovastike',
+    })
+    await user.clear(field)
+    expect(screen.queryByText(/the lines together/)).toBeNull()
+    await user.type(field, '230,00')
+
+    expect(
+      screen.getByText(
+        "The invoice's total €309.00, the lines together €311.00",
+      ),
+    ).toBeInTheDocument()
+  })
+
+  test('an emptied amount is refused, one never read may stay empty', async () => {
+    saveChargeInvoiceCorrections.mockResolvedValue({ ok: true })
+    const { user, onSaved } = setup(
+      invoice([
+        invoicePeriod([
+          line('maintenance', 'Hoitovastike', 22800),
+          line('water', 'Vesimaksu', null),
+        ]),
+      ]),
+      [],
+    )
+    const field = screen.getByRole('textbox', {
+      name: 'Amount (€/month): Hoitovastike',
+    })
+
+    await user.clear(field)
+    await user.click(screen.getByRole('button', { name: 'Save corrections' }))
+
+    expect(field).toBeInvalid()
+    expect(
+      screen.getByRole('textbox', { name: 'Amount (€/month): Vesimaksu' }),
+    ).toBeValid()
+    expect(saveChargeInvoiceCorrections).not.toHaveBeenCalled()
+
+    await user.type(field, '228')
+    await user.click(screen.getByRole('button', { name: 'Save corrections' }))
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled()
+    })
+  })
+
   test('Setting a missing start', async () => {
     saveChargeInvoiceCorrections
       .mockResolvedValueOnce({
