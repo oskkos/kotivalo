@@ -47,10 +47,10 @@ export const termsFi: LegalDocument = {
       ],
     },
     {
-      heading: 'Kuittien lukeminen',
+      heading: 'Kuittien ja vastikelaskujen lukeminen',
       blocks: [
         p(
-          'Kotivalo Plus voi lukea kuitin tai laskun ja ehdottaa kirjauksen summaa, päivää ja kategoriaa. Ehdotus on apuväline: tarkista tiedot ennen kuin tallennat ne.',
+          'Kotivalo Plus voi lukea kuitteja, laskuja ja taloyhtiön asiakirjoja tekoälyllä ja ehdottaa arvoja, kuten kirjauksen summaa, päivää ja kategoriaa tai muutoksia asunnon vastikkeisiin. Ehdotus on apuväline: tarkista tiedot ennen kuin tallennat tai hyväksyt ne.',
         ),
       ],
     },

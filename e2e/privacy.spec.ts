@@ -79,7 +79,9 @@ test.describe('The privacy notice', () => {
 
     await expect(page.getByText('Mistral AI SAS')).toBeVisible()
     await expect(
-      page.getByText(/luetaanko kuittisi tekoälyllä \(oletuksena päällä\)/),
+      page.getByText(
+        /luetaanko kuittisi ja vastikelaskusi tekoälyllä \(oletuksena päällä\)/,
+      ),
     ).toBeVisible()
     await expect(
       page.getByText(/käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa/),
@@ -87,6 +89,31 @@ test.describe('The privacy notice', () => {
     await expect(
       page.getByText(
         /eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen/,
+      ),
+    ).toBeVisible()
+  })
+
+  test('The privacy notice names the charge invoice reading', async ({
+    page,
+  }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(
+        /kuitin, laskun tai vastikelaskun lukeminen Kotivalo Plussassa/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /Kun Kotivalo Plus lukee vastikelaskun, tallennamme lukemisen/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Ne näkyvät niille, jotka saavat kirjata asunnon tietoja/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /Vastikelaskun lukeminen säilyy niin kauan kuin sen dokumentti/,
       ),
     ).toBeVisible()
   })
@@ -192,7 +219,7 @@ test.describe('The terms of use', () => {
       page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
     ).toBeVisible()
     await expect(
-      page.getByText(/^Versio 4, voimassa \d+\.\d+\.\d+ alkaen$/),
+      page.getByText(/^Versio 5, voimassa \d+\.\d+\.\d+ alkaen$/),
     ).toBeVisible()
     await expect(
       page.getByRole('heading', {
@@ -234,10 +261,12 @@ test.describe('The terms of use', () => {
     await page.goto('/terms')
 
     await expect(
-      page.getByText(/ehdottaa kirjauksen summaa, päivää ja kategoriaa/),
+      page.getByText(
+        /kirjauksen summaa, päivää ja kategoriaa tai muutoksia asunnon vastikkeisiin/,
+      ),
     ).toBeVisible()
     await expect(
-      page.getByText(/tarkista tiedot ennen kuin tallennat ne/),
+      page.getByText(/tarkista tiedot ennen kuin tallennat tai hyväksyt ne/),
     ).toBeVisible()
   })
 

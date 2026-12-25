@@ -47,10 +47,10 @@ export const termsEn: LegalDocument = {
       ],
     },
     {
-      heading: 'Receipt reading',
+      heading: 'Receipt and charge invoice reading',
       blocks: [
         p(
-          'Kotivalo Plus can read a receipt or an invoice and suggest an entry’s amount, date and category. The suggestion is an aid: check the details before you save them.',
+          'Kotivalo Plus can read receipts, invoices and housing company documents with AI and suggest values, such as an entry’s amount, date and category or changes to a flat’s charges. The suggestion is an aid: check the details before you save or accept them.',
         ),
       ],
     },

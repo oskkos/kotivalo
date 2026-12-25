@@ -4,10 +4,10 @@
 // an agreement: changing it changes `PRIVACY_DATE` only.
 
 /** The version of the terms of use users accept. */
-export const TERMS_VERSION = 4
+export const TERMS_VERSION = 5
 
 /** When the current terms of use took effect (ISO date). */
-export const TERMS_DATE = '2026-12-24'
+export const TERMS_DATE = '2026-12-25'
 
 /** When the privacy notice was last updated (ISO date). */
-export const PRIVACY_DATE = '2026-12-24'
+export const PRIVACY_DATE = '2026-12-25'

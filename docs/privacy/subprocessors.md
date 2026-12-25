@@ -18,14 +18,16 @@ opening the app to people outside the team.
 
 ## Mistral AI SAS (France)
 
-Added with receipt reading (openspec: receipt-reading). Reads a receipt or
-invoice for a Kotivalo Plus user: the file's image or PDF is sent in the
-request to the EU endpoint `https://api.eu.mistral.ai` (OCR, model
+Added with receipt reading (openspec: receipt-reading) and also used for
+charge invoices (openspec: charge-invoice-reading). Reads a receipt, an
+invoice or a housing company's charge invoice for a Kotivalo Plus user: the
+file's image or PDF is sent in the request to the EU endpoint `https://api.eu.mistral.ai` (OCR, model
 `mistral-ocr-4-1`), never through its Files API or batch jobs.
 
 - Data: the file, which may show names, addresses and the last digits of a
-  payment card. The answer (amount, date, vendor, category) comes back and is
-  not logged.
+  payment card. The answer (amount, date, vendor, category; for a charge
+  invoice the periods and the lines' names and amounts) comes back and is not
+  logged; a charge invoice's answer is stored with its document (1.12).
 - Region: the EU endpoint; processed in data centres in the EU or the EEA.
 - Retention: none after the reading; the organization's zero data retention
   is on and training on the data is off. Last checked

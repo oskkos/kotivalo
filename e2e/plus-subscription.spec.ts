@@ -116,7 +116,7 @@ test.describe('The purchase page', () => {
     await waitForHydration(page)
 
     await expect(
-      page.getByText('Receipt reading', { exact: true }),
+      page.getByText('Receipt and charge invoice reading', { exact: true }),
     ).toBeVisible()
     await expect(page.getByText('Up to 20 pages are read a day.')).toBeVisible()
     const coming = page.getByRole('region', { name: 'Coming to Plus' })
