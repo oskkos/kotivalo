@@ -93,6 +93,21 @@ describe('The documents page', () => {
     expect(statements).toHaveTextContent('Financial statement · 28/04/2026')
   })
 
+  test('Charge invoices under their heading', () => {
+    setup({
+      documents: [
+        document('v', 'charge_notice', 'Vastikkeet 2026', '2026-06-20'),
+      ],
+    })
+
+    const invoices = screen.getByRole('region', {
+      name: 'Charge notices and invoices',
+    })
+    expect(
+      within(invoices).getByRole('link', { name: /Vastikkeet 2026/ }),
+    ).toHaveTextContent('Charge notice or invoice · 20/06/2026')
+  })
+
   test('A document named as its kind', () => {
     setup({
       documents: [
