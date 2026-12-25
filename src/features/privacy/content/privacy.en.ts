@@ -45,7 +45,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Charge invoice readings.'),
-          ' When Kotivalo Plus reads a charge invoice, we store the reading with the document: the invoice’s company and unit, its periods, the names and amounts of its lines and the corrections you make. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. Basis: contract (a feature of Kotivalo Plus).',
+          ' When Kotivalo Plus reads a charge invoice, we store the reading with the document: the invoice’s company and unit, its periods, the names and amounts of its lines, the financing charge’s treatment and the sentence it was read from, and the corrections you make. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. Basis: contract (a feature of Kotivalo Plus).',
         ),
         p(
           strong('Recording rights.'),
