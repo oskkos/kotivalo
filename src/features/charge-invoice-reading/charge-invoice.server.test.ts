@@ -1049,6 +1049,7 @@ describe("Accepting a charge invoice's changes", () => {
                 amount: 4700,
                 unitPrice: null,
                 quantity: null,
+                basis: null,
               },
             ],
           },

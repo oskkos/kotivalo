@@ -92,12 +92,13 @@ The reading SHALL tell the document's kind:
 - a charge proposal: an invitation to a general meeting or a budget, where the charges are only proposed
 - something else
 
-It SHALL hold the housing company's name and the unit as printed, and for each period on the document its first and last day, its monthly total and its lines, each with its type (*maintenance*, *extra maintenance*, *financing*, *water*, *telecom*, *sauna*, *parking*, *project*, *other*), its printed name, its unit price, its quantity and its monthly amount. It SHALL NOT hold names of people, addresses, reference numbers or account numbers.
+It SHALL hold the housing company's name and the unit as printed, and for each period on the document its first and last day, its monthly total and its lines, each with its type (*maintenance*, *extra maintenance*, *financing*, *water*, *telecom*, *sauna*, *parking*, *project*, *other*), its printed name, its unit price, what that price is for (such as a person or a cubic metre), its quantity and its monthly amount. It SHALL NOT hold names of people, addresses, reference numbers or account numbers.
 
 Every value SHALL be checked before it is stored, and one that fails SHALL be stored as unknown:
 - an amount or a unit price that is not whole cents, below 0 or above 99 999,99 €
 - a date that is not a valid date
 - a name or a unit over 100 characters after trimming
+- a price basis that is not one the reading knows
 
 A line whose monthly amount is 0 SHALL be left out. An answer the app can't parse SHALL be stored as a document with no charges, and `charge_invoice.answer_invalid` logged at `warn`.
 
@@ -200,7 +201,7 @@ Each matched line SHALL be compared in the first month of its period with its ch
 - a new amount from the period's first month, when they differ and the charge's latest period starts earlier ("Setting a charge", "Changing a usage charge")
 - a correction of the latest period, showing the old and the new amount, when they differ and that period starts in the same month
 - nothing, when the latest period starts later, because the invoice is older than the stored charges
-- a new financing charge or usage charge from the period's first month, when the line has no counterpart: water per occupant when the line's unit price times its quantity is its amount, otherwise fixed; telecom and other lines as *other* with the printed name, without the unit and accounting codes, as the description
+- a new financing charge or usage charge from the period's first month, when the line has no counterpart: water per occupant only when the invoice gives the unit price per person and that price times the line's quantity is its amount, otherwise fixed at the line's monthly amount; telecom and other lines as *other* with the printed name, without the unit and accounting codes, as the description
 - a one-off maintenance month of the sum of both lines ("A one-off charge for a month"), for an extra maintenance charge in a period of one month that also has a maintenance line
 
 A change SHALL start from the first month of the flat's first ownership period when the period starts before it and continues into it, and a period that ends before it SHALL suggest nothing. Several periods SHALL be compared in order, each against the charges as the earlier periods' changes leave them.
@@ -216,8 +217,12 @@ The suggestion SHALL have no one-step accept ("Accepting a charge invoice's chan
 **No Playwright test:** a pure calculation from the reading and the flat's periods; Vitest covers it, and the browser tests of "The charge invoice card" show it.
 
 #### Scenario: A new year's charges
-- **WHEN** `Koivupolku 7 A 4` has the maintenance charge 21400 cents from `2026-01-01`, `Putkiremontti` 8600 cents from `2025-03-01`, water 2200 cents per occupant from `2026-01-01` with two occupants, and no other usage charge, and its invoice's period from `2026-07-01` has `Hoitovastike` 22800, `Pääomavastike 1` 9310, `Vesimaksu` 2400 × 2 and `Tietoliikenne` 700 cents with the total 37610 cents
+- **WHEN** `Koivupolku 7 A 4` has the maintenance charge 21400 cents from `2026-01-01`, `Putkiremontti` 8600 cents from `2025-03-01`, water 2200 cents per occupant from `2026-01-01` with two occupants, and no other usage charge, and its invoice's period from `2026-07-01` has `Hoitovastike` 22800, `Pääomavastike 1` 9310, `Vesimaksu` 2400 per person × 2 and `Tietoliikenne` 700 cents with the total 37610 cents
 - **THEN** the suggestion is the maintenance charge 22800 cents, `Putkiremontti` 9310 cents and water 2400 cents per occupant from `2026-07-01`, and a new usage charge *other* `Tietoliikenne` of 700 cents from `2026-07-01`, with a one-step accept
+
+#### Scenario: Water billed by the cubic metre is a fixed charge
+- **WHEN** the flat has no water usage charge, and the period from `2026-07-01` has the line `Vesimaksu` of 550 cents per cubic metre × 8 = 4400 cents
+- **THEN** the suggestion is a new fixed water usage charge of 4400 cents from `2026-07-01`, not one per occupant
 
 #### Scenario: The same amounts suggest nothing
 - **WHEN** the flat's charges in July 2026 are those of the invoice

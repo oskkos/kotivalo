@@ -272,9 +272,7 @@ export function withTypedAmount(line: StoredLine, amount: number): StoredLine {
     return line
   }
   const typed = { ...line, amount, unitPrice: null }
-  return line.unitPrice === null
-    ? typed
-    : { ...typed, unitPrice: unitPriceOf(typed) }
+  return { ...typed, unitPrice: unitPriceOf(typed) }
 }
 
 /** The unit price of a line: its own, or its amount over its quantity when whole cents. */
@@ -289,7 +287,7 @@ function unitPriceOf(line: StoredLine): number | null {
   return Math.abs(each - Math.round(each)) < 1e-9 ? Math.round(each) : null
 }
 
-/** What a new usage charge of the line is: water per occupant when the unit price fits. */
+/** What a new usage charge of the line is: water per occupant when priced per person. */
 function newUsageOf(
   line: StoredLine,
   leaveOut: { apartmentNumber: string | null; unit: string | null },
@@ -307,6 +305,7 @@ function newUsageOf(
   switch (line.type) {
     case 'water': {
       const perOccupant =
+        line.basis === 'person' &&
         line.unitPrice !== null &&
         line.quantity !== null &&
         Math.round(line.unitPrice * line.quantity) === line.amount

@@ -54,7 +54,7 @@ The JSON is parsed and written only in TypeScript (Zod on read), never queried w
 
 ### 3. The prompt and the schema as tested
 
-The prompt and JSON Schema of `~/kuittitesti/sekalaiset.ts` (61 of 63 right) are used as they are, in English: the kinds `charge_invoice`, `charge_notice`, `charge_proposal`, `other`; `company`, `unit`, and `periods` with `start`, `end`, `monthly_total` and `lines` (`type`, `name`, `premises`, `unit_price`, `basis`, `quantity`, `monthly_amount`). Fields the suggestion doesn't use (`premises`, `basis`) stay, because the tested accuracy came with them. The schema is written in Zod (`instructions.ts`) and converted with `z.toJSONSchema()`, strict, as the receipt's is. The language of the request doesn't matter: names are taken as printed.
+The prompt and JSON Schema of `~/kuittitesti/sekalaiset.ts` (61 of 63 right) are used as they are, in English: the kinds `charge_invoice`, `charge_notice`, `charge_proposal`, `other`; `company`, `unit`, and `periods` with `start`, `end`, `monthly_total` and `lines` (`type`, `name`, `premises`, `unit_price`, `basis`, `quantity`, `monthly_amount`). `premises`, which the suggestion doesn't use, stays, because the tested accuracy came with it; `basis` is used only for a new water charge (decision 7). The schema is written in Zod (`instructions.ts`) and converted with `z.toJSONSchema()`, strict, as the receipt's is. The language of the request doesn't matter: names are taken as printed.
 
 ### 4. What is stored: the checked reading, not the raw answer
 
@@ -62,7 +62,7 @@ The prompt and JSON Schema of `~/kuittitesti/sekalaiset.ts` (61 of 63 right) are
 
 - `kind`; `company` and `unit`, trimmed, at most 100 characters, or null
 - per period: `start` and `end` as valid ISO dates or null, `total` in cents or null
-- per line: `type`, `name` (trimmed, at most 100 characters), `amount` and `unitPrice` in cents, each only when the euros convert to whole cents and lie between 0 and 99 999,99 €, `quantity` as a positive number or null
+- per line: `type`, `name` (trimmed, at most 100 characters), `amount` and `unitPrice` in cents, each only when the euros convert to whole cents and lie between 0 and 99 999,99 €, `quantity` as a positive number or null, `basis` (what the unit price is for) or null when unknown or not stored
 - per line, once corrected (decision 9): `target` (`maintenance`, a financing charge's id, a usage charge's id, `new` or `skip`) and an `amount` the user typed; per period, a corrected `start`
 
 Lines of 0 € are dropped (the invitation's misread). Values out of range become null rather than failing the reading; an answer that doesn't parse is stored as nothing found (`kind: other`, no periods) and logged `charge_invoice.answer_invalid` at `warn`. The stored JSON has a `version: 1`, so change 2 can widen it.
@@ -97,7 +97,7 @@ The rule "exactly one and one" is not in the table agreed on #133: it is added b
 
 A per-occupant water charge is compared by its unit price: the line's `unitPrice`, or `amount / quantity` when that is whole cents. A fixed one is compared by the monthly amount. When the line's quantity differs from the occupants in the period's first month ("Usage charges of a month"), it is mentioned only.
 
-A new usage charge is per occupant for water when the line has a unit price and a quantity whose product is its amount, otherwise fixed; `other` for telecom and other lines, with the cleaned printed name (as printed, the code and unit removed, at most 60 characters) as its description. A new financing charge gets the cleaned printed name; if that is taken by an ended charge, the line needs a choice.
+A new usage charge is per occupant for water only when the line's `basis` is `person` and its unit price times its quantity is its amount, otherwise fixed at the monthly amount (5,50 € × 8 m³ is not a price per occupant). Matching an existing charge never uses the basis. An amount the user corrects keeps the basis, and the unit price becomes the amount over the quantity when that is whole cents; `other` for telecom and other lines, with the cleaned printed name (as printed, the code and unit removed, at most 60 characters) as its description. A new financing charge gets the cleaned printed name; if that is taken by an ended charge, the line needs a choice.
 
 ### 8. What is suggested (pure, `suggest.ts`)
 

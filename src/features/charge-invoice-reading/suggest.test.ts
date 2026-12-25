@@ -862,11 +862,43 @@ describe('What a charge invoice suggests', () => {
     ])
   })
 
-  test('a new water charge is per occupant when the unit price times the quantity is the amount', () => {
+  test('Water billed by the cubic metre is a fixed charge', () => {
+    for (const basis of ['cubic_metre', null] as const) {
+      const suggestion = suggestChanges(
+        invoice([
+          invoicePeriod([
+            line('water', 'Vesimaksu', 4400, {
+              unitPrice: 550,
+              quantity: 8,
+              basis,
+            }),
+          ]),
+        ]),
+        flat({ tenancies: [tenancyOf(2)] }),
+        unreviewed,
+      )
+
+      expect(suggestion.changes).toMatchObject([
+        {
+          type: 'new_usage',
+          kind: 'water',
+          basis: 'fixed',
+          from: '2026-07-01',
+          amount: 4400,
+        },
+      ])
+    }
+  })
+
+  test('a new water charge is per occupant when the price is per person and times the quantity is the amount', () => {
     const perOccupant = suggestChanges(
       invoice([
         invoicePeriod([
-          line('water', 'Vesimaksu', 4800, { unitPrice: 2400, quantity: 2 }),
+          line('water', 'Vesimaksu', 4800, {
+            unitPrice: 2400,
+            quantity: 2,
+            basis: 'person',
+          }),
         ]),
       ]),
       flat(),
