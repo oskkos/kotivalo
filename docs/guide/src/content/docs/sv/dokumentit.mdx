@@ -125,7 +125,7 @@ I dokumentets uppgifter finns kortet <Ui key="charge_invoice_title" />. Om dokum
 
 Kortet jämför fakturans rader med bostadens vederlag (skötselvederlag, finansieringsvederlag, vattenavgift och andra) och listar <Ui key="charge_invoice_changes" />: nya belopp samt nya bruksavgifter och finansieringsvederlag. En rad som inte är ett vederlag eller vars belopp inte kunde läsas hamnar under <Ui key="charge_invoice_notes" />. Om fakturan inte stämmer säger kortet det: bolaget eller bostaden är inte denna, raderna stämmer inte med periodens summa eller perioden saknar startdag. Då kan ändringarna inte godkännas förrän du har rättat läsningen. Från en vederlagsavi föreslås inga vederlag.
 
-Om läsningen inte lyckas (filen är för stor, tjänsten svarar inte eller dagens läsningar är slut) säger kortet det på en rad och behåller knappen <Ui key="charge_invoice_read" />.
+Om läsningen inte lyckas säger kortet det. När tjänsten inte svarar blir knappen <Ui key="charge_invoice_read" /> kvar på kortet, och du kan försöka igen senare. Knappen visas inte när dagens läsningar är slut (kortet berättar när du kan läsa igen) eller när filen är för stor för att läsas, över 2 MB. Då kan du själv ange vederlagen på sidorna <Ui key="amounts_title" /> och <Ui key="usage_charges_title" />.
 
 ### Rätta läsningen
 

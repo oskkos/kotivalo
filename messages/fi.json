@@ -395,7 +395,7 @@
   "charge_invoice_saved": "Muutokset tallennettiin.",
   "charge_invoice_switch": "Lue vastikkeet tekoälyllä",
   "charge_invoice_title": "Vastikkeet laskulta",
-  "charge_invoice_too_large": "Tiedosto on liian suuri luettavaksi.",
+  "charge_invoice_too_large": "Tiedosto on liian suuri luettavaksi. Aseta vastikkeet itse Vastikkeet- ja Käyttömaksut-sivuilla.",
   "charge_invoice_up_to_date": "Asunnon vastikkeet vastaavat laskua.",
   "charge_kind_other": "Muu",
   "charge_kind_parking": "Autopaikka",

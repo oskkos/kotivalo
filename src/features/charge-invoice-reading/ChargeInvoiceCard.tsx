@@ -122,16 +122,21 @@ function UnreadCard(props: {
     )
   }
   const text = statusText(props.status)
+  // Trying again would be refused the same way.
+  const refused =
+    props.status.name === 'limit' || props.status.name === 'too_large'
   return (
     <Stack sx={{ gap: 1.25 }}>
       {props.readingOn ? (
-        <Button
-          variant="outlined"
-          onClick={props.onRead}
-          sx={{ minHeight: 48, borderRadius: 999, alignSelf: 'flex-start' }}
-        >
-          {m.charge_invoice_read()}
-        </Button>
+        refused ? null : (
+          <Button
+            variant="outlined"
+            onClick={props.onRead}
+            sx={{ minHeight: 48, borderRadius: 999, alignSelf: 'flex-start' }}
+          >
+            {m.charge_invoice_read()}
+          </Button>
+        )
       ) : (
         <>
           <Typography variant="body2">{m.charge_invoice_off()}</Typography>

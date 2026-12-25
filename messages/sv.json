@@ -395,7 +395,7 @@
   "charge_invoice_saved": "Ändringarna sparades.",
   "charge_invoice_switch": "Läs vederlagen med AI",
   "charge_invoice_title": "Vederlag från fakturan",
-  "charge_invoice_too_large": "Filen är för stor för att läsas.",
+  "charge_invoice_too_large": "Filen är för stor för att läsas. Ange vederlagen själv på sidorna Vederlag och Bruksavgifter.",
   "charge_invoice_up_to_date": "Bostadens vederlag motsvarar fakturan.",
   "charge_kind_other": "Annat",
   "charge_kind_parking": "Bilplats",
