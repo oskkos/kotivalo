@@ -699,6 +699,34 @@ describe("Correcting a charge invoice's reading", () => {
     expect((await readCard()).suggestion.changes).toEqual([])
   })
 
+  test('Accepting the charges leaves the treatment', async () => {
+    answer = newYearAnswer(undefined, {
+      financing_treatment: {
+        treatment: 'income',
+        decided: true,
+        from: null,
+        quote: 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.',
+      },
+    })
+    await read()
+    const { suggestion } = await readCard()
+    expect(suggestion.changes.length).toBeGreaterThan(0)
+
+    expect(
+      await acceptChargeInvoice(deps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        key: suggestion.key,
+      }),
+    ).toMatchObject({ ok: true })
+
+    expect((await recurring.forProperty(flat)).treatments).toEqual([])
+    expect((await readCard()).treatment).toMatchObject({
+      status: 'set',
+      treatment: 'income_recognised',
+    })
+  })
+
   test('Saving corrections keeps the stored treatment', async () => {
     answer = newYearAnswer(undefined, {
       kind: 'charge_notice',

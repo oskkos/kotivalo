@@ -6,9 +6,12 @@ import {
   chargeCard,
   chargeInvoiceFlat,
   chargeReadingAs,
+  addChargeNotice,
   expectCardRead,
   readingSwitch,
+  treatmentPart,
 } from './support/charge-invoices'
+import { openChangeHistory } from './support/changes'
 import { addDocument, pdfFile } from './support/documents'
 import { chooseAndWait, largePdf, openNewEntry } from './support/receipts'
 import { accepted, grantRecording, ownerWithFlat } from './support/sharing'
@@ -546,5 +549,255 @@ test.describe("Correcting a charge invoice's reading", () => {
     // Back on the document, without the card.
     await expect(jussi).toHaveURL(new RegExp(`/documents/${document}$`))
     await expect(chargeCard(jussi)).toHaveCount(0)
+  })
+})
+
+const SENTENCE = 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.'
+const INCOME = 'Recorded as revenue'
+const RESERVE = 'Placed in reserve'
+
+test.describe('The charge invoice card: the treatment', () => {
+  test('A notice with a treatment shows both parts', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id)
+
+    await expect(
+      chargeCard(page).getByText(
+        /Charges aren't suggested from a charge notice/,
+      ),
+    ).toBeVisible()
+    await expect(treatmentPart(page)).toBeVisible()
+  })
+})
+
+test.describe('The financing charge treatment from a document', () => {
+  test("A decided treatment differs from the flat's", async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id, 'charge_notice', {
+      label: RESERVE,
+      from: '01/01/2025',
+    })
+
+    const part = treatmentPart(page)
+    await expect(part.getByText(`“${SENTENCE}”`)).toBeVisible()
+    await expect(
+      part.getByText(`According to the document: ${INCOME}`),
+    ).toBeVisible()
+    await expect(
+      part.getByText(`Flat: ${RESERVE} from 01/01/2025`),
+    ).toBeVisible()
+    await expect(
+      part.getByRole('link', { name: 'Change the treatment' }),
+    ).toBeVisible()
+  })
+
+  test('A decided treatment on a flat without one', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id)
+
+    const part = treatmentPart(page)
+    await expect(
+      part.getByText('No treatment is set for the flat.'),
+    ).toBeVisible()
+    await expect(
+      part.getByRole('link', { name: 'Set the treatment' }),
+    ).toBeVisible()
+  })
+
+  test("The flat's treatment matches the document", async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id, 'charge_notice', {
+      label: INCOME,
+      from: '01/01/2026',
+    })
+
+    const part = treatmentPart(page)
+    await expect(
+      part.getByText("The flat's treatment matches the document."),
+    ).toBeVisible()
+    await expect(part.getByRole('link')).toHaveCount(0)
+  })
+
+  test('A capitalised treatment is suggested', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id, 'charge_notice_capitalised')
+
+    const part = treatmentPart(page)
+    await expect(
+      part.getByText(`According to the document: ${RESERVE}`),
+    ).toBeVisible()
+    await expect(
+      part.getByRole('link', { name: 'Set the treatment' }),
+    ).toBeVisible()
+  })
+
+  test('A proposed treatment is not suggested', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id, 'charge_notice_proposed')
+
+    const part = treatmentPart(page)
+    await expect(part.getByText(`“${SENTENCE}”`)).toBeVisible()
+    await expect(
+      part.getByText(/The document only proposes the treatment/),
+    ).toBeVisible()
+    await expect(part.getByRole('link')).toHaveCount(0)
+  })
+
+  test('No part without a treatment', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+
+    await expectCardRead(page)
+
+    await expect(treatmentPart(page)).toHaveCount(0)
+  })
+
+  test('The part is accessible in both colour schemes', async ({
+    page,
+  }, testInfo) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeNotice(page, id)
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.reload()
+      await expect(treatmentPart(page)).toBeVisible()
+      await checkAccessibility(
+        page,
+        testInfo,
+        `charge notice treatment part, ${colorScheme}`,
+      )
+    }
+  })
+})
+
+test.describe('Setting the treatment a document suggests', () => {
+  /** A flat whose treatment is capitalised, and a notice that says income. */
+  async function differing(page: Page) {
+    const id = await chargeInvoiceFlat(page)
+    const documentId = await addChargeNotice(page, id, 'charge_notice', {
+      label: RESERVE,
+      from: '01/01/2025',
+    })
+    return { id, documentId }
+  }
+
+  test('The form opens filled in', async ({ page }) => {
+    await differing(page)
+
+    await treatmentPart(page)
+      .getByRole('link', { name: 'Change the treatment' })
+      .click()
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('button', { name: INCOME, exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('textbox', { name: 'Valid from' })).toHaveValue(
+      '',
+    )
+    await expect(page.getByText(/filled in from the document/)).toBeVisible()
+  })
+
+  test('Saving returns to the document', async ({ page }) => {
+    const { id, documentId } = await differing(page)
+    await treatmentPart(page)
+      .getByRole('link', { name: 'Change the treatment' })
+      .click()
+    await waitForHydration(page)
+
+    await page.getByRole('textbox', { name: 'Valid from' }).fill('01/01/2026')
+    await page.getByRole('button', { name: 'Save treatment' }).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/documents/${documentId}$`),
+    )
+    await expect(
+      treatmentPart(page).getByText(
+        "The flat's treatment matches the document.",
+      ),
+    ).toBeVisible()
+    await openChangeHistory(page, id)
+    await expect(
+      page.getByText('Financing charge treatment changed').first(),
+    ).toBeVisible()
+  })
+
+  test('A start date from the document fills in the month', async ({
+    page,
+  }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeNotice(page, id, 'charge_notice_capitalised')
+
+    await treatmentPart(page)
+      .getByRole('link', { name: 'Set the treatment' })
+      .click()
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('button', { name: RESERVE, exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('textbox', { name: 'Valid from' })).toHaveValue(
+      '01/01/2027',
+    )
+  })
+
+  test('Closing returns to the document', async ({ page }) => {
+    const { id, documentId } = await differing(page)
+    await treatmentPart(page)
+      .getByRole('link', { name: 'Change the treatment' })
+      .click()
+    await waitForHydration(page)
+
+    await page.getByRole('button', { name: 'Close' }).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/documents/${documentId}$`),
+    )
+    await expect(
+      treatmentPart(page).getByText(`Flat: ${RESERVE} from 01/01/2025`),
+    ).toBeVisible()
+  })
+
+  test("A value the form doesn't accept is ignored", async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await page.goto(
+      `/properties/${id}/amounts/treatment?treatment=tuloutettu&from=2026-13-01`,
+    )
+    await waitForHydration(page)
+
+    await expect(page.getByRole('button', { pressed: true })).toHaveCount(0)
+    await expect(page.getByRole('textbox', { name: 'Valid from' })).toHaveValue(
+      '',
+    )
+  })
+
+  test('The form with a note is accessible in both colour schemes', async ({
+    page,
+  }, testInfo) => {
+    await differing(page)
+    await treatmentPart(page)
+      .getByRole('link', { name: 'Change the treatment' })
+      .click()
+    await waitForHydration(page)
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.reload()
+      await waitForHydration(page)
+      await expect(page.getByText(/filled in from the document/)).toBeVisible()
+      await checkAccessibility(
+        page,
+        testInfo,
+        `treatment form from a document, ${colorScheme}`,
+      )
+    }
   })
 })
