@@ -19,12 +19,16 @@ import { acceptChargeInvoice as accept } from './accept.server'
 import { saveChargeInvoiceCorrections as saveCorrections } from './corrections.server'
 import { readingRepository } from './reading.repository.server'
 import {
+  attachReading as attach,
   readChargeInvoice as read,
+  readPaper as readFile,
   rereadChargeInvoice as reread,
 } from './reading.server'
 import {
   acceptChargeInvoiceInput,
+  attachReadingInput,
   chargeInvoiceRefInput,
+  readPaperInput,
   saveCorrectionsInput,
 } from './schemas'
 import {
@@ -63,6 +67,64 @@ async function chargeInvoiceDeps(): Promise<ChargeInvoiceDeps> {
     now,
   }
 }
+
+/** The flat, the kind and the file of the form's FormData; anything else is a bug. */
+function readPaperForm(data: unknown): {
+  propertyId: string
+  kind: string
+  file: File
+} {
+  if (!(data instanceof FormData)) {
+    throw new Error('Expected form data')
+  }
+  const parsed = readPaperInput.parse({
+    propertyId: data.get('propertyId'),
+    kind: data.get('kind'),
+  })
+  const file = data.get('file')
+  if (typeof file === 'string' || !file || file.size === 0) {
+    throw new Error('Reading needs a file')
+  }
+  return { ...parsed, file }
+}
+
+/**
+ * Reads a housing company paper's file chosen on the add document form,
+ * before the document is saved. Nothing is stored; the reading comes back
+ * sealed. A file too large to read is refused by its size before its bytes
+ * are read.
+ */
+export const readPaper = createServerFn({ method: 'POST' })
+  .validator(readPaperForm)
+  .handler(async ({ data }) => {
+    const deps = await chargeInvoiceDeps()
+    const { file } = data
+    return readFile(
+      { ...deps, seal: getRequestContext().seal },
+      {
+        propertyId: data.propertyId,
+        kind: data.kind,
+        upload: {
+          size: file.size,
+          bytes: async () => new Uint8Array(await file.arrayBuffer()),
+        },
+      },
+    )
+  })
+
+/** Stores a reading that came after its document was saved. */
+export const attachReading = createServerFn({ method: 'POST' })
+  .validator(attachReadingInput)
+  .handler(async ({ data }) =>
+    attach(
+      { ...(await chargeInvoiceDeps()), seal: getRequestContext().seal },
+      {
+        propertyId: data.propertyId,
+        documentId: data.documentId,
+        sealed: data.reading,
+      },
+    ),
+  )
 
 /** What the card shows for a document. */
 export const getChargeInvoice = createServerFn({ method: 'GET' })

@@ -1,6 +1,16 @@
 import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { recordedChanges } from '#/test/changes'
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { readingRepository } from '#/features/charge-invoice-reading/reading.repository.server'
+import {
+  hashFile,
+  sealReading,
+} from '#/features/charge-invoice-reading/sealed-reading'
+import {
+  invoice,
+  invoicePeriod,
+  line,
+} from '#/features/charge-invoice-reading/test-data'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
@@ -10,6 +20,7 @@ import type { Upload } from '#/features/transactions/transactions.server'
 import type { FileStorage } from '#/server/files/storage'
 import { usageOf } from '#/server/db/storage-usage'
 import { createDb } from '#/server/platform/db.server'
+import { createSeal } from '#/server/platform/seal.server'
 import {
   createCaptureLogger,
   type LogLine,
@@ -35,6 +46,7 @@ import {
 
 const db = createDb(env.DB)
 const r2 = createR2Storage(env.FILES)
+const seal = createSeal('a secret of at least some length')
 const now = new Date(Date.UTC(2026, 10, 25, 10, 0, 0))
 let captured: LogLine[][] = []
 const logLines = () => captured.flat()
@@ -52,6 +64,8 @@ function deps(
   return {
     userId,
     documents,
+    readings: readingRepository(db),
+    seal,
     properties: propertyRepository(db),
     sharing: sharingRepository(db),
     tenancies: tenancyRepository(db),
@@ -133,6 +147,8 @@ async function recordReceipts(userId: string, files: number, size: number) {
 beforeEach(async () => {
   captured = []
   await emptyTables(
+    'rate_limit',
+    'charge_invoice_readings',
     'plus_subscriptions',
     'property_documents',
     'receipts',
@@ -639,5 +655,210 @@ describe("A housing company paper's category", () => {
     const details = await documentRepository(db).findDetails(id)
     expect(details?.kind).toBe('other')
     expect(details?.category).toBeNull()
+  })
+})
+
+describe('A reading is stored with the file it was made from', () => {
+  const reading = (more: Partial<ReturnType<typeof invoice>> = {}) =>
+    invoice([invoicePeriod([line('maintenance', 'Hoitovastike', 22800)])], more)
+
+  /** The paper's reading as the server seals it when the file is read. */
+  async function sealed(
+    upload: Upload,
+    made: { userId?: string; propertyId?: string; at?: Date } = {},
+    stored = reading(),
+  ) {
+    return sealReading(
+      seal,
+      {
+        userId: made.userId ?? 'annika',
+        propertyId: made.propertyId ?? flat,
+        file: await hashFile(new Uint8Array(upload.bytes)),
+        reading: stored,
+        pages: 2,
+        pagesAsked: 12,
+        model: 'test',
+      },
+      made.at ?? now,
+    )
+  }
+
+  const paper = { ...statement, category: null }
+  const readingOf = async (id: string) =>
+    (await readingRepository(db).find(id))?.reading
+  const refusals = () =>
+    logLines().filter((line) => line.event === 'charge_invoice.reading_refused')
+  const countedLimits = async () =>
+    (
+      await env.DB.prepare('SELECT COUNT(*) AS n FROM rate_limit').first<{
+        n: number
+      }>()
+    )?.n
+
+  /** Adds `upload` as a paper with a reading sealed by `text`. */
+  async function addWith(
+    text: string,
+    upload: Upload,
+    userId = 'annika',
+    fields: DocumentFields = paper,
+    at = now,
+  ) {
+    const result = await addDocument(
+      { ...deps(userId), now: () => at },
+      flat,
+      fields,
+      upload,
+      text,
+    )
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+    return result.documentId
+  }
+
+  test('A reading is stored with its new document', async () => {
+    const upload = pdf()
+
+    const id = await addWith(await sealed(upload), upload)
+
+    expect(await readingOf(id)).toEqual(reading())
+    expect(events()).toContain('charge_invoice.reading_stored')
+    expect(refusals()).toEqual([])
+    // Nothing was sent to the provider and nothing counted.
+    expect(await countedLimits()).toBe(0)
+  })
+
+  test('A reading of another file is refused', async () => {
+    const other = pdf(300_001)
+
+    const id = await addWith(await sealed(other), pdf())
+
+    expect(await readingOf(id)).toBeUndefined()
+    expect(refusals()).toMatchObject([{ level: 'warn', problem: 'other_file' }])
+  })
+
+  test('A changed reading is refused', async () => {
+    const upload = pdf()
+    const [body, signature] = (await sealed(upload)).split('.')
+    const changed = atob(
+      body.replaceAll('-', '+').replaceAll('_', '/'),
+    ).replace('22800', '12800')
+    const forged = `${btoa(changed).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}.${signature}`
+    expect(changed).toContain('12800')
+
+    const id = await addWith(forged, upload)
+
+    expect(await readingOf(id)).toBeUndefined()
+    expect(refusals()).toMatchObject([{ problem: 'not_sealed' }])
+  })
+
+  test("Another user's or another flat's reading is refused", async () => {
+    // Jussi is a co-owner here.
+    await exec(
+      "UPDATE property_access SET role = 'owner' WHERE property_id = ? AND user_id = 'jussi'",
+      flat,
+    )
+    const upload = pdf()
+
+    const forAnnika = await sealed(upload, { userId: 'annika' })
+    const jussis = await addWith(forAnnika, upload, 'jussi')
+    const elsewhere = await addWith(
+      await sealed(upload, { propertyId: other }),
+      upload,
+    )
+
+    expect(await readingOf(jussis)).toBeUndefined()
+    expect(await readingOf(elsewhere)).toBeUndefined()
+    expect(refusals().map((line) => line.problem)).toEqual([
+      'other_user',
+      'other_flat',
+    ])
+  })
+
+  test('A reading over a day old is refused', async () => {
+    const upload = pdf()
+    const read = new Date(Date.UTC(2026, 11, 28, 6, 0, 0))
+    const text = await sealed(upload, { at: read })
+
+    const late = await addWith(
+      text,
+      upload,
+      'annika',
+      paper,
+      new Date(read.getTime() + 24 * 3600_000 + 60_000),
+    )
+    const inTime = await addWith(
+      text,
+      pdf(),
+      'annika',
+      paper,
+      new Date(read.getTime() + 3600_000),
+    )
+
+    expect(await readingOf(late)).toBeUndefined()
+    expect(refusals()).toMatchObject([{ problem: 'expired' }])
+    // The second document's file is the same bytes as the first's.
+    expect(await readingOf(inTime)).toEqual(reading())
+  })
+
+  test('A lease never gets a reading', async () => {
+    const upload = pdf()
+
+    const id = await addWith(await sealed(upload), upload, 'annika', {
+      ...statement,
+      kind: 'lease',
+      category: null,
+      tenancyId: 'aino',
+    })
+
+    expect(await readingOf(id)).toBeUndefined()
+    expect(refusals()).toMatchObject([{ problem: 'not_stored' }])
+  })
+
+  test('A category removed on the form stays away', async () => {
+    const upload = pdf()
+    const text = await sealed(upload, {}, reading({ category: 'notice' }))
+
+    const id = await addWith(text, upload)
+
+    expect((await documentRepository(db).findDetails(id))?.category).toBeNull()
+    expect((await readingRepository(db).find(id))?.reading.category).toBe(
+      'notice',
+    )
+  })
+
+  test('A reading that fails to store leaves the document saved', async () => {
+    const upload = pdf()
+    const failing = {
+      ...deps('annika'),
+      readings: {
+        store: () => Promise.reject(new Error('D1 is down')),
+      },
+    }
+
+    const result = await addDocument(
+      failing,
+      flat,
+      paper,
+      upload,
+      await sealed(upload),
+    )
+
+    expect(result.ok).toBe(true)
+    expect(events()).toContain('document.added')
+    expect(refusals()).toMatchObject([
+      { level: 'warn', problem: 'store_failed' },
+    ])
+  })
+
+  test('The log lines name no value read from the file', async () => {
+    const upload = pdf()
+    await addWith(
+      await sealed(upload, {}, reading({ company: 'As Oy Salainen' })),
+      upload,
+    )
+
+    expect(JSON.stringify(logLines())).not.toContain('Salainen')
+    expect(JSON.stringify(logLines())).not.toContain('22800')
   })
 })

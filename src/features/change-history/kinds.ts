@@ -124,6 +124,8 @@ export function isChangeKind(kind: string | null): kind is ChangeKind {
 export const NOT_RECORDED = {
   'charge_invoice.read':
     'a reading is a suggestion: nothing of the flat changes until it is accepted',
+  'charge_invoice.reading_stored':
+    'a reading stored with its document is a suggestion: nothing of the flat changes until it is accepted, and the category it fills in is not a change of the flat',
   'charge_invoice.corrected':
     "the user's corrections of a reading: nothing of the flat changes until it is accepted",
   'receipt_reading.setting_changed': "The user's own choice.",

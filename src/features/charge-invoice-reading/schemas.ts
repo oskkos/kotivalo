@@ -51,3 +51,19 @@ export const acceptChargeInvoiceInput = chargeInvoiceRefInput.extend({
   /** The key of the suggestion the user saw. */
   key: z.string().min(1).max(32),
 })
+
+/** Reading a paper before it is saved: the text fields next to its file. */
+export const readPaperInput = z.object({
+  propertyId: id,
+  /** The kind the user chose; only a housing company paper is read. */
+  kind: z.string().min(1).max(32),
+})
+
+/**
+ * A reading sent back to be stored with its document. Any text is taken here:
+ * the server tells one it didn't make by its seal, and a too long one is
+ * refused there, logged, and not an error of the request.
+ */
+export const attachReadingInput = chargeInvoiceRefInput.extend({
+  reading: z.string(),
+})

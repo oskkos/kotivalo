@@ -9,6 +9,8 @@ import {
   type ChangeNotifier,
 } from '#/features/change-history/record.server'
 import type { Property } from '#/features/properties/property'
+import type { ReadingRepository } from '#/features/charge-invoice-reading/reading.repository.server'
+import { storeSealedReading } from '#/features/charge-invoice-reading/reading.server'
 import type { PropertyRepository } from '#/features/properties/property.repository.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
@@ -28,6 +30,7 @@ import {
   type RecordingRefusal,
 } from '#/features/plus/recording.server'
 import type { Logger } from '#/server/log/log'
+import type { Seal } from '#/server/seal/seal'
 import type {
   DocumentDetails,
   DocumentFields,
@@ -40,6 +43,10 @@ export interface DocumentDeps {
   /** The signed-in user. */
   userId: string
   documents: DocumentRepository
+  /** Stores the reading a housing company paper is saved with. */
+  readings: Pick<ReadingRepository, 'store'>
+  /** Opens the reading the browser sends back. */
+  seal: Seal
   properties: PropertyRepository
   sharing: SharingRepository
   tenancies: TenancyRepository
@@ -278,6 +285,8 @@ export async function addDocument(
   propertyId: string,
   fields: DocumentFields,
   upload: Upload,
+  /** The sealed reading of the file, made when it was chosen (openspec: read-paper-on-file-choice). */
+  reading?: string,
 ): Promise<
   { ok: true; documentId: string } | Failure<FieldReason | AlertReason>
 > {
@@ -312,8 +321,42 @@ export async function addDocument(
       documentId: id,
       kind: fields.kind,
     })
+    if (reading) {
+      await storeReading(deps, propertyId, id, reading, upload.bytes)
+    }
     return { ok: true as const, documentId: id }
   })
+}
+
+/**
+ * Stores the reading a document was saved with. The form already showed the
+ * category, so a category the user removed stays away. The document is saved
+ * and recorded whatever happens here: a reading that is refused or fails to
+ * store leaves it unread, and the card can read it.
+ */
+async function storeReading(
+  deps: DocumentDeps,
+  propertyId: string,
+  documentId: string,
+  sealed: string,
+  bytes: Uint8Array,
+): Promise<void> {
+  try {
+    await storeSealedReading(deps, {
+      propertyId,
+      documentId,
+      sealed,
+      bytes: new Uint8Array(bytes),
+      fillCategory: false,
+    })
+  } catch (error) {
+    deps.log.warn('charge_invoice.reading_refused', {
+      propertyId,
+      documentId,
+      problem: 'store_failed',
+      error: error instanceof Error ? error.name : 'unknown',
+    })
+  }
 }
 
 export async function updateDocument(

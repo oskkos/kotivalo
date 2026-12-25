@@ -6,6 +6,7 @@ import { changeRepository } from '#/features/change-history/change.repository.se
 import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
 import { propertyRepository } from '#/features/properties/property.repository.server'
+import { readingRepository } from '#/features/charge-invoice-reading/reading.repository.server'
 import { sharingRepository } from '#/features/sharing/sharing.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import type { Upload } from '#/features/transactions/transactions.server'
@@ -42,6 +43,8 @@ async function documentDeps(): Promise<DocumentDeps> {
   return {
     userId: session.user.id,
     documents: documentRepository(context.db),
+    readings: readingRepository(context.db),
+    seal: context.seal,
     properties: propertyRepository(context.db),
     sharing: sharingRepository(context.db),
     tenancies: tenancyRepository(context.db),
@@ -122,7 +125,13 @@ export const addDocument = createServerFn({ method: 'POST' })
       filename: data.file.name,
     }
     const { propertyId, ...fields } = parsed.data
-    return add(await documentDeps(), propertyId, fields, upload)
+    return add(
+      await documentDeps(),
+      propertyId,
+      fields,
+      upload,
+      data.fields.reading,
+    )
   })
 
 export const updateDocument = createServerFn({ method: 'POST' })
