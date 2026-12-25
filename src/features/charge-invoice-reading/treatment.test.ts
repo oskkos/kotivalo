@@ -105,7 +105,7 @@ describe('The financing charge treatment from a document', () => {
   })
 })
 
-describe('Setting the treatment a document suggests: the month', () => {
+describe('Setting the treatment a document suggests', () => {
   test('A start date from the document fills in the month', () => {
     expect(
       treatmentSuggestion(document({ from: '2027-01-01' }), flat())?.month,
