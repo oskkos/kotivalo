@@ -13,9 +13,9 @@
 
 ## 3. Matching and the suggestion, as pure functions
 
-- [ ] 3.1 `match.ts`: name normalisation and `matchLines(period, flat)` per decision 7.
-- [ ] 3.2 `suggest.ts`: `suggestChanges(reading, flat)` per decision 8: the changes, mentions, blocking problems, warnings and the `key`; periods in order on a working copy; the ownership start; the one-off month.
-- [ ] 3.3 Vitest: every scenario of `Matching an invoice's lines to the flat's charges` and `What a charge invoice suggests`, plus a per-occupant water line whose amount isn't whole cents per occupant, a new water charge's basis, and an ended financing charge's name.
+- [x] 3.1 `match.ts`: name normalisation and `matchLines(period, flat)` per decision 7.
+- [x] 3.2 `suggest.ts`: `suggestChanges(reading, flat)` per decision 8: the changes, mentions, blocking problems, warnings and the `key`; periods in order on a working copy; the ownership start; the one-off month.
+- [x] 3.3 Vitest: every scenario of `Matching an invoice's lines to the flat's charges` and `What a charge invoice suggests`, plus a per-occupant water line whose amount isn't whole cents per occupant, a new water charge's basis, and an ended financing charge's name.
 
 ## 4. The charge repositories' changes as statements
 
