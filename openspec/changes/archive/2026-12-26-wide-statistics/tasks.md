@@ -28,5 +28,5 @@
 
 ## 5. Archive
 
-- [ ] 5.1 CI green on the last push (`gh pr checks`); the `pr-review` skill run and its findings handled
-- [ ] 5.2 `openspec archive wide-statistics` as the PR's last commit (`docs(openspec): archive wide-statistics`), after `pnpm check:traceability`
+- [x] 5.1 CI green on the last push (`gh pr checks`); the `pr-review` skill run and its findings handled
+- [x] 5.2 `openspec archive wide-statistics` as the PR's last commit (`docs(openspec): archive wide-statistics`), after `pnpm check:traceability`
