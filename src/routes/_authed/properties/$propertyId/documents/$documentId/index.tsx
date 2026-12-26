@@ -89,6 +89,12 @@ function DocumentRoute() {
                 params: { propertyId: property.id, documentId: document.id },
               })
             }}
+            onFixSummary={() => {
+              void router.navigate({
+                to: '/properties/$propertyId/documents/$documentId/summary',
+                params: { propertyId: property.id, documentId: document.id },
+              })
+            }}
           />
         ) : null
       }

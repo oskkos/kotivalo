@@ -20,11 +20,11 @@
 
 ## 4. Correcting the summary
 
-- [ ] 4.1 `summaryCorrected` in `storedReadingSchema` and in `isAsRead`; `readings.saveSummary`, which leaves `reviewed_at` alone; the input schema with the limits shared with `toSummary`; `saveSummaryCorrections` and its server function (design.md, decision 10); the log line `charge_invoice.summary_corrected`; the reason `paper_changed` in `reasons.ts`. `NOT_RECORDED` of `recorded.test.ts` if the test asks for it.
-- [ ] 4.2 Workers tests under `Correcting a paper's summary`: `A co-owner's correction is not overwritten`, `A point can't be added` (also a repeated index), `Correcting the summary doesn't check the charges`, `A member without recording rights can't correct a summary`, a document of another kind, the charges and treatment unchanged, the log line without text; under `Reading a housing company paper again`: `A paper with a corrected summary is not read again`. Vitest for the schema's limits.
-- [ ] 4.3 Messages in fi, then sv and en with the `translate` skill: *Korjaa tiivistelmä*, *Tallenna tiivistelmä*, the fields, *Poista* with an accessible name that tells which row, the corrected line, `paper_changed` and the field reasons.
-- [ ] 4.4 `SummaryCorrections.tsx`, the route `documents/$documentId/summary` and the link on the card; component tests of the removal, the focus after it and the field reasons.
-- [ ] 4.5 Playwright under `Correcting a paper's summary`: `Correcting a wrong year`, `Changing a point's status`, `Removing a point`, `Correcting a date`, `Removing everything`, `An empty point is not saved`. The capture's `minutes` answer has the wrong year. The page in the axe scan, both colour schemes.
+- [x] 4.1 `summaryCorrected` in `storedReadingSchema` and in `isAsRead`; `readings.saveSummary`, which leaves `reviewed_at` alone; the input schema with the limits shared with `toSummary`; `saveSummaryCorrections` and its server function (design.md, decision 10); the log line `charge_invoice.summary_corrected`; the reason `paper_changed` in `reasons.ts`. `NOT_RECORDED` of `recorded.test.ts` if the test asks for it.
+- [x] 4.2 Workers tests under `Correcting a paper's summary`: `A co-owner's correction is not overwritten`, `A point can't be added` (also a repeated index), `Correcting the summary doesn't check the charges`, `A member without recording rights can't correct a summary`, a document of another kind, the charges and treatment unchanged, the log line without text; under `Reading a housing company paper again`: `A paper with a corrected summary is not read again`. Vitest for the schema's limits.
+- [x] 4.3 Messages in fi, then sv and en with the `translate` skill: *Korjaa tiivistelmä*, *Tallenna tiivistelmä*, the fields, *Poista* with an accessible name that tells which row, the corrected line, `paper_changed` and the field reasons.
+- [x] 4.4 `SummaryCorrections.tsx`, the route `documents/$documentId/summary` and the link on the card; component tests of the removal, the focus after it and the field reasons.
+- [x] 4.5 Playwright under `Correcting a paper's summary`: `Correcting a wrong year`, `Changing a point's status`, `Removing a point`, `Correcting a date`, `Removing everything`, `An empty point is not saved`. The capture's `minutes` answer has the wrong year. The page in the axe scan, both colour schemes.
 
 ## 5. Privacy, the user guide and the docs
 

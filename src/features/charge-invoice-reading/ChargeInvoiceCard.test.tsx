@@ -142,7 +142,10 @@ const read = (
   ...more,
 })
 
-function setup(view: Shown, more: { onFix?: () => void } = {}) {
+function setup(
+  view: Shown,
+  more: { onFix?: () => void; onFixSummary?: () => void } = {},
+) {
   const onChanged = vi.fn(() => Promise.resolve())
   const { unmount } = render(
     <ChargeInvoiceCard
@@ -151,6 +154,7 @@ function setup(view: Shown, more: { onFix?: () => void } = {}) {
       view={view}
       onChanged={onChanged}
       onFix={more.onFix}
+      onFixSummary={more.onFixSummary}
     />,
   )
   return { user: userEvent.setup(), onChanged, unmount }
@@ -1040,6 +1044,33 @@ describe('The summary on the card', () => {
     expect(screen.queryByText('Summary')).toBeNull()
     expect(screen.queryByText('Dates')).toBeNull()
     expect(screen.queryByText(/may be wrong/)).toBeNull()
+  })
+
+  test('the card links to the correction and says when it was corrected', async () => {
+    const onFixSummary = vi.fn()
+    const view = notice({
+      summary: [{ text: 'Lukitus uusitaan.', status: 'decided', page: 1 }],
+      dates: [],
+      summaryCorrected: true,
+    })
+    const { user } = setup(view, { onFixSummary })
+
+    await user.click(
+      screen.getByRole('button', { name: 'Correct the summary' }),
+    )
+
+    expect(onFixSummary).toHaveBeenCalled()
+    expect(screen.getByText(/The summary has been corrected/)).toBeVisible()
+  })
+
+  test('without a summary there is no link', () => {
+    setup(notice({ summary: [], dates: [], summaryCorrected: true }), {
+      onFixSummary: vi.fn(),
+    })
+
+    expect(
+      screen.queryByRole('button', { name: 'Correct the summary' }),
+    ).toBeNull()
   })
 
   test('A point is shown as plain text', () => {

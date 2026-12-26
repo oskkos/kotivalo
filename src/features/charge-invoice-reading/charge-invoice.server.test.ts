@@ -29,6 +29,8 @@ import {
   type CorrectionValues,
 } from './correction'
 import { saveChargeInvoiceCorrections } from './corrections.server'
+import { saveSummaryCorrections } from './summary-corrections.server'
+import type { SaveSummaryInput } from './schemas'
 import { readingRepository } from './reading.repository.server'
 import { readChargeInvoice, rereadChargeInvoice } from './reading.server'
 import { saveCorrectionsInput, type SaveCorrectionsInput } from './schemas'
@@ -1801,6 +1803,33 @@ describe('Reading a housing company paper again', () => {
     clock = new Date(MORNING.getTime() + 25 * 60 * 60 * 1000)
   }
 
+  test('A paper with a corrected summary is not read again', async () => {
+    await readCut({
+      summary: [{ text: 'Vanha kohta', status: 'info', page: 1 }],
+      dates: [],
+    })
+    expect(await readCard()).toMatchObject({ canReadAgain: true })
+    await saveSummaryCorrections(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+      version: hash((await readings.find('doc'))?.stored ?? ''),
+      points: [{ index: 0, text: 'Korjattu kohta', status: 'info' }],
+      dates: [],
+    })
+    tomorrow()
+    requests = []
+
+    const view = await readCard()
+    const result = await rereadDoc()
+
+    expect(view.canReadAgain).toBe(false)
+    expect(result).toMatchObject({ ok: false })
+    expect(requests).toEqual([])
+    expect((await readings.find('doc'))?.reading.summary?.[0].text).toBe(
+      'Korjattu kohta',
+    )
+  })
+
   test('The allowance cuts a reading short', async () => {
     await readCut()
 
@@ -2117,5 +2146,242 @@ describe("A housing company paper's summary", () => {
     await readDoc()
 
     expect(JSON.stringify(capture.lines)).not.toContain('Abloy')
+  })
+})
+
+describe("Correcting a paper's summary", () => {
+  const POINTS = [
+    {
+      text: 'Julkisivun kuntotutkimus tehdään vuonna 2025.',
+      status: 'info',
+      page: 1,
+    },
+    { text: 'Kameravalvonta tilataan.', status: 'decided', page: 2 },
+  ]
+  const DATES = [
+    { date: '2026-09-08', time: '17:00', what: 'Tilaisuus', page: 1 },
+  ]
+
+  async function readNotice(more: Record<string, unknown> = {}) {
+    pages = 3
+    answer = statementAnswer({
+      category: 'notice',
+      summary: POINTS,
+      dates: DATES,
+      ...more,
+    })
+    await readDoc()
+  }
+
+  const keep = (
+    version: string | undefined,
+    more: Partial<SaveSummaryInput> = {},
+  ): SaveSummaryInput => ({
+    propertyId: flat,
+    documentId: 'doc',
+    version: version ?? '',
+    points: POINTS.map((point, index) => ({
+      index,
+      text: point.text,
+      status: point.status as 'info' | 'decided',
+    })),
+    dates: [{ index: 0, date: '2026-09-08', time: '17:00', what: 'Tilaisuus' }],
+    ...more,
+  })
+  const version = async () => hash((await readings.find('doc'))?.stored ?? '')
+  const save = async (
+    more: Partial<SaveSummaryInput> = {},
+    userId = 'annika',
+  ) => saveSummaryCorrections(deps(userId), keep(await version(), more))
+  const summaryOf = async () => (await readings.find('doc'))?.reading
+
+  test('Correcting a wrong year', async () => {
+    await readNotice()
+
+    const result = await save({
+      points: [
+        {
+          index: 0,
+          text: 'Julkisivun kuntotutkimus tehdään vuonna 2027.',
+          status: 'info',
+        },
+        { index: 1, text: POINTS[1].text, status: 'decided' },
+      ],
+    })
+
+    expect(result).toEqual({ ok: true })
+    const stored = await summaryOf()
+    expect(stored?.summary?.[0]).toEqual({
+      text: 'Julkisivun kuntotutkimus tehdään vuonna 2027.',
+      status: 'info',
+      page: 1,
+    })
+    expect(stored?.summaryCorrected).toBe(true)
+    expect((await readCard()).reading.summaryCorrected).toBe(true)
+    expect(capture.lines).toContainEqual(
+      expect.objectContaining({
+        event: 'charge_invoice.summary_corrected',
+        level: 'info',
+        propertyId: flat,
+        documentId: 'doc',
+      }),
+    )
+    expect(JSON.stringify(capture.lines)).not.toContain('2027')
+  })
+
+  test("Changing a point's status", async () => {
+    await readNotice()
+
+    await save({
+      points: [
+        { index: 0, text: POINTS[0].text, status: 'info' },
+        { index: 1, text: POINTS[1].text, status: 'proposed' },
+      ],
+    })
+
+    expect((await summaryOf())?.summary?.[1].status).toBe('proposed')
+  })
+
+  test('Removing a point', async () => {
+    await readNotice()
+
+    await save({
+      points: [{ index: 1, text: POINTS[1].text, status: 'decided' }],
+    })
+
+    expect((await summaryOf())?.summary).toEqual([POINTS[1]])
+  })
+
+  test('Correcting a date', async () => {
+    await readNotice()
+
+    await save({
+      dates: [{ index: 0, date: '2026-09-09', time: null, what: 'Tilaisuus' }],
+    })
+
+    expect((await summaryOf())?.dates).toEqual([
+      { date: '2026-09-09', time: null, what: 'Tilaisuus', page: 1 },
+    ])
+  })
+
+  test('Removing everything', async () => {
+    await readNotice()
+
+    expect(await save({ points: [], dates: [] })).toEqual({ ok: true })
+
+    const stored = await summaryOf()
+    expect(stored?.summary).toEqual([])
+    expect(stored?.dates).toEqual([])
+    // Nothing is left to correct.
+    expect(await save({ points: [], dates: [] })).toEqual({
+      ok: false,
+      reason: 'document_not_found',
+    })
+  })
+
+  test("A co-owner's correction is not overwritten", async () => {
+    await readNotice()
+    const opened = await version()
+    const first = keep(opened, {
+      points: [{ index: 0, text: 'Jussin korjaus', status: 'info' }],
+    })
+    const second = keep(opened, {
+      points: [{ index: 0, text: 'Annikan korjaus', status: 'info' }],
+    })
+
+    expect(await saveSummaryCorrections(deps('jussi'), first)).toEqual({
+      ok: true,
+    })
+    expect(await saveSummaryCorrections(deps('annika'), second)).toEqual({
+      ok: false,
+      reason: 'paper_changed',
+    })
+
+    expect((await summaryOf())?.summary?.[0].text).toBe('Jussin korjaus')
+  })
+
+  test("A point can't be added", async () => {
+    await readNotice()
+    const before = (await readings.find('doc'))?.stored
+
+    const added = await save({
+      points: [
+        ...keep('').points,
+        { index: 2, text: 'Kolmas kohta', status: 'info' },
+      ],
+    })
+    const repeated = await save({
+      points: [
+        { index: 0, text: 'Ensimmäinen', status: 'info' },
+        { index: 0, text: 'Toinen', status: 'info' },
+      ],
+    })
+    const dated = await save({
+      dates: [
+        ...keep('').dates,
+        { index: 1, date: '2026-10-01', time: null, what: 'Uusi' },
+      ],
+    })
+
+    for (const result of [added, repeated, dated]) {
+      expect(result).toEqual({ ok: false, reason: 'paper_changed' })
+    }
+    expect((await readings.find('doc'))?.stored).toBe(before)
+  })
+
+  test("Correcting the summary doesn't check the charges", async () => {
+    answer = newYearAnswer(
+      [
+        line('maintenance', 'Hoitovastike', 228),
+        line('financing', 'Pääomavastike 1', 93.1),
+      ],
+      { summary: POINTS, dates: DATES },
+    )
+    await readDoc()
+    const before = await readCard()
+    expect(before.suggestion.blocking.map((p) => p.type)).toEqual([
+      'total_differs',
+    ])
+
+    await save({ points: [], dates: [] })
+
+    const after = await readCard()
+    expect(after.reviewed).toBe(false)
+    expect((await readings.find('doc'))?.reviewedAt).toBeNull()
+    expect(after.suggestion.blocking.map((p) => p.type)).toEqual([
+      'total_differs',
+    ])
+    expect(after.reading.periods).toEqual(before.reading.periods)
+    expect(after.reading.treatment).toEqual(before.reading.treatment)
+  })
+
+  test("A member without recording rights can't correct a summary", async () => {
+    await readNotice()
+    const before = (await readings.find('doc'))?.stored
+
+    const result = await save({}, 'liisa')
+
+    expect(result).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect((await readings.find('doc'))?.stored).toBe(before)
+  })
+
+  test('A document of another kind has no summary to correct', async () => {
+    await readNotice()
+    await exec(`UPDATE property_documents SET kind = 'other' WHERE id = 'doc'`)
+
+    expect(await save()).toEqual({ ok: false, reason: 'document_not_found' })
+  })
+
+  test('A correction sends nothing to the provider and changes no flat data', async () => {
+    await readNotice()
+    requests = []
+    const charges = await recurring.forProperty(flat)
+
+    await save({ points: [] })
+
+    expect(requests).toEqual([])
+    expect(await recurring.forProperty(flat)).toEqual(charges)
+    expect(await recordedChanges(flat)).toEqual([])
+    expect(notified).toEqual([])
   })
 })

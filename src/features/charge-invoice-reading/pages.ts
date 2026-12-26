@@ -54,15 +54,17 @@ export function cutShort(reading: {
 }
 
 /**
- * The reading is as it was read: no correction was saved and no charge was
- * created from it (the accept points a line at the charge it created).
+ * The reading is as it was read: no correction was saved (of the charges or
+ * of the summary) and no charge was created from it (the accept points a line
+ * at the charge it created).
  */
 export function isAsRead(row: {
-  reading: Pick<StoredReading, 'periods'>
+  reading: Pick<StoredReading, 'periods' | 'summaryCorrected'>
   reviewedAt: Date | null
 }): boolean {
   return (
     row.reviewedAt === null &&
+    row.reading.summaryCorrected !== true &&
     row.reading.periods.every((period) =>
       period.lines.every((line) => line.target === undefined),
     )
@@ -71,7 +73,7 @@ export function isAsRead(row: {
 
 /** Whether *Lue tekoälyllä uudelleen* is offered and accepted. */
 export function canReadAgain(row: {
-  reading: Pick<StoredReading, 'periods'>
+  reading: Pick<StoredReading, 'periods' | 'summaryCorrected'>
   reviewedAt: Date | null
   pages: number
   pagesAsked: number | null

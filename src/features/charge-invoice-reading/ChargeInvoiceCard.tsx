@@ -23,7 +23,12 @@ import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
-import { describeChange, describeMention, describeProblem } from './describe'
+import {
+  describeChange,
+  describeMention,
+  describeProblem,
+  pointLabel,
+} from './describe'
 import { pageNote } from './pages'
 import { acceptChargeInvoice } from './functions'
 import { withNewCharges } from './labels'
@@ -33,7 +38,7 @@ import {
 } from './useChargeInvoiceReading'
 import type { Mention } from './suggest'
 import { orderDates } from './summary'
-import type { PointStatus, StoredReading } from './stored-reading'
+import type { StoredReading } from './stored-reading'
 import type { TreatmentSuggestion } from './treatment'
 import type { ChargeInvoiceView } from './view.server'
 
@@ -48,6 +53,8 @@ interface Props {
   onChanged: () => Promise<void>
   /** Opens the correction page; the button is left out without it. */
   onFix?: () => void
+  /** Opens the page that corrects the summary; the link is left out without it. */
+  onFixSummary?: () => void
 }
 
 const card = {
@@ -87,12 +94,6 @@ function List(props: { items: readonly string[]; label: string }) {
   )
 }
 
-const POINT_LABELS: Record<PointStatus, () => string> = {
-  decided: () => m.paper_point_decided(),
-  proposed: () => m.paper_point_proposed(),
-  info: () => m.paper_point_info(),
-}
-
 function SummaryList(props: { title: string; children: ReactNode }) {
   return (
     <Stack component="section" aria-label={props.title} sx={{ gap: 0.5 }}>
@@ -115,7 +116,10 @@ function SummaryList(props: { title: string; children: ReactNode }) {
  * add-paper-summary, "The summary on the card"). The text is shown as read, as
  * React text and never as HTML; a part with nothing in it is left out.
  */
-function SummaryPart(props: { reading: StoredReading }) {
+function SummaryPart(props: {
+  reading: StoredReading
+  onFix: (() => void) | undefined
+}) {
   const points = props.reading.summary ?? []
   const dates = orderDates(props.reading.dates ?? [])
   if (points.length === 0 && dates.length === 0) {
@@ -138,7 +142,7 @@ function SummaryPart(props: { reading: StoredReading }) {
                 variant="caption"
                 sx={{ color: 'text.secondary', fontWeight: 800 }}
               >
-                {POINT_LABELS[point.status]()}
+                {pointLabel(point.status)}
                 {point.page === null
                   ? ''
                   : ` · ${m.paper_point_page({ page: point.page })}`}
@@ -178,7 +182,21 @@ function SummaryPart(props: { reading: StoredReading }) {
       )}
       <Typography variant="body2" color="text.secondary">
         {m.paper_summary_ai()}
+        {props.reading.summaryCorrected === true
+          ? ` ${m.paper_summary_corrected()}`
+          : ''}
       </Typography>
+      {props.onFix === undefined ? null : (
+        <Box>
+          <Button
+            variant="outlined"
+            onClick={props.onFix}
+            sx={{ minHeight: 48, borderRadius: 999 }}
+          >
+            {m.paper_summary_fix()}
+          </Button>
+        </Box>
+      )}
     </Stack>
   )
 }
@@ -460,7 +478,7 @@ function ReadCard(
         </Alert>
       )}
       {alert === undefined ? null : <ReasonAlert reason={alert} />}
-      <SummaryPart reading={reading} />
+      <SummaryPart reading={reading} onFix={props.onFixSummary} />
       {sentence === undefined ? null : (
         <Typography variant="body2" sx={{ fontWeight: 700 }}>
           {sentence}
