@@ -66,11 +66,46 @@ function renderPage(v: YearSummaryView, onYear = vi.fn(), onPerson = vi.fn()) {
   return onYear
 }
 
+/** The links of the flats' cards: the tax help card's link is not one. */
+const flatLinks = () =>
+  screen
+    .getAllByRole('link')
+    .filter((link) => link.getAttribute('href') !== '/year-summary/ask')
+
 const MIKKO = {
   kind: 'person',
   userId: 'mikko',
   name: 'Mikko Virtanen',
 } as const
+
+describe('The tax help card on the Taxes page', () => {
+  test('Opening the tax help from Taxes', () => {
+    renderPage(view())
+
+    const link = screen.getByRole('link', { name: /Ask about taxes/ })
+    expect(link).toHaveAttribute('href', '/year-summary/ask')
+    expect(link).toHaveTextContent(
+      "The answers come from the Tax Administration's guidance.",
+    )
+    // Above the flat's card.
+    const hrefs = screen
+      .getAllByRole('link')
+      .map((each) => each.getAttribute('href'))
+    expect(hrefs[0]).toBe('/year-summary/ask')
+  })
+
+  test('The card without flats', () => {
+    renderPage(view({ years: [], flats: [] }))
+
+    const link = screen.getByRole('link', { name: /Ask about taxes/ })
+    const empty = screen.getByRole('heading', {
+      name: 'No ownership share in 2025',
+    })
+    expect(
+      link.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+})
 
 describe('The year summary page', () => {
   test('shows a card per flat in address order with its figures', () => {
@@ -82,7 +117,7 @@ describe('The year summary page', () => {
         ],
       }),
     )
-    const links = screen.getAllByRole('link')
+    const links = flatLinks()
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/year-summary/kuusikuja?year=2025',
       '/year-summary/r?year=2025',
@@ -195,7 +230,7 @@ describe('The year summary page', () => {
     expect(
       screen.getByRole('heading', { name: 'No ownership share in 2025' }),
     ).toBeVisible()
-    expect(screen.queryAllByRole('link')).toEqual([])
+    expect(flatLinks()).toEqual([])
     expect(screen.queryByRole('link', { name: 'Add flat' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Previous year' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Next year' })).toBeDisabled()
@@ -289,7 +324,7 @@ describe('Choosing whose figures', () => {
         'Not included: Koivupolku 7 A 4, because Mikko Virtanen had no ownership share in it in 2025.',
       ),
     ).toBeVisible()
-    expect(screen.getByRole('link')).toHaveAttribute(
+    expect(flatLinks()[0]).toHaveAttribute(
       'href',
       '/year-summary/kuusikuja?year=2025&person=mikko',
     )
@@ -314,7 +349,7 @@ describe('Choosing whose figures', () => {
     expect(screen.getByText('Whole flats · 1 flat')).toBeVisible()
     expect(screen.getByText(/are not reported as such/)).toBeVisible()
     expect(screen.getByText('Annika 50% · Mikko Virtanen 50%')).toBeVisible()
-    expect(screen.getByRole('link')).toHaveAttribute(
+    expect(flatLinks()[0]).toHaveAttribute(
       'href',
       '/year-summary/kuusikuja?year=2025&person=whole',
     )

@@ -356,6 +356,41 @@ function shareLine(card: FlatCard, holder: YearSummaryView['holder']): string {
     : m.year_summary_share_person({ share: formatShare(card.share) })
 }
 
+/** The card that opens the tax help (openspec: tax-help), for everyone. */
+function TaxHelpCard() {
+  return (
+    <CardLink
+      to="/year-summary/ask"
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        textAlign: 'left',
+        gap: 1.5,
+        minHeight: 64,
+        bgcolor: roles.tint.lavender,
+        borderRadius: `${String(radii.card)}px`,
+        px: 2,
+        py: 1.5,
+        fontFamily: 'inherit',
+      }}
+    >
+      <Stack sx={{ minWidth: 0 }}>
+        <Typography component="h2" sx={{ fontSize: 16, fontWeight: 900 }}>
+          {m.tax_help_title()}
+        </Typography>
+        <Typography
+          component="span"
+          sx={{ fontSize: 13, fontWeight: 700, color: 'text.secondary' }}
+        >
+          {m.tax_help_card_text()}
+        </Typography>
+      </Stack>
+      <Chevron />
+    </CardLink>
+  )
+}
+
 function Card(props: {
   card: FlatCard
   year: number
@@ -540,6 +575,7 @@ export function YearSummaryPage(props: Props) {
         component="main"
         sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 0.75, pb: 2 }}
       >
+        <TaxHelpCard />
         {view.people.length > 0 || view.holder.kind !== 'own' ? (
           <HolderChoice
             holder={view.holder}

@@ -1,0 +1,117 @@
+---
+title: Fråga om beskattningen
+description: Färdiga skattefrågor för alla och egna frågor i Plus, svar ur Skatteförvaltningens anvisningar.
+sidebar:
+  order: 17
+requirements:
+  - spec: tax-help
+    name: 'The tax help card on the Taxes page'
+    hash: 'de88ccd6d555'
+  - spec: tax-help
+    name: 'The tax help page'
+    hash: 'c336afbbdf93'
+  - spec: tax-help
+    name: 'Ready tax questions'
+    hash: 'f84dda491f92'
+  - spec: tax-help
+    name: 'Tax questions come with Kotivalo Plus'
+    hash: '031e6d219306'
+  - spec: tax-help
+    name: 'Asking a tax question'
+    hash: '75198540ffcb'
+  - spec: tax-help
+    name: 'What an answer shows'
+    hash: '346c85d24859'
+  - spec: tax-help
+    name: 'How an answer is made from the guidance'
+    hash: 'c75dbde15ccb'
+  - spec: tax-help
+    name: 'When there is no answer'
+    hash: '0003391f68b5'
+  - spec: tax-help
+    name: 'The daily limit of tax questions'
+    hash: 'b46857044483'
+  - spec: tax-help
+    name: 'When a tax question fails'
+    hash: 'a082ca5d260e'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+<Ui key="tax_help_title" /> svarar på en hyresvärds skattefrågor ur
+Skatteförvaltningens egna anvisningar. Svaret citerar meningar ur anvisningen
+och länkar till avsnittet på vero.fi, så att du kan kontrollera det själv.
+Kotivalo svarar bara på frågor om uthyrning av en bostad i ett husbolag, och
+svaret är ingen skatterådgivning.
+
+## Öppna sidan
+
+Sidan öppnas med kortet <Ui key="tax_help_title" /> överst på sidan <Ui key="nav_taxes" />. Kortet syns för alla inloggade, med och utan Plus, med och utan bostäder, och för varje år. Pilen i övre hörnet går tillbaka till skattesidan.
+
+<Shot
+  id="tax-help-card"
+  alt="Kortet Fråga om beskattningen överst på sidan Skatter"
+/>
+
+På sidan finns i ordning frågeformuläret (utan Plus i stället en rad om Plus), svaret när det finns ett, <Ui key="tax_help_ready_heading" /> och sist <Ui key="tax_help_sources_heading" />: länkar till Skatteförvaltningens anvisningar, dagen då de lästes och en påminnelse om att svaren inte är skatterådgivning.
+
+<Shot
+  id="tax-help"
+  alt="Sidan Fråga om beskattningen: frågeformuläret och de färdiga frågorna"
+/>
+
+## Färdiga frågor
+
+På sidan finns 12 färdiga frågor, vars svar har skrivits i förväg på ditt språk. Alla kan använda dem, med och utan Plus. Frågorna gäller bland annat hyresdepositionen, finansieringsvederlaget, en kyl eller en tvättmaskin, årlig reparation och ombyggnad, renovering före den första hyresgästen, eget arbete, en möblerad bostad, lånets ränta, vederlag för tomma månader, kostnader för en bostad som ägs tillsammans samt resor till bostaden och bolagsstämman.
+
+Välj en fråga så öppnas den på plats till svar och citat. Att öppna en fråga skickar ingenting till AI-tjänsten och förbrukar inte dagens frågor.
+
+<Shot id="tax-help-ready" alt="En öppnad färdig fråga med svar och citat" />
+
+## Egen fråga
+
+<Plus /> Du kan ställa en egen fråga när du själv har Kotivalo Plus. En annan
+ägares Plus räcker inte, eftersom en fråga inte gäller en enskild bostad. Utan
+Plus finns i formulärets ställe en rad om att egna frågor ingår i Plus. De
+färdiga frågorna fungerar ändå.
+
+<Shot
+  id="tax-help-free"
+  alt="Sidan utan Plus: en rad om Plus i formulärets ställe"
+/>
+
+1. Skriv frågan i fältet <Ui key="tax_help_form_label" />. Frågan ska vara 10–500 tecken. En för kort eller för lång fråga avvisas under fältet innan något skickas.
+2. Välj <Ui key="tax_help_ask" />.
+
+Formuläret berättar att frågan skickas till Mistral AI inom EU, att den inte sparas och att man inte ska skriva namn eller personbeteckningar i den. Medan svaret görs säger sidan att Skatteförvaltningens anvisning läses, och formuläret är avstängt. Varje fråga besvaras för sig, utan de tidigare frågorna. Ett nytt svar ersätter det förra. Varken frågan eller svaret sparas: när du lämnar sidan är de borta.
+
+<Shot id="tax-help-answer" alt="Svar på en egen fråga med citat" />
+
+## Svaret och citaten
+
+Svaret är på frågans språk och ren text. Under rubriken <Ui key="tax_help_quotes_heading" /> finns en till fyra citat ur anvisningen, vart och ett med avsnittets rubrik och en länk som öppnar avsnittet på vero.fi. Kotivalo kopierar citaten ur anvisningen ord för ord: AI väljer bara vilka meningar svaret bygger på. Citaten är på finska, och på svenska och engelska säger sidan det. I slutet av svaret finns en anmärkning om att svaret har gjorts av AI utifrån anvisningen, att det inte är skatterådgivning och att det ska kontrolleras i anvisningen.
+
+Svaret görs i två steg: en liten modell väljer avsnitten ur anvisningen, och en stor modell svarar enbart utifrån deras text eller säger att texten inte ger svar. Anvisningen gäller uthyrning av en aktiebostad: jordbruk, byggnadens avskrivningar, fritidsbostäder och utländska hyresinkomster har lämnats utanför.
+
+## När det inte finns något svar
+
+Om en fråga inte får något svar berättar sidan varför och länkar till Skatteförvaltningens anvisning:
+
+- <Ui key="tax_help_not_found_title" />: anvisningen ger inget svar på frågan.
+- <Ui key="tax_help_outside_title" />: frågan gäller något annat än en bostad i
+  ett husbolag, till exempel ett egnahemshus, en fritidsbostad, en åker eller en
+  bostad utomlands.
+- <Ui key="tax_help_not_tax_title" />: frågan gäller inte beskattning av
+  hyresinkomst.
+
+Om modellens svar blir utan giltiga citat eller är för långt visas det inte, utan sidan säger att svaret inte hittades i anvisningen.
+
+## Dagens frågor
+
+Varje användare har 10 frågor under 24 timmar, räknat från den första räknade frågan, och alla användare tillsammans 300. En fråga räknas oavsett resultat, också när något svar inte hittas. En för kort eller för lång fråga och en fråga utan Plus räknas inte. När dina egna frågor är slut säger sidan <Ui key="reason_tax_help_limit_reached_title" />, berättar när du kan fråga igen och behåller frågan i fältet. De färdiga frågorna fungerar fortfarande.
+
+## När frågan inte kan besvaras
+
+Om AI-tjänsten inte svarar, svaret avbryts eller är trasigt säger sidan <Ui key="reason_tax_help_unavailable_title" />, behåller frågan i fältet så att du kan skicka den igen och visar ingenting av svaret. De färdiga frågorna fungerar ändå.
