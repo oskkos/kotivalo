@@ -3,9 +3,11 @@
 import { formatEuros } from '#/lib/format'
 import { roles } from '#/theme/roles'
 import type { Bar } from './figures'
+import type { ChartSize } from './chart-width'
 import type { Scale } from './scale'
 
-/** The bar charts' sizes, in the SVG's own units. */
+/** The bar charts' sizes on a phone, in the SVG's own units; a wider box draws
+ * the chart wider (`useChartSize`), with these margins. */
 export const CHART = {
   width: 360,
   height: 200,
@@ -16,19 +18,21 @@ export const CHART = {
 } as const
 
 /** Where an amount is on the axis. */
-export const yOn = (scale: Scale) => (cents: number) =>
-  CHART.top +
-  ((scale.max - cents) / (scale.max - scale.min)) *
-    (CHART.height - CHART.top - CHART.bottom)
+export const yOn =
+  (scale: Scale, size: ChartSize = CHART) =>
+  (cents: number) =>
+    CHART.top +
+    ((scale.max - cents) / (scale.max - scale.min)) *
+      (size.height - CHART.top - CHART.bottom)
 
-export function EuroAxis({ scale }: { scale: Scale }) {
-  const y = yOn(scale)
+export function EuroAxis({ scale, size }: { scale: Scale; size: ChartSize }) {
+  const y = yOn(scale, size)
   return scale.ticks.map((tick) => (
     <g key={tick}>
       {tick !== 0 && (
         <line
           x1={CHART.left}
-          x2={CHART.width - CHART.right}
+          x2={size.width - CHART.right}
           y1={y(tick)}
           y2={y(tick)}
           style={{ stroke: roles.line.divider }}
@@ -50,11 +54,19 @@ export function EuroAxis({ scale }: { scale: Scale }) {
 }
 
 /** The month's number or the year under a bar, centred on `x`. */
-export function BarLabel({ bar, x }: { bar: Bar; x: number }) {
+export function BarLabel({
+  bar,
+  x,
+  height,
+}: {
+  bar: Bar
+  x: number
+  height: number
+}) {
   return (
     <text
       x={x}
-      y={CHART.height - 8}
+      y={height - 8}
       textAnchor="middle"
       fontSize={10}
       style={{ fill: roles.text.secondary }}
@@ -64,11 +76,11 @@ export function BarLabel({ bar, x }: { bar: Bar; x: number }) {
   )
 }
 
-export function ZeroLine({ y }: { y: number }) {
+export function ZeroLine({ y, width }: { y: number; width: number }) {
   return (
     <line
       x1={CHART.left}
-      x2={CHART.width - CHART.right}
+      x2={width - CHART.right}
       y1={y}
       y2={y}
       style={{ stroke: roles.text.secondary }}

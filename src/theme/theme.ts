@@ -58,6 +58,9 @@ export interface LayoutSizes {
     page: number
     /** The flats list, and the details page with its actions panel. */
     list: number
+    /** A page that fills a computer's screen: `page` below `lg`, this from
+     * `lg` (`<Page width="wide">`). */
+    wide: number
   }
   /** The side navigation rail on wide screens. */
   sideNav: number
@@ -250,7 +253,7 @@ const darkPalette = {
 /** The widths, also on the theme as `theme.layout`. Components that are
  * rendered without a ThemeProvider in tests import them from here. */
 export const layout: LayoutSizes = {
-  column: { form: 560, page: 720, list: 1040 },
+  column: { form: 560, page: 720, list: 1040, wide: 1600 },
   sideNav: 104,
 }
 

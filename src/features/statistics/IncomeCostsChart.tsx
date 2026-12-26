@@ -6,6 +6,7 @@
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { useRef } from 'react'
 import { formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
@@ -18,6 +19,7 @@ import {
   type BreakdownKey,
   type Side,
 } from './breakdown'
+import { useChartSize } from './chart-width'
 import { BarLabel, CHART, EuroAxis, yOn, ZeroLine } from './EuroAxis'
 import type { Bar } from './figures'
 import { euroScale } from './scale'
@@ -129,18 +131,21 @@ export function IncomeCostsChart({
   bars: Bar[]
   label: string
 }) {
+  const ref = useRef<SVGSVGElement>(null)
+  const size = useChartSize(ref, CHART)
   const scale = euroScale(bars.flatMap((bar) => [bar.income, bar.costs]))
-  const y = yOn(scale)
-  const slot = (CHART.width - CHART.left - CHART.right) / bars.length
+  const y = yOn(scale, size)
+  const slot = (size.width - CHART.left - CHART.right) / bars.length
   const barWidth = Math.min((slot * 0.8 - PAIR_GAP) / 2, 24)
   return (
     <svg
-      viewBox={`0 0 ${String(CHART.width)} ${String(CHART.height)}`}
+      ref={ref}
+      viewBox={`0 0 ${String(size.width)} ${String(size.height)}`}
       role="img"
       aria-label={label}
       style={{ width: '100%', height: 'auto', display: 'block' }}
     >
-      <EuroAxis scale={scale} />
+      <EuroAxis scale={scale} size={size} />
       {bars.map((bar, i) => {
         const middle = CHART.left + (i + 0.5) * slot
         return (
@@ -159,11 +164,11 @@ export function IncomeCostsChart({
               width={barWidth}
               y={y}
             />
-            <BarLabel bar={bar} x={middle} />
+            <BarLabel bar={bar} x={middle} height={size.height} />
           </g>
         )
       })}
-      <ZeroLine y={y(0)} />
+      <ZeroLine y={y(0)} width={size.width} />
     </svg>
   )
 }

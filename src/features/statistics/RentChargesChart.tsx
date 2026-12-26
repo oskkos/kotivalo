@@ -4,14 +4,16 @@
 // difference. A month without an amount is a gap in the line.
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { useRef } from 'react'
 import { formatEuros } from '#/lib/format'
 import { roles } from '#/theme/roles'
+import { useChartSize } from './chart-width'
 import { euroScale } from './scale'
 import { timeAxis } from './time-axis'
 import type { Trend } from './trend'
 
-const WIDTH = 360
-const HEIGHT = 180
+/** The chart's size on a phone; a wider box draws it wider (`useChartSize`). */
+const PHONE = { width: 360, height: 180 }
 const LEFT = 56
 // Room for the name of a year that starts in the last month of ten years.
 const RIGHT = 22
@@ -64,12 +66,14 @@ export function RentChargesChart({
   label: string
   names: { rent: string; charges: string }
 }) {
+  const ref = useRef<SVGSVGElement>(null)
+  const { width, height } = useChartSize(ref, PHONE)
   const values = trend.steps.flatMap((step) =>
     [step.rent, step.charges].filter((v): v is number => v !== undefined),
   )
   const scale = euroScale(values)
-  const plotWidth = WIDTH - LEFT - RIGHT
-  const plotHeight = HEIGHT - TOP - BOTTOM
+  const plotWidth = width - LEFT - RIGHT
+  const plotHeight = height - TOP - BOTTOM
   const first = index(trend.from)
   // Each month has a width of its own, so an amount that starts in the last
   // month is a line too, not a point.
@@ -81,7 +85,8 @@ export function RentChargesChart({
   return (
     <Stack sx={{ gap: 1 }}>
       <svg
-        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+        ref={ref}
+        viewBox={`0 0 ${String(width)} ${String(height)}`}
         role="img"
         aria-label={label}
         style={{ width: '100%', height: 'auto', display: 'block' }}
@@ -90,7 +95,7 @@ export function RentChargesChart({
           <g key={tick}>
             <line
               x1={LEFT}
-              x2={WIDTH - RIGHT}
+              x2={width - RIGHT}
               y1={y(tick)}
               y2={y(tick)}
               style={{
@@ -116,14 +121,14 @@ export function RentChargesChart({
               <line
                 x1={LEFT + label.x}
                 x2={LEFT + label.x}
-                y1={HEIGHT - BOTTOM}
-                y2={HEIGHT - BOTTOM + 4}
+                y1={height - BOTTOM}
+                y2={height - BOTTOM + 4}
                 style={{ stroke: roles.text.secondary }}
               />
             )}
             <text
               x={LEFT + label.x}
-              y={HEIGHT - 8}
+              y={height - 8}
               textAnchor={label.anchor}
               fontSize={10}
               style={{ fill: roles.text.secondary }}
@@ -134,7 +139,7 @@ export function RentChargesChart({
         ))}
         <path
           data-testid="rent-line"
-          d={pathOf(trend, 'charges', x, y, WIDTH - RIGHT)}
+          d={pathOf(trend, 'charges', x, y, width - RIGHT)}
           fill="none"
           strokeWidth={2}
           strokeDasharray="6 4"
@@ -142,7 +147,7 @@ export function RentChargesChart({
         />
         <path
           data-testid="rent-line"
-          d={pathOf(trend, 'rent', x, y, WIDTH - RIGHT)}
+          d={pathOf(trend, 'rent', x, y, width - RIGHT)}
           fill="none"
           strokeWidth={2.5}
           style={{ stroke: roles.primary.main }}
