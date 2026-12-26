@@ -23,7 +23,7 @@
 
 - [x] 4.1 `content/ready.fi.ts`: the 12 questions and answers with their quotes. Then `ready.sv.ts` and `ready.en.ts` with the words of the term bank; missing terms through the `translate` skill.
 - [x] 4.2 Vitest under `Ready tax questions`: `Every ready quote is in the guidance`; the same ids and quotes in every language.
-- [ ] 4.3 Give the user the 12 Finnish answers to read, and correct them.
+- [x] 4.3 Give the user the 12 Finnish answers to read, and correct them.
 
 ## 5. The page
 
