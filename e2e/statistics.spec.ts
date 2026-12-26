@@ -91,10 +91,14 @@ test.describe('The statistics page', () => {
     ).toHaveAccessibleDescription(rangeText(monthAgo(3)))
     await showYears(page)
     await expect(period).toHaveText(rangeText(monthAgo(3)))
-    // The cards below do not name it again.
-    await expect(netResult(page).getByText(rangeText(monthAgo(3)))).toHaveCount(
-      0,
-    )
+    // The card below does not name it again. A year of which only some months
+    // count is marked with those months ("2026: … only"), so the match is exact.
+    await expect(
+      netResult(page).getByRole('img', { name: /^Net result by year/ }),
+    ).toBeVisible()
+    await expect(
+      netResult(page).getByText(rangeText(monthAgo(3)), { exact: true }),
+    ).toHaveCount(0)
   })
 
   test('Nothing recorded yet', async ({ page }) => {
