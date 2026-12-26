@@ -23,6 +23,7 @@ import {
   invitationCard,
   invite,
   openSharing,
+  pending,
 } from '../../../e2e/support/sharing'
 import { setPlus } from '../../../e2e/support/plus'
 import { signIn, waitForHydration } from '../../../e2e/support/sign-in'
@@ -188,6 +189,8 @@ async function fillInDemoData(page: Page, jussi: Page): Promise<void> {
   // Jussi is invited, accepts, and the shares become equal in July last year.
   await openSharing(page, id)
   await invite(page, emails().jussi)
+  // Saved before Jussi opens the app, or his page has no invitation.
+  await expect(pending(page)).toContainText(emails().jussi)
   await jussi.goto('/')
   await waitForHydration(jussi)
   await invitationCard(jussi).getByRole('button', { name: 'Accept' }).click()
