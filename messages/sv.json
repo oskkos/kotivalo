@@ -729,6 +729,7 @@
     }
   ],
   "flat_details_unpaid_one": "Hyran är inte registrerad som helt betald: {months}",
+  "flat_menu_all_flats": "Alla bostäder",
   "flat_tax_add": "Lägg till",
   "flat_tax_add_label": "Lägg till: {detail}",
   "flat_tax_apartment_number": "Lägenhetens nummer",

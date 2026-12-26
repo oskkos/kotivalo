@@ -36,7 +36,9 @@ export function Page<C extends ElementType = 'div'>({
             width === 'wide'
               ? { xs: layout.column.page, lg: layout.column.wide }
               : layout.column[width],
-          mx: 'auto',
+          // Beside a flat's menu the page starts at the menu (FlatFrame).
+          ml: 'var(--page-margin-left, auto)',
+          mr: 'auto',
         },
         sx ?? {},
       ]}

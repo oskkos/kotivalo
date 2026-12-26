@@ -45,7 +45,10 @@ requirements:
     hash: '81e2753da8ce'
   - spec: properties
     name: "The flat's actions beside its details on wide screens"
-    hash: 'bfb1730f4287'
+    hash: '6cd26d190099'
+  - spec: navigation
+    name: "A flat's pages in a menu on wide screens"
+    hash: 'ee76f56a25eb'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -113,6 +116,8 @@ Om bostaden inte har någon hyresgäst står det i stället för hyreskortet att
 <Shot id="flat-menu" alt="Menyn på sidan med bostadens uppgifter" />
 
 I ett brett fönster, som på en dator, finns ingen meny: samma funktioner står bredvid sidan i två grupper. <Ui key="flat_details_pages" /> öppnar bostadens vederlag, hyresbetalningar, registreringar, dokument samt ägande och delning, och <Ui key="flat_details_actions" /> innehåller att ändra bostaden, avsluta hyresförhållandet och lägga till en hyresgäst samt, separat under dem, att arkivera eller återställa till listan och att radera bostaden. Om fönstret inte är brett nog för sidan och grupperna bredvid varandra står grupperna under sidan.
+
+I ett ännu bredare fönster är <Ui key="flat_details_pages" /> en meny till vänster om sidan, och den syns på alla bostadens sidor utom formulären. Med den kommer du direkt från en sida till en annan: bostadens uppgifter, hyresförhållandet, hyresbetalningarna, registreringarna, inkomsterna och kostnaderna, vederlagen, bruksavgifterna, dokumenten samt ägande och delning. Sidan där du befinner dig är markerad, och <Ui key="flat_menu_all_flats" /> går till bostadslistan.
 
 Alla bostadens användare kan öppna sidan och se uppgifterna. En ägare har dessutom funktioner som en medlem (en användare utan ägarandel) inte har: registrera hyran som betald, avsluta hyresförhållandet, lägga till en hyresgäst, lägga till ett dokument och radera bostaden.
 

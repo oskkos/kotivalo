@@ -5,7 +5,6 @@
 // here is stored.
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -27,6 +26,7 @@ import {
 } from './charges'
 import { chargeLabel, kindLabel, treatmentLabel } from './labels'
 import type { Period } from './periods'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 import { VacantMark } from '#/features/tenancies/VacantMark'
 import { vacantMonth, type TenancyDates } from '#/features/tenancies/vacancy'
@@ -65,24 +65,6 @@ function treatmentText(key: TreatmentKey): string {
   return key === 'not_set'
     ? m.charges_treatment_not_set()
     : treatmentLabel[key]()
-}
-
-function BackIcon() {
-  return (
-    <svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M15 5 L8 12 L15 19" />
-    </svg>
-  )
 }
 
 /** The charge's name: the maintenance charge, or a financing charge's. */
@@ -200,29 +182,12 @@ export function ChargesPage(props: Props) {
 
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.amounts_back()} onClick={props.onBack}>
-          <BackIcon />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 18 }}>
-            {m.charges_title()}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {props.address}
-          </Typography>
-        </Stack>
-      </Box>
+      <FlatPageHeader
+        title={m.charges_title()}
+        line={props.address}
+        backLabel={m.amounts_back()}
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}

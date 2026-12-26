@@ -3,7 +3,6 @@
 // payment date, the months with their statuses, newest first, and a warning
 // for the months not fully paid.
 import Box from '@mui/material/Box'
-import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -35,6 +34,7 @@ import {
   type RentMonth,
 } from './status'
 import { StatusChip } from './StatusChip'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 
 export interface RentPaymentsPageView {
@@ -85,7 +85,6 @@ function Icon(props: { path: string; size?: number }) {
   )
 }
 
-const BACK = 'M15 5 L8 12 L15 19'
 const NEXT = 'M9 5 L16 12 L9 19'
 const ALERT = 'M12 3 L22 20 H2 Z M12 10 V14 M12 17 V17.01'
 
@@ -198,29 +197,12 @@ export function RentPaymentsPage(props: Props) {
 
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.amounts_back()} onClick={props.onBack}>
-          <Icon path={BACK} />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 18 }}>
-            {m.rent_payments_title()}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {props.address}
-          </Typography>
-        </Stack>
-      </Box>
+      <FlatPageHeader
+        title={m.rent_payments_title()}
+        line={props.address}
+        backLabel={m.amounts_back()}
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}
