@@ -297,6 +297,8 @@ export function PropertyForm({
         sx={{
           position: 'sticky',
           bottom: 0,
+          // Above the text fields' labels, which MUI lifts to 1.
+          zIndex: 2,
           px: 2.5,
           pt: 1.5,
           pb: 'calc(28px + env(safe-area-inset-bottom))',
