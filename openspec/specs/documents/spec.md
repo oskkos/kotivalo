@@ -5,13 +5,15 @@ A flat's documents (lease, financial statement, charge notice, minutes or other)
 ## Requirements
 ### Requirement: Adding a document
 An owner of a flat SHALL be able to add a document to it with *Lisää dokumentti*, on a page of its own, with:
-- the file, from one button that opens the device's camera or files
 - the kind, one of *Vuokrasopimus* (`lease`), *Taloyhtiön paperi* (`housing_company`) and *Muu* (`other`), *Muu* by default
+- the file, from one button that opens the device's camera or files
 - for a housing company paper, its category, optional ("A housing company paper's category")
 - the name, required, at most 100 characters, prefilled from the file's name without its extension
 - the date, required, today by default
 
-For a lease the form SHALL also ask for its tenancy ("A lease's tenancy"). For a *Taloyhtiön paperi* on a flat whose papers can be read, the form SHALL show the switch *Lue tekoälyllä* ("Choosing whether charge invoices are read"). Opened from a tenancy's lease card ("The lease on the tenancy page"), the form SHALL open with *Vuokrasopimus* and that tenancy selected, and SHALL return to that tenancy's page ("The page of another tenancy") when closed. Opened from the entry form's housing charge invoice ("A housing charge invoice on the entry form"), it SHALL open with *Taloyhtiön paperi*, the category *Vastikeilmoitus tai -lasku* and the file chosen there. A kind, category or tenancy in the address that the form doesn't offer SHALL be ignored, leaving the defaults. After saving, the owner SHALL land on the document's details page. A member SHALL NOT be able to add a document; the server SHALL refuse it with the reason `sharing_owner_only`. A flat the user has no access to SHALL be refused as not found.
+The fields SHALL be in that order, so that what a housing company paper's reading fills in ("Filling in a document from its paper") comes after the file.
+
+For a lease the form SHALL also ask for its tenancy ("A lease's tenancy"). For a *Taloyhtiön paperi* on a flat whose papers can be read, the form SHALL show the switch *Lue tekoälyllä* above the file ("Choosing whether charge invoices are read"). Opened from a tenancy's lease card ("The lease on the tenancy page"), the form SHALL open with *Vuokrasopimus* and that tenancy selected, and SHALL return to that tenancy's page ("The page of another tenancy") when closed. Opened from the entry form's housing charge invoice ("A housing charge invoice on the entry form"), it SHALL open with *Taloyhtiön paperi*, the category *Vastikeilmoitus tai -lasku* and the file chosen there. A kind, category or tenancy in the address that the form doesn't offer SHALL be ignored, leaving the defaults. After saving, the owner SHALL land on the document's details page. A member SHALL NOT be able to add a document; the server SHALL refuse it with the reason `sharing_owner_only`. A flat the user has no access to SHALL be refused as not found.
 
 #### Scenario: Adding a financial statement
 - **WHEN** Annika, the owner of `Kuusikuja 3 B 12`, adds the PDF `tilinpaatos_2025.pdf` of 3 400 000 bytes as *Taloyhtiön paperi* with the category *Tilinpäätös*, named `Tilinpäätös 2025` dated `2026-04-28`
@@ -217,9 +219,9 @@ The add and edit document forms SHALL say that documents are visible to everyone
 - **THEN** the form warns that a lease usually holds the tenant's personal identity code, and saving the lease still succeeds
 
 ### Requirement: A housing company paper's category
-A document of the kind *Taloyhtiön paperi* SHALL have at most one category, from a fixed list: *Vastikeilmoitus tai -lasku* (`charges`), *Tiedote* (`notice`), *Yhtiökokouskutsu* (`meeting_invitation`), *Pöytäkirja* (`minutes`), *Tilinpäätös* (`financial_statement`). A document of another kind SHALL have none; the server SHALL ignore a category sent with one. The add and edit forms SHALL offer the list and *Ei valittu*, which is the default. When the paper is read with AI, the form SHALL say that an empty category is filled in from the reading.
+A document of the kind *Taloyhtiön paperi* SHALL have at most one category, from a fixed list: *Vastikeilmoitus tai -lasku* (`charges`), *Tiedote* (`notice`), *Yhtiökokouskutsu* (`meeting_invitation`), *Pöytäkirja* (`minutes`), *Tilinpäätös* (`financial_statement`). A document of another kind SHALL have none; the server SHALL ignore a category sent with one. The add and edit forms SHALL offer the list and *Ei valittu*, which is the default. While the switch *Lue tekoälyllä* is on, no category is chosen and no reading has come, the add form SHALL say that an empty category is filled in from the reading. When the reading comes before the save, it SHALL be filled in on the form ("Filling in a document from its paper"), where the user may change it.
 
-When a reading is stored ("What a charge invoice reading holds"), a document without a category SHALL get the category the reading gives, if any. A document with a category SHALL keep it, whatever the reading gives. Filling it in SHALL NOT be a change of the flat ("Recording a flat's changes"), as storing the reading isn't.
+A document saved with its reading SHALL have the category the form had, also none. When a reading is stored with a document already saved ("Saving before a paper's reading has come", "Reading a charge invoice"), a document without a category SHALL get the category the reading gives, if any. A document with a category SHALL keep it, whatever the reading gives. Filling it in SHALL NOT be a change of the flat ("Recording a flat's changes"), as storing the reading isn't.
 
 A document stored before this list existed, with the kind *Tilinpäätös*, *Vastikeilmoitus tai -lasku* or *Pöytäkirja*, SHALL become a housing company paper with that category, its other details unchanged.
 
@@ -228,12 +230,16 @@ A document stored before this list existed, with the kind *Tilinpäätös*, *Vas
 - **THEN** the details page shows *Yhtiökokouskutsu*, and the documents page lists it under *Yhtiökokouskutsut*
 
 #### Scenario: The reading fills in an empty category
-- **WHEN** Annika, who has Plus, adds `Tiedote 6-2026.pdf` as *Taloyhtiön paperi* with *Ei valittu* and the switch on, and the reading gives the category *Tiedote*
-- **THEN** the details page shows *Tiedote*, and the change history has only *Dokumentti lisätty* for it
+- **WHEN** Annika, who has Plus, adds `Tiedote 6-2026.pdf` as *Taloyhtiön paperi* with *Ei valittu* and the switch on, the reading gives the category *Tiedote*, and she saves
+- **THEN** the form shows *Tiedote* before saving, the details page shows *Tiedote*, and the change history has only *Dokumentti lisätty* for it
 
 #### Scenario: The reading doesn't replace the user's category
 - **WHEN** Annika adds a paper with the category *Pöytäkirja*, and the reading gives *Tiedote*
 - **THEN** the document's category is *Pöytäkirja*
+
+#### Scenario: A category removed on the form stays away
+- **WHEN** the reading filled in *Tiedote*, and Annika changes it to *Ei valittu* and saves
+- **THEN** the document has no category
 
 #### Scenario: A reading without a category leaves it empty
 - **WHEN** the reading of `Valtakirja.pdf`, a housing company paper without a category, gives no category
