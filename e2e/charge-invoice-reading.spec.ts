@@ -200,7 +200,7 @@ test.describe('Charge invoice reading comes with Kotivalo Plus', () => {
 test.describe('The summary on the card', () => {
   const LOCKS = 'Lukitus uusitaan Abloy Easy -avaimilla'
 
-  test('The card shows a notice’s summary', async ({ page }, testInfo) => {
+  test("The card shows a notice's summary", async ({ page }, testInfo) => {
     const id = await chargeInvoiceFlat(page)
 
     await addChargeNotice(page, id)
