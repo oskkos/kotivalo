@@ -79,10 +79,10 @@ const TAG = process.env.GUIDE_DEMO_TAG ?? ''
 /** A language's demo addresses: each language has a pair of its own. */
 export function demoEmails(language: string): {
   annika: string
-  jussi: string
+  oskari: string
 } {
   return {
     annika: `annika.kotivalo.${language}${TAG}@example.com`,
-    jussi: `jussi.laine.${language}${TAG}@example.com`,
+    oskari: `oskari.kotivalo.${language}${TAG}@example.com`,
   }
 }

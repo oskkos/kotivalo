@@ -8,7 +8,7 @@ import { authFiles } from './paths'
 import { shot } from './shot'
 
 test('Inviting and accepting', async ({ page, browser }) => {
-  const jussiEmail = demoEmails(language()).jussi
+  const oskariEmail = demoEmails(language()).oskari
   // A flat of its own, so the demo flats stay as other pages show them.
   const id = await addFlat(page, {
     streetAddress: 'Lehtotie 4 C 8',
@@ -23,38 +23,38 @@ test('Inviting and accepting', async ({ page, browser }) => {
 
   await page
     .getByRole('textbox', { name: ui('sharing_invite_email') })
-    .fill(jussiEmail)
+    .fill(oskariEmail)
   await page.getByRole('button', { name: ui('sharing_invite_send') }).click()
-  await expect(page.getByText(jussiEmail, { exact: true })).toBeVisible()
+  await expect(page.getByText(oskariEmail, { exact: true })).toBeVisible()
   await shot(page, 'invitation-sent', { fullPage: true })
 
   const context = await browser.newContext({
-    storageState: authFiles(language()).jussi,
+    storageState: authFiles(language()).oskari,
     locale: `${language()}-FI`,
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
   })
-  const jussi = await context.newPage()
-  await jussi.goto('/')
-  await waitForHydration(jussi)
-  await shot(jussi, 'invitation-card')
-  await jussi
+  const oskari = await context.newPage()
+  await oskari.goto('/')
+  await waitForHydration(oskari)
+  await shot(oskari, 'invitation-card')
+  await oskari
     .getByRole('button', { name: ui('invitation_accept') })
     .first()
     .click()
   await expect(
-    jussi.getByRole('listitem').filter({ hasText: 'Lehtotie 4 C 8' }).first(),
+    oskari.getByRole('listitem').filter({ hasText: 'Lehtotie 4 C 8' }).first(),
   ).toBeVisible()
-  await shot(jussi, 'flat-shared')
+  await shot(oskari, 'flat-shared')
   // Without recording rights the flat's page starts with the band that says
   // how to get them.
-  await jussi.goto(`/properties/${id}`)
+  await oskari.goto(`/properties/${id}`)
   await expect(
-    jussi.getByRole('region', { name: ui('plus_band_title') }),
+    oskari.getByRole('region', { name: ui('plus_band_title') }),
   ).toBeVisible()
-  await shot(jussi, 'member-no-right-band')
+  await shot(oskari, 'member-no-right-band')
   await context.close()
 
   await page.goto(`/properties/${id}/sharing`)

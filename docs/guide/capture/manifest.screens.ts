@@ -7,7 +7,7 @@
 // this month's rent is paid first, so the first pictures a new user sees
 // don't lead with overdue rent, and deleted again afterwards, because the
 // guide's capture shares the local database and shows this month unpaid.
-// The year summary is Jussi's, the co-owner of Koivukatu only: Annika's would
+// The year summary is Oskari's, the co-owner of Koivukatu only: Annika's would
 // show Satamakatu's unrecorded rent.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -19,7 +19,7 @@ import { authFiles, ROOT_DIR } from './paths.ts'
 
 // Finnish only: the install dialog's screenshots come from the Finnish demo.
 const ANNIKA = authFiles('fi').annika
-const JUSSI = authFiles('fi').jussi
+const OSKARI = authFiles('fi').oskari
 
 const DIR = join(ROOT_DIR, 'public/screenshots')
 
@@ -112,7 +112,7 @@ test.describe('Phone', () => {
 })
 
 test.describe('Phone, the co-owner', () => {
-  test.use({ storageState: JUSSI })
+  test.use({ storageState: OSKARI })
 
   test('The year summary', async ({ page }) => {
     await page.goto(`/year-summary?year=${String(LAST_YEAR)}`)

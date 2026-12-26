@@ -1,4 +1,4 @@
-// The demo accounts: Annika Kotivalo and her co-owner Jussi Laine, with
+// The demo accounts: Annika Kotivalo and her co-owner Oskari Kotivalo, with
 // flats, a tenancy, charges, rent payments, entries and a document, all
 // filled in through the app's own forms with the e2e helpers (English, the
 // helpers' language) and then switched to the project's language: each
@@ -78,7 +78,7 @@ async function switchLanguage(page: Page): Promise<void> {
 async function savedStatesWork(browser: Browser): Promise<boolean> {
   if (
     !existsSync(files().annika) ||
-    !existsSync(files().jussi) ||
+    !existsSync(files().oskari) ||
     !existsSync(files().accounts) ||
     readFileSync(files().accounts, 'utf8') !== emails().annika
   ) {
@@ -148,14 +148,14 @@ test('The demo accounts and their data', async ({ page, browser }) => {
   // Both accounts are signed in first. A rerun on a local database that has
   // this month's demo data signs in to the same accounts and adds nothing.
   await signIn(page, emails().annika, 'Annika Kotivalo')
-  const jussi = await browser.newPage({ locale: 'en-US' })
-  await signIn(jussi, emails().jussi, 'Jussi Laine')
+  const oskari = await browser.newPage({ locale: 'en-US' })
+  await signIn(oskari, emails().oskari, 'Oskari Kotivalo')
   // Both hold several flats, so both have Plus (the test hook). The Plus chip
   // shows only to users without Plus, so the shots don't change.
   await setPlus(page.request, emails().annika)
-  await setPlus(page.request, emails().jussi)
+  await setPlus(page.request, emails().oskari)
   if ((await card(page, koivukatu.streetAddress).count()) === 0) {
-    await fillInDemoData(page, jussi)
+    await fillInDemoData(page, oskari)
     recordFilled(THIS_MONTH)
   } else if (filled === undefined) {
     throw staleData(filled)
@@ -164,10 +164,10 @@ test('The demo accounts and their data', async ({ page, browser }) => {
   // Both accounts in the project's language, and their states saved.
   await switchLanguage(page)
   await page.context().storageState({ path: files().annika })
-  await switchLanguage(jussi)
-  await jussi.context().storageState({ path: files().jussi })
+  await switchLanguage(oskari)
+  await oskari.context().storageState({ path: files().oskari })
   writeFileSync(files().accounts, emails().annika)
-  await jussi.close()
+  await oskari.close()
   keepInstallCardAway()
 })
 
@@ -175,10 +175,10 @@ test('The demo accounts and their data', async ({ page, browser }) => {
 function keepInstallCardAway(): void {
   const origin = test.info().project.use.baseURL ?? ''
   dismissInstallCardIn(files().annika, origin)
-  dismissInstallCardIn(files().jussi, origin)
+  dismissInstallCardIn(files().oskari, origin)
 }
 
-async function fillInDemoData(page: Page, jussi: Page): Promise<void> {
+async function fillInDemoData(page: Page, oskari: Page): Promise<void> {
   // Annika's first flat, owned since the start of last year.
   await addFlat(page, {
     ...koivukatu,
@@ -186,22 +186,22 @@ async function fillInDemoData(page: Page, jussi: Page): Promise<void> {
   })
   const id = await flatId(page, koivukatu.streetAddress)
 
-  // Jussi is invited, accepts, and the shares become equal in July last year.
+  // Oskari is invited, accepts, and the shares become equal in July last year.
   await openSharing(page, id)
-  await invite(page, emails().jussi)
-  // Saved before Jussi opens the app, or his page has no invitation.
-  await expect(pending(page)).toContainText(emails().jussi)
-  await jussi.goto('/')
-  await waitForHydration(jussi)
-  await invitationCard(jussi).getByRole('button', { name: 'Accept' }).click()
-  await expect(card(jussi, koivukatu.streetAddress)).toBeVisible()
+  await invite(page, emails().oskari)
+  // Saved before Oskari opens the app, or his page has no invitation.
+  await expect(pending(page)).toContainText(emails().oskari)
+  await oskari.goto('/')
+  await waitForHydration(oskari)
+  await invitationCard(oskari).getByRole('button', { name: 'Accept' }).click()
+  await expect(card(oskari, koivukatu.streetAddress)).toBeVisible()
   await openSharing(page, id)
   await page.getByRole('button', { name: 'Change ownership' }).click()
   await page.getByRole('button', { name: 'Equal shares' }).click()
   await page.getByRole('textbox', { name: 'From' }).fill(typed(LAST_YEAR, 7, 1))
   await page.getByRole('button', { name: 'Save ownership change' }).click()
   await expect(
-    page.getByText('You 50% · Jussi Laine 50%').first(),
+    page.getByText('You 50% · Oskari Kotivalo 50%').first(),
   ).toBeVisible()
 
   // The tenancy since last April: rent 890 €, 910 € from January.

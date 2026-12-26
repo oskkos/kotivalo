@@ -16,7 +16,7 @@ export const ROOT_DIR = join(GUIDE, '../..')
 export function authFiles(language: string): {
   dir: string
   annika: string
-  jussi: string
+  oskari: string
   /** The address the saved states belong to (GUIDE_DEMO_TAG may change it). */
   accounts: string
 } {
@@ -24,7 +24,7 @@ export function authFiles(language: string): {
   return {
     dir,
     annika: join(dir, 'annika.json'),
-    jussi: join(dir, 'jussi.json'),
+    oskari: join(dir, 'oskari.json'),
     accounts: join(dir, 'accounts.txt'),
   }
 }
