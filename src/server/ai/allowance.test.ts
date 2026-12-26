@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { createCaptureLogger } from '#/server/platform/logger.server'
+import { AI_QUESTIONS_PER_DAY } from '#/lib/tax-help'
 import type { LimitRule } from '#/server/platform/limits.server'
 import {
   AI_QUESTIONS_ALL_PER_DAY,
-  AI_QUESTIONS_PER_DAY,
   countQuestion,
   sharedQuestions,
   userAllowance,

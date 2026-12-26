@@ -123,6 +123,19 @@ test.describe('The purchase page', () => {
     await expect(coming).not.toContainText(/receipt/i)
   })
 
+  test('Tax questions are a benefit', async ({ page }) => {
+    await annika(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+
+    await expect(page.getByText('Tax questions', { exact: true })).toBeVisible()
+    await expect(
+      page.getByText(
+        "Ask in your own words and get an answer from the Tax Administration's guidance, with quotes. Up to 10 questions are answered a day.",
+      ),
+    ).toBeVisible()
+  })
+
   test('Opening the purchase page from the account page', async ({ page }) => {
     await annika(page)
     await openAccount(page)

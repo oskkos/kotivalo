@@ -93,6 +93,19 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
   })
 
+  test('The privacy notice names the tax questions', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(
+        /Myös verokysymykseen vastaaminen Kotivalo Plussassa: palveluun lähtee kysymyksen teksti sellaisenaan/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Kotivalo ei tallenna kysymystä eikä vastausta/),
+    ).toBeVisible()
+  })
+
   test('The privacy notice names the charge invoice reading', async ({
     page,
   }) => {
@@ -229,7 +242,7 @@ test.describe('The terms of use', () => {
       page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
     ).toBeVisible()
     await expect(
-      page.getByText(/^Versio 5, voimassa \d+\.\d+\.\d+ alkaen$/),
+      page.getByText(/^Versio 6, voimassa \d+\.\d+\.\d+ alkaen$/),
     ).toBeVisible()
     await expect(
       page.getByRole('heading', {
@@ -277,6 +290,24 @@ test.describe('The terms of use', () => {
     ).toBeVisible()
     await expect(
       page.getByText(/tarkista tiedot ennen kuin tallennat tai hyväksyt ne/),
+    ).toBeVisible()
+  })
+
+  test('The terms state that a tax answer is not advice', async ({ page }) => {
+    await page.goto('/terms')
+
+    await expect(
+      page.getByText(
+        /Kotivalo Plus voi vastata verokysymyksiin tekoälyllä Verohallinnon ohjeiden pohjalta/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /Vastaus voi olla väärä tai puutteellinen, eikä se ole veroneuvontaa/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Tarkista vastaus Verohallinnon ohjeesta/),
     ).toBeVisible()
   })
 

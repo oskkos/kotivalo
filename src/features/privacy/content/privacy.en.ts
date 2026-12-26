@@ -147,7 +147,7 @@ export const privacyEn: LegalDocument = {
           ],
           [
             strong('Mistral AI SAS'),
-            ': reading a receipt, an invoice or a housing company paper in Kotivalo Plus. The file’s image or PDF is sent to the service, and it may show names, addresses and the last digits of a payment card. The service processes it in data centres in the EU or the EEA, does not keep it after the reading and does not use it to train models.',
+            ': reading a receipt, an invoice or a housing company paper in Kotivalo Plus. The file’s image or PDF is sent to the service, and it may show names, addresses and the last digits of a payment card. The service processes it in data centres in the EU or the EEA, does not keep it after the reading and does not use it to train models. Also for answering a tax question in Kotivalo Plus: the text of the question is sent as it is, on the same terms. Kotivalo stores neither the question nor the answer.',
           ],
         ),
         p(
