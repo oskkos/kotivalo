@@ -149,7 +149,7 @@ export const privacySv: LegalDocument = {
           ],
           [
             strong('Mistral AI SAS'),
-            ': läsning av ett kvitto, en faktura eller en av husbolagets handlingar i Kotivalo Plus. Till tjänsten skickas filens bild eller PDF, som kan visa namn, adresser och de sista siffrorna i ett betalkort. Tjänsten behandlar den i datacenter i EU eller EES, sparar den inte efter läsningen och använder den inte för att träna modeller.',
+            ': läsning av ett kvitto, en faktura eller en av husbolagets handlingar i Kotivalo Plus. Till tjänsten skickas filens bild eller PDF, som kan visa namn, adresser och de sista siffrorna i ett betalkort. Tjänsten behandlar den i datacenter i EU eller EES, sparar den inte efter läsningen och använder den inte för att träna modeller. Även för att svara på en skattefråga i Kotivalo Plus: frågans text skickas som den är, på samma villkor. Kotivalo sparar varken frågan eller svaret.',
           ],
         ),
         p(

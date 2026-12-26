@@ -2,10 +2,10 @@ import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
+import { AI_QUESTIONS_PER_DAY } from '#/lib/tax-help'
 import { AiError, type Ai, type AskRequest } from '#/server/ai/ai'
 import {
   AI_QUESTIONS_ALL_PER_DAY,
-  AI_QUESTIONS_PER_DAY,
   sharedQuestions,
   userAllowance,
   userQuestions,

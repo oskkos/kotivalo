@@ -35,9 +35,9 @@
 
 ## 6. Privacy, terms and what Plus includes
 
-- [ ] 6.1 `privacy.{fi,sv,en}.ts` and `PRIVACY_DATE`; `terms.{fi,sv,en}.ts`, `TERMS_VERSION` 6 and `TERMS_DATE`; `docs/privacy/record-of-processing.md`. Tests `The privacy notice names the tax questions` and `The terms state that a tax answer is not advice`.
-- [ ] 6.2 The account page's Plus card, the Plus mark's line and the purchase page's seventh benefit, with their changed scenarios and `Tax questions are a benefit`, `The tax help's Plus line is marked`.
-- [ ] 6.3 CONCEPT.md §4.6: tax questions are part of Plus; the screen list gets the page.
+- [x] 6.1 `privacy.{fi,sv,en}.ts` and `PRIVACY_DATE`; `terms.{fi,sv,en}.ts`, `TERMS_VERSION` 6 and `TERMS_DATE`; `docs/privacy/record-of-processing.md`. Tests `The privacy notice names the tax questions` and `The terms state that a tax answer is not advice`.
+- [x] 6.2 The account page's Plus card, the Plus mark's line and the purchase page's seventh benefit, with their changed scenarios and `Tax questions are a benefit`, `The tax help's Plus line is marked`.
+- [x] 6.3 CONCEPT.md §4.6: tax questions are part of Plus; the screen list gets the page.
 
 ## 7. Turning it on, the guide and the docs
 

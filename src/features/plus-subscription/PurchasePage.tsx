@@ -26,6 +26,7 @@ import { PLUS_STORAGE_BYTES } from '#/server/files/quota'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
 import { AI_PAGES_PER_DAY } from '#/lib/receipt-reading'
+import { AI_QUESTIONS_PER_DAY } from '#/lib/tax-help'
 import { startPlusPurchase } from './functions'
 import { SubscriptionHeader } from './SubscriptionHeader'
 import { useProviderPage } from './use-provider-page'
@@ -43,6 +44,10 @@ const benefits = () => [
   {
     title: m.plus_benefit_invoices_title(),
     text: m.plus_benefit_invoices_text(),
+  },
+  {
+    title: m.plus_benefit_tax_title(),
+    text: m.plus_benefit_tax_text({ questions: String(AI_QUESTIONS_PER_DAY) }),
   },
   { title: m.plus_benefit_owners_title(), text: m.plus_benefit_owners_text() },
   {

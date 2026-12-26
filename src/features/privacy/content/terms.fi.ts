@@ -55,6 +55,14 @@ export const termsFi: LegalDocument = {
       ],
     },
     {
+      heading: 'Verokysymykset',
+      blocks: [
+        p(
+          'Kotivalo Plus voi vastata verokysymyksiin tekoälyllä Verohallinnon ohjeiden pohjalta. Vastaus voi olla väärä tai puutteellinen, eikä se ole veroneuvontaa. Tarkista vastaus Verohallinnon ohjeesta, ennen kuin luotat siihen.',
+        ),
+      ],
+    },
+    {
       heading: 'Vastuu',
       blocks: [
         p(
