@@ -136,21 +136,30 @@ function Header(props: {
       component="header"
       sx={{
         display: 'grid',
-        gridTemplateColumns: '44px 1fr 44px 44px',
+        // From `lg` the menu beside the page does the back button's work, and
+        // the panel the menu button's: the title starts at the left.
+        gridTemplateColumns: { xs: '44px 1fr 44px 44px', lg: '1fr 44px' },
         alignItems: 'center',
         gap: 0.5,
-        px: 1.5,
+        px: { xs: 1.5, lg: 2.5 },
         pt: 2,
         pb: 0.5,
       }}
     >
-      <IconLink to="/" aria-label={m.property_back_to_list()}>
+      <IconLink
+        to="/"
+        aria-label={m.property_back_to_list()}
+        sx={{ display: { lg: 'none' } }}
+      >
         <Icon path={BACK} />
       </IconLink>
       <Typography
         variant="h3"
         component="h1"
-        sx={{ fontSize: 17, textAlign: 'center' }}
+        sx={{
+          fontSize: { xs: 17, lg: 28 },
+          textAlign: { xs: 'center', lg: 'left' },
+        }}
       >
         {m.flat_details_title()}
       </Typography>

@@ -4,7 +4,6 @@
 import { recordingNote } from '#/features/plus/recording-note'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -21,6 +20,7 @@ import {
   groupHeading,
   type DocumentGroup,
 } from './kinds'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -37,7 +37,6 @@ const card = {
 const RowLink = createLink(Link)
 const ButtonLink = createLink(Button)
 
-const BACK = 'M15 5 L8 12 L15 19'
 const PLUS = 'M12 5 V19 M5 12 H19'
 const FILE = 'M7 3 H14 L18 7 V21 H7 Z M14 3 V7 H18'
 
@@ -126,29 +125,12 @@ export function DocumentsPage(props: Props) {
     : groups
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.amounts_back()} onClick={props.onBack}>
-          <Icon path={BACK} />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 18 }}>
-            {m.documents_title()}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {view.property.streetAddress}
-          </Typography>
-        </Stack>
-      </Box>
+      <FlatPageHeader
+        title={m.documents_title()}
+        line={view.property.streetAddress}
+        backLabel={m.amounts_back()}
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}

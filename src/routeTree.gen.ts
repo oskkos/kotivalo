@@ -27,6 +27,7 @@ import { Route as AuthedAccountDeleteRouteImport } from './routes/_authed/accoun
 import { Route as AuthedAccountEmailRouteImport } from './routes/_authed/account_.email'
 import { Route as AuthedPlusReadyRouteImport } from './routes/_authed/plus_.ready'
 import { Route as AuthedPlusWithdrawRouteImport } from './routes/_authed/plus_.withdraw'
+import { Route as AuthedPropertiesPropertyIdRouteRouteImport } from './routes/_authed/properties/$propertyId/route'
 import { Route as AuthedPropertiesNewRouteImport } from './routes/_authed/properties/new'
 import { Route as AuthedTransactionsNewRouteImport } from './routes/_authed/transactions/new'
 import { Route as AuthedYearSummaryIndexRouteImport } from './routes/_authed/year-summary/index'
@@ -170,6 +171,12 @@ const AuthedPlusWithdrawRoute = AuthedPlusWithdrawRouteImport.update({
   path: '/plus/withdraw',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedPropertiesPropertyIdRouteRoute =
+  AuthedPropertiesPropertyIdRouteRouteImport.update({
+    id: '/properties/$propertyId',
+    path: '/properties/$propertyId',
+    getParentRoute: () => AuthedRoute,
+  } as any)
 const AuthedPropertiesNewRoute = AuthedPropertiesNewRouteImport.update({
   id: '/properties/new',
   path: '/properties/new',
@@ -243,237 +250,237 @@ const ApiTestTermsVersionRoute = ApiTestTermsVersionRouteImport.update({
 } as any)
 const AuthedPropertiesPropertyIdIndexRoute =
   AuthedPropertiesPropertyIdIndexRouteImport.update({
-    id: '/properties/$propertyId/',
-    path: '/properties/$propertyId/',
-    getParentRoute: () => AuthedRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdChangesRoute =
   AuthedPropertiesPropertyIdChangesRouteImport.update({
-    id: '/properties/$propertyId/changes',
-    path: '/properties/$propertyId/changes',
-    getParentRoute: () => AuthedRoute,
+    id: '/changes',
+    path: '/changes',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdChargesRoute =
   AuthedPropertiesPropertyIdChargesRouteImport.update({
-    id: '/properties/$propertyId/charges',
-    path: '/properties/$propertyId/charges',
-    getParentRoute: () => AuthedRoute,
+    id: '/charges',
+    path: '/charges',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdEditRoute =
   AuthedPropertiesPropertyIdEditRouteImport.update({
-    id: '/properties/$propertyId/edit',
-    path: '/properties/$propertyId/edit',
-    getParentRoute: () => AuthedRoute,
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdLedgerRoute =
   AuthedPropertiesPropertyIdLedgerRouteImport.update({
-    id: '/properties/$propertyId/ledger',
-    path: '/properties/$propertyId/ledger',
-    getParentRoute: () => AuthedRoute,
+    id: '/ledger',
+    path: '/ledger',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdSharingRoute =
   AuthedPropertiesPropertyIdSharingRouteImport.update({
-    id: '/properties/$propertyId/sharing',
-    path: '/properties/$propertyId/sharing',
-    getParentRoute: () => AuthedRoute,
+    id: '/sharing',
+    path: '/sharing',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdAmountsIndexRoute =
   AuthedPropertiesPropertyIdAmountsIndexRouteImport.update({
-    id: '/properties/$propertyId/amounts/',
-    path: '/properties/$propertyId/amounts/',
-    getParentRoute: () => AuthedRoute,
+    id: '/amounts/',
+    path: '/amounts/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdAmountsKindRoute =
   AuthedPropertiesPropertyIdAmountsKindRouteImport.update({
-    id: '/properties/$propertyId/amounts/$kind',
-    path: '/properties/$propertyId/amounts/$kind',
-    getParentRoute: () => AuthedRoute,
+    id: '/amounts/$kind',
+    path: '/amounts/$kind',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdAmountsOneOffRoute =
   AuthedPropertiesPropertyIdAmountsOneOffRouteImport.update({
-    id: '/properties/$propertyId/amounts/one-off',
-    path: '/properties/$propertyId/amounts/one-off',
-    getParentRoute: () => AuthedRoute,
+    id: '/amounts/one-off',
+    path: '/amounts/one-off',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdAmountsTreatmentRoute =
   AuthedPropertiesPropertyIdAmountsTreatmentRouteImport.update({
-    id: '/properties/$propertyId/amounts/treatment',
-    path: '/properties/$propertyId/amounts/treatment',
-    getParentRoute: () => AuthedRoute,
+    id: '/amounts/treatment',
+    path: '/amounts/treatment',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdDocumentsIndexRoute =
   AuthedPropertiesPropertyIdDocumentsIndexRouteImport.update({
-    id: '/properties/$propertyId/documents/',
-    path: '/properties/$propertyId/documents/',
-    getParentRoute: () => AuthedRoute,
+    id: '/documents/',
+    path: '/documents/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdDocumentsNewRoute =
   AuthedPropertiesPropertyIdDocumentsNewRouteImport.update({
-    id: '/properties/$propertyId/documents/new',
-    path: '/properties/$propertyId/documents/new',
-    getParentRoute: () => AuthedRoute,
+    id: '/documents/new',
+    path: '/documents/new',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdRentIndexRoute =
   AuthedPropertiesPropertyIdRentIndexRouteImport.update({
-    id: '/properties/$propertyId/rent/',
-    path: '/properties/$propertyId/rent/',
-    getParentRoute: () => AuthedRoute,
+    id: '/rent/',
+    path: '/rent/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyIndexRoute =
   AuthedPropertiesPropertyIdTenancyIndexRouteImport.update({
-    id: '/properties/$propertyId/tenancy/',
-    path: '/properties/$propertyId/tenancy/',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/',
+    path: '/tenancy/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyNewRoute =
   AuthedPropertiesPropertyIdTenancyNewRouteImport.update({
-    id: '/properties/$propertyId/tenancy/new',
-    path: '/properties/$propertyId/tenancy/new',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/new',
+    path: '/tenancy/new',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTransactionsIndexRoute =
   AuthedPropertiesPropertyIdTransactionsIndexRouteImport.update({
-    id: '/properties/$propertyId/transactions/',
-    path: '/properties/$propertyId/transactions/',
-    getParentRoute: () => AuthedRoute,
+    id: '/transactions/',
+    path: '/transactions/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdUsageChargesIndexRoute =
   AuthedPropertiesPropertyIdUsageChargesIndexRouteImport.update({
-    id: '/properties/$propertyId/usage-charges/',
-    path: '/properties/$propertyId/usage-charges/',
-    getParentRoute: () => AuthedRoute,
+    id: '/usage-charges/',
+    path: '/usage-charges/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute =
   AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRouteImport.update({
-    id: '/properties/$propertyId/usage-charges/$usageChargeId',
-    path: '/properties/$propertyId/usage-charges/$usageChargeId',
-    getParentRoute: () => AuthedRoute,
+    id: '/usage-charges/$usageChargeId',
+    path: '/usage-charges/$usageChargeId',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdUsageChargesMonthsRoute =
   AuthedPropertiesPropertyIdUsageChargesMonthsRouteImport.update({
-    id: '/properties/$propertyId/usage-charges/months',
-    path: '/properties/$propertyId/usage-charges/months',
-    getParentRoute: () => AuthedRoute,
+    id: '/usage-charges/months',
+    path: '/usage-charges/months',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdUsageChargesNewRoute =
   AuthedPropertiesPropertyIdUsageChargesNewRouteImport.update({
-    id: '/properties/$propertyId/usage-charges/new',
-    path: '/properties/$propertyId/usage-charges/new',
-    getParentRoute: () => AuthedRoute,
+    id: '/usage-charges/new',
+    path: '/usage-charges/new',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdUsageChargesOneOffRoute =
   AuthedPropertiesPropertyIdUsageChargesOneOffRouteImport.update({
-    id: '/properties/$propertyId/usage-charges/one-off',
-    path: '/properties/$propertyId/usage-charges/one-off',
-    getParentRoute: () => AuthedRoute,
+    id: '/usage-charges/one-off',
+    path: '/usage-charges/one-off',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute =
   AuthedPropertiesPropertyIdAmountsFinancingChargeIdRouteImport.update({
-    id: '/properties/$propertyId/amounts/financing/$chargeId',
-    path: '/properties/$propertyId/amounts/financing/$chargeId',
-    getParentRoute: () => AuthedRoute,
+    id: '/amounts/financing/$chargeId',
+    path: '/amounts/financing/$chargeId',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdAmountsFinancingNewRoute =
   AuthedPropertiesPropertyIdAmountsFinancingNewRouteImport.update({
-    id: '/properties/$propertyId/amounts/financing/new',
-    path: '/properties/$propertyId/amounts/financing/new',
-    getParentRoute: () => AuthedRoute,
+    id: '/amounts/financing/new',
+    path: '/amounts/financing/new',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRoute =
   AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRouteImport.update({
-    id: '/properties/$propertyId/documents/$documentId/',
-    path: '/properties/$propertyId/documents/$documentId/',
-    getParentRoute: () => AuthedRoute,
+    id: '/documents/$documentId/',
+    path: '/documents/$documentId/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute =
   AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRouteImport.update({
-    id: '/properties/$propertyId/documents/$documentId/charges',
-    path: '/properties/$propertyId/documents/$documentId/charges',
-    getParentRoute: () => AuthedRoute,
+    id: '/documents/$documentId/charges',
+    path: '/documents/$documentId/charges',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute =
   AuthedPropertiesPropertyIdDocumentsDocumentIdEditRouteImport.update({
-    id: '/properties/$propertyId/documents/$documentId/edit',
-    path: '/properties/$propertyId/documents/$documentId/edit',
-    getParentRoute: () => AuthedRoute,
+    id: '/documents/$documentId/edit',
+    path: '/documents/$documentId/edit',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute =
   AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRouteImport.update({
-    id: '/properties/$propertyId/documents/$documentId/summary',
-    path: '/properties/$propertyId/documents/$documentId/summary',
-    getParentRoute: () => AuthedRoute,
+    id: '/documents/$documentId/summary',
+    path: '/documents/$documentId/summary',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdRentTenancyIdMonthRoute =
   AuthedPropertiesPropertyIdRentTenancyIdMonthRouteImport.update({
-    id: '/properties/$propertyId/rent/$tenancyId/$month',
-    path: '/properties/$propertyId/rent/$tenancyId/$month',
-    getParentRoute: () => AuthedRoute,
+    id: '/rent/$tenancyId/$month',
+    path: '/rent/$tenancyId/$month',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdIndexRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdIndexRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/',
-    path: '/properties/$propertyId/tenancy/$tenancyId/',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/',
+    path: '/tenancy/$tenancyId/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdDepositRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/deposit',
-    path: '/properties/$propertyId/tenancy/$tenancyId/deposit',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/deposit',
+    path: '/tenancy/$tenancyId/deposit',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdEditRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/edit',
-    path: '/properties/$propertyId/tenancy/$tenancyId/edit',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/edit',
+    path: '/tenancy/$tenancyId/edit',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdEndRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/end',
-    path: '/properties/$propertyId/tenancy/$tenancyId/end',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/end',
+    path: '/tenancy/$tenancyId/end',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdEndingRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/ending',
-    path: '/properties/$propertyId/tenancy/$tenancyId/ending',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/ending',
+    path: '/tenancy/$tenancyId/ending',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/one-off',
-    path: '/properties/$propertyId/tenancy/$tenancyId/one-off',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/one-off',
+    path: '/tenancy/$tenancyId/one-off',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdRentRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/rent',
-    path: '/properties/$propertyId/tenancy/$tenancyId/rent',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/rent',
+    path: '/tenancy/$tenancyId/rent',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRoute =
   AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRouteImport.update({
-    id: '/properties/$propertyId/transactions/$transactionId/',
-    path: '/properties/$propertyId/transactions/$transactionId/',
-    getParentRoute: () => AuthedRoute,
+    id: '/transactions/$transactionId/',
+    path: '/transactions/$transactionId/',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute =
   AuthedPropertiesPropertyIdTransactionsTransactionIdEditRouteImport.update({
-    id: '/properties/$propertyId/transactions/$transactionId/edit',
-    path: '/properties/$propertyId/transactions/$transactionId/edit',
-    getParentRoute: () => AuthedRoute,
+    id: '/transactions/$transactionId/edit',
+    path: '/transactions/$transactionId/edit',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/fees/$feeId',
-    path: '/properties/$propertyId/tenancy/$tenancyId/fees/$feeId',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/fees/$feeId',
+    path: '/tenancy/$tenancyId/fees/$feeId',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRouteImport.update({
-    id: '/properties/$propertyId/tenancy/$tenancyId/fees/new',
-    path: '/properties/$propertyId/tenancy/$tenancyId/fees/new',
-    getParentRoute: () => AuthedRoute,
+    id: '/tenancy/$tenancyId/fees/new',
+    path: '/tenancy/$tenancyId/fees/new',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -490,6 +497,7 @@ export interface FileRoutesByFullPath {
   '/statistics': typeof AuthedStatisticsRoute
   '/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
+  '/properties/$propertyId': typeof AuthedPropertiesPropertyIdRouteRouteWithChildren
   '/account/delete': typeof AuthedAccountDeleteRoute
   '/account/email': typeof AuthedAccountEmailRoute
   '/plus/ready': typeof AuthedPlusReadyRoute
@@ -636,6 +644,7 @@ export interface FileRoutesById {
   '/_authed/statistics': typeof AuthedStatisticsRoute
   '/_authed/welcome': typeof AuthedWelcomeRoute
   '/api/log': typeof ApiLogRoute
+  '/_authed/properties/$propertyId': typeof AuthedPropertiesPropertyIdRouteRouteWithChildren
   '/_authed/account_/delete': typeof AuthedAccountDeleteRoute
   '/_authed/account_/email': typeof AuthedAccountEmailRoute
   '/_authed/plus_/ready': typeof AuthedPlusReadyRoute
@@ -710,6 +719,7 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/welcome'
     | '/api/log'
+    | '/properties/$propertyId'
     | '/account/delete'
     | '/account/email'
     | '/plus/ready'
@@ -855,6 +865,7 @@ export interface FileRouteTypes {
     | '/_authed/statistics'
     | '/_authed/welcome'
     | '/api/log'
+    | '/_authed/properties/$propertyId'
     | '/_authed/account_/delete'
     | '/_authed/account_/email'
     | '/_authed/plus_/ready'
@@ -1064,6 +1075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPlusWithdrawRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/properties/$propertyId': {
+      id: '/_authed/properties/$propertyId'
+      path: '/properties/$propertyId'
+      fullPath: '/properties/$propertyId'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdRouteRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/properties/new': {
       id: '/_authed/properties/new'
       path: '/properties/new'
@@ -1164,294 +1182,281 @@ declare module '@tanstack/react-router' {
     }
     '/_authed/properties/$propertyId/': {
       id: '/_authed/properties/$propertyId/'
-      path: '/properties/$propertyId'
+      path: '/'
       fullPath: '/properties/$propertyId/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/changes': {
       id: '/_authed/properties/$propertyId/changes'
-      path: '/properties/$propertyId/changes'
+      path: '/changes'
       fullPath: '/properties/$propertyId/changes'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdChangesRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/charges': {
       id: '/_authed/properties/$propertyId/charges'
-      path: '/properties/$propertyId/charges'
+      path: '/charges'
       fullPath: '/properties/$propertyId/charges'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdChargesRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/edit': {
       id: '/_authed/properties/$propertyId/edit'
-      path: '/properties/$propertyId/edit'
+      path: '/edit'
       fullPath: '/properties/$propertyId/edit'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdEditRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/ledger': {
       id: '/_authed/properties/$propertyId/ledger'
-      path: '/properties/$propertyId/ledger'
+      path: '/ledger'
       fullPath: '/properties/$propertyId/ledger'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdLedgerRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/sharing': {
       id: '/_authed/properties/$propertyId/sharing'
-      path: '/properties/$propertyId/sharing'
+      path: '/sharing'
       fullPath: '/properties/$propertyId/sharing'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdSharingRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/amounts/': {
       id: '/_authed/properties/$propertyId/amounts/'
-      path: '/properties/$propertyId/amounts'
+      path: '/amounts'
       fullPath: '/properties/$propertyId/amounts/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/amounts/$kind': {
       id: '/_authed/properties/$propertyId/amounts/$kind'
-      path: '/properties/$propertyId/amounts/$kind'
+      path: '/amounts/$kind'
       fullPath: '/properties/$propertyId/amounts/$kind'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsKindRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/amounts/one-off': {
       id: '/_authed/properties/$propertyId/amounts/one-off'
-      path: '/properties/$propertyId/amounts/one-off'
+      path: '/amounts/one-off'
       fullPath: '/properties/$propertyId/amounts/one-off'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsOneOffRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/amounts/treatment': {
       id: '/_authed/properties/$propertyId/amounts/treatment'
-      path: '/properties/$propertyId/amounts/treatment'
+      path: '/amounts/treatment'
       fullPath: '/properties/$propertyId/amounts/treatment'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsTreatmentRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/documents/': {
       id: '/_authed/properties/$propertyId/documents/'
-      path: '/properties/$propertyId/documents'
+      path: '/documents'
       fullPath: '/properties/$propertyId/documents/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/documents/new': {
       id: '/_authed/properties/$propertyId/documents/new'
-      path: '/properties/$propertyId/documents/new'
+      path: '/documents/new'
       fullPath: '/properties/$propertyId/documents/new'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsNewRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/rent/': {
       id: '/_authed/properties/$propertyId/rent/'
-      path: '/properties/$propertyId/rent'
+      path: '/rent'
       fullPath: '/properties/$propertyId/rent/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdRentIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/': {
       id: '/_authed/properties/$propertyId/tenancy/'
-      path: '/properties/$propertyId/tenancy'
+      path: '/tenancy'
       fullPath: '/properties/$propertyId/tenancy/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/new': {
       id: '/_authed/properties/$propertyId/tenancy/new'
-      path: '/properties/$propertyId/tenancy/new'
+      path: '/tenancy/new'
       fullPath: '/properties/$propertyId/tenancy/new'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyNewRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/transactions/': {
       id: '/_authed/properties/$propertyId/transactions/'
-      path: '/properties/$propertyId/transactions'
+      path: '/transactions'
       fullPath: '/properties/$propertyId/transactions/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTransactionsIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/usage-charges/': {
       id: '/_authed/properties/$propertyId/usage-charges/'
-      path: '/properties/$propertyId/usage-charges'
+      path: '/usage-charges'
       fullPath: '/properties/$propertyId/usage-charges/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdUsageChargesIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/usage-charges/$usageChargeId': {
       id: '/_authed/properties/$propertyId/usage-charges/$usageChargeId'
-      path: '/properties/$propertyId/usage-charges/$usageChargeId'
+      path: '/usage-charges/$usageChargeId'
       fullPath: '/properties/$propertyId/usage-charges/$usageChargeId'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/usage-charges/months': {
       id: '/_authed/properties/$propertyId/usage-charges/months'
-      path: '/properties/$propertyId/usage-charges/months'
+      path: '/usage-charges/months'
       fullPath: '/properties/$propertyId/usage-charges/months'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdUsageChargesMonthsRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/usage-charges/new': {
       id: '/_authed/properties/$propertyId/usage-charges/new'
-      path: '/properties/$propertyId/usage-charges/new'
+      path: '/usage-charges/new'
       fullPath: '/properties/$propertyId/usage-charges/new'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdUsageChargesNewRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/usage-charges/one-off': {
       id: '/_authed/properties/$propertyId/usage-charges/one-off'
-      path: '/properties/$propertyId/usage-charges/one-off'
+      path: '/usage-charges/one-off'
       fullPath: '/properties/$propertyId/usage-charges/one-off'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdUsageChargesOneOffRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/amounts/financing/$chargeId': {
       id: '/_authed/properties/$propertyId/amounts/financing/$chargeId'
-      path: '/properties/$propertyId/amounts/financing/$chargeId'
+      path: '/amounts/financing/$chargeId'
       fullPath: '/properties/$propertyId/amounts/financing/$chargeId'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsFinancingChargeIdRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/amounts/financing/new': {
       id: '/_authed/properties/$propertyId/amounts/financing/new'
-      path: '/properties/$propertyId/amounts/financing/new'
+      path: '/amounts/financing/new'
       fullPath: '/properties/$propertyId/amounts/financing/new'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsFinancingNewRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/documents/$documentId/': {
       id: '/_authed/properties/$propertyId/documents/$documentId/'
-      path: '/properties/$propertyId/documents/$documentId'
+      path: '/documents/$documentId'
       fullPath: '/properties/$propertyId/documents/$documentId/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/documents/$documentId/charges': {
       id: '/_authed/properties/$propertyId/documents/$documentId/charges'
-      path: '/properties/$propertyId/documents/$documentId/charges'
+      path: '/documents/$documentId/charges'
       fullPath: '/properties/$propertyId/documents/$documentId/charges'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/documents/$documentId/edit': {
       id: '/_authed/properties/$propertyId/documents/$documentId/edit'
-      path: '/properties/$propertyId/documents/$documentId/edit'
+      path: '/documents/$documentId/edit'
       fullPath: '/properties/$propertyId/documents/$documentId/edit'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/documents/$documentId/summary': {
       id: '/_authed/properties/$propertyId/documents/$documentId/summary'
-      path: '/properties/$propertyId/documents/$documentId/summary'
+      path: '/documents/$documentId/summary'
       fullPath: '/properties/$propertyId/documents/$documentId/summary'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/rent/$tenancyId/$month': {
       id: '/_authed/properties/$propertyId/rent/$tenancyId/$month'
-      path: '/properties/$propertyId/rent/$tenancyId/$month'
+      path: '/rent/$tenancyId/$month'
       fullPath: '/properties/$propertyId/rent/$tenancyId/$month'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdRentTenancyIdMonthRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/'
-      path: '/properties/$propertyId/tenancy/$tenancyId'
+      path: '/tenancy/$tenancyId'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/deposit': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/deposit'
-      path: '/properties/$propertyId/tenancy/$tenancyId/deposit'
+      path: '/tenancy/$tenancyId/deposit'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/deposit'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdDepositRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/edit': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/edit'
-      path: '/properties/$propertyId/tenancy/$tenancyId/edit'
+      path: '/tenancy/$tenancyId/edit'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/edit'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/end': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/end'
-      path: '/properties/$propertyId/tenancy/$tenancyId/end'
+      path: '/tenancy/$tenancyId/end'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/end'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/ending': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/ending'
-      path: '/properties/$propertyId/tenancy/$tenancyId/ending'
+      path: '/tenancy/$tenancyId/ending'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/ending'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndingRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/one-off': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/one-off'
-      path: '/properties/$propertyId/tenancy/$tenancyId/one-off'
+      path: '/tenancy/$tenancyId/one-off'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/one-off'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/rent': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/rent'
-      path: '/properties/$propertyId/tenancy/$tenancyId/rent'
+      path: '/tenancy/$tenancyId/rent'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/rent'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdRentRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/transactions/$transactionId/': {
       id: '/_authed/properties/$propertyId/transactions/$transactionId/'
-      path: '/properties/$propertyId/transactions/$transactionId'
+      path: '/transactions/$transactionId'
       fullPath: '/properties/$propertyId/transactions/$transactionId/'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/transactions/$transactionId/edit': {
       id: '/_authed/properties/$propertyId/transactions/$transactionId/edit'
-      path: '/properties/$propertyId/transactions/$transactionId/edit'
+      path: '/transactions/$transactionId/edit'
       fullPath: '/properties/$propertyId/transactions/$transactionId/edit'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTransactionsTransactionIdEditRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/$feeId': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/$feeId'
-      path: '/properties/$propertyId/tenancy/$tenancyId/fees/$feeId'
+      path: '/tenancy/$tenancyId/fees/$feeId'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/fees/$feeId'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/new': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/new'
-      path: '/properties/$propertyId/tenancy/$tenancyId/fees/new'
+      path: '/tenancy/$tenancyId/fees/new'
       fullPath: '/properties/$propertyId/tenancy/$tenancyId/fees/new'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
   }
 }
 
-interface AuthedRouteChildren {
-  AuthedAcceptTermsRoute: typeof AuthedAcceptTermsRoute
-  AuthedAccountRoute: typeof AuthedAccountRoute
-  AuthedPlusRoute: typeof AuthedPlusRoute
-  AuthedStatisticsRoute: typeof AuthedStatisticsRoute
-  AuthedWelcomeRoute: typeof AuthedWelcomeRoute
-  AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
-  AuthedAccountEmailRoute: typeof AuthedAccountEmailRoute
-  AuthedPlusReadyRoute: typeof AuthedPlusReadyRoute
-  AuthedPlusWithdrawRoute: typeof AuthedPlusWithdrawRoute
-  AuthedPropertiesNewRoute: typeof AuthedPropertiesNewRoute
-  AuthedTransactionsNewRoute: typeof AuthedTransactionsNewRoute
-  AuthedYearSummaryPropertyIdRoute: typeof AuthedYearSummaryPropertyIdRoute
-  AuthedYearSummaryIndexRoute: typeof AuthedYearSummaryIndexRoute
+interface AuthedPropertiesPropertyIdRouteRouteChildren {
   AuthedPropertiesPropertyIdChangesRoute: typeof AuthedPropertiesPropertyIdChangesRoute
   AuthedPropertiesPropertyIdChargesRoute: typeof AuthedPropertiesPropertyIdChargesRoute
   AuthedPropertiesPropertyIdEditRoute: typeof AuthedPropertiesPropertyIdEditRoute
@@ -1493,12 +1498,116 @@ interface AuthedRouteChildren {
   AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute
 }
 
+const AuthedPropertiesPropertyIdRouteRouteChildren: AuthedPropertiesPropertyIdRouteRouteChildren =
+  {
+    AuthedPropertiesPropertyIdChangesRoute:
+      AuthedPropertiesPropertyIdChangesRoute,
+    AuthedPropertiesPropertyIdChargesRoute:
+      AuthedPropertiesPropertyIdChargesRoute,
+    AuthedPropertiesPropertyIdEditRoute: AuthedPropertiesPropertyIdEditRoute,
+    AuthedPropertiesPropertyIdLedgerRoute:
+      AuthedPropertiesPropertyIdLedgerRoute,
+    AuthedPropertiesPropertyIdSharingRoute:
+      AuthedPropertiesPropertyIdSharingRoute,
+    AuthedPropertiesPropertyIdIndexRoute: AuthedPropertiesPropertyIdIndexRoute,
+    AuthedPropertiesPropertyIdAmountsKindRoute:
+      AuthedPropertiesPropertyIdAmountsKindRoute,
+    AuthedPropertiesPropertyIdAmountsOneOffRoute:
+      AuthedPropertiesPropertyIdAmountsOneOffRoute,
+    AuthedPropertiesPropertyIdAmountsTreatmentRoute:
+      AuthedPropertiesPropertyIdAmountsTreatmentRoute,
+    AuthedPropertiesPropertyIdDocumentsNewRoute:
+      AuthedPropertiesPropertyIdDocumentsNewRoute,
+    AuthedPropertiesPropertyIdTenancyNewRoute:
+      AuthedPropertiesPropertyIdTenancyNewRoute,
+    AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute:
+      AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute,
+    AuthedPropertiesPropertyIdUsageChargesMonthsRoute:
+      AuthedPropertiesPropertyIdUsageChargesMonthsRoute,
+    AuthedPropertiesPropertyIdUsageChargesNewRoute:
+      AuthedPropertiesPropertyIdUsageChargesNewRoute,
+    AuthedPropertiesPropertyIdUsageChargesOneOffRoute:
+      AuthedPropertiesPropertyIdUsageChargesOneOffRoute,
+    AuthedPropertiesPropertyIdAmountsIndexRoute:
+      AuthedPropertiesPropertyIdAmountsIndexRoute,
+    AuthedPropertiesPropertyIdDocumentsIndexRoute:
+      AuthedPropertiesPropertyIdDocumentsIndexRoute,
+    AuthedPropertiesPropertyIdRentIndexRoute:
+      AuthedPropertiesPropertyIdRentIndexRoute,
+    AuthedPropertiesPropertyIdTenancyIndexRoute:
+      AuthedPropertiesPropertyIdTenancyIndexRoute,
+    AuthedPropertiesPropertyIdTransactionsIndexRoute:
+      AuthedPropertiesPropertyIdTransactionsIndexRoute,
+    AuthedPropertiesPropertyIdUsageChargesIndexRoute:
+      AuthedPropertiesPropertyIdUsageChargesIndexRoute,
+    AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute:
+      AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute,
+    AuthedPropertiesPropertyIdAmountsFinancingNewRoute:
+      AuthedPropertiesPropertyIdAmountsFinancingNewRoute,
+    AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute:
+      AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute,
+    AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute:
+      AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute,
+    AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute:
+      AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute,
+    AuthedPropertiesPropertyIdRentTenancyIdMonthRoute:
+      AuthedPropertiesPropertyIdRentTenancyIdMonthRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute,
+    AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute:
+      AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute,
+    AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRoute:
+      AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdIndexRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdIndexRoute,
+    AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRoute:
+      AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute,
+  }
+
+const AuthedPropertiesPropertyIdRouteRouteWithChildren =
+  AuthedPropertiesPropertyIdRouteRoute._addFileChildren(
+    AuthedPropertiesPropertyIdRouteRouteChildren,
+  )
+
+interface AuthedRouteChildren {
+  AuthedAcceptTermsRoute: typeof AuthedAcceptTermsRoute
+  AuthedAccountRoute: typeof AuthedAccountRoute
+  AuthedPlusRoute: typeof AuthedPlusRoute
+  AuthedStatisticsRoute: typeof AuthedStatisticsRoute
+  AuthedWelcomeRoute: typeof AuthedWelcomeRoute
+  AuthedPropertiesPropertyIdRouteRoute: typeof AuthedPropertiesPropertyIdRouteRouteWithChildren
+  AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
+  AuthedAccountEmailRoute: typeof AuthedAccountEmailRoute
+  AuthedPlusReadyRoute: typeof AuthedPlusReadyRoute
+  AuthedPlusWithdrawRoute: typeof AuthedPlusWithdrawRoute
+  AuthedPropertiesNewRoute: typeof AuthedPropertiesNewRoute
+  AuthedTransactionsNewRoute: typeof AuthedTransactionsNewRoute
+  AuthedYearSummaryPropertyIdRoute: typeof AuthedYearSummaryPropertyIdRoute
+  AuthedYearSummaryIndexRoute: typeof AuthedYearSummaryIndexRoute
+}
+
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAcceptTermsRoute: AuthedAcceptTermsRoute,
   AuthedAccountRoute: AuthedAccountRoute,
   AuthedPlusRoute: AuthedPlusRoute,
   AuthedStatisticsRoute: AuthedStatisticsRoute,
   AuthedWelcomeRoute: AuthedWelcomeRoute,
+  AuthedPropertiesPropertyIdRouteRoute:
+    AuthedPropertiesPropertyIdRouteRouteWithChildren,
   AuthedAccountDeleteRoute: AuthedAccountDeleteRoute,
   AuthedAccountEmailRoute: AuthedAccountEmailRoute,
   AuthedPlusReadyRoute: AuthedPlusReadyRoute,
@@ -1507,81 +1616,6 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedTransactionsNewRoute: AuthedTransactionsNewRoute,
   AuthedYearSummaryPropertyIdRoute: AuthedYearSummaryPropertyIdRoute,
   AuthedYearSummaryIndexRoute: AuthedYearSummaryIndexRoute,
-  AuthedPropertiesPropertyIdChangesRoute:
-    AuthedPropertiesPropertyIdChangesRoute,
-  AuthedPropertiesPropertyIdChargesRoute:
-    AuthedPropertiesPropertyIdChargesRoute,
-  AuthedPropertiesPropertyIdEditRoute: AuthedPropertiesPropertyIdEditRoute,
-  AuthedPropertiesPropertyIdLedgerRoute: AuthedPropertiesPropertyIdLedgerRoute,
-  AuthedPropertiesPropertyIdSharingRoute:
-    AuthedPropertiesPropertyIdSharingRoute,
-  AuthedPropertiesPropertyIdIndexRoute: AuthedPropertiesPropertyIdIndexRoute,
-  AuthedPropertiesPropertyIdAmountsKindRoute:
-    AuthedPropertiesPropertyIdAmountsKindRoute,
-  AuthedPropertiesPropertyIdAmountsOneOffRoute:
-    AuthedPropertiesPropertyIdAmountsOneOffRoute,
-  AuthedPropertiesPropertyIdAmountsTreatmentRoute:
-    AuthedPropertiesPropertyIdAmountsTreatmentRoute,
-  AuthedPropertiesPropertyIdDocumentsNewRoute:
-    AuthedPropertiesPropertyIdDocumentsNewRoute,
-  AuthedPropertiesPropertyIdTenancyNewRoute:
-    AuthedPropertiesPropertyIdTenancyNewRoute,
-  AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute:
-    AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute,
-  AuthedPropertiesPropertyIdUsageChargesMonthsRoute:
-    AuthedPropertiesPropertyIdUsageChargesMonthsRoute,
-  AuthedPropertiesPropertyIdUsageChargesNewRoute:
-    AuthedPropertiesPropertyIdUsageChargesNewRoute,
-  AuthedPropertiesPropertyIdUsageChargesOneOffRoute:
-    AuthedPropertiesPropertyIdUsageChargesOneOffRoute,
-  AuthedPropertiesPropertyIdAmountsIndexRoute:
-    AuthedPropertiesPropertyIdAmountsIndexRoute,
-  AuthedPropertiesPropertyIdDocumentsIndexRoute:
-    AuthedPropertiesPropertyIdDocumentsIndexRoute,
-  AuthedPropertiesPropertyIdRentIndexRoute:
-    AuthedPropertiesPropertyIdRentIndexRoute,
-  AuthedPropertiesPropertyIdTenancyIndexRoute:
-    AuthedPropertiesPropertyIdTenancyIndexRoute,
-  AuthedPropertiesPropertyIdTransactionsIndexRoute:
-    AuthedPropertiesPropertyIdTransactionsIndexRoute,
-  AuthedPropertiesPropertyIdUsageChargesIndexRoute:
-    AuthedPropertiesPropertyIdUsageChargesIndexRoute,
-  AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute:
-    AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute,
-  AuthedPropertiesPropertyIdAmountsFinancingNewRoute:
-    AuthedPropertiesPropertyIdAmountsFinancingNewRoute,
-  AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute:
-    AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute,
-  AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute:
-    AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute,
-  AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute:
-    AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute,
-  AuthedPropertiesPropertyIdRentTenancyIdMonthRoute:
-    AuthedPropertiesPropertyIdRentTenancyIdMonthRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute,
-  AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute:
-    AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute,
-  AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRoute:
-    AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdIndexRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdIndexRoute,
-  AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRoute:
-    AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdFeesFeeIdRoute,
-  AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute:
-    AuthedPropertiesPropertyIdTenancyTenancyIdFeesNewRoute,
 }
 
 const AuthedRouteWithChildren =

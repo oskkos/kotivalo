@@ -1,11 +1,10 @@
 // A flat's change history page (openspec: change-history, "The change
 // history page"): the last 90 days, newest first, 50 at a time.
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 import { ReasonAlert } from '#/components/ReasonAlert'
 import { clientLog } from '#/lib/client-log'
@@ -24,8 +23,6 @@ interface Props {
   first: Pick<FirstPage, 'changes' | 'next'>
   onBack: () => void
 }
-
-const BACK = 'M15 5 L8 12 L15 19'
 
 export function ChangeHistoryPage(props: Props) {
   const { propertyId } = props
@@ -62,40 +59,11 @@ export function ChangeHistoryPage(props: Props) {
 
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.change_back()} onClick={props.onBack}>
-          <svg
-            width={24}
-            height={24}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d={BACK} />
-          </svg>
-        </IconButton>
-        <Typography
-          variant="h3"
-          component="h1"
-          sx={{ fontSize: 18, textAlign: 'center' }}
-        >
-          {m.change_page_title()}
-        </Typography>
-      </Box>
+      <FlatPageHeader
+        title={m.change_page_title()}
+        backLabel={m.change_back()}
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}

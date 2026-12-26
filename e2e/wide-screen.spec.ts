@@ -81,6 +81,13 @@ async function expectSideNav(page: Page) {
 const panel = (page: Page, name: 'Flat pages' | 'Actions') =>
   page.getByRole('region', { name })
 
+/** The menu of a flat's pages, from 1200 px. */
+const flatMenu = (page: Page) =>
+  page.getByRole('navigation', { name: 'Flat pages' })
+
+const currentPage = (page: Page) =>
+  flatMenu(page).getByRole('link').and(page.locator('[aria-current="page"]'))
+
 const names = (locator: Locator) => locator.allTextContents()
 
 const currentItem = (page: Page) =>
@@ -200,7 +207,7 @@ test.describe('The content column on wide screens', () => {
       date: '12/11/2025',
       receipt: await jpegPhoto(page, 800, 600),
     })
-    await page.getByRole('listitem').getByRole('link').click()
+    await page.getByRole('main').getByRole('listitem').getByRole('link').click()
     await page
       .getByRole('button', { name: 'Open the receipt full screen' })
       .click()
@@ -432,39 +439,67 @@ test.describe('The bottom navigation bar', () => {
 })
 
 test.describe("The flat's actions beside its details on wide screens", () => {
-  test('An owner sees the actions beside the page', async ({
+  test.describe('in a window below the menu of the pages', () => {
+    test.use({ viewport: { width: 1190, height: 800 } })
+
+    test('An owner sees the actions beside the page', async ({
+      page,
+    }, testInfo) => {
+      const id = await ownerWithFlat(page)
+      await addTenant(page, id, aino)
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+
+      expect(
+        await names(panel(page, 'Flat pages').getByRole('listitem')),
+      ).toEqual([
+        'Charges',
+        'Rent payments',
+        'Entries',
+        'Documents',
+        'Ownership and sharing',
+      ])
+      expect(await names(panel(page, 'Actions').getByRole('listitem'))).toEqual(
+        [
+          'Edit flat',
+          'End tenancy',
+          'Add tenant',
+          'Archive flat',
+          'Delete flat',
+        ],
+      )
+      await expect(
+        page.getByRole('button', { name: 'More actions' }),
+      ).toHaveCount(0)
+      // The panel is beside the page's main column, not below it.
+      const main = await box(page.getByRole('main'))
+      const side = await box(panel(page, 'Flat pages'))
+      expect(side.x).toBeGreaterThanOrEqual(main.x + main.width)
+      await noSideScroll(page)
+      await checkAccessibility(
+        page,
+        testInfo,
+        'flat details with panel, laptop',
+      )
+    })
+  })
+
+  test('The actions beside the page and the menu', async ({
     page,
   }, testInfo) => {
     const id = await ownerWithFlat(page)
-    await addTenant(page, id, aino)
     await page.goto(`/properties/${id}`)
     await waitForHydration(page)
 
-    expect(
-      await names(panel(page, 'Flat pages').getByRole('listitem')),
-    ).toEqual([
-      'Charges',
-      'Rent payments',
-      'Entries',
-      'Documents',
-      'Ownership and sharing',
-    ])
-    expect(await names(panel(page, 'Actions').getByRole('listitem'))).toEqual([
-      'Edit flat',
-      'End tenancy',
-      'Add tenant',
-      'Archive flat',
-      'Delete flat',
-    ])
-    await expect(
-      page.getByRole('button', { name: 'More actions' }),
-    ).toHaveCount(0)
-    // The panel is beside the page's main column, not below it.
+    const menu = await box(flatMenu(page))
     const main = await box(page.getByRole('main'))
-    const side = await box(panel(page, 'Flat pages'))
-    expect(side.x).toBeGreaterThanOrEqual(main.x + main.width)
+    const actions = await box(panel(page, 'Actions'))
+    expect(menu.x + menu.width).toBeLessThanOrEqual(main.x)
+    expect(actions.x).toBeGreaterThanOrEqual(main.x + main.width)
+    await expect(currentPage(page)).toHaveText('Flat details')
+    await expect(panel(page, 'Flat pages')).toHaveCount(0)
     await noSideScroll(page)
-    await checkAccessibility(page, testInfo, 'flat details with panel, laptop')
+    await checkAccessibility(page, testInfo, 'flat details with menu, laptop')
   })
 
   test("A member's panel", async ({ page, browser }) => {
@@ -535,6 +570,73 @@ test.describe("The flat's actions beside its details on wide screens", () => {
       expectCentred(side, left, right)
       expect(side.x).toBe(main.x + 20)
       await noSideScroll(page)
+    })
+  })
+})
+
+test.describe("A flat's pages in a menu on wide screens", () => {
+  test("Moving between a flat's pages with the menu", async ({
+    page,
+  }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/transactions`)
+    await waitForHydration(page)
+
+    await expect(currentPage(page)).toHaveText('Entries')
+    await expect(
+      page.getByRole('button', { name: 'Back to the flat' }),
+    ).toHaveCount(0)
+    const first = await box(flatMenu(page))
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'entries with menu, laptop')
+
+    await flatMenu(page).getByRole('link', { name: 'Income and costs' }).click()
+    await expect(page).toHaveURL(`/properties/${id}/ledger`)
+    await expect(currentPage(page)).toHaveText('Income and costs')
+    expect((await box(flatMenu(page))).x).toBe(first.x)
+
+    await flatMenu(page).getByRole('link', { name: 'Documents' }).click()
+    await expect(page).toHaveURL(`/properties/${id}/documents`)
+    await expect(currentPage(page)).toHaveText('Documents')
+    const last = await box(flatMenu(page))
+    expect([last.x, last.y]).toEqual([first.x, first.y])
+  })
+
+  test("A form has no menu of the flat's pages", async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/edit`)
+    await waitForHydration(page)
+
+    await expect(page.locator('form')).toBeVisible()
+    await expect(flatMenu(page)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Close' })).toBeVisible()
+  })
+
+  test('A flat that is not found has no menu', async ({ page }) => {
+    await ownerWithFlat(page)
+    await page.goto('/properties/unknown/transactions')
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('heading', { name: 'Flat not found' }),
+    ).toBeVisible()
+    await expect(flatMenu(page)).toHaveCount(0)
+  })
+
+  test.describe('in a small laptop window', () => {
+    test.use({ viewport: { width: 1024, height: 768 } })
+
+    test("A small laptop window has no menu of the flat's pages", async ({
+      page,
+    }) => {
+      const id = await ownerWithFlat(page)
+      await page.goto(`/properties/${id}/transactions`)
+      await waitForHydration(page)
+
+      await expect(flatMenu(page)).toHaveCount(0)
+      await expect(
+        page.getByRole('button', { name: 'Back to the flat' }),
+      ).toBeVisible()
     })
   })
 })

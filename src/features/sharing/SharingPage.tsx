@@ -9,7 +9,6 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogTitle from '@mui/material/DialogTitle'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import IconButton from '@mui/material/IconButton'
 import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
@@ -43,6 +42,7 @@ import {
   OwnershipHistory,
 } from '#/features/ownership/OwnershipHistory'
 import type { OwnershipView } from '#/features/ownership/ownership.server'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -59,24 +59,6 @@ type Person = SharingView['people'][number]
 
 type Confirm =
   { kind: 'remove'; person: Person } | { kind: 'leave' } | undefined
-
-function BackIcon() {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M15 5 L8 12 L15 19" />
-    </svg>
-  )
-}
 
 function MailIcon() {
   return (
@@ -219,29 +201,12 @@ export function SharingPage({
 
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.sharing_back()} onClick={onBack}>
-          <BackIcon />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 18 }}>
-            {m.ownership_title()}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {address}
-          </Typography>
-        </Stack>
-      </Box>
+      <FlatPageHeader
+        title={m.ownership_title()}
+        line={address}
+        backLabel={m.sharing_back()}
+        onBack={onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 2, px: 2.5, pt: 1.25, pb: 3 }}
