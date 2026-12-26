@@ -55,6 +55,14 @@ export const termsEn: LegalDocument = {
       ],
     },
     {
+      heading: 'Tax questions',
+      blocks: [
+        p(
+          'Kotivalo Plus can answer tax questions with AI from the Tax Administration’s guidance. An answer can be wrong or incomplete, and it isn’t tax advice. Check the answer in the Tax Administration’s guidance before you rely on it.',
+        ),
+      ],
+    },
+    {
       heading: 'Liability',
       blocks: [
         p(

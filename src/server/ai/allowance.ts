@@ -4,6 +4,7 @@
 // pages a day are shared by construction. `consumeLimit` is passed in; the
 // counters are in D1 (platform/limits.server.ts).
 import { AI_PAGES_PER_DAY } from '#/lib/receipt-reading'
+import { AI_QUESTIONS_PER_DAY } from '#/lib/tax-help'
 import type { Logger } from '#/server/log/log'
 import type { LimitResult, LimitRule } from '#/server/platform/limits.server'
 
@@ -92,9 +93,6 @@ export async function countOtherPages(
   await deps.consumeLimit(own.key, own.rule, more)
   await deps.consumeLimit(sharedAllowance.key, sharedAllowance.rule, more)
 }
-
-/** Questions one user may ask in a window (openspec: tax-help). */
-export const AI_QUESTIONS_PER_DAY = 10
 
 /** Questions all users together may ask in a window. */
 export const AI_QUESTIONS_ALL_PER_DAY = 300

@@ -147,7 +147,7 @@ export const privacyFi: LegalDocument = {
           ],
           [
             strong('Mistral AI SAS'),
-            ': kuitin, laskun tai taloyhtiön paperin lukeminen Kotivalo Plussassa. Palveluun lähtee tiedoston kuva tai PDF, jossa voi näkyä nimiä, osoitteita ja maksukortin viimeisiä numeroita. Palvelu käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa tietokeskuksissa, eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen.',
+            ': kuitin, laskun tai taloyhtiön paperin lukeminen Kotivalo Plussassa. Palveluun lähtee tiedoston kuva tai PDF, jossa voi näkyä nimiä, osoitteita ja maksukortin viimeisiä numeroita. Palvelu käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa tietokeskuksissa, eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen. Myös verokysymykseen vastaaminen Kotivalo Plussassa: palveluun lähtee kysymyksen teksti sellaisenaan, samoin ehdoin. Kotivalo ei tallenna kysymystä eikä vastausta.',
           ],
         ),
         p(

@@ -24,6 +24,14 @@ invoice or a housing company's charge invoice for a Kotivalo Plus user: the
 file's image or PDF is sent in the request to the EU endpoint `https://api.eu.mistral.ai` (OCR, model
 `mistral-ocr-4-1`), never through its Files API or batch jobs.
 
+Also used to answer a tax question for a Kotivalo Plus user (openspec:
+tax-help): the question's text and sections of the Tax Administration's
+guidance are sent to the EU endpoint's chat completions
+(`https://api.eu.mistral.ai/v1/chat/completions`; models `mistral-small-2603`
+and `mistral-large-4-0`), with no prompt cache key. Mistral's zero data
+retention documentation lists `/v1/chat/completions` as covered. Neither the
+question nor the answer is stored by Kotivalo (1.13).
+
 - Data: the file, which may show names, addresses and the last digits of a
   payment card. The answer (amount, date, vendor, category; for a charge
   invoice the periods and the lines' names and amounts) comes back and is not
