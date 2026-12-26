@@ -33,6 +33,8 @@
     "guide:capture": "playwright test --config docs/guide/playwright.config.ts",
     "guide:check": "node scripts/check-guide.ts",
     "guide:hash": "node scripts/guide-hash.ts",
+    "tax-guidance": "node scripts/tax-guidance.ts",
+    "tax-guidance:check": "node scripts/tax-guidance.ts --check",
     "terms:report": "node scripts/terms-report.ts",
     "deploy": "CLOUDFLARE_ENV=production vite build && wrangler deploy",
     "cf-typegen": "wrangler types",

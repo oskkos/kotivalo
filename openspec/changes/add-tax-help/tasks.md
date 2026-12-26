@@ -1,10 +1,10 @@
 ## 1. The guidance
 
-- [ ] 1.1 Reread the Tax Administration's statement on reusing its content and record its address in design.md; if it doesn't allow this use, stop and ask the user.
-- [ ] 1.2 `scripts/tax-guidance.ts` with its parsing in `scripts/tax-help/guidance.ts`: fetches the three pages, finds the catalogue's sections by document and anchor, splits them into sentences and writes `features/tax-help/guidance/text.json` with the date read; `--check` compares and names what changed (design.md, decisions 1 and 8). `pnpm tax-guidance` and `pnpm tax-guidance:check` in `package.json` and CLAUDE.md; `knip.json` if needed.
-- [ ] 1.3 `guidance/catalogue.ts`: the sections used with their descriptions (from `valinta.mjs`), the two always included, and the sentences of the depreciation section.
-- [ ] 1.4 Vitest under `Keeping the guidance up to date`: `A changed section fails the check`, `Unchanged guidance passes`, `A page that can't be read fails the check`, with small saved pages; every catalogue entry has text, and ids are unique.
-- [ ] 1.5 `.github/workflows/tax-guidance.yml`, weekly and by hand, read-only permissions; `scripts/ci/workflows.test.ts` still passes. README, "Alerts", names it.
+- [x] 1.1 Reread the Tax Administration's statement on reusing its content and record its address in design.md; if it doesn't allow this use, stop and ask the user.
+- [x] 1.2 `scripts/tax-guidance.ts` with its parsing in `scripts/tax-help/guidance.ts`: fetches the three pages, finds the catalogue's sections by document and anchor, splits them into sentences and writes `features/tax-help/guidance/text.json` with the date read; `--check` compares and names what changed (design.md, decisions 1 and 8). `pnpm tax-guidance` and `pnpm tax-guidance:check` in `package.json` and CLAUDE.md; `knip.json` if needed.
+- [x] 1.3 `guidance/catalogue.ts`: the sections used with their descriptions (from `valinta.mjs`), the two always included, and the sentences of the depreciation section.
+- [x] 1.4 Vitest under `Keeping the guidance up to date`: `A changed section fails the check`, `Unchanged guidance passes`, `A page that can't be read fails the check`, with small saved pages; every catalogue entry has text, and ids are unique.
+- [x] 1.5 `.github/workflows/tax-guidance.yml`, weekly and by hand, read-only permissions; `scripts/ci/workflows.test.ts` still passes. README, "Alerts", names it.
 
 ## 2. Asking the provider
 
