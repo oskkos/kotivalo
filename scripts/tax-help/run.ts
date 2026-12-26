@@ -2,13 +2,11 @@
 // (src/features/tax-help/guidance/text.json) written from, or compared with,
 // the Tax Administration's pages. Everything outside the pages and the file
 // comes in as a parameter, so the tests need no network.
-import { GUIDANCE_DOCUMENTS } from '../../src/features/tax-help/guidance/catalogue.ts'
 import {
-  buildGuidance,
-  guidanceChanges,
+  GUIDANCE_DOCUMENTS,
   type GuidanceText,
-  type Page,
-} from './guidance.ts'
+} from '../../src/features/tax-help/guidance/catalogue.ts'
+import { buildGuidance, guidanceChanges, type Page } from './guidance.ts'
 
 export interface TaxGuidanceDeps {
   fetchPage: (url: string) => Promise<Page>

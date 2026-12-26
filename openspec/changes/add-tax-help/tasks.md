@@ -15,9 +15,9 @@
 
 ## 3. Making an answer
 
-- [ ] 3.1 `features/tax-help/instructions.ts`: the two prompts and schemas of `valinta2.mjs`; `answer.ts`: the pure check of decision 4; `schemas.ts`: the question's length. The reasons `tax_question_too_short`, `tax_question_too_long`, `tax_help_not_available`, `tax_help_limit_reached` and `tax_help_unavailable` in `reasons.ts` with their messages.
-- [ ] 3.2 `ask-tax-question.server.ts` and `functions.ts`: the order of decision 6, the log line `tax_help.question_answered`.
-- [ ] 3.3 Tests under `How an answer is made from the guidance` (all five scenarios), `What tax questions log`, `The daily limit of tax questions` (`The 11th question of a day`, `Questions and pages are counted apart`, `All users together have a limit of questions`), `Tax questions come with Kotivalo Plus` (`A co-owner's Plus doesn't give questions`), `Asking a tax question` (`A question too long`) and `When a tax question fails` (`An answer cut off is not shown`).
+- [x] 3.1 `features/tax-help/instructions.ts`: the two prompts and schemas of `valinta2.mjs`; `answer.ts`: the pure check of decision 4; `schemas.ts`: the question's length. The reasons `tax_question_too_short`, `tax_question_too_long`, `tax_help_not_available`, `tax_help_limit_reached` and `tax_help_unavailable` in `reasons.ts` with their messages.
+- [x] 3.2 `ask-tax-question.server.ts` and `functions.ts`: the order of decision 6, the log line `tax_help.question_answered`.
+- [x] 3.3 Tests under `How an answer is made from the guidance` (all five scenarios), `What tax questions log`, `The daily limit of tax questions` (`The 11th question of a day`, `Questions and pages are counted apart`, `All users together have a limit of questions`), `Tax questions come with Kotivalo Plus` (`A co-owner's Plus doesn't give questions`), `Asking a tax question` (`A question too long`) and `When a tax question fails` (`An answer cut off is not shown`).
 
 ## 4. Ready questions
 
