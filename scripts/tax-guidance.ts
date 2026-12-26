@@ -2,7 +2,7 @@
 // src/features/tax-help/guidance/text.json; `--check` only compares (the weekly
 // workflow, .github/workflows/tax-guidance.yml). README, "Tax help".
 import { readFileSync, writeFileSync } from 'node:fs'
-import type { GuidanceText } from './tax-help/guidance.ts'
+import type { GuidanceText } from '../src/features/tax-help/guidance/catalogue.ts'
 import { runTaxGuidance } from './tax-help/run.ts'
 
 const FILE = new URL(

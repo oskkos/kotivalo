@@ -64,7 +64,7 @@ question ─▶ limit ─▶ Small 4: topic + up to 8 sections ─▶ Large 4: a
 - **Pick** (`tax_help_sections`): `mistral-small-2603`, temperature 0, at most 300 tokens. The strict schema has `topic` (`rental`, `outside`, `not_tax`) and `sections`, an array of at most eight ids limited by `enum` to the catalogue's. Without the `enum` and `maxItems` the model once wrote an endless list. The prompt says to choose `rental` when unsure.
 - **Answer** (`tax_help_answer`): `mistral-large-4-0`, temperature 0, `reasoning_effort: 'low'`, at most 8000 tokens. The user message has the sections with numbered sentences and then the question. The strict schema has `answerable`, `quotes` and `answer`.
 
-The prompts are those of `valinta2.mjs`, taken as they are; a change to them reruns the evaluation (decision 7).
+The prompts are those of `valinta2.mjs`, taken as they are; a change to them reruns the evaluation (decision 7). So the picker's schema keeps the prompt's own property names, `aihe` (`vuokratulo`, `rajattu`, `muu`) and `kohdat`, which the code maps to the topics `rental`, `outside` and `not_tax` and to the section ids. A question the picker calls `rental` but gives no section for is `not found` without a second call, as in the test.
 
 *Alternatives:* the whole guidance for Large 4 costs 4 cents when not cached, and with few users it seldom is. Small 4 alone was wrong too often. Retrying with the whole guidance after *not found* is left out: no answerable question in the test ended that way, and it would be untested code at four times the price.
 

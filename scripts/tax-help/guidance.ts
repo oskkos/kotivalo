@@ -7,20 +7,9 @@ import {
   type CatalogueSection,
   type GuidanceDocument,
   type GuidanceDocumentId,
+  type GuidanceSection,
+  type GuidanceText,
 } from '../../src/features/tax-help/guidance/catalogue.ts'
-
-export interface GuidanceSection {
-  document: GuidanceDocumentId
-  heading: string
-  url: string
-  sentences: string[]
-}
-
-export interface GuidanceText {
-  /** ISO date the pages were read. */
-  readOn: string
-  sections: Partial<Record<string, GuidanceSection>>
-}
 
 /** A page's text, or why it couldn't be read. */
 export type Page = { html: string } | { error: string }
