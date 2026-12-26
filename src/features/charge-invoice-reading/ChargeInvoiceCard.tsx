@@ -145,7 +145,7 @@ function SummaryPart(props: {
                 {pointLabel(point.status)}
                 {point.page === null
                   ? ''
-                  : ` · ${m.paper_point_page({ page: point.page })}`}
+                  : `\u00a0·\u00a0${m.paper_point_page({ page: point.page })}`}
               </Typography>
             </Typography>
           ))}
@@ -173,7 +173,7 @@ function SummaryPart(props: {
                   variant="caption"
                   sx={{ color: 'text.secondary', fontWeight: 800 }}
                 >
-                  {` · ${m.paper_point_page({ page: date.page })}`}
+                  {`\u00a0·\u00a0${m.paper_point_page({ page: date.page })}`}
                 </Typography>
               )}
             </Typography>

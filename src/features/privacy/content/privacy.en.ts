@@ -45,7 +45,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Housing company paper readings.'),
-          ' When Kotivalo Plus reads a housing company paper (a charge invoice or notice, a notice, a general meeting invitation, minutes or a financial statement), we store the reading with the document: the paper’s company and unit, its category, its periods, the names and amounts of its lines, the financing charge’s treatment and the sentence it was read from, and the corrections you make. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. The paper’s file is sent for reading as soon as you choose it on the document form, even if you don’t save the document. When the reading is done, your browser keeps it sealed for at most 24 hours, and it is stored only when you save the document; a sealed reading is not kept on the server. Basis: contract (a feature of Kotivalo Plus).',
+          ' When Kotivalo Plus reads a housing company paper (a charge invoice or notice, a notice, a general meeting invitation, minutes or a financial statement), we store the reading with the document: the paper’s company and unit, its category, its periods, the names and amounts of its lines, the financing charge’s treatment and the sentence it was read from, and the corrections you make. The reading includes the paper’s summary and the dates it names, with your corrections to them; the summary may name people even though the AI is asked to leave names out. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. The paper’s file is sent for reading as soon as you choose it on the document form, even if you don’t save the document. When the reading is done, your browser keeps it sealed for at most 24 hours, and it is stored only when you save the document; a sealed reading is not kept on the server. Basis: contract (a feature of Kotivalo Plus).',
         ),
         p(
           strong('Recording rights.'),
@@ -123,7 +123,7 @@ export const privacyEn: LegalDocument = {
             'The change history is kept for 90 days. Changes made by a deleted account stay in the flats’ history as Deleted user for that time.',
           ],
           [
-            'A housing company paper’s reading is kept as long as its document, and the line names you have matched to a charge as long as the charge.',
+            'A housing company paper’s reading and summary are kept as long as its document, and the line names you have matched to a charge as long as the charge.',
           ],
           [
             'Backups are kept for 30 days. Data deleted in the app therefore disappears completely after 30 days at the latest.',

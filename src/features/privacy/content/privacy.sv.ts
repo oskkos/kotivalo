@@ -45,7 +45,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Läsningar av husbolagets handlingar.'),
-          ' När Kotivalo Plus läser en av husbolagets handlingar (en vederlagsfaktura eller ett vederlagsmeddelande, ett meddelande, en kallelse till bolagsstämma, ett protokoll eller en bokslutshandling) sparar vi läsningen tillsammans med dokumentet: handlingens bolag och bostadsbeteckning, dess kategori, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Handlingens fil skickas för läsning så fort du väljer den på dokumentets formulär, också om du inte sparar dokumentet. När läsningen är klar håller webbläsaren den förseglad i högst 24 timmar, och den sparas först när du sparar dokumentet; en förseglad läsning sparas inte på servern. Grund: avtal (en funktion i Kotivalo Plus).',
+          ' När Kotivalo Plus läser en av husbolagets handlingar (en vederlagsfaktura eller ett vederlagsmeddelande, ett meddelande, en kallelse till bolagsstämma, ett protokoll eller en bokslutshandling) sparar vi läsningen tillsammans med dokumentet: handlingens bolag och bostadsbeteckning, dess kategori, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Till läsningen hör handlingens sammanfattning och de datum den nämner samt dina korrigeringar av dem; sammanfattningen kan nämna personer, trots att AI:n har ombetts utelämna namn. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Handlingens fil skickas för läsning så fort du väljer den på dokumentets formulär, också om du inte sparar dokumentet. När läsningen är klar håller webbläsaren den förseglad i högst 24 timmar, och den sparas först när du sparar dokumentet; en förseglad läsning sparas inte på servern. Grund: avtal (en funktion i Kotivalo Plus).',
         ),
         p(
           strong('Registreringsrätt.'),
@@ -123,7 +123,7 @@ export const privacySv: LegalDocument = {
             'Ändringshistoriken sparas i 90 dagar. Ändringar som ett raderat konto har gjort finns kvar i bostädernas historik som Raderad användare under den tiden.',
           ],
           [
-            'Läsningen av en av husbolagets handlingar sparas så länge dokumentet finns, och radnamnen du har kopplat till ett vederlag så länge vederlaget finns.',
+            'Läsningen av en av husbolagets handlingar och dess sammanfattning sparas så länge dokumentet finns, och radnamnen du har kopplat till ett vederlag så länge vederlaget finns.',
           ],
           [
             'Säkerhetskopior sparas i 30 dagar. Uppgifter som raderats i appen försvinner alltså helt senast efter 30 dagar.',

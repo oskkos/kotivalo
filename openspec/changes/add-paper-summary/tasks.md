@@ -28,9 +28,9 @@
 
 ## 5. Privacy, the user guide and the docs
 
-- [ ] 5.1 `privacy.{fi,sv,en}.ts`: the stored reading includes the summary and the dates with the user's corrections, which may name people, kept as long as the document and seen by those who may record on the flat; `PRIVACY_DATE`. `docs/privacy/record-of-processing.md` §1.12 the same. `TERMS_VERSION` stays. The scenario `The privacy notice names the charge invoice reading` covers the sentence.
-- [ ] 5.2 With the `generate-user-guides` skill: `dokumentit.mdx` in fi, sv and en (what the summary and the dates show, that they are AI-made and checked from the paper, how a wrong point is corrected or removed, and that papers read before have none), citing the new requirements and the new hashes of the changed ones; its capture script with a notice read as `charge_notice`, a shot of the card. `pnpm guide:check`, and capture the changed page with a fresh `GUIDE_DEMO_TAG`.
-- [ ] 5.3 `docs/agents/current-state.md` (charge invoice reading: the summary, `toSummary`, the per-request timeout), CLAUDE.md (the AI provider's 20 s and 45 s, the new capture answer) and README "Receipt reading" if it names the timeout.
+- [x] 5.1 `privacy.{fi,sv,en}.ts`: the stored reading includes the summary and the dates with the user's corrections, which may name people, kept as long as the document and seen by those who may record on the flat; `PRIVACY_DATE`. `docs/privacy/record-of-processing.md` §1.12 the same. `TERMS_VERSION` stays. The scenario `The privacy notice names the charge invoice reading` covers the sentence.
+- [x] 5.2 With the `generate-user-guides` skill: `dokumentit.mdx` in fi, sv and en (what the summary and the dates show, that they are AI-made and checked from the paper, how a wrong point is corrected or removed, and that papers read before have none), citing the new requirements and the new hashes of the changed ones; its capture script with a notice read as `charge_notice`, a shot of the card. `pnpm guide:check`, and capture the changed page with a fresh `GUIDE_DEMO_TAG`.
+- [x] 5.3 `docs/agents/current-state.md` (charge invoice reading: the summary, `toSummary`, the per-request timeout), CLAUDE.md (the AI provider's 20 s and 45 s, the new capture answer) and README "Receipt reading" if it names the timeout.
 
 ## 6. Review and archive
 

@@ -39,13 +39,13 @@ requirements:
     hash: '822737cb7224'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
-    hash: '14962089e288'
+    hash: '3bf18554fa8c'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '969834a57993'
+    hash: 'c2c3da3e8467'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: 'effb59bbcc4c'
+    hash: '17856448dea7'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
     hash: 'baf2274384c8'
@@ -75,7 +75,7 @@ requirements:
     hash: '4475523bd87f'
   - spec: charge-invoice-reading
     name: 'Reading a housing company paper again'
-    hash: '93ad7f94432c'
+    hash: 'f25334a7fcda'
   - spec: charge-invoice-reading
     name: 'Filling in a document from its paper'
     hash: '4483ae7a7eb9'
@@ -85,6 +85,15 @@ requirements:
   - spec: charge-invoice-reading
     name: "Saving before a paper's reading has come"
     hash: '9731bca000f2'
+  - spec: charge-invoice-reading
+    name: "A housing company paper's summary"
+    hash: '77f5d7bef751'
+  - spec: charge-invoice-reading
+    name: 'The summary on the card'
+    hash: 'be8e5ee10601'
+  - spec: charge-invoice-reading
+    name: "Correcting a paper's summary"
+    hash: 'fa27ca072848'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -161,6 +170,20 @@ Kortti vertaa laskun rivejä asunnon vastikkeisiin (hoitovastike, rahoitusvastik
 Kortti kertoo myös, montako sivua luettiin: kun luettiin 12 ensimmäistä sivua, myöhemmät sivut kannattaa tarkistaa itse. Pidemmän tiedoston loppu kannattaa tallentaa omaksi tiedostokseen ja lisätä dokumentiksi, jolloin se luetaan omana papereenaan. Jos päivän lukukerrat loppuivat kesken ja luettiin vähemmän kuin 12 sivua, kortissa on <Ui key="charge_invoice_read_again" />. Se lukee tiedoston uudelleen, kun lukukertoja on taas, ja korvaa aiemman luvun. Painike on vain, kun lukemaa ei ole korjattu eikä siitä ole luotu vastikkeita.
 
 Jos lukeminen ei onnistu, kortti sanoo sen. Kun palvelu ei vastaa, painike <Ui key="charge_invoice_read" /> jää korttiin, ja voit yrittää myöhemmin uudelleen. Painiketta ei ole, kun päivän lukukerrat on käytetty (kortti kertoo, milloin voit lukea taas) tai kun tiedosto on liian suuri luettavaksi, yli 2 Mt. Silloin voit asettaa vastikkeet itse sivuilla <Ui key="amounts_title" /> ja <Ui key="usage_charges_title" />.
+
+### Tiivistelmä ja päivämäärät
+
+Samalla luvulla tekoäly tiivistää taloyhtiön paperin ja poimii siitä päivämäärät. Kortin alussa on osa <Ui key="paper_summary_title" />, jossa on enintään kahdeksan kohtaa asioista, jotka vuokranantajan kannattaa tietää mutta jotka eivät näy vastikkeissa eikä rahoitusvastikkeen käsittelyssä: esimerkiksi remontit, lukituksen tai kulunvalvonnan muutokset, käynnit asunnoissa sekä vuokranantajan tai vuokralaisen tehtävät. Jokaisella kohdalla on tila (<Ui key="paper_point_decided" />, <Ui key="paper_point_proposed" /> tai <Ui key="paper_point_info" />) ja sivu, jolta se luettiin. Osa <Ui key="paper_dates_title" /> listaa paperin mainitsemat päivät ajan mukaan, kellonaikoineen, jos paperi antaa sellaisen. Kohdat ja päivät näytetään sellaisina kuin ne luettiin, paperin omalla kielellä ja kaikille samoina. Osa jätetään pois, jos siinä ei ole mitään.
+
+<Shot id="paper-summary" alt="Tiedotteen kortti, jossa tiivistelmä" />
+
+Kortti kertoo, että tiivistelmän teki tekoäly luetuista sivuista, että se voi olla väärin ja että asiat kannattaa tarkistaa paperista. Aiemmin luetuilla papereilla ei ole tiivistelmää, eikä niitä lueta uudelleen sen vuoksi.
+
+### Korjaa tiivistelmä
+
+Jos kohta on väärin, valitse <Ui key="paper_summary_fix" />. Sivulla voit muuttaa kohdan tekstiä ja tilaa sekä päivän, kellonajan ja kuvauksen tai poistaa kohdan valinnalla <Ui key="paper_summary_fix_remove" />. Kohtia ja päiviä ei voi lisätä, ja sivunumero pysyy sellaisena kuin se luettiin. <Ui key="paper_summary_fix_save" /> tallentaa muutokset ja poistot kerralla, ja kortti kertoo, että tiivistelmää on korjattu. Jos joku muu ehti muuttaa lukemaa ensin, tallennus hylätään ja sivu pyytää tekemään korjauksen uudelleen. Korjaus ei muuta vastikkeita eikä asunnon tietoja, eikä se tarkoita, että vastikkeet on tarkistettu. Korjattua tiivistelmää ei korvata lukemalla paperi uudelleen. Kun kaikki on poistettu, kortti näyttää vain sen, mitä vastikkeista luettiin.
+
+<Shot id="paper-summary-fix" alt="Sivu, jolla tiivistelmää korjataan" />
 
 ### Korjaa lukema
 

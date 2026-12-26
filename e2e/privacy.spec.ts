@@ -109,6 +109,11 @@ test.describe('The privacy notice', () => {
       ),
     ).toBeVisible()
     await expect(
+      page.getByText(
+        /paperin tiivistelmä ja sen mainitsemat päivämäärät sekä korjauksesi niihin; tiivistelmä voi mainita henkilöitä/,
+      ),
+    ).toBeVisible()
+    await expect(
       page.getByText(/Ne näkyvät niille, jotka saavat kirjata asunnon tietoja/),
     ).toBeVisible()
     await expect(
@@ -118,7 +123,7 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
     await expect(
       page.getByText(
-        /Taloyhtiön paperin lukeminen säilyy niin kauan kuin sen dokumentti/,
+        /Taloyhtiön paperin lukeminen ja tiivistelmä säilyvät niin kauan kuin sen dokumentti/,
       ),
     ).toBeVisible()
   })
