@@ -16,5 +16,3 @@ export const taxQuestion = z
   .max(MAX_QUESTION_LENGTH, {
     error: 'tax_question_too_long' satisfies FieldReason,
   })
-
-export const taxQuestionInput = z.object({ question: taxQuestion })

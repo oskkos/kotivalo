@@ -8,10 +8,7 @@
         "project.inlang/paraglide.config.ts",
         ".claude/hooks/*.mjs",
         "scripts/ci/flaky-reporter.ts",
-        "scripts/staging-*.ts",
-        "scripts/tax-guidance.ts",
-        "scripts/tax-help/evaluate.ts",
-        "scripts/tax-help/vitest.config.ts"
+        "scripts/staging-*.ts"
       ],
       "ignoreDependencies": [
         "@inlang/plugin-m-function-matcher",
