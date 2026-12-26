@@ -94,7 +94,7 @@ export function createMistralAi(options: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(request.timeoutMs ?? timeoutMs),
       })
     } catch (cause) {
       throw new AiError('unavailable', 'Could not reach the AI provider', {
@@ -520,6 +520,7 @@ export interface CapturedReading {
   contentType: ReadRequest['file']['contentType']
   size: number
   maxPages: number
+  timeoutMs: number | undefined
   instructions: string
   schema: ReadRequest['schema']
 }
@@ -554,6 +555,7 @@ export function createCaptureAi(options: {
         contentType: request.file.contentType,
         size: request.file.bytes.byteLength,
         maxPages: request.maxPages,
+        timeoutMs: request.timeoutMs,
         instructions: request.instructions,
         schema: request.schema,
       })

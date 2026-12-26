@@ -7,9 +7,9 @@
 
 ## 2. The timeout and the server
 
-- [ ] 2.1 `server/ai/ai.ts`: `timeoutMs?` on `ReadRequest`; `platform/ai.server.ts` uses `request.timeoutMs ?? AI_TIMEOUT_MS`. `pages.ts`: `PAPER_TIMEOUT_MS = 45_000`, sent by every reading of a paper in `reading.server.ts` (on the form, from the card, again); receipts unchanged (decision 4).
-- [ ] 2.2 `reading.server.ts` passes the pages counted to `toStoredReading`; `view.server.ts` gives the card `summary` and `dates` (ordered), `null` read as none.
-- [ ] 2.3 Workers tests in `ai.server.test.ts` under `When the AI provider fails`: `A slow provider times out` with a receipt, `A housing company paper waits longer`, `A housing company paper times out after 45 seconds` (fake fetch and a short `timeoutMs` where the test can't wait, asserting the 45 000 the feature sends). In `charge-invoice.server.test.ts`: a paper's reading stores its summary from the form, from the card and through the seal; `A reading from before the summary has none`; reading again replaces the summary; a saved correction and *Hyväksy muutokset* keep it (decision 2).
+- [x] 2.1 `server/ai/ai.ts`: `timeoutMs?` on `ReadRequest`; `platform/ai.server.ts` uses `request.timeoutMs ?? AI_TIMEOUT_MS`. `pages.ts`: `PAPER_TIMEOUT_MS = 45_000`, sent by every reading of a paper in `reading.server.ts` (on the form, from the card, again); receipts unchanged (decision 4).
+- [x] 2.2 `reading.server.ts` passes the pages counted to `toStoredReading`. The card reads `summary` and `dates` from the `reading` the view already gives it (`orderDates` in the card), `null` as none, so `view.server.ts` needs no change.
+- [x] 2.3 Workers tests in `ai.server.test.ts` under `When the AI provider fails`: `A slow provider times out` with a receipt, `A housing company paper waits longer`, `A housing company paper times out after 45 seconds` (fake fetch and a short `timeoutMs` where the test can't wait, asserting the 45 000 the feature sends). In `charge-invoice.server.test.ts`: a paper's reading stores its summary from the form, from the card and through the seal; `A reading from before the summary has none`; reading again replaces the summary; a saved correction and *Hyväksy muutokset* keep it (decision 2).
 
 ## 3. The card
 

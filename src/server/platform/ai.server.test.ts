@@ -350,6 +350,58 @@ describe('When the AI provider fails', () => {
     })
   })
 
+  test('A housing company paper waits longer', async () => {
+    const logged = createCaptureLogger()
+    const ai = createMistralAi({
+      apiKey: 'test-key',
+      log: logged.log,
+      timeoutMs: 20,
+      fetch: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 80))
+        return ocrAnswer(12)
+      },
+    })
+
+    const reading = await ai.readDocument({
+      ...request(undefined, 12),
+      feature: 'charge_invoice',
+      timeoutMs: 2000,
+    })
+
+    expect(reading.pages).toBe(12)
+    expect(logged.lines.at(-1)).toMatchObject({ event: 'ai.call_succeeded' })
+  })
+
+  test('A housing company paper times out after 45 seconds', async () => {
+    const logged = createCaptureLogger()
+    const ai = createMistralAi({
+      apiKey: 'test-key',
+      log: logged.log,
+      timeoutMs: 5000,
+      fetch: (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(init.signal?.reason as Error)
+          })
+        }),
+    })
+
+    // The request's own limit, shortened from the feature's 45 s so the test
+    // needn't wait; what the feature sends is checked in its own tests.
+    await expect(
+      ai.readDocument({
+        ...request(undefined, 12),
+        feature: 'charge_invoice',
+        timeoutMs: 20,
+      }),
+    ).rejects.toMatchObject({ failure: 'unavailable' })
+    expect(logged.lines.at(-1)).toMatchObject({
+      event: 'ai.call_failed',
+      level: 'warn',
+      failure: 'unavailable',
+    })
+  })
+
   test('A key the provider refuses is an error', async () => {
     const { ai, lines } = failing(401)
 
