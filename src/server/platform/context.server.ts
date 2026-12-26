@@ -111,6 +111,7 @@ export function getRequestContext(): RequestContext {
             log,
             // Only the capture reads it.
             scenario: getRequest().headers.get('x-test-reading'),
+            questionScenario: getRequest().headers.get('x-test-question'),
           },
         ),
       }

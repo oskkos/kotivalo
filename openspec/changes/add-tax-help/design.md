@@ -134,6 +134,10 @@ They are plain content, not messages, like the legal texts: long text whose quot
 - The state while waiting is a `role="status"` text. When the answer comes, focus moves to its heading.
 - The question lives in the component's state only. It is never put in the URL, the browser's storage or a log line.
 
+### Checked on 2026-12-26 (task 2.1)
+
+Mistral's documentation (`docs.mistral.ai/admin/monitor-comply/zero-data-retention`) lists `/v1/chat/completions` among the stateless endpoints that zero data retention covers, "across models, except Labs and Public Preview models". Mistral Small 4 (`mistral-small-2603`) and Mistral Large 4 (`mistral-large-4-0`) are listed as ordinary models, neither Labs nor preview. Prices per million tokens: Small input $0.15, output $0.60; Large input $0.70, cached input $0.07, output $2.10, the figures of the cost estimates above. That the organization's setting is on is for the user to confirm in the console before the first real call.
+
 ## Risks / Trade-offs
 
 - **A wrong answer that looks sure of itself** → It happened once in 31. The general sections are always included, the quotes and their links are shown with the answer, the note says it isn't advice, and the evaluation comes before release. The risk stays, and the terms say so.
