@@ -329,6 +329,19 @@ test.describe('The side navigation on wide screens', () => {
     await expect(currentItem(page)).toHaveAccessibleName('Statistics')
   })
 
+  test("The side navigation in the bottom bar's order", async ({ page }) => {
+    await signIn(page, uniqueEmail('sivupalkki'))
+    await waitForHydration(page)
+
+    // After New entry, the sections in the bottom bar's order.
+    const links = sideNav(page).getByRole('link')
+    await expect(links).toHaveCount(5)
+    await expect(links.nth(1)).toHaveAccessibleName('Flats')
+    await expect(links.nth(2)).toHaveAccessibleName('Statistics')
+    await expect(links.nth(3)).toHaveAccessibleName('Taxes')
+    await expect(links.nth(4)).toHaveAccessibleName('Account')
+  })
+
   test('The side navigation on a form', async ({ page }) => {
     await signIn(page, uniqueEmail('sivupalkki'))
     await page.goto('/properties/new')

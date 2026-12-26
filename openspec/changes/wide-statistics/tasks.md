@@ -21,10 +21,10 @@
 
 ## 4. The side navigation in the bottom bar's order
 
-- [ ] 4.1 `components/SideNav.tsx`: Flats, Statistics, Taxes, Account. Verify: `SideNav.test.tsx` checks the order
-- [ ] 4.2 Playwright: "The side navigation in the bottom bar's order" in `e2e/wide-screen.spec.ts`. Verify: `pnpm test:e2e e2e/wide-screen.spec.ts -g "bottom bar's order"`
-- [ ] 4.3 User guide, `index.mdx` in fi, sv and en: the side navigation's order and the refreshed citation. Verify: `pnpm guide:check`
-- [ ] 4.4 The install dialog's desktop screenshot redrawn with `pnpm screenshots:generate` (a fresh `GUIDE_DEMO_TAG`), committed
+- [x] 4.1 `components/SideNav.tsx`: Flats, Statistics, Taxes, Account. Verify: `SideNav.test.tsx` checks the order
+- [x] 4.2 Playwright: "The side navigation in the bottom bar's order" in `e2e/wide-screen.spec.ts`. Verify: `pnpm test:e2e e2e/wide-screen.spec.ts -g "bottom bar's order"`
+- [x] 4.3 User guide, `index.mdx` in fi, sv and en: the side navigation's order and the refreshed citation. Verify: `pnpm guide:check`
+- [x] 4.4 The install dialog's desktop screenshot redrawn with `pnpm screenshots:generate` (a fresh `GUIDE_DEMO_TAG`), committed
 
 ## 5. Archive
 
