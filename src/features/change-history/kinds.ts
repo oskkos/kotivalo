@@ -131,6 +131,8 @@ export const NOT_RECORDED = {
   'charge_invoice.summary_corrected':
     "the user's correction of a paper's summary: text the card shows, nothing of the flat changes",
   'receipt_reading.setting_changed': "The user's own choice.",
+  'tax_help.question_answered':
+    "a question to the tax help changes nothing: it is no flat's data and is not stored",
   'property.archived': "the user's own choice, not the flat's data",
   'property.restored': "the user's own choice, not the flat's data",
   'plus.active_flat_chosen': "the user's own choice, not the flat's data",
