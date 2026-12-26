@@ -126,7 +126,7 @@ In the last two cases the backup Worker is not deployed; the next deploy does it
 **Signing in:**
 
 1. Open https://staging.kotivalo.app and pass Cloudflare Access with the code it emails to the owner's address.
-2. Enter a demo address on the sign-in page: `annika.kotivalo.<fi|sv|en>@example.com` has the flats and Plus, `jussi.laine.<fi|sv|en>@example.com` is the co-owner. Any other address makes a new account.
+2. Enter a demo address on the sign-in page: `annika.kotivalo.<fi|sv|en>@example.com` has the flats and Plus, `oskari.kotivalo.<fi|sv|en>@example.com` is the co-owner. Any other address makes a new account.
 3. Read the sign-in code at https://staging.kotivalo.app/api/test/outbox, where the 20 latest emails are kept instead of being sent.
 
 **Plus and reminders** go through the test hooks, which are open on staging. They take a `POST`, so call them from the browser's console on a staging page, where Access has let you in:

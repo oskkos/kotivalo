@@ -31,7 +31,7 @@ test('The rent account and the rent invoice', async ({ page }) => {
     .fill('FI21 1234 5600 0007 85')
   await dialog
     .getByRole('textbox', { name: ui('rent_account_holder') })
-    .fill('Annika Laine')
+    .fill('Annika Kotivalo')
   await shot(page, 'rent-account-dialog')
   await dialog.getByRole('button', { name: ui('rent_account_save') }).click()
   await expect(dialog).toBeHidden()
