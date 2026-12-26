@@ -627,7 +627,7 @@ test.describe('The statistics figures in one table', () => {
     const headings = allFiguresTable(page).getByRole('columnheader')
     // In January the current year has no full month, so it has no column.
     await expect(headings).toHaveText([
-      '',
+      'Category',
       String(year - 2),
       String(year - 1),
       ...(month > 1 ? [new RegExp(`^${String(year)}\\b.`)] : []),

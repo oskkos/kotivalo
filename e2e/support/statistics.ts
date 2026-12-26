@@ -111,7 +111,7 @@ export const allFiguresTable = (page: Page) =>
 
 /** A month's heading in the one table: `11/2026`. */
 export const monthColumn = (when: ReturnType<typeof monthAgo>) =>
-  `${String(Number(when.month.slice(5)))}/${String(when.year)}`
+  `${when.month.slice(5)}/${String(when.year)}`
 
 /** Shows the figures by year. */
 export async function showYears(page: Page) {
