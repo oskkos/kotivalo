@@ -56,6 +56,7 @@ function receipt(changes: Record<string, unknown> = {}) {
 
 /** A provider that answers with `answer`, counts `pages` and keeps its requests. */
 const provider: Ai = {
+  ask: () => Promise.reject(new Error('These tests ask no question')),
   readDocument: (request) => {
     requests.push(request)
     // The provider reads no more pages than it was asked for.
@@ -377,6 +378,7 @@ describe('Receipt reading comes with Kotivalo Plus', () => {
 
 describe('When the provider fails', () => {
   const failing: Ai = {
+    ask: () => Promise.reject(new Error('These tests ask no question')),
     readDocument: () =>
       Promise.reject(new AiError('unavailable', 'The provider is down')),
   }
@@ -391,6 +393,7 @@ describe('When the provider fails', () => {
 
   test('a bug in the provider is not hidden as a refusal', async () => {
     const broken: Ai = {
+      ask: () => Promise.reject(new Error('These tests ask no question')),
       readDocument: () => Promise.reject(new TypeError('x')),
     }
 

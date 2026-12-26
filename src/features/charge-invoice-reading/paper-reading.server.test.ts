@@ -62,6 +62,7 @@ function noticeAnswer(more: Record<string, unknown> = {}) {
 }
 
 const provider: Ai = {
+  ask: () => Promise.reject(new Error('These tests ask no question')),
   readDocument: (request) => {
     requests.push(request)
     if (fails) {

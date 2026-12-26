@@ -8,10 +8,10 @@
 
 ## 2. Asking the provider
 
-- [ ] 2.1 Check in Mistral's documentation that zero data retention covers chat completions with `mistral-small-2603` and `mistral-large-4-0`, that both are generally available, and their prices; ask the user to confirm the organization's setting. Stop if it isn't covered.
-- [ ] 2.2 `server/ai/ai.ts`: `AskRequest`, `Asked` and `ask`; `platform/ai.server.ts`: the Mistral adapter and the capture with `x-test-question` and `capturedQuestions` (design.md, decision 5). CLAUDE.md's AI section names the chat address, the timeouts and the header.
-- [ ] 2.3 `server/ai/allowance.ts`: the question counters (decision 6).
-- [ ] 2.4 Workers tests: `A tax question goes to the EU endpoint`, `A tax question's answer times out`, `A tax question's calls log their tokens`; content as a string and as parts, `finish_reason` `length`, the header honoured only by the capture.
+- [x] 2.1 Check in Mistral's documentation that zero data retention covers chat completions with `mistral-small-2603` and `mistral-large-4-0`, that both are generally available, and their prices; ask the user to confirm the organization's setting. Stop if it isn't covered.
+- [x] 2.2 `server/ai/ai.ts`: `AskRequest`, `Asked` and `ask`; `platform/ai.server.ts`: the Mistral adapter and the capture with `x-test-question` and `capturedQuestions` (design.md, decision 5). CLAUDE.md's AI section names the chat address, the timeouts and the header.
+- [x] 2.3 `server/ai/allowance.ts`: the question counters (decision 6).
+- [x] 2.4 Workers tests: `A tax question goes to the EU endpoint`, `A tax question's answer times out`, `A tax question's calls log their tokens`; content as a string and as parts, `finish_reason` `length`, the header honoured only by the capture.
 
 ## 3. Making an answer
 
