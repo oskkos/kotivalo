@@ -41,7 +41,13 @@ requirements:
     hash: 'ed661bc28e58'
   - spec: statistics
     name: 'The figures of a chart as a table'
-    hash: '786c86ded793'
+    hash: 'a766381ddcef'
+  - spec: statistics
+    name: 'The statistics figures in one table'
+    hash: '39bc6bf59d53'
+  - spec: layout
+    name: 'The statistics page on wide screens'
+    hash: 'f63afacef707'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -137,3 +143,7 @@ When the chosen person has had a share in more than one flat, the page has the <
 Each chart has a name that says what it shows and the button <Ui key="statistics_table_show" />, which opens the chart’s figures as a table under it. The net result’s table has each month or year shown, newest first, with its income, costs and net result. The table for income and costs has the same months or years and the amount of each category named under the chart. The table for rent and charges has each period in which both amounts stayed the same, newest first, with both amounts. A row names the period’s first and last month, or the month alone when it is one, and a period that still holds starts with “From” (for example _From February 2026_). A one-off month has a row of its own, also when it is the current month, and its amount is marked with the text <Ui key="month_exception_title" />.
 
 <Shot id="statistics-table" alt="The net result’s figures as a table" />
+
+## On a computer
+
+In a wide window (at least 1200 pixels) the statistics are in two columns: the choices at the top, the net result and <Ui key="statistics_breakdown_title" /> side by side, and under them the table <Ui key="statistics_all_figures_title" /> with all the figures together. Its columns are the months or years shown and, last, <Ui key="statistics_all_figures_total" />; its rows are the categories of income and costs, the income, the costs and the net result. The table is always open, so the net result and the income and costs have no button of their own for their figures; the button of the rent and charges stays. A table too wide for the page scrolls sideways in its own box. In a narrower window and on a phone the page is one column without the table, and the figures open from the charts' buttons.

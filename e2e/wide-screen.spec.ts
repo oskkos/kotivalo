@@ -157,17 +157,25 @@ test.describe('The content column on wide screens', () => {
     )
   })
 
-  test('The statistics page in a laptop window', async ({ page }, testInfo) => {
+  test('The statistics page in a small laptop window', async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1024, height: 768 })
     const email = uniqueEmail('tilasto')
     await signIn(page, email, 'Annika')
     await setPlus(page.request, email)
     await flatWithRent(page, { months: 2 })
     await openStatistics(page)
     const main = await box(page.getByRole('main'))
+    const { left, right } = await space(page)
     expect(main.width).toBeLessThanOrEqual(720)
-    await expect(netResult(page)).toBeVisible()
+    expectCentred(main, left, right)
+    const net = await box(netResult(page))
+    const breakdown = await box(incomeAndCosts(page))
+    expect(net.y + net.height).toBeLessThanOrEqual(breakdown.y)
+    await expect(allFiguresTable(page)).toBeHidden()
     await noSideScroll(page)
-    await checkAccessibility(page, testInfo, 'statistics, laptop')
+    await checkAccessibility(page, testInfo, 'statistics, small laptop')
   })
 
   test('A page that is not found in a laptop window', async ({ page }) => {
@@ -627,5 +635,75 @@ test.describe('The figures of a chart as a table', () => {
     await expect(button(netResult(page))).toBeHidden()
     await expect(button(incomeAndCosts(page))).toBeHidden()
     await expect(button(rentAndCharges(page))).toBeVisible()
+  })
+})
+
+test.describe('The statistics page on wide screens', () => {
+  /** A Plus owner with a let flat and the rent of the last two months. */
+  async function ownerWithRent(page: Page) {
+    const email = uniqueEmail('tilasto')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+    await flatWithRent(page, { months: 2 })
+    await openStatistics(page)
+  }
+
+  test('The statistics side by side on a laptop', async ({
+    page,
+  }, testInfo) => {
+    await ownerWithRent(page)
+    const net = await box(netResult(page))
+    const breakdown = await box(incomeAndCosts(page))
+    const table = await box(allFiguresTable(page))
+    const rent = await box(rentAndCharges(page))
+    const occupancy = await box(
+      page.getByRole('region', { name: 'Occupancy rate' }),
+    )
+    // The net result and the income and costs start at the same height.
+    expect(Math.abs(net.y - breakdown.y)).toBeLessThanOrEqual(1)
+    expect(net.x).toBeLessThan(breakdown.x)
+    // The table is under both, the rent and charges under the table.
+    expect(table.y).toBeGreaterThanOrEqual(
+      Math.max(net.y + net.height, breakdown.y + breakdown.height) - 1,
+    )
+    expect(rent.y).toBeGreaterThanOrEqual(table.y + table.height - 1)
+    // The rent and charges on the left, the occupancy rate on the right.
+    expect(Math.abs(rent.x - net.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(occupancy.x - breakdown.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(occupancy.y - rent.y)).toBeLessThanOrEqual(1)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'statistics, laptop')
+  })
+
+  test.describe('On a large screen', () => {
+    test.use({ viewport: { width: 1920, height: 1080 } })
+
+    test('The statistics column on a large screen', async ({ page }) => {
+      await ownerWithRent(page)
+      const main = await box(page.getByRole('main'))
+      const { left, right } = await space(page)
+      expect(main.width).toBeLessThanOrEqual(1600)
+      expect(main.width).toBeGreaterThan(1500)
+      expectCentred(main, left, right)
+      await noSideScroll(page)
+    })
+
+    test("Chart text at the phone's size", async ({ page }) => {
+      await ownerWithRent(page)
+      const chart = netResult(page).getByRole('img')
+      const label = chart.locator('text').first()
+      const wideChart = await box(chart)
+      const wideLabel = await box(label)
+      await page.setViewportSize({ width: 390, height: 844 })
+      // The chart is drawn again at the width of its new box.
+      await expect
+        .poll(async () => (await box(chart)).width)
+        .toBeLessThan(wideChart.width)
+      await expect
+        .poll(async () =>
+          Math.abs((await box(label)).height - wideLabel.height),
+        )
+        .toBeLessThanOrEqual(1)
+    })
   })
 })

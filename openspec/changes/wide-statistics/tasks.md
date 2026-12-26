@@ -14,10 +14,10 @@
 
 ## 3. The statistics in two columns
 
-- [ ] 3.1 `StatisticsPage.tsx`: `<Page width="wide">`; from `lg` the body as a grid of two equal columns with the areas `choices`, `net`, `breakdown`, `table`, `trend`, `rates`, `leftout`, `note` (design, decision 2), the choices in a wrapping row; the introduction, the offer to add a flat and the empty text across both columns; below `lg` unchanged. Verify: `StatisticsPage.test.tsx` still passes; the DOM order unchanged
-- [ ] 3.2 Playwright in `e2e/wide-screen.spec.ts`: "The statistics side by side on a laptop" (boxes' `x` and `y`, no sideways scroll, `checkAccessibility`), "The statistics column on a large screen" (`test.use` 1920 × 1080), "Chart text at the phone's size" (an axis label's height at 1920 and at 390), and "The statistics page in a small laptop window" (1024 × 768) in place of "The statistics page in a laptop window". Verify: `pnpm test:e2e e2e/wide-screen.spec.ts`
-- [ ] 3.3 User guide, `tilasto.mdx` in fi, sv and en with the `generate-user-guides` skill: the stale citations of "The figures of a chart as a table" and the new requirements cited or listed in `not-in-guide.json`, and a sentence on the one table on a computer. Verify: `pnpm guide:check`
-- [ ] 3.4 `docs/agents/current-state.md`, statistics: the wide layout
+- [x] 3.1 `StatisticsPage.tsx`: `<Page width="wide">`; from `lg` the body as a grid of two equal columns, the parts placed by column (design, decision 2), the choices in a wrapping row; the introduction, the offer to add a flat and the empty text across both columns; below `lg` unchanged. Verify: `StatisticsPage.test.tsx` still passes; the DOM order unchanged
+- [x] 3.2 Playwright in `e2e/wide-screen.spec.ts`: "The statistics side by side on a laptop" (boxes' `x` and `y`, no sideways scroll, `checkAccessibility`), "The statistics column on a large screen" (`test.use` 1920 × 1080), "Chart text at the phone's size" (an axis label's height at 1920 and at 390), and "The statistics page in a small laptop window" (1024 × 768) in place of "The statistics page in a laptop window". Verify: `pnpm test:e2e e2e/wide-screen.spec.ts`
+- [x] 3.3 User guide, `tilasto.mdx` in fi, sv and en with the `generate-user-guides` skill: the stale citations of "The figures of a chart as a table" and the new requirements cited or listed in `not-in-guide.json`, and a sentence on the one table on a computer. Verify: `pnpm guide:check`
+- [x] 3.4 `docs/agents/current-state.md`, statistics: the wide layout
 
 ## 4. The side navigation in the bottom bar's order
 

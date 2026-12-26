@@ -65,6 +65,8 @@ export function AllFiguresTable(props: { figures: Figures; mode: ViewMode }) {
       data-testid="all-figures"
       sx={{
         display: { xs: 'none', lg: 'flex' },
+        // Under the two cards, the whole width of the page's grid.
+        gridColumn: { lg: '1 / -1' },
         bgcolor: 'background.paper',
         border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.tile)}px`,
