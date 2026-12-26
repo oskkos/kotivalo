@@ -3,11 +3,11 @@
 // The page follows Vastikkeet kuukausittain: year choice, a card of totals
 // and a list of months.
 import Box from '@mui/material/Box'
-import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 import { YearChoice } from '#/components/YearChoice'
 import { kindLabel, chargeLabel } from '#/features/recurring-amounts/labels'
@@ -49,24 +49,6 @@ const markText: Record<RowMark, () => string> = {
   capitalised: () => m.amounts_treatment_capitalised(),
   improvement_tenths: () => m.ledger_mark_tenths(),
   acquisition_cost: () => m.transactions_deduction_acquisition_cost(),
-}
-
-function BackIcon() {
-  return (
-    <svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M15 5 L8 12 L15 19" />
-    </svg>
-  )
 }
 
 function nameOf(row: LedgerRow): string {
@@ -418,29 +400,12 @@ export function LedgerPage(props: Props) {
 
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.amounts_back()} onClick={props.onBack}>
-          <BackIcon />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 18 }}>
-            {m.ledger_title()}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {view.property.streetAddress}
-          </Typography>
-        </Stack>
-      </Box>
+      <FlatPageHeader
+        title={m.ledger_title()}
+        line={view.property.streetAddress}
+        backLabel={m.amounts_back()}
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}

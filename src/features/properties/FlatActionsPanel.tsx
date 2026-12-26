@@ -133,12 +133,15 @@ export function FlatActionsPanel(props: {
         pb: 3,
       }}
     >
-      <Group
-        title={m.flat_details_pages()}
-        items={inGroup('pages')}
-        busy={props.restoring}
-        onAction={props.onAction}
-      />
+      {/* From `lg` the flat's pages are in the menu beside the page. */}
+      <Box sx={{ display: { lg: 'none' } }}>
+        <Group
+          title={m.flat_details_pages()}
+          items={inGroup('pages')}
+          busy={props.restoring}
+          onAction={props.onAction}
+        />
+      </Box>
       <Group
         title={m.flat_details_actions()}
         items={inGroup('actions')}

@@ -23,6 +23,7 @@ import { RecordPaymentDialog } from './RecordPaymentDialog'
 import type { RentPayment } from './rent-payment.repository.server'
 import { rentMonth } from './status'
 import { StatusChip } from './StatusChip'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 
 export interface RentMonthView {
@@ -82,7 +83,6 @@ function Icon(props: { path: string; size?: number }) {
   )
 }
 
-const BACK = 'M15 5 L8 12 L15 19'
 const TRASH = 'M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7'
 const CHECK = 'M5 12 L10 17 L19 7'
 const PLUS = 'M12 5 V19 M5 12 H19'
@@ -137,36 +137,16 @@ export function RentMonthPage(props: Props) {
 
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton
-          aria-label={
-            props.backTo === 'payments'
-              ? m.rent_month_back_to_payments()
-              : m.amounts_back()
-          }
-          onClick={props.onBack}
-        >
-          <Icon path={BACK} />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 18 }}>
-            {rentMonthTitle(view.month)}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {`${props.address} · ${view.tenancy.tenantName}`}
-          </Typography>
-        </Stack>
-      </Box>
+      <FlatPageHeader
+        title={rentMonthTitle(view.month)}
+        line={`${props.address} · ${view.tenancy.tenantName}`}
+        backLabel={
+          props.backTo === 'payments'
+            ? m.rent_month_back_to_payments()
+            : m.amounts_back()
+        }
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}

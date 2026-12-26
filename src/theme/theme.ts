@@ -64,6 +64,8 @@ export interface LayoutSizes {
   }
   /** The side navigation rail on wide screens. */
   sideNav: number
+  /** The menu of a flat's pages beside them, from `lg`. */
+  flatMenu: number
 }
 
 declare module '@mui/material/styles' {
@@ -255,6 +257,7 @@ const darkPalette = {
 export const layout: LayoutSizes = {
   column: { form: 560, page: 720, list: 1040, wide: 1600 },
   sideNav: 104,
+  flatMenu: 240,
 }
 
 const options: ThemeOptions = {
