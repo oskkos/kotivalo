@@ -14,6 +14,9 @@ export const READING_KINDS = [
   'other',
 ] as const
 
+/** What a summary point says of its matter. */
+export const POINT_STATUSES = ['decided', 'proposed', 'info'] as const
+
 /** What a line of an invoice is a charge for. */
 export const LINE_TYPES = [
   'maintenance',
@@ -73,6 +76,33 @@ const storedPeriod = z.object({
 })
 export type StoredPeriod = z.infer<typeof storedPeriod>
 
+/** A time of day as `HH:MM`. */
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/** The longest summary point and date description kept. */
+export const MAX_POINT_LENGTH = 300
+export const MAX_WHAT_LENGTH = 200
+/** The most points and dates kept. */
+export const MAX_POINTS = 8
+export const MAX_DATES = 10
+
+const storedPoint = z.object({
+  text: z.string().min(1).max(MAX_POINT_LENGTH),
+  status: z.enum(POINT_STATUSES),
+  /** The page it is on, from 1; null when the answer's page isn't one of those read. */
+  page: z.number().int().positive().nullable(),
+})
+export type StoredPoint = z.infer<typeof storedPoint>
+
+const storedDate = z.object({
+  date: isoDate,
+  /** `HH:MM`; null when the paper gives none. */
+  time: z.string().regex(TIME).nullable(),
+  what: z.string().min(1).max(MAX_WHAT_LENGTH),
+  page: z.number().int().positive().nullable(),
+})
+export type StoredDate = z.infer<typeof storedDate>
+
 /** The longest sentence of the treatment kept. */
 export const MAX_SENTENCE_LENGTH = 500
 
@@ -105,6 +135,13 @@ export const storedReadingSchema = z.object({
    * treatment was read (`version` stays 1: change 1's code ignores the key).
    */
   treatment: storedTreatment.nullable().default(null),
+  /**
+   * What the paper says to a landlord, and the days it names (openspec:
+   * add-paper-summary). Null in a reading stored before they were read; an
+   * empty list when the paper had nothing to say.
+   */
+  summary: z.array(storedPoint).nullable().default(null),
+  dates: z.array(storedDate).nullable().default(null),
 })
 export type StoredReading = z.infer<typeof storedReadingSchema>
 
@@ -117,6 +154,8 @@ export const NOTHING_FOUND: StoredReading = {
   unit: null,
   periods: [],
   treatment: null,
+  summary: [],
+  dates: [],
 }
 
 /** The stored JSON as a reading; undefined when it doesn't match the shape. */
@@ -198,13 +237,59 @@ function toTreatment(
   }
 }
 
+/** A page of the answer when it is one of the pages the provider counted. */
+function toPage(page: number, pages: number): number | null {
+  return Number.isInteger(page) && page >= 1 && page <= pages ? page : null
+}
+
+/**
+ * The summary and the dates of the answer: each point and date is checked on
+ * its own and one that fails is left out; the first `MAX_POINTS` and
+ * `MAX_DATES` that pass are kept, in the answer's order.
+ */
+function toSummary(
+  answer: Pick<ChargeInvoiceAnswer, 'summary' | 'dates'>,
+  pages: number,
+): { summary: StoredPoint[]; dates: StoredDate[] } {
+  const summary: StoredPoint[] = []
+  for (const point of answer.summary ?? []) {
+    const text = point.text.trim()
+    const status = POINT_STATUSES.find((word) => word === point.status)
+    if (text && text.length <= MAX_POINT_LENGTH && status) {
+      summary.push({ text, status, page: toPage(point.page, pages) })
+    }
+  }
+  const dates: StoredDate[] = []
+  for (const item of answer.dates ?? []) {
+    const date = toDate(item.date)
+    const what = item.what.trim()
+    if (date && what && what.length <= MAX_WHAT_LENGTH) {
+      const time = item.time?.trim() ?? null
+      dates.push({
+        date,
+        time: time !== null && TIME.test(time) ? time : null,
+        what,
+        page: toPage(item.page, pages),
+      })
+    }
+  }
+  return {
+    summary: summary.slice(0, MAX_POINTS),
+    dates: dates.slice(0, MAX_DATES),
+  }
+}
+
 /**
  * Checks every value of the provider's answer and keeps what is sound: sums
  * as whole cents, dates as real dates, names trimmed. A value out of
  * range becomes null rather than failing the reading, and a line of 0 € is
- * dropped (the invitation's misread).
+ * dropped (the invitation's misread). `pages` is what the provider counted:
+ * a point on a page beyond them has no page.
  */
-export function toStoredReading(answer: ChargeInvoiceAnswer): StoredReading {
+export function toStoredReading(
+  answer: ChargeInvoiceAnswer,
+  pages: number,
+): StoredReading {
   return {
     version: 1,
     kind: answer.kind,
@@ -237,5 +322,6 @@ export function toStoredReading(answer: ChargeInvoiceAnswer): StoredReading {
         ),
     })),
     treatment: toTreatment(answer.financing_treatment),
+    ...toSummary(answer, pages),
   }
 }

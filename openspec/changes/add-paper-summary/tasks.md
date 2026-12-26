@@ -1,9 +1,9 @@
 ## 1. The prompt, the answer and the checks
 
-- [ ] 1.1 `instructions.ts`: the prompt with the two changes of design.md, decision 1, word for word; `summary` and `dates` in `chargeInvoiceAnswer` (each list `.nullable().catch(null)`) and in the strict JSON Schema; the header comment names the test of 2026-12-26.
-- [ ] 1.2 `stored-reading.ts` (or `summary.ts`): `StoredPoint`, `StoredDate`, `summary` and `dates` in `storedReadingSchema` with `.default(null)`, `NOTHING_FOUND` with both `[]`; the pure `toSummary` of decision 3, and `toStoredReading(answer, pages)` calling it; `orderDates` for the card (decision 5).
-- [ ] 1.3 The capture's answers in `platform/ai.server.ts` (decision 8): `summary: []` and `dates: []` on every answer, the points on `charge_notice` and `minutes`, the new `notice_dates`; CLAUDE.md's list of `x-test-reading` answers names it.
-- [ ] 1.4 Vitest in `stored-reading.test.ts` (or `summary.test.ts`) under `A housing company paper's summary`: `A notice's summary is stored`, `The dates are stored with their times`, `A point too long is left out`, `A ninth point is left out`, `A date that isn't a day is left out`, `A page beyond the pages read is no page`, `A summary of the wrong shape spoils nothing else`; `orderDates` (the same day with and without a time); in `instructions.test.ts` the two fields as strict and required, and the prompt's new lines.
+- [x] 1.1 `instructions.ts`: the prompt with the two changes of design.md, decision 1, word for word; `summary` and `dates` in `chargeInvoiceAnswer` (each list `.nullable().catch(null)`) and in the strict JSON Schema; the header comment names the test of 2026-12-26.
+- [x] 1.2 `stored-reading.ts` (or `summary.ts`): `StoredPoint`, `StoredDate`, `summary` and `dates` in `storedReadingSchema` with `.default(null)`, `NOTHING_FOUND` with both `[]`; the pure `toSummary` of decision 3, and `toStoredReading(answer, pages)` calling it; `orderDates` for the card (decision 5).
+- [x] 1.3 The capture's answers in `platform/ai.server.ts` (decision 8): `summary: []` and `dates: []` on every answer, the points on `charge_notice` and `minutes`, the new `notice_dates`; CLAUDE.md's list of `x-test-reading` answers names it.
+- [x] 1.4 Vitest in `stored-reading.test.ts` (or `summary.test.ts`) under `A housing company paper's summary`: `A notice's summary is stored`, `The dates are stored with their times`, `A point too long is left out`, `A ninth point is left out`, `A date that isn't a day is left out`, `A page beyond the pages read is no page`, `A summary of the wrong shape spoils nothing else`; `orderDates` (the same day with and without a time); in `instructions.test.ts` the two fields as strict and required, and the prompt's new lines.
 
 ## 2. The timeout and the server
 

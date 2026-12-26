@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { toStoredReading } from './stored-reading'
+import { toStoredReading as toStored } from './stored-reading'
 import {
   CHARGE_INVOICE_INSTRUCTIONS,
   chargeInvoiceAnswer,
   chargeInvoiceSchema,
+  type ChargeInvoiceAnswer,
 } from './instructions'
+
+const toStoredReading = (answer: ChargeInvoiceAnswer, pages = 12) =>
+  toStored(answer, pages)
 
 const NO_TREATMENT = {
   treatment: 'not_stated',
@@ -46,6 +50,8 @@ describe('chargeInvoiceSchema', () => {
       'answer.properties.periods.items',
       'answer.properties.periods.items.properties.lines.items',
       'answer.properties.financing_treatment',
+      'answer.properties.summary.anyOf.0.items',
+      'answer.properties.dates.anyOf.0.items',
     ])
     for (const [, object] of all) {
       expect(object.additionalProperties).toBe(false)
@@ -63,10 +69,12 @@ describe('chargeInvoiceSchema', () => {
       'category',
       'company',
       'date',
+      'dates',
       'financing_treatment',
       'kind',
       'name',
       'periods',
+      'summary',
       'unit',
     ])
   })
@@ -97,12 +105,56 @@ describe('chargeInvoiceSchema', () => {
     expect((schema as unknown as Schema).required).toContain('category')
   })
 
+  test('asks for the summary and the dates as required lists, the status from a fixed list', () => {
+    const properties = (schema as unknown as Schema).properties
+    const points = (
+      properties.summary as {
+        anyOf: { items?: Schema }[]
+      }
+    ).anyOf[0].items
+    const dates = (properties.dates as { anyOf: { items?: Schema }[] }).anyOf[0]
+      .items
+
+    expect(Object.keys(points?.properties ?? {}).sort()).toEqual([
+      'page',
+      'status',
+      'text',
+    ])
+    expect(JSON.stringify(points?.properties.status)).toContain(
+      '"enum":["decided","proposed","info"]',
+    )
+    expect(Object.keys(dates?.properties ?? {}).sort()).toEqual([
+      'date',
+      'page',
+      'time',
+      'what',
+    ])
+    expect((schema as unknown as Schema).required).toEqual(
+      expect.arrayContaining(['summary', 'dates']),
+    )
+  })
+
   test('asks for a basis without the default an unknown one gets', () => {
     expect(JSON.stringify(schema)).not.toContain('"default"')
   })
 
   test('has no draft marker the provider would have to know', () => {
     expect(schema).not.toHaveProperty('$schema')
+  })
+})
+
+describe('the prompt', () => {
+  test('asks for the summary and the dates with their limits', () => {
+    for (const text of [
+      '- "summary":',
+      'at most 8 points',
+      '- "dates":',
+      "Never write a person's name",
+      '"päätettiin uusia", not "uusittiin"',
+      'as always in an invitation to a meeting',
+    ]) {
+      expect(CHARGE_INVOICE_INSTRUCTIONS).toContain(text)
+    }
   })
 })
 

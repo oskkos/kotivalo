@@ -52,6 +52,8 @@ export function invoice(
     unit: 'A 4',
     periods,
     treatment: null,
+    summary: null,
+    dates: null,
     ...more,
   }
 }
