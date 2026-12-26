@@ -403,7 +403,7 @@
     }
   ],
   "charge_invoice_pages_limit": "Luettiin tiedoston {pages} ensimmäistä sivua. Myöhemmät sivut kannattaa tarkistaa itse.",
-  "charge_invoice_plus": "Kotivalo Plus tiivistää taloyhtiön paperit, lukee niistä vastikkeet ja rahoitusvastikkeen käsittelyn ja ehdottaa niitä asunnolle.",
+  "charge_invoice_plus": "Kotivalo Plus tiivistää taloyhtiön paperit, lukee niistä vastikkeet ja rahoitusvastikkeen käsittelyn ja ehdottaa luettuja tietoja asunnolle.",
   "charge_invoice_problem_choice": "{name}: valitse kohdasta Korjaa, mikä vastike rivi on.",
   "charge_invoice_problem_company": "Laskun yhtiö ({company}) ei ole asunnon yhtiö.",
   "charge_invoice_problem_start": "Jaksolla ei ole alkupäivää. Valitse alkukuukausi kohdasta Korjaa.",
@@ -1448,7 +1448,7 @@
   "reason_ownership_nothing_to_undo_title": "Ei peruttavaa muutosta",
   "reason_ownership_share_invalid": "Kirjoita osuus prosentteina, esimerkiksi 50 tai 33,33.",
   "reason_ownership_shares_total": "Osuuksien summan pitää olla 100 %.",
-  "reason_paper_changed": "Joku muutti paperin lukua samaan aikaan. Lataa sivu uudelleen ja tee korjaus uudelleen.",
+  "reason_paper_changed": "Joku muutti paperista luettuja tietoja samaan aikaan. Lataa sivu uudelleen ja tee korjaus uudelleen.",
   "reason_paper_changed_title": "Tiedot ovat muuttuneet",
   "reason_payment_unavailable": "Maksupalveluun ei saatu yhteyttä. Mitään ei muutettu. Yritä hetken päästä uudelleen.",
   "reason_payment_unavailable_title": "Maksupalvelu ei vastaa",
