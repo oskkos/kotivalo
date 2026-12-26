@@ -29,12 +29,17 @@ vi.mock('#/features/change-notifications/functions', () => ({}))
 vi.mock('#/features/rent-invoices/functions', () => ({}))
 vi.mock('#/features/ledger/functions', () => ({}))
 vi.mock('#/features/staging/functions', () => ({}))
+vi.mock('#/features/tax-help/functions', () => ({}))
 
 describe('Router', () => {
   test('registers the year summary behind the signed-in layout', () => {
     const { routesById } = getRouter()
     expect(routesById).toHaveProperty('/_authed/year-summary/')
     expect(routesById).toHaveProperty('/_authed/year-summary/$propertyId')
+  })
+
+  test('registers the tax help page behind the signed-in layout', () => {
+    expect(getRouter().routesById).toHaveProperty('/_authed/year-summary/ask')
   })
 
   test('registers the statistics page behind the signed-in layout', () => {

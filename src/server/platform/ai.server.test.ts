@@ -58,7 +58,7 @@ const question = (
   timeoutMs: 10_000,
 })
 
-const picked = { topic: 'rental', sections: ['K14'] }
+const picked = { aihe: 'vuokratulo', kohdat: ['K14'] }
 
 /** A chat completion as Mistral answers it. */
 const chatAnswer = (
@@ -208,8 +208,8 @@ describe('Where AI processing happens', () => {
     const { ai } = mistral(
       chatAnswer([
         { type: 'thinking', thinking: [{ type: 'text', text: 'Hmm' }] },
-        { type: 'text', text: '{"topic":"rental",' },
-        { type: 'text', text: '"sections":["K14"]}' },
+        { type: 'text', text: '{"aihe":"vuokratulo",' },
+        { type: 'text', text: '"kohdat":["K14"]}' },
       ]),
     )
 
@@ -459,8 +459,8 @@ describe('Where AI processing happens', () => {
       expect.objectContaining({ answerable: true, quotes: ['K14.3', 'K14.4'] }),
     ])
     expect((await asked('not_found'))[1]).toMatchObject({ answerable: false })
-    expect((await asked('outside'))[0]).toMatchObject({ topic: 'outside' })
-    expect((await asked('not_tax'))[0]).toMatchObject({ topic: 'not_tax' })
+    expect((await asked('outside'))[0]).toMatchObject({ aihe: 'rajattu' })
+    expect((await asked('not_tax'))[0]).toMatchObject({ aihe: 'muu' })
     expect(JSON.stringify((await asked('markup'))[1])).toContain(
       '<b>kerralla</b>',
     )

@@ -8,7 +8,7 @@ import { AiError, type Ai } from '#/server/ai/ai'
 import { countQuestion } from '#/server/ai/allowance'
 import type { Logger } from '#/server/log/log'
 import type { LimitResult, LimitRule } from '#/server/platform/limits.server'
-import { checkAnswer, modelAnswer, type Quote } from './answer'
+import { checkAnswer, modelAnswer } from './answer'
 import { CATALOGUE } from './guidance/catalogue'
 import { sectionsToSend } from './guidance/guidance.server'
 import {
@@ -24,6 +24,7 @@ import {
   pickSchema,
   TOPICS,
 } from './instructions'
+import type { AskResult, Outcome } from './result'
 import { taxQuestion } from './schemas'
 
 export interface AskDeps {
@@ -40,27 +41,6 @@ export interface AskDeps {
   log: Logger
   now: () => Date
 }
-
-/** What a question got: an answer, or why there is none. */
-export type Outcome = 'answered' | 'not_found' | 'outside' | 'not_tax'
-
-export type AskResult =
-  | { ok: true; outcome: 'answered'; answer: string; quotes: Quote[] }
-  | { ok: true; outcome: Exclude<Outcome, 'answered'> }
-  | {
-      ok: false
-      reason:
-        | 'tax_question_too_short'
-        | 'tax_question_too_long'
-        | 'tax_help_not_available'
-        | 'tax_help_unavailable'
-    }
-  | {
-      ok: false
-      reason: 'tax_help_limit_reached'
-      /** When the user's own limit ends, as an ISO instant. */
-      availableAt: string
-    }
 
 const pick = z.object({
   aihe: z.enum(['vuokratulo', 'rajattu', 'muu']),
