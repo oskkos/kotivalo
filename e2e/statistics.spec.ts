@@ -4,6 +4,7 @@ import { signIn, uniqueEmail } from './support/sign-in'
 import { setPlus } from './support/plus'
 import { accepted, coOwned } from './support/sharing'
 import {
+  allFiguresTable,
   category,
   chooseFlat,
   flatButton,
@@ -595,5 +596,22 @@ test.describe('The figures of a chart as a table', () => {
     await expect(table.getByRole('row').nth(3)).toContainText(
       `${before.name} ${String(before.year)}`,
     )
+  })
+})
+
+test.describe('The statistics figures in one table', () => {
+  test('A phone has no table of all the figures', async ({ page }) => {
+    await plusOwner(page)
+    await flatWithRent(page, { months: 2 })
+    await openStatistics(page)
+    await expect(allFiguresTable(page)).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', { name: 'Figures in one table' }),
+    ).toHaveCount(0)
+    await expect(
+      netResult(page).getByRole('button', {
+        name: 'Show the figures as a table',
+      }),
+    ).toBeVisible()
   })
 })

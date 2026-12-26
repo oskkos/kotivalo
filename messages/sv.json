@@ -1875,6 +1875,8 @@
   "staging_band": "Testmiljö · {build}",
   "statistics_add_flat": "Lägg till bostad",
   "statistics_add_flat_text": "Lägg till din första bostad, så börjar statistiken samlas.",
+  "statistics_all_figures_title": "Siffror i en tabell",
+  "statistics_all_figures_total": "Totalt",
   "statistics_breakdown_annual_repairs": "Årliga reparationer",
   "statistics_breakdown_chart_months": "Intäkter och kostnader månadsvis, {period}",
   "statistics_breakdown_chart_years": "Intäkter och kostnader årsvis, {period}",

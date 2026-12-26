@@ -1875,6 +1875,8 @@
   "staging_band": "Test environment · {build}",
   "statistics_add_flat": "Add a flat",
   "statistics_add_flat_text": "Add your first flat and the statistics will start to build up.",
+  "statistics_all_figures_title": "Figures in one table",
+  "statistics_all_figures_total": "Total",
   "statistics_breakdown_annual_repairs": "Annual repairs",
   "statistics_breakdown_chart_months": "Income and costs by month, {period}",
   "statistics_breakdown_chart_years": "Income and costs by year, {period}",

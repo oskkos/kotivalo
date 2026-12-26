@@ -1875,6 +1875,8 @@
   "staging_band": "Testiympäristö · {build}",
   "statistics_add_flat": "Lisää asunto",
   "statistics_add_flat_text": "Lisää ensimmäinen asuntosi, niin tilasto alkaa kertyä.",
+  "statistics_all_figures_title": "Luvut taulukkona",
+  "statistics_all_figures_total": "Yhteensä",
   "statistics_breakdown_annual_repairs": "Vuosikorjaukset",
   "statistics_breakdown_chart_months": "Tulot ja kulut kuukausittain, {period}",
   "statistics_breakdown_chart_years": "Tulot ja kulut vuosittain, {period}",

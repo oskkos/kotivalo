@@ -5,7 +5,13 @@
 // this same function, so changing the view or the flat needs no request.
 import type { Month } from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
-import { noAmounts, sideTotal, type Amounts } from './breakdown'
+import {
+  BREAKDOWN,
+  noAmounts,
+  sideTotal,
+  type Amounts,
+  type BreakdownKey,
+} from './breakdown'
 import { lastFullMonth, type FlatStatistics, type MonthFigures } from './months'
 
 /** *Kuukausittain* (the default) or *Vuosittain*. */
@@ -41,6 +47,12 @@ export interface Bar extends MonthRange {
   /** A year of which only some months count: the months are named. */
   partial: boolean
 }
+
+/** The categories with an amount in any of the bars, in their fixed order. */
+export const categoriesIn = (bars: readonly Bar[]): BreakdownKey[] =>
+  BREAKDOWN.filter((_, i) => bars.some((bar) => bar.amounts[i] !== 0)).map(
+    ({ key }) => key,
+  )
 
 export type Comparison =
   | {

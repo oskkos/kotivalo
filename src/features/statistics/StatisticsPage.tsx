@@ -18,7 +18,6 @@ import { HolderChoice } from '#/features/year-summary/HolderChoice'
 import {
   formatMoney,
   formatMoneyChange,
-  formatMonth,
   formatMonthName,
   formatMonthRange,
   formatShare,
@@ -28,17 +27,19 @@ import { getLocale } from '#/paraglide/runtime.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
 import { INDEX } from './breakdown'
+import { AllFiguresTable } from './AllFiguresTable'
 import { FiguresTable, type TableCellData } from './FiguresTable'
 import { FlatChoice } from './FlatChoice'
 import {
-  categoriesIn,
   categoryName,
   IncomeCostsChart,
   IncomeCostsLegend,
 } from './IncomeCostsChart'
+import { barHeading, rangeLabel } from './labels'
 import { NetResultChart } from './NetResultChart'
 import { RentChargesChart } from './RentChargesChart'
 import {
+  categoriesIn,
   statisticsFigures,
   type Bar,
   type Figures,
@@ -68,12 +69,6 @@ const cardSx = {
   p: 2,
   gap: 1,
 } as const
-
-const monthLabel = (month: string) =>
-  formatMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)))
-
-const rangeLabel = (range: { from: string; to: string }) =>
-  formatMonthRange(range.from, range.to)
 
 /** "Lokakuu–joulukuu 2025", or "Helmikuusta 2026 alkaen" for the period that still holds. */
 function periodLabel(period: TrendPeriod): string {
@@ -113,15 +108,6 @@ function PartialYears(props: { bars: Bar[] }) {
         {`${bar.key}: ${m.statistics_net_partial({ months: lower(rangeLabel(bar)) })}`}
       </Typography>
     ))
-}
-
-function barHeading(bar: Bar, mode: ViewMode): string {
-  if (mode === 'month') {
-    return monthLabel(bar.key)
-  }
-  return bar.partial
-    ? m.statistics_partial_year({ year: bar.key, months: rangeLabel(bar) })
-    : bar.key
 }
 
 function RateCard(props: {
@@ -247,6 +233,7 @@ function NetResult(props: { figures: Figures; mode: ViewMode }) {
       />
       <PartialYears bars={figures.bars} />
       <FiguresTable
+        hideFrom="lg"
         caption={m.statistics_net_table_caption()}
         headings={[
           mode === 'month'
@@ -292,6 +279,7 @@ function IncomeAndCosts(props: { figures: Figures; mode: ViewMode }) {
       <PartialYears bars={figures.bars} />
       <IncomeCostsLegend categories={categories} amounts={figures.amounts} />
       <FiguresTable
+        hideFrom="lg"
         caption={m.statistics_breakdown_table_caption()}
         headings={[
           mode === 'month'
@@ -525,6 +513,7 @@ export function StatisticsPage(props: Props) {
             />
             <NetResult figures={figures} mode={mode} />
             <IncomeAndCosts figures={figures} mode={mode} />
+            <AllFiguresTable figures={figures} mode={mode} />
             <Stack direction="row" sx={{ gap: 1.5 }}>
               <RateCard
                 id="statistics-occupancy"
