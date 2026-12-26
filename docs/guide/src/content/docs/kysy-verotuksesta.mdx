@@ -9,7 +9,7 @@ requirements:
     hash: 'de88ccd6d555'
   - spec: tax-help
     name: 'The tax help page'
-    hash: 'c336afbbdf93'
+    hash: '0c0f7a8f0529'
   - spec: tax-help
     name: 'Ready tax questions'
     hash: 'f84dda491f92'
@@ -18,13 +18,13 @@ requirements:
     hash: '031e6d219306'
   - spec: tax-help
     name: 'Asking a tax question'
-    hash: '75198540ffcb'
+    hash: 'f428335b601b'
   - spec: tax-help
     name: 'What an answer shows'
     hash: '346c85d24859'
   - spec: tax-help
     name: 'How an answer is made from the guidance'
-    hash: 'c75dbde15ccb'
+    hash: '9f0740c898cb'
   - spec: tax-help
     name: 'When there is no answer'
     hash: '0003391f68b5'
@@ -85,7 +85,7 @@ Plussaan. Valmiit kysymykset toimivat silti.
 1. Kirjoita kysymys kenttään <Ui key="tax_help_form_label" />. Kysymyksessä on oltava 10–500 merkkiä. Liian lyhyt tai pitkä kysymys hylätään kentän alla, ennen kuin mitään lähetetään.
 2. Valitse <Ui key="tax_help_ask" />.
 
-Lomake kertoo, että kysymys lähetetään Mistral AI:lle EU:ssa, ettei sitä tallenneta ja ettei siihen pidä kirjoittaa nimiä tai henkilötunnuksia. Kun vastausta tehdään, sivu kertoo, että Verohallinnon ohjetta luetaan, ja lomake on poissa käytöstä. Jokaiseen kysymykseen vastataan erikseen, ilman aiempia kysymyksiä. Uusi vastaus korvaa edellisen. Kysymystä ja vastausta ei tallenneta: kun poistut sivulta, ne ovat poissa.
+Lomake kertoo, että kysymys lähetetään Mistral AI:lle EU:ssa, ettei sitä tallenneta ja ettei siihen pidä kirjoittaa nimiä tai henkilötunnuksia. Kun vastausta tehdään, sivu kertoo, että Verohallinnon ohjetta luetaan ja että se voi kestää minuutin, ja lomake on poissa käytöstä. Jokaiseen kysymykseen vastataan erikseen, ilman aiempia kysymyksiä. Uusi vastaus korvaa edellisen. Kysymystä ja vastausta ei tallenneta: kun poistut sivulta, ne ovat poissa.
 
 <Shot id="tax-help-answer" alt="Vastaus omaan kysymykseen lainauksineen" />
 
@@ -93,7 +93,7 @@ Lomake kertoo, että kysymys lähetetään Mistral AI:lle EU:ssa, ettei sitä ta
 
 Vastaus on kysymyksesi kielellä ja pelkkää tekstiä. Sen alla on otsikon <Ui key="tax_help_quotes_heading" /> alla yhdestä neljään lainausta ohjeesta, kukin ohjeen kohdan otsikon ja linkin kanssa, joka avaa kohdan vero.fi-sivustolla. Kotivalo kopioi lainaukset ohjeesta sanasta sanaan: tekoäly vain valitsee, mitä lauseita vastaus nojaa. Lainaukset ovat suomeksi, ja ruotsiksi ja englanniksi sivu kertoo sen. Vastauksen lopussa on huomautus, että vastauksen on tehnyt tekoäly ohjeen pohjalta, että se ei ole veroneuvontaa ja että se pitää tarkistaa ohjeesta.
 
-Vastaus tehdään kahdessa vaiheessa: pieni malli valitsee ohjeesta kohdat, ja suuri malli vastaa vain niiden tekstistä tai toteaa, ettei teksti vastaa. Ohjeena on osakehuoneiston vuokraamisen verotus: maatilat, rakennuksen poistot, vapaa-ajan asunnot ja ulkomaiset vuokratulot on jätetty pois.
+Vastaus tehdään kahdessa vaiheessa: pieni malli valitsee ohjeesta kohdat, ja suuri malli vastaa vain niiden tekstistä tai toteaa, ettei teksti vastaa. Jos teksti vastaa vain osaan kysymyksestä, saat vastauksen siihen osaan, ja vastaus sanoo, mitä ohje ei kerro. Ohjeena on osakehuoneiston vuokraamisen verotus: maatilat, rakennuksen poistot, vapaa-ajan asunnot ja ulkomaiset vuokratulot on jätetty pois.
 
 ## Kun vastausta ei tule
 

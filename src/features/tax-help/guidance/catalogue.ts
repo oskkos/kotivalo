@@ -3,7 +3,8 @@
 // `text.json`, written by `pnpm tax-guidance`; this file says which sections
 // are used, how to find each one on its page and what the picker reads.
 
-export type GuidanceDocumentId = 'rental-income' | 'form-7h' | 'below-market'
+export type GuidanceDocumentId =
+  'rental-income' | 'form-7h' | 'below-market' | 'rental-overview'
 
 export interface GuidanceDocument {
   id: GuidanceDocumentId
@@ -26,6 +27,11 @@ export const GUIDANCE_DOCUMENTS: readonly GuidanceDocument[] = [
     id: 'below-market',
     name: 'Asunnon vuokraaminen alihintaan',
     url: 'https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/asunnon-vuokraaminen-alihintaan/',
+  },
+  {
+    id: 'rental-overview',
+    name: 'Vuokratulot',
+    url: 'https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/',
   },
 ]
 
@@ -58,6 +64,8 @@ export interface CatalogueSection {
   always?: true
   /** Only this many sentences from the start of the section are used. */
   firstSentences?: number
+  /** The page's own menu repeats the heading further down: take the first one. */
+  firstHeading?: true
 }
 
 export const CATALOGUE: readonly CatalogueSection[] = [
@@ -279,5 +287,13 @@ export const CATALOGUE: readonly CatalogueSection[] = [
     document: 'below-market',
     heading: 'Mitä voit vähentää vuokratuloista?',
     description: 'alihinta: vähennettävät kulut, 0,27 €/km',
+  },
+  {
+    id: 'K60',
+    document: 'rental-overview',
+    heading: 'Vuokratulot',
+    description:
+      'veroprosentti: paljonko vuokratulosta maksetaan veroa, 30 % ja 34 %',
+    firstHeading: true,
   },
 ]

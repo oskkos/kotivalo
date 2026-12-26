@@ -149,7 +149,8 @@ export function buildGuidance(
       ({ heading }) => heading === normaliseSpace(entry.heading),
     )
     const section = found[0] as PageSection | undefined
-    if (found.length !== 1 || section === undefined) {
+    const ambiguous = found.length > 1 && entry.firstHeading !== true
+    if (ambiguous || section === undefined) {
       problems.push(
         `The section ${entry.id} "${entry.heading}" is ${found.length === 0 ? 'gone from' : 'twice on'} the page "${document.name}"`,
       )
