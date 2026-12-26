@@ -41,9 +41,9 @@
 
 ## 7. Turning it on, the guide and the docs
 
-- [ ] 7.1 The card at the top of the Taxes page. Playwright under `The tax help card on the Taxes page`: both scenarios.
-- [ ] 7.2 With the `generate-user-guides` skill: a new page `kysy-verotuksesta.mdx` in three languages with its capture script, in the sidebar under the tax pages; `kotivalo-plus.mdx` and `tietosuoja.mdx` with the new hashes; the requirements a user can't act on in `not-in-guide.json`. `pnpm guide:check`, and capture the new page with a fresh `GUIDE_DEMO_TAG`.
-- [ ] 7.3 `docs/agents/current-state.md`, and README on updating the guidance and running the evaluation.
+- [x] 7.1 The card at the top of the Taxes page. Playwright under `The tax help card on the Taxes page`: both scenarios.
+- [x] 7.2 With the `generate-user-guides` skill: a new page `kysy-verotuksesta.mdx` in three languages with its capture script, in the sidebar under the tax pages; `kotivalo-plus.mdx` and `tietosuoja.mdx` with the new hashes; the requirements a user can't act on in `not-in-guide.json`. `pnpm guide:check`, and capture the new page with a fresh `GUIDE_DEMO_TAG`.
+- [x] 7.3 `docs/agents/current-state.md`, and README on updating the guidance and running the evaluation.
 
 ## 8. Evaluating the answers
 
