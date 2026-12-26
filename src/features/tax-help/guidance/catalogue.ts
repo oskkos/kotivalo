@@ -29,6 +29,23 @@ export const GUIDANCE_DOCUMENTS: readonly GuidanceDocument[] = [
   },
 ]
 
+/** One section of the saved guidance, as `pnpm tax-guidance` wrote it. */
+export interface GuidanceSection {
+  document: GuidanceDocumentId
+  heading: string
+  /** The page's address, with the section's anchor when it has one. */
+  url: string
+  /** The sentences; a sentence's number is its place in the list, from 1. */
+  sentences: string[]
+}
+
+/** `guidance/text.json`. */
+export interface GuidanceText {
+  /** ISO date the pages were read. */
+  readOn: string
+  sections: Partial<Record<string, GuidanceSection>>
+}
+
 export interface CatalogueSection {
   /** Opaque and stable: the picker returns it and a ready answer cites it. */
   id: string
