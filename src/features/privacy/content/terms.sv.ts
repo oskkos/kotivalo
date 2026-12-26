@@ -55,6 +55,14 @@ export const termsSv: LegalDocument = {
       ],
     },
     {
+      heading: 'Skattefrågor',
+      blocks: [
+        p(
+          'Kotivalo Plus kan svara på skattefrågor med AI utifrån Skatteförvaltningens anvisningar. Ett svar kan vara fel eller ofullständigt, och det är ingen skatterådgivning. Kontrollera svaret i Skatteförvaltningens anvisning innan du förlitar dig på det.',
+        ),
+      ],
+    },
+    {
       heading: 'Ansvar',
       blocks: [
         p(

@@ -17,7 +17,8 @@ import { logEntry } from './support/transactions'
 import { addUsageCharge } from './support/usage-charges'
 import { setAmount, setOneOffCharge } from './support/amounts'
 import { analyzeAccessibility, checkAccessibility } from './support/axe'
-import { setPlus } from './support/plus'
+import { setPlus, setPlusOf } from './support/plus'
+import { ask, FRIDGE, openTaxHelp, readyQuestion } from './support/tax-help'
 import {
   flatWithRent,
   incomeAndCosts,
@@ -287,6 +288,7 @@ test.describe('Automated accessibility check of the pages', () => {
     page,
     browser,
   }, testInfo) => {
+    test.slow()
     // Two owners, or the sheet for choosing whose figures isn't offered.
     const { id, jussi } = await coOwned(page, browser)
     await jussi.close()
@@ -304,6 +306,23 @@ test.describe('Automated accessibility check of the pages', () => {
       await expect(page.getByRole('dialog')).toBeHidden()
       await scan('form 7H', `/year-summary/${id}?year=${String(year)}`)
       await scan('account', '/account')
+    })
+    // The tax help: with an answer and a ready question opened, then without Plus.
+    await setPlusOf(page)
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await openTaxHelp(page)
+      await ask(page, FRIDGE)
+      await expect(page.getByRole('region', { name: 'Answer' })).toBeVisible()
+      await readyQuestion(
+        page,
+        /^I bought a fridge or a washing machine/,
+      ).click()
+      await scan('tax help with an answer')
+    })
+    await setPlusOf(page, false)
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await openTaxHelp(page)
+      await scan('tax help without Plus')
     })
   })
 })

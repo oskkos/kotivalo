@@ -88,7 +88,7 @@ export const SIDEBAR: SidebarGroup[] = [
   },
   {
     label: { fi: 'Verot', sv: 'Skatter', en: 'Taxes' },
-    items: ['vuosiyhteenveto', 'lomake-7h'],
+    items: ['vuosiyhteenveto', 'lomake-7h', 'kysy-verotuksesta'],
   },
 ]
 

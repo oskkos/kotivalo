@@ -97,10 +97,18 @@ export type FieldReason =
   | 'deposit_kept_required'
   | 'deposit_note_too_long'
   | 'description_required'
+  | 'tax_question_too_short'
+  | 'tax_question_too_long'
   | 'push_service_unknown'
 
 /** Errors about the whole action, shown as an alert with a title. */
 export type AlertReason =
+  /** An own tax question without Kotivalo Plus (openspec: tax-help). */
+  | 'tax_help_not_available'
+  /** The user's day's tax questions are used; the page adds when they come back. */
+  | 'tax_help_limit_reached'
+  /** A tax question couldn't be answered now: the provider, AI off, everyone's limit. */
+  | 'tax_help_unavailable'
   | 'rent_invoice_no_plus'
   | 'rent_account_missing'
   /** Plus is not on sale: `PAYMENTS` is off (openspec: plus-subscription). */
@@ -380,6 +388,20 @@ const texts: Record<Reason, () => ReasonText> = {
   code_attempts_used: () => ({
     title: m.reason_code_attempts_used_title(),
     text: m.reason_code_attempts_used(),
+  }),
+  tax_question_too_short: () => ({ text: m.reason_tax_question_too_short() }),
+  tax_question_too_long: () => ({ text: m.reason_tax_question_too_long() }),
+  tax_help_not_available: () => ({
+    title: m.reason_tax_help_not_available_title(),
+    text: m.reason_tax_help_not_available(),
+  }),
+  tax_help_limit_reached: () => ({
+    title: m.reason_tax_help_limit_reached_title(),
+    text: m.reason_tax_help_limit_reached(),
+  }),
+  tax_help_unavailable: () => ({
+    title: m.reason_tax_help_unavailable_title(),
+    text: m.reason_tax_help_unavailable(),
   }),
   limit_reached: () => ({
     title: m.reason_limit_reached_title(),

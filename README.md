@@ -92,6 +92,8 @@ Each kind of failure has **one issue** labelled `alert`, found by the marker `<!
 
 **The notification** is the failed run. A run fails when it opened an issue or when a new Worker and event pair joined the open errors issue, and GitHub emails a failed scheduled run to the workflow's author, or to whoever last enabled the workflow again (enabling it moves the emails to them). GitHub disables a schedule after 60 days without activity in a public repository; Renovate's weekly PRs keep it active. Nothing alerts if GitHub stops running it, so the Actions tab's last Monitor run is worth a glance now and then.
 
+**The guidance check:** a separate workflow, `tax-guidance.yml`, fails when the Tax Administration has changed the guidance the tax help answers from ("Tax help", below). It opens no issue.
+
 **Trying an alert:** Actions → Monitor → Run workflow, with `simulate` set to a check (`site`, `errors`, `database-backup` or a job). That check fails, marked as simulated, so the issue, the failed run and the email happen for real; the next run without the input closes the issue.
 
 **Running it locally:** `MONITOR_CLOUDFLARE_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… GITHUB_TOKEN=… GITHUB_REPOSITORY=oskkos/kotivalo node scripts/monitor.ts` opens and closes real issues, so prefer the workflow. Its tests: `pnpm test scripts/monitor`.
@@ -311,6 +313,14 @@ pnpm exec wrangler secret put VAPID_PRIVATE_KEY --env production
 The public half goes in `env.production.vars.VAPID_PUBLIC_KEY`. Browsers bind each subscription to the public key, so a new pair turns every device's push reminders off: make one only if the private key leaks. Without the secret the push run logs `reminders.push_run_failed` and email reminders go on as before.
 
 **After the first push run** (12:00 Finnish time), read its CPU time in the Cloudflare dashboard (Workers & Pages → `kotivalo` → Metrics, the invocation of the `0 10 * * *` cron). The Free plan allows 10 ms; a run is capped at 20 devices (`PUSH_MESSAGES_PER_RUN`) because encrypting 40 took about 7 ms in tests. Raise the cap if the real time is well below the limit; split the run over another cron if it is near it.
+
+## Tax help
+
+The tax help (openspec: tax-help) answers from the Tax Administration's guidance on renting out a flat, which is in the code: `src/features/tax-help/guidance/text.json`, with the date it was read. `catalogue.ts` beside it says which sections of the three pages on vero.fi are used. vero.fi allows reusing its content, also by machine ([the page on reusing it](https://www.vero.fi/tietoa-verohallinnosta/yhteystiedot-ja-asiointi/asioi-verkossa/vero.fi-sisaltokuvaus-ja-sisaltojen-hyodyntaminen)); its name and logo may not suggest that it endorses Kotivalo.
+
+- **Checking:** `pnpm tax-guidance:check` compares `text.json` with the pages and names the sections that changed or are gone. The workflow `.github/workflows/tax-guidance.yml` runs it every Monday and by hand. A failed run is the notice (GitHub emails the workflow's author, as with the monitor in "Alerts"); it is not a required check, so a change on vero.fi never blocks a merge.
+- **Updating:** `pnpm tax-guidance` rewrites `text.json`. Read the diff, correct the ready answers that the tests of their quotes now fail on, rerun the evaluation and merge.
+- **Evaluating:** `pnpm tax-help:evaluate` runs the questions of `scripts/tax-help/questions.ts` through the feature's own code with the real models, and prints each one's picked sections, quotes and answer for a person to read. It costs about $0.01 a question, so it prints the estimate and runs only with `EVAL_CONFIRM=yes` (`EVAL_RUNS=3` runs each question three times, `EVAL_ONLY=jaakaappi-900,mokki` some of them, and `EVAL_PARALLEL`, 8 by default, how many at once; `MISTRAL_API_KEY` in the environment). Run it when a prompt, a model, the section descriptions or the guidance changes, and read every answer.
 
 ## Receipt reading
 

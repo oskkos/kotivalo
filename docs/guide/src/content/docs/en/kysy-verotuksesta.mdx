@@ -1,0 +1,124 @@
+---
+title: Ask about taxes
+description: Ready tax questions for everyone and your own questions on Plus, answered from the Tax Administration's guidance.
+sidebar:
+  order: 17
+requirements:
+  - spec: tax-help
+    name: 'The tax help card on the Taxes page'
+    hash: 'de88ccd6d555'
+  - spec: tax-help
+    name: 'The tax help page'
+    hash: '0c0f7a8f0529'
+  - spec: tax-help
+    name: 'Ready tax questions'
+    hash: 'f84dda491f92'
+  - spec: tax-help
+    name: 'Tax questions come with Kotivalo Plus'
+    hash: '031e6d219306'
+  - spec: tax-help
+    name: 'Asking a tax question'
+    hash: 'f428335b601b'
+  - spec: tax-help
+    name: 'What an answer shows'
+    hash: '346c85d24859'
+  - spec: tax-help
+    name: 'How an answer is made from the guidance'
+    hash: '9f0740c898cb'
+  - spec: tax-help
+    name: 'When there is no answer'
+    hash: '0003391f68b5'
+  - spec: tax-help
+    name: 'The daily limit of tax questions'
+    hash: 'b46857044483'
+  - spec: tax-help
+    name: 'When a tax question fails'
+    hash: 'a082ca5d260e'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+<Ui key="tax_help_title" /> answers a landlord's tax questions from the Tax
+Administration's own guidance. The answer quotes sentences of the guidance and
+links to its section on vero.fi, so you can check it yourself. Kotivalo answers
+only questions on letting a flat in a housing company, and an answer isn't tax
+advice.
+
+## Open the page
+
+The page opens from the card <Ui key="tax_help_title" /> at the top of the <Ui key="nav_taxes" /> page. The card is shown to every signed-in user, with or without Plus, with or without flats, and for every year. The arrow in the top corner goes back to the taxes page.
+
+<Shot
+  id="tax-help-card"
+  alt="The Ask about taxes card at the top of the Taxes page"
+/>
+
+The page shows, in order, the question form (or, without Plus, a line about Plus), the answer when there is one, <Ui key="tax_help_ready_heading" /> and last <Ui key="tax_help_sources_heading" />: links to the Tax Administration's guidance, the date it was read, and a reminder that the answers aren't tax advice.
+
+<Shot
+  id="tax-help"
+  alt="The Ask about taxes page: the question form and the ready questions"
+/>
+
+## Ready questions
+
+The page has 12 ready questions whose answers were written in advance in your language. Everyone can use them, with or without Plus. They cover, among other things, the deposit, the financing charge, a fridge or a washing machine, an annual repair and an improvement, a renovation before the first tenant, your own work, a furnished flat, the loan's interest, the charges of empty months, the costs of a flat owned together, and trips to the flat and to the general meeting.
+
+Select a question and it opens in place to its answer and quotes. Opening a question sends nothing to the AI service and doesn't use up the day's questions.
+
+<Shot
+  id="tax-help-ready"
+  alt="An opened ready question with its answer and quotes"
+/>
+
+## Your own question
+
+<Plus /> You can ask a question of your own when you yourself have Kotivalo
+Plus. Another owner's Plus isn't enough, because a question isn't about one
+flat. Without Plus, a line in the form's place says that asking your own
+questions comes with Plus. The ready questions work all the same.
+
+<Shot
+  id="tax-help-free"
+  alt="The page without Plus: a line about Plus in the form's place"
+/>
+
+1. Write the question in the field <Ui key="tax_help_form_label" />. A question must be 10–500 characters. One too short or too long is refused under the field before anything is sent.
+2. Select <Ui key="tax_help_ask" />.
+
+The form says that the question is sent to Mistral AI in the EU, that it isn't stored, and that you shouldn't write names or personal identity codes in it. While the answer is made, the page says that the Tax Administration's guidance is being read and that it can take a minute, and the form is disabled. Each question is answered on its own, without the earlier ones. A new answer replaces the previous one. Neither the question nor the answer is stored: when you leave the page they are gone.
+
+<Shot
+  id="tax-help-answer"
+  alt="The answer to a question of your own, with quotes"
+/>
+
+## The answer and its quotes
+
+The answer is in your question's language and plain text. Under <Ui key="tax_help_quotes_heading" /> are one to four quotes from the guidance, each with its section's heading and a link that opens the section on vero.fi. Kotivalo copies the quotes from the guidance word for word: the AI only chooses which sentences the answer rests on. The quotes are in Finnish, and in Swedish and English the page says so. At the end of the answer is a note that the answer was made by AI from the guidance, that it isn't tax advice and that it is to be checked from the guidance.
+
+The answer is made in two steps: a small model picks the sections of the guidance, and a large model answers from their text only, or says that the text doesn't answer. If the text answers only a part of the question, you get an answer to that part, and it says what the guidance doesn't tell. The guidance is on letting a flat in a housing company: farming, a building's depreciation, holiday homes and rental income from abroad are left out.
+
+## When there is no answer
+
+When a question gets no answer, the page tells why and links to the Tax Administration's guidance:
+
+- <Ui key="tax_help_not_found_title" />: the guidance doesn't answer the
+  question.
+- <Ui key="tax_help_outside_title" />: the question is about something other
+  than a flat in a housing company, such as a detached house, a holiday home,
+  farmland or a flat abroad.
+- <Ui key="tax_help_not_tax_title" />: the question isn't about the taxation of
+  rental income.
+
+If the model's answer is left without valid quotes or is too long, it isn't shown, and the page says that no answer was found in the guidance.
+
+## The day's questions
+
+Each user has 10 questions in a window of 24 hours that starts at their first counted question, and all users together 300. A question counts whatever its result, also when no answer is found. A question too short or too long and one without Plus don't count. When your own questions are used, the page says <Ui key="reason_tax_help_limit_reached_title" />, tells when you can ask again and keeps your question in the field. The ready questions still work.
+
+## When a question can't be answered
+
+When the AI service doesn't answer, the answer is cut off or it is broken, the page says <Ui key="reason_tax_help_unavailable_title" />, keeps your question in the field so you can send it again, and shows nothing of the answer. The ready questions work all the same.

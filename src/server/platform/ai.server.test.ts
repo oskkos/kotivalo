@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { AiError } from '#/server/ai/ai'
 import {
+  capturedQuestions,
   capturedReadings,
+  CHAT_MODELS,
   createAi,
   createCaptureAi,
   createMistralAi,
+  MISTRAL_CHAT_URL,
   MISTRAL_MODEL,
   MISTRAL_URL,
 } from './ai.server'
@@ -39,6 +42,40 @@ const ocrAnswer = (pages = 1) =>
       model: MISTRAL_MODEL,
       document_annotation: JSON.stringify(annotation),
       usage_info: { pages_processed: pages },
+    }),
+  )
+
+const question = (
+  feature: 'tax_help_sections' | 'tax_help_answer' = 'tax_help_sections',
+  model: 'small' | 'large' = 'small',
+) => ({
+  feature,
+  model,
+  instructions: 'Pick the sections.',
+  input: 'Voinko vähentää 900 euron jääkaapin kerralla?',
+  schema: { type: 'object' },
+  maxTokens: 300,
+  timeoutMs: 10_000,
+})
+
+const picked = { aihe: 'vuokratulo', kohdat: ['K14'] }
+
+/** A chat completion as Mistral answers it. */
+const chatAnswer = (
+  content: unknown = JSON.stringify(picked),
+  finishReason = 'stop',
+  usage: unknown = { prompt_tokens: 1200, completion_tokens: 30 },
+) =>
+  new Response(
+    JSON.stringify({
+      model: 'mistral-small-2603',
+      choices: [
+        {
+          finish_reason: finishReason,
+          message: { role: 'assistant', content },
+        },
+      ],
+      usage,
     }),
   )
 
@@ -110,6 +147,87 @@ describe('Where AI processing happens', () => {
       answer: annotation,
       pages: 1,
       model: 'mistral-ocr-4-1',
+    })
+  })
+
+  test('A tax question goes to the EU endpoint', async () => {
+    const { ai, calls } = mistral(
+      chatAnswer(),
+      chatAnswer(JSON.stringify({ answerable: false, quotes: [], answer: '' })),
+    )
+
+    const first = await ai.ask(question())
+    await ai.ask(question('tax_help_answer', 'large'))
+
+    expect(MISTRAL_CHAT_URL).toBe(
+      'https://api.eu.mistral.ai/v1/chat/completions',
+    )
+    expect(calls.map(({ url }) => url)).toEqual([
+      MISTRAL_CHAT_URL,
+      MISTRAL_CHAT_URL,
+    ])
+    expect(calls.map(({ body }) => body.model)).toEqual([
+      'mistral-small-2603',
+      'mistral-large-4-0',
+    ])
+    expect(CHAT_MODELS).toEqual({
+      small: 'mistral-small-2603',
+      large: 'mistral-large-4-0',
+    })
+    expect(calls[0]?.headers.get('authorization')).toBe('Bearer test-key')
+    for (const { body } of calls) {
+      expect(body).not.toHaveProperty('prompt_cache_key')
+      expect(body).toMatchObject({
+        temperature: 0,
+        messages: [
+          { role: 'system', content: 'Pick the sections.' },
+          {
+            role: 'user',
+            content: 'Voinko vähentää 900 euron jääkaapin kerralla?',
+          },
+        ],
+        response_format: {
+          type: 'json_schema',
+          json_schema: { strict: true, schema: { type: 'object' } },
+        },
+      })
+    }
+    // Only the large model reasons, and at the lowest effort.
+    expect(calls[0]?.body).not.toHaveProperty('reasoning_effort')
+    expect(calls[1]?.body).toMatchObject({ reasoning_effort: 'low' })
+    expect(calls[0]?.body.max_tokens).toBe(300)
+    expect(first).toEqual({
+      answer: picked,
+      model: 'mistral-small-2603',
+      tokensIn: 1200,
+      tokensOut: 30,
+    })
+  })
+
+  test('an answer is read from a string and from parts, reasoning left out', async () => {
+    const { ai } = mistral(
+      chatAnswer([
+        { type: 'thinking', thinking: [{ type: 'text', text: 'Hmm' }] },
+        { type: 'text', text: '{"aihe":"vuokratulo",' },
+        { type: 'text', text: '"kohdat":["K14"]}' },
+      ]),
+    )
+
+    await expect(ai.ask(question())).resolves.toMatchObject({ answer: picked })
+  })
+
+  test.each([
+    [
+      'cut off at the token limit',
+      chatAnswer(JSON.stringify(picked), 'length'),
+    ],
+    ['not JSON', chatAnswer('Kyllä voit.')],
+    ['without a choice', new Response(JSON.stringify({ choices: [] }))],
+  ])('an answer %s is unavailable', async (_name, answer) => {
+    const { ai } = mistral(answer)
+
+    await expect(ai.ask(question())).rejects.toMatchObject({
+      failure: 'unavailable',
     })
   })
 
@@ -307,6 +425,66 @@ describe('Where AI processing happens', () => {
     ).toBe(1)
   })
 
+  test('a tax question is answered by the capture and its header, and only the capture reads it', async () => {
+    capturedQuestions.clear()
+    const scripted = scriptedFetch()
+    const real = createAi(
+      { AI_PROVIDER: 'mistral', MISTRAL_API_KEY: 'k' },
+      {
+        log: createCaptureLogger().log,
+        questionScenario: 'markup',
+        fetch: scripted.fetch,
+      },
+    )
+    // The real provider calls Mistral whatever the header says.
+    await expect(real?.ask(question())).rejects.toMatchObject({
+      failure: 'unavailable',
+    })
+    expect(scripted.calls.map(({ url }) => url)).toEqual([MISTRAL_CHAT_URL])
+
+    const answer = (scenario?: string) =>
+      createAi(
+        { AI_PROVIDER: 'capture' },
+        { log: createCaptureLogger().log, questionScenario: scenario },
+      )
+    const asked = async (scenario?: string) => {
+      const ai = answer(scenario)
+      return [
+        (await ai?.ask(question()))?.answer,
+        (await ai?.ask(question('tax_help_answer', 'large')))?.answer,
+      ]
+    }
+    expect(await asked()).toEqual([
+      picked,
+      expect.objectContaining({ answerable: true, quotes: ['K14.3', 'K14.4'] }),
+    ])
+    expect((await asked('not_found'))[1]).toMatchObject({ answerable: false })
+    expect((await asked('outside'))[0]).toMatchObject({ aihe: 'rajattu' })
+    expect((await asked('not_tax'))[0]).toMatchObject({ aihe: 'muu' })
+    expect(JSON.stringify((await asked('markup'))[1])).toContain(
+      '<b>kerralla</b>',
+    )
+    expect(capturedQuestions.last()).toMatchObject({
+      feature: 'tax_help_answer',
+      model: 'large',
+      input: 'Voinko vähentää 900 euron jääkaapin kerralla?',
+      maxTokens: 300,
+      timeoutMs: 10_000,
+    })
+    // A cut-off answer fails the second call only; `fail` fails the first.
+    const cut = answer('cut_off')
+    await expect(cut?.ask(question())).resolves.toBeDefined()
+    await expect(
+      cut?.ask(question('tax_help_answer', 'large')),
+    ).rejects.toMatchObject({ failure: 'unavailable' })
+    await expect(answer('fail')?.ask(question())).rejects.toMatchObject({
+      failure: 'unavailable',
+    })
+    await expect(answer('nonsense')?.ask(question())).rejects.toThrow(
+      'Unknown x-test-question "nonsense"',
+    )
+  })
+
   test('the capture answers slowly when asked', async () => {
     const waited: number[] = []
     const ai = createCaptureAi({
@@ -349,6 +527,50 @@ describe('When the AI provider fails', () => {
       failure: 'unavailable',
     })
   })
+
+  test("A tax question's answer times out", async () => {
+    const logged = createCaptureLogger()
+    const ai = createMistralAi({
+      apiKey: 'test-key',
+      log: logged.log,
+      fetch: (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(init.signal?.reason as Error)
+          })
+        }),
+    })
+
+    await expect(
+      ai.ask({ ...question('tax_help_answer', 'large'), timeoutMs: 20 }),
+    ).rejects.toMatchObject({ failure: 'unavailable' })
+    expect(logged.lines.at(-1)).toMatchObject({
+      event: 'ai.call_failed',
+      level: 'warn',
+      feature: 'tax_help_answer',
+      model: 'mistral-large-4-0',
+      failure: 'unavailable',
+    })
+  })
+
+  test.each([
+    [401, 'unauthorized', 'error'],
+    [402, 'quota', 'error'],
+    [429, 'rate_limited', 'warn'],
+    [503, 'unavailable', 'warn'],
+  ] as const)(
+    'a question answered with %i is %s and logged at %s',
+    async (status, failure, level) => {
+      const { ai, lines } = mistral(new Response('{}', { status }))
+
+      await expect(ai.ask(question())).rejects.toMatchObject({ failure })
+      expect(lines.at(-1)).toMatchObject({
+        event: 'ai.call_failed',
+        level,
+        failure,
+      })
+    },
+  )
 
   test('A housing company paper waits longer', async () => {
     const logged = createCaptureLogger()
@@ -498,6 +720,48 @@ describe('What AI calls log', () => {
     expect(typeof lines[0]?.durationMs).toBe('number')
     const text = JSON.stringify(lines)
     for (const content of ['64.15', '6415', '2026-11-14', 'Rauta-Esimerkki']) {
+      expect(text).not.toContain(content)
+    }
+    expect(text).not.toContain('test-key')
+  })
+
+  test("A tax question's calls log their tokens", async () => {
+    const { ai, lines } = mistral(
+      chatAnswer(JSON.stringify(picked), 'stop', {
+        prompt_tokens: 1200,
+        completion_tokens: 30,
+      }),
+      chatAnswer(
+        JSON.stringify({
+          answerable: true,
+          quotes: ['K14.3'],
+          answer: 'Voit vähentää jääkaapin kerralla.',
+        }),
+        'stop',
+        { prompt_tokens: 8800, completion_tokens: 120 },
+      ),
+    )
+
+    await ai.ask(question())
+    await ai.ask(question('tax_help_answer', 'large'))
+
+    expect(lines).toHaveLength(2)
+    expect(lines[0]).toMatchObject({
+      event: 'ai.call_succeeded',
+      level: 'info',
+      feature: 'tax_help_sections',
+      model: 'mistral-small-2603',
+      tokensIn: 1200,
+      tokensOut: 30,
+    })
+    expect(lines[1]).toMatchObject({
+      feature: 'tax_help_answer',
+      tokensIn: 8800,
+      tokensOut: 120,
+    })
+    expect(typeof lines[1]?.durationMs).toBe('number')
+    const text = JSON.stringify(lines)
+    for (const content of ['jääkaap', '900', 'K14', 'vähentää']) {
       expect(text).not.toContain(content)
     }
     expect(text).not.toContain('test-key')

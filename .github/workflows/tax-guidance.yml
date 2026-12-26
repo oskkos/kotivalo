@@ -1,0 +1,24 @@
+# Has the Tax Administration changed the guidance the tax help answers from?
+# (README, "Tax help"). A failed run names the sections and is the notice:
+# GitHub emails it to the workflow's author. Not a required check.
+name: Tax guidance
+
+on:
+  schedule:
+    # Mondays, not at the top of the hour, when GitHub delays scheduled runs most.
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: node scripts/tax-guidance.ts --check

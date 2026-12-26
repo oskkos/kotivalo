@@ -1,0 +1,116 @@
+---
+title: Kysy verotuksesta
+description: Valmiit verokysymykset kaikille ja omat kysymykset Plussassa, vastaukset Verohallinnon ohjeista.
+sidebar:
+  order: 17
+requirements:
+  - spec: tax-help
+    name: 'The tax help card on the Taxes page'
+    hash: 'de88ccd6d555'
+  - spec: tax-help
+    name: 'The tax help page'
+    hash: '0c0f7a8f0529'
+  - spec: tax-help
+    name: 'Ready tax questions'
+    hash: 'f84dda491f92'
+  - spec: tax-help
+    name: 'Tax questions come with Kotivalo Plus'
+    hash: '031e6d219306'
+  - spec: tax-help
+    name: 'Asking a tax question'
+    hash: 'f428335b601b'
+  - spec: tax-help
+    name: 'What an answer shows'
+    hash: '346c85d24859'
+  - spec: tax-help
+    name: 'How an answer is made from the guidance'
+    hash: '9f0740c898cb'
+  - spec: tax-help
+    name: 'When there is no answer'
+    hash: '0003391f68b5'
+  - spec: tax-help
+    name: 'The daily limit of tax questions'
+    hash: 'b46857044483'
+  - spec: tax-help
+    name: 'When a tax question fails'
+    hash: 'a082ca5d260e'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
+
+<Ui key="tax_help_title" /> vastaa vuokranantajan verokysymyksiin Verohallinnon
+omista ohjeista. Vastaus lainaa ohjeen lauseita ja linkittää ohjeen kohtaan
+vero.fi-sivustolla, jotta voit tarkistaa sen itse. Kotivalo vastaa vain
+taloyhtiön asunnon vuokraamiseen liittyviin kysymyksiin, eikä vastaus ole
+veroneuvontaa.
+
+## Avaa sivu
+
+Sivun avaa <Ui key="nav_taxes" />-sivun ylin kortti <Ui key="tax_help_title" />. Kortti näkyy jokaiselle kirjautuneelle, Plussan kanssa ja ilman, asuntojen kanssa ja ilman, ja jokaisella vuodella. Sivun yläkulman nuoli vie takaisin verosivulle.
+
+<Shot id="tax-help-card" alt="Kysy verotuksesta -kortti Verot-sivun ylimpänä" />
+
+Sivulla ovat järjestyksessä kysymyslomake (tai ilman Plussaa rivi Plussasta), vastaus kun sellainen on, <Ui key="tax_help_ready_heading" /> ja lopuksi <Ui key="tax_help_sources_heading" />: linkit Verohallinnon ohjeisiin, päivä jolloin ne on luettu, ja muistutus siitä, että vastaukset eivät ole veroneuvontaa.
+
+<Shot
+  id="tax-help"
+  alt="Kysy verotuksesta -sivu: kysymyslomake ja valmiit kysymykset"
+/>
+
+## Valmiit kysymykset
+
+Sivulla on 12 valmista kysymystä, joiden vastaukset on kirjoitettu etukäteen omalla kielelläsi. Ne ovat kaikkien käytössä Plussan kanssa ja ilman. Kysymykset koskevat muun muassa vuokravakuutta, rahoitusvastiketta, jääkaappia tai pesukonetta, kunnossapito- ja perusparannusta, remonttia ennen ensimmäistä vuokralaista, omaa työtä, kalustettua asuntoa, lainan korkoa, tyhjien kuukausien vastikkeita, yhdessä omistetun asunnon kuluja sekä matkoja asunnolle ja yhtiökokoukseen.
+
+Valitse kysymys, niin se aukeaa paikallaan vastaukseksi ja lainauksiksi. Kysymyksen avaaminen ei lähetä mitään tekoälypalveluun eikä kuluta päivän kysymyksiä.
+
+<Shot
+  id="tax-help-ready"
+  alt="Avattu valmis kysymys vastauksineen ja lainauksineen"
+/>
+
+## Oma kysymys
+
+<Plus /> Oman kysymyksen voi esittää, kun sinulla itselläsi on Kotivalo Plus.
+Toisen omistajan Plus ei riitä, koska kysymys ei koske yhtä asuntoa. Ilman
+Plussaa lomakkeen paikalla on rivi, joka kertoo, että omat kysymykset kuuluvat
+Plussaan. Valmiit kysymykset toimivat silti.
+
+<Shot
+  id="tax-help-free"
+  alt="Kysy verotuksesta -sivu ilman Plussaa: rivi Plussasta lomakkeen paikalla"
+/>
+
+1. Kirjoita kysymys kenttään <Ui key="tax_help_form_label" />. Kysymyksessä on oltava 10–500 merkkiä. Liian lyhyt tai pitkä kysymys hylätään kentän alla, ennen kuin mitään lähetetään.
+2. Valitse <Ui key="tax_help_ask" />.
+
+Lomake kertoo, että kysymys lähetetään Mistral AI:lle EU:ssa, ettei sitä tallenneta ja ettei siihen pidä kirjoittaa nimiä tai henkilötunnuksia. Kun vastausta tehdään, sivu kertoo, että Verohallinnon ohjetta luetaan ja että se voi kestää minuutin, ja lomake on poissa käytöstä. Jokaiseen kysymykseen vastataan erikseen, ilman aiempia kysymyksiä. Uusi vastaus korvaa edellisen. Kysymystä ja vastausta ei tallenneta: kun poistut sivulta, ne ovat poissa.
+
+<Shot id="tax-help-answer" alt="Vastaus omaan kysymykseen lainauksineen" />
+
+## Vastaus ja lainaukset
+
+Vastaus on kysymyksesi kielellä ja pelkkää tekstiä. Sen alla on otsikon <Ui key="tax_help_quotes_heading" /> alla yhdestä neljään lainausta ohjeesta, kukin ohjeen kohdan otsikon ja linkin kanssa, joka avaa kohdan vero.fi-sivustolla. Kotivalo kopioi lainaukset ohjeesta sanasta sanaan: tekoäly vain valitsee, mitä lauseita vastaus nojaa. Lainaukset ovat suomeksi, ja ruotsiksi ja englanniksi sivu kertoo sen. Vastauksen lopussa on huomautus, että vastauksen on tehnyt tekoäly ohjeen pohjalta, että se ei ole veroneuvontaa ja että se pitää tarkistaa ohjeesta.
+
+Vastaus tehdään kahdessa vaiheessa: pieni malli valitsee ohjeesta kohdat, ja suuri malli vastaa vain niiden tekstistä tai toteaa, ettei teksti vastaa. Jos teksti vastaa vain osaan kysymyksestä, saat vastauksen siihen osaan, ja vastaus sanoo, mitä ohje ei kerro. Ohjeena on osakehuoneiston vuokraamisen verotus: maatilat, rakennuksen poistot, vapaa-ajan asunnot ja ulkomaiset vuokratulot on jätetty pois.
+
+## Kun vastausta ei tule
+
+Jos kysymykseen ei tule vastausta, sivu kertoo syyn ja linkittää Verohallinnon ohjeeseen:
+
+- <Ui key="tax_help_not_found_title" />: ohje ei vastaa kysymykseen.
+- <Ui key="tax_help_outside_title" />: kysymys koskee muuta kuin taloyhtiön
+  asuntoa, esimerkiksi omakotitaloa, kesämökkiä, peltoa tai ulkomailla olevaa
+  asuntoa.
+- <Ui key="tax_help_not_tax_title" />: kysymys ei koske vuokratulojen verotusta.
+
+Jos mallin vastaus jää ilman kelvollisia lainauksia tai on liian pitkä, sitä ei näytetä vaan sivu kertoo, ettei ohjeesta löytynyt vastausta.
+
+## Päivän kysymykset
+
+Jokaisella käyttäjällä on 10 kysymystä 24 tunnin jaksossa, joka alkaa ensimmäisestä lasketusta kysymyksestä, ja kaikilla käyttäjillä yhteensä 300. Kysymys lasketaan siitä riippumatta, mikä sen tulos on, myös silloin kun vastausta ei löydy. Liian lyhyttä tai pitkää kysymystä ja kysymystä ilman Plussaa ei lasketa. Kun omat kysymyksesi on käytetty, sivu sanoo <Ui key="reason_tax_help_limit_reached_title" />, kertoo milloin voit kysyä taas ja pitää kysymyksesi kentässä. Valmiit kysymykset toimivat edelleen.
+
+## Kun kysymykseen ei voi vastata
+
+Jos tekoälypalvelu ei vastaa, vastaus katkeaa tai se on rikki, sivu sanoo <Ui key="reason_tax_help_unavailable_title" />, pitää kysymyksesi kentässä, jotta voit lähettää sen uudestaan, eikä näytä vastauksesta mitään. Valmiit kysymykset toimivat silti.
