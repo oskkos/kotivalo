@@ -1363,6 +1363,8 @@ describe("Accepting a charge invoice's changes", () => {
           },
         ],
         treatment: null,
+        summary: null,
+        dates: null,
       },
       loaded?.flat ?? (undefined as never),
       { reviewed: false },

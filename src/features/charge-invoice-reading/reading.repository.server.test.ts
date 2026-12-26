@@ -42,6 +42,8 @@ const reading: StoredReading = {
     },
   ],
   treatment: null,
+  summary: null,
+  dates: null,
 }
 
 async function exec(sql: string, ...values: (string | number | null)[]) {

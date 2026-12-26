@@ -5,12 +5,19 @@
 // use (`premises`) stays, because the tested accuracy came with it. The
 // financing charge treatment (openspec: add-treatment-reading) is read in the
 // same call, with the prompt and schema tested in `~/kuittitesti/yhdistetty.ts`.
+// The summary and the dates (openspec: add-paper-summary) are read in it too:
+// tested 2026-12-26 in `~/kuittitesti/yksikutsu.ts` and `yksikutsu2.ts`.
 // The prompt is in English whatever the user's language: names are taken as
 // printed. Pure.
 import { z } from 'zod'
 import type { JsonSchema } from '#/server/ai/ai'
 import { DOCUMENT_CATEGORIES } from '#/server/db/schema'
-import { LINE_TYPES, PRICE_BASES, READING_KINDS } from './stored-reading'
+import {
+  LINE_TYPES,
+  POINT_STATUSES,
+  PRICE_BASES,
+  READING_KINDS,
+} from './stored-reading'
 
 const PREMISES = [
   'residential',
@@ -22,6 +29,25 @@ const PREMISES = [
 
 /** What the model says of the financing charges' treatment, as tested. */
 const TREATMENT_WORDS = ['income', 'fund', 'not_stated'] as const
+
+/**
+ * Text in the answer so that one point with another word fails its own check
+ * (`toStoredReading`) and not the whole list; the schema lists the words.
+ */
+const pointStatus = z.string()
+
+const answerPoint = z.object({
+  text: z.string(),
+  status: pointStatus,
+  page: z.number().int(),
+})
+
+const answerDate = z.object({
+  date: z.string().nullable(),
+  time: z.string().nullable(),
+  what: z.string(),
+  page: z.number().int(),
+})
 
 /** The answer, as the model gives it: euros, not yet checked by `toStoredReading`. */
 export const chargeInvoiceAnswer = z.object({
@@ -55,6 +81,10 @@ export const chargeInvoiceAnswer = z.object({
     from: z.string().nullable(),
     quote: z.string().nullable(),
   }),
+  // What the paper says to a landlord (openspec: add-paper-summary). A list of
+  // the wrong shape is none and doesn't spoil the rest of the answer.
+  summary: z.array(answerPoint).nullable().catch(null),
+  dates: z.array(answerDate).nullable().catch(null),
   // What fills in the document form (openspec: read-paper-on-file-choice). A
   // value that isn't text is none, and doesn't spoil the rest of the answer.
   name: z.string().nullable().catch(null),
@@ -68,8 +98,11 @@ export function chargeInvoiceSchema(): JsonSchema {
   const schema: JsonSchema = z.toJSONSchema(chargeInvoiceAnswer, {
     target: 'draft-7',
     // What `catch` falls back to is ours, not part of what the model is asked.
-    override: ({ jsonSchema }) => {
+    override: ({ zodSchema, jsonSchema }) => {
       delete jsonSchema.default
+      if (zodSchema === pointStatus) {
+        jsonSchema.enum = [...POINT_STATUSES]
+      }
     },
   })
   delete schema.$schema
@@ -107,7 +140,7 @@ Return a JSON object with exactly these fields:
     - "monthly_amount": the flat's charge for one month in euros as printed, or null when the document gives only the unit price
 - "financing_treatment": how the company books the monthly financing charges (pääomavastike, rahoitusvastike) the shareholders pay:
   - "treatment": "income" (tuloutetaan), "fund" (rahastoidaan) or "not_stated". Don't confuse it with the one-off loan share payments (lainaosuussuoritukset), which are often booked in another way in the same sentence.
-  - "decided": true if the general meeting has decided it, false if it is only proposed, null if not stated.
+  - "decided": true if the general meeting has decided it, false if it is only proposed, as always in an invitation to a meeting ("hallitus esittää", "päätetään"), null only when "treatment" is "not_stated".
   - "from": the first day of the financial year the decision is for, as YYYY-MM-DD, only when the document prints that year's dates; otherwise null.
   - "quote": the sentence it is from, word for word, or null.
 - "name": a short name for the document in a list, at most 60 characters, in the document's own language: what it is, and the time or the matter it is about.
@@ -120,5 +153,15 @@ Return a JSON object with exactly these fields:
 - "about_date": as YYYY-MM-DD, only for these two, otherwise null:
   - minutes, or a notice of a general meeting that has been held: the day of that meeting
   - financial statements: the last day of the financial year they are for
+- "summary": what a landlord who owns a flat in the building and rents it out needs to know and doesn't see in the fields above, in the document's own language: at most 8 points, the most important first, each one short plain sentence. Fewer is better: leave out a point rather than fill the list.
+  - Choose only: renovations and repairs that are planned, decided or done, and what they cost; permission to collect extra charges; what the landlord or the tenant must do, and by when; visits to the flats; changes to keys, access or the manager; a coming general meeting.
+  - Always leave out: the monthly charges, their prices and that they change or stay the same; how the financing charges or loan share payments are booked; the result of the year, dividends, confirming the financial statements and discharge from liability; contact details and reference numbers; general advice and seasonal reminders (recycling, waste, Christmas trees, candles, fireworks, fire alarms). A notice with only such advice has an empty list.
+  - Never write a person's name, also not as the one to contact: write "isännöitsijä" or "the property manager" in the document's language, or leave it out.
+  - An empty list for a charge_invoice with no notice in it.
+  - "text": the sentence. Say only what the document says, with its own verb: what was decided is not yet done ("päätettiin uusia", not "uusittiin"), and what is proposed or on a meeting's agenda is not decided ("ehdotetaan", not "päätetään"). Never conclude that a renovation is coming from the name of a charge or a loan.
+  - "status": "decided" (the meeting or the board has decided it), "proposed" (only proposed, planned or on the agenda of a coming meeting) or "info"
+  - "page": the page it is on, from 1
+- "dates": the days still ahead when the document was written on which something happens or must be done, otherwise an empty list. Only days printed in the document, never worked out from a week number. Not the document's own date, a due date of the charges or the first day of a charge.
+  - "date" as YYYY-MM-DD, "time" as HH:MM or null, "what" in the document's own language, "page" from 1
 
 Never calculate or guess a missing value: use null. Return only the JSON object.`

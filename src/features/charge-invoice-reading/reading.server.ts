@@ -156,6 +156,7 @@ async function readBytes(
     throw error
   }
   await countOtherPages(deps, read.pages)
+  const pages = Math.floor(read.pages)
 
   const answer = chargeInvoiceAnswer.safeParse(read.answer)
   if (!answer.success) {
@@ -164,9 +165,11 @@ async function readBytes(
   }
   return {
     ok: true,
-    reading: answer.success ? toStoredReading(answer.data) : NOTHING_FOUND,
+    reading: answer.success
+      ? toStoredReading(answer.data, pages)
+      : NOTHING_FOUND,
     answer: answer.success ? answer.data : undefined,
-    pages: Math.floor(read.pages),
+    pages,
     maxPages,
     model: read.model,
   }

@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'vitest'
 import { chargeInvoiceAnswer, type ChargeInvoiceAnswer } from './instructions'
+import { orderDates } from './summary'
 import {
   NOTHING_FOUND,
   parseStoredReading,
   stringifyStoredReading,
-  toStoredReading,
+  toStoredReading as toStored,
 } from './stored-reading'
+
+/** The tests' provider counted 12 pages. */
+const toStoredReading = (answer: ChargeInvoiceAnswer, pages = 12) =>
+  toStored(answer, pages)
 
 type Line = ChargeInvoiceAnswer['periods'][number]['lines'][number]
 
@@ -55,6 +60,8 @@ function answer(
     name: null,
     date: null,
     about_date: null,
+    summary: [],
+    dates: [],
     ...more,
   }
 }
@@ -166,6 +173,8 @@ describe('What a charge invoice reading holds', () => {
         },
       ],
       treatment: null,
+      summary: [],
+      dates: [],
     })
   })
 
@@ -425,5 +434,263 @@ describe('the stored JSON', () => {
     expect(parseStoredReading(JSON.stringify(NOTHING_FOUND))).toEqual(
       NOTHING_FOUND,
     )
+  })
+})
+
+type Point = NonNullable<ChargeInvoiceAnswer['summary']>[number]
+type DateItem = NonNullable<ChargeInvoiceAnswer['dates']>[number]
+
+const point = (text: string, more: Partial<Point> = {}): Point => ({
+  text,
+  status: 'decided',
+  page: 1,
+  ...more,
+})
+
+const dated = (date: string, more: Partial<DateItem> = {}): DateItem => ({
+  date,
+  time: null,
+  what: 'Tarkastus',
+  page: 1,
+  ...more,
+})
+
+describe("A housing company paper's summary", () => {
+  test("A notice's summary is stored", () => {
+    const stored = toStoredReading(
+      answer(
+        [],
+        {},
+        {
+          kind: 'charge_notice',
+          summary: [
+            point(
+              'Lukitus uusitaan Abloy Easy -avaimilla; urakan kustannus on enintään 27 000 euroa.',
+            ),
+            point(
+              'Hallitukselle myönnettiin valtuudet tilata kameravalvonta piha-alueille.',
+            ),
+          ],
+        },
+      ),
+    )
+
+    expect(stored.summary).toEqual([
+      {
+        text: 'Lukitus uusitaan Abloy Easy -avaimilla; urakan kustannus on enintään 27 000 euroa.',
+        status: 'decided',
+        page: 1,
+      },
+      {
+        text: 'Hallitukselle myönnettiin valtuudet tilata kameravalvonta piha-alueille.',
+        status: 'decided',
+        page: 1,
+      },
+    ])
+    expect(stored.dates).toEqual([])
+  })
+
+  test('The dates are stored with their times', () => {
+    const stored = toStoredReading(
+      answer(
+        [],
+        {},
+        {
+          dates: [
+            dated('2026-09-08', {
+              time: '17:00',
+              what: 'Uusien kulkutunnisteiden jako kerhotilassa',
+            }),
+          ],
+        },
+      ),
+    )
+
+    expect(stored.dates).toEqual([
+      {
+        date: '2026-09-08',
+        time: '17:00',
+        what: 'Uusien kulkutunnisteiden jako kerhotilassa',
+        page: 1,
+      },
+    ])
+  })
+
+  test('A point too long is left out', () => {
+    const stored = toStoredReading(
+      answer(
+        [],
+        {},
+        {
+          summary: [point('a'.repeat(301)), point('b'.repeat(40))],
+        },
+      ),
+    )
+
+    expect(stored.summary?.map((item) => item.text)).toEqual(['b'.repeat(40)])
+  })
+
+  test('A point of exactly 300 characters, empty or with another status is checked', () => {
+    const stored = toStoredReading(
+      answer(
+        [],
+        {},
+        {
+          summary: [
+            point(` ${'a'.repeat(300)} `),
+            point('  '),
+            point('Muu', { status: 'urgent' }),
+          ],
+        },
+      ),
+    )
+
+    expect(stored.summary).toEqual([
+      { text: 'a'.repeat(300), status: 'decided', page: 1 },
+    ])
+  })
+
+  test('A ninth point is left out', () => {
+    const nine = Array.from({ length: 9 }, (_, index) =>
+      point(`Kohta ${String(index + 1)}`),
+    )
+
+    const stored = toStoredReading(answer([], {}, { summary: nine }))
+
+    expect(stored.summary?.map((item) => item.text)).toEqual(
+      nine.slice(0, 8).map((item) => item.text),
+    )
+  })
+
+  test('An eleventh date is left out', () => {
+    const eleven = Array.from({ length: 11 }, (_, index) =>
+      dated(`2026-10-${String(index + 1).padStart(2, '0')}`),
+    )
+
+    const stored = toStoredReading(answer([], {}, { dates: eleven }))
+
+    expect(stored.dates).toHaveLength(10)
+    expect(stored.dates?.[9].date).toBe('2026-10-10')
+  })
+
+  test("A date that isn't a day is left out", () => {
+    const stored = toStoredReading(
+      answer(
+        [],
+        {},
+        {
+          dates: [
+            dated('2026-09-31'),
+            dated('2026-09-03', { time: '25:00' }),
+            dated('2026-09-04', { what: '  ' }),
+            dated('2026-09-05', { what: 'x'.repeat(201) }),
+            dated('syyskuu'),
+          ],
+        },
+      ),
+    )
+
+    expect(stored.dates).toEqual([
+      { date: '2026-09-03', time: null, what: 'Tarkastus', page: 1 },
+    ])
+  })
+
+  test('A page beyond the pages read is no page', () => {
+    const stored = toStoredReading(
+      answer(
+        [],
+        {},
+        {
+          summary: [
+            point('Kolmastoista', { page: 13 }),
+            point('Viimeinen', { page: 12 }),
+            point('Nollas', { page: 0 }),
+          ],
+          dates: [dated('2026-09-03', { page: 14 })],
+        },
+      ),
+      12,
+    )
+
+    expect(stored.summary?.map((item) => item.page)).toEqual([null, 12, null])
+    expect(stored.dates?.[0].page).toBeNull()
+  })
+
+  test('A summary of the wrong shape spoils nothing else', () => {
+    const parsed = chargeInvoiceAnswer.parse({
+      ...answer([line('maintenance', 'Hoitovastike', 228)]),
+      summary: 'Hoitovastike nousee',
+      dates: [{ date: 5 }],
+    })
+
+    const stored = toStoredReading(parsed)
+
+    expect(stored.periods[0].lines).toHaveLength(1)
+    expect(stored.summary).toEqual([])
+    expect(stored.dates).toEqual([])
+  })
+
+  test('A reading from before the summary has none', () => {
+    const stored = toStoredReading(answer([]))
+    const old = JSON.parse(stringifyStoredReading(stored)) as Record<
+      string,
+      unknown
+    >
+    delete old.summary
+    delete old.dates
+
+    const parsed = parseStoredReading(JSON.stringify(old))
+
+    expect(parsed?.summary).toBeNull()
+    expect(parsed?.dates).toBeNull()
+  })
+
+  test('is parsed back as it was written', () => {
+    const stored = toStoredReading(
+      answer(
+        [],
+        {},
+        {
+          summary: [point('Kohta', { status: 'proposed', page: 3 })],
+          dates: [dated('2026-09-03', { time: '08:00' })],
+        },
+      ),
+    )
+
+    expect(parseStoredReading(stringifyStoredReading(stored))).toEqual(stored)
+  })
+})
+
+describe('orderDates', () => {
+  test('puts the days in order, a day without a time first, then by time', () => {
+    const at = (date: string, time: string | null, what: string) => ({
+      date,
+      time,
+      what,
+      page: null,
+    })
+
+    const ordered = orderDates([
+      at('2026-09-08', '17:00', 'c'),
+      at('2026-09-03', '09:00', 'b'),
+      at('2026-09-03', null, 'a'),
+      at('2026-09-08', '08:30', 'd'),
+    ])
+
+    expect(ordered.map((item) => item.what)).toEqual(['a', 'b', 'd', 'c'])
+  })
+
+  test('keeps the reading order of the same moment', () => {
+    const at = (what: string) => ({
+      date: '2026-09-03',
+      time: null,
+      what,
+      page: null,
+    })
+
+    expect(orderDates([at('x'), at('y')]).map((item) => item.what)).toEqual([
+      'x',
+      'y',
+    ])
   })
 })

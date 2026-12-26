@@ -258,7 +258,25 @@ function named(
   date: string | null = null,
   aboutDate: string | null = null,
 ) {
-  return { name, date, about_date: aboutDate }
+  return { name, date, about_date: aboutDate, ...nothingToSay() }
+}
+
+/** A point of a capture's summary, on page 1 unless told. */
+function point(text: string, status = 'info', page = 1) {
+  return { text, status, page }
+}
+
+/** A date of a capture's summary. */
+function dated(date: string, what: string, time: string | null = null) {
+  return { date, time, what, page: 1 }
+}
+
+/** No summary and no dates: what most answers say. */
+function nothingToSay(
+  summary: unknown[] = [],
+  dates: unknown[] = [],
+): { summary: unknown[]; dates: unknown[] } {
+  return { summary, dates }
 }
 
 const CHARGE_INVOICE = {
@@ -300,6 +318,16 @@ const CHARGE_NOTICE = {
     quote: 'Yhtiökokous päätti, että rahoitusvastikkeet tuloutetaan.',
   },
   ...named('Vastikeilmoitus 2027', '2026-11-20'),
+  ...nothingToSay([
+    point(
+      'Lukitus uusitaan Abloy Easy -avaimilla; urakan kustannus on enintään 27 000 euroa.',
+      'decided',
+    ),
+    point(
+      'Hallitukselle myönnettiin valtuudet tilata kameravalvonta piha-alueille.',
+      'decided',
+    ),
+  ]),
 }
 
 const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
@@ -420,6 +448,31 @@ const CHARGE_INVOICE_ANSWERS: Record<string, unknown> = {
     periods: [],
     financing_treatment: NO_TREATMENT,
     ...named('Yhtiökokouksen pöytäkirja 7.4.2026', null, '2026-04-07'),
+    // The year is wrong on purpose: a point to correct.
+    ...nothingToSay([
+      point('Julkisivun kuntotutkimus tehdään vuonna 2025.'),
+      point('Putkiremontin urakkatarjoukset pyydetään syksyllä.', 'proposed'),
+    ]),
+  },
+  // A notice that names the days of an inspection and of a handing out.
+  notice_dates: {
+    kind: 'other',
+    category: 'notice',
+    company: 'As Oy Esimerkkikatu',
+    unit: null,
+    periods: [],
+    financing_treatment: NO_TREATMENT,
+    ...named('Hallituksen tiedote 21.8.2026', '2026-08-21'),
+    ...nothingToSay(
+      [
+        point('Huoneistojen ovet tarkastetaan jokaisessa huoneistossa.'),
+        point('Uudet kulkutunnisteet jaetaan kerhotilassa.'),
+      ],
+      [
+        dated('2026-09-08', 'Uusien kulkutunnisteiden jako', '17:00'),
+        dated('2026-09-03', 'Huoneisto-ovien kuntotarkastus'),
+      ],
+    ),
   },
   // A notice that prints a name and no date, and no category.
   notice_no_date: {
