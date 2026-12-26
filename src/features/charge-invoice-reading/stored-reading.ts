@@ -78,7 +78,7 @@ const storedPeriod = z.object({
 export type StoredPeriod = z.infer<typeof storedPeriod>
 
 /** A time of day as `HH:MM`. */
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 /** The longest summary point and date description kept. */
 export const MAX_POINT_LENGTH = 300
@@ -143,6 +143,11 @@ export const storedReadingSchema = z.object({
    */
   summary: z.array(storedPoint).nullable().default(null),
   dates: z.array(storedDate).nullable().default(null),
+  /**
+   * The user corrected the summary or the dates: reading again would undo it
+   * (`isAsRead`). Absent until then, so older readings need no change.
+   */
+  summaryCorrected: z.boolean().optional(),
 })
 export type StoredReading = z.infer<typeof storedReadingSchema>
 

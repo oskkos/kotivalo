@@ -280,6 +280,37 @@ export function readingRepository(db: Db) {
     },
 
     /**
+     * Stores a corrected summary: the reading as the user changed it, with
+     * `reviewedAt` left as it was (it says the charges were checked, which
+     * correcting a sentence is not). Applies only to the reading as it was
+     * found and when the actor may record on the document's flat.
+     */
+    async saveSummary(
+      actorId: string,
+      documentId: string,
+      stored: string,
+      reading: StoredReading,
+      now: Date,
+    ): Promise<boolean> {
+      const updated = await db
+        .update(chargeInvoiceReadings)
+        .set({ reading: stringifyStoredReading(reading), updatedAt: now })
+        .where(
+          and(
+            eq(chargeInvoiceReadings.documentId, documentId),
+            eq(chargeInvoiceReadings.reading, stored),
+            mayRecord(
+              db,
+              actorId,
+              sql`(select ${propertyDocuments.propertyId} from ${propertyDocuments} where ${propertyDocuments.id} = ${documentId})`,
+            ),
+          ),
+        )
+        .returning({ documentId: chargeInvoiceReadings.documentId })
+      return updated.length > 0
+    },
+
+    /**
      * The statement that points the lines of an accepted reading at the
      * charges created from them, to run in the batch after their inserts. It
      * applies only to the reading as it was found and when every one of the

@@ -168,6 +168,46 @@ export const summaryPart = (page: Page): Locator =>
 export const datesPart = (page: Page): Locator =>
   chargeCard(page).getByRole('region', { name: 'Dates', exact: true })
 
+/**
+ * Adds a paper the capture reads as `reading` (one with a summary, `minutes`
+ * or `notice_dates`) and waits for the card's part *Summary* or *Dates*.
+ * Returns the document's id.
+ */
+export async function addPaperWithSummary(
+  page: Page,
+  flatId: string,
+  reading: 'minutes' | 'notice_dates',
+): Promise<string> {
+  await chargeReadingAs(page, reading)
+  const id = await addChargeInvoice(page, flatId, {
+    name: 'Yhtiökokouksen pöytäkirja',
+    category: null,
+  })
+  await expect(
+    reading === 'minutes' ? summaryPart(page) : datesPart(page),
+  ).toBeVisible({ timeout: 15_000 })
+  return id
+}
+
+/** Opens *Correct the summary* from the card and waits for the page. */
+export async function openSummaryCorrections(page: Page) {
+  await chargeCard(page)
+    .getByRole('button', { name: 'Correct the summary' })
+    .click()
+  await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}\/summary$/)
+  await waitForHydration(page)
+}
+
+/** A row of the correction page: `Point 1`, `Date 2`. */
+export const summaryRow = (page: Page, name: string): Locator =>
+  page.getByRole('region', { name, exact: true })
+
+/** Saves the correction page and waits for the document's page. */
+export async function saveSummaryCorrections(page: Page) {
+  await page.getByRole('button', { name: 'Save the summary' }).click()
+  await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+}
+
 /** The card once it shows a reading: the changes are listed. */
 export async function expectCardRead(page: Page) {
   await expect(chargeCard(page).getByText('Suggested changes')).toBeVisible({

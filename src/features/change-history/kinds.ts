@@ -128,6 +128,8 @@ export const NOT_RECORDED = {
     'a reading stored with its document is a suggestion: nothing of the flat changes until it is accepted, and the category it fills in is not a change of the flat',
   'charge_invoice.corrected':
     "the user's corrections of a reading: nothing of the flat changes until it is accepted",
+  'charge_invoice.summary_corrected':
+    "the user's correction of a paper's summary: text the card shows, nothing of the flat changes",
   'receipt_reading.setting_changed': "The user's own choice.",
   'property.archived': "the user's own choice, not the flat's data",
   'property.restored': "the user's own choice, not the flat's data",

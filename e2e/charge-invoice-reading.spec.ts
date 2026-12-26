@@ -7,10 +7,14 @@ import {
   chargeInvoiceFlat,
   chargeReadingAs,
   addChargeNotice,
+  addPaperWithSummary,
   datesPart,
   expectCardRead,
+  openSummaryCorrections,
   readingSwitch,
+  saveSummaryCorrections,
   summaryPart,
+  summaryRow,
   treatmentPart,
 } from './support/charge-invoices'
 import { openChangeHistory } from './support/changes'
@@ -277,6 +281,112 @@ test.describe('The summary on the card', () => {
     await expect(jussi.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(chargeCard(jussi)).toHaveCount(0)
     await expect(jussi.getByText(LOCKS)).toHaveCount(0)
+  })
+})
+
+test.describe("Correcting a paper's summary", () => {
+  const YEAR = 'Julkisivun kuntotutkimus tehdään vuonna 2025.'
+
+  test('Correcting a wrong year', async ({ page }, testInfo) => {
+    const id = await chargeInvoiceFlat(page)
+    await addPaperWithSummary(page, id, 'minutes')
+
+    await openSummaryCorrections(page)
+    await checkAccessibility(page, testInfo, 'correct the summary')
+    const text = summaryRow(page, 'Point 1').getByLabel('Text')
+    await expect(text).toHaveValue(YEAR)
+    await text.fill('Julkisivun kuntotutkimus tehdään vuonna 2027.')
+    await saveSummaryCorrections(page)
+
+    const first = summaryPart(page).getByRole('listitem').first()
+    await expect(first).toContainText(
+      'Julkisivun kuntotutkimus tehdään vuonna 2027.',
+    )
+    await expect(first).toContainText('For information')
+    await expect(first).toContainText('p. 1')
+    await expect(
+      chargeCard(page).getByText(/The summary has been corrected/),
+    ).toBeVisible()
+  })
+
+  test("Changing a point's status", async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addPaperWithSummary(page, id, 'minutes')
+
+    await openSummaryCorrections(page)
+    await summaryRow(page, 'Point 1')
+      .getByRole('button', { name: 'Decided' })
+      .click()
+    await saveSummaryCorrections(page)
+
+    const first = summaryPart(page).getByRole('listitem').first()
+    await expect(first).toContainText('Decided')
+    await expect(first).not.toContainText('For information')
+  })
+
+  test('Removing a point', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addPaperWithSummary(page, id, 'minutes')
+
+    await openSummaryCorrections(page)
+    await page.getByRole('button', { name: 'Remove point 1' }).click()
+    await saveSummaryCorrections(page)
+
+    const points = summaryPart(page).getByRole('listitem')
+    await expect(points).toHaveCount(1)
+    await expect(points.first()).toContainText('Putkiremontin urakkatarjoukset')
+  })
+
+  test('Correcting a date', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addPaperWithSummary(page, id, 'notice_dates')
+
+    await openSummaryCorrections(page)
+    const row = summaryRow(page, 'Date 1')
+    await expect(row.getByLabel('Day')).toHaveValue('08/09/2026')
+    await row.getByLabel('Day').fill('09/09/2026')
+    await row.getByLabel('Time (optional)').fill('')
+    await saveSummaryCorrections(page)
+
+    const last = datesPart(page).getByRole('listitem').nth(1)
+    await expect(last).toContainText('09/09/2026')
+    await expect(last).toContainText('Uusien kulkutunnisteiden jako')
+    await expect(last).not.toContainText('17:00')
+  })
+
+  test('Removing everything', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addPaperWithSummary(page, id, 'minutes')
+
+    await openSummaryCorrections(page)
+    await page.getByRole('button', { name: 'Remove point 1' }).click()
+    await page.getByRole('button', { name: 'Remove point 1' }).click()
+    await expect(
+      page.getByRole('button', { name: 'Save the summary' }),
+    ).toBeFocused()
+    await saveSummaryCorrections(page)
+
+    await expect(summaryPart(page)).toHaveCount(0)
+    await expect(datesPart(page)).toHaveCount(0)
+    await expect(chargeCard(page).getByText(/may be wrong/)).toHaveCount(0)
+    await expect(
+      chargeCard(page).getByText(/No charges or financing charge treatment/),
+    ).toBeVisible()
+  })
+
+  test('An empty point is not saved', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addPaperWithSummary(page, id, 'minutes')
+
+    await openSummaryCorrections(page)
+    await summaryRow(page, 'Point 1').getByLabel('Text').fill('')
+    await page.getByRole('button', { name: 'Save the summary' }).click()
+
+    await expect(page.getByText("Write the point's text.")).toBeVisible()
+    await expect(page).toHaveURL(/\/summary$/)
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(summaryPart(page).getByRole('listitem')).toHaveCount(2)
+    await expect(summaryPart(page)).toContainText(YEAR)
   })
 })
 

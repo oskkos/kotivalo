@@ -12,7 +12,7 @@ import {
 import { m } from '#/paraglide/messages.js'
 import type { ChargeRef } from './match'
 import type { Change, Mention, Problem } from './suggest'
-import type { StoredLine, StoredReading } from './stored-reading'
+import type { PointStatus, StoredLine, StoredReading } from './stored-reading'
 import type { ChargeLabels } from './labels'
 
 /** A charge's name: the flat's own for a financing or usage charge. */
@@ -203,5 +203,17 @@ export function describeProblem(
       return m.charge_invoice_problem_unit({ unit: problem.unit })
     case 'company_differs':
       return m.charge_invoice_problem_company({ company: problem.company })
+  }
+}
+
+/** What a summary point's status is called on the card and the correction page. */
+export function pointLabel(status: PointStatus): string {
+  switch (status) {
+    case 'decided':
+      return m.paper_point_decided()
+    case 'proposed':
+      return m.paper_point_proposed()
+    case 'info':
+      return m.paper_point_info()
   }
 }

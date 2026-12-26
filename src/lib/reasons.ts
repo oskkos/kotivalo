@@ -40,6 +40,12 @@ export type FieldReason =
   | 'month_exception_no_amount'
   /** A corrected charge invoice period has no start month. */
   | 'charge_invoice_start_required'
+  /** A corrected summary point or date has no text, or one that is too long, or a time that isn't one. */
+  | 'summary_text_required'
+  | 'summary_text_too_long'
+  | 'summary_what_required'
+  | 'summary_what_too_long'
+  | 'summary_time_invalid'
   | 'month_exception_same_amount'
   | 'month_exception_note_too_long'
   | 'amount_date_not_month_start'
@@ -161,6 +167,8 @@ export type AlertReason =
   | 'rent_payments_changed'
   /** The amounts changed since they were read; the page reloads them. */
   | 'amount_changed'
+  /** A paper's reading changed since its summary was opened for correcting. */
+  | 'paper_changed'
   /** The charge invoice's suggestion differs from the one the user saw. */
   | 'charge_invoice_changed'
   /** The suggestion has a problem the user must correct first. */
@@ -251,6 +259,11 @@ const texts: Record<Reason, () => ReasonText> = {
   charge_invoice_start_required: () => ({
     text: m.reason_charge_invoice_start_required(),
   }),
+  summary_text_required: () => ({ text: m.reason_summary_text_required() }),
+  summary_text_too_long: () => ({ text: m.reason_summary_text_too_long() }),
+  summary_what_required: () => ({ text: m.reason_summary_what_required() }),
+  summary_what_too_long: () => ({ text: m.reason_summary_what_too_long() }),
+  summary_time_invalid: () => ({ text: m.reason_summary_time_invalid() }),
   month_exception_no_amount: () => ({
     text: m.reason_month_exception_no_amount(),
   }),
@@ -583,6 +596,10 @@ const texts: Record<Reason, () => ReasonText> = {
   amount_changed: () => ({
     title: m.reason_amount_changed_title(),
     text: m.reason_amount_changed(),
+  }),
+  paper_changed: () => ({
+    title: m.reason_paper_changed_title(),
+    text: m.reason_paper_changed(),
   }),
   charge_invoice_changed: () => ({
     title: m.reason_charge_invoice_changed_title(),

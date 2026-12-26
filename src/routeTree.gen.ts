@@ -67,6 +67,7 @@ import { Route as AuthedPropertiesPropertyIdAmountsFinancingNewRouteImport } fro
 import { Route as AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRouteImport } from './routes/_authed/properties/$propertyId/documents/$documentId/index'
 import { Route as AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRouteImport } from './routes/_authed/properties/$propertyId/documents/$documentId/charges'
 import { Route as AuthedPropertiesPropertyIdDocumentsDocumentIdEditRouteImport } from './routes/_authed/properties/$propertyId/documents/$documentId/edit'
+import { Route as AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRouteImport } from './routes/_authed/properties/$propertyId/documents/$documentId/summary'
 import { Route as AuthedPropertiesPropertyIdRentTenancyIdMonthRouteImport } from './routes/_authed/properties/$propertyId/rent/$tenancyId/$month'
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdIndexRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/index'
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdDepositRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/deposit'
@@ -396,6 +397,12 @@ const AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute =
     path: '/properties/$propertyId/documents/$documentId/edit',
     getParentRoute: () => AuthedRoute,
   } as any)
+const AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute =
+  AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRouteImport.update({
+    id: '/properties/$propertyId/documents/$documentId/summary',
+    path: '/properties/$propertyId/documents/$documentId/summary',
+    getParentRoute: () => AuthedRoute,
+  } as any)
 const AuthedPropertiesPropertyIdRentTenancyIdMonthRoute =
   AuthedPropertiesPropertyIdRentTenancyIdMonthRouteImport.update({
     id: '/properties/$propertyId/rent/$tenancyId/$month',
@@ -526,6 +533,7 @@ export interface FileRoutesByFullPath {
   '/properties/$propertyId/amounts/financing/new': typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
   '/properties/$propertyId/documents/$documentId/charges': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   '/properties/$propertyId/documents/$documentId/edit': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
+  '/properties/$propertyId/documents/$documentId/summary': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
   '/properties/$propertyId/rent/$tenancyId/$month': typeof AuthedPropertiesPropertyIdRentTenancyIdMonthRoute
   '/properties/$propertyId/tenancy/$tenancyId/deposit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute
   '/properties/$propertyId/tenancy/$tenancyId/edit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
@@ -597,6 +605,7 @@ export interface FileRoutesByTo {
   '/properties/$propertyId/amounts/financing/new': typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
   '/properties/$propertyId/documents/$documentId/charges': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   '/properties/$propertyId/documents/$documentId/edit': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
+  '/properties/$propertyId/documents/$documentId/summary': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
   '/properties/$propertyId/rent/$tenancyId/$month': typeof AuthedPropertiesPropertyIdRentTenancyIdMonthRoute
   '/properties/$propertyId/tenancy/$tenancyId/deposit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute
   '/properties/$propertyId/tenancy/$tenancyId/edit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
@@ -670,6 +679,7 @@ export interface FileRoutesById {
   '/_authed/properties/$propertyId/amounts/financing/new': typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
   '/_authed/properties/$propertyId/documents/$documentId/charges': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   '/_authed/properties/$propertyId/documents/$documentId/edit': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
+  '/_authed/properties/$propertyId/documents/$documentId/summary': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
   '/_authed/properties/$propertyId/rent/$tenancyId/$month': typeof AuthedPropertiesPropertyIdRentTenancyIdMonthRoute
   '/_authed/properties/$propertyId/tenancy/$tenancyId/deposit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute
   '/_authed/properties/$propertyId/tenancy/$tenancyId/edit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
@@ -743,6 +753,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/amounts/financing/new'
     | '/properties/$propertyId/documents/$documentId/charges'
     | '/properties/$propertyId/documents/$documentId/edit'
+    | '/properties/$propertyId/documents/$documentId/summary'
     | '/properties/$propertyId/rent/$tenancyId/$month'
     | '/properties/$propertyId/tenancy/$tenancyId/deposit'
     | '/properties/$propertyId/tenancy/$tenancyId/edit'
@@ -814,6 +825,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/amounts/financing/new'
     | '/properties/$propertyId/documents/$documentId/charges'
     | '/properties/$propertyId/documents/$documentId/edit'
+    | '/properties/$propertyId/documents/$documentId/summary'
     | '/properties/$propertyId/rent/$tenancyId/$month'
     | '/properties/$propertyId/tenancy/$tenancyId/deposit'
     | '/properties/$propertyId/tenancy/$tenancyId/edit'
@@ -886,6 +898,7 @@ export interface FileRouteTypes {
     | '/_authed/properties/$propertyId/amounts/financing/new'
     | '/_authed/properties/$propertyId/documents/$documentId/charges'
     | '/_authed/properties/$propertyId/documents/$documentId/edit'
+    | '/_authed/properties/$propertyId/documents/$documentId/summary'
     | '/_authed/properties/$propertyId/rent/$tenancyId/$month'
     | '/_authed/properties/$propertyId/tenancy/$tenancyId/deposit'
     | '/_authed/properties/$propertyId/tenancy/$tenancyId/edit'
@@ -1331,6 +1344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/properties/$propertyId/documents/$documentId/summary': {
+      id: '/_authed/properties/$propertyId/documents/$documentId/summary'
+      path: '/properties/$propertyId/documents/$documentId/summary'
+      fullPath: '/properties/$propertyId/documents/$documentId/summary'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/properties/$propertyId/rent/$tenancyId/$month': {
       id: '/_authed/properties/$propertyId/rent/$tenancyId/$month'
       path: '/properties/$propertyId/rent/$tenancyId/$month'
@@ -1457,6 +1477,7 @@ interface AuthedRouteChildren {
   AuthedPropertiesPropertyIdAmountsFinancingNewRoute: typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
   AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
+  AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
   AuthedPropertiesPropertyIdRentTenancyIdMonthRoute: typeof AuthedPropertiesPropertyIdRentTenancyIdMonthRoute
   AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute
   AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
@@ -1533,6 +1554,8 @@ const AuthedRouteChildren: AuthedRouteChildren = {
     AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute,
   AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute:
     AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute,
+  AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute:
+    AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute,
   AuthedPropertiesPropertyIdRentTenancyIdMonthRoute:
     AuthedPropertiesPropertyIdRentTenancyIdMonthRoute,
   AuthedPropertiesPropertyIdTenancyTenancyIdDepositRoute:

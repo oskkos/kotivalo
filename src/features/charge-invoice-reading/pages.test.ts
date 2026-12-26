@@ -57,6 +57,16 @@ describe('Reading a housing company paper again: when it is offered', () => {
     expect(isAsRead({ ...asRead(), reviewedAt: new Date(0) })).toBe(false)
   })
 
+  test('a reading with a corrected summary is not as it was read', () => {
+    const corrected = {
+      ...asRead(),
+      reading: { ...asRead().reading, summaryCorrected: true },
+    }
+
+    expect(isAsRead(corrected)).toBe(false)
+    expect(canReadAgain({ ...corrected, pages: 3, pagesAsked: 3 })).toBe(false)
+  })
+
   test('a reading with a line that created a charge is not as it was read', () => {
     expect(isAsRead(asRead([line(), line('charge-1')]))).toBe(false)
   })

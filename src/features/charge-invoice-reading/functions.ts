@@ -17,6 +17,7 @@ import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import { acceptChargeInvoice as accept } from './accept.server'
 import { saveChargeInvoiceCorrections as saveCorrections } from './corrections.server'
+import { saveSummaryCorrections as saveSummary } from './summary-corrections.server'
 import { readingRepository } from './reading.repository.server'
 import {
   attachReading as attach,
@@ -30,6 +31,7 @@ import {
   chargeInvoiceRefInput,
   readPaperInput,
   saveCorrectionsInput,
+  saveSummaryInput,
 } from './schemas'
 import {
   getChargeInvoice as getView,
@@ -147,6 +149,11 @@ export const rereadChargeInvoice = createServerFn({ method: 'POST' })
 export const saveChargeInvoiceCorrections = createServerFn({ method: 'POST' })
   .validator(saveCorrectionsInput)
   .handler(async ({ data }) => saveCorrections(await chargeInvoiceDeps(), data))
+
+/** Stores the user's corrections of a paper's summary and dates. */
+export const saveSummaryCorrections = createServerFn({ method: 'POST' })
+  .validator(saveSummaryInput)
+  .handler(async ({ data }) => saveSummary(await chargeInvoiceDeps(), data))
 
 /** Accepts the suggestion the user saw. */
 export const acceptChargeInvoice = createServerFn({ method: 'POST' })
