@@ -294,7 +294,12 @@ describe('Theme layout', () => {
       md: 900,
       lg: 1200,
     })
-    expect(theme.layout.column).toEqual({ form: 560, page: 720, list: 1040 })
+    expect(theme.layout.column).toEqual({
+      form: 560,
+      page: 720,
+      list: 1040,
+      wide: 1600,
+    })
     expect(theme.layout.sideNav).toBe(104)
   })
 

@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { amountsOf } from '#/test/statistics'
 import { sideTotal, type BreakdownKey } from './breakdown'
+import { chartHeight } from './chart-width'
 import { yOn } from './EuroAxis'
 import { FiguresTable } from './FiguresTable'
 import {
@@ -343,5 +344,100 @@ describe('The figures of a chart as a table', () => {
       screen.getByRole('table', { name: 'Nettotuloksen luvut' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '690,00 €' })).toBeInTheDocument()
+  })
+})
+
+describe('Charts at the width of their box', () => {
+  const observers: ((width: number) => void)[] = []
+  beforeEach(() => {
+    class FakeResizeObserver {
+      private readonly callback: ResizeObserverCallback
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback
+      }
+      observe() {
+        observers.push((width) => {
+          this.callback(
+            [{ contentRect: { width } } as ResizeObserverEntry],
+            this,
+          )
+        })
+      }
+      disconnect() {
+        observers.length = 0
+      }
+      unobserve() {
+        observers.length = 0
+      }
+    }
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver)
+  })
+  afterEach(() => {
+    observers.length = 0
+    vi.unstubAllGlobals()
+  })
+
+  const textSizes = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll('svg text')).map((text) =>
+      text.getAttribute('font-size'),
+    )
+
+  test('the net result is drawn at its width with the same text size', () => {
+    const { container } = render(
+      <NetResultChart
+        label="x"
+        bars={[bar('2027-01', 63000), bar('2027-02', -211000)]}
+      />,
+    )
+    const svg = container.querySelector('svg')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 360 200')
+    const before = textSizes(container)
+    act(() => {
+      observers[0](720)
+    })
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 720 300')
+    expect(textSizes(container)).toEqual(before)
+    const zero = container.querySelector('svg > line')
+    expect(zero?.getAttribute('x2')).toBe('712')
+  })
+
+  test('the income and costs and the rent and charges follow their width', () => {
+    const income = render(<IncomeCostsChart label="x" bars={[february]} />)
+    const rent = render(
+      <RentChargesChart
+        label="y"
+        names={{ rent: 'Vuokra', charges: 'Vastike' }}
+        trend={trend}
+      />,
+    )
+    act(() => {
+      observers.forEach((resize) => {
+        resize(540)
+      })
+    })
+    expect(income.container.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      '0 0 540 300',
+    )
+    expect(rent.container.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      '0 0 540 270',
+    )
+  })
+
+  test('the height grows with the width up to 1.5 times the phone`s', () => {
+    const phone = { width: 360, height: 200 }
+    expect(chartHeight(phone, 300)).toBe(200)
+    expect(chartHeight(phone, 360)).toBe(200)
+    expect(chartHeight(phone, 450)).toBe(250)
+    expect(chartHeight(phone, 1500)).toBe(300)
+  })
+
+  test('without a ResizeObserver a chart stays at the phone`s width', () => {
+    vi.unstubAllGlobals()
+    const { container } = render(
+      <NetResultChart label="x" bars={[bar('2027-01', 63000)]} />,
+    )
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      '0 0 360 200',
+    )
   })
 })

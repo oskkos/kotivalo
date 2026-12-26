@@ -30,7 +30,12 @@ export function Page<C extends ElementType = 'div'>({
         {
           minHeight: '100dvh',
           width: '100%',
-          maxWidth: layout.column[width],
+          // A wide page is a flat's column below `lg` and fills a computer's
+          // screen from there.
+          maxWidth:
+            width === 'wide'
+              ? { xs: layout.column.page, lg: layout.column.wide }
+              : layout.column[width],
           mx: 'auto',
         },
         sx ?? {},

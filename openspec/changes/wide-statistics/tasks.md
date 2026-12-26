@@ -1,8 +1,8 @@
 ## 1. The wide column and charts at their own width
 
-- [ ] 1.1 `src/theme/theme.ts`: `layout.column.wide` (1600) with its doc comment in `LayoutSizes`; `src/components/Page.tsx`: `width="wide"`, `maxWidth` `layout.column.page` below `lg` and `layout.column.wide` from `lg`. Verify: `theme.test.ts` checks the width, `Page.test.tsx` the two `maxWidth`s
-- [ ] 1.2 `features/statistics/chart-width.ts`: `useChartWidth(ref, phoneWidth)` over `ResizeObserver` (the phone's width on the server, on first render and without `ResizeObserver`), and the height rule (the phone's height, growing with the width up to 1.5 times it). Use it in `NetResultChart`, `IncomeCostsChart` and `RentChargesChart` (`EuroAxis` takes the width and height), so the `viewBox` is the box's px. Verify: `charts.test.tsx` still passes and checks a chart drawn at a given width (a stubbed `ResizeObserver`), with its text at the same font size
-- [ ] 1.3 CLAUDE.md, "UI and theme": `wide: 1600` in `theme.layout`'s widths and `<Page width="wide">`; `docs/agents/current-state.md`: charts drawn at their width
+- [x] 1.1 `src/theme/theme.ts`: `layout.column.wide` (1600) with its doc comment in `LayoutSizes`; `src/components/Page.tsx`: `width="wide"`, `maxWidth` `layout.column.page` below `lg` and `layout.column.wide` from `lg`. Verify: `theme.test.ts` checks the width, `Page.test.tsx` the two `maxWidth`s
+- [x] 1.2 `features/statistics/chart-width.ts`: `useChartWidth(ref, phoneWidth)` over `ResizeObserver` (the phone's width on the server, on first render and without `ResizeObserver`), and the height rule (the phone's height, growing with the width up to 1.5 times it). Use it in `NetResultChart`, `IncomeCostsChart` and `RentChargesChart` (`EuroAxis` takes the width and height), so the `viewBox` is the box's px. Verify: `charts.test.tsx` still passes and checks a chart drawn at a given width (a stubbed `ResizeObserver`), with its text at the same font size
+- [x] 1.3 CLAUDE.md, "UI and theme": `wide: 1600` in `theme.layout`'s widths and `<Page width="wide">`; `docs/agents/current-state.md`: charts drawn at their width
 
 ## 2. The figures in one table
 

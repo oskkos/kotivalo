@@ -33,4 +33,21 @@ describe('Page', () => {
     const style = getComputedStyle(root)
     expect(style.maxWidth).toBe(`${px.toString()}px`)
   })
+
+  test('limits a wide page to a page column below lg and to 1600 px from lg', () => {
+    const { container } = render(
+      <ThemeProvider theme={themeFor('en')}>
+        <Page width="wide" />
+      </ThemeProvider>,
+    )
+    const root = container.firstElementChild
+    if (!root) {
+      throw new Error('nothing rendered')
+    }
+    expect(getComputedStyle(root).maxWidth).toBe('720px')
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent)
+      .join('')
+    expect(css).toMatch(/min-width:\s*1200px\)\s*\{[^}]*max-width:\s*1600px/)
+  })
 })
