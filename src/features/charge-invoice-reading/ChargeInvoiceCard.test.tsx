@@ -983,7 +983,7 @@ describe('The summary on the card', () => {
       suggestion({ kind: 'other', changes: [] }),
     )
 
-  test('The card shows a notice’s summary', () => {
+  test("The card shows a notice's summary", () => {
     setup(
       notice({
         summary: [
