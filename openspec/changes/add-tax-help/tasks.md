@@ -47,7 +47,7 @@
 
 ## 8. Evaluating the answers
 
-- [ ] 8.1 `scripts/tax-help/evaluate.ts` and `questions.ts` (decision 7), as `pnpm tax-help:evaluate`, in CLAUDE.md. A Vitest test of its scoring.
+- [x] 8.1 `scripts/tax-help/evaluate.ts` and `questions.ts` (decision 7), as `pnpm tax-help:evaluate`, in CLAUDE.md. A Vitest test of its scoring.
 - [ ] 8.2 Ask the user for questions of their own (about 20), added before the descriptions are changed. Tell the cost and ask before the run; run it three times.
 - [ ] 8.3 Give the user the answers and the result; fix the wrong ones and rerun those. Record the result in design.md.
 

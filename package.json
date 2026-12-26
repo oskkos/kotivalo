@@ -34,6 +34,7 @@
     "guide:check": "node scripts/check-guide.ts",
     "guide:hash": "node scripts/guide-hash.ts",
     "tax-guidance": "node scripts/tax-guidance.ts",
+    "tax-help:evaluate": "vitest run --config scripts/tax-help/vitest.config.ts",
     "tax-guidance:check": "node scripts/tax-guidance.ts --check",
     "terms:report": "node scripts/terms-report.ts",
     "deploy": "CLOUDFLARE_ENV=production vite build && wrangler deploy",
