@@ -5,6 +5,7 @@ import { setPlus } from './support/plus'
 import { openAmounts, setAmount } from './support/amounts'
 import {
   allFiguresTable,
+  chooseFlat,
   flatWithRent,
   incomeAndCosts,
   monthAgo,
@@ -686,6 +687,27 @@ test.describe('The statistics page on wide screens', () => {
     expect(Math.abs(occupancy.y - rent.y)).toBeLessThanOrEqual(1)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'statistics, laptop')
+  })
+
+  test('the flats left out are right under the rates', async ({ page }) => {
+    await ownerWithRent(page)
+    // A flat with nothing recorded is left out of the figures.
+    await addFlat(page, { ...kuusikuja, streetAddress: 'Rantatie 15 C 21' })
+    await openStatistics(page)
+    await chooseFlat(page, kuusikuja.streetAddress)
+    const rent = await box(rentAndCharges(page))
+    const rates = await box(
+      page.getByRole('region', { name: 'Occupancy rate' }),
+    )
+    const leftOut = await box(
+      page.getByRole('region', { name: 'Not in the figures' }),
+    )
+    // The rent card is taller than the rates, and leaves no gap under them.
+    expect(rent.height).toBeGreaterThan(rates.height * 2)
+    expect(Math.abs(leftOut.x - rates.x)).toBeLessThanOrEqual(1)
+    const gap = leftOut.y - (rates.y + rates.height)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThanOrEqual(16)
   })
 
   test.describe('On a large screen', () => {
