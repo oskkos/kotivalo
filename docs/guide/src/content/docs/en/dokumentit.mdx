@@ -39,13 +39,13 @@ requirements:
     hash: '822737cb7224'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
-    hash: '14962089e288'
+    hash: '3bf18554fa8c'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '969834a57993'
+    hash: 'c2c3da3e8467'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: 'effb59bbcc4c'
+    hash: '17856448dea7'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
     hash: 'baf2274384c8'
@@ -75,7 +75,7 @@ requirements:
     hash: '4475523bd87f'
   - spec: charge-invoice-reading
     name: 'Reading a housing company paper again'
-    hash: '93ad7f94432c'
+    hash: 'f25334a7fcda'
   - spec: charge-invoice-reading
     name: 'Filling in a document from its paper'
     hash: '4483ae7a7eb9'
@@ -85,6 +85,15 @@ requirements:
   - spec: charge-invoice-reading
     name: "Saving before a paper's reading has come"
     hash: '9731bca000f2'
+  - spec: charge-invoice-reading
+    name: "A housing company paper's summary"
+    hash: '77f5d7bef751'
+  - spec: charge-invoice-reading
+    name: 'The summary on the card'
+    hash: 'be8e5ee10601'
+  - spec: charge-invoice-reading
+    name: "Correcting a paper's summary"
+    hash: 'fa27ca072848'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -161,6 +170,20 @@ The card compares the invoice's lines with the flat's charges (maintenance charg
 The card also says how many pages were read: when the first 12 pages were read, check the later pages yourself. The end of a longer file can be saved as a file of its own and added as a document, and then it is read as a paper of its own. If the day's readings ran out and fewer than 12 pages were read, the card has <Ui key="charge_invoice_read_again" />. It reads the file again when there are readings again and replaces the earlier reading. The button is there only while the reading hasn't been corrected and no charge has been created from it.
 
 If the reading fails, the card says so. When the service doesn't answer, the button <Ui key="charge_invoice_read" /> stays on the card, and you can try again later. The button isn't shown when the day's readings are used up (the card tells when you can read again) or when the file is too large to be read, over 2 MB. Then you can set the charges yourself on the pages <Ui key="amounts_title" /> and <Ui key="usage_charges_title" />.
+
+### Summary and dates
+
+The same reading also summarises the housing company paper and picks out its dates. At the top of the card is the part <Ui key="paper_summary_title" />, with at most eight points about what a landlord should know and doesn't see in the charges or the financing charge treatment, for example renovations, changes to locks or access, visits to the flats, and tasks for the landlord or the tenant. Each point has a status (<Ui key="paper_point_decided" />, <Ui key="paper_point_proposed" /> or <Ui key="paper_point_info" />) and the page it was read from. The part <Ui key="paper_dates_title" /> lists the days the paper names in order, with the time when the paper gives one. The points and the dates are shown as read, in the paper's own language and the same for everyone. A part with nothing in it is left out.
+
+<Shot id="paper-summary" alt="The card of a notice with its summary" />
+
+The card says that the AI made the summary from the pages read, that it may be wrong and that you should check the details in the paper. Papers read before have no summary, and they aren't read again for one.
+
+### Correct the summary
+
+If a point is wrong, select <Ui key="paper_summary_fix" />. On the page you can change a point's text and status and a date's day, time and description, or remove one with <Ui key="paper_summary_fix_remove" />. Points and dates can't be added, and the page number stays as it was read. <Ui key="paper_summary_fix_save" /> stores the changes and the removals at once, and the card says that the summary has been corrected. If someone else changed the reading first, the save is refused and the page asks you to make the correction again. The correction doesn't change any charges or the flat's details, and doesn't mean the charges have been checked. A corrected summary isn't replaced by reading the paper again. When everything has been removed, the card shows only what was read of the charges.
+
+<Shot id="paper-summary-fix" alt="The page where the summary is corrected" />
 
 ### Correct the reading
 

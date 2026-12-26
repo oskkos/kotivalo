@@ -122,4 +122,17 @@ test('A charge notice and its treatment', async ({ page }) => {
     page.getByRole('link', { name: ui('charge_invoice_treatment_set') }),
   ).toBeVisible()
   await shot(page, 'charge-notice-treatment', { fullPage: true })
+
+  // The notice's summary is on the same card; its correction page is opened
+  // and closed again without saving.
+  await expect(
+    page.getByRole('region', { name: ui('paper_summary_title'), exact: true }),
+  ).toBeVisible()
+  await shot(page, 'paper-summary', { fullPage: true })
+  await page.getByRole('button', { name: ui('paper_summary_fix') }).click()
+  await waitForHydration(page)
+  await expect(
+    page.getByRole('button', { name: ui('paper_summary_fix_save') }),
+  ).toBeVisible()
+  await shot(page, 'paper-summary-fix', { fullPage: true })
 })

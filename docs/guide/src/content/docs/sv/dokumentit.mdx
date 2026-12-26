@@ -39,13 +39,13 @@ requirements:
     hash: '822737cb7224'
   - spec: charge-invoice-reading
     name: 'Charge invoice reading comes with Kotivalo Plus'
-    hash: '14962089e288'
+    hash: '3bf18554fa8c'
   - spec: charge-invoice-reading
     name: 'Choosing whether charge invoices are read'
-    hash: '969834a57993'
+    hash: 'c2c3da3e8467'
   - spec: charge-invoice-reading
     name: 'What a charge invoice reading holds'
-    hash: 'effb59bbcc4c'
+    hash: '17856448dea7'
   - spec: charge-invoice-reading
     name: "When a charge invoice can't be read"
     hash: 'baf2274384c8'
@@ -75,7 +75,7 @@ requirements:
     hash: '4475523bd87f'
   - spec: charge-invoice-reading
     name: 'Reading a housing company paper again'
-    hash: '93ad7f94432c'
+    hash: 'f25334a7fcda'
   - spec: charge-invoice-reading
     name: 'Filling in a document from its paper'
     hash: '4483ae7a7eb9'
@@ -85,6 +85,15 @@ requirements:
   - spec: charge-invoice-reading
     name: "Saving before a paper's reading has come"
     hash: '9731bca000f2'
+  - spec: charge-invoice-reading
+    name: "A housing company paper's summary"
+    hash: '77f5d7bef751'
+  - spec: charge-invoice-reading
+    name: 'The summary on the card'
+    hash: 'be8e5ee10601'
+  - spec: charge-invoice-reading
+    name: "Correcting a paper's summary"
+    hash: 'fa27ca072848'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -161,6 +170,20 @@ Kortet jämför fakturans rader med bostadens vederlag (skötselvederlag, finans
 Kortet säger också hur många sidor som lästes: när de 12 första sidorna lästes bör du kontrollera de senare sidorna själv. Slutet av en längre fil kan du spara som en egen fil och lägga till som ett dokument, och då läses det som en egen handling. Om dagens läsningar tog slut och färre än 12 sidor lästes har kortet <Ui key="charge_invoice_read_again" />. Den läser filen på nytt när det finns läsningar igen och ersätter den tidigare läsningen. Knappen finns bara när läsningen inte har rättats och inga vederlag har skapats av den.
 
 Om läsningen inte lyckas säger kortet det. När tjänsten inte svarar blir knappen <Ui key="charge_invoice_read" /> kvar på kortet, och du kan försöka igen senare. Knappen visas inte när dagens läsningar är slut (kortet berättar när du kan läsa igen) eller när filen är för stor för att läsas, över 2 MB. Då kan du själv ange vederlagen på sidorna <Ui key="amounts_title" /> och <Ui key="usage_charges_title" />.
+
+### Sammanfattning och datum
+
+Med samma läsning sammanfattar AI:n husbolagets handling och plockar ut datumen i den. Överst på kortet finns delen <Ui key="paper_summary_title" /> med högst åtta punkter om sådant som en hyresvärd bör veta men som inte syns i vederlagen eller i behandlingen av finansieringsvederlaget, till exempel renoveringar, ändringar i lås eller passerkontroll, besök i bostäderna och uppgifter för hyresvärden eller hyresgästen. Varje punkt har en status (<Ui key="paper_point_decided" />, <Ui key="paper_point_proposed" /> eller <Ui key="paper_point_info" />) och sidan den lästes från. Delen <Ui key="paper_dates_title" /> listar de dagar som handlingen nämner i tidsordning, med klockslag när handlingen anger ett. Punkterna och datumen visas som de lästes, på handlingens eget språk och likadant för alla. En del utan innehåll visas inte.
+
+<Shot id="paper-summary" alt="Kortet för ett meddelande med sammanfattning" />
+
+Kortet säger att AI:n gjorde sammanfattningen av de sidor som lästes, att den kan vara fel och att uppgifterna bör kontrolleras i handlingen. Handlingar som lästes tidigare har ingen sammanfattning, och de läses inte på nytt för den.
+
+### Rätta sammanfattningen
+
+Om en punkt är fel, välj <Ui key="paper_summary_fix" />. På sidan kan du ändra punktens text och status samt dagen, klockslaget och beskrivningen, eller ta bort en punkt med <Ui key="paper_summary_fix_remove" />. Punkter och datum kan inte läggas till, och sidnumret är kvar som det lästes. <Ui key="paper_summary_fix_save" /> sparar ändringarna och borttagningarna på en gång, och kortet säger att sammanfattningen har korrigerats. Om någon annan hann ändra läsningen först avvisas sparandet, och sidan ber dig göra korrigeringen på nytt. Korrigeringen ändrar inga vederlag eller bostadens uppgifter och betyder inte att vederlagen har kontrollerats. En korrigerad sammanfattning ersätts inte av att handlingen läses på nytt. När allt har tagits bort visar kortet bara det som lästes av vederlagen.
+
+<Shot id="paper-summary-fix" alt="Sidan där sammanfattningen korrigeras" />
 
 ### Rätta läsningen
 
