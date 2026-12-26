@@ -819,6 +819,16 @@
         "Avainsanat:",
         "Vuokratulot"
       ]
+    },
+    "K60": {
+      "document": "rental-overview",
+      "heading": "Vuokratulot",
+      "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/",
+      "sentences": [
+        "Vuokratulot ja niihin kohdistuvat kulut pitää ilmoittaa verotuksessa.",
+        "Vuokratulot ovat pääomatuloa ja niitä verotetaan pääomatuloveroprosentin mukaan.",
+        "Pääomatulojen veroprosentti on 30 000 euroon asti 30 %. Sen ylittävältä osalta veroprosentti on 34 %."
+      ]
     }
   }
 }

@@ -9,7 +9,7 @@ requirements:
     hash: 'de88ccd6d555'
   - spec: tax-help
     name: 'The tax help page'
-    hash: 'c336afbbdf93'
+    hash: '0c0f7a8f0529'
   - spec: tax-help
     name: 'Ready tax questions'
     hash: 'f84dda491f92'
@@ -18,13 +18,13 @@ requirements:
     hash: '031e6d219306'
   - spec: tax-help
     name: 'Asking a tax question'
-    hash: '75198540ffcb'
+    hash: 'f428335b601b'
   - spec: tax-help
     name: 'What an answer shows'
     hash: '346c85d24859'
   - spec: tax-help
     name: 'How an answer is made from the guidance'
-    hash: 'c75dbde15ccb'
+    hash: '9f0740c898cb'
   - spec: tax-help
     name: 'When there is no answer'
     hash: '0003391f68b5'
@@ -85,7 +85,7 @@ färdiga frågorna fungerar ändå.
 1. Skriv frågan i fältet <Ui key="tax_help_form_label" />. Frågan ska vara 10–500 tecken. En för kort eller för lång fråga avvisas under fältet innan något skickas.
 2. Välj <Ui key="tax_help_ask" />.
 
-Formuläret berättar att frågan skickas till Mistral AI inom EU, att den inte sparas och att man inte ska skriva namn eller personbeteckningar i den. Medan svaret görs säger sidan att Skatteförvaltningens anvisning läses, och formuläret är avstängt. Varje fråga besvaras för sig, utan de tidigare frågorna. Ett nytt svar ersätter det förra. Varken frågan eller svaret sparas: när du lämnar sidan är de borta.
+Formuläret berättar att frågan skickas till Mistral AI inom EU, att den inte sparas och att man inte ska skriva namn eller personbeteckningar i den. Medan svaret görs säger sidan att Skatteförvaltningens anvisning läses och att det kan ta en minut, och formuläret är avstängt. Varje fråga besvaras för sig, utan de tidigare frågorna. Ett nytt svar ersätter det förra. Varken frågan eller svaret sparas: när du lämnar sidan är de borta.
 
 <Shot id="tax-help-answer" alt="Svar på en egen fråga med citat" />
 
@@ -93,7 +93,7 @@ Formuläret berättar att frågan skickas till Mistral AI inom EU, att den inte 
 
 Svaret är på frågans språk och ren text. Under rubriken <Ui key="tax_help_quotes_heading" /> finns en till fyra citat ur anvisningen, vart och ett med avsnittets rubrik och en länk som öppnar avsnittet på vero.fi. Kotivalo kopierar citaten ur anvisningen ord för ord: AI väljer bara vilka meningar svaret bygger på. Citaten är på finska, och på svenska och engelska säger sidan det. I slutet av svaret finns en anmärkning om att svaret har gjorts av AI utifrån anvisningen, att det inte är skatterådgivning och att det ska kontrolleras i anvisningen.
 
-Svaret görs i två steg: en liten modell väljer avsnitten ur anvisningen, och en stor modell svarar enbart utifrån deras text eller säger att texten inte ger svar. Anvisningen gäller uthyrning av en aktiebostad: jordbruk, byggnadens avskrivningar, fritidsbostäder och utländska hyresinkomster har lämnats utanför.
+Svaret görs i två steg: en liten modell väljer avsnitten ur anvisningen, och en stor modell svarar enbart utifrån deras text eller säger att texten inte ger svar. Om texten besvarar bara en del av frågan får du svar på den delen, och svaret säger vad anvisningen inte berättar. Anvisningen gäller uthyrning av en aktiebostad: jordbruk, byggnadens avskrivningar, fritidsbostäder och utländska hyresinkomster har lämnats utanför.
 
 ## När det inte finns något svar
 
