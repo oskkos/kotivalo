@@ -494,6 +494,30 @@ describe("Saving before a paper's reading has come", () => {
       expect(await readings.find('doc')).toBeUndefined()
     })
 
+    test('A sealed reading keeps its summary and dates', async () => {
+      answer = noticeAnswer({
+        summary: [{ text: 'Lukitus uusitaan.', status: 'decided', page: 1 }],
+        dates: [{ date: '2027-02-03', time: null, what: 'Tarkastus', page: 1 }],
+      })
+      const bytes = pdf()
+      await addDocument('doc', { bytes })
+      const { sealed } = await readSealed(bytes)
+
+      await attachReading(attachDeps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        sealed,
+      })
+
+      const stored = (await readings.find('doc'))?.reading
+      expect(stored?.summary).toEqual([
+        { text: 'Lukitus uusitaan.', status: 'decided', page: 1 },
+      ])
+      expect(stored?.dates).toEqual([
+        { date: '2027-02-03', time: null, what: 'Tarkastus', page: 1 },
+      ])
+    })
+
     test('The first stored reading stays', async () => {
       const bytes = pdf()
       await addDocument('doc', { bytes })

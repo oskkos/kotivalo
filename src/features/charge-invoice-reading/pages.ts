@@ -6,6 +6,13 @@ import type { StoredReading } from './stored-reading'
 /** A housing company paper is read from its first 12 pages at most. */
 export const HOUSING_COMPANY_PAGES = 12
 
+/**
+ * How long a call to read a housing company paper may take: 12 pages took
+ * over 20 s in the test of 2026-12-26, with today's prompt as well. Workers
+ * counts CPU time, not the time spent waiting for the provider.
+ */
+export const PAPER_TIMEOUT_MS = 45_000
+
 /** What a reading before the pages asked for were stored asked for. */
 const EARLIER_PAGES = 4
 

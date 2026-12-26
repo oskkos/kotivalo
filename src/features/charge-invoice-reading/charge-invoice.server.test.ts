@@ -437,6 +437,8 @@ describe('Reading a charge invoice', () => {
     const result = await readDoc()
 
     expect(requests[0]?.maxPages).toBe(12)
+    // Twelve pages can take longer than a receipt's 20 s.
+    expect(requests[0]?.timeoutMs).toBe(45_000)
     expect(result).toMatchObject({ ok: true, pages: 12 })
     expect(await readings.find('doc')).toMatchObject({
       pages: 12,
@@ -1970,5 +1972,150 @@ describe('Reading a housing company paper again', () => {
       ok: false,
       reason: 'document_not_found',
     })
+  })
+})
+
+describe("A housing company paper's summary", () => {
+  const summaryAnswer = (more: Record<string, unknown> = {}) =>
+    newYearAnswer(undefined, {
+      summary: [
+        {
+          text: 'Lukitus uusitaan Abloy Easy -avaimilla.',
+          status: 'decided',
+          page: 1,
+        },
+      ],
+      dates: [
+        {
+          date: '2027-02-03',
+          time: '08:00',
+          what: 'Huoneisto-ovien kuntotarkastus',
+          page: 1,
+        },
+      ],
+      ...more,
+    })
+
+  test('A paper read from its card stores its summary and dates', async () => {
+    answer = summaryAnswer()
+
+    await readDoc()
+
+    const stored = await readings.find('doc')
+    expect(stored?.reading.summary).toEqual([
+      {
+        text: 'Lukitus uusitaan Abloy Easy -avaimilla.',
+        status: 'decided',
+        page: 1,
+      },
+    ])
+    expect(stored?.reading.dates).toEqual([
+      {
+        date: '2027-02-03',
+        time: '08:00',
+        what: 'Huoneisto-ovien kuntotarkastus',
+        page: 1,
+      },
+    ])
+    expect((await readCard()).reading.summary).toHaveLength(1)
+  })
+
+  test('A reading from before the summary has none', async () => {
+    answer = summaryAnswer()
+    await readDoc()
+    const stored = JSON.parse(
+      (await readings.find('doc'))?.stored ?? '{}',
+    ) as Record<string, unknown>
+    delete stored.summary
+    delete stored.dates
+    await exec(
+      `UPDATE charge_invoice_readings SET reading = ? WHERE document_id = 'doc'`,
+      JSON.stringify(stored),
+    )
+    requests = []
+
+    const view = await readCard()
+    const again = await readDoc()
+
+    expect(view.reading.summary).toBeNull()
+    expect(view.reading.dates).toBeNull()
+    expect(view.canReadAgain).toBe(false)
+    expect(again).toMatchObject({ ok: true })
+    expect(requests).toEqual([])
+  })
+
+  test('A paper read again gets the new reading’s summary', async () => {
+    answer = statementAnswer({
+      category: 'meeting_invitation',
+      summary: [{ text: 'Vanha kohta', status: 'info', page: 1 }],
+      dates: [],
+    })
+    await consumeLimit(
+      db,
+      userAllowance('annika').key,
+      userAllowance('annika').rule,
+      clock,
+      17,
+    )
+    pages = 11
+    await readDoc()
+    clock = new Date(MORNING.getTime() + 25 * 60 * 60 * 1000)
+    answer = statementAnswer({
+      category: 'meeting_invitation',
+      summary: [{ text: 'Uusi kohta', status: 'proposed', page: 2 }],
+      dates: [],
+    })
+
+    await rereadDoc()
+
+    expect((await readings.find('doc'))?.reading.summary).toEqual([
+      { text: 'Uusi kohta', status: 'proposed', page: 2 },
+    ])
+  })
+
+  test('A saved correction and an accepted change keep the summary', async () => {
+    answer = summaryAnswer()
+    await readDoc()
+    const same = Array.from({ length: 4 }, () => ({
+      amount: null,
+      target: null,
+    }))
+
+    await saveCurrent({
+      propertyId: flat,
+      documentId: 'doc',
+      periods: [{ start: null, lines: same }],
+    })
+    const view = await readCard()
+    await acceptChargeInvoice(deps(), {
+      propertyId: flat,
+      documentId: 'doc',
+      key: view.suggestion.key,
+    })
+
+    const after = (await readings.find('doc'))?.reading
+    expect(after?.summary?.map((point) => point.text)).toEqual([
+      'Lukitus uusitaan Abloy Easy -avaimilla.',
+    ])
+    expect(after?.dates).toHaveLength(1)
+  })
+
+  test('A summary of the wrong shape stores the charges', async () => {
+    answer = summaryAnswer({ summary: 'Lukitus uusitaan', dates: [{ x: 1 }] })
+
+    await readDoc()
+
+    const stored = (await readings.find('doc'))?.reading
+    expect(stored?.periods[0].lines).toHaveLength(4)
+    expect(stored?.summary).toEqual([])
+    expect(stored?.dates).toEqual([])
+  })
+
+  test('The summary is not logged', async () => {
+    answer = summaryAnswer()
+
+    await readDoc()
+
+    expect(JSON.stringify(capture.lines)).not.toContain('Abloy')
   })
 })

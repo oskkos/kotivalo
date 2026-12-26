@@ -458,6 +458,8 @@ describe('The daily AI allowance', () => {
     expect(await read('annika', pdf())).toMatchObject({ ok: true })
 
     expect(requests.at(-1)?.maxPages).toBe(4)
+    // A receipt keeps the provider's own limit.
+    expect(requests.at(-1)?.timeoutMs).toBeUndefined()
     expect(await countOf(userAllowance('annika').key)).toBe(4)
   })
 

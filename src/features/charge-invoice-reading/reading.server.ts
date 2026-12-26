@@ -30,7 +30,12 @@ import {
   type ChargeInvoiceAnswer,
 } from './instructions'
 import type { ReadingRepository } from './reading.repository.server'
-import { cutShort, HOUSING_COMPANY_PAGES, isAsRead } from './pages'
+import {
+  cutShort,
+  HOUSING_COMPANY_PAGES,
+  isAsRead,
+  PAPER_TIMEOUT_MS,
+} from './pages'
 import { toPaperSuggestion, type PaperSuggestion } from './paper-suggestion'
 import { hashFile, openSealedReading, sealReading } from './sealed-reading'
 import {
@@ -147,6 +152,7 @@ async function readBytes(
       instructions: CHARGE_INVOICE_INSTRUCTIONS,
       schema: chargeInvoiceSchema(),
       maxPages,
+      timeoutMs: PAPER_TIMEOUT_MS,
     })
   } catch (error) {
     if (error instanceof AiError) {

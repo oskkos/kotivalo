@@ -24,6 +24,12 @@ export interface ReadRequest {
    * one page whatever this says.
    */
   maxPages: number
+  /**
+   * How long the call may take before it fails as `unavailable`; the
+   * provider's own 20 s when not given. A housing company paper of 12 pages
+   * can take longer.
+   */
+  timeoutMs?: number
 }
 
 /** What the provider read. */
