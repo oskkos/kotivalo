@@ -504,11 +504,9 @@ export function StatisticsPage(props: Props) {
   const introduction =
     view.covered === 0 && !(view.hasPlus && view.accessible === 0)
   const noFlats = view.accessible === 0 && view.hasPlus
-  const hasChoices =
-    view.people.length > 0 ||
-    view.holder.kind !== 'own' ||
-    choices.length > 1 ||
-    (figures !== null && choices.length > 0)
+  const showHolder = view.people.length > 0 || view.holder.kind !== 'own'
+  const showFlat = choices.length > 1
+  const showView = figures !== null && choices.length > 0
 
   let body: ReactNode
   if (introduction) {
@@ -529,7 +527,7 @@ export function StatisticsPage(props: Props) {
   } else {
     body = (
       <>
-        {hasChoices ? (
+        {showHolder || showFlat || showView ? (
           <Box
             sx={{
               ...placed.whole,
@@ -540,7 +538,7 @@ export function StatisticsPage(props: Props) {
               gap: 1.5,
             }}
           >
-            {view.people.length > 0 || view.holder.kind !== 'own' ? (
+            {showHolder ? (
               <Box sx={choiceSx}>
                 <HolderChoice
                   holder={view.holder}
@@ -550,7 +548,7 @@ export function StatisticsPage(props: Props) {
                 />
               </Box>
             ) : null}
-            {choices.length > 1 ? (
+            {showFlat ? (
               <Box sx={choiceSx}>
                 <FlatChoice
                   flats={choices}
@@ -559,7 +557,7 @@ export function StatisticsPage(props: Props) {
                 />
               </Box>
             ) : null}
-            {figures !== null && choices.length > 0 ? (
+            {showView ? (
               <Box sx={choiceSx}>
                 <ViewChoice
                   mode={mode}
