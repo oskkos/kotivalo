@@ -1,7 +1,8 @@
 // The AI providers behind the context's `ai` (src/server/ai/ai.ts; openspec:
 // ai-services):
-// - mistral: Mistral OCR on the EU endpoint over `fetch`, with the file
-//   inside the request. Mistral's SDK is not used: one request.
+// - mistral: Mistral OCR and chat completions on the EU endpoint over `fetch`,
+//   with the file or the question inside the request. Mistral's SDK is not
+//   used: one request.
 // - capture (local runs, tests, CI): fixed answers, and what it was sent is
 //   kept in memory, so nothing ever calls Mistral
 // - off: no AI feature is offered; `createAi()` returns undefined
@@ -13,6 +14,9 @@ import {
   aiFailureOfStatus,
   type Ai,
   type AiFailure,
+  type Ask,
+  type AskRequest,
+  type Asked,
   type ReadDocument,
   type ReadRequest,
   type Reading,
@@ -29,6 +33,15 @@ export const MISTRAL_URL = 'https://api.eu.mistral.ai/v1/ocr'
 
 export const MISTRAL_MODEL = 'mistral-ocr-4-1'
 
+/** The chat address, on the same EU host (a tax question; openspec: tax-help). */
+export const MISTRAL_CHAT_URL = 'https://api.eu.mistral.ai/v1/chat/completions'
+
+/** The chat models a question's `model` stands for. */
+export const CHAT_MODELS = {
+  small: 'mistral-small-2603',
+  large: 'mistral-large-4-0',
+} as const
+
 /** A call that takes longer is given up and not retried. */
 export const AI_TIMEOUT_MS = 20_000
 
@@ -37,6 +50,45 @@ const answerSchema = z.object({
   document_annotation: z.string().nullish(),
   usage_info: z.object({ pages_processed: z.number() }).partial().nullish(),
 })
+
+const chatAnswerSchema = z.object({
+  model: z.string().optional(),
+  choices: z
+    .array(
+      z.object({
+        finish_reason: z.string().nullish(),
+        message: z.object({
+          // Large 4 sends its reasoning as parts of its own beside the text.
+          content: z.union([
+            z.string(),
+            z.array(
+              z.object({ type: z.string(), text: z.string().optional() }),
+            ),
+          ]),
+        }),
+      }),
+    )
+    .min(1),
+  usage: z
+    .object({
+      prompt_tokens: z.number().optional(),
+      completion_tokens: z.number().optional(),
+    })
+    .nullish(),
+})
+
+/** The answer's text: the string, or the `text` parts of a list of parts. */
+function textOf(
+  content: string | { type: string; text?: string | undefined }[],
+): string {
+  if (typeof content === 'string') {
+    return content
+  }
+  return content
+    .filter((part) => part.type === 'text')
+    .map((part) => part.text ?? '')
+    .join('')
+}
 
 function toBase64(bytes: Uint8Array): string {
   return (bytes as Uint8Array & { toBase64(): string }).toBase64()
@@ -127,25 +179,33 @@ export function createMistralAi(options: {
     }
   }
 
-  const readDocument: ReadDocument = async (request) => {
+  /**
+   * Runs a call and logs it as `ai.call_succeeded` or `ai.call_failed`: the
+   * feature, the model (the answer's own, when it names one), the figures of
+   * the answer and the time, never what was sent or answered.
+   */
+  async function logged<T>(
+    feature: string,
+    model: string,
+    run: () => Promise<T>,
+    figures: (result: T) => Record<string, unknown>,
+  ): Promise<T> {
     const started = now().getTime()
     try {
-      const reading = await call(request)
-      // The feature, the model, the pages and the time: never the file, the
-      // answer or anything read from it.
+      const result = await run()
       options.log.info('ai.call_succeeded', {
-        feature: request.feature,
-        model: reading.model,
-        pages: reading.pages,
+        feature,
+        model,
+        ...figures(result),
         durationMs: now().getTime() - started,
       })
-      return reading
+      return result
     } catch (error) {
       const failure: AiFailure =
         error instanceof AiError ? error.failure : 'unavailable'
       const fields = {
-        feature: request.feature,
-        model: MISTRAL_MODEL,
+        feature,
+        model,
         failure,
         durationMs: now().getTime() - started,
       }
@@ -160,7 +220,92 @@ export function createMistralAi(options: {
     }
   }
 
-  return { readDocument }
+  async function chat(request: AskRequest): Promise<Asked> {
+    const model = CHAT_MODELS[request.model]
+    const body = {
+      model,
+      temperature: 0,
+      max_tokens: request.maxTokens,
+      // Only the large model reasons; low keeps an answer to seconds.
+      ...(request.model === 'large' ? { reasoning_effort: 'low' } : {}),
+      messages: [
+        { role: 'system', content: request.instructions },
+        { role: 'user', content: request.input },
+      ],
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: request.feature,
+          strict: true,
+          schema: request.schema,
+        },
+      },
+    }
+    let response: Response
+    try {
+      response = await doFetch(MISTRAL_CHAT_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${options.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(request.timeoutMs),
+      })
+    } catch (cause) {
+      throw new AiError('unavailable', 'Could not reach the AI provider', {
+        cause,
+      })
+    }
+    if (!response.ok) {
+      throw new AiError(
+        aiFailureOfStatus(response.status),
+        `The AI provider responded ${String(response.status)}`,
+      )
+    }
+    try {
+      const parsed = chatAnswerSchema.parse(await response.json())
+      const choice = parsed.choices[0]
+      // An answer cut off at the token limit is not an answer.
+      if (choice.finish_reason !== 'stop') {
+        throw new Error('The answer was cut off')
+      }
+      return {
+        answer: JSON.parse(textOf(choice.message.content)),
+        model: parsed.model ?? model,
+        tokensIn: parsed.usage?.prompt_tokens ?? 0,
+        tokensOut: parsed.usage?.completion_tokens ?? 0,
+      }
+    } catch (cause) {
+      throw new AiError(
+        'unavailable',
+        'The AI provider sent an unreadable answer',
+        { cause },
+      )
+    }
+  }
+
+  const readDocument: ReadDocument = (request) =>
+    logged(
+      request.feature,
+      MISTRAL_MODEL,
+      () => call(request),
+      (reading) => ({ model: reading.model, pages: reading.pages }),
+    )
+
+  const ask: Ask = (request) =>
+    logged(
+      request.feature,
+      CHAT_MODELS[request.model],
+      () => chat(request),
+      (asked) => ({
+        model: asked.model,
+        tokensIn: asked.tokensIn,
+        tokensOut: asked.tokensOut,
+      }),
+    )
+
+  return { readDocument, ask }
 }
 
 /** What the capture answers, by the test header `x-test-reading`. */
@@ -544,6 +689,8 @@ export const capturedReadings = {
  */
 export function createCaptureAi(options: {
   scenario?: string | null
+  /** The request's `x-test-question`: how a tax question is answered. */
+  questionScenario?: string | null
   sleep?: (ms: number) => Promise<void>
 }): Ai {
   const sleep =
@@ -580,7 +727,105 @@ export function createCaptureAi(options: {
           : 1
       return { answer: scenarios[scenario], pages, model: 'capture' }
     },
+    async ask(request) {
+      capturedAsks.push({
+        feature: request.feature,
+        model: request.model,
+        instructions: request.instructions,
+        input: request.input,
+        schema: request.schema,
+        maxTokens: request.maxTokens,
+        timeoutMs: request.timeoutMs,
+      })
+      const scenario = options.questionScenario ?? 'answered'
+      const answering = request.feature === 'tax_help_answer'
+      if (scenario === 'fail' || (scenario === 'cut_off' && answering)) {
+        throw new AiError('unavailable', 'The capture was told to fail')
+      }
+      if (scenario === 'slow') {
+        await sleep(CAPTURE_SLOW_MS)
+      }
+      const answers =
+        QUESTION_ANSWERS[
+          scenario === 'slow' || scenario === 'cut_off' ? 'answered' : scenario
+        ]
+      if (answers === undefined) {
+        throw new Error(`Unknown x-test-question "${scenario}"`)
+      }
+      return {
+        answer: answering ? answers.answer : answers.sections,
+        model: 'capture',
+        tokensIn: 1,
+        tokensOut: 1,
+      }
+    },
   }
+}
+
+/**
+ * What the capture answers a tax question, by the test header
+ * `x-test-question` (openspec: tax-help). The picked sections and the
+ * sentences quoted are ones the guidance has: K14 is the section on furniture
+ * and appliances.
+ */
+const PICK = { topic: 'rental', sections: ['K14'] }
+
+const ANSWER = {
+  answerable: true,
+  quotes: ['K14.3', 'K14.4'],
+  answer:
+    'Jääkaapin hankintameno voidaan vähentää kerralla vuosimenona, jos se on enintään 1 200 euroa. Kalliimman laitteen hankintameno vähennetään poistoina.',
+}
+
+const NOT_FOUND = { answerable: false, quotes: [], answer: '' }
+
+/** The capture's answer to each step of a question, by scenario. */
+const QUESTION_ANSWERS: Partial<
+  Record<string, { sections: unknown; answer: unknown }>
+> = {
+  answered: { sections: PICK, answer: ANSWER },
+  // The guidance doesn't cover it.
+  not_found: { sections: PICK, answer: NOT_FOUND },
+  // Not a flat in a housing company, or not about rental income: no second call.
+  outside: {
+    sections: { topic: 'outside', sections: [] },
+    answer: NOT_FOUND,
+  },
+  not_tax: {
+    sections: { topic: 'not_tax', sections: [] },
+    answer: NOT_FOUND,
+  },
+  // Markup in the answer: the page must show it as text.
+  markup: {
+    sections: PICK,
+    answer: {
+      ...ANSWER,
+      answer:
+        '**Kyllä**, <b>kerralla</b> [lue lisää](https://example.test/) <img src=x onerror=alert(1)>',
+    },
+  },
+}
+
+/** What the capture was asked, for tests. */
+export interface CapturedQuestion {
+  feature: AskRequest['feature']
+  model: AskRequest['model']
+  instructions: string
+  input: string
+  schema: AskRequest['schema']
+  maxTokens: number
+  timeoutMs: number
+}
+
+const capturedAsks: CapturedQuestion[] = []
+
+/** For tests: what the capture was asked, and a way to start from none. */
+export const capturedQuestions = {
+  all: (): readonly CapturedQuestion[] => [...capturedAsks],
+  last: (): CapturedQuestion | undefined => capturedAsks.at(-1),
+  clear: (): void => {
+    capturedAsks.length = 0
+  },
 }
 
 export interface AiEnv {
@@ -591,18 +836,26 @@ export interface AiEnv {
 /**
  * The provider for this environment, or undefined when AI is off.
  * Misconfiguration fails loudly, naming the setting and never the key.
- * `scenario` (the request's `x-test-reading`) is honoured only by the capture,
+ * `scenario` (the request's `x-test-reading`) and `questionScenario` (`x-test-question`) are honoured only by the capture,
  * so a header can never change what the real provider does.
  */
 export function createAi(
   env: AiEnv,
-  options: { log: Logger; scenario?: string | null; fetch?: typeof fetch },
+  options: {
+    log: Logger
+    scenario?: string | null
+    questionScenario?: string | null
+    fetch?: typeof fetch
+  },
 ): Ai | undefined {
   switch (env.AI_PROVIDER) {
     case 'off':
       return undefined
     case 'capture':
-      return createCaptureAi({ scenario: options.scenario })
+      return createCaptureAi({
+        scenario: options.scenario,
+        questionScenario: options.questionScenario,
+      })
     case 'mistral': {
       if (!env.MISTRAL_API_KEY) {
         throw new Error(

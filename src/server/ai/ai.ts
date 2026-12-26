@@ -43,9 +43,43 @@ export interface Reading {
 
 export type ReadDocument = (request: ReadRequest) => Promise<Reading>
 
+/**
+ * A question put to a model, in words only (openspec: tax-help, design.md
+ * decision 5). The feature owns the prompt and the schema and checks every
+ * value of the answer itself.
+ */
+export interface AskRequest {
+  /** The feature and its step, named in the log lines. */
+  feature: 'tax_help_sections' | 'tax_help_answer'
+  /** `small` picks and sorts, `large` writes what a person reads. */
+  model: 'small' | 'large'
+  /** The system prompt: the rules and, for an answer, the sources. */
+  instructions: string
+  /** The user's message. Written by a person, so never trusted. */
+  input: string
+  /** The shape of the answer. */
+  schema: JsonSchema
+  /** The most tokens the answer may have; one cut off is `unavailable`. */
+  maxTokens: number
+  /** How long the call may take before it fails as `unavailable`. */
+  timeoutMs: number
+}
+
+/** What the provider answered. */
+export interface Asked {
+  /** The provider's answer, parsed from JSON and not yet checked. */
+  answer: unknown
+  model: string
+  tokensIn: number
+  tokensOut: number
+}
+
+export type Ask = (request: AskRequest) => Promise<Asked>
+
 /** The context's `ai`. */
 export interface Ai {
   readDocument: ReadDocument
+  ask: Ask
 }
 
 /**
