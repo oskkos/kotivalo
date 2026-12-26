@@ -70,6 +70,38 @@ const cardSx = {
   gap: 1,
 } as const
 
+/**
+ * From `lg` the page body is a grid of two equal columns (openspec: layout, "The
+ * statistics page on wide screens"); below it a column, as on a phone. The
+ * parts are placed by column and keep their order in the page, so a screen
+ * reader reads them as before; `dense` lets a part on the right fill the gap
+ * beside a taller one on the left.
+ */
+const bodySx = {
+  flex: 1,
+  display: { xs: 'flex', lg: 'grid' },
+  flexDirection: 'column',
+  gridTemplateColumns: { lg: 'repeat(2, minmax(0, 1fr))' },
+  gridAutoFlow: { lg: 'row dense' },
+  alignItems: { lg: 'start' },
+  gap: 1.5,
+  px: 2.5,
+  pt: 1,
+  pb: 2,
+} as const
+
+/** The part's place in the grid; below `lg` it has none. */
+const placed = {
+  whole: { gridColumn: { lg: '1 / -1' } },
+  left: { gridColumn: { lg: '1' } },
+  right: { gridColumn: { lg: '2' } },
+  /** The rent and charges, in the height of the two parts beside it. */
+  leftTall: { gridColumn: { lg: '1' }, gridRow: { lg: 'span 2' } },
+} as const
+
+/** The selectors and the view choice side by side from `lg`. */
+const choiceSx = { flex: { lg: '0 1 360px' }, minWidth: 0 } as const
+
 /** "Lokakuu–joulukuu 2025", or "Helmikuusta 2026 alkaen" for the period that still holds. */
 function periodLabel(period: TrendPeriod): string {
   if (period.to !== undefined) {
@@ -462,13 +494,22 @@ export function StatisticsPage(props: Props) {
   const introduction =
     view.covered === 0 && !(view.hasPlus && view.accessible === 0)
   const noFlats = view.accessible === 0 && view.hasPlus
+  const hasChoices =
+    view.people.length > 0 ||
+    view.holder.kind !== 'own' ||
+    choices.length > 1 ||
+    (figures !== null && choices.length > 0)
 
   let body: ReactNode
   if (introduction) {
-    body = <Introduction />
+    body = (
+      <Box sx={placed.whole}>
+        <Introduction />
+      </Box>
+    )
   } else if (noFlats) {
     body = (
-      <Stack sx={cardSx}>
+      <Stack sx={{ ...cardSx, ...placed.whole }}>
         <Typography variant="body2">{m.statistics_add_flat_text()}</Typography>
         <AddFlatLink to="/properties/new" color="accent">
           {m.statistics_add_flat()}
@@ -478,27 +519,57 @@ export function StatisticsPage(props: Props) {
   } else {
     body = (
       <>
-        {view.people.length > 0 || view.holder.kind !== 'own' ? (
-          <HolderChoice
-            holder={view.holder}
-            people={view.people}
-            counts={view.counts}
-            onChoose={props.onPerson}
-          />
-        ) : null}
-        {choices.length > 1 ? (
-          <FlatChoice
-            flats={choices}
-            chosen={chosen?.propertyId}
-            onChoose={props.onFlat}
-          />
+        {hasChoices ? (
+          <Box
+            sx={{
+              ...placed.whole,
+              display: 'flex',
+              flexDirection: { xs: 'column', lg: 'row' },
+              flexWrap: { lg: 'wrap' },
+              alignItems: { lg: 'flex-start' },
+              gap: 1.5,
+            }}
+          >
+            {view.people.length > 0 || view.holder.kind !== 'own' ? (
+              <Box sx={choiceSx}>
+                <HolderChoice
+                  holder={view.holder}
+                  people={view.people}
+                  counts={view.counts}
+                  onChoose={props.onPerson}
+                />
+              </Box>
+            ) : null}
+            {choices.length > 1 ? (
+              <Box sx={choiceSx}>
+                <FlatChoice
+                  flats={choices}
+                  chosen={chosen?.propertyId}
+                  onChoose={props.onFlat}
+                />
+              </Box>
+            ) : null}
+            {figures !== null && choices.length > 0 ? (
+              <Box sx={choiceSx}>
+                <ViewChoice
+                  mode={mode}
+                  period={figures.period}
+                  onMode={props.onMode}
+                />
+              </Box>
+            ) : null}
+          </Box>
         ) : null}
         {choices.length === 0 ? (
-          <Typography variant="body2" data-testid="no-share">
+          <Typography variant="body2" data-testid="no-share" sx={placed.whole}>
             {m.statistics_no_share()}
           </Typography>
         ) : figures === null ? (
-          <Stack component="section" sx={cardSx} data-testid="no-figures">
+          <Stack
+            component="section"
+            sx={{ ...cardSx, ...placed.whole }}
+            data-testid="no-figures"
+          >
             <Typography component="h2" sx={{ fontSize: 17, fontWeight: 900 }}>
               {m.statistics_empty_title()}
             </Typography>
@@ -506,15 +577,14 @@ export function StatisticsPage(props: Props) {
           </Stack>
         ) : (
           <>
-            <ViewChoice
-              mode={mode}
-              period={figures.period}
-              onMode={props.onMode}
-            />
-            <NetResult figures={figures} mode={mode} />
-            <IncomeAndCosts figures={figures} mode={mode} />
+            <Box sx={placed.left}>
+              <NetResult figures={figures} mode={mode} />
+            </Box>
+            <Box sx={placed.right}>
+              <IncomeAndCosts figures={figures} mode={mode} />
+            </Box>
             <AllFiguresTable figures={figures} mode={mode} />
-            <Stack direction="row" sx={{ gap: 1.5 }}>
+            <Stack direction="row" sx={{ ...placed.right, gap: 1.5 }}>
               <RateCard
                 id="statistics-occupancy"
                 title={m.statistics_occupancy_title()}
@@ -533,12 +603,14 @@ export function StatisticsPage(props: Props) {
           </>
         )}
         {choices.length > 0 ? (
-          <Trend flat={shown.length === 1 ? shown[0] : undefined} />
+          <Box sx={placed.leftTall}>
+            <Trend flat={shown.length === 1 ? shown[0] : undefined} />
+          </Box>
         ) : null}
         {choices.length > 0 ? (
           <Typography
             variant="caption"
-            sx={{ color: 'text.secondary' }}
+            sx={{ ...placed.whole, color: 'text.secondary' }}
             data-testid="statistics-note"
           >
             {m.statistics_note()}
@@ -548,7 +620,7 @@ export function StatisticsPage(props: Props) {
           <Stack
             component="section"
             aria-labelledby="statistics-left-out"
-            sx={cardSx}
+            sx={{ ...cardSx, ...placed.right }}
           >
             <Typography
               id="statistics-left-out"
@@ -589,7 +661,7 @@ export function StatisticsPage(props: Props) {
   }
 
   return (
-    <Page width="page">
+    <Page width="wide">
       <Box component="header" sx={{ px: 2.5, pt: 2.5, pb: 0.5 }}>
         <Typography
           variant="h3"
@@ -599,9 +671,9 @@ export function StatisticsPage(props: Props) {
           {m.statistics_title()}
         </Typography>
       </Box>
-      <Stack component="main" sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1, pb: 2 }}>
+      <Box component="main" sx={bodySx}>
         {body}
-      </Stack>
+      </Box>
       {props.bottomNav}
     </Page>
   )

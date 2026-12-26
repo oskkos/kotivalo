@@ -41,7 +41,13 @@ requirements:
     hash: 'ed661bc28e58'
   - spec: statistics
     name: 'The figures of a chart as a table'
-    hash: '786c86ded793'
+    hash: 'a766381ddcef'
+  - spec: statistics
+    name: 'The statistics figures in one table'
+    hash: '39bc6bf59d53'
+  - spec: layout
+    name: 'The statistics page on wide screens'
+    hash: 'f63afacef707'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -137,3 +143,7 @@ Kun valitulla henkilöllä on ollut osuus useammassa kuin yhdessä asunnossa, si
 Jokaisella kaaviolla on nimi, joka kertoo mitä se näyttää, ja painike <Ui key="statistics_table_show" />, joka avaa kaavion luvut taulukkona kaavion alle. Nettotuloksen taulukossa on jokainen näytetty kuukausi tai vuosi uusin ensin tuloineen, kuluineen ja nettotuloksineen. Tulojen ja kulujen taulukossa on samat kuukaudet tai vuodet ja jokaisen kaavion alla nimetyn kategorian summa. Vuokran ja vastikkeiden taulukossa on jokainen jakso, jonka ajan molemmat summat pysyivät samoina, uusin ensin molempine summineen. Rivi nimeää jakson ensimmäisen ja viimeisen kuukauden tai pelkän kuukauden, jos jakso on yksi kuukausi, ja jakso, joka on yhä voimassa, päättyy sanaan "alkaen" (esimerkiksi _Helmikuusta 2026 alkaen_). Poikkeavalla kuukaudella on oma rivinsä, myös kuluvalla kuukaudella, ja sen summa on merkitty tekstillä <Ui key="month_exception_title" />.
 
 <Shot id="statistics-table" alt="Nettotuloksen luvut taulukkona" />
+
+## Tietokoneella
+
+Leveällä näytöllä (vähintään 1200 pikseliä) tilasto on kahdessa sarakkeessa: valinnat ovat ylhäällä, nettotulos ja <Ui key="statistics_breakdown_title" /> vierekkäin ja niiden alla taulukko <Ui key="statistics_all_figures_title" />, jossa kaikki luvut ovat yhdessä. Sarakkeina ovat näytetyt kuukaudet tai vuodet ja viimeisenä <Ui key="statistics_all_figures_total" />, riveinä tulojen ja kulujen kategoriat, tulot, kulut ja nettotulos. Taulukko on aina auki, joten nettotuloksella sekä tuloilla ja kuluilla ei ole omaa painiketta luvuille; vuokran ja vastikkeiden painike säilyy. Jos taulukko on liian leveä, se vierii sivusuuntaan omassa laatikossaan. Kapeammalla näytöllä ja puhelimella sivu on yhdessä sarakkeessa eikä taulukkoa ole, ja luvut avataan kaavioiden painikkeista.
