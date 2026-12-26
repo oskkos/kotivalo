@@ -403,7 +403,7 @@
     }
   ],
   "charge_invoice_pages_limit": "The first {pages} pages of the file were read. Check any later pages yourself.",
-  "charge_invoice_plus": "Kotivalo Plus summarises the housing company's papers, reads the charges and the financing charge treatment from them and suggests them for the flat.",
+  "charge_invoice_plus": "Kotivalo Plus summarises the housing company's papers, reads the charges and the financing charge treatment from them and suggests what it read for the flat.",
   "charge_invoice_problem_choice": "{name}: choose under Correct which charge the line is.",
   "charge_invoice_problem_company": "The invoice's company ({company}) isn't the flat's company.",
   "charge_invoice_problem_start": "The period has no start date. Choose its start month under Correct.",
@@ -1448,7 +1448,7 @@
   "reason_ownership_nothing_to_undo_title": "No change to undo",
   "reason_ownership_share_invalid": "Enter the share as a percentage, for example 50 or 33.33.",
   "reason_ownership_shares_total": "The shares must add up to 100%.",
-  "reason_paper_changed": "Someone changed the paper's reading at the same time. Reload the page and make your correction again.",
+  "reason_paper_changed": "Someone changed what was read from the paper at the same time. Reload the page and make your correction again.",
   "reason_paper_changed_title": "The details have changed",
   "reason_payment_unavailable": "Could not reach the payment service. Nothing was changed. Try again in a moment.",
   "reason_payment_unavailable_title": "The payment service is not responding",
