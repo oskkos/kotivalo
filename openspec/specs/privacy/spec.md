@@ -22,7 +22,7 @@ The notice SHALL state:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
   - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, and reminders with the flat's address, the tenant's name, amounts and dates, stored in the United States for 30 days
   - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder or change notification encrypted so that it can't read it; a reminder notification shows the reminder's kind and the flat's address, and a change notification the display name of the person who changed the flat's data, the kind of change and the flat's address, on the devices of the others with access to the flat, also on their lock screens
-  - Mistral AI (France), for reading a receipt, an invoice or a charge invoice on Kotivalo Plus: the file's image or PDF, which may show names, addresses and the last digits of a payment card, processed in data centres in the EU or the EEA, not kept after the reading and not used to train models
+  - Mistral AI (France), for reading a receipt, an invoice or a charge invoice on Kotivalo Plus: the file's image or PDF, which may show names, addresses and the last digits of a payment card, processed in data centres in the EU or the EEA, not kept after the reading and not used to train models. The file is sent when it is chosen, also when the entry or the document is never saved
 - the basis of the transfer to the United States: the EU–US Data Privacy Framework, with the standard contractual clauses as a fallback
 - the user's rights:
   - _Lataa tiedot_ and _Poista tili_ on the account page
@@ -77,7 +77,7 @@ The notice SHALL state:
 
 #### Scenario: The privacy notice names the charge invoice reading
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
-- **THEN** the recipients' entry of Mistral AI names charge invoices, the collected data includes the readings of charge invoices and who sees them, and they are kept as long as their documents
+- **THEN** the recipients' entry of Mistral AI names charge invoices, the collected data includes the readings of charge invoices and who sees them, they are kept as long as their documents, and a file is sent for reading when it is chosen, also when nothing is saved
 
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
