@@ -99,6 +99,16 @@ const placed = {
   leftTall: { gridColumn: { lg: '1' }, gridRow: { lg: 'span 2' } },
 } as const
 
+/**
+ * The rows when there are figures: the choices, the two charts, the table, the
+ * rates, the flats left out, the note. The fifth takes what the rent and
+ * charges need beyond the rates; shared between both rows, as `auto` rows do,
+ * it would leave a gap under the rates.
+ */
+const figuresRows = {
+  gridTemplateRows: { lg: 'repeat(4, auto) minmax(auto, 1fr) auto' },
+} as const
+
 /** The selectors and the view choice side by side from `lg`. */
 const choiceSx = { flex: { lg: '0 1 360px' }, minWidth: 0 } as const
 
@@ -671,7 +681,10 @@ export function StatisticsPage(props: Props) {
           {m.statistics_title()}
         </Typography>
       </Box>
-      <Box component="main" sx={bodySx}>
+      <Box
+        component="main"
+        sx={figures === null ? bodySx : { ...bodySx, ...figuresRows }}
+      >
         {body}
       </Box>
       {props.bottomNav}
