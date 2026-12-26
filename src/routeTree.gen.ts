@@ -31,6 +31,7 @@ import { Route as AuthedPropertiesNewRouteImport } from './routes/_authed/proper
 import { Route as AuthedTransactionsNewRouteImport } from './routes/_authed/transactions/new'
 import { Route as AuthedYearSummaryIndexRouteImport } from './routes/_authed/year-summary/index'
 import { Route as AuthedYearSummaryPropertyIdRouteImport } from './routes/_authed/year-summary/$propertyId'
+import { Route as AuthedYearSummaryAskRouteImport } from './routes/_authed/year-summary/ask'
 import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documents/$documentId'
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
@@ -191,6 +192,11 @@ const AuthedYearSummaryPropertyIdRoute =
     path: '/year-summary/$propertyId',
     getParentRoute: () => AuthedRoute,
   } as any)
+const AuthedYearSummaryAskRoute = AuthedYearSummaryAskRouteImport.update({
+  id: '/year-summary/ask',
+  path: '/year-summary/ask',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const ApiDocumentsDocumentIdRoute = ApiDocumentsDocumentIdRouteImport.update({
   id: '/api/documents/$documentId',
   path: '/api/documents/$documentId',
@@ -497,6 +503,7 @@ export interface FileRoutesByFullPath {
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
+  '/year-summary/ask': typeof AuthedYearSummaryAskRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -569,6 +576,7 @@ export interface FileRoutesByTo {
   '/properties/new': typeof AuthedPropertiesNewRoute
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
+  '/year-summary/ask': typeof AuthedYearSummaryAskRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -643,6 +651,7 @@ export interface FileRoutesById {
   '/_authed/properties/new': typeof AuthedPropertiesNewRoute
   '/_authed/transactions/new': typeof AuthedTransactionsNewRoute
   '/_authed/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
+  '/_authed/year-summary/ask': typeof AuthedYearSummaryAskRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -717,6 +726,7 @@ export interface FileRouteTypes {
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
+    | '/year-summary/ask'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/stripe/webhook'
@@ -789,6 +799,7 @@ export interface FileRouteTypes {
     | '/properties/new'
     | '/transactions/new'
     | '/year-summary/$propertyId'
+    | '/year-summary/ask'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/stripe/webhook'
@@ -862,6 +873,7 @@ export interface FileRouteTypes {
     | '/_authed/properties/new'
     | '/_authed/transactions/new'
     | '/_authed/year-summary/$propertyId'
+    | '/_authed/year-summary/ask'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/stripe/webhook'
@@ -1090,6 +1102,13 @@ declare module '@tanstack/react-router' {
       path: '/year-summary/$propertyId'
       fullPath: '/year-summary/$propertyId'
       preLoaderRoute: typeof AuthedYearSummaryPropertyIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/year-summary/ask': {
+      id: '/_authed/year-summary/ask'
+      path: '/year-summary/ask'
+      fullPath: '/year-summary/ask'
+      preLoaderRoute: typeof AuthedYearSummaryAskRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/api/documents/$documentId': {
@@ -1451,6 +1470,7 @@ interface AuthedRouteChildren {
   AuthedPropertiesNewRoute: typeof AuthedPropertiesNewRoute
   AuthedTransactionsNewRoute: typeof AuthedTransactionsNewRoute
   AuthedYearSummaryPropertyIdRoute: typeof AuthedYearSummaryPropertyIdRoute
+  AuthedYearSummaryAskRoute: typeof AuthedYearSummaryAskRoute
   AuthedYearSummaryIndexRoute: typeof AuthedYearSummaryIndexRoute
   AuthedPropertiesPropertyIdChangesRoute: typeof AuthedPropertiesPropertyIdChangesRoute
   AuthedPropertiesPropertyIdChargesRoute: typeof AuthedPropertiesPropertyIdChargesRoute
@@ -1506,6 +1526,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedPropertiesNewRoute: AuthedPropertiesNewRoute,
   AuthedTransactionsNewRoute: AuthedTransactionsNewRoute,
   AuthedYearSummaryPropertyIdRoute: AuthedYearSummaryPropertyIdRoute,
+  AuthedYearSummaryAskRoute: AuthedYearSummaryAskRoute,
   AuthedYearSummaryIndexRoute: AuthedYearSummaryIndexRoute,
   AuthedPropertiesPropertyIdChangesRoute:
     AuthedPropertiesPropertyIdChangesRoute,

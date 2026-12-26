@@ -7,6 +7,7 @@ import { planRepository } from '#/features/plus/plan.repository.server'
 import { getRequestContext } from '#/server/platform/context.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import { askTaxQuestion as ask } from './ask-tax-question.server'
+import { taxHelpView } from './view.server'
 
 /**
  * A question is checked against its length by the logic, which answers with a
@@ -37,3 +38,17 @@ export const askTaxQuestion = createServerFn({ method: 'POST' })
       data.question,
     )
   })
+
+/** What the tax help page shows: whether the user may ask, and the guidance's sources. */
+export const getTaxHelp = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const context = getRequestContext()
+    const session = await context.auth.getSession()
+    if (!session) {
+      throw new Error('Not signed in')
+    }
+    return taxHelpView(
+      await planRepository(context.db).hasPlus(session.user.id),
+    )
+  },
+)
