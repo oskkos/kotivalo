@@ -19,9 +19,8 @@ import type { Figures, ViewMode } from './figures'
 import { categoryName } from './IncomeCostsChart'
 import { barHeading } from './labels'
 
-/** `11/2026`: a month's number and year. */
-const monthHeading = (key: string) =>
-  `${String(Number(key.slice(5, 7)))}/${key.slice(0, 4)}`
+/** `01/2026`: a month's number, in two digits, and year. */
+const monthHeading = (key: string) => `${key.slice(5, 7)}/${key.slice(0, 4)}`
 
 function columnHeading(column: FiguresColumn): string {
   if (column.kind === 'total') {
@@ -60,8 +59,6 @@ export function AllFiguresTable(props: { figures: Figures; mode: ViewMode }) {
   const title = m.statistics_all_figures_title()
   return (
     <Stack
-      component="section"
-      aria-labelledby="statistics-all-figures"
       data-testid="all-figures"
       sx={{
         display: { xs: 'none', lg: 'flex' },
@@ -74,11 +71,7 @@ export function AllFiguresTable(props: { figures: Figures; mode: ViewMode }) {
         gap: 1,
       }}
     >
-      <Typography
-        id="statistics-all-figures"
-        component="h2"
-        sx={{ fontSize: 17, fontWeight: 900 }}
-      >
+      <Typography component="h2" sx={{ fontSize: 17, fontWeight: 900 }}>
         {title}
       </Typography>
       <Box
@@ -93,7 +86,11 @@ export function AllFiguresTable(props: { figures: Figures; mode: ViewMode }) {
           </caption>
           <TableHead>
             <TableRow>
-              <TableCell sx={stickyName} />
+              <TableCell scope="col" sx={stickyName}>
+                <span style={{ position: 'absolute', left: -10000 }}>
+                  {m.transactions_category()}
+                </span>
+              </TableCell>
               {columns.map((column) => (
                 <TableCell
                   key={column.key}

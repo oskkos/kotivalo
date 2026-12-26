@@ -427,7 +427,7 @@ Under the chart, the page SHALL name each category that has an amount in the mon
 
 ### Requirement: The statistics figures in one table
 In a window 1200 px or wider, the statistics page SHALL show under the net result and the income and costs by category one table, *Luvut taulukkona*, always open, of the same flats, person and view:
-- a column for each month or year of the net result chart, oldest on the left, and a last column *Yhteensä* with the sums of the period named under the choice of the view ("The statistics page"). A month's heading SHALL be its number and year (`11/2026`); a year's SHALL be as in the net result's table, a year of which only some months count marked with those months
+- a column for each month or year of the net result chart, oldest on the left, and a last column *Yhteensä* with the sums of the period named under the choice of the view ("The statistics page"). A month's heading SHALL be its number in two digits and its year (`01/2026`, `11/2026`); a year's SHALL be as in the net result's table, a year of which only some months count marked with those months
 - the rows, from the top: each income category with an amount in the months or years shown, the income (*Tulot*), each cost category with an amount, in the order of "Income and costs by category", the costs (*Kulut*) and the net result (*Nettotulos*)
 
 Each amount SHALL be as in "The net result of a month" and "Income and costs by category", so the rows of a column add up to its income, costs and net result. A table too wide for the column SHALL scroll sideways inside its own box, not the page. In a narrower window the table SHALL NOT be shown; the charts' buttons show their figures ("The figures of a chart as a table").

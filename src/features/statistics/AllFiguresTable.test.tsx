@@ -35,7 +35,7 @@ describe('The statistics figures in one table', () => {
     const headings = within(table).getAllByRole('columnheader', {
       hidden: true,
     })
-    expect(textOf(headings)).toEqual(['', '11/2026', 'Total'])
+    expect(textOf(headings)).toEqual(['Category', '11/2026', 'Total'])
     const rows = within(table)
       .getAllByRole('row', { hidden: true })
       .slice(1)
@@ -67,6 +67,14 @@ describe('The statistics figures in one table', () => {
     expect(headings[1].textContent).not.toBe('2025')
     expect(headings[2]).toHaveTextContent(/^2026/)
     expect(headings[3]).toHaveTextContent('Total')
+  })
+
+  test('a month is in two digits', () => {
+    const table = renderTable(flatFrom('2026-01', 11), 'month')
+    const headings = within(table).getAllByRole('columnheader', {
+      hidden: true,
+    })
+    expect(headings[1]).toHaveTextContent(/^01\/2026$/)
   })
 
   test('is named, and the row names are headings of their rows', () => {
