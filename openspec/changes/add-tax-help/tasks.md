@@ -27,11 +27,11 @@
 
 ## 5. The page
 
-- [ ] 5.1 Messages in fi, then sv and en with the `translate` skill.
-- [ ] 5.2 `TaxHelpPage.tsx`, the form, the answer, the ready questions and the Plus line, and the route `year-summary/ask` (decision 10), not yet linked from anywhere. `list-reads` or the router test if they ask for it.
-- [ ] 5.3 Component tests: `Markup in an answer is plain text`, the three results without an answer, the focus after an answer, the quotes' language.
-- [ ] 5.4 Playwright in `e2e/tax-help.spec.ts`, each `describe` and `test` named after its requirement and scenario: every scenario of `The tax help page`, `Asking a tax question`, `What an answer shows` and `When there is no answer` that a browser can test, `A free user opens a ready question`, `A free user sees the Plus line instead of the form`, `The limit on the page`, `The provider fails`. Helpers in `e2e/support/tax-help.ts`, listed in its README.
-- [ ] 5.5 The page in the axe scan with an answer, a ready question opened and without Plus, both colour schemes. The scan of the tax pages may need splitting to stay within its time.
+- [x] 5.1 Messages in fi, then sv and en with the `translate` skill.
+- [x] 5.2 `TaxHelpPage.tsx`, the form, the answer, the ready questions and the Plus line, and the route `year-summary/ask` (decision 10), not yet linked from anywhere. `list-reads` or the router test if they ask for it.
+- [x] 5.3 Component tests: `Markup in an answer is plain text`, the three results without an answer, the focus after an answer, the quotes' language.
+- [x] 5.4 Playwright in `e2e/tax-help.spec.ts`, each `describe` and `test` named after its requirement and scenario: every scenario of `The tax help page`, `Asking a tax question`, `What an answer shows` and `When there is no answer` that a browser can test, `A free user opens a ready question`, `A free user sees the Plus line instead of the form`, `The limit on the page`, `The provider fails`. Helpers in `e2e/support/tax-help.ts`, listed in its README.
+- [x] 5.5 The page in the axe scan with an answer, a ready question opened and without Plus, both colour schemes. The scan of the tax pages may need splitting to stay within its time.
 
 ## 6. Privacy, terms and what Plus includes
 

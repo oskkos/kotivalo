@@ -768,7 +768,7 @@ export function createCaptureAi(options: {
  * sentences quoted are ones the guidance has: K14 is the section on furniture
  * and appliances.
  */
-const PICK = { topic: 'rental', sections: ['K14'] }
+const PICK = { aihe: 'vuokratulo', kohdat: ['K14'] }
 
 const ANSWER = {
   answerable: true,
@@ -788,11 +788,11 @@ const QUESTION_ANSWERS: Partial<
   not_found: { sections: PICK, answer: NOT_FOUND },
   // Not a flat in a housing company, or not about rental income: no second call.
   outside: {
-    sections: { topic: 'outside', sections: [] },
+    sections: { aihe: 'rajattu', kohdat: [] },
     answer: NOT_FOUND,
   },
   not_tax: {
-    sections: { topic: 'not_tax', sections: [] },
+    sections: { aihe: 'muu', kohdat: [] },
     answer: NOT_FOUND,
   },
   // Markup in the answer: the page must show it as text.
