@@ -28,6 +28,7 @@ export type ChargeReading =
   | 'charge_notice_capitalised'
   | 'financial_statement'
   | 'minutes'
+  | 'notice_dates'
   | 'notice_no_date'
   | 'long_paper'
   | 'other'
@@ -158,6 +159,14 @@ export const readingSwitch = (page: Page): Locator =>
  */
 export const chargeCard = (page: Page): Locator =>
   page.getByRole('region', { name: /^(Read by AI|AI reading)$/ })
+
+/** The card's part *Summary*: the points of a paper, each with its status. */
+export const summaryPart = (page: Page): Locator =>
+  chargeCard(page).getByRole('region', { name: 'Summary', exact: true })
+
+/** The card's part *Dates*: the days a paper names, in order. */
+export const datesPart = (page: Page): Locator =>
+  chargeCard(page).getByRole('region', { name: 'Dates', exact: true })
 
 /** The card once it shows a reading: the changes are listed. */
 export async function expectCardRead(page: Page) {
