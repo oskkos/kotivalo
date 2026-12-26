@@ -18,7 +18,7 @@ import { QUESTIONS } from './questions.ts'
 import { cost, score, type Observed } from './score.ts'
 
 /** A rough upper bound of one question's cost in US dollars, for the warning. */
-const USD_PER_QUESTION = 0.05
+const USD_PER_QUESTION = 0.02
 
 const runs = Number(process.env.EVAL_RUNS ?? '1')
 const only = process.env.EVAL_ONLY?.split(',')
