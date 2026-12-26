@@ -615,7 +615,11 @@ describe('The title of a card without a reading', () => {
 
 describe('A reading that comes from the add form', () => {
   test('is followed and the card loaded again when it is stored', async () => {
-    attachReading.mockResolvedValue({ ok: true, stored: true })
+    attachReading.mockResolvedValue({
+      ok: true,
+      stored: true,
+      hasReading: true,
+    })
     let finish: (value: { ok: true; sealed: string }) => void = () => {
       // Replaced below.
     }
@@ -657,7 +661,11 @@ describe('A reading that comes from the add form', () => {
   })
 
   test('says so when it could not be stored', async () => {
-    attachReading.mockResolvedValue({ ok: true, stored: false })
+    attachReading.mockResolvedValue({
+      ok: true,
+      stored: false,
+      hasReading: false,
+    })
     followReading({
       propertyId: 'flat',
       documentId: 'doc',

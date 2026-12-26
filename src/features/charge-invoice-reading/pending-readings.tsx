@@ -44,7 +44,7 @@ export function followReading(request: {
       const result = await attachReading({
         data: { propertyId, documentId, reading: read.sealed },
       })
-      return result.ok && result.stored
+      return result.ok && result.hasReading
         ? { name: 'attached' }
         : { name: 'failed' }
     } catch (error) {
