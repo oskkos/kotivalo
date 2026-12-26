@@ -128,7 +128,7 @@ describe('How an answer is made from the guidance', () => {
     expect(asks[0]?.input).toBe(FRIDGE)
   })
 
-  test('A quote comes from the guidance’s text', async () => {
+  test("A quote comes from the guidance's text", async () => {
     answers = {
       answerable: true,
       quotes: ['K14.3 Tämä on mallin oma, väärä lainaus.'],
@@ -233,7 +233,7 @@ describe('How an answer is made from the guidance', () => {
     expect(asks[1]?.instructions).not.toContain('jääkaapin')
   })
 
-  test('Sections the guidance doesn’t have are ignored', async () => {
+  test("Sections the guidance doesn't have are ignored", async () => {
     picks = { aihe: 'vuokratulo', kohdat: ['K14', 'K999', 'K14'] }
 
     const result = await ask()
@@ -395,7 +395,7 @@ describe('Tax questions come with Kotivalo Plus', () => {
     expect(await countOf(userQuestions('jussi').key)).toBeUndefined()
   })
 
-  test('A co-owner’s Plus doesn’t give questions', async () => {
+  test("A co-owner's Plus doesn't give questions", async () => {
     // Annika has Plus, and Jussi owns her flat with her.
     expect(await planRepository(db).hasPlus('annika')).toBe(true)
 
