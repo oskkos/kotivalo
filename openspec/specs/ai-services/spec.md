@@ -85,7 +85,7 @@ A reading over the user's allowance SHALL be refused with the reason `reading_li
 - **THEN** the reading is made
 
 ### Requirement: When the AI provider fails
-A call to the provider SHALL time out after 20 seconds and SHALL NOT be retried. The failure SHALL be classed:
+A call to the provider SHALL time out after 20 seconds, or after 45 seconds for a housing company paper ("Reading a charge invoice"), whose 12 pages can take longer, and SHALL NOT be retried. The failure SHALL be classed:
 - `rate_limited`: the provider answers 429
 - `unavailable`: it answers 5xx, times out or can't be reached
 - `rejected`: it answers 400 or 422, e.g. for a file it can't read
@@ -97,7 +97,7 @@ Every failure SHALL be refused with the reason `reading_unavailable`. The featur
 **No Playwright test:** the provider's answers are faked in Workers tests; what the user sees is in "When a receipt can't be read".
 
 #### Scenario: A slow provider times out
-- **WHEN** the provider has not answered a reading in 20 seconds
+- **WHEN** the provider has not answered a receipt's reading in 20 seconds
 - **THEN** the reading is refused with the reason `reading_unavailable`, and `ai.call_failed` is logged at `warn` with the failure `unavailable`
 
 #### Scenario: A key the provider refuses is an error
@@ -111,6 +111,14 @@ Every failure SHALL be refused with the reason `reading_unavailable`. The featur
 #### Scenario: A file the provider can't read is a warning
 - **WHEN** the provider answers a reading with 422
 - **THEN** the reading is refused with the reason `reading_unavailable`, and `ai.call_failed` is logged at `warn` with the failure `rejected`
+
+#### Scenario: A housing company paper waits longer
+- **WHEN** the provider answers the reading of a housing company paper after 30 seconds
+- **THEN** the reading is returned and `ai.call_succeeded` is logged
+
+#### Scenario: A housing company paper times out after 45 seconds
+- **WHEN** the provider has not answered the reading of a housing company paper in 45 seconds
+- **THEN** the reading is refused with the reason `reading_unavailable`, and `ai.call_failed` is logged at `warn` with the failure `unavailable`
 
 ### Requirement: What AI calls log
 Each call to the provider SHALL log `ai.call_succeeded` at `info`, or `ai.call_failed` at `warn` (`rate_limited`, `unavailable`, `rejected`) or `error` (`unauthorized`, `quota`). Both lines SHALL name the feature, the model and the duration; a success also names the pages the provider counted, and a failure its class. A reading over the user's allowance SHALL log `ai.allowance_reached` at `warn`, and one over the cap of all users `ai.allowance_exhausted` at `error`.
