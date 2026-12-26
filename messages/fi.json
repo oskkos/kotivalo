@@ -729,6 +729,7 @@
     }
   ],
   "flat_details_unpaid_one": "Vuokraa ei ole kirjattu kokonaan maksetuksi: {months}",
+  "flat_menu_all_flats": "Kaikki asunnot",
   "flat_tax_add": "Lisää",
   "flat_tax_add_label": "Lisää: {detail}",
   "flat_tax_apartment_number": "Huoneiston numero",

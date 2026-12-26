@@ -45,7 +45,10 @@ requirements:
     hash: '81e2753da8ce'
   - spec: properties
     name: "The flat's actions beside its details on wide screens"
-    hash: 'bfb1730f4287'
+    hash: '6cd26d190099'
+  - spec: navigation
+    name: "A flat's pages in a menu on wide screens"
+    hash: 'ee76f56a25eb'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -113,6 +116,8 @@ Other actions are in the menu <Ui key="flat_details_menu" /> at the top of the p
 <Shot id="flat-menu" alt="The menu of the flat details page" />
 
 In a wide window, such as on a computer, there is no menu: the same actions are beside the page in two groups. <Ui key="flat_details_pages" /> opens the flat's charges, rent payments, entries, documents, and ownership and sharing, and <Ui key="flat_details_actions" /> has editing the flat, ending the tenancy and adding a tenant, and separately below them archiving or restoring to the list and deleting the flat. If the window is not wide enough for the page and the groups side by side, the groups are below the page.
+
+In a still wider window <Ui key="flat_details_pages" /> is a menu on the left of the page, shown on all the flat's pages except the forms. It takes you straight from one page to another: the flat's details, the tenancy, rent payments, entries, income and costs, charges, usage charges, documents, and ownership and sharing. The page you are on is highlighted, and <Ui key="flat_menu_all_flats" /> goes to the flats list.
 
 Every user of the flat can open the page and see the details. An owner also has actions that a member (a user with no ownership share) doesn't: recording the rent as paid, ending the tenancy, adding a tenant, adding a document and deleting the flat.
 

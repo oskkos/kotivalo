@@ -6,7 +6,6 @@ import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
-import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState, type ReactNode } from 'react'
@@ -21,6 +20,7 @@ import { DeleteDocumentDialog } from './DeleteDocumentDialog'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { Icon } from './DocumentsPage'
 import { categoryLabel, documentUrl, kindLabel } from './kinds'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -46,7 +46,6 @@ const card = {
   borderRadius: `${String(radii.card)}px`,
 } as const
 
-const BACK = 'M15 5 L8 12 L15 19'
 const DOWNLOAD = 'M12 4 V15 M7 10 L12 15 L17 10 M5 20 H19'
 
 function Row(props: { label: string; value: string; first?: boolean }) {
@@ -93,29 +92,11 @@ export function DocumentDetails(props: Props) {
     : personName(document.uploadedBy.name)
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.amounts_back()} onClick={props.onBack}>
-          <Icon path={BACK} />
-        </IconButton>
-        <Typography
-          variant="h3"
-          component="h1"
-          sx={{ fontSize: 18, textAlign: 'center' }}
-          noWrap
-        >
-          {document.name}
-        </Typography>
-      </Box>
+      <FlatPageHeader
+        title={document.name}
+        backLabel={m.amounts_back()}
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 0.5, pb: 3 }}

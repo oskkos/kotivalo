@@ -4,7 +4,6 @@
 import { recordingNote } from '#/features/plus/recording-note'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -22,6 +21,7 @@ import { roles } from '#/theme/roles'
 import { categoryLabel } from './labels'
 import type { TransactionRow } from './transaction.repository.server'
 import type { TransactionsView } from './transactions.server'
+import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -95,7 +95,6 @@ const ButtonLink = createLink(Button)
 
 const PLUS = 'M12 5 V19 M5 12 H19'
 
-const BACK = 'M15 5 L8 12 L15 19'
 const UP = 'M7 17 L17 7 M9 7 H17 V15'
 const DOWN = 'M17 7 L7 17 M7 9 V17 H15'
 const CLIP =
@@ -195,29 +194,12 @@ export function TransactionsPage(props: Props) {
   const months = byMonth(view.entries)
   return (
     <Page width="page">
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton aria-label={m.amounts_back()} onClick={props.onBack}>
-          <Icon path={BACK} />
-        </IconButton>
-        <Stack sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 18 }}>
-            {m.transactions_title()}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {view.property.streetAddress}
-          </Typography>
-        </Stack>
-      </Box>
+      <FlatPageHeader
+        title={m.transactions_title()}
+        line={view.property.streetAddress}
+        backLabel={m.amounts_back()}
+        onBack={props.onBack}
+      />
       <Stack
         component="main"
         sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}

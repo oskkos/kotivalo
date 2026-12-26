@@ -729,6 +729,7 @@
     }
   ],
   "flat_details_unpaid_one": "Rent not recorded as fully paid: {months}",
+  "flat_menu_all_flats": "All flats",
   "flat_tax_add": "Add",
   "flat_tax_add_label": "Add: {detail}",
   "flat_tax_apartment_number": "Apartment number",
