@@ -68,12 +68,6 @@ export function categoryName(key: BreakdownKey): string {
 const sideName = (side: Side): string =>
   side === 'income' ? m.statistics_income() : m.statistics_costs()
 
-/** The categories with an amount in any of the bars, in their fixed order. */
-export const categoriesIn = (bars: readonly Bar[]): BreakdownKey[] =>
-  BREAKDOWN.filter((_, i) => bars.some((bar) => bar.amounts[i] !== 0)).map(
-    ({ key }) => key,
-  )
-
 /** A segment's outline; the topmost one has its upper corners rounded. */
 function segmentPath(
   x: number,

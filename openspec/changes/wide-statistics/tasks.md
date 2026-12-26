@@ -6,11 +6,11 @@
 
 ## 2. The figures in one table
 
-- [ ] 2.1 `features/statistics/all-figures.ts`: `allFigures(figures, mode)`, the columns (oldest first, then the total) and the rows (income categories with amounts, income, cost categories with amounts, costs, net result) in cents. Verify: `all-figures.test.ts` covers "The figures in one table" (one month) and "The years in one table" (partial years' headings), and that each column's rows add up to its income, costs and net result
-- [ ] 2.2 Messages in fi, sv and en: the table's heading (*Luvut taulukkona*) and the total column (*Yhteensä*), with the `translate` skill (no new term expected). Verify: `pnpm test src/messages.test.ts scripts/terms`
-- [ ] 2.3 `AllFiguresTable.tsx`: a captioned `<table>` with `th scope`, month headings as `11/2026`, the row names' column sticky, amounts with `formatMoney`, inside an `overflow-x: auto` box shown only from `lg`; in `StatisticsPage.tsx` under the income and costs. `FiguresTable` gets `hideFrom="lg"`, used for the net result and the income and costs. Verify: `AllFiguresTable.test.tsx` renders the rows and headings; `StatisticsPage.test.tsx` still passes
-- [ ] 2.4 Playwright: "The figures in one table" and "The years in one table" in `e2e/wide-screen.spec.ts` (`desktop`), "No table buttons beside the one table" there too, and "A phone has no table of all the figures" in `e2e/statistics.spec.ts` (`mobile`), with helpers in `e2e/support/statistics.ts` (listed in its README). Verify: `pnpm test:e2e e2e/wide-screen.spec.ts e2e/statistics.spec.ts`
-- [ ] 2.5 `docs/agents/current-state.md`, statistics: the one table on wide screens
+- [x] 2.1 `features/statistics/all-figures.ts`: `allFigures(figures, mode)`, the columns (oldest first, then the total) and the rows (income categories with amounts, income, cost categories with amounts, costs, net result) in cents. Verify: `all-figures.test.ts` covers "The figures in one table" (one month) and "The years in one table" (partial years' headings), and that each column's rows add up to its income, costs and net result
+- [x] 2.2 Messages in fi, sv and en: the table's heading (*Luvut taulukkona*) and the total column (*Yhteensä*), with the `translate` skill (no new term expected). Verify: `pnpm test src/messages.test.ts scripts/terms`
+- [x] 2.3 `AllFiguresTable.tsx`: a captioned `<table>` with `th scope`, month headings as `11/2026`, the row names' column sticky, amounts with `formatMoney`, inside an `overflow-x: auto` box shown only from `lg`; in `StatisticsPage.tsx` under the income and costs. `FiguresTable` gets `hideFrom="lg"`, used for the net result and the income and costs. Verify: `AllFiguresTable.test.tsx` renders the rows and headings; `StatisticsPage.test.tsx` still passes
+- [x] 2.4 Playwright: "The figures in one table" and "The years in one table" in `e2e/wide-screen.spec.ts` (`desktop`), "No table buttons beside the one table" there too, and "A phone has no table of all the figures" in `e2e/statistics.spec.ts` (`mobile`), with helpers in `e2e/support/statistics.ts` (listed in its README). Verify: `pnpm test:e2e e2e/wide-screen.spec.ts e2e/statistics.spec.ts`
+- [x] 2.5 `docs/agents/current-state.md`, statistics: the one table on wide screens
 
 ## 3. The statistics in two columns
 

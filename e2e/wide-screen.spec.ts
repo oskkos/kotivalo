@@ -2,10 +2,22 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, flatId, kuusikuja } from './support/flats'
 import { setPlus } from './support/plus'
-import { flatWithRent, netResult, openStatistics } from './support/statistics'
+import { openAmounts, setAmount } from './support/amounts'
+import {
+  allFiguresTable,
+  flatWithRent,
+  incomeAndCosts,
+  monthAgo,
+  monthColumn,
+  netResult,
+  openStatistics,
+  rentAndCharges,
+  showYears,
+} from './support/statistics'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import { jpegPhoto, logEntry } from './support/transactions'
+import { todayInFinland } from './support/data-export'
 import {
   holderButton,
   openYearSummary,
@@ -524,5 +536,96 @@ test.describe('The form 7H page on wide screens', () => {
     expect(details.width).toBeCloseTo(rows.width, 0)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'form 7H page, laptop')
+  })
+})
+
+test.describe('The statistics figures in one table', () => {
+  test('The figures in one table', async ({ page }) => {
+    const email = uniqueEmail('tilasto')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+    const id = await flatWithRent(page, { months: 1 })
+    const last = monthAgo(1)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '200', last.typed(1))
+    await logEntry(page, id, {
+      category: 'Annual repair',
+      amount: '120',
+      date: last.typed(10),
+    })
+    await openStatistics(page)
+    const table = allFiguresTable(page)
+    await expect(table).toBeVisible()
+    const headings = table.getByRole('columnheader')
+    await expect(headings.nth(-2)).toHaveText(monthColumn(last))
+    await expect(headings.last()).toHaveText('Total')
+    await expect(table.getByRole('rowheader')).toHaveText([
+      'Rent payments',
+      'Income',
+      'Maintenance charge',
+      'Annual repairs',
+      'Costs',
+      'Net result',
+    ])
+    // The newest month and the total, whatever months come before.
+    const newest = [
+      '€890.00',
+      '€890.00',
+      '€200.00',
+      '€120.00',
+      '€320.00',
+      '€570.00',
+    ]
+    for (const [i, row] of (await table.getByRole('row').all())
+      .slice(1)
+      .entries()) {
+      const cells = row.getByRole('cell')
+      await expect(cells.nth(-2)).toHaveText(newest[i])
+      await expect(cells.last()).toHaveText(newest[i])
+    }
+  })
+
+  test('The years in one table', async ({ page }) => {
+    const email = uniqueEmail('tilasto')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+    const [year, month] = todayInFinland().split('-').map(Number)
+    await addFlat(page, {
+      ...kuusikuja,
+      ownedSince: `01/01/${String(year - 2)}`,
+    })
+    const id = await flatId(page, kuusikuja.streetAddress)
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '40',
+      date: `10/01/${String(year - 2)}`,
+    })
+    await openStatistics(page)
+    await showYears(page)
+    const headings = allFiguresTable(page).getByRole('columnheader')
+    // In January the current year has no full month, so it has no column.
+    await expect(headings).toHaveText([
+      '',
+      String(year - 2),
+      String(year - 1),
+      ...(month > 1 ? [new RegExp(`^${String(year)}\\b.`)] : []),
+      'Total',
+    ])
+  })
+})
+
+test.describe('The figures of a chart as a table', () => {
+  test('No table buttons beside the one table', async ({ page }) => {
+    const email = uniqueEmail('tilasto')
+    await signIn(page, email, 'Annika')
+    await setPlus(page.request, email)
+    await flatWithRent(page, { months: 2 })
+    await openStatistics(page)
+    await expect(allFiguresTable(page)).toBeVisible()
+    const button = (section: Locator) =>
+      section.getByRole('button', { name: 'Show the figures as a table' })
+    await expect(button(netResult(page))).toBeHidden()
+    await expect(button(incomeAndCosts(page))).toBeHidden()
+    await expect(button(rentAndCharges(page))).toBeVisible()
   })
 })

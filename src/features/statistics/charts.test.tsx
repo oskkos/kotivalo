@@ -6,14 +6,10 @@ import { sideTotal, type BreakdownKey } from './breakdown'
 import { chartHeight } from './chart-width'
 import { yOn } from './EuroAxis'
 import { FiguresTable } from './FiguresTable'
-import {
-  categoriesIn,
-  IncomeCostsChart,
-  IncomeCostsLegend,
-} from './IncomeCostsChart'
+import { IncomeCostsChart, IncomeCostsLegend } from './IncomeCostsChart'
 import { NetResultChart } from './NetResultChart'
 import { RentChargesChart } from './RentChargesChart'
-import type { Bar } from './figures'
+import { categoriesIn, type Bar } from './figures'
 import { euroScale } from './scale'
 import type { Trend } from './trend'
 

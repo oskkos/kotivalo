@@ -1,6 +1,7 @@
 // A chart's figures as a table behind a button, closed at first (openspec:
 // statistics, "The figures of a chart as a table"): the exact amounts, for
 // screen readers and for the bars that are too narrow to read.
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -26,7 +27,12 @@ export function FiguresTable({
   caption,
   headings,
   rows,
+  hideFrom,
 }: {
+  /** From this width the button and its table are not shown, because one
+   * table of all the figures is ("The statistics figures in one table"). */
+  hideFrom?: 'lg'
+
   caption: string
   /** The first column's heading, then the others'. */
   headings: string[]
@@ -35,7 +41,7 @@ export function FiguresTable({
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
-    <div>
+    <Box sx={hideFrom === undefined ? undefined : { display: { lg: 'none' } }}>
       <Button
         variant="text"
         aria-expanded={open}
@@ -92,6 +98,6 @@ export function FiguresTable({
           </TableContainer>
         )}
       </div>
-    </div>
+    </Box>
   )
 }

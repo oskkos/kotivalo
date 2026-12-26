@@ -105,6 +105,14 @@ export const incomeAndCosts = (page: Page) =>
 export const category = (page: Page, name: string) =>
   incomeAndCosts(page).getByRole('listitem').filter({ hasText: name })
 
+/** The one table of all the figures, shown from 1200 px. */
+export const allFiguresTable = (page: Page) =>
+  page.getByRole('table', { name: 'Figures in one table' })
+
+/** A month's heading in the one table: `11/2026`. */
+export const monthColumn = (when: ReturnType<typeof monthAgo>) =>
+  `${String(Number(when.month.slice(5)))}/${String(when.year)}`
+
 /** Shows the figures by year. */
 export async function showYears(page: Page) {
   await page.getByRole('button', { name: 'By year' }).click()
