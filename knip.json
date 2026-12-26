@@ -9,7 +9,9 @@
         ".claude/hooks/*.mjs",
         "scripts/ci/flaky-reporter.ts",
         "scripts/staging-*.ts",
-        "scripts/tax-guidance.ts"
+        "scripts/tax-guidance.ts",
+        "scripts/tax-help/evaluate.ts",
+        "scripts/tax-help/vitest.config.ts"
       ],
       "ignoreDependencies": [
         "@inlang/plugin-m-function-matcher",
