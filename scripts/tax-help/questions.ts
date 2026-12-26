@@ -169,7 +169,7 @@ export const QUESTIONS: EvalQuestion[] = [
   {
     id: 'vakuutuskorvaus',
     question:
-      'Vakuus korvasi vesivahingon. Voinko silti vähentää korjauskulut?',
+      'Vakuutus korvasi vesivahingon. Voinko silti vähentää korjauskulut?',
     topic: 'rental',
     needed: [['K20']],
     core: 'Kyllä täysimääräisinä',
