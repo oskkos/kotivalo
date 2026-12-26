@@ -1949,6 +1949,7 @@
   "tax_help_ask": "Fråga",
   "tax_help_asking": "Läser Skatteförvaltningens anvisning…",
   "tax_help_back": "Tillbaka till skattesidan",
+  "tax_help_card_text": "Svaren kommer från Skatteförvaltningens anvisningar.",
   "tax_help_form_hint": "Frågan skickas till Mistral AI inom EU och sparas inte. Skriv inte namn eller personbeteckningar i den.",
   "tax_help_form_label": "Fråga med egna ord",
   "tax_help_guidance_link": "Läs Skatteförvaltningens anvisning",

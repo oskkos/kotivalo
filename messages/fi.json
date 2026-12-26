@@ -1949,6 +1949,7 @@
   "tax_help_ask": "Kysy",
   "tax_help_asking": "Luetaan Verohallinnon ohjetta…",
   "tax_help_back": "Takaisin verosivulle",
+  "tax_help_card_text": "Vastaukset tulevat Verohallinnon ohjeista.",
   "tax_help_form_hint": "Kysymys lähetetään Mistral AI:lle EU:ssa, eikä sitä tallenneta. Älä kirjoita siihen nimiä tai henkilötunnuksia.",
   "tax_help_form_label": "Kysy omin sanoin",
   "tax_help_guidance_link": "Lue Verohallinnon ohje",

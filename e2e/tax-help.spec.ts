@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { kuusikuja } from './support/flats'
+import { ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
+import { summaryCard } from './support/year-summary'
 import {
   answerCard,
   ask,
@@ -18,6 +21,41 @@ import {
 // `questionAs` picks its answer.
 
 const GUIDANCE = 'www.vero.fi'
+
+test.describe('The tax help card on the Taxes page', () => {
+  test('Opening the tax help from Taxes', async ({ page }) => {
+    await ownerWithFlat(page)
+    await page.goto('/year-summary')
+    await waitForHydration(page)
+    const card = page.getByRole('link', { name: /Ask about taxes/ })
+    const flat = summaryCard(page, kuusikuja.streetAddress)
+
+    await expect(card).toBeVisible()
+    const cardBox = await card.boundingBox()
+    const flatBox = await flat.boundingBox()
+    expect(cardBox?.y).toBeLessThan(flatBox?.y ?? 0)
+    await card.click()
+
+    await expect(page).toHaveURL(/\/year-summary\/ask$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Ask about taxes' }),
+    ).toBeVisible()
+  })
+
+  test('The card without flats', async ({ page }) => {
+    await signedInUser(page, { plus: false })
+    await page.goto('/year-summary')
+    await waitForHydration(page)
+
+    const card = page.getByRole('link', { name: /Ask about taxes/ })
+    await expect(card).toBeVisible()
+    const empty = page.getByRole('heading', { name: /No ownership share in/ })
+    await expect(empty).toBeVisible()
+    const cardBox = await card.boundingBox()
+    const emptyBox = await empty.boundingBox()
+    expect(cardBox?.y).toBeLessThan(emptyBox?.y ?? 0)
+  })
+})
 
 test.describe('The tax help page', () => {
   test('The page names its sources', async ({ page }) => {

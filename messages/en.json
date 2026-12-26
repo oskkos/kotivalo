@@ -1949,6 +1949,7 @@
   "tax_help_ask": "Ask",
   "tax_help_asking": "Reading the Tax Administration's guidance…",
   "tax_help_back": "Back to the taxes page",
+  "tax_help_card_text": "The answers come from the Tax Administration's guidance.",
   "tax_help_form_hint": "The question is sent to Mistral AI in the EU and isn't stored. Don't write names or personal identity codes in it.",
   "tax_help_form_label": "Ask in your own words",
   "tax_help_guidance_link": "Read the Tax Administration's guidance",

@@ -308,5 +308,15 @@
     "spec": "charge-invoice-reading",
     "name": "A reading is stored with the file it was made from",
     "reason": "The server's checks on a reading sent with a document; a user sees only that the reading is stored, which the page describes under Filling in a document from its paper."
+  },
+  {
+    "spec": "tax-help",
+    "name": "What tax questions log",
+    "reason": "Log lines written by the Worker; a user sees nothing of them."
+  },
+  {
+    "spec": "tax-help",
+    "name": "Keeping the guidance up to date",
+    "reason": "A weekly script in a workflow that the owner reads; a user has nothing to do, and the page shows the date the guidance was read."
   }
 ]
