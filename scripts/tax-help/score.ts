@@ -28,7 +28,9 @@ const coversEach = (groups: string[][], have: string[]) =>
 
 export function score(question: EvalQuestion, seen: Observed): Score {
   if (question.topic !== 'rental') {
-    const topic = seen.outcome === question.topic
+    const topic =
+      seen.outcome === question.topic ||
+      (question.mayAnswer === true && seen.outcome === 'answered')
     return { topic, picked: true, quoted: true, pass: topic }
   }
   const topic = seen.outcome === 'answered'

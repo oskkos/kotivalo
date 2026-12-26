@@ -9,7 +9,7 @@ requirements:
     hash: 'de88ccd6d555'
   - spec: tax-help
     name: 'The tax help page'
-    hash: 'c336afbbdf93'
+    hash: '0c0f7a8f0529'
   - spec: tax-help
     name: 'Ready tax questions'
     hash: 'f84dda491f92'
@@ -18,13 +18,13 @@ requirements:
     hash: '031e6d219306'
   - spec: tax-help
     name: 'Asking a tax question'
-    hash: '75198540ffcb'
+    hash: 'f428335b601b'
   - spec: tax-help
     name: 'What an answer shows'
     hash: '346c85d24859'
   - spec: tax-help
     name: 'How an answer is made from the guidance'
-    hash: 'c75dbde15ccb'
+    hash: '9f0740c898cb'
   - spec: tax-help
     name: 'When there is no answer'
     hash: '0003391f68b5'
@@ -88,7 +88,7 @@ questions comes with Plus. The ready questions work all the same.
 1. Write the question in the field <Ui key="tax_help_form_label" />. A question must be 10–500 characters. One too short or too long is refused under the field before anything is sent.
 2. Select <Ui key="tax_help_ask" />.
 
-The form says that the question is sent to Mistral AI in the EU, that it isn't stored, and that you shouldn't write names or personal identity codes in it. While the answer is made, the page says that the Tax Administration's guidance is being read, and the form is disabled. Each question is answered on its own, without the earlier ones. A new answer replaces the previous one. Neither the question nor the answer is stored: when you leave the page they are gone.
+The form says that the question is sent to Mistral AI in the EU, that it isn't stored, and that you shouldn't write names or personal identity codes in it. While the answer is made, the page says that the Tax Administration's guidance is being read and that it can take a minute, and the form is disabled. Each question is answered on its own, without the earlier ones. A new answer replaces the previous one. Neither the question nor the answer is stored: when you leave the page they are gone.
 
 <Shot
   id="tax-help-answer"
@@ -99,7 +99,7 @@ The form says that the question is sent to Mistral AI in the EU, that it isn't s
 
 The answer is in your question's language and plain text. Under <Ui key="tax_help_quotes_heading" /> are one to four quotes from the guidance, each with its section's heading and a link that opens the section on vero.fi. Kotivalo copies the quotes from the guidance word for word: the AI only chooses which sentences the answer rests on. The quotes are in Finnish, and in Swedish and English the page says so. At the end of the answer is a note that the answer was made by AI from the guidance, that it isn't tax advice and that it is to be checked from the guidance.
 
-The answer is made in two steps: a small model picks the sections of the guidance, and a large model answers from their text only, or says that the text doesn't answer. The guidance is on letting a flat in a housing company: farming, a building's depreciation, holiday homes and rental income from abroad are left out.
+The answer is made in two steps: a small model picks the sections of the guidance, and a large model answers from their text only, or says that the text doesn't answer. If the text answers only a part of the question, you get an answer to that part, and it says what the guidance doesn't tell. The guidance is on letting a flat in a housing company: farming, a building's depreciation, holiday homes and rental income from abroad are left out.
 
 ## When there is no answer
 

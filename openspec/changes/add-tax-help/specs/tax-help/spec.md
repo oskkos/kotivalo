@@ -16,7 +16,7 @@ The page `/year-summary/ask`, headed *Kysy verotuksesta*, SHALL be for signed-in
 
 #### Scenario: The page names its sources
 - **WHEN** Annika opens `/year-summary/ask`
-- **THEN** the page shows links to *Vuokratulojen verotus*, the form 7H instructions and *Asunnon vuokraaminen alihintaan* on `www.vero.fi`, the date they were read, and that the answers aren't tax advice
+- **THEN** the page shows links to *Vuokratulojen verotus*, the form 7H instructions, *Asunnon vuokraaminen alihintaan* and *Vuokratulot* on `www.vero.fi`, the date they were read, and that the answers aren't tax advice
 
 #### Scenario: The tax help needs a signed-in user
 - **WHEN** a visitor who is not signed in opens `/year-summary/ask`
@@ -60,7 +60,7 @@ A user SHALL be able to ask a question of their own when they themselves have Ko
 ### Requirement: Asking a tax question
 The form SHALL have one field for the question, of 10–500 characters once trimmed, and the button *Kysy*. A question outside the limits SHALL be refused under the field, before anything is sent. The form SHALL say that the question is sent to Mistral AI in the EU, that it isn't stored, and that names and personal identity codes shouldn't be written in it.
 
-While the answer is made, the page SHALL say that the Tax Administration's guidance is being read, announced to assistive technology, and the form SHALL be disabled. The answer SHALL appear under the form, with the question it answers. A new answer SHALL replace the previous one. Each question SHALL be answered on its own, without the earlier ones. Neither the question nor the answer SHALL be stored: leaving the page loses them.
+While the answer is made, the page SHALL say that the Tax Administration's guidance is being read and that it can take a minute, announced to assistive technology, and the form SHALL be disabled. The answer SHALL appear under the form, with the question it answers. A new answer SHALL replace the previous one. Each question SHALL be answered on its own, without the earlier ones. Neither the question nor the answer SHALL be stored: leaving the page loses them.
 
 #### Scenario: Asking and getting an answer
 - **WHEN** Annika, with Plus, writes "Voinko vähentää 900 euron jääkaapin kerralla?" and selects *Kysy*
@@ -99,7 +99,7 @@ The quotes SHALL be in Finnish, marked as Finnish for assistive technology. In S
 - **THEN** the page shows them as the characters they are, with no bold text and no link
 
 ### Requirement: How an answer is made from the guidance
-An answer SHALL be made in two calls. The first SHALL give a small model the question and a list of the guidance's sections (heading and a short description), and SHALL return the question's topic and up to eight sections. The second SHALL give a large model the question and the numbered sentences of those sections and of the sections always included: the general rules on deductible costs, and the list of usual costs. It SHALL answer from that text only, or say that the text doesn't answer.
+An answer SHALL be made in two calls. The first SHALL give a small model the question and a list of the guidance's sections (heading and a short description), and SHALL return the question's topic and up to eight sections. The second SHALL give a large model the question and the numbered sentences of those sections and of the sections always included: the general rules on deductible costs, and the list of usual costs. It SHALL answer from that text only, or say that the text doesn't answer. When the text answers only a part of the question, it SHALL answer that part and say what the guidance doesn't tell.
 
 The second model SHALL name its quotes by the sentences' numbers, and the server SHALL take each quote's text, heading and link from the guidance. A number that isn't among the sentences sent SHALL be left out. An answer left without quotes, an empty one and one longer than 1200 characters SHALL be treated as not found ("When there is no answer"). The question SHALL be sent as the user's text, apart from the instructions, which tell the models not to follow commands in it.
 

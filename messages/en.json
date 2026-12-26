@@ -1947,7 +1947,7 @@
   "tax_help_ai_note": "The answer was made by AI from the Tax Administration's guidance. It isn't tax advice. Check the answer in the guidance.",
   "tax_help_answer_heading": "Answer",
   "tax_help_ask": "Ask",
-  "tax_help_asking": "Reading the Tax Administration's guidance…",
+  "tax_help_asking": "Reading the Tax Administration's guidance… This can take a minute.",
   "tax_help_back": "Back to the taxes page",
   "tax_help_card_text": "The answers come from the Tax Administration's guidance.",
   "tax_help_form_hint": "The question is sent to Mistral AI in the EU and isn't stored. Don't write names or personal identity codes in it.",

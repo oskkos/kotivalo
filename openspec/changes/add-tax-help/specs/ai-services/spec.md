@@ -86,7 +86,7 @@ A reading over the user's allowance SHALL be refused with the reason `reading_li
 - **THEN** the reading is made
 
 ### Requirement: When the AI provider fails
-A call to the provider SHALL time out after 20 seconds, or after 45 seconds for a housing company paper ("Reading a charge invoice"), whose 12 pages can take longer. For a tax question, the call that picks the sections SHALL time out after 10 seconds and the call that answers after 45. No call SHALL be retried. The failure SHALL be classed:
+A call to the provider SHALL time out after 20 seconds, or after 45 seconds for a housing company paper ("Reading a charge invoice"), whose 12 pages can take longer. For a tax question, the call that picks the sections SHALL time out after 10 seconds and the call that answers after 90, because a broad question can take a minute. No call SHALL be retried. The failure SHALL be classed:
 - `rate_limited`: the provider answers 429
 - `unavailable`: it answers 5xx, times out or can't be reached
 - `rejected`: it answers 400 or 422, e.g. for a file it can't read
@@ -122,7 +122,7 @@ Every failure of a reading SHALL be refused with the reason `reading_unavailable
 - **THEN** the reading is refused with the reason `reading_unavailable`, and `ai.call_failed` is logged at `warn` with the failure `unavailable`
 
 #### Scenario: A tax question's answer times out
-- **WHEN** the provider has picked the sections of a tax question but has not answered it in 45 seconds
+- **WHEN** the provider has picked the sections of a tax question but has not answered it in 90 seconds
 - **THEN** the question is refused with the reason `tax_help_unavailable`, and `ai.call_failed` is logged at `warn` with the failure `unavailable`
 
 ### Requirement: What AI calls log

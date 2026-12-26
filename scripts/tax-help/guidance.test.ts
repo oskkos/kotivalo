@@ -159,6 +159,21 @@ describe('Reading a page', () => {
     expect(limited.guidance.sections.K14?.sentences).toHaveLength(1)
   })
 
+  test('a heading the page’s menu repeats is read from its first place', () => {
+    const twice = page([
+      ['3.5 Kalusteet ja kodinkoneet', 'Yksi.'],
+      ['3.5 Kalusteet ja kodinkoneet', 'Valikko.'],
+    ])
+    const built = buildGuidance(
+      pages({ 'rental-income': { html: twice } }),
+      '2026-12-26',
+      [{ ...CATALOGUE[0], firstHeading: true }],
+      DOCUMENTS,
+    )
+    expect(built.problems).toEqual([])
+    expect(built.guidance.sections.K14?.sentences).toEqual(['Yksi.'])
+  })
+
   test('a heading twice on a page is a problem, not a guess', () => {
     const twice = page([
       ['3.5 Kalusteet ja kodinkoneet', 'Yksi.'],

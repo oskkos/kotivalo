@@ -1947,7 +1947,7 @@
   "tax_help_ai_note": "Vastauksen on tehnyt tekoäly Verohallinnon ohjeen pohjalta. Se ei ole veroneuvontaa. Tarkista vastaus ohjeesta.",
   "tax_help_answer_heading": "Vastaus",
   "tax_help_ask": "Kysy",
-  "tax_help_asking": "Luetaan Verohallinnon ohjetta…",
+  "tax_help_asking": "Luetaan Verohallinnon ohjetta… Tämä voi kestää minuutin.",
   "tax_help_back": "Takaisin verosivulle",
   "tax_help_card_text": "Vastaukset tulevat Verohallinnon ohjeista.",
   "tax_help_form_hint": "Kysymys lähetetään Mistral AI:lle EU:ssa, eikä sitä tallenneta. Älä kirjoita siihen nimiä tai henkilötunnuksia.",

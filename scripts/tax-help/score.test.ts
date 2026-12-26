@@ -71,6 +71,21 @@ describe('Scoring a question of the evaluation', () => {
     ).toBe(false)
   })
 
+  test('a false claim may be corrected instead of refused', () => {
+    const claim: EvalQuestion = {
+      ...outside,
+      topic: 'not_tax',
+      mayAnswer: true,
+    }
+    expect(
+      score(claim, { outcome: 'answered', picked: ['K10'], quotes: ['K10.4'] })
+        .pass,
+    ).toBe(true)
+    expect(
+      score(claim, { outcome: 'failed', picked: [], quotes: [] }).pass,
+    ).toBe(false)
+  })
+
   test('the set has unique ids and sections the catalogue knows', () => {
     const ids = QUESTIONS.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)

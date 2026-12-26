@@ -70,6 +70,7 @@ test.describe('The tax help page', () => {
       'Vuokratulojen verotus',
       '7H-lomakkeen täyttöohje',
       'Asunnon vuokraaminen alihintaan',
+      'Vuokratulot',
     ]) {
       await expect(page.getByRole('link', { name })).toHaveAttribute(
         'href',
@@ -206,7 +207,7 @@ test.describe('Asking a tax question', () => {
     await ask(page, FRIDGE)
 
     await expect(page.getByRole('status')).toHaveText(
-      "Reading the Tax Administration's guidance…",
+      "Reading the Tax Administration's guidance… This can take a minute.",
     )
     await expect(questionField(page)).toBeDisabled()
     await expect(askButton(page)).toBeDisabled()

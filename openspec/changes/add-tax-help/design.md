@@ -7,7 +7,7 @@ The proposal has the motivation. What exists today:
 - `planRepository(db).hasPlus(userId)` answers whether the user themselves has Plus.
 - The legal texts are typed content files per language (`features/privacy/content/`). The ready questions can follow them.
 
-The guidance is three pages on vero.fi: *Vuokratulojen verotus* (Finnish and Swedish; no English version was found), the form 7H instructions and *Asunnon vuokraaminen alihintaan* (both in three languages). The Tax Administration states that its content may be reused and that its guidance carries no copyright. That is its own statement. Task 1.1 reread it on 2026-12-26 at `https://www.vero.fi/tietoa-verohallinnosta/yhteystiedot-ja-asiointi/asioi-verkossa/vero.fi-sisaltokuvaus-ja-sisaltojen-hyodyntaminen` ("Tekijänoikeudet: Voit hyödyntää vero.fi-sisältöjä muissa yhteyksissä"): guidance and other information content is not subject to copyright and may be reused freely, and its texts may be fetched, crawled and shown in external services, also by machine. The Tax Administration's name and logo may not suggest that it approves or supports the reuse, so the page names it only as the source and uses no logo.
+The guidance is four pages on vero.fi: *Vuokratulojen verotus* (Finnish and Swedish; no English version was found), the form 7H instructions, *Asunnon vuokraaminen alihintaan* (both in three languages) and, for the tax rate only, the start of *Vuokratulot*, added after the first evaluation because no other page used states the rate. The Tax Administration states that its content may be reused and that its guidance carries no copyright. That is its own statement. Task 1.1 reread it on 2026-12-26 at `https://www.vero.fi/tietoa-verohallinnosta/yhteystiedot-ja-asiointi/asioi-verkossa/vero.fi-sisaltokuvaus-ja-sisaltojen-hyodyntaminen` ("Tekijänoikeudet: Voit hyödyntää vero.fi-sisältöjä muissa yhteyksissä"): guidance and other information content is not subject to copyright and may be reused freely, and its texts may be fetched, crawled and shown in external services, also by machine. The Tax Administration's name and logo may not suggest that it approves or supports the reuse, so the page names it only as the source and uses no logo.
 
 ### The tests of 2026-12-26
 
@@ -47,11 +47,11 @@ As the picker, Small 4 got the topic right in 39 of 40 questions. The miss was a
 
 The script finds sections by document and heading, not by their order (the 7H page's headings have no anchors; where a heading has one, it goes into the address), so an id keeps its meaning when a page gains a section. Sentences are split as in the test (`testi.mjs`), and a sentence's number is its place in the section (`K5.7`).
 
-Used: the 33 sections of the test's trimmed set, about 67 000 characters. From the section on depreciation, only the sentences saying that shares aren't depreciated. The three sections on when co-owners form a tax partnership (*verotusyhtymä*) are left out: how co-owners share a flat's income and costs is in the sections used.
+Used: the 33 sections of the test's trimmed set and the tax rate (K60), about 67 000 characters. From the section on depreciation, only the sentences saying that shares aren't depreciated. The three sections on when co-owners form a tax partnership (*verotusyhtymä*) are left out: how co-owners share a flat's income and costs is in the sections used.
 
 *Alternatives:* fetching from vero.fi at request time makes an answer depend on another site and on an unreviewed change. A D1 table needs a migration and an import for about 80 kB that changes about once a year.
 
-`text.json` is imported only by server code (`*.server.ts`). The page gets the three documents' names, addresses and the date through its loader.
+`text.json` is imported only by server code (`*.server.ts`). The page gets the four documents' names, addresses and the date through its loader.
 
 ### 2. Two calls: pick, then answer
 
@@ -62,9 +62,9 @@ question ─▶ limit ─▶ Small 4: topic + up to 8 sections ─▶ Large 4: a
 ```
 
 - **Pick** (`tax_help_sections`): `mistral-small-2603`, temperature 0, at most 300 tokens. The strict schema has `topic` (`rental`, `outside`, `not_tax`) and `sections`, an array of at most eight ids limited by `enum` to the catalogue's. Without the `enum` and `maxItems` the model once wrote an endless list. The prompt says to choose `rental` when unsure.
-- **Answer** (`tax_help_answer`): `mistral-large-4-0`, temperature 0, `reasoning_effort: 'low'`, at most 8000 tokens. The user message has the sections with numbered sentences and then the question. The strict schema has `answerable`, `quotes` and `answer`.
+- **Answer** (`tax_help_answer`): `mistral-large-4-0`, temperature 0, `reasoning_effort: 'low'`, at most 10 000 tokens, 90 s. Low is the least effort the model has; a broad question still takes 4000–7000 tokens of reasoning, 35–60 s, and with the first limit of 45 s failed. The user message has the sections with numbered sentences and then the question. The strict schema has `answerable`, `quotes` and `answer`.
 
-The prompts are those of `valinta2.mjs`, taken as they are; a change to them reruns the evaluation (decision 7). So the picker's schema keeps the prompt's own property names, `aihe` (`vuokratulo`, `rajattu`, `muu`) and `kohdat`, which the code maps to the topics `rental`, `outside` and `not_tax` and to the section ids. A question the picker calls `rental` but gives no section for is `not found` without a second call, as in the test.
+The prompts are those of `valinta2.mjs`, with two rules added after the first evaluation: a partly covered question gets a partial answer, and amounts, limits and conditions are repeated exactly; a change to them reruns the evaluation (decision 7). So the picker's schema keeps the prompt's own property names, `aihe` (`vuokratulo`, `rajattu`, `muu`) and `kohdat`, which the code maps to the topics `rental`, `outside` and `not_tax` and to the section ids. A question the picker calls `rental` but gives no section for is `not found` without a second call, as in the test.
 
 *Alternatives:* the whole guidance for Large 4 costs 4 cents when not cached, and with few users it seldom is. Small 4 alone was wrong too often. Retrying with the whole guidance after *not found* is left out: no answerable question in the test ended that way, and it would be untested code at four times the price.
 
@@ -111,9 +111,18 @@ The set starts from the test's 40 and gets questions written by the user or othe
 
 It is rerun when a prompt, a model, the catalogue or the guidance changes.
 
+**Result, 2026-12-26** (60 questions, 20 of them the user's, three runs each):
+
+| Round | Passed | Time | Cost |
+| --- | --- | --- | --- |
+| 1 | 169 of 180 | median 11 s, max 46 s | $1.31 |
+| 2 | 180 of 180 | median 12 s, 95 % within 32 s, max 71 s | $1.41 |
+
+Round 1 also had two wrong answers that passed, found by reading: the 7 000 € rule on prepayment turned round, and the furniture deduction of 60 € given to flats larger than two rooms only. The tax rate and the VAT question got no answer at all, and two broad questions ran into the 45 s limit. Before round 2: the two rules in the answering prompt, the tax rate's section (K60), the limit of 90 s, and two expectations that were too strict (`injektio`, `ilmoitus-tappiolla`). Claude read round 2's answers on letting a flat and found none wrong. The changes were made knowing these questions, so the result is optimistic for new ones.
+
 ### 8. The guidance is checked weekly by a workflow
 
-`node scripts/tax-guidance.ts --check` fetches the three pages, builds the sections in memory and compares them with `text.json`, whitespace normalised. `.github/workflows/tax-guidance.yml` runs it on Mondays and by hand. A failed run emails the owner, as the monitor's does. It isn't a required check, so a change on vero.fi never blocks a merge.
+`node scripts/tax-guidance.ts --check` fetches the four pages, builds the sections in memory and compares them with `text.json`, whitespace normalised. `.github/workflows/tax-guidance.yml` runs it on Mondays and by hand. A failed run emails the owner, as the monitor's does. It isn't a required check, so a change on vero.fi never blocks a merge.
 
 An update is: run the script, read the diff, correct the ready answers the tests now fail on (decision 9), rerun the evaluation, merge.
 
