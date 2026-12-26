@@ -13,10 +13,10 @@
 
 ## 3. The card
 
-- [ ] 3.1 Messages in fi, then sv and en with the `translate` skill (decision 7): *Tiivistelmä*, *Päivämäärät*, *Päätetty*, *Ehdotettu*, *Tiedoksi*, `s. {page}`, `klo {time}`, the AI line; `charge_invoice_plus` and `receipt_reading_info_charges` say that the paper is summarised.
-- [ ] 3.2 `ChargeInvoiceCard.tsx`: `SummaryPart` above the charges (decision 5), as lists, plain text only.
-- [ ] 3.3 Component tests in `ChargeInvoiceCard.test.tsx`: both parts and the line, a part left out when empty, the page left out without one, the time left out without one, `A point is shown as plain text`.
-- [ ] 3.4 Playwright in `e2e/charge-invoice-reading.spec.ts`, each `describe` and `test` named exactly after its requirement and scenario: all scenarios of `The summary on the card` (with `charge_notice`, `notice_dates` and the existing `coOwned` and member helpers), and the changed `A free user sees the Plus line` and `The dialog names charge invoices`. Helpers in `e2e/support/charge-invoices.ts` (`summaryPart`, `datesPart`), listed in its README. The card with a summary in the axe scan, both colour schemes.
+- [x] 3.1 Messages in fi, then sv and en with the `translate` skill (decision 7): *Tiivistelmä*, *Päivämäärät*, *Päätetty*, *Ehdotettu*, *Tiedoksi*, `s. {page}`, `klo {time}`, the AI line; `charge_invoice_plus` and `receipt_reading_info_charges` say that the paper is summarised.
+- [x] 3.2 `ChargeInvoiceCard.tsx`: `SummaryPart` above the charges (decision 5), as lists, plain text only.
+- [x] 3.3 Component tests in `ChargeInvoiceCard.test.tsx`: both parts and the line, a part left out when empty, the page left out without one, the time left out without one, `A point is shown as plain text`.
+- [x] 3.4 Playwright in `e2e/charge-invoice-reading.spec.ts`, each `describe` and `test` named exactly after its requirement and scenario: all scenarios of `The summary on the card` (with `charge_notice`, `notice_dates` and the existing `coOwned` and member helpers), and the changed `A free user sees the Plus line` and `The dialog names charge invoices`. Helpers in `e2e/support/charge-invoices.ts` (`summaryPart`, `datesPart`), listed in its README. The card with a summary in the axe scan, both colour schemes.
 
 ## 4. Correcting the summary
 

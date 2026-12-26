@@ -5,6 +5,7 @@ import {
   formatAmountInput,
   formatArea,
   formatDate,
+  formatTime,
   formatDay,
   formatDayTime,
   formatDayMonth,
@@ -48,6 +49,16 @@ describe('formatEuros', () => {
 
   test.each([12550, 0.5])('rejects %s cents, not whole euros', (cents) => {
     expect(() => formatEuros(cents, 'fi')).toThrow(RangeError)
+  })
+})
+
+describe('formatTime', () => {
+  test.each([
+    ['fi', '17.00'],
+    ['sv', '17.00'],
+    ['en', '17:00'],
+  ] as const)('%s: 17:00 is %s', (locale, expected) => {
+    expect(formatTime('17:00', locale)).toBe(expected)
   })
 })
 

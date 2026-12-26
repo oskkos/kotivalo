@@ -17,7 +17,7 @@ import { setReceiptReading } from '#/features/receipt-reading/functions'
 import { ReadingSwitch } from '#/features/receipt-reading/ReceiptCard'
 import { treatmentLabel } from '#/features/recurring-amounts/labels'
 import { clientLog } from '#/lib/client-log'
-import { formatDate } from '#/lib/format'
+import { formatDate, formatTime } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
@@ -32,6 +32,8 @@ import {
   type ChargeReadingStatus,
 } from './useChargeInvoiceReading'
 import type { Mention } from './suggest'
+import { orderDates } from './summary'
+import type { PointStatus, StoredReading } from './stored-reading'
 import type { TreatmentSuggestion } from './treatment'
 import type { ChargeInvoiceView } from './view.server'
 
@@ -81,6 +83,102 @@ function List(props: { items: readonly string[]; label: string }) {
           </Typography>
         ))}
       </Box>
+    </Stack>
+  )
+}
+
+const POINT_LABELS: Record<PointStatus, () => string> = {
+  decided: () => m.paper_point_decided(),
+  proposed: () => m.paper_point_proposed(),
+  info: () => m.paper_point_info(),
+}
+
+function SummaryList(props: { title: string; children: ReactNode }) {
+  return (
+    <Stack component="section" aria-label={props.title} sx={{ gap: 0.5 }}>
+      <Typography
+        variant="body2"
+        component="h3"
+        sx={{ fontWeight: 800, color: 'text.secondary' }}
+      >
+        {props.title}
+      </Typography>
+      <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+        {props.children}
+      </Box>
+    </Stack>
+  )
+}
+
+/**
+ * The paper's summary and dates above the charges (openspec:
+ * add-paper-summary, "The summary on the card"). The text is shown as read, as
+ * React text and never as HTML; a part with nothing in it is left out.
+ */
+function SummaryPart(props: { reading: StoredReading }) {
+  const points = props.reading.summary ?? []
+  const dates = orderDates(props.reading.dates ?? [])
+  if (points.length === 0 && dates.length === 0) {
+    return null
+  }
+  return (
+    <Stack sx={{ gap: 1.5 }}>
+      {points.length === 0 ? null : (
+        <SummaryList title={m.paper_summary_title()}>
+          {points.map((point, index) => (
+            <Typography
+              key={`${String(index)}-${point.text}`}
+              component="li"
+              variant="body2"
+              sx={{ fontWeight: 700 }}
+            >
+              {point.text}{' '}
+              <Typography
+                component="span"
+                variant="caption"
+                sx={{ color: 'text.secondary', fontWeight: 800 }}
+              >
+                {POINT_LABELS[point.status]()}
+                {point.page === null
+                  ? ''
+                  : ` · ${m.paper_point_page({ page: point.page })}`}
+              </Typography>
+            </Typography>
+          ))}
+        </SummaryList>
+      )}
+      {dates.length === 0 ? null : (
+        <SummaryList title={m.paper_dates_title()}>
+          {dates.map((date, index) => (
+            <Typography
+              key={`${String(index)}-${date.date}-${date.what}`}
+              component="li"
+              variant="body2"
+              sx={{ fontWeight: 700 }}
+            >
+              {m.paper_dates_row({
+                when:
+                  date.time === null
+                    ? formatDate(date.date)
+                    : `${formatDate(date.date)} ${m.paper_dates_time({ time: formatTime(date.time) })}`,
+                what: date.what,
+              })}
+              {date.page === null ? null : (
+                <Typography
+                  component="span"
+                  variant="caption"
+                  sx={{ color: 'text.secondary', fontWeight: 800 }}
+                >
+                  {` · ${m.paper_point_page({ page: date.page })}`}
+                </Typography>
+              )}
+            </Typography>
+          ))}
+        </SummaryList>
+      )}
+      <Typography variant="body2" color="text.secondary">
+        {m.paper_summary_ai()}
+      </Typography>
     </Stack>
   )
 }
@@ -362,6 +460,7 @@ function ReadCard(
         </Alert>
       )}
       {alert === undefined ? null : <ReasonAlert reason={alert} />}
+      <SummaryPart reading={reading} />
       {sentence === undefined ? null : (
         <Typography variant="body2" sx={{ fontWeight: 700 }}>
           {sentence}

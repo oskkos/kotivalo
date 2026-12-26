@@ -176,7 +176,7 @@ describe('Charge invoice reading comes with Kotivalo Plus', () => {
     setup({ ok: true, card: 'plus' })
 
     expect(
-      screen.getByText(/Kotivalo Plus reads the charges/),
+      screen.getByText(/Kotivalo Plus summarises the housing company's papers/),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
   })
@@ -966,5 +966,93 @@ describe('The financing charge treatment from a document', () => {
       'href',
       '/properties/flat/amounts/treatment?treatment=income_recognised&document=doc',
     )
+  })
+})
+
+describe('The summary on the card', () => {
+  const notice = (more: Parameters<typeof invoice>[1] = {}) =>
+    read(
+      {
+        category: 'notice',
+        reading: invoice([], { kind: 'other', category: 'notice', ...more }),
+      },
+      suggestion({ kind: 'other', changes: [] }),
+    )
+
+  test('The card shows a notice’s summary', () => {
+    setup(
+      notice({
+        summary: [
+          { text: 'Lukitus uusitaan.', status: 'decided', page: 1 },
+          { text: 'Kameravalvonta tilataan.', status: 'proposed', page: null },
+        ],
+        dates: [],
+      }),
+    )
+
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Lukitus uusitaan.')
+    expect(items[0]).toHaveTextContent('Decided')
+    expect(items[0]).toHaveTextContent('p. 1')
+    expect(items[1]).toHaveTextContent('Kameravalvonta tilataan.')
+    expect(items[1]).toHaveTextContent('Proposed')
+    expect(items[1]).not.toHaveTextContent('p. ')
+    expect(screen.getByText('Summary')).toBeInTheDocument()
+    expect(screen.queryByText('Dates')).toBeNull()
+    expect(screen.getByText(/may be wrong, so check/)).toBeInTheDocument()
+  })
+
+  test('The dates are in order', () => {
+    setup(
+      notice({
+        summary: [],
+        dates: [
+          {
+            date: '2026-09-08',
+            time: '17:00',
+            what: 'Uusien kulkutunnisteiden jako',
+            page: null,
+          },
+          {
+            date: '2026-09-03',
+            time: null,
+            what: 'Huoneisto-ovien kuntotarkastus',
+            page: 2,
+          },
+        ],
+      }),
+    )
+
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent(
+      '03/09/2026: Huoneisto-ovien kuntotarkastus · p. 2',
+    )
+    expect(items[1]).toHaveTextContent(
+      '08/09/2026 at 17:00: Uusien kulkutunnisteiden jako',
+    )
+    expect(screen.queryByText('Summary')).toBeNull()
+  })
+
+  test('An invoice without a summary shows none', () => {
+    setup(read({}, suggestion()))
+    setup(notice({ summary: [], dates: [] }))
+
+    expect(screen.queryByText('Summary')).toBeNull()
+    expect(screen.queryByText('Dates')).toBeNull()
+    expect(screen.queryByText(/may be wrong/)).toBeNull()
+  })
+
+  test('A point is shown as plain text', () => {
+    setup(
+      notice({
+        summary: [
+          { text: '<b>Huom</b> pihatalkoot', status: 'info', page: null },
+        ],
+        dates: [],
+      }),
+    )
+
+    expect(screen.getByText(/<b>Huom<\/b> pihatalkoot/)).toBeInTheDocument()
+    expect(document.querySelector('b')).toBeNull()
   })
 })

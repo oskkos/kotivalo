@@ -7,8 +7,10 @@ import {
   chargeInvoiceFlat,
   chargeReadingAs,
   addChargeNotice,
+  datesPart,
   expectCardRead,
   readingSwitch,
+  summaryPart,
   treatmentPart,
 } from './support/charge-invoices'
 import { openChangeHistory } from './support/changes'
@@ -19,7 +21,12 @@ import {
   pdfFile,
 } from './support/documents'
 import { chooseAndWait, largePdf, openNewEntry } from './support/receipts'
-import { accepted, grantRecording, ownerWithFlat } from './support/sharing'
+import {
+  accepted,
+  coOwned,
+  grantRecording,
+  ownerWithFlat,
+} from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import { addFinancingCharge, openAmounts } from './support/amounts'
 import { jpegPhoto } from './support/transactions'
@@ -132,7 +139,9 @@ test.describe('Charge invoice reading comes with Kotivalo Plus', () => {
     await addChargeInvoice(page, id)
 
     await expect(
-      chargeCard(page).getByText(/Kotivalo Plus reads the charges/),
+      chargeCard(page).getByText(
+        /Kotivalo Plus summarises the housing company's papers/,
+      ),
     ).toBeVisible()
     await expect(
       chargeCard(page).getByRole('button', {
@@ -181,6 +190,93 @@ test.describe('Charge invoice reading comes with Kotivalo Plus', () => {
 
     await expect(jussi.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(chargeCard(jussi)).toHaveCount(0)
+  })
+})
+
+test.describe('The summary on the card', () => {
+  const LOCKS = 'Lukitus uusitaan Abloy Easy -avaimilla'
+
+  test('The card shows a notice’s summary', async ({ page }, testInfo) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id)
+
+    const summary = summaryPart(page)
+    const points = summary.getByRole('listitem')
+    await expect(points).toHaveCount(2)
+    await expect(points.first()).toContainText(LOCKS)
+    await expect(points.first()).toContainText('Decided')
+    await expect(points.first()).toContainText('p. 1')
+    await expect(points.nth(1)).toContainText('kameravalvonta')
+    await expect(datesPart(page)).toHaveCount(0)
+    await expect(
+      chargeCard(page).getByText(/may be wrong, so check the details/),
+    ).toBeVisible()
+    // The summary is above what the card says of the charges.
+    const above = await summary.boundingBox()
+    const charges = await chargeCard(page)
+      .getByText(/Charges aren't suggested from a charge notice/)
+      .boundingBox()
+    expect(above?.y).toBeLessThan(charges?.y ?? 0)
+    await checkAccessibility(page, testInfo, 'charge notice with a summary')
+  })
+
+  test('The dates are in order', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await chargeReadingAs(page, 'notice_dates')
+
+    await addChargeInvoice(page, id, {
+      name: 'Hallituksen tiedote',
+      category: null,
+    })
+
+    const dates = datesPart(page).getByRole('listitem')
+    await expect(dates).toHaveCount(2)
+    await expect(dates.first()).toContainText('03/09/2026')
+    await expect(dates.first()).toContainText('Huoneisto-ovien kuntotarkastus')
+    await expect(dates.nth(1)).toContainText('08/09/2026 at 17:00')
+    await expect(dates.nth(1)).toContainText('Uusien kulkutunnisteiden jako')
+  })
+
+  test('An invoice without a summary shows none', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeInvoice(page, id)
+
+    await expectCardRead(page)
+    await expect(summaryPart(page)).toHaveCount(0)
+    await expect(datesPart(page)).toHaveCount(0)
+    await expect(chargeCard(page).getByText(/may be wrong/)).toHaveCount(0)
+  })
+
+  test('A co-owner sees the same summary', async ({ page, browser }) => {
+    test.slow()
+    const { id, jussi } = await coOwned(page, browser, { plus: true })
+    const document = await addChargeNotice(page, id)
+
+    await jussi.goto(`/properties/${id}/documents/${document}`)
+    await waitForHydration(jussi)
+
+    const first = chargeCard(jussi).getByRole('listitem').first()
+    await expect(first).toContainText(LOCKS)
+    await expect(first).toContainText('Decided')
+    await expect(first).toContainText('p. 1')
+  })
+
+  test('A member without recording rights sees no summary', async ({
+    page,
+    browser,
+  }) => {
+    test.slow()
+    const { id, jussi } = await accepted(page, browser, { plus: true })
+    const document = await addChargeNotice(page, id)
+
+    await jussi.goto(`/properties/${id}/documents/${document}`)
+    await waitForHydration(jussi)
+
+    await expect(jussi.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(chargeCard(jussi)).toHaveCount(0)
+    await expect(jussi.getByText(LOCKS)).toHaveCount(0)
   })
 })
 
@@ -233,7 +329,7 @@ test.describe('Choosing whether charge invoices are read', () => {
       'A housing company paper is read when its file is chosen',
     )
     await expect(dialog).toContainText(
-      "fills in the document's name, date and category and suggests changes to the flat's charges",
+      "fills in the document's name, date and category, summarises it and suggests changes to the flat's charges",
     )
     await expect(dialog).toContainText(
       'The choice covers receipts and housing company papers',

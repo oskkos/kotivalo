@@ -16,6 +16,7 @@ export const READING_KINDS = [
 
 /** What a summary point says of its matter. */
 export const POINT_STATUSES = ['decided', 'proposed', 'info'] as const
+export type PointStatus = (typeof POINT_STATUSES)[number]
 
 /** What a line of an invoice is a charge for. */
 export const LINE_TYPES = [

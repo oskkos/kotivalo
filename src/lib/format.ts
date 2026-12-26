@@ -37,6 +37,14 @@ export function formatEuros(cents: number, locale: Locale = getLocale()) {
   }).format(cents / 100)
 }
 
+/**
+ * A time of day as people write it in the language: "17:00" is "17.00" in
+ * Finnish and Swedish and stays "17:00" in English.
+ */
+export function formatTime(time: string, locale: Locale = getLocale()) {
+  return locale === 'en' ? time : time.replace(':', '.')
+}
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 
 /** A calendar date, e.g. "2026-03-05" → "5.3.2026" in Finnish. */
