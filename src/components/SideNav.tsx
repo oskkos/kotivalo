@@ -110,16 +110,16 @@ export function SideNav({ pathname }: { pathname: string }) {
         icon={<FlatsIcon />}
       />
       <Item
-        to="/year-summary"
-        current={section === 'year-summary'}
-        label={m.nav_taxes()}
-        icon={<TaxesIcon />}
-      />
-      <Item
         to="/statistics"
         current={section === 'statistics'}
         label={m.nav_statistics()}
         icon={<StatisticsIcon />}
+      />
+      <Item
+        to="/year-summary"
+        current={section === 'year-summary'}
+        label={m.nav_taxes()}
+        icon={<TaxesIcon />}
       />
       <Item
         to="/account"

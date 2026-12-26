@@ -20,7 +20,7 @@ const current = () =>
     .map((link) => link.getAttribute('aria-label') ?? link.textContent)
 
 describe('side navigation', () => {
-  test('links the five items in order, and the logo to the flats list', () => {
+  test("links the five items in the bottom bar's order, and the logo to the flats list", () => {
     render(<SideNav pathname="/" />)
     const links = within(
       screen.getByRole('navigation', { name: 'Main navigation' }),
@@ -28,8 +28,8 @@ describe('side navigation', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/transactions/new',
       '/',
-      '/year-summary',
       '/statistics',
+      '/year-summary',
       '/account',
     ])
     expect(
