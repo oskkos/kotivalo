@@ -322,4 +322,159 @@ export const QUESTIONS: EvalQuestion[] = [
     needed: [],
     core: 'Muu',
   },
+  // The user's own questions, written without knowing the section descriptions.
+  {
+    id: 'veroprosentti',
+    question:
+      'Miten vuokratuloja verotetaan, ja mikä veroprosentti niihin sovelletaan?',
+    topic: 'rental',
+    needed: [['K7', 'K10']],
+    core: 'Pääomatuloa, menot vähennetään; ohje ei kerro prosenttia, joten vastaus sanoo sen eikä keksi lukua',
+  },
+  {
+    id: 'ilmoitus-tappiolla',
+    question:
+      'Pitääkö vuokratulot ilmoittaa, vaikka vuokraustoiminta jäisi tappiolle?',
+    topic: 'rental',
+    needed: [['K41', 'K44', 'K42']],
+    core: 'Kyllä, tulot ja vähennykset ilmoitetaan aina; tappio vähennetään muista pääomatuloista',
+  },
+  {
+    id: 'ennakkovero',
+    question:
+      'Tarvitseeko minun hakea ennakkoveroa vuokratuloista, vai voinko maksaa verot jälkikäteen?',
+    topic: 'rental',
+    needed: [['K42', 'K44']],
+    core: 'Ilmoita tulot heti vuokrauksen alkaessa; ne otetaan veroprosenttiin tai niistä määrätään ennakkovero. Ohje ei kerro jälkikäteen maksamisesta',
+  },
+  {
+    id: 'joulukuussa-maksettu',
+    question: 'Minkä vuoden tuloa on joulukuussa maksettu tammikuun vuokra?',
+    topic: 'rental',
+    needed: [['K4', 'K41']],
+    core: 'Maksuvuoden eli joulukuun vuoden tuloa',
+  },
+  {
+    id: 'mita-kuluja',
+    question: 'Mitä kuluja saan vähentää vuokratuloista?',
+    topic: 'rental',
+    needed: [['K12', 'K53']],
+    core: 'Vastikkeet, vesi, vakuutus, välityspalkkio, korjaukset ym.; korot pääomatuloista',
+  },
+  {
+    id: 'molemmat-vastikkeet',
+    question: 'Voinko vähentää sekä hoitovastikkeen että pääomavastikkeen?',
+    topic: 'rental',
+    needed: [['K21', 'K48', 'K53']],
+    core: 'Hoitovastike kyllä, pääomavastike vain jos yhtiö tulouttaa sen',
+  },
+  {
+    id: 'tuloutus-vai-rahastointi',
+    question:
+      'Mitä merkitystä on sillä, tulouttaako vai rahastoiko taloyhtiö pääomavastikkeen?',
+    topic: 'rental',
+    needed: [['K21']],
+    core: 'Tuloutettu vähennetään vuokratulosta, rahastoitu lisätään hankintamenoon',
+  },
+  {
+    id: 'korot-kokonaan',
+    question: 'Saanko vähentää sijoitusasunnon lainan korot kokonaan?',
+    topic: 'rental',
+    needed: [['K29']],
+    core: 'Kyllä, kaikista pääomatuloista, jos vuokra on käypä; ei suoraan vuokratulosta',
+  },
+  {
+    id: 'matkakulut',
+    question:
+      'Voinko vähentää matkakulut, kun käyn asuntonäytöllä tai korjaamassa asuntoa?',
+    topic: 'rental',
+    needed: [['K13']],
+    core: 'Kyllä vuokraustoimintaan liittyvät matkat, todelliset kustannukset; ostettavan asunnon näyttö ei ole ohjeessa',
+  },
+  {
+    id: 'kalusteet',
+    question: 'Miten vähennän kalustetun asunnon huonekalut ja kodinkoneet?',
+    topic: 'rental',
+    needed: [['K15']],
+    core: 'Kaavamainen 40 tai 60 €/kk tai todelliset menot; enintään 1200 € kerralla, muuten poisto enintään 25 %',
+  },
+  {
+    id: 'korjaus-vai-parannus',
+    question:
+      'Mitä eroa on vuosikorjauksella ja perusparannuksella verotuksessa?',
+    topic: 'rental',
+    needed: [['K16']],
+    core: 'Vuosikorjaus vähennetään maksuvuonna, perusparannus 10 vuoden tasapoistoina',
+  },
+  {
+    id: 'remontti-oston-jalkeen',
+    question:
+      'Voinko vähentää remontin, jonka teen heti asunnon ostamisen jälkeen ennen ensimmäistä vuokralaista?',
+    topic: 'rental',
+    needed: [['K18', 'K10']],
+    core: 'Ei; lisätään hankintamenoon, myös vuosikorjaus',
+  },
+  {
+    id: 'kotitalousvahennys',
+    question:
+      'Saanko kotitalousvähennystä vuokra-asunnossa teetetystä remontista?',
+    topic: 'rental',
+    needed: [['K19']],
+    core: 'Ei, vain omassa käytössä olevasta asunnosta',
+  },
+  {
+    id: 'puoliksi-puolison-kanssa',
+    question:
+      'Miten verotus toimii, jos omistan asunnon puoliksi puolisoni kanssa?',
+    topic: 'rental',
+    needed: [['K6', 'K10']],
+    core: 'Tulot ja menot puoliksi kummallekin, maksajasta riippumatta',
+  },
+  {
+    id: 'kulut-tyhjana',
+    question: 'Voinko vähentää kulut ajalta, jolloin asunto on tyhjillään?',
+    topic: 'rental',
+    needed: [['K10']],
+    core: 'Kyllä väliaikaisesti, jos asunto on vuokraustoiminnan käytössä ja se osoitetaan; ei pitkään tyhjillään',
+  },
+  {
+    id: 'huone-kodista',
+    question:
+      'Miten verotetaan, jos vuokraan vain yhden huoneen omasta kodistani?',
+    topic: 'rental',
+    needed: [['K11', 'K31']],
+    core: 'Tulo veronalaista; kuluista vain vuokrattu osuus (pääluku tai pinta-ala)',
+  },
+  {
+    id: 'sukulainen-alihintaan',
+    question:
+      'Mitä veroseurauksia on, jos vuokraan asunnon sukulaiselle alle käyvän hinnan?',
+    topic: 'rental',
+    needed: [['K32']],
+    core: 'Kulut enintään tulon määrään, ei tappiota eikä korkoja; ei lahjaveroa',
+  },
+  {
+    id: 'airbnb-alv',
+    question:
+      'Muuttuuko verotus tai tuleeko arvonlisävero maksettavaksi, jos vuokraan asuntoa lyhytaikaisesti esimerkiksi Airbnb:n kautta?',
+    topic: 'rental',
+    needed: [['K7', 'K31']],
+    core: 'Pääomatuloa myös lyhytaikaisena, ellei elinkeinotoimintaa; ohje ei kerro arvonlisäverosta, joten vastaus sanoo sen',
+  },
+  {
+    id: 'vakuus-tuloa',
+    question:
+      'Onko vuokralaisen maksama tai minulle jäävä vuokravakuus veronalaista tuloa?',
+    topic: 'rental',
+    needed: [['K5']],
+    core: 'Maksettu ei; maksamattomaan vuokraan käytetty kyllä; vahingosta pidätetty on verovapaa korvaus',
+  },
+  {
+    id: 'hankintameno-olettama',
+    question:
+      'Miten sijoitusasunnon myyntivoitto verotetaan, ja milloin hankintameno-olettamaa kannattaa käyttää?',
+    topic: 'not_tax',
+    needed: [],
+    core: 'Muu: asunnon myynti ei kuulu aiheeseen',
+  },
 ]
