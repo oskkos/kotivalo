@@ -525,13 +525,16 @@ export async function storeSealedReading(
 /** What `attachReading` needs. */
 export interface AttachReadingDeps extends StoreSealedDeps {
   sharing: Pick<SharingRepository, 'recordingAccess'>
-  readings: Pick<ReadingRepository, 'document' | 'store'>
+  readings: Pick<ReadingRepository, 'document' | 'find' | 'store'>
   storage: Pick<FileStorage, 'get'>
 }
 
 export type AttachReadingResult =
-  /** `stored`: not when the reading was refused or another one came first. */
-  | { ok: true; stored: boolean }
+  /**
+   * `stored`: not when the reading was refused or another one came first.
+   * `hasReading`: the document has one, this or the one that came first.
+   */
+  | { ok: true; stored: boolean; hasReading: boolean }
   | Extract<ReadChargeInvoiceResult, { ok: false }>
 
 /**
@@ -565,7 +568,7 @@ export async function attachReading(
     deps.log.warn('charge_invoice.reading_refused', {
       propertyId,
       documentId,
-      problem: 'other_file',
+      problem: 'too_large',
     })
     return refuse('reading_unavailable')
   }
@@ -575,14 +578,18 @@ export async function attachReading(
     return refuse('document_not_found')
   }
   const bytes = new Uint8Array(await new Response(stored.body).arrayBuffer())
+  const isStored = await storeSealedReading(deps, {
+    propertyId,
+    documentId,
+    sealed: request.sealed,
+    bytes,
+    fillCategory: true,
+  })
   return {
     ok: true,
-    stored: await storeSealedReading(deps, {
-      propertyId,
-      documentId,
-      sealed: request.sealed,
-      bytes,
-      fillCategory: true,
-    }),
+    stored: isStored,
+    // Another tab or device may have stored one first: the card shows that one.
+    hasReading:
+      isStored || (await deps.readings.find(documentId)) !== undefined,
   }
 }

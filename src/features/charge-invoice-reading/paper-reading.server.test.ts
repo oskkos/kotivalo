@@ -450,7 +450,7 @@ describe("Saving before a paper's reading has come", () => {
       sealed,
     })
 
-    expect(result).toEqual({ ok: true, stored: true })
+    expect(result).toEqual({ ok: true, stored: true, hasReading: true })
     expect((await readings.find('doc'))?.pages).toBe(1)
     expect(events()).toContain('charge_invoice.reading_stored')
     // Storing sends nothing and counts nothing.
@@ -512,8 +512,29 @@ describe("Saving before a paper's reading has come", () => {
         sealed: second,
       })
 
-      expect(result).toEqual({ ok: true, stored: false })
+      expect(result).toEqual({ ok: true, stored: false, hasReading: true })
       expect((await readings.find('doc'))?.reading.category).toBe('notice')
+    })
+
+    test('A stored file too large to have been read is logged as such', async () => {
+      const { sealed } = await readSealed()
+      await addDocument('doc')
+      await env.DB.prepare(
+        "UPDATE property_documents SET size = ? WHERE id = 'doc'",
+      )
+        .bind(MAX_READING_BYTES + 1)
+        .run()
+
+      const result = await attachReading(attachDeps(), {
+        propertyId: flat,
+        documentId: 'doc',
+        sealed,
+      })
+
+      expect(result).toEqual({ ok: false, reason: 'reading_unavailable' })
+      expect(
+        capture.lines.find((l) => l.event === 'charge_invoice.reading_refused'),
+      ).toMatchObject({ level: 'warn', problem: 'too_large' })
     })
   })
 
@@ -548,7 +569,7 @@ describe("Saving before a paper's reading has come", () => {
         documentId: 'doc',
         sealed,
       })
-      expect(result).toEqual({ ok: true, stored: false })
+      expect(result).toEqual({ ok: true, stored: false, hasReading: false })
     }
 
     expect(await readings.find('doc')).toBeUndefined()

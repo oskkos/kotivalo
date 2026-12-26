@@ -15,7 +15,7 @@ beforeEach(() => {
 
 describe("Saving before a paper's reading has come", () => {
   test('a reading that comes is attached to its document once', async () => {
-    attach.mockResolvedValue({ ok: true, stored: true })
+    attach.mockResolvedValue({ ok: true, stored: true, hasReading: true })
     let finish: (result: { ok: true; sealed: string }) => void = () => {
       // Replaced when the promise below is made.
     }
@@ -37,7 +37,7 @@ describe("Saving before a paper's reading has come", () => {
   })
 
   test('the entry goes when the outcome is known', async () => {
-    attach.mockResolvedValue({ ok: true, stored: true })
+    attach.mockResolvedValue({ ok: true, stored: true, hasReading: true })
     followReading({
       ...request,
       reading: Promise.resolve({ ok: true, sealed: 's' }),
@@ -68,8 +68,18 @@ describe("Saving before a paper's reading has come", () => {
     expect(await pendingReading('doc')).toEqual({ name: 'failed' })
   })
 
+  test('a document that already has a reading shows it, not a failure', async () => {
+    attach.mockResolvedValue({ ok: true, stored: false, hasReading: true })
+    followReading({
+      ...request,
+      reading: Promise.resolve({ ok: true, sealed: 's' }),
+    })
+
+    expect(await pendingReading('doc')).toEqual({ name: 'attached' })
+  })
+
   test('a reading the server did not store gives the failed status', async () => {
-    attach.mockResolvedValue({ ok: true, stored: false })
+    attach.mockResolvedValue({ ok: true, stored: false, hasReading: false })
     followReading({
       ...request,
       reading: Promise.resolve({ ok: true, sealed: 's' }),

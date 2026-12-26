@@ -723,7 +723,11 @@ describe('Filling in a document from its paper', () => {
         finish = resolve
       }),
     )
-    attachReading.mockResolvedValue({ ok: true, stored: true })
+    attachReading.mockResolvedValue({
+      ok: true,
+      stored: true,
+      hasReading: true,
+    })
     addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
     const { user, onSaved } = setup(undefined, housing)
     await user.upload(fileInput(), pdf('Liite 1.pdf'))
