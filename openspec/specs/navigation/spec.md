@@ -31,11 +31,15 @@ In a window narrower than 900 px, the flats list `/`, the statistics page `/stat
 - **THEN** the page has no bottom navigation bar, and the side navigation is shown
 
 ### Requirement: The side navigation on wide screens
-In a window 900 px or wider, every signed-in page except the welcome page SHALL show a navigation column at the left edge, from top to bottom: the logo (opening `/`), New entry (an icon button labelled for screen readers, opening `/transactions/new`), Flats (`/`), Taxes (`/year-summary`), Statistics (`/statistics`) and Account (`/account`). It SHALL be shown on forms and a flat's subpages too, which keep their close or back button. The current section SHALL be marked as current (`aria-current="page"`): New entry on `/transactions/new`, Taxes on `/year-summary` and a flat's form 7H page, Statistics on `/statistics`, Account on `/account`, and Flats on every other page.
+In a window 900 px or wider, every signed-in page except the welcome page SHALL show a navigation column at the left edge, from top to bottom: the logo (opening `/`), New entry (an icon button labelled for screen readers, opening `/transactions/new`), Flats (`/`), Statistics (`/statistics`), Taxes (`/year-summary`) and Account (`/account`), the sections in the bottom bar's order. It SHALL be shown on forms and a flat's subpages too, which keep their close or back button. The current section SHALL be marked as current (`aria-current="page"`): New entry on `/transactions/new`, Taxes on `/year-summary` and a flat's form 7H page, Statistics on `/statistics`, Account on `/account`, and Flats on every other page.
 
 #### Scenario: The side navigation on the flats list
 - **WHEN** a signed-in user opens `/` in a window of 1280 × 800 px and selects Account in the side navigation
 - **THEN** `/account` opens with Account marked as current in the side navigation
+
+#### Scenario: The side navigation in the bottom bar's order
+- **WHEN** a signed-in user opens `/` in a window of 1280 × 800 px
+- **THEN** the side navigation's links are, from top to bottom, Flats, Statistics, Taxes and Account
 
 #### Scenario: The side navigation on a form
 - **WHEN** a signed-in user opens the new flat form `/properties/new` in a window of 1280 × 800 px
