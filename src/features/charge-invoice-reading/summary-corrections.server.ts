@@ -85,16 +85,17 @@ export async function saveSummaryCorrections(
     if (
       document?.propertyId !== propertyId ||
       document.kind !== 'housing_company' ||
-      !stored ||
-      (stored.reading.summary?.length ?? 0) +
-        (stored.reading.dates?.length ?? 0) ===
-        0
+      !stored
     ) {
       return documentNotFound
     }
-    // Corrected, accepted or read again since the page was opened.
+    // Corrected, accepted or read again since the page was opened. Checked
+    // before an empty summary: someone may have removed everything meanwhile.
     if (hash(stored.stored) !== input.version) {
       return changed
+    }
+    if (!stored.reading.summary?.length && !stored.reading.dates?.length) {
+      return documentNotFound
     }
     const result = corrected(stored.reading, input)
     if (result === undefined) {

@@ -2300,6 +2300,18 @@ describe("Correcting a paper's summary", () => {
     expect((await summaryOf())?.summary?.[0].text).toBe('Jussin korjaus')
   })
 
+  test('a save after someone removed everything says that the paper changed', async () => {
+    await readNotice()
+    const opened = await version()
+    await save({ points: [], dates: [] }, 'jussi')
+
+    expect(await saveSummaryCorrections(deps(), keep(opened))).toEqual({
+      ok: false,
+      reason: 'paper_changed',
+    })
+    expect((await summaryOf())?.summary).toEqual([])
+  })
+
   test("A point can't be added", async () => {
     await readNotice()
     const before = (await readings.find('doc'))?.stored
