@@ -19,6 +19,7 @@ const empty: ExportData = {
     termsVersion: null,
     termsAcceptedAt: null,
     plusSince: null,
+    plusEndsAt: null,
     subscription: null,
   },
   pushDevices: [],
@@ -367,6 +368,26 @@ describe('The export files', () => {
     expect(entries?.text).toContain(
       'Kuusikuja 3 B 12;2026-02-01;Meno;Vakuutus;;186,00;;kuitit/Kuusikuja 3 B 12/2026-02-01 vakuutus.pdf',
     )
+  })
+
+  test("a grant's end goes before the end of an earlier subscription", () => {
+    const account = {
+      ...empty.account,
+      plusSince: '2027-01-11T12:00:00.000Z',
+      subscription: {
+        interval: 'month' as const,
+        amount: 490,
+        startedOn: '2026-11-01',
+        renewsOn: null,
+        endsOn: '2026-12-01',
+      },
+    }
+    const text = (plusEndsAt: string | null) =>
+      exportFiles({ ...empty, account: { ...account, plusEndsAt } }, 'fi').find(
+        (s) => s.name === 'tili.csv',
+      )?.text ?? ''
+    expect(text('2027-02-10T12:00:00.000Z')).toMatch(/;2027-02-10\s*$/)
+    expect(text(null)).toMatch(/;2026-12-01\s*$/)
   })
 
   test("an improvement's row has its deduction choice in the user's language", () => {

@@ -23,6 +23,12 @@ import {
   type PlanSummary,
 } from './standing'
 
+export interface PlusPeriod {
+  since: Date
+  /** The end of a grant for a limited time; null for any other Plus. */
+  endsAt: Date | null
+}
+
 export function planRepository(db: Db) {
   return {
     async hasPlus(userId: string): Promise<boolean> {
@@ -34,14 +40,17 @@ export function planRepository(db: Db) {
       return row !== undefined
     },
 
-    /** When the user got Plus, or null without it. */
-    async plusSince(userId: string): Promise<Date | null> {
+    /** When the user got Plus and when a grant ends, or null without Plus. */
+    async plusPeriod(userId: string): Promise<PlusPeriod | null> {
       const row = await db
-        .select({ grantedAt: plusSubscriptions.grantedAt })
+        .select({
+          since: plusSubscriptions.grantedAt,
+          endsAt: plusSubscriptions.expiresAt,
+        })
         .from(plusSubscriptions)
         .where(eq(plusSubscriptions.userId, userId))
         .get()
-      return row?.grantedAt ?? null
+      return row ?? null
     },
 
     /**

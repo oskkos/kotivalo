@@ -94,6 +94,7 @@ describe('Sign-in data is kept only as long as it is needed', () => {
         sessions: 1,
         codes: 1,
         invitations: 1,
+        plus: 0,
       }),
     ])
   })

@@ -832,6 +832,7 @@ describe('What the data export contains', () => {
       termsVersion: null,
       termsAcceptedAt: null,
       plusSince: '2026-11-19T00:00:00.000Z',
+      plusEndsAt: null,
       subscription: null,
     })
     expect(data.exportedAt).toBe(now.toISOString())
@@ -957,5 +958,23 @@ describe('The subscription in the data export', () => {
     await removePlus('jussi')
 
     expect((await accountRow('jussi')).row).toMatch(/;Ei;;;;;;$/)
+  })
+})
+
+describe('Plus granted for a limited time', () => {
+  test('The data export has the end of the grant', async () => {
+    await grantPlus('annika', new Date('2027-02-10T12:00:00Z'))
+
+    const account = exportFiles(await loadExportData(deps()), 'fi').find(
+      (file) => file.name === 'tili.csv',
+    )
+
+    const [headings = [], values = []] = (account?.text ?? '')
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => line.split(';'))
+    const value = (heading: string) => values[headings.indexOf(heading)]
+    expect(value('Kotivalo Plus')).toBe('Kyllä')
+    expect(value('Plus päättyy')).toBe('2027-02-10')
   })
 })

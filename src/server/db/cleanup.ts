@@ -2,10 +2,11 @@
 // only as long as it is needed"). A pure plan: the statements for a given
 // moment, run by platform/scheduled.server.ts. Each returns the keys of the
 // rows it deleted, so the caller can count them.
-import { lte } from 'drizzle-orm'
+import { and, eq, lte } from 'drizzle-orm'
 import { CHANGE_HISTORY_DAYS } from '#/lib/change-history'
 import type { Db } from '#/server/platform/db.server'
 import {
+  plusSubscriptions,
   propertyChanges,
   propertyInvitations,
   rateLimit,
@@ -29,14 +30,17 @@ export interface CleanupCounts {
   codes: number
   invitations: number
   changes: number
+  plus: number
 }
 
 /**
- * The five deletes, in the order of `CleanupCounts`:
+ * The six deletes, in the order of `CleanupCounts`:
  * - limit counters whose window started more than the longest window ago
  * - sessions, sign-in and deletion codes, and sharing invitations whose
  *   `expires_at` has passed
  * - a flat's changes recorded more than `CHANGE_HISTORY_DAYS` days ago
+ * - Plus granted by hand whose end has passed (openspec: plus, "Plus granted
+ *   for a limited time")
  *
  * Nothing that is still valid is deleted.
  */
@@ -68,6 +72,15 @@ export function cleanupStatements(db: Db, now: Date) {
       .delete(propertyChanges)
       .where(lte(propertyChanges.createdAt, changesBefore))
       .returning({ id: propertyChanges.id }),
+    db
+      .delete(plusSubscriptions)
+      .where(
+        and(
+          eq(plusSubscriptions.source, 'manual'),
+          lte(plusSubscriptions.expiresAt, now),
+        ),
+      )
+      .returning({ id: plusSubscriptions.userId }),
   ] as const
 }
 
@@ -78,14 +91,16 @@ export function countsOf(
     readonly unknown[],
     readonly unknown[],
     readonly unknown[],
+    readonly unknown[],
   ],
 ): CleanupCounts {
-  const [limits, sessions, codes, invitations, changes] = results
+  const [limits, sessions, codes, invitations, changes, plus] = results
   return {
     limits: limits.length,
     sessions: sessions.length,
     codes: codes.length,
     invitations: invitations.length,
     changes: changes.length,
+    plus: plus.length,
   }
 }
