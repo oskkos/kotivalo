@@ -36,13 +36,14 @@ Alternative: only a longer SQL command in the README. Rejected: it is easy to ge
 
 ### 4. The data export and the privacy documents
 
-`plusSince()` in the plan repository also returns the end, and the export's account file writes it in the column it already has for the date a paid subscription ends. The column's heading changes from _Tilaus päättyy_ to _Plus päättyy_, because a grant is not a subscription. The privacy notice's *Kotivalo Plus* item says also when a granted Plus ends, in the three languages, with a new `PRIVACY_DATE`; the record of processing (1.6) gets the column and the retention.
+The plan repository also returns the end, and the export's account file gets a column for it, _Plus päättyy_, beside _Plus alkaen_: the subscription's own end keeps its column, because a user can have an ended subscription and a grant. The privacy notice's *Kotivalo Plus* item says also when a granted Plus ends, in the three languages, with a new `PRIVACY_DATE`; the record of processing (1.6) gets the column and the retention.
 
 ## Risks / Trade-offs
 
 - [A tester with several flats loses recording on all but one when the trial ends] → The free tier's usual rule: nothing is deleted and they choose the active flat. The operator tells the end date when granting.
 - [The operator gives the wrong address, or the tester has not signed up yet] → The command fails and says that nothing was granted.
 - [Granting to an account whose Plus was meant to be permanent gives it an end] → It is what the command is for; the README says how to grant without an end again.
+- [A purchase made while a grant is on, and then withdrawn or ended before the grant's end, leaves the user on the free tier] → Accepted: a purchase is refused while a grant is on, so it takes a payment page opened before the grant, and the operator can grant again.
 
 ## Migration Plan
 

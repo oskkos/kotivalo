@@ -370,7 +370,7 @@ describe('The export files', () => {
     )
   })
 
-  test("a grant's end goes before the end of an earlier subscription", () => {
+  test("a grant's end and an earlier subscription's end have their own columns", () => {
     const account = {
       ...empty.account,
       plusSince: '2027-01-11T12:00:00.000Z',
@@ -382,12 +382,16 @@ describe('The export files', () => {
         endsOn: '2026-12-01',
       },
     }
-    const text = (plusEndsAt: string | null) =>
+    const row = (plusEndsAt: string | null) =>
       exportFiles({ ...empty, account: { ...account, plusEndsAt } }, 'fi').find(
         (s) => s.name === 'tili.csv',
       )?.text ?? ''
-    expect(text('2027-02-10T12:00:00.000Z')).toMatch(/;2027-02-10\s*$/)
-    expect(text(null)).toMatch(/;2026-12-01\s*$/)
+    expect(row('2027-02-10T22:30:00.000Z')).toContain(
+      ';2027-01-11;2027-02-11;Kuukausi;4,90;2026-11-01;;2026-12-01',
+    )
+    expect(row(null)).toContain(
+      ';2027-01-11;;Kuukausi;4,90;2026-11-01;;2026-12-01',
+    )
   })
 
   test("an improvement's row has its deduction choice in the user's language", () => {

@@ -357,6 +357,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         () => m.data_export_col_terms_accepted({}, opts(locale)),
         () => m.data_export_col_plus({}, opts(locale)),
         () => m.data_export_col_plus_since({}, opts(locale)),
+        () => m.data_export_col_plus_granted_until({}, opts(locale)),
         () => m.data_export_col_plus_interval({}, opts(locale)),
         () => m.data_export_col_plus_price({}, opts(locale)),
         () => m.data_export_col_plus_started({}, opts(locale)),
@@ -383,6 +384,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
             ? m.data_export_no({}, opts(locale))
             : m.data_export_yes({}, opts(locale)),
           data.account.plusSince === null ? '' : day(data.account.plusSince),
+          data.account.plusEndsAt === null ? '' : day(data.account.plusEndsAt),
           bought === null
             ? ''
             : bought.interval === 'year'
@@ -391,11 +393,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
           bought === null ? '' : e(bought.amount),
           bought?.startedOn ?? '',
           bought?.renewsOn ?? '',
-          // A grant's own end first: a user has one kind of Plus at a time, and
-          // the subscription may be one that ended before the grant.
-          data.account.plusEndsAt === null
-            ? (bought?.endsOn ?? '')
-            : day(data.account.plusEndsAt),
+          bought?.endsOn ?? '',
         ],
       ],
       locale,
