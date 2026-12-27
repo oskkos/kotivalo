@@ -925,6 +925,12 @@
   "ledger_not_counted_footnote": "Marked rows are listed, but they are not counted in the costs or the net result.",
   "ledger_page_title": "Income and costs – Kotivalo",
   "ledger_remainders": "Undeducted improvement costs, not counted in the costs",
+  "ledger_table_month": "Month",
+  "ledger_table_not_counted": "Not counted",
+  "ledger_table_other_income": "Other income",
+  "ledger_table_recorded": "Recorded expenses",
+  "ledger_table_title": "Months in one table",
+  "ledger_table_total": "Months in total",
   "ledger_tenths": "Straight-line depreciation of improvements",
   "ledger_title": "Income and costs",
   "ledger_treatment_missing": [

@@ -10,6 +10,9 @@ requirements:
   - spec: ledger
     name: 'What the income and costs page leaves out of the costs'
     hash: '210477d77224'
+  - spec: ledger
+    name: 'The income and costs page as a table on wide screens'
+    hash: '9069b047db45'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -37,6 +40,10 @@ Below are the months, newest first, and in the current year up to the current mo
 - the month's charges and usage charges with their names. A one-off month shows the words <Ui key="month_exception_title" /> and its note
 
 A month in which the flat had no tenancy on any day is marked <Ui key="vacant_month_mark" />. If a year has no rows, the page says that the flat has no income or costs that year.
+
+### On a computer
+
+On a computer's wide screen the months are a table: each month has a row, and the rent payments, each charge and usage charge, the recorded expenses, the costs and the net result have a column each. Amounts that are not counted in the costs are in the column <Ui key="ledger_table_not_counted" />. The row <Ui key="ledger_table_total" /> adds up the columns. When you choose a month, its rows are shown beside the table, the newest month first. If there are many columns, the table can be scrolled sideways.
 
 ## Recorded and calculated
 

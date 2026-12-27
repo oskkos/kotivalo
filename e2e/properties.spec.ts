@@ -171,7 +171,9 @@ test.describe("A prompt to add a flat's charges", () => {
       prompt(page).getByRole('link', { name: 'Add the charges' }),
     ).toBeVisible()
     await expect(page.getByText('Charges by month')).toHaveCount(0)
-    await expect(page.getByText('Usage charges', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('main').getByText('Usage charges', { exact: true }),
+    ).toBeVisible()
     await checkAccessibility(page, testInfo, 'charges prompt')
   })
 

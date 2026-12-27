@@ -2,7 +2,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, flatId, kuusikuja } from './support/flats'
 import { setPlus } from './support/plus'
-import { openAmounts, setAmount } from './support/amounts'
+import {
+  addFinancingCharge,
+  openAmounts,
+  setAmount,
+  setTreatment,
+} from './support/amounts'
 import {
   allFiguresTable,
   chooseFlat,
@@ -15,6 +20,14 @@ import {
   rentAndCharges,
   showYears,
 } from './support/statistics'
+import {
+  flatWithLedger,
+  ledgerMonth,
+  ledgerMonthsTable,
+  ledgerYear,
+  openLedger,
+} from './support/ledger'
+import { addUsageCharge } from './support/usage-charges'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import { jpegPhoto, logEntry } from './support/transactions'
@@ -638,6 +651,105 @@ test.describe("A flat's pages in a menu on wide screens", () => {
         page.getByRole('button', { name: 'Back to the flat' }),
       ).toBeVisible()
     })
+  })
+})
+
+test.describe('The income and costs page as a table on wide screens', () => {
+  const year = new Date().getFullYear() - 1
+  const january = `01/01/${String(year)}`
+  const row = (page: Page, month: string) =>
+    ledgerMonthsTable(page).getByRole('row', { name: new RegExp(`^${month}`) })
+  const cells = (locator: Locator) =>
+    locator.getByRole('cell').allTextContents()
+
+  test('The months as a table', async ({ page }, testInfo) => {
+    const { id } = await flatWithLedger(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: january,
+    })
+    await openLedger(page, id, year)
+
+    const table = ledgerMonthsTable(page)
+    expect(await names(table.getByRole('columnheader'))).toEqual([
+      'Month',
+      'Rent payments',
+      'Maintenance charge',
+      'Water charge',
+      'Recorded expenses',
+      'Costs',
+      'Net result',
+    ])
+    expect(await cells(row(page, 'March'))).toEqual([
+      '€890.00',
+      '€214.00',
+      '€22.00',
+      '–',
+      '€236.00',
+      '€654.00',
+    ])
+    expect((await cells(row(page, 'May')))[3]).toBe('€240.00')
+    expect((await cells(row(page, 'Months in total')))[4]).toBe('€3,072.00')
+
+    // The totals in one row above the table, the chosen month on its right.
+    const totals = await box(ledgerYear(page, year))
+    const months = await box(table)
+    const card = await box(ledgerMonth(page, 'December'))
+    expect(totals.y + totals.height).toBeLessThanOrEqual(months.y)
+    expect(card.x).toBeGreaterThanOrEqual(months.x + months.width)
+    expect(Math.abs(card.y - months.y)).toBeLessThanOrEqual(1)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'income and costs, laptop')
+  })
+
+  test('Choosing a month in the table', async ({ page }) => {
+    const { id } = await flatWithLedger(page)
+    await openLedger(page, id, year)
+    await row(page, 'March').getByRole('link').click()
+
+    await expect(page).toHaveURL(new RegExp(`month=${String(year)}-03`))
+    await expect(row(page, 'March').getByRole('link')).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await expect(ledgerMonth(page, 'March')).toContainText('Aino Koski')
+    await expect(ledgerMonth(page, 'December')).toHaveCount(0)
+
+    // A click anywhere on the row chooses it too.
+    await row(page, 'May').getByRole('cell').last().click()
+    await expect(ledgerMonth(page, 'May')).toContainText('Insurance')
+    await expect(ledgerMonth(page, 'March')).toHaveCount(0)
+  })
+
+  test('The newest month is chosen first', async ({ page }) => {
+    const { id } = await flatWithLedger(page)
+    await openLedger(page, id, year)
+
+    await expect(ledgerMonth(page, 'December')).toBeVisible()
+    await expect(ledgerMonth(page, 'March')).toHaveCount(0)
+    await expect(row(page, 'December').getByRole('link')).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await noSideScroll(page)
+  })
+
+  test('What is not counted has a column of its own', async ({ page }) => {
+    const { id } = await flatWithLedger(page)
+    await openAmounts(page, id)
+    await addFinancingCharge(page, 'Putkiremontti', '86', january)
+    await setTreatment(page, 'Placed in reserve', january)
+    await openLedger(page, id, year)
+
+    await expect(
+      ledgerMonthsTable(page).getByRole('columnheader', {
+        name: 'Not counted',
+      }),
+    ).toBeVisible()
+    const march = await cells(row(page, 'March'))
+    expect(march.at(-1)).toBe('€86.00')
+    expect(march.at(-3)).toBe('€214.00')
   })
 })
 

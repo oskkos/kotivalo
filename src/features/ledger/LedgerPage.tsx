@@ -10,11 +10,8 @@ import { createLink } from '@tanstack/react-router'
 import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
 import { YearChoice } from '#/components/YearChoice'
-import { kindLabel, chargeLabel } from '#/features/recurring-amounts/labels'
 import { VacantMark } from '#/features/tenancies/VacantMark'
 import { categoryLabel } from '#/features/transactions/labels'
-import { chargeName } from '#/lib/charge-labels'
-import type { ChargeKind } from '#/lib/charges'
 import { formatDate, formatMoney, formatMonthName } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
@@ -27,6 +24,8 @@ import type {
   RowMark,
 } from './ledger'
 import type { LedgerView } from './ledger.server'
+import { MonthTable } from './MonthTable'
+import { rowName } from './row-name'
 
 type OkView = Extract<LedgerView, { ok: true }>
 
@@ -34,6 +33,10 @@ interface Props {
   view: OkView
   onBack: () => void
   onYear: (year: number) => void
+  /** The month chosen in the address, `YYYY-MM`. */
+  month?: string
+  /** Chooses a month in the table (from 1200 px). */
+  onMonth: (month: string) => void
 }
 
 const card = {
@@ -42,6 +45,9 @@ const card = {
   borderRadius: `${String(radii.card)}px`,
 } as const
 
+/** The notes under the months, under the table from `lg`. */
+const footnote = { px: 0.5, gridColumn: { lg: '1 / -1' } } as const
+
 const TextLink = createLink(Link)
 const dot = ' · '
 
@@ -49,29 +55,6 @@ const markText: Record<RowMark, () => string> = {
   capitalised: () => m.amounts_treatment_capitalised(),
   improvement_tenths: () => m.ledger_mark_tenths(),
   acquisition_cost: () => m.transactions_deduction_acquisition_cost(),
-}
-
-function nameOf(row: LedgerRow): string {
-  const { source } = row
-  switch (source.kind) {
-    case 'payment':
-      return source.tenantName ?? formatMonthName(source.month)
-    case 'entry':
-      return categoryLabel[source.category]()
-    case 'deposit_damage':
-      return m.flat_tax_part_deposit_damage()
-    case 'month':
-      if (row.part === 'maintenance_charge') {
-        return kindLabel.maintenance_charge()
-      }
-      if (row.part === 'financing_charge') {
-        return chargeLabel({ name: source.name })
-      }
-      return chargeName({
-        kind: row.part as ChargeKind,
-        description: source.name,
-      })
-  }
 }
 
 function detailOf(row: LedgerRow): string {
@@ -266,7 +249,24 @@ function Line(props: {
   )
 }
 
-function Sums(props: { income: number; costs: number; net: number }) {
+/** From `lg` each of the year's totals is a card of its own in one row. */
+const tile = {
+  flex: { lg: '1 1 0' },
+  flexDirection: { xs: 'row', lg: 'column' },
+  bgcolor: { lg: 'background.paper' },
+  border: { lg: `1px solid ${roles.line.card}` },
+  borderRadius: { lg: `${String(radii.card)}px` },
+  px: { lg: 2.25 },
+  py: { lg: 1.75 },
+} as const
+
+function Sums(props: {
+  income: number
+  costs: number
+  net: number
+  /** The year's totals, which are cards of their own from `lg`. */
+  year?: boolean
+}) {
   const items = [
     [m.ledger_income(), props.income],
     [m.ledger_costs(), props.costs],
@@ -277,20 +277,27 @@ function Sums(props: { income: number; costs: number; net: number }) {
       component="dl"
       sx={{
         m: 0,
-        display: 'flex',
+        display: { xs: 'flex', lg: props.year ? 'contents' : 'flex' },
         flexWrap: 'wrap',
         columnGap: 2,
         rowGap: 0.25,
       }}
     >
       {items.map(([label, amount]) => (
-        <Stack key={label} direction="row" sx={{ gap: 0.75 }}>
+        <Stack
+          key={label}
+          sx={{ flexDirection: 'row', gap: 0.75, ...(props.year ? tile : {}) }}
+        >
           <Typography component="dt" variant="body2" color="text.secondary">
             {label}
           </Typography>
           <Typography
             component="dd"
-            sx={{ m: 0, fontSize: 14, fontWeight: 900 }}
+            sx={{
+              m: 0,
+              fontSize: { xs: 14, lg: props.year ? 24 : 14 },
+              fontWeight: 900,
+            }}
           >
             {formatMoney(amount)}
           </Typography>
@@ -304,10 +311,20 @@ function MonthCard(props: {
   month: LedgerMonth
   propertyId: string
   canSetOneOff: boolean
+  /** The month shown beside the table from `lg`; the others are hidden there. */
+  chosen: boolean
 }) {
   const { month } = props
   return (
-    <Box component="li" sx={{ ...card, overflow: 'hidden', listStyle: 'none' }}>
+    <Box
+      component="li"
+      sx={{
+        ...card,
+        display: { lg: props.chosen ? 'block' : 'none' },
+        overflow: 'hidden',
+        listStyle: 'none',
+      }}
+    >
       <Stack sx={{ px: 2, py: 1.25, gap: 0.5 }}>
         <Stack
           direction="row"
@@ -324,7 +341,7 @@ function MonthCard(props: {
         {month.rows.map((row) => (
           <Line
             key={row.key}
-            name={nameOf(row)}
+            name={rowName(row)}
             detail={detailOf(row)}
             tags={[
               ...(row.computed ? [m.ledger_computed()] : []),
@@ -349,7 +366,10 @@ function TenthLines(props: {
   counted: boolean
 }) {
   return (
-    <Box component="section" sx={{ ...card, overflow: 'hidden' }}>
+    <Box
+      component="section"
+      sx={{ ...card, overflow: 'hidden', gridColumn: { lg: 2 } }}
+    >
       <Typography
         component="h2"
         sx={{ px: 2, py: 1.25, fontSize: 16, fontWeight: 900 }}
@@ -385,6 +405,11 @@ function TenthLines(props: {
 export function LedgerPage(props: Props) {
   const { view } = props
   const { ledger } = view
+  // The month beside the table: the one in the address, or the newest.
+  const chosen = (
+    ledger.months.find((month) => month.month === props.month) ??
+    ledger.months.at(0)
+  )?.month
   const propertyId = view.property.id
   const empty =
     ledger.months.length === 0 &&
@@ -398,56 +423,106 @@ export function LedgerPage(props: Props) {
     [m.ledger_damage_not_counted(), view.damageNotCounted],
   ] as const
 
+  const years = (
+    <YearChoice
+      label={m.ledger_year()}
+      years={view.years}
+      year={view.year}
+      onYear={props.onYear}
+    />
+  )
+
   return (
-    <Page width="page">
+    <Page width="wide">
       <FlatPageHeader
         title={m.ledger_title()}
         line={view.property.streetAddress}
         backLabel={m.amounts_back()}
         onBack={props.onBack}
+        wideActions={years}
       />
       <Stack
         component="main"
-        sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}
+        sx={{
+          // The grid is as high as its content, so that no row stretches.
+          flex: { xs: 1, lg: 'none' },
+          gap: 1.5,
+          px: 2.5,
+          pt: 1.25,
+          pb: 3,
+          // From `lg` the months are a table on the left, with the chosen
+          // month's card and the tenths on the right. The last row the table
+          // spans takes the height it needs beyond them.
+          display: { xs: 'flex', lg: 'grid' },
+          gridTemplateColumns: {
+            lg: 'minmax(0, 1fr) 300px',
+            xl: 'minmax(0, 1fr) 340px',
+          },
+          gridTemplateRows: { lg: 'auto auto auto auto 1fr' },
+          alignItems: { lg: 'start' },
+          columnGap: { lg: 2.5 },
+        }}
       >
-        <YearChoice
-          label={m.ledger_year()}
-          years={view.years}
-          year={view.year}
-          onYear={props.onYear}
-        />
+        <Box sx={{ display: { lg: 'none' } }}>{years}</Box>
         <Stack
           component="section"
           aria-labelledby="ledger-total-title"
-          sx={{ ...card, px: 2, py: 1.75, gap: 0.75 }}
+          sx={(theme) => ({
+            ...card,
+            px: 2,
+            py: 1.75,
+            gap: 0.75,
+            [theme.breakpoints.up('lg')]: {
+              gridColumn: '1 / -1',
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: 1.5,
+              p: 0,
+              border: 0,
+              bgcolor: 'transparent',
+            },
+          })}
         >
           <Typography
             id="ledger-total-title"
             component="h2"
             variant="body2"
-            sx={{ fontWeight: 800, color: 'text.secondary' }}
+            sx={{
+              flexBasis: { lg: '100%' },
+              fontWeight: 800,
+              color: 'text.secondary',
+            }}
           >
             {m.ledger_year_title({ year: String(view.year) })}
           </Typography>
-          <Sums income={view.income} costs={view.costs} net={view.net} />
+          <Sums income={view.income} costs={view.costs} net={view.net} year />
           {extras
             .filter(([, amount]) => amount > 0)
             .map(([label, amount]) => (
               <Stack
                 key={label}
-                direction="row"
-                sx={{ justifyContent: 'space-between', gap: 1.5 }}
+                sx={{
+                  justifyContent: 'space-between',
+                  gap: { xs: 1.5, lg: 0.75 },
+                  ...tile,
+                }}
               >
                 <Typography variant="body2" color="text.secondary">
                   {label}
                 </Typography>
-                <Typography sx={{ fontSize: 14, fontWeight: 900 }}>
+                <Typography
+                  sx={{ fontSize: { xs: 14, lg: 24 }, fontWeight: 900 }}
+                >
                   {formatMoney(amount)}
                 </Typography>
               </Stack>
             ))}
           {view.treatmentNotSet.length > 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ flexBasis: { lg: '100%' } }}
+            >
               {m.ledger_treatment_missing({
                 count: view.treatmentNotSet.length,
               })}{' '}
@@ -478,7 +553,16 @@ export function LedgerPage(props: Props) {
           />
         ) : null}
         {empty ? (
-          <Stack component="section" sx={{ ...card, px: 2, py: 2.5, gap: 1 }}>
+          <Stack
+            component="section"
+            sx={{
+              ...card,
+              gridColumn: { lg: '1 / -1' },
+              px: 2,
+              py: 2.5,
+              gap: 1,
+            }}
+          >
             <Typography component="h2" sx={{ fontSize: 17, fontWeight: 900 }}>
               {m.ledger_empty_title({ year: String(view.year) })}
             </Typography>
@@ -491,6 +575,8 @@ export function LedgerPage(props: Props) {
             component="ul"
             aria-label={m.ledger_months()}
             sx={{
+              gridColumn: { lg: 2 },
+              gridRow: { lg: 2 },
               m: 0,
               p: 0,
               display: 'flex',
@@ -504,20 +590,30 @@ export function LedgerPage(props: Props) {
                 month={month}
                 propertyId={propertyId}
                 canSetOneOff={view.canSetOneOff}
+                chosen={month.month === chosen}
               />
             ))}
           </Box>
         )}
-        <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
+        {chosen === undefined ? null : (
+          <MonthTable
+            ledger={ledger}
+            propertyId={propertyId}
+            year={view.year}
+            chosen={chosen}
+            onMonth={props.onMonth}
+          />
+        )}
+        <Typography variant="body2" color="text.secondary" sx={footnote}>
           {m.ledger_footnote()}
         </Typography>
         {marked ? (
-          <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
+          <Typography variant="body2" color="text.secondary" sx={footnote}>
             {m.ledger_not_counted_footnote()}
           </Typography>
         ) : null}
         {ledger.months.some((month) => month.vacant) ? (
-          <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
+          <Typography variant="body2" color="text.secondary" sx={footnote}>
             {m.vacant_month_footnote()}
           </Typography>
         ) : null}

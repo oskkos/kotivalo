@@ -10,6 +10,9 @@ requirements:
   - spec: ledger
     name: 'What the income and costs page leaves out of the costs'
     hash: '210477d77224'
+  - spec: ledger
+    name: 'The income and costs page as a table on wide screens'
+    hash: '9069b047db45'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -37,6 +40,10 @@ Nedanför kommer månaderna med den senaste först, under det innevarande året 
 - månadens vederlag och bruksavgifter med namn. En avvikande månad visar orden <Ui key="month_exception_title" /> och anteckningen
 
 En månad då bostaden inte hade något hyresförhållande någon enda dag är markerad <Ui key="vacant_month_mark" />. Om ett år inte har några rader säger sidan att bostaden inte har några intäkter eller kostnader det året.
+
+### På en dator
+
+På en dators breda skärm visas månaderna som en tabell: varje månad har en rad, och hyresbetalningarna, varje vederlag och bruksavgift, de registrerade utgifterna, kostnaderna och nettoresultatet har var sin kolumn. Belopp som inte räknas med i kostnaderna finns i kolumnen <Ui key="ledger_table_not_counted" />. Raden <Ui key="ledger_table_total" /> summerar kolumnerna. När du väljer en månad visas dess rader bredvid tabellen, den senaste månaden först. Om kolumnerna är många kan tabellen rullas i sidled.
 
 ## Registrerat och beräknat
 

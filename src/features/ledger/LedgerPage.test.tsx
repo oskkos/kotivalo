@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ReactNode } from 'react'
+import type { ElementType } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import type { Period as ValuePeriod } from '#/features/recurring-amounts/periods'
 import {
@@ -16,23 +16,30 @@ import type { LedgerView } from './ledger.server'
 // isn't under test here.
 vi.mock('@tanstack/react-router', () => ({
   createLink:
-    () =>
-    (props: {
-      children: ReactNode
+    (Component: ElementType) =>
+    ({
+      to,
+      params,
+      search,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the router's own, not for the anchor
+      resetScroll,
+      ...rest
+    }: {
       to: string
       params?: Record<string, string>
       search?: Record<string, string | number>
+      resetScroll?: boolean
     }) => {
-      const path = props.to.replace(
+      const path = to.replace(
         /\$(\w+)/g,
-        (_, name: string) => props.params?.[name] ?? '',
+        (_match, name: string) => params?.[name] ?? '',
       )
-      const query = props.search
+      const query = search
         ? `?${new URLSearchParams(
-            Object.entries(props.search).map(([k, v]) => [k, String(v)]),
+            Object.entries(search).map(([k, v]) => [k, String(v)]),
           ).toString()}`
         : ''
-      return <a href={`${path}${query}`}>{props.children}</a>
+      return <Component {...rest} href={`${path}${query}`} />
     },
 }))
 
@@ -131,8 +138,16 @@ function viewOf(
   } satisfies Extract<LedgerView, { ok: true }>
 }
 
-function renderPage(view = viewOf(), onYear = vi.fn()) {
-  render(<LedgerPage view={view} onBack={vi.fn()} onYear={onYear} />)
+function renderPage(view = viewOf(), onYear = vi.fn(), month?: string) {
+  render(
+    <LedgerPage
+      view={view}
+      onBack={vi.fn()}
+      onYear={onYear}
+      month={month}
+      onMonth={vi.fn()}
+    />,
+  )
   return onYear
 }
 
@@ -300,5 +315,29 @@ describe('income and costs page', () => {
     renderPage()
     expect(monthCard('January')).toHaveTextContent('Vacant')
     expect(monthCard('March')).not.toHaveTextContent('Vacant')
+  })
+})
+
+describe('The income and costs page as a table on wide screens', () => {
+  // jsdom applies no media queries, so the table is hidden here.
+  const chosen = () =>
+    screen
+      .getAllByRole('link', { hidden: true })
+      .filter((link) => link.getAttribute('aria-current') === 'true')
+      .map((link) => link.textContent)
+
+  test('the newest month is chosen first', () => {
+    renderPage()
+    expect(chosen()).toEqual(['December'])
+  })
+
+  test('the month in the address is chosen', () => {
+    renderPage(viewOf(), vi.fn(), '2025-03')
+    expect(chosen()).toEqual(['March'])
+  })
+
+  test('a month the year does not have gives the newest', () => {
+    renderPage(viewOf(), vi.fn(), '2019-03')
+    expect(chosen()).toEqual(['December'])
   })
 })

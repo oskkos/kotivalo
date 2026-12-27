@@ -925,6 +925,12 @@
   "ledger_not_counted_footnote": "Merkityt rivit näytetään, mutta niitä ei lasketa kuluihin eikä nettotulokseen.",
   "ledger_page_title": "Tulot ja kulut – Kotivalo",
   "ledger_remainders": "Poistamatta jääneet perusparannusmenot, ei lasketa kuluihin",
+  "ledger_table_month": "Kuukausi",
+  "ledger_table_not_counted": "Ei laskettu",
+  "ledger_table_other_income": "Muut tulot",
+  "ledger_table_recorded": "Kirjatut menot",
+  "ledger_table_title": "Kuukaudet taulukkona",
+  "ledger_table_total": "Kuukaudet yhteensä",
   "ledger_tenths": "Perusparannusten tasapoistot",
   "ledger_title": "Tulot ja kulut",
   "ledger_treatment_missing": [

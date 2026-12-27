@@ -925,6 +925,12 @@
   "ledger_not_counted_footnote": "Markerade rader visas, men de räknas inte med i kostnaderna eller nettoresultatet.",
   "ledger_page_title": "Intäkter och kostnader – Kotivalo",
   "ledger_remainders": "Oavskrivna ombyggnadsutgifter, räknas inte med i kostnaderna",
+  "ledger_table_month": "Månad",
+  "ledger_table_not_counted": "Inte medräknat",
+  "ledger_table_other_income": "Övriga intäkter",
+  "ledger_table_recorded": "Registrerade utgifter",
+  "ledger_table_title": "Månaderna i en tabell",
+  "ledger_table_total": "Månaderna totalt",
   "ledger_tenths": "Linjära avskrivningar av ombyggnader",
   "ledger_title": "Intäkter och kostnader",
   "ledger_treatment_missing": [
