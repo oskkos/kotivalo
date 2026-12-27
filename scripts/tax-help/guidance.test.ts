@@ -130,6 +130,31 @@ describe('Keeping the guidance up to date', () => {
 })
 
 describe('Reading a page', () => {
+  test("the page's own furniture isn't guidance", () => {
+    const withFurniture = (date: string, official: string) =>
+      build(
+        pages({
+          'rental-income': {
+            html: page([
+              [
+                '3.5 Kalusteet ja kodinkoneet',
+                `Poisto on 25 prosenttia.</p><section class="example"><p class="sr-only">Huomio osio alkaa</p><p><strong>Esimerkki 6:</strong> Antti osti lieden.</p><p class="sr-only">Huomio osio päättyy</p></section><p>Kysy johtava veroasiantuntija Maija Mallilta.</p><p>johtava veroasiantuntija ${official}</p><p>veroasiantuntija Matti Malli&nbsp;&nbsp;</p><div class="tag-links"> <p class="tag-links__heading">Avainsanat:</p> <ul><li><a href="/haku/">Vuokratulot</a></li></ul> </div><div class="page-modified"> Sivu on viimeksi päivitetty ${date} </div><p>`,
+              ],
+            ]),
+          },
+        }),
+      ).guidance
+    const saved = withFurniture('14.1.2026', 'Maija Malli')
+    expect(saved.sections.K14?.sentences).toEqual([
+      'Poisto on 25 prosenttia.',
+      'Esimerkki 6: Antti osti lieden.',
+      'Kysy johtava veroasiantuntija Maija Mallilta.',
+    ])
+    // A new date or another official is no change in the guidance.
+    const fresh = withFurniture('2.2.2027', 'Liisa Virtanen-Malli')
+    expect(guidanceChanges(saved, fresh, CATALOGUE)).toEqual([])
+  })
+
   test("a section has the page's anchor in its address and decoded text", () => {
     const { guidance, problems } = build()
     expect(problems).toEqual([])

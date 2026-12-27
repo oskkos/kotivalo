@@ -64,9 +64,24 @@ function decodeEntities(text: string): string {
   )
 }
 
+// What a page has round its guidance: the notes for screen readers where an
+// example starts and ends, the date of the page's last change and its keywords.
+const FURNITURE = [
+  /<p class="sr-only">\s*Huomio osio[^<]*<\/p>/gi,
+  /<div class="page-modified">[\s\S]*?<\/div>/gi,
+  /<div class="tag-links">[\s\S]*?<\/div>/gi,
+]
+
+/** The officials who signed the guidance, a line each with a title and a name. */
+const SIGNATURE =
+  /^(\p{Ll}+ )?\p{Ll}*(asiantuntija|tarkastaja|johtaja|päällikkö)( \p{Lu}[\p{L}-]+){2,3}$/u
+
 /** Markup to text, a line for each block. */
 function cleanHtml(fragment: string): string {
-  const text = fragment
+  const text = FURNITURE.reduce(
+    (rest, pattern) => rest.replace(pattern, ' '),
+    fragment,
+  )
     .replace(/<(script|style|nav|svg)\b[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<\/(p|li|h\d|tr|div|ul|ol|table)>|<br[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
@@ -105,7 +120,7 @@ export function splitSentences(text: string): string[] {
   return text
     .split(/\n|(?<=[a-zäöå)\d]{2}[.!?]) (?=[A-ZÄÖÅ])/)
     .map((sentence) => normaliseSpace(sentence))
-    .filter((sentence) => sentence !== '')
+    .filter((sentence) => sentence !== '' && !SIGNATURE.test(sentence))
 }
 
 export interface Built {

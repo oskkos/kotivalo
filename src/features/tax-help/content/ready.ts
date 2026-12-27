@@ -13,8 +13,12 @@ export const READY_QUOTES = {
       text: 'Vuokravakuus, jota ei palauteta vuokralaiselle vuokrasuhteen päättyessä sen vuoksi, että vuokralainen on aiheuttanut huoneistossa vahinkoa, on vuokranantajan saama verovapaa vahingonkorvaus (TVL 36 ja 78 §). Korjauksesta aiheutuneet menot ovat tällöin vuokratulosta vähennyskelpoisia vain siltä osin kuin ne ylittävät vuokravakuuden ja mahdollisen muun vuokralaiselta saadun vahingonkorvauksen.',
     },
     {
-      id: 'K5.15',
+      id: 'K5.14',
       text: 'Vuokranantajan tarvikekulut 250 euroa jäävät alle palauttamatta jätetyn vuokravakuuden, joten vuokranantajalle ei synny verotuksessa vähennyskelpoisia menoja.',
+    },
+    {
+      id: 'K5.13',
+      text: 'Oman työn arvo ei ole vähennyskelpoinen meno verotuksessa.',
     },
   ],
   'deposit-rent': [
@@ -35,6 +39,10 @@ export const READY_QUOTES = {
     {
       id: 'K21.13',
       text: 'Rahastoitu vastike lisätään osakkeen hankintamenoon ja otetaan huomioon osakehuoneiston mahdollista luovutusvoittoa tai -tappiota laskettaessa.',
+    },
+    {
+      id: 'K21.6',
+      text: 'Osakehuoneistosta saadusta vuokratulosta on vähennyskelpoista menoa vastike, joka on kirjattu asunto-osakeyhtiön tai kiinteistöosakeyhtiön kirjanpidossa tuloksi.',
     },
     {
       id: 'K21.30',
@@ -65,12 +73,12 @@ export const READY_QUOTES = {
       text: 'Vuosikorjausmenoista on kyse silloin, kun rakennus tai huoneisto saatetaan alkuperäistä vastaavaan kuntoon.',
     },
     {
-      id: 'K16.14',
-      text: 'Perusparannus eroaa vuosikorjauksesta siten, että perusparannuksessa rakennusta laajennetaan tai muutetaan tasokkaammaksi.',
+      id: 'K17.8',
+      text: 'Oikeuskäytännössä parvekkeen lasituksesta aiheutuneet menot on katsottu perusparannusmenoksi, koska huoneisto on muuttunut entistä tasokkaammaksi.',
     },
     {
-      id: 'K17.1',
-      text: 'Vuokrauskäytössä olevaan osakehuoneistoon kohdistuvia perusparannusmenoja ei voi vähentää vuosimenoina vuokratulosta.',
+      id: 'K17.4',
+      text: 'Perusparannusmeno vähennetään kuitenkin aina yhtä suurina vuotuisina poistoina kymmenenä verovuotena, jos menon todennäköinen vaikutusaika on pitempi kuin kymmenen vuotta (EVL 24 §).',
     },
   ],
   'before-first-tenant': [
