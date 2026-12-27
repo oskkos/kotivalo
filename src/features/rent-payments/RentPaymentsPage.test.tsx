@@ -85,12 +85,36 @@ function renderPage(year?: number) {
       address="Kuusikuja 3 B 12"
       year={year}
       onBack={vi.fn()}
+      onMonth={vi.fn()}
       onYear={onYear}
       onChanged={vi.fn()}
     />,
   )
   return { onYear }
 }
+
+describe('The rent payments as a table on wide screens', () => {
+  test('sums what is paid for the months, not in the year', () => {
+    renderPage(2025)
+    // Shown by CSS from 1200 px, so it is hidden here.
+    const table = within(
+      screen.getByLabelText("Months' rent payments in one table"),
+    )
+    // December, paid on 2 January 2026, November not at all, and October.
+    const rows = table.getAllByRole('row', { hidden: true })
+    expect(rows).toHaveLength(5)
+    expect(rows[1]).toHaveTextContent('December')
+    expect(rows[1]).toHaveTextContent('02/01/2026')
+    expect(rows[2]).toHaveTextContent('Late')
+    expect(rows[2]).toHaveTextContent('€0.00')
+    expect(rows[4]).toHaveTextContent('€1,780.00')
+    expect(
+      screen.getByRole('region', { name: 'Rent received in 2025' }),
+    ).toHaveTextContent('€890.00')
+    // One tenant all year: no column for the name.
+    expect(table.queryByText('Aino Koski')).toBeNull()
+  })
+})
 
 describe('The rent payments page', () => {
   test('lists the months up to today with the rent received this year', () => {
@@ -112,6 +136,7 @@ describe('The rent payments page', () => {
         address="Kuusikuja 3 B 12"
         year={undefined}
         onBack={vi.fn()}
+        onMonth={vi.fn()}
         onYear={vi.fn()}
         onChanged={vi.fn()}
       />,
@@ -199,6 +224,7 @@ describe("Marking a year's rent as paid", () => {
         address="Kuusikuja 3 B 12"
         year={year}
         onBack={vi.fn()}
+        onMonth={vi.fn()}
         onYear={vi.fn()}
         onChanged={onChanged}
       />

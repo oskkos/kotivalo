@@ -8,8 +8,12 @@ import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
-import { getRentMonth } from '#/features/rent-payments/functions'
-import { RentMonthPage } from '#/features/rent-payments/RentMonthPage'
+import {
+  getRentMonth,
+  getRentPayments,
+} from '#/features/rent-payments/functions'
+import { RentMonthDetails } from '#/features/rent-payments/RentMonthDetails'
+import { RentPaymentsPage } from '#/features/rent-payments/RentPaymentsPage'
 import { MONTH } from '#/features/rent-payments/schemas'
 import { m } from '#/paraglide/messages.js'
 
@@ -25,18 +29,22 @@ export const Route = createFileRoute(
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    const view = await getRentMonth({
-      data: {
-        propertyId: params.propertyId,
-        tenancyId: params.tenancyId,
-        month: params.month,
-      },
-    })
-    if (!view.ok) {
+    // The flat's rent payments too, which wide screens show beside the month.
+    const [view, list] = await Promise.all([
+      getRentMonth({
+        data: {
+          propertyId: params.propertyId,
+          tenancyId: params.tenancyId,
+          month: params.month,
+        },
+      }),
+      getRentPayments({ data: { propertyId: params.propertyId } }),
+    ])
+    if (!view.ok || !list.ok) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    return view
+    return { view, list }
   },
   head: () => ({ meta: [{ title: m.rent_month_page_title() }] }),
   component: RentMonthRoute,
@@ -53,27 +61,38 @@ const ButtonLink = createLink(Button)
 const TextLink = createLink(Link)
 
 function RentMonthRoute() {
-  const view = Route.useLoaderData()
+  const { view, list } = Route.useLoaderData()
   const { propertyId, tenancyId, month } = Route.useParams()
   const { year } = Route.useSearch()
   const router = useRouter()
-  return (
-    <RentMonthPage
+  const monthYear = Number(month.slice(0, 4))
+  const toList = (chosen: number, resetScroll = true) => {
+    void router.navigate({
+      to: '/properties/$propertyId/rent',
+      params: { propertyId },
+      search: { year: chosen },
+      resetScroll,
+    })
+  }
+  const onBack = () => {
+    if (year === undefined) {
+      void router.navigate({
+        to: '/properties/$propertyId',
+        params: { propertyId },
+      })
+      return
+    }
+    toList(year)
+  }
+  const details = (
+    <RentMonthDetails
       view={view}
       propertyId={propertyId}
       address={view.property.streetAddress}
       backTo={year === undefined ? 'flat' : 'payments'}
-      onBack={() => {
-        void (year === undefined
-          ? router.navigate({
-              to: '/properties/$propertyId',
-              params: { propertyId },
-            })
-          : router.navigate({
-              to: '/properties/$propertyId/rent',
-              params: { propertyId },
-              search: { year },
-            }))
+      onBack={onBack}
+      onClose={() => {
+        toList(monthYear, false)
       }}
       onChanged={() => router.invalidate()}
       exceptionAdd={
@@ -105,6 +124,28 @@ function RentMonthRoute() {
             )
           : undefined
       }
+    />
+  )
+  return (
+    <RentPaymentsPage
+      view={list}
+      propertyId={propertyId}
+      address={list.property.streetAddress}
+      year={monthYear}
+      onBack={onBack}
+      onYear={(chosen) => {
+        toList(chosen)
+      }}
+      onMonth={(chosen) => {
+        void router.navigate({
+          to: '/properties/$propertyId/rent/$tenancyId/$month',
+          params: { propertyId, ...chosen },
+          search: { year: monthYear },
+          resetScroll: false,
+        })
+      }}
+      onChanged={() => router.invalidate()}
+      selected={{ tenancyId, month, details }}
     />
   )
 }

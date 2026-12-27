@@ -237,7 +237,9 @@ test.describe('Rent kept from the deposit', () => {
     await recordDepositReturn(page, { deductions: { rent: '300' } })
     await openRentMonth(page, id, tenancyId, '2025-03')
     await expect(page.getByText('From the deposit')).toBeVisible()
-    await expect(page.getByText('€300.00').first()).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: "The month's rent" }),
+    ).toContainText('€300.00')
     await expect(
       page.getByRole('button', { name: /^Delete the payment/ }),
     ).toHaveCount(0)

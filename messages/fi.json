@@ -1796,6 +1796,7 @@
   "rent_payment_dialog_title": "{rent} maksettu",
   "rent_payment_fees_hint": "Vuokra ja maksut vuokran lisäksi kirjataan yhtenä maksuna.",
   "rent_payment_save": "Tallenna maksu",
+  "rent_payments_due_date": "Eräpäivä",
   "rent_payments_empty": "Vuokranmaksut kirjataan, kun asunnolla on vuokralainen.",
   "rent_payments_mark_date": "Maksupäiväksi tulee kunkin kuukauden eräpäivä.",
   "rent_payments_mark_intro": "Jokaisesta valitusta kuukaudesta kirjataan vuokranmaksu, jonka summa on kuukaudelta puuttuva vuokra.",
@@ -1809,6 +1810,9 @@
   "rent_payments_page_title": "Vuokranmaksut – Kotivalo",
   "rent_payments_received": "Vuokraa saatu vuonna {year}",
   "rent_payments_received_note": "Maksupäivän mukaan, sillä vuokratulo verotetaan sinä vuonna, jona se saadaan.",
+  "rent_payments_status": "Tila",
+  "rent_payments_table_title": "Kuukausien vuokranmaksut taulukkona",
+  "rent_payments_tenant": "Vuokralainen",
   "rent_payments_title": "Vuokranmaksut",
   "rent_payments_unpaid": [
     {

@@ -1796,6 +1796,7 @@
   "rent_payment_dialog_title": "{rent} betald",
   "rent_payment_fees_hint": "Hyran och avgifterna utöver hyran registreras som en betalning.",
   "rent_payment_save": "Spara betalningen",
+  "rent_payments_due_date": "Förfallodag",
   "rent_payments_empty": "Hyresbetalningar registreras när bostaden har en hyresgäst.",
   "rent_payments_mark_date": "Varje betalning får månadens förfallodag som betalningsdag.",
   "rent_payments_mark_intro": "För varje vald månad registreras en hyresbetalning på den hyra som saknas för månaden.",
@@ -1809,6 +1810,9 @@
   "rent_payments_page_title": "Hyresbetalningar – Kotivalo",
   "rent_payments_received": "Mottagen hyra år {year}",
   "rent_payments_received_note": "Enligt betalningsdagen, eftersom hyresinkomsten beskattas det år den tas emot.",
+  "rent_payments_status": "Status",
+  "rent_payments_table_title": "Månadernas hyresbetalningar i en tabell",
+  "rent_payments_tenant": "Hyresgäst",
   "rent_payments_title": "Hyresbetalningar",
   "rent_payments_unpaid": [
     {

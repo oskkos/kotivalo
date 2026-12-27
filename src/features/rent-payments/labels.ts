@@ -3,7 +3,7 @@
 // genitive ("Marraskuun vuokra").
 import { formatDate, formatDayMonth } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import type { RentStatus } from './status'
+import type { RentMonth, RentStatus } from './status'
 
 type MonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
@@ -46,6 +46,23 @@ export function cardStatusText(status: RentStatus): string {
       return m.rent_short_partly_paid()
     default:
       return statusText(status)
+  }
+}
+
+/** The short status a row of the list and of the table shows. */
+export function shortStatus(row: Pick<RentMonth, 'status'>): string {
+  switch (row.status.kind) {
+    case 'paid':
+      return m.rent_short_paid()
+    case 'partly_paid':
+      return m.rent_short_partly_paid()
+    case 'late':
+      return m.rent_short_late()
+    case 'due':
+    case 'nothing_to_pay':
+      return statusText(row.status)
+    case 'rent_not_set':
+      return m.rent_short_rent_not_set()
   }
 }
 

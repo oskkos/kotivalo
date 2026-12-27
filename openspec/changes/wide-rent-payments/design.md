@@ -16,7 +16,7 @@ As the entries do: the month's route also loads the flat's rent payments and ren
 
 ### 2. The year's figures are beside the table, chosen month or not
 
-The received rent, the warning and the button to mark the year as paid are first on a phone. From 1200 px the same elements are the second column, and the month's details come under them. Nothing is rendered twice but the list itself, which is a table or a list by CSS.
+The received rent, the warning and the button to mark the year as paid are first on a phone. From 1200 px the same elements are the second column. A chosen month's details come above them (on the board below), so that recording a payment needs no scrolling on a laptop. Nothing is rendered twice but the list itself, which is a table or a list by CSS.
 
 ### 3. What the columns say
 

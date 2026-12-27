@@ -72,3 +72,11 @@ export async function markYearPaid(page: Page, year: number | string) {
   await dialog.getByRole('button', { name: 'Save payments' }).click()
   await expect(dialog).toBeHidden()
 }
+
+/** The year's months as a table, from 1200 px. */
+export const rentTable = (page: Page) =>
+  page.getByRole('region', { name: "Months' rent payments in one table" })
+
+/** A month's row in that table, e.g. `November`. */
+export const rentRow = (page: Page, month: string) =>
+  rentTable(page).getByRole('row').filter({ hasText: month })

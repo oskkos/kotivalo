@@ -1796,6 +1796,7 @@
   "rent_payment_dialog_title": "{rent} paid",
   "rent_payment_fees_hint": "The rent and the fees on top of the rent are recorded as one payment.",
   "rent_payment_save": "Save payment",
+  "rent_payments_due_date": "Due date",
   "rent_payments_empty": "Rent payments are recorded once the flat has a tenant.",
   "rent_payments_mark_date": "Each month's due date becomes its payment date.",
   "rent_payments_mark_intro": "For each ticked month, a rent payment is recorded for the rent still outstanding for that month.",
@@ -1809,6 +1810,9 @@
   "rent_payments_page_title": "Rent payments – Kotivalo",
   "rent_payments_received": "Rent received in {year}",
   "rent_payments_received_note": "By payment date, because rental income is taxed in the year it is received.",
+  "rent_payments_status": "Status",
+  "rent_payments_table_title": "Months' rent payments in one table",
+  "rent_payments_tenant": "Tenant",
   "rent_payments_title": "Rent payments",
   "rent_payments_unpaid": [
     {
