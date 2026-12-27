@@ -269,7 +269,12 @@ export function RentPaymentsPage(props: Props) {
                 minWidth: 0,
               }}
             >
+              {/* Its own for each month, so that another month opens from its
+                  top and not where this one was scrolled to. */}
               <Box
+                key={
+                  selected ? `${selected.tenancyId}-${selected.month}` : 'none'
+                }
                 sx={{
                   display: { xs: 'contents', lg: 'flex' },
                   flexDirection: 'column',
@@ -294,11 +299,7 @@ export function RentPaymentsPage(props: Props) {
                       minWidth: 0,
                     }}
                   >
-                    <DetailsPanel
-                      key={`${selected.tenancyId}-${selected.month}`}
-                    >
-                      {selected.details}
-                    </DetailsPanel>
+                    <DetailsPanel>{selected.details}</DetailsPanel>
                   </Box>
                 ) : null}
                 <Stack sx={listOnly}>

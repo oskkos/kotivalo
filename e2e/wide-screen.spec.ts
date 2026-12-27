@@ -1966,6 +1966,15 @@ test.describe('The rent payments as a table on wide screens', () => {
     expect((await box(received)).y).toBeGreaterThanOrEqual(
       shown.y + shown.height,
     )
+
+    // Another month opens from its top, not where this one was scrolled to.
+    await rentRow(page, 'February').getByRole('link').click()
+    await expect(
+      monthPanel(page, 'February').getByRole('heading', {
+        name: 'February rent',
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 })
   })
 
   test("Closing a month's payments", async ({ page }) => {
