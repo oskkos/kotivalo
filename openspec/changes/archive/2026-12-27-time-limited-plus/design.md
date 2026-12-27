@@ -5,7 +5,7 @@ A user has Plus when `plus_subscriptions` has a row for them, and ending Plus de
 ## Goals / Non-Goals
 
 **Goals:**
-- One command per tester, and nothing to remember afterwards.
+- One statement per tester, and nothing to remember afterwards.
 - No change to how the app decides who has Plus.
 
 **Non-Goals:**
@@ -23,16 +23,11 @@ Alternative: every reader also checks `expires_at > now`, so Plus ends on the se
 
 The Plus insert in `billingRepository.sync()` uses `onConflictDoNothing()`. It becomes `onConflictDoUpdate` that sets the source `stripe`, the new `granted_at` and a null `expires_at`, only where the stored `expires_at` is not null. A purchase is refused while a grant is on, so this happens only when the grant is made while a payment page is open; without it a paying user would lose Plus at the trial's end. A grant without an end still outlives the subscription.
 
-### 3. The script writes one guarded statement through Wrangler
+### 3. The grant is one statement in the README
 
-As the funnel does (`scripts/funnel/`), pure parts and a thin entry:
-- `scripts/plus-grant/arguments.ts`: parses the address and the days. The address is lowercased, as Better Auth stores it, and only a conservative set of characters is allowed, without quotes, because `wrangler d1 execute --command` takes no parameters.
-- `scripts/plus-grant/query.ts`: `grantSql(email, now, expiresAt)`, an `INSERT … SELECT id … FROM user WHERE email = … AND NOT EXISTS (a plus_billing row whose status gives Plus) ON CONFLICT (user_id) DO UPDATE … WHERE plus_subscriptions.source = 'manual' RETURNING expires_at`. No returned row means that nothing was granted; the message names both reasons, no account or a paid subscription. The billing row is checked too, because a paying user can have a grant without an end (decision 2), and an end on it would take their Plus away.
-- `scripts/plus-grant/run.ts`: runs it with `--env production --remote --json` and prints the result. `Run`, `wranglerError()` and `parseWranglerOutput()` move from `scripts/funnel/` to `scripts/wrangler.ts` for both.
+An `INSERT … SELECT id … FROM user WHERE email = … ON CONFLICT (user_id) DO UPDATE SET expires_at … WHERE source = 'manual' RETURNING …`, run with `wrangler d1 execute`. It leaves a paid subscription's row alone, keeps `granted_at` of an earlier grant, and returns the end, or no row when nothing was granted.
 
-`execFileSync` runs Wrangler without a shell. `granted_at` is set on a new grant only, so it keeps saying when the user first got this Plus.
-
-Alternative: only a longer SQL command in the README. Rejected: it is easy to get wrong on a phone or in a hurry, and it doesn't tell when nothing was granted.
+Alternative: a script, `pnpm plus:grant <email> [days]`, that checks its arguments and refuses a user who pays beside a grant without an end. It was built and then removed at the operator's request: about 500 lines with its tests for a few grants. The README warns about that one case instead.
 
 ### 4. The data export and the privacy documents
 
@@ -41,13 +36,13 @@ The plan repository also returns the end, and the export's account file gets a c
 ## Risks / Trade-offs
 
 - [A tester with several flats loses recording on all but one when the trial ends] → The free tier's usual rule: nothing is deleted and they choose the active flat. The operator tells the end date when granting.
-- [The operator gives the wrong address, or the tester has not signed up yet] → The command fails and says that nothing was granted.
-- [Granting to an account whose Plus was meant to be permanent gives it an end] → It is what the command is for; the README says how to grant without an end again.
+- [The operator gives the wrong address, or the tester has not signed up yet] → The statement returns no row.
+- [Granting to an account whose Plus was meant to be permanent gives it an end] → It is what the statement is for; the README says how to grant without an end again.
 - [A purchase made while a grant is on, and then withdrawn or ended before the grant's end, leaves the user on the free tier] → Accepted: a purchase is refused while a grant is on, so it takes a payment page opened before the grant, and the operator can grant again.
 
 ## Migration Plan
 
-The migration adds a nullable column and runs before the new code. The previous version ignores it, so a rollback is safe: grants with an end then stay until the new version is back. Grants made with the README's command before the deploy get their end by running `pnpm plus:grant` for each.
+The migration adds a nullable column and runs before the new code. The previous version ignores it, so a rollback is safe: grants with an end then stay until the new version is back. Grants made with the README's command before the deploy get their end by running the new statement for each.
 
 ## Open Questions
 
