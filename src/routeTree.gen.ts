@@ -33,6 +33,7 @@ import { Route as AuthedTransactionsNewRouteImport } from './routes/_authed/tran
 import { Route as AuthedYearSummaryIndexRouteImport } from './routes/_authed/year-summary/index'
 import { Route as AuthedYearSummaryPropertyIdRouteImport } from './routes/_authed/year-summary/$propertyId'
 import { Route as AuthedYearSummaryAskRouteImport } from './routes/_authed/year-summary/ask'
+import { Route as ApiDemoRoleRouteImport } from './routes/api/demo/role'
 import { Route as ApiDocumentsDocumentIdRouteImport } from './routes/api/documents/$documentId'
 import { Route as ApiReceiptsReceiptIdRouteImport } from './routes/api/receipts/$receiptId'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
@@ -206,6 +207,11 @@ const AuthedYearSummaryAskRoute = AuthedYearSummaryAskRouteImport.update({
   id: '/year-summary/ask',
   path: '/year-summary/ask',
   getParentRoute: () => AuthedRoute,
+} as any)
+const ApiDemoRoleRoute = ApiDemoRoleRouteImport.update({
+  id: '/api/demo/role',
+  path: '/api/demo/role',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDocumentsDocumentIdRoute = ApiDocumentsDocumentIdRouteImport.update({
   id: '/api/documents/$documentId',
@@ -533,6 +539,7 @@ export interface FileRoutesByFullPath {
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
   '/year-summary/ask': typeof AuthedYearSummaryAskRoute
+  '/api/demo/role': typeof ApiDemoRoleRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -609,6 +616,7 @@ export interface FileRoutesByTo {
   '/transactions/new': typeof AuthedTransactionsNewRoute
   '/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
   '/year-summary/ask': typeof AuthedYearSummaryAskRoute
+  '/api/demo/role': typeof ApiDemoRoleRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -688,6 +696,7 @@ export interface FileRoutesById {
   '/_authed/transactions/new': typeof AuthedTransactionsNewRoute
   '/_authed/year-summary/$propertyId': typeof AuthedYearSummaryPropertyIdRoute
   '/_authed/year-summary/ask': typeof AuthedYearSummaryAskRoute
+  '/api/demo/role': typeof ApiDemoRoleRoute
   '/api/documents/$documentId': typeof ApiDocumentsDocumentIdRoute
   '/api/receipts/$receiptId': typeof ApiReceiptsReceiptIdRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -767,6 +776,7 @@ export interface FileRouteTypes {
     | '/transactions/new'
     | '/year-summary/$propertyId'
     | '/year-summary/ask'
+    | '/api/demo/role'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/stripe/webhook'
@@ -843,6 +853,7 @@ export interface FileRouteTypes {
     | '/transactions/new'
     | '/year-summary/$propertyId'
     | '/year-summary/ask'
+    | '/api/demo/role'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/stripe/webhook'
@@ -921,6 +932,7 @@ export interface FileRouteTypes {
     | '/_authed/transactions/new'
     | '/_authed/year-summary/$propertyId'
     | '/_authed/year-summary/ask'
+    | '/api/demo/role'
     | '/api/documents/$documentId'
     | '/api/receipts/$receiptId'
     | '/api/stripe/webhook'
@@ -986,6 +998,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiLogRoute: typeof ApiLogRoute
+  ApiDemoRoleRoute: typeof ApiDemoRoleRoute
   ApiDocumentsDocumentIdRoute: typeof ApiDocumentsDocumentIdRoute
   ApiReceiptsReceiptIdRoute: typeof ApiReceiptsReceiptIdRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
@@ -1167,6 +1180,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/year-summary/ask'
       preLoaderRoute: typeof AuthedYearSummaryAskRouteImport
       parentRoute: typeof AuthedRoute
+    }
+    '/api/demo/role': {
+      id: '/api/demo/role'
+      path: '/api/demo/role'
+      fullPath: '/api/demo/role'
+      preLoaderRoute: typeof ApiDemoRoleRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/documents/$documentId': {
       id: '/api/documents/$documentId'
@@ -1721,6 +1741,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiLogRoute: ApiLogRoute,
+  ApiDemoRoleRoute: ApiDemoRoleRoute,
   ApiDocumentsDocumentIdRoute: ApiDocumentsDocumentIdRoute,
   ApiReceiptsReceiptIdRoute: ApiReceiptsReceiptIdRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,

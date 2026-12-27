@@ -8,10 +8,10 @@
 
 ## 2. The role, the limit and the headers
 
-- [ ] 2.1 `platform/demo-auth.server.ts`: the demo's `Auth` over the cookie `kotivalo_demo` (decision 4), chosen in `getRequestContext()`; Workers tests: both roles, an unknown role, no cookie, the locale from the request, the cookie ignored outside the demo
-- [ ] 2.2 `POST /api/demo/role`: sets the cookie, 303 to `/`, logs `demo.entered` (role, locale, first or change); 405 for `GET`, 404 outside the demo; Workers tests for "A link can't choose a role" and "Entering is counted"
-- [ ] 2.3 `handleRequest()`: the request limit in the demo (429 before the app); `X-Robots-Tag` in the demo; `POST /api/log` answers 204 there and writes nothing; Workers tests for "The demo is not indexed and limits requests" and "The browser's log lines are dropped"
-- [ ] 2.4 CLAUDE.md (the demo's cookie and auth) and `docs/agents/current-state.md`; `pnpm check:changed`
+- [x] 2.1 `platform/demo-auth.server.ts`: the demo's `Auth` over the cookie `kotivalo_demo` (decision 4), chosen in `getRequestContext()`; Workers tests: both roles, an unknown role, no cookie, the locale from the request, the cookie ignored outside the demo
+- [x] 2.2 `POST /api/demo/role`: sets the cookie, 303 to `/`, logs `demo.entered` (role, locale, first or change); 405 for `GET`, 404 outside the demo; Workers tests for "A link can't choose a role" and "Entering is counted"
+- [x] 2.3 `handleRequest()`: the request limit in the demo (429 before the app); `X-Robots-Tag` in the demo; `POST /api/log` answers 204 there and writes nothing; Workers tests for "The demo is not indexed and limits requests" and "The browser's log lines are dropped"
+- [x] 2.4 CLAUDE.md (the demo's cookie and auth) and `docs/agents/current-state.md`; `pnpm check:changed`
 
 ## 3. Refusing changes
 

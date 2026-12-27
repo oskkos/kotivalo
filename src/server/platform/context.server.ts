@@ -14,7 +14,8 @@ import { createBilling } from './billing.server'
 import { createDb, type Db } from './db.server'
 import { createSendEmail, testHooksOpen } from './mailer.server'
 import { createSendPush } from './push.server'
-import { isDemo } from './demo.server'
+import { createDemoAuth } from './demo-auth.server'
+import { demoTag, isDemo } from './demo.server'
 import { readOnlyBucket, readOnlyD1 } from './read-only.server'
 import { createSeal } from './seal.server'
 import { createR2Storage } from './storage.server'
@@ -100,13 +101,7 @@ export function getRequestContext(): RequestContext {
     },
     log,
     get auth() {
-      auth ??= createAuth({
-        db: requestDb(),
-        secret: requireSecret(env.BETTER_AUTH_SECRET),
-        baseURL: new URL(getRequest().url).origin,
-        headers: () => getRequest().headers,
-        log,
-      })
+      auth ??= createRequestAuth(requestDb(), log)
       return auth
     },
     get billing() {
@@ -139,6 +134,22 @@ export function getRequestContext(): RequestContext {
       waitUntil(promise)
     },
   }
+}
+
+/** The demo's two people by their cookie, elsewhere signing in. */
+function createRequestAuth(db: Db, log: Logger): Auth {
+  const headers = () => getRequest().headers
+  const tag = demoTag(env, headers())
+  if (tag !== undefined) {
+    return createDemoAuth({ db, tag, headers })
+  }
+  return createAuth({
+    db,
+    secret: requireSecret(env.BETTER_AUTH_SECRET),
+    baseURL: new URL(getRequest().url).origin,
+    headers,
+    log,
+  })
 }
 
 function requireSecret(secret: string | undefined): string {
