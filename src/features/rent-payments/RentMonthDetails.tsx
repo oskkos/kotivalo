@@ -1,7 +1,8 @@
 // A month's rent payments for a tenancy (Design canvas: Kuukauden vuokra ·
 // maksut; openspec: rent-payments, "The month's rent payments page"): the
 // status, expected, paid and missing amounts, and the payments. Owners add
-// and delete payments.
+// and delete payments. Beside the year's table from 1200 px, and the whole page
+// below it (RentPaymentsPage).
 import { recordingNote } from '#/features/plus/recording-note'
 import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
@@ -23,8 +24,7 @@ import { RecordPaymentDialog } from './RecordPaymentDialog'
 import type { RentPayment } from './rent-payment.repository.server'
 import { rentMonth } from './status'
 import { StatusChip } from './StatusChip'
-import { FlatPageHeader } from '#/components/FlatPageHeader'
-import { Page } from '#/components/Page'
+import { DetailsHeader } from '#/components/DetailsPanel'
 
 export interface RentMonthView {
   role: 'owner' | 'member'
@@ -50,6 +50,8 @@ interface Props {
   /** Where Back leads: the flat, or the rent payments page it came from. */
   backTo?: 'flat' | 'payments'
   onBack: () => void
+  /** Closes the panel beside the table. */
+  onClose: () => void
   /** After a payment was recorded or deleted: reload. */
   onChanged: () => Promise<void>
   /** Owners only: the link to set a one-off rent for this month. */
@@ -112,7 +114,7 @@ export function PaidBar(props: { paid: number; expected: number }) {
   )
 }
 
-export function RentMonthPage(props: Props) {
+export function RentMonthDetails(props: Props) {
   const { view } = props
   // An owner of a read-only flat sees the payments but records nothing.
   const owner = view.canRecord
@@ -136,8 +138,8 @@ export function RentMonthPage(props: Props) {
   ]
 
   return (
-    <Page width="page">
-      <FlatPageHeader
+    <>
+      <DetailsHeader
         title={rentMonthTitle(view.month)}
         line={`${props.address} · ${view.tenancy.tenantName}`}
         backLabel={
@@ -145,12 +147,11 @@ export function RentMonthPage(props: Props) {
             ? m.rent_month_back_to_payments()
             : m.amounts_back()
         }
+        closeLabel={m.transactions_close()}
         onBack={props.onBack}
+        onClose={props.onClose}
       />
-      <Stack
-        component="main"
-        sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}
-      >
+      <Stack sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}>
         <Stack
           component="section"
           aria-label={m.rent_month_summary()}
@@ -444,6 +445,6 @@ export function RentMonthPage(props: Props) {
           }}
         />
       ) : null}
-    </Page>
+    </>
   )
 }

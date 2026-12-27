@@ -22,7 +22,7 @@ import { periodOn } from '#/features/recurring-amounts/periods'
 import { kindLabel, treatmentLabel } from '#/features/recurring-amounts/labels'
 import { rentMonthTitle } from '#/features/rent-payments/labels'
 import { RecordPaymentDialog } from '#/features/rent-payments/RecordPaymentDialog'
-import { PaidBar } from '#/features/rent-payments/RentMonthPage'
+import { PaidBar } from '#/features/rent-payments/RentMonthDetails'
 import { monthList } from '#/features/rent-payments/RentPaymentsPage'
 import {
   monthsNotFullyPaid,

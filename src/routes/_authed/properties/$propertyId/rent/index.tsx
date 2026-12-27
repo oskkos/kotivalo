@@ -48,6 +48,14 @@ function RentPaymentsRoute() {
         })
       }}
       onChanged={() => router.invalidate()}
+      onMonth={(chosen) => {
+        void router.navigate({
+          to: '/properties/$propertyId/rent/$tenancyId/$month',
+          params: { propertyId, ...chosen },
+          search: { year: Number(chosen.month.slice(0, 4)) },
+          resetScroll: false,
+        })
+      }}
       onYear={(chosen) => {
         void router.navigate({
           to: '/properties/$propertyId/rent',

@@ -48,6 +48,14 @@ import {
   openDocuments,
   pdfFile,
 } from './support/documents'
+import {
+  currentTenancyId,
+  openRentMonth,
+  openRentPayments,
+  recordPayment,
+  rentRow,
+  rentTable,
+} from './support/rent-payments'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import {
@@ -1777,5 +1785,120 @@ test.describe('The statistics page on wide screens', () => {
         )
         .toBeLessThanOrEqual(1)
     })
+  })
+})
+
+test.describe('The rent payments as a table on wide screens', () => {
+  const lastYear = String(new Date().getFullYear() - 1)
+
+  /** Last year from October: October paid, November in part, December not. */
+  async function openAutumn(page: Page) {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/09/${lastYear}`,
+      start: `01/10/${lastYear}`,
+    })
+    const tenancy = await currentTenancyId(page, id)
+    await openRentMonth(page, id, tenancy, `${lastYear}-10`)
+    await recordPayment(page, { paidOn: `05/10/${lastYear}` })
+    await expect(rentRow(page, 'October')).toContainText('€890.00')
+    await openRentMonth(page, id, tenancy, `${lastYear}-11`)
+    await recordPayment(page, { amount: '500', paidOn: `04/11/${lastYear}` })
+    await expect(rentRow(page, 'November')).toContainText('€500.00')
+    await openRentPayments(page, id, lastYear)
+    return { id, tenancy }
+  }
+
+  const monthPanel = (page: Page, month: string) =>
+    page.getByRole('region', { name: `${month} rent`, exact: true })
+
+  test('The months in a table', async ({ page }, testInfo) => {
+    await openAutumn(page)
+
+    const rows = rentTable(page).getByRole('row')
+    await expect(rows).toHaveCount(5)
+    await expect(rows.nth(1).getByRole('rowheader')).toHaveText('December')
+    await expect(rows.nth(1).getByRole('cell')).toHaveText([
+      `05/12/${lastYear}`,
+      '–',
+      'Late',
+      '€0.00',
+    ])
+    await expect(rows.nth(2).getByRole('cell')).toHaveText([
+      `05/11/${lastYear}`,
+      `04/11/${lastYear}`,
+      'Partly paid',
+      '€500.00',
+    ])
+    await expect(rows.nth(3).getByRole('cell')).toHaveText([
+      `05/10/${lastYear}`,
+      `05/10/${lastYear}`,
+      'Paid',
+      '€890.00',
+    ])
+    await expect(rows.nth(4)).toContainText('€1,390.00')
+    await expect(page.getByRole('list', { name: 'Months' })).toBeHidden()
+    // The rent received is beside the table, level with its top.
+    const table = await box(rentTable(page))
+    const received = await box(
+      page.getByRole('region', { name: `Rent received in ${lastYear}` }),
+    )
+    expect(received.x).toBeGreaterThanOrEqual(table.x + table.width)
+    expect(Math.abs(received.y - table.y)).toBeLessThanOrEqual(1)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'rent payments, laptop')
+  })
+
+  test('Going through the months', async ({ page }, testInfo) => {
+    const { id, tenancy } = await openAutumn(page)
+    await rentRow(page, 'November').getByRole('link').click()
+
+    await expect(monthPanel(page, 'November')).toContainText('€390.00')
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/rent/${tenancy}/${lastYear}-11`),
+    )
+    await expect(rentRow(page, 'November').getByRole('link')).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    const table = await box(rentTable(page))
+    expect((await box(monthPanel(page, 'November'))).x).toBeGreaterThanOrEqual(
+      table.x + table.width,
+    )
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'month beside the rent payments')
+
+    // A click anywhere on the row opens the month too.
+    await rentRow(page, 'December').getByRole('cell').last().click()
+    await expect(monthPanel(page, 'December')).toBeVisible()
+    await expect(monthPanel(page, 'November')).toHaveCount(0)
+    await expect(page).toHaveURL(new RegExp(`/${lastYear}-12`))
+  })
+
+  test('Recording a payment beside the table', async ({ page }) => {
+    await openAutumn(page)
+    await rentRow(page, 'December').getByRole('link').click()
+    await expect(monthPanel(page, 'December')).toBeVisible()
+    const url = page.url()
+    await recordPayment(page, {})
+
+    await expect(rentRow(page, 'December')).toContainText('Paid')
+    await expect(rentRow(page, 'December')).toContainText('€890.00')
+    expect(page.url()).toBe(url)
+  })
+
+  test("Closing a month's payments", async ({ page }) => {
+    const { id } = await openAutumn(page)
+    await rentRow(page, 'November').getByRole('link').click()
+    await monthPanel(page, 'November')
+      .getByRole('button', { name: 'Close' })
+      .click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/rent\\?year=${lastYear}$`),
+    )
+    await expect(monthPanel(page, 'November')).toHaveCount(0)
+    await expect(rentTable(page)).toBeVisible()
   })
 })
