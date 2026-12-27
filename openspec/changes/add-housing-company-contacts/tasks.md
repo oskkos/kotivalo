@@ -38,6 +38,6 @@
 ## 7. Review and archive
 
 - [x] 7.1 Run `pnpm check:traceability` before the archive and fix what it reports as pending for this change. After the last push, read CI (`gh pr checks`), fix every failure in one go, and push once.
-- [ ] 7.2 Run the `pr-review` skill; spec questions go to the user.
+- [x] 7.2 Run the `pr-review` skill; spec questions go to the user.
 - [ ] 7.3 On staging, the user opens a flat's page on a phone and calls a number, opens an email and a link; the PR says what was not tried.
 - [ ] 7.4 `openspec archive add-housing-company-contacts` as the PR's last commit.

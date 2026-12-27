@@ -95,7 +95,13 @@ describe('Adding a building contact', () => {
   })
 
   test('A phone number with text is not saved', () => {
-    for (const phone of ['0400 123 456 iltaisin', '12', '1+23456']) {
+    for (const phone of [
+      '0400 123 456 iltaisin',
+      '12',
+      '1+23456',
+      '03\n123 4567',
+      '03\t123 4567',
+    ]) {
       expect(reasons({ ...maintenance, phone })).toEqual({
         phone: 'phone_invalid',
       })
@@ -103,6 +109,13 @@ describe('Adding a building contact', () => {
     expect(reasons({ ...maintenance, onCallPhone: 'abc' })).toEqual({
       onCallPhone: 'phone_invalid',
     })
+  })
+
+  test('the non-breaking spaces of a copied phone number become spaces', () => {
+    expect(
+      addContactInput.parse({ ...maintenance, phone: '03\u00a0123\u00a04567' })
+        .phone,
+    ).toBe('03 123 4567')
   })
 
   test('A link without https', () => {
@@ -240,6 +253,13 @@ describe('Notes about the building', () => {
       parking: 'Paikka 14',
       other: null,
     })
+  })
+
+  test('a line break counts as one character of a note', () => {
+    const half = 'x'.repeat(MAX_NOTE_LENGTH / 2 - 1)
+    expect(
+      saveNotesInput.parse({ ...notes, waste: `${half}\r\n${half}x` }).waste,
+    ).toBe(`${half}\n${half}x`)
   })
 
   test('A note that is too long is not saved', () => {

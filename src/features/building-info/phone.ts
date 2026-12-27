@@ -11,8 +11,9 @@ const MAX_DIGITS = 20
  * and a `+` at the start, at most 30 characters. `112` is a number.
  */
 export function parsePhone(text: string): string | undefined {
-  const phone = text.trim()
-  if (phone.length > MAX_PHONE_LENGTH || !/^\+?[\d\s\-()]+$/.test(phone)) {
+  // A number copied from a web page often has non-breaking spaces.
+  const phone = text.trim().replace(/\p{Zs}/gu, ' ')
+  if (phone.length > MAX_PHONE_LENGTH || !/^\+?[\d \-()]+$/.test(phone)) {
     return undefined
   }
   const digits = phone.replace(/\D/g, '').length
