@@ -602,6 +602,23 @@ describe('Filling in a document from its paper', () => {
     expect(pressed('Charge notice or invoice')).toBe('true')
   })
 
+  test('the demo says that nothing is sent to AI', async () => {
+    readPaper.mockRejectedValue(
+      new Response(null, {
+        status: 403,
+        headers: { 'x-demo-refused': 'ai' },
+      }),
+    )
+    const { user } = setup(undefined, housing)
+
+    await user.upload(fileInput(), pdf('a.pdf'))
+
+    expect(
+      await screen.findByText('The demo sends nothing to AI'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/couldn't be read/)).toBeNull()
+  })
+
   test('A file chosen before the kind waits for the button', async () => {
     readPaper.mockResolvedValue(reading())
     const { user } = setup(undefined, {

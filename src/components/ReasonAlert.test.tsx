@@ -34,3 +34,23 @@ describe('The Plus mark in the app', () => {
     ).toBeNull()
   })
 })
+
+describe('A refused change leads to a free account', () => {
+  test.each([
+    ['demo_read_only', "The demo doesn't save changes"],
+    ['demo_no_ai', 'The demo sends nothing to AI'],
+  ] as const)(
+    '%s is information with the way to an account',
+    (reason, title) => {
+      render(<ReasonAlert reason={reason} />)
+
+      const alert = screen.getByRole('alert')
+      expect(alert).toHaveTextContent(title)
+      expect(alert.className).toContain('Info')
+      expect(
+        within(alert).getByRole('link', { name: 'Create a free account' }),
+      ).toHaveAttribute('href', 'https://kotivalo.app/sign-in')
+      expect(alert).not.toHaveTextContent(/reference/i)
+    },
+  )
+})

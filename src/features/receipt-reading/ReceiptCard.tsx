@@ -16,6 +16,7 @@ import { createLink } from '@tanstack/react-router'
 import { useId, useState, type ComponentProps } from 'react'
 import { FileField } from '#/components/form/FileField'
 import { PlusLine } from '#/components/PlusMark'
+import { ReasonAlert } from '#/components/ReasonAlert'
 import { handOver } from '#/features/documents/handoff'
 import { AI_PAGES_PER_DAY } from '#/lib/receipt-reading'
 import { m } from '#/paraglide/messages.js'
@@ -165,7 +166,9 @@ export function ReadingSwitch(props: {
 /** The status line's text, or nothing. */
 function statusText(status: ReadingStatus): string | undefined {
   switch (status.name) {
+    // `demo` is told by an alert of its own.
     case 'idle':
+    case 'demo':
       return undefined
     case 'reading':
       return m.receipt_reading_reading()
@@ -209,6 +212,9 @@ function Status(props: {
           </Typography>
         </Stack>
       )}
+      {props.status.name === 'demo' ? (
+        <ReasonAlert reason="demo_no_ai" />
+      ) : null}
       {props.status.name === 'housing_charge' ? (
         <RouterLink
           to="/properties/$propertyId/documents/new"

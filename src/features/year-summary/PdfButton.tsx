@@ -51,7 +51,7 @@ export function PdfButton(props: Props) {
   const build = props.build ?? buildPdf
   const save = props.save ?? saveBlob
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState<'network' | 'unexpected' | undefined>()
+  const [failed, setFailed] = useState<ReturnType<typeof failureReason>>()
   const [notice, setNotice] = useState<string | undefined>()
 
   const download = async () => {

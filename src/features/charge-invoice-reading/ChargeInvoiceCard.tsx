@@ -216,8 +216,10 @@ function statusText(status: ChargeReadingStatus): string | undefined {
       return status.returns.day === 'today'
         ? m.charge_invoice_limit_today({ time: status.returns.time })
         : m.charge_invoice_limit_tomorrow({ time: status.returns.time })
+    // `demo` is told by an alert of its own.
     case 'idle':
     case 'reading':
+    case 'demo':
       return undefined
   }
 }
@@ -247,7 +249,9 @@ function UnreadCard(props: {
   const text = statusText(props.status)
   // Trying again would be refused the same way.
   const refused =
-    props.status.name === 'limit' || props.status.name === 'too_large'
+    props.status.name === 'limit' ||
+    props.status.name === 'too_large' ||
+    props.status.name === 'demo'
   return (
     <Stack sx={{ gap: 1.25 }}>
       {props.readingOn ? (
@@ -278,6 +282,9 @@ function UnreadCard(props: {
           </Typography>
         )}
       </Box>
+      {props.status.name === 'demo' ? (
+        <ReasonAlert reason="demo_no_ai" />
+      ) : null}
     </Stack>
   )
 }
@@ -586,6 +593,9 @@ function ReadCard(
         </Stack>
       ) : (
         <Box role="status">
+          {props.reading.status.name === 'demo' ? (
+            <ReasonAlert reason="demo_no_ai" />
+          ) : null}
           {againText === undefined ? null : (
             <Typography variant="body2" sx={{ fontWeight: 700 }}>
               {againText}

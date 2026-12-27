@@ -22,3 +22,26 @@ export function demoRoleFromCookies(cookies: string): DemoRole | undefined {
   }
   return undefined
 }
+
+/** Where a visitor makes an account of their own. */
+export const DEMO_SIGN_UP_URL = 'https://kotivalo.app/sign-in'
+
+/** The header of the 403 that refuses a call in the demo: `change` or `ai`. */
+export const DEMO_REFUSED_HEADER = 'x-demo-refused'
+
+/**
+ * The reason of a call the demo refused; a server function's thrown
+ * `Response` is what the call rejects with.
+ */
+export function demoRefusalReason(
+  error: unknown,
+): 'demo_read_only' | 'demo_no_ai' | undefined {
+  if (!(error instanceof Response)) {
+    return undefined
+  }
+  const refused = error.headers.get(DEMO_REFUSED_HEADER)
+  if (refused === 'change') {
+    return 'demo_read_only'
+  }
+  return refused === 'ai' ? 'demo_no_ai' : undefined
+}

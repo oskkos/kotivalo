@@ -4,6 +4,7 @@
 // and none after the form was submitted. A failure never stops saving.
 import { useRef, useState } from 'react'
 import { clientLog } from '#/lib/client-log'
+import { demoRefusalReason } from '#/lib/demo'
 import { MAX_READING_BYTES } from '#/lib/receipt-reading'
 import { ImageProblem, prepareUpload } from '#/lib/resize-image'
 import { readReceipt } from './functions'
@@ -17,6 +18,8 @@ export type ReadingStatus =
   /** Fields were filled in; an invoice has no date, a missing category is told. */
   | { name: 'done'; kind: 'receipt' | 'invoice'; categoryMissing: boolean }
   | { name: 'failed' }
+  /** The demo sends nothing to AI. */
+  | { name: 'demo' }
   | { name: 'limit'; returns: ReturnTime }
   | { name: 'too_large' }
   | { name: 'nothing' }
@@ -122,7 +125,9 @@ export function useReceiptReading(options: {
       }
       // A lost connection is logged as a warning by clientLog itself.
       clientLog.error('receipt_reading.failed', {}, error)
-      setStatus({ name: 'failed' })
+      setStatus(
+        demoRefusalReason(error) ? { name: 'demo' } : { name: 'failed' },
+      )
     }
   }
 

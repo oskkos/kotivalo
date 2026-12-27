@@ -12,6 +12,7 @@ import {
   type ReturnTime,
 } from '#/features/receipt-reading/return-time'
 import { clientLog } from '#/lib/client-log'
+import { demoRefusalReason } from '#/lib/demo'
 import { MAX_READING_BYTES } from '#/lib/receipt-reading'
 import { ImageProblem, prepareUpload } from '#/lib/resize-image'
 import { readPaper } from './functions'
@@ -26,6 +27,8 @@ export type PaperStatus =
   | { name: 'done' }
   | { name: 'nothing' }
   | { name: 'failed' }
+  /** The demo sends nothing to AI. */
+  | { name: 'demo' }
   | { name: 'limit'; returns: ReturnTime }
   | { name: 'too_large' }
 
@@ -151,8 +154,11 @@ export function usePaperReading(options: {
       }
       // A lost connection is logged as a warning by clientLog itself.
       clientLog.error('charge_invoice.reading_failed', {}, error)
-      setStatus({ name: 'failed' })
-      return failure({ name: 'failed' })
+      const refused: PaperStatus = demoRefusalReason(error)
+        ? { name: 'demo' }
+        : { name: 'failed' }
+      setStatus(refused)
+      return failure(refused)
     } finally {
       if (current() && inFlightRef.current?.file === file) {
         inFlightRef.current = undefined
