@@ -72,7 +72,11 @@ export function MonthTable(props: {
         border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
         '& th, & td': { px: { lg: 1, xl: 1.5 }, whiteSpace: 'nowrap' },
-        '& tr > :first-of-type': { ...sticky, bgcolor: 'background.paper' },
+        // The month's cell is the only heading of a body and a footer row.
+        '& thead th:first-of-type, & tbody th, & tfoot th': {
+          ...sticky,
+          bgcolor: 'background.paper',
+        },
         '& tbody tr:last-of-type > *': { borderBottom: 0 },
         '& tfoot th': { whiteSpace: 'normal' },
         '& tfoot td, & tfoot th': {
@@ -119,7 +123,7 @@ export function MonthTable(props: {
                   ...(chosen
                     ? {
                         bgcolor: 'tint.yellow',
-                        '&& > :first-of-type': { bgcolor: 'tint.yellow' },
+                        '&& > th': { bgcolor: 'tint.yellow' },
                       }
                     : {}),
                 }}
