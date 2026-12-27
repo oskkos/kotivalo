@@ -87,3 +87,22 @@ test.describe("The rent status on a flat's card", () => {
     await expect(flat).toContainText(firstDay ? /Due/ : /\d+ days? late/)
   })
 })
+
+test.describe('The flats list on wide screens', () => {
+  test("A phone has the month's rent above the flats", async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, { ...aino, ...lastYear })
+    await openList(page)
+
+    const summary = page.getByRole('region', { name: `${monthName} rent` })
+    const rent = await summary.boundingBox()
+    const first = await card(page, 'Kuusikuja 3 B 12').boundingBox()
+    expect((rent?.y ?? 0) + (rent?.height ?? 0)).toBeLessThanOrEqual(
+      first?.y ?? 0,
+    )
+    const header = page.locator('header')
+    await expect(header.getByText('Kotivalo')).toBeVisible()
+    await expect(header.getByRole('link', { name: 'Add flat' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Add flat' })).toHaveCount(1)
+  })
+})

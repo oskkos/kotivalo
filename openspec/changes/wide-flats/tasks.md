@@ -1,6 +1,6 @@
 ## 1. The flats list on wide screens
 
-- [ ] 1.1 `PropertyList.tsx` and `RentSummary.tsx` from `lg`. Verify: their component tests
+- [x] 1.1 `PropertyList.tsx` and `RentSummary.tsx` from `lg`. Verify: their component tests
 - [ ] 1.2 Playwright: the scenarios of "The flats list on wide screens" and the changed ones of "The flats grid on wide screens"
 
 ## 2. A flat's details on wide screens
