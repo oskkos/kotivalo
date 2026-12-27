@@ -6,15 +6,20 @@ import {
   redirect,
   useRouter,
 } from '@tanstack/react-router'
+import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { DocumentForm } from '#/features/documents/DocumentForm'
 import { getDocument } from '#/features/documents/functions'
+import { groupSearch, type DocumentGroup } from '#/features/documents/kinds'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/documents/$documentId/edit',
 )({
-  loader: async ({ params }) => {
+  // The group chosen in the list of the documents, to return with.
+  validateSearch: z.object({ group: groupSearch }),
+  loaderDeps: ({ search }) => ({ group: search.group }),
+  loader: async ({ params, deps }) => {
     const result = await getDocument({
       data: { propertyId: params.propertyId, documentId: params.documentId },
     })
@@ -26,6 +31,7 @@ export const Route = createFileRoute(
       throw redirect({
         to: '/properties/$propertyId/documents/$documentId',
         params,
+        search: { group: deps.group },
       })
     }
     return result
@@ -43,11 +49,13 @@ export const Route = createFileRoute(
 
 function EditDocumentRoute() {
   const { document, property, tenancies, today } = Route.useLoaderData()
+  const { group } = Route.useSearch()
   const router = useRouter()
-  const toDetails = () =>
+  const toDetails = (shown: DocumentGroup | undefined) =>
     router.navigate({
       to: '/properties/$propertyId/documents/$documentId',
       params: { propertyId: property.id, documentId: document.id },
+      search: { group: shown },
     })
   return (
     <DocumentForm
@@ -57,11 +65,13 @@ function EditDocumentRoute() {
       today={today}
       editing={document}
       onClose={() => {
-        void toDetails()
+        void toDetails(group)
       }}
-      onSaved={async () => {
+      onSaved={async (_documentId, savedGroup) => {
         await router.invalidate()
-        await toDetails()
+        // Moved out of the chosen group, the document wouldn't have a row
+        // beside its details: show all of them.
+        await toDetails(savedGroup === group ? group : undefined)
       }}
     />
   )
