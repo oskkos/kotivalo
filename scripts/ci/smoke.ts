@@ -82,6 +82,10 @@ export async function smokeTest(
   }
 }
 
+/** Only production's zone has the `www.` redirect. */
+export const hasWww = (origin: string) =>
+  new URL(origin).hostname === 'kotivalo.app'
+
 /**
  * Does `www.` redirect permanently to the bare origin? The redirect is a rule
  * in the Cloudflare zone, not in this repository, and the front page's

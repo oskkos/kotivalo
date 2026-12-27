@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { checkWwwRedirect, smokeTest, verdict } from './smoke.ts'
+import { checkWwwRedirect, hasWww, smokeTest, verdict } from './smoke.ts'
 
 const NEW = 'new-commit'
 const OLD = 'old-commit'
@@ -88,4 +88,10 @@ describe('The www redirect', () => {
       false,
     )
   })
+})
+
+test('only production is checked for the www redirect', () => {
+  expect(hasWww('https://kotivalo.app')).toBe(true)
+  expect(hasWww('https://demo.kotivalo.app')).toBe(false)
+  expect(hasWww('https://staging.kotivalo.app')).toBe(false)
 })

@@ -139,7 +139,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Copy the demo files
-        run: node scripts/staging-files.ts upload seed/files
+        run: node scripts/staging-files.ts upload seed/files staging
         env: *cloudflare
       # The build's own config, which the step above checked.
       - name: Deploy

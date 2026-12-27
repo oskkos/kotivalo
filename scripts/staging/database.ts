@@ -1,6 +1,7 @@
-// Starting staging's database over (openspec: staging, "Staging starts from
-// the demo data on every deploy"): the guard, the seed's row budget and the
-// SQL that drops every table. Pure; scripts/staging/reset.ts runs it.
+// Starting a database over from seed data (openspec: staging, "Staging starts
+// from the demo data on every deploy"; openspec: public-demo): the guard, the
+// seed's row budget and the SQL that drops every table. Pure;
+// scripts/staging/reset.ts runs it.
 import { splitStatements } from '../backup/order-dump.ts'
 
 /**
@@ -10,7 +11,25 @@ import { splitStatements } from '../backup/order-dump.ts'
  */
 export const SEED_ROW_BUDGET = 700
 
-const STAGING = 'kotivalo-staging'
+/**
+ * The environments whose data may be thrown away, each with its Worker (the
+ * database has the same name) and bucket. Production has no entry.
+ */
+export const TARGETS = {
+  staging: { worker: 'kotivalo-staging', bucket: 'kotivalo-staging-files' },
+  demo: { worker: 'kotivalo-demo', bucket: 'kotivalo-demo-files' },
+} as const
+
+export type TargetName = keyof typeof TARGETS
+
+export function targetOf(environment: string): TargetName {
+  if (!Object.hasOwn(TARGETS, environment)) {
+    throw new Error(
+      `refusing to reset "${environment}": only ${Object.keys(TARGETS).join(' or ')}`,
+    )
+  }
+  return environment as TargetName
+}
 
 interface EnvironmentConfig {
   d1_databases?: { database_name: string; database_id?: string }[]
@@ -29,28 +48,31 @@ export interface StagingConfig {
   env: Record<string, EnvironmentConfig | undefined>
 }
 
-/** Throws unless `environment` is staging, with a database of its own. */
-export function assertStaging(
+/** Throws unless `environment` is a target, with a database of its own. */
+export function assertTarget(
   environment: string,
   config: StagingConfig,
-): void {
-  if (environment !== 'staging') {
-    throw new Error(`refusing to reset "${environment}": only staging`)
-  }
-  const databases = config.env.staging?.d1_databases ?? []
-  const production = (config.env.production?.d1_databases ?? []).map(
-    (database) => database.database_id,
-  )
+): TargetName {
+  const target = targetOf(environment)
+  const { worker } = TARGETS[target]
+  const databases = config.env[target]?.d1_databases ?? []
+  const others = Object.entries(config.env)
+    .filter(([name]) => name !== target)
+    .flatMap(([, other]) => other?.d1_databases ?? [])
+    .map((database) => database.database_id)
   const [database] = databases
-  if (databases.length !== 1 || database.database_name !== STAGING) {
+  if (databases.length !== 1 || database.database_name !== worker) {
     const names = databases.map(({ database_name: name }) => name).join(', ')
     throw new Error(
-      `refusing to reset "${names}": staging's database is ${STAGING}`,
+      `refusing to reset "${names}": ${target}'s database is ${worker}`,
     )
   }
-  if (!database.database_id || production.includes(database.database_id)) {
-    throw new Error("refusing to reset: the database id is production's")
+  if (!database.database_id || others.includes(database.database_id)) {
+    throw new Error(
+      "refusing to reset: the database id is another environment's",
+    )
   }
+  return target
 }
 
 /** What a deploy would reach, in a form to compare. */
@@ -62,23 +84,24 @@ const targets = (config: EnvironmentConfig | undefined) =>
   ])
 
 /**
- * Throws unless the build is staging's, with the database, bucket and address
- * of `env.staging`. A build made without CLOUDFLARE_ENV=staging has the top
+ * Throws unless the build is the target's, with the database, bucket and
+ * address of its environment. A build made without CLOUDFLARE_ENV has the top
  * level's name, `kotivalo`, and deploying it would replace production. The
  * build also comes from a job that ran the app's dependencies.
  */
-export function assertStagingBuild(
+export function assertTargetBuild(
+  target: TargetName,
   built: BuiltConfig,
   config: StagingConfig,
 ): void {
-  if (built.name !== STAGING) {
+  if (built.name !== TARGETS[target].worker) {
     throw new Error(
-      `refusing to deploy the build of "${String(built.name)}": build with CLOUDFLARE_ENV=staging`,
+      `refusing to deploy the build of "${String(built.name)}": build with CLOUDFLARE_ENV=${target}`,
     )
   }
-  if (targets(built) !== targets(config.env.staging)) {
+  if (targets(built) !== targets(config.env[target])) {
     throw new Error(
-      "refusing to deploy: the build's database, bucket or address isn't env.staging's",
+      `refusing to deploy: the build's database, bucket or address isn't env.${target}'s`,
     )
   }
   if (built.build !== undefined) {

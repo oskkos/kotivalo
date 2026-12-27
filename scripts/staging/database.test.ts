@@ -1,11 +1,14 @@
+import { readFileSync } from 'node:fs'
+import ts from 'typescript'
 import { describe, expect, test } from 'vitest'
 import {
-  assertStaging,
-  assertStagingBuild,
+  assertTarget,
+  assertTargetBuild,
   assertWithinBudget,
   countRows,
   dropStatements,
   SEED_ROW_BUDGET,
+  TARGETS,
   type BuiltConfig,
   type StagingConfig,
 } from './database.ts'
@@ -22,7 +25,7 @@ const config = (name: string, id: string): StagingConfig => ({
 describe('the guard of the reset', () => {
   test("accepts staging's own database", () => {
     expect(() => {
-      assertStaging('staging', config('kotivalo-staging', 'staging-id'))
+      assertTarget('staging', config('kotivalo-staging', 'staging-id'))
     }).not.toThrow()
   })
 
@@ -35,7 +38,7 @@ describe('the guard of the reset', () => {
     ['staging', { env: {} }],
   ])('refuses anything else (%s, %j)', (environment, wrangler) => {
     expect(() => {
-      assertStaging(environment, wrangler)
+      assertTarget(environment, wrangler)
     }).toThrow('refusing')
   })
 
@@ -46,7 +49,7 @@ describe('the guard of the reset', () => {
       routes: [{ pattern: 'staging.kotivalo.app' }],
     }
     const check = (built: BuiltConfig) => () => {
-      assertStagingBuild(built, { env: { staging } })
+      assertTargetBuild('staging', built, { env: { staging } })
     }
     const name = 'kotivalo-staging'
 
@@ -69,6 +72,21 @@ describe('the guard of the reset', () => {
       expect(check({ ...staging, name, ...change })).toThrow('refusing')
     })
   })
+})
+
+test("each target is the one in wrangler.jsonc, and production isn't one", () => {
+  const { config: wrangler } = ts.parseConfigFileTextToJson(
+    'wrangler.jsonc',
+    readFileSync('wrangler.jsonc', 'utf8'),
+  ) as { config: StagingConfig }
+
+  expect(Object.keys(TARGETS)).not.toContain('production')
+  for (const [name, { bucket }] of Object.entries(TARGETS)) {
+    expect(assertTarget(name, wrangler)).toBe(name)
+    expect(wrangler.env[name]?.r2_buckets).toEqual([
+      expect.objectContaining({ bucket_name: bucket }),
+    ])
+  }
 })
 
 describe("the seed's rows", () => {

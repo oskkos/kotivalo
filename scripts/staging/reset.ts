@@ -1,9 +1,9 @@
-// Drops staging's tables and imports the seed (design.md of
+// Drops a target's tables and imports the seed (design.md of
 // staging-environment, decision 4). Everything is checked before the first
 // statement runs. Wrangler and the files are passed in, for the tests.
 import {
-  assertStaging,
-  assertStagingBuild,
+  assertTarget,
+  assertTargetBuild,
   assertWithinBudget,
   countRows,
   dropStatements,
@@ -29,9 +29,9 @@ export interface ResetDeps {
   log: (line: string) => void
 }
 
-export function resetStaging(deps: ResetDeps): void {
-  assertStaging(deps.environment, deps.config)
-  assertStagingBuild(deps.built, deps.config)
+export function resetDatabase(deps: ResetDeps): void {
+  const target = assertTarget(deps.environment, deps.config)
+  assertTargetBuild(target, deps.built, deps.config)
   const rows = countRows(deps.dump)
   assertWithinBudget(rows)
 
@@ -39,7 +39,7 @@ export function resetStaging(deps: ResetDeps): void {
   const execute = (...args: string[]) =>
     deps.wrangler([
       ...['d1', 'execute', 'DB', '--remote', '-c', 'wrangler.jsonc'],
-      ...['--env', 'staging', '--yes', ...args],
+      ...['--env', target, '--yes', ...args],
     ])
   const [listed] = JSON.parse(execute('--json', '--command', TABLES_SQL)) as [
     { results: Table[] },

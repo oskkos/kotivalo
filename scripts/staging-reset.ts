@@ -1,17 +1,17 @@
-// node scripts/staging-reset.ts <environment> <ordered-dump.sql>: starts
-// staging's database over from the seed (scripts/staging/reset.ts). Run by
-// the staging workflow with the staging build in dist/.
+// node scripts/staging-reset.ts staging|demo <ordered-dump.sql>: starts that
+// database over from the seed (scripts/staging/reset.ts). Run by the staging
+// and demo workflows with that environment's build in dist/.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import ts from 'typescript'
 import type { BuiltConfig, StagingConfig } from './staging/database.ts'
-import { resetStaging } from './staging/reset.ts'
+import { resetDatabase } from './staging/reset.ts'
 
 const [environment, dump] = process.argv.slice(2)
 if (!environment || !dump) {
-  console.error('usage: node scripts/staging-reset.ts staging <dump.sql>')
+  console.error('usage: node scripts/staging-reset.ts staging|demo <dump.sql>')
   process.exit(1)
 }
 const { config } = ts.parseConfigFileTextToJson(
@@ -21,7 +21,7 @@ const { config } = ts.parseConfigFileTextToJson(
 const folder = mkdtempSync(join(tmpdir(), 'staging-reset-'))
 let files = 0
 
-resetStaging({
+resetDatabase({
   environment,
   config,
   built: JSON.parse(

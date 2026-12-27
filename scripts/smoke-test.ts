@@ -2,7 +2,7 @@
 // (scripts/ci/smoke.ts). CI's deploy job runs it after the deploy and rolls
 // back when the step's output says `broken=true`.
 import { appendFileSync } from 'node:fs'
-import { checkWwwRedirect, smokeTest } from './ci/smoke.ts'
+import { checkWwwRedirect, hasWww, smokeTest } from './ci/smoke.ts'
 
 const [origin, commit] = process.argv.slice(2)
 if (!origin || !commit) {
@@ -18,8 +18,8 @@ for (const check of checks) {
 console.log(`Smoke test of ${commit}: ${verdict}`)
 // A warning only: the rule lives in the Cloudflare zone, and a rollback
 // would not bring it back.
-const www = await checkWwwRedirect(origin)
-if (!www.ok) {
+const www = hasWww(origin) ? await checkWwwRedirect(origin) : undefined
+if (www && !www.ok) {
   console.log(
     `::warning::www does not redirect permanently to ${origin} (status ${String(www.status ?? 'no response')}, location ${www.location ?? 'none'}): check the zone's redirect rule`,
   )
