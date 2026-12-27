@@ -186,3 +186,5 @@ export function buildingInfoRepository(db: Db) {
     },
   }
 }
+
+export type BuildingInfoRepository = ReturnType<typeof buildingInfoRepository>
