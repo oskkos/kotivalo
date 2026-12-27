@@ -1,6 +1,6 @@
 // Documents from Playwright, through the app's own form. The app is in
 // English (the browser's language): dates are dd/mm/yyyy.
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 
 export interface DocumentInput {
@@ -75,3 +75,13 @@ export async function openDocuments(page: Page, flatId: string) {
   await page.goto(`/properties/${flatId}/documents`)
   await waitForHydration(page)
 }
+
+/**
+ * An open document's details, of the given name if there is one. The page also
+ * holds the flat's list, hidden on a phone, so look for the document's texts
+ * in here.
+ */
+export const documentDetails = (page: Page, name?: string): Locator =>
+  name === undefined
+    ? page.locator('section[aria-labelledby="details-title"]')
+    : page.getByRole('region', { name, exact: true })

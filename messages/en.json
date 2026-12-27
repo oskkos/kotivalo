@@ -678,6 +678,7 @@
   "documents_none": "No documents yet.",
   "documents_open_pdf": "Open PDF",
   "documents_page_title": "Documents – Kotivalo",
+  "documents_pdf_frame": "PDF file {name}",
   "documents_preview_alt": "Image of the document {name}",
   "documents_remove_file": "Remove the chosen file",
   "documents_save": "Save document",

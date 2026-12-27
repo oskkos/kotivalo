@@ -678,6 +678,7 @@
   "documents_none": "Ei vielä dokumentteja.",
   "documents_open_pdf": "Avaa PDF",
   "documents_page_title": "Dokumentit – Kotivalo",
+  "documents_pdf_frame": "PDF-tiedosto: {name}",
   "documents_preview_alt": "Dokumentin {name} kuva",
   "documents_remove_file": "Poista valittu tiedosto",
   "documents_save": "Tallenna dokumentti",

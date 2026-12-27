@@ -58,6 +58,9 @@ requirements:
   - spec: transactions
     name: "An entry's details beside the entries on wide screens"
     hash: 'f37311a81215'
+  - spec: transactions
+    name: 'A PDF receipt on the page on wide screens'
+    hash: '25eb49878b59'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -131,7 +134,7 @@ Tietokoneen leveällä näytöllä tiedot avautuvat taulukon viereen, joten kirj
 
 Kirjauksella voi olla yksi kuitti: kuva (JPEG, PNG tai WebP) tai PDF, enintään 10 Mt. Painike <Ui key="transactions_attach" /> avaa kameran tai tiedostot. Kuva pienennetään puhelimessa ennen lähetystä, ja PDF lähetetään sellaisenaan. Kuitti tallennetaan kirjauksen kanssa. Muun tyyppinen tai liian suuri tiedosto hylätään, eikä mitään tallenneta.
 
-Kaikki asunnon käyttäjät voivat avata ja ladata kuitit. Kuva avautuu koko näytölle, ja PDF avautuu selaimen omaan katseluohjelmaan. Kuitit näytetään vain käyttäjille, joilla on pääsy asuntoon.
+Kaikki asunnon käyttäjät voivat avata ja ladata kuitit. Kuva avautuu koko näytölle, ja PDF avautuu selaimen omaan katseluohjelmaan. Tietokoneen leveällä näytöllä PDF-kuitti näkyy myös kirjauksen tiedoissa. Kuitit näytetään vain käyttäjille, joilla on pääsy asuntoon.
 
 <Plus /> Kuitit ja dokumentit jakavat saman tallennustilan, jonka koko riippuu
 Kotivalo Plussasta. Jos kuitti ei mahdu, se hylätään, ja kirjauksen voi

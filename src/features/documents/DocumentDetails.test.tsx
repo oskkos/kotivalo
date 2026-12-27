@@ -142,3 +142,20 @@ describe('Document details', () => {
     expect(await screen.findByText('Document not found')).toBeInTheDocument()
   })
 })
+
+describe("A document's file on the page on wide screens", () => {
+  test('a PDF has a frame that is fetched only when shown, and a button', () => {
+    setup()
+    const frame = screen.getByTitle('PDF file Tilinpäätös 2025')
+    expect(frame).toHaveAttribute('src', '/api/documents/d1')
+    expect(frame).toHaveAttribute('loading', 'lazy')
+    // jsdom applies no media queries: a phone has no frame.
+    expect(frame).not.toBeVisible()
+    expect(screen.getByRole('link', { name: 'Open PDF' })).toBeVisible()
+  })
+
+  test('an image has no frame', () => {
+    setup({ contentType: 'image/jpeg' })
+    expect(screen.queryByTitle(/^PDF file/)).toBeNull()
+  })
+})

@@ -19,6 +19,7 @@ import {
 } from './support/charge-invoices'
 import { openChangeHistory } from './support/changes'
 import {
+  documentDetails,
   addDocument,
   fillDocument,
   openAddDocument,
@@ -101,7 +102,9 @@ test.describe('Reading a charge invoice', () => {
     await addChargeInvoice(page, id, { category: null })
 
     await expectCardRead(page)
-    await expect(page.getByText('Charge notice or invoice')).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Charge notice or invoice'),
+    ).toBeVisible()
   })
 
   test('A document is read once', async ({ page }) => {
@@ -1375,7 +1378,9 @@ test.describe("Saving before a paper's reading has come", () => {
     await expect(page.getByText('Reading the document…')).toBeVisible()
     await expectCardRead(page)
     await expect(page.getByText('Liite 1').first()).toBeVisible()
-    await expect(page.getByText('Charge notice or invoice')).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Charge notice or invoice'),
+    ).toBeVisible()
   })
 
   test('Leaving the page while the paper is read', async ({ page }) => {
@@ -1388,7 +1393,7 @@ test.describe("Saving before a paper's reading has come", () => {
       .click()
     await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
 
-    await page.getByRole('button', { name: 'Back to the flat' }).click()
+    await page.getByRole('button', { name: 'Back to documents' }).click()
     await expect(page).toHaveURL(/\/documents$/)
     // The reading comes while the documents page is open.
     await page.waitForTimeout(3000)

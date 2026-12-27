@@ -8,18 +8,27 @@ import {
 import { NotFoundView } from '#/components/NotFoundView'
 import { ChargeInvoiceCard } from '#/features/charge-invoice-reading/ChargeInvoiceCard'
 import { getChargeInvoice } from '#/features/charge-invoice-reading/functions'
-import { getDocument } from '#/features/documents/functions'
+import { z } from 'zod'
+import { getDocument, getDocuments } from '#/features/documents/functions'
+import { DocumentsPage } from '#/features/documents/DocumentsPage'
+import { groupSearch } from '#/features/documents/kinds'
 import { DocumentDetails } from '#/features/documents/DocumentDetails'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/documents/$documentId/',
 )({
+  // The group chosen in the list beside the document on wide screens.
+  validateSearch: z.object({ group: groupSearch }),
   loader: async ({ params }) => {
-    const result = await getDocument({
-      data: { propertyId: params.propertyId, documentId: params.documentId },
-    })
-    if (!result.ok) {
+    const [result, view] = await Promise.all([
+      getDocument({
+        data: { propertyId: params.propertyId, documentId: params.documentId },
+      }),
+      // The flat's documents, which wide screens show beside it.
+      getDocuments({ data: { propertyId: params.propertyId } }),
+    ])
+    if (!result.ok || !view.ok) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
@@ -33,7 +42,7 @@ export const Route = createFileRoute(
             },
           })
         : undefined
-    return { ...result, chargeInvoice }
+    return { ...result, chargeInvoice, view }
   },
   head: () => ({ meta: [{ title: m.documents_page_title() }] }),
   component: DocumentRoute,
@@ -49,17 +58,24 @@ export const Route = createFileRoute(
 const ButtonLink = createLink(Button)
 
 function DocumentRoute() {
-  const { document, property, role, canRecord, addedByYou, chargeInvoice } =
-    Route.useLoaderData()
+  const {
+    document,
+    property,
+    role,
+    canRecord,
+    addedByYou,
+    chargeInvoice,
+    view,
+  } = Route.useLoaderData()
+  const { group } = Route.useSearch()
   const router = useRouter()
-  const toList = async () => {
-    await router.invalidate()
-    await router.navigate({
+  const toList = () =>
+    router.navigate({
       to: '/properties/$propertyId/documents',
       params: { propertyId: property.id },
+      search: { group },
     })
-  }
-  return (
+  const details = (
     <DocumentDetails
       document={document}
       property={property}
@@ -99,12 +115,30 @@ function DocumentRoute() {
         ) : null
       }
       onBack={() => {
+        void toList()
+      }}
+      onDeleted={async () => {
+        await router.invalidate()
+        await toList()
+      }}
+    />
+  )
+  return (
+    <DocumentsPage
+      view={view}
+      onBack={() => {
+        void toList()
+      }}
+      group={group}
+      onGroup={(chosen) => {
         void router.navigate({
-          to: '/properties/$propertyId/documents',
-          params: { propertyId: property.id },
+          to: '/properties/$propertyId/documents/$documentId',
+          params: { propertyId: property.id, documentId: document.id },
+          search: { group: chosen },
+          resetScroll: false,
         })
       }}
-      onDeleted={toList}
+      selected={{ id: document.id, details }}
     />
   )
 }

@@ -1,7 +1,8 @@
 // A document's details (Design canvas: "Dokumentin tiedot"): a preview, its
 // name, kind and date, the file, who added it and, for a lease, its tenancy;
 // Download for everyone, Edit and Delete for owners (openspec: documents,
-// "Document details", "Viewing and downloading a document").
+// "Document details", "Viewing and downloading a document"). The documents
+// page renders them as its panel, which fills the page below 1200 px.
 import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -9,7 +10,9 @@ import ButtonBase from '@mui/material/ButtonBase'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState, type ReactNode } from 'react'
+import { DetailsHeader } from '#/components/DetailsPanel'
 import { ImageViewer } from '#/components/ImageViewer'
+import { PdfPreview } from '#/components/PdfPreview'
 import type { Property } from '#/features/properties/property'
 import { formatDate, formatDay, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -20,8 +23,6 @@ import { DeleteDocumentDialog } from './DeleteDocumentDialog'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { Icon } from './DocumentsPage'
 import { categoryLabel, documentUrl, kindLabel } from './kinds'
-import { FlatPageHeader } from '#/components/FlatPageHeader'
-import { Page } from '#/components/Page'
 
 interface Props {
   document: Details
@@ -45,6 +46,9 @@ const card = {
   border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
+
+/** The file's height beside the list. */
+const FILE_HEIGHT = 'clamp(360px, 62vh, 760px)'
 
 const DOWNLOAD = 'M12 4 V15 M7 10 L12 15 L17 10 M5 20 H19'
 
@@ -91,32 +95,51 @@ export function DocumentDetails(props: Props) {
     ? m.sharing_you()
     : personName(document.uploadedBy.name)
   return (
-    <Page width="page">
-      <FlatPageHeader
+    <>
+      <DetailsHeader
         title={document.name}
-        cutTitle
-        backLabel={m.amounts_back()}
+        backLabel={m.documents_back()}
+        closeLabel={m.documents_close()}
         onBack={props.onBack}
       />
-      <Stack
-        component="main"
-        sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 0.5, pb: 3 }}
+      <Box
+        sx={{
+          flex: 1,
+          // From `xl` the file is on the left, and the rest beside it.
+          display: { xs: 'flex', xl: 'grid' },
+          flexDirection: 'column',
+          gridTemplateColumns: 'minmax(0, 1fr) 280px',
+          gridTemplateRows: 'auto auto auto auto 1fr auto',
+          alignItems: { xl: 'start' },
+          gap: 1.75,
+          columnGap: 2.5,
+          px: 2.5,
+          pt: 0.5,
+          pb: 3,
+        }}
       >
         {isPdf ? (
-          <Button
-            variant="outlined"
-            href={documentUrl(document.id)}
-            target="_blank"
-            rel="noopener"
-            sx={{
-              height: 120,
-              borderRadius: `${String(radii.card)}px`,
-              flexDirection: 'column',
-              bgcolor: roles.tint.sand,
-            }}
-          >
-            <Typography variant="body2">{m.documents_open_pdf()}</Typography>
-          </Button>
+          <Stack sx={{ gap: 1, gridColumn: 1, gridRow: '1 / span 5' }}>
+            <PdfPreview
+              src={documentUrl(document.id)}
+              title={m.documents_pdf_frame({ name: document.name })}
+              height={FILE_HEIGHT}
+            />
+            <Button
+              variant="outlined"
+              href={documentUrl(document.id)}
+              target="_blank"
+              rel="noopener"
+              sx={{
+                height: { xs: 120, lg: 44 },
+                borderRadius: `${String(radii.card)}px`,
+                flexDirection: 'column',
+                bgcolor: roles.tint.sand,
+              }}
+            >
+              <Typography variant="body2">{m.documents_open_pdf()}</Typography>
+            </Button>
+          </Stack>
         ) : (
           <ButtonBase
             onClick={() => {
@@ -124,7 +147,9 @@ export function DocumentDetails(props: Props) {
             }}
             aria-label={m.documents_preview_alt({ name: document.name })}
             sx={{
-              height: 214,
+              gridColumn: 1,
+              gridRow: '1 / span 5',
+              height: { xs: 214, lg: FILE_HEIGHT },
               borderRadius: `${String(radii.card)}px`,
               bgcolor: roles.tint.sand,
               overflow: 'hidden',
@@ -138,7 +163,14 @@ export function DocumentDetails(props: Props) {
             />
           </ButtonBase>
         )}
-        <Box sx={{ ...card, px: 2 }}>
+        <Box
+          sx={{
+            ...card,
+            gridColumn: 2,
+            border: { xs: card.border, lg: 0 },
+            px: { xs: 2, lg: 0 },
+          }}
+        >
           <Row
             first
             label={m.documents_kind()}
@@ -162,18 +194,28 @@ export function DocumentDetails(props: Props) {
             value={`${document.filename} · ${formatFileSize(document.size)}`}
           />
         </Box>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ gridColumn: 2 }}
+        >
           {m.documents_added_by({
             name: adder,
             date: formatDay(document.createdAt),
           })}
         </Typography>
-        {props.card}
+        {props.card ? (
+          <Box sx={{ gridColumn: '1 / -1', gridRow: 6 }}>{props.card}</Box>
+        ) : null}
         <Box
           sx={{
-            mt: 'auto',
+            mt: { xs: 'auto', xl: 0 },
+            gridColumn: 2,
             display: 'grid',
-            gridTemplateColumns: owner && props.editAction ? '1fr 1fr' : '1fr',
+            gridTemplateColumns: {
+              xs: owner && props.editAction ? '1fr 1fr' : '1fr',
+              xl: '1fr',
+            },
             gap: 1.25,
           }}
         >
@@ -194,12 +236,16 @@ export function DocumentDetails(props: Props) {
             onClick={() => {
               setDeleting(true)
             }}
-            sx={{ alignSelf: 'flex-start' }}
+            sx={{
+              alignSelf: 'flex-start',
+              gridColumn: 2,
+              justifySelf: 'start',
+            }}
           >
             {m.documents_delete()}
           </Button>
         ) : null}
-      </Stack>
+      </Box>
       {isPdf ? null : (
         <ImageViewer
           src={documentUrl(document.id)}
@@ -225,6 +271,6 @@ export function DocumentDetails(props: Props) {
           onDeleted={props.onDeleted}
         />
       ) : null}
-    </Page>
+    </>
   )
 }

@@ -9,18 +9,8 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
 
-const cut = {
-  maxWidth: '100%',
-  overflow: { xs: 'hidden', lg: 'visible' },
-  textOverflow: 'ellipsis',
-  whiteSpace: { xs: 'nowrap', lg: 'normal' },
-  overflowWrap: 'anywhere',
-} as const
-
 export function FlatPageHeader(props: {
   title: string
-  /** A title the user typed: cut on one line below 1200 px, wrapped from it. */
-  cutTitle?: boolean
   /** Under the title; left out on a page without one. */
   line?: string
   backLabel: string
@@ -73,7 +63,6 @@ export function FlatPageHeader(props: {
           sx={{
             fontSize: { xs: 18, lg: 28 },
             textAlign: { xs: 'center', lg: 'left' },
-            ...(props.cutTitle === true ? cut : {}),
           }}
         >
           {props.title}

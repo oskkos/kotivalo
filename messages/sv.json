@@ -678,6 +678,7 @@
   "documents_none": "Inga dokument ännu.",
   "documents_open_pdf": "Öppna PDF",
   "documents_page_title": "Dokument – Kotivalo",
+  "documents_pdf_frame": "PDF-filen {name}",
   "documents_preview_alt": "Bild av dokumentet {name}",
   "documents_remove_file": "Ta bort vald fil",
   "documents_save": "Spara dokumentet",

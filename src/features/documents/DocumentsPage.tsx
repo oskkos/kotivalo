@@ -4,11 +4,12 @@
 import { recordingNote } from '#/features/plus/recording-note'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { CurrentLink } from '#/components/CurrentLink'
+import { DetailsPanel } from '#/components/DetailsPanel'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
@@ -18,6 +19,7 @@ import {
   documentLine,
   groupDocuments,
   groupHeading,
+  shownGroup,
   type DocumentGroup,
 } from './kinds'
 import { FlatPageHeader } from '#/components/FlatPageHeader'
@@ -26,6 +28,15 @@ import { Page } from '#/components/Page'
 interface Props {
   view: DocumentsView
   onBack: () => void
+  /** The group in the address. */
+  group?: DocumentGroup
+  onGroup: (group: DocumentGroup | undefined) => void
+  /**
+   * The document open at its own address: beside the list from 1200 px, and
+   * alone in a narrower window (openspec: documents, "A document beside the
+   * documents on wide screens").
+   */
+  selected?: { id: string; details: ReactNode }
 }
 
 const card = {
@@ -34,7 +45,6 @@ const card = {
   borderRadius: `${String(radii.card)}px`,
 } as const
 
-const RowLink = createLink(Link)
 const ButtonLink = createLink(Button)
 
 const PLUS = 'M12 5 V19 M5 12 H19'
@@ -64,8 +74,12 @@ export function DocumentRowItem(props: {
   document: DocumentRow
   propertyId: string
   first: boolean
+  /** The chosen group, which stays when the document opens. */
+  group?: DocumentGroup
+  /** The document is open beside the list. */
+  current?: boolean
 }) {
-  const { document } = props
+  const { document, current = false } = props
   return (
     <Box
       component="li"
@@ -73,11 +87,14 @@ export function DocumentRowItem(props: {
         borderTop: props.first ? 'none' : `1px solid ${roles.line.divider}`,
       }}
     >
-      <RowLink
+      <CurrentLink
         to="/properties/$propertyId/documents/$documentId"
         params={{ propertyId: props.propertyId, documentId: document.id }}
+        search={{ group: props.group }}
+        current={current}
         underline="none"
         sx={{
+          bgcolor: current ? 'tint.yellow' : undefined,
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
@@ -109,7 +126,7 @@ export function DocumentRowItem(props: {
             {documentLine(document).join(' · ')}
           </Typography>
         </Stack>
-      </RowLink>
+      </CurrentLink>
     </Box>
   )
 }
@@ -118,116 +135,157 @@ export function DocumentsPage(props: Props) {
   const { view } = props
   // An owner of a read-only flat sees the data but adds nothing (plus).
   const canRecord = view.canRecord
-  const [filter, setFilter] = useState<DocumentGroup>()
+  const { selected } = props
   const groups = groupDocuments(view.documents)
+  const filter = shownGroup(groups, props.group)
   const shown = filter
     ? groups.filter((entry) => entry.group === filter)
     : groups
+  // An open document takes the list's place below `lg`.
+  const listOnly = {
+    display: { xs: selected ? 'none' : 'flex', lg: 'flex' },
+    flexDirection: 'column',
+  } as const
   return (
-    <Page width="page">
-      <FlatPageHeader
-        title={m.documents_title()}
-        line={view.property.streetAddress}
-        backLabel={m.amounts_back()}
-        onBack={props.onBack}
-      />
-      <Stack
-        component="main"
-        sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}
-      >
-        {groups.length === 0 ? (
-          <Stack
-            component="section"
-            sx={{
-              ...card,
-              px: 2.5,
-              py: 3,
-              gap: 1.25,
-              alignItems: 'center',
-              textAlign: 'center',
-            }}
-          >
-            <Typography variant="h3" component="h2" sx={{ fontSize: 17 }}>
-              {m.documents_empty_title()}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {m.documents_empty_text()}
-            </Typography>
-          </Stack>
-        ) : (
-          <>
-            <Stack
-              role="group"
-              aria-label={m.documents_filter()}
-              direction="row"
-              sx={{ gap: 1, flexWrap: 'wrap' }}
-            >
-              {[undefined, ...groups.map((entry) => entry.group)].map(
-                (group) => {
-                  const pressed = group === filter
-                  return (
-                    <Button
-                      key={group ?? 'all'}
-                      variant={pressed ? 'contained' : 'outlined'}
-                      aria-pressed={pressed}
-                      onClick={() => {
-                        setFilter(group)
-                      }}
-                      sx={{ borderRadius: 999, minHeight: 44, px: 2.25 }}
-                    >
-                      {group ? groupHeading[group]() : m.documents_all()}
-                    </Button>
-                  )
-                },
-              )}
-            </Stack>
-            {shown.map((entry) => (
-              <Stack
-                key={entry.group}
-                component="section"
-                aria-label={groupHeading[entry.group]()}
-                sx={{ gap: 0.75 }}
+    <Page width={selected ? 'wide' : 'page'}>
+      <Box sx={listOnly}>
+        <FlatPageHeader
+          title={m.documents_title()}
+          line={view.property.streetAddress}
+          backLabel={m.amounts_back()}
+          onBack={props.onBack}
+          wideActions={
+            canRecord ? (
+              <ButtonLink
+                to="/properties/$propertyId/documents/new"
+                params={{ propertyId: view.property.id }}
+                variant="contained"
+                startIcon={<Icon path={PLUS} size={20} />}
+                sx={{ minHeight: 44, borderRadius: 999, px: 2.5 }}
               >
-                <Typography
-                  variant="h3"
-                  component="h2"
-                  sx={{ fontSize: 15, mt: 0.5 }}
-                >
-                  {groupHeading[entry.group]()}
-                </Typography>
-                <Box
-                  component="ul"
-                  sx={{
-                    ...card,
-                    m: 0,
-                    p: 0,
-                    listStyle: 'none',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {entry.documents.map((document, i) => (
-                    <DocumentRowItem
-                      key={document.id}
-                      document={document}
-                      propertyId={view.property.id}
-                      first={i === 0}
-                    />
-                  ))}
-                </Box>
+                {m.documents_new()}
+              </ButtonLink>
+            ) : undefined
+          }
+        />
+      </Box>
+      <Box
+        component="main"
+        sx={{
+          flex: 1,
+          display: { xs: 'flex', lg: 'grid' },
+          flexDirection: 'column',
+          gridTemplateColumns: selected
+            ? { lg: '300px minmax(0, 1fr)', xl: '380px minmax(0, 1fr)' }
+            : { lg: 'minmax(0, 1fr)' },
+          alignItems: { lg: 'start' },
+          columnGap: 2.5,
+          px: { xs: selected ? 0 : 2.5, lg: 2.5 },
+          pt: { xs: selected ? 0 : 1.25, lg: 1.25 },
+          pb: { xs: selected ? 0 : 3, lg: 3 },
+        }}
+      >
+        <Stack sx={{ ...listOnly, gap: 1.5, minWidth: 0 }}>
+          {groups.length === 0 ? (
+            <Stack
+              component="section"
+              sx={{
+                ...card,
+                px: 2.5,
+                py: 3,
+                gap: 1.25,
+                alignItems: 'center',
+                textAlign: 'center',
+              }}
+            >
+              <Typography variant="h3" component="h2" sx={{ fontSize: 17 }}>
+                {m.documents_empty_title()}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {m.documents_empty_text()}
+              </Typography>
+            </Stack>
+          ) : (
+            <>
+              <Stack
+                role="group"
+                aria-label={m.documents_filter()}
+                direction="row"
+                sx={{ gap: 1, flexWrap: 'wrap' }}
+              >
+                {[undefined, ...groups.map((entry) => entry.group)].map(
+                  (group) => {
+                    const pressed = group === filter
+                    return (
+                      <Button
+                        key={group ?? 'all'}
+                        variant={pressed ? 'contained' : 'outlined'}
+                        aria-pressed={pressed}
+                        onClick={() => {
+                          props.onGroup(group)
+                        }}
+                        sx={{ borderRadius: 999, minHeight: 44, px: 2.25 }}
+                      >
+                        {group ? groupHeading[group]() : m.documents_all()}
+                      </Button>
+                    )
+                  },
+                )}
               </Stack>
-            ))}
-          </>
-        )}
-        {recordingNote(view) ? (
-          <Typography variant="body2" color="text.secondary">
-            {recordingNote(view)}
-          </Typography>
+              {shown.map((entry) => (
+                <Stack
+                  key={entry.group}
+                  component="section"
+                  aria-label={groupHeading[entry.group]()}
+                  sx={{ gap: 0.75 }}
+                >
+                  <Typography
+                    variant="h3"
+                    component="h2"
+                    sx={{ fontSize: 15, mt: 0.5 }}
+                  >
+                    {groupHeading[entry.group]()}
+                  </Typography>
+                  <Box
+                    component="ul"
+                    sx={{
+                      ...card,
+                      m: 0,
+                      p: 0,
+                      listStyle: 'none',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {entry.documents.map((document, i) => (
+                      <DocumentRowItem
+                        key={document.id}
+                        document={document}
+                        propertyId={view.property.id}
+                        first={i === 0}
+                        group={filter}
+                        current={document.id === selected?.id}
+                      />
+                    ))}
+                  </Box>
+                </Stack>
+              ))}
+            </>
+          )}
+          {recordingNote(view) ? (
+            <Typography variant="body2" color="text.secondary">
+              {recordingNote(view)}
+            </Typography>
+          ) : null}
+        </Stack>
+        {selected ? (
+          <DetailsPanel key={selected.id}>{selected.details}</DetailsPanel>
         ) : null}
-      </Stack>
-      {canRecord ? (
+      </Box>
+      {canRecord && !selected ? (
         <Box
           component="footer"
           sx={{
+            display: { lg: 'none' },
             position: 'sticky',
             bottom: 0,
             px: 2.5,

@@ -242,7 +242,7 @@ describe('The entries as a table on wide screens', () => {
 describe("An entry's details beside the entries on wide screens", () => {
   test('a phone has the open entry without the list', () => {
     setup(view(), {
-      selected: { id: 'a', details: <h1 id="entry-details-title">Expense</h1> },
+      selected: { id: 'a', details: <h1 id="details-title">Expense</h1> },
     })
     expect(screen.getByRole('region', { name: 'Expense' })).toBeVisible()
     expect(screen.queryByRole('heading', { name: 'Entries' })).toBeNull()
