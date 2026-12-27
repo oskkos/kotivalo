@@ -45,7 +45,13 @@ requirements:
     hash: '81e2753da8ce'
   - spec: properties
     name: "The flat's actions beside its details on wide screens"
-    hash: '6cd26d190099'
+    hash: '02e772a3c020'
+  - spec: layout
+    name: 'The flats list on wide screens'
+    hash: '566f4b2ec63c'
+  - spec: properties
+    name: 'The flat details page in two columns on wide screens'
+    hash: '20961fa7b37b'
   - spec: building-info
     name: 'Adding a building contact'
     hash: 'ab822ace808f'
@@ -82,6 +88,8 @@ number of flats.
 Each card shows the street address, city, number of rooms and floor area, the current owners with their shares (you yourself as "You") and the status of the tenancy: let with the tenant's name, notice given with the last rent day, or vacant. The card also shows the status of this month's rent. If the flat was shared with you, the card says so. The card opens the flat's details.
 
 <Shot id="flat-list" alt="The flats list with two flats" />
+
+On a wide screen, such as a computer's, this month's rent summary is on the right of the flats and <Ui key="property_add" /> beside the page's title.
 
 You see only the flats you have added yourself or whose invitation you have accepted. A pending invitation doesn't give access yet. Another user's flat doesn't show on the list and can't be opened.
 
@@ -132,7 +140,9 @@ Other actions are in the menu <Ui key="flat_details_menu" /> at the top of the p
 
 In a wide window, such as on a computer, there is no menu: the same actions are beside the page in two groups. <Ui key="flat_details_pages" /> opens the flat's charges, rent payments, entries, documents, and ownership and sharing, and <Ui key="flat_details_actions" /> has editing the flat, ending the tenancy and adding a tenant, and separately below them archiving or restoring to the list and deleting the flat. If the window is not wide enough for the page and the groups side by side, the groups are below the page.
 
-In a still wider window <Ui key="flat_details_pages" /> is a menu on the left of the page, shown on all the flat's pages except the forms. It takes you straight from one page to another: the flat's details, the tenancy, rent payments, entries, income and costs, charges, usage charges, documents, and ownership and sharing. The page you are on is highlighted, and <Ui key="flat_menu_all_flats" /> goes to the flats list.
+In a still wider window <Ui key="flat_details_pages" /> is a menu on the left of the page, shown on all the flat's pages except the forms. It takes you straight from one page to another: the flat's details, the tenancy, rent payments, entries, income and costs, charges, usage charges, documents, and ownership and sharing. The page you are on is highlighted, and <Ui key="flat_menu_all_flats" /> goes to the flats list. <Ui key="flat_details_actions" /> is then under the menu on the page of the flat's details.
+
+The flat's details are then in two columns: on the left this month's rent, the tenancy, the charges and the usage charges, on the right the latest entries, the documents, the building info and the latest changes.
 
 Every user of the flat can open the page and see the details. An owner also has actions that a member (a user with no ownership share) doesn't: recording the rent as paid, ending the tenancy, adding a tenant, adding a document and deleting the flat.
 

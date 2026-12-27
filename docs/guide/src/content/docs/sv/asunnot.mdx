@@ -45,7 +45,13 @@ requirements:
     hash: '81e2753da8ce'
   - spec: properties
     name: "The flat's actions beside its details on wide screens"
-    hash: '6cd26d190099'
+    hash: '02e772a3c020'
+  - spec: layout
+    name: 'The flats list on wide screens'
+    hash: '566f4b2ec63c'
+  - spec: properties
+    name: 'The flat details page in two columns on wide screens'
+    hash: '20961fa7b37b'
   - spec: building-info
     name: 'Adding a building contact'
     hash: 'ab822ace808f'
@@ -82,6 +88,8 @@ månadens hyror och antalet bostäder.
 Varje kort visar gatuadress, ort, antal rum och yta, de nuvarande ägarna med sina andelar (du själv som "Du") och hyresförhållandets status: uthyrd med hyresgästens namn, uppsagd med den sista hyresdagen eller ledig. Kortet visar också statusen för månadens hyra. Om bostaden har delats med dig står det på kortet. Kortet öppnar bostadens uppgifter.
 
 <Shot id="flat-list" alt="Bostadslistan med två bostäder" />
+
+På en bred skärm, till exempel på en dator, står sammanfattningen av månadens hyror till höger om bostäderna och <Ui key="property_add" /> bredvid sidans rubrik.
 
 Du ser bara bostäder som du själv har lagt till eller vars inbjudan du har godkänt. En väntande inbjudan ger ännu inte åtkomst. En annan användares bostad syns inte i listan och kan inte öppnas.
 
@@ -132,7 +140,9 @@ Om bostaden inte har någon hyresgäst står det i stället för hyreskortet att
 
 I ett brett fönster, som på en dator, finns ingen meny: samma funktioner står bredvid sidan i två grupper. <Ui key="flat_details_pages" /> öppnar bostadens vederlag, hyresbetalningar, registreringar, dokument samt ägande och delning, och <Ui key="flat_details_actions" /> innehåller att ändra bostaden, avsluta hyresförhållandet och lägga till en hyresgäst samt, separat under dem, att arkivera eller återställa till listan och att radera bostaden. Om fönstret inte är brett nog för sidan och grupperna bredvid varandra står grupperna under sidan.
 
-I ett ännu bredare fönster är <Ui key="flat_details_pages" /> en meny till vänster om sidan, och den syns på alla bostadens sidor utom formulären. Med den kommer du direkt från en sida till en annan: bostadens uppgifter, hyresförhållandet, hyresbetalningarna, registreringarna, intäkterna och kostnaderna, vederlagen, bruksavgifterna, dokumenten samt ägande och delning. Sidan där du befinner dig är markerad, och <Ui key="flat_menu_all_flats" /> går till bostadslistan.
+I ett ännu bredare fönster är <Ui key="flat_details_pages" /> en meny till vänster om sidan, och den syns på alla bostadens sidor utom formulären. Med den kommer du direkt från en sida till en annan: bostadens uppgifter, hyresförhållandet, hyresbetalningarna, registreringarna, intäkterna och kostnaderna, vederlagen, bruksavgifterna, dokumenten samt ägande och delning. Sidan där du befinner dig är markerad, och <Ui key="flat_menu_all_flats" /> går till bostadslistan. <Ui key="flat_details_actions" /> finns då under menyn på sidan med bostadens uppgifter.
+
+Bostadens uppgifter står då i två spalter: till vänster månadens hyra, hyresförhållandet, vederlagen och bruksavgifterna, till höger de senaste registreringarna, dokumenten, husets uppgifter och de senaste ändringarna.
 
 Alla bostadens användare kan öppna sidan och se uppgifterna. En ägare har dessutom funktioner som en medlem (en användare utan ägarandel) inte har: registrera hyran som betald, avsluta hyresförhållandet, lägga till en hyresgäst, lägga till ett dokument och radera bostaden.
 

@@ -173,7 +173,9 @@ test.describe('The content column on wide screens', () => {
     await waitForHydration(page)
 
     const main = await box(page.getByRole('main'))
-    expect(main.width).toBeLessThanOrEqual(720)
+    const menu = await box(flatMenu(page))
+    expect(main.x).toBeGreaterThanOrEqual(menu.x + menu.width)
+    expect(main.width).toBeGreaterThan(720)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'flat details, laptop')
   })
@@ -332,7 +334,8 @@ test.describe('The flats grid on wide screens', () => {
     await addTenant(page, id, { ...aino, contractMade: start, start })
     await page.goto('/')
     await waitForHydration(page)
-    const row = FOUR_FLATS.slice(0, 3)
+    // The month's rent beside the cards leaves room for two in a row.
+    const row = FOUR_FLATS.slice(0, 2)
     const cards = await Promise.all(
       row.map((address) => box(card(page, address).getByRole('link'))),
     )
@@ -550,11 +553,25 @@ test.describe("The flat's actions beside its details on wide screens", () => {
     const main = await box(page.getByRole('main'))
     const actions = await box(panel(page, 'Actions'))
     expect(menu.x + menu.width).toBeLessThanOrEqual(main.x)
-    expect(actions.x).toBeGreaterThanOrEqual(main.x + main.width)
+    expect(actions.x).toBe(menu.x)
+    expect(actions.y).toBeGreaterThanOrEqual(menu.y + menu.height)
     await expect(currentPage(page)).toHaveText('Flat details')
     await expect(panel(page, 'Flat pages')).toHaveCount(0)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'flat details with menu, laptop')
+  })
+
+  test('Another page of the flat has no actions', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+    const before = await box(flatMenu(page))
+    await expect(panel(page, 'Actions')).toBeVisible()
+    await flatMenu(page).getByRole('link', { name: 'Entries' }).click()
+
+    await expect(page).toHaveURL(/\/transactions$/)
+    await expect(panel(page, 'Actions')).toHaveCount(0)
+    expect(await box(flatMenu(page))).toEqual(before)
   })
 
   test("A member's panel", async ({ page, browser }) => {
@@ -2178,5 +2195,73 @@ test.describe('The usage charges and their months on one page on wide screens', 
     await expect(table(page)).toHaveCount(0)
     // Alone, the content isn't squeezed into the column beside a table.
     expect((await box(none)).width).toBeGreaterThan(600)
+  })
+})
+
+/** Four flats, the second with a tenant from today. */
+async function fourFlatsOneLet(page: Page) {
+  await fourFlatCards(page)
+  const id = await flatId(page, 'Koivupolku 7 A 4')
+  const today = new Date()
+  const start = [today.getDate(), today.getMonth() + 1]
+    .map((n) => String(n).padStart(2, '0'))
+    .concat(String(today.getFullYear()))
+    .join('/')
+  await addTenant(page, id, { ...aino, contractMade: start, start })
+  await page.goto('/')
+  await waitForHydration(page)
+}
+
+test.describe('The flats list on wide screens', () => {
+  const summary = (page: Page) => page.getByRole('region', { name: / rent$/ })
+
+  test("The month's rent beside the flats", async ({ page }, testInfo) => {
+    await fourFlatsOneLet(page)
+    const [a, b, c] = await Promise.all(
+      FOUR_FLATS.slice(0, 3).map((address) => box(card(page, address))),
+    )
+    const rent = await box(summary(page))
+
+    expect(b.y).toBe(a.y)
+    expect(c.y).toBeGreaterThan(a.y)
+    expect(rent.y).toBe(a.y)
+    expect(rent.x).toBeGreaterThanOrEqual(b.x + b.width)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'flats list with rent, laptop')
+  })
+
+  test('Adding a flat from beside the title', async ({ page }) => {
+    await fourFlatCards(page)
+    const add = page.getByRole('main').getByRole('link', { name: 'Add flat' })
+    const title = await box(page.getByRole('heading', { level: 1 }))
+    const button = await box(add)
+    expect(button.x).toBeGreaterThan(title.x + title.width)
+    expect(button.y).toBeLessThan(title.y + title.height)
+    await add.click()
+    await expect(page).toHaveURL(/\/properties\/new$/)
+  })
+})
+
+test.describe('The flat details page in two columns on wide screens', () => {
+  test('The rent and the latest entries side by side', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+
+    const at = (name: string | RegExp) =>
+      box(page.getByRole('region', { name, exact: true }))
+    const flat = await at('Kuusikuja 3 B 12')
+    const rent = await at(/ rent$/)
+    const latest = await at('Latest entries')
+    const documents = await at('Documents')
+    expect(rent.y).toBeGreaterThanOrEqual(flat.y + flat.height)
+    expect(rent.x).toBe(flat.x)
+    expect(latest.x).toBeGreaterThanOrEqual(rent.x + rent.width)
+    expect(latest.y).toBe(rent.y)
+    expect(latest.x + latest.width).toBe(flat.x + flat.width)
+    expect(documents.x).toBe(latest.x)
+    expect(documents.y).toBeGreaterThanOrEqual(latest.y + latest.height)
+    await noSideScroll(page)
   })
 })

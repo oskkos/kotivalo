@@ -45,7 +45,13 @@ requirements:
     hash: '81e2753da8ce'
   - spec: properties
     name: "The flat's actions beside its details on wide screens"
-    hash: '6cd26d190099'
+    hash: '02e772a3c020'
+  - spec: layout
+    name: 'The flats list on wide screens'
+    hash: '566f4b2ec63c'
+  - spec: properties
+    name: 'The flat details page in two columns on wide screens'
+    hash: '20961fa7b37b'
   - spec: building-info
     name: 'Adding a building contact'
     hash: 'ab822ace808f'
@@ -79,6 +85,8 @@ Alapalkin kohta <Ui key="properties_title" /> avaa asuntolistan. Lista näyttä�
 Jokaisessa kortissa näkyvät katuosoite, kaupunki, huoneluku ja pinta-ala, nykyiset omistajat osuuksineen (sinä itse nimellä "Sinä") sekä vuokrasuhteen tila: vuokrattu vuokralaisen nimellä, irtisanottu viimeisine vuokrapäivineen tai tyhjillään. Kortissa on myös tämän kuun vuokran tila. Jos asunto on jaettu sinulle, kortissa lukee sen. Kortti avaa asunnon tiedot.
 
 <Shot id="flat-list" alt="Asuntolista kahdella asunnolla" />
+
+Leveällä näytöllä, kuten tietokoneella, tämän kuun vuokrayhteenveto on asuntojen oikealla puolella ja <Ui key="property_add" /> sivun otsikon vieressä.
 
 Näet vain asunnot, jotka olet itse lisännyt tai joiden kutsun olet hyväksynyt. Odottava kutsu ei vielä anna pääsyä. Toisen käyttäjän asunto ei näy listassa, eikä sitä voi avata.
 
@@ -129,7 +137,9 @@ Muut toiminnot ovat sivun yläreunan valikossa <Ui key="flat_details_menu" />.
 
 Leveässä ikkunassa, kuten tietokoneella, valikkoa ei ole: samat toiminnot ovat sivun vieressä kahdessa ryhmässä. <Ui key="flat_details_pages" /> avaa asunnon vastikkeet, vuokranmaksut, kirjaukset, dokumentit sekä omistuksen ja jakamisen, ja <Ui key="flat_details_actions" /> sisältää asunnon muokkaamisen, vuokrasuhteen päättämisen ja vuokralaisen lisäämisen sekä erillään niiden alla arkistoinnin tai listalle palauttamisen ja asunnon poistamisen. Jos ikkuna ei ole tarpeeksi leveä sivulle ja ryhmille rinnakkain, ryhmät ovat sivun alla.
 
-Vielä leveämmässä ikkunassa <Ui key="flat_details_pages" /> on valikko sivun vasemmalla puolella, ja se näkyy kaikilla asunnon sivuilla lomakkeita lukuun ottamatta. Siitä pääset sivulta toiselle suoraan: asunnon tietoihin, vuokrasuhteeseen, vuokranmaksuihin, kirjauksiin, tuloihin ja kuluihin, vastikkeisiin, käyttömaksuihin, dokumentteihin sekä omistukseen ja jakamiseen. Sivu, jolla olet, on korostettu, ja <Ui key="flat_menu_all_flats" /> vie asuntolistalle.
+Vielä leveämmässä ikkunassa <Ui key="flat_details_pages" /> on valikko sivun vasemmalla puolella, ja se näkyy kaikilla asunnon sivuilla lomakkeita lukuun ottamatta. Siitä pääset sivulta toiselle suoraan: asunnon tietoihin, vuokrasuhteeseen, vuokranmaksuihin, kirjauksiin, tuloihin ja kuluihin, vastikkeisiin, käyttömaksuihin, dokumentteihin sekä omistukseen ja jakamiseen. Sivu, jolla olet, on korostettu, ja <Ui key="flat_menu_all_flats" /> vie asuntolistalle. <Ui key="flat_details_actions" /> on silloin valikon alla asunnon tietojen sivulla.
+
+Asunnon tiedot ovat silloin kahdessa palstassa: vasemmalla tämän kuun vuokra, vuokrasuhde, vastikkeet ja käyttömaksut, oikealla viimeisimmät kirjaukset, dokumentit, talon tiedot ja viimeisimmät muutokset.
 
 Kaikki asunnon käyttäjät voivat avata sivun ja nähdä tiedot. Omistajalla on lisäksi toimintoja, joita jäsenellä (käyttäjällä, jolla ei ole omistusosuutta) ei ole: vuokran kirjaaminen maksetuksi, vuokrasuhteen päättäminen, vuokralaisen lisääminen, dokumentin lisääminen ja asunnon poistaminen.
 
