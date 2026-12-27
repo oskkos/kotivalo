@@ -37,6 +37,8 @@ interface Props {
   editAction?: ReactNode
   /** A card below the details, e.g. a charge invoice's reading. */
   card?: ReactNode
+  /** The card shows a reading: the file stays beside it on wide screens. */
+  read?: boolean
   /** After deleting the document. */
   onDeleted: () => Promise<void>
 }
@@ -85,6 +87,25 @@ function Row(props: { label: string; value: string; first?: boolean }) {
   )
 }
 
+/**
+ * The details' two columns: from `xl` the file beside the facts, and for a
+ * read paper from `lg` the file beside its reading, the facts and the actions.
+ */
+const COLUMNS = {
+  facts: {
+    display: { xs: 'flex', xl: 'grid' },
+    gridTemplateColumns: 'minmax(0, 1fr) 280px',
+    gridTemplateRows: 'auto auto auto auto 1fr auto',
+    alignItems: { xl: 'start' },
+  },
+  reading: {
+    display: { xs: 'flex', lg: 'grid' },
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+    gridTemplateRows: 'auto auto auto auto 1fr',
+    alignItems: { lg: 'start' },
+  },
+} as const
+
 export function DocumentDetails(props: Props) {
   const { document } = props
   const [viewing, setViewing] = useState(false)
@@ -105,12 +126,8 @@ export function DocumentDetails(props: Props) {
       <Box
         sx={{
           flex: 1,
-          // From `xl` the file is on the left, and the rest beside it.
-          display: { xs: 'flex', xl: 'grid' },
           flexDirection: 'column',
-          gridTemplateColumns: 'minmax(0, 1fr) 280px',
-          gridTemplateRows: 'auto auto auto auto 1fr auto',
-          alignItems: { xl: 'start' },
+          ...COLUMNS[props.read ? 'reading' : 'facts'],
           gap: 1.75,
           columnGap: 2.5,
           px: 2.5,
@@ -119,7 +136,15 @@ export function DocumentDetails(props: Props) {
         }}
       >
         {isPdf ? (
-          <Stack sx={{ gap: 1, gridColumn: 1, gridRow: '1 / span 5' }}>
+          <Stack
+            sx={{
+              gap: 1,
+              gridColumn: 1,
+              gridRow: '1 / span 5',
+              position: { lg: 'sticky' },
+              top: { lg: 12 },
+            }}
+          >
             <PdfPreview
               src={documentUrl(document.id)}
               title={m.documents_pdf_frame({ name: document.name })}
@@ -150,6 +175,8 @@ export function DocumentDetails(props: Props) {
               gridColumn: 1,
               gridRow: '1 / span 5',
               height: { xs: 214, lg: FILE_HEIGHT },
+              position: { lg: 'sticky' },
+              top: { lg: 12 },
               borderRadius: `${String(radii.card)}px`,
               bgcolor: roles.tint.sand,
               overflow: 'hidden',
@@ -205,7 +232,15 @@ export function DocumentDetails(props: Props) {
           })}
         </Typography>
         {props.card ? (
-          <Box sx={{ gridColumn: '1 / -1', gridRow: 6 }}>{props.card}</Box>
+          <Box
+            sx={
+              props.read
+                ? { gridColumn: 2, gridRow: 1 }
+                : { gridColumn: '1 / -1', gridRow: 6 }
+            }
+          >
+            {props.card}
+          </Box>
         ) : null}
         <Box
           sx={{

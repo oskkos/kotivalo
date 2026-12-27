@@ -100,6 +100,12 @@ requirements:
   - spec: documents
     name: "A document's file on the page on wide screens"
     hash: '13708e68267c'
+  - spec: documents
+    name: 'A read paper beside its file on wide screens'
+    hash: '275b3dc7799c'
+  - spec: charge-invoice-reading
+    name: "The invoice's charges compared on wide screens"
+    hash: 'dbf324f651a7'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -219,6 +225,8 @@ Knappen öppnar formuläret för behandlingen ifyllt: dokumentets behandling är
 Ett dokument öppnas när du väljer det. Uppgifterna visar en förhandsvisning, namnet, slaget och datumet, filens namn och storlek, vem som lade till det och när, samt för ett hyresavtal dess hyresförhållande. Alla kan ladda ned filen med knappen <Ui key="documents_download" />. En bild öppnas på hela skärmen, och en PDF öppnas i webbläsarens egen visare. Filerna visas bara för användare som har åtkomst till bostaden.
 
 På en dators breda skärm öppnas uppgifterna bredvid listan över dokument och filen visas på sidan: en bild i större storlek och en PDF i webbläsarens egen visare. Om webbläsaren inte visar PDF-filen på sidan kan du öppna den med knappen <Ui key="documents_open_pdf" />. Den valda gruppen finns kvar när du öppnar dokument, och uppgifterna stängs med knappen <Ui key="documents_close" />. De stängs också när du väljer en grupp som dokumentet inte hör till.
+
+På en dators breda skärm öppnas en läst handling utan listan: filen är till vänster och de lästa uppgifterna till höger. Kortet för en vederlagsfaktura har dessutom en tabell med varje vederlags belopp nu (<Ui key="charge_invoice_table_now" />), beloppet på fakturan (<Ui key="charge_invoice_table_invoice" />) och skillnaden. Tabellen visar bara skillnaden: ingenting ändras förrän du godkänner ändringarna.
 
 <Shot id="document-details" alt="Ett dokuments uppgifter" />
 

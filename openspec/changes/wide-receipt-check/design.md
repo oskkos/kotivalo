@@ -21,5 +21,5 @@ See the proposal. `wide-entries` and `wide-documents` made the shared parts: `De
 
 ## Risks / Trade-offs
 
-- [The user reads the difference as something that will be saved] → the table is above the suggested changes, which name what is saved and from when, and the text over it says that nothing changes before accepting.
+- [The user reads the difference as something that will be saved] → the table is above the suggested changes, which name what is saved and from when, and nothing is saved before accepting.
 - [A browser that can't show a PDF in a frame] → as in `wide-documents`; the form's PDF has a button that opens it in a new tab.

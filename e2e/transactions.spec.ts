@@ -400,3 +400,16 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     ).toHaveCount(0)
   })
 })
+
+test.describe('The receipt beside the entry form on wide screens', () => {
+  test('The entry form on a phone', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/transactions/new?propertyId=${id}`)
+    await waitForHydration(page)
+    const photo = await jpegPhoto(page, 600, 900)
+    await page.getByLabel('Take a photo or choose a file').setInputFiles(photo)
+
+    await expect(page.getByText(photo.name, { exact: true })).toBeVisible()
+    await expect(page.getByAltText(/^Receipt /)).toBeHidden()
+  })
+})
