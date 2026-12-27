@@ -942,6 +942,64 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     await expect(entryDetails(page)).toHaveCount(0)
     await expect(entriesTable(page)).toBeVisible()
   })
+
+  test('choosing another category closes the details of an entry outside it', async ({
+    page,
+  }) => {
+    const { id, year } = await openTwoExpenses(page)
+    await entryRow(page, 'Insurance').getByRole('link').click()
+    await expect(entryDetails(page)).toContainText('-€98.00')
+
+    // The entry's own category keeps it open.
+    await page.getByRole('button', { name: 'Insurance (1)' }).click()
+    await expect(page).toHaveURL(/\/transactions\/[^/?]+\?category=insurance$/)
+    await expect(entryDetails(page)).toContainText('-€98.00')
+
+    await page.getByRole('button', { name: 'Annual repair (1)' }).click()
+    await expect(page).toHaveURL(
+      `/properties/${id}/transactions?year=${String(year)}&category=annual_repair`,
+    )
+    await expect(entryDetails(page)).toHaveCount(0)
+    await expect(entryRow(page, 'Annual repair')).toBeVisible()
+  })
+
+  test('the chosen category is kept after the edit form', async ({ page }) => {
+    const { id, year } = await openTwoExpenses(page)
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '50',
+      date: `01/02/${String(year)}`,
+    })
+    await page.goto(
+      `/properties/${id}/transactions?year=${String(year)}&category=insurance`,
+    )
+    await waitForHydration(page)
+    await entryRow(page, '-€98.00').getByRole('link').click()
+
+    const edit = entryDetails(page).getByRole('link', { name: 'Edit' })
+    const details = /\/transactions\/[0-9a-f-]{36}\?category=insurance$/
+    await edit.click()
+    // The details beside the table have a close button too.
+    await expect(page).toHaveURL(/\/edit\?category=insurance$/)
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page).toHaveURL(details)
+
+    await edit.click()
+    await expect(page).toHaveURL(/\/edit\?category=insurance$/)
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page).toHaveURL(details)
+
+    await edit.click()
+    await expect(page).toHaveURL(/\/edit\?category=insurance$/)
+    await page.getByRole('button', { name: 'Delete entry' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete' })
+      .click()
+    await expect(page).toHaveURL(
+      `/properties/${id}/transactions?year=${String(year)}&category=insurance`,
+    )
+  })
 })
 
 test.describe('The form 7H page on wide screens', () => {
