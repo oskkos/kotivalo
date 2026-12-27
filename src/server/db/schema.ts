@@ -1044,3 +1044,54 @@ export const pushSubscriptions = sqliteTable(
   },
   (t) => [index('push_subscriptions_user_idx').on(t.userId)],
 )
+
+export const BUILDING_CONTACT_KINDS = [
+  'maintenance',
+  'property_manager',
+  'other',
+] as const
+export type BuildingContactKind = (typeof BUILDING_CONTACT_KINDS)[number]
+
+/**
+ * Who to reach about a flat's building: the maintenance company, the
+ * property manager or another contact (openspec: building-info). Each flat is
+ * filled in on its own, with nothing shared between flats. No validity
+ * periods: no calculation reads these values, so a change replaces the old
+ * one. The kind decides which details are kept (`contact-fields.ts`); a link
+ * is stored only after `parseLink()`, because it becomes an `href`.
+ */
+export const buildingContacts = sqliteTable(
+  'building_contacts',
+  {
+    id: id(),
+    propertyId: text('property_id')
+      .notNull()
+      .references(() => properties.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: BUILDING_CONTACT_KINDS }).notNull(),
+    name: text('name'),
+    phone: text('phone'),
+    onCallPhone: text('on_call_phone'),
+    email: text('email'),
+    websiteUrl: text('website_url'),
+    faultReportUrl: text('fault_report_url'),
+    createdAt: instant('created_at').notNull(),
+    updatedAt: instant('updated_at').notNull(),
+  },
+  (t) => [index('building_contacts_property_idx').on(t.propertyId)],
+)
+
+/**
+ * A flat's short notes about its building, one row a flat written with one
+ * upsert (openspec: building-info). A missing text is null.
+ */
+export const buildingNotes = sqliteTable('building_notes', {
+  propertyId: text('property_id')
+    .primaryKey()
+    .references(() => properties.id, { onDelete: 'cascade' }),
+  sauna: text('sauna'),
+  laundry: text('laundry'),
+  waste: text('waste'),
+  parking: text('parking'),
+  other: text('other'),
+  updatedAt: instant('updated_at').notNull(),
+})

@@ -100,6 +100,13 @@ export type FieldReason =
   | 'tax_question_too_short'
   | 'tax_question_too_long'
   | 'push_service_unknown'
+  /** Building info (openspec: building-info). */
+  | 'phone_invalid'
+  | 'link_invalid'
+  | 'contact_kind_required'
+  | 'contact_name_required'
+  | 'contact_detail_required'
+  | 'building_note_too_long'
 
 /** Errors about the whole action, shown as an alert with a title. */
 export type AlertReason =
@@ -148,6 +155,9 @@ export type AlertReason =
   | 'transaction_not_found'
   | 'document_not_found'
   | 'storage_quota_full'
+  /** A flat has its ten building contacts (openspec: building-info). */
+  | 'building_contact_limit'
+  | 'building_contact_not_found'
   | 'tenancy_not_found'
   | 'tenancy_already_ending'
   | 'tenancy_not_ending'
@@ -340,6 +350,22 @@ const texts: Record<Reason, () => ReasonText> = {
     text: m.reason_deposit_return_before_end(),
   }),
   push_service_unknown: () => ({ text: m.reason_push_service_unknown() }),
+  phone_invalid: () => ({ text: m.reason_phone_invalid() }),
+  link_invalid: () => ({ text: m.reason_link_invalid() }),
+  contact_kind_required: () => ({ text: m.reason_contact_kind_required() }),
+  contact_name_required: () => ({ text: m.reason_contact_name_required() }),
+  contact_detail_required: () => ({
+    text: m.reason_contact_detail_required(),
+  }),
+  building_note_too_long: () => ({ text: m.reason_building_note_too_long() }),
+  building_contact_limit: () => ({
+    title: m.reason_building_contact_limit_title(),
+    text: m.reason_building_contact_limit(),
+  }),
+  building_contact_not_found: () => ({
+    title: m.reason_building_contact_not_found_title(),
+    text: m.reason_building_contact_not_found(),
+  }),
   deposit_return_date_in_future: () => ({
     text: m.reason_deposit_return_date_in_future(),
   }),
