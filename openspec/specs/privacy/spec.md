@@ -8,7 +8,7 @@ Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone
 
 The notice SHALL state:
 - the controller, Oskari Kosonen, with the support address in the reader's language as the contact
-- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, whether receipts and charge invoices are read with AI, the push subscriptions of the devices with notifications on, which get both reminders and change notifications, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), a tenancy's rent account and its holder's name and the tenancy's reference number (seen by everyone with access to the flat, and printed on the rent invoices given to the tenant), the readings of charge invoices and the summaries of housing company papers, which may name people, stored with their documents (seen by those who may record on the flat), and the flats' data the user records
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, whether receipts and charge invoices are read with AI, the push subscriptions of the devices with notifications on, which get both reminders and change notifications, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), a tenancy's rent account and its holder's name and the tenancy's reference number (seen by everyone with access to the flat, and printed on the rent invoices given to the tenant), the readings of charge invoices and the summaries of housing company papers, which may name people, stored with their documents (seen by those who may record on the flat), the building's contacts and notes of a flat, which may name a contact person with a phone number and an email address (seen by everyone with access to the flat), and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
   - a tenancy's rent account, holder's name and reference number as long as the tenancy is kept, as the flats' other data
@@ -17,6 +17,7 @@ The notice SHALL state:
   - the record of reminders sent 60 days
   - a charge invoice's reading and a paper's summary as long as its document
   - the change history 90 days; a deleted account's changes stay in the flats' history as *Poistettu käyttäjä* until then
+  - the building's contacts and notes until they are changed or removed, or the flat is deleted
   - backups 30 days, including data deleted in the app
 - the recipients:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
@@ -82,6 +83,10 @@ The notice SHALL state:
 #### Scenario: The privacy notice names the tax questions
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
 - **THEN** the recipients' entry of Mistral AI names the text of a tax question, and says that Kotivalo stores neither the question nor the answer
+
+#### Scenario: The privacy notice names the building's contacts
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the collected data includes the contacts of a flat's building, such as the property manager's name, phone number and email address, who sees them, and how long they are kept
 
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
