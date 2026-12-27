@@ -64,6 +64,9 @@ requirements:
   - spec: tenancies
     name: 'Pointing to the charges after adding a tenant'
     hash: '9668b3c4fefa'
+  - spec: tenancies
+    name: "A tenancy's cards in two columns on wide screens"
+    hash: '4adc9ceb290d'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -87,6 +90,8 @@ Hyresförhållandet berättar vem som bor i bostaden, sedan när och till vilken
 Hyresförhållandets status är före starten _börjar_, för ett tidsbestämt _upphör_, från uppsägningen till den sista hyresdagen _uppsagt_ och annars _gäller_. Efter den sista dagen har hyresförhållandet _upphört_. I bostadslistan är bostaden uthyrd, uppsagd eller ledig, och för en ledig bostad syns när nästa hyresförhållande börjar.
 
 Om bostaden inte har något nuvarande hyresförhållande berättar sidan att bostaden är ledig och när det föregående hyresförhållandet upphörde. Bara ägare ser knapparna för att lägga till, ändra och avsluta samt knappen <Ui key="tenancy_ending_edit" />, som rättar ett registrerat upphörande (se [När ett hyresförhållande upphör](/sv/vuokrasuhteen-paattyminen/)).
+
+På en dators breda skärm är korten på hyresförhållandets sida i två spalter: hyresgästens uppgifter, antalet boende och hyresavtalet till vänster, hyran, avgifterna och hyresgarantin till höger. Knapparna, till exempel <Ui key="tenancy_edit" /> och <Ui key="tenancy_end_title" />, finns då högst upp på sidan.
 
 ## Andra hyresförhållanden
 

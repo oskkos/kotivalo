@@ -113,8 +113,12 @@ export function TenancyPage(props: Props) {
   const statusLine = (tenancy: Tenancy) =>
     depositStatusText(depositStatus(tenancy, returns[tenancy.id], view.today))
   return (
-    <Page width="page">
-      <TenancyHeader address={props.address} onBack={props.onBack} />
+    <Page width={current ? 'wide' : 'page'}>
+      <TenancyHeader
+        address={props.address}
+        onBack={props.onBack}
+        actions={current && owner ? props.currentActions?.(current) : undefined}
+      />
       <Stack component="main" sx={{ gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}>
         {props.top}
         {pending.map((tenancy) => (

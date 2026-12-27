@@ -1463,3 +1463,22 @@ test.describe('Correcting an ending', () => {
     ).toBeVisible()
   })
 })
+
+test.describe("A tenancy's cards in two columns on wide screens", () => {
+  test('The tenancy page on a phone', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.goto(`/properties/${id}/tenancy`)
+
+    const details = page.getByRole('region', { name: aino.name })
+    const rent = page.getByRole('region', { name: 'Rent', exact: true })
+    const [above, below] = [
+      await details.boundingBox(),
+      await rent.boundingBox(),
+    ]
+    expect((above?.y ?? 0) + (above?.height ?? 0)).toBeLessThan(below?.y ?? 0)
+    await expect(
+      details.getByRole('link', { name: 'Edit the tenancy' }),
+    ).toBeVisible()
+  })
+})

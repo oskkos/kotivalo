@@ -83,6 +83,8 @@ export function FlatPageHeader(props: {
           sx={{
             display: { xs: 'none', lg: 'flex' },
             alignItems: 'center',
+            justifyContent: 'flex-end',
+            flexWrap: 'wrap',
             gap: 1.5,
           }}
         >

@@ -266,7 +266,10 @@ function Current(props: {
         </Box>
       ) : null}
       <Rows rows={rows} />
-      {props.actions}
+      {/* From `lg` they are at the top of the page. */}
+      {props.actions ? (
+        <Stack sx={{ display: { lg: 'none' }, gap: 1 }}>{props.actions}</Stack>
+      ) : null}
     </Stack>
   )
 }
@@ -291,7 +294,21 @@ export function TenancyCards(
   const returnStatus =
     over && (deposit.kind === 'pending' || deposit.kind === 'returned')
   return (
-    <>
+    // Two columns from `lg` (openspec: tenancies, "A tenancy's cards in two
+    // columns on wide screens"): the cards keep the phone's order, the money
+    // in a box beside the others. The last row takes the free space, so the
+    // box's height doesn't stretch the cards on the left.
+    <Box
+      sx={{
+        display: { xs: 'flex', lg: 'grid' },
+        flexDirection: 'column',
+        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+        gridTemplateRows: 'auto auto 1fr',
+        alignItems: { lg: 'start' },
+        gap: 1.75,
+        columnGap: 2.5,
+      }}
+    >
       <Current
         tenancy={tenancy}
         today={today}
@@ -312,57 +329,60 @@ export function TenancyCards(
             : undefined
         }
       />
-      <RentCard
-        tenancy={tenancy}
-        rents={tenancy.rent}
-        rentExceptions={tenancy.rentExceptions}
-        today={today}
-        change={owner ? props.rentChange?.(tenancy) : undefined}
-        exceptionAdd={owner ? props.exceptionAdd?.(tenancy) : undefined}
-        exceptionLink={
-          owner && props.exceptionLink
-            ? (exception, row) => props.exceptionLink?.(tenancy, exception, row)
-            : undefined
-        }
-        onUndo={
-          owner && props.onUndoRent
-            ? () => props.onUndoRent?.(tenancy)
-            : undefined
-        }
-      />
-      <FeesCard
-        tenancy={tenancy}
-        fees={tenancy.fees}
-        occupants={tenancy.occupants}
-        rents={tenancy.rent}
-        rentExceptions={tenancy.rentExceptions}
-        today={today}
-        add={owner ? props.feeAdd?.(tenancy) : undefined}
-        change={
-          owner && props.feeChange
-            ? (fee) => props.feeChange?.(tenancy, fee)
-            : undefined
-        }
-      />
-      {props.rentInvoice?.(tenancy)}
-      <DepositCard
-        deposit={tenancy.deposit}
-        action={owner ? props.depositChange?.(tenancy) : undefined}
-        status={returnStatus ? depositStatusText(deposit) : undefined}
-        returnAction={
-          owner && returnStatus
-            ? props.depositReturnLink?.(
-                tenancy,
-                props.depositReturn !== undefined,
-              )
-            : undefined
-        }
-      />
+      <Stack sx={{ gap: 1.75, gridColumn: 2, gridRow: '1 / span 3' }}>
+        <RentCard
+          tenancy={tenancy}
+          rents={tenancy.rent}
+          rentExceptions={tenancy.rentExceptions}
+          today={today}
+          change={owner ? props.rentChange?.(tenancy) : undefined}
+          exceptionAdd={owner ? props.exceptionAdd?.(tenancy) : undefined}
+          exceptionLink={
+            owner && props.exceptionLink
+              ? (exception, row) =>
+                  props.exceptionLink?.(tenancy, exception, row)
+              : undefined
+          }
+          onUndo={
+            owner && props.onUndoRent
+              ? () => props.onUndoRent?.(tenancy)
+              : undefined
+          }
+        />
+        <FeesCard
+          tenancy={tenancy}
+          fees={tenancy.fees}
+          occupants={tenancy.occupants}
+          rents={tenancy.rent}
+          rentExceptions={tenancy.rentExceptions}
+          today={today}
+          add={owner ? props.feeAdd?.(tenancy) : undefined}
+          change={
+            owner && props.feeChange
+              ? (fee) => props.feeChange?.(tenancy, fee)
+              : undefined
+          }
+        />
+        {props.rentInvoice?.(tenancy)}
+        <DepositCard
+          deposit={tenancy.deposit}
+          action={owner ? props.depositChange?.(tenancy) : undefined}
+          status={returnStatus ? depositStatusText(deposit) : undefined}
+          returnAction={
+            owner && returnStatus
+              ? props.depositReturnLink?.(
+                  tenancy,
+                  props.depositReturn !== undefined,
+                )
+              : undefined
+          }
+        />
+      </Stack>
       <LeaseCard
         leases={props.leases}
         link={props.leaseLink ?? ((_lease, row) => row)}
         add={owner ? props.leaseAdd?.(tenancy) : undefined}
       />
-    </>
+    </Box>
   )
 }

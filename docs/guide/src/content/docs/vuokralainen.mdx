@@ -64,6 +64,9 @@ requirements:
   - spec: tenancies
     name: 'Pointing to the charges after adding a tenant'
     hash: '9668b3c4fefa'
+  - spec: tenancies
+    name: "A tenancy's cards in two columns on wide screens"
+    hash: '4adc9ceb290d'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -87,6 +90,8 @@ Avaa asunnon tiedoista vuokrasuhteen kortti, tai vapaan asunnon kohdalta <Ui key
 Vuokrasuhteen tila on ennen alkua _alkaa_, määräaikaisella _päättyy_, irtisanomisesta viimeiseen vuokrapäivään asti _irtisanottu_ ja muuten _voimassa_. Viimeisen päivän jälkeen vuokrasuhde on _päättynyt_. Asuntolistalla asunto on vuokrattu, irtisanottu tai vapaa, ja vapaasta asunnosta näkyy, milloin seuraava vuokrasuhde alkaa.
 
 Jos asunnolla ei ole nykyistä vuokrasuhdetta, sivu kertoo asunnon olevan vapaa ja milloin edellinen vuokrasuhde päättyi. Vain omistajat näkevät lisäys-, muokkaus- ja päätöspainikkeet sekä painikkeen <Ui key="tenancy_ending_edit" />, jolla kirjattua päättymistä korjataan (katso [Vuokrasuhteen päättyminen](/vuokrasuhteen-paattyminen/)).
+
+Tietokoneen leveällä näytöllä vuokrasuhteen sivun kortit ovat kahdessa palstassa: vuokralaisen tiedot, asukasmäärä ja vuokrasopimus vasemmalla, vuokra, maksut ja vakuus oikealla. Painikkeet, kuten <Ui key="tenancy_edit" /> ja <Ui key="tenancy_end_title" />, ovat silloin sivun yläreunassa.
 
 ## Muut vuokrasuhteet
 

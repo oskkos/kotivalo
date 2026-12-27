@@ -31,8 +31,14 @@ interface Props extends Omit<TenancyCardActions, 'rentInvoice'> {
 export function OtherTenancyPage(props: Props) {
   const note = recordingNote(props)
   return (
-    <Page width="page">
-      <TenancyHeader address={props.address} onBack={props.onBack} />
+    <Page width="wide">
+      <TenancyHeader
+        address={props.address}
+        onBack={props.onBack}
+        actions={
+          props.canRecord ? props.currentActions?.(props.tenancy) : undefined
+        }
+      />
       <Stack component="main" sx={{ gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}>
         <TenancyCards {...props} />
         {note ? (

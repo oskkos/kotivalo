@@ -1,6 +1,5 @@
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
 import {
   createFileRoute,
   createLink,
@@ -158,7 +157,7 @@ function TenancyRoute() {
         currentActions={(tenancy) => {
           const status = tenancyStatus(tenancy, view.today)
           return (
-            <Stack sx={{ gap: 1 }}>
+            <>
               <ButtonLink
                 to="/properties/$propertyId/tenancy/$tenancyId/edit"
                 params={{ propertyId, tenancyId: tenancy.id }}
@@ -219,7 +218,7 @@ function TenancyRoute() {
                   </Button>
                 </>
               ) : null}
-            </Stack>
+            </>
           )
         }}
       />

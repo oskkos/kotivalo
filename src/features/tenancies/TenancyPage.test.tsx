@@ -124,7 +124,11 @@ describe('tenancy page', () => {
       screen.getByRole('heading', { name: 'Other tenancies' }),
     ).toBeVisible()
     expect(screen.getByText('Mikko Lehtinen')).toBeVisible()
-    expect(screen.getByText('End tenancy')).toBeVisible()
+    // jsdom applies no media queries: the copy at the top is a wide window's.
+    expect(screen.getByRole('button', { name: 'End tenancy' })).toBeVisible()
+    expect(
+      screen.getAllByRole('button', { name: 'End tenancy', hidden: true }),
+    ).toHaveLength(2)
   })
 
   test('notice given shows the last rent day and the ending', () => {
