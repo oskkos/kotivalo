@@ -37,6 +37,7 @@ import {
   ChangeHistoryPlusCard,
   LatestChanges,
 } from '#/features/change-history/LatestChanges'
+import { BuildingInfo } from '#/features/building-info/BuildingInfo'
 import { DocumentRowItem } from '#/features/documents/DocumentsPage'
 import { EntryRow } from '#/features/transactions/TransactionsPage'
 import { clientLog } from '#/lib/client-log'
@@ -1275,6 +1276,11 @@ export function FlatDetailsPage(props: Props) {
             <UsageCharges view={view} />
             <Latest view={view} />
             <Documents view={view} />
+            <BuildingInfo
+              propertyId={view.property.id}
+              contacts={view.building.contacts}
+              notes={view.building.notes}
+            />
             {view.changes.covered ? (
               <LatestChanges
                 propertyId={view.property.id}

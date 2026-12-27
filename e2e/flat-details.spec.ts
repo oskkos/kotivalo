@@ -1,3 +1,4 @@
+import { addContact, buildingCard } from './support/building-info'
 import { expect, test, type Page } from '@playwright/test'
 import {
   addFinancingCharge,
@@ -48,6 +49,24 @@ async function markPaid(page: Page, amount?: string) {
 }
 
 test.describe('The flat details page', () => {
+  test('The building info is below the documents', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addContact(page, id, {
+      kind: 'Maintenance company',
+      name: 'Tampereen Talohuolto',
+      phone: '03 123 4567',
+    })
+
+    const documents = await page
+      .getByRole('region', { name: 'Documents' })
+      .boundingBox()
+    const building = await buildingCard(page).boundingBox()
+    expect(documents).not.toBeNull()
+    expect(building).not.toBeNull()
+    expect(building?.y ?? 0).toBeGreaterThan(documents?.y ?? 0)
+    await expect(buildingCard(page)).toContainText('Tampereen Talohuolto')
+  })
+
   test('The usage charges apart from the charges', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await addUsageCharge(page, id, {

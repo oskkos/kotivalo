@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { deleteAccount } from './support/account-deletion'
+import { addContact } from './support/building-info'
 import { checkAccessibility } from './support/axe'
 import {
   changeHistoryCard,
@@ -151,6 +152,26 @@ test.describe('How a change reads', () => {
     await item.getByRole('link').click()
     await expect(page.getByRole('heading', { name: 'Expense' })).toBeVisible()
     await expect(entryDetails(page).getByText('-€145.50')).toBeVisible()
+  })
+
+  test('A change of the building info opens nothing', async ({
+    page,
+    browser,
+  }) => {
+    const { id, jussi } = await accepted(page, browser, { plus: true })
+    await addContact(jussi, id, {
+      kind: 'Maintenance company',
+      name: 'Tampereen Talohuolto',
+      phone: '03 123 4567',
+    })
+    await openDetails(page, id)
+
+    const item = latestChanges(page).getByRole('listitem').first()
+    await expect(item).toContainText('Building contact added')
+    await expect(item).toContainText('Jussi')
+    await expect(item).toContainText(DAY_TIME)
+    await expect(item).not.toContainText('Tampereen Talohuolto')
+    await expect(item.getByRole('link')).toHaveCount(0)
   })
 
   test("A year's rent marked as paid opens the year", async ({ page }) => {

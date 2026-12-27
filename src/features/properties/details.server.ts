@@ -3,6 +3,12 @@
 // rent and charges, rent payments and latest entries. Statuses and amounts
 // are computed from these by the page with the pure functions of each
 // feature, as the other pages do.
+import type {
+  BuildingContact,
+  BuildingInfoRepository,
+  BuildingNotes,
+} from '#/features/building-info/building-info.repository.server'
+import { sortContacts } from '#/features/building-info/order'
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
 import { changeView, type ChangeView } from '#/features/change-history/view'
 import type {
@@ -64,6 +70,7 @@ export interface FlatDetailsDeps {
   transactions: TransactionRepository
   documents: DocumentRepository
   usageCharges: UsageChargeRepository
+  buildingInfo: Pick<BuildingInfoRepository, 'contacts' | 'notes'>
   changes: ChangeRepository
   plans: PlanRepository
   now: () => Date
@@ -100,6 +107,11 @@ export interface FlatDetails extends RecurringAmounts {
   /** The latest documents by date, newest first, and how many there are. */
   documents: { latest: DocumentRow[]; count: number }
   /**
+   * The building's contacts, maintenance companies first (openspec:
+   * building-info), and its notes, none when nothing has been written.
+   */
+  building: { contacts: BuildingContact[]; notes: BuildingNotes | null }
+  /**
    * The change history (openspec: change-history): whether Plus covers the
    * flat, and its latest changes, which are none when it doesn't.
    */
@@ -135,6 +147,8 @@ export async function getFlatDetails(
     documentCount,
     changesCovered,
     latestChanges,
+    buildingContacts,
+    buildingNotes,
   ] = await Promise.all([
     deps.ownership.currentForUser(deps.userId),
     deps.tenancies.forProperty(propertyId),
@@ -149,6 +163,8 @@ export async function getFlatDetails(
       limit: LATEST_CHANGES,
       since: historySince(deps.now()),
     }),
+    deps.buildingInfo.contacts(propertyId),
+    deps.buildingInfo.notes(propertyId),
   ])
   const today = isoDateInFinland(deps.now())
   return {
@@ -193,6 +209,10 @@ export async function getFlatDetails(
     payments,
     latestEntries,
     documents: { latest: latestDocuments, count: documentCount },
+    building: {
+      contacts: sortContacts(buildingContacts),
+      notes: buildingNotes ?? null,
+    },
     // What was recorded while Plus covered the flat stays hidden while it
     // doesn't.
     changes: {

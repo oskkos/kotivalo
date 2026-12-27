@@ -20,9 +20,9 @@
 
 ## 4. The card on the flat details page
 
-- [ ] 4.1 `FlatDetails.building` in `details.server.ts` with its Workers test; `BuildingInfo.tsx` below *Dokumentit* (decision 6), its messages in fi, sv and en.
-- [ ] 4.2 Component tests: `The order of the contacts`, `A contact without a name`, `A flat without building info`, the `tel:` and `mailto:` addresses, the links' `target` and `rel`, a stored link that fails the check left out, a text shown as plain text.
-- [ ] 4.3 Playwright in `e2e/building-info.spec.ts`, a `describe` for each requirement of the new spec, with helpers in `e2e/support/building-info.ts` listed in its README: `Adding the maintenance company`, `Changing the on-call number`, `Removing a contact`, `Writing notes`, `Clearing a note`, `The form warns about door codes`, `Calling the on-call number`, `The links of a property manager`, `A member changes the building info`, the page of `Another user can't reach the building info`; `The building info is below the documents` under `The flat details page`, and `A change of the building info opens nothing` under `How a change reads`. The card and the forms in the axe scan, both colour schemes.
+- [x] 4.1 `FlatDetails.building` in `details.server.ts` with its Workers test; `BuildingInfo.tsx` below *Dokumentit* (decision 6), its messages in fi, sv and en.
+- [x] 4.2 Component tests: `The order of the contacts`, `A contact without a name`, `A flat without building info`, the `tel:` and `mailto:` addresses, the links' `target` and `rel`, a stored link that fails the check left out, a text shown as plain text.
+- [x] 4.3 Playwright in `e2e/building-info.spec.ts`, a `describe` for each requirement of the new spec, with helpers in `e2e/support/building-info.ts` listed in its README: `Adding the maintenance company`, `Changing the on-call number`, `Removing a contact`, `Writing notes`, `Clearing a note`, `The form warns about door codes`, `Calling the on-call number`, `The links of a property manager`, `A member changes the building info`, the page of `Another user can't reach the building info`; `The building info is below the documents` under `The flat details page`, and `A change of the building info opens nothing` under `How a change reads`. The card and the forms in the axe scan, both colour schemes.
 
 ## 5. The data export
 
