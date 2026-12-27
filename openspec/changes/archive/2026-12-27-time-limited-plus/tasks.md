@@ -17,5 +17,5 @@
 
 ## 3. Review and archive
 
-- [ ] 3.1 After the last group is pushed and CI is green, run the `pr-review` skill and settle its findings
-- [ ] 3.2 `openspec archive time-limited-plus` as the PR's last commit
+- [x] 3.1 After the last group is pushed and CI is green, run the `pr-review` skill and settle its findings
+- [x] 3.2 `openspec archive time-limited-plus` as the PR's last commit
