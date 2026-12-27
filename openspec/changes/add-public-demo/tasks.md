@@ -1,10 +1,10 @@
 ## 1. The demo's environment and its read-only bindings
 
-- [ ] 1.1 `platform/demo.server.ts`: `isDemo()` and the two people's addresses with the tag of `x-test-demo` (design.md, decision 1), honoured only where the test hooks are open
-- [ ] 1.2 A read-only D1 and R2 (decision 2), used by `getRequestContext()` in the demo; Workers tests: "A write past the refusal fails" (alone, in a batch, `WITH … INSERT`, `exec`, a file), "Reading works in the demo", "Production saves as before"
-- [ ] 1.3 `EMAIL_TRANSPORT` and `PUSH_TRANSPORT` `off` (the senders throw), `AI_PROVIDER` `stored` (decision 6); Workers tests for "The test hooks are closed in the demo" and "The demo shows stored readings and makes none"
-- [ ] 1.4 `wrangler.jsonc`: `env.demo` (its own Worker, D1, R2, route, no crons, no secrets, vars, the `ratelimits` binding, traces and invocation logs off), with the database id once the user has made it (8.1); `pnpm cf-typegen`; `src/wrangler-config.test.ts`: the scenarios of "The demo shares nothing with production", and that production uses neither `capture` nor `stored`
-- [ ] 1.5 CLAUDE.md (environments, transports, `AI_PROVIDER`, `isDemo()`) and `docs/agents/current-state.md`; `pnpm check:changed`
+- [x] 1.1 `platform/demo.server.ts`: `isDemo()` and the two people's addresses with the tag of `x-test-demo` (design.md, decision 1), honoured only where the test hooks are open
+- [x] 1.2 A read-only D1 and R2 (decision 2), used by `getRequestContext()` in the demo; Workers tests: "A write past the refusal fails" (alone, in a batch, `WITH … INSERT`, `exec`, a file), "Reading works in the demo", "Production saves as before"
+- [x] 1.3 `EMAIL_TRANSPORT` and `PUSH_TRANSPORT` `off` (the senders throw), `AI_PROVIDER` `stored` (decision 6); Workers tests for "The test hooks are closed in the demo" and "The demo shows stored readings and makes none"
+- [x] 1.4 `wrangler.jsonc`: `env.demo` (its own Worker, D1, R2, route, no crons, no secrets, vars, the `ratelimits` binding, traces and invocation logs off), with the database id once the user has made it (8.1); `pnpm cf-typegen`; `src/wrangler-config.test.ts`: the scenarios of "The demo shares nothing with production", and that production uses neither `capture` nor `stored`
+- [x] 1.5 CLAUDE.md (environments, transports, `AI_PROVIDER`, `isDemo()`) and `docs/agents/current-state.md`; `pnpm check:changed`
 
 ## 2. The role, the limit and the headers
 

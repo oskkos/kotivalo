@@ -5,6 +5,8 @@
 //   used: one request.
 // - capture (local runs, tests, CI): fixed answers, and what it was sent is
 //   kept in memory, so nothing ever calls Mistral
+// - stored (the demo): the readings already stored are shown, and there is no
+//   provider, so a new one fails
 // - off: no AI feature is offered; `createAi()` returns undefined
 // AI_PROVIDER in wrangler.jsonc picks one, as PAYMENTS does.
 import { z } from 'zod'
@@ -833,6 +835,13 @@ export interface AiEnv {
   MISTRAL_API_KEY?: string
 }
 
+/** No provider behind the AI features: every call fails, nothing is sent. */
+function createStoredAi(): Ai {
+  const fail = () =>
+    Promise.reject(new AiError('unavailable', 'AI_PROVIDER is "stored"'))
+  return { readDocument: fail, ask: fail }
+}
+
 /**
  * The provider for this environment, or undefined when AI is off.
  * Misconfiguration fails loudly, naming the setting and never the key.
@@ -851,6 +860,8 @@ export function createAi(
   switch (env.AI_PROVIDER) {
     case 'off':
       return undefined
+    case 'stored':
+      return createStoredAi()
     case 'capture':
       return createCaptureAi({
         scenario: options.scenario,

@@ -1,6 +1,13 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
-import { createSendEmail, OUTBOX_SIZE, readOutbox } from './mailer.server'
+import { clientIp } from './context.server'
+import { demoTag } from './demo.server'
+import {
+  createSendEmail,
+  OUTBOX_SIZE,
+  readOutbox,
+  testHooksOpen,
+} from './mailer.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   testInboxResponse,
@@ -9,6 +16,7 @@ import {
   testRemindersResponse,
   testTermsVersionResponse,
 } from './test-inbox.server'
+import { testPushResponse } from './test-push.server'
 
 const post = (query: string) =>
   new Request(`http://localhost/api/test/terms-version?${query}`, {
@@ -275,5 +283,40 @@ describe('The test hooks are open only where no email is sent', () => {
       404, 404, 404, 404, 404,
     ])
     // x-test-client-ip is in context.server.test.ts.
+  })
+
+  test('The test hooks are closed in the demo', async () => {
+    const off = { EMAIL_TRANSPORT: 'off' }
+    const responses = await Promise.all([
+      testInboxResponse(inbox(annika), off),
+      testOutboxResponse(off),
+      testTermsVersionResponse(post('email=anna@example.com'), off),
+      testPlusResponse(postPlus('email=anna@example.com'), off),
+      testRemindersResponse(
+        new Request(
+          'http://localhost/api/test/reminders?email=anna@example.com&today=2027-01-06',
+          { method: 'POST' },
+        ),
+        () => Promise.resolve({}),
+        off,
+      ),
+      testPushResponse(
+        new Request(`http://localhost/api/test/push?to=${annika}`),
+        { PUSH_TRANSPORT: 'off' },
+      ),
+    ])
+
+    expect(responses.map((response) => response.status)).toEqual([
+      404, 404, 404, 404, 404, 404,
+    ])
+    const headers = new Headers({
+      'cf-connecting-ip': '203.0.113.5',
+      'x-test-client-ip': '198.51.100.7',
+      'x-test-demo': 'a1',
+    })
+    expect(clientIp(headers, testHooksOpen(off))).toBe('203.0.113.5')
+    expect(
+      demoTag({ ...off, APP_ENVIRONMENT: 'production' }, headers),
+    ).toBeUndefined()
   })
 })

@@ -14,6 +14,8 @@ import { createBilling } from './billing.server'
 import { createDb, type Db } from './db.server'
 import { createSendEmail, testHooksOpen } from './mailer.server'
 import { createSendPush } from './push.server'
+import { isDemo } from './demo.server'
+import { readOnlyBucket, readOnlyD1 } from './read-only.server'
 import { createSeal } from './seal.server'
 import { createR2Storage } from './storage.server'
 import { createRequestLogger } from './version.server'
@@ -71,24 +73,35 @@ export interface RequestContext {
  * request is handled, so call this per request, never at module scope.
  */
 export function getRequestContext(): RequestContext {
-  const db = createDb(env.DB)
+  // The demo can only read: nothing of one visitor's reaches the next.
+  let db: Db | undefined
+  const requestDb = () =>
+    (db ??= createDb(isDemo() ? readOnlyD1(env.DB) : env.DB))
+  let storage: FileStorage | undefined
   const log = createRequestLogger()
   let auth: Auth | undefined
   let billing: { provider: Billing | undefined } | undefined
   let ai: { provider: Ai | undefined } | undefined
   let seal: Seal | undefined
   return {
-    db,
+    get db() {
+      return requestDb()
+    },
     sendEmail: createSendEmail(env, log),
     push: {
       publicKey: env.VAPID_PUBLIC_KEY,
       createSend: () => createSendPush(env, log),
     },
-    storage: createR2Storage(env.FILES),
+    get storage() {
+      storage ??= createR2Storage(
+        isDemo() ? readOnlyBucket(env.FILES) : env.FILES,
+      )
+      return storage
+    },
     log,
     get auth() {
       auth ??= createAuth({
-        db,
+        db: requestDb(),
         secret: requireSecret(env.BETTER_AUTH_SECRET),
         baseURL: new URL(getRequest().url).origin,
         headers: () => getRequest().headers,

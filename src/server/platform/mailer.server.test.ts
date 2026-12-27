@@ -211,6 +211,14 @@ describe('Email transport', () => {
     ).toThrow(/RESEND_API_KEY/)
   })
 
+  test('sends nothing when off, as in the demo', async () => {
+    capturedEmails.clear()
+    await expect(
+      createSendEmail({ ...env, EMAIL_TRANSPORT: 'off' })(message),
+    ).rejects.toThrow(/off/)
+    expect(capturedEmails.all()).toEqual([])
+  })
+
   test('fails on an unknown transport', () => {
     expect(() => createSendEmail({ ...env, EMAIL_TRANSPORT: 'smtp' })).toThrow(
       /Unknown EMAIL_TRANSPORT/,

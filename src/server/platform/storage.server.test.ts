@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, test } from 'vitest'
 import { newFileKey } from '#/server/files/storage'
+import { setTestRequest } from '#/test/tanstack-start-server'
 import { getRequestContext } from './context.server'
 import { createR2Storage, R2_DELETE_LIMIT } from './storage.server'
 
@@ -64,6 +65,7 @@ describe('R2 storage', () => {
   })
 
   test('the request context gives storage on the FILES bucket', async () => {
+    setTestRequest(new Request('http://localhost/'))
     const key = newFileKey('receipts')
     await getRequestContext().storage.put(key, PDF, 'application/pdf')
     expect(await env.FILES.head(key)).not.toBeNull()
