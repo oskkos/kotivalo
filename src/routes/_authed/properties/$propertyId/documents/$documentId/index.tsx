@@ -11,7 +11,7 @@ import { getChargeInvoice } from '#/features/charge-invoice-reading/functions'
 import { z } from 'zod'
 import { getDocument, getDocuments } from '#/features/documents/functions'
 import { DocumentsPage } from '#/features/documents/DocumentsPage'
-import { groupSearch } from '#/features/documents/kinds'
+import { groupOf, groupSearch } from '#/features/documents/kinds'
 import { DocumentDetails } from '#/features/documents/DocumentDetails'
 import { m } from '#/paraglide/messages.js'
 
@@ -134,6 +134,16 @@ function DocumentRoute() {
       }}
       group={group}
       onGroup={(chosen) => {
+        if (chosen !== undefined && chosen !== groupOf(document)) {
+          // The document has no row in that group, so its details close.
+          void router.navigate({
+            to: '/properties/$propertyId/documents',
+            params: { propertyId: property.id },
+            search: { group: chosen },
+            resetScroll: false,
+          })
+          return
+        }
         void router.navigate({
           to: '/properties/$propertyId/documents/$documentId',
           params: { propertyId: property.id, documentId: document.id },
