@@ -38,11 +38,11 @@
 
 ## 6. The demo's data
 
-- [ ] 6.1 Move the shared parts of `docs/guide/capture/demo.setup.ts` to a module, with no change in what it fills in
-- [ ] 6.2 Sample papers and receipts from HTML templates, marked _Esimerkki_: a lease, a charge invoice that matches the capture's answer, a repair receipt
-- [ ] 6.3 `public-demo.setup.ts`, `docs/guide/playwright.demo.config.ts` and `pnpm demo:fill` (decision 7): the spec's flats, Plus for Annika only, two years of rent and entries, the stored reading, and the checks of "The demo's flats show what Plus adds"
-- [ ] 6.4 Fill it in once locally, count the dump's rows against `SEED_ROW_BUDGET`, and look through both roles' pages at 390 and 1280 px: flats, a flat, income and costs, statistics, year summary, a paper with its reading
-- [ ] 6.5 The Vitest check of the exported rows; `knip.json`, CLAUDE.md (Commands); `pnpm check:changed`
+- [x] 6.1 Move the shared parts of `docs/guide/capture/demo.setup.ts` to a module, with no change in what it fills in
+- [x] 6.2 Sample papers and receipts from HTML templates, marked _Esimerkki_: a lease, a charge invoice that matches the capture's answer, a repair receipt
+- [x] 6.3 `public-demo.setup.ts`, `docs/guide/playwright.demo.config.ts` and `pnpm demo:fill` (decision 7): the spec's flats, Plus for Annika only, two years of rent and entries, the stored reading, and the checks of "The demo's flats show what Plus adds"
+- [x] 6.4 Fill it in once locally, count the dump's rows against `SEED_ROW_BUDGET`, and look through both roles' pages at 390 and 1280 px: flats, a flat, income and costs, statistics, year summary, a paper with its reading
+- [x] 6.5 The Vitest check of the exported rows; `knip.json`, CLAUDE.md (Commands); `pnpm check:changed`
 
 ## 7. The workflow, the front page and the documents
 
