@@ -42,12 +42,6 @@ import {
 } from './support/charge-invoices'
 import { addUsageCharge } from './support/usage-charges'
 import {
-  addChargeInvoice,
-  chargeCard,
-  chargeInvoiceFlat,
-  expectCardRead,
-} from './support/charge-invoices'
-import {
   addDocument,
   documentDetails,
   openDocuments,
