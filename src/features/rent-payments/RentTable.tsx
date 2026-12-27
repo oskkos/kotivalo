@@ -8,6 +8,7 @@ import TableCell from '@mui/material/TableCell'
 import TableFooter from '@mui/material/TableFooter'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
+import Typography from '@mui/material/Typography'
 import { CurrentLink } from '#/components/CurrentLink'
 import type { TenancyWithPeriods } from '#/features/properties/property-data.server'
 import { formatDate, formatMoney, formatMonthName } from '#/lib/format'
@@ -64,7 +65,7 @@ export function RentTable(props: Props) {
         bgcolor: 'background.paper',
         border: `1px solid ${roles.line.card}`,
         borderRadius: `${String(radii.card)}px`,
-        '& th, & td': { px: 1.5 },
+        '& th, & td': { px: { lg: 1, xl: 1.5 } },
         '& tbody tr:last-of-type > *': { borderBottom: 0 },
         '& tfoot td, & tfoot th': {
           borderTop: `1px solid ${roles.line.card}`,
@@ -79,14 +80,11 @@ export function RentTable(props: Props) {
         <TableHead>
           <TableRow>
             <TableCell scope="col">{m.ledger_table_month()}</TableCell>
-            {props.showTenant ? (
-              <TableCell scope="col">{m.rent_payments_tenant()}</TableCell>
-            ) : null}
             <TableCell scope="col">{m.rent_payments_due_date()}</TableCell>
-            <TableCell scope="col">{m.rent_payment_date()}</TableCell>
+            <TableCell scope="col">{m.rent_payments_table_paid_on()}</TableCell>
             <TableCell scope="col">{m.rent_payments_status()}</TableCell>
             <TableCell scope="col" align="right">
-              {m.rent_month_paid()}
+              {m.rent_payments_table_paid()}
             </TableCell>
           </TableRow>
         </TableHead>
@@ -121,23 +119,33 @@ export function RentTable(props: Props) {
                     current={current}
                     sx={{
                       display: 'flex',
-                      alignItems: 'center',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
                       minHeight: TOUCH_TARGET,
                       color: 'text.primary',
                       fontWeight: 900,
                       textDecoration: 'none',
                     }}
                   >
-                    {formatMonthName(row.month)}
+                    <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+                      {formatMonthName(row.month)}
+                    </Box>
+                    {props.showTenant ? (
+                      <Typography
+                        component="span"
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ overflowWrap: 'anywhere' }}
+                      >
+                        {row.tenancy.tenantName}
+                      </Typography>
+                    ) : null}
                   </CurrentLink>
                 </TableCell>
-                {props.showTenant ? (
-                  <TableCell sx={{ overflowWrap: 'anywhere' }}>
-                    {row.tenancy.tenantName}
-                  </TableCell>
-                ) : null}
-                <TableCell>{formatDate(row.dueDate)}</TableCell>
-                <TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                  {formatDate(row.dueDate)}
+                </TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   {paidOn === undefined ? '–' : formatDate(paidOn)}
                 </TableCell>
                 <TableCell>
@@ -155,11 +163,7 @@ export function RentTable(props: Props) {
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell
-              component="th"
-              scope="row"
-              colSpan={props.showTenant ? 5 : 4}
-            >
+            <TableCell component="th" scope="row" colSpan={4}>
               {m.ledger_table_total()}
             </TableCell>
             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>

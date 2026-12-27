@@ -1813,6 +1813,15 @@ test.describe('The rent payments as a table on wide screens', () => {
   const monthPanel = (page: Page, month: string) =>
     page.getByRole('region', { name: `${month} rent`, exact: true })
 
+  /** No column of the table is cut off. */
+  async function expectWhole(table: Locator) {
+    await expect(table).toBeVisible()
+    const clipped = await table.evaluate(
+      ({ scrollWidth, clientWidth }) => scrollWidth - clientWidth,
+    )
+    expect(clipped).toBeLessThanOrEqual(0)
+  }
+
   test('The months in a table', async ({ page }, testInfo) => {
     await openAutumn(page)
 
@@ -1846,8 +1855,50 @@ test.describe('The rent payments as a table on wide screens', () => {
     )
     expect(received.x).toBeGreaterThanOrEqual(table.x + table.width)
     expect(Math.abs(received.y - table.y)).toBeLessThanOrEqual(1)
+    await expectWhole(rentTable(page))
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'rent payments, laptop')
+  })
+
+  test('the whole table fits in Finnish with two tenants', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/01/${lastYear}`,
+      start: `01/01/${lastYear}`,
+      ending: {
+        by: 'Tenant',
+        noticeDate: `10/08/${lastYear}`,
+        lastDay: `30/09/${lastYear}`,
+      },
+    })
+    await addTenant(page, id, {
+      name: 'Mikko Lehtinen',
+      start: `01/10/${lastYear}`,
+      rent: '910',
+    })
+    const tenancy = await currentTenancyId(page, id)
+    // The widest status, with a payment date.
+    await openRentMonth(page, id, tenancy, `${lastYear}-11`)
+    await recordPayment(page, { amount: '500', paidOn: `04/11/${lastYear}` })
+    await expect(rentRow(page, 'November')).toContainText('€500.00')
+    await page.goto('/account')
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Suomi' }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fi')
+    await openRentPayments(page, id, lastYear)
+
+    const table = page.getByRole('region', {
+      name: 'Kuukausien vuokranmaksut taulukkona',
+    })
+    await expect(
+      table.getByRole('row').filter({ hasText: 'Marraskuu' }),
+    ).toContainText('Mikko Lehtinen')
+    await expect(
+      table.getByRole('row').filter({ hasText: 'Syyskuu' }),
+    ).toContainText('Aino Koski')
+    await expectWhole(table)
+    await noSideScroll(page)
   })
 
   test('Going through the months', async ({ page }, testInfo) => {

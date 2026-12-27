@@ -221,7 +221,7 @@ export function RentPaymentsPage(props: Props) {
           display: { xs: 'flex', lg: 'grid' },
           flexDirection: 'column',
           gridTemplateColumns: {
-            lg: 'minmax(0, 1fr) 360px',
+            lg: 'minmax(0, 1fr) 320px',
             xl: 'minmax(0, 1fr) 420px',
           },
           // The chosen month above the year's figures, both beside the table,
