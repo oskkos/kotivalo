@@ -7,6 +7,7 @@
 // read is told at once (openspec: read-paper-on-file-choice).
 import { useEffect, useRef, useState } from 'react'
 import { clientLog } from '#/lib/client-log'
+import { demoRefusalReason } from '#/lib/demo'
 import {
   returnTime,
   type ReturnTime,
@@ -19,6 +20,8 @@ export type ChargeReadingStatus =
   | { name: 'idle' }
   | { name: 'reading' }
   | { name: 'failed' }
+  /** The demo sends nothing to AI. */
+  | { name: 'demo' }
   | { name: 'limit'; returns: ReturnTime }
   | { name: 'too_large' }
 
@@ -95,7 +98,9 @@ export function useChargeInvoiceReading(options: {
     } catch (error) {
       // A lost connection is logged as a warning by clientLog itself.
       clientLog.error('charge_invoice.reading_failed', {}, error)
-      setStatus({ name: 'failed' })
+      setStatus(
+        demoRefusalReason(error) ? { name: 'demo' } : { name: 'failed' },
+      )
     } finally {
       runningRef.current = false
     }

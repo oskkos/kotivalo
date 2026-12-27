@@ -206,3 +206,23 @@ describe('The tax help page', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('A refused change leads to a free account', () => {
+  test('Asking a tax question in the demo', async () => {
+    askTaxQuestion.mockRejectedValue(
+      new Response(null, {
+        status: 403,
+        headers: { 'x-demo-refused': 'ai' },
+      }),
+    )
+
+    await ask()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The demo sends nothing to AI',
+    )
+    expect(
+      screen.getByRole('textbox', { name: 'Ask in your own words' }),
+    ).toHaveValue(QUESTION)
+  })
+})

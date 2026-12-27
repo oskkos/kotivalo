@@ -106,3 +106,19 @@ describe('Telling the user when the connection fails', () => {
     })
   })
 })
+
+describe('A refused change leads to a free account', () => {
+  test('a call the demo refused is not logged', () => {
+    clientLog.error(
+      'transaction.save_failed',
+      {},
+      new Response(null, {
+        status: 403,
+        headers: { 'x-demo-refused': 'change' },
+      }),
+    )
+    flushClientLog()
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})

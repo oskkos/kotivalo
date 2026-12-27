@@ -6,12 +6,15 @@ import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { ReasonAlert } from '#/components/ReasonAlert'
 import { m } from '#/paraglide/messages.js'
 import type { PaperStatus } from './usePaperReading'
 
 function statusText(status: PaperStatus): string | undefined {
   switch (status.name) {
+    // `demo` is told by an alert of its own.
     case 'idle':
+    case 'demo':
       return undefined
     case 'reading':
       return m.charge_invoice_reading()
@@ -51,6 +54,9 @@ export function PaperStatusLine(props: {
           </Typography>
         </Stack>
       )}
+      {props.status.name === 'demo' ? (
+        <ReasonAlert reason="demo_no_ai" />
+      ) : null}
       {props.onRead === undefined ? null : (
         <Button
           type="button"

@@ -185,6 +185,7 @@ src/
 - A signed-in user without a display name is sent to `/welcome?redirect=<path>` from every page under `_authed` until they give one; the name is shown to the people they share flats with. `safeRedirect()` (`src/lib/redirect.ts`) keeps the return path inside the app.
 - Server functions that change data check the session themselves (`getRequestContext().auth.getSession()`): the layout protects pages, not endpoints.
 - Server functions accept same-origin calls only: `createCsrfMiddleware` in `src/start.ts` answers 403 to a call from another site (`Sec-Fetch-Site`, then `Origin`, then `Referer`). Server routes (`/api/*`) are not covered; each checks what it needs.
+- In the open demo every server function called with `POST` is refused before it runs (`features/demo/`, a global middleware in `src/start.ts`), except those in `READS_WITH_POST`; a new one needs nothing. A new AI function goes in `AI_FUNCTIONS`, so the refusal says nothing is sent to AI. The refusal is a thrown 403 that `failureReason(error)` turns into `demo_read_only` or `demo_no_ai`, so a form that shows `failureReason()` needs no change; a hook that shows its own "failed" text checks `demoRefusalReason(error)` (`lib/demo.ts`).
 
 ### Repositories
 

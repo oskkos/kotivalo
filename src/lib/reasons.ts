@@ -192,6 +192,10 @@ export type AlertReason =
   /** The suggestion has a problem the user must correct first. */
   | 'charge_invoice_blocked'
   | 'month_exception_not_found'
+  /** The open demo saves nothing (openspec: public-demo). */
+  | 'demo_read_only'
+  /** The open demo sends nothing to AI. */
+  | 'demo_no_ai'
   /** A request never reached the server: offline or cancelled. */
   | 'network'
   /** A request failed in a way the app doesn't expect (a server error). */
@@ -656,6 +660,14 @@ const texts: Record<Reason, () => ReasonText> = {
   charge_invoice_blocked: () => ({
     title: m.reason_charge_invoice_blocked_title(),
     text: m.reason_charge_invoice_blocked(),
+  }),
+  demo_read_only: () => ({
+    title: m.reason_demo_read_only_title(),
+    text: m.reason_demo_read_only(),
+  }),
+  demo_no_ai: () => ({
+    title: m.reason_demo_no_ai_title(),
+    text: m.reason_demo_no_ai(),
   }),
   network: () => ({
     title: m.reason_network_title(),

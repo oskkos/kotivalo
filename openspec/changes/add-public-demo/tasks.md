@@ -15,10 +15,10 @@
 
 ## 3. Refusing changes
 
-- [ ] 3.1 The server-side function middleware in `src/start.ts` over a pure decision in `features/demo/`: every `POST` function but `READS_WITH_POST` is refused with the thrown 403 (decisions 2 and 3), logged as `demo.change_refused` with its name and the role; tests: refused by default, the list's names exist, the line has no content
-- [ ] 3.2 `failureReason()`, `clientLog.error()` and `src/lib/reasons.ts`: `demo_read_only` and `demo_no_ai`; `ReasonAlert` shows them as information with _Luo ilmainen tili_; component tests
-- [ ] 3.3 `useReceiptReading`, `usePaperReading` and the tax help page pass the reason on instead of "failed"; component tests
-- [ ] 3.4 The Finnish messages, and Swedish and English with the `translate` skill; CLAUDE.md (Server functions) and `docs/agents/current-state.md`; `pnpm check:changed`
+- [x] 3.1 The server-side function middleware in `src/start.ts` over a pure decision in `features/demo/`: every `POST` function but `READS_WITH_POST` is refused with the thrown 403 (decisions 2 and 3), logged as `demo.change_refused` with its name and the role; tests: refused by default, the list's names exist, the line has no content
+- [x] 3.2 `failureReason()`, `clientLog.error()` and `src/lib/reasons.ts`: `demo_read_only` and `demo_no_ai`; `ReasonAlert` shows them as information with _Luo ilmainen tili_; component tests
+- [x] 3.3 `useReceiptReading`, `usePaperReading` and the tax help page pass the reason on instead of "failed"; component tests
+- [x] 3.4 The Finnish messages, and Swedish and English with the `translate` skill; CLAUDE.md (Server functions) and `docs/agents/current-state.md`; `pnpm check:changed`
 
 ## 4. The role page, the band and the account page
 

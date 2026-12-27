@@ -3,6 +3,7 @@
 // the same trace id (src/lib/trace.ts). Same rules as server logging: event
 // names are `<capability>.<what_happened>`, no personal data.
 
+import { demoRefusalReason } from './demo'
 import { isNetworkError } from './network-error'
 import { browserTraceId } from './trace'
 
@@ -100,9 +101,13 @@ export const clientLog = {
   /**
    * A failure someone should look at. A connection failure (the request
    * never reached the server) is sent as a warning with `network: true`
-   * instead, so it doesn't raise an alert.
+   * instead, so it doesn't raise an alert. A call the demo refused is no
+   * failure and is not sent.
    */
   error: (event: string, fields?: ClientLogFields, error?: unknown) => {
+    if (demoRefusalReason(error)) {
+      return
+    }
     if (isNetworkError(error)) {
       add('warn', event, { ...fields, network: true }, error)
     } else {

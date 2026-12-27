@@ -78,7 +78,7 @@ export function DownloadButton(props: Props) {
   const save = props.save ?? saveBlob
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<Progress | undefined>()
-  const [failed, setFailed] = useState<'network' | 'unexpected' | undefined>()
+  const [failed, setFailed] = useState<ReturnType<typeof failureReason>>()
   const [notice, setNotice] = useState<string | undefined>()
 
   const download = async () => {

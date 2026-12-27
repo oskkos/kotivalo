@@ -2,6 +2,7 @@
 // page was reloaded or left. Nothing to fix on our side, so it is a warning
 // and the user is told to check the connection (spec: "Telling the user
 // when the connection fails").
+import { demoRefusalReason } from './demo'
 import type { AlertReason } from './reasons'
 
 // Browsers throw a TypeError with their own message; there is no standard
@@ -37,6 +38,12 @@ export function isNetworkError(error: unknown): boolean {
 /** The alert for a request that failed by throwing. */
 export function failureReason(
   error: unknown,
-): Extract<AlertReason, 'network' | 'unexpected'> {
-  return isNetworkError(error) ? 'network' : 'unexpected'
+): Extract<
+  AlertReason,
+  'network' | 'unexpected' | 'demo_read_only' | 'demo_no_ai'
+> {
+  return (
+    demoRefusalReason(error) ??
+    (isNetworkError(error) ? 'network' : 'unexpected')
+  )
 }

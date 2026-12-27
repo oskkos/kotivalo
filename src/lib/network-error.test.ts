@@ -45,3 +45,16 @@ describe('failureReason', () => {
     expect(failureReason(new Error('500'))).toBe('unexpected')
   })
 })
+
+describe('A refused change leads to a free account', () => {
+  const refused = (value: string) =>
+    new Response(null, { status: 403, headers: { 'x-demo-refused': value } })
+
+  test('the demo’s refusal has a reason of its own', () => {
+    expect(failureReason(refused('change'))).toBe('demo_read_only')
+    expect(failureReason(refused('ai'))).toBe('demo_no_ai')
+    expect(failureReason(new Response(null, { status: 403 }))).toBe(
+      'unexpected',
+    )
+  })
+})

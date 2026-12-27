@@ -863,3 +863,23 @@ describe('Receipt reading comes with Kotivalo Plus', () => {
     expect(screen.queryByText(/Mistral/)).toBeNull()
   })
 })
+
+describe('A refused change leads to a free account', () => {
+  test('Choosing a receipt in the demo', async () => {
+    // A server function's thrown Response is what the call rejects with.
+    readReceipt.mockRejectedValue(
+      new Response(null, {
+        status: 403,
+        headers: { 'x-demo-refused': 'ai' },
+      }),
+    )
+    const { choose } = setup()
+
+    await choose()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The demo sends nothing to AI',
+    )
+    expect(card()).not.toHaveTextContent("couldn't")
+  })
+})
