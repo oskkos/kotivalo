@@ -24,8 +24,8 @@ const GAP = 4
 const index = (month: Month) =>
   Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1
 
-const monthText = (month: Month) =>
-  `${String(Number(month.slice(5, 7)))}/${month.slice(0, 4)}`
+/** Two digits for the month, as in the statistics' tables: `03/2026`. */
+const monthText = (month: Month) => `${month.slice(5, 7)}/${month.slice(0, 4)}`
 
 const extent = (label: AxisLabel): [number, number] => {
   const size = label.text.length * CHARACTER

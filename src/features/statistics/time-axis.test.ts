@@ -22,7 +22,7 @@ describe('The rent and charges of a flat over time', () => {
 
   test('A time axis within one year', () => {
     const labels = timeAxis('2026-03', '2026-12')
-    expect(labels.map((label) => label.text)).toEqual(['3/2026', '12/2026'])
+    expect(labels.map((label) => label.text)).toEqual(['03/2026', '12/2026'])
     expect(labels.every((label) => label.kind === 'month')).toBe(true)
   })
 
@@ -36,12 +36,12 @@ describe('The rent and charges of a flat over time', () => {
   test('a range that starts in December leaves out the month the year touches', () => {
     expect(texts('2025-12', '2026-12')).toEqual(['2026', '12/2026'])
     // With room for both, both stay.
-    expect(texts('2025-12', '2026-04')).toEqual(['12/2025', '2026', '4/2026'])
+    expect(texts('2025-12', '2026-04')).toEqual(['12/2025', '2026', '04/2026'])
   })
 
   test('a range that ends in January names its year, not the month', () => {
     const labels = timeAxis('2026-03', '2027-01')
-    expect(labels.map((label) => label.text)).toEqual(['3/2026', '2027'])
+    expect(labels.map((label) => label.text)).toEqual(['03/2026', '2027'])
     expect(labels[1].x).toBeCloseTo((10 / 11) * PLOT)
   })
 
@@ -84,6 +84,6 @@ describe('The rent and charges of a flat over time', () => {
   })
 
   test('one month has one label', () => {
-    expect(texts('2026-03', '2026-03')).toEqual(['3/2026'])
+    expect(texts('2026-03', '2026-03')).toEqual(['03/2026'])
   })
 })

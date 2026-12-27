@@ -23,7 +23,7 @@
 
 ## 4. Two-digit months on the statistics' time axis
 
-- [ ] 4.1 `features/statistics/time-axis.ts`. Verify: `time-axis.test.ts`; `pnpm guide:check`
+- [x] 4.1 `features/statistics/time-axis.ts`. Verify: `time-axis.test.ts`; `pnpm guide:check`
 
 ## 5. Archive
 
