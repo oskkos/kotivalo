@@ -27,7 +27,7 @@ The Plus insert in `billingRepository.sync()` uses `onConflictDoNothing()`. It b
 
 As the funnel does (`scripts/funnel/`), pure parts and a thin entry:
 - `scripts/plus-grant/arguments.ts`: parses the address and the days. The address is lowercased, as Better Auth stores it, and only a conservative set of characters is allowed, without quotes, because `wrangler d1 execute --command` takes no parameters.
-- `scripts/plus-grant/query.ts`: `grantSql(email, now, expiresAt)`, an `INSERT … SELECT id … FROM user WHERE email = … ON CONFLICT (user_id) DO UPDATE … WHERE plus_subscriptions.source = 'manual' RETURNING expires_at`. No returned row means that nothing was granted; the message names both reasons, no account or a paid subscription.
+- `scripts/plus-grant/query.ts`: `grantSql(email, now, expiresAt)`, an `INSERT … SELECT id … FROM user WHERE email = … AND NOT EXISTS (a plus_billing row whose status gives Plus) ON CONFLICT (user_id) DO UPDATE … WHERE plus_subscriptions.source = 'manual' RETURNING expires_at`. No returned row means that nothing was granted; the message names both reasons, no account or a paid subscription. The billing row is checked too, because a paying user can have a grant without an end (decision 2), and an end on it would take their Plus away.
 - `scripts/plus-grant/run.ts`: runs it with `--env production --remote --json` and prints the result. `Run`, `wranglerError()` and `parseWranglerOutput()` move from `scripts/funnel/` to `scripts/wrangler.ts` for both.
 
 `execFileSync` runs Wrangler without a shell. `granted_at` is set on a new grant only, so it keeps saying when the user first got this Plus.

@@ -36,9 +36,9 @@ An operator SHALL be able to grant Plus for a limited time in production with `p
 
 - A user without Plus SHALL get a grant with that end.
 - A user whose Plus was granted by hand, with an end or without, SHALL get the new end in its place.
-- Plus from a paid subscription SHALL stay unchanged.
+- Plus from a paid subscription SHALL stay unchanged, and so SHALL a grant of a user who has a paid subscription that gives Plus.
 
-The address SHALL be matched without regard to letter case. The command SHALL print the date Plus ends, in Finland's time, when it granted Plus. When it changed nothing, because no account has the address or its Plus is paid, it SHALL say so and fail. Missing or malformed arguments SHALL be refused before anything is sent to the database, and a failed run SHALL print the reason and fail.
+The address SHALL be matched without regard to letter case. The command SHALL print the date Plus ends, in Finland's time, when it granted Plus. When it changed nothing, because no account has the address or its user pays for Plus, it SHALL say so and fail. Missing or malformed arguments SHALL be refused before anything is sent to the database, and a failed run SHALL print the reason and fail.
 
 **No Playwright test:** it is an operator's command line script; Vitest covers its arguments and output, and a Workers test runs its statement against a migrated database.
 
@@ -61,6 +61,10 @@ The address SHALL be matched without regard to letter case. The command SHALL pr
 #### Scenario: Paid Plus is not changed by the command
 - **WHEN** Annika has Plus from a paid subscription, and the operator runs `pnpm plus:grant annika@example.com`
 - **THEN** her Plus is still from the paid subscription without an end, and the command says that nothing was granted and fails
+
+#### Scenario: A grant without an end stays for a user who pays
+- **WHEN** Annika's Plus was granted by hand without an end, she also has a paid subscription that gives Plus, and the operator runs `pnpm plus:grant annika@example.com`
+- **THEN** her grant still has no end, and the command says that nothing was granted and fails
 
 #### Scenario: An address without an account
 - **WHEN** no account has the address `liisa@example.com`, and the operator runs `pnpm plus:grant liisa@example.com`
