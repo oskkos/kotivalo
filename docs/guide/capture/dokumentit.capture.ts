@@ -130,6 +130,11 @@ test('A charge notice and its treatment', async ({ page }) => {
   ).toBeVisible()
   await shot(page, 'paper-summary', { fullPage: true })
   await page.getByRole('button', { name: ui('paper_summary_fix') }).click()
+  await page.waitForURL(/\/summary/)
+  // A fresh page: after a document with a PDF frame that a phone doesn't show
+  // leaves the page, Playwright never sees the network idle, which shot()
+  // waits for.
+  await page.reload()
   await waitForHydration(page)
   await expect(
     page.getByRole('button', { name: ui('paper_summary_fix_save') }),
