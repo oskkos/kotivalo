@@ -66,7 +66,11 @@ interface Props {
   pickFlat: boolean
   today: IsoDate
   /** After saving: reload and go to the flat's entries for that year. */
-  onSaved: (saved: { propertyId: string; date: IsoDate }) => Promise<void>
+  onSaved: (saved: {
+    propertyId: string
+    date: IsoDate
+    category: TransactionCategory
+  }) => Promise<void>
   onClose: () => void
   /** The entry being edited; without it the form logs a new one. */
   editing?: TransactionDetails
@@ -395,7 +399,11 @@ export function TransactionForm(props: Props) {
           : await createTransaction({ data })
         if (result.ok) {
           logReviewed(value)
-          await props.onSaved({ propertyId: flatId, date: date ?? props.today })
+          await props.onSaved({
+            propertyId: flatId,
+            date: date ?? props.today,
+            category: value.category,
+          })
           return
         }
         const field = FIELD_OF[result.reason as FieldReason]

@@ -943,9 +943,7 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     await expect(entriesTable(page)).toBeVisible()
   })
 
-  test('choosing another category closes the details of an entry outside it', async ({
-    page,
-  }) => {
+  test('Choosing a category the open entry is not in', async ({ page }) => {
     const { id, year } = await openTwoExpenses(page)
     await entryRow(page, 'Insurance').getByRole('link').click()
     await expect(entryDetails(page)).toContainText('-€98.00')
@@ -989,6 +987,20 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     await page.getByRole('button', { name: 'Save changes' }).click()
     await expect(page).toHaveURL(details)
 
+    // Moved to another category, the entry stays open beside all of them.
+    await edit.click()
+    await page
+      .getByRole('button', { name: 'Annual repair', exact: true })
+      .click()
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page).toHaveURL(/\/transactions\/[0-9a-f-]{36}$/)
+    await expect(entryRow(page, '-€98.00').getByRole('link')).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+
+    await page.getByRole('button', { name: /^Insurance \(1\)/ }).click()
+    await entryRow(page, '-€50.00').getByRole('link').click()
     await edit.click()
     await expect(page).toHaveURL(/\/edit\?category=insurance$/)
     await page.getByRole('button', { name: 'Delete entry' }).click()

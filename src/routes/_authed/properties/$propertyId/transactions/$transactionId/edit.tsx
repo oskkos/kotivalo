@@ -74,12 +74,16 @@ function EditTransactionRoute() {
           search: { category },
         })
       }}
-      onSaved={async () => {
+      onSaved={async (saved) => {
         await router.invalidate()
         await router.navigate({
           to: '/properties/$propertyId/transactions/$transactionId',
           params: { propertyId: property.id, transactionId: entry.id },
-          search: { category },
+          // Moved out of the chosen category, the entry wouldn't have a row
+          // beside its details: show all of them.
+          search: {
+            category: saved.category === category ? category : undefined,
+          },
         })
       }}
       onDeleted={() => toList(Number(entry.date.slice(0, 4)))}
