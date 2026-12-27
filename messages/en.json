@@ -1813,7 +1813,7 @@
   "rent_payments_status": "Status",
   "rent_payments_table_paid": "Amount paid",
   "rent_payments_table_paid_on": "Latest payment date",
-  "rent_payments_table_title": "Months' rent payments in one table",
+  "rent_payments_table_title": "Rent payments by month in one table",
   "rent_payments_title": "Rent payments",
   "rent_payments_unpaid": [
     {
