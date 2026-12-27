@@ -198,6 +198,13 @@ describe('The rent payments as a table on wide screens', () => {
 })
 
 describe('The rent payments page', () => {
+  test('a year ahead shows the current year', () => {
+    renderPage(2027)
+    expect(
+      screen.getByRole('region', { name: 'Rent received in 2026' }),
+    ).toBeVisible()
+  })
+
   test('lists the months up to today with the rent received this year', () => {
     renderPage()
     expect(
