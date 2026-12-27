@@ -156,7 +156,7 @@ The user SHALL still be able to:
 - open and download its receipts and documents
 - get its form 7H figures and the year summary PDF ("The year summary page")
 - download it in the data export ("Downloading one's data")
-- edit the flat's details ("Editing a flat")
+- edit the flat's details ("Editing a flat") and its building info ("Who may see and change the building info")
 - archive it, and delete it for good ("Deleting a flat")
 - change its ownership ("Changing a flat's ownership")
 - share it (openspec: sharing)

@@ -123,6 +123,7 @@ Everyone with access to a flat SHALL be able to open its details page, the flat'
 - the three latest entries by date ("The entries page"), each opening its details, and a link to the Entries page; or that there are no entries yet
 - below the entries, *Tulot ja kulut*, opening the income and costs page ("The income and costs page")
 - below them, the *Dokumentit* section: the three latest documents by date ("The documents page"), each opening its details, with *Kaikki* and their number opening the documents page; or that there are no documents yet; and for owners *Lisää dokumentti* ("Adding a document")
+- below them, the *Talon tiedot* section: the building's contacts and notes ("The building info on the flat details page")
 - in the header, a back link to the flats list, Edit, and a menu with Edit flat, Charges (*Vastikkeet*), Rent payments, Entries, Documents (*Dokumentit*) and Ownership and sharing for everyone, and for owners End tenancy while the current tenancy runs without a recorded ending and Add tenant; and below them, apart from the others, *Arkistoi asunto* for everyone (*Palauta listalle* when the user has archived the flat, "Archiving a flat") and, for owners, *Poista asunto* ("Deleting a flat")
 - when the user has archived the flat, at the top a band *Arkistoitu* with the date and *Palauta listalle* ("Restoring an archived flat")
 
@@ -220,6 +221,10 @@ When the flat has no current tenancy, the rent card SHALL be replaced by a note 
 - **WHEN** Annika selects *Tulot ja kulut* on the details page of `Kuusikuja 3 B 12`
 - **THEN** the income and costs page of `Kuusikuja 3 B 12` opens
 
+#### Scenario: The building info is below the documents
+- **WHEN** `Kuusikuja 3 B 12` has the maintenance company `Tampereen Talohuolto`, and Annika opens its details page
+- **THEN** the *Talon tiedot* section comes after *Dokumentit* and shows `Tampereen Talohuolto`
+
 ### Requirement: Archiving a flat
 Everyone with access to a flat, owners and members alike, SHALL be able to archive it for themselves with *Arkistoi asunto* in the details page's menu ("The flat details page"), after a confirmation. The confirmation SHALL name the flat and say:
 - its data is kept
@@ -301,7 +306,7 @@ The flat SHALL then stay archived.
 ### Requirement: Deleting a flat
 An owner SHALL be able to delete a flat permanently with *Poista asunto* in the details page's menu, after the confirmation in "Confirming the deletion of a flat", only when they own 100 % of the flat now and nobody else has had a share above 0 % in any ownership period of the flat. Otherwise deleting SHALL be refused with the reason `property_delete_other_owners`, the dialog SHALL say so and name the other owners, past and present, and offer *Arkistoi asunto* instead, because they need the flat's data for their own taxes. A member SHALL NOT be able to delete; the server SHALL refuse it with the reason `sharing_owner_only`.
 
-Deleting SHALL remove the flat and everything recorded for it: everyone's access and the pending invitations, the ownership periods, the charges, the financing charges and the treatment, the usage charges, the tenancies with their rents, occupants and tenant fees, the rent payments, the entries and their receipts, the documents, and the receipt and document files in storage. The flat SHALL then behave for everyone as if it had never existed, and the files SHALL no longer count towards their uploaders' storage quota. After deleting, the owner SHALL land on `/` with a notice naming the flat.
+Deleting SHALL remove the flat and everything recorded for it: everyone's access and the pending invitations, the ownership periods, the charges, the financing charges and the treatment, the usage charges, the tenancies with their rents, occupants and tenant fees, the rent payments, the entries and their receipts, the documents, the building's contacts and notes, and the receipt and document files in storage. The flat SHALL then behave for everyone as if it had never existed, and the files SHALL no longer count towards their uploaders' storage quota. After deleting, the owner SHALL land on `/` with a notice naming the flat.
 
 #### Scenario: Deleting removes the flat and its receipt files
 - **WHEN** Annika owns 100 % of `Kuusikuja 3 B 12`, it has a tenancy with a rent payment and an expense with a receipt, and she deletes it and confirms
