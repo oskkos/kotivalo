@@ -210,7 +210,9 @@ test.describe('Automated accessibility check of the pages', () => {
     })
   })
 
-  test.describe('Charges and documents', () => {
+  // Two tests: one walk of all seven pages went over the time limit on a slow
+  // CI machine.
+  test.describe('Charges', () => {
     test('The money pages pass axe', async ({ page }, testInfo) => {
       const id = await ownerWithFlat(page)
       await page.goto(`/properties/${id}/amounts`)
@@ -221,6 +223,21 @@ test.describe('Automated accessibility check of the pages', () => {
         year: 2026,
         amount: '0',
       })
+      const flat = `/properties/${id}`
+      await inBothSchemes(page, testInfo, async (scan) => {
+        await scan('charge amounts', `${flat}/amounts`)
+        await scan('charges by month', `${flat}/charges`)
+        await scan(
+          'one-off charge form',
+          `${flat}/amounts/one-off?charge=maintenance&month=2026-03`,
+        )
+      })
+    })
+  })
+
+  test.describe('Usage charges and documents', () => {
+    test('The money pages pass axe', async ({ page }, testInfo) => {
+      const id = await ownerWithFlat(page)
       await addUsageCharge(page, id, {
         kind: 'Water charge',
         amount: '22',
@@ -230,12 +247,6 @@ test.describe('Automated accessibility check of the pages', () => {
       expect(document).not.toBe('')
       const flat = `/properties/${id}`
       await inBothSchemes(page, testInfo, async (scan) => {
-        await scan('charge amounts', `${flat}/amounts`)
-        await scan('charges by month', `${flat}/charges`)
-        await scan(
-          'one-off charge form',
-          `${flat}/amounts/one-off?charge=maintenance&month=2026-03`,
-        )
         await scan('usage charges', `${flat}/usage-charges`)
         await scan('new usage charge form', `${flat}/usage-charges/new`)
         await scan('documents', `${flat}/documents`)
