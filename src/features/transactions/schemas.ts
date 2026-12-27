@@ -23,6 +23,12 @@ const isImprovementDeduction = (
 
 const id = z.string().min(1).max(64)
 
+/** `?category=` of the entries page; anything unknown means all of them. */
+export const categorySearch = z
+  .enum(TRANSACTION_CATEGORIES)
+  .optional()
+  .catch(undefined)
+
 /** The largest amount: 99 999,99 €. */
 export const MAX_TRANSACTION_AMOUNT = 9_999_999
 

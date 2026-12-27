@@ -31,6 +31,7 @@ import type {
   TransactionFields,
   TransactionRepository,
   TransactionRow,
+  YearEntry,
 } from './transaction.repository.server'
 
 export interface TransactionDeps {
@@ -185,6 +186,12 @@ function deleteFiles(
   )
 }
 
+/** An entry in a year's list. */
+export interface ListedEntry extends YearEntry {
+  /** Whether the signed-in user logged it ("You"). */
+  loggedByYou: boolean
+}
+
 export interface TransactionsView {
   role: PropertyRole
   /** A member with recording rights (openspec: sharing). */
@@ -196,7 +203,7 @@ export interface TransactionsView {
   /** The current year, the year shown and the years with entries, newest first. */
   years: number[]
   /** The year's entries, newest first. */
-  entries: TransactionRow[]
+  entries: ListedEntry[]
   /** In cents. */
   totals: { income: number; expense: number }
 }
@@ -243,7 +250,10 @@ export async function getTransactions(
     property,
     year,
     years,
-    entries,
+    entries: entries.map((entry) => ({
+      ...entry,
+      loggedByYou: entry.createdBy.id === deps.userId,
+    })),
     totals: totalsOf(entries),
   }
 }

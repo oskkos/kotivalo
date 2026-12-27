@@ -30,7 +30,13 @@ import {
 import { addUsageCharge } from './support/usage-charges'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
-import { jpegPhoto, logEntry } from './support/transactions'
+import {
+  entriesTable,
+  entryDetails,
+  jpegPhoto,
+  logEntry,
+  twoExpenses,
+} from './support/transactions'
 import { todayInFinland } from './support/data-export'
 import {
   holderButton,
@@ -220,7 +226,7 @@ test.describe('The content column on wide screens', () => {
       date: '12/11/2025',
       receipt: await jpegPhoto(page, 800, 600),
     })
-    await page.getByRole('main').getByRole('listitem').getByRole('link').click()
+    await entriesTable(page).getByRole('link').click()
     await page
       .getByRole('button', { name: 'Open the receipt full screen' })
       .click()
@@ -750,6 +756,105 @@ test.describe('The income and costs page as a table on wide screens', () => {
     const march = await cells(row(page, 'March'))
     expect(march.at(-1)).toBe('€86.00')
     expect(march.at(-3)).toBe('€214.00')
+  })
+})
+
+/** Annika's flat with two expenses last year, its entries page open. */
+async function openTwoExpenses(page: Page) {
+  const id = await ownerWithFlat(page)
+  const year = await twoExpenses(page, id)
+  await page.goto(`/properties/${id}/transactions?year=${String(year)}`)
+  await waitForHydration(page)
+  return { id, year }
+}
+const entryRow = (page: Page, category: string) =>
+  entriesTable(page).getByRole('row').filter({ hasText: category })
+
+test.describe('The entries as a table on wide screens', () => {
+  test('The entries in a table', async ({ page }, testInfo) => {
+    const { year } = await openTwoExpenses(page)
+
+    const rows = entriesTable(page).getByRole('row')
+    await expect(rows).toHaveCount(4)
+    await expect(rows.nth(1)).toContainText(`03/11/${String(year)}`)
+    await expect(rows.nth(1).getByRole('cell')).toHaveText([
+      'Annual repair',
+      'Putkimies',
+      'You',
+      '',
+      '-€145.50',
+    ])
+    await expect(
+      rows.nth(1).getByRole('img', { name: 'Receipt attached' }),
+    ).toBeVisible()
+    await expect(rows.nth(2).getByRole('cell')).toHaveText([
+      'Insurance',
+      '',
+      'You',
+      '–',
+      '-€98.00',
+    ])
+    await expect(rows.nth(3)).toContainText('-€243.50')
+    // At the top beside the years, and no bar at the bottom.
+    const add = page.locator('header').getByRole('link', { name: 'New entry' })
+    await expect(add).toBeVisible()
+    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'entries, laptop')
+  })
+
+  test('Showing one category', async ({ page }) => {
+    await openTwoExpenses(page)
+    await page.getByRole('button', { name: 'Insurance (1)' }).click()
+
+    await expect(page).toHaveURL(/category=insurance/)
+    const rows = entriesTable(page).getByRole('row')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.nth(1)).toContainText('Insurance')
+    await expect(rows.nth(2)).toContainText('-€98.00')
+    await expect(
+      page.getByRole('region', { name: "Totals of the year's entries" }),
+    ).toContainText('-€243.50')
+  })
+})
+
+test.describe("An entry's details beside the entries on wide screens", () => {
+  test('Going through the entries one by one', async ({ page }, testInfo) => {
+    await openTwoExpenses(page)
+    await entryRow(page, 'Annual repair').getByRole('link').click()
+
+    const panel = entryDetails(page)
+    await expect(panel).toContainText('-€145.50')
+    await expect(page).toHaveURL(/\/transactions\/[^/?]+/)
+    await expect(
+      entryRow(page, 'Annual repair').getByRole('link'),
+    ).toHaveAttribute('aria-current', 'true')
+    const table = await box(entriesTable(page))
+    expect((await box(panel)).x).toBeGreaterThanOrEqual(table.x + table.width)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'entry beside the entries')
+    const repair = page.url()
+
+    // A click anywhere on the row opens the entry too.
+    await entryRow(page, 'Insurance').getByRole('cell').last().click()
+    await expect(panel).toContainText('-€98.00')
+    await expect(page).not.toHaveURL(repair)
+
+    await page.goBack()
+    await expect(page).toHaveURL(repair)
+    await expect(panel).toContainText('-€145.50')
+  })
+
+  test('Closing the details', async ({ page }) => {
+    const { id, year } = await openTwoExpenses(page)
+    await entryRow(page, 'Insurance').getByRole('link').click()
+    await entryDetails(page).getByRole('button', { name: 'Close' }).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/transactions\\?year=${String(year)}`),
+    )
+    await expect(entryDetails(page)).toHaveCount(0)
+    await expect(entriesTable(page)).toBeVisible()
   })
 })
 

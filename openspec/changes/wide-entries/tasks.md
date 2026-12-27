@@ -15,11 +15,11 @@
 
 ## 3. The entries as a table with the details beside it
 
-- [ ] 3.1 `forPropertyYear` returns who logged each entry; the view marks the reader's own. Verify: `transaction.repository.server.test.ts`, `transactions.server.test.ts`
-- [ ] 3.2 `features/transactions/entries-table.ts` (categories with counts, the shown entries and their sum) and `EntriesTable.tsx`; `TransactionsPage.tsx` from `lg`, `?category=` in the route. Messages in fi, sv and en. Verify: unit and component tests
-- [ ] 3.3 The details route loads the year's list too and renders the details beside the table. Verify: `TransactionDetails.test.tsx`, `TransactionsPage.test.tsx`
-- [ ] 3.4 Playwright: the scenarios of the two requirements in `e2e/wide-screen.spec.ts` and `e2e/transactions.spec.ts`
-- [ ] 3.5 Guide `tulot-ja-menot.mdx` in three languages, `docs/agents/current-state.md`
+- [x] 3.1 `forPropertyYear` returns who logged each entry; the view marks the reader's own. Verify: `transaction.repository.server.test.ts`, `transactions.server.test.ts`
+- [x] 3.2 `features/transactions/entries-table.ts` (categories with counts, the shown entries and their sum) and `EntriesTable.tsx`; `TransactionsPage.tsx` from `lg`, `?category=` in the route. Messages in fi, sv and en. Verify: unit and component tests
+- [x] 3.3 The details route loads the year's list too and renders the details beside the table. Verify: `TransactionDetails.test.tsx`, `TransactionsPage.test.tsx`
+- [x] 3.4 Playwright: the scenarios of the two requirements in `e2e/wide-screen.spec.ts` and `e2e/transactions.spec.ts`
+- [x] 3.5 Guide `tulot-ja-menot.mdx` in three languages, `docs/agents/current-state.md`
 
 ## 4. Two-digit months on the statistics' time axis
 

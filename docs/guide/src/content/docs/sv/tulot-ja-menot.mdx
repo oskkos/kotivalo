@@ -52,6 +52,12 @@ requirements:
   - spec: transactions
     name: 'New entry from the bottom bar'
     hash: '7ae191026d71'
+  - spec: transactions
+    name: 'The entries as a table on wide screens'
+    hash: '227f48f6a87f'
+  - spec: transactions
+    name: "An entry's details beside the entries on wide screens"
+    hash: 'd8143b9e2f4b'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -111,11 +117,15 @@ Alla bostadens användare kan öppna registreringarna från de senaste registrer
 
 <Shot id="entries-page" alt="Sidan med registreringarna" />
 
+På en dators breda skärm visas årets registreringar som en tabell där också den som har registrerat syns, och på den nedersta raden finns deras summa. När året har registreringar i flera kategorier kan du välja en kategori ovanför tabellen: då gäller tabellen och dess summa bara den, men årets intäkter och utgifter förblir desamma. <Ui key="transactions_new" /> finns högst upp bredvid åren.
+
 ## En registrerings uppgifter
 
 En registrering öppnas när du väljer den. Uppgifterna visar beloppet, beskrivningen, kategorin, om det är en skattepliktig intäkt eller en avdragbar utgift, bostaden, dagen, året och raden på blankett 7H, vem som registrerade den och när, samt kvittot. För en ombyggnad står avdragssättet i stället för raden: skatteåren för den linjära avskrivningen och rad 2.5, eller att den läggs till bostadens anskaffningsutgift och inte finns på blankett 7H.
 
 <Shot id="entry-details" alt="En registrerings uppgifter och kvittot" />
+
+På en dators breda skärm öppnas uppgifterna bredvid tabellen, så att du kan gå igenom registreringarna en i taget. Uppgifterna stängs med knappen <Ui key="transactions_close" />.
 
 ## Kvitton
 

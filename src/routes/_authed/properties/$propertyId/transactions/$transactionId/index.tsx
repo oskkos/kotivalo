@@ -6,13 +6,22 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { NotFoundView } from '#/components/NotFoundView'
-import { getTransaction } from '#/features/transactions/functions'
+import { z } from 'zod'
+import {
+  getTransaction,
+  getTransactions,
+} from '#/features/transactions/functions'
+import { categorySearch } from '#/features/transactions/schemas'
+import { TransactionsPage } from '#/features/transactions/TransactionsPage'
+import type { TransactionCategory } from '#/server/db/schema'
 import { TransactionDetails } from '#/features/transactions/TransactionDetails'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/transactions/$transactionId/',
 )({
+  // The category chosen in the table beside the details on wide screens.
+  validateSearch: z.object({ category: categorySearch }),
   loader: async ({ params }) => {
     const result = await getTransaction({
       data: {
@@ -24,7 +33,18 @@ export const Route = createFileRoute(
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    return result
+    // The entries of its year, which wide screens show beside it.
+    const view = await getTransactions({
+      data: {
+        propertyId: params.propertyId,
+        year: Number(result.entry.date.slice(0, 4)),
+      },
+    })
+    if (!view.ok) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
+      throw notFound()
+    }
+    return { ...result, view }
   },
   head: () => ({ meta: [{ title: m.transactions_details_page_title() }] }),
   component: TransactionRoute,
@@ -40,32 +60,66 @@ export const Route = createFileRoute(
 const ButtonLink = createLink(Button)
 
 function TransactionRoute() {
-  const { entry, property, role, canRecord, loggedByYou } =
+  const { entry, property, role, canRecord, loggedByYou, view } =
     Route.useLoaderData()
+  const { category } = Route.useSearch()
   const router = useRouter()
+  const toList = (year: number) => {
+    void router.navigate({
+      to: '/properties/$propertyId/transactions',
+      params: { propertyId: property.id },
+      search: { year, category },
+    })
+  }
+  const toEntry = (
+    transactionId: string,
+    chosen: TransactionCategory | undefined,
+  ) => {
+    void router.navigate({
+      to: '/properties/$propertyId/transactions/$transactionId',
+      params: { propertyId: property.id, transactionId },
+      search: { category: chosen },
+      resetScroll: false,
+    })
+  }
   return (
-    <TransactionDetails
-      entry={entry}
-      property={property}
-      role={role}
-      canRecord={canRecord}
-      loggedByYou={loggedByYou}
-      editAction={
-        <ButtonLink
-          to="/properties/$propertyId/transactions/$transactionId/edit"
-          params={{ propertyId: property.id, transactionId: entry.id }}
-          variant="contained"
-          sx={{ minHeight: 52, borderRadius: 999 }}
-        >
-          {m.transactions_edit()}
-        </ButtonLink>
-      }
+    <TransactionsPage
+      view={view}
       onBack={() => {
-        void router.navigate({
-          to: '/properties/$propertyId/transactions',
-          params: { propertyId: property.id },
-          search: { year: Number(entry.date.slice(0, 4)) },
-        })
+        toList(view.year)
+      }}
+      onYear={toList}
+      category={category}
+      onCategory={(chosen) => {
+        toEntry(entry.id, chosen)
+      }}
+      onEntry={(id) => {
+        toEntry(id, category)
+      }}
+      selected={{
+        id: entry.id,
+        details: (
+          <TransactionDetails
+            entry={entry}
+            property={property}
+            role={role}
+            canRecord={canRecord}
+            loggedByYou={loggedByYou}
+            editAction={
+              <ButtonLink
+                to="/properties/$propertyId/transactions/$transactionId/edit"
+                params={{ propertyId: property.id, transactionId: entry.id }}
+                variant="contained"
+                sx={{ minHeight: 52, borderRadius: 999 }}
+              >
+                {m.transactions_edit()}
+              </ButtonLink>
+            }
+            onBack={() => {
+              toList(view.year)
+            }}
+          />
+        ),
       }}
     />
   )

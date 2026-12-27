@@ -52,6 +52,12 @@ requirements:
   - spec: transactions
     name: 'New entry from the bottom bar'
     hash: '7ae191026d71'
+  - spec: transactions
+    name: 'The entries as a table on wide screens'
+    hash: '227f48f6a87f'
+  - spec: transactions
+    name: "An entry's details beside the entries on wide screens"
+    hash: 'd8143b9e2f4b'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -111,11 +117,15 @@ Kaikki asunnon käyttäjät voivat avata kirjaukset asunnon tietojen viimeisimmi
 
 <Shot id="entries-page" alt="Kirjaukset-sivu" />
 
+Tietokoneen leveällä näytöllä vuoden kirjaukset ovat taulukkona, jossa on myös kirjaaja, ja alimmalla rivillä on niiden summa. Kun vuonna on usean kategorian kirjauksia, taulukon yltä voi valita yhden kategorian: silloin taulukko ja sen summa koskevat vain sitä, mutta vuoden tulot ja menot pysyvät ennallaan. <Ui key="transactions_new" /> on ylhäällä vuosien vieressä.
+
 ## Kirjauksen tiedot
 
 Kirjaus avautuu valitsemalla se. Tiedoissa ovat summa, selite, kategoria, onko kyse veronalaisesta tulosta vai vähennyskelpoisesta menosta, asunto, päivä, vuosi ja lomakkeen 7H rivi, kuka kirjasi ja milloin sekä kuitti. Perusparannuksessa rivin sijaan on sen vähennystapa: tasapoistojen verovuodet ja rivi 2.5, tai että se lisätään asunnon hankintamenoon eikä ole lomakkeella 7H.
 
 <Shot id="entry-details" alt="Kirjauksen tiedot ja kuitti" />
+
+Tietokoneen leveällä näytöllä tiedot avautuvat taulukon viereen, joten kirjauksia voi selata yksi kerrallaan. Tiedot suljetaan painikkeella <Ui key="transactions_close" />.
 
 ## Kuitit
 

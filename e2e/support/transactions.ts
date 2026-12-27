@@ -1,6 +1,6 @@
 // Entries from Playwright, through the app's own form. The app is in English
 // (the browser's language): dates are dd/mm/yyyy.
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 
 export interface EntryInput {
@@ -48,6 +48,39 @@ export async function fillEntry(page: Page, entry: EntryInput) {
       .getByLabel('Take a photo or choose a file')
       .setInputFiles(entry.receipt)
   }
+}
+
+/** The table of a year's entries, from 1200 px. */
+export const entriesTable = (page: Page): Locator =>
+  page.getByRole('region', { name: 'Entries in one table' })
+
+/**
+ * An open entry's details. The page also holds its year's list, hidden on a
+ * phone, so look for the entry's texts in here.
+ */
+export const entryDetails = (page: Page): Locator =>
+  page.getByRole('region', { name: /^(Income|Expense)$/ })
+
+/**
+ * Two expenses last year: an annual repair of 145.50 € on 3 November with the
+ * note Putkimies and a receipt, and insurance of 98 € on 18 June without one.
+ * Returns the year.
+ */
+export async function twoExpenses(page: Page, flatId: string): Promise<number> {
+  const year = new Date().getFullYear() - 1
+  await logEntry(page, flatId, {
+    category: 'Annual repair',
+    amount: '145,50',
+    date: `03/11/${String(year)}`,
+    note: 'Putkimies',
+    receipt: await jpegPhoto(page, 900, 1200),
+  })
+  await logEntry(page, flatId, {
+    category: 'Insurance',
+    amount: '98',
+    date: `18/06/${String(year)}`,
+  })
+  return year
 }
 
 /** A real JPEG of the given size, drawn by the browser. */
