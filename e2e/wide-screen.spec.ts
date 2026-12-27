@@ -2281,6 +2281,10 @@ test.describe('The flats list on wide screens', () => {
 
   test('Adding a flat from beside the title', async ({ page }) => {
     await fourFlatCards(page)
+    // The one beside the title is the only one: the header with the logo and
+    // its own link isn't shown.
+    await expect(page.locator('header')).toBeHidden()
+    await expect(page.getByRole('link', { name: 'Add flat' })).toHaveCount(1)
     const add = page.getByRole('main').getByRole('link', { name: 'Add flat' })
     const title = await box(page.getByRole('heading', { level: 1 }))
     const button = await box(add)
