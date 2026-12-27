@@ -47,7 +47,7 @@ describe('Entering the demo without an account', () => {
 })
 
 describe('The demo is not indexed and limits requests', () => {
-  test('A link can’t choose a role', async () => {
+  test("A link can't choose a role", async () => {
     const { deps } = setup()
     const response = await demoRoleResponse(
       new Request(`${URL}?role=annika`),

@@ -1,7 +1,10 @@
-import { env } from 'cloudflare:workers'
+import { env, withEnv } from 'cloudflare:workers'
 import { sql } from 'drizzle-orm'
 import { describe, expect, test } from 'vitest'
+import { propertyRepository } from '#/features/properties/property.repository.server'
 import { user } from '#/server/db/schema'
+import { setTestRequest } from '#/test/tanstack-start-server'
+import { getRequestContext, type RequestContext } from './context.server'
 import { createDb } from './db.server'
 import { isRead, readOnlyBucket, readOnlyD1 } from './read-only.server'
 import { createR2Storage } from './storage.server'
@@ -32,8 +35,39 @@ async function refusal(run: () => unknown): Promise<string> {
   return 'it ran'
 }
 
-describe('A write past the refusal fails', () => {
-  test('an insert, an update and a delete', async () => {
+/** Production's settings that decide whether a request is in the demo. */
+const production = {
+  ...env,
+  APP_ENVIRONMENT: 'production',
+  EMAIL_TRANSPORT: 'resend',
+  RESEND_API_KEY: 'not-a-key',
+}
+
+const request = (headers: Record<string, string>) =>
+  new Request('http://localhost/', { headers })
+
+/** Adds a flat for a user of its own, through the context's database. */
+async function addFlat(context: RequestContext, userId: string) {
+  await writable.insert(user).values(person(userId)).onConflictDoNothing()
+  await propertyRepository(context.db).create(
+    userId,
+    {
+      streetAddress: 'Koivukatu 8 A 14',
+      postcode: '33100',
+      city: 'Tampere',
+      roomCount: 2,
+      floorArea: 520,
+    },
+    new Date(),
+    '2026-01-01',
+  )
+}
+
+const flatsOf = async (userId: string) =>
+  (await propertyRepository(writable).listForUser(userId)).length
+
+describe('The demo saves nothing', () => {
+  test('A write past the refusal fails', async () => {
     await writable.insert(user).values(person('ro-kept'))
     const before = await ids()
 
@@ -47,7 +81,7 @@ describe('A write past the refusal fails', () => {
     expect(await ids()).toEqual(before)
   })
 
-  test('in a batch', async () => {
+  test('a write in a batch fails', async () => {
     const before = await ids()
     expect(
       await refusal(() =>
@@ -60,7 +94,7 @@ describe('A write past the refusal fails', () => {
     expect(await ids()).toEqual(before)
   })
 
-  test('behind a WITH, and through exec', async () => {
+  test('a write behind a WITH, and through exec, fails', async () => {
     const d1 = readOnlyD1(env.DB)
     expect(() =>
       d1.prepare('with x as (select 1) insert into user (id) select * from x'),
@@ -71,7 +105,7 @@ describe('A write past the refusal fails', () => {
     ).rejects.toThrow('The demo saves nothing')
   })
 
-  test('a file', async () => {
+  test('storing or removing a file fails', async () => {
     await env.FILES.put('receipts/ro-kept', 'x')
     const storage = createR2Storage(readOnlyBucket(env.FILES))
 
@@ -88,10 +122,8 @@ describe('A write past the refusal fails', () => {
     expect(await env.FILES.head('receipts/ro-kept')).not.toBeNull()
     expect(await storage.get('receipts/ro-kept')).not.toBeNull()
   })
-})
 
-describe('Reading works in the demo', () => {
-  test('a SELECT, one that begins with WITH, and a batch of them', async () => {
+  test('Reading works in the demo', async () => {
     await writable.insert(user).values(person('ro-read')).onConflictDoNothing()
 
     expect(await db.select({ id: user.id }).from(user)).toContainEqual({
@@ -103,6 +135,45 @@ describe('Reading works in the demo', () => {
     expect(rows).toContainEqual({ id: 'ro-read' })
     const [first] = await db.batch([db.select().from(user)])
     expect(first.length).toBeGreaterThan(0)
+  })
+
+  test('Production saves as before', async () => {
+    setTestRequest(request({ 'x-test-demo': 'a1' }))
+    await withEnv(production, async () => {
+      const context = getRequestContext()
+      await addFlat(context, 'ro-production')
+      await context.storage.put(
+        'receipts/ro-production',
+        new Uint8Array([1]),
+        'image/png',
+      )
+    })
+
+    expect(await flatsOf('ro-production')).toBe(1)
+    expect(await env.FILES.head('receipts/ro-production')).not.toBeNull()
+  })
+
+  test.each([
+    ['in the demo’s deployment', { ...env, APP_ENVIRONMENT: 'demo' }, {}],
+    ['in a test’s demo', { ...env }, { 'x-test-demo': 'a1' }],
+  ])('the request context only reads %s', async (_, demoEnv, headers) => {
+    setTestRequest(request(headers))
+    await withEnv(demoEnv, async () => {
+      const context = getRequestContext()
+      expect(await refusal(() => addFlat(context, 'ro-demo'))).toBe(
+        'ReadOnlyError',
+      )
+      await expect(
+        context.storage.put(
+          'receipts/ro-demo',
+          new Uint8Array([1]),
+          'image/png',
+        ),
+      ).rejects.toThrow('The demo saves nothing')
+    })
+
+    expect(await flatsOf('ro-demo')).toBe(0)
+    expect(await env.FILES.head('receipts/ro-demo')).toBeNull()
   })
 })
 
