@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { ImageViewer } from '#/components/ImageViewer'
 import { PdfPreview } from '#/components/PdfPreview'
 import { formatFileSize } from '#/lib/format'
+import { UPLOAD_ACCEPT } from '#/lib/resize-image'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
@@ -23,7 +24,9 @@ const HEIGHT = 'calc(100dvh - 190px)'
 function useFileUrl(file: File | undefined): string | undefined {
   const [shown, setShown] = useState<{ file: File; url: string }>()
   useEffect(() => {
-    if (!file) {
+    // Only what an upload may be: a page or an SVG would run in the app's
+    // origin if its address were opened.
+    if (!file || !UPLOAD_ACCEPT.split(',').includes(file.type)) {
       return
     }
     const url = URL.createObjectURL(file)
@@ -115,7 +118,8 @@ export function ReceiptPicture(props: {
           </ButtonBase>
           <ImageViewer
             src={src}
-            downloadHref={src}
+            downloadHref={kept && !file ? receiptUrl(kept.id, true) : src}
+            downloadName={file?.name}
             filename={name}
             title={m.transactions_receipt()}
             alt={m.transactions_receipt_alt({ name })}

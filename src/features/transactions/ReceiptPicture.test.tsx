@@ -35,6 +35,17 @@ describe('The receipt beside the entry form on wide screens', () => {
     expect(revokeObjectURL).toHaveBeenLastCalledWith('blob:b.jpg')
   })
 
+  test('a file that is not an image or a PDF gets no address', () => {
+    render(
+      <ReceiptPicture
+        file={new File(['<script>'], 'kuitti.html', { type: 'text/html' })}
+        kept={null}
+      />,
+    )
+    expect(createObjectURL).not.toHaveBeenCalled()
+    expect(screen.queryByAltText(/kuitti\.html/)).toBeNull()
+  })
+
   test('the stored receipt of an edited entry, a PDF', () => {
     render(
       <ReceiptPicture
