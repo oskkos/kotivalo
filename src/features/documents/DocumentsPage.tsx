@@ -178,9 +178,9 @@ export function DocumentsPage(props: Props) {
           flex: 1,
           display: { xs: 'flex', lg: 'grid' },
           flexDirection: 'column',
-          gridTemplateColumns: selected
-            ? { lg: '300px minmax(0, 1fr)', xl: '380px minmax(0, 1fr)' }
-            : { lg: 'minmax(0, 1fr)' },
+          gridTemplateColumns: {
+            lg: selected ? '300px minmax(0, 1fr)' : 'minmax(0, 1fr)',
+          },
           alignItems: { lg: 'start' },
           columnGap: 2.5,
           px: { xs: selected ? 0 : 2.5, lg: 2.5 },
