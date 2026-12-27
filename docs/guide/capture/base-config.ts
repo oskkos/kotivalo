@@ -32,7 +32,7 @@ export const GUIDE_LANGUAGES = ['fi', 'sv', 'en'] as const
 export function demoProject(language: (typeof GUIDE_LANGUAGES)[number]) {
   return {
     name: `demo-${language}`,
-    testMatch: /demo\.setup\.ts/,
+    testMatch: /[/\\]demo\.setup\.ts/,
     use: { locale: 'en-US' },
   } as const satisfies NonNullable<PlaywrightTestConfig['projects']>[number]
 }
