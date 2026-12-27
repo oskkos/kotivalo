@@ -53,6 +53,7 @@ import { Route as AuthedPropertiesPropertyIdAmountsIndexRouteImport } from './ro
 import { Route as AuthedPropertiesPropertyIdAmountsKindRouteImport } from './routes/_authed/properties/$propertyId/amounts/$kind'
 import { Route as AuthedPropertiesPropertyIdAmountsOneOffRouteImport } from './routes/_authed/properties/$propertyId/amounts/one-off'
 import { Route as AuthedPropertiesPropertyIdAmountsTreatmentRouteImport } from './routes/_authed/properties/$propertyId/amounts/treatment'
+import { Route as AuthedPropertiesPropertyIdBuildingNotesRouteImport } from './routes/_authed/properties/$propertyId/building/notes'
 import { Route as AuthedPropertiesPropertyIdDocumentsIndexRouteImport } from './routes/_authed/properties/$propertyId/documents/index'
 import { Route as AuthedPropertiesPropertyIdDocumentsNewRouteImport } from './routes/_authed/properties/$propertyId/documents/new'
 import { Route as AuthedPropertiesPropertyIdRentIndexRouteImport } from './routes/_authed/properties/$propertyId/rent/index'
@@ -66,6 +67,8 @@ import { Route as AuthedPropertiesPropertyIdUsageChargesNewRouteImport } from '.
 import { Route as AuthedPropertiesPropertyIdUsageChargesOneOffRouteImport } from './routes/_authed/properties/$propertyId/usage-charges/one-off'
 import { Route as AuthedPropertiesPropertyIdAmountsFinancingChargeIdRouteImport } from './routes/_authed/properties/$propertyId/amounts/financing/$chargeId'
 import { Route as AuthedPropertiesPropertyIdAmountsFinancingNewRouteImport } from './routes/_authed/properties/$propertyId/amounts/financing/new'
+import { Route as AuthedPropertiesPropertyIdBuildingContactsContactIdRouteImport } from './routes/_authed/properties/$propertyId/building/contacts/$contactId'
+import { Route as AuthedPropertiesPropertyIdBuildingContactsNewRouteImport } from './routes/_authed/properties/$propertyId/building/contacts/new'
 import { Route as AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRouteImport } from './routes/_authed/properties/$propertyId/documents/$documentId/index'
 import { Route as AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRouteImport } from './routes/_authed/properties/$propertyId/documents/$documentId/charges'
 import { Route as AuthedPropertiesPropertyIdDocumentsDocumentIdEditRouteImport } from './routes/_authed/properties/$propertyId/documents/$documentId/edit'
@@ -314,6 +317,12 @@ const AuthedPropertiesPropertyIdAmountsTreatmentRoute =
     path: '/amounts/treatment',
     getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
+const AuthedPropertiesPropertyIdBuildingNotesRoute =
+  AuthedPropertiesPropertyIdBuildingNotesRouteImport.update({
+    id: '/building/notes',
+    path: '/building/notes',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
+  } as any)
 const AuthedPropertiesPropertyIdDocumentsIndexRoute =
   AuthedPropertiesPropertyIdDocumentsIndexRouteImport.update({
     id: '/documents/',
@@ -390,6 +399,18 @@ const AuthedPropertiesPropertyIdAmountsFinancingNewRoute =
   AuthedPropertiesPropertyIdAmountsFinancingNewRouteImport.update({
     id: '/amounts/financing/new',
     path: '/amounts/financing/new',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
+  } as any)
+const AuthedPropertiesPropertyIdBuildingContactsContactIdRoute =
+  AuthedPropertiesPropertyIdBuildingContactsContactIdRouteImport.update({
+    id: '/building/contacts/$contactId',
+    path: '/building/contacts/$contactId',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
+  } as any)
+const AuthedPropertiesPropertyIdBuildingContactsNewRoute =
+  AuthedPropertiesPropertyIdBuildingContactsNewRouteImport.update({
+    id: '/building/contacts/new',
+    path: '/building/contacts/new',
     getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
 const AuthedPropertiesPropertyIdDocumentsDocumentIdIndexRoute =
@@ -532,6 +553,7 @@ export interface FileRoutesByFullPath {
   '/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
   '/properties/$propertyId/amounts/one-off': typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   '/properties/$propertyId/amounts/treatment': typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
+  '/properties/$propertyId/building/notes': typeof AuthedPropertiesPropertyIdBuildingNotesRoute
   '/properties/$propertyId/documents/new': typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   '/properties/$propertyId/tenancy/new': typeof AuthedPropertiesPropertyIdTenancyNewRoute
   '/properties/$propertyId/usage-charges/$usageChargeId': typeof AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute
@@ -546,6 +568,8 @@ export interface FileRoutesByFullPath {
   '/properties/$propertyId/usage-charges/': typeof AuthedPropertiesPropertyIdUsageChargesIndexRoute
   '/properties/$propertyId/amounts/financing/$chargeId': typeof AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute
   '/properties/$propertyId/amounts/financing/new': typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
+  '/properties/$propertyId/building/contacts/$contactId': typeof AuthedPropertiesPropertyIdBuildingContactsContactIdRoute
+  '/properties/$propertyId/building/contacts/new': typeof AuthedPropertiesPropertyIdBuildingContactsNewRoute
   '/properties/$propertyId/documents/$documentId/charges': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   '/properties/$propertyId/documents/$documentId/edit': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
   '/properties/$propertyId/documents/$documentId/summary': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
@@ -605,6 +629,7 @@ export interface FileRoutesByTo {
   '/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
   '/properties/$propertyId/amounts/one-off': typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   '/properties/$propertyId/amounts/treatment': typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
+  '/properties/$propertyId/building/notes': typeof AuthedPropertiesPropertyIdBuildingNotesRoute
   '/properties/$propertyId/documents/new': typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   '/properties/$propertyId/tenancy/new': typeof AuthedPropertiesPropertyIdTenancyNewRoute
   '/properties/$propertyId/usage-charges/$usageChargeId': typeof AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute
@@ -619,6 +644,8 @@ export interface FileRoutesByTo {
   '/properties/$propertyId/usage-charges': typeof AuthedPropertiesPropertyIdUsageChargesIndexRoute
   '/properties/$propertyId/amounts/financing/$chargeId': typeof AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute
   '/properties/$propertyId/amounts/financing/new': typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
+  '/properties/$propertyId/building/contacts/$contactId': typeof AuthedPropertiesPropertyIdBuildingContactsContactIdRoute
+  '/properties/$propertyId/building/contacts/new': typeof AuthedPropertiesPropertyIdBuildingContactsNewRoute
   '/properties/$propertyId/documents/$documentId/charges': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   '/properties/$propertyId/documents/$documentId/edit': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
   '/properties/$propertyId/documents/$documentId/summary': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
@@ -681,6 +708,7 @@ export interface FileRoutesById {
   '/_authed/properties/$propertyId/amounts/$kind': typeof AuthedPropertiesPropertyIdAmountsKindRoute
   '/_authed/properties/$propertyId/amounts/one-off': typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   '/_authed/properties/$propertyId/amounts/treatment': typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
+  '/_authed/properties/$propertyId/building/notes': typeof AuthedPropertiesPropertyIdBuildingNotesRoute
   '/_authed/properties/$propertyId/documents/new': typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   '/_authed/properties/$propertyId/tenancy/new': typeof AuthedPropertiesPropertyIdTenancyNewRoute
   '/_authed/properties/$propertyId/usage-charges/$usageChargeId': typeof AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute
@@ -695,6 +723,8 @@ export interface FileRoutesById {
   '/_authed/properties/$propertyId/usage-charges/': typeof AuthedPropertiesPropertyIdUsageChargesIndexRoute
   '/_authed/properties/$propertyId/amounts/financing/$chargeId': typeof AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute
   '/_authed/properties/$propertyId/amounts/financing/new': typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
+  '/_authed/properties/$propertyId/building/contacts/$contactId': typeof AuthedPropertiesPropertyIdBuildingContactsContactIdRoute
+  '/_authed/properties/$propertyId/building/contacts/new': typeof AuthedPropertiesPropertyIdBuildingContactsNewRoute
   '/_authed/properties/$propertyId/documents/$documentId/charges': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   '/_authed/properties/$propertyId/documents/$documentId/edit': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
   '/_authed/properties/$propertyId/documents/$documentId/summary': typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
@@ -757,6 +787,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/amounts/$kind'
     | '/properties/$propertyId/amounts/one-off'
     | '/properties/$propertyId/amounts/treatment'
+    | '/properties/$propertyId/building/notes'
     | '/properties/$propertyId/documents/new'
     | '/properties/$propertyId/tenancy/new'
     | '/properties/$propertyId/usage-charges/$usageChargeId'
@@ -771,6 +802,8 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/usage-charges/'
     | '/properties/$propertyId/amounts/financing/$chargeId'
     | '/properties/$propertyId/amounts/financing/new'
+    | '/properties/$propertyId/building/contacts/$contactId'
+    | '/properties/$propertyId/building/contacts/new'
     | '/properties/$propertyId/documents/$documentId/charges'
     | '/properties/$propertyId/documents/$documentId/edit'
     | '/properties/$propertyId/documents/$documentId/summary'
@@ -830,6 +863,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/amounts/$kind'
     | '/properties/$propertyId/amounts/one-off'
     | '/properties/$propertyId/amounts/treatment'
+    | '/properties/$propertyId/building/notes'
     | '/properties/$propertyId/documents/new'
     | '/properties/$propertyId/tenancy/new'
     | '/properties/$propertyId/usage-charges/$usageChargeId'
@@ -844,6 +878,8 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/usage-charges'
     | '/properties/$propertyId/amounts/financing/$chargeId'
     | '/properties/$propertyId/amounts/financing/new'
+    | '/properties/$propertyId/building/contacts/$contactId'
+    | '/properties/$propertyId/building/contacts/new'
     | '/properties/$propertyId/documents/$documentId/charges'
     | '/properties/$propertyId/documents/$documentId/edit'
     | '/properties/$propertyId/documents/$documentId/summary'
@@ -905,6 +941,7 @@ export interface FileRouteTypes {
     | '/_authed/properties/$propertyId/amounts/$kind'
     | '/_authed/properties/$propertyId/amounts/one-off'
     | '/_authed/properties/$propertyId/amounts/treatment'
+    | '/_authed/properties/$propertyId/building/notes'
     | '/_authed/properties/$propertyId/documents/new'
     | '/_authed/properties/$propertyId/tenancy/new'
     | '/_authed/properties/$propertyId/usage-charges/$usageChargeId'
@@ -919,6 +956,8 @@ export interface FileRouteTypes {
     | '/_authed/properties/$propertyId/usage-charges/'
     | '/_authed/properties/$propertyId/amounts/financing/$chargeId'
     | '/_authed/properties/$propertyId/amounts/financing/new'
+    | '/_authed/properties/$propertyId/building/contacts/$contactId'
+    | '/_authed/properties/$propertyId/building/contacts/new'
     | '/_authed/properties/$propertyId/documents/$documentId/charges'
     | '/_authed/properties/$propertyId/documents/$documentId/edit'
     | '/_authed/properties/$propertyId/documents/$documentId/summary'
@@ -1269,6 +1308,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsTreatmentRouteImport
       parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
+    '/_authed/properties/$propertyId/building/notes': {
+      id: '/_authed/properties/$propertyId/building/notes'
+      path: '/building/notes'
+      fullPath: '/properties/$propertyId/building/notes'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdBuildingNotesRouteImport
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
+    }
     '/_authed/properties/$propertyId/documents/': {
       id: '/_authed/properties/$propertyId/documents/'
       path: '/documents'
@@ -1358,6 +1404,20 @@ declare module '@tanstack/react-router' {
       path: '/amounts/financing/new'
       fullPath: '/properties/$propertyId/amounts/financing/new'
       preLoaderRoute: typeof AuthedPropertiesPropertyIdAmountsFinancingNewRouteImport
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
+    }
+    '/_authed/properties/$propertyId/building/contacts/$contactId': {
+      id: '/_authed/properties/$propertyId/building/contacts/$contactId'
+      path: '/building/contacts/$contactId'
+      fullPath: '/properties/$propertyId/building/contacts/$contactId'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdBuildingContactsContactIdRouteImport
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
+    }
+    '/_authed/properties/$propertyId/building/contacts/new': {
+      id: '/_authed/properties/$propertyId/building/contacts/new'
+      path: '/building/contacts/new'
+      fullPath: '/properties/$propertyId/building/contacts/new'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdBuildingContactsNewRouteImport
       parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
     '/_authed/properties/$propertyId/documents/$documentId/': {
@@ -1485,6 +1545,7 @@ interface AuthedPropertiesPropertyIdRouteRouteChildren {
   AuthedPropertiesPropertyIdAmountsKindRoute: typeof AuthedPropertiesPropertyIdAmountsKindRoute
   AuthedPropertiesPropertyIdAmountsOneOffRoute: typeof AuthedPropertiesPropertyIdAmountsOneOffRoute
   AuthedPropertiesPropertyIdAmountsTreatmentRoute: typeof AuthedPropertiesPropertyIdAmountsTreatmentRoute
+  AuthedPropertiesPropertyIdBuildingNotesRoute: typeof AuthedPropertiesPropertyIdBuildingNotesRoute
   AuthedPropertiesPropertyIdDocumentsNewRoute: typeof AuthedPropertiesPropertyIdDocumentsNewRoute
   AuthedPropertiesPropertyIdTenancyNewRoute: typeof AuthedPropertiesPropertyIdTenancyNewRoute
   AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute: typeof AuthedPropertiesPropertyIdUsageChargesUsageChargeIdRoute
@@ -1499,6 +1560,8 @@ interface AuthedPropertiesPropertyIdRouteRouteChildren {
   AuthedPropertiesPropertyIdUsageChargesIndexRoute: typeof AuthedPropertiesPropertyIdUsageChargesIndexRoute
   AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute: typeof AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute
   AuthedPropertiesPropertyIdAmountsFinancingNewRoute: typeof AuthedPropertiesPropertyIdAmountsFinancingNewRoute
+  AuthedPropertiesPropertyIdBuildingContactsContactIdRoute: typeof AuthedPropertiesPropertyIdBuildingContactsContactIdRoute
+  AuthedPropertiesPropertyIdBuildingContactsNewRoute: typeof AuthedPropertiesPropertyIdBuildingContactsNewRoute
   AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute
   AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute
   AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute: typeof AuthedPropertiesPropertyIdDocumentsDocumentIdSummaryRoute
@@ -1535,6 +1598,8 @@ const AuthedPropertiesPropertyIdRouteRouteChildren: AuthedPropertiesPropertyIdRo
       AuthedPropertiesPropertyIdAmountsOneOffRoute,
     AuthedPropertiesPropertyIdAmountsTreatmentRoute:
       AuthedPropertiesPropertyIdAmountsTreatmentRoute,
+    AuthedPropertiesPropertyIdBuildingNotesRoute:
+      AuthedPropertiesPropertyIdBuildingNotesRoute,
     AuthedPropertiesPropertyIdDocumentsNewRoute:
       AuthedPropertiesPropertyIdDocumentsNewRoute,
     AuthedPropertiesPropertyIdTenancyNewRoute:
@@ -1563,6 +1628,10 @@ const AuthedPropertiesPropertyIdRouteRouteChildren: AuthedPropertiesPropertyIdRo
       AuthedPropertiesPropertyIdAmountsFinancingChargeIdRoute,
     AuthedPropertiesPropertyIdAmountsFinancingNewRoute:
       AuthedPropertiesPropertyIdAmountsFinancingNewRoute,
+    AuthedPropertiesPropertyIdBuildingContactsContactIdRoute:
+      AuthedPropertiesPropertyIdBuildingContactsContactIdRoute,
+    AuthedPropertiesPropertyIdBuildingContactsNewRoute:
+      AuthedPropertiesPropertyIdBuildingContactsNewRoute,
     AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute:
       AuthedPropertiesPropertyIdDocumentsDocumentIdChargesRoute,
     AuthedPropertiesPropertyIdDocumentsDocumentIdEditRoute:

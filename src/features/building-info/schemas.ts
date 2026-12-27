@@ -22,24 +22,25 @@ export const MAX_NOTE_LENGTH = 500
 /** The most contacts a flat has. */
 export const MAX_BUILDING_CONTACTS = 10
 
-/** A form sends an empty string for a field left empty. */
-const withoutSpaces = (value: unknown) =>
-  typeof value === 'string' && value.trim() === '' ? undefined : value
-
 const issue = (context: z.RefinementCtx, message: FieldReason) => {
   context.addIssue({ code: 'custom', message })
   return z.NEVER
 }
 
-/** An optional text, trimmed, with its checks; missing when empty. */
+/**
+ * An optional text, trimmed, with its checks; missing when empty (a form
+ * sends an empty string for a field left empty).
+ */
 const optional = (check: (text: string, context: z.RefinementCtx) => string) =>
-  z.preprocess(
-    withoutSpaces,
-    z
-      .string({ error: 'text_too_long' satisfies FieldReason })
-      .transform((text, context) => check(text.trim(), context))
-      .optional(),
-  )
+  z
+    .string({ error: 'text_too_long' satisfies FieldReason })
+    .optional()
+    .transform((text, context) => {
+      const trimmed = text?.trim()
+      return trimmed === undefined || trimmed === ''
+        ? undefined
+        : check(trimmed, context)
+    })
 
 const name = optional((text, context) =>
   text.length > MAX_CONTACT_NAME_LENGTH
@@ -62,12 +63,12 @@ const link = optional(
 )
 
 /** The kind: none is chosen at first, which a form sends as an empty string. */
-const kind = z.preprocess(
-  withoutSpaces,
-  z.enum(BUILDING_CONTACT_KINDS, {
-    error: 'contact_kind_required' satisfies FieldReason,
-  }),
-)
+const kind = z
+  .string({ error: 'contact_kind_required' satisfies FieldReason })
+  .transform((text, context) => {
+    const chosen = BUILDING_CONTACT_KINDS.find((kind) => kind === text)
+    return chosen ?? issue(context, 'contact_kind_required')
+  })
 
 /** A contact's details as a form holds them. */
 export const contactFields = z.object({
@@ -132,6 +133,9 @@ function finish<T extends z.infer<typeof contactFields>>(
     faultReportUrl: detail('faultReportUrl'),
   }
 }
+
+/** What the contact form checks as the user types: the details alone. */
+export const contactFormSchema = contactFields.transform(finish)
 
 export const addContactInput = contactFields
   .extend({ propertyId: id })

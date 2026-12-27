@@ -1471,6 +1471,26 @@
     },
     "notes": "Not a term of the Limited Liability Housing Companies Act, whose general word is yhtiövastike / bolagsvederlag; hoitovastike is the Tax Administration's and landlords' word."
   },
+  "maintenance_company": {
+    "code": "maintenanceCompany",
+    "definition": "The company that looks after the building's upkeep and takes fault reports, often with a number that is answered outside office hours.",
+    "fi": {
+      "term": "huoltoyhtiö",
+      "match": ["huoltoyhti\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "fastighetsskötsel",
+      "match": ["fastighetsskötsel\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "maintenance company",
+      "match": ["maintenance compan(y|ies)"],
+      "status": "proposed"
+    },
+    "notes": "No authoritative source found: the Tax Administration's pages and the housing companies act don't name the role, so the words are everyday usage and need a fluent speaker. Finnish also says kiinteistöhuolto; the Finland-Swedish word is fastighetsskötsel (the company: fastighetsskötselbolag). Not the same as the manager of the housing company (isännöitsijä)."
+  },
   "market_rent": {
     "code": "marketRent",
     "codeNotes": "Not stored; only named in the year summary's loss text and tax return reminders",
@@ -2052,6 +2072,58 @@
       }
     },
     "notes": "The Act on Residential Leases says asuinhuoneisto / bostadslägenhet / residential apartment; the UI uses the everyday asunto / bostad / flat."
+  },
+  "property_manager": {
+    "code": "propertyManager",
+    "definition": "The person or company the housing company's board hires to run its administration; the landlord asks them for the housing company's figures and notices.",
+    "fi": {
+      "term": "isännöitsijä",
+      "match": ["isännöitsij\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_fi",
+          "url": "https://www.vero.fi/henkiloasiakkaat/omaisuus/vuokratulot/vahennykset/",
+          "quote": "Tiedon tästä saat isännöitsijältä."
+        },
+        {
+          "source": "finlex",
+          "url": "https://www.finlex.fi/fi/lainsaadanto/2009/1599",
+          "quote": "Isännöitsijä vastaa siitä, että yhtiön kirjanpito on lain mukainen ja varainhoito luotettavalla tavalla järjestetty."
+        }
+      ]
+    },
+    "sv": {
+      "term": "disponent",
+      "match": ["disponent\\p{L}*"],
+      "avoid": ["fastighetsförvaltare\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "vero_sv",
+          "url": "https://www.vero.fi/sv/privatpersoner/egendom/hyresinkomster/avdrag/",
+          "quote": "Du får information om detta av disponenten."
+        },
+        {
+          "source": "finlex",
+          "url": "https://www.finlex.fi/fi/lainsaadanto/2009/1599",
+          "quote": "Disponenten ansvarar för förvaltningen av fastigheten och byggnaderna och sköter bolagets övriga dagliga förvaltning i enlighet med styrelsens anvisningar och föreskrifter."
+        }
+      ]
+    },
+    "en": {
+      "term": "property manager",
+      "match": ["property managers?"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "vero_en",
+          "url": "https://www.vero.fi/en/About-us/contact-us/forms/filling-instructions/7h-rental-income-rental-apartments--instructions/",
+          "quote": "is available from the housing company – ask the building manager, for example."
+        }
+      ]
+    },
+    "notes": "Isännöitsijä / disponent are the words of the Tax Administration and the housing companies act. The Tax Administration's English pages say building manager; the UI deliberately says property manager instead, the usual English word for the role, which keeps it apart from a building's caretaker (maintenance company). Hence the English status is derived, not verified. Not the same as a rental agent (vuokravälittäjä)."
   },
   "purchase_withdrawal": {
     "code": "withdrawal",
