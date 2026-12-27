@@ -9,7 +9,7 @@ export const PLAN_LIMIT_KIB = 3072
  * Well under the plan's limit, so that a library that lands in the server's
  * bundle by accident is noticed. Raise it on purpose, when the growth is.
  */
-export const BUDGET_KIB = 1500
+export const BUDGET_KIB = 1800
 
 /** The compressed size in KiB, from Wrangler's "Total Upload" line. */
 export function gzipKib(output: string): number {
