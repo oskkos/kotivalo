@@ -963,7 +963,9 @@ export function TransactionForm(props: Props) {
           position: 'sticky',
           bottom: 0,
           gridColumn: 2,
-          alignSelf: { lg: 'end' },
+          // In the receipt's grid the bar keeps its own height; alone in the
+          // form's column it must stretch, or the button shrinks.
+          alignSelf: { lg: withReceipt ? 'end' : 'auto' },
           // Above the text fields' labels, which MUI lifts to 1.
           zIndex: 2,
           bgcolor: 'background.default',

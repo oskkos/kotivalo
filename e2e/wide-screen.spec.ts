@@ -1309,6 +1309,9 @@ test.describe('The receipt beside the entry form on wide screens', () => {
 
     await expect(picture).toHaveCount(0)
     await expect(amount).toHaveValue('189,00')
+    // The save button fills the one column again, wider than the field's text.
+    const save = await box(page.getByRole('button', { name: 'Save expense' }))
+    expect(save.width).toBeGreaterThan((await box(amount)).width)
   })
 })
 
