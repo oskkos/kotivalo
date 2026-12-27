@@ -117,8 +117,11 @@ It is rerun when a prompt, a model, the catalogue or the guidance changes.
 | --- | --- | --- | --- |
 | 1 | 169 of 180 | median 11 s, max 46 s | $1.31 |
 | 2 | 180 of 180 | median 12 s, 95 % within 32 s, max 71 s | $1.41 |
+| 3 | 177 of 180 | median 11 s, 95 % within 30 s, max 71 s | $1.35 |
 
 Round 1 also had two wrong answers that passed, found by reading: the 7 000 € rule on prepayment turned round, and the furniture deduction of 60 € given to flats larger than two rooms only. The tax rate and the VAT question got no answer at all, and two broad questions ran into the 45 s limit. Before round 2: the two rules in the answering prompt, the tax rate's section (K60), the limit of 90 s, and two expectations that were too strict (`injektio`, `ilmoitus-tappiolla`). Claude read round 2's answers on letting a flat and found none wrong. The changes were made knowing these questions, so the result is optimistic for new ones.
+
+Round 3, 2026-12-27, followed the removal of the pages' furniture from the guidance. One failure was a refusal: the VAT question got no answer once in three. The other two were right answers scored too strictly: they quoted K10, which is always sent, but the first call hadn't picked it; the scoring now counts such a section as picked. Claude read all the answers and found one inaccurate: one of the three on prepayment left out that income over 7 000 € also counts when it was taken into account before.
 
 ### 8. The guidance is checked weekly by a workflow
 

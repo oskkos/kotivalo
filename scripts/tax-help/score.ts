@@ -1,6 +1,7 @@
 // Scoring one question of the evaluation (openspec: tax-help, design.md
 // decision 7): was the topic right, was a needed section picked, and does the
 // answer quote it. Pure, so a test can check it without the provider.
+import { CATALOGUE } from '../../src/features/tax-help/guidance/catalogue.ts'
 import type { EvalQuestion } from './questions.ts'
 
 /** What happened to a question, as the evaluation saw it. */
@@ -20,6 +21,9 @@ export interface Score {
   pass: boolean
 }
 
+/** The sections the second call gets whatever the first one picks. */
+const ALWAYS_SENT = CATALOGUE.filter(({ always }) => always).map(({ id }) => id)
+
 const sectionOf = (quote: string) => quote.split('.')[0] ?? quote
 
 /** Every group has one of its sections among `have`. */
@@ -34,7 +38,7 @@ export function score(question: EvalQuestion, seen: Observed): Score {
     return { topic, picked: true, quoted: true, pass: topic }
   }
   const topic = seen.outcome === 'answered'
-  const picked = coversEach(question.needed, seen.picked)
+  const picked = coversEach(question.needed, [...seen.picked, ...ALWAYS_SENT])
   const quoted = coversEach(question.needed, seen.quotes.map(sectionOf))
   return { topic, picked, quoted, pass: topic && picked && quoted }
 }

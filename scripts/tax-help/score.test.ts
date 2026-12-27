@@ -38,6 +38,13 @@ describe('Scoring a question of the evaluation', () => {
     expect(result).toMatchObject({ picked: true, quoted: false, pass: false })
   })
 
+  test('a section that is always sent needs no picking', () => {
+    const shares: EvalQuestion = { ...fridge, needed: [['K10']] }
+    const seen = { outcome: 'answered' as const, picked: ['K6'] }
+    expect(score(shares, { ...seen, quotes: ['K10.6'] }).pass).toBe(true)
+    expect(score(shares, { ...seen, quotes: ['K6.2'] }).pass).toBe(false)
+  })
+
   test('every group needs one of its sections', () => {
     const two: EvalQuestion = { ...fridge, needed: [['K10', 'K21'], ['K5']] }
     const seen = {
