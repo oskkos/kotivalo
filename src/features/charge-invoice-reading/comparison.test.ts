@@ -103,6 +103,25 @@ describe("The invoice's charges compared on wide screens", () => {
     expect(table.total).toBeNull()
   })
 
+  test('A line that is not a monthly charge leaves the sums out', () => {
+    const [table] = compare(
+      invoice([
+        invoicePeriod([
+          ...lines,
+          line('extra_maintenance', 'Ylimääräinen hoitovastike', 22800),
+        ]),
+      ]),
+      charged,
+    )
+    expect(table.lines[3]).toEqual({
+      line: 3,
+      charge: null,
+      now: null,
+      invoice: 22800,
+    })
+    expect(table.total).toBeNull()
+  })
+
   test('an amount that was not read leaves the sums out', () => {
     const [table] = compare(
       invoice([invoicePeriod([line('maintenance', 'Hoitovastike', null)])]),

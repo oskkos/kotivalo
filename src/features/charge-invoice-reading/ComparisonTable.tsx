@@ -39,6 +39,8 @@ function Difference(props: { now: number | null; invoice: number | null }) {
         bgcolor: roles.tint.yellow,
         color: roles.text.primary,
         borderRadius: 999,
+        display: 'inline-block',
+        whiteSpace: 'nowrap',
         px: 1,
         py: 0.5,
         fontWeight: 900,
@@ -80,7 +82,7 @@ export function ComparisonTable(props: {
           aria-labelledby={`charge-comparison-${String(comparison.period)}`}
           sx={{
             '& th, & td': {
-              px: 1.25,
+              px: 1,
               py: 1,
               fontSize: 13,
               fontWeight: 700,
@@ -88,10 +90,8 @@ export function ComparisonTable(props: {
               borderColor: roles.line.divider,
               fontVariantNumeric: 'tabular-nums',
             },
-            '& td, & thead th:not(:first-of-type)': {
-              textAlign: 'right',
-              whiteSpace: 'nowrap',
-            },
+            // The amounts have non-breaking spaces; the words may wrap.
+            '& td, & thead th:not(:first-of-type)': { textAlign: 'right' },
             '& tbody th, & tfoot th, & tfoot td': { fontWeight: 900 },
             '& thead th': { color: 'text.secondary', fontWeight: 800 },
             '& tfoot tr > *': { borderBottom: 0 },

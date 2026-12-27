@@ -9,7 +9,7 @@ See the proposal. `wide-entries` and `wide-documents` made the shared parts: `De
 
 ## Decisions
 
-1. **The chosen file is shown from an object URL**, made in an effect and revoked when the file changes or the form closes. An edited entry's stored receipt is shown from its own address. A PDF goes in `PdfPreview`, as elsewhere. The picture is hidden with CSS below `lg`, so an image is decoded on a phone only if the browser chooses to; the URL costs nothing.
+1. **The chosen file is shown from an object URL**, made in an effect and revoked when the file changes or the form closes. An edited entry's stored receipt is shown from its own address. A PDF goes in `PdfPreview`, as elsewhere. The picture is hidden with CSS below `lg`, and the image and the PDF's frame load lazily, so a phone does not fetch a stored receipt it does not show.
 2. **The form becomes a grid from `lg` only when there is a file.** The picture is after the header in the DOM and before the fields, sticky, so the fields scroll beside it. Choosing a file must not remount the fields: the same tree is laid out in both cases.
 3. **A paper is shown without the list when its card shows a reading.** The reading, the file and the list don't fit side by side at 1280 px, and checking a paper is a task of its own. The panel is the same component with the list hidden, and its close button returns to the list. Alternative, always hiding the list: going through documents one by one would be lost for leases and unread papers.
 4. **The comparison is computed on the server with the suggestion** (`comparison.ts`, pure), from the same line matches, because the browser doesn't have the flat's charge periods. A row is a line of the invoice:
