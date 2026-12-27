@@ -109,10 +109,11 @@ export function demoDataProblems(
     problems.push(`Oskari's limit counts ${counted.join(', ') || 'nothing'}`)
   }
 
-  const lastMonth = monthBefore(month)
   for (const tenancy of rows.tenancies) {
+    // This month's rent is unpaid on the shared flat only.
+    const paidTo = tenancy.street === SHARED ? monthBefore(month) : month
     const end = tenancy.valid_to?.slice(0, 7)
-    const last = end !== undefined && end < lastMonth ? end : lastMonth
+    const last = end !== undefined && end < paidTo ? end : paidTo
     const latest = rows.payments
       .filter((payment) => payment.tenancy_id === tenancy.id)
       .map((payment) => payment.month.slice(0, 7))

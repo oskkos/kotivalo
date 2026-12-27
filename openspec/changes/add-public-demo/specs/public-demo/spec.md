@@ -62,7 +62,7 @@ The demo's data SHALL hold two people, with made-up names, addresses, tenants an
 
 So Oskari SHALL have Plus features on `Koivukatu 8 A 14`, which Annika's Plus covers, and not on `Kuusikuja 3 B 12`, his one flat that counts toward the free tier's limit ("The free tier's flat limit").
 
-Every let flat SHALL have rent payments up to the month before the data was filled in, and the data SHALL hold income and costs in the current and the previous year for each person, so that the statistics and the year summary show figures for both years. The papers and receipts SHALL be readable samples marked as examples, and at least one housing company paper SHALL have a stored AI reading. The data SHALL be the demo's own: the user guide's demo accounts SHALL stay as they are.
+Every let flat SHALL have rent payments up to the month before the data was filled in. Every let flat but `Koivukatu 8 A 14` SHALL also have the rent of the month it was filled in paid, so that after the due day each person sees one late rent and one paid. The data SHALL hold income and costs in the current and the previous year for each person, so that the statistics and the year summary show figures for both years. The papers and receipts SHALL be readable samples marked as examples, and at least one housing company paper SHALL have a stored AI reading. The data SHALL be the demo's own: the user guide's demo accounts SHALL stay as they are.
 
 **No Playwright test:** the data is filled in by the nightly workflow's Playwright run itself, which checks these scenarios before it exports the data; Vitest checks the exported rows' owners and Plus.
 
@@ -73,6 +73,10 @@ Every let flat SHALL have rent payments up to the month before the data was fill
 #### Scenario: The data reaches the month before
 - **WHEN** the demo's data is filled in on 2027-01-15
 - **THEN** the latest rent payment of `Koivukatu 8 A 14` is for `2026-12`, and both 2026 and 2027 have an entry
+
+#### Scenario: Only the shared flat's rent is unpaid
+- **WHEN** the demo's data is filled in on 2027-01-15
+- **THEN** `Esimerkkikatu 5 A 6` and `Kuusikuja 3 B 12` have a rent payment for `2027-01`, and `Koivukatu 8 A 14` has none
 
 ### Requirement: The demo saves nothing
 In the demo the database and the file storage SHALL be read-only for the whole Worker: every statement but a read, and every storing or removing of a file, SHALL fail before it reaches them, whatever function, route or middleware sends it. No code path SHALL be exempt.
