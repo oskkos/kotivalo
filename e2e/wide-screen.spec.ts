@@ -1939,6 +1939,35 @@ test.describe('The rent payments as a table on wide screens', () => {
     expect(page.url()).toBe(url)
   })
 
+  test('a month chosen low in a long table opens in view', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/01/${lastYear}`,
+      start: `01/01/${lastYear}`,
+    })
+    await page.setViewportSize({ width: 1280, height: 400 })
+    await openRentPayments(page, id, lastYear)
+    const january = rentRow(page, 'January').getByRole('link')
+    await january.scrollIntoViewIfNeeded()
+    await january.click()
+
+    const panel = monthPanel(page, 'January')
+    await expect(
+      panel.getByRole('heading', { name: 'January rent', exact: true }),
+    ).toBeInViewport({ ratio: 1 })
+    // The year's figures are below the panel, not under it.
+    const received = page.getByRole('region', {
+      name: `Rent received in ${lastYear}`,
+    })
+    await received.scrollIntoViewIfNeeded()
+    await expect(received).toBeInViewport()
+    const shown = await box(panel)
+    expect((await box(received)).y).toBeGreaterThanOrEqual(
+      shown.y + shown.height,
+    )
+  })
+
   test("Closing a month's payments", async ({ page }) => {
     const { id } = await openAutumn(page)
     await rentRow(page, 'November').getByRole('link').click()
