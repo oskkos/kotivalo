@@ -797,6 +797,29 @@ test.describe('The income and costs page as a table on wide screens', () => {
     }
     await noSideScroll(page)
   })
+
+  test('the chosen month is kept after its one-off form', async ({ page }) => {
+    const { id } = await flatWithLedger(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: january,
+    })
+    await openLedger(page, id, year)
+    await row(page, 'March').getByRole('link').click()
+
+    for (const charge of [/Maintenance charge/, /Water charge/]) {
+      await ledgerMonth(page, 'March')
+        .getByRole('link', { name: charge })
+        .click()
+      await expect(page).toHaveURL(/\/one-off\?/)
+      await page.getByRole('button', { name: 'Close' }).click()
+      await expect(page).toHaveURL(
+        `/properties/${id}/ledger?year=${String(year)}&month=${String(year)}-03`,
+      )
+      await expect(ledgerMonth(page, 'March')).toBeVisible()
+    }
+  })
 })
 
 /** Annika's flat with two expenses last year, its entries page open. */

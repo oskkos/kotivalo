@@ -72,14 +72,14 @@ function UsageChargeExceptionRoute() {
   const { charge, month, from, year } = Route.useSearch()
   const { propertyId } = Route.useParams()
   const router = useRouter()
-  // Back where the form was opened: the income and costs page of its year,
+  // Back where the form was opened: the income and costs page of its month,
   // or the usage charges page.
   const toPage = () =>
     from === 'ledger'
       ? router.navigate({
           to: '/properties/$propertyId/ledger',
           params: { propertyId },
-          search: { year },
+          search: { year, month },
         })
       : router.navigate({
           to: '/properties/$propertyId/usage-charges',
