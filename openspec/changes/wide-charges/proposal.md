@@ -7,6 +7,7 @@ A flat's charges are on two pages: the amounts in effect, and the year's months.
 - From 1200 px, the charge amounts page and the charges page show the same content: the charge amounts on the left, and the months of the chosen year on the right as a table with a column for each charge and the sums.
 - The usage charges page and the usage charges by month page do the same, with the occupants as a column. *Lisää käyttömaksu* is at the top of the page there.
 - Both addresses of each pair stay, and below 1200 px they are the two pages they are now.
+- The usage charges page's list has each monthly amount under the charge's texts instead of beside them, on phones too: in the 340–440 px column the per-occupant text ran over the amount.
 - Different from the boards: the year's total card stays above the table, because it has the treatment of the financing charges and the estimate for the whole year.
 
 ## Capabilities
