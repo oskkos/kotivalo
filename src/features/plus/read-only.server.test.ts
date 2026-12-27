@@ -19,6 +19,7 @@ import {
   updateDepositReturn,
 } from '#/features/deposits/deposits.server'
 import { readingRepository } from '#/features/charge-invoice-reading/reading.repository.server'
+import { buildingInfoRepository } from '#/features/building-info/building-info.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import {
   addDocument,
@@ -101,6 +102,7 @@ function deps(userId = 'annika') {
     userId,
     transactions: transactionRepository(db),
     documents: documentRepository(db),
+    buildingInfo: buildingInfoRepository(db),
     readings: readingRepository(db),
     seal: createSeal('a secret of at least some length'),
     pushSubscriptions: pushSubscriptionRepository(db),

@@ -37,6 +37,8 @@ const empty: ExportData = {
   treatments: [],
   usageCharges: [],
   documents: [],
+  buildingContacts: [],
+  buildingNotes: [],
 }
 
 const flat = {
@@ -91,6 +93,8 @@ describe('The export files', () => {
       'rahoitusvastikkeen-kasittely.csv',
       'kayttomaksut.csv',
       'dokumentit.csv',
+      'talon-yhteystiedot.csv',
+      'talon-muistiinpanot.csv',
     ])
     const account = sheets[0]?.text ?? ''
     expect(account).toContain('Annika;annika@example.com;fi;')
@@ -238,6 +242,54 @@ describe('The export files', () => {
       'Kuusikuja 3 B 12;Hoitovastike;2026-03;0,00;',
       'Kuusikuja 3 B 12;Rahoitusvastike: Putkiremontti;2026-05;0,00;',
       'Kuusikuja 3 B 12;Muu: Telia netti;2026-06;0,00;',
+    ])
+  })
+
+  test("the building's contacts and notes are included, with the kind and the heading in the language", () => {
+    const data: ExportData = {
+      ...empty,
+      flats: [flat],
+      buildingContacts: [
+        {
+          propertyId: flat.id,
+          kind: 'maintenance',
+          name: 'Tampereen Talohuolto',
+          phone: null,
+          onCallPhone: '0400 123 456',
+          email: null,
+          websiteUrl: null,
+          faultReportUrl: null,
+        },
+        {
+          propertyId: flat.id,
+          kind: 'other',
+          name: null,
+          phone: '+358 40 123 4567',
+          onCallPhone: null,
+          email: null,
+          websiteUrl: null,
+          faultReportUrl: null,
+        },
+      ],
+      buildingNotes: [
+        {
+          propertyId: flat.id,
+          heading: 'sauna',
+          text: 'Vuoro lauantaisin klo 18',
+        },
+      ],
+    }
+    const sheets = exportFiles(data, 'fi')
+    const lines = (name: string) =>
+      (sheets.find((s) => s.name === name)?.text ?? '')
+        .split('\r\n')
+        .filter(Boolean)
+    expect(lines('talon-yhteystiedot.csv').slice(1)).toEqual([
+      'Kuusikuja 3 B 12;Huoltoyhtiö;Tampereen Talohuolto;;0400 123 456;;;',
+      "Kuusikuja 3 B 12;Muu;;'+358 40 123 4567;;;;",
+    ])
+    expect(lines('talon-muistiinpanot.csv').slice(1)).toEqual([
+      'Kuusikuja 3 B 12;Sauna;Vuoro lauantaisin klo 18',
     ])
   })
 

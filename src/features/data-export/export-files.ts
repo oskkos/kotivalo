@@ -128,6 +128,21 @@ const DOCUMENT_CATEGORY_TEXT = {
     m.documents_category_financial_statement({}, opts(l)),
 }
 
+const CONTACT_KIND_TEXT = {
+  maintenance: (l: Locale) => m.building_kind_maintenance({}, opts(l)),
+  property_manager: (l: Locale) =>
+    m.building_kind_property_manager({}, opts(l)),
+  other: (l: Locale) => m.building_kind_other({}, opts(l)),
+}
+
+const NOTE_HEADING_TEXT = {
+  sauna: (l: Locale) => m.building_note_sauna({}, opts(l)),
+  laundry: (l: Locale) => m.building_note_laundry({}, opts(l)),
+  waste: (l: Locale) => m.building_note_waste({}, opts(l)),
+  parking: (l: Locale) => m.building_note_parking({}, opts(l)),
+  other: (l: Locale) => m.building_note_other({}, opts(l)),
+}
+
 const SCHEME_TEXT: Record<string, (l: Locale) => string> = {
   system: (l) => m.account_appearance_system({}, opts(l)),
   light: (l) => m.account_appearance_light({}, opts(l)),
@@ -241,6 +256,8 @@ const SHEETS = [
   'treatments',
   'usage_charges',
   'documents',
+  'building_contacts',
+  'building_notes',
 ] as const
 export type SheetKey = (typeof SHEETS)[number]
 
@@ -263,6 +280,8 @@ function fileName(key: SheetKey | 'read_me', locale: Locale): string {
     treatments: m.data_export_file_treatments({}, opts(locale)),
     usage_charges: m.data_export_file_usage_charges({}, opts(locale)),
     documents: m.data_export_file_documents({}, opts(locale)),
+    building_contacts: m.data_export_file_building_contacts({}, opts(locale)),
+    building_notes: m.data_export_file_building_notes({}, opts(locale)),
     read_me: m.data_export_file_read_me({}, opts(locale)),
   }
   return `${names[key]}${key === 'read_me' ? '.txt' : '.csv'}`
@@ -288,6 +307,8 @@ function aboutText(key: SheetKey, locale: Locale): string {
     treatments: m.data_export_about_treatments({}, opts(locale)),
     usage_charges: m.data_export_about_usage_charges({}, opts(locale)),
     documents: m.data_export_about_documents({}, opts(locale)),
+    building_contacts: m.data_export_about_building_contacts({}, opts(locale)),
+    building_notes: m.data_export_about_building_notes({}, opts(locale)),
   }
   return texts[key]
 }
@@ -717,6 +738,44 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         d.tenancyId === null ? null : tenant(d.tenancyId),
         d.filename,
         paths.documents[d.id] ?? null,
+      ]),
+      locale,
+    ),
+
+    building_contacts: csvTable(
+      h(
+        col.flat,
+        col.kind,
+        () => m.data_export_col_name({}, opts(locale)),
+        () => m.data_export_col_phone({}, opts(locale)),
+        () => m.data_export_col_on_call({}, opts(locale)),
+        () => m.data_export_col_email({}, opts(locale)),
+        () => m.data_export_col_website({}, opts(locale)),
+        () => m.data_export_col_fault_report({}, opts(locale)),
+      ),
+      data.buildingContacts.map((c) => [
+        flat(c.propertyId),
+        CONTACT_KIND_TEXT[c.kind](locale),
+        c.name,
+        c.phone,
+        c.onCallPhone,
+        c.email,
+        c.websiteUrl,
+        c.faultReportUrl,
+      ]),
+      locale,
+    ),
+
+    building_notes: csvTable(
+      h(
+        col.flat,
+        () => m.data_export_col_heading({}, opts(locale)),
+        () => m.data_export_col_text({}, opts(locale)),
+      ),
+      data.buildingNotes.map((n) => [
+        flat(n.propertyId),
+        NOTE_HEADING_TEXT[n.heading](locale),
+        n.text,
       ]),
       locale,
     ),

@@ -6,6 +6,7 @@
 import type { PlusInterval } from '#/lib/plus-price'
 import type { IsoDate } from '#/lib/dates'
 import type {
+  BuildingContactKind,
   ChargeBasis,
   ChargeKind,
   ContractType,
@@ -233,6 +234,25 @@ export interface ExportDocument {
   filename: string
 }
 
+/** A contact of a flat's building (openspec: building-info). */
+export interface ExportBuildingContact {
+  propertyId: string
+  kind: BuildingContactKind
+  name: string | null
+  phone: string | null
+  onCallPhone: string | null
+  email: string | null
+  websiteUrl: string | null
+  faultReportUrl: string | null
+}
+
+/** One note of a flat's building, with its heading. */
+export interface ExportBuildingNote {
+  propertyId: string
+  heading: 'sauna' | 'laundry' | 'waste' | 'parking' | 'other'
+  text: string
+}
+
 /** One of the user's own changes to a flat (openspec: change-history). */
 export interface ExportChange {
   /** An instant, ISO 8601. */
@@ -262,4 +282,6 @@ export interface ExportData {
   treatments: ExportTreatment[]
   usageCharges: ExportUsageCharge[]
   documents: ExportDocument[]
+  buildingContacts: ExportBuildingContact[]
+  buildingNotes: ExportBuildingNote[]
 }

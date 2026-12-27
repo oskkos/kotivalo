@@ -26,8 +26,8 @@
 
 ## 5. The data export
 
-- [ ] 5.1 The contacts and notes in `ExportData` and their two files with names, headings and the text file's lines in fi, sv and en; formerly owned flats give none.
-- [ ] 5.2 Tests: `The building's contacts and notes are included`, the two files with only their header when there are none, a phone number starting with `+` written with the leading `'` of "The data export's spreadsheet format".
+- [x] 5.1 The contacts and notes in `ExportData` and their two files with names, headings and the text file's lines in fi, sv and en; formerly owned flats give none.
+- [x] 5.2 Tests: `The building's contacts and notes are included`, the two files with only their header when there are none, a phone number starting with `+` written with the leading `'` of "The data export's spreadsheet format".
 
 ## 6. Privacy, the user guide and the docs
 

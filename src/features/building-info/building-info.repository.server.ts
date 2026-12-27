@@ -3,12 +3,23 @@
 // change): nothing here reads a role. A change or a removal has the flat's id
 // in its WHERE next to the contact's, so a contact can't be reached through
 // another flat.
-import { and, count, eq, sql } from 'drizzle-orm'
+import { and, count, eq, inArray, sql } from 'drizzle-orm'
+import { inChunks } from '#/server/db/chunks'
 import { buildingContacts, buildingNotes, properties } from '#/server/db/schema'
 import { type Db } from '#/server/platform/db.server'
 import type { BuildingContactDetails } from './schemas'
 
 export type { BuildingContactDetails }
+
+/** A contact of the data export, with the flat it belongs to. */
+export interface ExportBuildingContact extends BuildingContact {
+  propertyId: string
+}
+
+/** A flat's notes of the data export. */
+export interface ExportBuildingNotes extends BuildingNotes {
+  propertyId: string
+}
 
 export interface BuildingContact extends BuildingContactDetails {
   id: string
@@ -38,6 +49,40 @@ const contactColumns = {
 
 export function buildingInfoRepository(db: Db) {
   return {
+    /** The contacts of the flats, for the data export, in no particular order. */
+    async contactsForProperties(
+      propertyIds: string[],
+    ): Promise<ExportBuildingContact[]> {
+      return inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            ...contactColumns,
+            propertyId: buildingContacts.propertyId,
+          })
+          .from(buildingContacts)
+          .where(inArray(buildingContacts.propertyId, chunk)),
+      )
+    },
+
+    /** The notes of the flats that have any, for the data export. */
+    async notesForProperties(
+      propertyIds: string[],
+    ): Promise<ExportBuildingNotes[]> {
+      return inChunks(propertyIds, (chunk) =>
+        db
+          .select({
+            propertyId: buildingNotes.propertyId,
+            sauna: buildingNotes.sauna,
+            laundry: buildingNotes.laundry,
+            waste: buildingNotes.waste,
+            parking: buildingNotes.parking,
+            other: buildingNotes.other,
+          })
+          .from(buildingNotes)
+          .where(inArray(buildingNotes.propertyId, chunk)),
+      )
+    },
+
     /** The flat's contacts in no particular order: see `sortContacts()`. */
     async contacts(propertyId: string): Promise<BuildingContact[]> {
       return db
