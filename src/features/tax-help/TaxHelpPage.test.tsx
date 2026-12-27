@@ -100,6 +100,29 @@ describe('What an answer shows', () => {
     })
   })
 
+  test('Sections that share an address keep their own headings', async () => {
+    const url = 'https://www.vero.fi/alihintaan/'
+    askTaxQuestion.mockResolvedValue({
+      ok: true,
+      outcome: 'answered',
+      answer: 'Kyllä.',
+      quotes: [
+        { ...quote('K51.1', 'Yksi.'), heading: 'Käypä vuokra', url },
+        { ...quote('K52.1', 'Kaksi.'), heading: 'Mitä et voi vähentää', url },
+      ],
+    })
+
+    await ask()
+
+    const card = await screen.findByRole('region', { name: 'Answer' })
+    expect(
+      within(card).getByRole('link', { name: /Käypä vuokra/ }),
+    ).toBeVisible()
+    expect(
+      within(card).getByRole('link', { name: /Mitä et voi vähentää/ }),
+    ).toBeVisible()
+  })
+
   test('The quotes are marked as Finnish, with one link a section', async () => {
     askTaxQuestion.mockResolvedValue({
       ok: true,
@@ -129,8 +152,11 @@ describe('What an answer shows', () => {
 describe('When there is no answer', () => {
   test.each([
     ['not_found', 'No answer was found in the guidance'],
-    ['outside', 'Kotivalo answers only on letting a flat in a housing company'],
-    ['not_tax', "That isn't a tax question"],
+    [
+      'outside',
+      'Kotivalo answers only questions on letting a flat in a housing company',
+    ],
+    ['not_tax', "Your question isn't about the taxation of rental income"],
   ] as const)(
     '%s has a title, a link and no quotes',
     async (outcome, title) => {

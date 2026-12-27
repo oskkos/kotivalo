@@ -183,7 +183,7 @@ test.describe('Asking a tax question', () => {
     await openTaxHelp(page)
     await expect(
       page.getByText(
-        "The question is sent to Mistral AI in the EU and isn't stored. Don't write names or personal identity codes in it.",
+        "The question is sent to Mistral AI in the EU or the EEA and isn't stored. Don't write names or personal identity codes in it.",
       ),
     ).toBeVisible()
 
@@ -211,6 +211,25 @@ test.describe('Asking a tax question', () => {
     )
     await expect(questionField(page)).toBeDisabled()
     await expect(askButton(page)).toBeDisabled()
+    const outline = () =>
+      questionField(page).evaluate((input) => {
+        const style = getComputedStyle(
+          input.parentElement?.querySelector('fieldset') ?? input,
+        )
+        // The accent colour as the browser resolves it, to compare with.
+        const probe = document.createElement('i')
+        probe.style.color = 'var(--mui-palette-accent-main)'
+        document.body.appendChild(probe)
+        const accent = getComputedStyle(probe).color
+        probe.remove()
+        return {
+          moves: style.animationName !== 'none',
+          accent: style.borderTopColor === accent,
+        }
+      })
+    expect(await outline()).toMatchObject({ moves: true })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    expect(await outline()).toEqual({ moves: false, accent: true })
     await expect(answerCard(page)).toBeVisible()
     await expect(page.getByRole('status')).toHaveText('')
     await expect(questionField(page)).toBeEnabled()
@@ -362,7 +381,7 @@ test.describe('When there is no answer', () => {
     const card = answerCard(page)
     await expect(
       card.getByRole('heading', {
-        name: 'Kotivalo answers only on letting a flat in a housing company',
+        name: 'Kotivalo answers only questions on letting a flat in a housing company',
       }),
     ).toBeVisible()
     await expect(
@@ -381,12 +400,12 @@ test.describe('When there is no answer', () => {
 
     await expect(
       answerCard(page).getByRole('heading', {
-        name: "That isn't a tax question",
+        name: "Your question isn't about the taxation of rental income",
       }),
     ).toBeVisible()
     await expect(
       answerCard(page).getByText(
-        "Your question isn't about the taxation of rental income. Kotivalo answers only those.",
+        'Kotivalo answers only questions on the taxation of rental income.',
       ),
     ).toBeVisible()
   })
@@ -404,7 +423,7 @@ test.describe('The daily limit of tax questions', () => {
     await ask(page, 'Yksitoista kysymystä päivässä on liikaa.')
 
     await expect(
-      page.getByRole('alert').getByText("Today's questions are used"),
+      page.getByRole('alert').getByText("Today's questions are used up"),
     ).toBeVisible()
     await expect(
       page.getByText(/You can ask more (today|tomorrow) at \d+\.\d{2}\./),

@@ -18,7 +18,7 @@ requirements:
     hash: '031e6d219306'
   - spec: tax-help
     name: 'Asking a tax question'
-    hash: 'f428335b601b'
+    hash: 'a6a2a64867d2'
   - spec: tax-help
     name: 'What an answer shows'
     hash: '346c85d24859'
@@ -27,7 +27,7 @@ requirements:
     hash: '9f0740c898cb'
   - spec: tax-help
     name: 'When there is no answer'
-    hash: '0003391f68b5'
+    hash: '03021cb3d339'
   - spec: tax-help
     name: 'The daily limit of tax questions'
     hash: 'b46857044483'
@@ -61,7 +61,7 @@ Sivulla ovat järjestyksessä kysymyslomake (tai ilman Plussaa rivi Plussasta), 
 
 ## Valmiit kysymykset
 
-Sivulla on 12 valmista kysymystä, joiden vastaukset on kirjoitettu etukäteen omalla kielelläsi. Ne ovat kaikkien käytössä Plussan kanssa ja ilman. Kysymykset koskevat muun muassa vuokravakuutta, rahoitusvastiketta, jääkaappia tai pesukonetta, kunnossapito- ja perusparannusta, remonttia ennen ensimmäistä vuokralaista, omaa työtä, kalustettua asuntoa, lainan korkoa, tyhjien kuukausien vastikkeita, yhdessä omistetun asunnon kuluja sekä matkoja asunnolle ja yhtiökokoukseen.
+Sivulla on 12 valmista kysymystä, joiden vastaukset on kirjoitettu etukäteen omalla kielelläsi. Ne ovat kaikkien käytössä Plussan kanssa ja ilman. Kysymykset koskevat muun muassa vuokravakuutta, rahoitusvastiketta, jääkaappia tai pesukonetta, vuosikorjausta ja perusparannusta, remonttia ennen ensimmäistä vuokralaista, omaa työtä, kalustettua asuntoa, lainan korkoa, tyhjien kuukausien vastikkeita, yhdessä omistetun asunnon kuluja sekä matkoja asunnolle ja yhtiökokoukseen.
 
 Valitse kysymys, niin se aukeaa paikallaan vastaukseksi ja lainauksiksi. Kysymyksen avaaminen ei lähetä mitään tekoälypalveluun eikä kuluta päivän kysymyksiä.
 
@@ -85,7 +85,7 @@ Plussaan. Valmiit kysymykset toimivat silti.
 1. Kirjoita kysymys kenttään <Ui key="tax_help_form_label" />. Kysymyksessä on oltava 10–500 merkkiä. Liian lyhyt tai pitkä kysymys hylätään kentän alla, ennen kuin mitään lähetetään.
 2. Valitse <Ui key="tax_help_ask" />.
 
-Lomake kertoo, että kysymys lähetetään Mistral AI:lle EU:ssa, ettei sitä tallenneta ja ettei siihen pidä kirjoittaa nimiä tai henkilötunnuksia. Kun vastausta tehdään, sivu kertoo, että Verohallinnon ohjetta luetaan ja että se voi kestää minuutin, ja lomake on poissa käytöstä. Jokaiseen kysymykseen vastataan erikseen, ilman aiempia kysymyksiä. Uusi vastaus korvaa edellisen. Kysymystä ja vastausta ei tallenneta: kun poistut sivulta, ne ovat poissa.
+Lomake kertoo, että kysymys lähetetään Mistral AI:lle EU:ssa tai ETA:ssa, ettei sitä tallenneta ja ettei siihen pidä kirjoittaa nimiä tai henkilötunnuksia. Kun vastausta tehdään, sivu kertoo, että Verohallinnon ohjetta luetaan ja että se voi kestää minuutin, kysymyskenttä hehkuu ja lomake on poissa käytöstä. Jokaiseen kysymykseen vastataan erikseen, ilman aiempia kysymyksiä. Uusi vastaus korvaa edellisen. Kysymystä ja vastausta ei tallenneta: kun poistut sivulta, ne ovat poissa.
 
 <Shot id="tax-help-answer" alt="Vastaus omaan kysymykseen lainauksineen" />
 
@@ -99,7 +99,7 @@ Vastaus tehdään kahdessa vaiheessa: pieni malli valitsee ohjeesta kohdat, ja s
 
 Jos kysymykseen ei tule vastausta, sivu kertoo syyn ja linkittää Verohallinnon ohjeeseen:
 
-- <Ui key="tax_help_not_found_title" />: ohje ei vastaa kysymykseen.
+- <Ui key="tax_help_not_found_title" />: ohjeesta ei löytynyt vastausta.
 - <Ui key="tax_help_outside_title" />: kysymys koskee muuta kuin taloyhtiön
   asuntoa, esimerkiksi omakotitaloa, kesämökkiä, peltoa tai ulkomailla olevaa
   asuntoa.

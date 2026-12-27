@@ -18,6 +18,7 @@ import { clientLog } from '#/lib/client-log'
 import { formatDate } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { FieldReason, Reason } from '#/lib/reasons'
+import { readingField } from '#/features/receipt-reading/reading-glow'
 import { returnTime } from '#/features/receipt-reading/return-time'
 import { m } from '#/paraglide/messages.js'
 import { AnswerView } from './AnswerView'
@@ -168,6 +169,7 @@ export function TaxHelpPage(props: {
                   minRows={3}
                   fullWidth
                   disabled={pending}
+                  sx={pending ? readingField : undefined}
                 />
               )}
             </form.Field>

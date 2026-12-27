@@ -316,7 +316,7 @@ The public half goes in `env.production.vars.VAPID_PUBLIC_KEY`. Browsers bind ea
 
 ## Tax help
 
-The tax help (openspec: tax-help) answers from the Tax Administration's guidance on renting out a flat, which is in the code: `src/features/tax-help/guidance/text.json`, with the date it was read. `catalogue.ts` beside it says which sections of the three pages on vero.fi are used. vero.fi allows reusing its content, also by machine ([the page on reusing it](https://www.vero.fi/tietoa-verohallinnosta/yhteystiedot-ja-asiointi/asioi-verkossa/vero.fi-sisaltokuvaus-ja-sisaltojen-hyodyntaminen)); its name and logo may not suggest that it endorses Kotivalo.
+The tax help (openspec: tax-help) answers from the Tax Administration's guidance on renting out a flat, which is in the code: `src/features/tax-help/guidance/text.json`, with the date it was read. `catalogue.ts` beside it says which sections of the four pages on vero.fi are used. vero.fi allows reusing its content, also by machine ([the page on reusing it](https://www.vero.fi/tietoa-verohallinnosta/yhteystiedot-ja-asiointi/asioi-verkossa/vero.fi-sisaltokuvaus-ja-sisaltojen-hyodyntaminen)); its name and logo may not suggest that it endorses Kotivalo.
 
 - **Checking:** `pnpm tax-guidance:check` compares `text.json` with the pages and names the sections that changed or are gone. The workflow `.github/workflows/tax-guidance.yml` runs it every Monday and by hand. A failed run is the notice (GitHub emails the workflow's author, as with the monitor in "Alerts"); it is not a required check, so a change on vero.fi never blocks a merge.
 - **Updating:** `pnpm tax-guidance` rewrites `text.json`. Read the diff, correct the ready answers that the tests of their quotes now fail on, rerun the evaluation and merge.
