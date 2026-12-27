@@ -31,7 +31,7 @@ export function runPlusGrant(
     )
     if (rows.length === 0) {
       printError(
-        `Nothing was granted: no account has the address ${grant.email}, or its Plus is a paid subscription.`,
+        `Nothing was granted: no account has the address ${grant.email}, or its user has a paid subscription.`,
       )
       return 1
     }
