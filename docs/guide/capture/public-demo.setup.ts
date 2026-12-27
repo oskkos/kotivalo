@@ -45,7 +45,10 @@ const emails = {
   oskari: `oskari.demo${TAG}@example.com`,
 }
 
-/** The rent of each month from `from` to `to` (`[year, month]`), on the 5th. */
+/**
+ * The rent of each month from `from` to `to` (`[year, month]`), or to this
+ * month, on the 5th; this month's on the 1st, which is never in the future.
+ */
 async function payRent(
   page: Page,
   flat: string,
@@ -59,11 +62,13 @@ async function payRent(
     : undefined
   for (;;) {
     const key = `${String(year)}-${String(month).padStart(2, '0')}`
-    if (until === undefined ? key >= THIS_MONTH : key > until) {
+    if (key > (until ?? THIS_MONTH)) {
       break
     }
     await openRentMonth(page, flat, tenancy, key)
-    await recordPayment(page, { paidOn: typed(year, month, 5) })
+    await recordPayment(page, {
+      paidOn: typed(year, month, key === THIS_MONTH ? 1 : 5),
+    })
     month += 1
     if (month > 12) {
       month = 1
