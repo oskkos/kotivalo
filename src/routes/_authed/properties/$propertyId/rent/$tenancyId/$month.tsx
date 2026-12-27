@@ -8,10 +8,7 @@ import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
-import {
-  getRentMonth,
-  getRentPayments,
-} from '#/features/rent-payments/functions'
+import { getRentMonth } from '#/features/rent-payments/functions'
 import { RentMonthDetails } from '#/features/rent-payments/RentMonthDetails'
 import { RentPaymentsPage } from '#/features/rent-payments/RentPaymentsPage'
 import { MONTH } from '#/features/rent-payments/schemas'
@@ -29,22 +26,18 @@ export const Route = createFileRoute(
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    // The flat's rent payments too, which wide screens show beside the month.
-    const [view, list] = await Promise.all([
-      getRentMonth({
-        data: {
-          propertyId: params.propertyId,
-          tenancyId: params.tenancyId,
-          month: params.month,
-        },
-      }),
-      getRentPayments({ data: { propertyId: params.propertyId } }),
-    ])
-    if (!view.ok || !list.ok) {
+    const view = await getRentMonth({
+      data: {
+        propertyId: params.propertyId,
+        tenancyId: params.tenancyId,
+        month: params.month,
+      },
+    })
+    if (!view.ok) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
-    return { view, list }
+    return view
   },
   head: () => ({ meta: [{ title: m.rent_month_page_title() }] }),
   component: RentMonthRoute,
@@ -61,7 +54,7 @@ const ButtonLink = createLink(Button)
 const TextLink = createLink(Link)
 
 function RentMonthRoute() {
-  const { view, list } = Route.useLoaderData()
+  const view = Route.useLoaderData()
   const { propertyId, tenancyId, month } = Route.useParams()
   const { year } = Route.useSearch()
   const router = useRouter()
@@ -128,9 +121,10 @@ function RentMonthRoute() {
   )
   return (
     <RentPaymentsPage
-      view={list}
+      // The flat's payments, which wide screens show beside the month.
+      view={{ ...view, payments: view.allPayments }}
       propertyId={propertyId}
-      address={list.property.streetAddress}
+      address={view.property.streetAddress}
       year={monthYear}
       onBack={onBack}
       onYear={(chosen) => {

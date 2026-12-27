@@ -222,6 +222,13 @@ describe('The rent payment views', () => {
     })
     const month = await getRentMonth(deps(), flat, tenancy, '2026-11')
     expect(month.ok && month.payments.map((p) => p.amount)).toEqual([50000])
+    // The whole flat's too, for the table beside the month.
+    const list = await getRentPayments(deps(), flat)
+    expect(list.ok && list.payments).toHaveLength(2)
+    expect(month.ok && month.allPayments).toEqual(list.ok && list.payments)
+    expect(
+      await getRentMonth(deps('stranger'), flat, tenancy, '2026-11'),
+    ).toEqual({ ok: false, reason: 'property_not_found' })
     expect(await getRentMonth(deps(), flat, tenancy, '2025-02')).toEqual({
       ok: false,
       reason: 'rent_payment_month_outside_tenancy',
