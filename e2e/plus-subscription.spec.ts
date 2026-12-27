@@ -131,7 +131,7 @@ test.describe('The purchase page', () => {
     await expect(page.getByText('Tax questions', { exact: true })).toBeVisible()
     await expect(
       page.getByText(
-        "Ask in your own words and get an answer from the Tax Administration's guidance, with quotes. Up to 10 questions are answered a day.",
+        "Ask in your own words, and AI answers from the Tax Administration's guidance, with quotes. Up to 10 questions are answered a day.",
       ),
     ).toBeVisible()
   })
