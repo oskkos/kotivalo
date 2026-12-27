@@ -42,7 +42,7 @@ import {
   chargeInvoiceFlat,
   expectCardRead,
 } from './support/charge-invoices'
-import { addUsageCharge } from './support/usage-charges'
+import { addUsageCharge, openUsageCharges } from './support/usage-charges'
 import {
   addDocument,
   documentDetails,
@@ -2097,5 +2097,79 @@ test.describe('The charges and their months on one page on wide screens', () => 
     ).toBeVisible()
     await expect(table(page)).toHaveCount(0)
     await expect(page.getByText('No charges set')).toBeHidden()
+  })
+})
+
+test.describe('The usage charges and their months on one page on wide screens', () => {
+  const lastYear = new Date().getFullYear() - 1
+  const table = (page: Page) =>
+    page.getByRole('region', { name: 'Usage charges by month' })
+  const add = (page: Page) =>
+    page.getByRole('link', { name: 'Add a usage charge' })
+
+  test('The usage charges and the months side by side', async ({
+    page,
+  }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    const from = `01/10/${String(lastYear)}`
+    await addUsageCharge(page, id, { kind: 'Water charge', amount: '22', from })
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '15',
+      from,
+    })
+    await openUsageCharges(page, id)
+    await page
+      .getByRole('button', { name: String(lastYear), exact: true })
+      .click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/usage-charges/months\\?year=${String(lastYear)}$`),
+    )
+    const rows = table(page).getByRole('row')
+    await expect(rows).toHaveCount(5)
+    // Two charges of the same start are in no set order.
+    const water =
+      (await rows.first().getByRole('columnheader').nth(2).textContent()) ===
+      'Water charge'
+    const inOrder = (a: string, b: string) => (water ? [a, b] : [b, a])
+    for (const [i, month] of ['December', 'November', 'October'].entries()) {
+      await expect(rows.nth(i + 1).getByRole('rowheader')).toHaveText(
+        `${month}Vacant`,
+      )
+      await expect(rows.nth(i + 1).getByRole('cell')).toHaveText([
+        '1',
+        ...inOrder('€22.00', '€15.00'),
+        '€37.00',
+      ])
+    }
+    await expect(rows.last().getByRole('cell')).toHaveText([
+      '',
+      ...inOrder('€66.00', '€45.00'),
+      '€111.00',
+    ])
+    // At the top, and not in a bar at the bottom.
+    await expect(add(page)).toHaveCount(1)
+    await expect(
+      page.locator('header').and(page.locator(':has(h1)')),
+    ).toContainText('Add a usage charge')
+    await expect(
+      page.getByRole('link', { name: 'Change the usage charge: Water charge' }),
+    ).toBeVisible()
+    await fits(table(page))
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'usage charges, laptop')
+  })
+
+  test('No usage charges on a wide screen', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/usage-charges/months`)
+    await expect(
+      page
+        .getByText('The flat has no usage charges.')
+        .filter({ visible: true }),
+    ).toHaveCount(1)
+    await expect(add(page)).toBeVisible()
+    await expect(table(page)).toHaveCount(0)
   })
 })

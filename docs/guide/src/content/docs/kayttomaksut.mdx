@@ -26,6 +26,9 @@ requirements:
     name: 'The usage charges by month page'
     hash: 'a3f4a39a9183'
   - spec: usage-charges
+    name: 'The usage charges and their months on one page on wide screens'
+    hash: '44ac7ebc2884'
+  - spec: usage-charges
     name: 'A one-off usage charge for a month'
     hash: '99e01e781fe6'
   - spec: usage-charges
@@ -106,3 +109,5 @@ Asunnon tietojen kohta <Ui key="usage_charges_months_title" /> näkyy vain asunn
 Kuukausi, jona asunnolla ei ollut vuokrasuhdetta yhtenäkään päivänä, merkitään <Ui key="vacant_month_mark" />, ja sivu kertoo, mitä merkintä tarkoittaa. Summat ovat koko asunnon, joten merkintä ei riipu kenenkään osuudesta.
 
 <Shot id="usage-charges-months" alt="Käyttömaksut kuukausittain -sivu" />
+
+Leveällä näytöllä, kuten tietokoneella, käyttömaksut ja niiden kuukaudet ovat samalla sivulla: käyttömaksut vasemmalla ja vuoden kuukaudet oikealla taulukkona. Taulukossa on asukkaiden määrä, jos jokin käyttömaksu on asukaskohtainen, sarake jokaiselle käyttömaksulle ja alimmalla rivillä kuukaudet yhteensä. <Ui key="usage_charges_add" /> on silloin sivun yläreunassa.

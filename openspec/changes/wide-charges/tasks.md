@@ -6,9 +6,9 @@
 
 ## 2. The usage charges and their months on one page
 
-- [ ] 2.1 The same for `usage-charges/`, with the occupants' column and *Lisää käyttömaksu* at the top. Verify: the pages' component tests
-- [ ] 2.2 Playwright: the scenarios of "The usage charges and their months on one page on wide screens"
-- [ ] 2.3 Guide `kayttomaksut.mdx` in three languages. Verify: `pnpm guide:check`
+- [x] 2.1 The same for `usage-charges/`, with the occupants' column and *Lisää käyttömaksu* at the top. Verify: the pages' component tests
+- [x] 2.2 Playwright: the scenarios of "The usage charges and their months on one page on wide screens"
+- [x] 2.3 Guide `kayttomaksut.mdx` in three languages. Verify: `pnpm guide:check`
 
 ## 3. Archive
 
