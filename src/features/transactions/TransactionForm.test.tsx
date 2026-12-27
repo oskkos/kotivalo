@@ -121,6 +121,7 @@ describe('entry form', () => {
       expect(onSaved).toHaveBeenCalledWith({
         propertyId: 'k',
         date: '2026-11-12',
+        category: 'annual_repair',
       })
     })
     const data = createTransaction.mock.calls[0]?.[0].data ?? new FormData()
