@@ -757,6 +757,46 @@ test.describe('The income and costs page as a table on wide screens', () => {
     expect(march.at(-1)).toBe('€86.00')
     expect(march.at(-3)).toBe('€214.00')
   })
+
+  test('the months stay in view when the table scrolls sideways', async ({
+    page,
+  }) => {
+    const { id } = await flatWithLedger(page)
+    await openAmounts(page, id)
+    await addFinancingCharge(page, 'Putkiremonttilaina', '1 086', january)
+    await setTreatment(page, 'Recorded as revenue', january)
+    for (const name of [
+      'Julkisivuremonttilaina',
+      'Hissiremonttilaina',
+      'Parvekeremonttilaina',
+    ]) {
+      await addFinancingCharge(page, name, '1 086', january)
+    }
+    await openLedger(page, id, year)
+
+    const table = ledgerMonthsTable(page)
+    const left = (await box(table)).x
+    // The chosen month's row, another month's and the sums.
+    const rows = ['December', 'March', 'Months in total'].map((name) =>
+      row(page, name),
+    )
+    const rentBefore = await Promise.all(
+      rows.map(async (r) => (await box(r.getByRole('cell').first())).x),
+    )
+    const scrolled = await table.evaluate((region) => {
+      region.scrollLeft = region.scrollWidth
+      return region.scrollLeft
+    })
+    expect(scrolled).toBeGreaterThan(50)
+
+    for (const [i, r] of rows.entries()) {
+      const month = await box(r.getByRole('rowheader'))
+      expect(Math.abs(month.x - left)).toBeLessThanOrEqual(2)
+      const rent = await box(r.getByRole('cell').first())
+      expect(Math.abs(rentBefore[i] - scrolled - rent.x)).toBeLessThanOrEqual(1)
+    }
+    await noSideScroll(page)
+  })
 })
 
 /** Annika's flat with two expenses last year, its entries page open. */
