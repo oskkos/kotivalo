@@ -166,7 +166,9 @@ export function RentPaymentsPage(props: Props) {
   const [marking, setMarking] = useState(false)
   const { selected } = props
   const currentYear = Number(view.today.slice(0, 4))
-  const year = props.year ?? currentYear
+  // A year ahead has only the month that is open, so closing it returns here.
+  const asked = props.year ?? currentYear
+  const year = props.selected ? asked : Math.min(asked, currentYear)
   const past = rentYears(view.tenancies, view.payments, view.today)
   // A month still ahead can be open by its address: it has its year and row.
   const years = selected && !past.includes(year) ? [year, ...past] : past
