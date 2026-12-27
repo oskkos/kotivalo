@@ -21,7 +21,7 @@ requirements:
     hash: 'c18d79b70752'
   - spec: properties
     name: 'The flat details page'
-    hash: '93a2e96916c9'
+    hash: 'c6e3514639b4'
   - spec: properties
     name: 'Archiving a flat'
     hash: '13e9d080a0e5'
@@ -33,7 +33,7 @@ requirements:
     hash: '38fced72b722'
   - spec: properties
     name: 'Deleting a flat'
-    hash: '74524c9a6938'
+    hash: '9d2c8fb03625'
   - spec: properties
     name: 'Confirming the deletion of a flat'
     hash: '3f3fda80c799'
@@ -46,6 +46,21 @@ requirements:
   - spec: properties
     name: "The flat's actions beside its details on wide screens"
     hash: '6cd26d190099'
+  - spec: building-info
+    name: 'Adding a building contact'
+    hash: 'ab822ace808f'
+  - spec: building-info
+    name: 'Changing and removing a building contact'
+    hash: 'b345ae89c7c4'
+  - spec: building-info
+    name: 'Notes about the building'
+    hash: '5771510af96a'
+  - spec: building-info
+    name: 'The building info on the flat details page'
+    hash: 'b0db668ab26e'
+  - spec: building-info
+    name: 'Who may see and change the building info'
+    hash: '8809e4d2a57e'
   - spec: navigation
     name: "A flat's pages in a menu on wide screens"
     hash: 'ee76f56a25eb'
@@ -120,6 +135,35 @@ I ett brett fönster, som på en dator, finns ingen meny: samma funktioner står
 I ett ännu bredare fönster är <Ui key="flat_details_pages" /> en meny till vänster om sidan, och den syns på alla bostadens sidor utom formulären. Med den kommer du direkt från en sida till en annan: bostadens uppgifter, hyresförhållandet, hyresbetalningarna, registreringarna, intäkterna och kostnaderna, vederlagen, bruksavgifterna, dokumenten samt ägande och delning. Sidan där du befinner dig är markerad, och <Ui key="flat_menu_all_flats" /> går till bostadslistan.
 
 Alla bostadens användare kan öppna sidan och se uppgifterna. En ägare har dessutom funktioner som en medlem (en användare utan ägarandel) inte har: registrera hyran som betald, avsluta hyresförhållandet, lägga till en hyresgäst, lägga till ett dokument och radera bostaden.
+
+## Husets uppgifter
+
+Avsnittet <Ui key="building_page_title" /> på bostadens sida är en gemensam minneslista för bostadens hus: där kan du skriva in fastighetsskötselns journummer, disponentens kontaktuppgifter och korta anteckningar om huset. Avsnittet finns under dokumenten. Alla som har åtkomst till bostaden ser det och kan ändra det, också medlemmar och också i en bostad som bara kan läsas eller som du har arkiverat. En tidigare ägare som inte längre har åtkomst ser det inte.
+
+<Shot
+  id="building-info"
+  alt="Avsnittet Husets uppgifter med fastighetsskötsel och anteckningar"
+/>
+
+### Kontaktuppgifter
+
+1. Välj <Ui key="building_add_contact" /> i avsnittet.
+2. Välj typ: <Ui key="building_kind_maintenance" />, <Ui key="building_kind_property_manager" /> eller <Ui key="building_kind_other" />. Formuläret visar bara typens fält: journummer frågas bara för fastighetsskötsel, och länken till felanmälningsblanketten för fastighetsskötsel och disponent.
+3. Fyll i uppgifterna och välj <Ui key="building_save_contact" />.
+
+Typen är obligatorisk, liksom minst ett telefonnummer, journummer, en e-postadress eller en länk, och för typen <Ui key="building_kind_other" /> också ett namn. Ett telefonnummer får bara ha siffror, mellanslag, bindestreck, parenteser och ett plustecken i början. Till en länk läggs https:// i början om du utelämnar det, och bara http- och https-adresser duger. En bostad kan ha högst 10 kontaktuppgifter.
+
+Avsnittet visar fastighetsskötsel först, sedan disponenter och andra. Journumret kommer först med namnet <Ui key="building_on_call" />. Med ett tryck på telefonnumret ringer du, och e-postadressen öppnar e-post. Länkarna (<Ui key="building_website_link" /> och <Ui key="building_fault_link" />) visar adressens värdnamn och öppnas i en ny flik.
+
+<Ui key="building_edit" /> vid en kontaktuppgift öppnar ett formulär där du kan
+ändra uppgifterna eller välja <Ui key="building_delete_contact" />.
+Borttagningen bekräftas separat.
+
+### Anteckningar
+
+Välj <Ui key="building_notes_add" /> (eller <Ui key="building_notes_edit" /> när det redan finns anteckningar). Ett formulär har fem fält: <Ui key="building_note_sauna" />, <Ui key="building_note_laundry" />, <Ui key="building_note_waste" />, <Ui key="building_note_parking" /> och <Ui key="building_note_other" />, vart och ett högst 500 tecken. Avsnittet visar bara de som har text. Töm fältet för att ta bort en anteckning. Den nya texten ersätter den gamla, som inte sparas.
+
+Formuläret påminner om att alla som har åtkomst till bostaden ser anteckningarna, så dörrkoder hör inte hemma i dem.
 
 ## Ändra bostaden
 

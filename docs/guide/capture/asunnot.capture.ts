@@ -90,3 +90,46 @@ test('Archiving, restoring and deleting a flat', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/)
   await shot(page, 'flat-deleted')
 })
+
+test('The building info', async ({ page }) => {
+  // A flat of its own, so the demo flats stay as other pages show them.
+  const id = await addFlat(page, {
+    streetAddress: 'Haapakuja 4 C 7',
+    postcode: '33100',
+    city: 'Tampere',
+    rooms: 2,
+    floorArea: '45',
+  })
+  await page.goto(`/properties/${id}/building/contacts/new`)
+  await waitForHydration(page)
+  await page
+    .getByRole('button', { name: ui('building_kind_maintenance'), exact: true })
+    .click()
+  await page
+    .getByRole('textbox', { name: ui('building_field_name') })
+    .fill('Esimerkkihuolto Oy')
+  await page
+    .getByRole('textbox', { name: ui('building_field_phone') })
+    .fill('03 123 4567')
+  await page
+    .getByRole('textbox', { name: ui('building_field_on_call') })
+    .fill('0400 123 456')
+  await page.getByRole('button', { name: ui('building_save_contact') }).click()
+  await expect(page).toHaveURL(new RegExp(`/properties/${id}$`))
+
+  await page.goto(`/properties/${id}/building/notes`)
+  await waitForHydration(page)
+  await page
+    .getByRole('textbox', { name: ui('building_note_sauna') })
+    .fill('Vuoro lauantaisin klo 18')
+  await page
+    .getByRole('textbox', { name: ui('building_note_parking') })
+    .fill('Paikka 14')
+  await page.getByRole('button', { name: ui('building_save_notes') }).click()
+  await expect(page).toHaveURL(new RegExp(`/properties/${id}$`))
+  await waitForHydration(page)
+  await page
+    .getByRole('region', { name: ui('building_page_title') })
+    .scrollIntoViewIfNeeded()
+  await shot(page, 'building-info')
+})

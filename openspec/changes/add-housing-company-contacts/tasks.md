@@ -31,9 +31,9 @@
 
 ## 6. Privacy, the user guide and the docs
 
-- [ ] 6.1 `privacy.{fi,sv,en}.ts` and `PRIVACY_DATE`: the contacts and notes, who sees them and how long they are kept, with the test `The privacy notice names the building's contacts`; `docs/privacy/record-of-processing.md` §1.3 and Part 2 the same. `TERMS_VERSION` stays.
-- [ ] 6.2 With the `generate-user-guides` skill: a part on *Talon tiedot* in `asunnot.mdx` in fi, sv and en, citing the new requirements, with a shot of the filled-in card from its capture script; the new hashes of the changed requirements on every page that cites them (`muutoshistoria`, `kotivalo-plus`, `tietosuoja` and others `pnpm guide:check` names), with their text corrected where it changed. `pnpm guide:check`, and capture `asunnot` with a fresh `GUIDE_DEMO_TAG`.
-- [ ] 6.3 `docs/agents/current-state.md` (the feature, its files and functions), CONCEPT.md §4.1 (the exception of decision 2), §4.6 (free tier) and §5.2 (the tables).
+- [x] 6.1 `privacy.{fi,sv,en}.ts` and `PRIVACY_DATE`: the contacts and notes, who sees them and how long they are kept, with the test `The privacy notice names the building's contacts`; `docs/privacy/record-of-processing.md` §1.3 and Part 2 the same. `TERMS_VERSION` stays.
+- [x] 6.2 With the `generate-user-guides` skill: a part on *Talon tiedot* in `asunnot.mdx` in fi, sv and en, citing the new requirements, with a shot of the filled-in card from its capture script; the new hashes of the changed requirements on every page that cites them (`muutoshistoria`, `kotivalo-plus`, `tietosuoja` and others `pnpm guide:check` names), with their text corrected where it changed. `pnpm guide:check`, and capture `asunnot` with a fresh `GUIDE_DEMO_TAG`.
+- [x] 6.3 `docs/agents/current-state.md` (the feature, its files and functions), CONCEPT.md §4.1 (the exception of decision 2), §4.6 (free tier) and §5.2 (the tables).
 
 ## 7. Review and archive
 
