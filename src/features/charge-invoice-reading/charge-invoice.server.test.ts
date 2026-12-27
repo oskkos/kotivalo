@@ -402,7 +402,11 @@ describe('Reading a charge invoice', () => {
 
   test('the log lines carry no amounts or names', async () => {
     await readChargeInvoice(deps(), { propertyId: flat, documentId: 'doc' })
-    const text = JSON.stringify(capture.lines)
+    // Random ids are allowed in the log, and one can hold the digits 228.
+    const text = JSON.stringify(capture.lines).replace(
+      /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,
+      'id',
+    )
 
     for (const secret of [
       'Hoitovastike',
