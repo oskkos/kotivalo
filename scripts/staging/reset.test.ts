@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { SEED_ROW_BUDGET } from './database.ts'
-import { resetStaging, type ResetDeps } from './reset.ts'
+import { resetDatabase, type ResetDeps } from './reset.ts'
 
 const DUMP = `CREATE TABLE "a" ("t" text);\nINSERT INTO "a" ("t") VALUES('x');`
 
@@ -8,7 +8,7 @@ function run(overrides: Partial<ResetDeps> = {}, tables = ['a', 'b']) {
   const calls: string[] = []
   const lines: string[] = []
   const reset = () => {
-    resetStaging({
+    resetDatabase({
       environment: 'staging',
       config: {
         env: {
@@ -92,6 +92,63 @@ describe('Staging starts from the demo data on every deploy', () => {
 
   test("a build that isn't staging's stops it before the drop", () => {
     const { reset, calls } = run({ built: { name: 'kotivalo' } })
+    expect(reset).toThrow('refusing')
+    expect(calls).toEqual([])
+  })
+})
+
+describe('The demo starts over from its own data', () => {
+  const demo = {
+    d1_databases: [{ database_name: 'kotivalo-demo', database_id: 'd' }],
+  }
+  const config = {
+    env: {
+      production: {
+        d1_databases: [{ database_name: 'kotivalo', database_id: 'p' }],
+      },
+      staging: {
+        d1_databases: [{ database_name: 'kotivalo-staging', database_id: 's' }],
+      },
+      demo,
+    },
+  }
+  const built = { name: 'kotivalo-demo', ...demo }
+  const given = { environment: 'demo', config, built }
+
+  test("resets the demo's database alone", () => {
+    const { reset, calls } = run(given)
+    reset()
+
+    expect(calls).toHaveLength(3)
+    for (const call of calls) {
+      expect(call).toContain('--remote -c wrangler.jsonc --env demo')
+    }
+  })
+
+  test.each([
+    ["staging's build", { built: { ...built, name: 'kotivalo-staging' } }],
+    ["production's build", { built: { ...built, name: 'kotivalo' } }],
+    [
+      "staging's database",
+      { config: { env: { ...config.env, demo: config.env.staging } } },
+    ],
+    [
+      "production's database id",
+      {
+        config: {
+          env: {
+            ...config.env,
+            demo: {
+              d1_databases: [
+                { database_name: 'kotivalo-demo', database_id: 'p' },
+              ],
+            },
+          },
+        },
+      },
+    ],
+  ])('refuses %s', (_, change) => {
+    const { reset, calls } = run({ ...given, ...change })
     expect(reset).toThrow('refusing')
     expect(calls).toEqual([])
   })

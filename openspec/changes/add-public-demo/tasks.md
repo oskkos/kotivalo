@@ -32,9 +32,9 @@
 
 ## 5. The deploy scripts' second target
 
-- [ ] 5.1 `scripts/staging/`: the table of targets, and the target as an argument of the reset, the files' upload and their guards (decision 8); unit tests: the reset for `demo` uses `--env demo`, a build or database of another environment and `production` are refused; staging's tests stay
-- [ ] 5.2 `scripts/smoke-test.ts`: no `www` check outside production's origin; test
-- [ ] 5.3 `pnpm check:changed`
+- [x] 5.1 `scripts/staging/`: the table of targets, and the target as an argument of the reset, the files' upload and their guards (decision 8); unit tests: the reset for `demo` uses `--env demo`, a build or database of another environment and `production` are refused; staging's tests stay
+- [x] 5.2 `scripts/smoke-test.ts`: no `www` check outside production's origin; test
+- [x] 5.3 `pnpm check:changed`
 
 ## 6. The demo's data
 

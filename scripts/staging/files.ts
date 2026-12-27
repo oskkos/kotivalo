@@ -1,10 +1,11 @@
-// The demo data's files, from the local bucket to staging's (design.md of
+// The demo data's files, from the local bucket to a target's (design.md of
 // staging-environment, decision 5). Two halves, because they run in two jobs:
 // the one that fills in the demo data has no secrets. Keys come from the
 // database that refers to them, since Wrangler can't list a bucket. The upload
-// uses R2's S3 API, so that the workflow's token can be limited to staging's
-// bucket (scripts/r2/s3.ts).
+// uses R2's S3 API, so that the workflow's token can be limited to the
+// target's bucket (scripts/r2/s3.ts).
 import { signS3 } from '../r2/s3.ts'
+import { TARGETS, type TargetName } from './database.ts'
 
 export const FILES_SQL =
   'SELECT key, content_type FROM receipts UNION ALL SELECT key, content_type FROM property_documents'
@@ -47,9 +48,10 @@ export interface UploadDeps {
   token: string
 }
 
-/** Puts the collected files into staging's bucket under the same keys. */
+/** Puts the collected files into the target's bucket under the same keys. */
 export async function uploadFiles(
   deps: UploadDeps,
+  target: TargetName,
   folder: string,
   files: readonly SeedFile[],
 ): Promise<void> {
@@ -70,7 +72,7 @@ export async function uploadFiles(
     const body = deps.read(`${folder}/${fileName(key)}`)
     const { url, headers } = signS3(
       { accountId, keyId: result.id, token },
-      { method: 'PUT', bucket: 'kotivalo-staging-files', key, body },
+      { method: 'PUT', bucket: TARGETS[target].bucket, key, body },
       deps.now(),
     )
     const response = await deps.fetch(url, {
