@@ -12,6 +12,7 @@ import {
   addFinancingCharge,
   openAmounts,
   setAmount,
+  setOneOffCharge,
   setTreatment,
 } from './support/amounts'
 import {
@@ -87,6 +88,12 @@ async function noSideScroll(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
+  expect(overflow).toBeLessThanOrEqual(0)
+}
+
+/** A table's own box doesn't scroll sideways either. */
+async function fits(table: Locator) {
+  const overflow = await table.evaluate((e) => e.scrollWidth - e.clientWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 }
 
@@ -1989,5 +1996,106 @@ test.describe('The rent payments as a table on wide screens', () => {
     )
     await expect(monthPanel(page, 'November')).toHaveCount(0)
     await expect(rentTable(page)).toBeVisible()
+  })
+})
+
+test.describe('The charges and their months on one page on wide screens', () => {
+  const lastYear = new Date().getFullYear() - 1
+  const october = `01/10/${String(lastYear)}`
+
+  /** A maintenance charge and Putkiremontti from last year's October. */
+  async function withCharges(page: Page) {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '214', october)
+    await addFinancingCharge(page, 'Putkiremontti', '86', october)
+    return id
+  }
+
+  const table = (page: Page) =>
+    page.getByRole('region', { name: 'Charges by month' })
+  const chooseLastYear = (page: Page) =>
+    page.getByRole('button', { name: String(lastYear), exact: true }).click()
+
+  test('The amounts and the months side by side', async ({
+    page,
+  }, testInfo) => {
+    await withCharges(page)
+    await chooseLastYear(page)
+
+    await expect(page).toHaveURL(
+      new RegExp(`/charges\\?year=${String(lastYear)}$`),
+    )
+    const rows = table(page).getByRole('row')
+    await expect(rows).toHaveCount(5)
+    await expect(rows.first()).toContainText('Putkiremontti')
+    for (const [i, month] of ['December', 'November', 'October'].entries()) {
+      await expect(rows.nth(i + 1).getByRole('rowheader')).toContainText(month)
+      await expect(rows.nth(i + 1).getByRole('cell')).toHaveText([
+        '€214.00',
+        '€86.00',
+        '€300.00',
+      ])
+    }
+    await expect(rows.last().getByRole('cell')).toHaveText([
+      '€642.00',
+      '€258.00',
+      '€900.00',
+    ])
+    await expect(page.getByRole('list', { name: 'Months' })).toBeHidden()
+    const change = page.getByRole('button', {
+      name: 'Change: Maintenance charge',
+    })
+    const button = await box(change)
+    expect(button.x + button.width).toBeLessThanOrEqual(
+      (await box(table(page))).x,
+    )
+    await fits(table(page))
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'charges, laptop')
+  })
+
+  test('The charges page has the amounts beside it', async ({ page }) => {
+    const id = await withCharges(page)
+    await page.goto(`/properties/${id}/charges`)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Charges', exact: true }),
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    await expect(
+      page.getByRole('button', { name: 'Change: Maintenance charge' }),
+    ).toBeVisible()
+    await expect(table(page)).toBeVisible()
+  })
+
+  test('A one-off month in the table', async ({ page }) => {
+    await withCharges(page)
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'November',
+      year: lastYear,
+      amount: '0',
+      note: 'Vastikevapaa kuukausi',
+    })
+    await chooseLastYear(page)
+    const rows = table(page).getByRole('row')
+    await expect(rows).toHaveCount(6)
+    await expect(rows.nth(2).getByRole('cell')).toHaveText([
+      '€0.00',
+      '€86.00',
+      '€86.00',
+    ])
+    await expect(rows.nth(3)).toContainText('One-off month, usually €214.00')
+    await expect(rows.nth(3)).toContainText('Vastikevapaa kuukausi')
+  })
+
+  test('No charges on a wide screen', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/charges`)
+    await expect(
+      page.getByRole('button', { name: 'Set: Maintenance charge' }),
+    ).toBeVisible()
+    await expect(table(page)).toHaveCount(0)
+    await expect(page.getByText('No charges set')).toBeHidden()
   })
 })

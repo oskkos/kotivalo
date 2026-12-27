@@ -11,6 +11,8 @@ import type { ReactNode } from 'react'
 
 export function FlatPageHeader(props: {
   title: string
+  /** The title from 1200 px, where it differs. */
+  wideTitle?: string
   /** Under the title; left out on a page without one. */
   line?: string
   backLabel: string
@@ -18,6 +20,15 @@ export function FlatPageHeader(props: {
   /** On the right from 1200 px only; a narrower window has its own place. */
   wideActions?: ReactNode
 }) {
+  const { title, wideTitle = title } = props
+  // CSS shows one of two titles, so the server renders both.
+  const titles =
+    wideTitle === title
+      ? [{ text: title, display: undefined }]
+      : [
+          { text: title, display: { lg: 'none' } },
+          { text: wideTitle, display: { xs: 'none', lg: 'block' } },
+        ]
   return (
     <Box
       component="header"
@@ -60,16 +71,20 @@ export function FlatPageHeader(props: {
           maxWidth: { lg: props.wideActions === undefined ? '100%' : '60%' },
         }}
       >
-        <Typography
-          variant="h3"
-          component="h1"
-          sx={{
-            fontSize: { xs: 18, lg: 28 },
-            textAlign: { xs: 'center', lg: 'left' },
-          }}
-        >
-          {props.title}
-        </Typography>
+        {titles.map(({ text, display }) => (
+          <Typography
+            key={text}
+            variant="h3"
+            component="h1"
+            sx={{
+              display,
+              fontSize: { xs: 18, lg: 28 },
+              textAlign: { xs: 'center', lg: 'left' },
+            }}
+          >
+            {text}
+          </Typography>
+        ))}
         {props.line === undefined ? null : (
           <Typography
             variant="body2"

@@ -507,6 +507,7 @@
   "charges_one_off": "{charge}: Poikkeava kuukausi, tavallisesti {amount}",
   "charges_page_title": "Vastikkeet kuukausittain – Kotivalo",
   "charges_started": "{charge} alkoi",
+  "charges_table_occupants": "Asukkaita",
   "charges_title": "Vastikkeet kuukausittain",
   "charges_treatment_not_set": "Käsittelyä ei ole asetettu",
   "charges_year": "Vuosi",

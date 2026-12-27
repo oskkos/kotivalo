@@ -507,6 +507,7 @@
   "charges_one_off": "{charge}: Avvikande månad, vanligtvis {amount}",
   "charges_page_title": "Vederlag per månad – Kotivalo",
   "charges_started": "{charge}: började tas ut",
+  "charges_table_occupants": "Boende",
   "charges_title": "Vederlag per månad",
   "charges_treatment_not_set": "Behandlingen är inte angiven",
   "charges_year": "År",

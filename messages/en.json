@@ -507,6 +507,7 @@
   "charges_one_off": "{charge}: One-off month, usually {amount}",
   "charges_page_title": "Charges by month – Kotivalo",
   "charges_started": "{charge} started",
+  "charges_table_occupants": "Occupants",
   "charges_title": "Charges by month",
   "charges_treatment_not_set": "Treatment not set",
   "charges_year": "Year",
