@@ -31,7 +31,7 @@ None.
 
 - **Tables:** none. No schema change or migration.
 - **Server:** the year's entries also carry who logged them (`forPropertyYear`), and an entry's page also reads the list of its year (two more queries for every reader of an entry's details, also on a phone, because the server doesn't know the window's width).
-- **Shared components:** `components/FlatFrame.tsx` (the menu beside a flat's pages), a layout route `routes/_authed/properties/$propertyId/route.tsx`, `components/FlatPageHeader.tsx` (back arrow, title and address; from 1200 px the title on the left and no arrow), `Page` (starts beside the menu inside the frame).
+- **Shared components:** `features/properties/FlatFrame.tsx` (the menu beside a flat's pages), a layout route `routes/_authed/properties/$propertyId/route.tsx`, `components/FlatPageHeader.tsx` (back arrow, title and address; from 1200 px the title on the left and no arrow), `Page` (starts beside the menu inside the frame).
 - **Features:** `ledger/` (`month-table.ts`, `MonthTable.tsx`, `LedgerPage.tsx`), `transactions/` (`EntriesTable.tsx`, `TransactionsPage.tsx`, `TransactionDetails.tsx`, their routes), `properties/FlatActionsPanel.tsx`, `statistics/time-axis.ts`.
 - **Messages:** the menu's name, the tables' names and new headings, *Kaikki* for the category choice, in Finnish, Swedish and English.
 - **Personal data:** none new; the name of who logged an entry is already on its details, for the same readers.

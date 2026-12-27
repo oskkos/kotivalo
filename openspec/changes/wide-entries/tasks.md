@@ -1,7 +1,7 @@
 ## 1. The menu of a flat's pages
 
 - [x] 1.1 `features/properties/flat-pages.ts`: the menu's items (label, route) and, for each of the flat's routes that isn't a form, the item it belongs to. Verify: `flat-pages.test.ts` checks the order and that every route of a flat in the route tree is either listed or named as a form
-- [x] 1.2 `components/FlatFrame.tsx` (the menu, from `lg`, and the page beside it) and the layout route `properties/$propertyId/route.tsx`; `Page` takes its left margin from the frame's CSS variable. Messages for *Kaikki asunnot*. Verify: `FlatFrame.test.tsx`, `Page.test.tsx`
+- [x] 1.2 `features/properties/FlatFrame.tsx` (the menu, from `lg`, and the page beside it) and the layout route `properties/$propertyId/route.tsx`; `Page` takes its left margin from the frame's CSS variable. Messages for *Kaikki asunnot*. Verify: Playwright in `e2e/wide-screen.spec.ts` (task 1.4), because CSS decides what is shown
 - [x] 1.3 `components/FlatPageHeader.tsx`, used by the pages with the menu that have the arrow, title and address grid. Verify: their component tests still pass
 - [x] 1.4 `FlatActionsPanel.tsx`: *Asunnon sivut* only below `lg`. Playwright in `e2e/wide-screen.spec.ts`: the scenarios of "A flat's pages in a menu on wide screens" and the changed ones of "The flat's actions beside its details on wide screens"
 - [x] 1.5 CLAUDE.md ("Signed-in pages": the frame, and that a new flat route is listed), `docs/agents/current-state.md`; the guide's `asunnot.mdx` and `index.mdx` in three languages. Verify: `pnpm guide:check`

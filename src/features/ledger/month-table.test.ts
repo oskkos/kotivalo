@@ -119,6 +119,36 @@ describe('The income and costs page as a table on wide screens', () => {
     ])
   })
 
+  test('a one-off month is in the column of its charge', () => {
+    const table = monthTable(
+      ledger([
+        month('2025-04', [charge('w', 'water', 2200)]),
+        month('2025-03', [
+          charge('w', 'water', 1000, {
+            source: {
+              kind: 'month',
+              month: '2025-03',
+              id: 'w',
+              name: null,
+              oneOff: { note: 'Hyvitys' },
+            },
+          }),
+        ]),
+      ]),
+    )
+    expect(table.columns.map((c) => c.key)).toEqual([
+      'rent',
+      'charge:water:w',
+      'recorded',
+      'costs',
+      'net',
+    ])
+    expect(table.rows.map((r) => r.cells)).toEqual([
+      [null, 2200, null, 2200, -2200],
+      [null, 1000, null, 1000, -1000],
+    ])
+  })
+
   test('damage kept from a deposit lowers the recorded costs', () => {
     const table = monthTable(
       ledger([
