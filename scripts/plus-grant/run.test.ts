@@ -6,13 +6,13 @@ import { runPlusGrant } from './run.ts'
 const now = new Date('2027-01-11T12:00:00Z')
 
 /** Runs the command with Wrangler's answer, and returns what it did. */
-function grant(args: string[], answer: () => string) {
+function grant(args: string[], answer: () => string, at = now) {
   const commands: string[][] = []
   const printed: string[] = []
   const errors: string[] = []
   const code = runPlusGrant(
     args,
-    now,
+    at,
     (command) => {
       commands.push(command)
       return answer()
@@ -51,6 +51,18 @@ describe('Granting Plus with a command', () => {
       printed: ['annika@example.com has Plus until 2027-02-10.'],
       errors: [],
     })
+  })
+
+  test("The printed date is Finland's", () => {
+    const result = grant(
+      ['annika@example.com'],
+      () => answerWith({ expires_at: 0 }),
+      new Date('2027-01-11T22:30:00Z'),
+    )
+
+    expect(result.printed).toEqual([
+      'annika@example.com has Plus until 2027-02-11.',
+    ])
   })
 
   test('A run that changed nothing says so and fails', () => {
