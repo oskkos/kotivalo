@@ -15,6 +15,7 @@ import { formatArea, formatDate } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { layout } from '#/theme/theme'
 import type { ArchivedProperty, Property } from './property'
 import { ownershipLine, type CardOwner } from './ownership-line'
 import { roomCountLabel } from './room-count'
@@ -269,6 +270,9 @@ function Header(): ReactNode {
         pr: 1.5,
         pt: 2,
         pb: 0.5,
+        // From `lg` the logo is in the side navigation and the button beside
+        // the title.
+        display: { lg: 'none' },
       }}
     >
       <Logo size={28} />
@@ -302,41 +306,80 @@ export function PropertyList({
   install,
 }: Props) {
   return (
-    <Page width="list">
+    <Page
+      width="wide"
+      sx={{ maxWidth: { xs: layout.column.list, lg: layout.column.wide } }}
+    >
       <Header />
       <Stack
         component="main"
-        sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1, pb: 4 }}
+        sx={{ flex: 1, gap: 1.75, px: 2.5, pt: { xs: 1, lg: 2 }, pb: 4 }}
       >
-        <Stack>
-          <Typography variant="h1">{m.properties_title()}</Typography>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
+        >
+          <Stack>
+            <Typography variant="h1">{m.properties_title()}</Typography>
+            {properties.length === 0 ? null : (
+              <Typography variant="body2" color="text.secondary">
+                {m.properties_count({ count: properties.length })}
+              </Typography>
+            )}
+          </Stack>
+          {/* The empty state has this button of its own. */}
           {properties.length === 0 ? null : (
-            <Typography variant="body2" color="text.secondary">
-              {m.properties_count({ count: properties.length })}
-            </Typography>
+            <Button
+              component={Link}
+              to="/properties/new"
+              startIcon={<PlusIcon />}
+              sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
+            >
+              {m.property_add()}
+            </Button>
           )}
         </Stack>
-        {summary}
-        {notices}
-        {properties.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <Stack component="ul" sx={cardGrid}>
-            {properties.map((property) => (
-              <li key={property.id}>
-                <PropertyCard
-                  property={property}
-                  owners={owners[property.id]}
-                  status={statuses[property.id]}
-                  rentStatus={rentStatuses[property.id]}
-                  planChip={planChips[property.id]}
-                />
-              </li>
-            ))}
+        {/* The month's rent is first on a phone and beside the flats from
+            `lg`; without it the flats have the whole width. */}
+        <Box
+          sx={{
+            display: { xs: 'flex', lg: 'grid' },
+            flexDirection: 'column',
+            gridTemplateColumns: summary
+              ? 'minmax(0, 1fr) 340px'
+              : 'minmax(0, 1fr)',
+            alignItems: { lg: 'start' },
+            gap: { xs: 1.75, lg: 2.5 },
+          }}
+        >
+          {summary ? (
+            <Box sx={{ gridColumn: 2, gridRow: 1 }}>{summary}</Box>
+          ) : null}
+          <Stack sx={{ gridColumn: 1, gridRow: 1, gap: 1.75, minWidth: 0 }}>
+            {notices}
+            {properties.length === 0 ? (
+              <EmptyState />
+            ) : (
+              <Stack component="ul" sx={cardGrid}>
+                {properties.map((property) => (
+                  <li key={property.id}>
+                    <PropertyCard
+                      property={property}
+                      owners={owners[property.id]}
+                      status={statuses[property.id]}
+                      rentStatus={rentStatuses[property.id]}
+                      planChip={planChips[property.id]}
+                    />
+                  </li>
+                ))}
+              </Stack>
+            )}
+            {properties.length === 0 ? null : install}
+            {archived.length === 0 ? null : (
+              <ArchivedSection flats={archived} />
+            )}
           </Stack>
-        )}
-        {properties.length === 0 ? null : install}
-        {archived.length === 0 ? null : <ArchivedSection flats={archived} />}
+        </Box>
       </Stack>
       {bottomNav}
     </Page>

@@ -46,13 +46,14 @@ export function RentSummary(props: Props) {
       >
         {rentSummaryTitle(props.month)}
       </Typography>
-      {/* In a row from 900 px: the amount, the bar and the late count. */}
+      {/* In a row in a window of 900–1199 px: the amount, the bar and the
+          late count. From 1200 px the card is a narrow column again. */}
       <Box
         sx={{
           display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          alignItems: { md: 'center' },
-          gap: { xs: 1, md: 3 },
+          flexDirection: { xs: 'column', md: 'row', lg: 'column' },
+          alignItems: { md: 'center', lg: 'stretch' },
+          gap: { xs: 1, md: 3, lg: 1 },
         }}
       >
         <Typography
@@ -81,7 +82,7 @@ export function RentSummary(props: Props) {
         <Box
           aria-hidden="true"
           sx={{
-            flex: { md: 1 },
+            flex: { md: 1, lg: 'none' },
             height: 8,
             borderRadius: 4,
             bgcolor: roles.hero.tint,
