@@ -19,30 +19,30 @@ import { lastCharged } from './ended-like'
 import {
   occupantsOn,
   usageChargesOfMonth,
+  usageChargeYears,
   type UsageChargePeriods,
 } from './months'
 import type { UsageChargesView } from './usage-charges.server'
-import { FlatPageHeader } from '#/components/FlatPageHeader'
-import { Page } from '#/components/Page'
+import { AmountsAndMonths } from '#/components/AmountsAndMonths'
+import type { UsageChargeLinks } from './UsageChargeLinks'
 
-interface Props {
+/** The usage charges and, for owners, the links that change them. */
+interface UsageChargesProps extends Partial<UsageChargeLinks> {
   view: Pick<
     UsageChargesView,
     'role' | 'recording' | 'canRecord' | 'today' | 'charges' | 'tenancies'
   >
+}
+
+interface Props extends UsageChargesProps {
   address: string
   onBack: () => void
-  /** Owners only: the link to add a usage charge. */
+  /** Owners only: the link to add a usage charge, at the bottom below 1200 px. */
   add?: ReactNode
-  /** Owners only: the link to change a usage charge. */
-  change?: (charge: UsageChargePeriods) => ReactNode
-  /** Owners only: the link to add a one-off month. */
-  addOneOff?: ReactNode
-  /** Owners only: wraps a listed one-off month in the link to its form. */
-  editOneOff?: (
-    row: { chargeId: string; month: string },
-    content: ReactNode,
-  ) => ReactNode
+  /** The same at the top of the page from 1200 px. */
+  wideAdd?: ReactNode
+  /** The year's months beside the usage charges from 1200 px. */
+  months?: ReactNode
 }
 
 const card = {
@@ -182,7 +182,8 @@ function OneOffMonths(props: {
   )
 }
 
-export function UsageChargesPage(props: Props) {
+/** The usage charges: the page's content, and a column of the months page. */
+export function UsageCharges(props: UsageChargesProps) {
   const { view } = props
   // An owner of a read-only flat sees the charges but changes nothing.
   const owner = view.canRecord
@@ -191,173 +192,196 @@ export function UsageChargesPage(props: Props) {
   const active = view.charges.filter((c) => !isEnded(c.periods, view.today))
   const ended = view.charges.filter((c) => isEnded(c.periods, view.today))
   return (
-    <Page width="page">
-      <FlatPageHeader
-        title={m.usage_charges_title()}
-        line={props.address}
-        backLabel={m.amounts_back()}
-        onBack={props.onBack}
-      />
-      <Stack component="main" sx={{ gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}>
-        {view.charges.length === 0 ? (
-          <Typography sx={{ ...card, px: 2, py: 1.75, fontWeight: 800 }}>
-            {m.usage_charges_none()}
-          </Typography>
-        ) : null}
-        {active.length > 0 ? (
-          <Box
-            component="ul"
-            aria-label={m.usage_charges_title()}
-            sx={{ ...card, listStyle: 'none', m: 0, px: 2, py: 0 }}
-          >
-            {active.map((charge) => {
-              const current = periodOn(charge.periods, view.today)
-              const shown = current ?? charge.periods.at(0)
-              const upcoming = charge.periods.find(
-                (p) => p.validFrom > view.today && p !== shown,
-              )
-              const per = charge.basis === 'per_occupant' ? persons : 1
-              return (
+    <>
+      {view.charges.length === 0 ? (
+        <Typography sx={{ ...card, px: 2, py: 1.75, fontWeight: 800 }}>
+          {m.usage_charges_none()}
+        </Typography>
+      ) : null}
+      {active.length > 0 ? (
+        <Box
+          component="ul"
+          aria-label={m.usage_charges_title()}
+          sx={{ ...card, listStyle: 'none', m: 0, px: 2, py: 0 }}
+        >
+          {active.map((charge) => {
+            const current = periodOn(charge.periods, view.today)
+            const shown = current ?? charge.periods.at(0)
+            const upcoming = charge.periods.find(
+              (p) => p.validFrom > view.today && p !== shown,
+            )
+            const per = charge.basis === 'per_occupant' ? persons : 1
+            return (
+              <Box
+                component="li"
+                key={charge.id}
+                sx={{
+                  py: 1.25,
+                  '& + &': { borderTop: `1px solid ${roles.line.divider}` },
+                }}
+              >
                 <Box
-                  component="li"
-                  key={charge.id}
                   sx={{
-                    py: 1.25,
-                    '& + &': { borderTop: `1px solid ${roles.line.divider}` },
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr) auto',
+                    alignItems: 'center',
+                    columnGap: 1.5,
                   }}
                 >
-                  <Stack
-                    direction="row"
-                    sx={{ alignItems: 'center', gap: 1.5 }}
-                  >
-                    <Stack sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 900 }}>
-                        {chargeName(charge)}
+                  <Stack sx={{ minWidth: 0 }}>
+                    <Typography sx={{ fontWeight: 900 }}>
+                      {chargeName(charge)}
+                    </Typography>
+                    {shown && charge.basis === 'per_occupant' ? (
+                      <Typography variant="body2" color="text.secondary">
+                        {perUnitText(charge, shown.value, persons)}
                       </Typography>
-                      {shown && charge.basis === 'per_occupant' ? (
-                        <Typography variant="body2" color="text.secondary">
-                          {perUnitText(charge, shown.value, persons)}
-                        </Typography>
-                      ) : null}
-                      {shown ? (
-                        <Typography variant="body2" color="text.secondary">
-                          {m.amounts_from({
-                            date: formatDate(shown.validFrom),
-                          })}
-                        </Typography>
-                      ) : null}
-                    </Stack>
+                    ) : null}
                     {shown ? (
-                      <Typography sx={{ fontWeight: 900 }}>
-                        {m.amounts_per_month({
-                          amount: formatMoney(shown.value * per),
+                      <Typography variant="body2" color="text.secondary">
+                        {m.amounts_from({
+                          date: formatDate(shown.validFrom),
                         })}
                       </Typography>
                     ) : null}
-                    {owner ? props.change?.(charge) : null}
                   </Stack>
-                  {upcoming ? (
-                    <Box
-                      sx={{
-                        mt: 0.75,
-                        bgcolor: roles.tint.yellow,
-                        borderRadius: `${String(radii.input)}px`,
-                        px: 1.5,
-                        py: 0.75,
-                        fontSize: 13,
-                        fontWeight: 800,
-                      }}
-                    >
-                      {m.amounts_upcoming({
-                        date: formatDate(upcoming.validFrom),
-                        amount: unitAmount(charge, upcoming.value),
+                  {shown ? (
+                    <Typography sx={{ fontWeight: 900, gridColumn: 1 }}>
+                      {m.amounts_per_month({
+                        amount: formatMoney(shown.value * per),
                       })}
+                    </Typography>
+                  ) : null}
+                  {owner && props.change ? (
+                    // Beside the texts and the amount under them.
+                    <Box sx={{ gridColumn: 2, gridRow: '1 / span 2' }}>
+                      {props.change(charge)}
                     </Box>
                   ) : null}
                 </Box>
+                {upcoming ? (
+                  <Box
+                    sx={{
+                      mt: 0.75,
+                      bgcolor: roles.tint.yellow,
+                      borderRadius: `${String(radii.input)}px`,
+                      px: 1.5,
+                      py: 0.75,
+                      fontSize: 13,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {m.amounts_upcoming({
+                      date: formatDate(upcoming.validFrom),
+                      amount: unitAmount(charge, upcoming.value),
+                    })}
+                  </Box>
+                ) : null}
+              </Box>
+            )
+          })}
+        </Box>
+      ) : null}
+      {ended.length > 0 ? (
+        <Stack
+          component="section"
+          aria-labelledby="ended-usage-charges"
+          sx={{ gap: 0.75 }}
+        >
+          <Typography
+            id="ended-usage-charges"
+            component="h2"
+            sx={{ fontSize: 15, fontWeight: 900 }}
+          >
+            {m.usage_charges_ended_title()}
+          </Typography>
+          <Box
+            component="ul"
+            sx={{ ...card, listStyle: 'none', m: 0, px: 2, py: 0 }}
+          >
+            {ended.map((charge) => {
+              const last = lastCharged(charge.periods)
+              return (
+                <Stack
+                  component="li"
+                  key={charge.id}
+                  direction="row"
+                  sx={{ alignItems: 'center', gap: 1.5, minHeight: 56 }}
+                >
+                  <Stack sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontWeight: 800 }}>
+                      {chargeName(charge)}
+                    </Typography>
+                    {last?.validTo ? (
+                      <Typography variant="body2" color="text.secondary">
+                        {m.amounts_charge_ended({
+                          date: formatDate(last.validTo),
+                          amount: unitAmount(charge, last.value),
+                        })}
+                      </Typography>
+                    ) : null}
+                  </Stack>
+                  {owner ? props.change?.(charge) : null}
+                </Stack>
               )
             })}
           </Box>
-        ) : null}
-        {ended.length > 0 ? (
-          <Stack
-            component="section"
-            aria-labelledby="ended-usage-charges"
-            sx={{ gap: 0.75 }}
-          >
-            <Typography
-              id="ended-usage-charges"
-              component="h2"
-              sx={{ fontSize: 15, fontWeight: 900 }}
-            >
-              {m.usage_charges_ended_title()}
-            </Typography>
-            <Box
-              component="ul"
-              sx={{ ...card, listStyle: 'none', m: 0, px: 2, py: 0 }}
-            >
-              {ended.map((charge) => {
-                const last = lastCharged(charge.periods)
-                return (
-                  <Stack
-                    component="li"
-                    key={charge.id}
-                    direction="row"
-                    sx={{ alignItems: 'center', gap: 1.5, minHeight: 56 }}
-                  >
-                    <Stack sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 800 }}>
-                        {chargeName(charge)}
-                      </Typography>
-                      {last?.validTo ? (
-                        <Typography variant="body2" color="text.secondary">
-                          {m.amounts_charge_ended({
-                            date: formatDate(last.validTo),
-                            amount: unitAmount(charge, last.value),
-                          })}
-                        </Typography>
-                      ) : null}
-                    </Stack>
-                    {owner ? props.change?.(charge) : null}
-                  </Stack>
-                )
-              })}
-            </Box>
-          </Stack>
-        ) : null}
-        {view.charges.length > 0 ? (
-          <OneOffMonths
-            view={view}
-            owner={owner}
-            addOneOff={props.addOneOff}
-            editOneOff={props.editOneOff}
-          />
-        ) : null}
-        <Typography variant="body2" color="text.secondary">
-          {m.usage_charges_occupants_note()}
-        </Typography>
-        {recordingNote(view) ? (
-          <Typography variant="body2" color="text.secondary">
-            {recordingNote(view)}
-          </Typography>
-        ) : null}
-      </Stack>
-      {owner ? (
-        <Box
-          component="footer"
-          sx={{
-            position: 'sticky',
-            bottom: 0,
-            px: 2.5,
-            pt: 1.5,
-            pb: 3.5,
-            bgcolor: 'background.default',
-            borderTop: `1px solid ${roles.line.card}`,
-          }}
-        >
-          {props.add}
-        </Box>
+        </Stack>
       ) : null}
-    </Page>
+      {view.charges.length > 0 ? (
+        <OneOffMonths
+          view={view}
+          owner={owner}
+          addOneOff={props.addOneOff}
+          editOneOff={props.editOneOff}
+        />
+      ) : null}
+      <Typography variant="body2" color="text.secondary">
+        {m.usage_charges_occupants_note()}
+      </Typography>
+      {recordingNote(view) ? (
+        <Typography variant="body2" color="text.secondary">
+          {recordingNote(view)}
+        </Typography>
+      ) : null}
+    </>
+  )
+}
+
+export function UsageChargesPage(props: Props) {
+  const { view } = props
+  const owner = view.canRecord
+  return (
+    <AmountsAndMonths
+      own="amounts"
+      title={m.usage_charges_title()}
+      wideTitle={m.usage_charges_title()}
+      line={props.address}
+      backLabel={m.amounts_back()}
+      onBack={props.onBack}
+      amounts={<UsageCharges {...props} />}
+      months={props.months}
+      hasMonths={usageChargeYears(view.charges, view.today).length > 0}
+      wideAction={owner ? props.wideAdd : undefined}
+      footer={
+        owner ? (
+          <Box
+            component="footer"
+            sx={{
+              display: { lg: 'none' },
+              position: 'sticky',
+              bottom: 0,
+              px: 2.5,
+              pt: 1.5,
+              pb: 3.5,
+              bgcolor: 'background.default',
+              borderTop: `1px solid ${roles.line.card}`,
+            }}
+          >
+            {props.add}
+          </Box>
+        ) : null
+      }
+    />
   )
 }

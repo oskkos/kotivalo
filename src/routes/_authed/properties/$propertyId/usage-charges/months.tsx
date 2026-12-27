@@ -2,6 +2,11 @@ import { createFileRoute, notFound, useRouter } from '@tanstack/react-router'
 import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getUsageCharges } from '#/features/usage-charges/functions'
+import {
+  AddUsageChargeLink,
+  usageChargeLinks,
+} from '#/features/usage-charges/UsageChargeLinks'
+import { UsageCharges } from '#/features/usage-charges/UsageChargesPage'
 import { UsageChargesByMonthPage } from '#/features/usage-charges/UsageChargesByMonthPage'
 import { m } from '#/paraglide/messages.js'
 
@@ -43,6 +48,8 @@ function UsageChargesByMonthRoute() {
       propertyId={propertyId}
       address={view.property.streetAddress}
       year={year}
+      charges={<UsageCharges view={view} {...usageChargeLinks(propertyId)} />}
+      wideAdd={<AddUsageChargeLink propertyId={propertyId} top />}
       onBack={() => {
         void router.navigate({
           to: '/properties/$propertyId',
@@ -54,6 +61,7 @@ function UsageChargesByMonthRoute() {
           to: '/properties/$propertyId/usage-charges/months',
           params: { propertyId },
           search: { year: chosen },
+          resetScroll: false,
         })
       }}
     />
