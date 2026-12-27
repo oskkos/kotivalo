@@ -8,7 +8,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { dayBefore } from '#/lib/dates'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -25,13 +25,11 @@ import {
 } from './labels'
 import { currentAndUpcoming, isEnded, periodOn, valueInMonth } from './periods'
 import type { RecurringAmountsView } from './recurring-amounts.server'
-import { FlatPageHeader } from '#/components/FlatPageHeader'
-import { Page } from '#/components/Page'
+import { AmountsAndMonths } from '#/components/AmountsAndMonths'
+import { hasChargeMonths } from './ChargesPage'
 
-interface Props {
-  view: RecurringAmountsView
-  address: string
-  onBack: () => void
+/** Where the buttons of the charge amounts lead. */
+export interface AmountActions {
   /** Opens the form for an amount, or for the treatment. */
   onEdit: (what: SingleKind | 'treatment') => void
   /** Opens the form of a financing charge. */
@@ -41,6 +39,14 @@ interface Props {
   onAddException: () => void
   /** Opens the form of a one-off month: its charge (`maintenance` or an id) and month. */
   onEditException: (charge: string, month: string) => void
+}
+
+interface Props extends AmountActions {
+  view: RecurringAmountsView
+  address: string
+  onBack: () => void
+  /** The year's months beside the amounts from 1200 px. */
+  months?: ReactNode
 }
 
 const card = {
@@ -602,72 +608,83 @@ const endedRow = {
   fontWeight: 'inherit',
 } as const
 
-export function RecurringAmountsPage(props: Props) {
+/** The charge amounts: the page's content, and a column of the charges page. */
+export function ChargeAmounts(
+  props: AmountActions & { view: RecurringAmountsView },
+) {
   const { view } = props
   // An owner of a read-only flat sees the amounts but changes nothing.
   const canEdit = view.canRecord
   return (
-    <Page width="page">
-      <FlatPageHeader
-        title={m.amounts_title()}
-        line={props.address}
-        backLabel={m.amounts_back()}
-        onBack={props.onBack}
-      />
-      <Stack component="main" sx={{ gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}>
-        {KINDS.map((kind) => (
-          <AmountCard
-            key={kind}
-            kind={kind}
-            view={view}
-            canEdit={canEdit}
-            onEdit={() => {
-              props.onEdit(kind)
-            }}
-          />
-        ))}
-        <FinancingCharges
+    <>
+      {KINDS.map((kind) => (
+        <AmountCard
+          key={kind}
+          kind={kind}
           view={view}
           canEdit={canEdit}
-          onEditCharge={props.onEditCharge}
-          onAddCharge={props.onAddCharge}
-          onEditTreatment={() => {
-            props.onEdit('treatment')
+          onEdit={() => {
+            props.onEdit(kind)
           }}
         />
-        <EndedCharges
-          view={view}
-          canEdit={canEdit}
-          onEditCharge={props.onEditCharge}
-        />
-        <OneOffMonths
-          view={view}
-          canEdit={canEdit}
-          onAdd={props.onAddException}
-          onEdit={props.onEditException}
-        />
-        {view.capitalised > 0 ? (
-          <Box
-            sx={{
-              bgcolor: roles.tint.lavender,
-              borderRadius: `${String(radii.input)}px`,
-              px: 1.75,
-              py: 1.5,
-              fontSize: 13,
-              fontWeight: 700,
-              lineHeight: 1.4,
-            }}
-          >
-            {m.amounts_capitalised_total({
-              amount: formatMoney(view.capitalised),
-            })}
-          </Box>
-        ) : null}
-        <Typography variant="body2" color="text.secondary">
-          {canEdit ? m.amounts_footnote() : recordingNote(view)}{' '}
-          {m.amounts_rent_note()}
-        </Typography>
-      </Stack>
-    </Page>
+      ))}
+      <FinancingCharges
+        view={view}
+        canEdit={canEdit}
+        onEditCharge={props.onEditCharge}
+        onAddCharge={props.onAddCharge}
+        onEditTreatment={() => {
+          props.onEdit('treatment')
+        }}
+      />
+      <EndedCharges
+        view={view}
+        canEdit={canEdit}
+        onEditCharge={props.onEditCharge}
+      />
+      <OneOffMonths
+        view={view}
+        canEdit={canEdit}
+        onAdd={props.onAddException}
+        onEdit={props.onEditException}
+      />
+      {view.capitalised > 0 ? (
+        <Box
+          sx={{
+            bgcolor: roles.tint.lavender,
+            borderRadius: `${String(radii.input)}px`,
+            px: 1.75,
+            py: 1.5,
+            fontSize: 13,
+            fontWeight: 700,
+            lineHeight: 1.4,
+          }}
+        >
+          {m.amounts_capitalised_total({
+            amount: formatMoney(view.capitalised),
+          })}
+        </Box>
+      ) : null}
+      <Typography variant="body2" color="text.secondary">
+        {canEdit ? m.amounts_footnote() : recordingNote(view)}{' '}
+        {m.amounts_rent_note()}
+      </Typography>
+    </>
+  )
+}
+
+export function RecurringAmountsPage(props: Props) {
+  return (
+    <AmountsAndMonths
+      own="amounts"
+      title={m.amounts_title()}
+      wideTitle={m.amounts_title()}
+      line={props.address}
+      backLabel={m.amounts_back()}
+      onBack={props.onBack}
+      amounts={<ChargeAmounts {...props} />}
+      months={props.months}
+      hasMonths={hasChargeMonths(props.view)}
+    />
   )
 }

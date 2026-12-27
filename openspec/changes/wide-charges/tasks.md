@@ -1,8 +1,8 @@
 ## 1. The charges and their months on one page
 
-- [ ] 1.1 `AmountsAndMonths.tsx`, `wideTitle` in `FlatPageHeader`, `MonthSumsTable.tsx`; `ChargeAmounts` and `ChargeMonths` as the columns of both routes. Messages in fi, sv and en. Verify: the pages' component tests
-- [ ] 1.2 Playwright: the scenarios of "The charges and their months on one page on wide screens"
-- [ ] 1.3 Guide `vastikkeet.mdx` in three languages, `docs/agents/current-state.md`. Verify: `pnpm guide:check`
+- [x] 1.1 `AmountsAndMonths.tsx`, `wideTitle` in `FlatPageHeader`, `MonthSumsTable.tsx`; `ChargeAmounts` and `ChargeMonths` as the columns of both routes. Messages in fi, sv and en. Verify: the pages' component tests
+- [x] 1.2 Playwright: the scenarios of "The charges and their months on one page on wide screens"
+- [x] 1.3 Guide `vastikkeet.mdx` in three languages, `docs/agents/current-state.md`. Verify: `pnpm guide:check`
 
 ## 2. The usage charges and their months on one page
 

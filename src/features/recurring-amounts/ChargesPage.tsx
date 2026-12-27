@@ -9,6 +9,7 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { YearChoice } from '#/components/YearChoice'
 import { formatMoney, formatMonthName } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -24,10 +25,12 @@ import {
   type MonthCharge,
   type TreatmentKey,
 } from './charges'
+import type { RecurringAmountsView } from './recurring-amounts.server'
 import { chargeLabel, kindLabel, treatmentLabel } from './labels'
 import type { Period } from './periods'
-import { FlatPageHeader } from '#/components/FlatPageHeader'
-import { Page } from '#/components/Page'
+import { AmountsAndMonths } from '#/components/AmountsAndMonths'
+import { MonthMark } from './MonthMark'
+import { MonthSumsTable } from './MonthSumsTable'
 import { VacantMark } from '#/features/tenancies/VacantMark'
 import { vacantMonth, type TenancyDates } from '#/features/tenancies/vacancy'
 
@@ -42,14 +45,40 @@ export interface ChargesPageView {
   tenancies: readonly TenancyDates[]
 }
 
-interface Props {
+const periodsOf = (view: RecurringAmountsView): ChargePeriods => ({
+  maintenance: view.amounts.maintenance_charge,
+  financing: view.financingCharges,
+  exceptions: view.exceptions,
+})
+
+export const chargesPageView = (
+  view: RecurringAmountsView & { tenancies: readonly TenancyDates[] },
+): ChargesPageView => ({
+  role: view.role,
+  canRecord: view.canRecord,
+  today: view.today,
+  amounts: periodsOf(view),
+  treatments: view.treatments,
+  tenancies: view.tenancies,
+})
+
+/** Some charge has started, so there are months to show. */
+export const hasChargeMonths = (view: RecurringAmountsView): boolean =>
+  chargeYears(periodsOf(view), view.today).length > 0
+
+interface MonthsProps {
   view: ChargesPageView
   propertyId: string
-  address: string
   /** The year shown; the current year when not chosen or not offered. */
   year: number | undefined
-  onBack: () => void
   onYear: (year: number) => void
+}
+
+interface Props extends MonthsProps {
+  address: string
+  onBack: () => void
+  /** The charge amounts beside the months from 1200 px. */
+  amounts?: ReactNode
 }
 
 const card = {
@@ -170,7 +199,20 @@ function SummaryRow(props: { label: string; note?: string; amount: number }) {
   )
 }
 
-export function ChargesPage(props: Props) {
+/** The table's columns: the year's charges with something to show in it. */
+function tableColumns(months: readonly ChargeMonth[]) {
+  const columns = new Map<string, string>()
+  // Oldest first, so a charge added in the year comes last.
+  for (const charge of [...months].reverse().flatMap((row) => row.charges)) {
+    if (charge.cents > 0 || charge.oneOff || charge.ended) {
+      columns.set(charge.key, columns.get(charge.key) ?? labelOf(charge))
+    }
+  }
+  return [...columns].map(([key, label]) => ({ key, label }))
+}
+
+/** The year's charges: the page's content, and a column of the charge amounts page. */
+export function ChargeMonths(props: MonthsProps) {
   const { view } = props
   const years = chargeYears(view.amounts, view.today)
   const currentYear = Number(view.today.slice(0, 4))
@@ -181,183 +223,214 @@ export function ChargesPage(props: Props) {
   const charges = chargesOfYear(view.amounts, view.treatments, year, view.today)
 
   return (
-    <Page width="page">
-      <FlatPageHeader
-        title={m.charges_title()}
-        line={props.address}
-        backLabel={m.amounts_back()}
-        onBack={props.onBack}
-      />
-      <Stack
-        component="main"
-        sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}
-      >
-        {years.length === 0 ? (
+    <>
+      {years.length === 0 ? (
+        <Stack
+          component="section"
+          aria-labelledby="charges-empty-title"
+          sx={{ ...card, px: 2, py: 2.5, gap: 1, alignItems: 'flex-start' }}
+        >
+          <Typography
+            id="charges-empty-title"
+            component="h2"
+            sx={{ fontSize: 17, fontWeight: 900 }}
+          >
+            {m.charges_empty_title()}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {m.charges_empty_text()}
+          </Typography>
+          {view.canRecord ? (
+            <ButtonLink
+              to="/properties/$propertyId/amounts"
+              params={{ propertyId: props.propertyId }}
+              variant="contained"
+              sx={{ mt: 0.5, borderRadius: 999 }}
+            >
+              {m.charges_empty_set()}
+            </ButtonLink>
+          ) : null}
+        </Stack>
+      ) : (
+        <>
           <Stack
-            component="section"
-            aria-labelledby="charges-empty-title"
-            sx={{ ...card, px: 2, py: 2.5, gap: 1, alignItems: 'flex-start' }}
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1.5,
+            }}
           >
             <Typography
-              id="charges-empty-title"
               component="h2"
-              sx={{ fontSize: 17, fontWeight: 900 }}
+              sx={{
+                display: { xs: 'none', lg: 'block' },
+                fontSize: 18,
+                fontWeight: 900,
+              }}
             >
-              {m.charges_empty_title()}
+              {m.charges_title()}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {m.charges_empty_text()}
-            </Typography>
-            {view.canRecord ? (
-              <ButtonLink
-                to="/properties/$propertyId/amounts"
-                params={{ propertyId: props.propertyId }}
-                variant="contained"
-                sx={{ mt: 0.5, borderRadius: 999 }}
-              >
-                {m.charges_empty_set()}
-              </ButtonLink>
-            ) : null}
-          </Stack>
-        ) : (
-          <>
             <YearChoice
               label={m.charges_year()}
               years={years}
               year={year}
               onYear={props.onYear}
             />
-            <Stack
-              component="section"
-              aria-labelledby="charges-total-title"
-              sx={{ ...card, px: 2, py: 1.75, gap: 0.5 }}
+          </Stack>
+          <Stack
+            component="section"
+            aria-labelledby="charges-total-title"
+            sx={{ ...card, px: 2, py: 1.75, gap: 0.5 }}
+          >
+            <Typography
+              id="charges-total-title"
+              component="h2"
+              variant="body2"
+              sx={{ fontWeight: 800, color: 'text.secondary' }}
             >
-              <Typography
-                id="charges-total-title"
-                component="h2"
-                variant="body2"
-                sx={{ fontWeight: 800, color: 'text.secondary' }}
-              >
-                {m.charges_year_total({ year: String(year) })}
-              </Typography>
-              <Typography sx={{ fontSize: 26, fontWeight: 900 }}>
-                {formatMoney(charges.total)}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {m.charges_months_counted({ count: charges.months.length })}
-                {charges.estimate === undefined
-                  ? null
-                  : ` · ${m.charges_estimate({ amount: formatMoney(charges.estimate) })}`}
-              </Typography>
-              <Box component="dl" sx={{ m: 0, mt: 1 }}>
-                {charges.months.some((row) =>
-                  row.charges.some(
-                    (charge) => charge.kind === 'maintenance_charge',
-                  ),
-                ) ? (
-                  <SummaryRow
-                    label={kindLabel.maintenance_charge()}
-                    amount={charges.maintenance}
-                  />
-                ) : null}
-                {charges.financing.map((line) => (
-                  <SummaryRow
-                    key={`${line.chargeId}-${line.treatment}`}
-                    {...financingLabel(line)}
-                    amount={line.cents}
-                  />
-                ))}
-              </Box>
-            </Stack>
-            {charges.months.length > 0 ? (
-              <Box
-                component="ul"
-                aria-label={m.charges_months()}
-                sx={{
-                  ...card,
-                  m: 0,
-                  p: 0,
-                  listStyle: 'none',
-                  overflow: 'hidden',
-                }}
-              >
-                {charges.months.map((row, i) => (
+              {m.charges_year_total({ year: String(year) })}
+            </Typography>
+            <Typography sx={{ fontSize: 26, fontWeight: 900 }}>
+              {formatMoney(charges.total)}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {m.charges_months_counted({ count: charges.months.length })}
+              {charges.estimate === undefined
+                ? null
+                : ` · ${m.charges_estimate({ amount: formatMoney(charges.estimate) })}`}
+            </Typography>
+            <Box component="dl" sx={{ m: 0, mt: 1 }}>
+              {charges.months.some((row) =>
+                row.charges.some(
+                  (charge) => charge.kind === 'maintenance_charge',
+                ),
+              ) ? (
+                <SummaryRow
+                  label={kindLabel.maintenance_charge()}
+                  amount={charges.maintenance}
+                />
+              ) : null}
+              {charges.financing.map((line) => (
+                <SummaryRow
+                  key={`${line.chargeId}-${line.treatment}`}
+                  {...financingLabel(line)}
+                  amount={line.cents}
+                />
+              ))}
+            </Box>
+          </Stack>
+          {charges.months.length > 0 ? (
+            <MonthSumsTable
+              label={m.charges_title()}
+              columns={tableColumns(charges.months)}
+              rows={charges.months.map((row) => ({
+                month: row.month,
+                vacant: vacantMonth(view.tenancies, row.month),
+                cents: Object.fromEntries(
+                  row.charges.map((charge) => [charge.key, charge.cents]),
+                ),
+                total: row.total,
+                marks: monthMarks(row),
+              }))}
+            />
+          ) : null}
+          {charges.months.length > 0 ? (
+            <Box
+              component="ul"
+              aria-label={m.charges_months()}
+              sx={{
+                ...card,
+                m: 0,
+                p: 0,
+                listStyle: 'none',
+                overflow: 'hidden',
+                display: { lg: 'none' },
+              }}
+            >
+              {charges.months.map((row, i) => (
+                <Stack
+                  key={row.month}
+                  component="li"
+                  direction="row"
+                  sx={{
+                    alignItems: 'center',
+                    gap: 1.5,
+                    minHeight: 60,
+                    px: 2,
+                    py: 1,
+                    borderTop:
+                      i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
+                  }}
+                >
                   <Stack
-                    key={row.month}
-                    component="li"
-                    direction="row"
-                    sx={{
-                      alignItems: 'center',
-                      gap: 1.5,
-                      minHeight: 60,
-                      px: 2,
-                      py: 1,
-                      borderTop:
-                        i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
-                    }}
+                    sx={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}
                   >
                     <Stack
-                      sx={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}
+                      direction="row"
+                      sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
                     >
-                      <Stack
-                        direction="row"
-                        sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
-                      >
-                        <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
-                          {formatMonthName(row.month)}
-                        </Typography>
-                        {vacantMonth(view.tenancies, row.month) ? (
-                          <VacantMark />
-                        ) : null}
-                      </Stack>
-                      <Typography variant="body2" color="text.secondary">
-                        {monthDetail(row)}
+                      <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
+                        {formatMonthName(row.month)}
                       </Typography>
-                      {monthMarks(row).map((mark) => (
-                        <Typography
-                          key={mark.key}
-                          sx={{
-                            mt: 0.375,
-                            px: 1,
-                            borderRadius: 999,
-                            bgcolor: roles.tint.lavender,
-                            fontSize: 12,
-                            fontWeight: 800,
-                          }}
-                        >
-                          {mark.text}
-                        </Typography>
-                      ))}
+                      {vacantMonth(view.tenancies, row.month) ? (
+                        <VacantMark />
+                      ) : null}
                     </Stack>
-                    <Typography
-                      sx={{
-                        fontSize: 16,
-                        fontWeight: 900,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {formatMoney(row.total)}
+                    <Typography variant="body2" color="text.secondary">
+                      {monthDetail(row)}
                     </Typography>
+                    {monthMarks(row).map((mark) => (
+                      <MonthMark key={mark.key} text={mark.text} />
+                    ))}
                   </Stack>
-                ))}
-              </Box>
-            ) : null}
-            <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-              {m.charges_footnote()}{' '}
-              <TextLink
-                to="/properties/$propertyId/amounts"
-                params={{ propertyId: props.propertyId }}
-                sx={{ fontWeight: 800 }}
-              >
-                {m.amounts_title()}
-              </TextLink>
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
-              {m.vacant_month_footnote()}
-            </Typography>
-          </>
-        )}
-      </Stack>
-    </Page>
+                  <Typography
+                    sx={{
+                      fontSize: 16,
+                      fontWeight: 900,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {formatMoney(row.total)}
+                  </Typography>
+                </Stack>
+              ))}
+            </Box>
+          ) : null}
+          <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
+            {m.charges_footnote()}{' '}
+            <TextLink
+              to="/properties/$propertyId/amounts"
+              params={{ propertyId: props.propertyId }}
+              // Beside the amounts there is nowhere to go.
+              sx={{ fontWeight: 800, display: { lg: 'none' } }}
+            >
+              {m.amounts_title()}
+            </TextLink>
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ px: 0.5 }}>
+            {m.vacant_month_footnote()}
+          </Typography>
+        </>
+      )}
+    </>
+  )
+}
+
+export function ChargesPage(props: Props) {
+  const { view } = props
+  return (
+    <AmountsAndMonths
+      own="months"
+      title={m.charges_title()}
+      wideTitle={m.amounts_title()}
+      line={props.address}
+      backLabel={m.amounts_back()}
+      onBack={props.onBack}
+      amounts={props.amounts}
+      months={<ChargeMonths {...props} />}
+      hasMonths={chargeYears(view.amounts, view.today).length > 0}
+    />
   )
 }

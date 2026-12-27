@@ -27,7 +27,7 @@ None.
 - **Server:** none new. The charge amounts page reads what the charges page reads (the tenancies' dates too).
 - **Shared components:** `components/AmountsAndMonths.tsx` (new: the two columns), `components/FlatPageHeader.tsx` (a title of its own for wide windows).
 - **Features:** `recurring-amounts/` (`RecurringAmountsPage`, `ChargesPage`, `MonthSumsTable.tsx`), `usage-charges/` (`UsageChargesPage`, `UsageChargesByMonthPage`) and their four routes.
-- **Messages:** the heading of the left column and the occupants' column, in Finnish, Swedish and English.
+- **Messages:** the heading of the occupants' column, in Finnish, Swedish and English.
 - **Personal data:** none new.
 - **UI screens and the Design canvas:** *1920 · Vastikkeet* and *1920 · Käyttömaksut*.
 - **User guide:** `vastikkeet.mdx` and `kayttomaksut.mdx` in three languages.

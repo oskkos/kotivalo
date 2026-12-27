@@ -32,6 +32,9 @@ requirements:
     name: 'Charges are recorded as monthly periods'
     hash: '7052f01c7e32'
   - spec: recurring-amounts
+    name: 'The charges and their months on one page on wide screens'
+    hash: 'afc707790b8e'
+  - spec: recurring-amounts
     name: 'The charge amounts page'
     hash: '8fcbb7b26e19'
   - spec: recurring-amounts
@@ -161,6 +164,8 @@ Disponenten vet vilket husbolaget använder. Behandlingen är gemensam för bost
 - en månad då bostaden inte hade något hyresförhållande någon enda dag, med märket <Ui key="vacant_month_mark" />. Sidan säger vad märket betyder. Beloppen gäller hela bostaden, så märket beror inte på någons andel.
 
 <Shot id="charges-year" alt="Sidan med vederlagen månad för månad" />
+
+På en bred skärm, till exempel på en dator, finns vederlagen och deras månader på samma sida: beloppen till vänster och årets månader till höger i en tabell med en kolumn för varje vederlag och månadernas summa på den nedersta raden. Beloppen syns kvar när du väljer ett annat år.
 
 <Shot
   id="charges-one-off"

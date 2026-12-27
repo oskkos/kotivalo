@@ -20,7 +20,7 @@ Choosing a year on the charge amounts page goes to `/charges?year=…`, which lo
 
 ### 3. The title
 
-From 1200 px the title is the pair's common name, *Vastikkeet* or *Käyttömaksut*, at both addresses, and each column has a heading. Below 1200 px each page keeps its title. The two titles are two `h1` elements of which CSS shows one.
+From 1200 px the title is the pair's common name, *Vastikkeet* or *Käyttömaksut*, at both addresses, and the months have a heading of their own. Below 1200 px each page keeps its title. The two titles are two `h1` elements of which CSS shows one.
 
 ### 4. The table
 
