@@ -119,9 +119,13 @@ function monthMarks(row: UsageChargeMonth): { key: string; text: string }[] {
   return [...oneOffs, ...changes, ...ended]
 }
 
-/** The occupants the month's per-occupant charges are counted with. */
+/** Something to show in the month: an amount, or a one-off one, also of 0. */
+const hasAmount = (charge: MonthUsageCharge) =>
+  charge.cents > 0 || charge.oneOff !== undefined
+
+/** The month's occupants, when it has a per-occupant charge. */
 const occupantsOf = (row: UsageChargeMonth) =>
-  row.charges.find((c) => c.persons !== null && c.cents > 0)?.persons ?? null
+  row.charges.find((c) => c.persons !== null && hasAmount(c))?.persons ?? null
 
 /** The table's columns: the year's charges with something to show in it. */
 function tableColumns(
@@ -261,7 +265,9 @@ export function UsageChargeMonths(props: MonthsProps) {
                 vacant: vacantMonth(view.tenancies, row.month),
                 occupants: occupantsOf(row),
                 cents: Object.fromEntries(
-                  row.charges.map((charge) => [charge.id, charge.cents]),
+                  row.charges
+                    .filter(hasAmount)
+                    .map((charge) => [charge.id, charge.cents]),
                 ),
                 total: row.total,
                 marks: monthMarks(row),
