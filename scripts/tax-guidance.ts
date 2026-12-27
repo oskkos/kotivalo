@@ -2,7 +2,9 @@
 // src/features/tax-help/guidance/text.json; `--check` only compares (the weekly
 // workflow, .github/workflows/tax-guidance.yml). README, "Tax help".
 import { readFileSync, writeFileSync } from 'node:fs'
+import { setTimeout } from 'node:timers/promises'
 import type { GuidanceText } from '../src/features/tax-help/guidance/catalogue.ts'
+import type { Page } from './tax-help/guidance.ts'
 import { runTaxGuidance } from './tax-help/run.ts'
 
 const FILE = new URL(
@@ -10,19 +12,30 @@ const FILE = new URL(
   import.meta.url,
 )
 
+async function fetchOnce(url: string): Promise<Page> {
+  try {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'Kotivalo guidance check' },
+      signal: AbortSignal.timeout(30_000),
+    })
+    return response.ok
+      ? { html: await response.text() }
+      : { error: `${String(response.status)} from ${url}` }
+  } catch (error) {
+    return { error: `${String(error)} (${url})` }
+  }
+}
+
 process.exitCode = await runTaxGuidance(process.argv.includes('--check'), {
+  // vero.fi has answered 404 once for a page that was there a moment later, so
+  // a page counts as unreadable only after three tries.
   fetchPage: async (url) => {
-    try {
-      const response = await fetch(url, {
-        headers: { 'User-Agent': 'Kotivalo guidance check' },
-        signal: AbortSignal.timeout(30_000),
-      })
-      return response.ok
-        ? { html: await response.text() }
-        : { error: `${String(response.status)} from ${url}` }
-    } catch (error) {
-      return { error: `${String(error)} (${url})` }
+    let page = await fetchOnce(url)
+    for (let retry = 0; retry < 2 && 'error' in page; retry++) {
+      await setTimeout(5_000)
+      page = await fetchOnce(url)
     }
+    return page
   },
   readSaved: () => {
     try {
