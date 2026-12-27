@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The invoice's charges compared on wide screens
-In a window 1200 px or wider, the card of a read charge invoice SHALL show, for each of its periods that is compared with the flat's charges, a table with a row for each line: the charge, the flat's monthly amount now, the amount on the invoice and the difference. The flat's amount SHALL be that of the month the period is compared in, for a per-occupant charge times the occupants of that month. A line without a charge in Kotivalo SHALL have no amount now and no difference. A row with the sums SHALL be shown when every line has an amount and none needs a choice. The table SHALL only show: what is suggested and accepted SHALL be as without it. A paper that is not a charge invoice SHALL have no table, and neither SHALL a narrower window.
+In a window 1200 px or wider, the card of a read charge invoice SHALL show, for each of its periods that is compared with the flat's charges, a table with a row for each line: the charge, the flat's monthly amount in Kotivalo, the amount on the invoice and the difference. The flat's amount SHALL be that of the month the period is compared in, for a per-occupant charge times the occupants of that month. A line without a charge in Kotivalo SHALL have no amount in Kotivalo and no difference. A row with the sums SHALL be shown when every line has an amount and none needs a choice. The table SHALL only show: what is suggested and accepted SHALL be as without it. A paper that is not a charge invoice SHALL have no table, and neither SHALL a narrower window.
 
 #### Scenario: The changes of a charge invoice in a table
 - **GIVEN** a flat with a maintenance charge of 214 €, a financing charge *Putkiremontti* of 86 € and a water charge of 22 € per occupant with two occupants
@@ -10,7 +10,7 @@ In a window 1200 px or wider, the card of a read charge invoice SHALL show, for 
 
 #### Scenario: A line without a charge in Kotivalo
 - **WHEN** the invoice also has a line for a telecom charge of 7 € that the flat doesn't have
-- **THEN** its row shows `7,00 €` on the invoice and no amount now and no difference
+- **THEN** its row shows `7,00 €` on the invoice and no amount in Kotivalo and no difference
 
 #### Scenario: A line that needs a choice leaves the sums out
 - **WHEN** a line of the invoice could be either of the flat's two financing charges
