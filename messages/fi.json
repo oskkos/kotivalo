@@ -1811,8 +1811,9 @@
   "rent_payments_received": "Vuokraa saatu vuonna {year}",
   "rent_payments_received_note": "Maksupäivän mukaan, sillä vuokratulo verotetaan sinä vuonna, jona se saadaan.",
   "rent_payments_status": "Tila",
+  "rent_payments_table_paid": "Maksettu summa",
+  "rent_payments_table_paid_on": "Viimeisin maksupäivä",
   "rent_payments_table_title": "Kuukausien vuokranmaksut taulukkona",
-  "rent_payments_tenant": "Vuokralainen",
   "rent_payments_title": "Vuokranmaksut",
   "rent_payments_unpaid": [
     {

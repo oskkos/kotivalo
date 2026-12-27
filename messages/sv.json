@@ -1811,8 +1811,9 @@
   "rent_payments_received": "Mottagen hyra år {year}",
   "rent_payments_received_note": "Enligt betalningsdagen, eftersom hyresinkomsten beskattas det år den tas emot.",
   "rent_payments_status": "Status",
+  "rent_payments_table_paid": "Betalt belopp",
+  "rent_payments_table_paid_on": "Senaste betalningsdag",
   "rent_payments_table_title": "Månadernas hyresbetalningar i en tabell",
-  "rent_payments_tenant": "Hyresgäst",
   "rent_payments_title": "Hyresbetalningar",
   "rent_payments_unpaid": [
     {

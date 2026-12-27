@@ -17,8 +17,18 @@ vi.mock('./functions', () => ({
 // Links render as plain anchors; the router isn't under test here.
 vi.mock('@tanstack/react-router', () => ({
   createLink:
-    () => (props: { children: ReactNode; params: Record<string, string> }) => (
-      <a href={`/month/${props.params.month}`}>{props.children}</a>
+    () =>
+    (props: {
+      children: ReactNode
+      params: Record<string, string>
+      current?: boolean
+    }) => (
+      <a
+        href={`/month/${props.params.month}`}
+        aria-current={props.current === true ? 'true' : undefined}
+      >
+        {props.children}
+      </a>
     ),
 }))
 
@@ -111,8 +121,48 @@ describe('The rent payments as a table on wide screens', () => {
     expect(
       screen.getByRole('region', { name: 'Rent received in 2025' }),
     ).toHaveTextContent('€890.00')
-    // One tenant all year: no column for the name.
+    // One tenant all year: the name isn't given.
     expect(table.queryByText('Aino Koski')).toBeNull()
+  })
+
+  test('names the tenants of a shared month and marks the open one', () => {
+    const [current] = view.tenancies
+    render(
+      <RentPaymentsPage
+        view={{
+          ...view,
+          tenancies: [
+            {
+              ...current,
+              id: 't2',
+              tenantName: 'Liisa Lahti',
+              validFrom: '2025-10-16',
+            },
+            { ...current, validFrom: '2025-09-01', validTo: '2025-10-15' },
+          ],
+        }}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={2025}
+        onBack={vi.fn()}
+        onMonth={vi.fn()}
+        onYear={vi.fn()}
+        onChanged={vi.fn()}
+        selected={{ tenancyId: 't1', month: '2025-10', details: null }}
+      />,
+    )
+    const october = within(
+      screen.getByLabelText("Months' rent payments in one table"),
+    )
+      .getAllByRole('row', { hidden: true })
+      .filter((row) => row.textContent.includes('October'))
+    expect(october).toHaveLength(2)
+    expect(october[0]).toHaveTextContent('Liisa Lahti')
+    expect(october[1]).toHaveTextContent('Aino Koski')
+    const link = (row: HTMLElement) =>
+      within(row).getByRole('link', { hidden: true })
+    expect(link(october[0])).not.toHaveAttribute('aria-current')
+    expect(link(october[1])).toHaveAttribute('aria-current', 'true')
   })
 })
 

@@ -1811,8 +1811,9 @@
   "rent_payments_received": "Rent received in {year}",
   "rent_payments_received_note": "By payment date, because rental income is taxed in the year it is received.",
   "rent_payments_status": "Status",
+  "rent_payments_table_paid": "Amount paid",
+  "rent_payments_table_paid_on": "Latest payment date",
   "rent_payments_table_title": "Months' rent payments in one table",
-  "rent_payments_tenant": "Tenant",
   "rent_payments_title": "Rent payments",
   "rent_payments_unpaid": [
     {
