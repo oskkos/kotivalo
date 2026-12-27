@@ -138,6 +138,17 @@ function ActionsGroup(props: PanelProps) {
 }
 
 /**
+ * Scrolls an element into view when it appears, as a ref. Only as far as
+ * needed, so one already in view stays where it is. jsdom has no
+ * `scrollIntoView`.
+ */
+function bringIntoView(element: HTMLElement | null) {
+  if (element !== null && 'scrollIntoView' in element) {
+    element.scrollIntoView({ block: 'nearest' })
+  }
+}
+
+/**
  * The actions under the menu of the flat's pages, from 1200 px. The menu's
  * frame hides it in a narrower window.
  */
@@ -150,14 +161,18 @@ export function FlatActionsUnderMenu(props: {
     useFlatActions(props.view, props.onChanged)
   return (
     <>
+      {/* Above the actions: the menu's box scrolls on its own, and below
+          them the alert would be out of sight in a low window. */}
+      {restoreAlert === undefined ? null : (
+        <Box ref={bringIntoView}>
+          <ReasonAlert reason={restoreAlert} />
+        </Box>
+      )}
       <ActionsGroup
         actions={actions}
         restoring={restoring}
         onAction={onAction}
       />
-      {restoreAlert === undefined ? null : (
-        <ReasonAlert reason={restoreAlert} />
-      )}
       {dialogs}
     </>
   )
