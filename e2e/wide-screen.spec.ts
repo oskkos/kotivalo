@@ -1024,6 +1024,8 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     )
 
     await page.getByRole('button', { name: /^Insurance \(1\)/ }).click()
+    // The rows' links keep the category once the table shows it.
+    await expect(entryRow(page, '-€98.00')).toHaveCount(0)
     await entryRow(page, '-€50.00').getByRole('link').click()
     await edit.click()
     await expect(page).toHaveURL(/\/edit\?category=insurance$/)
@@ -1137,6 +1139,8 @@ test.describe('A document beside the documents on wide screens', () => {
     await openTwoPapers(page)
     await page.getByRole('button', { name: 'Minutes', exact: true }).click()
     await expect(page).toHaveURL(/group=minutes/)
+    // The rows' links keep the group once the list shows it.
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toHaveCount(0)
     await documentLink(page, 'Yhtiökokous 2026').click()
 
     const edit = documentDetails(page).getByRole('link', { name: 'Edit' })
