@@ -2148,7 +2148,7 @@
   "transactions_category": "Kategori",
   "transactions_category_annual_repair": "Årlig reparation",
   "transactions_category_count": "{category} ({count})",
-  "transactions_category_filter": "Visa enligt kategori",
+  "transactions_category_filter": "Filtrera efter kategori",
   "transactions_category_improvement": "Ombyggnad",
   "transactions_category_insurance": "Försäkring",
   "transactions_category_other_expense": "Övrig utgift",
