@@ -1,4 +1,10 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import {
+  expect,
+  test,
+  type Locator,
+  type Page,
+  type Response,
+} from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, flatId, kuusikuja } from './support/flats'
 import { setPlus } from './support/plus'
@@ -1048,6 +1054,13 @@ async function openTwoPapers(page: Page) {
   await openDocuments(page, flat)
   return { flat, minutes, statement }
 }
+
+/** The frame got the file itself, not an error page. */
+async function expectPdf(response: Response) {
+  expect(response.status()).toBe(200)
+  expect(await response.headerValue('content-type')).toBe('application/pdf')
+}
+
 const documentLink = (page: Page, name: string) =>
   page.getByRole('listitem').getByRole('link', { name: new RegExp(name) })
 
@@ -1215,12 +1228,12 @@ test.describe('A document beside the documents on wide screens', () => {
 test.describe("A document's file on the page on wide screens", () => {
   test('A PDF document on the page', async ({ page }) => {
     const { minutes } = await openTwoPapers(page)
-    const file = page.waitForRequest(`**/api/documents/${minutes}`)
+    const file = page.waitForResponse(`**/api/documents/${minutes}`)
     await documentLink(page, 'Yhtiökokous 2026').click()
 
     const frame = page.getByTitle('PDF file Yhtiökokous 2026')
     await expect(frame).toBeVisible()
-    await file
+    await expectPdf(await file)
     const open = page.getByRole('link', { name: 'Open PDF' })
     await expect(open).toHaveAttribute('target', '_blank')
     await expect(open).toHaveAttribute('href', `/api/documents/${minutes}`)
@@ -1236,10 +1249,12 @@ test.describe('A PDF receipt on the page on wide screens', () => {
       date: `18/06/${String(new Date().getFullYear() - 1)}`,
       receipt: pdfReceipt(),
     })
+    const file = page.waitForResponse('**/api/receipts/**')
     await entriesTable(page).getByRole('link').click()
 
     const details = entryDetails(page)
     await expect(details.getByTitle('PDF file kuitti.pdf')).toBeVisible()
+    await expectPdf(await file)
     await expect(
       details.getByRole('link', { name: 'Open the PDF receipt' }),
     ).toBeVisible()
