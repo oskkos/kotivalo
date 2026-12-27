@@ -999,6 +999,10 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     await edit.click()
     // The details beside the table have a close button too.
     await expect(page).toHaveURL(/\/edit\?category=insurance$/)
+    // The address changes before the page does.
+    await expect(
+      page.getByRole('button', { name: 'Save changes' }),
+    ).toBeVisible()
     await page.getByRole('button', { name: 'Close' }).click()
     await expect(page).toHaveURL(details)
 
