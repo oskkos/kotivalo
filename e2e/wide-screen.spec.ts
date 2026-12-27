@@ -696,7 +696,7 @@ test.describe('The income and costs page as a table on wide screens', () => {
       '€654.00',
     ])
     expect((await cells(row(page, 'May')))[3]).toBe('€240.00')
-    expect((await cells(row(page, 'Months in total')))[4]).toBe('€3,072.00')
+    expect((await cells(row(page, 'All months')))[4]).toBe('€3,072.00')
 
     // The totals in one row above the table, the chosen month on its right.
     const totals = await box(ledgerYear(page, year))
@@ -777,7 +777,7 @@ test.describe('The income and costs page as a table on wide screens', () => {
     const table = ledgerMonthsTable(page)
     const left = (await box(table)).x
     // The chosen month's row, another month's and the sums.
-    const rows = ['December', 'March', 'Months in total'].map((name) =>
+    const rows = ['December', 'March', 'All months'].map((name) =>
       row(page, name),
     )
     const rentBefore = await Promise.all(

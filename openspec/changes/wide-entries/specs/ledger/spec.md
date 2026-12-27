@@ -30,7 +30,7 @@ Beside the table the page SHALL show the chosen month's card, as on a phone, and
 
 #### Scenario: What is not counted has a column of its own
 - **WHEN** the flat also has a capitalised financing charge of 8600 cents a month from `2025-01-01`
-- **THEN** the table has the column *Ei laskettu* with `86,00 €` in each month, and the months' costs don't include it
+- **THEN** the table has the column *Ei lasketa mukaan* with `86,00 €` in each month, and the months' costs don't include it
 
 #### Scenario: A phone has the months as cards only
 - **WHEN** Annika opens the page of 2025 with `month=2025-03` in a window of 390 × 844 px
