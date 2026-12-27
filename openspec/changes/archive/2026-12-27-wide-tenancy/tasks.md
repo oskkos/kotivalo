@@ -5,5 +5,5 @@
 
 ## 2. Archive
 
-- [ ] 2.1 CI green on the last push; the `pr-review` skill run and its findings handled
-- [ ] 2.2 `openspec archive wide-tenancy` as the PR's last commit
+- [x] 2.1 CI green on the last push; the `pr-review` skill run and its findings handled
+- [x] 2.2 `openspec archive wide-tenancy` as the PR's last commit
