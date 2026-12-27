@@ -1095,6 +1095,27 @@ test.describe('A document beside the documents on wide screens', () => {
     await expect(documentLink(page, 'Tilinpäätös 2025')).toHaveCount(0)
   })
 
+  test('Choosing a group the open document is not in', async ({ page }) => {
+    const { flat } = await openTwoPapers(page)
+    await documentLink(page, 'Yhtiökokous 2026').click()
+    const details = documentDetails(page, 'Yhtiökokous 2026')
+    await expect(details).toBeVisible()
+
+    // The document's own group keeps it open.
+    await page.getByRole('button', { name: 'Minutes', exact: true }).click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}\?group=minutes$/)
+    await expect(details).toBeVisible()
+
+    await page
+      .getByRole('button', { name: 'Financial statements', exact: true })
+      .click()
+    await expect(page).toHaveURL(
+      `/properties/${flat}/documents?group=financial_statement`,
+    )
+    await expect(details).toHaveCount(0)
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toBeVisible()
+  })
+
   test('the chosen group is kept after the edit form', async ({ page }) => {
     await openTwoPapers(page)
     await page.getByRole('button', { name: 'Minutes', exact: true }).click()

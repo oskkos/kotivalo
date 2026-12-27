@@ -50,7 +50,7 @@ Owners who can record on the flat ("What a read-only flat allows") SHALL see *Li
 ## ADDED Requirements
 
 ### Requirement: A document beside the documents on wide screens
-In a window 1200 px or wider, a document's details ("Document details") SHALL open beside the flat's documents ("The documents page"), at the document's own address, with the document's row marked as current and the chosen group kept. Selecting another row SHALL open that document in the same place. The chosen group SHALL also stay when the document is edited or its reading corrected, but a document saved into another group than the chosen one SHALL open beside all the documents. The details SHALL have a close button, which returns to the documents page. The documents page SHALL show the list alone until a document is chosen, with *Lisää dokumentti* at the top of the page, for those who can add documents, and not at the bottom. In a narrower window the details SHALL be a page of their own, with a back button and without the list.
+In a window 1200 px or wider, a document's details ("Document details") SHALL open beside the flat's documents ("The documents page"), at the document's own address, with the document's row marked as current and the chosen group kept. Selecting another row SHALL open that document in the same place. The chosen group SHALL also stay when the document is edited or its reading corrected, but a document saved into another group than the chosen one SHALL open beside all the documents. Choosing a group the open document is not in SHALL show the documents page with that group and no details; any other choice SHALL keep the document open. The details SHALL have a close button, which returns to the documents page. The documents page SHALL show the list alone until a document is chosen, with *Lisää dokumentti* at the top of the page, for those who can add documents, and not at the bottom. In a narrower window the details SHALL be a page of their own, with a back button and without the list.
 
 #### Scenario: Going through the documents one by one
 - **WHEN** Annika opens the documents page of a flat with the minutes `Yhtiökokous 2026` and the financial statement `Tilinpäätös 2025` in a window of 1280 × 800 px, selects the minutes and then the financial statement
@@ -59,6 +59,10 @@ In a window 1200 px or wider, a document's details ("Document details") SHALL op
 #### Scenario: The chosen group stays when a document opens
 - **WHEN** Annika selects *Pöytäkirjat* on that page, opens `Yhtiökokous 2026` and closes it
 - **THEN** only the minutes are listed beside the details and after closing them
+
+#### Scenario: Choosing a group the open document is not in
+- **WHEN** Annika opens `Yhtiökokous 2026` on that page and selects *Tilinpäätökset* above the list
+- **THEN** the documents page lists only `Tilinpäätös 2025` and no details are open
 
 #### Scenario: A document's details on a phone
 - **WHEN** Annika opens the address of `Yhtiökokous 2026` in a window of 390 × 844 px
