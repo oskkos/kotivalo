@@ -17,8 +17,9 @@ None.
 
 ### Modified Capabilities
 
-- `properties`: a new requirement for the details page's columns; the actions are under the menu from 1200 px.
+- `properties`: a new requirement for the details page's columns; the actions are under the menu from 1200 px, and the flats list has the month's rent beside the cards.
 - `layout`: a new requirement for the flats list; both pages use the 1600 px column; the grid beside the month's rent.
+- `rent-payments`: the rent summary is beside the flat cards from 1200 px.
 
 ## Impact
 
