@@ -17,6 +17,7 @@ import { logEntry } from './support/transactions'
 import { addUsageCharge } from './support/usage-charges'
 import { setAmount, setOneOffCharge } from './support/amounts'
 import { analyzeAccessibility, checkAccessibility } from './support/axe'
+import { addContact, writeNotes } from './support/building-info'
 import { setPlus, setPlusOf } from './support/plus'
 import { ask, FRIDGE, openTaxHelp, readyQuestion } from './support/tax-help'
 import {
@@ -122,6 +123,22 @@ test.describe('Automated accessibility check of the pages', () => {
       await scan('archive dialog')
       await page.keyboard.press('Escape')
       await expect(page.getByRole('dialog')).toBeHidden()
+    })
+  })
+
+  test('The building info pages pass axe', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addContact(page, id, {
+      kind: 'Property manager',
+      name: 'Isännöinti Virtanen',
+      phone: '03 765 4321',
+      website: 'https://portaali.example.fi',
+    })
+    await writeNotes(page, id, { Sauna: 'Vuoro lauantaisin klo 18' })
+    await inBothSchemes(page, testInfo, async (scan) => {
+      await scan('flat details with building info', `/properties/${id}`)
+      await scan('new contact form', `/properties/${id}/building/contacts/new`)
+      await scan('notes form', `/properties/${id}/building/notes`)
     })
   })
 

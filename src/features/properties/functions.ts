@@ -1,6 +1,7 @@
 // Server functions for flats, called by the flats pages. The logic is in
 // properties.server.ts; these validate the input with the shared schemas,
 // check the session and wire in the request context.
+import { buildingInfoRepository } from '#/features/building-info/building-info.repository.server'
 import { changeRepository } from '#/features/change-history/change.repository.server'
 import { changeNotifier } from '#/features/change-notifications/send.server'
 import { createServerFn } from '@tanstack/react-start'
@@ -118,6 +119,7 @@ export const getFlatDetails = createServerFn({ method: 'GET' })
         transactions: transactionRepository(db),
         documents: documentRepository(db),
         usageCharges: usageChargeRepository(db),
+        buildingInfo: buildingInfoRepository(db),
         changes: changeRepository(db),
         now: () => new Date(),
       },

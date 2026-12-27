@@ -77,6 +77,7 @@ const details = (over: Partial<FlatDetails> = {}): FlatDetails => ({
   exceptions: {},
   capitalised: 0,
   documents: { latest: [], count: 0 },
+  building: { contacts: [], notes: null },
   changes: { covered: true, latest: [] },
   // Every month to September paid; October and November not.
   payments: Array.from({ length: 19 }, (_, i) => {

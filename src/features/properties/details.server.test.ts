@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { buildingInfoRepository } from '#/features/building-info/building-info.repository.server'
 import {
   documentRepository,
   type DocumentFields,
@@ -36,6 +37,7 @@ function deps(userId = 'annika'): FlatDetailsDeps {
     transactions: transactionRepository(db),
     documents: documentRepository(db),
     usageCharges: usageChargeRepository(db),
+    buildingInfo: buildingInfoRepository(db),
     changes: changeRepository(db),
     now: () => now,
   }
@@ -60,6 +62,8 @@ async function expense(date: string, note: string) {
 
 beforeEach(async () => {
   await emptyTables(
+    'building_contacts',
+    'building_notes',
     'property_documents',
     'rent_payments',
     'receipts',
@@ -269,6 +273,72 @@ describe('The flat details page', () => {
   test('a flat without documents has none', async () => {
     const result = await getFlatDetails(deps(), flat)
     expect(result.ok && result.documents).toEqual({ latest: [], count: 0 })
+  })
+})
+
+describe('The building info on the flat details page', () => {
+  const contact = (kind: 'maintenance' | 'property_manager' | 'other') => ({
+    kind,
+    name: kind,
+    phone: '03 123 4567',
+    onCallPhone: null,
+    email: null,
+    websiteUrl: null,
+    faultReportUrl: null,
+  })
+
+  test('gives the contacts, maintenance companies first, and the notes', async () => {
+    const repository = buildingInfoRepository(db)
+    // Added in the opposite order of the card's, a moment apart.
+    for (const [n, kind] of (
+      ['other', 'property_manager', 'maintenance'] as const
+    ).entries()) {
+      await repository.add(
+        flat,
+        contact(kind),
+        10,
+        new Date(now.getTime() + n * 1000),
+      )
+    }
+    await repository.saveNotes(
+      flat,
+      {
+        sauna: 'Lauantaisin',
+        laundry: null,
+        waste: null,
+        parking: null,
+        other: null,
+      },
+      now,
+    )
+
+    const result = await getFlatDetails(deps(), flat)
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+    expect(result.building.contacts.map((c) => c.kind)).toEqual([
+      'maintenance',
+      'property_manager',
+      'other',
+    ])
+    expect(result.building.notes).toMatchObject({ sauna: 'Lauantaisin' })
+  })
+
+  test('a flat without building info has none', async () => {
+    const result = await getFlatDetails(deps(), flat)
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+    expect(result.building).toEqual({ contacts: [], notes: null })
+  })
+
+  test('a member sees the same building info', async () => {
+    await buildingInfoRepository(db).add(flat, contact('other'), 10, now)
+    const result = await getFlatDetails(deps('jussi'), flat)
+    if (!result.ok) {
+      throw new Error(result.reason)
+    }
+    expect(result.building.contacts).toHaveLength(1)
   })
 })
 

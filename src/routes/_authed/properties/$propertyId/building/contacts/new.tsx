@@ -9,6 +9,9 @@ import { m } from '#/paraglide/messages.js'
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/building/contacts/new',
 )({
+  // A form starts from what is stored now: its defaults are read once, so
+  // data cached from an earlier visit must never fill it in.
+  gcTime: 0,
   loader: async ({ params }) => {
     const result = await getNewBuildingContact({
       data: { propertyId: params.propertyId },
