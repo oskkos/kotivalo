@@ -45,8 +45,6 @@ export interface DocumentDeps {
   documents: DocumentRepository
   /** Stores the reading a housing company paper is saved with. */
   readings: Pick<ReadingRepository, 'store'>
-  /** Opens the reading the browser sends back. */
-  seal: Seal
   properties: PropertyRepository
   sharing: SharingRepository
   tenancies: TenancyRepository
@@ -56,6 +54,12 @@ export interface DocumentDeps {
   /** Tells the others of a recorded change (openspec: change-notifications). */
   notify: ChangeNotifier
   now: () => Date
+}
+
+/** What `addDocument` needs too; the open demo has no secret to make it with. */
+export interface AddDocumentDeps extends DocumentDeps {
+  /** Opens the reading the browser sends back. */
+  seal: Seal
 }
 
 interface Failure<R extends FieldReason | AlertReason = AlertReason> {
@@ -281,7 +285,7 @@ export async function getDocument(
 }
 
 export async function addDocument(
-  deps: DocumentDeps,
+  deps: AddDocumentDeps,
   propertyId: string,
   fields: DocumentFields,
   upload: Upload,
@@ -335,7 +339,7 @@ export async function addDocument(
  * store leaves it unread, and the card can read it.
  */
 async function storeReading(
-  deps: DocumentDeps,
+  deps: AddDocumentDeps,
   propertyId: string,
   documentId: string,
   sealed: string,
