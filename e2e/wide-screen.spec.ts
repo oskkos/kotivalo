@@ -42,6 +42,12 @@ import {
 } from './support/charge-invoices'
 import { addUsageCharge } from './support/usage-charges'
 import {
+  addChargeInvoice,
+  chargeCard,
+  chargeInvoiceFlat,
+  expectCardRead,
+} from './support/charge-invoices'
+import {
   addDocument,
   documentDetails,
   openDocuments,
@@ -1266,6 +1272,109 @@ test.describe('A PDF receipt on the page on wide screens', () => {
     await expect(
       details.getByRole('link', { name: 'Open the PDF receipt' }),
     ).toBeVisible()
+  })
+})
+
+test.describe('The receipt beside the entry form on wide screens', () => {
+  test('Checking an entry against its receipt', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/transactions/new?propertyId=${id}`)
+    await waitForHydration(page)
+    const amount = page.getByRole('textbox', { name: 'Amount' })
+    await amount.fill('189,00')
+    await page
+      .getByLabel('Take a photo or choose a file')
+      .setInputFiles(await jpegPhoto(page, 600, 900))
+
+    const picture = page.getByRole('img', { name: /^Receipt / })
+    await expect(picture).toBeVisible()
+    await expect(amount).toHaveValue('189,00')
+    const [left, right] = [await box(picture), await box(amount)]
+    expect(left.x + left.width).toBeLessThanOrEqual(right.x)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'entry form beside its receipt')
+    await page
+      .getByRole('button', { name: 'Open the receipt full screen' })
+      .click()
+    await expect(page.getByRole('dialog', { name: 'Receipt' })).toBeVisible()
+  })
+
+  test('Removing the receipt from the form', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/transactions/new?propertyId=${id}`)
+    await waitForHydration(page)
+    await page
+      .getByLabel('Take a photo or choose a file')
+      .setInputFiles(await jpegPhoto(page, 600, 900))
+    const picture = page.getByRole('img', { name: /^Receipt / })
+    await expect(picture).toBeVisible()
+    const amount = page.getByRole('textbox', { name: 'Amount' })
+    await amount.fill('189,00')
+
+    await page.getByRole('button', { name: 'Remove the receipt' }).click()
+
+    await expect(picture).toHaveCount(0)
+    await expect(amount).toHaveValue('189,00')
+  })
+})
+
+test.describe('A read paper beside its file on wide screens', () => {
+  test('Checking a charge invoice against its file', async ({
+    page,
+  }, testInfo) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+    await expectCardRead(page)
+
+    const file = await box(page.getByTitle(/^PDF file/))
+    const card = await box(chargeCard(page))
+    expect(file.x + file.width).toBeLessThanOrEqual(card.x)
+    await expect(
+      page.getByRole('heading', { name: 'Documents', exact: true }),
+    ).toHaveCount(0)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'read paper beside its file')
+  })
+
+  test('Closing a read paper', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+    await expectCardRead(page)
+    await documentDetails(page).getByRole('button', { name: 'Close' }).click()
+
+    await expect(
+      page.getByRole('heading', { name: 'Documents', exact: true }),
+    ).toBeVisible()
+    await expect(page.locator('main').getByRole('listitem')).toHaveCount(1)
+  })
+})
+
+test.describe("The invoice's charges compared on wide screens", () => {
+  test('Accepting changes nothing else than without the table', async ({
+    page,
+  }) => {
+    const id = await chargeInvoiceFlat(page)
+    await addChargeInvoice(page, id)
+    await expectCardRead(page)
+
+    const rows = chargeCard(page).getByRole('table').getByRole('row')
+    await expect(rows).toHaveText([
+      'ChargeNowOn the invoiceChange',
+      'Maintenance charge€214.00€228.00+€14.00',
+      'Putkiremontti€86.00€93.10+€7.10',
+      'Water charge€40.00€44.00+€4.00',
+      /^Tietoliikenne.*–€6\.90–$/,
+      'Total€340.00€372.00+€32.00',
+    ])
+    await chargeCard(page)
+      .getByRole('button', { name: 'Accept the changes' })
+      .click()
+
+    await expect(
+      chargeCard(page).getByText('The changes were saved.'),
+    ).toBeVisible()
+    await expect(rows.last()).toHaveText('Total€372.00€372.00€0.00')
+    await expect(rows.nth(1)).toContainText('No change')
   })
 })
 

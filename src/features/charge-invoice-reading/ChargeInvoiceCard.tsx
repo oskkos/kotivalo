@@ -23,6 +23,7 @@ import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
+import { ComparisonTable } from './ComparisonTable'
 import {
   describeChange,
   describeMention,
@@ -486,6 +487,14 @@ function ReadCard(
       )}
       {charges.shown ? (
         <>
+          {view.comparisons.map((comparison) => (
+            <ComparisonTable
+              key={comparison.period}
+              comparison={comparison}
+              reading={reading}
+              labels={view.labels}
+            />
+          ))}
           <List
             label={m.charge_invoice_changes()}
             items={suggestion.changes.map((change) =>

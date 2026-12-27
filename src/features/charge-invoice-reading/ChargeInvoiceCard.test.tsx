@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -137,6 +137,7 @@ const read = (
   canReadAgain: false,
   reviewed: false,
   suggestion: s,
+  comparisons: [],
   treatment: undefined,
   labels,
   ...more,
@@ -1085,5 +1086,50 @@ describe('The summary on the card', () => {
 
     expect(screen.getByText(/<b>Huom<\/b> pihatalkoot/)).toBeInTheDocument()
     expect(document.querySelector('b')).toBeNull()
+  })
+})
+
+describe("The invoice's charges compared on wide screens", () => {
+  test('The changes of a charge invoice in a table', () => {
+    setup(
+      read({
+        comparisons: [
+          {
+            period: 0,
+            month: '2026-07-01',
+            lines: [
+              {
+                line: 0,
+                charge: { type: 'maintenance' },
+                now: 21400,
+                invoice: 22800,
+              },
+              {
+                line: 1,
+                charge: { type: 'financing', id: 'putki' },
+                now: 9310,
+                invoice: 9310,
+              },
+              { line: 3, charge: null, now: null, invoice: 700 },
+            ],
+            total: { now: 30710, invoice: 32810 },
+          },
+        ],
+      }),
+    )
+    // jsdom applies no media queries: a phone doesn't show the table.
+    const table = screen.getByRole('table', { hidden: true })
+    expect(table).not.toBeVisible()
+    expect(
+      within(table)
+        .getAllByRole('row', { hidden: true })
+        .map((row) => row.textContent),
+    ).toEqual([
+      'ChargeNowOn the invoiceChange',
+      'Maintenance charge€214.00€228.00+€14.00',
+      'Putkiremontti€93.10€93.10No change',
+      'Tietoliikenne–€7.00–',
+      'Total€307.10€328.10+€21.00',
+    ])
   })
 })

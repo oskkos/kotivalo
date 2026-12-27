@@ -18,6 +18,7 @@ import type { FileStorage } from '#/server/files/storage'
 import type { Db } from '#/server/platform/db.server'
 import type { ChangeRepository } from '#/features/change-history/change.repository.server'
 import type { ChangeNotifier } from '#/features/change-history/record.server'
+import { compareWithFlat, type Comparison } from './comparison'
 import type { ChargeLabels } from './labels'
 import type { ReadingRepository } from './reading.repository.server'
 import {
@@ -84,6 +85,8 @@ export type ChargeInvoiceView =
       /** The correction page was saved. */
       reviewed: boolean
       suggestion: Suggestion
+      /** The invoice's lines against the flat's charges, for wide screens. */
+      comparisons: Comparison[]
       /** What the document says of the financing charges' treatment, if it does. */
       treatment: TreatmentSuggestion | undefined
       labels: ChargeLabels
@@ -181,6 +184,7 @@ export async function getChargeInvoice(
     return { ok: false, reason: 'property_not_found' }
   }
   const reviewed = stored.reviewedAt !== null
+  const suggestion = suggestChanges(stored.reading, loaded.flat, { reviewed })
   return {
     ok: true,
     card: 'read',
@@ -191,7 +195,8 @@ export async function getChargeInvoice(
     category: document.category,
     canReadAgain: canReadAgain(stored),
     reviewed,
-    suggestion: suggestChanges(stored.reading, loaded.flat, { reviewed }),
+    suggestion,
+    comparisons: compareWithFlat(stored.reading, loaded.flat, suggestion),
     treatment: treatmentSuggestion(stored.reading.treatment, {
       treatments: loaded.treatments,
       ownedFrom: loaded.flat.ownedFrom,

@@ -30,10 +30,12 @@ import {
   IMPROVEMENT_DEDUCTIONS,
   type TransactionCategory,
 } from '#/server/db/schema'
+import { layout } from '#/theme/theme'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { CATEGORIES, categoriesOf } from './categories'
 import { DeleteDialog } from './DeleteDialog'
+import { ReceiptPicture } from './ReceiptPicture'
 import { createTransaction, updateTransaction } from './functions'
 import { deductionOf } from './deduction'
 import { categoryLabel, deductionLabel } from './labels'
@@ -529,6 +531,7 @@ export function TransactionForm(props: Props) {
   const category = useSelector(form.store, (s) => s.values.category)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
   const income = type === 'income'
+  const withReceipt = receipt !== undefined || kept !== null
   const readingMode: ReadingMode =
     props.receiptReading === undefined || editing || income
       ? 'off'
@@ -549,7 +552,25 @@ export function TransactionForm(props: Props) {
 
   return (
     <Page
-      width="form"
+      // Beside its receipt the form is two columns from `lg` (openspec:
+      // transactions, "The receipt beside the entry form on wide screens").
+      width={withReceipt ? 'wide' : 'form'}
+      sx={
+        withReceipt
+          ? {
+              maxWidth: {
+                xs: layout.column.form,
+                lg: layout.column.wide,
+              },
+              display: { lg: 'grid' },
+              gridTemplateColumns: {
+                lg: 'minmax(0, 1fr) minmax(0, 1fr)',
+              },
+              gridTemplateRows: { lg: 'auto auto 1fr' },
+              columnGap: { lg: 2.5 },
+            }
+          : undefined
+      }
       component="form"
       noValidate
       aria-labelledby="transaction-form-title"
@@ -567,6 +588,7 @@ export function TransactionForm(props: Props) {
           px: 1.5,
           pt: 2,
           pb: 0.5,
+          gridColumn: '1 / -1',
         }}
       >
         <IconButton aria-label={m.transactions_close()} onClick={props.onClose}>
@@ -588,9 +610,23 @@ export function TransactionForm(props: Props) {
           )}
         </Stack>
       </Box>
+      {withReceipt ? (
+        <Box sx={{ gridRow: '2 / span 2', pl: 2.5, pt: 1, minWidth: 0 }}>
+          <ReceiptPicture file={receipt} kept={kept} />
+        </Box>
+      ) : null}
       <Stack
         component="main"
-        sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 1, pb: 2.5 }}
+        sx={{
+          flex: 1,
+          gap: 1.75,
+          px: 2.5,
+          pt: 1,
+          pb: 2.5,
+          minWidth: 0,
+          gridColumn: 2,
+          pl: { lg: withReceipt ? 0 : 2.5 },
+        }}
       >
         <form.Field name="type">
           {(field) => (
@@ -925,10 +961,13 @@ export function TransactionForm(props: Props) {
         sx={{
           position: 'sticky',
           bottom: 0,
+          gridColumn: 2,
+          alignSelf: { lg: 'end' },
           // Above the text fields' labels, which MUI lifts to 1.
           zIndex: 2,
           bgcolor: 'background.default',
           px: 2.5,
+          pl: { lg: withReceipt ? 0 : 2.5 },
           pt: 1.5,
           pb: 3.5,
           borderTop: `1px solid ${roles.line.card}`,

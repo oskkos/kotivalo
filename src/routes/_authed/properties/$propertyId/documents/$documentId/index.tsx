@@ -75,6 +75,7 @@ function DocumentRoute() {
       params: { propertyId: property.id },
       search: { group },
     })
+  const read = chargeInvoice?.ok === true && chargeInvoice.card === 'read'
   const details = (
     <DocumentDetails
       document={document}
@@ -82,6 +83,7 @@ function DocumentRoute() {
       role={role}
       canRecord={canRecord}
       addedByYou={addedByYou}
+      read={read}
       editAction={
         <ButtonLink
           to="/properties/$propertyId/documents/$documentId/edit"
@@ -151,7 +153,7 @@ function DocumentRoute() {
           resetScroll: false,
         })
       }}
-      selected={{ id: document.id, details }}
+      selected={{ id: document.id, details, alone: read }}
     />
   )
 }

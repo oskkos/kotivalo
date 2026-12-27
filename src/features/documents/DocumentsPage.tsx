@@ -36,7 +36,16 @@ interface Props {
    * alone in a narrower window (openspec: documents, "A document beside the
    * documents on wide screens").
    */
-  selected?: { id: string; details: ReactNode }
+  selected?: {
+    id: string
+    details: ReactNode
+    /**
+     * Without the list also on wide screens: a read paper needs the width for
+     * its file and its reading ("A read paper beside its file on wide
+     * screens").
+     */
+    alone?: boolean
+  }
 }
 
 const card = {
@@ -145,8 +154,12 @@ export function DocumentsPage(props: Props) {
     ? groups.filter((entry) => entry.group === filter)
     : groups
   // An open document takes the list's place below `lg`.
+  const alone = selected?.alone ?? false
   const listOnly = {
-    display: { xs: selected ? 'none' : 'flex', lg: 'flex' },
+    display: {
+      xs: selected ? 'none' : 'flex',
+      lg: alone ? 'none' : 'flex',
+    },
     flexDirection: 'column',
   } as const
   return (
@@ -179,7 +192,7 @@ export function DocumentsPage(props: Props) {
           display: { xs: 'flex', lg: 'grid' },
           flexDirection: 'column',
           gridTemplateColumns: {
-            lg: selected ? '300px minmax(0, 1fr)' : 'minmax(0, 1fr)',
+            lg: selected && !alone ? '300px minmax(0, 1fr)' : 'minmax(0, 1fr)',
           },
           alignItems: { lg: 'start' },
           columnGap: 2.5,

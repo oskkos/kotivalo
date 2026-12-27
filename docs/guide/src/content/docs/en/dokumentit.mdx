@@ -100,6 +100,12 @@ requirements:
   - spec: documents
     name: "A document's file on the page on wide screens"
     hash: '13708e68267c'
+  - spec: documents
+    name: 'A read paper beside its file on wide screens'
+    hash: '275b3dc7799c'
+  - spec: charge-invoice-reading
+    name: "The invoice's charges compared on wide screens"
+    hash: 'dbf324f651a7'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -219,6 +225,8 @@ The button opens the treatment form filled in: the document's treatment is chose
 A document opens when you choose it. The details show a preview, the name, kind and date, the file's name and size, who added it and when, and for a lease its tenancy. Everyone can download the file with the button <Ui key="documents_download" />. An image opens on the whole screen, and a PDF opens in the browser's own viewer. Files are shown only to users with access to the flat.
 
 On a computer's wide screen the details open beside the list of documents and the file is shown on the page: an image larger, and a PDF in the browser's own viewer. If the browser doesn't show the PDF on the page, open it with the button <Ui key="documents_open_pdf" />. The chosen group stays when you open documents, and the details are closed with the button <Ui key="documents_close" />. They also close when you choose a group the document is not in.
+
+On a computer's wide screen a paper that has been read opens without the list: the file is on the left and what was read on the right. The card of a charge invoice also has a table with each charge's amount now (<Ui key="charge_invoice_table_now" />), the amount on the invoice (<Ui key="charge_invoice_table_invoice" />) and the difference. The table only shows the difference: nothing changes until you accept the changes.
 
 <Shot id="document-details" alt="A document's details" />
 
