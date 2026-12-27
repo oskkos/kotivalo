@@ -3,6 +3,7 @@
 //   push service with a VAPID token (RFC 8292), for deployed environments
 // - capture: keeps the plaintext in memory, for local development and tests,
 //   so they never call a push service
+// - off: the open demo sends no push, so a send is a failure
 // PUSH_TRANSPORT in wrangler.jsonc picks one, as EMAIL_TRANSPORT does.
 import type { Logger } from '#/server/log/log'
 import { encryptPayload, wellFormedKeys } from '#/server/push/encrypt'
@@ -179,6 +180,9 @@ export function createSendPush(env: PushEnv, log?: Logger): SendPush {
     }
     case 'capture':
       return createCapturePushSender(log)
+    case 'off':
+      return () =>
+        Promise.reject(new PushError('unavailable', 'PUSH_TRANSPORT is "off"'))
     default:
       throw new Error(`Unknown PUSH_TRANSPORT "${env.PUSH_TRANSPORT}"`)
   }

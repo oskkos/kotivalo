@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers'
 import { sql } from 'drizzle-orm'
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { beforeEach, describe, expect, inject, test } from 'vitest'
+import { setTestRequest } from '#/test/tanstack-start-server'
 import { getRequestContext } from './context.server'
 import { atomicBatch, atomically, createDb } from './db.server'
 
@@ -36,6 +37,7 @@ describe('Test database', () => {
 
 describe('Request context', () => {
   test('gives a Drizzle client on the D1 binding', async () => {
+    setTestRequest(new Request('http://localhost/'))
     const { db } = getRequestContext()
     expect(await db.get<{ one: number }>(sql`SELECT 1 AS one`)).toEqual({
       one: 1,

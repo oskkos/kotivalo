@@ -282,6 +282,28 @@ describe('Where AI processing happens', () => {
     expect(capturedReadings.last()?.contentType).toBe('image/jpeg')
   })
 
+  test('The demo shows stored readings and makes none', async () => {
+    capturedReadings.clear()
+    const { log } = createCaptureLogger()
+    let requests = 0
+    const ai = createAi(
+      { AI_PROVIDER: 'stored' },
+      {
+        log,
+        fetch: () => {
+          requests += 1
+          return Promise.resolve(new Response())
+        },
+      },
+    )
+
+    // Defined, so the features show their cards and the readings in them.
+    expect(ai).toBeDefined()
+    await expect(ai?.readDocument(request())).rejects.toBeInstanceOf(AiError)
+    expect(requests).toBe(0)
+    expect(capturedReadings.all()).toHaveLength(0)
+  })
+
   test('AI can be turned off', () => {
     const { log } = createCaptureLogger()
 

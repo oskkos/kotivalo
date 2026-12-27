@@ -179,6 +179,16 @@ describe('choosing the push transport', () => {
     ).toThrow(/VAPID_PRIVATE_KEY/)
   })
 
+  test('off sends nothing, as in the demo', async () => {
+    capturedPushes.clear()
+    const { push } = await message()
+
+    await expect(
+      createSendPush({ ...base, PUSH_TRANSPORT: 'off' })(push),
+    ).rejects.toBeInstanceOf(PushError)
+    expect(capturedPushes.all()).toEqual([])
+  })
+
   test('an unknown transport fails loudly', () => {
     expect(() => createSendPush({ ...base, PUSH_TRANSPORT: 'fcm' })).toThrow(
       /PUSH_TRANSPORT/,

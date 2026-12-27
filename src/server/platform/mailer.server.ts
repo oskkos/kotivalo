@@ -4,6 +4,7 @@
 //   and tests, so they never call Resend
 // - outbox: keeps the latest messages in staging's bucket, so a code can be
 //   read on a phone (GET /api/test/outbox) and nothing is sent
+// - off: the open demo sends no email, so a send is a failure
 // EMAIL_TRANSPORT in wrangler.jsonc picks one. Switching providers means
 // adding a sender here, not changing features.
 import {
@@ -208,6 +209,11 @@ export function createSendEmail(env: MailerEnv, log?: Logger): SendEmail {
       return createCaptureSender()
     case 'outbox':
       return createOutboxSender(env.FILES)
+    case 'off':
+      return () =>
+        Promise.reject(
+          new EmailError('unavailable', 'EMAIL_TRANSPORT is "off"'),
+        )
     default:
       throw new Error(`Unknown EMAIL_TRANSPORT "${env.EMAIL_TRANSPORT}"`)
   }

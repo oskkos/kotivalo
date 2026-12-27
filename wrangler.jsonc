@@ -228,5 +228,63 @@
         "ACCESS_AUD": "5ff4dfac92a4ec291b70157123f5ad460aad818c94dc80a33f6a7d401ee24c15", // gitleaks:allow (public: it is in the address of the Access sign-in page)
       },
     },
+    // The open demo (README, "Demo"): deployed nightly from develop by
+    // .github/workflows/demo.yml. Anyone can open it, so it shares nothing
+    // with production, has no secrets, no Cron Triggers and no outside
+    // service, and the Worker only reads its database and bucket
+    // (platform/read-only.server.ts).
+    "demo": {
+      "name": "kotivalo-demo",
+      "secrets": { "required": [] },
+      "triggers": { "crons": [] },
+      "preview_urls": false,
+      "workers_dev": false,
+      "routes": [{ "pattern": "demo.kotivalo.app", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "kotivalo-demo",
+          "database_id": "2a36a4ab-5f0b-40e5-8df5-fe40edc13567",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "r2_buckets": [
+        {
+          "binding": "FILES",
+          "bucket_name": "kotivalo-demo-files",
+          "jurisdiction": "eu",
+        },
+      ],
+      // Requests per IP address and minute (platform/demo-limit.server.ts).
+      // The counter is Cloudflare's, so it writes nothing to D1.
+      "ratelimits": [
+        {
+          "name": "DEMO_LIMIT",
+          "namespace_id": "1001",
+          "simple": { "limit": 120, "period": 60 },
+        },
+      ],
+      // Log events are shared with production: no traces or invocation logs.
+      "observability": {
+        "enabled": true,
+        "logs": { "enabled": true, "invocation_logs": false },
+        "traces": { "enabled": false },
+        "issues": { "enabled": true },
+      },
+      "vars": {
+        "APP_ENVIRONMENT": "demo",
+        "EMAIL_TRANSPORT": "off",
+        "EMAIL_FROM": "Kotivalo <noreply@demo.kotivalo.app>",
+        "APP_URL": "https://demo.kotivalo.app",
+        "PUSH_TRANSPORT": "off",
+        "VAPID_PUBLIC_KEY": "",
+        "PAYMENTS": "off",
+        "STRIPE_PRODUCT_ID": "",
+        // Stored readings are shown; there is no AI provider.
+        "AI_PROVIDER": "stored",
+        "LOG_LEVEL": "info",
+      },
+    },
   },
 }

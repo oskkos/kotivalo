@@ -17,13 +17,18 @@ interface Environment {
   preview_urls?: boolean
   d1_databases?: { database_name: string; database_id: string }[]
   r2_buckets?: { bucket_name: string }[]
+  ratelimits?: { name: string; simple: { limit: number; period: number } }[]
 }
 
 interface WranglerConfig {
   observability?: Observability
   triggers?: { crons?: string[] }
   vars: Record<string, string>
-  env: { production: Environment; staging: Environment }
+  env: {
+    production: Environment
+    staging: Environment
+    demo: Environment
+  }
 }
 
 /** A Wrangler config, read with TypeScript's JSON-with-comments parser. */
@@ -73,9 +78,11 @@ describe('Where AI processing happens', () => {
   })
 
   test('No deployed environment uses the capture provider', () => {
-    const { production, staging } = wranglerConfig().env
+    const { production, staging, demo } = wranglerConfig().env
     expect(production.vars.AI_PROVIDER).not.toBe('capture')
     expect(staging.vars.AI_PROVIDER).not.toBe('capture')
+    expect(demo.vars.AI_PROVIDER).not.toBe('capture')
+    expect(production.vars.AI_PROVIDER).not.toBe('stored')
   })
 })
 
@@ -270,5 +277,45 @@ describe('Where Kotivalo Plus is sold', () => {
       expect(vars).not.toHaveProperty('STRIPE_SECRET_KEY')
       expect(vars).not.toHaveProperty('STRIPE_WEBHOOK_SECRET')
     }
+  })
+})
+
+describe('The demo shares nothing with production', () => {
+  test("The demo uses none of the other environments' bindings", () => {
+    const { production, staging, demo } = wranglerConfig().env
+    expect(demo.name).toBe('kotivalo-demo')
+    expect(demo.d1_databases?.[0]?.database_id).toBeTruthy()
+    for (const other of [production, staging]) {
+      expect(demo.name).not.toBe(other.name)
+      expect(demo.d1_databases?.[0]?.database_id).not.toBe(
+        other.d1_databases?.[0]?.database_id,
+      )
+      expect(demo.r2_buckets?.[0]?.bucket_name).not.toBe(
+        other.r2_buckets?.[0]?.bucket_name,
+      )
+      expect(demo.routes).not.toEqual(other.routes)
+    }
+    expect(demo.routes).toEqual([
+      { pattern: 'demo.kotivalo.app', custom_domain: true },
+    ])
+    expect(demo.workers_dev).toBe(false)
+    expect(demo.preview_urls).toBe(false)
+  })
+
+  test('The demo has no secrets, jobs or outside services', () => {
+    const { demo } = wranglerConfig().env
+    expect(demo.secrets?.required).toEqual([])
+    expect(demo.triggers?.crons).toEqual([])
+    expect(demo.vars).toMatchObject({
+      APP_ENVIRONMENT: 'demo',
+      EMAIL_TRANSPORT: 'off',
+      PUSH_TRANSPORT: 'off',
+      PAYMENTS: 'off',
+      AI_PROVIDER: 'stored',
+    })
+    expect(demo.ratelimits?.[0]).toMatchObject({
+      name: 'DEMO_LIMIT',
+      simple: { limit: 120, period: 60 },
+    })
   })
 })
