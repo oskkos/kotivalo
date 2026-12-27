@@ -402,10 +402,10 @@ A flat SHALL have three optional details for the tax return's form 7H: the housi
 - **THEN** the change is saved, and A sees `As Oy Kuusikuja 3` on the flat's details page
 
 ### Requirement: The flat's actions beside its details on wide screens
-In a window 900 px or wider, the flat details page SHALL show the items of its menu ("The flat details page") in a panel beside the page instead of behind the menu button, which SHALL NOT be shown. The panel SHALL have two groups: *Asunnon sivut* with Charges, Rent payments, Entries, Documents and Ownership and sharing, and *Toiminnot* with Edit flat, End tenancy and Add tenant, and below them, apart from the others, *Arkistoi asunto* or *Palauta listalle* and *Poista asunto*. The panel SHALL follow the menu's rules on who sees which item, and each item SHALL do what it does in the menu. In a narrower window the menu SHALL stay as it is. When the window is narrower than the page column and the panel side by side, the panel SHALL move below the page.
+In a window 900 px or wider, the flat details page SHALL show the items of its menu ("The flat details page") in a panel beside the page instead of behind the menu button, which SHALL NOT be shown. The panel SHALL have two groups: *Asunnon sivut* with Charges, Rent payments, Entries, Documents and Ownership and sharing, and *Toiminnot* with Edit flat, End tenancy and Add tenant, and below them, apart from the others, *Arkistoi asunto* or *Palauta listalle* and *Poista asunto*. In a window 1200 px or wider the panel SHALL have only *Toiminnot*, because the flat's pages are in the menu beside the page ("A flat's pages in a menu on wide screens"). The panel SHALL follow the menu's rules on who sees which item, and each item SHALL do what it does in the menu. In a narrower window the menu SHALL stay as it is. When the window is narrower than the page column and the panel side by side, the panel SHALL move below the page.
 
 #### Scenario: An owner sees the actions beside the page
-- **WHEN** Annika, an owner of `Kuusikuja 3 B 12` with `Aino Koski`'s tenancy running from `2025-03-01` without an ending, opens its details page in a window of 1280 × 800 px
+- **WHEN** Annika, an owner of `Kuusikuja 3 B 12` with `Aino Koski`'s tenancy running from `2025-03-01` without an ending, opens its details page in a window of 1190 × 800 px
 - **THEN** the panel shows *Asunnon sivut* with Charges, Rent payments, Entries, Documents and Ownership and sharing, and *Toiminnot* with Edit flat, End tenancy, Add tenant, *Arkistoi asunto* and *Poista asunto*, and the page has no menu button
 
 #### Scenario: A member's panel
@@ -419,6 +419,10 @@ In a window 900 px or wider, the flat details page SHALL show the items of its m
 #### Scenario: A tablet window keeps the menu
 - **WHEN** Annika opens the details page of `Kuusikuja 3 B 12` in a window of 820 × 1180 px
 - **THEN** the page shows the menu button and no actions panel
+
+#### Scenario: The actions beside the page and the menu
+- **WHEN** Annika opens the details page of `Kuusikuja 3 B 12` in a window of 1280 × 800 px
+- **THEN** the menu *Asunnon sivut* is on the left of the page with *Asunnon tiedot* marked as current, *Toiminnot* is on its right, and the page does not scroll sideways
 
 ### Requirement: A prompt to add a flat's charges
 When a flat has never had a charge, no maintenance charge period and no financing charge ("Charges are recorded as monthly periods", "Adding a financing charge"), its details page SHALL show, to a user who can record on the flat ("What a member with recording rights may do", "What a read-only flat allows"), under the heading *Vastikkeet* a prompt instead of the charges' rows and *Vastikkeet kuukausittain*: that the housing company's charges are needed to work out the form 7H figures (capitalised financing charges are not reported on it), and *Lisää vastikkeet*, which opens the charge amounts page ("The charge amounts page"). The *Käyttömaksut* section SHALL stay as it is. Once the flat has a maintenance charge period or a financing charge, in effect today or not, the page SHALL show the charges as before and not the prompt. Undoing the flat's only charge ("Undoing the latest charge change") leaves it as if it had never had one, so the prompt SHALL show again. A user who can't record on the flat SHALL see the charges' rows as before. The prompt SHALL be the same for every flat, also one added long ago, and SHALL NOT be dismissed or remembered.
