@@ -241,6 +241,8 @@ describe('propertyRepository', () => {
       charge_invoice_names: 'property_id',
       sent_reminders: 'property_id',
       property_changes: 'property_id',
+      building_contacts: 'property_id',
+      building_notes: 'property_id',
     } as const
 
     async function rowsOf(table: keyof typeof CHILD_TABLES, id: string) {
@@ -407,6 +409,16 @@ describe('propertyRepository', () => {
         id,
         userId,
         `t-${id}`,
+      )
+      await exec(
+        `INSERT INTO building_contacts (id, property_id, kind, phone, created_at, updated_at)
+         VALUES (?, ?, 'maintenance', '03 123 4567', 0, 0)`,
+        `bc-${id}`,
+        id,
+      )
+      await exec(
+        `INSERT INTO building_notes (property_id, sauna, updated_at) VALUES (?, 'Lauantaisin', 0)`,
+        id,
       )
     }
 

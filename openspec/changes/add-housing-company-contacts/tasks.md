@@ -1,9 +1,9 @@
 ## 1. Tables, repository and rules
 
-- [ ] 1.1 `schema.ts`: `building_contacts` and `building_notes` (design.md, decision 2), `pnpm db:generate`, the migration committed.
-- [ ] 1.2 `features/building-info/`: `contact-fields.ts`, `phone.ts`, `link.ts`, the contacts' order and `schemas.ts` with the reasons in `reasons.ts` (`phone_invalid`, `link_invalid`, `contact_kind_required`, `contact_name_required`, `contact_detail_required`, `building_contact_limit`, `building_contact_not_found`; reuse `email_invalid` and `text_too_long`) and their messages in fi, sv and en.
-- [ ] 1.3 Vitest for them, under `Adding a building contact`: `A phone number with text is not saved`, `A link without https`, `A link that is not a web address is not saved`, `A detail of another kind is not stored`; the limits of length; the emergency number `112`; the order of the contacts.
-- [ ] 1.4 `building-info.repository.server.ts`: the flat's contacts and notes, a count, add, change, remove (both ids in the `WHERE`), and the notes' upsert. Workers tests, and both tables in `CHILD_TABLES` and `fill` of `property.repository.server.test.ts`.
+- [x] 1.1 `schema.ts`: `building_contacts` and `building_notes` (design.md, decision 2), `pnpm db:generate`, the migration committed.
+- [x] 1.2 `features/building-info/`: `contact-fields.ts`, `phone.ts`, `link.ts`, the contacts' order and `schemas.ts` with the reasons in `reasons.ts` (`phone_invalid`, `link_invalid`, `contact_kind_required`, `contact_name_required`, `contact_detail_required`, `building_contact_limit`, `building_contact_not_found`; reuse `email_invalid` and `text_too_long`) and their messages in fi, sv and en.
+- [x] 1.3 Vitest for them, under `Adding a building contact`: `A phone number with text is not saved`, `A link without https`, `A link that is not a web address is not saved`, `A detail of another kind is not stored`; the limits of length; the emergency number `112`; the order of the contacts.
+- [x] 1.4 `building-info.repository.server.ts`: the flat's contacts and notes, a count, add, change, remove (both ids in the `WHERE`), and the notes' upsert. Workers tests, and both tables in `CHILD_TABLES` and `fill` of `property.repository.server.test.ts`.
 
 ## 2. Server functions and the change history
 
