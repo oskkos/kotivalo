@@ -287,19 +287,19 @@ The quota SHALL be checked before a file is stored, and again in the write, from
 
 ### Requirement: The Kotivalo Plus card on the account page
 The account page ("The account page") SHALL show a *Kotivalo Plus* card below the profile, following the plum *Tilaus* card of the canvas's Account sketch:
-- With Plus, the card SHALL show *Kotivalo Plus* and what it includes: no flat limit, 5 GB of storage, reminders by email and as notifications ("Turning email reminders on and off", "Turning push reminders on for a device"), the change history of the flats it covers ("The latest changes on the flat details page"), their statistics ("Statistics come with Kotivalo Plus"), reading receipts into their entries and charge invoices into their charges ("Receipt reading comes with Kotivalo Plus", "Charge invoice reading comes with Kotivalo Plus"), the reference numbers and rent invoices of their tenancies ("Rent invoices come with Kotivalo Plus"), and notifications of the others' changes to them ("Who gets a change notification").
-- Without Plus, the card SHALL show *Ilmaisversio*, its limits (one flat, 100 MB), the number of the user's counted flats against the limit ("The free tier's flat limit"), and that Kotivalo Plus has no flat limit, 5 GB of storage, reminders by email and as notifications, the change history, the statistics, receipt and charge invoice reading, rent invoices and change notifications.
+- With Plus, the card SHALL show *Kotivalo Plus* and what it includes: no flat limit, 5 GB of storage, reminders by email and as notifications ("Turning email reminders on and off", "Turning push reminders on for a device"), the change history of the flats it covers ("The latest changes on the flat details page"), their statistics ("Statistics come with Kotivalo Plus"), reading receipts into their entries and charge invoices into their charges ("Receipt reading comes with Kotivalo Plus", "Charge invoice reading comes with Kotivalo Plus"), the reference numbers and rent invoices of their tenancies ("Rent invoices come with Kotivalo Plus"), questions on taxation ("Tax questions come with Kotivalo Plus"), and notifications of the others' changes to them ("Who gets a change notification").
+- Without Plus, the card SHALL show *Ilmaisversio*, its limits (one flat, 100 MB), the number of the user's counted flats against the limit ("The free tier's flat limit"), and that Kotivalo Plus has no flat limit, 5 GB of storage, reminders by email and as notifications, the change history, the statistics, receipt and charge invoice reading, rent invoices, tax questions and change notifications.
 - Both SHALL show how much of the quota is used, counted as in "Storage quota by plan".
 
 Where Plus is sold ("Where Kotivalo Plus is sold"), the card of a user without Plus SHALL have the button *Hanki Kotivalo Plus*, which opens the purchase page ("The purchase page"). The card of a user with a paid subscription SHALL show it as in "Managing the subscription".
 
 #### Scenario: A free user sees the free tier and their use
 - **WHEN** Annika, without Plus, owns `Koivupolku 7 A 4`, has uploaded receipts of 31 457 280 bytes and documents of 12 582 912 bytes, and opens `/account`
-- **THEN** the card shows *Ilmaisversio*, 1 of 1 flat, that 42 MB of 100 MB is used, and that Kotivalo Plus includes reminders by email and as notifications, the change history, the statistics, receipt and charge invoice reading, rent invoices and change notifications
+- **THEN** the card shows *Ilmaisversio*, 1 of 1 flat, that 42 MB of 100 MB is used, and that Kotivalo Plus includes reminders by email and as notifications, the change history, the statistics, receipt and charge invoice reading, rent invoices, tax questions and change notifications
 
 #### Scenario: A Plus user sees Plus
 - **WHEN** Annika has Plus, has uploaded 1 073 741 824 bytes, and opens `/account`
-- **THEN** the card shows *Kotivalo Plus*, no flat limit, reminders by email and as notifications, the change history, the statistics, receipt and charge invoice reading, rent invoices, change notifications, and that 1 GB of 5 GB is used
+- **THEN** the card shows *Kotivalo Plus*, no flat limit, reminders by email and as notifications, the change history, the statistics, receipt and charge invoice reading, rent invoices, tax questions, change notifications, and that 1 GB of 5 GB is used
 
 #### Scenario: Being over the limit shows on the card
 - **WHEN** Annika, without Plus, has three counted flats and opens `/account`
@@ -322,6 +322,7 @@ The mark SHALL be shown:
 - on the statistics page: on the introduction's line saying that the statistics come with Kotivalo Plus, and on the line naming the flats no Plus covers ("Statistics come with Kotivalo Plus")
 - on the Tenancy page's card saying that the reference number and the rent invoice come with Kotivalo Plus ("Rent invoices come with Kotivalo Plus")
 - on the receipt card of a new expense on a flat no Plus covers, on the line saying that Kotivalo Plus fills in the amount, the date and the category from the receipt ("Receipt reading comes with Kotivalo Plus")
+- on the tax help page of a user without Plus, on the line saying that asking one's own questions comes with Kotivalo Plus ("Tax questions come with Kotivalo Plus")
 
 #### Scenario: The Plus card marks Plus
 - **WHEN** Annika has Plus and opens `/account`
@@ -378,6 +379,10 @@ The mark SHALL be shown:
 #### Scenario: The receipt card's Plus line is marked
 - **WHEN** Pekka, without Plus, opens a new expense on `Rantatie 15 C 21`, which no one's Plus covers
 - **THEN** the receipt card's line saying that Kotivalo Plus fills in the details from the receipt starts with the Plus mark
+
+#### Scenario: The tax help's Plus line is marked
+- **WHEN** Pekka, without Plus, opens `/year-summary/ask`
+- **THEN** the line saying that asking one's own questions comes with Kotivalo Plus starts with the Plus mark
 
 ### Requirement: Recording on a flat shared with a member
 A member with recording rights ("Granting recording rights to a member") SHALL be able to record on the flat when at least one of its owners can record on it: Plus covers the flat ("Flats covered by Plus"), or an owner without Plus has it active ("Flats over the free tier's limit"). When no owner can record on it, the flat SHALL be read-only for the member too, and their recording SHALL be refused with the reason `flat_read_only` ("What a read-only flat allows").

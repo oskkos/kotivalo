@@ -49,11 +49,11 @@
 
 - [x] 8.1 `scripts/tax-help/evaluate.ts` and `questions.ts` (decision 7), as `pnpm tax-help:evaluate`, in CLAUDE.md. A Vitest test of its scoring.
 - [x] 8.2 Ask the user for questions of their own (about 20), added before the descriptions are changed. Tell the cost and ask before the run; run it three times.
-- [ ] 8.3 Give the user the answers and the result; fix the wrong ones and rerun those. Record the result in design.md.
+- [x] 8.3 Give the user the answers and the result; fix the wrong ones and rerun those. Record the result in design.md.
 
 ## 9. Review and archive
 
-- [ ] 9.1 `pnpm check:traceability` before the archive. After the last push read CI (`gh pr checks`), fix every failure in one go and push once.
+- [x] 9.1 `pnpm check:traceability` before the archive. After the last push read CI (`gh pr checks`), fix every failure in one go and push once.
 - [x] 9.2 Run the `pr-review` skill; spec questions go to the user.
-- [ ] 9.3 On staging, the user asks questions with the real models on a phone, also one in Swedish and one about a holiday home.
-- [ ] 9.4 `openspec archive add-tax-help` as the PR's last commit.
+- [x] 9.3 On staging, the user asks questions with the real models on a phone, also one in Swedish and one about a holiday home.
+- [x] 9.4 `openspec archive add-tax-help` as the PR's last commit.
