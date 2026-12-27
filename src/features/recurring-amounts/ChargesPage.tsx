@@ -329,7 +329,10 @@ export function ChargeMonths(props: MonthsProps) {
                 month: row.month,
                 vacant: vacantMonth(view.tenancies, row.month),
                 cents: Object.fromEntries(
-                  row.charges.map((charge) => [charge.key, charge.cents]),
+                  // Not an ended charge's 0.
+                  row.charges
+                    .filter((charge) => charge.cents > 0 || charge.oneOff)
+                    .map((charge) => [charge.key, charge.cents]),
                 ),
                 total: row.total,
                 marks: monthMarks(row),

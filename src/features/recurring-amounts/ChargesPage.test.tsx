@@ -88,6 +88,36 @@ describe('The charges and their months on one page on wide screens', () => {
     expect(rows[march + 1]).toContain('No charge')
     expect(rows.at(-1)).toBe('All months€2,140.00€946.00€3,086.00')
   })
+
+  test('a charge at 0 has a dash in its column, not an amount', () => {
+    renderPage({
+      amounts: {
+        exceptions: {},
+        maintenance: [
+          p('2025-03-01', '2026-06-30', 21400),
+          p('2026-07-01', null, 0),
+        ],
+        financing: [
+          {
+            id: 'lift',
+            name: 'Lift',
+            periods: [
+              p('2025-03-01', '2026-08-31', 2400),
+              p('2026-09-01', null, 0),
+            ],
+          },
+        ],
+      },
+    })
+    const rows = within(screen.getByLabelText('Charges by month'))
+      .getAllByRole('row', { hidden: true })
+      .map((row) => row.textContent)
+    expect(rows[1]).toBe('November––€0.00')
+    const september = rows.indexOf('September––€0.00')
+    expect(rows[september + 1]).toContain('Lift ended')
+    expect(rows).toContain('August–€24.00€24.00')
+    expect(rows).toContain('June€214.00€24.00€238.00')
+  })
 })
 
 describe('charges page', () => {

@@ -601,12 +601,24 @@ test.describe('The usage charges and their months on one page on wide screens', 
       from: `01/10/${String(new Date().getFullYear() - 1)}`,
     })
     const months = page.getByRole('list', { name: 'Months' })
+    const charges = page.getByRole('list', {
+      name: 'Usage charges',
+      exact: true,
+    })
+    const title = (name: string) =>
+      page.getByRole('heading', { level: 1, name, exact: true })
     const add = page.getByRole('link', { name: 'Add a usage charge' })
+    await openUsageCharges(page, id)
+    await expect(title('Usage charges')).toBeVisible()
+    await expect(charges).toBeVisible()
     await expect(add).toHaveCount(1)
     await expect(months).toBeHidden()
 
     await page.goto(`/properties/${id}/usage-charges/months`)
+    await expect(title('Usage charges by month')).toBeVisible()
+    await expect(title('Usage charges')).toBeHidden()
     await expect(months).toBeVisible()
+    await expect(charges).toBeHidden()
     await expect(
       page.getByRole('region', { name: 'Usage charges by month' }),
     ).toBeHidden()
