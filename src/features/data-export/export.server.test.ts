@@ -935,7 +935,9 @@ describe('The subscription in the data export', () => {
 
     const { row, all } = await accountRow()
 
-    expect(row).toMatch(/;Kyllä;2027-01-10;Vuosi;49,00;2027-01-10;2028-01-10;$/)
+    expect(row).toMatch(
+      /;Kyllä;2027-01-10;;Vuosi;49,00;2027-01-10;2028-01-10;$/,
+    )
     expect(all).not.toMatch(/cus_secret|sub_secret/)
   })
 
@@ -957,7 +959,7 @@ describe('The subscription in the data export', () => {
   test("A free user's account file", async () => {
     await removePlus('jussi')
 
-    expect((await accountRow('jussi')).row).toMatch(/;Ei;;;;;;$/)
+    expect((await accountRow('jussi')).row).toMatch(/;Ei;;;;;;;$/)
   })
 })
 
