@@ -133,7 +133,9 @@ test.describe('Reading a charge invoice', () => {
       name: 'Valokuvat 2026',
     })
 
-    await expect(page.getByText('Valokuvat 2026').first()).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Valokuvat 2026'),
+    ).toBeVisible()
     await expect(chargeCard(page)).toHaveCount(0)
   })
 })
@@ -1326,7 +1328,9 @@ test.describe('Filling in a document from its paper', () => {
       .click()
 
     await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
-    await expect(page.getByText(PAPER_NAME).first()).toBeVisible()
+    await expect(
+      documentDetails(page).getByText(PAPER_NAME).first(),
+    ).toBeVisible()
     await expect(chargeCard(page)).toHaveCount(0)
   })
 })
@@ -1377,7 +1381,9 @@ test.describe("Saving before a paper's reading has come", () => {
     await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
     await expect(page.getByText('Reading the document…')).toBeVisible()
     await expectCardRead(page)
-    await expect(page.getByText('Liite 1').first()).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Liite 1').first(),
+    ).toBeVisible()
     await expect(
       documentDetails(page).getByText('Charge notice or invoice'),
     ).toBeVisible()
@@ -1451,8 +1457,12 @@ test.describe('Choosing whether charge invoices are read', () => {
       .click()
 
     await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
-    await expect(page.getByText(PAPER_NAME).first()).toBeVisible()
-    await expect(page.getByText(PAPER_DATE).first()).toBeVisible()
+    await expect(
+      documentDetails(page).getByText(PAPER_NAME).first(),
+    ).toBeVisible()
+    await expect(
+      documentDetails(page).getByText(PAPER_DATE).first(),
+    ).toBeVisible()
     await expect(chargeCard(page).getByText('Suggested changes')).toHaveCount(0)
     await expect(
       chargeCard(page).getByText(/Reading with AI is off/),
