@@ -11,6 +11,8 @@ interface Props {
   /** Where the image is, and where it is downloaded from. */
   src: string
   downloadHref: string
+  /** The saved file's name, for a file that is still in the browser. */
+  downloadName?: string
   /** The file's name, shown at the top. */
   filename: string
   /** The dialog's name, and the image's description. */
@@ -72,6 +74,7 @@ export function ImageViewer(props: Props) {
         <IconButton
           component="a"
           href={props.downloadHref}
+          download={props.downloadName}
           aria-label={props.downloadLabel}
           sx={{ color: 'inherit' }}
         >
