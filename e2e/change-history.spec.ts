@@ -19,7 +19,7 @@ import { openTenancy, setRentAccount } from './support/rent-invoices'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
-import { logEntry } from './support/transactions'
+import { entryDetails, logEntry } from './support/transactions'
 
 // The browser's language is English, so the app is in English.
 
@@ -150,7 +150,7 @@ test.describe('How a change reads', () => {
 
     await item.getByRole('link').click()
     await expect(page.getByRole('heading', { name: 'Expense' })).toBeVisible()
-    await expect(page.getByText('-€145.50')).toBeVisible()
+    await expect(entryDetails(page).getByText('-€145.50')).toBeVisible()
   })
 
   test("A year's rent marked as paid opens the year", async ({ page }) => {
@@ -212,7 +212,7 @@ test.describe('How a change reads', () => {
     await waitForHydration(page)
     await page.getByRole('textbox', { name: 'Amount' }).fill('154,50')
     await page.getByRole('button', { name: 'Save changes' }).click()
-    await expect(page.getByText('-€154.50')).toBeVisible()
+    await expect(entryDetails(page).getByText('-€154.50')).toBeVisible()
 
     await openDetails(page, id)
 

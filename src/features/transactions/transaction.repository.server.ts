@@ -89,6 +89,11 @@ export interface Receipt {
   createdAt: Date
 }
 
+/** A row of a year's list, with who logged it. */
+export interface YearEntry extends TransactionRow {
+  createdBy: { id: string; name: string | null }
+}
+
 export interface TransactionDetails extends TransactionFields {
   id: string
   propertyId: string
@@ -159,7 +164,7 @@ export function transactionRepository(db: Db) {
     async forPropertyYear(
       propertyId: string,
       year: number,
-    ): Promise<TransactionRow[]> {
+    ): Promise<YearEntry[]> {
       const rows = await db
         .select({
           id: transactions.id,
@@ -170,8 +175,10 @@ export function transactionRepository(db: Db) {
           note: transactions.note,
           improvementDeduction: transactions.improvementDeduction,
           receiptId: receipts.id,
+          createdBy: { id: user.id, name: user.name },
         })
         .from(transactions)
+        .innerJoin(user, eq(user.id, transactions.createdBy))
         .leftJoin(receipts, eq(receipts.transactionId, transactions.id))
         .where(
           and(

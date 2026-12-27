@@ -52,6 +52,12 @@ requirements:
   - spec: transactions
     name: 'New entry from the bottom bar'
     hash: '7ae191026d71'
+  - spec: transactions
+    name: 'The entries as a table on wide screens'
+    hash: '227f48f6a87f'
+  - spec: transactions
+    name: "An entry's details beside the entries on wide screens"
+    hash: 'd8143b9e2f4b'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -111,11 +117,15 @@ Every user of the flat can open the entries from the latest entries on the flat 
 
 <Shot id="entries-page" alt="The entries page" />
 
+On a computer's wide screen the year's entries are a table that also shows who logged each entry, with their sum on the last row. When the year has entries in several categories, you can choose one category above the table: the table and its sum then cover only that category, but the year's income and expenses stay the same. <Ui key="transactions_new" /> is at the top beside the years.
+
 ## An entry's details
 
 An entry opens when you choose it. The details show the amount, the note, the category, whether it is taxable income or a deductible expense, the flat, the day, the year and the row of form 7H, who recorded it and when, and the receipt. For an improvement, how it is deducted takes the place of the row: the tax years of the straight-line depreciation and row 2.5, or that it is added to the flat's acquisition cost and is not on form 7H.
 
 <Shot id="entry-details" alt="An entry's details and its receipt" />
+
+On a computer's wide screen the details open beside the table, so you can go through the entries one at a time. The details are closed with the button <Ui key="transactions_close" />.
 
 ## Receipts
 

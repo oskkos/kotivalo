@@ -50,7 +50,10 @@ test('The entries, the form and an entry', async ({ page }) => {
 
   await page.goto(`/properties/${id}/transactions`)
   await waitForHydration(page)
-  await page.getByText('Vuokrailmoitus').first().click()
+  await page
+    .getByRole('link', { name: /Vuokrailmoitus/ })
+    .first()
+    .click()
   await expect(page).toHaveURL(/\/transactions\/[^/]+$/)
   await waitForHydration(page)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

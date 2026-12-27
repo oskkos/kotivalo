@@ -1041,3 +1041,17 @@ describe("Recording a flat's changes", () => {
     expect(await recordedChanges(flat)).toEqual([])
   })
 })
+
+describe('The entries as a table on wide screens', () => {
+  test('the list says who logged each entry and which are your own', async () => {
+    await createTransaction(deps('annika'), flat, repair, null)
+    const own = await getTransactions(deps('annika'), flat, 2026)
+    expect(own.ok && own.entries).toMatchObject([
+      { createdBy: { id: 'annika' }, loggedByYou: true },
+    ])
+    const other = await getTransactions(deps('jussi'), flat, 2026)
+    expect(other.ok && other.entries).toMatchObject([
+      { createdBy: { id: 'annika' }, loggedByYou: false },
+    ])
+  })
+})

@@ -2,10 +2,13 @@ import { expect, test, type Page } from '@playwright/test'
 import { ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import {
+  entriesTable,
+  entryDetails,
   fillEntry,
   jpegPhoto,
   logEntry,
   pdfReceipt,
+  twoExpenses,
 } from './support/transactions'
 
 // The browser's language is English, so the app is in English.
@@ -179,13 +182,17 @@ test.describe('Entry details', () => {
     await page.getByRole('listitem').getByRole('link').click()
 
     await expect(page.getByRole('heading', { name: 'Expense' })).toBeVisible()
-    await expect(page.getByText('-€145.50')).toBeVisible()
-    await expect(page.getByText('Deductible', { exact: true })).toBeVisible()
-    await expect(page.getByText(`12/11/${lastYear}`)).toBeVisible()
+    await expect(entryDetails(page).getByText('-€145.50')).toBeVisible()
     await expect(
-      page.getByText(`${lastYear} · Expenses for annual repairs`),
+      entryDetails(page).getByText('Deductible', { exact: true }),
     ).toBeVisible()
-    await expect(page.getByText(/^You, /)).toBeVisible()
+    await expect(
+      entryDetails(page).getByText(`12/11/${lastYear}`),
+    ).toBeVisible()
+    await expect(
+      entryDetails(page).getByText(`${lastYear} · Expenses for annual repairs`),
+    ).toBeVisible()
+    await expect(entryDetails(page).getByText(/^You, /)).toBeVisible()
     await expect(
       page.getByRole('link', { name: 'Open the PDF receipt' }),
     ).toBeVisible()
@@ -299,8 +306,8 @@ test.describe('Editing an entry', () => {
     await page.getByRole('button', { name: 'Save changes' }).click()
 
     await expect(page.getByRole('heading', { name: 'Expense' })).toBeVisible()
-    await expect(page.getByText('-€154.50')).toBeVisible()
-    await expect(page.getByText('Putkimies')).toBeVisible()
+    await expect(entryDetails(page).getByText('-€154.50')).toBeVisible()
+    await expect(entryDetails(page).getByText('Putkimies')).toBeVisible()
   })
 
   test('Replacing the receipt deletes the old file', async ({ page }) => {
@@ -354,5 +361,42 @@ test.describe('Deleting an entry', () => {
       page.getByRole('heading', { name: `No entries for ${lastYear}` }),
     ).toBeVisible()
     expect((await page.request.get(src ?? '')).status()).toBe(404)
+  })
+})
+
+test.describe('The entries as a table on wide screens', () => {
+  test('A phone lists every entry', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    const year = await twoExpenses(page, id)
+    await page.goto(
+      `/properties/${id}/transactions?year=${String(year)}&category=insurance`,
+    )
+    await waitForHydration(page)
+
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(2)
+    await expect(entriesTable(page)).toHaveCount(0)
+    await expect(
+      page.getByRole('group', { name: 'Show by category' }),
+    ).toHaveCount(0)
+  })
+})
+
+test.describe("An entry's details beside the entries on wide screens", () => {
+  test("An entry's details on a phone", async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await twoExpenses(page, id)
+    await page.getByRole('link', { name: /Putkimies/ }).click()
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Expense' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Back to entries' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Close' })).toHaveCount(0)
+    await expect(entriesTable(page)).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', { name: 'Entries', exact: true }),
+    ).toHaveCount(0)
   })
 })

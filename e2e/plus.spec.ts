@@ -371,7 +371,9 @@ test.describe('Read-only and covered flats in the app', () => {
     await page.goto(`/properties/${id}/transactions`)
     await waitForHydration(page)
 
-    await expect(page.getByText('Annual repair')).toBeVisible()
+    await expect(
+      page.getByRole('listitem').filter({ hasText: 'Annual repair' }),
+    ).toBeVisible()
     await expect(page.getByText(readOnlyLine)).toBeVisible()
     await expect(page.getByRole('link', { name: 'New entry' })).toHaveCount(0)
   })

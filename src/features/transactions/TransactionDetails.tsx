@@ -1,7 +1,8 @@
 // An entry's details (Design canvas: "Menon tiedot", "Tulon tiedot · ei
 // kuittia", "Kirjauksen tiedot · jäsen"): the signed amount, category,
 // deductibility, flat, date, the year summary row, who logged it and the
-// receipt (openspec: transactions, "Entry details").
+// receipt (openspec: transactions, "Entry details"). The entries page renders
+// them as its panel, which fills the page below 1200 px.
 import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -26,8 +27,10 @@ import {
   summaryRowLabel,
 } from './labels'
 import type { TransactionDetails as Entry } from './transaction.repository.server'
-import { signedAmount } from './TransactionsPage'
-import { Page } from '#/components/Page'
+import { signedAmount } from './signed-amount'
+
+/** The title's id, which names the panel the details are in. */
+export const DETAILS_TITLE_ID = 'entry-details-title'
 
 interface Props {
   entry: Entry
@@ -109,19 +112,23 @@ export function TransactionDetails(props: Props) {
     ? m.sharing_you()
     : personName(entry.createdBy.name)
   return (
-    <Page width="page">
+    <>
       <Box
         component="header"
         sx={{
           display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
+          gridTemplateColumns: { xs: '44px 1fr 44px', lg: '1fr 44px' },
           alignItems: 'center',
           px: 1.5,
           pt: 2,
           pb: 0.5,
         }}
       >
-        <IconButton aria-label={m.transactions_back()} onClick={props.onBack}>
+        <IconButton
+          aria-label={m.transactions_back()}
+          onClick={props.onBack}
+          sx={{ display: { lg: 'none' } }}
+        >
           <svg
             width="24"
             height="24"
@@ -137,19 +144,39 @@ export function TransactionDetails(props: Props) {
           </svg>
         </IconButton>
         <Typography
+          id={DETAILS_TITLE_ID}
           variant="h3"
           component="h1"
-          sx={{ fontSize: 18, textAlign: 'center' }}
+          sx={{
+            fontSize: 18,
+            textAlign: { xs: 'center', lg: 'left' },
+            pl: { lg: 1 },
+          }}
         >
           {income
             ? m.transactions_income_title()
             : m.transactions_expense_title()}
         </Typography>
+        <IconButton
+          aria-label={m.transactions_close()}
+          onClick={props.onBack}
+          sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6 L18 18 M18 6 L6 18" />
+          </svg>
+        </IconButton>
       </Box>
-      <Stack
-        component="main"
-        sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 0.5, pb: 3 }}
-      >
+      <Stack sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 0.5, pb: 3 }}>
         <Stack
           sx={{
             alignItems: 'center',
@@ -204,7 +231,13 @@ export function TransactionDetails(props: Props) {
             </Box>
           </Stack>
         </Stack>
-        <Box sx={{ ...card, px: 2 }}>
+        <Box
+          sx={{
+            ...card,
+            border: { xs: card.border, lg: 0 },
+            px: { xs: 2, lg: 0 },
+          }}
+        >
           <Row
             first
             label={m.transactions_flat()}
@@ -369,6 +402,6 @@ export function TransactionDetails(props: Props) {
           }}
         />
       ) : null}
-    </Page>
+    </>
   )
 }

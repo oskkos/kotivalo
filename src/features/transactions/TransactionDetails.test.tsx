@@ -4,9 +4,7 @@ import { describe, expect, test, vi } from 'vitest'
 import type { TransactionDetails as Entry } from './transaction.repository.server'
 import { TransactionDetails } from './TransactionDetails'
 
-// jsdom's browser language is English, so the page is in English. The page
-// imports signedAmount from the entries page, which uses router links.
-vi.mock('@tanstack/react-router', () => ({ createLink: () => () => null }))
+// jsdom's browser language is English, so the page is in English.
 
 const property = {
   id: 'flat',
