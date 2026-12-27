@@ -99,5 +99,5 @@ Rollback: revert the button first, then remove the custom domain. Production's d
 
 ## Open Questions
 
-- Whether the rate limiting binding works on the Free plan (tasks 8.2).
-- The row count of the demo's data against `SEED_ROW_BUDGET` (700; the guide's three pairs have about 320). Measured in tasks 6.4.
+- Whether the rate limiting binding works on the Free plan: it does (first deploy, 2026-12-27). 400 requests over one connection in 49 s got 263 answers of 429. The count lags, so a burst of 220 over many connections all got through: the limit stops steady use, not a short burst.
+- The row count of the demo's data against `SEED_ROW_BUDGET` (700; the guide's three pairs have about 320): 257 when measured in tasks 6.4, and two rent payments with their history rows were added after.

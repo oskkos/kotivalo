@@ -51,14 +51,14 @@
 - [x] 7.3 The privacy notice's cookie paragraph in three languages, `PRIVACY_DATE`, `docs/privacy/record-of-processing.md`; the test of "The notice names the demo's cookie"
 - [x] 7.4 README, "Demo": what it is, setting it up once, running it by hand, reading the counts in Workers Logs, and turning it off if it eats the Free plan's requests
 - [x] 7.5 The user guide's start page (`aloitus.mdx`) in three languages mentions the demo and cites the changed requirements; the other `public-demo` requirements in `not-in-guide.json` with reasons; `pnpm guide:check`
-- [ ] 7.6 CLAUDE.md ("Git and CI", "Environments"), `CONCEPT.md` if it lists the environments, `docs/agents/current-state.md`; `pnpm check:changed`; push, CI green
+- [x] 7.6 CLAUDE.md ("Git and CI", "Environments"), `CONCEPT.md` if it lists the environments, `docs/agents/current-state.md`; `pnpm check:changed`; push, CI green
 
 ## 8. Setting it up and the first deploy (with the user)
 
-- [ ] 8.1 The user (ask before running anything against their account): `wrangler d1 create kotivalo-demo --jurisdiction eu` (before 1.4), the bucket `kotivalo-demo-files` in the EU with a 30-day lifecycle rule, an account API token as staging's but for `kotivalo-demo` and its bucket, and the GitHub environment `demo` with `CLOUDFLARE_DEMO_TOKEN`, limited to `develop` and, for now, this branch. The Worker must exist before the token can name it
-- [ ] 8.2 The first deploy from the branch with a temporary `push` trigger (Migration Plan); check that the rate limiting binding works on the Free plan, the robots header, and that `/api/test/*` answers 404
-- [ ] 8.3 The user tries both roles on a phone and a computer; findings fixed
-- [ ] 8.4 Remove the temporary trigger; the user removes the branch rule
+- [x] 8.1 The user (ask before running anything against their account): `wrangler d1 create kotivalo-demo --jurisdiction eu` (before 1.4), the bucket `kotivalo-demo-files` in the EU with a 30-day lifecycle rule, an account API token as staging's but for `kotivalo-demo` and its bucket, and the GitHub environment `demo` with `CLOUDFLARE_DEMO_TOKEN`, limited to `develop` and, for now, this branch. The Worker must exist before the token can name it
+- [x] 8.2 The first deploy from the branch with a temporary `push` trigger (Migration Plan); check that the rate limiting binding works on the Free plan, the robots header, and that `/api/test/*` answers 404
+- [x] 8.3 The user tries both roles on a phone and a computer; findings fixed
+- [x] 8.4 Remove the temporary trigger; the user removes the branch rule
 
 ## 9. Review and archive
 
