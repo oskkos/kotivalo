@@ -130,7 +130,7 @@ test.describe('The income and costs page', () => {
     await page.getByRole('button', { name: 'Save one-off month' }).click()
 
     await expect(page).toHaveURL(
-      `/properties/${id}/ledger?year=${String(lastYear)}`,
+      `/properties/${id}/ledger?year=${String(lastYear)}&month=${String(lastYear)}-03`,
     )
     const march = ledgerMonth(page, 'March')
     await expect(march).toContainText('One-off month')
@@ -167,7 +167,7 @@ test.describe('The income and costs page', () => {
 
     await page.getByRole('button', { name: 'Close' }).click()
     await expect(page).toHaveURL(
-      `/properties/${id}/ledger?year=${String(lastYear)}`,
+      `/properties/${id}/ledger?year=${String(lastYear)}&month=${String(lastYear)}-03`,
     )
   })
 
