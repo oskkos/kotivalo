@@ -63,6 +63,20 @@ describe('Granting Plus with a command', () => {
     expect(result.output).toContain('2027-02-10')
   })
 
+  test('Granting again keeps when Plus was first granted', async () => {
+    const grantedAt = () =>
+      env.DB.prepare('SELECT granted_at FROM plus_subscriptions').first(
+        'granted_at',
+      )
+    const first = '2027-01-11T12:00:00Z'
+    await grantAt(first, 'annika@example.com')
+    expect(await grantedAt()).toBe(new Date(first).getTime())
+
+    await grantAt('2027-02-01T12:00:00Z', 'annika@example.com')
+
+    expect(await grantedAt()).toBe(new Date(first).getTime())
+  })
+
   test('A grant for a given number of days', async () => {
     await grantAt('2027-01-11T12:00:00Z', 'Annika@Example.com', '14')
 
