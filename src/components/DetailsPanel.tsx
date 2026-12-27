@@ -64,6 +64,8 @@ export function DetailsHeader(props: {
   backLabel: string
   closeLabel: string
   onBack: () => void
+  /** Closes the panel; the list beside it stays where it is scrolled. */
+  onClose: () => void
 }) {
   return (
     <Box
@@ -104,7 +106,7 @@ export function DetailsHeader(props: {
       </Typography>
       <IconButton
         aria-label={props.closeLabel}
-        onClick={props.onBack}
+        onClick={props.onClose}
         sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
       >
         <Icon path={CLOSE} />

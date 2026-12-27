@@ -39,6 +39,7 @@ interface Props {
   /** Whether the signed-in user logged it, shown as "You". */
   loggedByYou: boolean
   onBack: () => void
+  onClose: () => void
   /** The edit button, for owners. */
   editAction?: ReactNode
 }
@@ -120,6 +121,7 @@ export function TransactionDetails(props: Props) {
         backLabel={m.transactions_back()}
         closeLabel={m.transactions_close()}
         onBack={props.onBack}
+        onClose={props.onClose}
       />
       <Stack sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 0.5, pb: 3 }}>
         <Stack

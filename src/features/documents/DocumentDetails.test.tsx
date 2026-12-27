@@ -48,6 +48,7 @@ function setup(
       canRecord={role === 'owner'}
       addedByYou={false}
       onBack={vi.fn()}
+      onClose={vi.fn()}
       editAction={<button type="button">Edit</button>}
       onDeleted={onDeleted}
     />,
