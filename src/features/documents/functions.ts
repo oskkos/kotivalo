@@ -44,7 +44,6 @@ async function documentDeps(): Promise<DocumentDeps> {
     userId: session.user.id,
     documents: documentRepository(context.db),
     readings: readingRepository(context.db),
-    seal: context.seal,
     properties: propertyRepository(context.db),
     sharing: sharingRepository(context.db),
     tenancies: tenancyRepository(context.db),
@@ -126,7 +125,7 @@ export const addDocument = createServerFn({ method: 'POST' })
     }
     const { propertyId, ...fields } = parsed.data
     return add(
-      await documentDeps(),
+      { ...(await documentDeps()), seal: getRequestContext().seal },
       propertyId,
       fields,
       upload,

@@ -41,7 +41,7 @@ import {
   getDocuments,
   getNewDocument,
   updateDocument,
-  type DocumentDeps,
+  type AddDocumentDeps,
 } from './documents.server'
 
 const db = createDb(env.DB)
@@ -58,7 +58,7 @@ function deps(
   userId: string,
   storage: FileStorage = r2,
   documents: DocumentRepository = documentRepository(db),
-): DocumentDeps {
+): AddDocumentDeps {
   const capture = createCaptureLogger()
   captured.push(capture.lines)
   return {
