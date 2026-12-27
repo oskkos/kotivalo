@@ -1399,6 +1399,69 @@ test.describe("The invoice's charges compared on wide screens", () => {
   })
 })
 
+/** Whether two cards are side by side with their tops on one line. */
+async function sideBySide(left: Locator, right: Locator) {
+  const [a, b] = [await box(left), await box(right)]
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x)
+  expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1)
+}
+const tenantCard = (page: Page) => page.getByRole('region', { name: aino.name })
+const rentCard = (page: Page) =>
+  page.getByRole('region', { name: 'Rent', exact: true })
+
+test.describe("A tenancy's cards in two columns on wide screens", () => {
+  test('The tenancy page in a laptop window', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    // Without the pointer to the charges, which comes in after hydration.
+    await page.goto(`/properties/${id}/tenancy`)
+
+    await sideBySide(tenantCard(page), rentCard(page))
+    const top = page.locator('header')
+    await expect(
+      top.getByRole('link', { name: 'Edit the tenancy' }),
+    ).toBeVisible()
+    await expect(top.getByRole('link', { name: 'End tenancy' })).toBeVisible()
+    await expect(
+      tenantCard(page).getByRole('link', { name: /tenancy$/ }),
+    ).toHaveCount(0)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'tenancy page in two columns')
+  })
+
+  test('A member sees the two columns without actions', async ({
+    page,
+    browser,
+  }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await addTenant(page, id, aino)
+    await jussi.setViewportSize({ width: 1280, height: 800 })
+    await jussi.goto(`/properties/${id}/tenancy`)
+
+    await sideBySide(tenantCard(jussi), rentCard(jussi))
+    await expect(
+      jussi.getByRole('link', { name: /^(Edit the|End) tenancy$/ }),
+    ).toHaveCount(0)
+  })
+
+  test('The page of an ended tenancy in a laptop window', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      start: '01/03/2025',
+      termEnd: '31/12/2025',
+    })
+    await page.goto(`/properties/${id}/tenancy`)
+    await page.getByRole('link', { name: new RegExp(aino.name) }).click()
+    await expect(page).toHaveURL(/\/tenancy\/[0-9a-f-]{36}$/)
+
+    await sideBySide(tenantCard(page), rentCard(page))
+    await expect(
+      page.locator('header').getByRole('link', { name: 'Edit the tenancy' }),
+    ).toBeVisible()
+  })
+})
+
 test.describe('The form 7H page on wide screens', () => {
   test('The details and the rows side by side on a laptop', async ({
     page,

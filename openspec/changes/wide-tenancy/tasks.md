@@ -1,7 +1,7 @@
 ## 1. The tenancy's cards in two columns
 
-- [ ] 1.1 `TenancyCards.tsx` as a grid from `lg`, the actions in the header; both tenancy pages. Verify: component tests; Playwright for the requirement's scenarios
-- [ ] 1.2 Guide in three languages, `docs/agents/current-state.md`
+- [x] 1.1 `TenancyCards.tsx` as a grid from `lg`, the actions in the header; both tenancy pages. Verify: component tests; Playwright for the requirement's scenarios
+- [x] 1.2 Guide in three languages, `docs/agents/current-state.md`
 
 ## 2. Archive
 

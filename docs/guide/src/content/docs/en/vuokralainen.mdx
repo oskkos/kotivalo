@@ -64,6 +64,9 @@ requirements:
   - spec: tenancies
     name: 'Pointing to the charges after adding a tenant'
     hash: '9668b3c4fefa'
+  - spec: tenancies
+    name: "A tenancy's cards in two columns on wide screens"
+    hash: '4adc9ceb290d'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -87,6 +90,8 @@ Open the tenancy's card on the flat details page, or <Ui key="tenancy_earlier_li
 A tenancy's status is _starts_ before its start, _ends_ for a fixed-term one, _notice given_ from the notice to the last rent day, and _active_ otherwise. After the last day the tenancy has _ended_. On the flats list the flat is let, notice given or vacant, and a vacant flat shows when the next tenancy starts.
 
 If the flat has no current tenancy, the page says that the flat is vacant and when the previous tenancy ended. Only owners see the buttons for adding, editing and ending, and the button <Ui key="tenancy_ending_edit" />, which corrects a recorded ending (see [When a tenancy ends](/en/vuokrasuhteen-paattyminen/)).
+
+On a computer's wide screen the cards of the tenancy page are in two columns: the tenant's details, the occupants and the lease on the left, and the rent, the fees and the deposit on the right. The buttons, such as <Ui key="tenancy_edit" /> and <Ui key="tenancy_end_title" />, are then at the top of the page.
 
 ## Other tenancies
 
