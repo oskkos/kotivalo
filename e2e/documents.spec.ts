@@ -5,6 +5,7 @@ import { addTenant, aino } from './support/tenancies'
 import { jpegPhoto } from './support/transactions'
 import {
   addDocument,
+  documentDetails,
   fillDocument,
   openAddDocument,
   openDocuments,
@@ -37,9 +38,13 @@ test.describe('Adding a document', () => {
     await expect(
       page.getByRole('heading', { name: 'Tilinpäätös 2025', level: 1 }),
     ).toBeVisible()
-    await expect(page.getByText('Housing company paper')).toBeVisible()
-    await expect(page.getByText('Financial statement').first()).toBeVisible()
-    await expect(page.getByText('28/04/2026')).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Housing company paper'),
+    ).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Financial statement'),
+    ).toBeVisible()
+    await expect(documentDetails(page).getByText('28/04/2026')).toBeVisible()
     await expect(page.getByText(/tilinpaatos_2025\.pdf/)).toBeVisible()
 
     await openDocuments(page, flat)
@@ -167,7 +172,9 @@ test.describe("A lease's tenancy", () => {
       kind: 'Lease',
     })
 
-    await expect(page.getByText('Tenancy: Aino Koski')).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Tenancy: Aino Koski'),
+    ).toBeVisible()
   })
 
   test('the tenancy is asked only for a lease', async ({ page }) => {
@@ -291,6 +298,7 @@ test.describe('The documents page', () => {
 
     await expect(page.getByText('Yhtiökokous 2026')).toBeVisible()
     await expect(page.getByText('Tilinpäätös 2025')).toHaveCount(0)
+    await expect(page).toHaveURL(/group=minutes/)
   })
 
   test('A flat without documents', async ({ page }) => {
@@ -340,8 +348,12 @@ test.describe('Document details', () => {
     const flat = await ownerWithFlat(page)
     await addDocument(page, flat, statement)
 
-    await expect(page.getByText('Housing company paper')).toBeVisible()
-    await expect(page.getByText('Financial statement')).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Housing company paper'),
+    ).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Financial statement'),
+    ).toBeVisible()
     await expect(page.getByRole('link', { name: 'Download' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible()
     await expect(
@@ -475,7 +487,9 @@ test.describe('Editing a document', () => {
     await save(page).click()
 
     await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible()
-    await expect(page.getByText('Financial statement')).toHaveCount(0)
+    await expect(
+      documentDetails(page).getByText('Financial statement'),
+    ).toHaveCount(0)
     await openDocuments(page, flat)
     await expect(
       page.getByRole('region', { name: 'Other' }).getByText('Tilinpäätös 2025'),
@@ -491,14 +505,18 @@ test.describe('Editing a document', () => {
       file: pdfFile('sopimus.pdf'),
       kind: 'Lease',
     })
-    await expect(page.getByText('Tenancy: Aino Koski')).toBeVisible()
+    await expect(
+      documentDetails(page).getByText('Tenancy: Aino Koski'),
+    ).toBeVisible()
     await page.getByRole('link', { name: 'Edit' }).click()
     await waitForHydration(page)
     await page.getByRole('button', { name: 'Other', exact: true }).click()
     await save(page).click()
 
     await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible()
-    await expect(page.getByText('Tenancy: Aino Koski')).toHaveCount(0)
+    await expect(
+      documentDetails(page).getByText('Tenancy: Aino Koski'),
+    ).toHaveCount(0)
   })
 
   test("A member can't edit a document", async ({ page, browser }) => {
@@ -690,7 +708,7 @@ test.describe("A housing company paper's category", () => {
     })
 
     await expect(
-      page.getByText('General meeting invitation').first(),
+      documentDetails(page).getByText('General meeting invitation'),
     ).toBeVisible()
     await openDocuments(page, flat)
     await expect(
@@ -698,5 +716,40 @@ test.describe("A housing company paper's category", () => {
         .getByRole('region', { name: 'General meeting invitations' })
         .getByText('Kevätkokous 2026'),
     ).toBeVisible()
+  })
+})
+
+test.describe('A document beside the documents on wide screens', () => {
+  test("A document's details on a phone", async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addDocument(page, flat, statement)
+
+    await expect(documentDetails(page, 'Tilinpäätös 2025')).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Back to documents' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Close' })).toHaveCount(0)
+    await expect(page.getByRole('listitem')).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', { name: 'Documents', exact: true }),
+    ).toHaveCount(0)
+  })
+})
+
+test.describe("A document's file on the page on wide screens", () => {
+  test('A phone does not fetch the PDF', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    const id = await addDocument(page, flat, statement)
+    const requested: string[] = []
+    page.on('request', (request) => {
+      requested.push(new URL(request.url()).pathname)
+    })
+    await openDocument(page, flat, id)
+
+    await expect(page.getByRole('link', { name: 'Open PDF' })).toBeVisible()
+    await expect(page.getByTitle(/^PDF file/)).toBeHidden()
+    // Opening the file by hand comes after anything the page fetched itself.
+    expect((await page.request.get(`/api/documents/${id}`)).status()).toBe(200)
+    expect(requested).not.toContain(`/api/documents/${id}`)
   })
 })

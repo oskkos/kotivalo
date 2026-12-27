@@ -58,6 +58,9 @@ requirements:
   - spec: transactions
     name: "An entry's details beside the entries on wide screens"
     hash: 'f37311a81215'
+  - spec: transactions
+    name: 'A PDF receipt on the page on wide screens'
+    hash: '25eb49878b59'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -131,7 +134,7 @@ På en dators breda skärm öppnas uppgifterna bredvid tabellen, så att du kan 
 
 En registrering kan ha ett kvitto: en bild (JPEG, PNG eller WebP) eller en PDF, högst 10 MB. Knappen <Ui key="transactions_attach" /> öppnar kameran eller filerna. En bild förminskas i telefonen innan den skickas, och en PDF skickas som den är. Kvittot sparas med registreringen. En fil av annan typ eller en för stor fil avvisas, och ingenting sparas.
 
-Alla bostadens användare kan öppna och ladda ned kvittona. En bild öppnas på hela skärmen, och en PDF öppnas i webbläsarens egen visare. Kvitton visas bara för användare som har åtkomst till bostaden.
+Alla bostadens användare kan öppna och ladda ned kvittona. En bild öppnas på hela skärmen, och en PDF öppnas i webbläsarens egen visare. På en dators breda skärm visas ett PDF-kvitto också i registreringens uppgifter. Kvitton visas bara för användare som har åtkomst till bostaden.
 
 <Plus /> Kvitton och dokument delar samma lagringsutrymme, vars storlek beror på
 Kotivalo Plus. Om ett kvitto inte ryms avvisas det, och registreringen kan

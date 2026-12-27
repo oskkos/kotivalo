@@ -18,7 +18,7 @@ requirements:
     hash: 'ee8835f26b36'
   - spec: documents
     name: 'The documents page'
-    hash: '54d7a8fa2dad'
+    hash: '1ab3ff9fc20c'
   - spec: documents
     name: 'Document details'
     hash: '90771b3e7852'
@@ -94,6 +94,12 @@ requirements:
   - spec: charge-invoice-reading
     name: "Correcting a paper's summary"
     hash: 'fa27ca072848'
+  - spec: documents
+    name: 'A document beside the documents on wide screens'
+    hash: '5c8a6ceda956'
+  - spec: documents
+    name: "A document's file on the page on wide screens"
+    hash: '13708e68267c'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -211,6 +217,8 @@ Painike avaa käsittelyn lomakkeen täytettynä: dokumentin käsittely on valitt
 ## Dokumentin tiedot
 
 Dokumentti avautuu valitsemalla se. Tiedoissa ovat esikatselu, nimi, laji ja päivä, tiedoston nimi ja koko, kuka sen lisäsi ja milloin sekä vuokrasopimukselle sen vuokrasuhde. Kaikki voivat ladata tiedoston painikkeella <Ui key="documents_download" />. Kuva avautuu koko näytölle, ja PDF avautuu selaimen omaan katseluohjelmaan. Tiedostot näytetään vain käyttäjille, joilla on pääsy asuntoon.
+
+Tietokoneen leveällä näytöllä tiedot avautuvat dokumenttien luettelon viereen ja tiedosto näkyy sivulla: kuva suurempana ja PDF selaimen omassa katseluohjelmassa. Jos selain ei näytä PDF:ää sivulla, avaa se painikkeella <Ui key="documents_open_pdf" />. Valittu ryhmä pysyy, kun avaat dokumentteja, ja tiedot suljetaan painikkeella <Ui key="documents_close" />.
 
 <Shot id="document-details" alt="Dokumentin tiedot" />
 

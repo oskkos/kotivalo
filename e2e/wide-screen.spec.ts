@@ -28,6 +28,12 @@ import {
   openLedger,
 } from './support/ledger'
 import { addUsageCharge } from './support/usage-charges'
+import {
+  addDocument,
+  documentDetails,
+  openDocuments,
+  pdfFile,
+} from './support/documents'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import {
@@ -35,6 +41,7 @@ import {
   entryDetails,
   jpegPhoto,
   logEntry,
+  pdfReceipt,
   twoExpenses,
 } from './support/transactions'
 import { todayInFinland } from './support/data-export'
@@ -1011,6 +1018,108 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     await expect(page).toHaveURL(
       `/properties/${id}/transactions?year=${String(year)}&category=insurance`,
     )
+  })
+})
+
+/** Annika's flat with minutes and a financial statement, both PDFs, its documents open. */
+async function openTwoPapers(page: Page) {
+  const flat = await ownerWithFlat(page)
+  const paper = (name: string, category: string, date: string) =>
+    addDocument(page, flat, {
+      file: pdfFile(`${category}.pdf`),
+      kind: 'Housing company paper',
+      category,
+      name,
+      date,
+    })
+  const minutes = await paper('Yhtiökokous 2026', 'Minutes', '15/05/2026')
+  const statement = await paper(
+    'Tilinpäätös 2025',
+    'Financial statement',
+    '28/04/2026',
+  )
+  await openDocuments(page, flat)
+  return { flat, minutes, statement }
+}
+const documentLink = (page: Page, name: string) =>
+  page.getByRole('listitem').getByRole('link', { name: new RegExp(name) })
+
+test.describe('A document beside the documents on wide screens', () => {
+  test('Going through the documents one by one', async ({ page }, testInfo) => {
+    const { minutes, statement } = await openTwoPapers(page)
+    await expect(
+      page.locator('header').getByRole('link', { name: 'Add document' }),
+    ).toBeVisible()
+    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+    await documentLink(page, 'Yhtiökokous 2026').click()
+
+    const first = documentDetails(page, 'Yhtiökokous 2026')
+    await expect(first).toContainText('15/05/2026')
+    await expect(page).toHaveURL(new RegExp(`/documents/${minutes}$`))
+    await expect(documentLink(page, 'Yhtiökokous 2026')).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    const row = await box(documentLink(page, 'Yhtiökokous 2026'))
+    expect((await box(first)).x).toBeGreaterThanOrEqual(row.x + row.width)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'document beside the documents')
+
+    await documentLink(page, 'Tilinpäätös 2025').click()
+    await expect(documentDetails(page, 'Tilinpäätös 2025')).toBeVisible()
+    await expect(first).toHaveCount(0)
+    await expect(page).toHaveURL(new RegExp(`/documents/${statement}$`))
+  })
+
+  test('The chosen group stays when a document opens', async ({ page }) => {
+    await openTwoPapers(page)
+    await page.getByRole('button', { name: 'Minutes', exact: true }).click()
+    await expect(page).toHaveURL(/group=minutes/)
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toHaveCount(0)
+    await documentLink(page, 'Yhtiökokous 2026').click()
+
+    const details = documentDetails(page, 'Yhtiökokous 2026')
+    await expect(details).toBeVisible()
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toHaveCount(0)
+    await details.getByRole('button', { name: 'Close' }).click()
+
+    await expect(details).toHaveCount(0)
+    await expect(documentLink(page, 'Yhtiökokous 2026')).toBeVisible()
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toHaveCount(0)
+  })
+})
+
+test.describe("A document's file on the page on wide screens", () => {
+  test('A PDF document on the page', async ({ page }) => {
+    const { minutes } = await openTwoPapers(page)
+    const file = page.waitForRequest(`**/api/documents/${minutes}`)
+    await documentLink(page, 'Yhtiökokous 2026').click()
+
+    const frame = page.getByTitle('PDF file Yhtiökokous 2026')
+    await expect(frame).toBeVisible()
+    await file
+    const open = page.getByRole('link', { name: 'Open PDF' })
+    await expect(open).toHaveAttribute('target', '_blank')
+    await expect(open).toHaveAttribute('href', `/api/documents/${minutes}`)
+  })
+})
+
+test.describe('A PDF receipt on the page on wide screens', () => {
+  test('A PDF receipt beside the entries', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await logEntry(page, id, {
+      category: 'Insurance',
+      amount: '98',
+      date: `18/06/${String(new Date().getFullYear() - 1)}`,
+      receipt: pdfReceipt(),
+    })
+    await entriesTable(page).getByRole('link').click()
+
+    const details = entryDetails(page)
+    await expect(details.getByTitle('PDF file kuitti.pdf')).toBeVisible()
+    await expect(
+      details.getByRole('link', { name: 'Open the PDF receipt' }),
+    ).toBeVisible()
   })
 })
 

@@ -14,7 +14,7 @@ import type { TransactionCategory } from '#/server/db/schema'
 import { EntriesTable } from './EntriesTable'
 import { signedAmount } from './signed-amount'
 import { ReceiptMark } from './ReceiptMark'
-import { DETAILS_TITLE_ID } from './TransactionDetails'
+import { DetailsPanel } from '#/components/DetailsPanel'
 import {
   formatDate,
   formatDayMonth,
@@ -372,24 +372,7 @@ export function TransactionsPage(props: Props) {
           ) : null}
         </Stack>
         {selected ? (
-          <Stack
-            key={selected.id}
-            component="section"
-            aria-labelledby={DETAILS_TITLE_ID}
-            sx={{
-              flex: { xs: 1, lg: 'none' },
-              position: { lg: 'sticky' },
-              top: { lg: 16 },
-              // The panel scrolls by itself when it is taller than the window.
-              maxHeight: { lg: 'calc(100dvh - 32px)' },
-              overflowY: { lg: 'auto' },
-              bgcolor: { lg: 'background.paper' },
-              border: { lg: `1px solid ${roles.line.card}` },
-              borderRadius: { lg: `${String(radii.card)}px` },
-            }}
-          >
-            {selected.details}
-          </Stack>
+          <DetailsPanel key={selected.id}>{selected.details}</DetailsPanel>
         ) : null}
       </Box>
       {canRecord && !selected ? (

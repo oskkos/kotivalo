@@ -1,6 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ComponentType, ReactNode } from 'react'
+import {
+  useState,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import type { DocumentRow } from './document.repository.server'
 import type { DocumentsView } from './documents.server'
@@ -14,10 +19,13 @@ vi.mock('@tanstack/react-router', () => ({
     ({
       to,
       params,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the router's own, not for the anchor
+      search,
       ...rest
     }: {
       to: string
       params?: Record<string, string>
+      search?: object
       children?: ReactNode
     }) => (
       <Component
@@ -73,7 +81,25 @@ const documents = [
   ),
 ]
 
-function setup(over: Partial<DocumentsView> = {}) {
+/** The page with its group choice, which the route keeps in the address. */
+function Harness(
+  props: Omit<ComponentProps<typeof DocumentsPage>, 'onGroup' | 'onBack'>,
+) {
+  const [group, setGroup] = useState(props.group)
+  return (
+    <DocumentsPage
+      {...props}
+      onBack={vi.fn()}
+      group={group}
+      onGroup={setGroup}
+    />
+  )
+}
+
+function setup(
+  over: Partial<DocumentsView> = {},
+  props: Partial<ComponentProps<typeof DocumentsPage>> = {},
+) {
   const view: DocumentsView = {
     role: 'owner',
     property,
@@ -82,7 +108,7 @@ function setup(over: Partial<DocumentsView> = {}) {
     recording: over.recording ?? false,
     canRecord: over.canRecord ?? (over.role ?? 'owner') === 'owner',
   }
-  render(<DocumentsPage view={view} onBack={vi.fn()} />)
+  render(<Harness view={view} {...props} />)
   return userEvent.setup()
 }
 
@@ -220,5 +246,36 @@ describe('The documents page', () => {
         "The flat is read-only, so you can't add to or change its data.",
       ),
     ).toBeInTheDocument()
+  })
+})
+
+describe('A document beside the documents on wide screens', () => {
+  // jsdom applies no media queries, so the list is hidden here.
+  test('the open document is marked in the list, which a phone leaves out', () => {
+    setup(
+      {},
+      {
+        selected: {
+          id: 'b',
+          details: <h1 id="details-title">Tilinpäätös 2025</h1>,
+        },
+      },
+    )
+    expect(
+      screen.getByRole('region', { name: 'Tilinpäätös 2025' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Documents' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Add document' })).toBeNull()
+    expect(
+      screen
+        .getAllByRole('link', { hidden: true })
+        .filter((link) => link.getAttribute('aria-current') === 'true')
+        .map((link) => link.textContent),
+    ).toEqual([expect.stringContaining('Tilinpäätös 2025')])
+  })
+
+  test('a group without documents shows them all', () => {
+    setup({}, { group: 'lease' })
+    expect(screen.getAllByRole('region')).toHaveLength(2)
   })
 })

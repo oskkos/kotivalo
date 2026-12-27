@@ -58,6 +58,9 @@ requirements:
   - spec: transactions
     name: "An entry's details beside the entries on wide screens"
     hash: 'f37311a81215'
+  - spec: transactions
+    name: 'A PDF receipt on the page on wide screens'
+    hash: '25eb49878b59'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -131,7 +134,7 @@ On a computer's wide screen the details open beside the table, so you can go thr
 
 An entry can have one receipt: an image (JPEG, PNG or WebP) or a PDF, at most 10 MB. The button <Ui key="transactions_attach" /> opens the camera or your files. An image is made smaller on the phone before it is sent, and a PDF is sent as it is. The receipt is saved with the entry. A file of another type or one that is too big is refused, and nothing is saved.
 
-Every user of the flat can open and download the receipts. An image opens on the whole screen, and a PDF opens in the browser's own viewer. Receipts are shown only to users with access to the flat.
+Every user of the flat can open and download the receipts. An image opens on the whole screen, and a PDF opens in the browser's own viewer. On a computer's wide screen a PDF receipt is also shown in the entry's details. Receipts are shown only to users with access to the flat.
 
 <Plus /> Receipts and documents share the same storage, and its size depends on
 Kotivalo Plus. If a receipt doesn't fit, it is refused, and the entry can be

@@ -1,5 +1,6 @@
 // The kinds of a flat's document, with their words (openspec: documents).
 // The order is the documents page's group order.
+import { z } from 'zod'
 import { formatDate, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import {
@@ -111,4 +112,15 @@ export function documentLine(document: {
     formatDate(document.date),
     formatFileSize(document.size),
   ]
+}
+
+/** `?group=` of the documents page; anything unknown means all of them. */
+export const groupSearch = z.enum(DOCUMENT_GROUPS).optional().catch(undefined)
+
+/** The group to show: one without documents means all of them. */
+export function shownGroup(
+  groups: readonly { group: DocumentGroup }[],
+  chosen: DocumentGroup | undefined,
+): DocumentGroup | undefined {
+  return groups.some(({ group }) => group === chosen) ? chosen : undefined
 }

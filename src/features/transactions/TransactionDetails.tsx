@@ -7,11 +7,12 @@ import { personName } from '#/lib/person-name'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
-import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState, type ReactNode } from 'react'
+import { DetailsHeader } from '#/components/DetailsPanel'
 import { ImageViewer } from '#/components/ImageViewer'
+import { PdfPreview } from '#/components/PdfPreview'
 import type { Property } from '#/features/properties/property'
 import { formatDate, formatDay, formatFileSize } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
@@ -28,9 +29,6 @@ import {
 } from './labels'
 import type { TransactionDetails as Entry } from './transaction.repository.server'
 import { signedAmount } from './signed-amount'
-
-/** The title's id, which names the panel the details are in. */
-export const DETAILS_TITLE_ID = 'entry-details-title'
 
 interface Props {
   entry: Entry
@@ -113,69 +111,16 @@ export function TransactionDetails(props: Props) {
     : personName(entry.createdBy.name)
   return (
     <>
-      <Box
-        component="header"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '44px 1fr 44px', lg: '1fr 44px' },
-          alignItems: 'center',
-          px: 1.5,
-          pt: 2,
-          pb: 0.5,
-        }}
-      >
-        <IconButton
-          aria-label={m.transactions_back()}
-          onClick={props.onBack}
-          sx={{ display: { lg: 'none' } }}
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 5 L8 12 L15 19" />
-          </svg>
-        </IconButton>
-        <Typography
-          id={DETAILS_TITLE_ID}
-          variant="h3"
-          component="h1"
-          sx={{
-            fontSize: 18,
-            textAlign: { xs: 'center', lg: 'left' },
-            pl: { lg: 1 },
-          }}
-        >
-          {income
+      <DetailsHeader
+        title={
+          income
             ? m.transactions_income_title()
-            : m.transactions_expense_title()}
-        </Typography>
-        <IconButton
-          aria-label={m.transactions_close()}
-          onClick={props.onBack}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
-        >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6 L18 18 M18 6 L6 18" />
-          </svg>
-        </IconButton>
-      </Box>
+            : m.transactions_expense_title()
+        }
+        backLabel={m.transactions_back()}
+        closeLabel={m.transactions_close()}
+        onBack={props.onBack}
+      />
       <Stack sx={{ flex: 1, gap: 1.75, px: 2.5, pt: 0.5, pb: 3 }}>
         <Stack
           sx={{
@@ -330,15 +275,22 @@ export function TransactionDetails(props: Props) {
               </Typography>
             </Box>
           ) : isPdf ? (
-            <Button
-              variant="outlined"
-              href={receiptUrl(receipt.id)}
-              target="_blank"
-              rel="noopener"
-              sx={{ minHeight: 64, borderRadius: `${String(radii.tile)}px` }}
-            >
-              {m.transactions_open_pdf()}
-            </Button>
+            <>
+              <PdfPreview
+                src={receiptUrl(receipt.id)}
+                title={m.documents_pdf_frame({ name: receipt.filename })}
+                height={360}
+              />
+              <Button
+                variant="outlined"
+                href={receiptUrl(receipt.id)}
+                target="_blank"
+                rel="noopener"
+                sx={{ minHeight: 64, borderRadius: `${String(radii.tile)}px` }}
+              >
+                {m.transactions_open_pdf()}
+              </Button>
+            </>
           ) : (
             <ButtonBase
               aria-label={m.transactions_open_receipt()}
