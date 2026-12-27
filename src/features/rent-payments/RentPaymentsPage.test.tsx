@@ -165,7 +165,7 @@ describe('The rent payments as a table on wide screens', () => {
     expect(link(october[1])).toHaveAttribute('aria-current', 'true')
   })
 
-  test('an open month still ahead has its row and its year', () => {
+  test('An open month still ahead', () => {
     render(
       <RentPaymentsPage
         view={view}

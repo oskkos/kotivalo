@@ -20,7 +20,7 @@ The received rent, the warning and the button to mark the year as paid are first
 
 ### 3. What the columns say
 
-The status is the list's own `StatusChip`. *Maksupäivä* is the date of the month's latest payment, and *Maksettu* the sum of its payments. The last row sums the column and is named as in the income and costs table, *Kuukaudet yhteensä*, because the rent received in the year is counted by payment date.
+The status is the list's own `StatusChip`. *Viimeisin maksupäivä* is the date of the month's latest payment, and *Maksettu summa* the sum of its payments. The last row sums the column and is named as in the income and costs table, *Kuukaudet yhteensä*, because the rent received in the year is counted by payment date.
 
 ### 4. Back and close
 
