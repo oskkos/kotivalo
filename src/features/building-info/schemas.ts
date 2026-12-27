@@ -147,11 +147,13 @@ export const updateContactInput = contactFields
 
 export const contactRefInput = z.object({ propertyId: id, contactId: id })
 
-const note = optional((text, context) =>
-  text.length > MAX_NOTE_LENGTH
+/** Line breaks are made one character before the length is counted. */
+const note = optional((text, context) => {
+  const normalised = text.replaceAll('\r\n', '\n')
+  return normalised.length > MAX_NOTE_LENGTH
     ? issue(context, 'building_note_too_long')
-    : text,
-)
+    : normalised
+})
 
 /** The notes as a form holds them: line breaks kept, an empty text missing. */
 export const notesFields = z.object({
@@ -166,11 +168,11 @@ export const saveNotesInput = notesFields
   .extend({ propertyId: id })
   .transform((fields) => ({
     ...fields,
-    sauna: fields.sauna?.replaceAll('\r\n', '\n') ?? null,
-    laundry: fields.laundry?.replaceAll('\r\n', '\n') ?? null,
-    waste: fields.waste?.replaceAll('\r\n', '\n') ?? null,
-    parking: fields.parking?.replaceAll('\r\n', '\n') ?? null,
-    other: fields.other?.replaceAll('\r\n', '\n') ?? null,
+    sauna: fields.sauna ?? null,
+    laundry: fields.laundry ?? null,
+    waste: fields.waste ?? null,
+    parking: fields.parking ?? null,
+    other: fields.other ?? null,
   }))
 
 export const propertyRefInput = z.object({ propertyId: id })

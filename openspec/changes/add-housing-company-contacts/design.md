@@ -39,7 +39,7 @@ This is a deliberate exception to "everything is time-bound" (CONCEPT.md §4.1):
 
 The server checks the role with `roleOf()` and answers `property_not_found` without one, as `updateProperty` does; there is no `recordingCheck()`, because the building info isn't recording (spec: "Who may see and change the building info"). A change or removal has both ids in its `WHERE` (`id` and `property_id`), so a contact can't be reached through another flat; no row back is `building_contact_not_found`.
 
-The limit of 10 is a count before the insert. Two adds at once can pass it by one, as with the limit of 100 flats: it bounds abuse and is not a rule.
+The limit of 10 is counted in the insert statement itself (`INSERT … SELECT … WHERE` the flat has fewer than 10), so two adds at once can't pass it.
 
 Two people saving at once: the last save wins, as with the flat's details.
 
