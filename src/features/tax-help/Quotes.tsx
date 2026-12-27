@@ -17,15 +17,30 @@ export interface QuoteView {
   url: string
 }
 
-/** The quotes grouped by their section, in the order they come: one link a section. */
+/**
+ * The quotes grouped by their section, in the order they come: one link a
+ * section. By the section's id, not its address: a page whose headings have no
+ * anchors gives all its sections the same one.
+ */
 function bySection(quotes: readonly QuoteView[]) {
-  const sections: { url: string; heading: string; quotes: QuoteView[] }[] = []
+  const sections: {
+    id: string
+    url: string
+    heading: string
+    quotes: QuoteView[]
+  }[] = []
   for (const quote of quotes) {
-    const found = sections.find(({ url }) => url === quote.url)
+    const id = quote.id.split('.')[0] ?? quote.id
+    const found = sections.find((section) => section.id === id)
     if (found) {
       found.quotes.push(quote)
     } else {
-      sections.push({ url: quote.url, heading: quote.heading, quotes: [quote] })
+      sections.push({
+        id,
+        url: quote.url,
+        heading: quote.heading,
+        quotes: [quote],
+      })
     }
   }
   return sections
@@ -46,7 +61,7 @@ export function Quotes(props: { quotes: readonly QuoteView[] }) {
       )}
       <Stack component="ul" sx={{ m: 0, p: 0, gap: 1.25, listStyle: 'none' }}>
         {bySection(props.quotes).map((section) => (
-          <Stack key={section.url} component="li" sx={{ gap: 0.5 }}>
+          <Stack key={section.id} component="li" sx={{ gap: 0.5 }}>
             {section.quotes.map((quote) => (
               <Box
                 key={quote.id}

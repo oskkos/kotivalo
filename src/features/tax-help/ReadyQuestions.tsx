@@ -69,6 +69,7 @@ function ReadyQuestion(props: {
           px: 2,
           py: 1,
           textAlign: 'left',
+          fontFamily: 'inherit',
           fontSize: 14,
           fontWeight: 800,
           borderRadius: `${String(radii.card)}px`,

@@ -58,9 +58,9 @@ A user SHALL be able to ask a question of their own when they themselves have Ko
 - **THEN** it is refused with the reason `tax_help_not_available`, and nothing is sent to the provider
 
 ### Requirement: Asking a tax question
-The form SHALL have one field for the question, of 10–500 characters once trimmed, and the button *Kysy*. A question outside the limits SHALL be refused under the field, before anything is sent. The form SHALL say that the question is sent to Mistral AI in the EU, that it isn't stored, and that names and personal identity codes shouldn't be written in it.
+The form SHALL have one field for the question, of 10–500 characters once trimmed, and the button *Kysy*. A question outside the limits SHALL be refused under the field, before anything is sent. The form SHALL say that the question is sent to Mistral AI in the EU or the EEA, that it isn't stored, and that names and personal identity codes shouldn't be written in it.
 
-While the answer is made, the page SHALL say that the Tax Administration's guidance is being read and that it can take a minute, announced to assistive technology, and the form SHALL be disabled. The answer SHALL appear under the form, with the question it answers. A new answer SHALL replace the previous one. Each question SHALL be answered on its own, without the earlier ones. Neither the question nor the answer SHALL be stored: leaving the page loses them.
+While the answer is made, the page SHALL say that the Tax Administration's guidance is being read and that it can take a minute, announced to assistive technology, and the form SHALL be disabled. The question's field SHALL glow meanwhile, as the fields a receipt's reading fills in do, and SHALL NOT move when the device asks for reduced motion. The answer SHALL appear under the form, with the question it answers. A new answer SHALL replace the previous one. Each question SHALL be answered on its own, without the earlier ones. Neither the question nor the answer SHALL be stored: leaving the page loses them.
 
 #### Scenario: Asking and getting an answer
 - **WHEN** Annika, with Plus, writes "Voinko vähentää 900 euron jääkaapin kerralla?" and selects *Kysy*
@@ -129,7 +129,7 @@ The guidance in the app SHALL be the sections on letting a flat in a housing com
 
 ### Requirement: When there is no answer
 The page SHALL tell why a question got no answer, each time with a link to the Tax Administration's guidance:
-- *not found*: the guidance on letting a flat doesn't answer the question
+- *not found*: no answer was found in the guidance on letting a flat
 - *outside*: the question is about letting something else than a flat in a housing company, such as a detached house, a holiday home, farmland or a flat abroad, which Kotivalo doesn't cover
 - *not about tax*: the question isn't about the taxation of rental income
 

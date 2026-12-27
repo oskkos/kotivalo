@@ -18,7 +18,7 @@ requirements:
     hash: '031e6d219306'
   - spec: tax-help
     name: 'Asking a tax question'
-    hash: 'f428335b601b'
+    hash: 'a6a2a64867d2'
   - spec: tax-help
     name: 'What an answer shows'
     hash: '346c85d24859'
@@ -27,7 +27,7 @@ requirements:
     hash: '9f0740c898cb'
   - spec: tax-help
     name: 'When there is no answer'
-    hash: '0003391f68b5'
+    hash: '03021cb3d339'
   - spec: tax-help
     name: 'The daily limit of tax questions'
     hash: 'b46857044483'
@@ -85,7 +85,7 @@ färdiga frågorna fungerar ändå.
 1. Skriv frågan i fältet <Ui key="tax_help_form_label" />. Frågan ska vara 10–500 tecken. En för kort eller för lång fråga avvisas under fältet innan något skickas.
 2. Välj <Ui key="tax_help_ask" />.
 
-Formuläret berättar att frågan skickas till Mistral AI inom EU, att den inte sparas och att man inte ska skriva namn eller personbeteckningar i den. Medan svaret görs säger sidan att Skatteförvaltningens anvisning läses och att det kan ta en minut, och formuläret är avstängt. Varje fråga besvaras för sig, utan de tidigare frågorna. Ett nytt svar ersätter det förra. Varken frågan eller svaret sparas: när du lämnar sidan är de borta.
+Formuläret berättar att frågan skickas till Mistral AI i EU eller EES, att den inte sparas och att man inte ska skriva namn eller personbeteckningar i den. Medan svaret görs säger sidan att Skatteförvaltningens anvisning läses och att det kan ta en minut, frågefältet lyser och formuläret är avstängt. Varje fråga besvaras för sig, utan de tidigare frågorna. Ett nytt svar ersätter det förra. Varken frågan eller svaret sparas: när du lämnar sidan är de borta.
 
 <Shot id="tax-help-answer" alt="Svar på en egen fråga med citat" />
 
@@ -99,7 +99,7 @@ Svaret görs i två steg: en liten modell väljer avsnitten ur anvisningen, och 
 
 Om en fråga inte får något svar berättar sidan varför och länkar till Skatteförvaltningens anvisning:
 
-- <Ui key="tax_help_not_found_title" />: anvisningen ger inget svar på frågan.
+- <Ui key="tax_help_not_found_title" />: inget svar hittades i anvisningen.
 - <Ui key="tax_help_outside_title" />: frågan gäller något annat än en bostad i
   ett husbolag, till exempel ett egnahemshus, en fritidsbostad, en åker eller en
   bostad utomlands.

@@ -46,7 +46,8 @@ const border = keyframes({
 
 /** A text field a reading may fill in: its outline, which leaves the label free. */
 export const readingField = {
-  '& .MuiOutlinedInput-notchedOutline': {
+  // Stronger than the disabled field's own outline, for the still glow.
+  '&&& .MuiOutlinedInput-notchedOutline': {
     borderWidth: 3,
     animation: `${border} 1.4s ease-in-out infinite`,
     [STILL]: { animation: 'none', borderColor: roles.accent.main },
