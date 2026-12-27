@@ -23,7 +23,7 @@ The main pages, forms and dialogs SHALL have no serious or critical violations o
 - **THEN** none has a serious or critical violation
 
 #### Scenario: The tax and account pages pass axe
-- **WHEN** the year summary page, its _Kenen luvut_ sheet opened, a flat's form 7H page and the account page are scanned in both schemes
+- **WHEN** the year summary page, its _Kenen luvut_ sheet opened, a flat's form 7H page, the tax help page with an answer and a ready question opened, the same page without Plus, and the account page are scanned in both schemes
 - **THEN** none has a serious or critical violation
 
 #### Scenario: The statistics page passes axe

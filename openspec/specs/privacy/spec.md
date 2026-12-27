@@ -22,7 +22,7 @@ The notice SHALL state:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
   - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, and reminders with the flat's address, the tenant's name, amounts and dates, stored in the United States for 30 days
   - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder or change notification encrypted so that it can't read it; a reminder notification shows the reminder's kind and the flat's address, and a change notification the display name of the person who changed the flat's data, the kind of change and the flat's address, on the devices of the others with access to the flat, also on their lock screens
-  - Mistral AI (France), for reading a receipt, an invoice or a charge invoice on Kotivalo Plus: the file's image or PDF, which may show names, addresses and the last digits of a payment card, processed in data centres in the EU or the EEA, not kept after the reading and not used to train models. The file is sent when it is chosen, also when the entry or the document is never saved
+  - Mistral AI (France), for reading a receipt, an invoice or a charge invoice on Kotivalo Plus: the file's image or PDF, which may show names, addresses and the last digits of a payment card, processed in data centres in the EU or the EEA, not kept after the reading and not used to train models. The file is sent when it is chosen, also when the entry or the document is never saved. Also for answering a tax question on Kotivalo Plus: the question as the user wrote it, on the same terms; Kotivalo stores neither the question nor the answer
 - the basis of the transfer to the United States: the EU–US Data Privacy Framework, with the standard contractual clauses as a fallback
 - the user's rights:
   - _Lataa tiedot_ and _Poista tili_ on the account page
@@ -79,6 +79,10 @@ The notice SHALL state:
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
 - **THEN** the recipients' entry of Mistral AI names charge invoices, the collected data includes the readings of charge invoices and the papers' summaries and who sees them, they are kept as long as their documents, and a file is sent for reading when it is chosen, also when nothing is saved
 
+#### Scenario: The privacy notice names the tax questions
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the recipients' entry of Mistral AI names the text of a tax question, and says that Kotivalo stores neither the question nor the answer
+
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
 
@@ -88,6 +92,7 @@ The terms SHALL state:
 - over the limits, the other flats stay readable and their data, form 7H figures and export keep working, but nothing new can be recorded on them; nothing is deleted
 - the tax figures are an aid, and the user is responsible for their own tax return
 - Kotivalo Plus can read receipts, invoices and housing company documents with AI to suggest values, such as an expense's amount, date and category or the changes to a flat's charges; a suggestion is an aid, and the user checks it before saving or accepting it
+- Kotivalo Plus can answer tax questions with AI from the Tax Administration's guidance; an answer can be wrong or incomplete, it isn't tax advice, and the user checks it from the guidance before relying on it
 - a shutdown of the service is announced by email at least 30 days ahead, so users can download their data
 - the administrator may close an account that abuses the service
 
@@ -118,6 +123,10 @@ The terms SHALL include processor terms for the personal data a user records abo
 #### Scenario: The terms state that a receipt reading is a suggestion
 - **WHEN** a visitor with Finnish as the language opens `/terms`
 - **THEN** the terms state that a reading suggests values such as an expense's amount, date and category or the changes to a flat's charges, and that the user checks them before saving or accepting
+
+#### Scenario: The terms state that a tax answer is not advice
+- **WHEN** a visitor with Finnish as the language opens `/terms`
+- **THEN** the terms state that an answer to a tax question is made with AI, can be wrong, isn't tax advice and is to be checked from the Tax Administration's guidance
 
 ### Requirement: Links to the privacy notice and the terms
 The privacy notice and the terms SHALL be linked:

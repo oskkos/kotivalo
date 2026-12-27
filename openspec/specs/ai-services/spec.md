@@ -4,7 +4,7 @@
 How the app reads a document with an AI provider: where it is sent, what is logged and how much may be read in a day.
 ## Requirements
 ### Requirement: Where AI processing happens
-Kotivalo's AI features SHALL send what they read only to Mistral AI's EU endpoint `https://api.eu.mistral.ai`, with the file inside the request. They SHALL NOT use Mistral's Files API, batch jobs or a model in public preview, which the organization's zero data retention doesn't cover. The address SHALL be fixed in the code, not a setting.
+Kotivalo's AI features SHALL send what they read only to Mistral AI's EU endpoint `https://api.eu.mistral.ai`, with the file or the question inside the request: a document to `/v1/ocr`, and a tax question to `/v1/chat/completions` ("How an answer is made from the guidance"). They SHALL NOT use Mistral's Files API, batch jobs or a model in public preview, which the organization's zero data retention doesn't cover. A tax question SHALL be sent without a prompt cache key. The addresses SHALL be fixed in the code, not settings.
 
 A PDF SHALL be read from its first pages only, as many as the feature asks for: at most its own limit (four for a receipt, 12 for a housing company paper), and fewer when the user's allowance has fewer left ("The daily AI allowance"). The request SHALL name those pages.
 
@@ -41,8 +41,12 @@ Production SHALL NOT use `capture`.
 - **WHEN** `AI_PROVIDER` is `off` and a reading is asked for
 - **THEN** it is refused with the reason `reading_unavailable`, and nothing is sent
 
+#### Scenario: A tax question goes to the EU endpoint
+- **WHEN** a tax question is asked with `AI_PROVIDER` `mistral`
+- **THEN** two `POST` requests go to `https://api.eu.mistral.ai/v1/chat/completions`, the first with the model `mistral-small-2603` and the second with `mistral-large-4-0`, without a prompt cache key, and no other address is called
+
 ### Requirement: The daily AI allowance
-Each user SHALL have an AI allowance of 20 pages a day, shared by every AI feature. An image SHALL count as one page, and a PDF as the pages read from it. One page SHALL be counted before the file is sent; what is then left of the user's allowance, that page included, SHALL cap the pages asked for ("Where AI processing happens"), and the rest of the pages read SHALL be counted once the provider has told how many it read. A reading SHALL therefore not go over the user's allowance. The window SHALL start at the user's first counted page and last 24 hours. All users together SHALL have 3000 pages in a window of 24 hours.
+Each user SHALL have an AI allowance of 20 pages a day, shared by every AI feature that reads documents. Tax questions SHALL have a limit of their own ("The daily limit of tax questions") and use no pages. An image SHALL count as one page, and a PDF as the pages read from it. One page SHALL be counted before the file is sent; what is then left of the user's allowance, that page included, SHALL cap the pages asked for ("Where AI processing happens"), and the rest of the pages read SHALL be counted once the provider has told how many it read. A reading SHALL therefore not go over the user's allowance. The window SHALL start at the user's first counted page and last 24 hours. All users together SHALL have 3000 pages in a window of 24 hours.
 
 A reading over the user's allowance SHALL be refused with the reason `reading_limit_reached` and the time the user's window ends. One over the cap of all users SHALL be refused with the reason `reading_unavailable`, because the user's own allowance isn't used up. Neither SHALL send anything, and the refused pages SHALL still count. A reading the feature refuses before the allowance (no Plus, no access, a file of the wrong type or too large) SHALL NOT count. A reading that the provider fails SHALL count as one page.
 
@@ -85,14 +89,14 @@ A reading over the user's allowance SHALL be refused with the reason `reading_li
 - **THEN** the reading is made
 
 ### Requirement: When the AI provider fails
-A call to the provider SHALL time out after 20 seconds, or after 45 seconds for a housing company paper ("Reading a charge invoice"), whose 12 pages can take longer, and SHALL NOT be retried. The failure SHALL be classed:
+A call to the provider SHALL time out after 20 seconds, or after 45 seconds for a housing company paper ("Reading a charge invoice"), whose 12 pages can take longer. For a tax question, the call that picks the sections SHALL time out after 10 seconds and the call that answers after 90, because a broad question can take a minute. No call SHALL be retried. The failure SHALL be classed:
 - `rate_limited`: the provider answers 429
 - `unavailable`: it answers 5xx, times out or can't be reached
 - `rejected`: it answers 400 or 422, e.g. for a file it can't read
 - `unauthorized`: it answers 401 or 403
 - `quota`: it answers 402, the account's credits or spending limit being used up
 
-Every failure SHALL be refused with the reason `reading_unavailable`. The feature SHALL then work as it does without a reading.
+Every failure of a reading SHALL be refused with the reason `reading_unavailable`, and the feature SHALL then work as it does without a reading. A tax question's failure SHALL be refused with the reason `tax_help_unavailable` ("When a tax question fails").
 
 **No Playwright test:** the provider's answers are faked in Workers tests; what the user sees is in "When a receipt can't be read".
 
@@ -120,10 +124,14 @@ Every failure SHALL be refused with the reason `reading_unavailable`. The featur
 - **WHEN** the provider has not answered the reading of a housing company paper in 45 seconds
 - **THEN** the reading is refused with the reason `reading_unavailable`, and `ai.call_failed` is logged at `warn` with the failure `unavailable`
 
-### Requirement: What AI calls log
-Each call to the provider SHALL log `ai.call_succeeded` at `info`, or `ai.call_failed` at `warn` (`rate_limited`, `unavailable`, `rejected`) or `error` (`unauthorized`, `quota`). Both lines SHALL name the feature, the model and the duration; a success also names the pages the provider counted, and a failure its class. A reading over the user's allowance SHALL log `ai.allowance_reached` at `warn`, and one over the cap of all users `ai.allowance_exhausted` at `error`.
+#### Scenario: A tax question's answer times out
+- **WHEN** the provider has picked the sections of a tax question but has not answered it in 90 seconds
+- **THEN** the question is refused with the reason `tax_help_unavailable`, and `ai.call_failed` is logged at `warn` with the failure `unavailable`
 
-No line SHALL contain the file, the provider's answer, the API key, or any value read from the file: amounts, dates, names, addresses, vendors or descriptions.
+### Requirement: What AI calls log
+Each call to the provider SHALL log `ai.call_succeeded` at `info`, or `ai.call_failed` at `warn` (`rate_limited`, `unavailable`, `rejected`) or `error` (`unauthorized`, `quota`). Both lines SHALL name the feature, the model and the duration; a success also names the pages the provider counted or, for a tax question, the tokens in and out, and a failure its class. A reading over the user's allowance SHALL log `ai.allowance_reached` at `warn`, and one over the cap of all users `ai.allowance_exhausted` at `error`.
+
+No line SHALL contain the file, the question, the provider's answer, the API key, or any value read from the file: amounts, dates, names, addresses, vendors or descriptions.
 
 **No Playwright test:** log lines are written by the Worker; Workers tests assert them with the capture logger.
 
@@ -134,4 +142,8 @@ No line SHALL contain the file, the provider's answer, the API key, or any value
 #### Scenario: Reaching the allowance is a warning
 - **WHEN** Annika's reading is refused because she has used her 20 pages today
 - **THEN** `ai.allowance_reached` is logged at `warn` with her user id
+
+#### Scenario: A tax question's calls log their tokens
+- **WHEN** a tax question is answered
+- **THEN** `ai.call_succeeded` is logged twice, with the features `tax_help_sections` and `tax_help_answer`, their models, tokens and durations, and no line contains the question or the answer
 
