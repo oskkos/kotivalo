@@ -21,11 +21,14 @@ vi.mock('@tanstack/react-router', () => ({
       params,
       // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the router's own, not for the anchor
       search,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the router's own, not for the anchor
+      resetScroll,
       ...rest
     }: {
       to: string
       params?: Record<string, string>
       search?: object
+      resetScroll?: boolean
       children?: ReactNode
     }) => (
       <Component
