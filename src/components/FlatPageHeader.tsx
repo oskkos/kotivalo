@@ -54,7 +54,10 @@ export function FlatPageHeader(props: {
         sx={{
           alignItems: { xs: 'center', lg: 'flex-start' },
           minWidth: 0,
-          flex: { lg: 1 },
+          // The title keeps its width beside the actions, which wrap in what
+          // is left; only a long address is cut.
+          flex: { lg: '1 0 auto' },
+          maxWidth: { lg: props.wideActions === undefined ? '100%' : '60%' },
         }}
       >
         <Typography
@@ -84,6 +87,7 @@ export function FlatPageHeader(props: {
             display: { xs: 'none', lg: 'flex' },
             alignItems: 'center',
             justifyContent: 'flex-end',
+            ml: 'auto',
             flexWrap: 'wrap',
             gap: 1.5,
           }}
