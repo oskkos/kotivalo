@@ -57,7 +57,9 @@ export function useFlatActions(
     if (action === 'archive') {
       setArchiving(true)
     } else if (action === 'restore') {
-      // One restore at a time: the band's button is disabled meanwhile too.
+      // One restore at a time from here. From 1200 px the band and the actions
+      // under the menu have a state each, so both can send one: restoring
+      // twice does nothing more.
       if (!restoring) {
         void restore()
       }
