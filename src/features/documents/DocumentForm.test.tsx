@@ -206,7 +206,7 @@ describe('Editing a document', () => {
     await user.click(screen.getByRole('button', { name: 'Other' }))
     await user.click(screen.getByRole('button', { name: 'Save document' }))
     await waitFor(() => {
-      expect(onSaved).toHaveBeenCalledWith('d1')
+      expect(onSaved).toHaveBeenCalledWith('d1', 'other')
     })
     expect(updateDocument).toHaveBeenCalledWith({
       data: {
@@ -481,7 +481,7 @@ describe("A housing company paper's category", () => {
     await user.click(screen.getByRole('button', { name: 'Save document' }))
 
     await waitFor(() => {
-      expect(onSaved).toHaveBeenCalledWith('d2')
+      expect(onSaved).toHaveBeenCalledWith('d2', 'notice')
     })
     expect(updateDocument).toHaveBeenCalledWith({
       data: expect.objectContaining({

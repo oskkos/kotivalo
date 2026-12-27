@@ -8,16 +8,21 @@ import {
   redirect,
   useRouter,
 } from '@tanstack/react-router'
+import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { ChargeInvoiceCorrections } from '#/features/charge-invoice-reading/ChargeInvoiceCorrections'
 import { getChargeInvoice } from '#/features/charge-invoice-reading/functions'
 import { getDocument } from '#/features/documents/functions'
+import { groupSearch } from '#/features/documents/kinds'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/documents/$documentId/charges',
 )({
-  loader: async ({ params }) => {
+  // The group chosen in the list of the documents, to return with.
+  validateSearch: z.object({ group: groupSearch }),
+  loaderDeps: ({ search }) => ({ group: search.group }),
+  loader: async ({ params, deps }) => {
     const [document, card] = await Promise.all([
       getDocument({
         data: { propertyId: params.propertyId, documentId: params.documentId },
@@ -34,6 +39,7 @@ export const Route = createFileRoute(
       throw redirect({
         to: '/properties/$propertyId/documents/$documentId',
         params,
+        search: { group: deps.group },
       })
     }
     return { document, card }
@@ -51,6 +57,7 @@ export const Route = createFileRoute(
 
 function CorrectionsRoute() {
   const { document, card } = Route.useLoaderData()
+  const { group } = Route.useSearch()
   const router = useRouter()
   const toDetails = () =>
     router.navigate({
@@ -59,6 +66,7 @@ function CorrectionsRoute() {
         propertyId: document.property.id,
         documentId: document.document.id,
       },
+      search: { group },
     })
   return (
     <ChargeInvoiceCorrections

@@ -86,6 +86,7 @@ function DocumentRoute() {
         <ButtonLink
           to="/properties/$propertyId/documents/$documentId/edit"
           params={{ propertyId: property.id, documentId: document.id }}
+          search={{ group }}
           variant="contained"
           sx={{ minHeight: 52, borderRadius: 999 }}
         >
@@ -103,12 +104,14 @@ function DocumentRoute() {
               void router.navigate({
                 to: '/properties/$propertyId/documents/$documentId/charges',
                 params: { propertyId: property.id, documentId: document.id },
+                search: { group },
               })
             }}
             onFixSummary={() => {
               void router.navigate({
                 to: '/properties/$propertyId/documents/$documentId/summary',
                 params: { propertyId: property.id, documentId: document.id },
+                search: { group },
               })
             }}
           />

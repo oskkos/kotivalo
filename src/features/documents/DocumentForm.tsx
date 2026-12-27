@@ -51,7 +51,9 @@ import {
   categoryLabel,
   DOCUMENT_CATEGORIES,
   DOCUMENT_KINDS,
+  groupOf,
   kindLabel,
+  type DocumentGroup,
 } from './kinds'
 import { takeHandedOver } from './handoff'
 import { documentFields } from './schemas'
@@ -77,8 +79,8 @@ interface Props {
    * shown.
    */
   chargeReading?: { offered: boolean; on: boolean }
-  /** After saving: reload and show the document. */
-  onSaved: (documentId: string) => Promise<void>
+  /** After saving: reload and show the document; an edit gives its group. */
+  onSaved: (documentId: string, group?: DocumentGroup) => Promise<void>
 }
 
 type FieldName = 'file' | 'name' | 'date'
@@ -215,7 +217,13 @@ export function DocumentForm(props: Props) {
             data: { ...fields, documentId: editing.id },
           })
           if (result.ok) {
-            await props.onSaved(editing.id)
+            await props.onSaved(
+              editing.id,
+              groupOf({
+                kind: value.kind,
+                category: value.category === '' ? null : value.category,
+              }),
+            )
             return
           }
           showReason(result.reason)

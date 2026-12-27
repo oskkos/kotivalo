@@ -27,6 +27,13 @@ import {
   ledgerYear,
   openLedger,
 } from './support/ledger'
+import {
+  addChargeInvoice,
+  addPaperWithSummary,
+  chargeCard,
+  chargeInvoiceFlat,
+  expectCardRead,
+} from './support/charge-invoices'
 import { addUsageCharge } from './support/usage-charges'
 import {
   addDocument,
@@ -1086,6 +1093,74 @@ test.describe('A document beside the documents on wide screens', () => {
     await expect(details).toHaveCount(0)
     await expect(documentLink(page, 'Yhtiökokous 2026')).toBeVisible()
     await expect(documentLink(page, 'Tilinpäätös 2025')).toHaveCount(0)
+  })
+
+  test('the chosen group is kept after the edit form', async ({ page }) => {
+    await openTwoPapers(page)
+    await page.getByRole('button', { name: 'Minutes', exact: true }).click()
+    await expect(page).toHaveURL(/group=minutes/)
+    await documentLink(page, 'Yhtiökokous 2026').click()
+
+    const edit = documentDetails(page).getByRole('link', { name: 'Edit' })
+    const details = /\/documents\/[0-9a-f-]{36}\?group=minutes$/
+    await edit.click()
+    await expect(page).toHaveURL(/\/edit\?group=minutes$/)
+    // The details beside the list have a close button too: wait for the form.
+    await expect(
+      page.getByRole('button', { name: 'Save document' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page).toHaveURL(details)
+
+    await edit.click()
+    await expect(page).toHaveURL(/\/edit\?group=minutes$/)
+    await page.getByRole('button', { name: 'Save document' }).click()
+    await expect(page).toHaveURL(details)
+    await expect(documentLink(page, 'Yhtiökokous 2026')).toBeVisible()
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toHaveCount(0)
+
+    // Moved to another group, the document stays open beside all of them.
+    await edit.click()
+    await expect(page).toHaveURL(/\/edit\?group=minutes$/)
+    await page.getByRole('button', { name: 'Notice', exact: true }).click()
+    await page.getByRole('button', { name: 'Save document' }).click()
+    await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/)
+    await expect(documentLink(page, 'Yhtiökokous 2026')).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toBeVisible()
+  })
+
+  test('the chosen group is kept after correcting a reading', async ({
+    page,
+  }) => {
+    const flat = await chargeInvoiceFlat(page)
+    const invoice = await addChargeInvoice(page, flat)
+    await expectCardRead(page)
+    const details = `/properties/${flat}/documents/${invoice}?group=charges`
+    await page.goto(details)
+    await waitForHydration(page)
+    await chargeCard(page)
+      .getByRole('button', { name: 'Correct', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/charges\?group=charges$/)
+    await expect(
+      page.getByRole('heading', { name: 'Correct the charges' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page).toHaveURL(details)
+
+    const minutes = await addPaperWithSummary(page, flat, 'minutes')
+    const paper = `/properties/${flat}/documents/${minutes}?group=minutes`
+    await page.goto(paper)
+    await waitForHydration(page)
+    await chargeCard(page)
+      .getByRole('button', { name: 'Correct the summary' })
+      .click()
+    await expect(page).toHaveURL(/\/summary\?group=minutes$/)
+    await page.getByRole('button', { name: 'Save the summary' }).click()
+    await expect(page).toHaveURL(paper)
   })
 })
 
