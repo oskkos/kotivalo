@@ -8,6 +8,9 @@ on:
     # 03:17 or 04:17 in Finland, so the data's month is the same in UTC and there.
     - cron: '17 1 * * *'
   workflow_dispatch:
+  # TEMPORARY, for the first deploy before the merge (tasks 8.2, 8.4).
+  push:
+    branches: [feat/add-public-demo]
 
 # A cancelled deploy would leave the demo half filled, so a run waits.
 concurrency:
