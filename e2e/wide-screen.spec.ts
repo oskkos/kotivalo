@@ -1162,6 +1162,22 @@ test.describe('A document beside the documents on wide screens', () => {
     await page.getByRole('button', { name: 'Save the summary' }).click()
     await expect(page).toHaveURL(paper)
   })
+
+  test('selecting a lower row keeps the scroll position', async ({ page }) => {
+    await openTwoPapers(page)
+    await documentLink(page, 'Yhtiökokous 2026').click()
+    await expect(documentDetails(page, 'Yhtiökokous 2026')).toBeVisible()
+    await page.setViewportSize({ width: 1280, height: 300 })
+    await documentLink(page, 'Tilinpäätös 2025').scrollIntoViewIfNeeded()
+    const scrollY = () => page.evaluate(() => window.scrollY)
+    const before = await scrollY()
+    expect(before).toBeGreaterThan(0)
+
+    await documentLink(page, 'Tilinpäätös 2025').click()
+    await expect(documentDetails(page, 'Tilinpäätös 2025')).toBeVisible()
+    await expect(page.getByTitle('PDF file Tilinpäätös 2025')).toBeAttached()
+    expect(await scrollY()).toBe(before)
+  })
 })
 
 test.describe("A document's file on the page on wide screens", () => {

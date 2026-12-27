@@ -78,6 +78,8 @@ export function DocumentRowItem(props: {
   group?: DocumentGroup
   /** The document is open beside the list. */
   current?: boolean
+  /** False beside an open document: the list stays where it is. */
+  resetScroll?: boolean
 }) {
   const { document, current = false } = props
   return (
@@ -92,6 +94,7 @@ export function DocumentRowItem(props: {
         params={{ propertyId: props.propertyId, documentId: document.id }}
         search={{ group: props.group }}
         current={current}
+        resetScroll={props.resetScroll}
         underline="none"
         sx={{
           bgcolor: current ? 'tint.yellow' : undefined,
@@ -264,6 +267,7 @@ export function DocumentsPage(props: Props) {
                         first={i === 0}
                         group={filter}
                         current={document.id === selected?.id}
+                        resetScroll={selected ? false : undefined}
                       />
                     ))}
                   </Box>
