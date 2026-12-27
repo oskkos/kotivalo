@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { DemoContext } from '#/components/use-demo'
+import { clientLog } from '#/lib/client-log'
 import {
   currentSubscription,
   pushSupport,
@@ -334,5 +336,28 @@ describe("A browser that can't receive push reminders", () => {
     expect(savePushSubscription).not.toHaveBeenCalled()
     expect(deviceSwitch()).not.toBeChecked()
     expect(screen.getByText(/Notifications are blocked/)).toBeVisible()
+  })
+})
+
+describe('A refused change leads to a free account', () => {
+  test('turning notifications on in the demo asks no permission', async () => {
+    browser('available')
+    const user = userEvent.setup()
+    render(<DemoContext value={{ role: 'annika' }}>{section()}</DemoContext>)
+    await waitFor(() => {
+      expect(deviceSwitch()).toBeEnabled()
+    })
+
+    await user.click(deviceSwitch())
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /The demo doesn't save changes/,
+    )
+    expect(
+      screen.getByRole('link', { name: 'Create a free account' }),
+    ).toBeVisible()
+    expect(subscribe).not.toHaveBeenCalled()
+    expect(clientLog.error).not.toHaveBeenCalled()
+    expect(deviceSwitch()).not.toBeChecked()
   })
 })

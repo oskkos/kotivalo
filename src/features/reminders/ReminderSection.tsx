@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { PlusLine } from '#/components/PlusMark'
 import { ReasonAlert } from '#/components/ReasonAlert'
+import { useDemo } from '#/components/use-demo'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import { currentSubscription, subscribe, unsubscribe } from '#/lib/push'
@@ -83,6 +84,7 @@ export function ReminderSection(props: Props) {
 type DeviceState = 'checking' | PushDevice
 
 function DeviceSwitch({ publicKey }: { publicKey: string }) {
+  const demo = useDemo()
   const [state, setState] = useState<DeviceState>('checking')
   const [saving, setSaving] = useState(false)
   const [alert, setAlert] = useState<Reason>()
@@ -137,6 +139,11 @@ function DeviceSwitch({ publicKey }: { publicKey: string }) {
 
   async function change(next: boolean) {
     setAlert(undefined)
+    if (demo) {
+      // The demo sends no push, so don't ask for a permission first.
+      setAlert('demo_read_only')
+      return
+    }
     setSaving(true)
     try {
       await (next ? turnOn() : turnOff())
