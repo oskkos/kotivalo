@@ -164,6 +164,37 @@ describe('The rent payments as a table on wide screens', () => {
     expect(link(october[0])).not.toHaveAttribute('aria-current')
     expect(link(october[1])).toHaveAttribute('aria-current', 'true')
   })
+
+  test('an open month still ahead has its row and its year', () => {
+    render(
+      <RentPaymentsPage
+        view={view}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={2027}
+        onBack={vi.fn()}
+        onMonth={vi.fn()}
+        onYear={vi.fn()}
+        onChanged={vi.fn()}
+        selected={{ tenancyId: 't1', month: '2027-01', details: null }}
+      />,
+    )
+    const [year] = screen.getAllByRole('button', {
+      name: '2027',
+      hidden: true,
+    })
+    expect(year).toHaveAttribute('aria-pressed', 'true')
+    const rows = within(
+      screen.getByLabelText("Months' rent payments in one table"),
+    ).getAllByRole('row', { hidden: true })
+    // The headings, January and the sum.
+    expect(rows).toHaveLength(3)
+    expect(rows[1]).toHaveTextContent('January')
+    expect(within(rows[1]).getByRole('link', { hidden: true })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+  })
 })
 
 describe('The rent payments page', () => {

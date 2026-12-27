@@ -33,6 +33,7 @@ import {
   MAX_MONTHS_TO_MARK,
   monthsNotFullyPaid,
   monthsToMark,
+  rentMonth,
   rentMonths,
   tenancyMonths,
   type RentMonth,
@@ -163,19 +164,30 @@ export function monthList(rows: readonly RentMonth[]): string {
 export function RentPaymentsPage(props: Props) {
   const { view } = props
   const [marking, setMarking] = useState(false)
-  const years = rentYears(view.tenancies, view.payments, view.today)
+  const { selected } = props
   const currentYear = Number(view.today.slice(0, 4))
   const year = props.year ?? currentYear
+  const past = rentYears(view.tenancies, view.payments, view.today)
+  // A month still ahead can be open by its address: it has its year and row.
+  const years = selected && !past.includes(year) ? [year, ...past] : past
   const data = {
     tenancies: view.tenancies,
     payments: view.payments,
     today: view.today,
   }
-  const rows = rentMonths({
+  const listed = rentMonths({
     ...data,
     from: `${String(year)}-01`,
     to: year >= currentYear ? monthOf(view.today) : `${String(year)}-12`,
   })
+  const ahead =
+    selected && selected.month > monthOf(view.today)
+      ? view.tenancies.find((tenancy) => tenancy.id === selected.tenancyId)
+      : undefined
+  const rows =
+    selected && ahead
+      ? [rentMonth(ahead, selected.month, data), ...listed]
+      : listed
   const received = view.payments
     .filter((p) => p.paidOn.startsWith(`${String(year)}-`))
     .reduce((sum, p) => sum + p.amount, 0)
@@ -185,7 +197,6 @@ export function RentPaymentsPage(props: Props) {
   const toMark = monthsToMark({ ...data, year })
   const showTenant = new Set(rows.map((row) => row.tenancy.id)).size > 1
 
-  const { selected } = props
   // A month's payments take the list's place below `lg`.
   const listOnly = {
     display: { xs: selected ? 'none' : 'flex', lg: 'flex' },
