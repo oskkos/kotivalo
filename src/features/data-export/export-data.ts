@@ -38,6 +38,8 @@ export interface ExportAccount {
   termsAcceptedAt: string | null
   /** When the user got Kotivalo Plus, an instant; null without Plus. */
   plusSince: string | null
+  /** When a Plus granted for a limited time ends, an instant; null for others. */
+  plusEndsAt: string | null
   /** The subscription they bought, without the payment provider's ids. */
   subscription: ExportSubscription | null
 }

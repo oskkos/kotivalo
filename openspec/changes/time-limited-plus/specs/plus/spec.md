@@ -29,7 +29,7 @@ The user's data export SHALL have the date the grant ends.
 
 #### Scenario: The data export has the end of the grant
 - **WHEN** Annika's grant ends at `2027-02-10T12:00:00Z` and she exports her data
-- **THEN** the account's file says that she has Plus and that it ends on `10.2.2027`
+- **THEN** the account's file says that she has Plus and that it ends on `2027-02-10`
 
 ### Requirement: Granting Plus with a command
 An operator SHALL be able to grant Plus for a limited time in production with `pnpm plus:grant <email> [days]`. The days SHALL be a whole number from 1 to 365, 30 when not given, and the end SHALL be that many times 24 hours from the moment of the run.

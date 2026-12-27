@@ -1,12 +1,15 @@
 // Kotivalo Plus for Workers tests, straight into the test database.
 import { env } from 'cloudflare:workers'
 
-/** Gives the user Plus, as an operator does by hand. */
-export async function grantPlus(userId: string): Promise<void> {
+/** Gives the user Plus, as an operator does by hand; without an end unless given. */
+export async function grantPlus(
+  userId: string,
+  expiresAt?: Date,
+): Promise<void> {
   await env.DB.prepare(
-    "INSERT OR REPLACE INTO plus_subscriptions (user_id, source, granted_at) VALUES (?, 'manual', ?)",
+    "INSERT OR REPLACE INTO plus_subscriptions (user_id, source, granted_at, expires_at) VALUES (?, 'manual', ?, ?)",
   )
-    .bind(userId, Date.UTC(2026, 10, 19))
+    .bind(userId, Date.UTC(2026, 10, 19), expiresAt?.getTime() ?? null)
     .run()
 }
 

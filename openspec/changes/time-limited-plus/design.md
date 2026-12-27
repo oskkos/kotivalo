@@ -36,7 +36,7 @@ Alternative: only a longer SQL command in the README. Rejected: it is easy to ge
 
 ### 4. The data export and the privacy documents
 
-`plusSince()` in the plan repository also returns the end, and the export's account file writes it in the column it already has for the date a paid subscription ends. The privacy notice's *Kotivalo Plus* item says also when a granted Plus ends, in the three languages, with a new `PRIVACY_DATE`; the record of processing (1.6) gets the column and the retention.
+`plusSince()` in the plan repository also returns the end, and the export's account file writes it in the column it already has for the date a paid subscription ends. The column's heading changes from _Tilaus päättyy_ to _Plus päättyy_, because a grant is not a subscription. The privacy notice's *Kotivalo Plus* item says also when a granted Plus ends, in the three languages, with a new `PRIVACY_DATE`; the record of processing (1.6) gets the column and the retention.
 
 ## Risks / Trade-offs
 

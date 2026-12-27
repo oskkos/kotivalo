@@ -1,11 +1,11 @@
 ## 1. A grant can have an end
 
-- [ ] 1.1 Add the nullable `expiresAt: instant('expires_at')` to `plusSubscriptions`, run `pnpm db:generate` and commit the migration; update the table's comment and `schema.server.test.ts`
-- [ ] 1.2 Add the delete of ended grants to `cleanupStatements()` and `plus` to `CleanupCounts`, with Workers tests for the scenarios "A grant ends in the first cleanup after its end", "A grant whose end is ahead stays" and "A grant without an end stays"; update the cleanup's existing log assertions
-- [ ] 1.3 Make the Plus insert in `billingRepository.sync()` replace a grant with an end (design decision 2), with a Workers test for "Paid Plus replaces a grant with an end"; "Plus granted by hand outlives the subscription" still passes
-- [ ] 1.4 Return the end from the plan repository and write it in the data export, with a test for "The data export has the end of the grant"
-- [ ] 1.5 Update the privacy notice in Finnish, Swedish and English with `PRIVACY_DATE`, `docs/privacy/record-of-processing.md` (1.6) and `docs/agents/current-state.md`
-- [ ] 1.6 List "Plus granted for a limited time" in `docs/guide/not-in-guide.json` with the reason, and run `pnpm guide:check` and `pnpm check:changed`
+- [x] 1.1 Add the nullable `expiresAt: instant('expires_at')` to `plusSubscriptions`, run `pnpm db:generate` and commit the migration; update the table's comment and `schema.server.test.ts`
+- [x] 1.2 Add the delete of ended grants to `cleanupStatements()` and `plus` to `CleanupCounts`, with Workers tests for the scenarios "A grant ends in the first cleanup after its end", "A grant whose end is ahead stays" and "A grant without an end stays"; update the cleanup's existing log assertions
+- [x] 1.3 Make the Plus insert in `billingRepository.sync()` replace a grant with an end (design decision 2), with a Workers test for "Paid Plus replaces a grant with an end"; "Plus granted by hand outlives the subscription" still passes
+- [x] 1.4 Return the end from the plan repository and write it in the data export, with a test for "The data export has the end of the grant"
+- [x] 1.5 Update the privacy notice in Finnish, Swedish and English with `PRIVACY_DATE`, `docs/privacy/record-of-processing.md` (1.6) and `docs/agents/current-state.md`
+- [x] 1.6 List "Plus granted for a limited time" in `docs/guide/not-in-guide.json` with the reason, and run `pnpm guide:check` and `pnpm check:changed`
 
 ## 2. The command `pnpm plus:grant`
 

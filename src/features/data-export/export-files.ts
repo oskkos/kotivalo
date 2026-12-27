@@ -391,7 +391,11 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
           bought === null ? '' : e(bought.amount),
           bought?.startedOn ?? '',
           bought?.renewsOn ?? '',
-          bought?.endsOn ?? '',
+          // A grant's own end first: a user has one kind of Plus at a time, and
+          // the subscription may be one that ended before the grant.
+          data.account.plusEndsAt === null
+            ? (bought?.endsOn ?? '')
+            : day(data.account.plusEndsAt),
         ],
       ],
       locale,
