@@ -8,10 +8,10 @@
 
 ## 2. The months of the income and costs as a table
 
-- [ ] 2.1 `features/ledger/month-table.ts`: `monthTable(ledger)`, columns and rows in cents. Verify: `month-table.test.ts` covers the columns, two charges of one name, a one-off month, damage kept, what isn't counted, and that each row's parts add up to the month's costs
-- [ ] 2.2 `MonthTable.tsx` and `LedgerPage.tsx`: the totals in a row, the table and the chosen month's card from `lg`; `?month=` in the route. Messages in fi, sv and en. Verify: `LedgerPage.test.tsx`
-- [ ] 2.3 Playwright: the scenarios of "The income and costs page as a table on wide screens" (`desktop`, and "A phone has the months as cards only" in `e2e/ledger.spec.ts`)
-- [ ] 2.4 Guide `tulot-ja-kulut-kuukausittain.mdx` in three languages, `docs/agents/current-state.md`
+- [x] 2.1 `features/ledger/month-table.ts`: `monthTable(ledger)`, columns and rows in cents. Verify: `month-table.test.ts` covers the columns, two charges of one name, a one-off month, damage kept, what isn't counted, and that each row's parts add up to the month's costs
+- [x] 2.2 `MonthTable.tsx` and `LedgerPage.tsx`: the totals in a row, the table and the chosen month's card from `lg`; `?month=` in the route. Messages in fi, sv and en. Verify: `LedgerPage.test.tsx`
+- [x] 2.3 Playwright: the scenarios of "The income and costs page as a table on wide screens" (`desktop`, and "A phone has the months as cards only" in `e2e/ledger.spec.ts`)
+- [x] 2.4 Guide `tulot-ja-kulut-kuukausittain.mdx` in three languages, `docs/agents/current-state.md`
 
 ## 3. The entries as a table with the details beside it
 

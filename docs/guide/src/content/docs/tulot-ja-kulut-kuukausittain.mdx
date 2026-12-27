@@ -10,6 +10,9 @@ requirements:
   - spec: ledger
     name: 'What the income and costs page leaves out of the costs'
     hash: '210477d77224'
+  - spec: ledger
+    name: 'The income and costs page as a table on wide screens'
+    hash: '9069b047db45'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -34,6 +37,10 @@ Alla ovat kuukaudet uusimmasta alkaen, kuluvalla vuodella kuluvaan kuukauteen as
 - kuukauden vastikkeet ja käyttömaksut nimineen. Poikkeavalla kuukaudella näkyvät sanat <Ui key="month_exception_title" /> ja huomautus
 
 Kuukausi, jona asunnolla ei ollut vuokrasuhdetta yhtenäkään päivänä, on merkitty <Ui key="vacant_month_mark" />. Jos vuodelta ei ole yhtään riviä, sivu kertoo, ettei asunnolla ole tuloja eikä kuluja kyseisenä vuonna.
+
+### Tietokoneella
+
+Tietokoneen leveällä näytöllä kuukaudet ovat taulukkona: jokaisella kuukaudella on rivi ja vuokranmaksuilla, jokaisella vastikkeella ja käyttömaksulla, kirjatuilla menoilla, kuluilla ja nettotuloksella oma sarakkeensa. Summat, joita ei lasketa kuluihin, ovat sarakkeessa <Ui key="ledger_table_not_counted" />. Rivi <Ui key="ledger_table_total" /> laskee sarakkeet yhteen. Kun valitset kuukauden, sen rivit näkyvät taulukon vieressä, uusin kuukausi ensin. Jos sarakkeita on paljon, taulukkoa voi vierittää sivusuunnassa.
 
 ## Kirjattu ja laskettu
 

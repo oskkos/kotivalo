@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import {
   addFinancingCharge,
   openAmounts,
@@ -7,16 +7,15 @@ import {
   setTreatment,
 } from './support/amounts'
 import { checkAccessibility } from './support/axe'
-import { ledgerMonth, ledgerYear, openLedger } from './support/ledger'
 import {
-  currentTenancyId,
-  openRentMonth,
-  recordPayment,
-} from './support/rent-payments'
+  flatWithLedger,
+  ledgerMonth,
+  ledgerMonthsTable,
+  ledgerYear,
+  openLedger,
+} from './support/ledger'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
-import { addTenant } from './support/tenancies'
-import { logEntry } from './support/transactions'
 import { addUsageCharge } from './support/usage-charges'
 
 // The browser's language is English, so the app is in English. The amounts
@@ -33,40 +32,6 @@ const monthName = (index: number) =>
   new Intl.DateTimeFormat('en-FI', { month: 'long', timeZone: 'UTC' }).format(
     new Date(Date.UTC(2026, index, 1)),
   )
-
-/**
- * Annika's flat: the maintenance charge 214 € from January last year, Aino
- * Koski's tenancy from March last year, March's rent of 890 € paid on the
- * 3rd, and an insurance entry of 240 € on 10 May.
- */
-async function flatWithLedger(page: Page, flat?: string) {
-  const id = flat ?? (await ownerWithFlat(page))
-  await openAmounts(page, id)
-  await setAmount(
-    page,
-    'Maintenance charge',
-    '214',
-    `01/01/${String(lastYear)}`,
-  )
-  await addTenant(page, id, {
-    name: 'Aino Koski',
-    start: `01/03/${String(lastYear)}`,
-    rent: '890',
-  })
-  const tenancy = await currentTenancyId(page, id)
-  await openRentMonth(page, id, tenancy, `${String(lastYear)}-03`)
-  await recordPayment(page, {
-    amount: '890',
-    paidOn: `03/03/${String(lastYear)}`,
-  })
-  await logEntry(page, id, {
-    type: 'Expense',
-    category: 'Insurance',
-    amount: '240',
-    date: `10/05/${String(lastYear)}`,
-  })
-  return { id, tenancy }
-}
 
 test.describe('The income and costs page', () => {
   test('A month on the income and costs page', async ({ page }, testInfo) => {
@@ -244,5 +209,19 @@ test.describe('What the income and costs page leaves out of the costs', () => {
     await expect(year).toContainText(
       `Financing charges placed in reserve${money(12 * 6050)}`,
     )
+  })
+})
+
+test.describe('The income and costs page as a table on wide screens', () => {
+  test('A phone has the months as cards only', async ({ page }) => {
+    const { id } = await flatWithLedger(page)
+    await page.goto(
+      `/properties/${id}/ledger?year=${String(lastYear)}&month=${String(lastYear)}-03`,
+    )
+    await waitForHydration(page)
+
+    await expect(ledgerMonth(page, 'March')).toBeVisible()
+    await expect(ledgerMonth(page, 'December')).toBeVisible()
+    await expect(ledgerMonthsTable(page)).toHaveCount(0)
   })
 })
