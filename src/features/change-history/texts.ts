@@ -98,6 +98,14 @@ export const changeText: Record<
     m.change_usage_charge_removed({}, options),
   'property.created': (options) => m.change_property_created({}, options),
   'property.updated': (options) => m.change_property_updated({}, options),
+  'building_info.contact_added': (options) =>
+    m.change_building_info_contact_added({}, options),
+  'building_info.contact_changed': (options) =>
+    m.change_building_info_contact_changed({}, options),
+  'building_info.contact_removed': (options) =>
+    m.change_building_info_contact_removed({}, options),
+  'building_info.notes_changed': (options) =>
+    m.change_building_info_notes_changed({}, options),
   'ownership.changed': (options) => m.change_ownership_changed({}, options),
   'ownership.change_undone': (options) =>
     m.change_ownership_change_undone({}, options),

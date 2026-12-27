@@ -7,9 +7,9 @@
 
 ## 2. Server functions and the change history
 
-- [ ] 2.1 `building-info.server.ts` and `functions.ts`: read a contact and the notes for their forms, add, change and remove a contact, save the notes; the access check of decision 3; each change through `recordChange`, a refused eleventh contact at `warn` (`building_info.contact_limit_reached`), with ids only.
-- [ ] 2.2 The four kinds in `kinds.ts` and their texts in fi, sv and en (decision 7).
-- [ ] 2.3 Workers tests: `The eleventh contact is refused`, `A contact through another flat's address`, `Changing the kind drops the on-call number`, `The building info of a read-only flat`, the refusals of `Another user can't reach the building info`, `A former owner can't see the building info`, `A changed contact is recorded`; the log lines without names, numbers or texts.
+- [x] 2.1 `building-info.server.ts` and `functions.ts`: read a contact and the notes for their forms, add, change and remove a contact, save the notes; the access check of decision 3; each change through `recordChange`, a refused eleventh contact at `warn` (`building_info.contact_limit_reached`), with ids only.
+- [x] 2.2 The four kinds in `kinds.ts` and their texts in fi, sv and en (decision 7).
+- [x] 2.3 Workers tests: `The eleventh contact is refused`, `A contact through another flat's address`, `Changing the kind drops the on-call number`, `The building info of a read-only flat`, the refusals of `Another user can't reach the building info`, `A former owner can't see the building info`, `A changed contact is recorded`; the log lines without names, numbers or texts.
 
 ## 3. The forms
 
