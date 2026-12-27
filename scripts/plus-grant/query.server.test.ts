@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { givesPlus } from '#/features/plus-subscription/state'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { runPlusGrant } from './run.ts'
@@ -48,7 +49,7 @@ const manualUntil = (iso: string) => [
 ]
 
 beforeEach(async () => {
-  await emptyTables('plus_subscriptions', 'user')
+  await emptyTables('plus_billing', 'plus_subscriptions', 'user')
   await addTestUser('annika')
   await addTestUser('jussi')
 })
@@ -96,6 +97,38 @@ describe('Granting Plus with a command', () => {
     ])
     expect(result.code).toBe(1)
     expect(result.output).toContain('Nothing was granted')
+  })
+
+  test('A grant without an end stays for a user who pays', async () => {
+    await grantPlus('annika')
+    await env.DB.prepare(
+      "INSERT INTO plus_billing (user_id, customer_id) VALUES ('annika', 'cus_1')",
+    ).run()
+
+    for (const status of ['active', 'trialing', 'past_due']) {
+      expect(givesPlus(status)).toBe(true)
+      await env.DB.prepare('UPDATE plus_billing SET status = ?')
+        .bind(status)
+        .run()
+
+      const result = await grantAt('2027-01-11T12:00:00Z', 'annika@example.com')
+
+      expect(await rows()).toEqual([
+        { user_id: 'annika', source: 'manual', expires_at: null },
+      ])
+      expect(result.code).toBe(1)
+      expect(result.output).toContain('Nothing was granted')
+    }
+  })
+
+  test('A user whose subscription has ended gets a grant', async () => {
+    await env.DB.prepare(
+      "INSERT INTO plus_billing (user_id, customer_id, status) VALUES ('annika', 'cus_1', 'canceled')",
+    ).run()
+
+    await grantAt('2027-01-11T12:00:00Z', 'annika@example.com')
+
+    expect(await rows()).toEqual(manualUntil('2027-02-10T12:00:00Z'))
   })
 
   test('An address without an account', async () => {
