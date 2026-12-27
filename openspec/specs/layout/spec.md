@@ -14,7 +14,7 @@ In a window narrower than 600 px, every page SHALL keep the phone layout: the co
 ### Requirement: The content column on wide screens
 In a window 600 px or wider, each page's content SHALL sit in a column centred in the window on the cream background (a flat's page beside the menu of "A flat's pages in a menu on wide screens" starts at the menu instead), at most:
 - 560 px wide for forms (except the entry form that shows its receipt, "The receipt beside the entry form on wide screens"), the account page, sign-in, the welcome page and dialogs
-- 720 px wide for a flat's details page and its other pages, except the income and costs page, the entries and entry details pages, a document's details, the pages of a tenancy and the rent payments pages in a window 1200 px or wider, the statistics page in a window narrower than 1200 px, and a flat's form 7H page in a window narrower than 900 px
+- 720 px wide for a flat's details page and its other pages, except the income and costs page, the entries and entry details pages, a document's details, the pages of a tenancy, the rent payments pages, and the charge and usage charge pages with their months in a window 1200 px or wider, the statistics page in a window narrower than 1200 px, and a flat's form 7H page in a window narrower than 900 px
 - 1040 px wide for the flats list, the year summary page and, in a window 900 px or wider, a flat's form 7H page
 - 1600 px wide in a window 1200 px or wider for the statistics page ("The statistics page on wide screens"), the entry form that shows its receipt and, together with the menu beside them, for a flat's pages
 
