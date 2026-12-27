@@ -40,6 +40,10 @@ export const privacyFi: LegalDocument = {
           '.',
         ),
         p(
+          strong('Talon yhteystiedot ja muistiinpanot.'),
+          ' Asuntokohtaiset huoltoyhtiön, isännöitsijän ja muiden yhteystiedot (nimi, puhelinnumerot, sähköpostiosoite, verkkosivu ja vikailmoituslomakkeen osoite) sekä lyhyet muistiinpanot saunavuoroista, pyykkitilasta, jätehuollosta ja pysäköinnistä. Yhteystieto voi nimetä yhteyshenkilön puhelinnumeroineen ja sähköpostiosoitteineen. Ne näkyvät kaikille, joilla on pääsy asuntoon. Peruste: sopimus.',
+        ),
+        p(
           strong('Kotivalo Plus.'),
           ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Lisäksi se, luetaanko kuittisi ja vastikelaskusi tekoälyllä (oletuksena päällä); voit muuttaa valintaa uuden menon ja uuden dokumentin lomakkeella. Peruste: sopimus.',
         ),
@@ -121,6 +125,9 @@ export const privacyFi: LegalDocument = {
           ],
           [
             'Muutoshistoria säilyy 90 päivää. Poistetun tilin tekemät muutokset säilyvät asuntojen historiassa nimellä Poistettu käyttäjä tämän ajan.',
+          ],
+          [
+            'Talon yhteystiedot ja muistiinpanot säilyvät, kunnes muutat tai poistat ne tai asunnon.',
           ],
           [
             'Taloyhtiön paperin lukeminen ja tiivistelmä säilyvät niin kauan kuin sen dokumentti, ja rivien nimet, jotka olet yhdistänyt vastikkeeseen, niin kauan kuin vastike.',

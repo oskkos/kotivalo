@@ -40,6 +40,10 @@ export const privacyEn: LegalDocument = {
           '.',
         ),
         p(
+          strong('The building’s contacts and notes.'),
+          ' For each flat, the contacts of the maintenance company, the property manager and others (name, phone numbers, email address, website and the address of a fault report form) and short notes on sauna slots, laundry, waste and parking. A contact may name a contact person with a phone number and an email address. They are seen by everyone with access to the flat. Basis: contract.',
+        ),
+        p(
           strong('Kotivalo Plus.'),
           ' Whether you have Kotivalo Plus and when it was granted, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Also whether your receipts and charge invoices are read with AI (on by default); you can change the choice on the form for a new expense and a new document. Basis: contract.',
         ),
@@ -121,6 +125,9 @@ export const privacyEn: LegalDocument = {
           ],
           [
             'The change history is kept for 90 days. Changes made by a deleted account stay in the flats’ history as Deleted user for that time.',
+          ],
+          [
+            'The building’s contacts and notes are kept until you change or remove them, or the flat.',
           ],
           [
             'A housing company paper’s reading and summary are kept as long as its document, and the line names you have matched to a charge as long as the charge.',

@@ -40,6 +40,10 @@ export const privacySv: LegalDocument = {
           '.',
         ),
         p(
+          strong('Husets kontaktuppgifter och anteckningar.'),
+          ' Bostadens kontaktuppgifter till fastighetsskötsel, disponent och andra (namn, telefonnummer, e-postadress, webbplats och adress till felanmälan) samt korta anteckningar om bastuturer, tvättstuga, avfallshantering och parkering. En kontaktuppgift kan nämna en kontaktperson med telefonnummer och e-postadress. De syns för alla som har tillgång till bostaden. Grund: avtal.',
+        ),
+        p(
           strong('Kotivalo Plus.'),
           ' Om du har Kotivalo Plus och när det beviljades, samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Dessutom om dina kvitton och vederlagsfakturor läses med AI (förvalt på); du kan ändra valet i formuläret för en ny utgift och ett nytt dokument. Grund: avtal.',
         ),
@@ -121,6 +125,9 @@ export const privacySv: LegalDocument = {
           ],
           [
             'Ändringshistoriken sparas i 90 dagar. Ändringar som ett raderat konto har gjort finns kvar i bostädernas historik som Raderad användare under den tiden.',
+          ],
+          [
+            'Husets kontaktuppgifter och anteckningar sparas tills du ändrar eller tar bort dem eller bostaden.',
           ],
           [
             'Läsningen av en av husbolagets handlingar och dess sammanfattning sparas så länge dokumentet finns, och radnamnen du har kopplat till ett vederlag så länge vederlaget finns.',

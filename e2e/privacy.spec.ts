@@ -173,6 +173,24 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
   })
 
+  test("The privacy notice names the building's contacts", async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(
+        /huoltoyhtiön, isännöitsijän ja muiden yhteystiedot .*Yhteystieto voi nimetä yhteyshenkilön puhelinnumeroineen ja sähköpostiosoitteineen/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Ne näkyvät kaikille, joilla on pääsy asuntoon\. Peruste/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /Talon yhteystiedot ja muistiinpanot säilyvät, kunnes muutat tai poistat ne tai asunnon/,
+      ),
+    ).toBeVisible()
+  })
+
   test('The privacy notice names the change notifications', async ({
     page,
   }) => {
