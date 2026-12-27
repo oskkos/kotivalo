@@ -136,6 +136,20 @@ async function expectSideNav(page: Page) {
 const panel = (page: Page, name: 'Flat pages' | 'Actions') =>
   page.getByRole('region', { name })
 
+/** Archives the flat from the panel of actions and lands on the list. */
+async function archiveFlatFromPanel(page: Page, id: string) {
+  await page.goto(`/properties/${id}`)
+  await waitForHydration(page)
+  await panel(page, 'Actions')
+    .getByRole('button', { name: 'Archive flat' })
+    .click()
+  await page
+    .getByRole('dialog', { name: 'Archive the flat?' })
+    .getByRole('button', { name: 'Archive' })
+    .click()
+  await expect(page).toHaveURL(/\/$/)
+}
+
 /** The menu of a flat's pages, from 1200 px. */
 const flatMenu = (page: Page) =>
   page.getByRole('navigation', { name: 'Flat pages' })
@@ -587,22 +601,57 @@ test.describe("The flat's actions beside its details on wide screens", () => {
   })
 
   test('Archiving from the panel', async ({ page }) => {
-    const id = await ownerWithFlat(page)
-    await page.goto(`/properties/${id}`)
-    await waitForHydration(page)
+    await archiveFlatFromPanel(page, await ownerWithFlat(page))
 
-    await panel(page, 'Actions')
-      .getByRole('button', { name: 'Archive flat' })
-      .click()
-    await page
-      .getByRole('dialog', { name: 'Archive the flat?' })
-      .getByRole('button', { name: 'Archive' })
-      .click()
-
-    await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole('status')).toHaveText(
       'Kuusikuja 3 B 12 archived',
     )
+  })
+
+  // Not scenarios: from 1200 px the actions are in a box of their own, which
+  // scrolls in a low window.
+  test.describe('in a low laptop window', () => {
+    test.use({ viewport: { width: 1280, height: 650 } })
+
+    const restore = (page: Page) =>
+      panel(page, 'Actions').getByRole('button', {
+        name: 'Restore to your list',
+      })
+    const band = (page: Page) =>
+      page.getByRole('region', { name: /^Archived \d/ })
+
+    test('a refused restore from the panel is in view', async ({ page }) => {
+      await signIn(page, uniqueEmail('palautus-paneeli'), 'Annika')
+      await addFlat(page, kuusikuja)
+      const id = await flatId(page, kuusikuja.streetAddress)
+      await archiveFlatFromPanel(page, id)
+      await addFlat(page, { ...kuusikuja, streetAddress: 'Koivupolku 7 A 4' })
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+
+      await restore(page).click()
+
+      const alert = page.getByRole('alert')
+      await expect(alert).toContainText('The free version has one flat')
+      await expect(alert).toBeInViewport({ ratio: 0.9 })
+      await expect(band(page)).toBeVisible()
+    })
+
+    test('restoring from the panel removes the band', async ({ page }) => {
+      const id = await ownerWithFlat(page)
+      await archiveFlatFromPanel(page, id)
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+      await expect(band(page)).toBeVisible()
+
+      await restore(page).click()
+
+      await expect(band(page)).toHaveCount(0)
+      await expect(
+        panel(page, 'Actions').getByRole('button', { name: 'Archive flat' }),
+      ).toBeVisible()
+      await expect(page.getByRole('alert')).toHaveCount(0)
+    })
   })
 
   test.describe('on a tablet', () => {
