@@ -412,4 +412,37 @@ test.describe('The receipt beside the entry form on wide screens', () => {
     await expect(page.getByText(photo.name, { exact: true })).toBeVisible()
     await expect(page.getByAltText(/^Receipt /)).toBeHidden()
   })
+
+  test('a phone does not fetch the stored receipt for the edit form', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await logEntry(page, id, {
+      category: 'Annual repair',
+      amount: '145,50',
+      date: '03/11/2025',
+      note: 'Putkimies',
+      receipt: await jpegPhoto(page, 600, 900),
+    })
+    await page.goto(`/properties/${id}/transactions?year=2025`)
+    await page.getByRole('link', { name: /Putkimies/ }).click()
+    await expect(page).toHaveURL(/\/transactions\/[0-9a-f-]{36}/)
+    const { pathname } = new URL(page.url())
+    // Away from the details, which do show the receipt.
+    await page.goto('/account')
+    const fetched: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('/api/receipts/')) {
+        fetched.push(request.url())
+      }
+    })
+    // Waits for the page's images, those a browser fetches.
+    await page.goto(`${pathname}/edit`)
+    await waitForHydration(page)
+    await expect(page.getByRole('textbox', { name: 'Amount' })).toHaveValue(
+      /145/,
+    )
+    await expect(page.locator('img[src^="/api/receipts/"]')).toBeHidden()
+    expect(fetched).toEqual([])
+  })
 })
