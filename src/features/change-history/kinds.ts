@@ -134,6 +134,8 @@ export const NOT_RECORDED = {
     "the user's corrections of a reading: nothing of the flat changes until it is accepted",
   'charge_invoice.summary_corrected':
     "the user's correction of a paper's summary: text the card shows, nothing of the flat changes",
+  'demo.change_refused':
+    'the demo refused the change: nothing of the flat changes',
   'receipt_reading.setting_changed': "The user's own choice.",
   'tax_help.question_answered':
     "a question to the tax help changes nothing: it is no flat's data and is not stored",
