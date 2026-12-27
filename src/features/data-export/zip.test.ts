@@ -66,6 +66,8 @@ const data: ExportData = {
   monthExceptions: [],
   treatments: [],
   usageCharges: [],
+  buildingContacts: [],
+  buildingNotes: [],
   documents: [
     {
       id: 'd1',

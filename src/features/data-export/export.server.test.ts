@@ -22,6 +22,7 @@ import { createDb } from '#/server/platform/db.server'
 import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { exportFiles } from './export-files'
+import { buildingInfoRepository } from '#/features/building-info/building-info.repository.server'
 import { loadExportData, type ExportDeps } from './export.server'
 
 const db = createDb(env.DB)
@@ -45,6 +46,7 @@ function deps(userId = 'annika', database = db): ExportDeps {
     amounts: recurringAmountRepository(database),
     usageCharges: usageChargeRepository(database),
     documents: documentRepository(database),
+    buildingInfo: buildingInfoRepository(database),
     now: () => now,
   }
 }
@@ -115,6 +117,8 @@ let rantatie = ''
 beforeEach(async () => {
   await emptyTables(
     'push_subscriptions',
+    'building_contacts',
+    'building_notes',
     'property_documents',
     'deposit_returns',
     'plus_billing',
@@ -735,6 +739,68 @@ describe('What the data export contains', () => {
     ])
   })
 
+  test("The building's contacts and notes are included", async () => {
+    const info = buildingInfoRepository(db)
+    const details = {
+      kind: 'maintenance' as const,
+      name: 'Tampereen Talohuolto',
+      phone: null,
+      onCallPhone: '0400 123 456',
+      email: null,
+      websiteUrl: null,
+      faultReportUrl: null,
+    }
+    await info.add(kuusikuja, details, 10, now)
+    await info.saveNotes(
+      kuusikuja,
+      {
+        sauna: 'Vuoro lauantaisin klo 18',
+        laundry: null,
+        waste: null,
+        parking: null,
+        other: null,
+      },
+      now,
+    )
+    const data = await loadExportData(deps())
+    expect(data.buildingContacts).toEqual([
+      { propertyId: kuusikuja, ...details },
+    ])
+    expect(data.buildingNotes).toEqual([
+      {
+        propertyId: kuusikuja,
+        heading: 'sauna',
+        text: 'Vuoro lauantaisin klo 18',
+      },
+    ])
+  })
+
+  test("A former flat's building info is not included", async () => {
+    const info = buildingInfoRepository(db)
+    await info.add(
+      mantytie,
+      {
+        kind: 'other',
+        name: 'Kerhohuone',
+        phone: null,
+        onCallPhone: null,
+        email: null,
+        websiteUrl: null,
+        faultReportUrl: null,
+      },
+      10,
+      now,
+    )
+    await info.saveNotes(
+      mantytie,
+      { sauna: 'x', laundry: null, waste: null, parking: null, other: null },
+      now,
+    )
+    const data = await loadExportData(deps())
+    expect(data.buildingContacts).toEqual([])
+    expect(data.buildingNotes).toEqual([])
+  })
+
   test('A user without flats', async () => {
     const data = await loadExportData(deps('solo'))
     expect(data.flats).toEqual([])
@@ -747,6 +813,8 @@ describe('What the data export contains', () => {
       'tenancies',
       'entries',
       'documents',
+      'buildingContacts',
+      'buildingNotes',
       'charges',
     ] as const) {
       expect(data[key]).toEqual([])

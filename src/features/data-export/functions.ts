@@ -5,6 +5,7 @@ import { pushSubscriptionRepository } from '#/features/reminders/push-subscripti
 import { createServerFn } from '@tanstack/react-start'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import { buildingInfoRepository } from '#/features/building-info/building-info.repository.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { billingRepository } from '#/features/plus-subscription/billing.repository.server'
@@ -46,6 +47,7 @@ export const getExportData = createServerFn({ method: 'GET' }).handler(
       amounts: recurringAmountRepository(db),
       usageCharges: usageChargeRepository(db),
       documents: documentRepository(db),
+      buildingInfo: buildingInfoRepository(db),
       now: () => new Date(),
     })
   },

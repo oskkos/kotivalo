@@ -7,6 +7,9 @@
 // other user's email address is read. It only reads, so it logs nothing.
 import type { UserRepository } from '#/features/authentication/user.repository.server'
 import type { DepositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import type { BuildingInfoRepository } from '#/features/building-info/building-info.repository.server'
+import { NOTE_KEYS } from '#/features/building-info/labels'
+import { sortContacts } from '#/features/building-info/order'
 import type { DocumentRepository } from '#/features/documents/document.repository.server'
 import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type {
@@ -51,6 +54,10 @@ export interface ExportDeps {
   amounts: RecurringAmountRepository
   usageCharges: UsageChargeRepository
   documents: DocumentRepository
+  buildingInfo: Pick<
+    BuildingInfoRepository,
+    'contactsForProperties' | 'notesForProperties'
+  >
   pushSubscriptions: PushSubscriptionRepository
   changes: ChangeRepository
   plans: Pick<PlanRepository, 'plusSince'>
@@ -95,15 +102,25 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
   const ids = accessible.map((flat) => flat.id)
   const formerIds = former.map((flat) => flat.id)
 
-  const [ownership, names, flatData, entries, returns, documents] =
-    await Promise.all([
-      deps.ownership.rowsFor([...ids, ...formerIds]),
-      deps.ownership.namesFor([...ids, ...formerIds]),
-      loadPropertyData(deps, ids),
-      deps.transactions.forProperties(ids),
-      deps.depositReturns.forProperties(ids),
-      deps.documents.forProperties(ids),
-    ])
+  const [
+    ownership,
+    names,
+    flatData,
+    entries,
+    returns,
+    documents,
+    contacts,
+    notes,
+  ] = await Promise.all([
+    deps.ownership.rowsFor([...ids, ...formerIds]),
+    deps.ownership.namesFor([...ids, ...formerIds]),
+    loadPropertyData(deps, ids),
+    deps.transactions.forProperties(ids),
+    deps.depositReturns.forProperties(ids),
+    deps.documents.forProperties(ids),
+    deps.buildingInfo.contactsForProperties(ids),
+    deps.buildingInfo.notesForProperties(ids),
+  ])
   const tenancies = ids
     .flatMap((id) => flatData[id].tenancies)
     .sort((a, b) => b.validFrom.localeCompare(a.validFrom))
@@ -350,6 +367,27 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       date: d.date,
       filename: d.filename,
     })),
+    buildingContacts: ids.flatMap((id) =>
+      sortContacts(contacts.filter((c) => c.propertyId === id)).map((c) => ({
+        propertyId: id,
+        kind: c.kind,
+        name: c.name,
+        phone: c.phone,
+        onCallPhone: c.onCallPhone,
+        email: c.email,
+        websiteUrl: c.websiteUrl,
+        faultReportUrl: c.faultReportUrl,
+      })),
+    ),
+    buildingNotes: ids.flatMap((id) => {
+      const row = notes.find((n) => n.propertyId === id)
+      return NOTE_KEYS.flatMap((heading) => {
+        const text = row?.[heading]
+        return text === null || text === undefined
+          ? []
+          : [{ propertyId: id, heading, text }]
+      })
+    }),
   }
 }
 
