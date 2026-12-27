@@ -4,9 +4,27 @@ description: Signing in, your name, language, appearance and account.
 sidebar:
   order: 2
 requirements:
+  - spec: public-demo
+    name: 'Entering the demo without an account'
+    hash: '18850e92ab73'
+  - spec: public-demo
+    name: 'The band names the demo and the role'
+    hash: 'a7c56699058b'
+  - spec: public-demo
+    name: "The demo's flats show what Plus adds"
+    hash: '4a3a370d3b3a'
+  - spec: public-demo
+    name: 'The demo saves nothing'
+    hash: 'a43ad7017106'
+  - spec: public-demo
+    name: 'A refused change leads to a free account'
+    hash: 'a4d5c6fb71e4'
+  - spec: public-demo
+    name: "What works in the visitor's browser in the demo"
+    hash: '067803e109a8'
   - spec: front-page
     name: 'The public front page'
-    hash: '7e4dc6f1c721'
+    hash: '710722b71193'
   - spec: front-page
     name: 'The flats list stays at the root address for signed-in users'
     hash: 'f707dae90bb6'
@@ -146,6 +164,12 @@ import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
 You sign in to Kotivalo with a code sent to your email. You need no password and no separate registration: the first sign-in creates the account.
+
+## Try the demo first
+
+The link <Ui key="front_page_demo" /> on the front page opens [the open demo](https://demo.kotivalo.app/). It needs no account and its data is made up. Choose who you look as: Annika has three flats and Kotivalo Plus, Oskari has the free version, one flat of his own and one shared with Annika. The bar at the top of the page tells who you are; there you can change the role or create a free account.
+
+In the demo you can open every page and download receipts, documents, rent invoices and your data, but nothing is saved: when you try to save, Kotivalo says so and offers a free account. The demo also sends nothing to AI. You can change the language and the appearance, and only your browser remembers them. The data is renewed every night.
 
 ## Sign in
 

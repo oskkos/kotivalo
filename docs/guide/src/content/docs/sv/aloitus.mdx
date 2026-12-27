@@ -4,9 +4,27 @@ description: Inloggning, namn, språk, utseende och konto.
 sidebar:
   order: 2
 requirements:
+  - spec: public-demo
+    name: 'Entering the demo without an account'
+    hash: '18850e92ab73'
+  - spec: public-demo
+    name: 'The band names the demo and the role'
+    hash: 'a7c56699058b'
+  - spec: public-demo
+    name: "The demo's flats show what Plus adds"
+    hash: '4a3a370d3b3a'
+  - spec: public-demo
+    name: 'The demo saves nothing'
+    hash: 'a43ad7017106'
+  - spec: public-demo
+    name: 'A refused change leads to a free account'
+    hash: 'a4d5c6fb71e4'
+  - spec: public-demo
+    name: "What works in the visitor's browser in the demo"
+    hash: '067803e109a8'
   - spec: front-page
     name: 'The public front page'
-    hash: '7e4dc6f1c721'
+    hash: '710722b71193'
   - spec: front-page
     name: 'The flats list stays at the root address for signed-in users'
     hash: 'f707dae90bb6'
@@ -146,6 +164,12 @@ import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
 Du loggar in i Kotivalo med en kod som skickas till din e-post. Du behöver inget lösenord och ingen separat registrering: den första inloggningen skapar kontot.
+
+## Prova demon först
+
+Länken <Ui key="front_page_demo" /> på startsidan öppnar [den öppna demon](https://demo.kotivalo.app/). Den kräver inget konto och uppgifterna i den är påhittade. Välj vem du tittar som: Annika har tre bostäder och Kotivalo Plus, Oskari har gratisversionen, en egen bostad och en gemensam med Annika. Fältet överst på sidan visar vem du är; där kan du byta roll eller skapa ett gratis konto.
+
+I demon kan du öppna alla sidor och ladda ner kvitton, dokument, hyresfakturor och dina uppgifter, men ingenting sparas: när du försöker spara berättar Kotivalo det och erbjuder ett gratis konto. Demon skickar inte heller något till AI. Du kan byta språk och utseende, och det kommer bara din webbläsare ihåg. Uppgifterna förnyas varje natt.
 
 ## Logga in
 

@@ -1,0 +1,123 @@
+name: Demo
+
+# Deploys develop to demo.kotivalo.app with fresh demo data, every night and by
+# hand (README, "Demo"). The nightly run keeps the data's months current: rent
+# is paid up to the month before the data was filled in.
+on:
+  schedule:
+    # 03:17 or 04:17 in Finland, so the data's month is the same in UTC and there.
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+# A cancelled deploy would leave the demo half filled, so a run waits.
+concurrency:
+  group: demo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Fills in the demo's data through the app's forms, against an empty local
+  # database, and builds the app for the demo. No secrets here: this job runs
+  # the dependencies.
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium and its system dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      # Builds the app for local use and serves it (the config's web server).
+      - name: Fill in the demo's data
+        run: pnpm demo:fill
+      - name: Export the demo data
+        run: |
+          mkdir -p seed
+          pnpm exec wrangler d1 export DB --local -c wrangler.jsonc --output seed/dump.sql
+          pnpm backup:order-dump seed/dump.sql seed/ordered.sql
+          node scripts/staging-files.ts collect seed/files
+      # After the demo data: it replaces the local build in dist/.
+      - name: Build for the demo
+        run: pnpm build
+        env:
+          CLOUDFLARE_ENV: demo
+      - name: Upload the demo data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-seed
+          path: seed/
+          retention-days: 3
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-build
+          path: dist/
+          retention-days: 3
+      - name: Upload the failed run's traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-seed-report
+          path: test-results/demo/
+          retention-days: 14
+
+  # The only job with the token, and only its steps that call Cloudflare have
+  # it: not the install, which runs the dependencies' scripts.
+  deploy:
+    needs: [seed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: demo
+      url: https://demo.kotivalo.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-seed
+          path: seed/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-build
+          path: dist/
+      # Refuses any database but the demo's, a build that isn't the demo's and
+      # a seed over its row budget, before it changes anything.
+      - name: Start the database over
+        run: node scripts/staging-reset.ts demo seed/ordered.sql
+        env: &cloudflare
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEMO_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Copy the demo files
+        run: node scripts/staging-files.ts upload seed/files demo
+        env: *cloudflare
+      # The build's own config, which the reset checked.
+      - name: Deploy
+        run: pnpm exec wrangler deploy -c dist/server/wrangler.json --tag "$SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEMO_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SHA: ${{ github.sha }}
+      - name: Check that the demo answers
+        run: node scripts/smoke-test.ts https://demo.kotivalo.app "$SHA"
+        env:
+          SHA: ${{ github.sha }}

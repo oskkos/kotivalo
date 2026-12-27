@@ -11,6 +11,7 @@ import { Logo } from '#/components/Logo'
 import { Page } from '#/components/Page'
 import { LegalLinks } from '#/features/privacy/LegalLinks'
 import { guideUrl, plusGuideUrl } from '#/lib/guide'
+import { DEMO_URL } from '#/lib/demo'
 import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
 import { roles } from '#/theme/roles'
@@ -83,6 +84,14 @@ export function FrontPage() {
               sx={{ textAlign: 'center' }}
             >
               {m.front_page_first_sign_in()}
+            </Typography>
+          </Stack>
+          <Stack sx={{ gap: 0.75, alignItems: 'center' }}>
+            <Button variant="outlined" href={DEMO_URL}>
+              {m.front_page_demo()}
+            </Button>
+            <Typography variant="body2" color="text.secondary">
+              {m.front_page_demo_text()}
             </Typography>
           </Stack>
         </Stack>

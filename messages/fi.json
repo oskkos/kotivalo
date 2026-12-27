@@ -910,6 +910,8 @@
   "front_page_coming_lease": "Vuokrasopimuksen tiedot suoraan uuden vuokralaisen lomakkeelle",
   "front_page_coming_tenant": "Vuokralaiselle oma näkymä: vuokra, maksut, vikailmoitukset ja dokumentit",
   "front_page_coming_title": "Tulossa",
+  "front_page_demo": "Kokeile demoa",
+  "front_page_demo_text": "Tiliä ei tarvita.",
   "front_page_description": "Vuokra-asunnon luvut valmiina veroilmoitukseen, myös yhdessä omistetulle asunnolle: omistajat näkevät samat tiedot, ja jokainen saa omat lomakkeen 7H lukunsa. Yksityiselle vuokranantajalle, jolla on 1–10 asuntoa.",
   "front_page_does_entries": "Kirjaa tulot ja menot kuitteineen",
   "front_page_does_flats": "Pitää asunnot, vuokrasuhteet ja vuokralaiset järjestyksessä",

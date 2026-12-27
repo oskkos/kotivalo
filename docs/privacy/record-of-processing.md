@@ -109,6 +109,11 @@ A language chosen before signing in is kept in `sessionStorage`
 sent with the sign-in and becomes the account's language; the privacy notice
 says so in the same paragraph. It too is needed for what the user asked.
 
+The open demo (`demo.kotivalo.app`, a deployment of its own with made-up
+data) keeps the chosen role in the cookie `kotivalo_demo` until the browser is
+closed. It names no person, and nothing typed in the demo is stored or logged;
+the privacy notice says both in the same paragraph.
+
 ### 1.6 Kotivalo Plus and the active flat
 
 |               |                                                                                                                                                                                                                                                                                                                                                                                   |

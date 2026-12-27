@@ -152,6 +152,22 @@ Reminder emails go to the outbox; push reminders are really sent to the devices 
 4. Cloudflare Access: in **Zero Trust** (Free plan; Cloudflare asks for a payment method) add a self-hosted application for `staging.kotivalo.app` with one policy, _Allow_ the owner's email address, and one-time PIN as the login method. Put the team domain (`<team>.cloudflareaccess.com`) and the application's audience tag (AUD) in `env.staging.vars` as `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. The Worker checks Access's token itself, so without Access, or with wrong values here, staging answers 403 to everyone.
 5. An API token for the workflow, an **account API token** (**Manage account → Settings → Account API tokens → Create token → Start from scratch**; a user token can't be limited this way), with four policies: _Specified Workers_ `kotivalo-staging`: _Individual Workers · Editor_; _R2 Buckets_ `kotivalo-staging-files`: _Workers R2 Storage Bucket Item · Edit_; _Specified Domains_ `kotivalo.app`: _Workers Routes · Edit_; _Entire Account_: _D1 · Edit_. The Worker must exist first, which setting its secrets (step 3) sees to. Store it as `CLOUDFLARE_STAGING_TOKEN` in a GitHub environment named `staging` (Settings → Environments). It can't deploy production's Worker or reach production's files or the backups, but Cloudflare can't limit D1 to one database or routes to one address, so it could still change production's database and move its address: that is why it is only in that environment and only the last job's steps that call Cloudflare get it.
 
+## Demo
+
+`demo.kotivalo.app` is the open demo (#333; openspec: public-demo): anyone looks at Kotivalo as one of two made-up people, without an account, and nothing is saved. It shares nothing with production: its own Worker (`kotivalo-demo`), database and bucket (`env.demo` in `wrangler.jsonc`), no secrets, no scheduled jobs and no outside service.
+
+**The data starts over every night** (`.github/workflows/demo.yml`, 03:17 or 04:17 in Finland): the workflow fills in the demo's data through the app's forms against an empty local database (`pnpm demo:fill`), drops every table of the demo's database, imports the data, copies its files, deploys `develop`'s latest commit and checks that the pages answer from it. To run it by hand: **Actions → Demo → Run workflow**. GitHub stops a scheduled workflow after 60 days without activity in the repository, after an email; the data's months then go stale.
+
+**What is counted:** the Workers Logs of `kotivalo-demo` have `demo.entered` (role, language, first choice or a change) and `demo.change_refused` (function, role). Read them as production's ("Production logs and errors"), with the demo Worker chosen.
+
+**If the demo eats the Free plan's requests** (the account's 100,000 a day are shared with production, and the demo's limit of 120 a minute is per address): remove the custom domain `demo.kotivalo.app` from the Worker in the Cloudflare dashboard, and disable the Demo workflow, which would add it back.
+
+### Setting it up (once)
+
+1. The database and the bucket, both in the EU: `pnpm exec wrangler d1 create kotivalo-demo --jurisdiction eu` (its id goes in `env.demo`) and `pnpm exec wrangler r2 bucket create kotivalo-demo-files --jurisdiction eu`.
+2. The bucket's lifecycle rule: `pnpm exec wrangler r2 bucket lifecycle add kotivalo-demo-files expire-30-days --expire-days 30 --jurisdiction eu`
+3. An **account API token** for the workflow, as staging's (above) but for _Specified Workers_ `kotivalo-demo` and _R2 Buckets_ `kotivalo-demo-files`. The Worker must exist before the token can name it, so the first deploy of an empty Worker comes first. Store it as `CLOUDFLARE_DEMO_TOKEN` in a GitHub environment named `demo`, limited to the branch `develop`. Like staging's token it could still change production's database (D1 can't be limited to one), which is why only the steps that call Cloudflare get it.
+
 ## Backups and restore
 
 Two layers protect production data:
