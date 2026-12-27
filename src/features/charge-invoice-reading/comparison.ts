@@ -34,7 +34,10 @@ export interface Comparison {
   /** The first day of the month the period is compared in. */
   month: IsoDate
   lines: ComparedLine[]
-  /** The sums; null when a line has no amount or waits for a choice. */
+  /**
+   * The sums; null when a line has no amount, waits for a choice or is not a
+   * monthly charge of the flat's (a one-off, or left out by the user).
+   */
   total: { now: number; invoice: number } | null
 }
 
@@ -60,8 +63,9 @@ export function compareWithFlat(
       invoice: period.lines[line].amount,
     }))
     const summable =
-      resolutions.every((r) => r.resolution.type !== 'choice') &&
-      lines.every((line) => line.invoice !== null)
+      resolutions.every(
+        ({ resolution: { type } }) => type !== 'choice' && type !== 'none',
+      ) && lines.every((line) => line.invoice !== null)
     return [
       {
         period: p,

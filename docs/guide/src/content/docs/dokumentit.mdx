@@ -105,7 +105,7 @@ requirements:
     hash: '275b3dc7799c'
   - spec: charge-invoice-reading
     name: "The invoice's charges compared on wide screens"
-    hash: 'e8b7ea28a840'
+    hash: '1219fd3f78da'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -226,7 +226,7 @@ Dokumentti avautuu valitsemalla se. Tiedoissa ovat esikatselu, nimi, laji ja pä
 
 Tietokoneen leveällä näytöllä tiedot avautuvat dokumenttien luettelon viereen ja tiedosto näkyy sivulla: kuva suurempana ja PDF selaimen omassa katseluohjelmassa. Jos selain ei näytä PDF:ää sivulla, avaa se painikkeella <Ui key="documents_open_pdf" />. Valittu ryhmä pysyy, kun avaat dokumentteja, ja tiedot suljetaan painikkeella <Ui key="documents_close" />. Ne sulkeutuvat myös, kun valitset ryhmän, johon dokumentti ei kuulu.
 
-Tietokoneen leveällä näytöllä luettu paperi avautuu ilman luetteloa: tiedosto on vasemmalla ja luetut tiedot oikealla. Vastikelaskun kortissa on lisäksi taulukko, jossa ovat jokaisen vastikkeen ja käyttömaksun summa Kotivalossa laskun ensimmäisenä kuukautena (<Ui key="charge_invoice_table_now" />), summa laskulla (<Ui key="charge_invoice_table_invoice" />) ja niiden ero (<Ui key="charge_invoice_table_difference" />). Taulukko on vain vertailua varten: mikään ei muutu, ennen kuin hyväksyt muutokset.
+Tietokoneen leveällä näytöllä luettu paperi avautuu ilman luetteloa: tiedosto on vasemmalla ja luetut tiedot oikealla. Vastikelaskun kortissa on lisäksi taulukko, jossa ovat jokaisen vastikkeen ja käyttömaksun summa Kotivalossa laskun ensimmäisenä kuukautena (<Ui key="charge_invoice_table_now" />), summa laskulla (<Ui key="charge_invoice_table_invoice" />) ja niiden ero (<Ui key="charge_invoice_table_difference" />). Summarivi puuttuu, jos laskulla on rivi, joka ei ole kuukausittainen vastike tai maksu. Taulukko on vain vertailua varten: mikään ei muutu, ennen kuin hyväksyt muutokset.
 
 <Shot id="document-details" alt="Dokumentin tiedot" />
 

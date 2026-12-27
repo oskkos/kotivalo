@@ -100,7 +100,8 @@ const COLUMNS = {
   },
   reading: {
     display: { xs: 'flex', lg: 'grid' },
-    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+    // Room for the comparison's four columns at 1200 px.
+    gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 6fr)',
     gridTemplateRows: 'auto auto auto auto 1fr',
     alignItems: { lg: 'start' },
   },
