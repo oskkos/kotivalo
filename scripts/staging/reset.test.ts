@@ -97,7 +97,7 @@ describe('Staging starts from the demo data on every deploy', () => {
   })
 })
 
-describe('The demo starts over from its own data', () => {
+describe('The demo starts over every night', () => {
   const demo = {
     d1_databases: [{ database_name: 'kotivalo-demo', database_id: 'd' }],
   }
@@ -115,13 +115,24 @@ describe('The demo starts over from its own data', () => {
   const built = { name: 'kotivalo-demo', ...demo }
   const given = { environment: 'demo', config, built }
 
-  test("resets the demo's database alone", () => {
+  test("The demo's reset uses the demo's database", () => {
     const { reset, calls } = run(given)
     reset()
 
     expect(calls).toHaveLength(3)
     for (const call of calls) {
       expect(call).toContain('--remote -c wrangler.jsonc --env demo')
+    }
+  })
+
+  test('The reset takes only the environment it was asked for', () => {
+    for (const change of [
+      { built: { ...built, name: 'kotivalo-staging' } },
+      { environment: 'production' },
+    ]) {
+      const { reset, calls } = run({ ...given, ...change })
+      expect(reset).toThrow('refusing')
+      expect(calls).toEqual([])
     }
   })
 

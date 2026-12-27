@@ -34,3 +34,35 @@ describe('GitHub workflows', () => {
     ])
   })
 })
+
+function read(file: string) {
+  return parse(readFileSync(`${DIR}/${file}`, 'utf8')) as {
+    on: Record<string, unknown>
+    jobs: Record<string, { steps: { name?: string }[] }>
+  }
+}
+
+describe('The demo starts over every night', () => {
+  test("The demo's token stays with the steps that call Cloudflare", () => {
+    const withToken = (value: unknown) =>
+      JSON.stringify(value).includes('CLOUDFLARE_DEMO_TOKEN')
+    const holders = Object.values(read('demo.yml').jobs).flatMap(
+      ({ steps, ...job }) => [
+        ...(withToken(job) ? ['a whole job'] : []),
+        ...steps.filter(withToken).map((step) => step.name),
+      ],
+    )
+    expect(holders).toEqual([
+      'Start the database over',
+      'Copy the demo files',
+      'Deploy',
+    ])
+  })
+
+  test('The demo is deployed nightly from develop', () => {
+    const { on } = read('demo.yml')
+    expect(Object.keys(on).sort()).toEqual(['schedule', 'workflow_dispatch'])
+    // Once a day; a schedule runs on the default branch, develop.
+    expect(on.schedule).toEqual([{ cron: '17 1 * * *' }])
+  })
+})

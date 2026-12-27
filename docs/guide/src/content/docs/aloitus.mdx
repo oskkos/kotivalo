@@ -4,9 +4,27 @@ description: Kirjautuminen, nimi, kieli, ulkoasu ja tili.
 sidebar:
   order: 2
 requirements:
+  - spec: public-demo
+    name: 'Entering the demo without an account'
+    hash: '18850e92ab73'
+  - spec: public-demo
+    name: 'The band names the demo and the role'
+    hash: 'a7c56699058b'
+  - spec: public-demo
+    name: "The demo's flats show what Plus adds"
+    hash: '4a3a370d3b3a'
+  - spec: public-demo
+    name: 'The demo saves nothing'
+    hash: 'a43ad7017106'
+  - spec: public-demo
+    name: 'A refused change leads to a free account'
+    hash: 'a4d5c6fb71e4'
+  - spec: public-demo
+    name: "What works in the visitor's browser in the demo"
+    hash: '067803e109a8'
   - spec: front-page
     name: 'The public front page'
-    hash: '7e4dc6f1c721'
+    hash: '710722b71193'
   - spec: front-page
     name: 'The flats list stays at the root address for signed-in users'
     hash: 'f707dae90bb6'
@@ -146,6 +164,12 @@ import Shot from '../../components/Shot.astro'
 import Plus from '../../components/Plus.astro'
 
 Kotivaloon kirjaudutaan sähköpostiin lähetettävällä koodilla. Salasanaa ei tarvita, eikä erillistä rekisteröitymistä: ensimmäinen kirjautuminen luo tilin.
+
+## Kokeile ensin demoa
+
+Etusivun linkki <Ui key="front_page_demo" /> avaa [avoimen demon](https://demo.kotivalo.app/). Siihen ei tarvita tiliä, ja sen tiedot ovat keksittyjä. Valitse, kenenä katsot: Annikalla on kolme asuntoa ja Kotivalo Plus, Oskarilla ilmaisversio, yksi oma asunto ja yksi Annikan kanssa yhteinen. Sivun yläreunan palkki kertoo, kenenä olet; siitä voit vaihtaa roolia tai luoda ilmaisen tilin.
+
+Demossa voit avata kaikki sivut ja ladata kuitit, dokumentit, vuokralaskut ja omat tiedot, mutta mitään ei tallenneta: kun yrität tallentaa, Kotivalo kertoo sen ja tarjoaa ilmaista tiliä. Demo ei myöskään lähetä mitään tekoälylle. Kielen ja ulkoasun voit vaihtaa, ja ne muistaa vain selaimesi. Tiedot uusitaan joka yö.
 
 ## Kirjaudu sisään
 

@@ -46,11 +46,11 @@
 
 ## 7. The workflow, the front page and the documents
 
-- [ ] 7.1 `.github/workflows/demo.yml` (decision 8): `seed` without secrets, `deploy` with the token only in its three steps, the schedule, `workflow_dispatch` and the smoke test; `scripts/ci/workflows.test.ts` for the token and the triggers
-- [ ] 7.2 The front page's _Kokeile demoa_ under the sign-in button, with its line, in three languages; the sign-in button still in view at 390 × 844; `e2e/front-page.spec.ts` for "Opening the demo from the front page"; run that spec locally
-- [ ] 7.3 The privacy notice's cookie paragraph in three languages, `PRIVACY_DATE`, `docs/privacy/record-of-processing.md`; the test of "The notice names the demo's cookie"
-- [ ] 7.4 README, "Demo": what it is, setting it up once, running it by hand, reading the counts in Workers Logs, and turning it off if it eats the Free plan's requests
-- [ ] 7.5 The user guide's start page (`aloitus.mdx`) in three languages mentions the demo and cites the changed requirements; the other `public-demo` requirements in `not-in-guide.json` with reasons; `pnpm guide:check`
+- [x] 7.1 `.github/workflows/demo.yml` (decision 8): `seed` without secrets, `deploy` with the token only in its three steps, the schedule, `workflow_dispatch` and the smoke test; `scripts/ci/workflows.test.ts` for the token and the triggers
+- [x] 7.2 The front page's _Kokeile demoa_ under the sign-in button, with its line, in three languages; the sign-in button still in view at 390 × 844; `e2e/front-page.spec.ts` for "Opening the demo from the front page"; run that spec locally
+- [x] 7.3 The privacy notice's cookie paragraph in three languages, `PRIVACY_DATE`, `docs/privacy/record-of-processing.md`; the test of "The notice names the demo's cookie"
+- [x] 7.4 README, "Demo": what it is, setting it up once, running it by hand, reading the counts in Workers Logs, and turning it off if it eats the Free plan's requests
+- [x] 7.5 The user guide's start page (`aloitus.mdx`) in three languages mentions the demo and cites the changed requirements; the other `public-demo` requirements in `not-in-guide.json` with reasons; `pnpm guide:check`
 - [ ] 7.6 CLAUDE.md ("Git and CI", "Environments"), `CONCEPT.md` if it lists the environments, `docs/agents/current-state.md`; `pnpm check:changed`; push, CI green
 
 ## 8. Setting it up and the first deploy (with the user)

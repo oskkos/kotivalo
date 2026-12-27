@@ -323,5 +323,25 @@
     "spec": "plus",
     "name": "Plus granted for a limited time",
     "reason": "A trial the operator grants by hand and tells the user about; the app doesn't show it, and a user has nothing to do."
+  },
+  {
+    "spec": "public-demo",
+    "name": "The demo shares nothing with production",
+    "reason": "The deploy configuration; a user has nothing to do with it."
+  },
+  {
+    "spec": "public-demo",
+    "name": "The demo is not indexed and limits requests",
+    "reason": "A response header and a rate limit; nothing a user does."
+  },
+  {
+    "spec": "public-demo",
+    "name": "The demo's visits and refused changes are counted",
+    "reason": "Log lines for the operator; a user sees nothing."
+  },
+  {
+    "spec": "public-demo",
+    "name": "The demo starts over every night",
+    "reason": "The deploy workflow; that the data is renewed every night is told on Aloitus."
   }
 ]

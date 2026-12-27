@@ -250,6 +250,16 @@ test.describe('The privacy notice names what the browser keeps on the device', (
     )
     await expect(cookies).toContainText('Analytiikkaa tai mainontaa ei ole.')
   })
+
+  test("The notice names the demo's cookie", async ({ page }) => {
+    await page.goto('/privacy')
+
+    const cookies = page.locator('p', { hasText: /^Evästeet\./ })
+    await expect(cookies).toContainText(
+      'muistaa valitsemasi roolin evästeellä, kunnes suljet selaimen',
+    )
+    await expect(cookies).toContainText('demoon kirjoittamaasi tallenneta')
+  })
 })
 
 test.describe('The terms of use', () => {

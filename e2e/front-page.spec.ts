@@ -28,6 +28,15 @@ test.describe('The public front page', () => {
     ).toBeInViewport({ ratio: 1 })
   })
 
+  test('Opening the demo from the front page', async ({ page }) => {
+    await page.goto('/')
+
+    await expect(
+      page.getByRole('link', { name: 'Kokeile demoa' }),
+    ).toHaveAttribute('href', 'https://demo.kotivalo.app/')
+    await expect(page.getByText('Tiliä ei tarvita.')).toBeVisible()
+  })
+
   test('Signing in from the front page', async ({ page }) => {
     await page.goto('/')
     await waitForHydration(page)
