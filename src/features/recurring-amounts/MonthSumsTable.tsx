@@ -24,7 +24,7 @@ export interface MonthSumsRow {
   vacant: boolean
   /** The occupants counted, on a page with the column. */
   occupants?: number | null
-  /** Cents by the column's key; a charge that isn't in the month is left out. */
+  /** Cents by the column's key; a charge with nothing in the month is left out. */
   cents: Partial<Record<string, number>>
   total: number
   /** What changed in the month, under it. */
@@ -77,7 +77,11 @@ export function MonthSumsTable(props: {
           <TableRow>
             <TableCell scope="col">{m.ledger_table_month()}</TableCell>
             {props.showOccupants ? (
-              <TableCell scope="col" align="right">
+              <TableCell
+                scope="col"
+                align="right"
+                sx={{ '&&': { whiteSpace: 'normal' } }}
+              >
                 {m.charges_table_occupants()}
               </TableCell>
             ) : null}
@@ -108,7 +112,8 @@ export function MonthSumsTable(props: {
             return (
               <Fragment key={row.month}>
                 <TableRow
-                  sx={marked ? { '& > *': { borderBottom: 0 } } : undefined}
+                  // `&&` wins over the cell's own class.
+                  sx={marked ? { '&& > *': { borderBottom: 0 } } : undefined}
                 >
                   <TableCell component="th" scope="row" sx={{ height: 44 }}>
                     <Box

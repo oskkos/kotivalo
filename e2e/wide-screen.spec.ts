@@ -2097,6 +2097,12 @@ test.describe('The charges and their months on one page on wide screens', () => 
     ).toBeVisible()
     await expect(table(page)).toHaveCount(0)
     await expect(page.getByText('No charges set')).toBeHidden()
+    // Alone, the amounts aren't squeezed into the column beside a table.
+    const card = page.getByRole('region', {
+      name: 'Maintenance charge',
+      exact: true,
+    })
+    expect((await box(card)).width).toBeGreaterThan(600)
   })
 })
 
@@ -2164,12 +2170,13 @@ test.describe('The usage charges and their months on one page on wide screens', 
   test('No usage charges on a wide screen', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await page.goto(`/properties/${id}/usage-charges/months`)
-    await expect(
-      page
-        .getByText('The flat has no usage charges.')
-        .filter({ visible: true }),
-    ).toHaveCount(1)
+    const none = page
+      .getByText('The flat has no usage charges.')
+      .filter({ visible: true })
+    await expect(none).toHaveCount(1)
     await expect(add(page)).toBeVisible()
     await expect(table(page)).toHaveCount(0)
+    // Alone, the content isn't squeezed into the column beside a table.
+    expect((await box(none)).width).toBeGreaterThan(600)
   })
 })
