@@ -323,10 +323,5 @@
     "spec": "plus",
     "name": "Plus granted for a limited time",
     "reason": "A trial the operator grants by hand and tells the user about; the app doesn't show it, and a user has nothing to do."
-  },
-  {
-    "spec": "plus",
-    "name": "Granting Plus with a command",
-    "reason": "The operator's command line script; a user sees nothing of it."
   }
 ]

@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import { FUNNEL_SQL } from './query.ts'
 import { runFunnel } from './run.ts'
-import { formatFunnel, type FunnelRow } from './table.ts'
+import {
+  formatFunnel,
+  funnelCommand,
+  parseWranglerOutput,
+  type FunnelRow,
+} from './table.ts'
 
 const december: FunnelRow = {
   month: '2026-12',
@@ -17,28 +22,17 @@ const december: FunnelRow = {
 
 describe('Reading the funnel from production', () => {
   test('The command reads production', () => {
-    const commands: string[][] = []
-    runFunnel(
-      (args) => {
-        commands.push(args)
-        return JSON.stringify([{ results: [] }])
-      },
-      () => undefined,
-      () => undefined,
-    )
-    expect(commands).toEqual([
-      [
-        'wrangler',
-        'd1',
-        'execute',
-        'kotivalo',
-        '--env',
-        'production',
-        '--remote',
-        '--json',
-        '--command',
-        FUNNEL_SQL,
-      ],
+    expect(funnelCommand()).toEqual([
+      'wrangler',
+      'd1',
+      'execute',
+      'kotivalo',
+      '--env',
+      'production',
+      '--remote',
+      '--json',
+      '--command',
+      FUNNEL_SQL,
     ])
   })
 
@@ -148,5 +142,9 @@ describe('Reading the funnel from production', () => {
   test('A month without accounts shows no percentages of nothing', () => {
     const empty = { ...december, accounts: 0, named: 0, flat: 0, deleted: 2 }
     expect(formatFunnel([empty])).toContain('0 (0 %)')
+  })
+
+  test('Output without results is refused', () => {
+    expect(() => parseWranglerOutput('[]')).toThrow('no results')
   })
 })

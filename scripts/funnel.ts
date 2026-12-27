@@ -2,11 +2,15 @@
 // funnel). One aggregate read query through Wrangler: only counts leave the
 // database. Needs a Cloudflare sign-in (`wrangler login`) or
 // CLOUDFLARE_API_TOKEN; README, "Reading the funnel".
+import { execFileSync } from 'node:child_process'
 import { runFunnel } from './funnel/run.ts'
-import { runWithPnpm } from './wrangler.ts'
 
 process.exitCode = runFunnel(
-  runWithPnpm,
+  (args) =>
+    execFileSync('pnpm', ['exec', ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }),
   (text) => {
     console.log(text)
   },
