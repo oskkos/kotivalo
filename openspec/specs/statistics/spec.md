@@ -240,7 +240,7 @@ When one flat is chosen, or the statistics have only one flat, the page SHALL sh
 
 The lines SHALL go from the first month with a rent or a charge, at most from January nine years before the current year, to the current month, and SHALL step at each change, so a one-off month is a step one month wide. The amounts SHALL be the whole flat's, whoever's figures are chosen, and the page SHALL say so. Beside the chart, the page SHALL show the current month's rent and charges. When either is one-off, the page SHALL say so with the usual amount. Each SHALL have its change in euros from the same month a year earlier when both months have an amount, comparing the usual amounts of both months. The lines SHALL be told apart by more than colour and named on or beside the chart.
 
-The time axis SHALL mark each year where it starts, at its January. It SHALL name the first and the last month with their year, unless the name would touch a year's or the other month's.
+The time axis SHALL mark each year where it starts, at its January. It SHALL name the first and the last month with their year, the month's number in two digits (`03/2026`), unless the name would touch a year's or the other month's.
 
 With all of several flats chosen, the page SHALL say that choosing a flat shows its rent and charges over time.
 
@@ -286,7 +286,7 @@ With all of several flats chosen, the page SHALL say that choosing a flat shows 
 
 #### Scenario: A time axis within one year
 - **WHEN** today is `2026-12-16`, and the flat's first rent is from `2026-03-01`
-- **THEN** the time axis has `3/2026` at its start and `12/2026` at its end, and no year alone
+- **THEN** the time axis has `03/2026` at its start and `12/2026` at its end, and no year alone
 
 #### Scenario: Ten years on the time axis
 - **WHEN** today is `2026-12-16`, and the flat's first rent is from `2016-01-01`

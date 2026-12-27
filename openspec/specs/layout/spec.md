@@ -12,11 +12,11 @@ In a window narrower than 600 px, every page SHALL keep the phone layout: the co
 - **THEN** the flat cards are in one column as wide as the content, the bottom navigation bar is shown, and the page does not scroll sideways
 
 ### Requirement: The content column on wide screens
-In a window 600 px or wider, each page's content SHALL sit in a column centred in the window on the cream background, at most:
+In a window 600 px or wider, each page's content SHALL sit in a column centred in the window on the cream background (a flat's page beside the menu of "A flat's pages in a menu on wide screens" starts at the menu instead), at most:
 - 560 px wide for forms, the account page, sign-in, the welcome page and dialogs
-- 720 px wide for a flat's details page and its other pages, the statistics page in a window narrower than 1200 px, and a flat's form 7H page in a window narrower than 900 px
+- 720 px wide for a flat's details page and its other pages, except the income and costs page and the entries and entry details pages in a window 1200 px or wider, the statistics page in a window narrower than 1200 px, and a flat's form 7H page in a window narrower than 900 px
 - 1040 px wide for the flats list, the year summary page and, in a window 900 px or wider, a flat's form 7H page
-- 1600 px wide for the statistics page in a window 1200 px or wider ("The statistics page on wide screens")
+- 1600 px wide in a window 1200 px or wider for the statistics page ("The statistics page on wide screens") and, together with the menu beside them, for a flat's pages
 
 No page SHALL scroll sideways. A bar fixed to the bottom of a form or page, such as the save button, SHALL be as wide as the column.
 
