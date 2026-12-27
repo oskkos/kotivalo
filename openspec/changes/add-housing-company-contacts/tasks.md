@@ -13,10 +13,10 @@
 
 ## 3. The forms
 
-- [ ] 3.1 The terms `property_manager` and `maintenance_company` and the forms' messages in fi, then sv and en with the `translate` skill, reviewed by `term-critic`.
-- [ ] 3.2 `ContactForm.tsx` with the fields of the kind and *Poista yhteystieto* with its dialog, `NotesForm.tsx` with the note on who sees the texts and on door codes.
-- [ ] 3.3 The three routes with their not-found views, in `PLACE` as `form`; the new `functions.ts` mocked in `router.test.ts` if it needs it.
-- [ ] 3.4 Component tests: `The form shows the fields of the kind`, `A contact without a way to reach it is not saved`, `Another contact needs a name`, `A note that is too long is not saved`, `Not confirming keeps the contact`.
+- [x] 3.1 The terms `property_manager` and `maintenance_company` and the forms' messages in fi, then sv and en with the `translate` skill, reviewed by `term-critic`.
+- [x] 3.2 `ContactForm.tsx` with the fields of the kind and *Poista yhteystieto* with its dialog, `NotesForm.tsx` with the note on who sees the texts and on door codes.
+- [x] 3.3 The three routes with their not-found views, in `PLACE` as `form`; the new `functions.ts` mocked in `router.test.ts` if it needs it.
+- [x] 3.4 Component tests: `The form shows the fields of the kind`, `A contact without a way to reach it is not saved`, `Another contact needs a name`, `A note that is too long is not saved`, `Not confirming keeps the contact`.
 
 ## 4. The card on the flat details page
 
