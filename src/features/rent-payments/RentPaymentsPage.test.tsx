@@ -108,7 +108,7 @@ describe('The rent payments as a table on wide screens', () => {
     renderPage(2025)
     // Shown by CSS from 1200 px, so it is hidden here.
     const table = within(
-      screen.getByLabelText("Months' rent payments in one table"),
+      screen.getByLabelText('Rent payments by month in one table'),
     )
     // December, paid on 2 January 2026, November not at all, and October.
     const rows = table.getAllByRole('row', { hidden: true })
@@ -152,7 +152,7 @@ describe('The rent payments as a table on wide screens', () => {
       />,
     )
     const october = within(
-      screen.getByLabelText("Months' rent payments in one table"),
+      screen.getByLabelText('Rent payments by month in one table'),
     )
       .getAllByRole('row', { hidden: true })
       .filter((row) => row.textContent.includes('October'))
@@ -185,7 +185,7 @@ describe('The rent payments as a table on wide screens', () => {
     })
     expect(year).toHaveAttribute('aria-pressed', 'true')
     const rows = within(
-      screen.getByLabelText("Months' rent payments in one table"),
+      screen.getByLabelText('Rent payments by month in one table'),
     ).getAllByRole('row', { hidden: true })
     // The headings, January and the sum.
     expect(rows).toHaveLength(3)

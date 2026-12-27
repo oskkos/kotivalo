@@ -75,7 +75,7 @@ export async function markYearPaid(page: Page, year: number | string) {
 
 /** The year's months as a table, from 1200 px. */
 export const rentTable = (page: Page) =>
-  page.getByRole('region', { name: "Months' rent payments in one table" })
+  page.getByRole('region', { name: 'Rent payments by month in one table' })
 
 /** A month's row in that table, e.g. `November`. */
 export const rentRow = (page: Page, month: string) =>
