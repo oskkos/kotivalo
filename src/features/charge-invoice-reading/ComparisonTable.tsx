@@ -92,6 +92,11 @@ export function ComparisonTable(props: {
             },
             // The amounts have non-breaking spaces; the words may wrap.
             '& td, & thead th:not(:first-of-type)': { textAlign: 'right' },
+            // A long name breaks, so that the amounts are never cut off.
+            '& th[scope="row"]': {
+              hyphens: 'auto',
+              overflowWrap: 'anywhere',
+            },
             '& tbody th, & tfoot th, & tfoot td': { fontWeight: 900 },
             '& thead th': { color: 'text.secondary', fontWeight: 800 },
             '& tfoot tr > *': { borderBottom: 0 },

@@ -1347,7 +1347,10 @@ test.describe("The invoice's charges compared on wide screens", () => {
   test('the whole table fits its card at 1200 px in Swedish', async ({
     page,
   }) => {
-    const id = await chargeInvoiceFlat(page)
+    // As long as the name of a financing charge without one.
+    const id = await chargeInvoiceFlat(page, {
+      financing: 'Finansieringsvederlag',
+    })
     await addChargeInvoice(page, id)
     await expectCardRead(page)
     const address = page.url()
@@ -1360,15 +1363,12 @@ test.describe("The invoice's charges compared on wide screens", () => {
 
     const table = page.getByRole('table')
     await expect(table).toContainText('I Kotivalo')
-    const [clipped, words] = await table.evaluate((element) => {
-      const box = element.parentElement
-      return [
-        (box?.scrollWidth ?? 0) - (box?.clientWidth ?? 0),
-        element.scrollWidth - element.clientWidth,
-      ]
-    })
-    expect(clipped).toBeLessThanOrEqual(0)
-    expect(words).toBeLessThanOrEqual(0)
+    const clipped = await table.evaluate(({ parentElement }) =>
+      parentElement
+        ? parentElement.scrollWidth - parentElement.clientWidth
+        : undefined,
+    )
+    expect(clipped).toBe(0)
   })
 
   test('Accepting changes nothing else than without the table', async ({

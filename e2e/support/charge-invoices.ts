@@ -61,7 +61,10 @@ export const esimerkkikatu = {
  */
 export async function chargeInvoiceFlat(
   page: Page,
-  { plus = true }: { plus?: boolean } = {},
+  {
+    plus = true,
+    financing = 'Putkiremontti',
+  }: { plus?: boolean; financing?: string } = {},
 ): Promise<string> {
   const email = uniqueEmail('omistaja')
   await signIn(page, email, 'Annika')
@@ -72,7 +75,7 @@ export async function chargeInvoiceFlat(
   const id = await flatId(page, esimerkkikatu.streetAddress)
   await openAmounts(page, id)
   await setAmount(page, 'Maintenance charge', '214,00', '01/01/2026')
-  await addFinancingCharge(page, 'Putkiremontti', '86,00', '01/01/2026')
+  await addFinancingCharge(page, financing, '86,00', '01/01/2026')
   await addUsageCharge(page, id, {
     kind: 'Water charge',
     basis: 'Per occupant',
