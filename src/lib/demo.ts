@@ -45,3 +45,9 @@ export function demoRefusalReason(
   }
   return refused === 'ai' ? 'demo_no_ai' : undefined
 }
+
+/** The two people's first names, the same in every language. */
+export const DEMO_NAMES: Record<DemoRole, string> = {
+  annika: 'Annika',
+  oskari: 'Oskari',
+}

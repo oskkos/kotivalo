@@ -5,6 +5,7 @@ import { FrontPage } from '#/features/front-page/FrontPage'
 import { requestOrigin } from '#/lib/request-origin'
 import { SignedInFrame } from '#/components/SignedInFrame'
 import { getSignedInUser } from '#/features/authentication/functions'
+import { redirectToRolePageInDemo } from './-demo-entry'
 import { signedInContext } from '#/features/authentication/signed-in-context'
 import { listProperties } from '#/features/properties/functions'
 import { listCurrentOwners } from '#/features/ownership/functions'
@@ -49,6 +50,7 @@ export const Route = createFileRoute('/')({
   beforeLoad: async ({ location }) => {
     const user = await getSignedInUser()
     if (!user) {
+      await redirectToRolePageInDemo()
       return { user: null }
     }
     return signedInContext(user, location)

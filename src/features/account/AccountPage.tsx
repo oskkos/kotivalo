@@ -8,15 +8,25 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useId, useState, type ReactNode } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
+import { useDemo } from '#/components/use-demo'
 import { SupportLink } from '#/components/SupportLink'
 import { LegalLinks } from '#/features/privacy/LegalLinks'
 import { clientLog } from '#/lib/client-log'
-import { COLOR_SCHEMES, type ColorScheme } from '#/lib/color-scheme'
+import {
+  COLOR_SCHEMES,
+  writeColorSchemeCookie,
+  type ColorScheme,
+} from '#/lib/color-scheme'
 import { guideUrl } from '#/lib/guide'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
-import { getLocale, locales, type Locale } from '#/paraglide/runtime.js'
+import {
+  getLocale,
+  locales,
+  setLocale,
+  type Locale,
+} from '#/paraglide/runtime.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { AccountAvatar } from './AccountAvatar'
@@ -95,6 +105,7 @@ function LanguageChoice({
   onChanged: (locale: Locale) => void
 }) {
   const headingId = useId()
+  const demo = useDemo()
   const [saving, setSaving] = useState<Locale>()
   const [alert, setAlert] = useState<AlertReason>()
 
@@ -104,6 +115,11 @@ function LanguageChoice({
     }
     setAlert(undefined)
     setSaving(locale)
+    if (demo) {
+      // Kept in the browser only: Paraglide sets its cookie and reloads.
+      void setLocale(locale)
+      return
+    }
     try {
       await setAccountLanguage({ data: { locale } })
       // The page reloads; the buttons stay disabled until then.
@@ -150,9 +166,12 @@ function LanguageChoice({
           )
         })}
       </Box>
-      <Typography variant="body2" color="text.secondary">
-        {m.account_language_help()}
-      </Typography>
+      {/* The demo sends no email and saves nothing to the account. */}
+      {demo ? null : (
+        <Typography variant="body2" color="text.secondary">
+          {m.account_language_help()}
+        </Typography>
+      )}
       {alert === undefined ? null : <ReasonAlert reason={alert} />}
     </Stack>
   )
@@ -171,6 +190,7 @@ function AppearanceChoice(props: {
   onChanged: (scheme: ColorScheme) => void
 }) {
   const headingId = useId()
+  const demo = useDemo()
   const [current, setCurrent] = useState(props.current)
   const [saving, setSaving] = useState<ColorScheme>()
   const [alert, setAlert] = useState<AlertReason>()
@@ -180,6 +200,13 @@ function AppearanceChoice(props: {
       return
     }
     setAlert(undefined)
+    if (demo) {
+      // The cookie the server renders from; nothing is stored on an account.
+      writeColorSchemeCookie(scheme)
+      setCurrent(scheme)
+      props.onChanged(scheme)
+      return
+    }
     setSaving(scheme)
     try {
       await setAccountColorScheme({ data: { colorScheme: scheme } })
@@ -311,6 +338,7 @@ function SupportCard() {
 
 export function AccountPage(props: Props) {
   const [naming, setNaming] = useState(false)
+  const demo = useDemo()
 
   return (
     <Page width="form">
@@ -403,17 +431,20 @@ export function AccountPage(props: Props) {
           hasCoveredFlat={props.hasCoveredFlat}
           pushPublicKey={props.pushPublicKey}
         />
-        <AppSection />
+        {demo ? null : <AppSection />}
         <DataSection />
         <SupportCard />
         <DeleteSection onOpen={props.onDeleteAccount} />
-        <Button
-          variant="text"
-          onClick={props.onSignOut}
-          sx={{ alignSelf: 'center', textDecoration: 'underline' }}
-        >
-          {m.sign_out()}
-        </Button>
+        {/* The demo has no signing out: the role is changed in the band. */}
+        {demo ? null : (
+          <Button
+            variant="text"
+            onClick={props.onSignOut}
+            sx={{ alignSelf: 'center', textDecoration: 'underline' }}
+          >
+            {m.sign_out()}
+          </Button>
+        )}
       </Stack>
       {naming ? (
         <NameDialog

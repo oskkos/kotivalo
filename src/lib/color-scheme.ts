@@ -27,6 +27,11 @@ export function colorSchemeFromCookies(cookies: string): ColorScheme {
   return DEFAULT_COLOR_SCHEME
 }
 
+/** Keeps the appearance in this browser's cookie; browser only. */
+export function writeColorSchemeCookie(scheme: ColorScheme): void {
+  document.cookie = `${COLOR_SCHEME_COOKIE}=${scheme}; Path=/; Max-Age=${String(COLOR_SCHEME_COOKIE_MAX_AGE)}; SameSite=Lax`
+}
+
 /** Anything that isn't one of the three appearances reads as `system`. */
 export function toColorScheme(value: unknown): ColorScheme {
   return isColorScheme(value) ? value : DEFAULT_COLOR_SCHEME
