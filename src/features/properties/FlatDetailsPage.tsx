@@ -40,10 +40,8 @@ import {
 import { BuildingInfo } from '#/features/building-info/BuildingInfo'
 import { DocumentRowItem } from '#/features/documents/DocumentsPage'
 import { EntryRow } from '#/features/transactions/TransactionsPage'
-import { clientLog } from '#/lib/client-log'
 import { lastDayOfMonth, type IsoDate } from '#/lib/dates'
 import { formatArea, formatDate, formatMoney } from '#/lib/format'
-import { failureReason } from '#/lib/network-error'
 import type { Reason } from '#/lib/reasons'
 import {
   usageChargesOfMonth,
@@ -52,16 +50,14 @@ import {
 import { chargeName } from '#/lib/charge-labels'
 import { m } from '#/paraglide/messages.js'
 import { radii, shadows } from '#/theme/tokens'
+import { useFlatActions } from './use-flat-actions'
 import { roles } from '#/theme/roles'
 import { layout } from '#/theme/theme'
-import { ArchiveDialog } from './ArchiveDialog'
 import { FlatActionsPanel } from './FlatActionsPanel'
-import { flatActions, type FlatAction, type FlatCommand } from './flat-actions'
-import { DeleteFlatDialog } from './DeleteFlatDialog'
+import { type FlatAction, type FlatCommand } from './flat-actions'
 import type { FlatDetails } from './details.server'
 import { ReadOnlyBand, type ReadOnlyReason } from '#/features/plus/ReadOnlyBand'
 import type { FlatStanding } from '#/features/plus/standing'
-import { restoreProperty } from './functions'
 import { housingCompanyParts } from './housing-company-line'
 import { ownershipLine } from './ownership-line'
 import { roomCountLabel } from './room-count'
@@ -78,6 +74,16 @@ const card = {
   border: `1px solid ${roles.line.card}`,
   borderRadius: `${String(radii.card)}px`,
 } as const
+
+/** The page's sections: what is in force, and what was added last. */
+const columns = {
+  display: { xs: 'flex', lg: 'grid' },
+  flexDirection: 'column',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  alignItems: { lg: 'start' },
+  gap: { xs: 1.75, lg: 2.5 },
+} as const
+const column = { gap: 1.75, minWidth: 0 } as const
 
 const TextLink = createLink(Link)
 const IconLink = createLink(IconButton)
@@ -1125,7 +1131,6 @@ function readOnlyReason(standing: FlatStanding): ReadOnlyReason | null {
 
 export function FlatDetailsPage(props: Props) {
   const { view } = props
-  const owner = view.role === 'owner'
   const month = view.today.slice(0, 7)
   const current = currentTenancy(view.tenancies, view.today)
   const status = flatStatus(view.tenancies, view.today)
@@ -1144,60 +1149,21 @@ export function FlatDetailsPage(props: Props) {
   const unpaid = monthsNotFullyPaid(data).filter(
     (r) => !(r.month === month && r.tenancy.id === row?.tenancy.id),
   )
-  const canEnd =
-    current?.noticeGivenBy === null && current.validFrom <= view.today
-      ? current
-      : null
   const [recording, setRecording] = useState(false)
-  const [archiving, setArchiving] = useState(false)
-  const [restoring, setRestoring] = useState(false)
-  const [restoreAlert, setRestoreAlert] = useState<Reason>()
-  const [deleting, setDeleting] = useState(false)
-
-  async function restore() {
-    setRestoreAlert(undefined)
-    setRestoring(true)
-    try {
-      const result = await restoreProperty({ data: { id: view.property.id } })
-      if (!result.ok) {
-        setRestoreAlert(result.reason)
-        return
-      }
-      await props.onChanged()
-    } catch (error) {
-      clientLog.error('property.restore_failed', {}, error)
-      setRestoreAlert(failureReason(error))
-    } finally {
-      setRestoring(false)
-    }
-  }
-
-  const actions = flatActions({
-    propertyId: view.property.id,
-    owner,
-    canRecord: view.plan.canRecord,
-    canEndTenancyId: canEnd?.id ?? null,
-    archived: view.archivedOn !== null,
-  })
-  function onAction(action: FlatCommand) {
-    if (action === 'archive') {
-      setArchiving(true)
-    } else if (action === 'restore') {
-      // One restore at a time: the band's button is disabled meanwhile too.
-      if (!restoring) {
-        void restore()
-      }
-    } else {
-      setDeleting(true)
-    }
-  }
+  const { actions, onAction, restoring, restore, restoreAlert, dialogs } =
+    useFlatActions(view, props.onChanged)
 
   // From 900 px the menu's items are a panel beside the page (spec: "The
   // flat's actions beside its details on wide screens"); the row wraps and
   // the panel moves below the page when they don't fit side by side. Centred,
-  // so the page alone (below 900 px) and a wrapped panel sit mid-column.
+  // so the page alone (below 900 px) and a wrapped panel sit mid-column. From
+  // 1200 px the actions are under the menu of the flat's pages instead, and
+  // the page has two columns.
   return (
-    <Page width="list">
+    <Page
+      width="wide"
+      sx={{ maxWidth: { xs: layout.column.list, lg: layout.column.wide } }}
+    >
       <Box
         sx={{
           display: 'flex',
@@ -1211,7 +1177,7 @@ export function FlatDetailsPage(props: Props) {
           sx={{
             flex: '999 1 560px',
             minWidth: 0,
-            maxWidth: layout.column.page,
+            maxWidth: { xs: layout.column.page, lg: 'none' },
             alignSelf: 'stretch',
           }}
         >
@@ -1237,58 +1203,63 @@ export function FlatDetailsPage(props: Props) {
                 readOnly={view.plan.standing === 'archivedReadOnly'}
                 busy={restoring}
                 alert={restoreAlert}
-                onRestore={() => {
-                  void restore()
-                }}
+                onRestore={restore}
               />
             )}
             <Hero view={view} />
-            {current ? (
-              <RentCard
-                view={view}
-                tenancy={current}
-                row={row}
-                onRecord={() => {
-                  setRecording(true)
-                }}
-              />
-            ) : (
-              <Vacant
-                view={view}
-                since={status.kind === 'vacant' ? status.since : null}
-              />
-            )}
-            {unpaid.length > 0 ? (
-              <Unpaid propertyId={view.property.id} rows={unpaid} />
-            ) : null}
-            {current ? (
-              <TenancyCard
-                propertyId={view.property.id}
-                tenancy={current}
-                rents={current.rent}
-                occupants={current.occupants}
-                fees={current.fees}
-                today={view.today}
-                showDueDay
-              />
-            ) : null}
-            <Amounts view={view} />
-            <UsageCharges view={view} />
-            <Latest view={view} />
-            <Documents view={view} />
-            <BuildingInfo
-              propertyId={view.property.id}
-              contacts={view.building.contacts}
-              notes={view.building.notes}
-            />
-            {view.changes.covered ? (
-              <LatestChanges
-                propertyId={view.property.id}
-                changes={view.changes.latest}
-              />
-            ) : (
-              <ChangeHistoryPlusCard />
-            )}
+            {/* One column on a phone, two of the same order from `lg`. */}
+            <Box sx={columns}>
+              <Stack sx={column}>
+                {current ? (
+                  <RentCard
+                    view={view}
+                    tenancy={current}
+                    row={row}
+                    onRecord={() => {
+                      setRecording(true)
+                    }}
+                  />
+                ) : (
+                  <Vacant
+                    view={view}
+                    since={status.kind === 'vacant' ? status.since : null}
+                  />
+                )}
+                {unpaid.length > 0 ? (
+                  <Unpaid propertyId={view.property.id} rows={unpaid} />
+                ) : null}
+                {current ? (
+                  <TenancyCard
+                    propertyId={view.property.id}
+                    tenancy={current}
+                    rents={current.rent}
+                    occupants={current.occupants}
+                    fees={current.fees}
+                    today={view.today}
+                    showDueDay
+                  />
+                ) : null}
+                <Amounts view={view} />
+                <UsageCharges view={view} />
+              </Stack>
+              <Stack sx={column}>
+                <Latest view={view} />
+                <Documents view={view} />
+                <BuildingInfo
+                  propertyId={view.property.id}
+                  contacts={view.building.contacts}
+                  notes={view.building.notes}
+                />
+                {view.changes.covered ? (
+                  <LatestChanges
+                    propertyId={view.property.id}
+                    changes={view.changes.latest}
+                  />
+                ) : (
+                  <ChangeHistoryPlusCard />
+                )}
+              </Stack>
+            </Box>
           </Stack>
         </Stack>
         <FlatActionsPanel
@@ -1297,28 +1268,7 @@ export function FlatDetailsPage(props: Props) {
           onAction={onAction}
         />
       </Box>
-      {deleting ? (
-        <DeleteFlatDialog
-          property={view.property}
-          open
-          onClose={() => {
-            setDeleting(false)
-          }}
-          onArchive={() => {
-            setDeleting(false)
-            setArchiving(true)
-          }}
-        />
-      ) : null}
-      {archiving ? (
-        <ArchiveDialog
-          property={view.property}
-          open
-          onClose={() => {
-            setArchiving(false)
-          }}
-        />
-      ) : null}
+      {dialogs}
       {recording && current && row ? (
         <RecordPaymentDialog
           propertyId={view.property.id}

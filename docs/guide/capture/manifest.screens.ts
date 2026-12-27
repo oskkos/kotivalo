@@ -40,7 +40,7 @@ test.beforeAll(async ({ browser }, testInfo) => {
     baseURL: testInfo.project.use.baseURL,
   })
   await openThisMonth(page)
-  const paid = page.getByText(paidLine()).first()
+  const paid = page.getByText(paidLine()).filter({ visible: true }).first()
   if ((await paid.count()) === 0) {
     await page.getByRole('button', { name: ui('rent_payment_add') }).click()
     const dialog = page.getByRole('dialog')
@@ -75,7 +75,9 @@ test.afterAll(async ({ browser }, testInfo) => {
     await expect(dialog).toBeHidden()
     await expect(remove).toHaveCount(left - 1)
   }
-  await expect(page.getByText(paidLine())).toHaveCount(0)
+  await expect(
+    page.getByText(paidLine()).filter({ visible: true }),
+  ).toHaveCount(0)
   await page.close()
 })
 
