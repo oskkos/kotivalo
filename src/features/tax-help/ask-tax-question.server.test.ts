@@ -252,8 +252,8 @@ describe('How an answer is made from the guidance', () => {
 
     await ask()
 
-    // Eight picked, and the two always included.
     expect(asks.map(({ timeoutMs }) => timeoutMs)).toEqual([10_000, 90_000])
+    // Eight picked, and the two always included.
     expect(asks[1]?.input.match(/<kohta id=/g)).toHaveLength(10)
     expect(asks[1]?.input).not.toContain('<kohta id="K15"')
   })

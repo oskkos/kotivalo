@@ -154,7 +154,7 @@ Mistral's documentation (`docs.mistral.ai/admin/monitor-comply/zero-data-retenti
 - **5–20 seconds is a long wait** → The page says what is being done. Streaming would show text before its quotes are checked, so it isn't used.
 - **The guidance changes and the app's text is old** → The weekly check, and the date read on the page.
 - **vero.fi changes its page structure** → The check fails instead of passing with nothing found.
-- **The quotes are in Finnish for Swedish and English readers** → The page says so. Swedish guidance exists and can come later; for English only two of the three pages do.
+- **The quotes are in Finnish for Swedish and English readers** → The page says so. Swedish guidance exists and can come later; for English only three of the four pages do.
 - **A user writes personal data in the question** → The form asks not to. It isn't stored or logged, and it goes to a subprocessor already named.
 - **Zero data retention must cover the chat endpoint too** → Task 2.1 checks Mistral's documentation and the organization's setting before the code relies on it. If it isn't covered, stop and ask the user.
 - **Raising `TERMS_VERSION` stops every user at the acceptance page once** → It goes in the same deploy as the feature, once.

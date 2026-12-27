@@ -54,6 +54,6 @@
 ## 9. Review and archive
 
 - [ ] 9.1 `pnpm check:traceability` before the archive. After the last push read CI (`gh pr checks`), fix every failure in one go and push once.
-- [ ] 9.2 Run the `pr-review` skill; spec questions go to the user.
+- [x] 9.2 Run the `pr-review` skill; spec questions go to the user.
 - [ ] 9.3 On staging, the user asks questions with the real models on a phone, also one in Swedish and one about a holiday home.
 - [ ] 9.4 `openspec archive add-tax-help` as the PR's last commit.
