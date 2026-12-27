@@ -128,9 +128,11 @@ export function ComparisonTable(props: {
                 <TableCell>{money(comparison.total.now)}</TableCell>
                 <TableCell>{money(comparison.total.invoice)}</TableCell>
                 <TableCell>
-                  {formatMoneyChange(
-                    comparison.total.invoice - comparison.total.now,
-                  )}
+                  {comparison.total.invoice === comparison.total.now
+                    ? m.charge_invoice_table_same()
+                    : formatMoneyChange(
+                        comparison.total.invoice - comparison.total.now,
+                      )}
                 </TableCell>
               </TableRow>
             </TableFooter>

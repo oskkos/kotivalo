@@ -263,7 +263,7 @@ test.describe('Receipt reading comes with Kotivalo Plus', () => {
         'Kotivalo Plus fills in the amount, date and category from the receipt.',
       ),
     ).toBeVisible()
-    await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
+    await expect(page.getByText('IMG_0001.jpg', { exact: true })).toBeVisible()
     await expect(amountField(page)).toHaveValue('')
     await expect(page.getByText('Reading the receipt…')).toHaveCount(0)
   })
@@ -283,7 +283,7 @@ test.describe('A housing charge invoice on the entry form', () => {
       "Housing charges are calculated from the flat's charge amounts and are not recorded as expenses.",
     )
     await expect(amountField(page)).toHaveValue('')
-    await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
+    await expect(page.getByText('IMG_0001.jpg', { exact: true })).toBeVisible()
   })
 
   test('The link brings the file along', async ({ page }) => {
@@ -299,7 +299,7 @@ test.describe('A housing charge invoice on the entry form', () => {
       .click()
     await waitForHydration(page)
 
-    await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
+    await expect(page.getByText('IMG_0001.jpg', { exact: true })).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
       'Vastikelasku 1/2027–12/2027',
       { timeout: 15_000 },
@@ -326,12 +326,12 @@ test.describe('A housing charge invoice on the entry form', () => {
       .getByRole('link', { name: "Add to the flat's documents" })
       .click()
     await waitForHydration(page)
-    await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
+    await expect(page.getByText('IMG_0001.jpg', { exact: true })).toBeVisible()
 
     // A reload loses the file: the form opens without one.
     await page.reload()
     await waitForHydration(page)
-    await expect(page.getByText('IMG_0001.jpg')).toHaveCount(0)
+    await expect(page.getByText('IMG_0001.jpg', { exact: true })).toHaveCount(0)
     await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('')
   })
 
@@ -396,7 +396,7 @@ test.describe("When a receipt can't be read", () => {
     await expect(receiptStatus(page)).toContainText(
       /Today's receipt readings are used up\. Receipts can be read again (today|tomorrow) at \d{1,2}\.\d{2}\. Fill in the details yourself\./,
     )
-    await expect(page.getByText('IMG_0001.jpg')).toBeVisible()
+    await expect(page.getByText('IMG_0001.jpg', { exact: true })).toBeVisible()
   })
 
   test('A large PDF is attached without reading', async ({ page }) => {

@@ -1359,7 +1359,7 @@ test.describe("The invoice's charges compared on wide screens", () => {
 
     const rows = chargeCard(page).getByRole('table').getByRole('row')
     await expect(rows).toHaveText([
-      'ChargeNowOn the invoiceChange',
+      'ChargeIn KotivaloOn the invoiceChange',
       'Maintenance charge€214.00€228.00+€14.00',
       'Putkiremontti€86.00€93.10+€7.10',
       'Water charge€40.00€44.00+€4.00',
@@ -1373,7 +1373,7 @@ test.describe("The invoice's charges compared on wide screens", () => {
     await expect(
       chargeCard(page).getByText('The changes were saved.'),
     ).toBeVisible()
-    await expect(rows.last()).toHaveText('Total€372.00€372.00€0.00')
+    await expect(rows.last()).toHaveText('Total€372.00€372.00No change')
     await expect(rows.nth(1)).toContainText('No change')
   })
 })

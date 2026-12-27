@@ -1125,7 +1125,7 @@ describe("The invoice's charges compared on wide screens", () => {
         .getAllByRole('row', { hidden: true })
         .map((row) => row.textContent),
     ).toEqual([
-      'ChargeNowOn the invoiceChange',
+      'ChargeIn KotivaloOn the invoiceChange',
       'Maintenance charge€214.00€228.00+€14.00',
       'Putkiremontti€93.10€93.10No change',
       'Tietoliikenne–€7.00–',
