@@ -69,11 +69,12 @@ function DocumentRoute() {
   } = Route.useLoaderData()
   const { group } = Route.useSearch()
   const router = useRouter()
-  const toList = () =>
+  const toList = (resetScroll = true) =>
     router.navigate({
       to: '/properties/$propertyId/documents',
       params: { propertyId: property.id },
       search: { group },
+      resetScroll,
     })
   const read = chargeInvoice?.ok === true && chargeInvoice.card === 'read'
   const details = (
@@ -101,6 +102,7 @@ function DocumentRoute() {
             propertyId={property.id}
             documentId={document.id}
             view={chargeInvoice}
+            group={group}
             onChanged={() => router.invalidate()}
             onFix={() => {
               void router.navigate({
@@ -121,6 +123,10 @@ function DocumentRoute() {
       }
       onBack={() => {
         void toList()
+      }}
+      onClose={() => {
+        // A read paper has no list beside it, so there is no place to keep.
+        void toList(read)
       }}
       onDeleted={async () => {
         await router.invalidate()

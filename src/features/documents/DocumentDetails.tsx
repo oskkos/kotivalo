@@ -33,6 +33,7 @@ interface Props {
   /** Whether the signed-in user added it, shown as "You". */
   addedByYou: boolean
   onBack: () => void
+  onClose: () => void
   /** The edit button, for owners. */
   editAction?: ReactNode
   /** A card below the details, e.g. a charge invoice's reading. */
@@ -123,6 +124,7 @@ export function DocumentDetails(props: Props) {
         backLabel={m.documents_back()}
         closeLabel={m.documents_close()}
         onBack={props.onBack}
+        onClose={props.onClose}
       />
       <Box
         sx={{

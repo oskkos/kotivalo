@@ -47,6 +47,7 @@ function setup(
       canRecord={(options.role ?? 'owner') === 'owner'}
       loggedByYou={options.loggedByYou ?? true}
       onBack={vi.fn()}
+      onClose={vi.fn()}
       editAction={<button type="button">Edit</button>}
     />,
   )

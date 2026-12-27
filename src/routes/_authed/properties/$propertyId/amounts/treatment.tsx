@@ -5,6 +5,7 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { NotFoundView } from '#/components/NotFoundView'
+import { groupSearch } from '#/features/documents/kinds'
 import { getProperty } from '#/features/properties/functions'
 import { getRecurringAmounts } from '#/features/recurring-amounts/functions'
 import { treatmentSearch } from '#/features/recurring-amounts/schemas'
@@ -16,7 +17,8 @@ export const Route = createFileRoute(
 )({
   // Filled in from a document's card; anything else is ignored (openspec:
   // charge-invoice-reading, "Setting the treatment a document suggests").
-  validateSearch: treatmentSearch,
+  // The group is the one chosen in the documents' list, to return with.
+  validateSearch: treatmentSearch.extend({ group: groupSearch }),
   loader: async ({ params }) => {
     const [view, property] = await Promise.all([
       getRecurringAmounts({ data: { propertyId: params.propertyId } }),
@@ -57,7 +59,7 @@ export const Route = createFileRoute(
 function TreatmentRoute() {
   const { view, address } = Route.useLoaderData()
   const { propertyId } = Route.useParams()
-  const { treatment, from, document } = Route.useSearch()
+  const { treatment, from, document, group } = Route.useSearch()
   const router = useRouter()
   // Back to the document the values came from, otherwise to the amounts page.
   const toPage = () =>
@@ -69,6 +71,7 @@ function TreatmentRoute() {
       : router.navigate({
           to: '/properties/$propertyId/documents/$documentId',
           params: { propertyId, documentId: document },
+          search: { group },
         })
   return (
     <TreatmentForm

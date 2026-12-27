@@ -35,6 +35,7 @@ import {
 } from './support/ledger'
 import {
   addChargeInvoice,
+  addChargeNotice,
   addPaperWithSummary,
   chargeCard,
   chargeInvoiceFlat,
@@ -963,6 +964,23 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     await expect(entriesTable(page)).toBeVisible()
   })
 
+  test('closing keeps the scroll position', async ({ page }) => {
+    await openTwoExpenses(page)
+    await entryRow(page, 'Insurance').getByRole('link').click()
+    await expect(entryDetails(page)).toContainText('-€98.00')
+    await page.setViewportSize({ width: 1280, height: 300 })
+    await entryRow(page, 'Insurance').scrollIntoViewIfNeeded()
+    await page.mouse.wheel(0, 60)
+    const scrollY = () => page.evaluate(() => window.scrollY)
+    await expect.poll(scrollY).toBeGreaterThan(0)
+
+    await entryDetails(page).getByRole('button', { name: 'Close' }).click()
+
+    await expect(entryDetails(page)).toHaveCount(0)
+    expect(await scrollY()).toBeGreaterThan(0)
+    await expect(entryRow(page, 'Insurance')).toBeInViewport()
+  })
+
   test('Choosing a category the open entry is not in', async ({ page }) => {
     const { id, year } = await openTwoExpenses(page)
     await entryRow(page, 'Insurance').getByRole('link').click()
@@ -1205,6 +1223,37 @@ test.describe('A document beside the documents on wide screens', () => {
     await expect(page).toHaveURL(paper)
   })
 
+  test('the chosen group is kept after the treatment form', async ({
+    page,
+  }) => {
+    const flat = await chargeInvoiceFlat(page)
+    const notice = await addChargeNotice(
+      page,
+      flat,
+      'charge_notice_capitalised',
+    )
+    const details = `/properties/${flat}/documents/${notice}?group=charges`
+    const open = async () => {
+      await page
+        .getByRole('link', { name: /^(Set|Change) the treatment$/ })
+        .click()
+      await expect(page).toHaveURL(/\/amounts\/treatment\?.*group=charges/)
+    }
+    await page.goto(details)
+    await waitForHydration(page)
+
+    await open()
+    await expect(
+      page.getByRole('button', { name: 'Save treatment' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page).toHaveURL(details)
+
+    await open()
+    await page.getByRole('button', { name: 'Save treatment' }).click()
+    await expect(page).toHaveURL(details)
+  })
+
   test('selecting a lower row keeps the scroll position', async ({ page }) => {
     await openTwoPapers(page)
     await documentLink(page, 'Yhtiökokous 2026').click()
@@ -1219,6 +1268,23 @@ test.describe('A document beside the documents on wide screens', () => {
     await expect(documentDetails(page, 'Tilinpäätös 2025')).toBeVisible()
     await expect(page.getByTitle('PDF file Tilinpäätös 2025')).toBeAttached()
     expect(await scrollY()).toBe(before)
+  })
+
+  test('closing keeps the scroll position', async ({ page }) => {
+    await openTwoPapers(page)
+    await documentLink(page, 'Tilinpäätös 2025').click()
+    const details = documentDetails(page, 'Tilinpäätös 2025')
+    await expect(details).toBeVisible()
+    await page.setViewportSize({ width: 1280, height: 300 })
+    await documentLink(page, 'Tilinpäätös 2025').scrollIntoViewIfNeeded()
+    const scrollY = () => page.evaluate(() => window.scrollY)
+    expect(await scrollY()).toBeGreaterThan(0)
+
+    await details.getByRole('button', { name: 'Close' }).click()
+
+    await expect(details).toHaveCount(0)
+    expect(await scrollY()).toBeGreaterThan(0)
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toBeInViewport()
   })
 
   test('the list keeps its width on a large screen', async ({ page }) => {

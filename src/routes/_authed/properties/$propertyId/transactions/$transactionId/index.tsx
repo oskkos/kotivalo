@@ -64,11 +64,12 @@ function TransactionRoute() {
     Route.useLoaderData()
   const { category } = Route.useSearch()
   const router = useRouter()
-  const toList = (year: number) => {
+  const toList = (year: number, resetScroll = true) => {
     void router.navigate({
       to: '/properties/$propertyId/transactions',
       params: { propertyId: property.id },
       search: { year, category },
+      resetScroll,
     })
   }
   const toEntry = (
@@ -88,7 +89,9 @@ function TransactionRoute() {
       onBack={() => {
         toList(view.year)
       }}
-      onYear={toList}
+      onYear={(year) => {
+        toList(year)
+      }}
       category={category}
       onCategory={(chosen) => {
         if (chosen === undefined || chosen === entry.category) {
@@ -128,6 +131,9 @@ function TransactionRoute() {
             }
             onBack={() => {
               toList(view.year)
+            }}
+            onClose={() => {
+              toList(view.year, false)
             }}
           />
         ),
