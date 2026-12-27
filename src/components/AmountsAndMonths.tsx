@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack'
 import type { ReactNode } from 'react'
 import { FlatPageHeader } from '#/components/FlatPageHeader'
 import { Page } from '#/components/Page'
+import { layout } from '#/theme/theme'
 
 export function AmountsAndMonths(props: {
   /** The column the address is of: the only one below 1200 px. */
@@ -50,10 +51,12 @@ export function AmountsAndMonths(props: {
         sx={{
           flex: 1,
           display: { xs: 'block', lg: 'grid' },
-          gridTemplateColumns: {
-            lg: 'minmax(0, 340px) minmax(0, 1fr)',
-            xl: 'minmax(0, 440px) minmax(0, 1fr)',
-          },
+          gridTemplateColumns: props.hasMonths
+            ? {
+                lg: 'minmax(0, 340px) minmax(0, 1fr)',
+                xl: 'minmax(0, 440px) minmax(0, 1fr)',
+              }
+            : { lg: `minmax(0, ${String(layout.column.page)}px)` },
           alignItems: 'start',
           columnGap: 2.5,
           px: 2.5,
