@@ -224,10 +224,6 @@ export function RentPaymentsPage(props: Props) {
             lg: 'minmax(0, 1fr) 320px',
             xl: 'minmax(0, 1fr) 420px',
           },
-          // The chosen month above the year's figures, both beside the table,
-          // so recording a payment needs no scrolling on a laptop.
-          gridTemplateRows: { lg: 'auto 1fr' },
-          alignItems: { lg: 'start' },
           columnGap: 2.5,
           rowGap: 1.5,
           px: { xs: selected ? 0 : 2.5, lg: 2.5 },
@@ -235,100 +231,132 @@ export function RentPaymentsPage(props: Props) {
           pb: { xs: selected ? 0 : 3, lg: 3 },
         }}
       >
-        {selected ? (
-          <Box
-            sx={{
-              flex: { xs: 1, lg: 'none' },
-              display: 'flex',
-              flexDirection: 'column',
-              gridColumn: 2,
-              gridRow: 1,
-              minWidth: 0,
-            }}
-          >
-            <DetailsPanel key={`${selected.tenancyId}-${selected.month}`}>
-              {selected.details}
-            </DetailsPanel>
-          </Box>
-        ) : null}
         {years.length === 0 ? (
           <Typography
             sx={{
               ...card,
-              display: { xs: selected ? 'none' : 'block', lg: 'block' },
               px: 2.5,
               py: 3,
               textAlign: 'center',
               fontWeight: 800,
-              gridColumn: selected ? 1 : '1 / -1',
+              gridColumn: '1 / -1',
             }}
           >
             {m.rent_payments_empty()}
           </Typography>
         ) : (
           <>
-            <Stack
-              sx={{ ...listOnly, gridColumn: 2, gridRow: selected ? 2 : 1 }}
+            {/* As tall as the table, so what is in it stays in view beside a
+                long one. Below `lg` neither box is there. */}
+            <Box
+              sx={{
+                display: { xs: 'contents', lg: 'block' },
+                gridColumn: 2,
+                gridRow: 1,
+                minWidth: 0,
+              }}
             >
-              <Box sx={{ display: { lg: 'none' } }}>{yearChoice}</Box>
-              <Stack
-                component="section"
-                aria-labelledby="received-title"
-                sx={{ ...card, px: 2, py: 1.75, gap: 0.5 }}
+              <Box
+                sx={{
+                  display: { xs: 'contents', lg: 'flex' },
+                  flexDirection: 'column',
+                  gap: 1.5,
+                  position: { lg: 'sticky' },
+                  top: { lg: 16 },
+                  // No taller than the window, or a long month would have no
+                  // room to stay in view.
+                  maxHeight: { lg: 'calc(100dvh - 32px)' },
+                  overflowY: { lg: 'auto' },
+                }}
               >
-                <Typography
-                  id="received-title"
-                  component="h2"
-                  variant="body2"
-                  sx={{ fontWeight: 800, color: 'text.secondary' }}
-                >
-                  {m.rent_payments_received({ year: String(year) })}
-                </Typography>
-                <Typography sx={{ fontSize: 26, fontWeight: 900 }}>
-                  {formatMoney(received)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {m.rent_payments_received_note()}
-                </Typography>
-              </Stack>
-              {unpaid.length > 0 ? (
-                <Stack
-                  role="note"
-                  direction="row"
-                  sx={{
-                    gap: 1.25,
-                    alignItems: 'flex-start',
-                    bgcolor: roles.tint.yellow,
-                    borderRadius: `${String(radii.tile)}px`,
-                    px: 1.75,
-                    py: 1.5,
-                  }}
-                >
-                  <Box sx={{ display: 'flex', flexShrink: 0, mt: 0.25 }}>
-                    <Icon path={ALERT} size={20} />
+                {/* The chosen month above the year's figures, so recording a
+                    payment needs no scrolling on a laptop. The box is as tall
+                    as the panel, which then never slides over the figures. */}
+                {selected ? (
+                  <Box
+                    sx={{
+                      flex: { xs: 1, lg: 'none' },
+                      display: 'flex',
+                      flexDirection: 'column',
+                      minWidth: 0,
+                    }}
+                  >
+                    <DetailsPanel
+                      key={`${selected.tenancyId}-${selected.month}`}
+                    >
+                      {selected.details}
+                    </DetailsPanel>
                   </Box>
-                  <Typography sx={{ fontSize: 13, fontWeight: 800 }}>
-                    {m.rent_payments_unpaid({
-                      count: unpaid.length,
-                      months: monthList(unpaid),
-                    })}
-                  </Typography>
+                ) : null}
+                <Stack sx={listOnly}>
+                  <Box sx={{ display: { lg: 'none' } }}>{yearChoice}</Box>
+                  <Stack
+                    component="section"
+                    aria-labelledby="received-title"
+                    sx={{ ...card, px: 2, py: 1.75, gap: 0.5 }}
+                  >
+                    <Typography
+                      id="received-title"
+                      component="h2"
+                      variant="body2"
+                      sx={{ fontWeight: 800, color: 'text.secondary' }}
+                    >
+                      {m.rent_payments_received({ year: String(year) })}
+                    </Typography>
+                    <Typography sx={{ fontSize: 26, fontWeight: 900 }}>
+                      {formatMoney(received)}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {m.rent_payments_received_note()}
+                    </Typography>
+                  </Stack>
+                  {unpaid.length > 0 ? (
+                    <Stack
+                      role="note"
+                      direction="row"
+                      sx={{
+                        gap: 1.25,
+                        alignItems: 'flex-start',
+                        bgcolor: roles.tint.yellow,
+                        borderRadius: `${String(radii.tile)}px`,
+                        px: 1.75,
+                        py: 1.5,
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', flexShrink: 0, mt: 0.25 }}>
+                        <Icon path={ALERT} size={20} />
+                      </Box>
+                      <Typography sx={{ fontSize: 13, fontWeight: 800 }}>
+                        {m.rent_payments_unpaid({
+                          count: unpaid.length,
+                          months: monthList(unpaid),
+                        })}
+                      </Typography>
+                    </Stack>
+                  ) : null}
+                  {view.canRecord && toMark.length >= 2 ? (
+                    <Button
+                      variant="outlined"
+                      onClick={() => {
+                        setMarking(true)
+                      }}
+                      sx={{ alignSelf: 'flex-start', minHeight: 44 }}
+                    >
+                      {m.rent_payments_mark_year({ year: String(year) })}
+                    </Button>
+                  ) : null}
                 </Stack>
-              ) : null}
-              {view.canRecord && toMark.length >= 2 ? (
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    setMarking(true)
-                  }}
-                  sx={{ alignSelf: 'flex-start', minHeight: 44 }}
-                >
-                  {m.rent_payments_mark_year({ year: String(year) })}
-                </Button>
-              ) : null}
-            </Stack>
+              </Box>
+            </Box>
             {rows.length > 0 ? (
-              <Stack sx={{ ...listOnly, gridColumn: 1, gridRow: '1 / span 2' }}>
+              <Stack
+                sx={{
+                  ...listOnly,
+                  gridColumn: 1,
+                  gridRow: 1,
+                  alignSelf: { lg: 'start' },
+                }}
+              >
                 <RentTable
                   propertyId={props.propertyId}
                   year={year}
