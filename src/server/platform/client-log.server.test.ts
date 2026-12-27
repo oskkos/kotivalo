@@ -196,3 +196,20 @@ describe('Showing a reference with an unexpected error', () => {
     ])
   })
 })
+
+describe("The demo's visits and refused changes are counted", () => {
+  test("The browser's log lines are dropped", async () => {
+    const { deps, lines } = setup({
+      demo: true,
+      consumeLimit: () => Promise.reject(new Error('writes to D1')),
+    })
+
+    const response = await send(
+      post({ traceId: TRACE, events: [{ level: 'info', event: 'a.b' }] }),
+      deps,
+    )
+
+    expect(response.status).toBe(204)
+    expect(lines).toEqual([])
+  })
+})

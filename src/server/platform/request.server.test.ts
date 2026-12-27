@@ -97,3 +97,18 @@ describe('Staging is not indexed', () => {
     expect(await robotsOf('production')).toBeNull()
   })
 })
+
+describe('The demo is not indexed and limits requests', () => {
+  test("The demo's pages carry the robots header", async () => {
+    const named = vi
+      .spyOn(env, 'APP_ENVIRONMENT', 'get')
+      .mockReturnValue('demo')
+    const response = await handleTraced(
+      new Request('http://localhost/demo'),
+      () => Promise.resolve(new Response('the role page')),
+    )
+    named.mockRestore()
+
+    expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+  })
+})

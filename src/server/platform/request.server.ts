@@ -40,8 +40,8 @@ export function handleTraced(
     if (tag) {
       headers.set('x-app-commit', tag)
     }
-    // Staging is never indexed, whatever a page's own robots tag says.
-    if (env.APP_ENVIRONMENT === 'staging') {
+    // Staging and the demo are never indexed, whatever a page's robots tag says.
+    if (['staging', 'demo'].includes(env.APP_ENVIRONMENT)) {
       headers.set('X-Robots-Tag', 'noindex, nofollow')
     }
     return new Response(response.body, {

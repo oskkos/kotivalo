@@ -51,6 +51,8 @@ const batchSchema = z.object({
 
 export interface ClientLogDeps {
   log: Logger
+  /** The open demo takes no lines: log events are shared with production. */
+  demo?: boolean
   clientIp: string
   consumeLimit: (
     key: string,
@@ -66,6 +68,9 @@ export async function clientLogResponse(
 ): Promise<Response> {
   if (request.method !== 'POST') {
     return new Response(null, { status: 405 })
+  }
+  if (deps.demo) {
+    return new Response(null, { status: 204 })
   }
   const limit = await deps.consumeLimit(
     `log-ip:${deps.clientIp}`,
