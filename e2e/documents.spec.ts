@@ -350,6 +350,24 @@ test.describe('Document details', () => {
     await expect(page.getByText(/^Added by You on /)).toBeVisible()
   })
 
+  test('a long name without spaces stays within the page', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    const name = 'Yhtiokokouksen_poytakirja_'.repeat(3)
+    await addDocument(page, flat, { file: pdfFile('p.pdf'), name })
+
+    const title = page.getByRole('heading', { name, level: 1 })
+    await expect(title).toBeVisible()
+    const box = await title.boundingBox()
+    // Between the back button and the empty column on the right.
+    expect(box?.x).toBeGreaterThanOrEqual(44)
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390 - 44)
+    // On one line, cut with an ellipsis.
+    expect(box?.height).toBeLessThan(40)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390)
+  })
+
   test('A member opens a document', async ({ page, browser }) => {
     const { id, jussi } = await accepted(page, browser)
     const documentId = await addDocument(page, id, statement)

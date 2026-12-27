@@ -94,6 +94,7 @@ export function DocumentDetails(props: Props) {
     <Page width="page">
       <FlatPageHeader
         title={document.name}
+        cutTitle
         backLabel={m.amounts_back()}
         onBack={props.onBack}
       />
