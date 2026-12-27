@@ -2,6 +2,7 @@
 // for signed-in users only"); others are sent to /sign-in.
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 import { SignedInFrame } from '#/components/SignedInFrame'
+import { redirectToRolePageInDemo } from './-demo-entry'
 import { getSignedInUser } from '#/features/authentication/functions'
 import { signedInContext } from '#/features/authentication/signed-in-context'
 
@@ -9,6 +10,7 @@ export const Route = createFileRoute('/_authed')({
   beforeLoad: async ({ location }) => {
     const user = await getSignedInUser()
     if (!user) {
+      await redirectToRolePageInDemo()
       throw redirect({ to: '/sign-in' })
     }
     return signedInContext(user, location)

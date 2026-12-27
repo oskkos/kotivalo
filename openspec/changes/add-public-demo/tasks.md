@@ -22,13 +22,13 @@
 
 ## 4. The role page, the band and the account page
 
-- [ ] 4.1 `getDeployment()` says `demo`; `knownDeployment` is kept in the browser only; the hook `useDemo()` (role or none)
-- [ ] 4.2 `/demo` (`features/demo/RolePage.tsx`): the text, the two role buttons as plain forms, the language menu and the legal links; not found outside the demo; the redirects from `/`, `/sign-in` and `_authed`
-- [ ] 4.3 `features/demo/DemoBand.tsx` in the root route; colours from the palette roles
-- [ ] 4.4 In the demo: `AccountPage`'s language and appearance through the cookies (decision 5), no Sign out, no _Sovellus_, no install card or lines, no manifest link
-- [ ] 4.5 Messages in three languages (`translate` skill)
-- [ ] 4.6 `e2e/support/demo.ts` (a tag of its own, the two people with a shared flat, a page in the demo with `x-test-demo`) and its entry in `e2e/support/README.md`; `e2e/public-demo.spec.ts`: every scenario of "Entering the demo without an account", "The band names the demo and the role", "The demo saves nothing" (in the browser), "A refused change leads to a free account" and "What works in the visitor's browser in the demo"; an axe scan of `/demo` and a page with the band; run that spec locally
-- [ ] 4.7 `docs/agents/current-state.md`; `pnpm check:changed`
+- [x] 4.1 `getDeployment()` says `demo`; `knownDeployment` is kept in the browser only; the hook `useDemo()` (role or none)
+- [x] 4.2 `/demo` (`features/demo/RolePage.tsx`): the text, the two role buttons as plain forms, the language menu and the legal links; not found outside the demo; the redirects from `/`, `/sign-in` and `_authed`
+- [x] 4.3 `features/demo/DemoBand.tsx` in the root route; colours from the palette roles
+- [x] 4.4 In the demo: `AccountPage`'s language and appearance through the cookies (decision 5), no Sign out, no _Sovellus_, no install card or lines, no manifest link
+- [x] 4.5 Messages in three languages (`translate` skill)
+- [x] 4.6 `e2e/support/demo.ts` (a tag of its own, the two people with a shared flat, a page in the demo with `x-test-demo`) and its entry in `e2e/support/README.md`; `e2e/public-demo.spec.ts`: every scenario of "Entering the demo without an account", "The band names the demo and the role", "The demo saves nothing" (in the browser), "A refused change leads to a free account" and "What works in the visitor's browser in the demo"; an axe scan of `/demo` and a page with the band; run that spec locally
+- [x] 4.7 `docs/agents/current-state.md`; `pnpm check:changed`
 
 ## 5. The deploy scripts' second target
 

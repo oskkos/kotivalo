@@ -9,6 +9,8 @@ import { getLocale } from '#/paraglide/runtime.js'
 import { ErrorView } from '#/components/ErrorView'
 import { NotFoundView } from '#/components/NotFoundView'
 import { StagingBand } from '#/components/StagingBand'
+import { DemoContext } from '#/components/use-demo'
+import { DemoBand } from '#/features/demo/DemoBand'
 import { getDeployment } from '#/features/staging/functions'
 import { installClientLogging } from '#/lib/client-log'
 import { INSTALL_HEAD_SCRIPT } from '#/lib/install-head-script'
@@ -17,17 +19,21 @@ import { renderedColorScheme } from '#/lib/rendered-color-scheme'
 import { themeColorMeta } from '#/theme/theme-color'
 import { themeFor } from '#/theme/theme'
 
-// The same for as long as this code runs, so it is read once: a page that
-// reloads its data (router.invalidate()) doesn't ask again.
+// The same for as long as this page is open, so the browser reads it once: a
+// page that reloads its data (router.invalidate()) doesn't ask again. The
+// server never keeps it, so one request's answer doesn't become another's.
 let knownDeployment: Awaited<ReturnType<typeof getDeployment>> | undefined
 
 export const Route = createRootRoute({
   loader: async () => {
+    if (typeof window === 'undefined') {
+      return getDeployment()
+    }
     knownDeployment ??= await getDeployment()
     return knownDeployment
   },
   staleTime: Infinity,
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: 'utf-8' },
       {
@@ -48,11 +54,16 @@ export const Route = createRootRoute({
       // Installable app (public/; icons from scripts/generate-icons.ts).
       // With cookies: on staging Cloudflare Access refuses the request
       // without them, and the app couldn't be installed.
-      {
-        rel: 'manifest',
-        href: '/manifest.webmanifest',
-        crossOrigin: 'use-credentials',
-      },
+      // The demo offers no installing.
+      ...(loaderData?.environment === 'demo'
+        ? []
+        : [
+            {
+              rel: 'manifest',
+              href: '/manifest.webmanifest',
+              crossOrigin: 'use-credentials' as const,
+            },
+          ]),
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
     ],
@@ -121,7 +132,16 @@ function RootDocument({ children }: { children: ReactNode }) {
         >
           <CssBaseline />
           <StagingBand deployment={deployment} />
-          {children}
+          <DemoContext
+            value={
+              deployment.environment === 'demo'
+                ? { role: deployment.role }
+                : undefined
+            }
+          >
+            <DemoBand />
+            {children}
+          </DemoContext>
         </ThemeProvider>
         <Scripts />
       </body>

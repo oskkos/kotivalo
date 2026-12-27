@@ -6,6 +6,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import { useDemo } from '#/components/use-demo'
 import { isoDateInFinland } from '#/lib/dates'
 import { promptInstall, useInstall } from '#/lib/install'
 import { m } from '#/paraglide/messages.js'
@@ -18,11 +19,13 @@ import { QrCode } from './QrCode'
 
 export function InstallCard() {
   const state = useInstall()
+  const demo = useDemo()
   const [closed, setClosed] = useState(false)
   const [open, setOpen] = useState(false)
   const [today] = useState(() => isoDateInFinland(new Date()))
   const [dismissed] = useState(readDismissal)
-  if (state === undefined || closed) {
+  // The demo offers no installing.
+  if (demo || state === undefined || closed) {
     return null
   }
   const offer = offerFor(state, 'flats')
