@@ -216,10 +216,21 @@ What the numbers show and don't: a step counts what the account has _now_ (a fla
 
 ## Granting Plus by hand
 
-An operator can give a user Kotivalo Plus without a payment, with one row in `plus_subscriptions` whose `source` is `manual`, and take it away by deleting the row. A paid subscription ("Payments") has the source `stripe` and is never granted or removed here: the next reading from Stripe would put it back. Granting by hand to someone who already pays makes the row theirs for good, also after the subscription ends, so check first who has Plus. It takes effect on the user's next request. Replace the address, and run them against production (without `--env production --remote` they change the local database):
+An operator can give a user Kotivalo Plus without a payment, for a limited time or until further notice. It takes effect on the user's next request.
+
+**For a limited time**, such as a tester's trial, once the tester has made an account. Replace the address (in lower case) and the `30` days:
 
 ```sh
-# Grant Plus
+pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
+  "INSERT INTO plus_subscriptions (user_id, source, granted_at, expires_at) SELECT id, 'manual', unixepoch() * 1000, (unixepoch() + 30 * 86400) * 1000 FROM user WHERE email = 'person@example.com' ON CONFLICT (user_id) DO UPDATE SET expires_at = excluded.expires_at WHERE source = 'manual' RETURNING date(expires_at / 1000, 'unixepoch') AS ends"
+```
+
+It prints the date the grant ends; tell it to the user, because the app doesn't show it. No row means that nothing was granted: no account has the address, or its Plus is paid. The daily cleanup (03:00 UTC) ends the grant on its first run after that, and nothing the user has entered is deleted: they are on the free tier again. Running it again starts the days again from now, and gives an end to a grant that had none, so don't run it for a paying user who also has one. While a grant is on, the user can't buy Plus.
+
+**Until further notice** it is one row in `plus_subscriptions` whose `source` is `manual` and `expires_at` is null, and deleting the row takes Plus away, also before a limited grant's end. A paid subscription ("Payments") has the source `stripe` and is never granted or removed here: the next reading from Stripe would put it back. Granting this way to someone who already pays makes the row theirs for good, also after the subscription ends, so check first who has Plus. Replace the address, and run them against production (without `--env production --remote` they change the local database):
+
+```sh
+# Grant Plus without an end
 pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
   "INSERT OR REPLACE INTO plus_subscriptions (user_id, source, granted_at) SELECT id, 'manual', unixepoch() * 1000 FROM user WHERE email = 'person@example.com'"
 
@@ -228,7 +239,7 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
   "DELETE FROM plus_subscriptions WHERE source = 'manual' AND user_id IN (SELECT id FROM user WHERE email = 'person@example.com')"
 ```
 
-Check who has Plus: `SELECT u.email, p.source, p.granted_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
+Check who has Plus: `SELECT u.email, p.source, p.granted_at, p.expires_at FROM plus_subscriptions p JOIN user u ON u.id = p.user_id`.
 
 ## Payments
 

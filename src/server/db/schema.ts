@@ -209,7 +209,9 @@ export const PLUS_SOURCES = ['manual', 'stripe'] as const
 
 /**
  * A user has Kotivalo Plus when they have a row here; ending it deletes the
- * row. Plus covers every flat its holder owns (openspec: plus).
+ * row. Plus covers every flat its holder owns (openspec: plus). `expiresAt` is
+ * the end of a grant for a limited time, null for any other: the daily cleanup
+ * deletes the row after it, so readers never compare it.
  */
 export const plusSubscriptions = sqliteTable('plus_subscriptions', {
   userId: text('user_id')
@@ -217,6 +219,7 @@ export const plusSubscriptions = sqliteTable('plus_subscriptions', {
     .references(() => user.id, { onDelete: 'cascade' }),
   source: text('source', { enum: PLUS_SOURCES }).notNull(),
   grantedAt: instant('granted_at').notNull(),
+  expiresAt: instant('expires_at'),
 })
 
 /**

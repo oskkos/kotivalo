@@ -1,0 +1,1 @@
+ALTER TABLE `plus_subscriptions` ADD `expires_at` integer;

@@ -60,7 +60,7 @@ export interface ExportDeps {
   >
   pushSubscriptions: PushSubscriptionRepository
   changes: ChangeRepository
-  plans: Pick<PlanRepository, 'plusSince'>
+  plans: Pick<PlanRepository, 'plusPeriod'>
   subscriptions: Pick<BillingRepository, 'findByUser'>
   now: () => Date
 }
@@ -85,7 +85,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
     roles,
     devices,
     changes,
-    plusSince,
+    plusPeriod,
     billing,
   ] = await Promise.all([
     deps.users.accountFor(deps.userId),
@@ -93,7 +93,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
     deps.properties.rolesForUser(deps.userId),
     deps.pushSubscriptions.listForExport(deps.userId),
     deps.changes.forExport(deps.userId),
-    deps.plans.plusSince(deps.userId),
+    deps.plans.plusPeriod(deps.userId),
     deps.subscriptions.findByUser(deps.userId),
   ])
   if (!account) {
@@ -184,7 +184,8 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       createdAt: account.createdAt.toISOString(),
       termsVersion: account.termsVersion,
       termsAcceptedAt: account.termsAcceptedAt?.toISOString() ?? null,
-      plusSince: plusSince?.toISOString() ?? null,
+      plusSince: plusPeriod?.since.toISOString() ?? null,
+      plusEndsAt: plusPeriod?.endsAt?.toISOString() ?? null,
       subscription: billing ? exportSubscription(billing) : null,
     },
     pushDevices: devices.map((device) => ({

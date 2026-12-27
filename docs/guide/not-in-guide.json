@@ -318,5 +318,10 @@
     "spec": "tax-help",
     "name": "Keeping the guidance up to date",
     "reason": "A weekly script in a workflow that the owner reads; a user has nothing to do, and the page shows the date the guidance was read."
+  },
+  {
+    "spec": "plus",
+    "name": "Plus granted for a limited time",
+    "reason": "A trial the operator grants by hand and tells the user about; the app doesn't show it, and a user has nothing to do."
   }
 ]

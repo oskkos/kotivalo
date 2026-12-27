@@ -45,7 +45,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Kotivalo Plus.'),
-          ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Lisäksi se, luetaanko kuittisi ja vastikelaskusi tekoälyllä (oletuksena päällä); voit muuttaa valintaa uuden menon ja uuden dokumentin lomakkeella. Peruste: sopimus.',
+          ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, milloin määräaikainen Plus päättyy sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Lisäksi se, luetaanko kuittisi ja vastikelaskusi tekoälyllä (oletuksena päällä); voit muuttaa valintaa uuden menon ja uuden dokumentin lomakkeella. Peruste: sopimus.',
         ),
         p(
           strong('Taloyhtiön papereiden lukemiset.'),

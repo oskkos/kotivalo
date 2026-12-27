@@ -2,7 +2,18 @@
 // started a purchase (openspec: plus-subscription). `plus_subscriptions`
 // stays the one answer to "has Plus"; a sync writes both in one batch, so a
 // reader of Plus never learns about the statuses (design decisions 4 and 5).
-import { and, eq, exists, isNull, lt, lte, ne, or, sql } from 'drizzle-orm'
+import {
+  and,
+  eq,
+  exists,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm'
 import { plusBilling, plusSubscriptions } from '#/server/db/schema'
 import type { ProviderSubscription } from '#/server/billing/billing'
 import { atomicBatch, type Db } from '#/server/platform/db.server'
@@ -66,8 +77,9 @@ export function billingRepository(db: Db) {
      * Saves a reading and the Plus it gives, in one batch: the billing row
      * only where the stored reading is older, then (guarded by that having
      * applied) the Plus row, or its removal where it came from the provider.
-     * Plus granted by hand is never removed. Returns whether the reading was
-     * newer.
+     * Plus granted by hand is never removed, but a paid subscription replaces
+     * a grant with an end, so that its end doesn't take paid Plus away.
+     * Returns whether the reading was newer.
      */
     async sync(userId: string, reading: Reading, now: Date): Promise<boolean> {
       const { subscription, startedAt } = reading
@@ -115,6 +127,7 @@ export function billingRepository(db: Db) {
                     userId: plusBilling.userId,
                     source: sql<'stripe'>`'stripe'`.as('source'),
                     grantedAt: sql<number>`${now.getTime()}`.as('granted_at'),
+                    expiresAt: sql<null>`null`.as('expires_at'),
                   })
                   .from(plusBilling)
                   .where(
@@ -124,7 +137,11 @@ export function billingRepository(db: Db) {
                     ),
                   ),
               )
-              .onConflictDoNothing()
+              .onConflictDoUpdate({
+                target: plusSubscriptions.userId,
+                set: { source: 'stripe', grantedAt: now, expiresAt: null },
+                setWhere: isNotNull(plusSubscriptions.expiresAt),
+              })
           : db
               .delete(plusSubscriptions)
               .where(

@@ -19,6 +19,7 @@ const data: ExportData = {
     termsVersion: null,
     termsAcceptedAt: null,
     plusSince: null,
+    plusEndsAt: null,
     subscription: null,
   },
   pushDevices: [],

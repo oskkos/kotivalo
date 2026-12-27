@@ -218,7 +218,7 @@ describe('Kotivalo Plus tables', () => {
       .values({ userId: 'u1', source: 'manual', grantedAt: now })
 
     expect(await db.select().from(plusSubscriptions)).toEqual([
-      { userId: 'u1', source: 'manual', grantedAt: now },
+      { userId: 'u1', source: 'manual', grantedAt: now, expiresAt: null },
     ])
     expect(await db.select().from(propertyAccess)).toEqual([
       expect.objectContaining({ keptActiveAt: null }),
