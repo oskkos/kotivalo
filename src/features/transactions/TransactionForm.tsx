@@ -23,7 +23,7 @@ import { clientLog } from '#/lib/client-log'
 import { parseFiDate, type IsoDate } from '#/lib/dates'
 import { formatAmountInput, formatDate } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
-import { ImageProblem, prepareUpload } from '#/lib/resize-image'
+import { ImageProblem, isUploadType, prepareUpload } from '#/lib/resize-image'
 import { reasonText, type AlertReason, type FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import {
@@ -531,7 +531,8 @@ export function TransactionForm(props: Props) {
   const category = useSelector(form.store, (s) => s.values.category)
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
   const income = type === 'income'
-  const withReceipt = receipt !== undefined || kept !== null
+  // A file that can't be uploaded has no picture; saving tells why.
+  const withReceipt = receipt ? isUploadType(receipt) : kept !== null
   const readingMode: ReadingMode =
     props.receiptReading === undefined || editing || income
       ? 'off'

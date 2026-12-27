@@ -13,6 +13,10 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 /** The file types an upload field accepts. */
 export const UPLOAD_ACCEPT = [...IMAGE_TYPES, 'application/pdf'].join(',')
 
+/** Whether a chosen file is of a type that may be uploaded. */
+export const isUploadType = (file: File): boolean =>
+  UPLOAD_ACCEPT.split(',').includes(file.type)
+
 /** Why a chosen file can't be uploaded; each form maps it to its reason. */
 export type ImageProblemKind = 'unsupported_type' | 'too_large' | 'unreadable'
 

@@ -49,9 +49,6 @@ function setup(options: { pickFlat?: boolean } = {}) {
 const hint = () => screen.getByRole('status')
 
 beforeEach(() => {
-  // jsdom can't make an address for a chosen file's picture.
-  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:receipt')
-  vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined)
   createTransaction.mockReset()
   updateTransaction.mockReset()
   deleteTransaction.mockReset()
