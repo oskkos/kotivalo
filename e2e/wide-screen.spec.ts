@@ -1199,6 +1199,17 @@ test.describe('A document beside the documents on wide screens', () => {
     await expect(page.getByTitle('PDF file Tilinpäätös 2025')).toBeAttached()
     expect(await scrollY()).toBe(before)
   })
+
+  test('the list keeps its width on a large screen', async ({ page }) => {
+    await openTwoPapers(page)
+    await documentLink(page, 'Yhtiökokous 2026').click()
+    await expect(documentDetails(page, 'Yhtiökokous 2026')).toBeVisible()
+    const row = documentLink(page, 'Yhtiökokous 2026')
+    const { width } = await box(row)
+
+    await page.setViewportSize({ width: 1600, height: 900 })
+    expect((await box(row)).width).toBe(width)
+  })
 })
 
 test.describe("A document's file on the page on wide screens", () => {
