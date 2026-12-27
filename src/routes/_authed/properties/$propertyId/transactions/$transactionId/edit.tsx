@@ -6,14 +6,18 @@ import {
   redirect,
   useRouter,
 } from '@tanstack/react-router'
+import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getTransaction } from '#/features/transactions/functions'
+import { categorySearch } from '#/features/transactions/schemas'
 import { TransactionForm } from '#/features/transactions/TransactionForm'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/transactions/$transactionId/edit',
 )({
+  // The category chosen in the table of the entries, to return with.
+  validateSearch: z.object({ category: categorySearch }),
   loader: async ({ params }) => {
     const result = await getTransaction({
       data: {
@@ -46,13 +50,14 @@ export const Route = createFileRoute(
 
 function EditTransactionRoute() {
   const { entry, property, today } = Route.useLoaderData()
+  const { category } = Route.useSearch()
   const router = useRouter()
   const toList = async (year: number) => {
     await router.invalidate()
     await router.navigate({
       to: '/properties/$propertyId/transactions',
       params: { propertyId: property.id },
-      search: { year },
+      search: { year, category },
     })
   }
   return (
@@ -66,6 +71,7 @@ function EditTransactionRoute() {
         void router.navigate({
           to: '/properties/$propertyId/transactions/$transactionId',
           params: { propertyId: property.id, transactionId: entry.id },
+          search: { category },
         })
       }}
       onSaved={async () => {
@@ -73,6 +79,7 @@ function EditTransactionRoute() {
         await router.navigate({
           to: '/properties/$propertyId/transactions/$transactionId',
           params: { propertyId: property.id, transactionId: entry.id },
+          search: { category },
         })
       }}
       onDeleted={() => toList(Number(entry.date.slice(0, 4)))}

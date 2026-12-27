@@ -18,7 +18,7 @@ When the year has entries of more than one category, buttons above the table SHA
 - **THEN** both entries are listed by month, and there are no category buttons and no table
 
 ### Requirement: An entry's details beside the entries on wide screens
-In a window 1200 px or wider, an entry's details ("Entry details") SHALL open beside the table of its year's entries ("The entries as a table on wide screens"), at the entry's own address, with the entry's row marked as current and the chosen category kept. Selecting another row SHALL open that entry in the same place. The details SHALL have a close button, which returns to the entries page of the entry's year. In a narrower window the details SHALL be a page of their own, with a back button and without the table.
+In a window 1200 px or wider, an entry's details ("Entry details") SHALL open beside the table of its year's entries ("The entries as a table on wide screens"), at the entry's own address, with the entry's row marked as current and the chosen category kept. Selecting another row SHALL open that entry in the same place. Choosing a category the open entry is not in SHALL show the entries page of the same year with that category and no details; any other choice SHALL keep the entry open. The details SHALL have a close button, which returns to the entries page of the entry's year. In a narrower window the details SHALL be a page of their own, with a back button and without the table.
 
 #### Scenario: Going through the entries one by one
 - **WHEN** Annika opens the entries page of "The entries in a table" in a window of 1280 × 800 px, selects the annual repair and then the insurance expense

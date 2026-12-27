@@ -91,7 +91,17 @@ function TransactionRoute() {
       onYear={toList}
       category={category}
       onCategory={(chosen) => {
-        toEntry(entry.id, chosen)
+        if (chosen === undefined || chosen === entry.category) {
+          toEntry(entry.id, chosen)
+          return
+        }
+        // The entry has no row in that category, so its details close.
+        void router.navigate({
+          to: '/properties/$propertyId/transactions',
+          params: { propertyId: property.id },
+          search: { year: view.year, category: chosen },
+          resetScroll: false,
+        })
       }}
       onEntry={(id) => {
         toEntry(id, category)
@@ -109,6 +119,7 @@ function TransactionRoute() {
               <ButtonLink
                 to="/properties/$propertyId/transactions/$transactionId/edit"
                 params={{ propertyId: property.id, transactionId: entry.id }}
+                search={{ category }}
                 variant="contained"
                 sx={{ minHeight: 52, borderRadius: 999 }}
               >
