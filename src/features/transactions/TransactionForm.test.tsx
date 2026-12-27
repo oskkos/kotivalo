@@ -135,6 +135,26 @@ describe('entry form', () => {
     })
   })
 
+  test.each([
+    ['kuitti.heic', 'image/heic', false],
+    ['kuitti.pdf', 'application/pdf', true],
+  ])(
+    'only a file that can be uploaded has its picture beside the form: %s',
+    async (name, type, pictured) => {
+      setup()
+      await userEvent.upload(
+        screen.getByLabelText('Take a photo or choose a file'),
+        new File(['x'], name, { type }),
+        { applyAccept: false },
+      )
+      expect(screen.getByText(name)).toBeVisible()
+      // The picture's panel is headed by the name and the size.
+      expect(
+        screen.queryByText((text) => text.startsWith(`${name} · `)) !== null,
+      ).toBe(pictured)
+    },
+  )
+
   test('a future date is refused before sending', async () => {
     const { user } = setup()
     await user.type(screen.getByRole('textbox', { name: 'Amount' }), '10')
