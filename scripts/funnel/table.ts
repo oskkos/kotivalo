@@ -1,6 +1,5 @@
-// The funnel's command and table (openspec: funnel, "Reading the funnel from
-// production"). Pure: `scripts/funnel.ts` runs the command and prints this.
-import { FUNNEL_SQL } from './query.ts'
+// The funnel's table (openspec: funnel, "Reading the funnel from production").
+// Pure: `scripts/funnel.ts` runs the query and prints this.
 
 /** One row of the query's result: counts for a month and a kind of account. */
 export interface FunnelRow {
@@ -13,22 +12,6 @@ export interface FunnelRow {
   activity: number
   plus: number
   deleted: number
-}
-
-/** The arguments to `pnpm exec`: the query against the production database. */
-export function funnelCommand(): string[] {
-  return [
-    'wrangler',
-    'd1',
-    'execute',
-    'kotivalo',
-    '--env',
-    'production',
-    '--remote',
-    '--json',
-    '--command',
-    FUNNEL_SQL,
-  ]
 }
 
 const HEADERS = [
@@ -98,18 +81,4 @@ export function formatFunnel(rows: readonly FunnelRow[]): string {
     line(widths.map((width) => '-'.repeat(width))),
     ...cells.map(line),
   ].join('\n')
-}
-
-/** The rows in Wrangler's `--json` output, or an error that says what it was. */
-export function parseWranglerOutput(output: string): FunnelRow[] {
-  const parsed: unknown = JSON.parse(output)
-  const first: unknown = Array.isArray(parsed) ? parsed[0] : undefined
-  const results =
-    typeof first === 'object' && first !== null && 'results' in first
-      ? first.results
-      : undefined
-  if (!Array.isArray(results)) {
-    throw new Error("Wrangler's output has no results")
-  }
-  return results as FunnelRow[]
 }

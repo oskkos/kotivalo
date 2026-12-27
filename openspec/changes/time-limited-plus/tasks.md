@@ -9,11 +9,11 @@
 
 ## 2. The command `pnpm plus:grant`
 
-- [ ] 2.1 Move `Run`, `wranglerError()` and `parseWranglerOutput()` from `scripts/funnel/` to `scripts/wrangler.ts` with their tests
-- [ ] 2.2 Add `scripts/plus-grant/arguments.ts`, `query.ts` and `run.ts` and the entry `scripts/plus-grant.ts` (design decision 3), with unit tests for the arguments and the output, a failed run included
-- [ ] 2.3 `scripts/plus-grant/query.server.test.ts`: the statement against a migrated local D1, for the scenarios of "Granting Plus with a command"
-- [ ] 2.4 The package script `plus:grant`, the entry in `knip.json`, the README section "Granting Plus by hand" (the command first, then granting without an end and removing) and the command in CLAUDE.md
-- [ ] 2.5 List "Granting Plus with a command" in `docs/guide/not-in-guide.json` with the reason, and run `pnpm guide:check` and `pnpm check:changed`
+- [x] 2.1 Move `Run`, `wranglerError()` and `parseWranglerOutput()` from `scripts/funnel/` and the command's arguments to `scripts/wrangler.ts`
+- [x] 2.2 Add `scripts/plus-grant/arguments.ts`, `query.ts` and `run.ts` and the entry `scripts/plus-grant.ts` (design decision 3), with unit tests for the arguments and the output, a failed run included
+- [x] 2.3 `scripts/plus-grant/query.server.test.ts`: the statement against a migrated local D1, for the scenarios of "Granting Plus with a command"
+- [x] 2.4 The package script `plus:grant`, the README section "Granting Plus by hand" (the command first, then granting without an end and removing) and the command in CLAUDE.md
+- [x] 2.5 List "Granting Plus with a command" in `docs/guide/not-in-guide.json` with the reason, and run `pnpm guide:check` and `pnpm check:changed`
 
 ## 3. Review and archive
 
