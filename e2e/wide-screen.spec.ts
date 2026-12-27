@@ -1459,6 +1459,51 @@ test.describe("A tenancy's cards in two columns on wide screens", () => {
     await expect(
       page.locator('header').getByRole('link', { name: 'Edit the tenancy' }),
     ).toBeVisible()
+    await expect(
+      tenantCard(page).getByRole('link', { name: 'Edit the tenancy' }),
+    ).toHaveCount(0)
+  })
+
+  test('Notice given in a 1200 px window', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.goto(`/properties/${id}/tenancy`)
+    await page.getByRole('link', { name: 'End tenancy' }).click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'End tenancy' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await page.goto('/account')
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Svenska' }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+    await page.setViewportSize({ width: 1200, height: 800 })
+    await page.goto(`/properties/${id}/tenancy`)
+
+    const title = page.getByRole('heading', { level: 1 })
+    const actions = page.locator('header').getByRole('link')
+    await expect(actions).toHaveCount(3)
+    await expect(page.locator('header').getByRole('button')).toHaveCount(1)
+    // The text itself: the heading's own box may be narrower.
+    const right = await title.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.getBoundingClientRect().right
+    })
+    for (const action of [
+      ...(await actions.all()),
+      page.locator('header').getByRole('button'),
+    ]) {
+      expect((await box(action)).x).toBeGreaterThanOrEqual(right)
+    }
+    await noSideScroll(page)
+  })
+
+  test('A vacant flat in a laptop window', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/tenancy`)
+
+    const prompt = await box(page.getByRole('region', { name: /vacant/i }))
+    expect(prompt.width).toBeLessThanOrEqual(720)
   })
 })
 
