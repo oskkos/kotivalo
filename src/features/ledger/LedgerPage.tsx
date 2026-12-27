@@ -410,6 +410,8 @@ export function LedgerPage(props: Props) {
     ledger.months.find((month) => month.month === props.month) ??
     ledger.months.at(0)
   )?.month
+  // Without months there is no table, and one column holds the rest.
+  const beside = chosen !== undefined
   const propertyId = view.property.id
   const empty =
     ledger.months.length === 0 &&
@@ -453,13 +455,13 @@ export function LedgerPage(props: Props) {
           // From `lg` the months are a table on the left, with the chosen
           // month's card and the tenths on the right. The last row the table
           // spans takes the height it needs beyond them.
-          display: { xs: 'flex', lg: 'grid' },
+          display: { xs: 'flex', lg: beside ? 'grid' : 'flex' },
           gridTemplateColumns: {
             lg: 'minmax(0, 1fr) 300px',
             xl: 'minmax(0, 1fr) 340px',
           },
           gridTemplateRows: { lg: 'auto auto auto auto 1fr' },
-          alignItems: { lg: 'start' },
+          alignItems: { lg: beside ? 'start' : 'stretch' },
           columnGap: { lg: 2.5 },
         }}
       >

@@ -798,6 +798,29 @@ test.describe('The income and costs page as a table on wide screens', () => {
     await noSideScroll(page)
   })
 
+  test('a year with only the tenths of improvements fills the page', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await logEntry(page, id, {
+      category: 'Improvement',
+      amount: '8 400',
+      date: `12/03/${String(year)}`,
+    })
+    await openLedger(page, id, year + 1)
+
+    const tenths = page.locator('section').filter({
+      has: page.getByRole('heading', {
+        name: 'Straight-line depreciation of improvements',
+      }),
+    })
+    await expect(ledgerMonthsTable(page)).toHaveCount(0)
+    const totals = await box(ledgerYear(page, year + 1))
+    const card = await box(tenths)
+    expect(card.x).toBe(totals.x)
+    expect(card.width).toBe(totals.width)
+  })
+
   test('the chosen month is kept after its one-off form', async ({ page }) => {
     const { id } = await flatWithLedger(page)
     await addUsageCharge(page, id, {
