@@ -128,7 +128,7 @@ describe('Inviting a user to a flat', () => {
 
     expect(result.ok).toBe(true)
     const email = emailsTo('jussi@example.com').at(0)
-    expect(email?.subject).toBe('Sinut on kutsuttu asuntoon Kotivalossa')
+    expect(email?.subject).toBe('Sinulle on jaettu asunto Kotivalossa')
     expect(email?.text).toContain('Annika (anna@example.com)')
     expect(email?.text).toContain('https://kotivalo.example')
     const view = await getSharing(deps('anna'), flat)
@@ -144,7 +144,7 @@ describe('Inviting a user to a flat', () => {
     await invite('anna', flat, 'jussi@example.com')
 
     expect(emailsTo('jussi@example.com')[0]?.subject).toBe(
-      'Du har bjudits in till en bostad i Kotivalo',
+      'En bostad har delats med dig i Kotivalo',
     )
   })
 
@@ -156,7 +156,7 @@ describe('Inviting a user to a flat', () => {
     )
 
     expect(emailsTo('uusi@example.com')[0]?.subject).toBe(
-      "You're invited to a flat in Kotivalo",
+      'A flat has been shared with you in Kotivalo',
     )
   })
 

@@ -32,7 +32,9 @@ test.describe('Inviting a user to a flat', () => {
     await expect(pending(page)).toContainText(invitee)
     const emails = await inbox(page.request, invitee)
     expect(emails).toHaveLength(1)
-    expect(emails[0]?.subject).toBe("You're invited to a flat in Kotivalo")
+    expect(emails[0]?.subject).toBe(
+      'A flat has been shared with you in Kotivalo',
+    )
     expect(emails[0]?.text).toContain('Annika (')
   })
 
