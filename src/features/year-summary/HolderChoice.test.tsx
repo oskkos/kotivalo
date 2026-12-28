@@ -42,7 +42,7 @@ describe('Choosing whose figures', () => {
     ).toBeChecked()
     expect(within(sheet).getByText('Mikko Virtanen')).toBeVisible()
     expect(within(sheet).getAllByText('2 flats')).toHaveLength(2)
-    expect(within(sheet).getByText('Whole flats (100%)')).toBeVisible()
+    expect(within(sheet).getByText("All owners' shares (100%)")).toBeVisible()
   })
 
   test('the chosen person is shown on the button and checked in the sheet', async () => {

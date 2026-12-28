@@ -430,7 +430,7 @@ test.describe('Choosing whose statistics', () => {
     await recordRecentRent(page, id, { start: '01/03/2025', months: 1 })
     await openStatistics(page)
     await expect(page.getByTestId('net-sum')).toHaveText('€445.00')
-    await chooseHolder(page, /Whole flats/)
+    await chooseHolder(page, /All owners' shares/)
     await expect(page).toHaveURL(/person=whole/)
     await expect(page.getByTestId('net-sum')).toHaveText('€890.00')
   })

@@ -26,14 +26,14 @@ describe('The PDF file name', () => {
 
   test('The whole flats', () => {
     expect(pdfFileName({ kind: 'whole' }, 2025)).toBe(
-      'kotivalo-vuosiyhteenveto-2025-koko-asunnot.pdf',
+      'kotivalo-vuosiyhteenveto-2025-kaikkien-osuudet.pdf',
     )
   })
 
   test('The language of the user', () => {
     overwriteGetLocale(() => 'sv')
     expect(pdfFileName({ kind: 'whole' }, 2025)).toBe(
-      'kotivalo-arssammandrag-2025-hela-bostaderna.pdf',
+      'kotivalo-arssammandrag-2025-allas-andelar.pdf',
     )
     overwriteGetLocale(() => 'en')
     expect(pdfFileName({ kind: 'own' }, 2025)).toBe(

@@ -106,7 +106,7 @@ test.describe('The year summary page', () => {
     const sheet = jussi.getByRole('dialog')
     await expect(sheet.getByRole('radio', { name: /Annika/ })).toBeVisible()
     await expect(
-      sheet.getByRole('radio', { name: /Whole flats/ }),
+      sheet.getByRole('radio', { name: /All owners' shares/ }),
     ).toBeVisible()
   })
 
@@ -421,10 +421,10 @@ test.describe('The whole flats', () => {
   test('The whole flats', async ({ page, browser }) => {
     await coOwned(page, browser)
     await openYearSummary(page, 2025)
-    await chooseHolder(page, /Whole flats/)
+    await chooseHolder(page, /All owners' shares/)
 
     await expect(page).toHaveURL(/person=whole/)
-    await expect(page.getByText('Whole flats · 1 flat')).toBeVisible()
+    await expect(page.getByText("All owners' shares · 1 flat")).toBeVisible()
     await expect(page.getByText(/are not reported as such/)).toBeVisible()
     const card = summaryCard(page, kuusikuja.streetAddress)
     await expect(card).toContainText('Annika 50% · Jussi 50%')
@@ -436,7 +436,7 @@ test.describe("The whole flat's page", () => {
   test("The whole flat's page", async ({ page, browser }) => {
     await coOwned(page, browser)
     await openYearSummary(page, 2025)
-    await chooseHolder(page, /Whole flats/)
+    await chooseHolder(page, /All owners' shares/)
     await summaryCard(page, kuusikuja.streetAddress).click()
 
     await expect(page).toHaveURL(
