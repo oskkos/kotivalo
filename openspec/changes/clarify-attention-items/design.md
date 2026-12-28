@@ -66,7 +66,7 @@ It is recorded as `financing_treatment.set` with `from` and `corrected: false`, 
 `attention_rent_title` and `attention_charges_missing` keep their keys, and only their values change, in all three languages.
 
 - **Finnish:** "Vuokraa puuttuu" and "Vastikkeita ei ole lisätty".
-- **Swedish and English:** written with the `translate` skill against the term bank. The issue's candidates, "Hyra saknas" / "Rent missing" and "Inga vederlag har lagts till" / "No charges added", are where that starts.
+- **Swedish and English:** written with the `translate` skill against the term bank. The issue's candidates, "Hyra saknas" / "Rent missing" and "Inga vederlag har lagts till" / "No charges added", are where that starts. The rent title became "Obetald hyra" / "Rent outstanding" (agreed with the user): "saknas" and "missing" are used in the same list for data not entered, so they could read as no rent being set, and the app already uses both chosen words for rent not paid.
 
 The group row's text (`attention_group`) follows from the title.
 

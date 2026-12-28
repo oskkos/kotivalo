@@ -12,7 +12,7 @@
 ## 2. Clearer items in the list of what needs attention
 
 - [x] 2.1 `items.ts`: the `treatment_not_set` item carries `months`, oldest first, and `attentionPath()` opens the treatment page with `?from=` the first of them (decision 4). Update `items.test.ts`: "A financing charge without a treatment", "A treatment set later than the financing charge" and "The treatment set for the earlier months"
-- [x] 2.2 `labels.ts`: the treatment item's line is `formatList(formatMonthRuns(months))`, and the line about form 7H stays for the charges item. Component test in `AttentionList.test.tsx`
+- [x] 2.2 `labels.ts`: the treatment item's line is the runs of its months, each with `formatMonthRange()`, joined with `formatList()`, and the line about form 7H stays for the charges item. Component test in `AttentionList.test.tsx`
 - [x] 2.3 Messages:
   - `attention_rent_title` "Vuokraa puuttuu" and `attention_charges_missing` "Vastikkeita ei ole lisätty" in `fi.json`
   - `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the message diff (decision 5)
@@ -25,12 +25,12 @@
 
 ## 3. Review and archive
 
-- [ ] 3.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 3.1 Push, read CI (`gh pr checks`) and fix every failure in one go
 - [x] 3.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
-- [ ] 3.3 Run the `pr-review` skill and handle its findings
+- [x] 3.3 Run the `pr-review` skill and handle its findings
 - [x] 3.4 From the review, agreed with the user on 2026-12-28:
   - The treatment form's own reason, `treatment_date_between_changes`
   - Months before the ownership don't count in the treatment item
   - A run of two months written as a range
   - The rent item's title in Swedish and English: "Obetald hyra", "Rent outstanding"
-- [ ] 3.5 `openspec archive clarify-attention-items` as the PR's last commit, `docs(openspec): archive clarify-attention-items`
+- [x] 3.5 `openspec archive clarify-attention-items` as the PR's last commit, `docs(openspec): archive clarify-attention-items`
