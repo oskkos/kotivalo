@@ -2196,6 +2196,22 @@ test.describe('The rent payments as a table on wide screens', () => {
   })
 })
 
+/** Closes an open form without saving. */
+async function closeForm(page: Page) {
+  const close = page.getByRole('button', { name: 'Close', exact: true })
+  await expect(close).toBeVisible()
+  await waitForHydration(page)
+  await close.click()
+}
+
+/** The page shows the year, by its button and its address. */
+async function expectYear(page: Page, year: number) {
+  await expect(
+    page.getByRole('button', { name: String(year), exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(new RegExp(`\\?year=${String(year)}$`))
+}
+
 test.describe('The charges and their months on one page on wide screens', () => {
   const lastYear = new Date().getFullYear() - 1
   const october = `01/10/${String(lastYear)}`
@@ -2312,12 +2328,18 @@ test.describe('The charges and their months on one page on wide screens', () => 
     // December, its change, November, October, the heading and the sums.
     await expect(table(page).getByRole('row')).toHaveCount(6)
     await expect(table(page)).toContainText('€220.00')
+    await expectYear(page, lastYear)
 
-    await page.getByRole('button', { name: 'Add a one-off month' }).click()
-    await expect(page).toHaveURL(/one-off/)
-    await waitForHydration(page)
-    await page.getByRole('button', { name: 'Close' }).click()
-    await expect(table(page).getByRole('row')).toHaveCount(6)
+    for (const opener of [
+      'Add a one-off month',
+      'Set: Treatment by the housing company',
+      'Change: Putkiremontti',
+      'Add financing charge',
+    ]) {
+      await page.getByRole('button', { name: opener, exact: true }).click()
+      await closeForm(page)
+      await expectYear(page, lastYear)
+    }
   })
 
   test('No charges on a wide screen', async ({ page }) => {
@@ -2444,11 +2466,16 @@ test.describe('The usage charges and their months on one page on wide screens', 
     await page.getByRole('button', { name: /^Save/ }).click()
     await expect(table(page).getByRole('row')).toHaveCount(6)
     await expect(table(page)).toContainText('€25.00')
+    await expectYear(page, lastYear)
 
-    await add(page).click()
-    await waitForHydration(page)
-    await page.getByRole('button', { name: 'Close' }).click()
-    await expect(table(page).getByRole('row')).toHaveCount(6)
+    for (const opener of [
+      add(page),
+      page.getByRole('link', { name: 'Add a one-off month' }),
+    ]) {
+      await opener.click()
+      await closeForm(page)
+      await expectYear(page, lastYear)
+    }
   })
 
   test('No usage charges on a wide screen', async ({ page }) => {
