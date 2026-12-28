@@ -7,10 +7,11 @@ import AlertTitle from '@mui/material/AlertTitle'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import { PlusLine } from '#/components/PlusMark'
-import { DEMO_SIGN_UP_URL } from '#/lib/demo'
+import { demoSignUpUrl } from '#/lib/demo'
 import { plusLine, reasonText, type Reason } from '#/lib/reasons'
 import { errorReference } from '#/lib/trace'
 import { m } from '#/paraglide/messages.js'
+import { getLocale } from '#/paraglide/runtime.js'
 
 /**
  * `unexpected` also shows the error reference (spec: "Showing a reference
@@ -34,7 +35,7 @@ export function ReasonAlert({ reason }: { reason: Reason }) {
       )}
       {demo ? (
         <Box sx={{ mt: 1 }}>
-          <Button variant="contained" href={DEMO_SIGN_UP_URL}>
+          <Button variant="contained" href={demoSignUpUrl(getLocale())}>
             {m.demo_create_account()}
           </Button>
         </Box>

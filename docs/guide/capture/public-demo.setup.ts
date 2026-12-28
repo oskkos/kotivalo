@@ -37,6 +37,7 @@ import { LAST_YEAR, THIS_MONTH, THIS_YEAR, typed } from './demo.ts'
 import { fillInDemoData } from './demo-data.ts'
 import { chargeInvoice, lease, receipt, samplePdf } from './sample-papers.ts'
 import { ROOT_DIR } from './paths.ts'
+import { ENGLISH } from '../../../e2e/support/language'
 
 const TAG = process.env.GUIDE_DEMO_TAG ?? ''
 // The addresses the demo's sign-in looks for (platform/demo.server.ts).
@@ -100,7 +101,7 @@ function checkData(): void {
 test("The open demo's data", async ({ page, browser }) => {
   test.setTimeout(600_000)
   await signIn(page, emails.annika, 'Annika Kotivalo')
-  const oskari = await browser.newPage({ locale: 'en-US' })
+  const oskari = await browser.newPage(ENGLISH)
   await signIn(oskari, emails.oskari, 'Oskari Kotivalo')
   await setPlus(page.request, emails.annika)
 

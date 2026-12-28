@@ -7,8 +7,9 @@ import {
   useOwnClientIp,
   waitForHydration,
 } from './support/sign-in'
+import { FINNISH } from './support/language'
 
-test.use({ locale: 'fi-FI' })
+test.use(FINNISH)
 
 test.describe('The support address in every email', () => {
   test('The sign-in code email shows the Finnish support address', async ({

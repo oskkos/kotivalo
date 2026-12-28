@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { setAcceptedTermsVersion } from './support/terms'
+import { FINNISH } from './support/language'
 
-test.use({ locale: 'fi-FI' })
+test.use(FINNISH)
 
 test.describe('The privacy notice', () => {
   test('Reading the privacy notice without signing in', async ({

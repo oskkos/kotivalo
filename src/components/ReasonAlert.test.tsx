@@ -49,7 +49,7 @@ describe('A refused change leads to a free account', () => {
       expect(alert.className).toContain('Info')
       expect(
         within(alert).getByRole('link', { name: 'Create a free account' }),
-      ).toHaveAttribute('href', 'https://kotivalo.app/sign-in')
+      ).toHaveAttribute('href', 'https://kotivalo.app/sign-in?language=en')
       expect(alert).not.toHaveTextContent(/reference/i)
     },
   )

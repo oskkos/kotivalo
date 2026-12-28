@@ -9,7 +9,7 @@ import {
 } from '../../../e2e/support/sign-in'
 import { LAST_YEAR } from './demo'
 import { shot } from './shot'
-import { language, ui } from './ui'
+import { language, ui, signedOut } from './ui'
 
 const LANGUAGE_NAMES = {
   fi: 'language_fi',
@@ -64,7 +64,7 @@ test('A ready question and an answer of one’s own', async ({ page }) => {
 
 test.describe('Without Plus', () => {
   // A fresh account, not Annika's demo state.
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: signedOut })
 
   test('The line on Plus', async ({ page }) => {
     test.setTimeout(120_000)

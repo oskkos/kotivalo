@@ -18,6 +18,7 @@ describe('offlinePage', () => {
 
   test('picks the language from the language cookie', () => {
     expect(html).toContain('"kotivalo_locale="')
+    expect(html).not.toContain('navigator.language')
   })
 
   test('is light by default and has a dark block for the device and the account', () => {

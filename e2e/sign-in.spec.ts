@@ -10,8 +10,9 @@ import {
   useOwnClientIp,
   waitForHydration,
 } from './support/sign-in'
+import { ENGLISH, FINNISH, NOTHING_SAVED } from './support/language'
 
-test.use({ locale: 'fi-FI' })
+test.use(FINNISH)
 
 test.describe('Sign in with an emailed code', () => {
   test('A new address creates an account and signs in', async ({ page }) => {
@@ -50,7 +51,7 @@ test.describe('Sign in with an emailed code', () => {
     const email = uniqueEmail('omistaja')
     await signIn(page, email)
 
-    const other = await browser.newPage({ locale: 'fi-FI' })
+    const other = await browser.newPage(FINNISH)
     await signIn(other, email)
     await expect(other).toHaveURL('/')
     await other.close()
@@ -110,6 +111,30 @@ test.describe('Requesting a new code', () => {
 })
 
 test.describe('Choosing the language before sign-in', () => {
+  test.describe('in an English browser', () => {
+    test.use({ locale: 'en-US', storageState: NOTHING_SAVED })
+
+    test('The sign-in page is in Finnish without a choice', async ({
+      page,
+    }) => {
+      await page.goto('/sign-in')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'fi')
+    })
+
+    test('A language in the address is kept as the choice', async ({
+      page,
+      context,
+    }) => {
+      await page.goto('/sign-in?language=sv')
+      await expect(page).toHaveURL('/sign-in')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+      const cookies = await context.cookies()
+      expect(cookies.find((c) => c.name === 'kotivalo_locale')?.value).toBe(
+        'sv',
+      )
+    })
+  })
+
   test('Choosing Swedish on the sign-in page', async ({ page, context }) => {
     await page.goto('/sign-in')
     await waitForHydration(page)
@@ -133,7 +158,7 @@ test.describe('Choosing the language before sign-in', () => {
   /** Creates an account whose stored language is English. */
   async function englishAccount(browser: Browser): Promise<string> {
     const email = uniqueEmail('english')
-    const context = await browser.newContext({ locale: 'en-US' })
+    const context = await browser.newContext(ENGLISH)
     await signIn(await context.newPage(), email)
     await context.close()
     return email
@@ -145,7 +170,7 @@ test.describe('Choosing the language before sign-in', () => {
   }) => {
     const email = await englishAccount(browser)
 
-    // A Finnish browser: the page is in Finnish, and the user picks Suomi.
+    // The page is in Finnish, and the user picks Suomi all the same.
     await page.goto('/sign-in')
     await waitForHydration(page)
     await page.getByRole('button', { name: 'Kieli: Suomi' }).click()
@@ -161,7 +186,7 @@ test.describe('Choosing the language before sign-in', () => {
     ).toBeVisible()
 
     // The account's language is now Finnish, also on another device.
-    const other = await browser.newContext({ locale: 'en-US' })
+    const other = await browser.newContext(ENGLISH)
     const otherPage = await other.newPage()
     await signIn(otherPage, email)
     await expect(otherPage.locator('html')).toHaveAttribute('lang', 'fi')

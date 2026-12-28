@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { waitForHydration } from './support/sign-in'
+import { NOTHING_SAVED } from './support/language'
 
-// Before sign-in the language comes from the cookie, then the browser
-// language, then defaults to Finnish (project.inlang/paraglide.config.ts).
+// Before sign-in the language comes from the cookie, or is Finnish; the
+// browser language is not used (project.inlang/paraglide.config.ts).
 const TAGLINE = {
   fi: 'Valoa vuokranantajan arkeen',
   sv: 'Ljus i hyresvärdens vardag',
@@ -16,9 +17,9 @@ async function expectLanguage(page: Page, locale: keyof typeof TAGLINE) {
 
 test.describe('Language before sign-in', () => {
   test.describe('with a supported browser language', () => {
-    test.use({ locale: 'sv-FI' })
+    test.use({ locale: 'sv-FI', storageState: NOTHING_SAVED })
 
-    test('uses the browser language', async ({ page }) => {
+    test('is in Finnish all the same', async ({ page }) => {
       const errors: string[] = []
       page.on('console', (msg) => {
         if (msg.type() === 'error') {
@@ -26,15 +27,15 @@ test.describe('Language before sign-in', () => {
         }
       })
       await page.goto('/')
-      await expectLanguage(page, 'sv')
+      await expectLanguage(page, 'fi')
       // The client resolves the same language as the server: no hydration
       // mismatch is reported.
       await page.waitForFunction(() => document.readyState === 'complete')
-      await expectLanguage(page, 'sv')
+      await expectLanguage(page, 'fi')
       expect(errors).toEqual([])
     })
 
-    test('prefers the language saved in the cookie', async ({
+    test('uses the language saved in the cookie', async ({
       page,
       context,
       baseURL,
@@ -48,15 +49,14 @@ test.describe('Language before sign-in', () => {
   })
 
   test.describe('with an unsupported browser language', () => {
-    test.use({ locale: 'de-DE' })
+    test.use({ locale: 'de-DE', storageState: NOTHING_SAVED })
 
     test('defaults to Finnish', async ({ page }) => {
       await page.goto('/')
       await expectLanguage(page, 'fi')
     })
 
-    // Some clients send no Accept-Language, or another one than
-    // navigator.languages says (#312).
+    // The two once differed by the browser's language (#312).
     test("keeps the server's language when the browser reports another", async ({
       page,
     }) => {

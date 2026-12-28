@@ -9,10 +9,10 @@ import {
   waitForHydration,
 } from '../../../e2e/support/sign-in'
 import { shot } from './shot'
-import { fillInFlat, flatId, language, typedDate, ui } from './ui'
+import { fillInFlat, flatId, language, typedDate, ui, signedOut } from './ui'
 
 // A fresh account, not Annika's demo state.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: signedOut })
 
 const LANGUAGE_NAMES = {
   fi: 'language_fi',

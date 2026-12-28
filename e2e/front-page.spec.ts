@@ -7,8 +7,9 @@ import {
   uniqueEmail,
   waitForHydration,
 } from './support/sign-in'
+import { ENGLISH, FINNISH, SWEDISH } from './support/language'
 
-test.use({ locale: 'fi-FI' })
+test.use(FINNISH)
 
 const HEADING = /Vuokra-asunnon luvut valmiina veroilmoitukseen/
 
@@ -33,7 +34,7 @@ test.describe('The public front page', () => {
 
     await expect(
       page.getByRole('link', { name: 'Kokeile demoa' }),
-    ).toHaveAttribute('href', 'https://demo.kotivalo.app/')
+    ).toHaveAttribute('href', 'https://demo.kotivalo.app/?language=fi')
     await expect(page.getByText('Tiliä ei tarvita.')).toBeVisible()
   })
 
@@ -49,7 +50,7 @@ test.describe('The public front page', () => {
   })
 
   test.describe('in Swedish', () => {
-    test.use({ locale: 'sv-FI' })
+    test.use(SWEDISH)
 
     test('The front page in Swedish', async ({ page }) => {
       await page.goto('/')
@@ -59,6 +60,21 @@ test.describe('The public front page', () => {
       await expect(
         page.getByRole('link', { name: 'Läs bruksanvisningen' }),
       ).toHaveAttribute('href', 'https://ohje.kotivalo.app/sv/')
+    })
+  })
+
+  test.describe('in a Swedish browser', () => {
+    test.use({ locale: 'sv-FI' })
+
+    test('The front page is in Finnish until another language is chosen', async ({
+      page,
+    }) => {
+      await page.goto('/')
+
+      await expect(page.locator('html')).toHaveAttribute('lang', 'fi')
+      await expect(
+        page.getByRole('link', { name: 'Kirjaudu sisään' }),
+      ).toBeVisible()
     })
   })
 
@@ -80,7 +96,7 @@ test.describe('The public front page', () => {
 
 test.describe('The flats list stays at the root address for signed-in users', () => {
   test.describe('in English', () => {
-    test.use({ locale: 'en-FI' })
+    test.use(ENGLISH)
 
     test('A signed-in user gets the flats list', async ({ page }) => {
       await signIn(page, uniqueEmail('etusivu'), 'Annika')

@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { signIn, uniqueEmail } from './support/sign-in'
+import { ENGLISH, FINNISH } from './support/language'
 
-test.use({ locale: 'fi-FI' })
+test.use(FINNISH)
 
 test.describe('Pages for signed-in users only', () => {
   test('A visitor is sent to sign in', async ({ page }) => {
@@ -51,8 +52,8 @@ test.describe("The user's language is stored on the account", () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
     await signIn(page, email)
 
-    // Another device: a Finnish browser without the language cookie.
-    const other = await browser.newContext({ locale: 'fi-FI' })
+    // Another device, without the language cookie.
+    const other = await browser.newContext(FINNISH)
     const otherPage = await other.newPage()
     await otherPage.goto('/sign-in')
     await expect(otherPage.locator('html')).toHaveAttribute('lang', 'fi')
@@ -72,7 +73,7 @@ test.describe("The user's language is stored on the account", () => {
     baseURL,
   }) => {
     // An account created in English.
-    const context = await browser.newContext({ locale: 'en-US' })
+    const context = await browser.newContext(ENGLISH)
     const page = await context.newPage()
     const errors: string[] = []
     page.on('console', (message) => {

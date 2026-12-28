@@ -2,6 +2,7 @@
 
 Shared Playwright helpers for `e2e/*.spec.ts` and the guide's capture scripts (`docs/guide/capture/`). Read this before writing a Playwright test, and add a new helper here.
 
+- `language.ts` (`ENGLISH`, which `playwright.config.ts` gives every test, `FINNISH` (no language chosen, as a new visitor) and `SWEDISH` for `test.use()` and `browser.newContext()`: the app doesn't use the browser language, so `locale` alone changes nothing; `NOTHING_SAVED`, `chosenLanguage(language)`)
 - `flats.ts` (`addFlat`, `flatId`; `fillInFlat` types `DEFAULT_OWNED_SINCE`, `01/01/2020`, in "Owned since" when the test gives no `ownedSince`: the field is required and starts empty)
 - `transactions.ts` (`logEntry` through the form, `entriesTable(page)` the table of a year's entries (from 1200 px), `entryDetails(page)` an open entry's details, `twoExpenses(page, flatId)` a repair with a receipt and an insurance expense last year, `jpegPhoto` and `pdfReceipt` receipt files)
 - `receipts.ts` (reading a receipt into the entry form: `readingAs(page, reading)` picks the capture AI's answer with the `x-test-reading` header, `openNewEntry`, `chooseReceipt`, `chooseAndWait` waits for the reading's answer, `receiptStatus` the card's status line, `amountField`, `dateField`, `noteField`, `CAPTURED_RECEIPT` the default reading's values, `expectFilledFromReceipt`, `largePdf(bytes)`; the receipt files themselves are `jpegPhoto` and `pdfReceipt`, generated and holding no personal data)
