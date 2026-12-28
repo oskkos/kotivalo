@@ -22,8 +22,10 @@ describe('invitationEmail', () => {
       'Kirjaudu osoitteella jussi@example.com, niin näet kutsun',
     )
     expect(email.text).toContain('Kutsu on voimassa 30 päivää.')
-    expect(email.text).toContain('Avaa Kotivalo: https://kotivalo.example')
-    expect(email.html).toContain('href="https://kotivalo.example"')
+    expect(email.text).toContain(
+      'Avaa Kotivalo: https://kotivalo.example/?language=fi',
+    )
+    expect(email.html).toContain('href="https://kotivalo.example/?language=fi"')
     expect(email.idempotencyKey).toBe('invitation-i1')
   })
 
@@ -43,7 +45,9 @@ describe('invitationEmail', () => {
   ] as const)('is written in %s', (locale, subject, action) => {
     const email = invitationEmail({ ...options, locale })
     expect(email.subject).toBe(subject)
-    expect(email.text).toContain(action)
+    expect(email.text).toContain(
+      `${action}: https://kotivalo.example/?language=${locale}`,
+    )
     expect(email.html).toContain(`<html lang="${locale}">`)
   })
 })
