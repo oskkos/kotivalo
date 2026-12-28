@@ -1,10 +1,10 @@
 ## 1. The rules of what needs attention
 
-- [ ] 1.1 `src/features/attention/items.ts`: the types (`AttentionItem` per kind, `AttentionInput`) and `attentionItems(input)`: the deposit, unpaid rent (one item per tenancy, from January of the previous year), tenancy ending (14 days, no next tenancy), no charges, treatment not set and housing company details missing, for flats not archived and `canRecordIn`; ordered by kind, date and street address (design.md, decisions 1–4)
-- [ ] 1.2 `attentionRows(items)` and `ATTENTION_ROWS_SHOWN` (5): rows one by one, or a group per kind found on two or more flats (decision 6)
-- [ ] 1.3 `attentionPath(item)`: each kind's page, with the rent payments page's year for several months
-- [ ] 1.4 Vitest `items.test.ts`: every scenario of "What needs attention", "A deposit not returned needs attention", "Unpaid rent needs attention", "A tenancy ending needs attention", "Missing flat details need attention" and "Grouping what needs attention", named after the spec
-- [ ] 1.5 `pnpm check:changed`, commit `feat(attention): work out what needs attention across the flats`
+- [x] 1.1 `src/features/attention/items.ts`: the types (`AttentionItem` per kind, `AttentionInput`) and `attentionItems(input)`: the deposit, unpaid rent (one item per tenancy, from January of the previous year), tenancy ending (14 days, no next tenancy), no charges, treatment not set and housing company details missing, for flats not archived and `canRecordIn`; ordered by kind, date and street address (design.md, decisions 1–4)
+- [x] 1.2 `attentionRows(items)` and `ATTENTION_ROWS_SHOWN` (5): rows one by one, or a group per kind found on two or more flats (decision 6)
+- [x] 1.3 `attentionPath(item)`: each kind's page, with the rent payments page's year for several months
+- [x] 1.4 Vitest `items.test.ts`: every scenario of "What needs attention", "A deposit not returned needs attention", "Unpaid rent needs attention", "A tenancy ending needs attention", "Missing flat details need attention" and "Grouping what needs attention", named after the spec
+- [x] 1.5 `pnpm check:changed`, commit `feat(attention): work out what needs attention across the flats`
 
 ## 2. Loading it for the signed-in user
 
