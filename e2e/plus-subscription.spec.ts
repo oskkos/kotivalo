@@ -393,10 +393,7 @@ test.describe('Withdrawing from the purchase', () => {
     expect(confirmations[0].text).toMatch(
       /On \d\d\/\d\d\/\d{4}.*\d\d:\d\d.*Annika gave notice/,
     )
-    await page
-      .getByRole('button', { name: 'Back to the account' })
-      .last()
-      .click()
+    await page.getByRole('button', { name: 'Back to account' }).last().click()
     await expect(freeCard(page)).toBeVisible()
 
     await page.goto('/plus/withdraw')

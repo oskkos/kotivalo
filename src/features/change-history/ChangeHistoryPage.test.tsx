@@ -63,9 +63,7 @@ describe('The change history page', () => {
     })
     expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: "Back to the flat's details" }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the flat' }))
     expect(onBack).toHaveBeenCalled()
   })
 

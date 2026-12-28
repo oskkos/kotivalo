@@ -99,7 +99,7 @@ describe('Entry details', () => {
       category: 'improvement',
       improvementDeduction: 'acquisition_cost',
     })
-    expect(screen.getByText('Add to the acquisition cost')).toBeVisible()
+    expect(screen.getByText('Added to the acquisition cost')).toBeVisible()
     expect(screen.getByText('Not on form 7H')).toBeVisible()
     expect(screen.queryByText(/Tax years/)).toBeNull()
   })

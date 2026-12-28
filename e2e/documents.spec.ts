@@ -703,17 +703,17 @@ test.describe("A housing company paper's category", () => {
     await addDocument(page, flat, {
       file: pdfFile('kevatkokous_2026.pdf'),
       kind: 'Housing company paper',
-      category: 'General meeting invitation',
+      category: 'Notice of general meeting',
       name: 'Kevätkokous 2026',
     })
 
     await expect(
-      documentDetails(page).getByText('General meeting invitation'),
+      documentDetails(page).getByText('Notice of general meeting'),
     ).toBeVisible()
     await openDocuments(page, flat)
     await expect(
       page
-        .getByRole('region', { name: 'General meeting invitations' })
+        .getByRole('region', { name: 'Notices of general meetings' })
         .getByText('Kevätkokous 2026'),
     ).toBeVisible()
   })

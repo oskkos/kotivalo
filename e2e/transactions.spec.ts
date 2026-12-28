@@ -228,10 +228,10 @@ test.describe('Choosing how an improvement is deducted', () => {
       amount: '8 400',
       date: `12/03/${lastYear}`,
       note: 'Keittiöremontti',
-      deduction: 'Add to the acquisition cost',
+      deduction: 'Added to the acquisition cost',
     })
     await page.getByRole('listitem').getByRole('link').click()
-    await expect(page.getByText('Add to the acquisition cost')).toBeVisible()
+    await expect(page.getByText('Added to the acquisition cost')).toBeVisible()
     await expect(page.getByText('Not on form 7H')).toBeVisible()
 
     await page.getByRole('link', { name: 'Edit' }).click()

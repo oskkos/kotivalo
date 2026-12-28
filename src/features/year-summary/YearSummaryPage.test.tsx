@@ -486,7 +486,7 @@ describe('A rental loss in the estimate', () => {
     expect(box.getByText(/deducted from other capital income/)).toBeVisible()
     expect(
       box.getByText(
-        /below market rent, a loss from letting it can’t be deducted/,
+        /below market rent, a loss from letting it can't be deducted/,
       ),
     ).toBeVisible()
   })
@@ -507,18 +507,18 @@ describe('What to remember on the tax return', () => {
     renderPage(view())
     const box = within(shown())
     expect(box.getByText('Your own costs')).toBeVisible()
-    expect(box.getByText('The loan’s purpose')).toBeVisible()
-    expect(box.getByText('The loan’s other costs')).toBeVisible()
+    expect(box.getByText("The loan's purpose")).toBeVisible()
+    expect(box.getByText("The loan's other costs")).toBeVisible()
     expect(
       box.getByText(/not in the figures or the tax estimate/),
     ).toBeVisible()
     expect(
       box.getByText(
-        /below market rent \(käypä vuokra\), .* report the loan’s interest under Other debt/,
+        /below market rent \(käypä vuokra\), .* report the loan's interest under Other debt/,
       ),
     ).toBeVisible()
     expect(
-      box.getByText(/below market rent, they can’t be deducted either/),
+      box.getByText(/below market rent, they can't be deducted either/),
     ).toBeVisible()
     expect(
       estimateCard().compareDocumentPosition(shown()) &

@@ -64,7 +64,7 @@ describe("Correcting a paper's summary", () => {
       within(row('Point 1')).getByRole('button', { name: 'Decided' }),
     ).toHaveAttribute('aria-pressed', 'true')
     expect(row('Point 2')).not.toHaveTextContent('Read on page')
-    expect(within(row('Date 1')).getByLabelText('Day')).toHaveValue(
+    expect(within(row('Date 1')).getByLabelText('Date')).toHaveValue(
       '08/09/2026',
     )
     expect(within(row('Date 1')).getByLabelText('Time (optional)')).toHaveValue(
@@ -142,14 +142,14 @@ describe("Correcting a paper's summary", () => {
     await user.clear(within(row('Point 1')).getByLabelText('Text'))
     await user.click(screen.getByRole('button', { name: 'Save the summary' }))
 
-    expect(await screen.findByText("Write the point's text.")).toBeVisible()
+    expect(await screen.findByText("Enter the point's text.")).toBeVisible()
     expect(saveSummaryCorrections).not.toHaveBeenCalled()
   })
 
   test('a day or a time that is not one is told under its field', async () => {
     const { user } = setup()
 
-    const day = within(row('Date 2')).getByLabelText('Day')
+    const day = within(row('Date 2')).getByLabelText('Date')
     await user.clear(day)
     await user.type(day, '31.9.2026')
     const time = within(row('Date 1')).getByLabelText('Time (optional)')
@@ -159,7 +159,7 @@ describe("Correcting a paper's summary", () => {
 
     expect(
       await screen.findByText(
-        'Write the time as 17:00 or leave the field empty.',
+        'Enter the time as 17:00 or leave the field empty.',
       ),
     ).toBeVisible()
     expect(

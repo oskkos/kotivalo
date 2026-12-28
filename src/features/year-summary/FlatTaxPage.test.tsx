@@ -230,7 +230,7 @@ describe('Flat details for form 7H', () => {
     expect(within(details).getByText(/^0?1\/0?1–30\/0?9\/2025$/)).toBeVisible()
     expect(within(details).getByText('50%')).toBeVisible()
     expect(
-      within(details).getByText('Not stored in Kotivalo. Fill it in on MyTax.'),
+      within(details).getByText('Not stored in Kotivalo. Enter it in MyTax.'),
     ).toBeVisible()
     expect(
       within(details).queryByRole('button', {
@@ -308,7 +308,7 @@ describe('Checks in the year summary', () => {
     expect(
       normal(screen.getByText(/^The charges and usage charges/).textContent),
     ).toBe(
-      'The charges and usage charges of these months are included in the costs: €399.87 on row 2.2, €90.75 on row 2.3 and €22.50 on row 2.5, total €513.12. They are deductible only if you tried to let the flat.',
+      'The charges and usage charges of these months are included in the costs: €399.87 on row 2.2, €90.75 on row 2.3 and €22.50 on row 2.5, total €513.12. They are deductible only if there was an attempt to let the flat.',
     )
   })
 
@@ -317,7 +317,7 @@ describe('Checks in the year summary', () => {
     expect(
       normal(screen.getByText(/^The charges and usage charges/).textContent),
     ).toBe(
-      'The charges and usage charges of these months are included in the costs: €733.74 on row 2.2. They are deductible only if you tried to let the flat.',
+      'The charges and usage charges of these months are included in the costs: €733.74 on row 2.2. They are deductible only if there was an attempt to let the flat.',
     )
   })
 
@@ -349,7 +349,7 @@ describe('Checks in the year summary', () => {
     ).toBeVisible()
     expect(
       screen.getByRole('heading', {
-        name: 'Rent partly paid: November 2025 (€390.00 missing)',
+        name: 'Rent partly paid: November 2025 (€390.00 outstanding)',
       }),
     ).toBeVisible()
     expect(

@@ -349,7 +349,7 @@ describe('Choosing how an improvement is deducted', () => {
       'aria-pressed',
       'true',
     )
-    expect(choice('Add to the acquisition cost')).toHaveAttribute(
+    expect(choice('Added to the acquisition cost')).toHaveAttribute(
       'aria-pressed',
       'false',
     )
@@ -365,7 +365,7 @@ describe('Choosing how an improvement is deducted', () => {
     const { user, onSaved } = setup()
     await user.type(screen.getByRole('textbox', { name: 'Amount' }), '8400')
     await user.click(screen.getByRole('button', { name: 'Improvement' }))
-    await user.click(choice('Add to the acquisition cost'))
+    await user.click(choice('Added to the acquisition cost'))
     await user.click(screen.getByRole('button', { name: 'Save expense' }))
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalled()
@@ -399,7 +399,7 @@ describe('Choosing how an improvement is deducted', () => {
       category: 'improvement',
       improvementDeduction: 'acquisition_cost',
     })
-    expect(choice('Add to the acquisition cost')).toHaveAttribute(
+    expect(choice('Added to the acquisition cost')).toHaveAttribute(
       'aria-pressed',
       'true',
     )

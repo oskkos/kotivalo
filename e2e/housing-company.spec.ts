@@ -74,7 +74,7 @@ test.describe('Housing company details of a flat', () => {
     await expect(
       page.getByRole('textbox', { name: 'Business ID' }),
     ).toHaveAccessibleDescription(
-      'A Business ID looks like 1234567-1 (seven digits, a hyphen and a check digit).',
+      'Check the Business ID. It looks like 1234567-1 (seven digits, a hyphen and a check digit).',
     )
     await expect(page).toHaveURL(/\/properties\/new$/)
   })
@@ -88,7 +88,7 @@ test.describe('Housing company details of a flat', () => {
 
       await expect(
         page.getByRole('textbox', { name: 'Business ID' }),
-      ).toHaveAccessibleDescription(/^A Business ID looks like/)
+      ).toHaveAccessibleDescription(/^Check the Business ID/)
       await expect(page).toHaveURL(/\/properties\/new$/)
     }
   })

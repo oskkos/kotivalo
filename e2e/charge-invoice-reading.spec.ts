@@ -348,8 +348,10 @@ test.describe("Correcting a paper's summary", () => {
 
     await openSummaryCorrections(page)
     const row = summaryRow(page, 'Date 1')
-    await expect(row.getByLabel('Day')).toHaveValue('08/09/2026')
-    await row.getByLabel('Day').fill('09/09/2026')
+    await expect(row.getByRole('textbox', { name: 'Date' })).toHaveValue(
+      '08/09/2026',
+    )
+    await row.getByRole('textbox', { name: 'Date' }).fill('09/09/2026')
     await row.getByLabel('Time (optional)').fill('')
     await saveSummaryCorrections(page)
 
@@ -387,7 +389,7 @@ test.describe("Correcting a paper's summary", () => {
     await summaryRow(page, 'Point 1').getByLabel('Text').fill('')
     await page.getByRole('button', { name: 'Save the summary' }).click()
 
-    await expect(page.getByText("Write the point's text.")).toBeVisible()
+    await expect(page.getByText("Enter the point's text.")).toBeVisible()
     await expect(page).toHaveURL(/\/summary$/)
     await page.getByRole('button', { name: 'Close' }).click()
     await expect(summaryPart(page).getByRole('listitem')).toHaveCount(2)

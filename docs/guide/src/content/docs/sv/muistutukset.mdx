@@ -1,6 +1,6 @@
 ---
 title: Påminnelser
-description: Vad Kotivalo påminner om, vem som får påminnelserna och när, till e-post och som aviseringar på enheten, aviseringar om andras ändringar och hur man stänger av dem.
+description: Vad Kotivalo påminner om, vem som får påminnelserna och när, per e-post och som aviseringar på enheten, aviseringar om andras ändringar och hur man stänger av dem.
 sidebar:
   badge:
     text: Plus
@@ -60,7 +60,7 @@ import Ui from '../../../components/Ui.astro'
 import Shot from '../../../components/Shot.astro'
 import Plus from '../../../components/Plus.astro'
 
-<Plus /> Kotivalo Plus innehåller påminnelser till e-post och som aviseringar på
+<Plus /> Kotivalo Plus innehåller påminnelser per e-post och som aviseringar på
 enheten. Kotivalo skickar högst ett e-postmeddelande och en avisering om dagen,
 och bara när något är nytt. E-post och aviseringar slås på och av var för sig,
 och vardera skickar påminnelsen för sig, oberoende av den andra. Dessutom
@@ -78,7 +78,7 @@ Varje påminnelse skickas en gång. Om hyran en vecka senare fortfarande är obe
 
 ## Vem får dem
 
-Påminnelserna kommer till e-post om e-postpåminnelserna är på, och som aviseringar om de är påslagna på minst en av dina enheter. De går till varje ägare av en bostad med en andel över 0 % och till en medlem med registreringsrätt när Plus omfattar bostaden: du behöver inte själv ha Plus om en annan ägares Plus omfattar bostaden. De går inte till en medlem med 0 % andel och utan registreringsrätt, och inte för en bostad som Plus inte omfattar, inte heller när bostaden är skrivskyddad. Om du har arkiverat bostaden får du inga påminnelser om den. Skattesäsongens påminnelse följer sin egen regel: den får var och en som hade en andel, när bostaden omfattas av Plus och du har åtkomst till den. En tidigare ägare utan åtkomst får den inte.
+Påminnelserna kommer per e-post om e-postpåminnelserna är på, och som aviseringar om de är påslagna på minst en av dina enheter. De går till varje ägare av en bostad med en andel över 0 % och till en medlem med registreringsrätt när Plus omfattar bostaden: du behöver inte själv ha Plus om en annan ägares Plus omfattar bostaden. De går inte till en medlem med 0 % andel och utan registreringsrätt, och inte för en bostad som Plus inte omfattar, inte heller när bostaden är skrivskyddad. Om du har arkiverat bostaden får du inga påminnelser om den. Skattesäsongens påminnelse följer sin egen regel: den får var och en som hade en andel, när bostaden omfattas av Plus och du har åtkomst till den. En tidigare ägare utan åtkomst får den inte.
 
 ## Meddelandet
 
@@ -112,7 +112,7 @@ skickar Kotivalo en avisering om den till de andra som har åtkomst till
 bostaden. Ändringarna är desamma som syns i bostadens ändringshistorik (se
 [Ändringshistorik](/sv/muutoshistoria/)).
 
-Aviseringar om ändringar slås på och av med samma omkopplare som påminnelserna som aviseringar: <Ui key="reminder_push_switch_label" /> i avsnittet <Ui key="reminder_section_title" /> på kontosidan. En enhet kan inte få bara den ena sorten. Aviseringen kommer bara till de enheter där omkopplaren är på. Om du inte vill ha aviseringar om ändringar stänger du av omkopplaren på den enheten; påminnelserna kommer ändå till e-post, så länge e-postomkopplaren är på.
+Aviseringar om ändringar slås på och av med samma omkopplare som påminnelserna som aviseringar: <Ui key="reminder_push_switch_label" /> i avsnittet <Ui key="reminder_section_title" /> på kontosidan. En enhet kan inte få bara den ena sorten. Aviseringen kommer bara till de enheter där omkopplaren är på. Om du inte vill ha aviseringar om ändringar stänger du av omkopplaren på den enheten; påminnelserna kommer ändå per e-post, så länge e-postomkopplaren är på.
 
 **Vem får aviseringen:** var och en som har åtkomst till bostaden, som ägare med vilken andel som helst eller som medlem, också en medlem med 0 % andel och utan registreringsrätt. Den som gjorde ändringen får ingen avisering om sin egen ändring. Ingen avisering får heller den som har arkiverat bostaden eller saknar en enhet med aviseringar på. En tidigare ägare som inte längre har åtkomst till bostaden får inga aviseringar. För en ändring i en bostad som Plus inte omfattar skickas ingen avisering. Aviseringen kommer till varje enhet hos mottagaren där aviseringar är på.
 
@@ -120,9 +120,9 @@ Aviseringar om ändringar slås på och av med samma omkopplare som påminnelser
 
 **Flera ändringar i rad:** varje bostad och person som gör ändringar har en avisering på din enhet. En ändring larmar om samma person inte har gjort någon annan ändring i samma bostad under de 10 minuterna före den. Annars uppdaterar den samma avisering utan att larma: rubriken visar hur många ändringar personen har gjort i bostaden (till exempel _Oskari gjorde 3 ändringar_), och under den står bostadens gatuadress. Om du har stängt aviseringen kommer den tillbaka med nästa ändring.
 
-## Stänga av påminnelserna till e-post
+## Stänga av påminnelserna per e-post
 
-I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns omkopplaren <Ui key="reminder_switch_label" />. Den är på för varje konto tills du stänger av den. Ändringen sparas direkt och det finns ingen sparaknapp. Omkopplaren stänger av alla påminnelser till e-post för alla bostäder; enheternas aviseringar lämnar den som de är. Om ingen av dina bostäder omfattas av Plus säger avsnittet att påminnelser och aviseringar om ändringar ingår i Kotivalo Plus; båda omkopplarna fungerar ändå, och påminnelserna börjar när en bostad omfattas av Plus.
+I avsnittet <Ui key="reminder_section_title" /> på kontosidan finns omkopplaren <Ui key="reminder_switch_label" />. Den är på för varje konto tills du stänger av den. Ändringen sparas direkt och det finns ingen sparaknapp. Omkopplaren stänger av alla påminnelser per e-post för alla bostäder; enheternas aviseringar lämnar den som de är. Om ingen av dina bostäder omfattas av Plus säger avsnittet att påminnelser och aviseringar om ändringar ingår i Kotivalo Plus; båda omkopplarna fungerar ändå, och påminnelserna börjar när en bostad omfattas av Plus.
 
 <Shot
   id="account-reminders"
