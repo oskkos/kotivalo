@@ -1,13 +1,13 @@
 ## 1. Setting a treatment from before the first period
 
-- [ ] 1.1 `src/server/db/periods.ts`: `periodStartEarlier(db, sequence, { value, from, firstStart })`. With the first period's value it moves that period's start to `from`; with another value it inserts a period from `from` to `dayBefore(firstStart)`. Each statement is guarded by the recording check, the first row still starting at `firstStart`, and no row starting before it (design.md, decision 2). Tests in `periods.server.test.ts`: both cases, a later period untouched, and a stale `firstStart` applying nothing
-- [ ] 1.2 `recurring-amount.repository.server.ts`: `setTreatmentBefore(write)` over the treatment's sequence, with repository tests
-- [ ] 1.3 `setFinancingTreatment`: a date before the first period's start is checked for the month start and the ownership only, and goes to `setTreatmentBefore`. Every other date works as now (decision 3). It is recorded as `financing_treatment.set` with `corrected: false`
-- [ ] 1.4 Workers tests in `recurring-amounts.server.test.ts`: "The same treatment from before the first period", "The other treatment from before the first period", "A date between two treatment periods is refused", and that a date before the ownership is still refused
-- [ ] 1.5 Playwright in `e2e/recurring-amounts.spec.ts`, under "The financing charge treatment": on the treatment form, a date before the first period is saved, and the history shows it
-- [ ] 1.6 With the `generate-user-guides` skill: in `vastikkeet.mdx` and its `sv/` and `en/` pages, that the treatment can be set to start before the first one, and the new hash of "The financing charge treatment"; then `pnpm guide:check`
-- [ ] 1.7 `docs/agents/current-state.md`: `periodStartEarlier` and the treatment's date rule
-- [ ] 1.8 Run `e2e/recurring-amounts.spec.ts` locally, then `pnpm check:changed`, then commit `feat(recurring-amounts): set the treatment for the months before the first one`
+- [x] 1.1 `src/server/db/periods.ts`: `periodStartEarlier(db, sequence, { value, from, firstStart })`. With the first period's value it moves that period's start to `from`; with another value it inserts a period from `from` to `dayBefore(firstStart)`. Each statement is guarded by the recording check, the first row still starting at `firstStart`, and no row starting before it (design.md, decision 2). Tests in `periods.server.test.ts`: both cases, a later period untouched, and a stale `firstStart` applying nothing
+- [x] 1.2 `recurring-amount.repository.server.ts`: `setTreatmentBefore(write)` over the treatment's sequence, with repository tests
+- [x] 1.3 `setFinancingTreatment`: a date before the first period's start is checked for the month start and the ownership only, and goes to `setTreatmentBefore`. Every other date works as now (decision 3). It is recorded as `financing_treatment.set` with `corrected: false`
+- [x] 1.4 Workers tests in `recurring-amounts.server.test.ts`: "The same treatment from before the first period", "The other treatment from before the first period", "A date between two treatment periods is refused", and that a date before the ownership is still refused
+- [x] 1.5 Playwright in `e2e/recurring-amounts.spec.ts`, under "The financing charge treatment": on the treatment form, a date before the first period is saved, and the history shows it
+- [x] 1.6 With the `generate-user-guides` skill: in `vastikkeet.mdx` and its `sv/` and `en/` pages, that the treatment can be set to start before the first one, and the new hash of "The financing charge treatment"; then `pnpm guide:check`
+- [x] 1.7 `docs/agents/current-state.md`: `periodStartEarlier` and the treatment's date rule
+- [x] 1.8 Run `e2e/recurring-amounts.spec.ts` locally, then `pnpm check:changed`, then commit `feat(recurring-amounts): set the treatment for the months before the first one`
 
 ## 2. Clearer items in the list of what needs attention
 

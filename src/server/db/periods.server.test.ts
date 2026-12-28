@@ -10,6 +10,7 @@ import { applyPeriodChange, createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
   occupantsSequence,
+  periodStartEarlier,
   periodUndo,
   periodWrite,
   usageChargeSequence,
@@ -105,6 +106,32 @@ function undo(
 ): Promise<boolean> {
   const { owned = allowed, ...change } = fields
   return applyPeriodChange(db, periodUndo(db, periods(owned), change))
+}
+
+function earlier(
+  periods: Sequence,
+  fields: Parameters<typeof periodStartEarlier>[2] & {
+    owned?: typeof allowed
+  },
+): Promise<boolean> {
+  const { owned = allowed, ...change } = fields
+  return applyPeriodChange(db, periodStartEarlier(db, periods(owned), change))
+}
+
+const amountRows = async () =>
+  (
+    await env.DB.prepare(
+      'SELECT amount, valid_from AS validFrom, valid_to AS validTo FROM usage_charge_amounts ORDER BY valid_from',
+    ).all()
+  ).results
+
+async function twoAmounts() {
+  await write(usageChargePeriods, { value: 2200, from: '2026-07-01' })
+  await write(usageChargePeriods, {
+    value: 3000,
+    from: '2027-01-01',
+    latestStart: '2026-07-01',
+  })
 }
 
 async function rows(table: string): Promise<unknown[]> {
@@ -370,6 +397,76 @@ describe('The shared period statements', () => {
       { validFrom: '2025-03-01', validTo: '2025-12-31' },
       { validFrom: '2026-01-01', validTo: '2026-12-31' },
       { validFrom: '2027-01-01', validTo: null },
+    ])
+  })
+
+  test('starting earlier with the first value moves the first start back', async () => {
+    await twoAmounts()
+    expect(
+      await earlier(usageChargePeriods, {
+        value: 2200,
+        from: '2026-01-01',
+        firstStart: '2026-07-01',
+        firstValue: 2200,
+      }),
+    ).toBe(true)
+    expect(await amountRows()).toEqual([
+      { amount: 2200, validFrom: '2026-01-01', validTo: '2026-12-31' },
+      { amount: 3000, validFrom: '2027-01-01', validTo: null },
+    ])
+  })
+
+  test('starting earlier with another value adds a period that ends before the first', async () => {
+    await twoAmounts()
+    expect(
+      await earlier(usageChargePeriods, {
+        value: 500,
+        from: '2026-01-01',
+        firstStart: '2026-07-01',
+        firstValue: 2200,
+      }),
+    ).toBe(true)
+    expect(await amountRows()).toEqual([
+      { amount: 500, validFrom: '2026-01-01', validTo: '2026-06-30' },
+      { amount: 2200, validFrom: '2026-07-01', validTo: '2026-12-31' },
+      { amount: 3000, validFrom: '2027-01-01', validTo: null },
+    ])
+  })
+
+  test('starting earlier applies nothing for a stale first period or without the right', async () => {
+    await twoAmounts()
+    const stale = {
+      from: '2026-01-01',
+      firstStart: '2026-09-01',
+      firstValue: 2200,
+    }
+    expect(await earlier(usageChargePeriods, { value: 2200, ...stale })).toBe(
+      false,
+    )
+    expect(await earlier(usageChargePeriods, { value: 500, ...stale })).toBe(
+      false,
+    )
+    const read = { from: '2026-01-01', firstStart: '2026-07-01' }
+    expect(
+      await earlier(usageChargePeriods, {
+        value: 500,
+        ...read,
+        firstValue: 1,
+      }),
+    ).toBe(false)
+    for (const value of [2200, 500]) {
+      expect(
+        await earlier(usageChargePeriods, {
+          value,
+          ...read,
+          firstValue: 2200,
+          owned: denied,
+        }),
+      ).toBe(false)
+    }
+    expect(await amountRows()).toEqual([
+      { amount: 2200, validFrom: '2026-07-01', validTo: '2026-12-31' },
+      { amount: 3000, validFrom: '2027-01-01', validTo: null },
     ])
   })
 })

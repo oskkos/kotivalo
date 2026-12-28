@@ -1,3 +1,4 @@
+import type { FinancingTreatment } from '#/server/db/schema'
 import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { recordedChanges } from '#/test/changes'
 import { changeRepository } from '#/features/change-history/change.repository.server'
@@ -386,6 +387,73 @@ describe('The financing charge treatment', () => {
       { validFrom: '2025-03-01', validTo: '2026-12-31', value: 'capitalised' },
       { validFrom: '2027-01-01', validTo: null, value: 'income_recognised' },
     ])
+  })
+
+  test('The same treatment from before the first period', async () => {
+    const treat = (treatment: FinancingTreatment, from: string) =>
+      setFinancingTreatment(deps('annika'), flat, { treatment, from })
+    await treat('capitalised', '2026-07-01')
+    await treat('income_recognised', '2027-01-01')
+    logLines.length = 0
+    expect(await treat('capitalised', '2026-01-01')).toEqual({ ok: true })
+    expect(logLines).toEqual([
+      expect.objectContaining({
+        event: 'financing_treatment.set',
+        from: '2026-01-01',
+        corrected: false,
+      }),
+    ])
+    expect((await view()).treatments).toEqual([
+      { validFrom: '2026-01-01', validTo: '2026-12-31', value: 'capitalised' },
+      { validFrom: '2027-01-01', validTo: null, value: 'income_recognised' },
+    ])
+  })
+
+  test('The other treatment from before the first period', async () => {
+    await setFinancingTreatment(deps('annika'), flat, {
+      treatment: 'capitalised',
+      from: '2026-07-01',
+    })
+    expect(
+      await setFinancingTreatment(deps('annika'), flat, {
+        treatment: 'income_recognised',
+        from: '2026-01-01',
+      }),
+    ).toEqual({ ok: true })
+    expect((await view()).treatments).toEqual([
+      {
+        validFrom: '2026-01-01',
+        validTo: '2026-06-30',
+        value: 'income_recognised',
+      },
+      { validFrom: '2026-07-01', validTo: null, value: 'capitalised' },
+    ])
+  })
+
+  test('A date between two treatment periods is refused', async () => {
+    const treat = (treatment: FinancingTreatment, from: string) =>
+      setFinancingTreatment(deps('annika'), flat, { treatment, from })
+    await treat('capitalised', '2026-01-01')
+    await treat('income_recognised', '2027-01-01')
+    expect(await treat('capitalised', '2026-06-01')).toEqual({
+      ok: false,
+      reason: 'amount_date_too_early',
+    })
+    expect((await view()).treatments).toHaveLength(2)
+  })
+
+  test('a date before the ownership is refused also before the first period', async () => {
+    await setFinancingTreatment(deps('annika'), flat, {
+      treatment: 'capitalised',
+      from: '2026-01-01',
+    })
+    expect(
+      await setFinancingTreatment(deps('annika'), flat, {
+        treatment: 'income_recognised',
+        from: '2025-02-01',
+      }),
+    ).toEqual({ ok: false, reason: 'amount_date_before_ownership' })
+    expect((await view()).treatments).toHaveLength(1)
   })
 
   test("A member can't set the treatment", async () => {
