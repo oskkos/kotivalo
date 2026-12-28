@@ -23,10 +23,10 @@ export function demoRoleFromCookies(cookies: string): DemoRole | undefined {
   return undefined
 }
 
-/** Where a visitor makes an account of their own. */
 /** The open demo, linked from the front page. */
 export const DEMO_URL = 'https://demo.kotivalo.app/'
 
+/** Where a visitor makes an account of their own. */
 export const DEMO_SIGN_UP_URL = 'https://kotivalo.app/sign-in'
 
 /** The header of the 403 that refuses a call in the demo: `change` or `ai`. */
