@@ -184,7 +184,7 @@ export const privacySv: LegalDocument = {
         ul(
           [
             strong('Tillgång till uppgifter:'),
-            ' du kan ladda ned de uppgifter du har sparat under ',
+            ' du kan ladda ner de uppgifter du har sparat under ',
             em('Ladda ner uppgifterna'),
             ' på kontosidan. En kopia av dina övriga uppgifter, till exempel sessioner, får du genom att skriva till ',
             support,
