@@ -4,7 +4,7 @@
 The form 7H figures, flat by flat and year by year, computed from the payments, entries and periods and never stored: the year summary page and a flat's form 7H page with its details, rows and their breakdown, what is not on form 7H and the checks, and copying the values into MyTax. Shares on the cash basis and an improvement's ten-year deduction. Whose figures: the user's own share by default, another owner's, or the whole flats for checking. The year summary as a PDF, a former owner's year summary for the days of their share, the rental income after costs with the capital income tax estimate, and the Finnish originals of the tax terms in Swedish and English. The tax season email reminder is in reminders.
 ## Requirements
 ### Requirement: The year summary page
-A signed-in user SHALL be able to open the year summary page `/year-summary` from Taxes in the bottom bar. It SHALL show one year at a time, chosen with previous and next year buttons ("The year the summary opens on"), with the year in the URL (`?year=2025`). It SHALL show the user's own share unless another person or the whole flats are chosen ("Choosing whose figures"). For the own share, the page SHALL show a card for each flat in the summary ("Flats in the year summary"), in address order. Each card SHALL show the address, the housing company's name and Business ID, or the one of them that is given (with neither, the card SHALL leave the line out, because the chip *Taloyhtiön tiedot puuttuvat* says so), the user's share, row 2.1 and the sum of rows 2.2–2.5 ("Form 7H rows of the own share"), and a chip for each check ("Checks in the year summary"). Selecting a card SHALL open the flat's form 7H page for the same year. Flats the user can see but which are not in the summary SHALL be named in a "Not included" note, with the reason that the user had no share in them that year. The note SHALL also say that loan interest is not on form 7H. For the current year the heading SHALL name the months counted so far, e.g. "tammi–marras". When no flat is in the summary, the page SHALL say that the user had no ownership share in any flat that year, and still offer the selector when the year has owners to choose. When the user sees no flat at all, the empty page SHALL also offer *Lisää asunto*, opening the add flat form ("Adding a flat").
+A signed-in user SHALL be able to open the year summary page `/year-summary` from Taxes in the bottom bar. It SHALL show one year at a time, chosen with previous and next year buttons ("The year the summary opens on"), with the year in the URL (`?year=2025`). It SHALL show the user's own share unless another person or the whole flats are chosen ("Choosing whose figures"). For the own share, the page SHALL show a card for each flat in the summary ("Flats in the year summary"), in address order. Each card SHALL show the address, the housing company's name and Business ID, or the one of them that is given (with neither, the card SHALL leave the line out, because the chip *Taloyhtiön tiedot puuttuvat* says so), the user's share, row 2.1 and the sum of rows 2.2–2.5 ("Form 7H rows of the own share"), and a chip for each check ("Checks in the year summary"). Selecting a card SHALL open the flat's form 7H page for the same year. In a window 1200 px or wider the flats SHALL be a table instead of cards ("The year summary as a table on wide screens"). Flats the user can see but which are not in the summary SHALL be named in a "Not included" note, with the reason that the user had no share in them that year. The note SHALL also say that loan interest is not on form 7H. For the current year the heading SHALL name the months counted so far, e.g. "tammi–marras". When no flat is in the summary, the page SHALL say that the user had no ownership share in any flat that year, and still offer the selector when the year has owners to choose. When the user sees no flat at all, the empty page SHALL also offer *Lisää asunto*, opening the add flat form ("Adding a flat").
 
 #### Scenario: The cards of the flats owned in the year
 - **WHEN** Annika owns 5000 basis points of `Kuusikuja 3 B 12` and `Rantatie 15 C 21`, and opens Taxes and the year 2025
@@ -393,7 +393,7 @@ It SHALL NOT show the flat details card or any copy button. Back SHALL return to
 - **THEN** his form 7H page of the flat opens with `person=<Mikko's id>` and the same year
 
 ### Requirement: Downloading the year summary as a PDF
-The year summary page SHALL have a *Lataa PDF* button under the intro card whenever the year has at least one flat in the summary. Selecting it SHALL build one PDF of the shown year for the chosen holder, the own share, another owner or the whole flats ("Choosing whose figures"), in the browser, and download it. While the PDF is being built, the button SHALL say so and be disabled. Once the file is downloaded, the page SHALL show a notice with the file name. When building it fails, the page SHALL say that the PDF could not be made and the button SHALL work again.
+The year summary page SHALL have a *Lataa PDF* button under the intro card, or in the column on the right in a window 1200 px or wider ("The year summary as a table on wide screens"), whenever the year has at least one flat in the summary. Selecting it SHALL build one PDF of the shown year for the chosen holder, the own share, another owner or the whole flats ("Choosing whose figures"), in the browser, and download it. While the PDF is being built, the button SHALL say so and be disabled. Once the file is downloaded, the page SHALL show a notice with the file name. When building it fails, the page SHALL say that the PDF could not be made and the button SHALL work again.
 
 The file name SHALL be `<app>-<year summary>-<year>` in the user's language, followed by the holder for another owner (their name in lower case, letters and digits only, words joined by hyphens) or for the whole flats, and `.pdf`. In Finnish: `kotivalo-vuosiyhteenveto-2025.pdf`, `kotivalo-vuosiyhteenveto-2025-mikko-virtanen.pdf` and `kotivalo-vuosiyhteenveto-2025-koko-asunnot.pdf`.
 
@@ -572,7 +572,7 @@ On a former owner's form 7H page and in their PDF, the tenancies SHALL be clippe
 
 ### Requirement: Rental income after costs
 The rental income after costs SHALL be row 2.1 minus rows 2.2–2.5 of the holder's share, computed from the year summary's figures and never stored. CONCEPT.md §4.5 notes that form 7H itself asks for no profit or loss, so wherever it is shown it SHALL be marked as not a form 7H value and SHALL have no copy button.
-- **The year summary page:** whenever the summary has at least one flat card, a card under the flat cards SHALL show the cards' row 2.1 summed, rows 2.2–2.5 summed, and the rental income after costs. This applies for every holder: the own share, another owner and the whole flats. The card also carries the estimate ("The capital income tax estimate").
+- **The year summary page:** whenever the summary has at least one flat card, a card under the flat cards, or beside their table ("The year summary as a table on wide screens"), SHALL show the cards' row 2.1 summed, rows 2.2–2.5 summed, and the rental income after costs. This applies for every holder: the own share, another owner and the whole flats. The card also carries the estimate ("The capital income tax estimate").
 - **A flat's form 7H page:** for the own share and another owner, a line under row 2.5 SHALL show the flat's rental income after costs.
 
 #### Scenario: The rental income after costs of the year
@@ -818,4 +818,30 @@ In Swedish and English, the loan's purpose and market rent (*käypä vuokra*) SH
 #### Scenario: The loan's purpose in English
 - **WHEN** Annika's language is English, and she opens her year summary of 2025
 - **THEN** the card names the loan's purpose in English, followed by "(tulonhankkimislaina)"
+
+### Requirement: The year summary as a table on wide screens
+In a window 1200 px or wider, the year summary page SHALL show its flats in a table instead of cards, in address order, for every choice of person. Each flat's row SHALL show:
+- the address, and under it what its card shows: the housing company and its Business ID, the share (for the whole flats, the owners with their shares) and the checks
+- the amounts of rows 2.1, 2.2, 2.3, 2.4 and 2.5, each in a column with the row's number and name
+- the result, row 2.1 minus rows 2.2–2.5, in a column that says it is not on form 7H ("Rental income after costs")
+
+The last row SHALL show each column's total. Selecting a flat's row or its address SHALL open its form 7H page for the same year and the same choice of person. A table wider than its place SHALL scroll in its own box, not the page.
+
+*Lataa PDF*, the rental income after costs card and *Muista veroilmoituksessa* SHALL be in a column on the right of the table. In a narrower window the page SHALL have the cards and no table.
+
+#### Scenario: The flats in a table beside the result
+- **WHEN** a signed-in user with the flats `Hallilantie 12 B 8`, `Koivupolku 7 A 4`, `Kuusikuja 3 B 12` and `Rantatie 15 C 21` opens the year summary in a window of 1280 × 800 px
+- **THEN** a table lists the four flats in that order and their total, *Vuokratulot kulujen jälkeen* and *Lataa PDF* are on the right of it, and the page does not scroll sideways
+
+#### Scenario: The rows and the result of a flat
+- **WHEN** the owner of 10000 basis points of `Kuusikuja 3 B 12` all of 2025, whose maintenance charge is 20000 cents a month and who has no other entries, opens 2025 in a window of 1280 × 800 px
+- **THEN** the flat's row shows `2 400,00 €` for row 2.2, `0,00 €` for the other rows and the result `−2 400,00 €`
+
+#### Scenario: Opening a flat from its row
+- **WHEN** the owner of `Kuusikuja 3 B 12` selects its row in the table of 2025
+- **THEN** `/year-summary/<its id>?year=2025` opens
+
+#### Scenario: A narrower window has the cards
+- **WHEN** the owner of `Kuusikuja 3 B 12` opens the year summary in a window of 1100 × 800 px
+- **THEN** the page shows the flat's card and no table
 
