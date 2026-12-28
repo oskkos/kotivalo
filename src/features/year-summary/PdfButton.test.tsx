@@ -69,7 +69,7 @@ describe('Downloading the year summary as a PDF', () => {
     expect(load).toHaveBeenCalledWith({ year: 2025, person: 'whole' })
     expect(save).toHaveBeenCalledWith(
       expect.any(Blob),
-      'kotivalo-year-summary-2025-whole-flats.pdf',
+      'kotivalo-year-summary-2025-all-shares.pdf',
     )
   })
 

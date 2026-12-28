@@ -902,7 +902,7 @@
   "flat_tax_identity_code_text": "Ei tallenneta Kotivaloon. Täytä OmaVerossa.",
   "flat_tax_kicker": "Lomake 7H · {year} · oma osuutesi",
   "flat_tax_kicker_person": "Lomake 7H · {year} · {name}",
-  "flat_tax_kicker_whole": "Lomake 7H · {year} · koko asunto (100\u00a0%)",
+  "flat_tax_kicker_whole": "Lomake 7H · {year} · kaikkien osuudet (100\u00a0%)",
   "flat_tax_missing": "Puuttuu",
   "flat_tax_net": "Vuokratulot kulujen jälkeen",
   "flat_tax_net_note": "Ei lomakkeelle 7H",
@@ -968,7 +968,7 @@
   "front_page_shot_details_alt": "Asunnon tiedot: vuokrasuhde, vastikkeet ja omistajat",
   "front_page_shot_flats_alt": "Asuntolista, jossa asunnot, vuokran tila ja omistajat",
   "front_page_shot_summary_alt": "Vuosiyhteenveto ja omistajan lomakkeen 7H luvut",
-  "front_page_shots_title": "Näin Kotivalo näyttää",
+  "front_page_shots_title": "Tältä Kotivalo näyttää",
   "front_page_sign_in": "Kirjaudu sisään",
   "front_page_title": "Kotivalo – Valoa vuokranantajan arkeen",
   "install_app_button": "Asenna Kotivalo",
@@ -1217,7 +1217,7 @@
   "pdf_estimate_note": "Arvio koskee vain näitä asuntoja: lainan korkoja ja muita pääomatuloja ei ole mukana. Pääomatulon {limit} ylittävästä osasta vero on {upperRate}.",
   "pdf_failed": "PDF:n tekeminen ei onnistunut.",
   "pdf_file_stem": "Kotivalo vuosiyhteenveto",
-  "pdf_file_whole": "koko asunnot",
+  "pdf_file_whole": "kaikkien osuudet",
   "pdf_footer": "Kotivalo · Vuosiyhteenveto {year} · {holder} · Sivu {page}/{pages}",
   "pdf_holder_own": "Oma osuutesi · {name}",
   "pdf_made": "Tehty {date}",
@@ -2491,7 +2491,7 @@
   "year_summary_holder_own": "Oma osuutesi",
   "year_summary_holder_sheet_close": "Sulje",
   "year_summary_holder_sheet_title": "Kenen luvut näytetään?",
-  "year_summary_holder_whole": "Koko asunnot (100\u00a0%)",
+  "year_summary_holder_whole": "Kaikkien osuudet (100\u00a0%)",
   "year_summary_income": "Vuokratulot (2.1)",
   "year_summary_intro": "Lomake 7H täytetään asunnoittain. Avaa asunto ja kopioi luvut OmaVeroon.",
   "year_summary_intro_title": [
@@ -2562,8 +2562,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Koko asunnot · {count} asunto",
-        "countPlural=other": "Koko asunnot · {count} asuntoa"
+        "countPlural=one": "Kaikkien osuudet · {count} asunto",
+        "countPlural=other": "Kaikkien osuudet · {count} asuntoa"
       }
     }
   ]

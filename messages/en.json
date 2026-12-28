@@ -902,7 +902,7 @@
   "flat_tax_identity_code_text": "Not stored in Kotivalo. Enter it in MyTax.",
   "flat_tax_kicker": "Form 7H · {year} · your own share",
   "flat_tax_kicker_person": "Form 7H · {year} · {name}",
-  "flat_tax_kicker_whole": "Form 7H · {year} · whole flat (100%)",
+  "flat_tax_kicker_whole": "Form 7H · {year} · all owners' shares (100%)",
   "flat_tax_missing": "Missing",
   "flat_tax_net": "Rental income after costs",
   "flat_tax_net_note": "Not on form 7H",
@@ -1217,7 +1217,7 @@
   "pdf_estimate_note": "The estimate covers only these flats: loan interest and other capital income are not included. Capital income above {limit} is taxed at {upperRate}.",
   "pdf_failed": "The PDF could not be made.",
   "pdf_file_stem": "Kotivalo year summary",
-  "pdf_file_whole": "whole flats",
+  "pdf_file_whole": "all shares",
   "pdf_footer": "Kotivalo · Year summary {year} · {holder} · Page {page}/{pages}",
   "pdf_holder_own": "Your own share · {name}",
   "pdf_made": "Created {date}",
@@ -2491,7 +2491,7 @@
   "year_summary_holder_own": "Your own share",
   "year_summary_holder_sheet_close": "Close",
   "year_summary_holder_sheet_title": "Whose figures do you want to see?",
-  "year_summary_holder_whole": "Whole flats (100%)",
+  "year_summary_holder_whole": "All owners' shares (100%)",
   "year_summary_income": "Rental income (2.1)",
   "year_summary_intro": "Form 7H is filled in flat by flat. Open a flat and copy the figures into MyTax.",
   "year_summary_intro_title": [
@@ -2562,8 +2562,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Whole flats · {count} flat",
-        "countPlural=other": "Whole flats · {count} flats"
+        "countPlural=one": "All owners' shares · {count} flat",
+        "countPlural=other": "All owners' shares · {count} flats"
       }
     }
   ]

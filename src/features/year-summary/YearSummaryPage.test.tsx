@@ -366,7 +366,7 @@ describe('Choosing whose figures', () => {
         ],
       }),
     )
-    expect(screen.getByText('Whole flats · 1 flat')).toBeVisible()
+    expect(screen.getByText("All owners' shares · 1 flat")).toBeVisible()
     expect(screen.getByText(/are not reported as such/)).toBeVisible()
     expect(
       within(flatLinks()[0]).getByText('Annika 50% · Mikko Virtanen 50%'),

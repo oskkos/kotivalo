@@ -902,7 +902,7 @@
   "flat_tax_identity_code_text": "Sparas inte i Kotivalo. Fyll i den i MinSkatt.",
   "flat_tax_kicker": "Blankett 7H · {year} · din egen andel",
   "flat_tax_kicker_person": "Blankett 7H · {year} · {name}",
-  "flat_tax_kicker_whole": "Blankett 7H · {year} · hela bostaden (100\u00a0%)",
+  "flat_tax_kicker_whole": "Blankett 7H · {year} · allas andelar (100\u00a0%)",
   "flat_tax_missing": "Saknas",
   "flat_tax_net": "Hyresinkomster efter kostnader",
   "flat_tax_net_note": "Inte på blankett 7H",
@@ -1217,7 +1217,7 @@
   "pdf_estimate_note": "Uppskattningen gäller bara de här bostäderna: räntor på lån och andra kapitalinkomster ingår inte. Kapitalinkomst över {limit} beskattas med {upperRate}.",
   "pdf_failed": "Det gick inte att skapa PDF-filen.",
   "pdf_file_stem": "Kotivalo årssammandrag",
-  "pdf_file_whole": "hela bostäderna",
+  "pdf_file_whole": "allas andelar",
   "pdf_footer": "Kotivalo · Årssammandrag {year} · {holder} · Sida {page}/{pages}",
   "pdf_holder_own": "Din egen andel · {name}",
   "pdf_made": "Skapad {date}",
@@ -2491,7 +2491,7 @@
   "year_summary_holder_own": "Din egen andel",
   "year_summary_holder_sheet_close": "Stäng",
   "year_summary_holder_sheet_title": "Vems siffror ska visas?",
-  "year_summary_holder_whole": "Hela bostäderna (100\u00a0%)",
+  "year_summary_holder_whole": "Allas andelar (100\u00a0%)",
   "year_summary_income": "Hyresinkomster (2.1)",
   "year_summary_intro": "Blankett 7H fylls i bostad för bostad. Öppna en bostad och kopiera siffrorna till MinSkatt.",
   "year_summary_intro_title": [
@@ -2562,8 +2562,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Hela bostäderna · {count} bostad",
-        "countPlural=other": "Hela bostäderna · {count} bostäder"
+        "countPlural=one": "Allas andelar · {count} bostad",
+        "countPlural=other": "Allas andelar · {count} bostäder"
       }
     }
   ]
