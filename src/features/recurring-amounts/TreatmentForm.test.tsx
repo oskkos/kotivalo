@@ -122,7 +122,7 @@ describe('The financing charge treatment', () => {
     await user.click(screen.getByRole('button', { name: 'Save treatment' }))
     expect(
       screen.getByText(
-        'Choose a date before the first change, or from the latest change onwards.',
+        'Choose a date before the first date in the history, or from the latest one onwards.',
       ),
     ).toBeVisible()
   })

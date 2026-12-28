@@ -1694,7 +1694,7 @@
   "reason_transaction_not_found": "The entry may have been deleted. Go back to the entries and reload the page.",
   "reason_transaction_not_found_title": "Entry not found",
   "reason_transaction_note_too_long": "The description is too long. Use at most 200 characters.",
-  "reason_treatment_date_between_changes": "Choose a date before the first change, or from the latest change onwards.",
+  "reason_treatment_date_between_changes": "Choose a date before the first date in the history, or from the latest one onwards.",
   "reason_treatment_nothing_to_undo": "The treatment isn't set, so there is nothing to undo. Reload the page.",
   "reason_treatment_nothing_to_undo_title": "No change to undo",
   "reason_treatment_required": "Choose a treatment.",

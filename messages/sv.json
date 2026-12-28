@@ -1694,7 +1694,7 @@
   "reason_transaction_not_found": "Registreringen kan ha tagits bort. Gå tillbaka till registreringarna och ladda om sidan.",
   "reason_transaction_not_found_title": "Registreringen hittades inte",
   "reason_transaction_note_too_long": "Beskrivningen är för lång. Högst 200 tecken.",
-  "reason_treatment_date_between_changes": "Välj ett datum före den första ändringen eller från och med den senaste ändringen.",
+  "reason_treatment_date_between_changes": "Välj ett datum före det första datumet i historiken eller från och med det senaste.",
   "reason_treatment_nothing_to_undo": "Behandlingen är inte angiven, så det finns inget att ångra. Ladda om sidan.",
   "reason_treatment_nothing_to_undo_title": "Ingen ändring att ångra",
   "reason_treatment_required": "Välj behandling.",
