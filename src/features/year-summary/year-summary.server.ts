@@ -129,6 +129,15 @@ async function loadInputs(
   }
 }
 
+/** Each row's amount alone, for the summary's table. */
+const rowCents = (rows: FlatYear['rows']): FlatCard['rows'] => ({
+  '2.1': rows['2.1'].cents,
+  '2.2': rows['2.2'].cents,
+  '2.3': rows['2.3'].cents,
+  '2.4': rows['2.4'].cents,
+  '2.5': rows['2.5'].cents,
+})
+
 /** The ownership of the flats with these ids. */
 const pick = (
   ownership: Partial<Record<string, Period[]>>,
@@ -251,6 +260,7 @@ async function summarise(
       share: result.details.share,
       income: income.cents,
       costs: Object.values(costRows).reduce((sum, row) => sum + row.cents, 0),
+      rows: rowCents(result.rows),
       checks: result.checks,
       owners:
         holder.kind === 'whole'
@@ -402,23 +412,36 @@ export async function loadFlatYear(
   // A flat the user formerly owned opens for the own share, whatever `person`
   // says, and with no owners.
   const isFormer = !accessible.some((f) => f.id === propertyId)
-  // Another owner is known from all the user's flats, as in the summary, so
-  // an owner of another flat gets this flat's no-share state with their name.
-  let holder = holderOf(deps.userId, [], isFormer ? undefined : person)
-  let names: Record<string, string | null> = {}
-  if (!isFormer && holder.kind === 'owner' && person !== undefined) {
-    const ids = accessible.map((f) => f.id)
-    const [ownership, allNames] = await Promise.all([
-      deps.ownership.rowsFor(ids),
-      deps.ownership.namesFor(ids),
-    ])
-    holder = holderOf(deps.userId, periodsOf(ownership), person)
-    names = allNames
-  }
+  // The other flats of the summary need every flat's ownership. Another
+  // owner is known from all the user's flats, as in the summary, so an owner
+  // of another flat gets this flat's no-share state with their name; a
+  // former flat never makes someone a known person.
+  const named = !isFormer && person !== undefined && person !== 'whole'
+  const [ownership, names] = await Promise.all([
+    deps.ownership.rowsFor([...accessible, ...former].map((f) => f.id)),
+    named
+      ? deps.ownership.namesFor(accessible.map((f) => f.id))
+      : Promise.resolve<Record<string, string | null>>({}),
+  ])
+  const accessibleIds = new Set(accessible.map((f) => f.id))
+  const holder = holderOf(
+    deps.userId,
+    periodsOf(pick(ownership, accessibleIds)),
+    isFormer ? undefined : person,
+  )
   const loaded = await loadInputs(deps, [flat], (ownership) => {
     const periods = periodsOf(ownership)
     return year ?? openingYear(yearsOf(periods, holder, day), day)
   })
+  // As in the summary, only the own share counts the flats formerly owned.
+  const own = holder.kind === 'owner' && holder.userId === deps.userId
+  const flats = (own ? [...accessible, ...former] : accessible)
+    .filter((f) => ownedInYear(ownership[f.id] ?? [], holder, loaded.year, day))
+    .map((f) => ({
+      propertyId: f.id,
+      streetAddress: f.streetAddress,
+      share: shareAtEnd(ownership[f.id] ?? [], holder, loaded.year, day),
+    }))
   const [input] = loaded.inputs
   const { included, rows, outside, details, checks } = flatYear(
     input,
@@ -448,6 +471,7 @@ export async function loadFlatYear(
     holder: holderView(deps.userId, holder, { ...names, ...loaded.names }),
     owners,
     former: isFormer,
+    flats,
     flat: included ? { rows, outside, details, checks, breakdown } : null,
   }
 }

@@ -28,6 +28,7 @@ const card = (over: Partial<FlatCard> = {}): FlatCard => ({
   share: 5000,
   income: 489500,
   costs: 0,
+  rows: { '2.1': 489500, '2.2': 0, '2.3': 0, '2.4': 0, '2.5': 0 },
   checks: [],
   owners: [],
   ...over,

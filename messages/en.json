@@ -796,6 +796,7 @@
   "flat_tax_add_label": "Add: {detail}",
   "flat_tax_apartment_number": "Apartment number",
   "flat_tax_back": "Back to the year summary",
+  "flat_tax_back_year": "Year summary {year}",
   "flat_tax_band_former_text": "You no longer own the flat, so you see only the figures for your own ownership period. The tenants shown are those of that period.",
   "flat_tax_band_former_title": "Your ownership period",
   "flat_tax_band_person_text": "The figures are calculated on their share. They may have other rental flats to report.",
@@ -2503,6 +2504,7 @@
   "year_summary_reminders_title": "Remember on your tax return",
   "year_summary_share": "Your share {share}",
   "year_summary_share_person": "Share {share}",
+  "year_summary_table_title": "The flats and the rows of form 7H",
   "year_summary_whole_intro": "The figures are calculated for the whole flats, for checking. They are not reported as such: each owner reports their own share on form 7H.",
   "year_summary_whole_title": [
     {

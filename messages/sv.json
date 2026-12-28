@@ -796,6 +796,7 @@
   "flat_tax_add_label": "Lägg till: {detail}",
   "flat_tax_apartment_number": "Lägenhetens nummer",
   "flat_tax_back": "Tillbaka till årssammandraget",
+  "flat_tax_back_year": "Årssammandrag {year}",
   "flat_tax_band_former_text": "Du äger inte längre bostaden och ser därför bara siffrorna för din egen ägarperiod. Hyresgästerna är de som bodde där under din ägarperiod.",
   "flat_tax_band_former_title": "Din ägarperiod",
   "flat_tax_band_person_text": "Siffrorna har räknats med personens andel. Personen kan ha andra uthyrda bostäder som ska tas upp i deklarationen.",
@@ -2503,6 +2504,7 @@
   "year_summary_reminders_title": "Kom ihåg i skattedeklarationen",
   "year_summary_share": "Din andel {share}",
   "year_summary_share_person": "Andel {share}",
+  "year_summary_table_title": "Bostäderna och raderna på blankett 7H",
   "year_summary_whole_intro": "Siffrorna är räknade för hela bostäderna för kontrollens skull. De deklareras inte som sådana: varje ägare deklarerar sin egen andel på blankett 7H.",
   "year_summary_whole_title": [
     {

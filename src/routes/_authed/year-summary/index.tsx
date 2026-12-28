@@ -34,6 +34,13 @@ function YearSummaryRoute() {
           search: { year: view.year, person },
         })
       }}
+      onFlat={(propertyId) => {
+        void router.navigate({
+          to: '/year-summary/$propertyId',
+          params: { propertyId },
+          search: { year: view.year, person: personParam(view.holder) },
+        })
+      }}
       bottomNav={<BottomNav current="year-summary" />}
     />
   )
