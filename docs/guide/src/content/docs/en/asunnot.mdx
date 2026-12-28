@@ -48,7 +48,31 @@ requirements:
     hash: '02e772a3c020'
   - spec: layout
     name: 'The flats list on wide screens'
-    hash: '566f4b2ec63c'
+    hash: 'b6b1ebf9df34'
+  - spec: attention
+    name: 'What needs attention'
+    hash: '4414468904be'
+  - spec: attention
+    name: 'A deposit not returned needs attention'
+    hash: 'a19edd01fe71'
+  - spec: attention
+    name: 'Unpaid rent needs attention'
+    hash: 'f849cb3eca2f'
+  - spec: attention
+    name: 'A tenancy ending needs attention'
+    hash: 'c166b330b48d'
+  - spec: attention
+    name: 'Missing flat details need attention'
+    hash: 'aff7796a4891'
+  - spec: attention
+    name: 'Grouping what needs attention'
+    hash: 'c4ac18caec47'
+  - spec: attention
+    name: 'The attention card on wide screens'
+    hash: '0adde5c23967'
+  - spec: attention
+    name: 'The attention row on narrow screens'
+    hash: '25108e3ccae6'
   - spec: properties
     name: 'The flat details page in two columns on wide screens'
     hash: '20961fa7b37b'
@@ -94,6 +118,25 @@ On a wide screen, such as a computer's, this month's rent summary is on the righ
 You see only the flats you have added yourself or whose invitation you have accepted. A pending invitation doesn't give access yet. Another user's flat doesn't show on the list and can't be opened.
 
 If you have no flats or all of them are archived, the list says briefly what Kotivalo does and offers <Ui key="property_add" />. Pending invitations show above it.
+
+## Needs attention
+
+When something needs you to act, the flats list has <Ui key="attention_title" />. It gathers in one place what concerns your flats that you haven't archived and can record on: you as an owner, or as a member with recording rights. The list is free and is worked out again each time you open the flats list. Nothing is stored or sent.
+
+The list can have:
+
+- deposit not returned: the last rent day has come and no return is recorded. The item shows the tenant and the return deadline, also after the deadline has passed
+- rent not paid: the unpaid months of one tenancy are one item, showing the number of months and the sum missing. The months count from the start of the previous year, and a month is unpaid after its due date
+- tenancy ending: the last rent day is 14 days away or nearer and the flat has no next tenancy
+- charges missing, financing charge treatment missing or housing company details missing: the form 7H figures need them
+
+Each item names the flat by its street address and opens the page where the matter is handled. An item goes away by itself when the matter is done or the day has passed. It can't be dismissed. A vacant flat is not an item of its own, and the list isn't shown at all when nothing needs attention.
+
+When there are more than five items, the items of one kind on several flats become one row, for example "Charges missing · 4 flats". Selecting the row shows the flats under it, and selecting it again hides them.
+
+In a wide window the list is a card under the rent summary on the right. In a narrower window, such as on a phone, there is one row above the flats, for example "3 things need attention". Selecting it opens the same list in a dialog that can be closed without choosing anything.
+
+<Shot id="attention-list" alt="The Needs attention list on the flats list" />
 
 ## Add a flat
 

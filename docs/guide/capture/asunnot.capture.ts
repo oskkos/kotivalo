@@ -34,6 +34,24 @@ test('The flats list and adding a flat', async ({ page }) => {
   await shot(page, 'flat-form-filled', { fullPage: true })
 })
 
+test('What needs attention', async ({ page }) => {
+  // A flat of its own without charges or housing company details, so that
+  // there is something to list whatever the demo data is.
+  await addFlat(page, {
+    streetAddress: 'Tammitie 9 A 2',
+    postcode: '33100',
+    city: 'Tampere',
+    rooms: 2,
+    floorArea: '40',
+  })
+  await page.goto('/')
+  await waitForHydration(page)
+  // The row's own button: the only one on the list that opens a dialog.
+  await page.locator('button[aria-haspopup="dialog"]').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await shot(page, 'attention-list')
+})
+
 test('The details page and editing a flat', async ({ page }) => {
   const id = await demoFlatId(page, koivukatu.streetAddress)
   await page.goto(`/properties/${id}`)
