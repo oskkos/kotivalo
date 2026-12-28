@@ -11,11 +11,14 @@ import {
   AmountForm,
   amountFormTitle,
 } from '#/features/recurring-amounts/AmountForm'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/amounts/financing/$chargeId',
 )({
+  // The year shown on the page the form was opened from, to return to.
+  validateSearch: yearSearch,
   loader: async ({ params }) => {
     const [view, property] = await Promise.all([
       getRecurringAmounts({ data: { propertyId: params.propertyId } }),
@@ -61,11 +64,13 @@ export const Route = createFileRoute(
 function FinancingChargeRoute() {
   const { view, charge, address } = Route.useLoaderData()
   const { propertyId } = Route.useParams()
+  const { year } = Route.useSearch()
   const router = useRouter()
   const toPage = () =>
     router.navigate({
       to: '/properties/$propertyId/amounts',
       params: { propertyId },
+      search: { year },
     })
   return (
     <AmountForm
