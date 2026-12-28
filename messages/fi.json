@@ -259,6 +259,8 @@
     }
   ],
   "attention_deposit_text": "{name} · määräaika {date}",
+  "attention_detail_apartment_number": "huoneiston numero",
+  "attention_detail_housing_company_name": "taloyhtiön nimi",
   "attention_details_missing_text": "Puuttuu: {details}",
   "attention_ending_text": "{name} · viimeinen vuokrapäivä {date}",
   "attention_ending_title": "Vuokrasuhde päättyy",
@@ -269,8 +271,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{name} · {amount} puuttuu ({count}\u00a0kuukausi)",
-        "countPlural=other": "{name} · {amount} puuttuu ({count}\u00a0kuukautta)"
+        "countPlural=one": "{name} · {amount}\u00a0puuttuu ({count}\u00a0kuukausi)",
+        "countPlural=other": "{name} · {amount}\u00a0puuttuu ({count}\u00a0kuukautta)"
       }
     }
   ],
