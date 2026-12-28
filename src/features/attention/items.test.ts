@@ -89,7 +89,7 @@ describe('What needs attention', () => {
     expect(kindsOf(list)).toEqual(['rent_unpaid:kuusikuja'])
   })
 
-  test('A member with recording rights sees the flat’s items', () => {
+  test("A member with recording rights sees the flat's items", () => {
     const list = items(
       [
         {
