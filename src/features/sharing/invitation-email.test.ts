@@ -14,7 +14,7 @@ describe('invitationEmail', () => {
     const email = invitationEmail({ ...options, locale: 'fi' })
 
     expect(email.to).toBe('jussi@example.com')
-    expect(email.subject).toBe('Sinut on kutsuttu asuntoon Kotivalossa')
+    expect(email.subject).toBe('Sinulle on jaettu asunto Kotivalossa')
     expect(email.text).toContain(
       'Annika (anna@example.com) jakoi sinulle asunnon Kotivalossa',
     )
@@ -40,8 +40,8 @@ describe('invitationEmail', () => {
   })
 
   test.each([
-    ['sv', 'Du har bjudits in till en bostad i Kotivalo', 'Öppna Kotivalo'],
-    ['en', "You're invited to a flat in Kotivalo", 'Open Kotivalo'],
+    ['sv', 'En bostad har delats med dig i Kotivalo', 'Öppna Kotivalo'],
+    ['en', 'A flat has been shared with you in Kotivalo', 'Open Kotivalo'],
   ] as const)('is written in %s', (locale, subject, action) => {
     const email = invitationEmail({ ...options, locale })
     expect(email.subject).toBe(subject)

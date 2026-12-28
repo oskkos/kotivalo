@@ -88,7 +88,7 @@ describe('Entry categories', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Other income' }))
     expect(hint()).toHaveTextContent('Taxable rental income')
-    expect(hint()).toHaveTextContent("Rent isn't logged")
+    expect(hint()).toHaveTextContent("Rent isn't recorded")
   })
 })
 
