@@ -1248,6 +1248,18 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
       }),
   ],
   [
+    'amounts.setTreatmentBefore',
+    () =>
+      repos.amounts.setTreatmentBefore({
+        propertyId: koivupolku,
+        actorId: 'annika',
+        treatment: 'capitalised',
+        from: '2025-06-01',
+        firstStart: '2026-01-01',
+        firstValue: 'income_recognised',
+      }),
+  ],
+  [
     'amounts.undoLatestTreatment',
     () =>
       repos.amounts.undoLatestTreatment({
