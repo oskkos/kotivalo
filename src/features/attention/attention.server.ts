@@ -3,6 +3,7 @@
 // number of queries, whatever the number of flats (design.md, decision 7),
 // and nothing is stored or logged: it is a read.
 import type { DepositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import type { OwnershipRepository } from '#/features/ownership/ownership.repository.server'
 import type { PlanRepository } from '#/features/plus/plan.repository.server'
 import { canRecordIn } from '#/features/plus/standing'
 import {
@@ -21,6 +22,7 @@ export interface AttentionDeps extends TenancyDataDeps {
   plan: PlanRepository
   amounts: RecurringAmountRepository
   depositReturns: DepositReturnRepository
+  ownership: OwnershipRepository
   /** The language the street addresses are put in order by. */
   locale: string
   now: () => Date
@@ -54,10 +56,11 @@ export async function getAttention(
     return { today, items: [] }
   }
   const ids = flats.map((flat) => flat.id)
-  const [data, amounts, returns] = await Promise.all([
+  const [data, amounts, returns, owned] = await Promise.all([
     loadTenancyData(deps, ids),
     deps.amounts.forProperties(ids),
     deps.depositReturns.forProperties(ids),
+    deps.ownership.rowsFor(ids),
   ])
   const input: AttentionFlat[] = flats.map((flat) => {
     const own = amounts[flat.id]
@@ -79,6 +82,7 @@ export async function getAttention(
         exceptions: own.exceptions,
       },
       treatments: own.treatments,
+      ownedFrom: owned[flat.id]?.at(-1)?.validFrom ?? null,
       returned: new Set(
         returns
           .filter((depositReturn) => depositReturn.propertyId === flat.id)

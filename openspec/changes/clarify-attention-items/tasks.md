@@ -26,6 +26,11 @@
 ## 3. Review and archive
 
 - [ ] 3.1 Push, read CI (`gh pr checks`) and fix every failure in one go
-- [ ] 3.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
+- [x] 3.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
 - [ ] 3.3 Run the `pr-review` skill and handle its findings
-- [ ] 3.4 `openspec archive clarify-attention-items` as the PR's last commit, `docs(openspec): archive clarify-attention-items`
+- [x] 3.4 From the review, agreed with the user on 2026-12-28:
+  - The treatment form's own reason, `treatment_date_between_changes`
+  - Months before the ownership don't count in the treatment item
+  - A run of two months written as a range
+  - The rent item's title in Swedish and English: "Obetald hyra", "Rent outstanding"
+- [ ] 3.5 `openspec archive clarify-attention-items` as the PR's last commit, `docs(openspec): archive clarify-attention-items`

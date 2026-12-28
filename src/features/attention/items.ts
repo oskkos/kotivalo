@@ -52,6 +52,8 @@ export interface AttentionFlat {
   payments: readonly PaymentOfMonth[]
   charges: ChargePeriods
   treatments: readonly Period<FinancingTreatment>[]
+  /** The first day of the flat's first ownership period. */
+  ownedFrom: IsoDate | null
   /** Ids of the tenancies whose deposit return is recorded. */
   returned: ReadonlySet<string>
 }
@@ -214,12 +216,18 @@ function endingItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
   })
 }
 
-/** The months from the first one to today that have a financing charge and no treatment, oldest first. */
+/**
+ * The months from the first one to today that have a financing charge and no
+ * treatment, oldest first. A month before the ownership can't be given a
+ * treatment, so it doesn't count.
+ */
 function untreatedMonths(flat: AttentionFlat, today: IsoDate): Month[] {
   const last = monthOf(today)
+  const open = firstMonth(today)
+  const owned = flat.ownedFrom === null ? open : monthOf(flat.ownedFrom)
   const months: Month[] = []
   for (
-    let month = firstMonth(today);
+    let month = owned > open ? owned : open;
     month <= last;
     month = addMonths(month, 1)
   ) {

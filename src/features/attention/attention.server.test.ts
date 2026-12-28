@@ -3,6 +3,7 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
@@ -28,6 +29,7 @@ const deps = (userId: string, database: Db = db): AttentionDeps => ({
   payments: rentPaymentRepository(database),
   amounts: recurringAmountRepository(database),
   depositReturns: depositReturnRepository(database),
+  ownership: ownershipRepository(database),
   locale: 'fi-FI',
   now: () => now,
 })
@@ -146,6 +148,24 @@ describe('What needs attention', () => {
     expect(await kinds('annika')).toEqual(['charges_missing:Kuusikuja 3 B 12'])
   })
 
+  test('names no month before the ownership in the treatment item', async () => {
+    // Owned from January 2026, the charge from October 2025.
+    const flat = await addFlat('Kuusikuja 3 B 12')
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO financing_charges (id, property_id, name) VALUES ('f1', ?, 'Putkiremontti')",
+      ).bind(flat),
+      env.DB.prepare(
+        "INSERT INTO recurring_amounts (id, property_id, kind, financing_charge_id, amount, valid_from) VALUES ('a1', ?, 'financing_charge', 'f1', 12000, '2025-10-01')",
+      ).bind(flat),
+    ])
+    const { items } = await getAttention(deps('annika'))
+    expect(items).toMatchObject([{ kind: 'treatment_not_set' }])
+    expect(items[0].kind === 'treatment_not_set' && items[0].months[0]).toBe(
+      '2026-01',
+    )
+  })
+
   test('gives a member with recording rights the flat’s items and one without none', async () => {
     const flat = await addFlat('Kuusikuja 3 B 12', { tenant: true })
     for (const [user, granted] of [
@@ -196,7 +216,7 @@ describe('Loading what needs attention', () => {
    * `getAttention`'s part of the 40 queries a page load of the flats list may
    * make (src/routes/index.server.test.ts).
    */
-  const QUERIES = 15
+  const QUERIES = 16
 
   /**
    * Let flats, straight into the database: a tenant each, with a rent and a

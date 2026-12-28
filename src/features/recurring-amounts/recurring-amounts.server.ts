@@ -380,7 +380,10 @@ export async function setFinancingTreatment(
       before ? undefined : latestStart,
     )
     if (problem) {
-      return problem
+      // Earlier dates are accepted too, so the shared text would be wrong.
+      return problem.reason === 'amount_date_too_early'
+        ? { ok: false, reason: 'treatment_date_between_changes' }
+        : problem
     }
     const applied = before
       ? await deps.amounts.setTreatmentBefore({

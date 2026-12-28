@@ -3,6 +3,7 @@
 // and wires in the request context.
 import { createServerFn } from '@tanstack/react-start'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import { ownershipRepository } from '#/features/ownership/ownership.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
@@ -28,6 +29,7 @@ export const getAttention = createServerFn({ method: 'GET' }).handler(
       payments: rentPaymentRepository(context.db),
       amounts: recurringAmountRepository(context.db),
       depositReturns: depositReturnRepository(context.db),
+      ownership: ownershipRepository(context.db),
       locale: INTL_LOCALES[getLocale()],
       now: () => new Date(),
     })

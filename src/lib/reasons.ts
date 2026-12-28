@@ -51,6 +51,7 @@ export type FieldReason =
   | 'amount_date_not_month_start'
   | 'amount_date_before_ownership'
   | 'amount_date_too_early'
+  | 'treatment_date_between_changes'
   | 'rent_date_before_tenancy'
   | 'rent_date_after_tenancy'
   | 'treatment_required'
@@ -302,6 +303,9 @@ const texts: Record<Reason, () => ReasonText> = {
     text: m.reason_amount_date_before_ownership(),
   }),
   amount_date_too_early: () => ({ text: m.reason_amount_date_too_early() }),
+  treatment_date_between_changes: () => ({
+    text: m.reason_treatment_date_between_changes(),
+  }),
   rent_date_before_tenancy: () => ({
     text: m.reason_rent_date_before_tenancy(),
   }),

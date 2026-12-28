@@ -22,7 +22,7 @@ A tenancy's month SHALL count as unpaid when its rent status is late or partly p
 ### Requirement: Missing flat details need attention
 A flat SHALL be an item for each of these, which the form 7H figures need ("Checks in the year summary"):
 - **No charges:** the flat has never had a charge ("A prompt to add a flat's charges"). Its title SHALL say that no charges have been added, "Vastikkeita ei ole lisätty". The item SHALL open the charge amounts page.
-- **Treatment not set:** a month from January of the previous year to the current month has a financing charge above 0 and no treatment. The item SHALL name those months, with runs of consecutive months written as one ("Tammikuu–kesäkuu 2026"), and SHALL open the treatment page with the first of them as the start date ("The financing charge treatment").
+- **Treatment not set:** a month from January of the previous year to the current month has a financing charge above 0 and no treatment. A month before the flat's first ownership month SHALL NOT count, because it can't be given a treatment. The item SHALL name those months, with runs of consecutive months written as one ("Tammikuu–kesäkuu 2026"), and SHALL open the treatment page with the first of them as the start date ("The financing charge treatment").
 - **Housing company details missing:** any of the housing company's name, Business ID or apartment number is empty. The item SHALL name what is missing and open the flat's edit form.
 
 Each SHALL go once the detail is stored.
@@ -42,6 +42,10 @@ Each SHALL go once the detail is stored.
 #### Scenario: A treatment set later than the financing charge
 - **WHEN** `Kuusikuja 3 B 12` has a financing charge of 12000 cents from `2026-01-01`, the treatment is capitalised from `2026-07-01`, and today is `2027-01-20`
 - **THEN** the list has an item for it that the treatment is not set for "Tammikuu–kesäkuu 2026", and selecting it opens its treatment page with the start date `1.1.2026`
+
+#### Scenario: Months before the ownership don't count
+- **WHEN** `Kuusikuja 3 B 12` has a financing charge of 12000 cents from `2026-01-01` and no treatment, its first ownership period starts on `2026-04-15`, and today is `2027-01-20`
+- **THEN** the list has an item for it that the treatment is not set for "Huhtikuu 2026–tammikuu 2027", and selecting it opens its treatment page with the start date `1.4.2026`
 
 #### Scenario: The treatment set for the earlier months
 - **WHEN** Annika then sets the treatment to capitalised from `1.1.2026`

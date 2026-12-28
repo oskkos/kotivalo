@@ -206,15 +206,8 @@ export function formatMonthName(month: string, locale: Locale = getLocale()) {
   return text.charAt(0).toLocaleUpperCase(INTL_LOCALES[locale]) + text.slice(1)
 }
 
-/**
- * Months (`YYYY-MM`, oldest first) as list items, three or more consecutive
- * months as one range: "Tammikuu–marraskuu 2026" in Finnish, "January–
- * November 2026" in English, or "Marraskuu 2025–helmikuu 2026" across a year.
- */
-export function formatMonthRuns(
-  months: readonly string[],
-  locale: Locale = getLocale(),
-): string[] {
+/** Months (`YYYY-MM`, oldest first) grouped into runs of consecutive ones. */
+export function monthRuns(months: readonly string[]): string[][] {
   const index = (month: string) => {
     const [year, number] = month.split('-').map(Number) as [number, number]
     return year * 12 + number - 1
@@ -229,6 +222,19 @@ export function formatMonthRuns(
       runs.push([month])
     }
   }
+  return runs
+}
+
+/**
+ * Months (`YYYY-MM`, oldest first) as list items, three or more consecutive
+ * months as one range: "Tammikuu–marraskuu 2026" in Finnish, "January–
+ * November 2026" in English, or "Marraskuu 2025–helmikuu 2026" across a year.
+ */
+export function formatMonthRuns(
+  months: readonly string[],
+  locale: Locale = getLocale(),
+): string[] {
+  const runs = monthRuns(months)
   const name = (month: string) => formatMonthName(month, locale)
   const yearOf = (month: string) => month.slice(0, 4)
   const lower = (text: string) =>

@@ -70,7 +70,7 @@ describe('The list of what needs attention', () => {
     expect(links[0]).toHaveTextContent('Koivupolku 7 A 4')
     expect(links[0]).toHaveTextContent('Deposit not returned')
     expect(links[0]).toHaveTextContent('Mikko Lehtinen · deadline 14/01/2027')
-    expect(links[1]).toHaveTextContent('Rent missing')
+    expect(links[1]).toHaveTextContent('Rent outstanding')
     expect(links[1]).toHaveTextContent('Aino Koski · €890.00 missing (1 month)')
   })
 
@@ -100,14 +100,14 @@ describe('The list of what needs attention', () => {
             kind: 'treatment_not_set',
             propertyId: 'kuusikuja',
             streetAddress: 'Kuusikuja 3 B 12',
-            months: ['2026-01', '2026-02', '2026-03', '2026-05'],
+            months: ['2026-01', '2026-02', '2026-05'],
           },
         ]}
       />,
     )
     const link = screen.getByRole('link')
     expect(link).toHaveTextContent('Financing charge treatment missing')
-    expect(link).toHaveTextContent('January–March 2026 and May 2026')
+    expect(link).toHaveTextContent('January–February 2026 and May 2026')
     expect(link).toHaveAttribute(
       'href',
       '/properties/kuusikuja/amounts/treatment?from=2026-01-01',
