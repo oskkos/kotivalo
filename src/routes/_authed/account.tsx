@@ -15,6 +15,7 @@ import {
 import { SubscriptionPanel } from '#/features/plus-subscription/SubscriptionPanel'
 import { useReturnFromProvider } from '#/features/plus-subscription/use-provider-page'
 import { PlusCard } from '#/features/plus/PlusCard'
+import { redirectToAccountInDemo } from '../-demo-entry'
 import { m } from '#/paraglide/messages.js'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
@@ -26,8 +27,11 @@ export const Route = createFileRoute('/_authed/account')({
     search.subscription === 'updated' ? { subscription: 'updated' } : {},
   loaderDeps: ({ search }) => ({ updated: search.subscription === 'updated' }),
   loader: async ({ deps }) => {
-    if (deps.updated && (await refreshOwnSubscription()).ok) {
-      throw redirect({ to: '/account', replace: true })
+    if (deps.updated) {
+      await redirectToAccountInDemo()
+      if ((await refreshOwnSubscription()).ok) {
+        throw redirect({ to: '/account', replace: true })
+      }
     }
     const [planStatus, reminders, subscription] = await Promise.all([
       getPlanStatus(),

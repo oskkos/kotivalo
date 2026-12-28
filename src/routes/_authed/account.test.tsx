@@ -13,6 +13,9 @@ import { Route } from './account'
 
 // jsdom's browser language is English.
 vi.mock('#/features/authentication/functions', () => ({}))
+vi.mock('#/features/staging/functions', () => ({
+  getDeployment: () => Promise.resolve({ environment: 'local', build: '' }),
+}))
 vi.mock('#/features/plus/functions', () => ({
   getPlanStatus: () =>
     Promise.resolve({
