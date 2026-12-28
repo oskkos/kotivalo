@@ -592,7 +592,7 @@ describe('The year summary as a table on wide screens', () => {
       }),
     )
     const [, first, second, total] = within(
-      screen.getByLabelText(/rows of form 7H/),
+      screen.getByLabelText('Flats in one table'),
     ).getAllByRole('row', hidden)
     expect(first).toHaveTextContent('Hallilantie 12 B 8')
     expect(second).toHaveTextContent('Kuusikuja 3 B 12')

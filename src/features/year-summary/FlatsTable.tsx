@@ -26,6 +26,13 @@ const FlatLink = createLink(Link)
 /** Row 2.1 minus rows 2.2–2.5: not a form 7H value. */
 const resultOf = (flat: FlatCard) => flat.income - flat.costs
 
+/**
+ * Soft hyphens in the rows' Finnish compounds: Chromium has no Finnish
+ * hyphenation, and a whole compound would set its column's width.
+ */
+const breakable = (text: string) =>
+  text.replace(/(?<=\p{L})(vuokratulot|vastikkeet|korjauskulut)/gu, '\u00ad$1')
+
 /** A column's heading: a short name over what it is. */
 function Heading(props: { name: string; note: string }) {
   return (
@@ -40,12 +47,12 @@ function Heading(props: { name: string; note: string }) {
           fontSize: 12,
           lineHeight: 1.25,
           color: 'text.secondary',
-          // Long compound words break where the language breaks them.
+          // The browser's own hyphenation, for Swedish and English.
           hyphens: 'auto',
           overflowWrap: 'break-word',
         }}
       >
-        {props.note}
+        {breakable(props.note)}
       </Box>
     </TableCell>
   )

@@ -1654,7 +1654,7 @@ test.describe("A tenancy's cards in two columns on wide screens", () => {
 
 /** The year summary's table of flats and form 7H's rows. */
 const taxTable = (page: Page) =>
-  page.getByRole('region', { name: 'The flats and the rows of form 7H' })
+  page.getByRole('region', { name: 'Flats in one table' })
 
 test.describe('The year summary as a table on wide screens', () => {
   test('The flats in a table beside the result', async ({ page }, testInfo) => {
@@ -1681,6 +1681,22 @@ test.describe('The year summary as a table on wide screens', () => {
     await fits(table)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'year summary table, laptop')
+  })
+
+  test('the whole table fits in Finnish', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '2000', '01/01/2025')
+    await page.goto('/account')
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Suomi' }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fi')
+    await openYearSummary(page, 2025)
+    const table = page.getByRole('region', { name: 'Asunnot taulukkona' })
+    await expect(table).toContainText('24\u00a0000,00')
+    await fits(table)
+    await page.setViewportSize({ width: 1200, height: 800 })
+    await fits(table)
   })
 
   test('The rows and the result of a flat', async ({ page }) => {
