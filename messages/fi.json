@@ -247,6 +247,36 @@
   "amounts_undo_title": "Perutaanko {date} alkava summa?",
   "amounts_upcoming": "{date} alkaen {amount}",
   "app_tagline": "Valoa vuokranantajan arkeen",
+  "attention_charges_missing": "Vastikkeet puuttuvat",
+  "attention_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count}\u00a0asia vaatii huomiota",
+        "countPlural=other": "{count}\u00a0asiaa vaatii huomiota"
+      }
+    }
+  ],
+  "attention_deposit_text": "{name} · määräaika {date}",
+  "attention_details_missing_text": "Puuttuu: {details}",
+  "attention_ending_text": "{name} · viimeinen vuokrapäivä {date}",
+  "attention_ending_title": "Vuokrasuhde päättyy",
+  "attention_for_7h": "Tarvitaan lomakkeen 7H lukuihin",
+  "attention_group": "{title} · {flats}",
+  "attention_rent_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} · {amount} puuttuu ({count}\u00a0kuukausi)",
+        "countPlural=other": "{name} · {amount} puuttuu ({count}\u00a0kuukautta)"
+      }
+    }
+  ],
+  "attention_rent_title": "Vuokra maksamatta",
+  "attention_title": "Vaatii huomiota",
+  "attention_treatment_not_set": "Rahoitusvastikkeen käsittely puuttuu",
   "building_add_contact": "Lisää yhteystieto",
   "building_cancel": "Peru",
   "building_card_empty": "Tänne voi kirjata huoltoyhtiön päivystysnumeron, isännöitsijän yhteystiedot ja talon käytännöt, kuten saunavuorot.",

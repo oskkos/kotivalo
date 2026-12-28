@@ -68,8 +68,12 @@ export async function addFlat(
   await waitForHydration(page)
 }
 
+/**
+ * A flat's card on the list. The lists of what needs attention name their
+ * flats too, and are labelled, so a card is an item of an unlabelled list.
+ */
 export const card = (page: Page, streetAddress: string) =>
-  page.getByRole('listitem').filter({ hasText: streetAddress })
+  page.locator('ul:not([aria-label]) > li').filter({ hasText: streetAddress })
 
 /** The id of a flat on the list, from its card's link. */
 export async function flatId(page: Page, streetAddress: string) {

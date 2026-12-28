@@ -247,6 +247,36 @@
   "amounts_undo_title": "Ångra beloppet från {date}?",
   "amounts_upcoming": "Från {date}: {amount}",
   "app_tagline": "Ljus i hyresvärdens vardag",
+  "attention_charges_missing": "Vederlag saknas",
+  "attention_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count}\u00a0sak kräver uppmärksamhet",
+        "countPlural=other": "{count}\u00a0saker kräver uppmärksamhet"
+      }
+    }
+  ],
+  "attention_deposit_text": "{name} · sista dag {date}",
+  "attention_details_missing_text": "Saknas: {details}",
+  "attention_ending_text": "{name} · sista hyresdagen {date}",
+  "attention_ending_title": "Hyresförhållandet upphör",
+  "attention_for_7h": "Behövs för siffrorna till blankett 7H",
+  "attention_group": "{title} · {flats}",
+  "attention_rent_text": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} · {amount} saknas ({count}\u00a0månad)",
+        "countPlural=other": "{name} · {amount} saknas ({count}\u00a0månader)"
+      }
+    }
+  ],
+  "attention_rent_title": "Hyran obetald",
+  "attention_title": "Kräver uppmärksamhet",
+  "attention_treatment_not_set": "Finansieringsvederlagets behandling saknas",
   "building_add_contact": "Lägg till kontaktuppgift",
   "building_cancel": "Avbryt",
   "building_card_empty": "Här kan du anteckna fastighetsskötselns journummer, disponentens kontaktuppgifter och husets rutiner, till exempel bastuturer.",

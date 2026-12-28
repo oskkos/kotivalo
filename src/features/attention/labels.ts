@@ -1,0 +1,59 @@
+// The texts of an item of what needs attention (openspec: attention).
+import { formatDate, formatList, formatMoney } from '#/lib/format'
+import { m } from '#/paraglide/messages.js'
+import type { AttentionKind, AttentionItem, HousingDetail } from './items'
+
+const DETAIL_LABELS: Record<HousingDetail, () => string> = {
+  name: () => m.flat_tax_housing_company_name(),
+  business_id: () => m.flat_tax_business_id(),
+  apartment_number: () => m.flat_tax_apartment_number(),
+}
+
+/** What a kind is called, also for a group of them. */
+export function attentionKindTitle(kind: AttentionKind): string {
+  switch (kind) {
+    case 'deposit_return':
+      return m.deposit_pending_title()
+    case 'rent_unpaid':
+      return m.attention_rent_title()
+    case 'tenancy_ending':
+      return m.attention_ending_title()
+    case 'charges_missing':
+      return m.attention_charges_missing()
+    case 'treatment_not_set':
+      return m.attention_treatment_not_set()
+    case 'housing_details_missing':
+      return m.flat_tax_check_details_missing_title()
+  }
+}
+
+/** The line under an item's title: who and when, or what is missing. */
+export function attentionText(item: AttentionItem): string {
+  switch (item.kind) {
+    case 'deposit_return':
+      return m.attention_deposit_text({
+        name: item.tenantName,
+        date: formatDate(item.deadline),
+      })
+    case 'rent_unpaid':
+      return m.attention_rent_text({
+        name: item.tenantName,
+        amount: formatMoney(item.missing),
+        count: item.months.length,
+      })
+    case 'tenancy_ending':
+      return m.attention_ending_text({
+        name: item.tenantName,
+        date: formatDate(item.lastRentDay),
+      })
+    case 'charges_missing':
+    case 'treatment_not_set':
+      return m.attention_for_7h()
+    case 'housing_details_missing':
+      return m.attention_details_missing_text({
+        details: formatList(
+          item.missing.map((detail) => DETAIL_LABELS[detail]()),
+        ),
+      })
+  }
+}

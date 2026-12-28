@@ -7,6 +7,9 @@ import { SignedInFrame } from '#/components/SignedInFrame'
 import { getSignedInUser } from '#/features/authentication/functions'
 import { redirectToRolePageInDemo } from './-demo-entry'
 import { signedInContext } from '#/features/authentication/signed-in-context'
+import { AttentionCard } from '#/features/attention/AttentionCard'
+import { AttentionRow } from '#/features/attention/AttentionRow'
+import { getAttention } from '#/features/attention/functions'
 import { listProperties } from '#/features/properties/functions'
 import { listCurrentOwners } from '#/features/ownership/functions'
 import type { CardOwner } from '#/features/properties/ownership-line'
@@ -28,19 +31,21 @@ import { m } from '#/paraglide/messages.js'
 type FlatsListData = Awaited<ReturnType<typeof loadFlatsList>>
 
 async function loadFlatsList() {
-  const [lists, invitations, shares, statuses, rent, plan] = await Promise.all([
-    listProperties(),
-    listMyInvitations(),
-    listCurrentOwners(),
-    listTenancyStatuses(),
-    listRentThisMonth(),
-    getPlanStanding(),
-  ])
+  const [lists, invitations, shares, statuses, rent, plan, attention] =
+    await Promise.all([
+      listProperties(),
+      listMyInvitations(),
+      listCurrentOwners(),
+      listTenancyStatuses(),
+      listRentThisMonth(),
+      getPlanStanding(),
+      getAttention(),
+    ])
   const owners: Record<string, CardOwner[]> = {}
   for (const { propertyId, ...owner } of shares) {
     ;(owners[propertyId] ??= []).push(owner)
   }
-  return { lists, invitations, owners, statuses, rent, plan }
+  return { lists, invitations, owners, statuses, rent, plan, attention }
 }
 
 export const Route = createFileRoute('/')({
@@ -100,7 +105,7 @@ function HomeRoute() {
 }
 
 function FlatsList({
-  data: { lists, invitations, owners, statuses, rent, plan },
+  data: { lists, invitations, owners, statuses, rent, plan, attention },
 }: {
   data: FlatsListData
 }) {
@@ -141,6 +146,14 @@ function FlatsList({
               late={thisMonth.late}
             />
           ) : null
+        }
+        attention={
+          attention.items.length > 0
+            ? {
+                card: <AttentionCard items={attention.items} />,
+                row: <AttentionRow items={attention.items} />,
+              }
+            : undefined
         }
         planChips={Object.fromEntries(
           lists.properties.map((flat) => [
