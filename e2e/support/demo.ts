@@ -6,7 +6,7 @@ import { expect, type Browser, type Page } from '@playwright/test'
 import { addFlat, card, kuusikuja } from './flats'
 import { setPlus } from './plus'
 import { signIn, waitForHydration } from './sign-in'
-import { invite, invitationCard, openSharing } from './sharing'
+import { invite, invitationCard, openSharing, pending } from './sharing'
 
 let sequence = 0
 
@@ -44,6 +44,9 @@ export async function demoPeople(browser: Browser): Promise<DemoPeople> {
   const sharedFlatId = href?.split('/').at(-1) ?? ''
   await openSharing(annika, sharedFlatId)
   await invite(annika, emailOf('oskari'))
+  // Sent before Oskari signs in: a later invitation would be read as the email
+  // with the sign-in code.
+  await expect(pending(annika)).toContainText(emailOf('oskari'))
 
   const oskari = await (await context()).newPage()
   await signIn(oskari, emailOf('oskari'), 'Oskari')

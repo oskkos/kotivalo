@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
-import { addFlat, kuusikuja } from './support/flats'
+import { addFlat, card, kuusikuja } from './support/flats'
 import {
   USER_AGENTS,
   dismissInstallCard,
@@ -239,7 +239,7 @@ test.describe('The install card on the flats list', () => {
       await runInstalled(page)
       await stubInstallPrompt(page)
       await withFlat(page)
-      await expect(page.getByText('Kuusikuja 3 B 12')).toBeVisible()
+      await expect(card(page, 'Kuusikuja 3 B 12')).toBeVisible()
       await expect(installCard(page)).toBeHidden()
     })
   })
@@ -271,7 +271,7 @@ test.describe('The install card on the flats list', () => {
       await expect(installCard(page)).toBeHidden()
       await page.reload()
       await waitForHydration(page)
-      await expect(page.getByText('Kuusikuja 3 B 12')).toBeVisible()
+      await expect(card(page, 'Kuusikuja 3 B 12')).toBeVisible()
       await expect(installCard(page)).toBeHidden()
     })
 
@@ -281,7 +281,7 @@ test.describe('The install card on the flats list', () => {
       await page.clock.setFixedTime(new Date('2027-01-10T12:00:00+02:00'))
       await page.reload()
       await waitForHydration(page)
-      await expect(page.getByText('Kuusikuja 3 B 12')).toBeVisible()
+      await expect(card(page, 'Kuusikuja 3 B 12')).toBeVisible()
       await expect(installCard(page)).toBeHidden()
 
       await page.clock.setFixedTime(new Date('2027-01-11T12:00:00+02:00'))
