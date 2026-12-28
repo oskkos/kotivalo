@@ -1,8 +1,9 @@
 // `?language=sv` in an address: a language chosen at kotivalo.app or in the
-// demo comes along to the other, whose cookies are its own (spec: "Choosing
+// demo comes along to the other, whose cookies are its own, and an invitation
+// opens in the email's language (spec: "Choosing
 // the language before sign-in"). Kept in the language cookie, and the same
 // address opens without the parameter. It never changes an account's language.
-import { LANGUAGE_PARAMETER } from '#/lib/demo'
+import { LANGUAGE_PARAMETER } from '#/lib/language-link'
 import { cookieMaxAge, cookieName, isLocale } from '#/paraglide/runtime.js'
 
 export async function withChosenLanguage(

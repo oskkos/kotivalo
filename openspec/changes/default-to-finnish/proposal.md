@@ -3,7 +3,7 @@ Kotivalo is for landlords in Finland and is written in Finnish first, but before
 
 ## What Changes
 - Before sign-in every page is in Finnish until the visitor chooses another language. The browser language is no longer used.
-- A chosen language is remembered as now, in the `kotivalo_locale` cookie, and goes along from the front page to the demo and from the demo to the sign-in page, which are at different addresses.
+- A chosen language is remembered as now, in the `kotivalo_locale` cookie, and goes along from the front page to the demo and from the demo to the sign-in page, which are at different addresses. An invitation email's link opens in the email's language.
 
 ## Capabilities
 
@@ -13,6 +13,8 @@ None.
 ### Modified Capabilities
 - `front-page`: the page's language, and the demo link's address.
 - `authentication`: the language before sign-in, and the `language` parameter.
+- `account`: a scenario that named the browser language.
+- `sharing`: the invitation email's link opens in the email's language.
 - `public-demo`: the role page's language, and the address of the link to make an account.
 
 ## Impact

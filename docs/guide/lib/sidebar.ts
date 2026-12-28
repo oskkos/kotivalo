@@ -23,8 +23,15 @@ export const SITE_TITLE: Translated = {
   en: 'Kotivalo – User guide',
 }
 
-/** The app's address, linked from the header on every page. */
-export const APP_URL = 'https://kotivalo.app'
+/**
+ * The app's address in each language, linked from the header on every page.
+ * The app opens in Finnish until a language is chosen, so the others say it.
+ */
+export const APP_URL: Translated = {
+  fi: 'https://kotivalo.app/',
+  sv: 'https://kotivalo.app/?language=sv',
+  en: 'https://kotivalo.app/?language=en',
+}
 
 /** The header link to the app in each language. */
 export const APP_LINK_LABEL: Translated = {

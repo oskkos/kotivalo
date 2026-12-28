@@ -10,6 +10,7 @@ import {
   ownerWithFlat,
   pending,
 } from './support/sharing'
+import { FINNISH } from './support/language'
 import { inbox, signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
 // The tests' language is English, so the app is in English.
@@ -33,6 +34,27 @@ test.describe('Inviting a user to a flat', () => {
     expect(emails).toHaveLength(1)
     expect(emails[0]?.subject).toBe("You're invited to a flat in Kotivalo")
     expect(emails[0]?.text).toContain('Annika (')
+  })
+
+  test("The invitation's link opens in the email's language", async ({
+    page,
+    browser,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await openSharing(page, id)
+    const invitee = uniqueEmail('kieli')
+    await invite(page, invitee)
+    await expect(pending(page)).toContainText(invitee)
+    const email = (await inbox(page.request, invitee)).at(0)
+    const link = /^Open Kotivalo: (\S+)$/m.exec(email?.text ?? '')?.[1] ?? ''
+
+    // Someone new, with no language chosen.
+    const context = await browser.newContext(FINNISH)
+    const invited = await context.newPage()
+    await invited.goto(link)
+    await expect(invited).toHaveURL(/\/$/)
+    await expect(invited.locator('html')).toHaveAttribute('lang', 'en')
+    await context.close()
   })
 
   test('An address with a pending invitation is not invited twice', async ({

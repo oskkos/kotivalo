@@ -1,6 +1,7 @@
 // The email that invites someone to a flat (Design canvas: KutsuEmail). It
 // names the inviter and the invited address but not the flat: the address is
 // shown after signing in, so less personal data goes to the email provider.
+import { inLanguage } from '#/lib/language-link'
 import { m } from '#/paraglide/messages.js'
 import type { Locale } from '#/paraglide/runtime.js'
 import type { EmailMessage } from '#/server/email/email'
@@ -17,7 +18,7 @@ export function invitationEmail(options: {
    * can tell who sent it: anyone can choose any name.
    */
   inviterEmail: string
-  /** Where "Open Kotivalo" leads: the app's origin. */
+  /** Where "Open Kotivalo" leads: the app's origin, in the email's language. */
   appUrl: string
   locale: Locale
   /** Makes a retried send safe. */
@@ -40,7 +41,11 @@ export function invitationEmail(options: {
       m.invitation_email_validity({ days: INVITATION_VALID_DAYS }, { locale }),
       m.invitation_email_ignore({}, { locale }),
     ],
-    action: { label: m.invitation_email_action({}, { locale }), url: appUrl },
+    // The invited person may be new, with no language chosen yet.
+    action: {
+      label: m.invitation_email_action({}, { locale }),
+      url: inLanguage(appUrl, locale),
+    },
     idempotencyKey: `invitation-${options.invitationId}`,
   })
 }

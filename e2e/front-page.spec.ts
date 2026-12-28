@@ -50,7 +50,7 @@ test.describe('The public front page', () => {
   })
 
   test.describe('in Swedish', () => {
-    test.use(SWEDISH)
+    test.use({ ...SWEDISH, locale: 'en-US' })
 
     test('The front page in Swedish', async ({ page }) => {
       await page.goto('/')
