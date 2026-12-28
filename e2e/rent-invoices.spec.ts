@@ -315,7 +315,7 @@ test.describe('Downloading a rent invoice', () => {
     await dialog.getByRole('button', { name: 'Download PDF' }).click()
 
     await expect(
-      dialog.getByText('A rent invoice can have at most 12\u00a0months.'),
+      dialog.getByText('A rent invoice can cover at most 12\u00a0months.'),
     ).toBeVisible()
     expect(downloaded).toBe(false)
   })

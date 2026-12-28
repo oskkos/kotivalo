@@ -426,7 +426,9 @@ test.describe('The daily limit of tax questions', () => {
       page.getByRole('alert').getByText("Today's questions are used up"),
     ).toBeVisible()
     await expect(
-      page.getByText(/You can ask more (today|tomorrow) at \d+\.\d{2}\./),
+      page.getByText(
+        /You can ask more questions (today|tomorrow) from \d+\.\d{2}\./,
+      ),
     ).toBeVisible()
     await expect(questionField(page)).toHaveValue(
       'Yksitoista kysymystä päivässä on liikaa.',

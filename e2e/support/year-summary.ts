@@ -1,6 +1,6 @@
 // The year summary from Playwright. The year is always given in the URL,
 // because the year the summary opens on depends on today's date. The app is
-// in English (the browser's language).
+// in English (`ENGLISH` in language.ts).
 import { expect, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 
