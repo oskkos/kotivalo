@@ -41,6 +41,12 @@ function filled(): DemoRows {
         valid_to: '2026-11-30',
       },
       {
+        id: 'e',
+        street: 'Esimerkkikatu 5 A 6',
+        valid_from: '2026-01-01',
+        valid_to: null,
+      },
+      {
         id: 'u',
         street: 'Kuusikuja 3 B 12',
         valid_from: '2026-03-01',
@@ -51,6 +57,7 @@ function filled(): DemoRows {
       { tenancy_id: 'k', month: '2026-11' },
       { tenancy_id: 'k', month: '2026-12' },
       { tenancy_id: 's', month: '2026-11' },
+      { tenancy_id: 'e', month: '2027-01' },
       { tenancy_id: 'u', month: '2027-01' },
     ],
     entryYears: ['a', 'o'].flatMap((user_id) =>
@@ -106,6 +113,19 @@ describe("The demo's flats show what Plus adds", () => {
         ),
       }),
     ).toEqual(['Kuusikuja 3 B 12: rent is paid to 2026-12, not 2027-01'])
+    // Without its tenancy a flat has no rent to be paid or late.
+    expect(problems({ tenancies: [] })).toEqual([
+      'Koivukatu 8 A 14 has no tenancy in force',
+      'Esimerkkikatu 5 A 6 has no tenancy in force',
+      'Kuusikuja 3 B 12 has no tenancy in force',
+    ])
+    expect(
+      problems({
+        tenancies: filled().tenancies.map((tenancy) =>
+          tenancy.id === 'e' ? { ...tenancy, valid_to: '2026-12-31' } : tenancy,
+        ),
+      }),
+    ).toContain('Esimerkkikatu 5 A 6 has no tenancy in force')
   })
 
   test('a paper has a stored reading', () => {
