@@ -12,7 +12,7 @@ import {
   pdfFile,
 } from './support/documents'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const statement = {
   file: pdfFile('tilinpaatos_2025.pdf'),

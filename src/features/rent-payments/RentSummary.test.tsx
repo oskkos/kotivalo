@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { RentSummary } from './RentSummary'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 describe('The rent summary card', () => {
   test('shows the month, received out of expected and the late count', () => {
     render(

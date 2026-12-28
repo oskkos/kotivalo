@@ -11,7 +11,7 @@ import {
   twoExpenses,
 } from './support/transactions'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const thisYear = new Date().getFullYear()
 const lastYear = String(thisYear - 1)

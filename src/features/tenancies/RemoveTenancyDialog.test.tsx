@@ -5,7 +5,7 @@ import { removeTenancy } from './functions'
 import { RemoveTenancyDialog } from './RemoveTenancyDialog'
 import type { Tenancy } from './tenancy.repository.server'
 
-// jsdom's browser language is English, so the dialog is in English.
+// The tests' language is English, so the dialog is in English.
 
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({ removeTenancy: vi.fn() }))

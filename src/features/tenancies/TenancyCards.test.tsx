@@ -5,7 +5,7 @@ import type { TenancyPeriods } from './month'
 import { TenancyCards } from './TenancyCards'
 import type { Tenancy } from './tenancy.repository.server'
 
-// jsdom's browser language is English, so the cards are in English.
+// The tests' language is English, so the cards are in English.
 
 const base: Tenancy = {
   id: 't1',

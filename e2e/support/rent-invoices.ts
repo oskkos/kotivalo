@@ -1,5 +1,5 @@
 // The rent account and the rent invoice card from Playwright (openspec:
-// rent-invoices). The app is in English (the browser's language).
+// rent-invoices). The app is in English (the tests' language).
 import { expect, type Locator, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 

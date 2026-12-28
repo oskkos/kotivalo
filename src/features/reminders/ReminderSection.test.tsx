@@ -17,7 +17,7 @@ import {
 } from './functions'
 import { ReminderSection } from './ReminderSection'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({
   setReminderEmails: vi.fn(),

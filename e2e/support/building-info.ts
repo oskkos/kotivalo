@@ -1,5 +1,5 @@
 // A flat's building info from Playwright (openspec: building-info). The app is
-// in English (the browser's language).
+// in English (the tests' language).
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 import { waitForHydration } from './sign-in'

@@ -19,7 +19,7 @@ import { coOwned, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import { jpegPhoto, logEntry, pdfReceipt } from './support/transactions'
 
-// The browser's language is English, so the app is in English. The capture
+// The tests' language is English, so the app is in English. The capture
 // provider answers (AI_PROVIDER `capture`); `readingAs` picks its answer.
 
 const MARK = 'From the receipt'

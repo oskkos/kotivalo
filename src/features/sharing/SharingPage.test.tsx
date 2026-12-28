@@ -13,7 +13,7 @@ import type { SharingView } from './sharing.server'
 import { SharingPage } from './SharingPage'
 
 // The server functions are replaced: these tests drive the page's states.
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('#/features/ownership/functions', () => ({}))
 vi.mock('./functions', () => ({

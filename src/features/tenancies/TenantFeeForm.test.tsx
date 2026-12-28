@@ -6,7 +6,7 @@ import type { TenancyPeriods } from './month'
 import type { Tenancy } from './tenancy.repository.server'
 import { TenantFeeForm } from './TenantFeeForm'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 const addTenantFee = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const setTenantFee = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const entriesSince = vi.fn<(input: { data: unknown }) => Promise<unknown>>()

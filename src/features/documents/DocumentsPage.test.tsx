@@ -11,7 +11,7 @@ import type { DocumentRow } from './document.repository.server'
 import type { DocumentsView } from './documents.server'
 import { DocumentsPage } from './DocumentsPage'
 
-// jsdom's browser language is English, so the page is in English. Links need
+// The tests' language is English, so the page is in English. Links need
 // a router; the linked component with the resolved path is enough.
 vi.mock('@tanstack/react-router', () => ({
   createLink:

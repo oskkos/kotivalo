@@ -18,7 +18,7 @@ import { accepted, ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import { addUsageCharge } from './support/usage-charges'
 
-// The browser's language is English, so the app is in English. The amounts
+// The tests' language is English, so the app is in English. The amounts
 // start from last year, so the tests don't age.
 const now = new Date()
 const thisYear = now.getFullYear()

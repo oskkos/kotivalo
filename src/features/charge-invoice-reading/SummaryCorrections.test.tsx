@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { SummaryCorrections } from './SummaryCorrections'
 import { invoice } from './test-data'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 const saveSummaryCorrections = vi.hoisted(() => vi.fn())
 vi.mock('./functions', () => ({ saveSummaryCorrections }))
 

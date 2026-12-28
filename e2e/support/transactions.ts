@@ -1,5 +1,5 @@
 // Entries from Playwright, through the app's own form. The app is in English
-// (the browser's language): dates are dd/mm/yyyy.
+// (the tests' language): dates are dd/mm/yyyy.
 import { expect, type Locator, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 

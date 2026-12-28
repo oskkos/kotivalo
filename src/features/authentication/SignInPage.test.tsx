@@ -6,7 +6,7 @@ import { requestSignInCode, verifySignInCode } from './functions'
 import { SignInPage } from './SignInPage'
 
 // The server functions are replaced: these tests drive the page's states.
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 // An iPhone in Safari, so the email step offers installing.
 vi.mock('#/lib/install', () => ({

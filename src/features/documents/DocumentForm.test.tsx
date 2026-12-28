@@ -5,7 +5,7 @@ import type { DocumentDetails } from './document.repository.server'
 import { DocumentForm } from './DocumentForm'
 import { handOver, takeHandedOver } from './handoff'
 
-// jsdom's browser language is English, so the form is in English. jsdom has
+// The tests' language is English, so the form is in English. jsdom has
 // no image decoding, so the file is a PDF, which is sent as it is.
 const addDocument = vi.hoisted(() => vi.fn())
 const updateDocument = vi.hoisted(() => vi.fn())

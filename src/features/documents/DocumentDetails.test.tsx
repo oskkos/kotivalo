@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { DocumentDetails } from './DocumentDetails'
 
-// jsdom's browser language is English, so the page is in English. The page
+// The tests' language is English, so the page is in English. The page
 // imports an icon from the documents page, which uses router links.
 vi.mock('@tanstack/react-router', () => ({ createLink: () => () => null }))
 const deleteDocument = vi.hoisted(() => vi.fn())

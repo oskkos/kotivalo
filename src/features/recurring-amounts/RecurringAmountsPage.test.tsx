@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { RecurringAmountsPage } from './RecurringAmountsPage'
 import type { RecurringAmountsView } from './recurring-amounts.server'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 
 const empty: RecurringAmountsView = {
   role: 'owner',

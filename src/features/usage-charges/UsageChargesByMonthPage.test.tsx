@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 import type { UsageChargePeriods } from './months'
 import { UsageChargesByMonthPage } from './UsageChargesByMonthPage'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 vi.mock('@tanstack/react-router', () => ({
   createLink: () => (props: { children: unknown; to: string }) => (
     <a href={props.to}>{props.children as string}</a>

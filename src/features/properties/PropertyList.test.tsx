@@ -38,7 +38,7 @@ const flat = (id: string, streetAddress: string): Property => ({
   floorArea: 485,
 })
 
-// jsdom's browser language is English.
+// The tests' language is English.
 describe('PropertyList', () => {
   test('shows the count and a card per flat, in the given order', () => {
     render(

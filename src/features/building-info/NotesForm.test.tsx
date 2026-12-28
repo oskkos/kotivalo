@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NotesForm } from './NotesForm'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 const saveBuildingNotes = vi.hoisted(() => vi.fn())
 vi.mock('./functions', () => ({ saveBuildingNotes }))
 

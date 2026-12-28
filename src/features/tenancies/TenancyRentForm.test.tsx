@@ -5,7 +5,7 @@ import { setTenancyRent } from './functions'
 import type { Tenancy } from './tenancy.repository.server'
 import { TenancyRentForm } from './TenancyRentForm'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({ setTenancyRent: vi.fn() }))
 vi.mock('#/features/recurring-amounts/functions', () => ({}))

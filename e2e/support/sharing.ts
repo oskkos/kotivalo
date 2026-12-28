@@ -1,6 +1,6 @@
 // Sharing a flat from Playwright: an owner with a flat, the Ownership and
 // sharing page, and a second user who is invited or has accepted. The app is
-// in English (the browser's language).
+// in English (the tests' language).
 import { expect, type Browser, type Page } from '@playwright/test'
 import { addFlat, card, flatId, kuusikuja } from './flats'
 import { signIn, uniqueEmail, waitForHydration } from './sign-in'

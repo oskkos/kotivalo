@@ -6,7 +6,7 @@ import { openSubscriptionEnding, openSubscriptionManagement } from './functions'
 import { SubscriptionPanel } from './SubscriptionPanel'
 import type { SubscriptionView } from './subscription.server'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => (

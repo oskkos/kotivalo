@@ -19,7 +19,7 @@ import {
   setOccupants,
 } from './support/tenancies'
 
-// The browser's language is English, so the app is in English. The month
+// The tests' language is English, so the app is in English. The month
 // used, January 2026, is inside Aino's tenancy and in the past.
 
 test.describe('Recording a rent payment', () => {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { BuildingContact } from './building-info.repository.server'
 import { ContactForm } from './ContactForm'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 const addBuildingContact = vi.hoisted(() => vi.fn())
 const updateBuildingContact = vi.hoisted(() => vi.fn())
 const removeBuildingContact = vi.hoisted(() => vi.fn())

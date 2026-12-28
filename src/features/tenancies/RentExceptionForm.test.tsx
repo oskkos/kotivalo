@@ -8,7 +8,7 @@ import {
 import { RentExceptionForm } from './RentExceptionForm'
 import type { Tenancy } from './tenancy.repository.server'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({

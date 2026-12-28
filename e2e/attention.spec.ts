@@ -26,7 +26,7 @@ import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { monthAgo } from './support/statistics'
 import { addTenant, aino } from './support/tenancies'
 
-// The browser's language is English, so the app is in English. The mobile
+// The tests' language is English, so the app is in English. The mobile
 // project is 390 × 844 px; the card's scenarios set a laptop's window.
 
 /** `dd/mm/yyyy` of the day `days` from today in Finland. */

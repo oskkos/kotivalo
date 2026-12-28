@@ -6,7 +6,7 @@ import type { FeeOfTenancy } from './fees'
 import type { Tenancy } from './tenancy.repository.server'
 import { previousTenancy, TenancyForm } from './TenancyForm'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 const createTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const updateTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 vi.mock('./functions', () => ({

@@ -5,7 +5,7 @@ import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { logEntry } from './support/transactions'
 import { setPlus } from './support/plus'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const nav = (page: import('@playwright/test').Page) =>
   page.getByRole('navigation', { name: 'Main navigation' })

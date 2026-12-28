@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { acceptInvitation, declineInvitation } from './functions'
 import { InvitationCards } from './InvitationCards'
 
-// jsdom's browser language is English, so the cards are in English.
+// The tests' language is English, so the cards are in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({
   acceptInvitation: vi.fn(),

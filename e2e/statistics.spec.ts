@@ -25,7 +25,7 @@ import { holderButton, chooseHolder } from './support/year-summary'
 import { addFinancingCharge, openAmounts, setAmount } from './support/amounts'
 import { addUsageCharge } from './support/usage-charges'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const rantatie = {
   ...kuusikuja,

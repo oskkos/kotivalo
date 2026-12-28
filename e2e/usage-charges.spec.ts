@@ -15,7 +15,7 @@ import {
   setOneOffUsageCharge,
 } from './support/usage-charges'
 
-// The browser's language is English, so the app is in English. The flat is
+// The tests' language is English, so the app is in English. The flat is
 // owned since 2022 and Aino's tenancy runs from 1 March 2025.
 
 const nextYear = String(new Date().getFullYear() + 1)

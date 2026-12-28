@@ -34,7 +34,7 @@ import {
 } from './support/year-summary'
 import { setPlus } from './support/plus'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const rantatie = {
   ...kuusikuja,

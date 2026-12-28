@@ -1,6 +1,6 @@
 // The statistics page from Playwright. Months are relative to today, because
 // the page counts full months up to the last one before the current month.
-// The app is in English (the browser's language): dates are dd/mm/yyyy.
+// The app is in English (the tests' language): dates are dd/mm/yyyy.
 import { expect, type Page } from '@playwright/test'
 import { addFlat, flatId, kuusikuja } from './flats'
 import { todayInFinland } from './data-export'

@@ -1,5 +1,5 @@
 // What needs attention on the flats list from Playwright (openspec:
-// attention). The app is in English (the browser's language).
+// attention). The app is in English (the tests' language).
 import { expect, type Page } from '@playwright/test'
 import { openAmounts, setAmount } from './amounts'
 import { addFlat, flatId, housingCompany, kuusikuja } from './flats'

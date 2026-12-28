@@ -1,6 +1,6 @@
 // Changing the account's email address from Playwright, through the app's own
 // page. The codes are read from the test inbox. The app is in English (the
-// browser's language).
+// tests' language).
 import { expect, type Page } from '@playwright/test'
 import { codeFor, inbox, waitForHydration } from './sign-in'
 

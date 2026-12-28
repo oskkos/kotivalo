@@ -9,7 +9,7 @@ import type { FeeOfTenancy } from './fees'
 import type { Tenancy } from './tenancy.repository.server'
 import { TenancyPage, type TenancyPageView } from './TenancyPage'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 
 const aino: Tenancy = {
   id: 't1',

@@ -11,7 +11,7 @@ import { treatmentSuggestion } from './treatment'
 import type { StoredTreatment } from './stored-reading'
 import type { ChargeInvoiceView } from './view.server'
 
-// jsdom's browser language is English, so the card is in English.
+// The tests' language is English, so the card is in English.
 const readChargeInvoice = vi.hoisted(() => vi.fn())
 const rereadChargeInvoice = vi.hoisted(() => vi.fn())
 const acceptChargeInvoice = vi.hoisted(() => vi.fn())

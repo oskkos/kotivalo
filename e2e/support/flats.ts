@@ -1,5 +1,5 @@
 // Flats from Playwright, through the app's own forms. The app is in English
-// (the browser's language) unless a test sets another locale.
+// (the tests' language) unless a test sets another locale.
 import { expect, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 

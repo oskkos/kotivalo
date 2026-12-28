@@ -13,7 +13,7 @@ import type {
   BuildingNotes,
 } from './building-info.repository.server'
 
-// jsdom's browser language is English, so the card is in English.
+// The tests' language is English, so the card is in English.
 const contact = (over: Partial<BuildingContact>): BuildingContact => ({
   id: 'c1',
   kind: 'maintenance',

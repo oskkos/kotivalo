@@ -9,7 +9,7 @@ import type { BreakdownLine, RowBreakdown } from './breakdown'
 import type { Row, RowNumber } from './summary'
 import type { FlatYearPage, FlatYearView } from './view'
 
-// jsdom's browser language is English. Links render as plain anchors; the
+// The tests' language is English. Links render as plain anchors; the
 // router isn't under test here.
 vi.mock('@tanstack/react-router', () => ({
   createLink:

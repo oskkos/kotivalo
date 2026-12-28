@@ -1,5 +1,5 @@
 // The change history from Playwright (openspec: change-history). The app is
-// in English (the browser's language).
+// in English (the tests' language).
 import type { Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 

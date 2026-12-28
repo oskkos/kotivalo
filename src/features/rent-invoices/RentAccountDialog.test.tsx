@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { setRentAccount } from './functions'
 import { RentAccountDialog } from './RentAccountDialog'
 
-// jsdom's browser language is English, so the dialog is in English.
+// The tests' language is English, so the dialog is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({ setRentAccount: vi.fn() }))
 const save = vi.mocked(setRentAccount)

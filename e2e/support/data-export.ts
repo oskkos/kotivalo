@@ -1,5 +1,5 @@
 // The data export from Playwright: the download on the account page, read
-// back. The app is in English (the browser's language) unless `useFinnish`
+// back. The app is in English (the tests' language) unless `useFinnish`
 // switches the account to Finnish first.
 import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'

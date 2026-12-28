@@ -9,7 +9,7 @@ import { ownerWithFlat } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
 
-// The browser's language is English, so the app is in English. Months are
+// The tests' language is English, so the app is in English. Months are
 // relative to today, so the tests don't age; with the rent due on the 1st,
 // this month is late except on the 1st, when it is due today.
 

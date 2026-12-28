@@ -22,7 +22,7 @@ import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
 import { entryDetails, logEntry } from './support/transactions'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const lastYear = new Date().getFullYear() - 1
 const repair = (amount = '145,50') => ({

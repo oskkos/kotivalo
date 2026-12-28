@@ -6,7 +6,7 @@ import {
   waitForHydration,
 } from './support/sign-in'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 test.describe('Telling the user when the connection fails', () => {
   test('A request without a connection shows a connection message', async ({
     page,
