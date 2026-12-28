@@ -192,7 +192,16 @@ describe('What needs attention', () => {
 })
 
 describe('Loading what needs attention', () => {
-  /** Flats with a tenant each, straight into the database. */
+  /**
+   * `getAttention`'s part of the 40 queries a page load of the flats list may
+   * make (src/routes/index.server.test.ts).
+   */
+  const QUERIES = 15
+
+  /**
+   * Let flats, straight into the database: a tenant each, with a rent and a
+   * fee since October, so every read of a tenancy's periods has rows.
+   */
   async function addFlats(count: number) {
     await grantPlus('annika')
     const statements: D1PreparedStatement[] = []
@@ -205,6 +214,18 @@ describe('Loading what needs attention', () => {
         env.DB.prepare(
           "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'annika', 'owner', 0)",
         ).bind(id),
+        env.DB.prepare(
+          "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'Aino Koski', 'open_ended', '2026-10-01', '2026-10-01', 5, 'annika', 0, 0)",
+        ).bind(`tenancy-${id}`, id),
+        env.DB.prepare(
+          "INSERT INTO tenancy_rents (id, tenancy_id, amount, valid_from) VALUES (?, ?, 89000, '2026-10-01')",
+        ).bind(`rent-${id}`, `tenancy-${id}`),
+        env.DB.prepare(
+          "INSERT INTO tenant_fees (id, tenancy_id, kind, basis) VALUES (?, ?, 'parking', 'fixed')",
+        ).bind(`fee-${id}`, `tenancy-${id}`),
+        env.DB.prepare(
+          "INSERT INTO tenant_fee_amounts (id, tenant_fee_id, amount, valid_from) VALUES (?, ?, 2000, '2026-10-01')",
+        ).bind(`amount-${id}`, `fee-${id}`),
       )
     }
     await env.DB.batch(statements)
@@ -219,8 +240,15 @@ describe('Loading what needs attention', () => {
     await addFlats(90)
     const many = countingDb()
     const view = await getAttention(deps('annika', many.db))
-    expect(view.items).toHaveLength(180)
+    // The rent, the charges and the housing company details of each flat; the
+    // rent and the fee of two months were read for all of them.
+    expect(view.items).toHaveLength(270)
+    const unpaid = view.items.filter((item) => item.kind === 'rent_unpaid')
+    expect(unpaid).toHaveLength(90)
+    expect(new Set(unpaid.map((item) => item.missing))).toEqual(
+      new Set([2 * (89000 + 2000)]),
+    )
     expect(many.counter.queries).toBe(single.counter.queries)
-    expect(single.counter.queries).toBeLessThanOrEqual(25)
+    expect(single.counter.queries).toBeLessThanOrEqual(QUERIES)
   })
 })
