@@ -10,6 +10,7 @@ import { getProperty } from '#/features/properties/functions'
 import { getRecurringAmounts } from '#/features/recurring-amounts/functions'
 import { treatmentSearch } from '#/features/recurring-amounts/schemas'
 import { TreatmentForm } from '#/features/recurring-amounts/TreatmentForm'
+import { yearParam } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
@@ -18,7 +19,11 @@ export const Route = createFileRoute(
   // Filled in from a document's card; anything else is ignored (openspec:
   // charge-invoice-reading, "Setting the treatment a document suggests").
   // The group is the one chosen in the documents' list, to return with.
-  validateSearch: treatmentSearch.extend({ group: groupSearch }),
+  validateSearch: treatmentSearch.extend({
+    group: groupSearch,
+    // The year shown on the charge amounts page, to return to.
+    year: yearParam,
+  }),
   loader: async ({ params }) => {
     const [view, property] = await Promise.all([
       getRecurringAmounts({ data: { propertyId: params.propertyId } }),
@@ -59,7 +64,7 @@ export const Route = createFileRoute(
 function TreatmentRoute() {
   const { view, address } = Route.useLoaderData()
   const { propertyId } = Route.useParams()
-  const { treatment, from, document, group } = Route.useSearch()
+  const { treatment, from, document, group, year } = Route.useSearch()
   const router = useRouter()
   // Back to the document the values came from, otherwise to the amounts page.
   const toPage = () =>
@@ -67,6 +72,7 @@ function TreatmentRoute() {
       ? router.navigate({
           to: '/properties/$propertyId/amounts',
           params: { propertyId },
+          search: { year },
         })
       : router.navigate({
           to: '/properties/$propertyId/documents/$documentId',

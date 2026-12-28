@@ -7,11 +7,13 @@ import {
 } from '#/features/usage-charges/UsageChargeLinks'
 import { UsageChargeMonths } from '#/features/usage-charges/UsageChargesByMonthPage'
 import { UsageChargesPage } from '#/features/usage-charges/UsageChargesPage'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/usage-charges/',
 )({
+  validateSearch: yearSearch,
   loader: async ({ params }) => {
     const view = await getUsageCharges({
       data: { propertyId: params.propertyId },
@@ -35,24 +37,26 @@ export const Route = createFileRoute(
 
 function UsageChargesRoute() {
   const view = Route.useLoaderData()
+  const { year } = Route.useSearch()
   const { propertyId } = Route.useParams()
   const router = useRouter()
   return (
     <UsageChargesPage
       view={view}
       address={view.property.streetAddress}
-      {...usageChargeLinks(propertyId)}
-      add={<AddUsageChargeLink propertyId={propertyId} />}
-      wideAdd={<AddUsageChargeLink propertyId={propertyId} top />}
+      {...usageChargeLinks(propertyId, year)}
+      add={<AddUsageChargeLink propertyId={propertyId} year={year} />}
+      wideAdd={<AddUsageChargeLink propertyId={propertyId} year={year} top />}
       months={
         <UsageChargeMonths
           view={view}
           propertyId={propertyId}
-          onYear={(year) => {
+          year={year}
+          onYear={(chosen) => {
             void router.navigate({
-              to: '/properties/$propertyId/usage-charges/months',
+              to: '/properties/$propertyId/usage-charges',
               params: { propertyId },
-              search: { year },
+              search: { year: chosen },
               resetScroll: false,
             })
           }}

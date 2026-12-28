@@ -48,8 +48,10 @@ function UsageChargesByMonthRoute() {
       propertyId={propertyId}
       address={view.property.streetAddress}
       year={year}
-      charges={<UsageCharges view={view} {...usageChargeLinks(propertyId)} />}
-      wideAdd={<AddUsageChargeLink propertyId={propertyId} top />}
+      charges={
+        <UsageCharges view={view} {...usageChargeLinks(propertyId, year)} />
+      }
+      wideAdd={<AddUsageChargeLink propertyId={propertyId} year={year} top />}
       onBack={() => {
         void router.navigate({
           to: '/properties/$propertyId',

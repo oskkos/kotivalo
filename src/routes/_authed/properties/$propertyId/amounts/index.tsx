@@ -8,11 +8,13 @@ import { getProperty } from '#/features/properties/functions'
 import { getChargesByMonth } from '#/features/recurring-amounts/functions'
 import { RecurringAmountsPage } from '#/features/recurring-amounts/RecurringAmountsPage'
 import { useAmountActions } from '#/features/recurring-amounts/use-amount-actions'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/amounts/',
 )({
+  validateSearch: yearSearch,
   loader: async ({ params }) => {
     const [view, property] = await Promise.all([
       getChargesByMonth({ data: { propertyId: params.propertyId } }),
@@ -37,9 +39,10 @@ export const Route = createFileRoute(
 
 function RecurringAmountsRoute() {
   const { view, address } = Route.useLoaderData()
+  const { year } = Route.useSearch()
   const { propertyId } = Route.useParams()
   const router = useRouter()
-  const actions = useAmountActions(propertyId)
+  const actions = useAmountActions(propertyId, year)
   return (
     <RecurringAmountsPage
       view={view}
@@ -49,12 +52,12 @@ function RecurringAmountsRoute() {
         <ChargeMonths
           view={chargesPageView(view)}
           propertyId={propertyId}
-          year={undefined}
-          onYear={(year) => {
+          year={year}
+          onYear={(chosen) => {
             void router.navigate({
-              to: '/properties/$propertyId/charges',
+              to: '/properties/$propertyId/amounts',
               params: { propertyId },
-              search: { year },
+              search: { year: chosen },
               resetScroll: false,
             })
           }}

@@ -2221,7 +2221,7 @@ test.describe('The charges and their months on one page on wide screens', () => 
     await chooseLastYear(page)
 
     await expect(page).toHaveURL(
-      new RegExp(`/charges\\?year=${String(lastYear)}$`),
+      new RegExp(`/amounts\\?year=${String(lastYear)}$`),
     )
     const rows = table(page).getByRole('row')
     await expect(rows).toHaveCount(5)
@@ -2286,6 +2286,40 @@ test.describe('The charges and their months on one page on wide screens', () => 
     await expect(rows.nth(3)).toContainText('Vastikevapaa kuukausi')
   })
 
+  test('Choosing a year of the charges keeps the focus', async ({ page }) => {
+    await withCharges(page)
+    const button = page.getByRole('button', {
+      name: String(lastYear),
+      exact: true,
+    })
+    await button.press('Enter')
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await expect(page).toHaveURL(new RegExp(`year=${String(lastYear)}$`))
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(button).toBeFocused()
+  })
+
+  test('Changing a charge returns to the year shown', async ({ page }) => {
+    await withCharges(page)
+    await chooseLastYear(page)
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '220',
+      `01/12/${String(lastYear)}`,
+    )
+    // December, its change, November, October, the heading and the sums.
+    await expect(table(page).getByRole('row')).toHaveCount(6)
+    await expect(table(page)).toContainText('€220.00')
+
+    await page.getByRole('button', { name: 'Add a one-off month' }).click()
+    await expect(page).toHaveURL(/one-off/)
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(table(page).getByRole('row')).toHaveCount(6)
+  })
+
   test('No charges on a wide screen', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await page.goto(`/properties/${id}/charges`)
@@ -2327,7 +2361,7 @@ test.describe('The usage charges and their months on one page on wide screens', 
       .click()
 
     await expect(page).toHaveURL(
-      new RegExp(`/usage-charges/months\\?year=${String(lastYear)}$`),
+      new RegExp(`/usage-charges\\?year=${String(lastYear)}$`),
     )
     const rows = table(page).getByRole('row')
     await expect(rows).toHaveCount(5)
@@ -2362,6 +2396,59 @@ test.describe('The usage charges and their months on one page on wide screens', 
     await fits(table(page))
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'usage charges, laptop')
+  })
+
+  test('Choosing a year of the usage charges keeps the focus', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: `01/10/${String(lastYear)}`,
+    })
+    await openUsageCharges(page, id)
+    const button = page.getByRole('button', {
+      name: String(lastYear),
+      exact: true,
+    })
+    await button.press('Enter')
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await expect(page).toHaveURL(new RegExp(`year=${String(lastYear)}$`))
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(button).toBeFocused()
+  })
+
+  test('Changing a usage charge returns to the year shown', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: `01/10/${String(lastYear)}`,
+    })
+    await openUsageCharges(page, id)
+    await page
+      .getByRole('button', { name: String(lastYear), exact: true })
+      .click()
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await page
+      .getByRole('link', { name: 'Change the usage charge: Water charge' })
+      .click()
+    await waitForHydration(page)
+    await page.getByRole('textbox', { name: /amount/i }).fill('25')
+    await page
+      .getByRole('textbox', { name: 'Valid from' })
+      .fill(`01/12/${String(lastYear)}`)
+    await page.getByRole('button', { name: /^Save/ }).click()
+    await expect(table(page).getByRole('row')).toHaveCount(6)
+    await expect(table(page)).toContainText('€25.00')
+
+    await add(page).click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(table(page).getByRole('row')).toHaveCount(6)
   })
 
   test('No usage charges on a wide screen', async ({ page }) => {

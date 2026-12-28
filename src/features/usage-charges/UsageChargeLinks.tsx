@@ -1,6 +1,6 @@
 // The owners' links of the usage charges, on both pages that show them
 // (openspec: usage-charges, "The usage charges and their months on one page on
-// wide screens").
+// wide screens"). The forms return to the year shown.
 import Button from '@mui/material/Button'
 import { createLink } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -40,12 +40,14 @@ export interface UsageChargeLinks {
 /** The link that adds a usage charge: a bar's, or the page's top from 1200 px. */
 export function AddUsageChargeLink(props: {
   propertyId: string
+  year: number | undefined
   top?: boolean
 }) {
   return (
     <ButtonLink
       to="/properties/$propertyId/usage-charges/new"
       params={{ propertyId: props.propertyId }}
+      search={{ year: props.year }}
       fullWidth={!props.top}
       startIcon={plus}
       sx={
@@ -59,11 +61,15 @@ export function AddUsageChargeLink(props: {
   )
 }
 
-export const usageChargeLinks = (propertyId: string): UsageChargeLinks => ({
+export const usageChargeLinks = (
+  propertyId: string,
+  year: number | undefined,
+): UsageChargeLinks => ({
   addOneOff: (
     <ButtonLink
       to="/properties/$propertyId/usage-charges/one-off"
       params={{ propertyId }}
+      search={{ year }}
       variant="text"
       startIcon={plus}
       sx={{ alignSelf: 'flex-start', minHeight: 44, px: 0.5 }}
@@ -75,7 +81,7 @@ export const usageChargeLinks = (propertyId: string): UsageChargeLinks => ({
     <ButtonLink
       to="/properties/$propertyId/usage-charges/one-off"
       params={{ propertyId }}
-      search={{ charge: chargeId, month }}
+      search={{ charge: chargeId, month, year }}
       variant="text"
       color="inherit"
       fullWidth
@@ -93,6 +99,7 @@ export const usageChargeLinks = (propertyId: string): UsageChargeLinks => ({
     <ButtonLink
       to="/properties/$propertyId/usage-charges/$usageChargeId"
       params={{ propertyId, usageChargeId: charge.id }}
+      search={{ year }}
       variant="outlined"
       aria-label={m.usage_charge_change_label({ name: chargeName(charge) })}
       sx={{ minHeight: 44, px: 2, flexShrink: 0 }}

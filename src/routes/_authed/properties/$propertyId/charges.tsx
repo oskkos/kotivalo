@@ -44,7 +44,7 @@ function ChargesRoute() {
   const { year } = Route.useSearch()
   const { propertyId } = Route.useParams()
   const router = useRouter()
-  const actions = useAmountActions(propertyId)
+  const actions = useAmountActions(propertyId, year)
   return (
     <ChargesPage
       view={chargesPageView(view)}
