@@ -49,6 +49,9 @@ const EXPECTED_SHARES = {
   oskari: { [SHARED]: 5000, 'Kuusikuja 3 B 12': 10000 },
 }
 
+/** The flats that have a tenant when the data is filled in. */
+const LET = [SHARED, 'Esimerkkikatu 5 A 6', 'Kuusikuja 3 B 12']
+
 /** `YYYY-MM` of the month before `YYYY-MM`. */
 export function monthBefore(month: string): string {
   const [year = 0, number = 0] = month.split('-').map(Number)
@@ -107,6 +110,18 @@ export function demoDataProblems(
     .map((row) => row.street)
   if (counted.join() !== 'Kuusikuja 3 B 12') {
     problems.push(`Oskari's limit counts ${counted.join(', ') || 'nothing'}`)
+  }
+
+  for (const street of LET) {
+    const inForce = rows.tenancies.some(
+      (tenancy) =>
+        tenancy.street === street &&
+        tenancy.valid_from.slice(0, 7) <= month &&
+        (tenancy.valid_to === null || tenancy.valid_to.slice(0, 7) >= month),
+    )
+    if (!inForce) {
+      problems.push(`${street} has no tenancy in force`)
+    }
   }
 
   for (const tenancy of rows.tenancies) {
