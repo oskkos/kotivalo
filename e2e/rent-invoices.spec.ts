@@ -19,7 +19,7 @@ import { signIn, uniqueEmail } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
 import { addEndedTenancy } from './support/deposits'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 /** A new owner named Annika with Plus, a flat and Aino as its tenant. */
 async function annikaWithAino(page: Page) {

@@ -26,7 +26,7 @@ import {
   setOneOffRent,
 } from './support/tenancies'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const nextYear = String(new Date().getFullYear() + 1)
 const thisYear = new Date().getFullYear()

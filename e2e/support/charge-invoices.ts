@@ -1,7 +1,7 @@
 // Reading a charge invoice from Playwright (openspec: charge-invoice-reading).
 // The capture provider answers with fixed readings, and the request header
 // `x-test-reading` picks which; it is honoured only by the capture. The app is
-// in English (the browser's language).
+// in English (the tests' language).
 import { expect, type Locator, type Page } from '@playwright/test'
 import {
   addFinancingCharge,

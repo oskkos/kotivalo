@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { SideNav } from './SideNav'
 
-// jsdom's browser language is English. An anchor stands in for the router's
+// The tests' language is English. An anchor stands in for the router's
 // link.
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, ...rest }: { to: string; children?: ReactNode }) => (

@@ -10,7 +10,7 @@ import { accepted, ownerWithFlat } from './support/sharing'
 import { addTenancyGap } from './support/tenancies'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
-// The browser's language is English, so the app is in English. The amounts
+// The tests' language is English, so the app is in English. The amounts
 // start from last year and this year, so the tests don't age.
 const now = new Date()
 const thisYear = now.getFullYear()

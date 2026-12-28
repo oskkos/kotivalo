@@ -1,7 +1,7 @@
 // Change notifications (openspec: change-notifications): the notification a
 // co-owner's or member's change sends to the others' devices, read through
 // the test hook. The browser's push service is stubbed (support/push.ts). The
-// browser's language is English.
+// tests' language is English.
 //
 // The owner adds and shares the flat before getting Plus, so neither of them
 // has a recorded change before the test's own: a change recorded in the 10

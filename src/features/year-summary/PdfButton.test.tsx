@@ -7,7 +7,7 @@ import type { YearSummaryPdfView } from './view'
 
 vi.mock('./functions', () => ({ getYearSummaryPdf: vi.fn() }))
 
-// jsdom's browser language is English.
+// The tests' language is English.
 const pdfView = (
   over: Partial<YearSummaryPdfView> = {},
 ): YearSummaryPdfView => ({

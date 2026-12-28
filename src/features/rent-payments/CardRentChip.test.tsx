@@ -4,7 +4,7 @@ import type { Period } from '#/features/recurring-amounts/periods'
 import { CardRentChip } from './CardRentChip'
 import { rentThisMonth, type PaymentOfMonth } from './status'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 const rent: Period<number>[] = [
   { validFrom: '2025-03-01', validTo: null, value: 89000 },
 ]

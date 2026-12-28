@@ -19,7 +19,7 @@ import {
 } from './support/sharing'
 import { enterCode, inbox, signIn, uniqueEmail } from './support/sign-in'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const wrongOf = (code: string) => (code === '000000' ? '111111' : '000000')
 

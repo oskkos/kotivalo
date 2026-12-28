@@ -17,7 +17,7 @@ import { addTenant, aino } from './support/tenancies'
 import { addDocument, pdfFile } from './support/documents'
 import { logEntry, pdfReceipt } from './support/transactions'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 async function openDetails(page: Page, id: string) {
   await page.goto(`/properties/${id}`)

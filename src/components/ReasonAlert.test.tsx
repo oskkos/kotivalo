@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { ReasonAlert } from './ReasonAlert'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 describe('The Plus mark in the app', () => {
   test('A full storage alert is marked', () => {
     render(<ReasonAlert reason="storage_quota_full" />)

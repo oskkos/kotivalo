@@ -9,7 +9,7 @@ import {
 import { accepted } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const FULL_LINE = 'As Oy Kuusikuja 3 · flat B 12 · Business ID 2345678-0'
 

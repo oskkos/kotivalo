@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from 'vitest'
 import type { ListedEntry, TransactionsView } from './transactions.server'
 import { byMonth, TransactionsPage } from './TransactionsPage'
 
-// jsdom's browser language is English, so the page is in English. Links
+// The tests' language is English, so the page is in English. Links
 // need a router; the linked component with the resolved path is enough.
 vi.mock('@tanstack/react-router', () => ({
   createLink:

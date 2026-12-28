@@ -5,7 +5,7 @@ import { correctFirstOwnershipDate, undoOwnershipChange } from './functions'
 import { CurrentOwners, OwnershipHistory } from './OwnershipHistory'
 import type { Period } from './periods'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({
   correctFirstOwnershipDate: vi.fn(),

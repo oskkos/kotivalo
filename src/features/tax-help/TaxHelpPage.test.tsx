@@ -6,7 +6,7 @@ import type { AskResult } from './result'
 import { TaxHelpPage } from './TaxHelpPage'
 import type { TaxHelpView } from './view.server'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 const askTaxQuestion =
   vi.fn<(input: { data: { question: string } }) => Promise<AskResult>>()
 vi.mock('./functions', () => ({

@@ -37,7 +37,7 @@ import { addFinancingCharge, openAmounts } from './support/amounts'
 import { jpegPhoto } from './support/transactions'
 import { openUsageCharges } from './support/usage-charges'
 
-// The browser's language is English, so the app is in English. The capture
+// The tests' language is English, so the app is in English. The capture
 // provider answers (AI_PROVIDER `capture`); `chargeReadingAs` picks its answer.
 // Its invoice: As Oy Esimerkkikatu, A 6, from 1 January 2027: maintenance
 // 228,00, a financing charge 93,10, water 22,00 per occupant, telecom 6,90.

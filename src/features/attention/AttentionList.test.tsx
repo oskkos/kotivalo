@@ -54,7 +54,7 @@ const many = [
   charges('d', 'Tammitie 2'),
 ]
 
-// jsdom's browser language is English.
+// The tests' language is English.
 beforeEach(() => {
   navigate.mockClear()
 })

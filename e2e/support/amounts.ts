@@ -1,5 +1,5 @@
 // Rent and charges from Playwright, through the app's own forms. The app is
-// in English (the browser's language).
+// in English (the tests' language).
 import { expect, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 

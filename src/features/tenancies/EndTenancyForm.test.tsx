@@ -5,7 +5,7 @@ import { CancelEndingDialog } from './CancelEndingDialog'
 import { EndTenancyForm } from './EndTenancyForm'
 import type { Tenancy } from './tenancy.repository.server'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 const endTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const cancelTenancyEnding =
   vi.fn<(input: { data: unknown }) => Promise<unknown>>()

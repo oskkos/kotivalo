@@ -5,7 +5,7 @@ import { ChargeInvoiceCorrections } from './ChargeInvoiceCorrections'
 import type { ChargeLabels } from './labels'
 import { invoice, invoicePeriod, line } from './test-data'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 const saveChargeInvoiceCorrections = vi.hoisted(() => vi.fn())
 vi.mock('./functions', () => ({ saveChargeInvoiceCorrections }))
 

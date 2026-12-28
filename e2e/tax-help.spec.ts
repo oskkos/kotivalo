@@ -16,7 +16,7 @@ import {
   useLanguage,
 } from './support/tax-help'
 
-// The browser's language is English, so the app is in English unless a test
+// The tests' language is English, so the app is in English unless a test
 // switches the account. The capture AI answers (AI_PROVIDER `capture`);
 // `questionAs` picks its answer.
 

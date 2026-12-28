@@ -5,7 +5,7 @@ import { overwriteGetLocale } from '#/paraglide/runtime.js'
 import { HolderChoice } from './HolderChoice'
 import type { YearSummaryView } from './view'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 const people: YearSummaryView['people'] = [
   { userId: 'jussi', name: 'Jussi Laine', flats: 1 },
   { userId: 'mikko', name: 'Mikko Virtanen', flats: 2 },

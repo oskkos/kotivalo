@@ -5,7 +5,7 @@ import { setDisplayName } from '#/features/authentication/functions'
 import { AccountPage } from './AccountPage'
 import { setAccountColorScheme, setAccountLanguage } from './functions'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('#/features/data-export/functions', () => ({ getExportData: vi.fn() }))
 vi.mock('#/features/reminders/functions', () => ({

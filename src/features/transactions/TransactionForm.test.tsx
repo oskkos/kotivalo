@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { TransactionDetails } from './transaction.repository.server'
 import { TransactionForm } from './TransactionForm'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 const createTransaction =
   vi.fn<(input: { data: FormData }) => Promise<unknown>>()
 const updateTransaction =

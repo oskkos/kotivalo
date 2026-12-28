@@ -11,7 +11,7 @@ import { coOwned, invite, openSharing, accepted } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { logEntry } from './support/transactions'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const mantytie = {
   streetAddress: 'Mäntytie 9 A 2',

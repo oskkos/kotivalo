@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { UsageChargePeriods } from './months'
 import { UsageChargeForm } from './UsageChargeForm'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 const addUsageCharge = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const setUsageCharge = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const entriesSince = vi.fn<(input: { data: unknown }) => Promise<unknown>>()

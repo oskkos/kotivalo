@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { refreshOwnSubscription } from '#/features/plus-subscription/functions'
 import { Route } from './account'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 vi.mock('#/features/authentication/functions', () => ({}))
 vi.mock('#/features/staging/functions', () => ({
   getDeployment: () => Promise.resolve({ environment: 'local', build: '' }),

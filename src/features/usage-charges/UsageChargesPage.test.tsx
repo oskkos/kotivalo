@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 import type { UsageChargePeriods } from './months'
 import { UsageChargesPage } from './UsageChargesPage'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 
 const water: UsageChargePeriods = {
   id: 'water',

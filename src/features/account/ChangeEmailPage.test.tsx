@@ -10,7 +10,7 @@ import {
   requestEmailChangeNewCode,
 } from './functions'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('#/lib/push', () => ({
   currentSubscription: vi.fn(() => Promise.resolve(undefined)),

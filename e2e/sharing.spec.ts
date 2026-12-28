@@ -12,7 +12,7 @@ import {
 } from './support/sharing'
 import { inbox, signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 test.describe('Inviting a user to a flat', () => {
   test('Inviting an address sends an invitation', async ({ page }) => {

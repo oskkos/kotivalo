@@ -5,7 +5,7 @@ import { FreeLimitNotice } from './FreeLimitNotice'
 import { PlanChip } from './PlanChip'
 import { ReadOnlyBand } from './ReadOnlyBand'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 const navigate = vi.fn()
 const invalidate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({

@@ -3,7 +3,7 @@ import { card, kuusikuja } from './support/flats'
 import { accepted, openSharing } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const history = (page: Page) =>
   page

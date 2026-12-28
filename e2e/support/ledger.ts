@@ -1,5 +1,5 @@
 // The income and costs page from Playwright. The app is in English (the
-// browser's language).
+// tests' language).
 import type { Locator, Page } from '@playwright/test'
 import { openAmounts, setAmount } from './amounts'
 import { currentTenancyId, openRentMonth, recordPayment } from './rent-payments'

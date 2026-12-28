@@ -5,7 +5,7 @@ import { waitForHydration } from './support/sign-in'
 import { addTenant, aino } from './support/tenancies'
 import { fillEntry } from './support/transactions'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const today = new Date()
 const dd = (n: number) => String(n).padStart(2, '0')

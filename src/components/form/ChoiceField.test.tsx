@@ -79,7 +79,7 @@ describe('ChoiceField', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-    // jsdom's browser language is English.
+    // The tests' language is English.
     expect(group()).toHaveAccessibleDescription('Choose the number of rooms.')
   })
 

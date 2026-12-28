@@ -5,7 +5,7 @@ import { reasonText } from '#/lib/reasons'
 import { DeleteAccountPage } from './DeleteAccountPage'
 import { deleteOwnAccount, requestAccountDeletionCode } from './functions'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({
   requestAccountDeletionCode: vi.fn(),

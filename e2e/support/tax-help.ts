@@ -1,7 +1,7 @@
 // The tax help from Playwright (openspec: tax-help). The capture AI answers
 // with fixed answers, and the request header `x-test-question` picks which; it
 // is honoured only by the capture, never by Mistral. The app is in English (the
-// browser's language) unless a test switches the account's language.
+// tests' language) unless a test switches the account's language.
 import { expect, type Locator, type Page } from '@playwright/test'
 import { setPlus } from './plus'
 import { signIn, uniqueEmail, waitForHydration } from './sign-in'

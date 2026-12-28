@@ -19,7 +19,7 @@ import {
   useFinnish,
 } from './support/data-export'
 
-// The browser's language is English; the tests that read the Finnish files
+// The tests' language is English; the tests that read the Finnish files
 // switch the account to Finnish after the data is in.
 
 const insurance = {

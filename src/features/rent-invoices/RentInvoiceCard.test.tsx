@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { RentInvoiceCard } from './RentInvoiceCard'
 import type { RentInvoiceCard as CardView } from './rent-invoices.server'
 
-// jsdom's browser language is English, so the card is in English.
+// The tests' language is English, so the card is in English.
 const account = {
   iban: 'FI2112345600000785',
   holder: 'Annika Laine',

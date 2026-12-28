@@ -12,7 +12,7 @@ import {
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { setPlus, setPlusOf } from './support/plus'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 test.describe('Adding a flat', () => {
   test.beforeEach(async ({ page }) => {

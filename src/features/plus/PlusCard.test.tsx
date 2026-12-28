@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { PlusCard } from './PlusCard'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 const free = {
   hasPlus: false,
   counted: 1,

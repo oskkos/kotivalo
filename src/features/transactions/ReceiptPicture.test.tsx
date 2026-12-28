@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ReceiptPicture } from './ReceiptPicture'
 
-// jsdom's browser language is English, and it applies no media queries, so
+// The tests' language is English, and it applies no media queries, so
 // the picture is hidden here.
 const createObjectURL = vi.spyOn(URL, 'createObjectURL')
 const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL')

@@ -46,7 +46,7 @@ describe('TextField', () => {
     const input = screen.getByLabelText('Email')
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(input).toHaveAccessibleDescription(
-      // jsdom's browser language is English.
+      // The tests' language is English.
       'Check the email address, for example name@example.com.',
     )
   })

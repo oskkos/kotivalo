@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { TransactionForm } from '#/features/transactions/TransactionForm'
 import type { Suggestion } from './suggestion'
 
-// jsdom's browser language is English, so the form is in English.
+// The tests' language is English, so the form is in English.
 type Answer =
   | { ok: true; suggestion: Suggestion }
   | { ok: false; reason: string; availableAt?: string }

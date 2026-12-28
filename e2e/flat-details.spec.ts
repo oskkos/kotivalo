@@ -13,7 +13,7 @@ import { addDocument, pdfFile } from './support/documents'
 import { logEntry } from './support/transactions'
 import { addUsageCharge } from './support/usage-charges'
 
-// The browser's language is English, so the app is in English. Months and
+// The tests' language is English, so the app is in English. Months and
 // years are relative to today, so the tests don't age.
 
 const today = new Date()

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { DeleteFlatDialog } from './DeleteFlatDialog'
 import type { Property } from './property'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 const navigate = vi.fn()
 const invalidate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({

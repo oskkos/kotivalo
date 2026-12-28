@@ -12,7 +12,7 @@ import { openDetails } from './support/changes'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const talohuolto = {
   kind: 'Maintenance company',

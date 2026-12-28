@@ -10,7 +10,7 @@ import {
 import { openRentMonth } from './support/rent-payments'
 import { addTenant, aino } from './support/tenancies'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const depositCard = (page: import('@playwright/test').Page) =>
   page.getByRole('region', { name: 'Deposit', exact: true })

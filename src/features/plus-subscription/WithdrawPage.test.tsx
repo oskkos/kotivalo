@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { withdrawOwnPurchase } from './functions'
 import { WithdrawPage } from './WithdrawPage'
 
-// jsdom's browser language is English.
+// The tests' language is English.
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 vi.mock('./functions', () => ({ withdrawOwnPurchase: vi.fn() }))
 const withdraw = vi.mocked(withdrawOwnPurchase)

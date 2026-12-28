@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { FlatStatusChip } from './FlatStatusChip'
 
-// jsdom's browser language is English, so the chip is in English.
+// The tests' language is English, so the chip is in English.
 
 describe('flat status chip', () => {
   test('a let flat shows its tenant', () => {

@@ -6,7 +6,7 @@ import type { TenancyWithPeriods } from './property-data.server'
 import { FlatDetailsPage } from './FlatDetailsPage'
 import { restoreProperty } from './functions'
 
-// jsdom's browser language is English. Links render as plain anchors; the
+// The tests' language is English. Links render as plain anchors; the
 // router isn't under test here.
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),

@@ -6,7 +6,7 @@ import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import { RecordPaymentDialog } from './RecordPaymentDialog'
 import { RentMonthDetails, type RentMonthView } from './RentMonthDetails'
 
-// jsdom's browser language is English, so the page is in English.
+// The tests' language is English, so the page is in English.
 const recordRentPayment =
   vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const deleteRentPayment =

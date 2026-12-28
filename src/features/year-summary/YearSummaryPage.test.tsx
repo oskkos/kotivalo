@@ -7,7 +7,7 @@ import { YearSummaryPage } from './YearSummaryPage'
 
 vi.mock('./functions', () => ({ getYearSummaryPdf: vi.fn() }))
 
-// jsdom's browser language is English. Links render as plain anchors with
+// The tests' language is English. Links render as plain anchors with
 // the address the router would build; the router isn't under test here.
 vi.mock('@tanstack/react-router', () => ({
   createLink:

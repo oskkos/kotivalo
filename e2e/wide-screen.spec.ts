@@ -82,7 +82,7 @@ import {
 } from './support/sign-in'
 
 // Wide screens run in the `desktop` project (1280 × 800); a describe sets
-// another viewport for a tablet. The browser's language is English.
+// another viewport for a tablet. The tests' language is English.
 
 /** The page doesn't scroll sideways. */
 async function noSideScroll(page: Page) {

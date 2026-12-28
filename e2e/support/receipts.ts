@@ -1,7 +1,7 @@
 // Reading a receipt into the entry form from Playwright (openspec:
 // receipt-reading). The capture provider answers with fixed readings, and the
 // request header `x-test-reading` picks which; it is honoured only by the
-// capture, never by Mistral. The app is in English (the browser's language).
+// capture, never by Mistral. The app is in English (the tests' language).
 import { expect, type Locator, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 

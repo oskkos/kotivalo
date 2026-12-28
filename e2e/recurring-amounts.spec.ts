@@ -9,7 +9,7 @@ import {
 } from './support/amounts'
 import { waitForHydration } from './support/sign-in'
 
-// The browser's language is English, so the app is in English.
+// The tests' language is English, so the app is in English.
 
 const section = (page: Page, name: string) => page.getByRole('region', { name })
 

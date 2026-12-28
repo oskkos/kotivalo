@@ -6,7 +6,7 @@ import { ErrorView } from './ErrorView'
 
 vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
 
-// jsdom's browser language is English.
+// The tests' language is English.
 describe('Showing a reference with an unexpected error', () => {
   test('A page that fails to render shows a reference', () => {
     const error = new Error('render failed')
