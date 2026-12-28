@@ -278,14 +278,21 @@ test.describe('The attention card on wide screens', () => {
 })
 
 test.describe('The attention row on narrow screens', () => {
-  test('The row on a phone', async ({ page }) => {
-    await signIn(page, uniqueEmail('huomio'))
-    const id = await completeFlat(page, 'Kuusikuja 3 B 12')
+  /** Unpaid rent, no charges and no housing company details: three items. */
+  async function flatWithThreeItems(page: Page) {
+    await addFlat(page, kuusikuja)
+    const id = await flatId(page, kuusikuja.streetAddress)
     await addUnpaidTenant(page, id)
     await page.goto('/')
     await waitForHydration(page)
+    return id
+  }
 
-    await expect(attentionRow(page)).toHaveText(/^1\s+thing needs attention$/)
+  test('The row on a phone', async ({ page }) => {
+    await signIn(page, uniqueEmail('huomio'))
+    await flatWithThreeItems(page)
+
+    await expect(attentionRow(page)).toHaveText(/^3\s+things need attention$/)
     await expect(attentionCard(page)).toHaveCount(0)
     const row = await attentionRow(page).boundingBox()
     const flat = await card(page, 'Kuusikuja 3 B 12').boundingBox()
@@ -297,12 +304,10 @@ test.describe('The attention row on narrow screens', () => {
 
   test('The row opens the list', async ({ page }) => {
     await signIn(page, uniqueEmail('huomio'))
-    const id = await completeFlat(page, 'Kuusikuja 3 B 12')
-    await addUnpaidTenant(page, id)
-    await page.goto('/')
-    await waitForHydration(page)
+    const id = await flatWithThreeItems(page)
 
     await openAttention(page)
+    await expect(attentionDialog(page).getByRole('link')).toHaveCount(3)
     await attentionDialog(page)
       .getByRole('link', { name: /Rent not paid/ })
       .click()
