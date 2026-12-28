@@ -14,9 +14,9 @@ In a window narrower than 600 px, every page SHALL keep the phone layout: the co
 ### Requirement: The content column on wide screens
 In a window 600 px or wider, each page's content SHALL sit in a column centred in the window on the cream background (a flat's page beside the menu of "A flat's pages in a menu on wide screens" starts at the menu instead), at most:
 - 560 px wide for forms (except the entry form that shows its receipt, "The receipt beside the entry form on wide screens"), the account page, sign-in, the welcome page and dialogs
-- 720 px wide for a flat's details page and its other pages, except the income and costs page, the entries and entry details pages, a document's details, the pages of a tenancy, the rent payments pages, and the charge and usage charge pages with their months in a window 1200 px or wider, the statistics page in a window narrower than 1200 px, and a flat's form 7H page in a window narrower than 900 px
-- 1040 px wide for the flats list, the year summary page and, in a window 900 px or wider, a flat's form 7H page
-- 1600 px wide in a window 1200 px or wider for the statistics page ("The statistics page on wide screens"), the entry form that shows its receipt and, together with the menu beside them, for a flat's pages
+- 720 px wide for a flat's details page and its other pages, except, in a window 1200 px or wider, the details page, the income and costs page, the entries and entry details pages, a document's details, the pages of a tenancy, the rent payments pages, and the charge and usage charge pages with their months, the statistics page in a window narrower than 1200 px, and a flat's form 7H page in a window narrower than 900 px
+- 1040 px wide for the flats list in a window narrower than 1200 px, the year summary page and, in a window 900 px or wider, a flat's form 7H page
+- 1600 px wide in a window 1200 px or wider for the flats list, the statistics page ("The statistics page on wide screens"), the entry form that shows its receipt and, together with the menu beside them, for a flat's pages
 
 No page SHALL scroll sideways. A bar fixed to the bottom of a form or page, such as the save button, SHALL be as wide as the column.
 
@@ -26,7 +26,7 @@ No page SHALL scroll sideways. A bar fixed to the bottom of a form or page, such
 
 #### Scenario: The flat details page in a laptop window
 - **WHEN** a signed-in user opens the details page of `Kuusikuja 3 B 12` in a window of 1280 × 800 px
-- **THEN** the page's main column is at most 720 px wide, and the page does not scroll sideways
+- **THEN** the page's main column fills the space beside the menu of the flat's pages, and the page does not scroll sideways
 
 #### Scenario: Sign-in in a laptop window
 - **WHEN** a signed-out user opens `/sign-in` in a window of 1280 × 800 px
@@ -41,7 +41,7 @@ No page SHALL scroll sideways. A bar fixed to the bottom of a form or page, such
 - **THEN** the page's column is at most 720 px wide and centred in the space beside the side navigation, the net result is above the income and costs by category, and the page does not scroll sideways
 
 ### Requirement: The flats grid on wide screens
-In a window 600 px or wider, the flats list and the year summary page SHALL show the flat cards in a grid of equal columns, each at least 300 px wide, as many as fit the column: two in a window of 820 px and three in a window of 1280 px. On the flats list, the archived flats section and the empty state SHALL span the whole column; on the year summary page, the year, the intro card, the PDF button, the rental income after costs card and the note SHALL. The cards of a row SHALL be as tall as the tallest of them, with their content at the top. The cards SHALL keep their phone content and order (by street address).
+In a window 600 px or wider, the flats list and the year summary page SHALL show the flat cards in a grid of equal columns, each at least 300 px wide, as many as fit the column: two in a window of 820 px and three in a window of 1280 px, or two there on a flats list that has this month's rent summary beside the cards ("The flats list on wide screens"). On the flats list, the archived flats section and the empty state SHALL be as wide as the grid; on the year summary page, the year, the intro card, the PDF button, the rental income after costs card and the note SHALL. The cards of a row SHALL be as tall as the tallest of them, with their content at the top. The cards SHALL keep their phone content and order (by street address).
 
 #### Scenario: Three columns on a laptop
 - **WHEN** a signed-in user with the flats `Hallilantie 12 B 8`, `Koivupolku 7 A 4`, `Kuusikuja 3 B 12` and `Rantatie 15 C 21` opens `/` in a window of 1280 × 800 px
@@ -53,7 +53,7 @@ In a window 600 px or wider, the flats list and the year summary page SHALL show
 
 #### Scenario: The cards of a row are equally tall
 - **WHEN** the same user has a tenant in `Koivupolku 7 A 4` and opens `/` in a window of 1280 × 800 px
-- **THEN** the cards of `Hallilantie 12 B 8`, `Koivupolku 7 A 4` and `Kuusikuja 3 B 12` are equally tall, and the street address of each is at the same height
+- **THEN** the cards of `Hallilantie 12 B 8` and `Koivupolku 7 A 4`, the first row, are equally tall, and the street address of each is at the same height
 
 #### Scenario: The year summary's flats on a laptop
 - **WHEN** the same user opens the year summary `/year-summary` in a window of 1280 × 800 px
@@ -89,4 +89,19 @@ A chart's text SHALL be the same size as on a phone, whatever the chart's width:
 #### Scenario: Chart text at the phone's size
 - **WHEN** the same user opens `/statistics` in a window of 1920 × 1080 px, and then in a window of 390 × 844 px
 - **THEN** the net result chart is wider in the first, and the labels of its euro axis are equally tall in both, within 1 px
+
+### Requirement: The flats list on wide screens
+In a window 1200 px or wider, the flats list SHALL show this month's rent summary ("The rent summary on the flats list") in a column of its own on the right of the flat cards. When the summary is not shown, the cards SHALL have the whole width. *Lisää asunto* SHALL be a button beside the page's title, and the page SHALL NOT show the header with the logo, which is in the side navigation. A user without flats has the button of the empty state instead. In a narrower window the header and the summary above the cards SHALL stay as they are.
+
+#### Scenario: The month's rent beside the flats
+- **WHEN** a signed-in user with the flats `Hallilantie 12 B 8`, `Koivupolku 7 A 4`, `Kuusikuja 3 B 12` and `Rantatie 15 C 21` has a tenant in `Koivupolku 7 A 4` and opens `/` in a window of 1280 × 800 px
+- **THEN** `Hallilantie 12 B 8` and `Koivupolku 7 A 4` are on the first row, this month's rent summary is on the right of them, and the page does not scroll sideways
+
+#### Scenario: Adding a flat from beside the title
+- **WHEN** the same user selects *Lisää asunto* on `/` in a window of 1280 × 800 px
+- **THEN** the new flat form opens
+
+#### Scenario: A phone has the month's rent above the flats
+- **WHEN** the same user opens `/` in a window of 390 × 844 px
+- **THEN** this month's rent summary is above the cards, and the header has the logo and the button that adds a flat
 

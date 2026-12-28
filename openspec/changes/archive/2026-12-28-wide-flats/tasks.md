@@ -11,5 +11,5 @@
 
 ## 3. Archive
 
-- [ ] 3.1 CI green on the last push; the `pr-review` skill run and its findings handled
-- [ ] 3.2 `openspec archive wide-flats` as the PR's last commit
+- [x] 3.1 CI green on the last push; the `pr-review` skill run and its findings handled
+- [x] 3.2 `openspec archive wide-flats` as the PR's last commit
