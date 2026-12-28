@@ -27,7 +27,8 @@ test.beforeEach(async ({ page }) => {
   await playDemo(page, people)
 })
 
-const SIGN_UP = 'https://kotivalo.app/sign-in?language=fi'
+const signUp = (language: 'fi' | 'en') =>
+  `https://kotivalo.app/sign-in?language=${language}`
 
 const expense = {
   category: 'Insurance',
@@ -113,7 +114,7 @@ test.describe('The band names the demo and the role', () => {
     await expect(band).toContainText('Demo · Annika · Kotivalo Plus')
     await expect(
       band.getByRole('link', { name: 'Luo ilmainen tili' }),
-    ).toHaveAttribute('href', SIGN_UP)
+    ).toHaveAttribute('href', signUp('fi'))
     expect(
       await page.evaluate(
         () =>
@@ -182,7 +183,7 @@ test.describe('A refused change leads to a free account', () => {
     await expect(alert).toContainText("The demo doesn't save changes")
     await expect(
       alert.getByRole('link', { name: 'Create a free account' }),
-    ).toHaveAttribute('href', SIGN_UP)
+    ).toHaveAttribute('href', signUp('en'))
     await expect(page.getByRole('textbox', { name: 'Amount' })).toHaveValue(
       '120,00',
     )
