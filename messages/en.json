@@ -2258,8 +2258,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "One month marked as paid becomes partly paid. If the tenant has already paid the missing part, record it on the month's payments page.",
-        "countPlural=other": "{count} months marked as paid become partly paid. If the tenant has already paid the missing part, record it on the month's payments page."
+        "countPlural=one": "One month marked as paid becomes partly paid. If the tenant has already paid the outstanding part, record it on the month's payments page.",
+        "countPlural=other": "{count} months marked as paid become partly paid. If the tenant has already paid the outstanding part, record it on the month's payments page."
       }
     }
   ],
@@ -2268,7 +2268,7 @@
   "tenant_fee_water_warning": "Tenant water charge entries from {date}: {count}, {total} in all. They stay; check that the same charge is not counted twice.",
   "transactions_amount": "Amount",
   "transactions_amount_placeholder": "0.00",
-  "transactions_archived_only_text": "You can't add entries to an archived flat. To restore a flat, open Archived flats at the end of your list of flats.",
+  "transactions_archived_only_text": "An archived flat isn't among the flats you can choose for a new entry. To restore a flat, open Archived flats at the end of your list of flats.",
   "transactions_archived_only_title": "Your flats are archived",
   "transactions_attach": "Take a photo or choose a file",
   "transactions_attach_hint": "Image or PDF, up to 10 MB",
