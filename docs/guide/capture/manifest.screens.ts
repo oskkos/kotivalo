@@ -23,6 +23,10 @@ const OSKARI = authFiles('fi').oskari
 
 const DIR = join(ROOT_DIR, 'public/screenshots')
 
+// The payments page alone, without the year's table of the wide screen: its
+// heading would pass for a recorded payment.
+const PHONE = { width: 390, height: 844 }
+
 test.use({ storageState: ANNIKA })
 
 /** Koivukatu's payments page for this month, as Annika. */
@@ -38,6 +42,7 @@ test.beforeAll(async ({ browser }, testInfo) => {
   const page = await browser.newPage({
     storageState: ANNIKA,
     baseURL: testInfo.project.use.baseURL,
+    viewport: PHONE,
   })
   await openThisMonth(page)
   const paid = page.getByText(paidLine()).filter({ visible: true }).first()
@@ -60,6 +65,7 @@ test.afterAll(async ({ browser }, testInfo) => {
   const page = await browser.newPage({
     storageState: ANNIKA,
     baseURL: testInfo.project.use.baseURL,
+    viewport: PHONE,
   })
   await openThisMonth(page)
   const remove = page.getByRole('button', {

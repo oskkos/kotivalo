@@ -1104,3 +1104,21 @@ describe('Ten-year deduction of an improvement', () => {
     ).toBeNull()
   })
 })
+
+describe('The form 7H page on wide screens', () => {
+  test('another flat starts with its rows closed', async () => {
+    const first = view(withBreakdown({ '2.1': rentRow }))
+    const { rerender } = render(<FlatTaxPage view={first} />)
+    const toggle = () =>
+      within(rowOf('2.1')).getByRole('button', { name: /Gross rental income/ })
+    await userEvent.click(toggle())
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+
+    rerender(
+      <FlatTaxPage
+        view={{ ...first, property: { ...first.property, id: 'rantatie' } }}
+      />,
+    )
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+  })
+})

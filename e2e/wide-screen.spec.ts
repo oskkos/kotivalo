@@ -451,7 +451,7 @@ test.describe('The side navigation on wide screens', () => {
     await expectSideNav(page)
     await expect(currentItem(page)).toHaveAccessibleName('Taxes')
     await expect(
-      page.getByRole('link', { name: 'Back to the year summary' }),
+      page.getByRole('link', { name: /^Year summary/ }),
     ).toBeVisible()
   })
 
@@ -1720,24 +1720,77 @@ test.describe('The year summary as a table on wide screens', () => {
 })
 
 test.describe('The form 7H page on wide screens', () => {
-  test('The details and the rows side by side on a laptop', async ({
+  const details = (page: Page) =>
+    page.getByRole('region', { name: 'Flat details' })
+  const rows = (page: Page) =>
+    page.getByRole('region', { name: 'Rental income and costs' })
+
+  test('The flats, the rows and the details side by side on a laptop', async ({
     page,
   }, testInfo) => {
     const id = await ownerWithFlat(page)
-    await page.goto(`/year-summary/${id}`)
+    await page.goto(`/year-summary/${id}?year=2025`)
     await waitForHydration(page)
-    const details = await box(
-      page.getByRole('region', { name: 'Flat details' }),
-    )
-    const rows = await box(
-      page.getByRole('region', { name: 'Rental income and costs' }),
-    )
+    const list = page.getByRole('navigation', { name: 'Flats' })
+    const [a, b, c] = await Promise.all([
+      box(list),
+      box(details(page)),
+      box(rows(page)),
+    ])
 
-    expect(details.y).toBe(rows.y)
-    expect(details.x + details.width).toBeLessThan(rows.x)
-    expect(details.width).toBeCloseTo(rows.width, 0)
+    expect(a.x + a.width).toBeLessThanOrEqual(b.x)
+    expect(a.x + a.width).toBeLessThanOrEqual(c.x)
+    expect(c.x + c.width).toBeLessThan(b.x)
+    expect(c.width).toBeGreaterThan(b.width)
+    await expect(
+      page.getByRole('link', { name: 'Back to the year summary' }),
+    ).toBeHidden()
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'form 7H page, laptop')
+    await list.getByRole('link', { name: 'Year summary 2025' }).click()
+    await expect(page).toHaveURL('/year-summary?year=2025')
+  })
+
+  test('Going to another flat of the summary', async ({ page }) => {
+    await fourFlatCards(page)
+    const id = await flatId(page, 'Koivupolku 7 A 4')
+    const year = String(new Date().getFullYear())
+    await page.goto(`/year-summary/${id}?year=${year}`)
+    await waitForHydration(page)
+    const list = page.getByRole('navigation', { name: 'Flats' })
+    await expect(
+      list.getByRole('link', { name: /Koivupolku/ }),
+    ).toHaveAttribute('aria-current', 'page')
+    await list.getByRole('link', { name: /Rantatie/ }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Rantatie 15 C 21' }),
+    ).toBeVisible()
+    await expect(list.getByRole('link', { name: /Rantatie/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(
+      list.getByRole('link', { name: /Koivupolku/ }),
+    ).not.toHaveAttribute('aria-current')
+    await expect(page).toHaveURL(new RegExp(`year=${year}$`))
+  })
+
+  test.describe('on a small laptop', () => {
+    test.use({ viewport: { width: 1100, height: 800 } })
+
+    test('The details and the rows side by side on a small laptop', async ({
+      page,
+    }) => {
+      const id = await ownerWithFlat(page)
+      await page.goto(`/year-summary/${id}`)
+      await waitForHydration(page)
+      const [a, b] = await Promise.all([box(details(page)), box(rows(page))])
+
+      expect(a.y).toBe(b.y)
+      expect(a.x + a.width).toBeLessThan(b.x)
+      expect(a.width).toBeCloseTo(b.width, 0)
+      await noSideScroll(page)
+    })
   })
 })
 

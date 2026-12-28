@@ -10,6 +10,10 @@ import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
 import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
+import List from '@mui/material/List'
+import ListItemButton, {
+  type ListItemButtonProps,
+} from '@mui/material/ListItemButton'
 import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -22,7 +26,9 @@ import {
   formatMoney,
   formatShare,
 } from '#/lib/format'
+import { sortByStreetAddress } from '#/features/properties/property'
 import { m } from '#/paraglide/messages.js'
+import { getLocale } from '#/paraglide/runtime.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { amountForCopy, shareForCopy } from './copy'
@@ -445,17 +451,141 @@ const detailsAndRows = {
   gridTemplateColumns: {
     xs: 'minmax(0, 1fr)',
     md: 'repeat(2, minmax(0, 1fr))',
+    lg: 'minmax(0, 1fr) 340px',
+    xl: 'minmax(0, 1fr) 400px',
   },
-  gap: 1.5,
+  gap: { xs: 1.5, lg: 2.5 },
   alignItems: 'start',
 } as const
+
+/** The checks over the details on the right of the rows, from `lg`. */
+const checksAndDetails = {
+  display: { xs: 'contents', lg: 'flex' },
+  gridColumn: 2,
+  gridRow: 1,
+  flexDirection: 'column',
+  gap: 1.5,
+  minWidth: 0,
+} as const
+
+/** The flat's own item replaces the router's mark, which ignores the search. */
+function FlatItemButton({
+  current,
+  ...rest
+}: ListItemButtonProps<'a'> & { current: boolean }) {
+  return (
+    <ListItemButton
+      component="a"
+      {...rest}
+      aria-current={current ? 'page' : undefined}
+    />
+  )
+}
+
+const FlatItemLink = createLink(FlatItemButton)
+
+/** The summary's flats beside the page, from `lg` (Design canvas: "1920 · Lomake 7H"). */
+function SummaryFlats(props: { view: Ok }) {
+  const { view } = props
+  const search = { year: view.year, person: personParam(view.holder) }
+  return (
+    <Box
+      component="nav"
+      aria-label={m.properties_title()}
+      sx={{
+        display: { xs: 'none', lg: 'block' },
+        position: 'sticky',
+        top: 0,
+        alignSelf: 'start',
+        maxHeight: '100dvh',
+        overflowY: 'auto',
+        pt: 2,
+        pb: 3,
+        pl: 2.5,
+      }}
+    >
+      <TextLink
+        to="/year-summary"
+        search={search}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.75,
+          minHeight: 44,
+          px: 1,
+          mb: 0.5,
+          color: 'text.primary',
+          fontSize: 14,
+          fontWeight: 800,
+          textDecoration: 'none',
+        }}
+      >
+        <BackIcon />
+        {m.flat_tax_back_year({ year: String(view.year) })}
+      </TextLink>
+      {view.flats.length === 0 ? null : (
+        <List disablePadding sx={{ ...card, p: 1 }}>
+          {sortByStreetAddress(view.flats, getLocale()).map((flat) => {
+            const current = flat.propertyId === view.property.id
+            return (
+              <li key={flat.propertyId}>
+                <FlatItemLink
+                  to="/year-summary/$propertyId"
+                  params={{ propertyId: flat.propertyId }}
+                  search={search}
+                  current={current}
+                  sx={{
+                    display: 'block',
+                    px: 1.5,
+                    py: 1,
+                    borderRadius: '12px',
+                    bgcolor: current ? 'tint.lavender' : undefined,
+                  }}
+                >
+                  <Box
+                    component="span"
+                    sx={{
+                      display: 'block',
+                      fontSize: 15,
+                      fontWeight: current ? 900 : 800,
+                    }}
+                  >
+                    {flat.streetAddress}
+                  </Box>
+                  <Box
+                    component="span"
+                    sx={{
+                      display: 'block',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: 'text.secondary',
+                    }}
+                  >
+                    {m.flat_tax_rows_share({ share: formatShare(flat.share) })}
+                  </Box>
+                </FlatItemLink>
+              </li>
+            )
+          })}
+        </List>
+      )}
+    </Box>
+  )
+}
 
 export function FlatTaxPage(props: Props) {
   const { view } = props
   const writeClipboard = props.writeClipboard ?? browserClipboard
   const [notice, setNotice] = useState<string | undefined>()
   // The rows whose breakdown is open; every row starts closed.
-  const [open, setOpen] = useState<ReadonlySet<RowNumber>>(() => new Set())
+  // They are one flat's: another flat chosen beside the page starts closed.
+  const [opened, setOpened] = useState<{
+    of: string
+    rows: ReadonlySet<RowNumber>
+  }>(() => ({ of: '', rows: new Set() }))
+  const shown = `${view.property.id} ${String(view.year)} ${personParam(view.holder) ?? ''}`
+  const open: ReadonlySet<RowNumber> =
+    opened.of === shown ? opened.rows : new Set()
   const breakdownId = useId()
   const year = String(view.year)
   const flat = view.flat
@@ -495,330 +625,487 @@ export function FlatTaxPage(props: Props) {
     : null
 
   return (
-    <Page width="page" sx={{ maxWidth: { md: layout.column.list } }}>
-      <Stack
-        component="header"
-        direction="row"
-        sx={{ alignItems: 'center', gap: 0.5, px: 1.5, pt: 2, pb: 0.5 }}
+    <Page
+      width="page"
+      sx={{ maxWidth: { md: layout.column.list, lg: layout.column.wide } }}
+    >
+      <Box
+        sx={{
+          flex: 1,
+          display: { xs: 'flex', lg: 'grid' },
+          flexDirection: 'column',
+          gridTemplateColumns: `${String(layout.flatMenu)}px minmax(0, 1fr)`,
+        }}
       >
-        <IconLink
-          to="/year-summary"
-          search={{ year: view.year, person }}
-          aria-label={m.flat_tax_back()}
-        >
-          <BackIcon />
-        </IconLink>
-        <Stack sx={{ minWidth: 0 }}>
-          <Typography
-            component="span"
-            sx={{ fontSize: 12, fontWeight: 800, color: 'text.secondary' }}
-          >
-            {kicker(holder, year)}
-          </Typography>
-          <Typography
-            variant="h3"
-            component="h1"
-            sx={{ fontSize: 22, letterSpacing: '-0.02em' }}
-          >
-            {view.property.streetAddress}
-          </Typography>
-        </Stack>
-      </Stack>
-      <Stack
-        component="main"
-        sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 0.75, pb: 3 }}
-      >
-        {flat === null ? (
+        <SummaryFlats view={view} />
+        <Stack sx={{ flex: 1, minWidth: 0 }}>
           <Stack
-            component="section"
-            aria-labelledby="flat-tax-no-share"
-            sx={{ ...card, px: 2.75, py: 3.5, gap: 1, textAlign: 'center' }}
+            component="header"
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              gap: 0.5,
+              px: { xs: 1.5, lg: 2.5 },
+              pt: 2,
+              pb: 0.5,
+            }}
           >
-            <Typography
-              id="flat-tax-no-share"
-              component="h2"
-              sx={{ fontSize: 19, fontWeight: 900 }}
+            <IconLink
+              to="/year-summary"
+              search={{ year: view.year, person }}
+              aria-label={m.flat_tax_back()}
+              // From `lg` the list beside the page has the way back.
+              sx={{ display: { lg: 'none' } }}
             >
-              {m.flat_tax_no_share_title({ year })}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {noShareText(holder, year)}
-            </Typography>
+              <BackIcon />
+            </IconLink>
+            <Stack sx={{ minWidth: 0 }}>
+              <Typography
+                component="span"
+                sx={{ fontSize: 12, fontWeight: 800, color: 'text.secondary' }}
+              >
+                {kicker(holder, year)}
+              </Typography>
+              <Typography
+                variant="h3"
+                component="h1"
+                sx={{ fontSize: 22, letterSpacing: '-0.02em' }}
+              >
+                {view.property.streetAddress}
+              </Typography>
+            </Stack>
           </Stack>
-        ) : (
-          <>
-            {view.former ? (
+          <Stack
+            component="main"
+            sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 0.75, pb: 3 }}
+          >
+            {flat === null ? (
               <Stack
                 component="section"
-                role="note"
-                sx={{
-                  bgcolor: roles.tint.lavender,
-                  borderRadius: `${String(radii.tile)}px`,
-                  px: 1.75,
-                  py: 1.5,
-                  gap: 0.25,
-                }}
+                aria-labelledby="flat-tax-no-share"
+                sx={{ ...card, px: 2.75, py: 3.5, gap: 1, textAlign: 'center' }}
               >
                 <Typography
-                  component="span"
-                  sx={{ fontSize: 13, fontWeight: 900 }}
-                >
-                  {m.flat_tax_band_former_title()}
-                </Typography>
-                <Typography
-                  component="span"
-                  sx={{ fontSize: 13, fontWeight: 700, lineHeight: 1.35 }}
-                >
-                  {m.flat_tax_band_former_text()}
-                </Typography>
-              </Stack>
-            ) : null}
-            {holder.kind === 'own' ? null : (
-              <Stack
-                component="section"
-                role="note"
-                sx={{
-                  bgcolor: roles.tint.lavender,
-                  borderRadius: `${String(radii.tile)}px`,
-                  px: 1.75,
-                  py: 1.5,
-                  gap: 0.25,
-                }}
-              >
-                <Typography
-                  component="span"
-                  sx={{ fontSize: 13, fontWeight: 900 }}
-                >
-                  {holder.kind === 'whole'
-                    ? m.flat_tax_band_whole_title()
-                    : m.flat_tax_band_person_title({
-                        name: personName(holder.name),
-                      })}
-                </Typography>
-                <Typography
-                  component="span"
-                  sx={{ fontSize: 13, fontWeight: 700, lineHeight: 1.35 }}
-                >
-                  {whole
-                    ? m.flat_tax_band_whole_text()
-                    : m.flat_tax_band_person_text()}
-                </Typography>
-              </Stack>
-            )}
-            {flat.checks.length > 0 ? (
-              <Box
-                component="section"
-                aria-labelledby="flat-tax-checks"
-                sx={{
-                  bgcolor: roles.tint.yellow,
-                  borderRadius: `${String(radii.menu)}px`,
-                  px: 1.75,
-                  py: 1.5,
-                }}
-              >
-                <Typography
-                  id="flat-tax-checks"
+                  id="flat-tax-no-share"
                   component="h2"
-                  // Visually hidden. In sx a width of 1 is 100 %, which
-                  // made the page scroll sideways: the sizes are in pixels.
-                  sx={{
-                    position: 'absolute',
-                    width: '1px',
-                    height: '1px',
-                    m: '-1px',
-                    p: 0,
-                    overflow: 'hidden',
-                    clipPath: 'inset(50%)',
-                    whiteSpace: 'nowrap',
-                  }}
+                  sx={{ fontSize: 19, fontWeight: 900 }}
                 >
-                  {m.flat_tax_checks()}
+                  {m.flat_tax_no_share_title({ year })}
                 </Typography>
-                <Stack
-                  component="ul"
-                  sx={{ m: 0, p: 0, listStyle: 'none', gap: 1.5 }}
-                >
-                  {flat.checks.map((check) => (
-                    <CheckItem
-                      key={`${check.kind}-${'on' in check ? check.on : ''}`}
-                      check={check}
-                      view={view}
-                    />
-                  ))}
-                </Stack>
-              </Box>
-            ) : null}
-            <Box sx={detailsAndRows}>
-              {whole ? (
-                <OwnersCard view={view} />
-              ) : (
-                <Stack
-                  component="section"
-                  aria-labelledby="flat-tax-details"
-                  sx={{ ...card, pl: 2, pr: 1.5, py: 0.75 }}
-                >
-                  <Typography
-                    id="flat-tax-details"
-                    component="h2"
-                    sx={{ fontSize: 15, fontWeight: 900, my: 0.75 }}
-                  >
-                    {m.flat_tax_details()}
-                  </Typography>
-                  <DetailRow
-                    label={m.flat_tax_housing_company_name()}
-                    value={flat.details.name}
-                    addTo={view.former ? undefined : view.property.id}
-                    onCopy={copy}
-                  />
-                  <DetailRow
-                    label={m.flat_tax_business_id()}
-                    value={flat.details.businessId}
-                    addTo={view.former ? undefined : view.property.id}
-                    onCopy={copy}
-                  />
-                  <DetailRow
-                    label={m.flat_tax_apartment_number()}
-                    value={flat.details.apartmentNumber}
-                    addTo={view.former ? undefined : view.property.id}
-                    onCopy={copy}
-                  />
-                  <DetailRow
-                    label={m.flat_tax_tenant()}
-                    value={tenant ?? m.flat_tax_tenant_none({ year })}
-                    plain={tenant === null}
-                    onCopy={copy}
-                  />
-                  <DetailRow
-                    label={identityCode.text}
-                    original={identityCode.original}
-                    value={m.flat_tax_identity_code_text()}
-                    plain
-                    onCopy={copy}
-                  />
-                  {period === null ? null : (
-                    <DetailRow
-                      label={m.flat_tax_period()}
-                      value={period}
-                      onCopy={copy}
-                    />
-                  )}
+                <Typography variant="body2" color="text.secondary">
+                  {noShareText(holder, year)}
+                </Typography>
+              </Stack>
+            ) : (
+              <>
+                {view.former ? (
                   <Stack
-                    direction="row"
+                    component="section"
+                    role="note"
                     sx={{
-                      alignItems: 'center',
-                      gap: 1,
-                      minHeight: 52,
-                      py: 0.5,
-                      borderTop: `1px solid ${roles.line.divider}`,
+                      bgcolor: roles.tint.lavender,
+                      borderRadius: `${String(radii.tile)}px`,
+                      px: 1.75,
+                      py: 1.5,
+                      gap: 0.25,
                     }}
                   >
-                    <Stack sx={{ flex: 1 }}>
-                      <Typography
-                        component="span"
+                    <Typography
+                      component="span"
+                      sx={{ fontSize: 13, fontWeight: 900 }}
+                    >
+                      {m.flat_tax_band_former_title()}
+                    </Typography>
+                    <Typography
+                      component="span"
+                      sx={{ fontSize: 13, fontWeight: 700, lineHeight: 1.35 }}
+                    >
+                      {m.flat_tax_band_former_text()}
+                    </Typography>
+                  </Stack>
+                ) : null}
+                {holder.kind === 'own' ? null : (
+                  <Stack
+                    component="section"
+                    role="note"
+                    sx={{
+                      bgcolor: roles.tint.lavender,
+                      borderRadius: `${String(radii.tile)}px`,
+                      px: 1.75,
+                      py: 1.5,
+                      gap: 0.25,
+                    }}
+                  >
+                    <Typography
+                      component="span"
+                      sx={{ fontSize: 13, fontWeight: 900 }}
+                    >
+                      {holder.kind === 'whole'
+                        ? m.flat_tax_band_whole_title()
+                        : m.flat_tax_band_person_title({
+                            name: personName(holder.name),
+                          })}
+                    </Typography>
+                    <Typography
+                      component="span"
+                      sx={{ fontSize: 13, fontWeight: 700, lineHeight: 1.35 }}
+                    >
+                      {whole
+                        ? m.flat_tax_band_whole_text()
+                        : m.flat_tax_band_person_text()}
+                    </Typography>
+                  </Stack>
+                )}
+                <Box sx={detailsAndRows}>
+                  <Box sx={checksAndDetails}>
+                    {flat.checks.length > 0 ? (
+                      <Box
+                        component="section"
+                        aria-labelledby="flat-tax-checks"
                         sx={{
-                          fontSize: 12,
-                          fontWeight: 800,
-                          color: 'text.secondary',
+                          gridColumn: { md: '1 / -1', lg: 'auto' },
+                          bgcolor: roles.tint.yellow,
+                          borderRadius: `${String(radii.menu)}px`,
+                          px: 1.75,
+                          py: 1.5,
                         }}
                       >
-                        {m.flat_tax_share()}
+                        <Typography
+                          id="flat-tax-checks"
+                          component="h2"
+                          // Visually hidden. In sx a width of 1 is 100 %, which
+                          // made the page scroll sideways: the sizes are in pixels.
+                          sx={{
+                            position: 'absolute',
+                            width: '1px',
+                            height: '1px',
+                            m: '-1px',
+                            p: 0,
+                            overflow: 'hidden',
+                            clipPath: 'inset(50%)',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {m.flat_tax_checks()}
+                        </Typography>
+                        <Stack
+                          component="ul"
+                          sx={{ m: 0, p: 0, listStyle: 'none', gap: 1.5 }}
+                        >
+                          {flat.checks.map((check) => (
+                            <CheckItem
+                              key={`${check.kind}-${'on' in check ? check.on : ''}`}
+                              check={check}
+                              view={view}
+                            />
+                          ))}
+                        </Stack>
+                      </Box>
+                    ) : null}
+                    {whole ? (
+                      <OwnersCard view={view} />
+                    ) : (
+                      <Stack
+                        component="section"
+                        aria-labelledby="flat-tax-details"
+                        sx={{ ...card, pl: 2, pr: 1.5, py: 0.75 }}
+                      >
+                        <Typography
+                          id="flat-tax-details"
+                          component="h2"
+                          sx={{ fontSize: 15, fontWeight: 900, my: 0.75 }}
+                        >
+                          {m.flat_tax_details()}
+                        </Typography>
+                        <DetailRow
+                          label={m.flat_tax_housing_company_name()}
+                          value={flat.details.name}
+                          addTo={view.former ? undefined : view.property.id}
+                          onCopy={copy}
+                        />
+                        <DetailRow
+                          label={m.flat_tax_business_id()}
+                          value={flat.details.businessId}
+                          addTo={view.former ? undefined : view.property.id}
+                          onCopy={copy}
+                        />
+                        <DetailRow
+                          label={m.flat_tax_apartment_number()}
+                          value={flat.details.apartmentNumber}
+                          addTo={view.former ? undefined : view.property.id}
+                          onCopy={copy}
+                        />
+                        <DetailRow
+                          label={m.flat_tax_tenant()}
+                          value={tenant ?? m.flat_tax_tenant_none({ year })}
+                          plain={tenant === null}
+                          onCopy={copy}
+                        />
+                        <DetailRow
+                          label={identityCode.text}
+                          original={identityCode.original}
+                          value={m.flat_tax_identity_code_text()}
+                          plain
+                          onCopy={copy}
+                        />
+                        {period === null ? null : (
+                          <DetailRow
+                            label={m.flat_tax_period()}
+                            value={period}
+                            onCopy={copy}
+                          />
+                        )}
+                        <Stack
+                          direction="row"
+                          sx={{
+                            alignItems: 'center',
+                            gap: 1,
+                            minHeight: 52,
+                            py: 0.5,
+                            borderTop: `1px solid ${roles.line.divider}`,
+                          }}
+                        >
+                          <Stack sx={{ flex: 1 }}>
+                            <Typography
+                              component="span"
+                              sx={{
+                                fontSize: 12,
+                                fontWeight: 800,
+                                color: 'text.secondary',
+                              }}
+                            >
+                              {m.flat_tax_share()}
+                            </Typography>
+                            <Typography
+                              component="span"
+                              sx={{ fontSize: 15, fontWeight: 900 }}
+                            >
+                              {formatShare(flat.details.share)}
+                            </Typography>
+                          </Stack>
+                          <CopyButton
+                            label={m.flat_tax_copy({
+                              label: m.flat_tax_share(),
+                            })}
+                            onCopy={() => {
+                              copy(shareForCopy(flat.details.share))
+                            }}
+                          />
+                        </Stack>
+                      </Stack>
+                    )}
+                  </Box>
+                  <Stack
+                    component="section"
+                    aria-labelledby="flat-tax-rows"
+                    sx={{ ...card, pl: 2, pr: 1.5, py: 0.75 }}
+                  >
+                    <Stack
+                      direction="row"
+                      sx={{
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 1,
+                        my: 0.75,
+                      }}
+                    >
+                      <Typography
+                        id="flat-tax-rows"
+                        component="h2"
+                        sx={{ fontSize: 15, fontWeight: 900 }}
+                      >
+                        {m.flat_tax_rows()}
                       </Typography>
                       <Typography
                         component="span"
-                        sx={{ fontSize: 15, fontWeight: 900 }}
+                        sx={{
+                          bgcolor: roles.tint.yellow,
+                          borderRadius: 999,
+                          px: 1.25,
+                          py: 0.375,
+                          fontSize: 12,
+                          fontWeight: 900,
+                          whiteSpace: 'nowrap',
+                        }}
                       >
-                        {formatShare(flat.details.share)}
+                        {m.flat_tax_rows_share({
+                          share: formatShare(flat.details.share),
+                        })}
                       </Typography>
                     </Stack>
-                    <CopyButton
-                      label={m.flat_tax_copy({ label: m.flat_tax_share() })}
-                      onCopy={() => {
-                        copy(shareForCopy(flat.details.share))
-                      }}
-                    />
-                  </Stack>
-                </Stack>
-              )}
-              <Stack
-                component="section"
-                aria-labelledby="flat-tax-rows"
-                sx={{ ...card, pl: 2, pr: 1.5, py: 0.75 }}
-              >
-                <Stack
-                  direction="row"
-                  sx={{
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 1,
-                    my: 0.75,
-                  }}
-                >
-                  <Typography
-                    id="flat-tax-rows"
-                    component="h2"
-                    sx={{ fontSize: 15, fontWeight: 900 }}
-                  >
-                    {m.flat_tax_rows()}
-                  </Typography>
-                  <Typography
-                    component="span"
-                    sx={{
-                      bgcolor: roles.tint.yellow,
-                      borderRadius: 999,
-                      px: 1.25,
-                      py: 0.375,
-                      fontSize: 12,
-                      fontWeight: 900,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {m.flat_tax_rows_share({
-                      share: formatShare(flat.details.share),
-                    })}
-                  </Typography>
-                </Stack>
-                {ROW_NUMBERS.map((number) => {
-                  const row = flat.rows[number]
-                  const items = flat.breakdown[number]
-                  const isOpen = open.has(number)
-                  const panelId = `${breakdownId}-${number}`
-                  const toggle = () => {
-                    setOpen((was) => {
-                      const next = new Set(was)
-                      if (!next.delete(number)) {
-                        next.add(number)
+                    {ROW_NUMBERS.map((number) => {
+                      const row = flat.rows[number]
+                      const items = flat.breakdown[number]
+                      const isOpen = open.has(number)
+                      const panelId = `${breakdownId}-${number}`
+                      const toggle = () => {
+                        const next = new Set(open)
+                        if (!next.delete(number)) {
+                          next.add(number)
+                        }
+                        setOpened({ of: shown, rows: next })
                       }
-                      return next
-                    })
-                  }
-                  return (
-                    <Box
-                      key={number}
-                      data-row={number}
-                      sx={{ borderTop: `1px solid ${roles.line.divider}` }}
-                    >
+                      return (
+                        <Box
+                          key={number}
+                          data-row={number}
+                          sx={{ borderTop: `1px solid ${roles.line.divider}` }}
+                        >
+                          <Stack
+                            direction="row"
+                            sx={{
+                              position: 'relative',
+                              alignItems: 'center',
+                              gap: 1,
+                              minHeight: 56,
+                              py: 0.75,
+                            }}
+                          >
+                            <Typography
+                              component="span"
+                              sx={{
+                                width: 34,
+                                flexShrink: 0,
+                                fontSize: 13,
+                                fontWeight: 900,
+                                color: 'text.secondary',
+                              }}
+                            >
+                              {number}
+                            </Typography>
+                            <Stack sx={{ flex: 1, minWidth: 0, gap: 0.125 }}>
+                              <Typography
+                                component="h3"
+                                sx={{
+                                  fontSize: 14,
+                                  fontWeight: 800,
+                                  lineHeight: 1.25,
+                                }}
+                              >
+                                {items.length > 0 ? (
+                                  // The button's own box is the name, in a span so
+                                  // that it wraps as one text; its ::after
+                                  // covers the whole row, so the row is the
+                                  // touch target. The copy button sits above it.
+                                  <ButtonBase
+                                    aria-expanded={isOpen}
+                                    aria-controls={isOpen ? panelId : undefined}
+                                    onClick={toggle}
+                                    sx={{
+                                      font: 'inherit',
+                                      textAlign: 'left',
+                                      gap: 0.5,
+                                      '&::after': {
+                                        content: '""',
+                                        position: 'absolute',
+                                        inset: 0,
+                                      },
+                                      '&.Mui-focusVisible::after': {
+                                        outline: '2px solid',
+                                        outlineColor: 'primary.main',
+                                        outlineOffset: -2,
+                                        borderRadius: '8px',
+                                      },
+                                    }}
+                                  >
+                                    <span>
+                                      <OriginalLabel
+                                        label={rowOriginal(number)}
+                                      />
+                                    </span>
+                                    <Box
+                                      component="span"
+                                      sx={{
+                                        display: 'inline-flex',
+                                        transform: isOpen
+                                          ? 'rotate(-90deg)'
+                                          : 'rotate(90deg)',
+                                      }}
+                                    >
+                                      <ChevronIcon />
+                                    </Box>
+                                  </ButtonBase>
+                                ) : (
+                                  <OriginalLabel label={rowOriginal(number)} />
+                                )}
+                              </Typography>
+                              <Typography
+                                component="span"
+                                sx={{
+                                  fontSize: 12,
+                                  fontWeight: 700,
+                                  color: 'text.secondary',
+                                  lineHeight: 1.3,
+                                }}
+                              >
+                                {row.parts.length > 0
+                                  ? partsText(row.parts)
+                                  : m.flat_tax_no_parts()}
+                              </Typography>
+                              {number === '2.3' && row.cents > 0 ? (
+                                <Typography
+                                  component="span"
+                                  sx={{
+                                    mt: 0.5,
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                    lineHeight: 1.35,
+                                    bgcolor: roles.tint.lavender,
+                                    borderRadius: '10px',
+                                    px: 1,
+                                    py: 0.75,
+                                  }}
+                                >
+                                  {m.flat_tax_case_law()}
+                                </Typography>
+                              ) : null}
+                            </Stack>
+                            <Typography
+                              component="span"
+                              sx={{
+                                fontSize: 15,
+                                fontWeight: 900,
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {formatMoney(row.cents)}
+                            </Typography>
+                            {whole ? null : (
+                              <Box sx={{ position: 'relative', zIndex: 1 }}>
+                                <CopyButton
+                                  label={m.flat_tax_copy_row({ row: number })}
+                                  onCopy={() => {
+                                    copy(amountForCopy(row.cents))
+                                  }}
+                                />
+                              </Box>
+                            )}
+                          </Stack>
+                          {isOpen ? (
+                            <RowBreakdownView
+                              row={number}
+                              year={view.year}
+                              id={panelId}
+                              breakdown={items}
+                              propertyId={view.property.id}
+                              former={view.former}
+                            />
+                          ) : null}
+                        </Box>
+                      )
+                    })}
+                    {whole ? null : (
                       <Stack
                         direction="row"
+                        data-row="net"
                         sx={{
-                          position: 'relative',
                           alignItems: 'center',
                           gap: 1,
                           minHeight: 56,
                           py: 0.75,
+                          borderTop: `2px solid ${roles.line.divider}`,
                         }}
                       >
-                        <Typography
-                          component="span"
-                          sx={{
-                            width: 34,
-                            flexShrink: 0,
-                            fontSize: 13,
-                            fontWeight: 900,
-                            color: 'text.secondary',
-                          }}
-                        >
-                          {number}
-                        </Typography>
                         <Stack sx={{ flex: 1, minWidth: 0, gap: 0.125 }}>
                           <Typography
                             component="h3"
@@ -828,47 +1115,7 @@ export function FlatTaxPage(props: Props) {
                               lineHeight: 1.25,
                             }}
                           >
-                            {items.length > 0 ? (
-                              // The button's own box is the name; its ::after
-                              // covers the whole row, so the row is the
-                              // touch target. The copy button sits above it.
-                              <ButtonBase
-                                aria-expanded={isOpen}
-                                aria-controls={isOpen ? panelId : undefined}
-                                onClick={toggle}
-                                sx={{
-                                  font: 'inherit',
-                                  textAlign: 'left',
-                                  gap: 0.5,
-                                  '&::after': {
-                                    content: '""',
-                                    position: 'absolute',
-                                    inset: 0,
-                                  },
-                                  '&.Mui-focusVisible::after': {
-                                    outline: '2px solid',
-                                    outlineColor: 'primary.main',
-                                    outlineOffset: -2,
-                                    borderRadius: '8px',
-                                  },
-                                }}
-                              >
-                                <OriginalLabel label={rowOriginal(number)} />
-                                <Box
-                                  component="span"
-                                  sx={{
-                                    display: 'inline-flex',
-                                    transform: isOpen
-                                      ? 'rotate(-90deg)'
-                                      : 'rotate(90deg)',
-                                  }}
-                                >
-                                  <ChevronIcon />
-                                </Box>
-                              </ButtonBase>
-                            ) : (
-                              <OriginalLabel label={rowOriginal(number)} />
-                            )}
+                            {m.flat_tax_net()}
                           </Typography>
                           <Typography
                             component="span"
@@ -876,30 +1123,10 @@ export function FlatTaxPage(props: Props) {
                               fontSize: 12,
                               fontWeight: 700,
                               color: 'text.secondary',
-                              lineHeight: 1.3,
                             }}
                           >
-                            {row.parts.length > 0
-                              ? partsText(row.parts)
-                              : m.flat_tax_no_parts()}
+                            {m.flat_tax_net_note()}
                           </Typography>
-                          {number === '2.3' && row.cents > 0 ? (
-                            <Typography
-                              component="span"
-                              sx={{
-                                mt: 0.5,
-                                fontSize: 12,
-                                fontWeight: 700,
-                                lineHeight: 1.35,
-                                bgcolor: roles.tint.lavender,
-                                borderRadius: '10px',
-                                px: 1,
-                                py: 0.75,
-                              }}
-                            >
-                              {m.flat_tax_case_law()}
-                            </Typography>
-                          ) : null}
                         </Stack>
                         <Typography
                           component="span"
@@ -909,131 +1136,69 @@ export function FlatTaxPage(props: Props) {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          {formatMoney(row.cents)}
+                          {formatMoney(flatRentalIncomeAfterCosts(flat.rows))}
                         </Typography>
-                        {whole ? null : (
-                          <Box sx={{ position: 'relative', zIndex: 1 }}>
-                            <CopyButton
-                              label={m.flat_tax_copy_row({ row: number })}
-                              onCopy={() => {
-                                copy(amountForCopy(row.cents))
-                              }}
-                            />
-                          </Box>
-                        )}
                       </Stack>
-                      {isOpen ? (
-                        <RowBreakdownView
-                          row={number}
-                          year={view.year}
-                          id={panelId}
-                          breakdown={items}
-                          propertyId={view.property.id}
-                          former={view.former}
-                        />
-                      ) : null}
-                    </Box>
-                  )
-                })}
-                {whole ? null : (
-                  <Stack
-                    direction="row"
-                    data-row="net"
-                    sx={{
-                      alignItems: 'center',
-                      gap: 1,
-                      minHeight: 56,
-                      py: 0.75,
-                      borderTop: `2px solid ${roles.line.divider}`,
-                    }}
-                  >
-                    <Stack sx={{ flex: 1, minWidth: 0, gap: 0.125 }}>
-                      <Typography
-                        component="h3"
-                        sx={{ fontSize: 14, fontWeight: 800, lineHeight: 1.25 }}
-                      >
-                        {m.flat_tax_net()}
-                      </Typography>
-                      <Typography
-                        component="span"
-                        sx={{
-                          fontSize: 12,
-                          fontWeight: 700,
-                          color: 'text.secondary',
-                        }}
-                      >
-                        {m.flat_tax_net_note()}
-                      </Typography>
-                    </Stack>
-                    <Typography
-                      component="span"
-                      sx={{
-                        fontSize: 15,
-                        fontWeight: 900,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {formatMoney(flatRentalIncomeAfterCosts(flat.rows))}
-                    </Typography>
+                    )}
                   </Stack>
-                )}
-              </Stack>
-            </Box>
-            {flat.outside.capitalised > 0 ||
-            flat.outside.improvements > 0 ||
-            flat.outside.improvementRemainder > 0 ||
-            flat.outside.depositDamage > 0 ? (
-              <Stack
-                component="section"
-                aria-labelledby="flat-tax-outside"
-                sx={{ ...card, px: 2, py: 0.75 }}
-              >
+                </Box>
+                {flat.outside.capitalised > 0 ||
+                flat.outside.improvements > 0 ||
+                flat.outside.improvementRemainder > 0 ||
+                flat.outside.depositDamage > 0 ? (
+                  <Stack
+                    component="section"
+                    aria-labelledby="flat-tax-outside"
+                    sx={{ ...card, px: 2, py: 0.75 }}
+                  >
+                    <Typography
+                      id="flat-tax-outside"
+                      component="h2"
+                      sx={{ fontSize: 15, fontWeight: 900, my: 0.75 }}
+                    >
+                      {m.flat_tax_outside()}
+                    </Typography>
+                    {flat.outside.capitalised > 0 ? (
+                      <OutsideRow
+                        label={outsideTitleOriginal.capitalised()}
+                        text={m.flat_tax_outside_capitalised_text()}
+                        amount={flat.outside.capitalised}
+                      />
+                    ) : null}
+                    {flat.outside.improvements > 0 ? (
+                      <OutsideRow
+                        label={outsideTitleOriginal.improvements()}
+                        text={m.flat_tax_outside_improvements_text()}
+                        amount={flat.outside.improvements}
+                      />
+                    ) : null}
+                    {flat.outside.improvementRemainder > 0 ? (
+                      <OutsideRow
+                        label={outsideTitleOriginal.improvement_remainder()}
+                        text={m.flat_tax_outside_improvement_remainder_text()}
+                        amount={flat.outside.improvementRemainder}
+                      />
+                    ) : null}
+                    {flat.outside.depositDamage > 0 ? (
+                      <OutsideRow
+                        label={outsideTitleOriginal.deposit_damage()}
+                        text={m.flat_tax_outside_deposit_damage_text()}
+                        amount={flat.outside.depositDamage}
+                      />
+                    ) : null}
+                  </Stack>
+                ) : null}
                 <Typography
-                  id="flat-tax-outside"
-                  component="h2"
-                  sx={{ fontSize: 15, fontWeight: 900, my: 0.75 }}
+                  sx={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4 }}
+                  color="text.secondary"
                 >
-                  {m.flat_tax_outside()}
+                  {m.flat_tax_note()}
                 </Typography>
-                {flat.outside.capitalised > 0 ? (
-                  <OutsideRow
-                    label={outsideTitleOriginal.capitalised()}
-                    text={m.flat_tax_outside_capitalised_text()}
-                    amount={flat.outside.capitalised}
-                  />
-                ) : null}
-                {flat.outside.improvements > 0 ? (
-                  <OutsideRow
-                    label={outsideTitleOriginal.improvements()}
-                    text={m.flat_tax_outside_improvements_text()}
-                    amount={flat.outside.improvements}
-                  />
-                ) : null}
-                {flat.outside.improvementRemainder > 0 ? (
-                  <OutsideRow
-                    label={outsideTitleOriginal.improvement_remainder()}
-                    text={m.flat_tax_outside_improvement_remainder_text()}
-                    amount={flat.outside.improvementRemainder}
-                  />
-                ) : null}
-                {flat.outside.depositDamage > 0 ? (
-                  <OutsideRow
-                    label={outsideTitleOriginal.deposit_damage()}
-                    text={m.flat_tax_outside_deposit_damage_text()}
-                    amount={flat.outside.depositDamage}
-                  />
-                ) : null}
-              </Stack>
-            ) : null}
-            <Typography
-              sx={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4 }}
-              color="text.secondary"
-            >
-              {m.flat_tax_note()}
-            </Typography>
-          </>
-        )}
-      </Stack>
+              </>
+            )}
+          </Stack>
+        </Stack>
+      </Box>
       <Snackbar
         open={notice !== undefined}
         autoHideDuration={4000}
