@@ -110,6 +110,24 @@ describe('Restoring from the actions under the menu', () => {
     )
   })
 
+  test('the alert goes once the flat is restored from elsewhere', async () => {
+    vi.mocked(restoreProperty).mockRejectedValueOnce(new Error('boom'))
+    const onChanged = () => Promise.resolve()
+    const { rerender } = render(
+      <FlatActionsUnderMenu view={archived} onChanged={onChanged} />,
+    )
+    restore()
+    await screen.findByRole('alert')
+
+    rerender(
+      <FlatActionsUnderMenu
+        view={{ ...archived, archivedOn: null }}
+        onChanged={onChanged}
+      />,
+    )
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   test('a restored flat is reloaded, with no alert', async () => {
     vi.mocked(restoreProperty).mockResolvedValue({ ok: true })
     const onChanged = vi.fn(() => Promise.resolve())
