@@ -17,7 +17,8 @@ None.
 
 ### Modified Capabilities
 
-- `year-summary`: a new requirement for the table; the page and the rental income after costs card refer to it.
+- `year-summary`: a new requirement for the table; the page, the rental income after costs card and the PDF button refer to it.
+- `tax-help`: the card is beside the choice of whose figures from 1200 px.
 - `layout`: both pages use the 1600 px column; the summary's grid of cards ends at 1200 px; the form 7H page's three columns.
 
 ## Impact
