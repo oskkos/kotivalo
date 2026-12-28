@@ -43,6 +43,16 @@ const rantatie = {
   city: 'Helsinki',
 }
 
+/**
+ * Saves the open ownership change. The form closes only once it is saved; the
+ * history shows "You 100%" already before that, from the time before Jussi.
+ */
+async function saveOwnership(page: Page) {
+  const save = page.getByRole('button', { name: 'Save ownership change' })
+  await save.click()
+  await expect(save).toHaveCount(0)
+}
+
 test.describe('The year summary page', () => {
   test('The cards of the flats owned in the year', async ({ page }) => {
     const email = uniqueEmail('vuosi')
@@ -370,8 +380,7 @@ test.describe('Choosing whose figures', () => {
     await page.getByRole('textbox', { name: 'Share (%), You' }).fill('100')
     await page.getByRole('textbox', { name: 'Share (%), Jussi' }).fill('0')
     await page.getByRole('textbox', { name: 'From' }).fill('01/01/2026')
-    await page.getByRole('button', { name: 'Save ownership change' }).click()
-    await expect(page.getByText('You 100%').first()).toBeVisible()
+    await saveOwnership(page)
 
     await openYearSummary(page, 2025)
     await chooseHolder(page, /Jussi/)
@@ -513,8 +522,7 @@ test.describe("A former owner's year summary", () => {
     await page
       .getByRole('checkbox', { name: 'Remove Jussi from the flat' })
       .check()
-    await page.getByRole('button', { name: 'Save ownership change' }).click()
-    await expect(page.getByText('You 100%').first()).toBeVisible()
+    await saveOwnership(page)
     return { id, jussi }
   }
 
