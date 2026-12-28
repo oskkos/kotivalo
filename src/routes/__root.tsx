@@ -22,17 +22,25 @@ import { themeFor } from '#/theme/theme'
 // The same for as long as this page is open, so the browser reads it once: a
 // page that reloads its data (router.invalidate()) doesn't ask again. The
 // server never keeps it, so one request's answer doesn't become another's.
+// In the demo it also names the role, which another tab may have changed, so
+// there it is asked again on every navigation.
 let knownDeployment: Awaited<ReturnType<typeof getDeployment>> | undefined
+
+const inDemo = () => knownDeployment?.environment === 'demo'
 
 export const Route = createRootRoute({
   loader: async () => {
     if (typeof window === 'undefined') {
       return getDeployment()
     }
-    knownDeployment ??= await getDeployment()
+    if (!knownDeployment || inDemo()) {
+      knownDeployment = await getDeployment()
+    }
     return knownDeployment
   },
   staleTime: Infinity,
+  // Undefined leaves it to staleTime: outside the demo, never.
+  shouldReload: ({ preload }) => (inDemo() && !preload ? true : undefined),
   head: ({ loaderData }) => ({
     meta: [
       { charSet: 'utf-8' },

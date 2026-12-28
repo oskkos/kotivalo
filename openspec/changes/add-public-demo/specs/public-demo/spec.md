@@ -51,6 +51,10 @@ Every page of the demo opened in a role SHALL show at its top a band that names 
 - **WHEN** a visitor in the role of Annika selects _Vaihda roolia_ and then Oskari
 - **THEN** the flats list is Oskari's and the band shows `Oskari` and _Ilmaisversio_
 
+#### Scenario: Changing the role in another tab
+- **WHEN** a visitor has the demo open as Annika in one tab, changes to Oskari in another, and opens `/account` from the navigation of the first
+- **THEN** the band of the first tab shows `Oskari` and _Ilmaisversio_, like the page's data
+
 #### Scenario: No band outside the demo
 - **WHEN** a signed-in user opens `/` in production
 - **THEN** no demo band is shown

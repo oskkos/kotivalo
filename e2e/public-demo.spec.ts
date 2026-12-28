@@ -116,6 +116,18 @@ test.describe('The band names the demo and the role', () => {
     await expect(demoBand(page)).toContainText('Oskari · Ilmaisversio')
   })
 
+  test('Changing the role in another tab', async ({ page, context }) => {
+    await enterAs(page, 'Annika')
+    const other = await context.newPage()
+    await playDemo(other, people)
+    await enterAs(other, 'Oskari')
+
+    // Within the open page, without loading it again.
+    await page.getByRole('link', { name: 'Tili', exact: true }).click()
+    await expect(page).toHaveURL(/\/account$/)
+    await expect(demoBand(page)).toContainText('Oskari · Ilmaisversio')
+  })
+
   test('No band outside the demo', async ({ page }) => {
     await page.setExtraHTTPHeaders({})
     await signIn(page, uniqueEmail('tuotanto'), 'Testi')
