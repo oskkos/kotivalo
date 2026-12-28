@@ -2,7 +2,6 @@
 
 ## Purpose
 Lets anyone look at Kotivalo with made-up data at `demo.kotivalo.app`, without an account: as an owner with Kotivalo Plus or as a co-owner with the free version. Nothing a visitor does is saved, and the demo shares nothing with production.
-
 ## Requirements
 ### Requirement: The demo shares nothing with production
 The Wrangler environment `demo` SHALL deploy the Worker `kotivalo-demo`, served only at `demo.kotivalo.app` (no `workers.dev` address and no preview URLs), with a D1 database and an R2 bucket of its own, neither production's nor staging's. Its `APP_ENVIRONMENT` SHALL be `demo`. It SHALL have no Cron Triggers and no secrets, and SHALL reach no outside service: `EMAIL_TRANSPORT`, `PUSH_TRANSPORT` and `PAYMENTS` SHALL be `off` and `AI_PROVIDER` `stored` ("Where AI processing happens").
@@ -18,7 +17,7 @@ The Wrangler environment `demo` SHALL deploy the Worker `kotivalo-demo`, served 
 - **THEN** `env.demo` requires no secrets, its `triggers.crons` is empty, `EMAIL_TRANSPORT`, `PUSH_TRANSPORT` and `PAYMENTS` are `off` and `AI_PROVIDER` is `stored`
 
 ### Requirement: Entering the demo without an account
-In the demo a visitor who has not chosen a role SHALL be sent to `/demo` from `/`, `/sign-in` and every page that needs a signed-in user. `/demo` SHALL say that the demo is a look at Kotivalo with made-up data and that changes are not saved, and SHALL have the language menu, the links to the privacy notice and the terms, and one button for each role:
+In the demo a visitor who has not chosen a role SHALL be sent to `/demo` from `/`, `/sign-in` and every page that needs a signed-in user. `/demo` SHALL say that the demo is a look at Kotivalo with made-up data and that changes are not saved, and SHALL be in the language the visitor has chosen in the demo or on the page they came from, or else in Finnish ("Choosing the language before sign-in"). It SHALL have the language menu, the links to the privacy notice and the terms, and one button for each role:
 - **Annika**: three flats and Kotivalo Plus
 - **Oskari**: the free tier, one flat of his own and one shared with Annika
 
@@ -31,6 +30,14 @@ Choosing a role SHALL open `/` as that person, with no email address, code, name
 #### Scenario: A page address without a role leads to the role page
 - **WHEN** a visitor who has not chosen a role opens `/statistics` or `/sign-in` in the demo
 - **THEN** they are on `/demo`
+
+#### Scenario: The role page is in Finnish without a choice
+- **WHEN** a visitor whose browser language is English, who has chosen no language, opens the demo's `/`
+- **THEN** `/demo` is in Finnish
+
+#### Scenario: The language comes along from the front page
+- **WHEN** a visitor opens the demo at `/?language=sv`, as the Swedish front page links to it
+- **THEN** `/demo` is in Swedish
 
 #### Scenario: Choosing the language before entering
 - **WHEN** a visitor chooses Svenska on `/demo` and then Oskari
@@ -45,11 +52,11 @@ Choosing a role SHALL open `/` as that person, with no email address, code, name
 - **THEN** the page says that it was not found, and the role cookie signs nobody in
 
 ### Requirement: The band names the demo and the role
-Every page of the demo opened in a role SHALL show at its top a band that names the demo and the person, says _Kotivalo Plus_ or _Ilmaisversio_ by the role, and has two links: _Vaihda roolia_, which opens `/demo`, and _Luo ilmainen tili_, which opens `https://kotivalo.app/sign-in`. Outside the demo the band SHALL NOT be shown.
+Every page of the demo opened in a role SHALL show at its top a band that names the demo and the person, says _Kotivalo Plus_ or _Ilmaisversio_ by the role, and has two links: _Vaihda roolia_, which opens `/demo`, and _Luo ilmainen tili_, which opens `https://kotivalo.app/sign-in` in the page's language. Outside the demo the band SHALL NOT be shown.
 
 #### Scenario: The band names Annika
 - **WHEN** a visitor in the role of Annika opens the flats list in Finnish on a 390 × 844 px screen
-- **THEN** the band shows the demo, `Annika` and _Kotivalo Plus_, the link _Luo ilmainen tili_ points to `https://kotivalo.app/sign-in`, and the page doesn't scroll sideways
+- **THEN** the band shows the demo, `Annika` and _Kotivalo Plus_, the link _Luo ilmainen tili_ points to `https://kotivalo.app/sign-in?language=fi`, and the page doesn't scroll sideways
 
 #### Scenario: Changing the role
 - **WHEN** a visitor in the role of Annika selects _Vaihda roolia_ and then Oskari

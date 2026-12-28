@@ -4,11 +4,11 @@
 What a visitor and a search engine get at `kotivalo.app`: the public front page at `/` for a visitor who is not signed in, the flats list at the same address for a signed-in user, and the metadata, robots rules and sitemap that let search engines index the public pages and nothing else.
 ## Requirements
 ### Requirement: The public front page
-A visitor who is not signed in and opens `/` SHALL get the front page with status 200, not a redirect. The page SHALL be in the language resolved before sign-in (the `kotivalo_locale` cookie, then the browser language, then Finnish) and SHALL have the sign-in page's language menu. It SHALL show, in this order:
+A visitor who is not signed in and opens `/` SHALL get the front page with status 200, not a redirect. The page SHALL be in the language resolved before sign-in (the language the visitor has chosen, kept in the `kotivalo_locale` cookie, or Finnish; the browser language is not used) and SHALL have the sign-in page's language menu. It SHALL show, in this order:
 - the logo, the tagline _Valoa vuokranantajan arkeen_ and the language menu at the top
 - the main message, as the page's heading: the flat's figures ready for the tax return, also when the flat is owned together (with a spouse, a sibling or an investment group); under it, that the owners share one view of the flat and each gets their own form 7H figures, and that a flat with one owner works the same way
 - a button _Kirjaudu sisään_ under the main message that opens `/sign-in`, wholly visible without scrolling at 390 × 844 px, with the line that the first sign-in creates the account
-- under that line, less prominent than the sign-in button, a button _Kokeile demoa_ that opens the demo at `https://demo.kotivalo.app/` ("Entering the demo without an account"), with the line that it needs no account
+- under that line, less prominent than the sign-in button, a button _Kokeile demoa_ that opens the demo at `https://demo.kotivalo.app/` in the page's language ("Entering the demo without an account"), with the line that it needs no account
 - who Kotivalo is for: a private landlord with one to ten flats
 - the supporting messages: reminders of the deadlines the law sets (the deposit return, the notice period computed by the law) and of late rent, with a rent payment recorded in one tap, marked as Kotivalo Plus; co-owners see each other's changes as they happen; Finnish, Swedish and English
 - what it does: flats and tenants, rent payments, charges, income and expenses with receipts, ownership shares, and each owner's form 7H figures
@@ -28,8 +28,12 @@ The page SHALL load no account data and call no server function that needs a ses
 - **THEN** `/sign-in` opens at the email step
 
 #### Scenario: The front page in Swedish
-- **WHEN** a visitor whose browser language is Swedish, with no `kotivalo_locale` cookie, opens `/`
+- **WHEN** a visitor who has chosen Swedish earlier opens `/` in a browser whose language is English
 - **THEN** the front page is in Swedish, and its guide link opens `https://ohje.kotivalo.app/sv/`
+
+#### Scenario: The front page is in Finnish until another language is chosen
+- **WHEN** a visitor whose browser language is Swedish, with no `kotivalo_locale` cookie, opens `/`
+- **THEN** the front page is in Finnish
 
 #### Scenario: Choosing the language on the front page
 - **WHEN** a visitor on the Finnish front page chooses English in the language menu
@@ -37,7 +41,7 @@ The page SHALL load no account data and call no server function that needs a ses
 
 #### Scenario: Opening the demo from the front page
 - **WHEN** a visitor opens the Finnish front page
-- **THEN** the link _Kokeile demoa_ under the sign-in button points to `https://demo.kotivalo.app/`
+- **THEN** the link _Kokeile demoa_ under the sign-in button points to `https://demo.kotivalo.app/?language=fi`
 
 ### Requirement: The flats list stays at the root address for signed-in users
 A signed-in user who opens `/` SHALL get the flats list, as before this change, with the same checks as every signed-in page: a reset language reloads the page, a user without a display name is sent to `/welcome`, and a user who hasn't accepted the current terms is sent to `/accept-terms`. The server SHALL decide which page to render from the session before rendering, so a signed-in user SHALL NOT see the front page, even for a moment. The installed app's `start_url` SHALL stay `/`.
