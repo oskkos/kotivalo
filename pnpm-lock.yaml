@@ -4671,8 +4671,8 @@ packages:
   is-reference@3.0.3:
     resolution: {integrity: sha512-ixkJoqQvAP88E6wLydLGGqCJsrFUnqoH6HnaczB8XmDH1oaWU+xxdptvikTgaEhtZ53Ky6YXiBuUI2WXLMCwjw==}
 
-  isbot@5.2.7:
-    resolution: {integrity: sha512-NrqLx09TSh8AjMhSH145yKBmOGHYLmy6KHkS4nQxQvT59CTYyiLYvCGksidlBgnUYZBdCY2bbwKJD6eZ0J/XVw==}
+  isbot@5.2.8:
+    resolution: {integrity: sha512-OxkunC2Zmya5ekzp7kfIw+R33Nr7FZYkOrflPJpstgqUoW4ASZzN8fZnaWlEoW08w0rVq31NApzVugmEsZjVpA==}
     engines: {node: '>=18'}
 
   isexe@2.0.0:
@@ -5436,8 +5436,8 @@ packages:
     peerDependencies:
       seroval: ^1.8.0
 
-  seroval@1.9.7:
-    resolution: {integrity: sha512-Ddr2ZJrkw5jaec8bUkbzuIsc6i2Rp8Jgy8azLD5TfmDlPMxivxpLQb+XkDBomUFe/AlwCVxpCS7eNCQ/MVBZSw==}
+  seroval@1.9.9:
+    resolution: {integrity: sha512-C1fhNOb6VQXButnD/W9EXi4JhCzBBgHqL+oYObvdF2FGjsmIkJDBO5TNn3E60qlOcUCtuByi+ioG3ph9Iy1E9w==}
     engines: {node: '>=20'}
 
   set-cookie-parser@3.2.3:
@@ -8545,9 +8545,9 @@ snapshots:
     dependencies:
       '@tanstack/history': 1.162.6
       cookie-es: 3.1.1
-      isbot: 5.2.7
-      seroval: 1.9.7
-      seroval-plugins: 1.9.2(seroval@1.9.7)
+      isbot: 5.2.8
+      seroval: 1.9.9
+      seroval-plugins: 1.9.2(seroval@1.9.9)
 
   '@tanstack/router-generator@1.169.3(supports-color@10.2.2)':
     dependencies:
@@ -8604,7 +8604,7 @@ snapshots:
       '@tanstack/router-core': 1.173.1
       '@tanstack/start-fn-stubs': 1.162.1
       '@tanstack/start-storage-context': 1.167.44
-      seroval: 1.9.7
+      seroval: 1.9.9
 
   '@tanstack/start-fn-stubs@1.162.1': {}
 
@@ -8623,7 +8623,7 @@ snapshots:
       lightningcss: 1.33.0
       pathe: 2.0.3
       picomatch: 4.0.7
-      seroval: 1.9.7
+      seroval: 1.9.9
       source-map: 0.7.6
       srvx: 1.0.11
       tinyglobby: 0.2.17
@@ -8654,7 +8654,7 @@ snapshots:
       '@tanstack/start-storage-context': 1.167.44
       cookie-es: 3.1.1
       fetchdts: 0.2.2
-      seroval: 1.9.7
+      seroval: 1.9.9
 
   '@tanstack/start-storage-context@1.167.44':
     dependencies:
@@ -10190,7 +10190,7 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
 
-  isbot@5.2.7: {}
+  isbot@5.2.8: {}
 
   isexe@2.0.0: {}
 
@@ -11178,11 +11178,11 @@ snapshots:
 
   semver@7.8.6: {}
 
-  seroval-plugins@1.9.2(seroval@1.9.7):
+  seroval-plugins@1.9.2(seroval@1.9.9):
     dependencies:
-      seroval: 1.9.7
+      seroval: 1.9.9
 
-  seroval@1.9.7: {}
+  seroval@1.9.9: {}
 
   set-cookie-parser@3.2.3: {}
 
