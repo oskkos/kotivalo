@@ -91,6 +91,17 @@ export interface PeriodWrite {
   onlyIf?: SQL
 }
 
+/** A write's expectation for a period that starts before the first one. */
+export interface PeriodStartEarlier {
+  value: number | string
+  /** The new start: before the first period's. */
+  from: IsoDate
+  /** The first period's start as read. */
+  firstStart: IsoDate
+  /** The first period's value as read. */
+  firstValue: number | string
+}
+
 /** An undo's expectation: the latest and previous periods' starts as read. */
 export interface PeriodUndo {
   latestStart: IsoDate
@@ -206,6 +217,67 @@ export function periodWrite(
     ],
     appliedBy: insert,
   }
+}
+
+/**
+ * Starts the sequence earlier, while its first period still starts on
+ * `write.firstStart` with `write.firstValue`: with the same value the first
+ * period starts from `write.from`, with another one a period from
+ * `write.from` ends the day before the first period. A later period is not
+ * touched.
+ */
+export function periodStartEarlier(
+  db: Db,
+  sequence: PeriodSequence,
+  write: PeriodStartEarlier,
+): PeriodChange {
+  const { value, from, firstStart, firstValue } = write
+  const { scope, owned } = sequence
+  if (from >= firstStart) {
+    throw new Error('A period can only start earlier than the first one')
+  }
+  // The first period is as read, and no period starts before it.
+  const first = and(
+    scope,
+    eq(sequence.validFrom, firstStart),
+    eq(sequence.value, firstValue),
+    notExists(
+      db
+        .select({ one })
+        .from(sequence.table)
+        .where(and(scope, lt(sequence.validFrom, firstStart))),
+    ),
+  )
+  if (value === firstValue) {
+    const extension = db
+      .update(sequence.table)
+      .set({ validFrom: from })
+      .where(and(first, owned))
+      .returning({ from: sequence.validFrom })
+    return { statements: [extension], appliedBy: extension }
+  }
+  const insert = db
+    .insert(sequence.table)
+    .select(
+      db
+        .select({
+          id: sql<string>`${crypto.randomUUID()}`.as('id'),
+          ...sequence.parent.columns,
+          [sequence.valueKey]: sql`${value}`.as('value'),
+          validFrom: sql<string>`${from}`.as('valid_from'),
+          validTo: sql<string>`${dayBefore(firstStart)}`.as('valid_to'),
+        })
+        .from(sequence.parent.table)
+        .where(
+          and(
+            sequence.parent.where,
+            owned,
+            exists(db.select({ one }).from(sequence.table).where(first)),
+          ),
+        ) as never,
+    )
+    .returning({ from: sequence.validFrom })
+  return { statements: [insert], appliedBy: insert }
 }
 
 /**

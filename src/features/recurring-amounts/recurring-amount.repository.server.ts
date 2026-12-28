@@ -29,6 +29,7 @@ import {
 } from '#/server/db/schema'
 import {
   periodUndo,
+  periodStartEarlier,
   periodWrite,
   type PeriodChange,
   type PeriodSequence,
@@ -608,6 +609,33 @@ export function recurringAmountRepository(db: Db) {
           latestStart: write.latestStart,
           corrects: write.latestStart === write.from,
         }),
+      )
+    },
+
+    /**
+     * Sets the treatment from a date before the first period's start
+     * (periodStartEarlier). Returns whether it applied.
+     */
+    setTreatmentBefore(write: {
+      propertyId: string
+      actorId: string
+      treatment: FinancingTreatment
+      from: IsoDate
+      firstStart: IsoDate
+      firstValue: FinancingTreatment
+    }): Promise<boolean> {
+      return applyPeriodChange(
+        db,
+        periodStartEarlier(
+          db,
+          treatmentSequence(write.propertyId, write.actorId),
+          {
+            value: write.treatment,
+            from: write.from,
+            firstStart: write.firstStart,
+            firstValue: write.firstValue,
+          },
+        ),
       )
     },
 

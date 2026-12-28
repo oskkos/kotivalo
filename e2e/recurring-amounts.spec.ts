@@ -392,6 +392,24 @@ test.describe('The financing charge treatment', () => {
     )
     await expect(history.nth(1)).toHaveText('From 01/03/2025Placed in reserve')
   })
+
+  test('The other treatment from before the first period', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setTreatment(page, 'Placed in reserve', '01/07/2025')
+    await setTreatment(page, 'Recorded as revenue', '01/03/2025')
+
+    await page
+      .getByRole('button', { name: 'Change: Treatment by the housing company' })
+      .click()
+    const history = page
+      .getByRole('list', { name: 'History' })
+      .getByRole('listitem')
+    await expect(history.nth(0)).toHaveText('From 01/07/2025Placed in reserve')
+    await expect(history.nth(1)).toHaveText(
+      'From 01/03/2025Recorded as revenue',
+    )
+  })
 })
 
 test.describe('Undoing the latest treatment change', () => {

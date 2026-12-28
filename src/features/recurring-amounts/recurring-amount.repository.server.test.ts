@@ -253,6 +253,52 @@ describe('The recurring amount repository', () => {
     ])
   })
 
+  test('the treatment can start before its first period', async () => {
+    const before = (
+      from: '2025-03-01' | '2025-07-01',
+      treatment: 'capitalised' | 'income_recognised',
+      firstStart: '2025-07-01' | '2025-09-01',
+      firstValue: 'capitalised' | 'income_recognised' = 'capitalised',
+      actorId = 'annika',
+    ) =>
+      repo.setTreatmentBefore({
+        propertyId: flat,
+        actorId,
+        treatment,
+        from,
+        firstStart,
+        firstValue,
+      })
+    await repo.setTreatment({
+      propertyId: flat,
+      actorId: 'annika',
+      treatment: 'capitalised',
+      from: '2025-09-01',
+      latestStart: null,
+    })
+    expect(
+      await before(
+        '2025-07-01',
+        'capitalised',
+        '2025-09-01',
+        undefined,
+        'jussi',
+      ),
+    ).toBe(false)
+    expect(await before('2025-07-01', 'capitalised', '2025-09-01')).toBe(true)
+    expect(await before('2025-03-01', 'income_recognised', '2025-07-01')).toBe(
+      true,
+    )
+    expect((await repo.forProperty(flat)).treatments).toEqual([
+      {
+        validFrom: '2025-03-01',
+        validTo: '2025-06-30',
+        value: 'income_recognised',
+      },
+      { validFrom: '2025-07-01', validTo: null, value: 'capitalised' },
+    ])
+  })
+
   test('undoing the treatment reopens the previous period, then unsets it', async () => {
     const treat = (
       propertyId: string,

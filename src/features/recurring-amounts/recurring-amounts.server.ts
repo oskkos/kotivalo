@@ -368,23 +368,36 @@ export async function setFinancingTreatment(
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
   return recordOnFlat(deps, propertyId, async () => {
     const { treatments } = await deps.amounts.forProperty(propertyId)
+    const first = treatments.at(0)
     const latestStart = treatments.at(-1)?.validFrom
+    // A date before the first period fills the months before it: nothing
+    // later changes, so the latest start is not a limit.
+    const before = first !== undefined && change.from < first.validFrom
     const problem = await dateProblem(
       deps,
       propertyId,
       change.from,
-      latestStart,
+      before ? undefined : latestStart,
     )
     if (problem) {
       return problem
     }
-    const applied = await deps.amounts.setTreatment({
-      propertyId,
-      actorId: deps.userId,
-      treatment: change.treatment,
-      from: change.from,
-      latestStart: latestStart ?? null,
-    })
+    const applied = before
+      ? await deps.amounts.setTreatmentBefore({
+          propertyId,
+          actorId: deps.userId,
+          treatment: change.treatment,
+          from: change.from,
+          firstStart: first.validFrom,
+          firstValue: first.value,
+        })
+      : await deps.amounts.setTreatment({
+          propertyId,
+          actorId: deps.userId,
+          treatment: change.treatment,
+          from: change.from,
+          latestStart: latestStart ?? null,
+        })
     if (!applied) {
       return missed(changedMeanwhile)
     }
