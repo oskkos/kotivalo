@@ -104,13 +104,17 @@ Every server function that is called with `POST` SHALL be refused before it runs
 - **THEN** the flat is saved
 
 ### Requirement: A refused change leads to a free account
-Where the app shows why a change failed, a change refused with `demo_read_only` SHALL be shown as information, not as an error: that the demo doesn't save changes, and that a free account lets the visitor add a flat of their own, with the button _Luo ilmainen tili_ to `https://kotivalo.app/sign-in`. What the visitor typed SHALL stay in the form. The forms SHALL NOT warn beforehand: `/demo` and the band already tell that it is a demo. No error reference SHALL be shown, and the refusal SHALL NOT be logged as an error.
+Where the app shows why a change failed, a change refused with `demo_read_only` SHALL be shown as information, not as an error: that the demo doesn't save changes, and that a free account lets the visitor add a flat of their own, with the button _Luo ilmainen tili_ to `https://kotivalo.app/sign-in`. What the visitor typed SHALL stay in the form. The forms SHALL NOT warn beforehand: `/demo` and the band already tell that it is a demo. No error reference SHALL be shown, and the refusal SHALL NOT be logged as an error. The addresses that a payment returns to, `/plus/ready` and `/account?subscription=updated`, SHALL lead to `/account`.
 
 Reading a receipt or a paper with AI and asking a tax question SHALL be refused the same way, with a text that says the demo sends nothing to AI. Readings stored in the demo's data and the ready tax questions SHALL be shown.
 
 #### Scenario: Saving an entry in the demo
 - **WHEN** a visitor in the role of Annika saves a new expense of 120,00 €
 - **THEN** the form says that the demo doesn't save changes, has the button _Luo ilmainen tili_ pointing to `https://kotivalo.app/sign-in`, and still has 120,00 in its amount field
+
+#### Scenario: Opening a payment's return address in the demo
+- **WHEN** a visitor in the role of Annika opens `/plus/ready` or `/account?subscription=updated`
+- **THEN** they are on `/account`, and no error is shown or logged
 
 #### Scenario: Choosing a receipt in the demo
 - **WHEN** a visitor in the role of Annika chooses a photo as a new expense's receipt

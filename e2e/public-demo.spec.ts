@@ -159,6 +159,18 @@ test.describe('A refused change leads to a free account', () => {
     )
   })
 
+  test("Opening a payment's return address in the demo", async ({ page }) => {
+    await enterAs(page, 'Annika')
+    for (const path of ['/plus/ready', '/account?subscription=updated']) {
+      const response = await page.goto(path)
+      expect(response?.status()).toBe(200)
+      await expect(page).toHaveURL(/\/account$/)
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Account' }),
+      ).toBeVisible()
+    }
+  })
+
   test('Choosing a receipt in the demo', async ({ page }) => {
     await enterAs(page, 'Annika')
     await openNewEntry(page, people.sharedFlatId)
