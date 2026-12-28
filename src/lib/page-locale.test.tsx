@@ -1,11 +1,15 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getLocale } from '#/paraglide/runtime.js'
 import { definePageLocale } from './page-locale'
 
 describe('the language in the browser', () => {
+  // No language chosen.
+  beforeEach(() => {
+    document.cookie = 'kotivalo_locale=; max-age=0; path=/'
+  })
+
   afterEach(() => {
     document.documentElement.lang = ''
-    document.cookie = 'kotivalo_locale=; max-age=0; path=/'
     vi.restoreAllMocks()
   })
 
@@ -20,10 +24,10 @@ describe('the language in the browser', () => {
     expect(getLocale()).toBe('fi')
   })
 
-  it("falls back to the browser's when the page's is not one of the app's", () => {
+  it("is Finnish when the page's is not one of the app's", () => {
     definePageLocale()
     browserLanguage('sv-FI')
     document.documentElement.lang = 'de'
-    expect(getLocale()).toBe('sv')
+    expect(getLocale()).toBe('fi')
   })
 })

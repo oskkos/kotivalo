@@ -1,8 +1,7 @@
 // The page the service worker (public/sw.js) shows when a page can't be
 // loaded without a connection. The service worker keeps one copy, so the
 // page carries every language and picks one in the browser, the way the
-// app does before sign-in: the language cookie, then the browser language,
-// then Finnish. It has no data and loads nothing else.
+// app does before sign-in: the language cookie, or Finnish. It has no data and loads nothing else.
 import { m } from '#/paraglide/messages.js'
 import {
   baseLocale,
@@ -33,10 +32,7 @@ const script = `(() => {
     .split('; ')
     .find((entry) => entry.startsWith(${JSON.stringify(`${cookieName}=`)}))
     ?.split('=')[1]
-  const preferred = navigator.languages.map((tag) => tag.split('-')[0])
-  const locale =
-    [cookie, ...preferred].find((tag) => locales.includes(tag)) ??
-    ${JSON.stringify(baseLocale)}
+  const locale = locales.includes(cookie) ? cookie : ${JSON.stringify(baseLocale)}
   document.documentElement.lang = locale
   // The appearance chosen on the account page; otherwise the device decides
   // in the stylesheet.

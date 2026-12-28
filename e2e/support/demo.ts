@@ -7,6 +7,7 @@ import { addFlat, card, kuusikuja } from './flats'
 import { setPlus } from './plus'
 import { signIn, waitForHydration } from './sign-in'
 import { invite, invitationCard, openSharing, pending } from './sharing'
+import { ENGLISH } from './language'
 
 let sequence = 0
 
@@ -32,7 +33,7 @@ export async function demoPeople(browser: Browser): Promise<DemoPeople> {
   sequence += 1
   const tag = `${Date.now().toString(36)}-${String(process.pid)}-${String(sequence)}`
   const emailOf = (role: string) => `${role}.demo${tag}@example.com`
-  const context = () => browser.newContext({ locale: 'en-US' })
+  const context = () => browser.newContext(ENGLISH)
 
   const annika = await (await context()).newPage()
   await signIn(annika, emailOf('annika'), 'Annika')

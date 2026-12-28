@@ -13,6 +13,7 @@ import { card, kuusikuja } from './support/flats'
 import { chooseReceipt, openNewEntry } from './support/receipts'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { fillEntry, jpegPhoto } from './support/transactions'
+import { FINNISH, NOTHING_SAVED } from './support/language'
 
 // The demo saves nothing, so one pair of people serves all the tests of a
 // worker.
@@ -26,7 +27,7 @@ test.beforeEach(async ({ page }) => {
   await playDemo(page, people)
 })
 
-const SIGN_UP = 'https://kotivalo.app/sign-in'
+const SIGN_UP = 'https://kotivalo.app/sign-in?language=fi'
 
 const expense = {
   category: 'Insurance',
@@ -51,6 +52,22 @@ test.describe('Entering the demo without an account', () => {
       await page.goto(path)
       await expect(page).toHaveURL(/\/demo$/)
     }
+  })
+
+  test.describe('without a chosen language', () => {
+    test.use({ locale: 'en-US', storageState: NOTHING_SAVED })
+
+    test('The role page is in Finnish without a choice', async ({ page }) => {
+      await page.goto('/')
+      await expect(page).toHaveURL(/\/demo$/)
+      await expect(page.locator('html')).toHaveAttribute('lang', 'fi')
+    })
+
+    test('The language comes along from the front page', async ({ page }) => {
+      await page.goto('/?language=sv')
+      await expect(page).toHaveURL(/\/demo$/)
+      await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+    })
   })
 
   test('Choosing the language before entering', async ({ page }) => {
@@ -85,7 +102,7 @@ test.describe('Entering the demo without an account', () => {
 })
 
 test.describe('The band names the demo and the role', () => {
-  test.use({ locale: 'fi-FI' })
+  test.use(FINNISH)
 
   test('The band names Annika', async ({ page }, testInfo) => {
     await page.goto('/demo')

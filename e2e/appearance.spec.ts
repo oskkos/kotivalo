@@ -8,6 +8,7 @@ import {
 } from '@playwright/test'
 import { addFlat, card } from './support/flats'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
+import { FINNISH } from './support/language'
 
 // The colours of the spec (openspec: appearance), as the browser reports them.
 const DARK_PAGE = 'rgb(26, 16, 36)' // #1A1024
@@ -105,7 +106,7 @@ test.describe("Following the device's dark mode", () => {
 
 test.describe('No flash of the wrong colour scheme', () => {
   test.describe('in Finnish', () => {
-    test.use({ locale: 'fi-FI' })
+    test.use(FINNISH)
 
     test('A chosen dark scheme is rendered by the server', async ({
       page,
@@ -133,7 +134,7 @@ test.describe('No flash of the wrong colour scheme', () => {
   })
 
   test.describe('on a device in dark mode', () => {
-    test.use({ colorScheme: 'dark', locale: 'fi-FI' })
+    test.use({ colorScheme: 'dark', ...FINNISH })
 
     test("The device's choice is applied before the first paint", async ({
       page,
@@ -155,7 +156,7 @@ test.describe('No flash of the wrong colour scheme', () => {
 
 test.describe('The offline page and the browser bar follow the scheme', () => {
   test.describe('on a device in dark mode', () => {
-    test.use({ colorScheme: 'dark', locale: 'fi-FI' })
+    test.use({ colorScheme: 'dark', ...FINNISH })
 
     test('The offline page on a device in dark mode', async ({ page }) => {
       await page.goto('/offline')
@@ -179,7 +180,7 @@ test.describe('The offline page and the browser bar follow the scheme', () => {
   })
 
   test.describe('in the app', () => {
-    test.use({ locale: 'fi-FI' })
+    test.use(FINNISH)
 
     test('theme-color for both schemes', async ({ page }) => {
       await signIn(page, uniqueEmail('teemavari'), 'Annika')
@@ -206,7 +207,7 @@ test.describe('The offline page and the browser bar follow the scheme', () => {
 
 test.describe('Choosing the appearance', () => {
   test.describe('on a device in light mode', () => {
-    test.use({ colorScheme: 'light', locale: 'fi-FI' })
+    test.use({ colorScheme: 'light', ...FINNISH })
 
     test('Choosing dark on a light device', async ({ page, context }) => {
       await signIn(page, uniqueEmail('tummaksi'), 'Annika')
@@ -250,7 +251,7 @@ test.describe('Choosing the appearance', () => {
       // Another device in light mode, signed in afresh.
       const other = await browser.newContext({
         colorScheme: 'light',
-        locale: 'fi-FI',
+        ...FINNISH,
       })
       const otherPage = await other.newPage()
       await signIn(otherPage, email)
@@ -341,7 +342,7 @@ test.describe('Choosing the appearance', () => {
   })
 
   test.describe('on a device in dark mode', () => {
-    test.use({ colorScheme: 'dark', locale: 'fi-FI' })
+    test.use({ colorScheme: 'dark', ...FINNISH })
 
     test('Choosing light on a dark device', async ({ page }) => {
       await signIn(page, uniqueEmail('vaaleaksi'), 'Annika')

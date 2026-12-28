@@ -5,8 +5,9 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useDemo } from '#/components/use-demo'
-import { DEMO_NAMES, DEMO_SIGN_UP_URL } from '#/lib/demo'
+import { DEMO_NAMES, demoSignUpUrl } from '#/lib/demo'
 import { m } from '#/paraglide/messages.js'
+import { getLocale } from '#/paraglide/runtime.js'
 import { TOUCH_TARGET } from '#/theme/theme'
 
 const linkSx = {
@@ -56,7 +57,7 @@ export function DemoBand() {
       <Link href="/demo" variant="body2" sx={linkSx}>
         {m.demo_change_role()}
       </Link>
-      <Link href={DEMO_SIGN_UP_URL} variant="body2" sx={linkSx}>
+      <Link href={demoSignUpUrl(getLocale())} variant="body2" sx={linkSx}>
         {m.demo_create_account()}
       </Link>
     </Stack>

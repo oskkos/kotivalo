@@ -14,6 +14,7 @@ import { fillInDemoData } from './demo-data.ts'
 import { dismissInstallCardIn } from './install-card.ts'
 import { authFiles, FILLED } from './paths.ts'
 import { language, ui } from './ui.ts'
+import { ENGLISH } from '../../../e2e/support/language'
 
 /** The project's demo accounts' files and addresses. */
 const files = () => authFiles(language())
@@ -117,7 +118,7 @@ test('The demo accounts and their data', async ({ page, browser }) => {
   // Both accounts are signed in first. A rerun on a local database that has
   // this month's demo data signs in to the same accounts and adds nothing.
   await signIn(page, emails().annika, 'Annika Kotivalo')
-  const oskari = await browser.newPage({ locale: 'en-US' })
+  const oskari = await browser.newPage(ENGLISH)
   await signIn(oskari, emails().oskari, 'Oskari Kotivalo')
   // Both hold several flats, so both have Plus (the test hook). The Plus chip
   // shows only to users without Plus, so the shots don't change.

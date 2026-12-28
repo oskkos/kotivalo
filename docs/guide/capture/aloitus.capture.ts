@@ -10,11 +10,11 @@ import {
 } from '../../../e2e/support/sign-in'
 import { newAddress } from './demo'
 import { shot } from './shot'
-import { ui } from './ui'
+import { ui, signedOut } from './ui'
 
 // A new user: no saved session.
 test.describe('A new user', () => {
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: signedOut })
 
   test('Signing in for the first time', async ({ page }) => {
     const email = newAddress('uusi.kayttaja')
@@ -82,7 +82,7 @@ test.describe('The account page', () => {
 // An account of its own, so that the demo accounts keep their addresses: the
 // script goes as far as the new address and changes nothing.
 test.describe('Changing the email address', () => {
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: signedOut })
 
   test('The steps up to the new address', async ({ page }) => {
     const email = newAddress('osoite.vaihtaja')

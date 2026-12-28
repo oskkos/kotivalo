@@ -8,7 +8,7 @@ import {
   waitForHydration,
 } from '../../../e2e/support/sign-in'
 import { shot } from './shot'
-import { fillInFlat, language, typedDate, ui } from './ui'
+import { fillInFlat, language, typedDate, ui, signedOut } from './ui'
 
 const LANGUAGE_NAMES = {
   fi: 'language_fi',
@@ -64,7 +64,7 @@ test('The statistics of the demo flats', async ({ page }) => {
 
 test.describe('Without Plus', () => {
   // A fresh account, not Annika's demo state.
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: signedOut })
 
   test('The introduction', async ({ page }) => {
     test.setTimeout(120_000)

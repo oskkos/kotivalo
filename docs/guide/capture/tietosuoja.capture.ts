@@ -3,9 +3,10 @@
 import { expect, test } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import { shot } from './shot'
+import { signedOut } from './ui'
 
 // Read without signing in.
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: signedOut })
 
 test('The privacy notice and the terms of use', async ({ page }) => {
   await page.goto('/privacy?from=%2Fsign-in')

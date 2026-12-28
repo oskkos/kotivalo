@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { enterCode, giveName, signIn, uniqueEmail } from './support/sign-in'
+import { FINNISH } from './support/language'
 
-test.use({ locale: 'fi-FI' })
+test.use(FINNISH)
 
 test.describe('Asking for a display name', () => {
   test('A user without a name is asked for one', async ({ page }) => {

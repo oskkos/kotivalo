@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { inbox, signIn, uniqueEmail, waitForHydration } from './support/sign-in'
+import { FINNISH } from './support/language'
 
-test.use({ locale: 'fi-FI' })
+test.use(FINNISH)
 
 async function openAccount(page: Page): Promise<void> {
   await page.goto('/account')
@@ -166,7 +167,7 @@ test.describe('Choosing the language on the account page', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
     // Another device, in Finnish.
-    const other = await browser.newContext({ locale: 'fi-FI' })
+    const other = await browser.newContext(FINNISH)
     const otherPage = await other.newPage()
     await signIn(otherPage, email)
 

@@ -4,6 +4,7 @@
 // accounts are then switched to their language).
 import { join } from 'node:path'
 import type { PlaywrightTestConfig } from '@playwright/test'
+import { ENGLISH } from '../../../e2e/support/language.ts'
 
 const PORT = 4173
 export const baseURL = `http://localhost:${String(PORT)}`
@@ -33,7 +34,7 @@ export function demoProject(language: (typeof GUIDE_LANGUAGES)[number]) {
   return {
     name: `demo-${language}`,
     testMatch: /[/\\]demo\.setup\.ts/,
-    use: { locale: 'en-US' },
+    use: ENGLISH,
   } as const satisfies NonNullable<PlaywrightTestConfig['projects']>[number]
 }
 

@@ -7,6 +7,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { waitForHydration } from '../../../e2e/support/sign-in'
 import * as messages from '../../../src/paraglide/messages.js'
+import { chosenLanguage } from '../../../e2e/support/language'
 
 export type Language = 'fi' | 'sv' | 'en'
 
@@ -14,6 +15,19 @@ export type Language = 'fi' | 'sv' | 'en'
 export function language(): Language {
   const name = test.info().project.name.replace(/^demo-/, '')
   return name === 'sv' || name === 'en' ? name : 'fi'
+}
+
+/**
+ * A browser with nothing saved but the project's language, for
+ * `test.use({ storageState: signedOut })`.
+ */
+export async function signedOut(
+  // Playwright reads a fixture's needs from this pattern; it needs none.
+  // eslint-disable-next-line no-empty-pattern
+  {}: object,
+  use: (state: ReturnType<typeof chosenLanguage>) => Promise<void>,
+): Promise<void> {
+  await use(chosenLanguage(language()))
 }
 
 type Messages = typeof messages

@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { ENGLISH } from './e2e/support/language.ts'
 
 // The app shows dates in Finnish time, and the tests compute "today" with
 // `new Date()`: run them on Finnish time too, or a CI run between 22:00 and
@@ -30,6 +31,9 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
     timezoneId: 'Europe/Helsinki',
+    // The app is in Finnish until a language is chosen; most tests are in
+    // English (e2e/support/language.ts).
+    ...ENGLISH,
   },
   projects: [
     {
