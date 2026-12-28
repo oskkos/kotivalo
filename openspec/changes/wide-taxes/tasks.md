@@ -7,9 +7,9 @@
 
 ## 2. The form 7H page in three columns
 
-- [ ] 2.1 The list of flats and the columns of `FlatTaxPage.tsx`. Verify: `FlatTaxPage.test.tsx`
-- [ ] 2.2 Playwright: the scenarios of "The form 7H page on wide screens"
-- [ ] 2.3 Guide `lomake-7h.mdx` and `index.mdx` in three languages, the install dialog's screenshots, `docs/agents/current-state.md`. Verify: `pnpm guide:check`
+- [x] 2.1 The list of flats and the columns of `FlatTaxPage.tsx`. Verify: `FlatTaxPage.test.tsx`
+- [x] 2.2 Playwright: the scenarios of "The form 7H page on wide screens"
+- [x] 2.3 Guide `lomake-7h.mdx` and `index.mdx` in three languages, the install dialog's screenshots, `docs/agents/current-state.md`. Verify: `pnpm guide:check`
 
 ## 3. Archive
 
