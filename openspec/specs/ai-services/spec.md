@@ -11,9 +11,10 @@ A PDF SHALL be read from its first pages only, as many as the feature asks for: 
 The setting `AI_PROVIDER` SHALL choose the provider:
 - `mistral`: production and staging, with the secret `MISTRAL_API_KEY`
 - `capture`: local runs, tests and CI. No request leaves the Worker; the provider answers with fixed answers and keeps what it was sent in memory.
+- `stored`: the demo ("The demo shares nothing with production"). The AI features are shown with the readings already stored, there is no provider, and a new reading or question fails without a request leaving the Worker.
 - `off`: no AI feature is offered
 
-Production SHALL NOT use `capture`.
+Production SHALL use neither `capture` nor `stored`.
 
 **No Playwright test:** the provider is a setting and its requests are the Worker's own; Workers tests check the requests with an injected `fetch`, and the configuration test checks the settings.
 
@@ -44,6 +45,10 @@ Production SHALL NOT use `capture`.
 #### Scenario: A tax question goes to the EU endpoint
 - **WHEN** a tax question is asked with `AI_PROVIDER` `mistral`
 - **THEN** two `POST` requests go to `https://api.eu.mistral.ai/v1/chat/completions`, the first with the model `mistral-small-2603` and the second with `mistral-large-4-0`, without a prompt cache key, and no other address is called
+
+#### Scenario: The demo shows stored readings and makes none
+- **WHEN** `AI_PROVIDER` is `stored`
+- **THEN** a housing company paper with a stored reading shows its reading card, and a call to the provider fails without a request leaving the Worker
 
 ### Requirement: The daily AI allowance
 Each user SHALL have an AI allowance of 20 pages a day, shared by every AI feature that reads documents. Tax questions SHALL have a limit of their own ("The daily limit of tax questions") and use no pages. An image SHALL count as one page, and a PDF as the pages read from it. One page SHALL be counted before the file is sent; what is then left of the user's allowance, that page included, SHALL cap the pages asked for ("Where AI processing happens"), and the rest of the pages read SHALL be counted once the provider has told how many it read. A reading SHALL therefore not go over the user's allowance. The window SHALL start at the user's first counted page and last 24 hours. All users together SHALL have 3000 pages in a window of 24 hours.

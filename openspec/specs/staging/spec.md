@@ -92,7 +92,7 @@ With `EMAIL_TRANSPORT` `outbox`, the app SHALL send no email but keep each messa
 - **THEN** `GET /api/test/outbox` responds 404
 
 ### Requirement: The test hooks are open only where no email is sent
-The test hooks (the test inbox, `POST /api/test/terms-version`, `POST /api/test/plus`, `POST /api/test/reminders` and the `x-test-client-ip` header) SHALL be open when `EMAIL_TRANSPORT` is `capture` or `outbox`, and closed (404, the header ignored) with `resend`.
+The test hooks (the test inbox, `POST /api/test/terms-version`, `POST /api/test/plus`, `POST /api/test/reminders` and the `x-test-client-ip` and `x-test-demo` headers, the latter of which plays the demo for one request) SHALL be open when `EMAIL_TRANSPORT` is `capture` or `outbox`, and closed (404, the header ignored) with `resend` and with `off`, the open demo's transport, which sends nothing either but is open to everyone. The captured pushes (`GET /api/test/push`) SHALL be closed in the demo too.
 
 **No Playwright test:** a gate on the configuration; Vitest Workers tests call the hooks with each transport. Every Playwright test uses them with `capture`.
 
@@ -103,6 +103,10 @@ The test hooks (the test inbox, `POST /api/test/terms-version`, `POST /api/test/
 #### Scenario: The test hooks are closed in production
 - **WHEN** `EMAIL_TRANSPORT` is `resend`
 - **THEN** each test hook responds 404, and `x-test-client-ip` does not change the client IP used for the limits
+
+#### Scenario: The test hooks are closed in the demo
+- **WHEN** `EMAIL_TRANSPORT` and `PUSH_TRANSPORT` are `off`
+- **THEN** each test hook responds 404, and `x-test-client-ip` and `x-test-demo` change nothing
 
 ### Requirement: Only the owner reaches staging
 When `APP_ENVIRONMENT` is `staging`, the Worker SHALL serve a request only if it carries a valid Cloudflare Access token (`Cf-Access-Jwt-Assertion`): signed with a key of the Access team's (`ACCESS_TEAM_DOMAIN`), for staging's Access application (`ACCESS_AUD`) and not expired. Every other request that reaches the Worker SHALL be refused with 403 before the app handles it. The build's static files (`/assets/*`, the icons, the manifest, the service worker) are served before the Worker and hold no data; only Access covers them. Outside staging the token SHALL NOT be checked.
