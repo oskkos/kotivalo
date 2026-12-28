@@ -190,7 +190,7 @@ Neither line SHALL hold what the visitor typed, an address or anything that tell
 - **THEN** the response is 204, and nothing is logged or written
 
 ### Requirement: The demo starts over every night
-Every night, between 02:00 and 06:00 in Finland, a workflow SHALL deploy `develop`'s latest commit to the demo: it SHALL fill in the demo's data into an empty local database through the app's forms, drop every table of the demo's database, import the data, copy its files and deploy the app. It SHALL also be startable by hand. The drop SHALL refuse any database but the one of the environment it was asked to reset, and never run against production's. The workflow SHALL refuse data over the seed's row budget, and SHALL fail when the demo's pages don't answer from the deployed commit.
+Every night, between 02:00 and 06:00 in Finland, a workflow SHALL deploy `develop`'s latest commit to the demo: it SHALL fill in the demo's data into an empty local database through the app's forms, drop every table of the demo's database, import the data, copy its files and deploy the app. It SHALL also be startable by hand. The drop SHALL refuse any database but the one of the environment it was asked to reset, and never run against production's. The workflow SHALL refuse data over the seed's row budget, and SHALL fail when the demo's pages don't answer from the deployed commit or a flat's documents page doesn't open in a role.
 
 The deploy token SHALL be available only to the steps that call Cloudflare.
 
@@ -207,6 +207,10 @@ The deploy token SHALL be available only to the steps that call Cloudflare.
 #### Scenario: The demo's token stays with the steps that call Cloudflare
 - **WHEN** `demo.yml` is read
 - **THEN** only the steps that reset the database, copy the files and deploy hold `CLOUDFLARE_DEMO_TOKEN`
+
+#### Scenario: A flat's documents page that fails stops the workflow
+- **WHEN** the deployed demo answers its public pages from the deployed commit, but the documents page of Annika's flat with 500
+- **THEN** the workflow fails and names the page and the status
 
 #### Scenario: The demo is deployed nightly from develop
 - **WHEN** `demo.yml` is read

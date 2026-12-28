@@ -119,3 +119,43 @@ export async function checkWwwRedirect(
     return { ok: false }
   }
 }
+
+/** Only the demo opens a flat's pages without signing in. */
+export const isDemoOrigin = (origin: string) =>
+  new URL(origin).hostname === 'demo.kotivalo.app'
+
+const FLAT_LINK =
+  /href="\/properties\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})"/
+
+/**
+ * Does a flat's documents page open in the demo? The public pages answered
+ * while every documents page was a 500, because the demo has no secrets: a
+ * fault that shows only where the app is deployed. Gives what is wrong, or
+ * undefined.
+ */
+export async function checkDemoDocuments(
+  origin: string,
+  request: typeof fetch = fetch,
+): Promise<string | undefined> {
+  const open = (path: string) =>
+    request(new URL(path, origin), {
+      headers: { cookie: 'kotivalo_demo=annika' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10_000),
+    })
+  try {
+    const list = await open('/')
+    const id = FLAT_LINK.exec(await list.text())?.[1]
+    if (list.status !== 200 || id === undefined) {
+      return `the flats list has no flat to open (status ${String(list.status)})`
+    }
+    const path = `/properties/${id}/documents`
+    const documents = await open(path)
+    await documents.body?.cancel()
+    return documents.status === 200
+      ? undefined
+      : `${path} answered ${String(documents.status)}, not 200`
+  } catch (error) {
+    return `no response (${String(error)})`
+  }
+}

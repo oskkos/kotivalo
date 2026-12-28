@@ -2,7 +2,13 @@
 // (scripts/ci/smoke.ts). CI's deploy job runs it after the deploy and rolls
 // back when the step's output says `broken=true`.
 import { appendFileSync } from 'node:fs'
-import { checkWwwRedirect, hasWww, smokeTest } from './ci/smoke.ts'
+import {
+  checkDemoDocuments,
+  checkWwwRedirect,
+  hasWww,
+  isDemoOrigin,
+  smokeTest,
+} from './ci/smoke.ts'
 
 const [origin, commit] = process.argv.slice(2)
 if (!origin || !commit) {
@@ -32,4 +38,16 @@ if (process.env.GITHUB_OUTPUT) {
 }
 if (verdict !== 'ok') {
   process.exitCode = 1
+}
+// The demo has no rollback: the failed job is what tells.
+if (verdict === 'ok' && isDemoOrigin(origin)) {
+  const problem = await checkDemoDocuments(origin)
+  if (problem === undefined) {
+    console.log("A flat's documents page opens in the demo")
+  } else {
+    console.log(
+      `::error::A flat's documents page does not open in the demo: ${problem}`,
+    )
+    process.exitCode = 1
+  }
 }
