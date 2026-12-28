@@ -8,11 +8,11 @@
 
 ## 2. Loading it for the signed-in user
 
-- [ ] 2.1 `src/features/attention/attention.server.ts`: `getAttention(deps)` reads the flats with access, the plan summary, `loadTenancyData`, the charges with treatments and the deposit returns, with a fixed number of queries (decision 7), and returns the items with today
-- [ ] 2.2 `functions.ts`: the server function `getAttention`, checking the session
-- [ ] 2.3 Workers tests `attention.server.test.ts` against local D1: a free owner's items, a member with and without recording rights, a read-only flat over the free tier's limit, an archived flat, and the number of queries for 90 flats
-- [ ] 2.4 `docs/agents/current-state.md`: the attention feature, its files and functions
-- [ ] 2.5 `pnpm check:changed`, commit `feat(attention): load what needs attention for the flats list`
+- [x] 2.1 `src/features/attention/attention.server.ts`: `getAttention(deps)` reads the flats with access, the plan summary, `loadTenancyData`, the charges with treatments and the deposit returns, with a fixed number of queries (decision 7), and returns the items with today
+- [x] 2.2 `functions.ts`: the server function `getAttention`, checking the session
+- [x] 2.3 Workers tests `attention.server.test.ts` against local D1: a free owner's items, a member with and without recording rights, a read-only flat over the free tier's limit, an archived flat, and the number of queries for 90 flats
+- [x] 2.4 `docs/agents/current-state.md`: the attention feature, its files and functions
+- [x] 2.5 `pnpm check:changed`, commit `feat(attention): load what needs attention for the flats list`
 
 ## 3. The card, the row and the dialog on the flats list
 
