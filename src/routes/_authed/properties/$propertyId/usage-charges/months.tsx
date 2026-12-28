@@ -1,5 +1,4 @@
 import { createFileRoute, notFound, useRouter } from '@tanstack/react-router'
-import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getUsageCharges } from '#/features/usage-charges/functions'
 import {
@@ -8,14 +7,13 @@ import {
 } from '#/features/usage-charges/UsageChargeLinks'
 import { UsageCharges } from '#/features/usage-charges/UsageChargesPage'
 import { UsageChargesByMonthPage } from '#/features/usage-charges/UsageChargesByMonthPage'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/usage-charges/months',
 )({
-  validateSearch: z.object({
-    year: z.number().int().min(2000).max(2100).optional(),
-  }),
+  validateSearch: yearSearch,
   loader: async ({ params }) => {
     const view = await getUsageCharges({
       data: { propertyId: params.propertyId },

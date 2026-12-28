@@ -1,5 +1,4 @@
 import { createFileRoute, notFound, useRouter } from '@tanstack/react-router'
-import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getProperty } from '#/features/properties/functions'
 import {
@@ -9,13 +8,12 @@ import {
 import { getChargesByMonth } from '#/features/recurring-amounts/functions'
 import { ChargeAmounts } from '#/features/recurring-amounts/RecurringAmountsPage'
 import { useAmountActions } from '#/features/recurring-amounts/use-amount-actions'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute('/_authed/properties/$propertyId/charges')(
   {
-    validateSearch: z.object({
-      year: z.number().int().min(2000).max(2100).optional(),
-    }),
+    validateSearch: yearSearch,
     loader: async ({ params }) => {
       const [view, property] = await Promise.all([
         getChargesByMonth({ data: { propertyId: params.propertyId } }),
