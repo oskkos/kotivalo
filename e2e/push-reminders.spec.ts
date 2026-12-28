@@ -213,7 +213,7 @@ test.describe('Push reminders on a shared device', () => {
     await signIn(page, annika, 'Annika')
     await turnOn(page)
     // Annika's session expires; Jussi signs in on the same browser.
-    await page.context().clearCookies()
+    await page.context().clearCookies({ name: /^(?!kotivalo_locale$)/ })
 
     await signIn(page, uniqueEmail('push'), 'Jussi')
     await openDeviceSwitch(page)
@@ -229,7 +229,7 @@ test.describe('Push reminders on a shared device', () => {
     await stubPush(page)
     await signIn(page, annika, 'Annika')
     await turnOn(page)
-    await page.context().clearCookies()
+    await page.context().clearCookies({ name: /^(?!kotivalo_locale$)/ })
 
     await signIn(page, annika)
     await openDeviceSwitch(page)
