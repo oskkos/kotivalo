@@ -75,3 +75,26 @@ The rental income after costs SHALL be row 2.1 minus rows 2.2–2.5 of the holde
 #### Scenario: No card without flats
 - **WHEN** Jussi, a member without a share, opens the summary of 2025
 - **THEN** the page has no rental income after costs card
+
+### Requirement: Downloading the year summary as a PDF
+The year summary page SHALL have a *Lataa PDF* button under the intro card, or in the column on the right in a window 1200 px or wider ("The year summary as a table on wide screens"), whenever the year has at least one flat in the summary. Selecting it SHALL build one PDF of the shown year for the chosen holder, the own share, another owner or the whole flats ("Choosing whose figures"), in the browser, and download it. While the PDF is being built, the button SHALL say so and be disabled. Once the file is downloaded, the page SHALL show a notice with the file name. When building it fails, the page SHALL say that the PDF could not be made and the button SHALL work again.
+
+The file name SHALL be `<app>-<year summary>-<year>` in the user's language, followed by the holder for another owner (their name in lower case, letters and digits only, words joined by hyphens) or for the whole flats, and `.pdf`. In Finnish: `kotivalo-vuosiyhteenveto-2025.pdf`, `kotivalo-vuosiyhteenveto-2025-mikko-virtanen.pdf` and `kotivalo-vuosiyhteenveto-2025-koko-asunnot.pdf`.
+
+The PDF's figures SHALL be the same as the year summary's and the form 7H pages' for that year and holder. The PDF SHALL be made in the user's language with the app's formats ("Formatting" in CLAUDE.md).
+
+#### Scenario: Downloading the own share's PDF
+- **WHEN** Annika owns 10000 basis points of `Kuusikuja 3 B 12` all of 2025, her language is Finnish, and she selects *Lataa PDF* on the 2025 summary
+- **THEN** a file `kotivalo-vuosiyhteenveto-2025.pdf` is downloaded, it is a PDF, and the page shows that it was downloaded
+
+#### Scenario: The PDF follows the chosen holder
+- **WHEN** Annika has chosen Mikko Virtanen on 2025 and selects *Lataa PDF*
+- **THEN** the file is `kotivalo-vuosiyhteenveto-2025-mikko-virtanen.pdf`, and its figures are Mikko's
+
+#### Scenario: No PDF without flats in the summary
+- **WHEN** Jussi, a member without a share, opens the summary of 2025 for his own share
+- **THEN** the page has no *Lataa PDF* button
+
+#### Scenario: Building the PDF fails
+- **WHEN** the PDF library can't be loaded
+- **THEN** the page says that the PDF could not be made, and *Lataa PDF* can be selected again
