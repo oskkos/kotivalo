@@ -57,16 +57,16 @@ requirements:
     hash: 'a19edd01fe71'
   - spec: attention
     name: 'Unpaid rent needs attention'
-    hash: 'f849cb3eca2f'
+    hash: '701287892b65'
   - spec: attention
     name: 'A tenancy ending needs attention'
     hash: 'c166b330b48d'
   - spec: attention
     name: 'Missing flat details need attention'
-    hash: 'aff7796a4891'
+    hash: 'b4808e6a21e1'
   - spec: attention
     name: 'Grouping what needs attention'
-    hash: 'c4ac18caec47'
+    hash: 'adea1ddeec4d'
   - spec: attention
     name: 'The attention card on wide screens'
     hash: '0adde5c23967'
@@ -126,13 +126,13 @@ När något kräver att du gör något har bostadslistan avsnittet <Ui key="atte
 Listan kan innehålla:
 
 - hyresgaranti inte återbetald: sista hyresdagen har kommit och ingen återbetalning är registrerad. Posten visar hyresgästen och återbetalningens frist, också efter att fristen har gått ut
-- hyran obetald: de obetalda månaderna i ett hyresförhållande är en post med antalet månader och beloppet som saknas. Månaderna räknas från början av föregående år, och en månad är obetald efter förfallodagen
+- hyra saknas: månaderna i ett hyresförhållande vars hyra är obetald eller bara delvis betald är en post med antalet månader och beloppet som saknas. Månaderna räknas från början av föregående år, och en månad räknas efter förfallodagen
 - hyresförhållandet upphör: sista hyresdagen är högst 14 dagar bort och bostaden har inget följande hyresförhållande
-- vederlag saknas, finansieringsvederlagets behandling saknas eller husbolagets uppgifter saknas: siffrorna till blankett 7H behöver dem
+- inga vederlag har lagts till, finansieringsvederlagets behandling saknas eller husbolagets uppgifter saknas: siffrorna till blankett 7H behöver dem. Posten om behandlingen nämner månaderna som saknar den, till exempel "Januari–juni 2026", och öppnar formuläret med den första av dem som startdag
 
 Varje post nämner bostaden med gatuadressen och öppnar sidan där saken sköts. Posten försvinner av sig själv när saken är skött eller dagen har gått. Den kan inte döljas. En tom bostad är ingen egen post, och listan syns inte alls när inget kräver uppmärksamhet.
 
-När posterna är fler än fem samlas posterna av samma slag från flera bostäder till en rad, till exempel "Vederlag saknas · 4 bostäder". När du väljer raden visas bostäderna under den, och ett nytt val stänger dem.
+När posterna är fler än fem samlas posterna av samma slag från flera bostäder till en rad, till exempel "Inga vederlag har lagts till · 4 bostäder". När du väljer raden visas bostäderna under den, och ett nytt val stänger dem.
 
 I ett brett fönster är listan ett kort under hyressammanställningen till höger. I ett smalare fönster, som på en telefon, finns en rad ovanför bostäderna, till exempel "3 saker kräver uppmärksamhet". När du väljer den öppnas samma lista i ett fönster som kan stängas utan att du väljer något.
 

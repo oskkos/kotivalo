@@ -338,7 +338,20 @@ describe('Missing flat details need attention', () => {
     })
     const [item] = items([untreated], '2027-01-20')
     expect(item.kind).toBe('treatment_not_set')
-    expect(attentionPath(item)).toBe('/properties/kuusikuja/amounts/treatment')
+    expect(item).toMatchObject({
+      months: [
+        '2026-07',
+        '2026-08',
+        '2026-09',
+        '2026-10',
+        '2026-11',
+        '2026-12',
+        '2027-01',
+      ],
+    })
+    expect(attentionPath(item)).toBe(
+      '/properties/kuusikuja/amounts/treatment?from=2026-07-01',
+    )
     const treated = {
       ...untreated,
       treatments: [
@@ -350,6 +363,77 @@ describe('Missing flat details need attention', () => {
       ],
     }
     expect(items([treated], '2027-01-20')).toEqual([])
+  })
+
+  test('A treatment set later than the financing charge', () => {
+    const [item] = items(
+      [
+        flat({
+          charges: {
+            ...CHARGES,
+            financing: [
+              {
+                id: 'f1',
+                name: null,
+                periods: [
+                  { validFrom: '2026-01-01', validTo: null, value: 12000 },
+                ],
+              },
+            ],
+          },
+          treatments: [
+            { validFrom: '2026-07-01', validTo: null, value: 'capitalised' },
+          ],
+        }),
+      ],
+      '2027-01-20',
+    )
+    expect(item).toMatchObject({
+      kind: 'treatment_not_set',
+      months: [
+        '2026-01',
+        '2026-02',
+        '2026-03',
+        '2026-04',
+        '2026-05',
+        '2026-06',
+      ],
+    })
+    expect(attentionPath(item)).toBe(
+      '/properties/kuusikuja/amounts/treatment?from=2026-01-01',
+    )
+  })
+
+  test('The treatment set for the earlier months', () => {
+    expect(
+      items(
+        [
+          flat({
+            charges: {
+              ...CHARGES,
+              financing: [
+                {
+                  id: 'f1',
+                  name: null,
+                  periods: [
+                    { validFrom: '2026-01-01', validTo: null, value: 12000 },
+                  ],
+                },
+              ],
+            },
+            treatments: [
+              {
+                validFrom: '2026-01-01',
+                validTo: '2026-06-30',
+                value: 'capitalised',
+              },
+              { validFrom: '2026-07-01', validTo: null, value: 'capitalised' },
+            ],
+          }),
+        ],
+        '2027-01-20',
+      ),
+    ).toEqual([])
   })
 
   test('The Business ID is missing', () => {

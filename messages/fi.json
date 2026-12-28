@@ -247,7 +247,7 @@
   "amounts_undo_title": "Perutaanko {date} alkava summa?",
   "amounts_upcoming": "{date} alkaen {amount}",
   "app_tagline": "Valoa vuokranantajan arkeen",
-  "attention_charges_missing": "Vastikkeet puuttuvat",
+  "attention_charges_missing": "Vastikkeita ei ole lisätty",
   "attention_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -276,7 +276,7 @@
       }
     }
   ],
-  "attention_rent_title": "Vuokra maksamatta",
+  "attention_rent_title": "Vuokraa puuttuu",
   "attention_title": "Vaatii huomiota",
   "attention_treatment_not_set": "Rahoitusvastikkeen käsittely puuttuu",
   "building_add_contact": "Lisää yhteystieto",

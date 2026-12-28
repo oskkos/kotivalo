@@ -1,5 +1,10 @@
 // The texts of an item of what needs attention (openspec: attention).
-import { formatDate, formatList, formatMoney } from '#/lib/format'
+import {
+  formatDate,
+  formatList,
+  formatMoney,
+  formatMonthRuns,
+} from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { AttentionKind, AttentionItem, HousingDetail } from './items'
 
@@ -48,8 +53,9 @@ export function attentionText(item: AttentionItem): string {
         date: formatDate(item.lastRentDay),
       })
     case 'charges_missing':
-    case 'treatment_not_set':
       return m.attention_for_7h()
+    case 'treatment_not_set':
+      return formatList(formatMonthRuns(item.months))
     case 'housing_details_missing':
       return m.attention_details_missing_text({
         details: formatList(

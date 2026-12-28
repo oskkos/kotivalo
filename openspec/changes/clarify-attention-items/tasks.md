@@ -11,17 +11,17 @@
 
 ## 2. Clearer items in the list of what needs attention
 
-- [ ] 2.1 `items.ts`: the `treatment_not_set` item carries `months`, oldest first, and `attentionPath()` opens the treatment page with `?from=` the first of them (decision 4). Update `items.test.ts`: "A financing charge without a treatment", "A treatment set later than the financing charge" and "The treatment set for the earlier months"
-- [ ] 2.2 `labels.ts`: the treatment item's line is `formatList(formatMonthRuns(months))`, and the line about form 7H stays for the charges item. Component test in `AttentionList.test.tsx`
-- [ ] 2.3 Messages:
+- [x] 2.1 `items.ts`: the `treatment_not_set` item carries `months`, oldest first, and `attentionPath()` opens the treatment page with `?from=` the first of them (decision 4). Update `items.test.ts`: "A financing charge without a treatment", "A treatment set later than the financing charge" and "The treatment set for the earlier months"
+- [x] 2.2 `labels.ts`: the treatment item's line is `formatList(formatMonthRuns(months))`, and the line about form 7H stays for the charges item. Component test in `AttentionList.test.tsx`
+- [x] 2.3 Messages:
   - `attention_rent_title` "Vuokraa puuttuu" and `attention_charges_missing` "Vastikkeita ei ole lisätty" in `fi.json`
   - `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the message diff (decision 5)
-- [ ] 2.4 Playwright in `e2e/attention.spec.ts`:
+- [x] 2.4 Playwright in `e2e/attention.spec.ts`:
   - The rent and charges titles in the existing tests of "Unpaid rent needs attention", "Missing flat details need attention" and "Grouping what needs attention"
   - A test for "A treatment set later than the financing charge" that opens the form with the start date filled in, saves it and sees the item go
-- [ ] 2.5 With the `generate-user-guides` skill: the item texts in `asunnot.mdx` and its `sv/` and `en/` pages, and the new hashes of the three `attention` requirements. Then `pnpm guide:check`; capture `asunnot` only if its capture script changes
-- [ ] 2.6 `docs/agents/current-state.md`: the treatment item's months and link
-- [ ] 2.7 Run `e2e/attention.spec.ts` locally, then `pnpm check:changed`, then commit `fix(attention): say what is missing in the rent, charges and treatment items`
+- [x] 2.5 With the `generate-user-guides` skill: the item texts in `asunnot.mdx` and its `sv/` and `en/` pages, and the new hashes of the three `attention` requirements. Then `pnpm guide:check`; capture `asunnot` only if its capture script changes
+- [x] 2.6 `docs/agents/current-state.md`: the treatment item's months and link
+- [x] 2.7 Run `e2e/attention.spec.ts` locally, then `pnpm check:changed`, then commit `fix(attention): say what is missing in the rent, charges and treatment items`
 
 ## 3. Review and archive
 
