@@ -3,10 +3,11 @@ import { formatDate, formatList, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { AttentionKind, AttentionItem, HousingDetail } from './items'
 
+/** The details as words inside a sentence, not as field labels. */
 const DETAIL_LABELS: Record<HousingDetail, () => string> = {
-  name: () => m.flat_tax_housing_company_name(),
+  name: () => m.attention_detail_housing_company_name(),
   business_id: () => m.flat_tax_business_id(),
-  apartment_number: () => m.flat_tax_apartment_number(),
+  apartment_number: () => m.attention_detail_apartment_number(),
 }
 
 /** What a kind is called, also for a group of them. */

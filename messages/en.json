@@ -259,6 +259,8 @@
     }
   ],
   "attention_deposit_text": "{name} · deadline {date}",
+  "attention_detail_apartment_number": "apartment number",
+  "attention_detail_housing_company_name": "housing company name",
   "attention_details_missing_text": "Missing: {details}",
   "attention_ending_text": "{name} · last rent day {date}",
   "attention_ending_title": "Tenancy ending",
@@ -269,8 +271,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{name} · {amount} missing ({count}\u00a0month)",
-        "countPlural=other": "{name} · {amount} missing ({count}\u00a0months)"
+        "countPlural=one": "{name} · {amount}\u00a0missing ({count}\u00a0month)",
+        "countPlural=other": "{name} · {amount}\u00a0missing ({count}\u00a0months)"
       }
     }
   ],

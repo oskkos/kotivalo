@@ -258,7 +258,9 @@
       }
     }
   ],
-  "attention_deposit_text": "{name} · sista dag {date}",
+  "attention_deposit_text": "{name} · tidsfrist {date}",
+  "attention_detail_apartment_number": "lägenhetens nummer",
+  "attention_detail_housing_company_name": "husbolagets namn",
   "attention_details_missing_text": "Saknas: {details}",
   "attention_ending_text": "{name} · sista hyresdagen {date}",
   "attention_ending_title": "Hyresförhållandet upphör",
@@ -269,8 +271,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{name} · {amount} saknas ({count}\u00a0månad)",
-        "countPlural=other": "{name} · {amount} saknas ({count}\u00a0månader)"
+        "countPlural=one": "{name} · {amount}\u00a0saknas ({count}\u00a0månad)",
+        "countPlural=other": "{name} · {amount}\u00a0saknas ({count}\u00a0månader)"
       }
     }
   ],

@@ -68,6 +68,24 @@ describe('The list of what needs attention', () => {
     expect(links[1]).toHaveTextContent('Aino Koski · €890.00 missing (1 month)')
   })
 
+  test('names the missing housing company details in a sentence', () => {
+    render(
+      <AttentionList
+        items={[
+          {
+            kind: 'housing_details_missing',
+            propertyId: 'kuusikuja',
+            streetAddress: 'Kuusikuja 3 B 12',
+            missing: ['name', 'business_id', 'apartment_number'],
+          },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('link')).toHaveTextContent(
+      /Missing: housing company name, Business ID,? and apartment number/,
+    )
+  })
+
   test('opens a page through the router, not a reload', () => {
     render(<AttentionList items={[rent]} />)
     fireEvent.click(screen.getByRole('link'))
