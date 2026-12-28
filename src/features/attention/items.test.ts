@@ -54,6 +54,7 @@ function flat(overrides: Partial<AttentionFlat> = {}): AttentionFlat {
     payments: [],
     charges: CHARGES,
     treatments: [],
+    ownedFrom: '2020-01-01',
     returned: new Set(),
     ...overrides,
   }
@@ -404,6 +405,34 @@ describe('Missing flat details need attention', () => {
     )
   })
 
+  test("Months before the ownership don't count", () => {
+    const [item] = items(
+      [
+        flat({
+          ownedFrom: '2026-04-15',
+          charges: {
+            ...CHARGES,
+            financing: [
+              {
+                id: 'f1',
+                name: null,
+                periods: [
+                  { validFrom: '2026-01-01', validTo: null, value: 12000 },
+                ],
+              },
+            ],
+          },
+        }),
+      ],
+      '2027-01-20',
+    )
+    expect(item).toMatchObject({ kind: 'treatment_not_set' })
+    expect(item.kind === 'treatment_not_set' && item.months).toHaveLength(10)
+    expect(attentionPath(item)).toBe(
+      '/properties/kuusikuja/amounts/treatment?from=2026-04-01',
+    )
+  })
+
   test('The treatment set for the earlier months', () => {
     expect(
       items(
@@ -422,12 +451,7 @@ describe('Missing flat details need attention', () => {
               ],
             },
             treatments: [
-              {
-                validFrom: '2026-01-01',
-                validTo: '2026-06-30',
-                value: 'capitalised',
-              },
-              { validFrom: '2026-07-01', validTo: null, value: 'capitalised' },
+              { validFrom: '2026-01-01', validTo: null, value: 'capitalised' },
             ],
           }),
         ],

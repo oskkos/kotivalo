@@ -48,7 +48,7 @@ Setting the first period's treatment from an earlier date moves that period's st
 | `from` | Date checks | Change |
 |---|---|---|
 | Before the first period's start | Month start and ownership only (`validateAmountDate` with no `latestStart`) | `periodStartEarlier` |
-| Before the latest period's start | — | Refused with `amount_date_too_early`, as now |
+| Before the latest period's start | — | Refused with `treatment_date_between_changes` |
 | Otherwise | As now | `periodWrite`, as now |
 
 It is recorded as `financing_treatment.set` with `from` and `corrected: false`, so the change history and the notifications to co-owners need no new kind.
@@ -56,9 +56,10 @@ It is recorded as `financing_treatment.set` with `from` and `corrected: false`, 
 ### 4. The item carries its months, the text is formatted where it is shown
 
 - **The item:** the `treatment_not_set` item gets `months: Month[]`, oldest first, collected by the same loop that decides whether there is an item.
-- **Its line:** `attentionText()` writes `formatList(formatMonthRuns(item.months))`, as the year summary's unpaid check does, with no message of its own. The line about form 7H stays for the charges item.
+- **Its line:** `attentionText()` writes each run of consecutive months with `formatMonthRange()`, joined by `formatList()`, with no message of its own. `formatMonthRuns()`, which the year summary's unpaid check uses, writes a range only from three months up. The line about form 7H stays for the charges item.
 - **Its link:** `attentionPath()` adds `?from=<first month>-01`. The treatment route already reads `from` into the form (`treatmentSearch`), as the document card does.
-- **Rejected alternative:** a message "Puuttuu: {months}". `formatMonthRuns()` starts with a capital, which would sit mid-sentence; the months alone read as the line under the title.
+- **Ownership:** months before the first ownership month are left out, since the form refuses them. `getAttention` reads the periods with `rowsFor()`, one more query for all the flats.
+- **Rejected alternative:** a message "Puuttuu: {months}". `formatMonthRange()` starts with a capital, which would sit mid-sentence; the months alone read as the line under the title.
 
 ### 5. The titles change their text, not their keys
 
@@ -71,6 +72,7 @@ The group row's text (`attention_group`) follows from the title.
 
 ## Risks / Trade-offs
 
+- **[A document's card keeps offering a change.]** It compares with the latest period only, so after a treatment is set from before the first period, the card still shows *Muuta käsittely*. Left to an issue of its own, since what the card compares with is another capability's decision.
 - **[An earlier period set by mistake can't be undone on its own.]** Undoing still removes only the latest period, and only the latest can be corrected. Mitigation: the form shows the whole history, and the treatment is rarely changed. Undoing back to that period, then setting the right treatment, still works. The mistake is visible in the change history.
 - **[The extended first period's start changes a stored row.]** It moves `valid_from` back over months that had no treatment, and no month's treatment changes. The rule "never overwrite a period" is about a month's value, and that holds. The change history records it as a set.
 - **[Figures change for months that were already reported.]** The ledger, the year summary and the accumulated capitalised sum change for the filled months. That is the purpose of the change: those months were left out of the form 7H figures until now.

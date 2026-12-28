@@ -106,6 +106,27 @@ describe('The financing charge treatment', () => {
     ).toBeVisible()
   })
 
+  test('a date between two changes is refused with the dates that can be chosen', async () => {
+    save.mockResolvedValue({
+      ok: false,
+      reason: 'treatment_date_between_changes',
+    })
+    const { user } = setup()
+    await user.click(
+      screen.getByRole('button', { name: 'Recorded as revenue' }),
+    )
+    await user.type(
+      screen.getByRole('textbox', { name: 'Valid from' }),
+      '01/06/2026',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save treatment' }))
+    expect(
+      screen.getByText(
+        'Choose a date before the first change, or from the latest change onwards.',
+      ),
+    ).toBeVisible()
+  })
+
   test('the history lists the treatments, newest first', () => {
     setup({
       ...view,

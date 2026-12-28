@@ -63,7 +63,7 @@ test.describe('What needs attention', () => {
     await openAttention(page)
     await expect(
       attentionDialog(page).getByRole('link', { name: /Kuusikuja 3 B 12/ }),
-    ).toContainText('Rent missing')
+    ).toContainText('Rent outstanding')
   })
 
   test('A vacant flat is not an item', async ({ page }) => {
@@ -107,7 +107,7 @@ test.describe('Unpaid rent needs attention', () => {
     await expect(attentionRow(page)).toHaveText(/^1\s+thing needs attention$/)
     await openAttention(page)
     const item = attentionDialog(page).getByRole('link', {
-      name: /Rent missing/,
+      name: /Rent outstanding/,
     })
     await expect(item).toContainText('Aino Koski')
     await expect(item).toContainText('missing')
@@ -350,7 +350,7 @@ test.describe('The attention row on narrow screens', () => {
     await openAttention(page)
     await expect(attentionDialog(page).getByRole('link')).toHaveCount(3)
     await attentionDialog(page)
-      .getByRole('link', { name: /Rent missing/ })
+      .getByRole('link', { name: /Rent outstanding/ })
       .click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/rent`))
     await expect(attentionDialog(page)).toHaveCount(0)

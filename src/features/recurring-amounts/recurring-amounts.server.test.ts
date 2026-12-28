@@ -437,7 +437,7 @@ describe('The financing charge treatment', () => {
     await treat('income_recognised', '2027-01-01')
     expect(await treat('capitalised', '2026-06-01')).toEqual({
       ok: false,
-      reason: 'amount_date_too_early',
+      reason: 'treatment_date_between_changes',
     })
     expect((await view()).treatments).toHaveLength(2)
   })

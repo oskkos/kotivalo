@@ -3,7 +3,8 @@ import {
   formatDate,
   formatList,
   formatMoney,
-  formatMonthRuns,
+  formatMonthRange,
+  monthRuns,
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import type { AttentionKind, AttentionItem, HousingDetail } from './items'
@@ -55,7 +56,11 @@ export function attentionText(item: AttentionItem): string {
     case 'charges_missing':
       return m.attention_for_7h()
     case 'treatment_not_set':
-      return formatList(formatMonthRuns(item.months))
+      return formatList(
+        monthRuns(item.months).map((run) =>
+          formatMonthRange(run[0], run[run.length - 1]),
+        ),
+      )
     case 'housing_details_missing':
       return m.attention_details_missing_text({
         details: formatList(

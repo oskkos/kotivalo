@@ -50,7 +50,7 @@ const DATE_REASONS = [
   'date_invalid',
   'amount_date_not_month_start',
   'amount_date_before_ownership',
-  'amount_date_too_early',
+  'treatment_date_between_changes',
 ] as const
 
 const isIn = <T extends string>(
