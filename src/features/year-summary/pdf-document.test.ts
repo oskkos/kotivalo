@@ -296,7 +296,7 @@ describe("The PDF's cover page", () => {
       cover.blocks.some(
         (block) =>
           block.kind === 'paragraph' &&
-          plain(block.text).includes('Yli 30 000 €'),
+          plain(block.text).includes('Pääomatulon 30 000 € ylittävästä osasta'),
       ),
     ).toBe(true)
   })
@@ -558,7 +558,7 @@ describe("The whole flats' PDF", () => {
   test("The whole flats' cover", () => {
     expect(whole.band?.title).toBe('Koko asunto tarkistamista varten')
     expect(find(whole.pages[0].blocks, 'pairs')?.rows[0]?.value).toBe(
-      'Koko asunnot (100 %)',
+      'Koko asunnot (100\u00a0%)',
     )
     const table = find(whole.pages[0].blocks, 'table')
     expect(table?.header?.[1]).toBe('Omistajat')

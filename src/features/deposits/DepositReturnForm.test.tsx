@@ -101,7 +101,9 @@ describe('Recording a deposit return', () => {
     await user.click(screen.getByRole('button', { name: 'With deductions' }))
     await user.type(box('Unpaid rent €'), '400')
     await user.click(screen.getByRole('button', { name: 'Save the return' }))
-    expect(await screen.findByText(/more than the rent missing/)).toBeVisible()
+    expect(
+      await screen.findByText(/more than the tenancy's unpaid rent/),
+    ).toBeVisible()
   })
 
   test('a month with nothing missing says so', async () => {

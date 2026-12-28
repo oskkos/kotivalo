@@ -612,7 +612,7 @@ test.describe('A rental loss in the estimate', () => {
     const box = estimateCard(page)
     await expect(box).toContainText('Result-€2,400.00')
     await expect(box).toContainText('A loss for the year')
-    await expect(box).toContainText('If a flat’s rent is below market rent')
+    await expect(box).toContainText("If a flat's rent is below market rent")
     await expect(box).not.toContainText('approx.')
   })
 })
@@ -740,9 +740,9 @@ test.describe('What to remember on the tax return', () => {
       name: 'Remember on your tax return',
     })
     await expect(reminders).toContainText('Your own costs')
-    await expect(reminders).toContainText('The loan’s purpose')
+    await expect(reminders).toContainText("The loan's purpose")
     await expect(reminders).toContainText('(tulonhankkimislaina)')
-    await expect(reminders).toContainText('The loan’s other costs')
+    await expect(reminders).toContainText("The loan's other costs")
     await expect(reminders).toContainText(
       'not in the figures or the tax estimate',
     )

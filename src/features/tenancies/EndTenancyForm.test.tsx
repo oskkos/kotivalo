@@ -157,7 +157,7 @@ describe('end tenancy form', () => {
     setup(fixedTerm, '2027-05-20')
     expect(
       screen.getByText(
-        "The fixed-term contract ends by itself on 31/12/2027 and usually can't be ended by notice. It can end earlier by agreement, with a court's permission or on another ground, such as rescission.",
+        "The fixed-term contract ends by itself on 31/12/2027 and usually can't be ended by notice. It can end earlier by agreement, with a court's permission or on another ground, such as cancellation (purku).",
       ),
     ).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Tenant' })).toBeNull()
@@ -243,9 +243,7 @@ describe('The deposit when ending a tenancy', () => {
         /The deposit is €1,780.00. It is returned after the final inspection/,
       ),
     ).toBeVisible()
-    expect(
-      screen.getByText(/recorded later from the Tenancy page/),
-    ).toBeVisible()
+    expect(screen.getByText(/recorded later on the tenancy page/)).toBeVisible()
   })
 
   test('No deposit, no deposit section', () => {

@@ -211,7 +211,7 @@ describe('tenancy form', () => {
   test('an empty name is refused before sending', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('button', { name: 'Save tenant' }))
-    expect(await screen.findByText("Write the tenant's name.")).toBeVisible()
+    expect(await screen.findByText("Enter the tenant's name.")).toBeVisible()
     expect(createTenancy).not.toHaveBeenCalled()
   })
 

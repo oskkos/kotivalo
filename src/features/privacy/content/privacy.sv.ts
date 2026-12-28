@@ -57,7 +57,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('Påminnelser.'),
-          ' Om valet påminnelser till e-post är påslaget (förvalt) och en post över redan skickade påminnelser: till vem, om vilken bostad, vilken sorts påminnelse och vad den gällde, och när den skickades. Posten ser till att samma påminnelse inte skickas två gånger. Grund: avtal.',
+          ' Om valet påminnelser per e-post är påslaget (förvalt) och en post över redan skickade påminnelser: till vem, om vilken bostad, vilken sorts påminnelse och vad den gällde, och när den skickades. Posten ser till att samma påminnelse inte skickas två gånger. Grund: avtal.',
         ),
         p(
           strong('Påminnelser som aviseringar.'),
@@ -185,7 +185,7 @@ export const privacySv: LegalDocument = {
           [
             strong('Tillgång till uppgifter:'),
             ' du kan ladda ned de uppgifter du har sparat under ',
-            em('Ladda ned uppgifterna'),
+            em('Ladda ner uppgifterna'),
             ' på kontosidan. En kopia av dina övriga uppgifter, till exempel sessioner, får du genom att skriva till ',
             support,
             '.',
@@ -193,7 +193,7 @@ export const privacySv: LegalDocument = {
           [
             strong('Dataportabilitet:'),
             ' ',
-            em('Ladda ned uppgifterna'),
+            em('Ladda ner uppgifterna'),
             ' ger dina uppgifter som tabeller och filer som du kan använda i andra tjänster.',
           ],
           [

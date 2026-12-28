@@ -237,7 +237,7 @@ describe('The export files', () => {
     )
     expect(sheet?.text.split('\r\n').filter(Boolean)).toEqual([
       expect.stringContaining(
-        'Asunto;Vuokra, vastike tai käyttömaksu;Kuukausi;Summa;Muistiinpano',
+        'Asunto;Vuokra, vastike tai käyttömaksu;Kuukausi;Summa;Huomautus',
       ),
       'Kuusikuja 3 B 12;Vuokra: Aino Koski;2026-12;600,00;Remontti',
       'Kuusikuja 3 B 12;Hoitovastike;2026-03;0,00;',
@@ -579,6 +579,6 @@ describe('The text file about the export', () => {
 
   test('it follows the language', () => {
     expect(readMe(empty, [], 'en', now)).toContain('Data downloaded')
-    expect(readMe(empty, [], 'sv', now)).toContain('Uppgifterna laddades ned')
+    expect(readMe(empty, [], 'sv', now)).toContain('Uppgifterna laddades ner')
   })
 })

@@ -632,7 +632,7 @@ test.describe("The flat's actions beside its details on wide screens", () => {
       await restore(page).click()
 
       const alert = page.getByRole('alert')
-      await expect(alert).toContainText('The free version has one flat')
+      await expect(alert).toContainText('The free version covers one flat')
       await expect(alert).toBeInViewport({ ratio: 0.9 })
       await expect(band(page)).toBeVisible()
     })

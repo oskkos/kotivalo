@@ -110,7 +110,7 @@ test.describe('Unpaid rent needs attention', () => {
       name: /Rent outstanding/,
     })
     await expect(item).toContainText('Aino Koski')
-    await expect(item).toContainText('missing')
+    await expect(item).toContainText('outstanding')
     await item.click()
     await expect(page).toHaveURL(
       new RegExp(`/properties/${id}/rent\\?year=${String(monthAgo(3).year)}$`),

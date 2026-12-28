@@ -6,7 +6,7 @@ import { expect, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 import { waitForHydration } from './sign-in'
 
-const BUTTON = /^(Lataa tiedot|Ladda ned uppgifterna|Download your data)$/
+const BUTTON = /^(Lataa tiedot|Ladda ner uppgifterna|Download your data)$/
 
 export async function openAccount(page: Page) {
   await page.goto('/account')

@@ -364,7 +364,7 @@ describe("A housing company paper's category", () => {
         'None',
         'Charge notice or invoice',
         'Notice',
-        'General meeting invitation',
+        'Notice of general meeting',
         'Minutes',
         'Financial statement',
       ]),
@@ -390,7 +390,7 @@ describe("A housing company paper's category", () => {
       screen.getByRole('button', { name: 'Housing company paper' }),
     )
     await user.click(
-      screen.getByRole('button', { name: 'General meeting invitation' }),
+      screen.getByRole('button', { name: 'Notice of general meeting' }),
     )
     await user.click(screen.getByRole('button', { name: 'Save document' }))
 

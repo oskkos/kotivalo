@@ -79,7 +79,7 @@ describe('Restoring from the actions under the menu', () => {
     restore()
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('The free version has one flat')
+    expect(alert).toHaveTextContent('The free version covers one flat')
     expect(
       alert.compareDocumentPosition(actions()) &
         Node.DOCUMENT_POSITION_FOLLOWING,

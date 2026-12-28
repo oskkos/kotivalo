@@ -349,9 +349,7 @@ test.describe('The change history page', () => {
     await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0)
     await checkAccessibility(page, testInfo, 'change history page')
 
-    await page
-      .getByRole('button', { name: "Back to the flat's details" })
-      .click()
+    await page.getByRole('button', { name: 'Back to the flat' }).click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}$`))
   })
 

@@ -31,7 +31,7 @@ test.describe("The free tier's flat limit", () => {
     await waitForHydration(page)
 
     await expect(
-      page.getByRole('heading', { name: 'The free version has one flat' }),
+      page.getByRole('heading', { name: 'The free version covers one flat' }),
     ).toBeVisible()
     await expect(
       page.getByText('Kotivalo Plus has no limit on flats.'),
@@ -59,7 +59,7 @@ test.describe('Restoring an archived flat', () => {
     await page.getByRole('button', { name: 'Restore to your list' }).click()
 
     const alert = page.getByRole('alert')
-    await expect(alert).toContainText('The free version has one flat')
+    await expect(alert).toContainText('The free version covers one flat')
     await expect(
       page.getByRole('button', { name: 'Restore to your list' }),
     ).toBeVisible()

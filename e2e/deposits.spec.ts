@@ -148,7 +148,7 @@ test.describe('The deposit when ending a tenancy', () => {
       page.getByText(/The deposit is €1,780.00. It is returned after/),
     ).toBeVisible()
     await expect(
-      page.getByText(/recorded later from the Tenancy page/),
+      page.getByText(/recorded later on the tenancy page/),
     ).toBeVisible()
   })
 
