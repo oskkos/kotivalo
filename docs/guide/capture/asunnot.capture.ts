@@ -37,7 +37,7 @@ test('The flats list and adding a flat', async ({ page }) => {
 test('What needs attention', async ({ page }) => {
   // A flat of its own without charges or housing company details, so that
   // there is something to list whatever the demo data is.
-  await addFlat(page, {
+  const id = await addFlat(page, {
     streetAddress: 'Tammitie 9 A 2',
     postcode: '33100',
     city: 'Tampere',
@@ -50,6 +50,16 @@ test('What needs attention', async ({ page }) => {
   await page.locator('button[aria-haspopup="dialog"]').click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, 'attention-list')
+
+  await page.goto(`/properties/${id}`)
+  await waitForHydration(page)
+  await page.getByRole('button', { name: ui('flat_details_menu') }).click()
+  await page.getByRole('menuitem', { name: ui('property_delete') }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: ui('property_delete_confirm'), exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/$/)
 })
 
 test('The details page and editing a flat', async ({ page }) => {

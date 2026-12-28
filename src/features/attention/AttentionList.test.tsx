@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { AttentionList } from './AttentionList'
 import { AttentionRow } from './AttentionRow'
@@ -125,7 +131,7 @@ describe('The attention row', () => {
     ).toBeInTheDocument()
   })
 
-  test('opens a dialog with the list, which closes without choosing', () => {
+  test('opens a dialog with the list, which closes without choosing', async () => {
     render(<AttentionRow items={[rent, deposit]} />)
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(
@@ -134,16 +140,22 @@ describe('The attention row', () => {
     const dialog = screen.getByRole('dialog', { name: 'Needs attention' })
     expect(within(dialog).getAllByRole('link')).toHaveLength(2)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
     expect(navigate).not.toHaveBeenCalled()
   })
 
-  test('closes on selecting an item and opens its page', () => {
+  test('closes on selecting an item and opens its page', async () => {
     render(<AttentionRow items={[rent]} />)
     fireEvent.click(
       screen.getByRole('button', { name: '1\u00a0thing needs attention' }),
     )
     const dialog = screen.getByRole('dialog')
     fireEvent.click(within(dialog).getByRole('link'))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
     expect(navigate).toHaveBeenCalledWith({
       href: '/properties/kuusikuja/rent/t1/2026-12',
     })
