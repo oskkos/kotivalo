@@ -16,12 +16,12 @@
 
 ## 3. The card, the row and the dialog on the flats list
 
-- [ ] 3.1 `AttentionList.tsx` (rows, groups with `aria-expanded`, each item a link through `attentionPath`), `AttentionCard.tsx` (from 1200 px) and `AttentionRow.tsx` with its `Dialog` (narrower), shown by CSS (decision 8); component tests for the group opening and the dialog closing on an item
-- [ ] 3.2 Messages in `messages/fi.json` first, then `sv.json` and `en.json` with the `translate` skill, using the term bank's words; the `term-critic` review if the term bank changes
-- [ ] 3.3 `PropertyList.tsx`: the slot `attention`, the card under `summary` in the right column and the row after `summary`; the right column when either is shown (layout, "The flats list on wide screens", "The flats grid on wide screens")
-- [ ] 3.4 `src/routes/index.tsx`: load `getAttention` in parallel with the list's other loaders and pass the card and the row
-- [ ] 3.5 Playwright `e2e/attention.spec.ts` (mobile and, for the card, a 1280 × 800 viewport): "The attention card on wide screens", "The attention row on narrow screens", and a browser test for each requirement of the `attention` spec; the changed layout scenarios in `e2e/wide-screen.spec.ts`; existing flats list tests at 1280 px whose layout the card changes get flats with charges and housing company details
-- [ ] 3.6 Run the Playwright specs added or edited locally, then `pnpm check:changed`, commit `feat(attention): show what needs attention on the flats list`
+- [x] 3.1 `AttentionList.tsx` (rows, groups with `aria-expanded`, each item a link through `attentionPath`), `AttentionCard.tsx` (from 1200 px) and `AttentionRow.tsx` with its `Dialog` (narrower), shown by CSS (decision 8); component tests for the group opening and the dialog closing on an item
+- [x] 3.2 Messages in `messages/fi.json` first, then `sv.json` and `en.json` with the `translate` skill, using the term bank's words; the `term-critic` review if the term bank changes
+- [x] 3.3 `PropertyList.tsx`: the slot `attention`, the card under `summary` in the right column and the row after `summary`; the right column when either is shown (layout, "The flats list on wide screens", "The flats grid on wide screens")
+- [x] 3.4 `src/routes/index.tsx`: load `getAttention` in parallel with the list's other loaders and pass the card and the row
+- [x] 3.5 Playwright `e2e/attention.spec.ts` (mobile and, for the card, a 1280 × 800 viewport): "The attention card on wide screens", "The attention row on narrow screens", and a browser test for each requirement of the `attention` spec; the changed layout scenarios in `e2e/wide-screen.spec.ts`; existing flats list tests at 1280 px whose layout the card changes get flats with charges and housing company details
+- [x] 3.6 Run the Playwright specs added or edited locally, then `pnpm check:changed`, commit `feat(attention): show what needs attention on the flats list`
 
 ## 4. The user guide
 

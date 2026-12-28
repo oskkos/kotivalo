@@ -33,6 +33,12 @@ interface Props {
   planChips?: Readonly<Partial<Record<string, ReactNode>>>
   /** This month's rent summary, above the notices and the list. */
   summary?: ReactNode
+  /**
+   * What needs attention (openspec: attention): the card under the summary in
+   * the right column from `lg`, the row under the summary in a narrower
+   * window. Absent when nothing needs attention.
+   */
+  attention?: { card: ReactNode; row: ReactNode }
   /** The bottom navigation bar. */
   bottomNav?: ReactNode
   /** Shown above the list or the empty state, e.g. flat invitations. */
@@ -300,6 +306,7 @@ export function PropertyList({
   rentStatuses = {},
   planChips = {},
   summary,
+  attention,
   bottomNav,
   notices,
   archived = [],
@@ -339,21 +346,27 @@ export function PropertyList({
             </Button>
           )}
         </Stack>
-        {/* The month's rent is first on a phone and beside the flats from
-            `lg`; without it the flats have the whole width. */}
+        {/* The month's rent and what needs attention are first on a phone and
+            in a column beside the flats from `lg`; with neither, the flats
+            have the whole width. */}
         <Box
           sx={{
             display: { xs: 'flex', lg: 'grid' },
             flexDirection: 'column',
-            gridTemplateColumns: summary
-              ? 'minmax(0, 1fr) 340px'
-              : 'minmax(0, 1fr)',
+            gridTemplateColumns:
+              summary || attention ? 'minmax(0, 1fr) 340px' : 'minmax(0, 1fr)',
             alignItems: { lg: 'start' },
             gap: { xs: 1.75, lg: 2.5 },
           }}
         >
-          {summary ? (
-            <Box sx={{ gridColumn: 2, gridRow: 1 }}>{summary}</Box>
+          {summary || attention ? (
+            <Stack
+              sx={{ gridColumn: 2, gridRow: 1, gap: { xs: 1.75, lg: 2.5 } }}
+            >
+              {summary}
+              {attention?.card}
+              {attention?.row}
+            </Stack>
           ) : null}
           <Stack sx={{ gridColumn: 1, gridRow: 1, gap: 1.75, minWidth: 0 }}>
             {notices}

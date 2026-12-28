@@ -5,6 +5,7 @@ import {
   type Page,
   type Response,
 } from '@playwright/test'
+import { attentionCard, completeFlat } from './support/attention'
 import { checkAccessibility } from './support/axe'
 import { addFlat, card, flatId, kuusikuja } from './support/flats'
 import { setPlus } from './support/plus'
@@ -296,13 +297,17 @@ const FOUR_FLATS = [
   'Rantatie 15 C 21',
 ]
 
-/** Signs in with the four flats and returns their cards' boxes, in order. */
+/**
+ * Signs in with the four flats, each with charges and its housing company
+ * details so that nothing needs attention, and returns their cards' boxes, in
+ * order.
+ */
 async function fourFlatCards(page: Page) {
   const email = uniqueEmail('ruudukko')
   await signIn(page, email)
   await setPlus(page.request, email)
   for (const streetAddress of FOUR_FLATS) {
-    await addFlat(page, { ...kuusikuja, streetAddress })
+    await completeFlat(page, streetAddress)
   }
   await waitForHydration(page)
   return Promise.all(FOUR_FLATS.map((address) => box(card(page, address))))
@@ -2522,6 +2527,20 @@ test.describe('The flats list on wide screens', () => {
     expect(rent.x).toBeGreaterThanOrEqual(b.x + b.width)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'flats list with rent, laptop')
+  })
+
+  test('The attention card without a rent summary', async ({ page }) => {
+    const email = uniqueEmail('huomio')
+    await signIn(page, email)
+    await addFlat(page, kuusikuja)
+    const flat = await box(card(page, 'Kuusikuja 3 B 12'))
+    const attention = await box(attentionCard(page))
+
+    // No tenant, so no rent summary: the card is alone in the right column.
+    await expect(summary(page)).toHaveCount(0)
+    expect(attention.x).toBeGreaterThanOrEqual(flat.x + flat.width)
+    expect(attention.y).toBe(flat.y)
+    await noSideScroll(page)
   })
 
   test('Adding a flat from beside the title', async ({ page }) => {

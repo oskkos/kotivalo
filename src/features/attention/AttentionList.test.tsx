@@ -1,0 +1,133 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { AttentionList } from './AttentionList'
+import { AttentionRow } from './AttentionRow'
+import type { AttentionItem } from './items'
+
+const navigate = vi.hoisted(() => vi.fn())
+
+// Selecting an item navigates through the router.
+vi.mock('@tanstack/react-router', () => ({
+  useRouter: () => ({ navigate }),
+}))
+
+const charges = (id: string, streetAddress: string): AttentionItem => ({
+  kind: 'charges_missing',
+  propertyId: id,
+  streetAddress,
+})
+
+const rent: AttentionItem = {
+  kind: 'rent_unpaid',
+  propertyId: 'kuusikuja',
+  streetAddress: 'Kuusikuja 3 B 12',
+  tenancyId: 't1',
+  tenantName: 'Aino Koski',
+  months: ['2026-12'],
+  missing: 89000,
+  dueDate: '2026-12-05',
+}
+
+const deposit: AttentionItem = {
+  kind: 'deposit_return',
+  propertyId: 'koivupolku',
+  streetAddress: 'Koivupolku 7 A 4',
+  tenancyId: 't2',
+  tenantName: 'Mikko Lehtinen',
+  lastRentDay: '2026-12-31',
+  deadline: '2027-01-14',
+}
+
+// Six items: four flats without charges, the rent and the deposit.
+const many = [
+  deposit,
+  rent,
+  charges('a', 'Hallilantie 12 B 8'),
+  charges('b', 'Koivupolku 9'),
+  charges('c', 'Rantatie 15 C 21'),
+  charges('d', 'Tammitie 2'),
+]
+
+// jsdom's browser language is English.
+beforeEach(() => {
+  navigate.mockClear()
+})
+
+describe('The list of what needs attention', () => {
+  test('lists the items one by one with their texts and pages', () => {
+    render(<AttentionList items={[deposit, rent]} />)
+    const links = screen.getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/properties/koivupolku/tenancy/t2/deposit',
+      '/properties/kuusikuja/rent/t1/2026-12',
+    ])
+    expect(links[0]).toHaveTextContent('Koivupolku 7 A 4')
+    expect(links[0]).toHaveTextContent('Deposit not returned')
+    expect(links[0]).toHaveTextContent('Mikko Lehtinen · deadline 14/01/2027')
+    expect(links[1]).toHaveTextContent('Rent not paid')
+    expect(links[1]).toHaveTextContent('Aino Koski · €890.00 missing (1 month)')
+  })
+
+  test('opens a page through the router, not a reload', () => {
+    render(<AttentionList items={[rent]} />)
+    fireEvent.click(screen.getByRole('link'))
+    expect(navigate).toHaveBeenCalledWith({
+      href: '/properties/kuusikuja/rent/t1/2026-12',
+    })
+  })
+
+  test('groups a kind on several flats once there are many items, and opens the group in place', () => {
+    render(<AttentionList items={many} />)
+    const group = screen.getByRole('button', {
+      name: 'Charges missing · 4 flats',
+    })
+    expect(group).toHaveAttribute('aria-expanded', 'false')
+    // The deposit and the rent stay rows of their own.
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+
+    fireEvent.click(group)
+    expect(group).toHaveAttribute('aria-expanded', 'true')
+    const opened = screen.getAllByRole('link').map((link) => link.textContent)
+    expect(opened).toHaveLength(6)
+    expect(screen.getByRole('link', { name: /Tammitie 2/ })).toHaveAttribute(
+      'href',
+      '/properties/d/amounts',
+    )
+
+    fireEvent.click(group)
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+  })
+})
+
+describe('The attention row', () => {
+  test('counts the items, not the rows', () => {
+    render(<AttentionRow items={many} />)
+    expect(
+      screen.getByRole('button', { name: '6\u00a0things need attention' }),
+    ).toBeInTheDocument()
+  })
+
+  test('opens a dialog with the list, which closes without choosing', () => {
+    render(<AttentionRow items={[rent, deposit]} />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(
+      screen.getByRole('button', { name: '2\u00a0things need attention' }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Needs attention' })
+    expect(within(dialog).getAllByRole('link')).toHaveLength(2)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  test('closes on selecting an item and opens its page', () => {
+    render(<AttentionRow items={[rent]} />)
+    fireEvent.click(
+      screen.getByRole('button', { name: '1\u00a0thing needs attention' }),
+    )
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('link'))
+    expect(navigate).toHaveBeenCalledWith({
+      href: '/properties/kuusikuja/rent/t1/2026-12',
+    })
+  })
+})
