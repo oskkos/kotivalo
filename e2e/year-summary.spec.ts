@@ -48,9 +48,9 @@ const rantatie = {
  * history shows "You 100%" already before that, from the time before Jussi.
  */
 async function saveOwnership(page: Page) {
-  const save = page.getByRole('button', { name: 'Save ownership change' })
-  await save.click()
-  await expect(save).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save ownership change' }).click()
+  // Not the button: its name changes while it saves.
+  await expect(page.getByRole('textbox', { name: 'From' })).toHaveCount(0)
 }
 
 test.describe('The year summary page', () => {
