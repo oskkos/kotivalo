@@ -24,6 +24,7 @@ const card = (propertyId: string, streetAddress: string): FlatCard => ({
   share: 10000,
   income: 100000,
   costs: 50000,
+  rows: { '2.1': 100000, '2.2': 50000, '2.3': 0, '2.4': 0, '2.5': 0 },
   checks: [],
   owners: [],
 })

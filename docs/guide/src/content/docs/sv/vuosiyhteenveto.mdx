@@ -6,7 +6,10 @@ sidebar:
 requirements:
   - spec: year-summary
     name: 'The year summary page'
-    hash: 'ee506e4dd03d'
+    hash: 'f2428ec3a127'
+  - spec: year-summary
+    name: 'The year summary as a table on wide screens'
+    hash: 'cffbfe50164f'
   - spec: year-summary
     name: 'The year the summary opens on'
     hash: '446c38a962ce'
@@ -33,7 +36,7 @@ requirements:
     hash: 'dd4f78f9da31'
   - spec: year-summary
     name: 'Rental income after costs'
-    hash: 'f188d3169d8c'
+    hash: '3779ff71aef1'
   - spec: year-summary
     name: 'The capital income tax estimate'
     hash: '09d69ba6fe1b'
@@ -58,6 +61,8 @@ Välj <Ui key="nav_taxes" /> i den nedre raden. Sammandraget visar ett år i tag
 
 Varje bostad där du under året hade en andel över 0 % har ett kort. Arkiverade bostäder är med. Kortet visar adressen, husbolaget, din andel, hyresinkomsterna (rad 2.1) och kostnaderna (raderna 2.2–2.5) samt det som bör kontrolleras. Kortet öppnar bostadens [sida för blankett 7H](/sv/lomake-7h/). Bostäder där du inte hade någon andel nämns längst ned. Om du inte ser någon bostad erbjuder sidan <Ui key="property_add" />. Kortet utelämnar husbolagsraden när både namn och Business ID saknas: det som bör kontrolleras säger det.
 
+På en bred skärm, till exempel på en dator, står bostäderna i en tabell i stället för på kort: varje rad 2.1–2.5 på blanketten har en egen kolumn, i den sista kolumnen står resultatet och längst ned bostäderna totalt. Resultatet är ingen siffra på blankett 7H. Adressen eller raden öppnar bostadens sida för blankett 7H. Nedladdningen av PDF:en, <Ui key="year_summary_estimate_title" /> och <Ui key="year_summary_reminders_title" /> står till höger om tabellen.
+
 ## Så räknas siffrorna ut
 
 - En hyresbetalning räknas med din andel på betalningsdagen, en registrering med andelen på registreringens dag och ett vederlag eller en bruksavgift med andelen den första dagen i månaden. De dagar då du inte hade någon andel är beloppet 0 för dig.
@@ -79,7 +84,7 @@ Sammandraget ändrar inte siffrorna, men det berättar vad som är värt att kon
 
 ## Hyresinkomster efter kostnader och skatteuppskattningen
 
-Under bostadskorten finns kortet <Ui key="year_summary_estimate_title" />: hyresinkomsterna (rad 2.1) sammanlagt, kostnaderna (raderna 2.2–2.5) sammanlagt och skillnaden mellan dem. Skillnaden är ingen siffra på blankett 7H, och den kopieras inte.
+Under bostadskorten eller bredvid tabellen finns kortet <Ui key="year_summary_estimate_title" />: hyresinkomsterna (rad 2.1) sammanlagt, kostnaderna (raderna 2.2–2.5) sammanlagt och skillnaden mellan dem. Skillnaden är ingen siffra på blankett 7H, och den kopieras inte.
 
 För den egna andelen visar kortet också <Ui key="year_summary_estimate_tax_label" />: 30 % av ett positivt resultat avrundat till hela euro. Uppskattningen gäller bara bostäderna i Kotivalo: räntor på lån, andra kapitalinkomster och deras kostnader är inte med. På kapitalinkomster över 30 000 € är skatten 34 %, dödsbon stöds inte ännu, och den slutliga skatten räknas ut av Skatteförvaltningen.
 

@@ -6,7 +6,10 @@ sidebar:
 requirements:
   - spec: year-summary
     name: 'The year summary page'
-    hash: 'ee506e4dd03d'
+    hash: 'f2428ec3a127'
+  - spec: year-summary
+    name: 'The year summary as a table on wide screens'
+    hash: 'cffbfe50164f'
   - spec: year-summary
     name: 'The year the summary opens on'
     hash: '446c38a962ce'
@@ -33,7 +36,7 @@ requirements:
     hash: 'dd4f78f9da31'
   - spec: year-summary
     name: 'Rental income after costs'
-    hash: 'f188d3169d8c'
+    hash: '3779ff71aef1'
   - spec: year-summary
     name: 'The capital income tax estimate'
     hash: '09d69ba6fe1b'
@@ -58,6 +61,8 @@ Valitse alapalkista <Ui key="nav_taxes" />. Yhteenveto näyttää vuoden kerrall
 
 Jokaisesta asunnosta, jossa sinulla oli vuoden aikana yli 0 %:n osuus, on kortti. Arkistoidut asunnot ovat mukana. Kortti näyttää osoitteen, taloyhtiön, osuutesi, vuokratulot (rivi 2.1) ja kulut (rivit 2.2–2.5) sekä tarkistettavat asiat. Kortti avaa asunnon [lomakkeen 7H sivun](/lomake-7h/). Asunnot, joissa sinulla ei ollut osuutta, mainitaan alhaalla. Jos et näe yhtään asuntoa, sivu tarjoaa toimintoa <Ui key="property_add" />. Kortti jättää taloyhtiörivin pois, jos sekä nimi että Y-tunnus puuttuvat: siitä kertoo tarkistettava asia.
 
+Leveällä näytöllä, kuten tietokoneella, asunnot ovat korttien sijaan taulukossa: jokaisella lomakkeen rivillä 2.1–2.5 on oma sarakkeensa, viimeisessä sarakkeessa on tulos ja alimpana asunnot yhteensä. Tulos ei ole lomakkeen 7H luku. Osoite tai rivi avaa asunnon lomakkeen 7H sivun. PDF:n lataus, <Ui key="year_summary_estimate_title" /> ja <Ui key="year_summary_reminders_title" /> ovat taulukon oikealla puolella.
+
 ## Miten luvut lasketaan
 
 - Vuokranmaksu lasketaan maksupäivän osuudellasi, kirjaus kirjauksen päivän osuudella ja vastike tai käyttömaksu kuukauden ensimmäisen päivän osuudella. Päivinä, joina sinulla ei ollut osuutta, summa on sinulle 0.
@@ -79,7 +84,7 @@ Yhteenveto ei muuta lukuja, mutta se kertoo, mikä kannattaa tarkistaa. Kortissa
 
 ## Vuokratulot kulujen jälkeen ja veroarvio
 
-Asuntokorttien alla on kortti <Ui key="year_summary_estimate_title" />: vuokratulot (rivi 2.1) yhteensä, kulut (rivit 2.2–2.5) yhteensä ja niiden erotus. Erotus ei ole lomakkeen 7H luku, eikä sitä kopioida.
+Asuntokorttien alla tai taulukon vieressä on kortti <Ui key="year_summary_estimate_title" />: vuokratulot (rivi 2.1) yhteensä, kulut (rivit 2.2–2.5) yhteensä ja niiden erotus. Erotus ei ole lomakkeen 7H luku, eikä sitä kopioida.
 
 Omalle osuudelle kortti näyttää myös <Ui key="year_summary_estimate_tax_label" />: 30 % positiivisesta tuloksesta täysiin euroihin pyöristettynä. Arvio koskee vain Kotivalon asuntoja: lainan korkoja, muita pääomatuloja ja niiden kuluja ei ole mukana. Yli 30 000 €:n pääomatulosta vero on 34 %, kuolinpesiä ei vielä tueta, ja lopullisen veron laskee Verohallinto.
 

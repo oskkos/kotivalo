@@ -796,6 +796,7 @@
   "flat_tax_add_label": "Lisää: {detail}",
   "flat_tax_apartment_number": "Huoneiston numero",
   "flat_tax_back": "Takaisin vuosiyhteenvetoon",
+  "flat_tax_back_year": "Vuosiyhteenveto {year}",
   "flat_tax_band_former_text": "Et enää omista asuntoa, joten näet vain oman omistusjaksosi luvut. Vuokralaiset ovat omistusjaksosi ajalta.",
   "flat_tax_band_former_title": "Oma omistusjaksosi",
   "flat_tax_band_person_text": "Luvut on laskettu hänen osuudellaan. Hänellä voi olla muitakin vuokra-asuntoja, jotka kuuluvat hänen veroilmoitukseensa.",
@@ -2503,6 +2504,7 @@
   "year_summary_reminders_title": "Muista veroilmoituksessa",
   "year_summary_share": "Osuutesi {share}",
   "year_summary_share_person": "Osuus {share}",
+  "year_summary_table_title": "Asunnot ja lomakkeen 7H rivit",
   "year_summary_whole_intro": "Luvut on laskettu koko asunnoille tarkistamista varten. Niitä ei ilmoiteta sellaisenaan: jokainen omistaja ilmoittaa oman osuutensa lomakkeella 7H.",
   "year_summary_whole_title": [
     {

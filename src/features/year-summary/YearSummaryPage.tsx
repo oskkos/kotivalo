@@ -26,6 +26,8 @@ import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
+import { layout } from '#/theme/theme'
+import { FlatsTable } from './FlatsTable'
 import { HolderChoice } from './HolderChoice'
 import {
   CAPITAL_INCOME_LIMIT_CENTS,
@@ -51,6 +53,8 @@ interface Props {
   onYear: (year: number) => void
   /** Chooses whose figures to show; undefined is the own share. */
   onPerson: (person: string | undefined) => void
+  /** Opens a flat's form 7H page for the year and the person shown. */
+  onFlat: (propertyId: string) => void
   bottomNav: React.ReactNode
 }
 
@@ -164,6 +168,29 @@ function CheckChip({ check }: { check: Check }) {
         </svg>
       )}
       {chipText(check)}
+    </Box>
+  )
+}
+
+function CheckChips({ checks }: { checks: readonly Check[] }) {
+  return checks.length === 0 ? null : (
+    <Box
+      component="ul"
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 0.75,
+        m: 0,
+        p: 0,
+        listStyle: 'none',
+      }}
+    >
+      {checks.map((check) => (
+        <CheckChip
+          key={`${check.kind}-${'on' in check ? check.on : ''}`}
+          check={check}
+        />
+      ))}
     </Box>
   )
 }
@@ -452,26 +479,7 @@ function Card(props: {
         <Figure label={m.year_summary_income()} amount={card.income} />
         <Figure label={m.year_summary_costs()} amount={card.costs} />
       </Box>
-      {card.checks.length > 0 ? (
-        <Box
-          component="ul"
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 0.75,
-            m: 0,
-            p: 0,
-            listStyle: 'none',
-          }}
-        >
-          {card.checks.map((check) => (
-            <CheckChip
-              key={`${check.kind}-${'on' in check ? check.on : ''}`}
-              check={check}
-            />
-          ))}
-        </Box>
-      ) : null}
+      <CheckChips checks={card.checks} />
     </CardLink>
   )
 }
@@ -507,6 +515,42 @@ function notIncludedText(
     : m.year_summary_not_included({ count, flats, year })
 }
 
+/**
+ * One column on a phone. From `lg` the flats are on the left and the result
+ * with the reminders on the right, in the same order, so nothing is rendered
+ * twice but the flats themselves (spec: "The year summary as a table on wide
+ * screens").
+ */
+const summaryGrid = {
+  display: { xs: 'flex', lg: 'grid' },
+  flexDirection: 'column',
+  gridTemplateColumns: 'minmax(0, 1fr) 340px',
+  // The last row takes what the side column needs beyond the others, so a
+  // tall side column leaves no gaps between the rows on the left.
+  gridTemplateRows: 'repeat(5, max-content) 1fr',
+  gridAutoRows: 'max-content',
+  alignContent: 'start',
+  columnGap: 2.5,
+  rowGap: 1.5,
+} as const
+
+/** The tax help and the choice of the person, side by side from `lg`. */
+const topRow = {
+  display: { xs: 'contents', lg: 'grid' },
+  gridAutoFlow: 'column',
+  gridAutoColumns: 'minmax(0, 1fr)',
+  gap: 1.5,
+} as const
+
+/** Beside every row of the left column but the first. */
+const sideColumn = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 1.5,
+  gridColumn: 2,
+  gridRow: '2 / -1',
+} as const
+
 export function YearSummaryPage(props: Props) {
   const { view } = props
   const flats = sortByStreetAddress(view.flats, getLocale())
@@ -517,13 +561,18 @@ export function YearSummaryPage(props: Props) {
   const months = monthsSoFar(view.year, view.today)
 
   return (
-    <Page width="list">
+    <Page
+      width="wide"
+      sx={{ maxWidth: { xs: layout.column.list, lg: layout.column.wide } }}
+    >
       <Box
         component="header"
         sx={{
           display: 'grid',
-          gridTemplateColumns: '44px 1fr 44px',
+          gridTemplateColumns: { xs: '44px 1fr 44px', lg: '44px auto 44px' },
+          justifyContent: { lg: 'start' },
           alignItems: 'center',
+          columnGap: { lg: 1 },
           px: 1.5,
           pt: 2,
           pb: 0.25,
@@ -573,17 +622,19 @@ export function YearSummaryPage(props: Props) {
       </Box>
       <Stack
         component="main"
-        sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 0.75, pb: 2 }}
+        sx={{ ...summaryGrid, flex: 1, px: 2.5, pt: 0.75, pb: 2 }}
       >
-        <TaxHelpCard />
-        {view.people.length > 0 || view.holder.kind !== 'own' ? (
-          <HolderChoice
-            holder={view.holder}
-            people={view.people}
-            counts={view.counts}
-            onChoose={props.onPerson}
-          />
-        ) : null}
+        <Box sx={{ ...topRow, gridColumn: flats.length === 0 ? '1 / -1' : 1 }}>
+          <TaxHelpCard />
+          {view.people.length > 0 || view.holder.kind !== 'own' ? (
+            <HolderChoice
+              holder={view.holder}
+              people={view.people}
+              counts={view.counts}
+              onChoose={props.onPerson}
+            />
+          ) : null}
+        </Box>
         {flats.length === 0 ? (
           <Stack
             component="section"
@@ -595,6 +646,7 @@ export function YearSummaryPage(props: Props) {
               px: 2.75,
               py: 3.5,
               mt: 5,
+              gridColumn: '1 / -1',
               gap: 1.25,
               alignItems: 'center',
               textAlign: 'center',
@@ -658,7 +710,10 @@ export function YearSummaryPage(props: Props) {
                     : m.year_summary_intro()}
               </Typography>
             </Stack>
-            <PdfButton year={view.year} person={personParam(view.holder)} />
+            {/* Beside the choices above from `lg`. */}
+            <Box sx={{ gridColumn: 2, gridRow: 1 }}>
+              <PdfButton year={view.year} person={personParam(view.holder)} />
+            </Box>
             {view.holder.kind === 'person' ? (
               <Stack
                 component="section"
@@ -689,7 +744,7 @@ export function YearSummaryPage(props: Props) {
               component="section"
               aria-label={m.properties_title()}
               sx={{
-                display: 'grid',
+                display: { xs: 'grid', lg: 'none' },
                 gridTemplateColumns: cardGridColumns,
                 gap: 1.25,
               }}
@@ -703,10 +758,33 @@ export function YearSummaryPage(props: Props) {
                 />
               ))}
             </Stack>
-            <EstimateCard cards={view.flats} holder={view.holder} />
-            {showsTaxReturnReminders(view, flats.length) ? (
-              <TaxReturnReminders />
-            ) : null}
+            <Box sx={{ display: { xs: 'none', lg: 'block' }, minWidth: 0 }}>
+              <FlatsTable
+                flats={flats}
+                search={{
+                  year: view.year,
+                  person: personParam(view.holder),
+                }}
+                onFlat={props.onFlat}
+                lines={(card) => [
+                  ...[companyLine(card)].filter((line) => line !== null),
+                  shareLine(card, view.holder),
+                ]}
+                checks={(card) =>
+                  card.checks.length === 0 ? null : (
+                    <Box sx={{ pt: 0.75 }}>
+                      <CheckChips checks={card.checks} />
+                    </Box>
+                  )
+                }
+              />
+            </Box>
+            <Box sx={sideColumn}>
+              <EstimateCard cards={view.flats} holder={view.holder} />
+              {showsTaxReturnReminders(view, flats.length) ? (
+                <TaxReturnReminders />
+              ) : null}
+            </Box>
             <Stack
               component="section"
               direction="row"

@@ -94,6 +94,13 @@ const view = (
   holder: { kind: 'own' },
   owners: [],
   former: false,
+  flats: [
+    {
+      propertyId: 'kuusikuja',
+      streetAddress: 'Kuusikuja 3 B 12',
+      share: 5000,
+    },
+  ],
   flat: f,
 })
 

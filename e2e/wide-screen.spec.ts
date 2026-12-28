@@ -334,6 +334,24 @@ test.describe('The flats grid on wide screens', () => {
       expect(c.x).toBe(a.x)
       await noSideScroll(page)
     })
+
+    test("The year summary's flats on a tablet", async ({ page }) => {
+      await fourFlatCards(page)
+      await openYearSummary(page, new Date().getFullYear())
+      const [a, b, c, d] = await Promise.all(
+        FOUR_FLATS.map((address) => box(summaryCard(page, address))),
+      )
+
+      expect(b.y).toBe(a.y)
+      expect(c.y).toBeGreaterThan(a.y)
+      expect(c.x).toBe(a.x)
+      const estimate = await box(
+        page.getByRole('region', { name: 'Rental income after costs' }),
+      )
+      expect(estimate.y).toBeGreaterThan(d.y + d.height)
+      expect(estimate.x).toBe(a.x)
+      expect(estimate.x + estimate.width).toBeCloseTo(b.x + b.width, 0)
+    })
   })
 
   test('The cards of a row are equally tall', async ({ page }) => {
@@ -359,29 +377,6 @@ test.describe('The flats grid on wide screens', () => {
 
     expect(new Set(cards.map((b) => b.height)).size).toBe(1)
     expect(new Set(titles.map((b) => b.y)).size).toBe(1)
-  })
-
-  test("The year summary's flats on a laptop", async ({ page }, testInfo) => {
-    await fourFlatCards(page)
-    await openYearSummary(page, new Date().getFullYear())
-    const [a, b, c, d] = await Promise.all(
-      FOUR_FLATS.map((address) => box(summaryCard(page, address))),
-    )
-
-    expect(b.y).toBe(a.y)
-    expect(c.y).toBe(a.y)
-    expect(a.x).toBeLessThan(b.x)
-    expect(b.x).toBeLessThan(c.x)
-    expect(d.y).toBeGreaterThan(a.y)
-    expect(d.x).toBe(a.x)
-    const estimate = await box(
-      page.getByRole('region', { name: 'Rental income after costs' }),
-    )
-    expect(estimate.y).toBeGreaterThan(d.y + d.height)
-    expect(estimate.x).toBe(a.x)
-    expect(estimate.x + estimate.width).toBeCloseTo(c.x + c.width, 0)
-    await noSideScroll(page)
-    await checkAccessibility(page, testInfo, 'year summary grid, laptop')
   })
 })
 
@@ -1654,6 +1649,73 @@ test.describe("A tenancy's cards in two columns on wide screens", () => {
 
     const prompt = await box(page.getByRole('region', { name: /vacant/i }))
     expect(prompt.width).toBeLessThanOrEqual(720)
+  })
+})
+
+/** The year summary's table of flats and form 7H's rows. */
+const taxTable = (page: Page) =>
+  page.getByRole('region', { name: 'The flats and the rows of form 7H' })
+
+test.describe('The year summary as a table on wide screens', () => {
+  test('The flats in a table beside the result', async ({ page }, testInfo) => {
+    await fourFlatCards(page)
+    await openYearSummary(page, new Date().getFullYear())
+    const table = taxTable(page)
+    await expect(table.getByRole('rowheader')).toHaveText([
+      ...FOUR_FLATS.map((address) => new RegExp(address)),
+      'Total',
+    ])
+    const [flats, result, pdf, help] = await Promise.all([
+      box(table),
+      box(page.getByRole('region', { name: 'Rental income after costs' })),
+      box(page.getByRole('button', { name: 'Download PDF' })),
+      box(page.getByRole('link', { name: /^Ask about taxes/ })),
+    ])
+
+    expect(result.y).toBeGreaterThan(pdf.y)
+    expect(result.y).toBeLessThanOrEqual(flats.y)
+    expect(result.x).toBeGreaterThan(flats.x + flats.width)
+    expect(pdf.x).toBe(result.x)
+    expect(pdf.y).toBeLessThan(flats.y)
+    expect(help.y).toBeLessThan(flats.y)
+    await fits(table)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'year summary table, laptop')
+  })
+
+  test('The rows and the result of a flat', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '200', '01/01/2025')
+    await openYearSummary(page, 2025)
+    const row = taxTable(page).getByRole('row', { name: /Kuusikuja/ })
+    await expect(row.getByRole('cell')).toHaveText([
+      '€0.00',
+      '€2,400.00',
+      '€0.00',
+      '€0.00',
+      '€0.00',
+      '-€2,400.00',
+    ])
+  })
+
+  test('Opening a flat from its row', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openYearSummary(page, 2025)
+    await taxTable(page).getByRole('cell').first().click()
+    await expect(page).toHaveURL(`/year-summary/${id}?year=2025`)
+  })
+
+  test.describe('on a small laptop', () => {
+    test.use({ viewport: { width: 1100, height: 800 } })
+
+    test('A narrower window has the cards', async ({ page }) => {
+      await ownerWithFlat(page)
+      await openYearSummary(page, 2025)
+      await expect(summaryCard(page, kuusikuja.streetAddress)).toBeVisible()
+      await expect(taxTable(page)).toBeHidden()
+      await noSideScroll(page)
+    })
   })
 })
 
