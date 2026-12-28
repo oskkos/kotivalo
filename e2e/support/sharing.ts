@@ -90,6 +90,9 @@ export async function coOwned(
   await page.getByRole('button', { name: 'Equal shares' }).click()
   await page.getByRole('textbox', { name: 'From' }).fill('01/03/2025')
   await page.getByRole('button', { name: 'Save ownership change' }).click()
+  // The form's preview shows the same shares, and the save button's name
+  // changes while it saves: the form closes only once it is saved.
+  await expect(page.getByRole('textbox', { name: 'From' })).toHaveCount(0)
   await expect(page.getByText('You 50% · Jussi 50%').first()).toBeVisible()
   return { id, jussi, jussiEmail }
 }
