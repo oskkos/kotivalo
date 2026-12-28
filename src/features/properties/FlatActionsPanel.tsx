@@ -162,8 +162,9 @@ export function FlatActionsUnderMenu(props: {
   return (
     <>
       {/* Above the actions: the menu's box scrolls on its own, and below
-          them the alert would be out of sight in a low window. */}
-      {restoreAlert === undefined ? null : (
+          them the alert would be out of sight in a low window. The flat may
+          have been restored from the band since. */}
+      {restoreAlert === undefined || props.view.archivedOn === null ? null : (
         <Box ref={bringIntoView}>
           <ReasonAlert reason={restoreAlert} />
         </Box>
