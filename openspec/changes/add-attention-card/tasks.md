@@ -25,9 +25,9 @@
 
 ## 4. The user guide
 
-- [ ] 4.1 With the `generate-user-guides` skill: a part on *Vaatii huomiota* in `docs/guide/src/content/docs/asunnot.mdx` and its `sv/` and `en/` pages, citing the `attention` requirements (`pnpm guide:hash attention`) and the changed `layout` hashes; the capture script `docs/guide/capture/asunnot.capture.ts` takes the card
-- [ ] 4.2 `pnpm guide:check`; capture `asunnot` locally with a fresh `GUIDE_DEMO_TAG` and look at the Finnish, Swedish and English screenshots
-- [ ] 4.3 Commit `docs(guide): describe what needs attention on the flats list`
+- [x] 4.1 With the `generate-user-guides` skill: a part on *Vaatii huomiota* in `docs/guide/src/content/docs/asunnot.mdx` and its `sv/` and `en/` pages, citing the `attention` requirements (`pnpm guide:hash attention`) and the changed `layout` hashes; the capture script `docs/guide/capture/asunnot.capture.ts` takes the card
+- [x] 4.2 `pnpm guide:check`; capture `asunnot` locally with a fresh `GUIDE_DEMO_TAG` and look at the Finnish, Swedish and English screenshots
+- [x] 4.3 Commit `docs(guide): describe what needs attention on the flats list`
 
 ## 5. Review and archive
 

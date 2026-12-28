@@ -48,7 +48,31 @@ requirements:
     hash: '02e772a3c020'
   - spec: layout
     name: 'The flats list on wide screens'
-    hash: '566f4b2ec63c'
+    hash: 'b6b1ebf9df34'
+  - spec: attention
+    name: 'What needs attention'
+    hash: '4414468904be'
+  - spec: attention
+    name: 'A deposit not returned needs attention'
+    hash: 'a19edd01fe71'
+  - spec: attention
+    name: 'Unpaid rent needs attention'
+    hash: 'f849cb3eca2f'
+  - spec: attention
+    name: 'A tenancy ending needs attention'
+    hash: 'c166b330b48d'
+  - spec: attention
+    name: 'Missing flat details need attention'
+    hash: 'aff7796a4891'
+  - spec: attention
+    name: 'Grouping what needs attention'
+    hash: 'c4ac18caec47'
+  - spec: attention
+    name: 'The attention card on wide screens'
+    hash: '0adde5c23967'
+  - spec: attention
+    name: 'The attention row on narrow screens'
+    hash: '25108e3ccae6'
   - spec: properties
     name: 'The flat details page in two columns on wide screens'
     hash: '20961fa7b37b'
@@ -91,6 +115,25 @@ Leveällä näytöllä, kuten tietokoneella, tämän kuun vuokrayhteenveto on as
 Näet vain asunnot, jotka olet itse lisännyt tai joiden kutsun olet hyväksynyt. Odottava kutsu ei vielä anna pääsyä. Toisen käyttäjän asunto ei näy listassa, eikä sitä voi avata.
 
 Jos sinulla ei ole yhtään asuntoa tai kaikki on arkistoitu, lista kertoo lyhyesti, mitä Kotivalo tekee, ja tarjoaa toiminnon <Ui key="property_add" />. Odottavat kutsut näkyvät sen yläpuolella.
+
+## Vaatii huomiota
+
+Kun jokin vaatii sinua tekemään jotain, asuntolistalla on kohta <Ui key="attention_title" />. Se kokoaa yhteen paikkaan asiat, jotka koskevat asuntojasi, joita et ole arkistoinut ja joihin voit kirjata: sinä omistajana tai jäsenenä, jolla on kirjausoikeus. Lista on ilmainen, ja se lasketaan aina uudelleen, kun avaat asuntolistan. Mitään ei tallenneta tai lähetetä.
+
+Listalla voi olla:
+
+- vakuus palauttamatta: viimeinen vuokrapäivä on tullut, eikä palautusta ole kirjattu. Kohta näyttää vuokralaisen ja palautuksen määräajan, myös sen jälkeen, kun määräaika on mennyt
+- vuokra maksamatta: yhden vuokrasuhteen maksamattomat kuukaudet ovat yksi kohta, jossa näkyvät kuukausien määrä ja puuttuva summa. Kuukaudet lasketaan edellisen vuoden alusta, ja kuukausi on maksamatta eräpäivän jälkeen
+- vuokrasuhde päättyy: viimeinen vuokrapäivä on enintään 14 päivän päässä eikä asunnolle ole lisätty seuraavaa vuokrasuhdetta
+- vastikkeet puuttuvat, rahoitusvastikkeen käsittely puuttuu tai taloyhtiön tiedot puuttuvat: lomakkeen 7H luvut tarvitsevat ne
+
+Jokainen kohta nimeää asunnon katuosoitteella ja avaa sivun, jolla asia hoidetaan. Kohta poistuu itsestään, kun asia on hoidettu tai päivä on ohi. Sitä ei voi piilottaa. Tyhjillään oleva asunto ei ole oma kohtansa, eikä lista näy ollenkaan, kun mikään ei vaadi huomiota.
+
+Kun kohtia on enemmän kuin viisi, saman lajin kohdat usealta asunnolta kootaan yhdeksi riviksi, esimerkiksi "Vastikkeet puuttuvat · 4 asuntoa". Rivin valitseminen avaa asunnot sen alle, ja uusi valinta sulkee ne.
+
+Leveässä ikkunassa lista on kortti vuokrayhteenvedon alla oikealla. Kapeammassa ikkunassa, kuten puhelimella, asuntojen yläpuolella on yksi rivi, esimerkiksi "3 asiaa vaatii huomiota". Sen valitseminen avaa saman listan ikkunaan, jonka voi sulkea valitsematta mitään.
+
+<Shot id="attention-list" alt="Vaatii huomiota -lista asuntolistalla" />
 
 ## Lisää asunto
 
