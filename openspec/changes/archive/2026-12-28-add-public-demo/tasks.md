@@ -62,5 +62,5 @@
 
 ## 9. Review and archive
 
-- [ ] 9.1 The `pr-review` skill; findings fixed; CI green on the last push
-- [ ] 9.2 `openspec archive add-public-demo` as the PR's last commit
+- [x] 9.1 The `pr-review` skill; findings fixed; CI green on the last push
+- [x] 9.2 `openspec archive add-public-demo` as the PR's last commit
