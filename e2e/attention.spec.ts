@@ -16,7 +16,12 @@ import {
   kuusikuja,
 } from './support/flats'
 import { setPlus } from './support/plus'
-import { openAmounts, setAmount } from './support/amounts'
+import {
+  addFinancingCharge,
+  openAmounts,
+  setAmount,
+  setTreatment,
+} from './support/amounts'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { monthAgo } from './support/statistics'
 import { addTenant, aino } from './support/tenancies'
@@ -58,7 +63,7 @@ test.describe('What needs attention', () => {
     await openAttention(page)
     await expect(
       attentionDialog(page).getByRole('link', { name: /Kuusikuja 3 B 12/ }),
-    ).toContainText('Rent not paid')
+    ).toContainText('Rent missing')
   })
 
   test('A vacant flat is not an item', async ({ page }) => {
@@ -102,7 +107,7 @@ test.describe('Unpaid rent needs attention', () => {
     await expect(attentionRow(page)).toHaveText(/^1\s+thing needs attention$/)
     await openAttention(page)
     const item = attentionDialog(page).getByRole('link', {
-      name: /Rent not paid/,
+      name: /Rent missing/,
     })
     await expect(item).toContainText('Aino Koski')
     await expect(item).toContainText('missing')
@@ -153,7 +158,7 @@ test.describe('Missing flat details need attention', () => {
 
     await openAttention(page)
     const item = attentionDialog(page).getByRole('link', {
-      name: /Charges missing/,
+      name: /No charges added/,
     })
     await expect(item).toContainText('Kuusikuja 3 B 12')
     await item.click()
@@ -169,6 +174,42 @@ test.describe('Missing flat details need attention', () => {
     await page.goto('/')
     await waitForHydration(page)
 
+    await expect(attentionRow(page)).toHaveCount(0)
+  })
+
+  test('A treatment set later than the financing charge', async ({ page }) => {
+    await signIn(page, uniqueEmail('huomio'))
+    await addFlat(page, { ...kuusikuja, ...housingCompany })
+    const id = await flatId(page, kuusikuja.streetAddress)
+    const year = String(Number(todayInFinland().slice(0, 4)) - 1)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '250', '01/01/2020')
+    await addFinancingCharge(page, 'Putkiremontti', '80', `01/01/${year}`)
+    await setTreatment(page, 'Placed in reserve', `01/07/${year}`)
+    await page.goto('/')
+    await waitForHydration(page)
+
+    await openAttention(page)
+    const item = attentionDialog(page).getByRole('link', {
+      name: /Financing charge treatment missing/,
+    })
+    await expect(item).toContainText(`January–June ${year}`)
+    await item.click()
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/amounts/treatment\\?from=${year}-01-01`),
+    )
+    await waitForHydration(page)
+    await expect(page.getByRole('textbox', { name: 'Valid from' })).toHaveValue(
+      `01/01/${year}`,
+    )
+    await page.getByRole('button', { name: 'Placed in reserve' }).click()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Charges', exact: true }),
+    ).toBeVisible()
+
+    await page.goto('/')
+    await waitForHydration(page)
     await expect(attentionRow(page)).toHaveCount(0)
   })
 
@@ -211,7 +252,7 @@ test.describe('Grouping what needs attention', () => {
     await openAttention(page)
     const dialog = attentionDialog(page)
     await expect(
-      dialog.getByRole('button', { name: 'Charges missing · 3 flats' }),
+      dialog.getByRole('button', { name: 'No charges added · 3 flats' }),
     ).toBeVisible()
     await expect(
       dialog.getByRole('button', {
@@ -226,7 +267,7 @@ test.describe('Grouping what needs attention', () => {
     await openAttention(page)
     const dialog = attentionDialog(page)
     const group = dialog.getByRole('button', {
-      name: 'Charges missing · 3 flats',
+      name: 'No charges added · 3 flats',
     })
     await group.click()
 
@@ -309,7 +350,7 @@ test.describe('The attention row on narrow screens', () => {
     await openAttention(page)
     await expect(attentionDialog(page).getByRole('link')).toHaveCount(3)
     await attentionDialog(page)
-      .getByRole('link', { name: /Rent not paid/ })
+      .getByRole('link', { name: /Rent missing/ })
       .click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/rent`))
     await expect(attentionDialog(page)).toHaveCount(0)

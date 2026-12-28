@@ -107,7 +107,11 @@ export type AttentionItem = Named &
         lastRentDay: IsoDate
       }
     | { kind: 'charges_missing' }
-    | { kind: 'treatment_not_set' }
+    | {
+        kind: 'treatment_not_set'
+        /** The months with a financing charge and no treatment, oldest first. */
+        months: Month[]
+      }
     | { kind: 'housing_details_missing'; missing: HousingDetail[] }
   )
 
@@ -210,9 +214,10 @@ function endingItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
   })
 }
 
-/** Whether a month from the first one to today has a financing charge without a treatment. */
-function hasUntreatedCharge(flat: AttentionFlat, today: IsoDate): boolean {
+/** The months from the first one to today that have a financing charge and no treatment, oldest first. */
+function untreatedMonths(flat: AttentionFlat, today: IsoDate): Month[] {
   const last = monthOf(today)
+  const months: Month[] = []
   for (
     let month = firstMonth(today);
     month <= last;
@@ -225,10 +230,10 @@ function hasUntreatedCharge(flat: AttentionFlat, today: IsoDate): boolean {
         (charge) => charge.kind === 'financing_charge' && charge.cents > 0,
       )
     ) {
-      return true
+      months.push(month)
     }
   }
-  return false
+  return months
 }
 
 function detailItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
@@ -237,8 +242,9 @@ function detailItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
   if (neverHadCharges(flat.charges)) {
     items.push({ ...named, kind: 'charges_missing' })
   }
-  if (hasUntreatedCharge(flat, today)) {
-    items.push({ ...named, kind: 'treatment_not_set' })
+  const untreated = untreatedMonths(flat, today)
+  if (untreated.length > 0) {
+    items.push({ ...named, kind: 'treatment_not_set', months: untreated })
   }
   const { name, businessId, apartmentNumber } = flat.housingCompany
   const missing: HousingDetail[] = [
@@ -337,7 +343,7 @@ export function attentionPath(item: AttentionItem): string {
     case 'charges_missing':
       return `${flat}/amounts`
     case 'treatment_not_set':
-      return `${flat}/amounts/treatment`
+      return `${flat}/amounts/treatment?from=${item.months[0]}-01`
     case 'housing_details_missing':
       return `${flat}/edit`
   }

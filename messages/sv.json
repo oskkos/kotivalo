@@ -247,7 +247,7 @@
   "amounts_undo_title": "Ångra beloppet från {date}?",
   "amounts_upcoming": "Från {date}: {amount}",
   "app_tagline": "Ljus i hyresvärdens vardag",
-  "attention_charges_missing": "Vederlag saknas",
+  "attention_charges_missing": "Inga vederlag har lagts till",
   "attention_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -276,7 +276,7 @@
       }
     }
   ],
-  "attention_rent_title": "Hyran obetald",
+  "attention_rent_title": "Hyra saknas",
   "attention_title": "Kräver uppmärksamhet",
   "attention_treatment_not_set": "Finansieringsvederlagets behandling saknas",
   "building_add_contact": "Lägg till kontaktuppgift",

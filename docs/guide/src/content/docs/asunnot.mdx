@@ -57,16 +57,16 @@ requirements:
     hash: 'a19edd01fe71'
   - spec: attention
     name: 'Unpaid rent needs attention'
-    hash: 'f849cb3eca2f'
+    hash: '701287892b65'
   - spec: attention
     name: 'A tenancy ending needs attention'
     hash: 'c166b330b48d'
   - spec: attention
     name: 'Missing flat details need attention'
-    hash: 'aff7796a4891'
+    hash: 'b4808e6a21e1'
   - spec: attention
     name: 'Grouping what needs attention'
-    hash: 'c4ac18caec47'
+    hash: 'adea1ddeec4d'
   - spec: attention
     name: 'The attention card on wide screens'
     hash: '0adde5c23967'
@@ -123,13 +123,13 @@ Kun jokin vaatii sinua tekemään jotain, asuntolistalla on kohta <Ui key="atten
 Listalla voi olla:
 
 - vakuus palauttamatta: viimeinen vuokrapäivä on tullut, eikä palautusta ole kirjattu. Kohta näyttää vuokralaisen ja palautuksen määräajan, myös sen jälkeen, kun määräaika on mennyt
-- vuokra maksamatta: yhden vuokrasuhteen maksamattomat kuukaudet ovat yksi kohta, jossa näkyvät kuukausien määrä ja puuttuva summa. Kuukaudet lasketaan edellisen vuoden alusta, ja kuukausi on maksamatta eräpäivän jälkeen
+- vuokraa puuttuu: yhden vuokrasuhteen kuukaudet, joiden vuokra on maksamatta tai vain osittain maksettu, ovat yksi kohta, jossa näkyvät kuukausien määrä ja puuttuva summa. Kuukaudet lasketaan edellisen vuoden alusta, ja kuukausi lasketaan eräpäivän jälkeen
 - vuokrasuhde päättyy: viimeinen vuokrapäivä on enintään 14 päivän päässä eikä asunnolle ole lisätty seuraavaa vuokrasuhdetta
-- vastikkeet puuttuvat, rahoitusvastikkeen käsittely puuttuu tai taloyhtiön tiedot puuttuvat: lomakkeen 7H luvut tarvitsevat ne
+- vastikkeita ei ole lisätty, rahoitusvastikkeen käsittely puuttuu tai taloyhtiön tiedot puuttuvat: lomakkeen 7H luvut tarvitsevat ne. Käsittelyn kohta nimeää kuukaudet, joilta se puuttuu, esimerkiksi "Tammikuu–kesäkuu 2026", ja avaa käsittelylomakkeen niin, että alkupäivänä on ensimmäinen niistä
 
 Jokainen kohta nimeää asunnon katuosoitteella ja avaa sivun, jolla asia hoidetaan. Kohta poistuu itsestään, kun asia on hoidettu tai päivä on ohi. Sitä ei voi piilottaa. Tyhjillään oleva asunto ei ole oma kohtansa, eikä lista näy ollenkaan, kun mikään ei vaadi huomiota.
 
-Kun kohtia on enemmän kuin viisi, saman lajin kohdat usealta asunnolta kootaan yhdeksi riviksi, esimerkiksi "Vastikkeet puuttuvat · 4 asuntoa". Rivin valitseminen avaa asunnot sen alle, ja uusi valinta sulkee ne.
+Kun kohtia on enemmän kuin viisi, saman lajin kohdat usealta asunnolta kootaan yhdeksi riviksi, esimerkiksi "Vastikkeita ei ole lisätty · 4 asuntoa". Rivin valitseminen avaa asunnot sen alle, ja uusi valinta sulkee ne.
 
 Leveässä ikkunassa lista on kortti vuokrayhteenvedon alla oikealla. Kapeammassa ikkunassa, kuten puhelimella, asuntojen yläpuolella on yksi rivi, esimerkiksi "3 asiaa vaatii huomiota". Sen valitseminen avaa saman listan ikkunaan, jonka voi sulkea valitsematta mitään.
 

@@ -70,7 +70,7 @@ describe('The list of what needs attention', () => {
     expect(links[0]).toHaveTextContent('Koivupolku 7 A 4')
     expect(links[0]).toHaveTextContent('Deposit not returned')
     expect(links[0]).toHaveTextContent('Mikko Lehtinen · deadline 14/01/2027')
-    expect(links[1]).toHaveTextContent('Rent not paid')
+    expect(links[1]).toHaveTextContent('Rent missing')
     expect(links[1]).toHaveTextContent('Aino Koski · €890.00 missing (1 month)')
   })
 
@@ -92,6 +92,28 @@ describe('The list of what needs attention', () => {
     )
   })
 
+  test('names the months without a treatment', () => {
+    render(
+      <AttentionList
+        items={[
+          {
+            kind: 'treatment_not_set',
+            propertyId: 'kuusikuja',
+            streetAddress: 'Kuusikuja 3 B 12',
+            months: ['2026-01', '2026-02', '2026-03', '2026-05'],
+          },
+        ]}
+      />,
+    )
+    const link = screen.getByRole('link')
+    expect(link).toHaveTextContent('Financing charge treatment missing')
+    expect(link).toHaveTextContent('January–March 2026 and May 2026')
+    expect(link).toHaveAttribute(
+      'href',
+      '/properties/kuusikuja/amounts/treatment?from=2026-01-01',
+    )
+  })
+
   test('opens a page through the router, not a reload', () => {
     render(<AttentionList items={[rent]} />)
     fireEvent.click(screen.getByRole('link'))
@@ -103,7 +125,7 @@ describe('The list of what needs attention', () => {
   test('groups a kind on several flats once there are many items, and opens the group in place', () => {
     render(<AttentionList items={many} />)
     const group = screen.getByRole('button', {
-      name: 'Charges missing · 4 flats',
+      name: 'No charges added · 4 flats',
     })
     expect(group).toHaveAttribute('aria-expanded', 'false')
     // The deposit and the rent stay rows of their own.
