@@ -197,8 +197,8 @@ importers:
         specifier: 11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2)
       '@fontsource-variable/nunito':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@mui/material':
         specifier: 9.6.0
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -363,8 +363,8 @@ importers:
         specifier: ^0.43.4
         version: 0.43.4(astro@7.5.3(@types/node@24.19.5)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@fontsource-variable/nunito':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@24.19.5)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
@@ -391,8 +391,8 @@ importers:
         specifier: ^0.43.4
         version: 0.43.4(astro@7.5.3(@types/node@24.19.5)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@fontsource-variable/nunito':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@24.19.5)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
@@ -1621,8 +1621,8 @@ packages:
   '@expressive-code/plugin-text-markers@0.44.4':
     resolution: {integrity: sha512-cfjqsNh4oYikxFeylXKhZ0BxvrwIIztu+g5JFFObYMO3YTmHwv66DrHCh91wTgTGz0q4+Tj/iTIYkngqCpX0Cg==}
 
-  '@fontsource-variable/nunito@5.3.1':
-    resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
+  '@fontsource-variable/nunito@6.0.0':
+    resolution: {integrity: sha512-qByJzvwLcMfSxFI0w32xCHpchUTwcvzn2eKBpR7zz33fpDF6VX828xUqrl7JS0dA+IOEKbXHlmZM9Rszb5kpkg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -7405,7 +7405,7 @@ snapshots:
     dependencies:
       '@expressive-code/core': 0.44.4
 
-  '@fontsource-variable/nunito@5.3.1': {}
+  '@fontsource-variable/nunito@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
