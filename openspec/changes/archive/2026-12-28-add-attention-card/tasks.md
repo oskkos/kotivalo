@@ -31,6 +31,6 @@
 
 ## 5. Review and archive
 
-- [ ] 5.1 Push, read CI (`gh pr checks`) and fix every failure in one go
-- [ ] 5.2 Run the `pr-review` skill and handle its findings
-- [ ] 5.3 `openspec archive add-attention-card` as the PR's last commit, `docs(openspec): archive add-attention-card`
+- [x] 5.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 5.2 Run the `pr-review` skill and handle its findings
+- [x] 5.3 `openspec archive add-attention-card` as the PR's last commit, `docs(openspec): archive add-attention-card`
