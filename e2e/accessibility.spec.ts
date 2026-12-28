@@ -15,7 +15,7 @@ import {
 import { addTenant } from './support/tenancies'
 import { logEntry } from './support/transactions'
 import { addUsageCharge } from './support/usage-charges'
-import { setAmount, setOneOffCharge } from './support/amounts'
+import { openAmounts, setAmount, setOneOffCharge } from './support/amounts'
 import { analyzeAccessibility, checkAccessibility } from './support/axe'
 import { addContact, writeNotes } from './support/building-info'
 import { setPlus, setPlusOf } from './support/plus'
@@ -215,7 +215,7 @@ test.describe('Automated accessibility check of the pages', () => {
   test.describe('Charges', () => {
     test('The money pages pass axe', async ({ page }, testInfo) => {
       const id = await ownerWithFlat(page)
-      await page.goto(`/properties/${id}/amounts`)
+      await openAmounts(page, id)
       await setAmount(page, 'Maintenance charge', '200', '01/01/2026')
       await setOneOffCharge(page, {
         charge: 'Maintenance charge',
