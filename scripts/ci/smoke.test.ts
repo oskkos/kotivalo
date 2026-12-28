@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { checkWwwRedirect, hasWww, smokeTest, verdict } from './smoke.ts'
+import {
+  checkDemoDocuments,
+  checkWwwRedirect,
+  hasWww,
+  isDemoOrigin,
+  smokeTest,
+  verdict,
+} from './smoke.ts'
 
 const NEW = 'new-commit'
 const OLD = 'old-commit'
@@ -94,4 +101,58 @@ test('only production is checked for the www redirect', () => {
   expect(hasWww('https://kotivalo.app')).toBe(true)
   expect(hasWww('https://demo.kotivalo.app')).toBe(false)
   expect(hasWww('https://staging.kotivalo.app')).toBe(false)
+})
+
+describe('The demo starts over every night', () => {
+  const flat = '1837e470-4845-415f-9440-ac35b374b0e0'
+  const list = `<a href="/properties/new">+</a><a href="/properties/${flat}">Koivukatu</a>`
+
+  /** The demo, with the flats list and the documents page's status. */
+  const demo = (html: string, documents: number) => {
+    const requested: { path: string; cookie: string | null }[] = []
+    const request: typeof fetch = (input, init) => {
+      const { url, headers } = new Request(input, init)
+      const path = new URL(url).pathname
+      requested.push({ path, cookie: headers.get('cookie') })
+      return Promise.resolve(
+        path === '/'
+          ? new Response(html)
+          : new Response('page', { status: documents }),
+      )
+    }
+    return {
+      requested,
+      check: () => checkDemoDocuments('https://demo.kotivalo.app', request),
+    }
+  }
+
+  test("A flat's documents page that fails stops the workflow", async () => {
+    const working = demo(list, 200)
+    expect(await working.check()).toBeUndefined()
+    expect(working.requested).toEqual([
+      { path: '/', cookie: 'kotivalo_demo=annika' },
+      { path: `/properties/${flat}/documents`, cookie: 'kotivalo_demo=annika' },
+    ])
+
+    expect(await demo(list, 500).check()).toBe(
+      `/properties/${flat}/documents answered 500, not 200`,
+    )
+  })
+
+  test('a flats list without a flat, or no connection, is a failure', async () => {
+    expect(await demo('<a href="/properties/new">+</a>', 200).check()).toBe(
+      'the flats list has no flat to open (status 200)',
+    )
+    expect(
+      await checkDemoDocuments('https://demo.kotivalo.app', () =>
+        Promise.reject(new Error('offline')),
+      ),
+    ).toBe('no response (Error: offline)')
+  })
+
+  test('only the demo is checked', () => {
+    expect(isDemoOrigin('https://demo.kotivalo.app')).toBe(true)
+    expect(isDemoOrigin('https://kotivalo.app')).toBe(false)
+    expect(isDemoOrigin('https://staging.kotivalo.app')).toBe(false)
+  })
 })
