@@ -49,7 +49,7 @@ The account page SHALL offer Suomi, Svenska and English, with the current langua
 - **THEN** the page reloads in Swedish, the account's language is `sv`, and the `kotivalo_locale` cookie is `sv`
 
 #### Scenario: The new language follows the user to another device
-- **WHEN** the user has switched to English on one device and then signs in on another, whose browser language is Finnish
+- **WHEN** the user has switched to English on one device and then signs in on another, where no language has been chosen
 - **THEN** the app is in English after sign-in, and the sign-in code email is in English
 
 #### Scenario: Switching back to Finnish
