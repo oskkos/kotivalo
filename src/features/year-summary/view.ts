@@ -17,6 +17,8 @@ export interface FlatCard {
   income: number
   /** Rows 2.2–2.5 summed, cents. */
   costs: number
+  /** Rows 2.1–2.5, cents. */
+  rows: Record<RowNumber, number>
   checks: Check[]
   /** The whole flats' owners with their shares; empty for one owner. */
   owners: CardOwner[]
@@ -92,6 +94,8 @@ export type FlatYearView =
       owners: FlatOwner[]
       /** The user no longer has access: the page is read-only, own share only. */
       former: boolean
+      /** The flats of the holder's summary for the year, unsorted. */
+      flats: { propertyId: string; streetAddress: string; share: number }[]
       /** Null when the holder had no share in the flat in the year. */
       flat: FlatYearPage | null
     }

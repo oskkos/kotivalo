@@ -17,8 +17,18 @@ vi.mock('./functions', () => ({
 // Links render as plain anchors; the router isn't under test here.
 vi.mock('@tanstack/react-router', () => ({
   createLink:
-    () => (props: { children: ReactNode; params: Record<string, string> }) => (
-      <a href={`/month/${props.params.month}`}>{props.children}</a>
+    () =>
+    (props: {
+      children: ReactNode
+      params: Record<string, string>
+      current?: boolean
+    }) => (
+      <a
+        href={`/month/${props.params.month}`}
+        aria-current={props.current === true ? 'true' : undefined}
+      >
+        {props.children}
+      </a>
     ),
 }))
 
@@ -85,6 +95,7 @@ function renderPage(year?: number) {
       address="Kuusikuja 3 B 12"
       year={year}
       onBack={vi.fn()}
+      onMonth={vi.fn()}
       onYear={onYear}
       onChanged={vi.fn()}
     />,
@@ -92,7 +103,108 @@ function renderPage(year?: number) {
   return { onYear }
 }
 
+describe('The rent payments as a table on wide screens', () => {
+  test('sums what is paid for the months, not in the year', () => {
+    renderPage(2025)
+    // Shown by CSS from 1200 px, so it is hidden here.
+    const table = within(
+      screen.getByLabelText('Rent payments by month in one table'),
+    )
+    // December, paid on 2 January 2026, November not at all, and October.
+    const rows = table.getAllByRole('row', { hidden: true })
+    expect(rows).toHaveLength(5)
+    expect(rows[1]).toHaveTextContent('December')
+    expect(rows[1]).toHaveTextContent('02/01/2026')
+    expect(rows[2]).toHaveTextContent('Late')
+    expect(rows[2]).toHaveTextContent('€0.00')
+    expect(rows[4]).toHaveTextContent('€1,780.00')
+    expect(
+      screen.getByRole('region', { name: 'Rent received in 2025' }),
+    ).toHaveTextContent('€890.00')
+    // One tenant all year: the name isn't given.
+    expect(table.queryByText('Aino Koski')).toBeNull()
+  })
+
+  test('names the tenants of a shared month and marks the open one', () => {
+    const [current] = view.tenancies
+    render(
+      <RentPaymentsPage
+        view={{
+          ...view,
+          tenancies: [
+            {
+              ...current,
+              id: 't2',
+              tenantName: 'Liisa Lahti',
+              validFrom: '2025-10-16',
+            },
+            { ...current, validFrom: '2025-09-01', validTo: '2025-10-15' },
+          ],
+        }}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={2025}
+        onBack={vi.fn()}
+        onMonth={vi.fn()}
+        onYear={vi.fn()}
+        onChanged={vi.fn()}
+        selected={{ tenancyId: 't1', month: '2025-10', details: null }}
+      />,
+    )
+    const october = within(
+      screen.getByLabelText('Rent payments by month in one table'),
+    )
+      .getAllByRole('row', { hidden: true })
+      .filter((row) => row.textContent.includes('October'))
+    expect(october).toHaveLength(2)
+    expect(october[0]).toHaveTextContent('Liisa Lahti')
+    expect(october[1]).toHaveTextContent('Aino Koski')
+    const link = (row: HTMLElement) =>
+      within(row).getByRole('link', { hidden: true })
+    expect(link(october[0])).not.toHaveAttribute('aria-current')
+    expect(link(october[1])).toHaveAttribute('aria-current', 'true')
+  })
+
+  test('An open month still ahead', () => {
+    render(
+      <RentPaymentsPage
+        view={view}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={2027}
+        onBack={vi.fn()}
+        onMonth={vi.fn()}
+        onYear={vi.fn()}
+        onChanged={vi.fn()}
+        selected={{ tenancyId: 't1', month: '2027-01', details: null }}
+      />,
+    )
+    const [year] = screen.getAllByRole('button', {
+      name: '2027',
+      hidden: true,
+    })
+    expect(year).toHaveAttribute('aria-pressed', 'true')
+    const rows = within(
+      screen.getByLabelText('Rent payments by month in one table'),
+    ).getAllByRole('row', { hidden: true })
+    // The headings, January and the sum.
+    expect(rows).toHaveLength(3)
+    expect(rows[1]).toHaveTextContent('January')
+    expect(within(rows[1]).getByRole('link', { hidden: true })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+  })
+})
+
 describe('The rent payments page', () => {
+  test('a year ahead shows the current year', () => {
+    renderPage(2027)
+    expect(
+      screen.getByRole('region', { name: 'Rent received in 2026' }),
+    ).toBeVisible()
+  })
+
   test('lists the months up to today with the rent received this year', () => {
     renderPage()
     expect(
@@ -112,6 +224,7 @@ describe('The rent payments page', () => {
         address="Kuusikuja 3 B 12"
         year={undefined}
         onBack={vi.fn()}
+        onMonth={vi.fn()}
         onYear={vi.fn()}
         onChanged={vi.fn()}
       />,
@@ -199,6 +312,7 @@ describe("Marking a year's rent as paid", () => {
         address="Kuusikuja 3 B 12"
         year={year}
         onBack={vi.fn()}
+        onMonth={vi.fn()}
         onYear={vi.fn()}
         onChanged={onChanged}
       />

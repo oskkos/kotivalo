@@ -26,11 +26,14 @@ requirements:
     name: 'The rent payments page'
     hash: 'd158b402f6f9'
   - spec: rent-payments
+    name: 'The rent payments as a table on wide screens'
+    hash: '80ca4e200519'
+  - spec: rent-payments
     name: 'Payments stay inside their tenancy'
     hash: 'cc494bf31606'
   - spec: rent-payments
     name: 'The rent summary on the flats list'
-    hash: '9d91544da71d'
+    hash: 'edf32254c0c9'
   - spec: rent-payments
     name: "The rent status on a flat's card"
     hash: '39aebbc7c35c'
@@ -46,7 +49,7 @@ Hyresbetalningar registreras för hyresförhållandet månad för månad: belopp
 
 ## Månadens hyror i bostadslistan
 
-Överst i bostadslistan finns en sammanfattning av månadens hyror för alla bostäder som du inte har arkiverat: mottagna hyror av de förväntade och hur många bostäder som är försenade. Varje bostad räknas med hela sin hyra oberoende av ägarandelen. Varje bostads kort visar statusen för månadens hyra: betald, delvis betald, försenad, förfaller, ingen hyra angiven eller inget att betala. För en ledig bostad och en bostad vars hyresförhållande börjar senare visas ingen status.
+Överst i bostadslistan, på en bred skärm till höger om bostäderna, finns en sammanfattning av månadens hyror för alla bostäder som du inte har arkiverat: mottagna hyror av de förväntade och hur många bostäder som är försenade. Varje bostad räknas med hela sin hyra oberoende av ägarandelen. Varje bostads kort visar statusen för månadens hyra: betald, delvis betald, försenad, förfaller, ingen hyra angiven eller inget att betala. För en ledig bostad och en bostad vars hyresförhållande börjar senare visas ingen status.
 
 <Shot
   id="rent-summary"
@@ -66,7 +69,7 @@ Månadens status räknas ut från betalningarna och förfallodagen, och det spar
 - **inget att betala** när den förväntade hyran är 0 €
 - **ingen hyra angiven** när hyran inte är känd
 
-Förfallodagen är hyresförhållandets förfallodag i den månaden, i en kortare månad månadens sista dag, men inte före hyresförhållandets start. På raden i listan över hyresbetalningar visas förfallodagen för en månad som förfaller bara i statusen, och radens text anger den förväntade hyran och att inga betalningar har registrerats.
+Förfallodagen är hyresförhållandets förfallodag i den månaden, i en kortare månad månadens sista dag, men inte före hyresförhållandets start. I listan i ett smalt fönster på sidan med hyresbetalningarna visas förfallodagen för en månad som förfaller bara i statusen, och radens text anger den förväntade hyran och att inga betalningar har registrerats.
 
 ## Registrera en betalning
 
@@ -100,6 +103,8 @@ efter betalningsdagen, eftersom hyresinkomsten beskattas det år den betalas.
 Månaderna syns med sin status, och var och en öppnar månadens betalningar.
 
 <Shot id="rent-payments-year" alt="Sidan med hyresbetalningarna" />
+
+På en bred skärm, till exempel på en dator, visas årets månader i en tabell: förfallodagen, den senaste betalningsdagen, statusen och det betalda beloppet. Hyresgästens namn visas när året har flera hyresgäster. På den nedersta raden finns summan av månadernas betalningar. Årets mottagna hyra finns bredvid tabellen. Summorna kan skilja sig åt, eftersom den mottagna hyran räknas enligt betalningsdagen. När du väljer en månad öppnas dess betalningar bredvid tabellen, och du kan gå direkt till nästa månad. Du stänger månaden med knappen <Ui key="transactions_close" />.
 
 ### Månader som inte betalats fullt
 

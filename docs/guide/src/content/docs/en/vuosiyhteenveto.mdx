@@ -6,7 +6,10 @@ sidebar:
 requirements:
   - spec: year-summary
     name: 'The year summary page'
-    hash: 'ee506e4dd03d'
+    hash: 'f2428ec3a127'
+  - spec: year-summary
+    name: 'The year summary as a table on wide screens'
+    hash: 'cffbfe50164f'
   - spec: year-summary
     name: 'The year the summary opens on'
     hash: '446c38a962ce'
@@ -33,7 +36,7 @@ requirements:
     hash: 'dd4f78f9da31'
   - spec: year-summary
     name: 'Rental income after costs'
-    hash: 'f188d3169d8c'
+    hash: '3779ff71aef1'
   - spec: year-summary
     name: 'The capital income tax estimate'
     hash: '09d69ba6fe1b'
@@ -58,6 +61,8 @@ Choose <Ui key="nav_taxes" /> in the bottom bar. The summary shows one year at a
 
 Each flat in which you had a share above 0% during the year has a card. Archived flats are included. The card shows the address, the housing company, your share, the rental income (row 2.1) and the costs (rows 2.2–2.5), and the things to check. The card opens the flat's [form 7H page](/en/lomake-7h/). Flats in which you had no share are mentioned at the bottom. If you see no flat at all, the page offers <Ui key="property_add" />. The card leaves out the housing company line when both the name and the Business ID are missing: the thing to check says so.
 
+On a wide screen, such as a computer's, the flats are in a table instead of cards: each of the form's rows 2.1–2.5 has a column of its own, the last column has the result, the rental income minus the costs, and the bottom row has the total of all the flats. The result is not a form 7H figure. The address or the row opens the flat's form 7H page. The PDF download, <Ui key="year_summary_estimate_title" /> and <Ui key="year_summary_reminders_title" /> are to the right of the table.
+
 ## How the figures are worked out
 
 - A rent payment counts at your share on the day of payment, an entry at the share on the entry's day, and a charge or a usage charge at the share on the first day of the month. On days when you had no share, the amount is 0 for you.
@@ -68,7 +73,7 @@ When your share changes in the middle of the year, for example when a co-owner j
 
 ## Things to check
 
-The summary doesn't change the figures, but it tells you what is worth checking. On the card they are badges, and on the form 7H page they come with explanations:
+The summary doesn't change the figures, but it tells you what is worth checking. In the summary they are badges, and on the form 7H page they come with explanations:
 
 - **Months not fully paid:** late or partly paid months. Open the rent payments and record the missing payments if the rent came.
 - **Vacant:** whole months without a tenancy that had charges or usage charges in rows 2.2–2.5. On the form 7H page the check names these months' charges and usage charges at the share the summary is for, row by row (2.2, 2.3 and 2.5) and in total. A capitalised financing charge and one without a treatment are not in the amounts. The costs are deductible only if the flat was offered for rent.
@@ -79,7 +84,7 @@ The summary doesn't change the figures, but it tells you what is worth checking.
 
 ## Rental income after costs and the tax estimate
 
-Under the flat cards is the card <Ui key="year_summary_estimate_title" />: the rental income (row 2.1) in total, the costs (rows 2.2–2.5) in total and their difference. The difference is not a form 7H figure, and it is not copied.
+Under the flat cards or beside the table is the card <Ui key="year_summary_estimate_title" />: the rental income (row 2.1) in total, the costs (rows 2.2–2.5) in total and their difference. The difference is not a form 7H figure, and it is not copied.
 
 For your own share the card also shows <Ui key="year_summary_estimate_tax_label" />: 30% of a positive result, rounded to whole euros. The estimate covers only the flats in Kotivalo: loan interest, other capital income and its costs are not included. On capital income above €30,000 the tax is 34%, estates are not supported yet, and the final tax is worked out by the Tax Administration.
 

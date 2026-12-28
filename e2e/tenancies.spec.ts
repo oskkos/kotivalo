@@ -947,7 +947,9 @@ test.describe('Adding a tenant fee', () => {
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
     const tenancy = await currentTenancyId(page, id)
     await openRentMonth(page, id, tenancy, monthAgo(1).month)
-    await expect(page.getByText('Partly paid').first()).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: "The month's rent" }),
+    ).toContainText('Partly paid')
   })
 
   test('A fee that reopens no paid month', async ({ page }) => {

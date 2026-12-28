@@ -507,6 +507,7 @@
   "charges_one_off": "{charge}: Avvikande månad, vanligtvis {amount}",
   "charges_page_title": "Vederlag per månad – Kotivalo",
   "charges_started": "{charge}: började tas ut",
+  "charges_table_occupants": "Antal boende",
   "charges_title": "Vederlag per månad",
   "charges_treatment_not_set": "Behandlingen är inte angiven",
   "charges_year": "År",
@@ -807,6 +808,7 @@
   "flat_tax_add_label": "Lägg till: {detail}",
   "flat_tax_apartment_number": "Lägenhetens nummer",
   "flat_tax_back": "Tillbaka till årssammandraget",
+  "flat_tax_back_year": "Årssammandrag {year}",
   "flat_tax_band_former_text": "Du äger inte längre bostaden och ser därför bara siffrorna för din egen ägarperiod. Hyresgästerna är de som bodde där under din ägarperiod.",
   "flat_tax_band_former_title": "Din ägarperiod",
   "flat_tax_band_person_text": "Siffrorna har räknats med personens andel. Personen kan ha andra uthyrda bostäder som ska tas upp i deklarationen.",
@@ -1814,6 +1816,7 @@
   "rent_payment_dialog_title": "{rent} betald",
   "rent_payment_fees_hint": "Hyran och avgifterna utöver hyran registreras som en betalning.",
   "rent_payment_save": "Spara betalningen",
+  "rent_payments_due_date": "Förfallodag",
   "rent_payments_empty": "Hyresbetalningar registreras när bostaden har en hyresgäst.",
   "rent_payments_mark_date": "Varje betalning får månadens förfallodag som betalningsdag.",
   "rent_payments_mark_intro": "För varje vald månad registreras en hyresbetalning på den hyra som saknas för månaden.",
@@ -1827,6 +1830,10 @@
   "rent_payments_page_title": "Hyresbetalningar – Kotivalo",
   "rent_payments_received": "Mottagen hyra år {year}",
   "rent_payments_received_note": "Enligt betalningsdagen, eftersom hyresinkomsten beskattas det år den tas emot.",
+  "rent_payments_status": "Status",
+  "rent_payments_table_paid": "Betalt belopp",
+  "rent_payments_table_paid_on": "Senaste betalningsdag",
+  "rent_payments_table_title": "Månadernas hyresbetalningar i en tabell",
   "rent_payments_title": "Hyresbetalningar",
   "rent_payments_unpaid": [
     {
@@ -2515,6 +2522,7 @@
   "year_summary_reminders_title": "Kom ihåg i skattedeklarationen",
   "year_summary_share": "Din andel {share}",
   "year_summary_share_person": "Andel {share}",
+  "year_summary_table_title": "Bostäderna i en tabell",
   "year_summary_whole_intro": "Siffrorna är räknade för hela bostäderna för kontrollens skull. De deklareras inte som sådana: varje ägare deklarerar sin egen andel på blankett 7H.",
   "year_summary_whole_title": [
     {

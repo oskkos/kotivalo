@@ -154,7 +154,10 @@ export async function listRentThisMonth(
 const runsIn = (tenancy: Tenancy, month: string) =>
   tenancyMonths(tenancy, month, month).length > 0
 
-/** One month of a tenancy: the view narrowed to it. */
+/**
+ * One month of a tenancy: the view narrowed to it, and every payment of the
+ * flat for the year's table beside the month.
+ */
 export async function getRentMonth(
   deps: RentPaymentDeps,
   propertyId: string,
@@ -165,6 +168,7 @@ export async function getRentMonth(
       ok: true
       tenancy: TenancyWithPeriods
       month: string
+      allPayments: RentPayment[]
     } & RentPaymentsView)
   | typeof notFound
   | typeof tenancyNotFound
@@ -185,6 +189,7 @@ export async function getRentMonth(
     ...view,
     tenancy,
     month,
+    allPayments: view.payments,
     payments: view.payments.filter(
       (p) => p.tenancyId === tenancyId && p.month === month,
     ),

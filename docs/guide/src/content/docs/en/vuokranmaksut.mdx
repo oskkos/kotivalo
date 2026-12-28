@@ -26,11 +26,14 @@ requirements:
     name: 'The rent payments page'
     hash: 'd158b402f6f9'
   - spec: rent-payments
+    name: 'The rent payments as a table on wide screens'
+    hash: '80ca4e200519'
+  - spec: rent-payments
     name: 'Payments stay inside their tenancy'
     hash: 'cc494bf31606'
   - spec: rent-payments
     name: 'The rent summary on the flats list'
-    hash: '9d91544da71d'
+    hash: 'edf32254c0c9'
   - spec: rent-payments
     name: "The rent status on a flat's card"
     hash: '39aebbc7c35c'
@@ -46,7 +49,7 @@ Rent payments are recorded for the tenancy month by month: the amount and the da
 
 ## This month's rents on the flats list
 
-The top of the flats list has this month's rent summary for all the flats you haven't archived: the rents received out of those expected, and how many flats are late. Each flat counts with its whole rent whatever your ownership share. Each flat's card shows the status of the month's rent: paid, partly paid, late, due, rent not set or nothing to pay. A vacant flat and a flat whose tenancy starts later show no status.
+The top of the flats list, or on a wide screen the right of the flats, has this month's rent summary for all the flats you haven't archived: the rents received out of those expected, and how many flats are late. Each flat counts with its whole rent whatever your ownership share. Each flat's card shows the status of the month's rent: paid, partly paid, late, due, rent not set or nothing to pay. A vacant flat and a flat whose tenancy starts later show no status.
 
 <Shot id="rent-summary" alt="This month's rent summary on the flats list" />
 
@@ -63,7 +66,7 @@ A month's status is worked out from the payments and the due day, and it is not 
 - **nothing to pay** when the expected rent is €0
 - **rent not set** when the rent is not known
 
-The due day is the tenancy's due day in that month, in a shorter month the month's last day, but never before the tenancy's start. On a row of the rent payments page, the due day of a month that is not due yet appears only in the status, and the row's text gives the expected rent and says no payments are recorded.
+The due day is the tenancy's due day in that month, in a shorter month the month's last day, but never before the tenancy's start. In the list of a narrow window, the rent payments page shows the due day of a month that is not due yet only in the status, and the row's text gives the expected rent and says no payments are recorded.
 
 ## Record a payment
 
@@ -97,6 +100,8 @@ by the day of payment, because rental income is taxed in the year it is paid.
 The months show with their statuses, and each opens the month's payments.
 
 <Shot id="rent-payments-year" alt="The rent payments page" />
+
+On a wide screen, such as a computer's, the year's months are in a table: the due date, the latest payment date, the status and the amount paid. The tenant is shown when the year has several. The last row shows the total of the months' payments. The rent received in the year is beside the table. The two can differ, because the rent received is counted by payment date. When you select a month, its payments open beside the table, and you can go straight to the next month. You close the month with the button <Ui key="transactions_close" />.
 
 ### Months not fully paid
 

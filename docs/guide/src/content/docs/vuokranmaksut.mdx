@@ -26,11 +26,14 @@ requirements:
     name: 'The rent payments page'
     hash: 'd158b402f6f9'
   - spec: rent-payments
+    name: 'The rent payments as a table on wide screens'
+    hash: '80ca4e200519'
+  - spec: rent-payments
     name: 'Payments stay inside their tenancy'
     hash: 'cc494bf31606'
   - spec: rent-payments
     name: 'The rent summary on the flats list'
-    hash: '9d91544da71d'
+    hash: 'edf32254c0c9'
   - spec: rent-payments
     name: "The rent status on a flat's card"
     hash: '39aebbc7c35c'
@@ -46,7 +49,7 @@ Vuokranmaksut kirjataan vuokrasuhteelle kuukausittain: summa ja maksupäivä. Ko
 
 ## Tämän kuun vuokrat asuntolistalla
 
-Asuntolistan alussa on tämän kuun vuokrayhteenveto kaikista asunnoista, joita et ole arkistoinut: saadut vuokrat odotetuista ja montako asuntoa on myöhässä. Jokainen asunto lasketaan koko vuokrallaan omistusosuudesta riippumatta. Jokaisen asunnon kortissa on kuukauden vuokran tila: maksettu, osittain maksettu, myöhässä, erääntyy, vuokraa ei asetettu tai ei maksettavaa. Vapaassa asunnossa ja asunnossa, jonka vuokrasuhde alkaa myöhemmin, tilaa ei näytetä.
+Asuntolistan alussa, leveällä näytöllä asuntojen oikealla puolella, on tämän kuun vuokrayhteenveto kaikista asunnoista, joita et ole arkistoinut: saadut vuokrat odotetuista ja montako asuntoa on myöhässä. Jokainen asunto lasketaan koko vuokrallaan omistusosuudesta riippumatta. Jokaisen asunnon kortissa on kuukauden vuokran tila: maksettu, osittain maksettu, myöhässä, erääntyy, vuokraa ei asetettu tai ei maksettavaa. Vapaassa asunnossa ja asunnossa, jonka vuokrasuhde alkaa myöhemmin, tilaa ei näytetä.
 
 <Shot id="rent-summary" alt="Tämän kuun vuokrayhteenveto asuntolistalla" />
 
@@ -63,7 +66,7 @@ Kuukauden tila lasketaan maksuista ja eräpäivästä, eikä sitä tallenneta:
 - **ei maksettavaa**, kun odotettu vuokra on 0 €
 - **vuokraa ei asetettu**, kun vuokraa ei tiedetä
 
-Eräpäivä on vuokrasuhteen eräpäivä kyseisessä kuussa, lyhyemmässä kuussa kuun viimeinen päivä, ei kuitenkaan ennen vuokrasuhteen alkua. Vuokranmaksut-sivun rivillä erääntyvän kuukauden eräpäivä näkyy vain tilassa, ja rivin teksti kertoo odotetun vuokran ja ettei maksuja ole kirjattu.
+Eräpäivä on vuokrasuhteen eräpäivä kyseisessä kuussa, lyhyemmässä kuussa kuun viimeinen päivä, ei kuitenkaan ennen vuokrasuhteen alkua. Kapean ikkunan luettelossa erääntyvän kuukauden eräpäivä näkyy Vuokranmaksut-sivulla vain tilassa, ja rivin teksti kertoo odotetun vuokran ja ettei maksuja ole kirjattu.
 
 ## Kirjaa maksu
 
@@ -93,6 +96,8 @@ Maksuja ei muokata. Jos maksu kirjattiin väärin, poista se kuukauden sivulta p
 Asunnon tietojen kohta <Ui key="rent_payments_title" /> näyttää vuoden kerrallaan, tämä vuosi ensin. Vuodeksi voi valita tämän vuoden ja aiemmat vuodet, joina asunnolla oli vuokrasuhde tai vuokraa maksettiin. Vuoden saadut vuokrat lasketaan maksupäivän mukaan, koska vuokratulo verotetaan sinä vuonna, jona se maksetaan. Kuukaudet näkyvät tiloineen, ja kukin avaa kuukauden maksut.
 
 <Shot id="rent-payments-year" alt="Vuokranmaksut-sivu" />
+
+Leveällä näytöllä, kuten tietokoneella, vuoden kuukaudet ovat taulukossa: eräpäivä, viimeisin maksupäivä, tila ja maksettu summa. Vuokralaisen nimi näkyy, kun vuodessa on useita vuokralaisia. Alimmalla rivillä on kuukausien maksut yhteensä. Vuonna saatu vuokra on taulukon vieressä. Summat voivat erota, koska saatu vuokra lasketaan maksupäivän mukaan. Kun valitset kuukauden, sen maksut avautuvat taulukon viereen, ja voit siirtyä suoraan seuraavaan kuukauteen. Kuukauden saa suljettua painikkeella <Ui key="transactions_close" />.
 
 ### Maksamatta jääneet kuukaudet
 

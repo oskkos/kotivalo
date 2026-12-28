@@ -10,6 +10,7 @@ const card = (income: number, costs: number): FlatCard => ({
   share: 5000,
   income,
   costs,
+  rows: { '2.1': income, '2.2': costs, '2.3': 0, '2.4': 0, '2.5': 0 },
   checks: [],
   owners: [],
 })

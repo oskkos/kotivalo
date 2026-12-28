@@ -13,6 +13,7 @@ import { createLink } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { PlusLine } from '#/components/PlusMark'
 import { ReasonAlert } from '#/components/ReasonAlert'
+import type { DocumentGroup } from '#/features/documents/kinds'
 import { setReceiptReading } from '#/features/receipt-reading/functions'
 import { ReadingSwitch } from '#/features/receipt-reading/ReceiptCard'
 import { treatmentLabel } from '#/features/recurring-amounts/labels'
@@ -50,6 +51,8 @@ interface Props {
   propertyId: string
   documentId: string
   view: Shown
+  /** The group chosen in the documents' list, kept through the treatment form. */
+  group?: DocumentGroup
   /** Load the page's data again. */
   onChanged: () => Promise<void>
   /** Opens the correction page; the button is left out without it. */
@@ -363,6 +366,7 @@ const TreatmentButton = createLink(Button)
 function TreatmentPart(props: {
   propertyId: string
   documentId: string
+  group: DocumentGroup | undefined
   treatment: TreatmentSuggestion
 }) {
   const { treatment } = props
@@ -418,6 +422,7 @@ function TreatmentPart(props: {
             treatment: treatment.treatment,
             from: treatment.month ?? undefined,
             document: props.documentId,
+            group: props.group,
           }}
           sx={{ minHeight: 48, borderRadius: 999, alignSelf: 'flex-start' }}
         >
@@ -602,6 +607,7 @@ function ReadCard(
         <TreatmentPart
           propertyId={props.propertyId}
           documentId={props.documentId}
+          group={props.group}
           treatment={view.treatment}
         />
       )}

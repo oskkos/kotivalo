@@ -42,7 +42,7 @@ A user SHALL be able to edit the street address, postcode, city, room count, flo
 - **THEN** the fields show those values, with Kaksio selected
 
 ### Requirement: Listing flats
-The page `/` SHALL list the flats the user has access to and hasn't archived ("Archiving a flat"), sorted by street address in the user's language's alphabetical order, with the number of flats, after this month's rent summary ("The rent summary on the flats list"). Each card SHALL show the street address, the city, the room count, the floor area, the current owners with their shares, the user themselves as "You", owners with larger shares first, the flat's tenancy status ("Tenancy statuses"): *Let* with the tenant's name, *Notice given* with the last rent day and the tenant's name, or *Vacant*, and this month's rent status ("The rent status on a flat's card"). A member's card SHALL add that the flat is shared with them. Selecting a card SHALL open that flat's details page ("The flat details page"). The user's archived flats SHALL be left out of the list and the number of flats, and shown after them ("Archived flats on the flats list").
+The page `/` SHALL list the flats the user has access to and hasn't archived ("Archiving a flat"), sorted by street address in the user's language's alphabetical order, with the number of flats, after this month's rent summary ("The rent summary on the flats list"), which is beside the cards in a window 1200 px or wider ("The flats list on wide screens"). Each card SHALL show the street address, the city, the room count, the floor area, the current owners with their shares, the user themselves as "You", owners with larger shares first, the flat's tenancy status ("Tenancy statuses"): *Let* with the tenant's name, *Notice given* with the last rent day and the tenant's name, or *Vacant*, and this month's rent status ("The rent status on a flat's card"). A member's card SHALL add that the flat is shared with them. Selecting a card SHALL open that flat's details page ("The flat details page"). The user's archived flats SHALL be left out of the list and the number of flats, and shown after them ("Archived flats on the flats list").
 
 #### Scenario: Flats are listed by street address
 - **WHEN** a user has added `Rantatie 15 C 21` and then `Koivupolku 7 A 4`
@@ -407,7 +407,7 @@ A flat SHALL have three optional details for the tax return's form 7H: the housi
 - **THEN** the change is saved, and A sees `As Oy Kuusikuja 3` on the flat's details page
 
 ### Requirement: The flat's actions beside its details on wide screens
-In a window 900 px or wider, the flat details page SHALL show the items of its menu ("The flat details page") in a panel beside the page instead of behind the menu button, which SHALL NOT be shown. The panel SHALL have two groups: *Asunnon sivut* with Charges, Rent payments, Entries, Documents and Ownership and sharing, and *Toiminnot* with Edit flat, End tenancy and Add tenant, and below them, apart from the others, *Arkistoi asunto* or *Palauta listalle* and *Poista asunto*. In a window 1200 px or wider the panel SHALL have only *Toiminnot*, because the flat's pages are in the menu beside the page ("A flat's pages in a menu on wide screens"). The panel SHALL follow the menu's rules on who sees which item, and each item SHALL do what it does in the menu. In a narrower window the menu SHALL stay as it is. When the window is narrower than the page column and the panel side by side, the panel SHALL move below the page.
+In a window 900 px or wider, the flat details page SHALL show the items of its menu ("The flat details page") in a panel beside the page instead of behind the menu button, which SHALL NOT be shown. The panel SHALL have two groups: *Asunnon sivut* with Charges, Rent payments, Entries, Documents and Ownership and sharing, and *Toiminnot* with Edit flat, End tenancy and Add tenant, and below them, apart from the others, *Arkistoi asunto* or *Palauta listalle* and *Poista asunto*. In a window 1200 px or wider only *Toiminnot* SHALL be shown, under the menu of the flat's pages on the left of the page ("A flat's pages in a menu on wide screens"). The panel SHALL follow the menu's rules on who sees which item, and each item SHALL do what it does in the menu. In a narrower window the menu SHALL stay as it is. When the window is narrower than the page column and the panel side by side, the panel SHALL move below the page.
 
 #### Scenario: An owner sees the actions beside the page
 - **WHEN** Annika, an owner of `Kuusikuja 3 B 12` with `Aino Koski`'s tenancy running from `2025-03-01` without an ending, opens its details page in a window of 1190 × 800 px
@@ -427,7 +427,11 @@ In a window 900 px or wider, the flat details page SHALL show the items of its m
 
 #### Scenario: The actions beside the page and the menu
 - **WHEN** Annika opens the details page of `Kuusikuja 3 B 12` in a window of 1280 × 800 px
-- **THEN** the menu *Asunnon sivut* is on the left of the page with *Asunnon tiedot* marked as current, *Toiminnot* is on its right, and the page does not scroll sideways
+- **THEN** the menu *Asunnon sivut* is on the left of the page with *Asunnon tiedot* marked as current, *Toiminnot* is under the menu, and the page does not scroll sideways
+
+#### Scenario: Another page of the flat has no actions
+- **WHEN** Annika selects *Kirjaukset* in the menu *Asunnon sivut* in a window of 1280 × 800 px
+- **THEN** the entries page has the menu in the same place, and no *Toiminnot*
 
 ### Requirement: A prompt to add a flat's charges
 When a flat has never had a charge, no maintenance charge period and no financing charge ("Charges are recorded as monthly periods", "Adding a financing charge"), its details page SHALL show, to a user who can record on the flat ("What a member with recording rights may do", "What a read-only flat allows"), under the heading *Vastikkeet* a prompt instead of the charges' rows and *Vastikkeet kuukausittain*: that the housing company's charges are needed to work out the form 7H figures (capitalised financing charges are not reported on it), and *Lisää vastikkeet*, which opens the charge amounts page ("The charge amounts page"). The *Käyttömaksut* section SHALL stay as it is. Once the flat has a maintenance charge period or a financing charge, in effect today or not, the page SHALL show the charges as before and not the prompt. Undoing the flat's only charge ("Undoing the latest charge change") leaves it as if it had never had one, so the prompt SHALL show again. A user who can't record on the flat SHALL see the charges' rows as before. The prompt SHALL be the same for every flat, also one added long ago, and SHALL NOT be dismissed or remembered.
@@ -463,4 +467,15 @@ When a flat has never had a charge, no maintenance charge period and no financin
 #### Scenario: A read-only flat shows no prompt
 - **WHEN** the flat has never had a charge and is read-only for Annika ("Flats over the free tier's limit")
 - **THEN** its details page shows no *Lisää vastikkeet*
+
+### Requirement: The flat details page in two columns on wide screens
+In a window 1200 px or wider, the flat details page ("The flat details page") SHALL show the flat's card with its address and owners across the page, and below it two columns: on the left this month's rent or the note that the flat is vacant, the warning about earlier months, the tenancy, the charges and the usage charges, and on the right the latest entries, the documents, *Talon tiedot* and the latest changes. The sections SHALL keep their content, and in a narrower window their order in one column.
+
+#### Scenario: The rent and the latest entries side by side
+- **WHEN** Annika opens the details page of `Kuusikuja 3 B 12`, where `Aino Koski` is the tenant, in a window of 1280 × 800 px
+- **THEN** the flat's card is across the page, this month's rent is under it on the left and the latest entries on the right at the same height, and the documents are below the entries
+
+#### Scenario: A phone has the sections in one column
+- **WHEN** Annika opens the same page in a window of 390 × 844 px
+- **THEN** the latest entries are below the usage charges, in the same column as this month's rent
 

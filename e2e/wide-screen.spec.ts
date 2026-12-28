@@ -12,6 +12,7 @@ import {
   addFinancingCharge,
   openAmounts,
   setAmount,
+  setOneOffCharge,
   setTreatment,
 } from './support/amounts'
 import {
@@ -35,18 +36,27 @@ import {
 } from './support/ledger'
 import {
   addChargeInvoice,
+  addChargeNotice,
   addPaperWithSummary,
   chargeCard,
   chargeInvoiceFlat,
   expectCardRead,
 } from './support/charge-invoices'
-import { addUsageCharge } from './support/usage-charges'
+import { addUsageCharge, openUsageCharges } from './support/usage-charges'
 import {
   addDocument,
   documentDetails,
   openDocuments,
   pdfFile,
 } from './support/documents'
+import {
+  currentTenancyId,
+  openRentMonth,
+  openRentPayments,
+  recordPayment,
+  rentRow,
+  rentTable,
+} from './support/rent-payments'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
 import { addTenant, aino } from './support/tenancies'
 import {
@@ -78,6 +88,12 @@ async function noSideScroll(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
+  expect(overflow).toBeLessThanOrEqual(0)
+}
+
+/** A table's own box doesn't scroll sideways either. */
+async function fits(table: Locator) {
+  const overflow = await table.evaluate((e) => e.scrollWidth - e.clientWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 }
 
@@ -120,6 +136,20 @@ async function expectSideNav(page: Page) {
 const panel = (page: Page, name: 'Flat pages' | 'Actions') =>
   page.getByRole('region', { name })
 
+/** Archives the flat from the panel of actions and lands on the list. */
+async function archiveFlatFromPanel(page: Page, id: string) {
+  await page.goto(`/properties/${id}`)
+  await waitForHydration(page)
+  await panel(page, 'Actions')
+    .getByRole('button', { name: 'Archive flat' })
+    .click()
+  await page
+    .getByRole('dialog', { name: 'Archive the flat?' })
+    .getByRole('button', { name: 'Archive' })
+    .click()
+  await expect(page).toHaveURL(/\/$/)
+}
+
 /** The menu of a flat's pages, from 1200 px. */
 const flatMenu = (page: Page) =>
   page.getByRole('navigation', { name: 'Flat pages' })
@@ -157,7 +187,9 @@ test.describe('The content column on wide screens', () => {
     await waitForHydration(page)
 
     const main = await box(page.getByRole('main'))
-    expect(main.width).toBeLessThanOrEqual(720)
+    const menu = await box(flatMenu(page))
+    expect(main.x).toBeGreaterThanOrEqual(menu.x + menu.width)
+    expect(main.width).toBeGreaterThan(720)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'flat details, laptop')
   })
@@ -302,6 +334,24 @@ test.describe('The flats grid on wide screens', () => {
       expect(c.x).toBe(a.x)
       await noSideScroll(page)
     })
+
+    test("The year summary's flats on a tablet", async ({ page }) => {
+      await fourFlatCards(page)
+      await openYearSummary(page, new Date().getFullYear())
+      const [a, b, c, d] = await Promise.all(
+        FOUR_FLATS.map((address) => box(summaryCard(page, address))),
+      )
+
+      expect(b.y).toBe(a.y)
+      expect(c.y).toBeGreaterThan(a.y)
+      expect(c.x).toBe(a.x)
+      const estimate = await box(
+        page.getByRole('region', { name: 'Rental income after costs' }),
+      )
+      expect(estimate.y).toBeGreaterThan(d.y + d.height)
+      expect(estimate.x).toBe(a.x)
+      expect(estimate.x + estimate.width).toBeCloseTo(b.x + b.width, 0)
+    })
   })
 
   test('The cards of a row are equally tall', async ({ page }) => {
@@ -316,7 +366,8 @@ test.describe('The flats grid on wide screens', () => {
     await addTenant(page, id, { ...aino, contractMade: start, start })
     await page.goto('/')
     await waitForHydration(page)
-    const row = FOUR_FLATS.slice(0, 3)
+    // The month's rent beside the cards leaves room for two in a row.
+    const row = FOUR_FLATS.slice(0, 2)
     const cards = await Promise.all(
       row.map((address) => box(card(page, address).getByRole('link'))),
     )
@@ -326,29 +377,6 @@ test.describe('The flats grid on wide screens', () => {
 
     expect(new Set(cards.map((b) => b.height)).size).toBe(1)
     expect(new Set(titles.map((b) => b.y)).size).toBe(1)
-  })
-
-  test("The year summary's flats on a laptop", async ({ page }, testInfo) => {
-    await fourFlatCards(page)
-    await openYearSummary(page, new Date().getFullYear())
-    const [a, b, c, d] = await Promise.all(
-      FOUR_FLATS.map((address) => box(summaryCard(page, address))),
-    )
-
-    expect(b.y).toBe(a.y)
-    expect(c.y).toBe(a.y)
-    expect(a.x).toBeLessThan(b.x)
-    expect(b.x).toBeLessThan(c.x)
-    expect(d.y).toBeGreaterThan(a.y)
-    expect(d.x).toBe(a.x)
-    const estimate = await box(
-      page.getByRole('region', { name: 'Rental income after costs' }),
-    )
-    expect(estimate.y).toBeGreaterThan(d.y + d.height)
-    expect(estimate.x).toBe(a.x)
-    expect(estimate.x + estimate.width).toBeCloseTo(c.x + c.width, 0)
-    await noSideScroll(page)
-    await checkAccessibility(page, testInfo, 'year summary grid, laptop')
   })
 })
 
@@ -423,7 +451,7 @@ test.describe('The side navigation on wide screens', () => {
     await expectSideNav(page)
     await expect(currentItem(page)).toHaveAccessibleName('Taxes')
     await expect(
-      page.getByRole('link', { name: 'Back to the year summary' }),
+      page.getByRole('link', { name: /^Year summary/ }),
     ).toBeVisible()
   })
 
@@ -534,11 +562,25 @@ test.describe("The flat's actions beside its details on wide screens", () => {
     const main = await box(page.getByRole('main'))
     const actions = await box(panel(page, 'Actions'))
     expect(menu.x + menu.width).toBeLessThanOrEqual(main.x)
-    expect(actions.x).toBeGreaterThanOrEqual(main.x + main.width)
+    expect(actions.x).toBe(menu.x)
+    expect(actions.y).toBeGreaterThanOrEqual(menu.y + menu.height)
     await expect(currentPage(page)).toHaveText('Flat details')
     await expect(panel(page, 'Flat pages')).toHaveCount(0)
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'flat details with menu, laptop')
+  })
+
+  test('Another page of the flat has no actions', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+    const before = await box(flatMenu(page))
+    await expect(panel(page, 'Actions')).toBeVisible()
+    await flatMenu(page).getByRole('link', { name: 'Entries' }).click()
+
+    await expect(page).toHaveURL(/\/transactions$/)
+    await expect(panel(page, 'Actions')).toHaveCount(0)
+    expect(await box(flatMenu(page))).toEqual(before)
   })
 
   test("A member's panel", async ({ page, browser }) => {
@@ -554,22 +596,57 @@ test.describe("The flat's actions beside its details on wide screens", () => {
   })
 
   test('Archiving from the panel', async ({ page }) => {
-    const id = await ownerWithFlat(page)
-    await page.goto(`/properties/${id}`)
-    await waitForHydration(page)
+    await archiveFlatFromPanel(page, await ownerWithFlat(page))
 
-    await panel(page, 'Actions')
-      .getByRole('button', { name: 'Archive flat' })
-      .click()
-    await page
-      .getByRole('dialog', { name: 'Archive the flat?' })
-      .getByRole('button', { name: 'Archive' })
-      .click()
-
-    await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole('status')).toHaveText(
       'Kuusikuja 3 B 12 archived',
     )
+  })
+
+  // Not scenarios: from 1200 px the actions are in a box of their own, which
+  // scrolls in a low window.
+  test.describe('in a low laptop window', () => {
+    test.use({ viewport: { width: 1280, height: 650 } })
+
+    const restore = (page: Page) =>
+      panel(page, 'Actions').getByRole('button', {
+        name: 'Restore to your list',
+      })
+    const band = (page: Page) =>
+      page.getByRole('region', { name: /^Archived \d/ })
+
+    test('a refused restore from the panel is in view', async ({ page }) => {
+      await signIn(page, uniqueEmail('palautus-paneeli'), 'Annika')
+      await addFlat(page, kuusikuja)
+      const id = await flatId(page, kuusikuja.streetAddress)
+      await archiveFlatFromPanel(page, id)
+      await addFlat(page, { ...kuusikuja, streetAddress: 'Koivupolku 7 A 4' })
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+
+      await restore(page).click()
+
+      const alert = page.getByRole('alert')
+      await expect(alert).toContainText('The free version has one flat')
+      await expect(alert).toBeInViewport({ ratio: 0.9 })
+      await expect(band(page)).toBeVisible()
+    })
+
+    test('restoring from the panel removes the band', async ({ page }) => {
+      const id = await ownerWithFlat(page)
+      await archiveFlatFromPanel(page, id)
+      await page.goto(`/properties/${id}`)
+      await waitForHydration(page)
+      await expect(band(page)).toBeVisible()
+
+      await restore(page).click()
+
+      await expect(band(page)).toHaveCount(0)
+      await expect(
+        panel(page, 'Actions').getByRole('button', { name: 'Archive flat' }),
+      ).toBeVisible()
+      await expect(page.getByRole('alert')).toHaveCount(0)
+    })
   })
 
   test.describe('on a tablet', () => {
@@ -963,6 +1040,23 @@ test.describe("An entry's details beside the entries on wide screens", () => {
     await expect(entriesTable(page)).toBeVisible()
   })
 
+  test('closing keeps the scroll position', async ({ page }) => {
+    await openTwoExpenses(page)
+    await entryRow(page, 'Insurance').getByRole('link').click()
+    await expect(entryDetails(page)).toContainText('-€98.00')
+    await page.setViewportSize({ width: 1280, height: 300 })
+    await entryRow(page, 'Insurance').scrollIntoViewIfNeeded()
+    await page.mouse.wheel(0, 60)
+    const scrollY = () => page.evaluate(() => window.scrollY)
+    await expect.poll(scrollY).toBeGreaterThan(0)
+
+    await entryDetails(page).getByRole('button', { name: 'Close' }).click()
+
+    await expect(entryDetails(page)).toHaveCount(0)
+    expect(await scrollY()).toBeGreaterThan(0)
+    await expect(entryRow(page, 'Insurance')).toBeInViewport()
+  })
+
   test('Choosing a category the open entry is not in', async ({ page }) => {
     const { id, year } = await openTwoExpenses(page)
     await entryRow(page, 'Insurance').getByRole('link').click()
@@ -1205,6 +1299,37 @@ test.describe('A document beside the documents on wide screens', () => {
     await expect(page).toHaveURL(paper)
   })
 
+  test('the chosen group is kept after the treatment form', async ({
+    page,
+  }) => {
+    const flat = await chargeInvoiceFlat(page)
+    const notice = await addChargeNotice(
+      page,
+      flat,
+      'charge_notice_capitalised',
+    )
+    const details = `/properties/${flat}/documents/${notice}?group=charges`
+    const open = async () => {
+      await page
+        .getByRole('link', { name: /^(Set|Change) the treatment$/ })
+        .click()
+      await expect(page).toHaveURL(/\/amounts\/treatment\?.*group=charges/)
+    }
+    await page.goto(details)
+    await waitForHydration(page)
+
+    await open()
+    await expect(
+      page.getByRole('button', { name: 'Save treatment' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page).toHaveURL(details)
+
+    await open()
+    await page.getByRole('button', { name: 'Save treatment' }).click()
+    await expect(page).toHaveURL(details)
+  })
+
   test('selecting a lower row keeps the scroll position', async ({ page }) => {
     await openTwoPapers(page)
     await documentLink(page, 'Yhtiökokous 2026').click()
@@ -1219,6 +1344,23 @@ test.describe('A document beside the documents on wide screens', () => {
     await expect(documentDetails(page, 'Tilinpäätös 2025')).toBeVisible()
     await expect(page.getByTitle('PDF file Tilinpäätös 2025')).toBeAttached()
     expect(await scrollY()).toBe(before)
+  })
+
+  test('closing keeps the scroll position', async ({ page }) => {
+    await openTwoPapers(page)
+    await documentLink(page, 'Tilinpäätös 2025').click()
+    const details = documentDetails(page, 'Tilinpäätös 2025')
+    await expect(details).toBeVisible()
+    await page.setViewportSize({ width: 1280, height: 300 })
+    await documentLink(page, 'Tilinpäätös 2025').scrollIntoViewIfNeeded()
+    const scrollY = () => page.evaluate(() => window.scrollY)
+    expect(await scrollY()).toBeGreaterThan(0)
+
+    await details.getByRole('button', { name: 'Close' }).click()
+
+    await expect(details).toHaveCount(0)
+    expect(await scrollY()).toBeGreaterThan(0)
+    await expect(documentLink(page, 'Tilinpäätös 2025')).toBeInViewport()
   })
 
   test('the list keeps its width on a large screen', async ({ page }) => {
@@ -1510,25 +1652,161 @@ test.describe("A tenancy's cards in two columns on wide screens", () => {
   })
 })
 
+/** The year summary's table of flats and form 7H's rows. */
+const taxTable = (page: Page) =>
+  page.getByRole('region', { name: 'Flats in one table' })
+
+test.describe('The year summary as a table on wide screens', () => {
+  test('The flats in a table beside the result', async ({ page }, testInfo) => {
+    await fourFlatCards(page)
+    await openYearSummary(page, new Date().getFullYear())
+    const table = taxTable(page)
+    await expect(table.getByRole('rowheader')).toHaveText([
+      ...FOUR_FLATS.map((address) => new RegExp(address)),
+      'Total',
+    ])
+    const [flats, result, pdf, help] = await Promise.all([
+      box(table),
+      box(page.getByRole('region', { name: 'Rental income after costs' })),
+      box(page.getByRole('button', { name: 'Download PDF' })),
+      box(page.getByRole('link', { name: /^Ask about taxes/ })),
+    ])
+
+    expect(result.y).toBeGreaterThan(pdf.y)
+    expect(result.y).toBeLessThanOrEqual(flats.y)
+    expect(result.x).toBeGreaterThan(flats.x + flats.width)
+    expect(pdf.x).toBe(result.x)
+    expect(pdf.y).toBeLessThan(flats.y)
+    expect(help.y).toBeLessThan(flats.y)
+    await fits(table)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'year summary table, laptop')
+  })
+
+  test('the whole table fits in Finnish', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '2000', '01/01/2025')
+    await page.goto('/account')
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Suomi' }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fi')
+    await openYearSummary(page, 2025)
+    const table = page.getByRole('region', { name: 'Asunnot taulukkona' })
+    await expect(table).toContainText('24\u00a0000,00')
+    await fits(table)
+    await page.setViewportSize({ width: 1200, height: 800 })
+    await fits(table)
+  })
+
+  test('The rows and the result of a flat', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '200', '01/01/2025')
+    await openYearSummary(page, 2025)
+    const row = taxTable(page).getByRole('row', { name: /Kuusikuja/ })
+    await expect(row.getByRole('cell')).toHaveText([
+      '€0.00',
+      '€2,400.00',
+      '€0.00',
+      '€0.00',
+      '€0.00',
+      '-€2,400.00',
+    ])
+  })
+
+  test('Opening a flat from its row', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await openYearSummary(page, 2025)
+    await taxTable(page).getByRole('cell').first().click()
+    await expect(page).toHaveURL(`/year-summary/${id}?year=2025`)
+  })
+
+  test.describe('on a small laptop', () => {
+    test.use({ viewport: { width: 1100, height: 800 } })
+
+    test('A narrower window has the cards', async ({ page }) => {
+      await ownerWithFlat(page)
+      await openYearSummary(page, 2025)
+      await expect(summaryCard(page, kuusikuja.streetAddress)).toBeVisible()
+      await expect(taxTable(page)).toBeHidden()
+      await noSideScroll(page)
+    })
+  })
+})
+
 test.describe('The form 7H page on wide screens', () => {
-  test('The details and the rows side by side on a laptop', async ({
+  const details = (page: Page) =>
+    page.getByRole('region', { name: 'Flat details' })
+  const rows = (page: Page) =>
+    page.getByRole('region', { name: 'Rental income and costs' })
+
+  test('The flats, the rows and the details side by side on a laptop', async ({
     page,
   }, testInfo) => {
     const id = await ownerWithFlat(page)
-    await page.goto(`/year-summary/${id}`)
+    await page.goto(`/year-summary/${id}?year=2025`)
     await waitForHydration(page)
-    const details = await box(
-      page.getByRole('region', { name: 'Flat details' }),
-    )
-    const rows = await box(
-      page.getByRole('region', { name: 'Rental income and costs' }),
-    )
+    const list = page.getByRole('navigation', { name: 'Flats' })
+    const [a, b, c] = await Promise.all([
+      box(list),
+      box(details(page)),
+      box(rows(page)),
+    ])
 
-    expect(details.y).toBe(rows.y)
-    expect(details.x + details.width).toBeLessThan(rows.x)
-    expect(details.width).toBeCloseTo(rows.width, 0)
+    expect(a.x + a.width).toBeLessThanOrEqual(b.x)
+    expect(a.x + a.width).toBeLessThanOrEqual(c.x)
+    expect(c.x + c.width).toBeLessThan(b.x)
+    expect(c.width).toBeGreaterThan(b.width)
+    await expect(
+      page.getByRole('link', { name: 'Back to the year summary' }),
+    ).toBeHidden()
     await noSideScroll(page)
     await checkAccessibility(page, testInfo, 'form 7H page, laptop')
+    await list.getByRole('link', { name: 'Year summary 2025' }).click()
+    await expect(page).toHaveURL('/year-summary?year=2025')
+  })
+
+  test('Going to another flat of the summary', async ({ page }) => {
+    await fourFlatCards(page)
+    const id = await flatId(page, 'Koivupolku 7 A 4')
+    const year = String(new Date().getFullYear())
+    await page.goto(`/year-summary/${id}?year=${year}`)
+    await waitForHydration(page)
+    const list = page.getByRole('navigation', { name: 'Flats' })
+    await expect(
+      list.getByRole('link', { name: /Koivupolku/ }),
+    ).toHaveAttribute('aria-current', 'page')
+    await list.getByRole('link', { name: /Rantatie/ }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Rantatie 15 C 21' }),
+    ).toBeVisible()
+    await expect(list.getByRole('link', { name: /Rantatie/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(
+      list.getByRole('link', { name: /Koivupolku/ }),
+    ).not.toHaveAttribute('aria-current')
+    await expect(page).toHaveURL(new RegExp(`year=${year}$`))
+  })
+
+  test.describe('on a small laptop', () => {
+    test.use({ viewport: { width: 1100, height: 800 } })
+
+    test('The details and the rows side by side on a small laptop', async ({
+      page,
+    }) => {
+      const id = await ownerWithFlat(page)
+      await page.goto(`/year-summary/${id}`)
+      await waitForHydration(page)
+      const [a, b] = await Promise.all([box(details(page)), box(rows(page))])
+
+      expect(a.y).toBe(b.y)
+      expect(a.x + a.width).toBeLessThan(b.x)
+      expect(a.width).toBeCloseTo(b.width, 0)
+      await noSideScroll(page)
+    })
   })
 })
 
@@ -1711,5 +1989,577 @@ test.describe('The statistics page on wide screens', () => {
         )
         .toBeLessThanOrEqual(1)
     })
+  })
+})
+
+test.describe('The rent payments as a table on wide screens', () => {
+  const lastYear = String(new Date().getFullYear() - 1)
+
+  /** Last year from October: October paid, November in part, December not. */
+  async function openAutumn(page: Page) {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/09/${lastYear}`,
+      start: `01/10/${lastYear}`,
+    })
+    const tenancy = await currentTenancyId(page, id)
+    await openRentMonth(page, id, tenancy, `${lastYear}-10`)
+    await recordPayment(page, { paidOn: `05/10/${lastYear}` })
+    await expect(rentRow(page, 'October')).toContainText('€890.00')
+    await openRentMonth(page, id, tenancy, `${lastYear}-11`)
+    await recordPayment(page, { amount: '500', paidOn: `04/11/${lastYear}` })
+    await expect(rentRow(page, 'November')).toContainText('€500.00')
+    await openRentPayments(page, id, lastYear)
+    return { id, tenancy }
+  }
+
+  const monthPanel = (page: Page, month: string) =>
+    page.getByRole('region', { name: `${month} rent`, exact: true })
+
+  /** No column of the table is cut off. */
+  async function expectWhole(table: Locator) {
+    await expect(table).toBeVisible()
+    const clipped = await table.evaluate(
+      ({ scrollWidth, clientWidth }) => scrollWidth - clientWidth,
+    )
+    expect(clipped).toBeLessThanOrEqual(0)
+  }
+
+  test('The months in a table', async ({ page }, testInfo) => {
+    await openAutumn(page)
+
+    const rows = rentTable(page).getByRole('row')
+    await expect(rows).toHaveCount(5)
+    await expect(rows.nth(1).getByRole('rowheader')).toHaveText('December')
+    await expect(rows.nth(1).getByRole('cell')).toHaveText([
+      `05/12/${lastYear}`,
+      '–',
+      'Late',
+      '€0.00',
+    ])
+    await expect(rows.nth(2).getByRole('cell')).toHaveText([
+      `05/11/${lastYear}`,
+      `04/11/${lastYear}`,
+      'Partly paid',
+      '€500.00',
+    ])
+    await expect(rows.nth(3).getByRole('cell')).toHaveText([
+      `05/10/${lastYear}`,
+      `05/10/${lastYear}`,
+      'Paid',
+      '€890.00',
+    ])
+    await expect(rows.nth(4)).toContainText('€1,390.00')
+    await expect(page.getByRole('list', { name: 'Months' })).toBeHidden()
+    // The rent received is beside the table, level with its top.
+    const table = await box(rentTable(page))
+    const received = await box(
+      page.getByRole('region', { name: `Rent received in ${lastYear}` }),
+    )
+    expect(received.x).toBeGreaterThanOrEqual(table.x + table.width)
+    expect(Math.abs(received.y - table.y)).toBeLessThanOrEqual(1)
+    await expectWhole(rentTable(page))
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'rent payments, laptop')
+  })
+
+  test('the whole table fits in Finnish with two tenants', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/01/${lastYear}`,
+      start: `01/01/${lastYear}`,
+      ending: {
+        by: 'Tenant',
+        noticeDate: `10/08/${lastYear}`,
+        lastDay: `30/09/${lastYear}`,
+      },
+    })
+    await addTenant(page, id, {
+      name: 'Mikko Lehtinen',
+      start: `01/10/${lastYear}`,
+      rent: '910',
+    })
+    const tenancy = await currentTenancyId(page, id)
+    // The widest status, with a payment date.
+    await openRentMonth(page, id, tenancy, `${lastYear}-11`)
+    await recordPayment(page, { amount: '500', paidOn: `04/11/${lastYear}` })
+    await expect(rentRow(page, 'November')).toContainText('€500.00')
+    await page.goto('/account')
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Suomi' }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fi')
+    await openRentPayments(page, id, lastYear)
+
+    const table = page.getByRole('region', {
+      name: 'Kuukausien vuokranmaksut taulukkona',
+    })
+    await expect(
+      table.getByRole('row').filter({ hasText: 'Marraskuu' }),
+    ).toContainText('Mikko Lehtinen')
+    await expect(
+      table.getByRole('row').filter({ hasText: 'Syyskuu' }),
+    ).toContainText('Aino Koski')
+    await expectWhole(table)
+    await noSideScroll(page)
+  })
+
+  test('Going through the months', async ({ page }, testInfo) => {
+    const { id, tenancy } = await openAutumn(page)
+    await rentRow(page, 'November').getByRole('link').click()
+
+    await expect(monthPanel(page, 'November')).toContainText('€390.00')
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/rent/${tenancy}/${lastYear}-11`),
+    )
+    await expect(rentRow(page, 'November').getByRole('link')).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    const table = await box(rentTable(page))
+    expect((await box(monthPanel(page, 'November'))).x).toBeGreaterThanOrEqual(
+      table.x + table.width,
+    )
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'month beside the rent payments')
+
+    // A click anywhere on the row opens the month too.
+    await rentRow(page, 'December').getByRole('cell').last().click()
+    await expect(monthPanel(page, 'December')).toBeVisible()
+    await expect(monthPanel(page, 'November')).toHaveCount(0)
+    await expect(page).toHaveURL(new RegExp(`/${lastYear}-12`))
+  })
+
+  test('Recording a payment beside the table', async ({ page }) => {
+    await openAutumn(page)
+    await rentRow(page, 'December').getByRole('link').click()
+    await expect(monthPanel(page, 'December')).toBeVisible()
+    const url = page.url()
+    await recordPayment(page, {})
+
+    await expect(rentRow(page, 'December')).toContainText('Paid')
+    await expect(rentRow(page, 'December')).toContainText('€890.00')
+    expect(page.url()).toBe(url)
+  })
+
+  test('a month chosen low in a long table opens in view', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/01/${lastYear}`,
+      start: `01/01/${lastYear}`,
+    })
+    await page.setViewportSize({ width: 1280, height: 400 })
+    await openRentPayments(page, id, lastYear)
+    const january = rentRow(page, 'January').getByRole('link')
+    await january.scrollIntoViewIfNeeded()
+    await january.click()
+
+    const panel = monthPanel(page, 'January')
+    await expect(
+      panel.getByRole('heading', { name: 'January rent', exact: true }),
+    ).toBeInViewport({ ratio: 1 })
+    // The year's figures are below the panel, not under it.
+    const received = page.getByRole('region', {
+      name: `Rent received in ${lastYear}`,
+    })
+    await received.scrollIntoViewIfNeeded()
+    await expect(received).toBeInViewport()
+    const shown = await box(panel)
+    expect((await box(received)).y).toBeGreaterThanOrEqual(
+      shown.y + shown.height,
+    )
+
+    // Another month opens from its top, not where this one was scrolled to.
+    await rentRow(page, 'February').getByRole('link').click()
+    await expect(
+      monthPanel(page, 'February').getByRole('heading', {
+        name: 'February rent',
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 })
+  })
+
+  test("Closing a month's payments", async ({ page }) => {
+    const { id } = await openAutumn(page)
+    await rentRow(page, 'November').getByRole('link').click()
+    await monthPanel(page, 'November')
+      .getByRole('button', { name: 'Close' })
+      .click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/rent\\?year=${lastYear}$`),
+    )
+    await expect(monthPanel(page, 'November')).toHaveCount(0)
+    await expect(rentTable(page)).toBeVisible()
+  })
+})
+
+/** Closes an open form without saving. */
+async function closeForm(page: Page) {
+  const close = page.getByRole('button', { name: 'Close', exact: true })
+  await expect(close).toBeVisible()
+  await waitForHydration(page)
+  await close.click()
+}
+
+/** The page shows the year, by its button and its address. */
+async function expectYear(page: Page, year: number) {
+  await expect(
+    page.getByRole('button', { name: String(year), exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(new RegExp(`\\?year=${String(year)}$`))
+}
+
+test.describe('The charges and their months on one page on wide screens', () => {
+  const lastYear = new Date().getFullYear() - 1
+  const october = `01/10/${String(lastYear)}`
+
+  /** A maintenance charge and Putkiremontti from last year's October. */
+  async function withCharges(page: Page) {
+    const id = await ownerWithFlat(page)
+    await openAmounts(page, id)
+    await setAmount(page, 'Maintenance charge', '214', october)
+    await addFinancingCharge(page, 'Putkiremontti', '86', october)
+    return id
+  }
+
+  const table = (page: Page) =>
+    page.getByRole('region', { name: 'Charges by month' })
+  const chooseLastYear = (page: Page) =>
+    page.getByRole('button', { name: String(lastYear), exact: true }).click()
+
+  test('The amounts and the months side by side', async ({
+    page,
+  }, testInfo) => {
+    await withCharges(page)
+    await chooseLastYear(page)
+
+    await expect(page).toHaveURL(
+      new RegExp(`/amounts\\?year=${String(lastYear)}$`),
+    )
+    const rows = table(page).getByRole('row')
+    await expect(rows).toHaveCount(5)
+    await expect(rows.first()).toContainText('Putkiremontti')
+    for (const [i, month] of ['December', 'November', 'October'].entries()) {
+      await expect(rows.nth(i + 1).getByRole('rowheader')).toContainText(month)
+      await expect(rows.nth(i + 1).getByRole('cell')).toHaveText([
+        '€214.00',
+        '€86.00',
+        '€300.00',
+      ])
+    }
+    await expect(rows.last().getByRole('cell')).toHaveText([
+      '€642.00',
+      '€258.00',
+      '€900.00',
+    ])
+    await expect(page.getByRole('list', { name: 'Months' })).toBeHidden()
+    const change = page.getByRole('button', {
+      name: 'Change: Maintenance charge',
+    })
+    const button = await box(change)
+    expect(button.x + button.width).toBeLessThanOrEqual(
+      (await box(table(page))).x,
+    )
+    await fits(table(page))
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'charges, laptop')
+  })
+
+  test('The charges page has the amounts beside it', async ({ page }) => {
+    const id = await withCharges(page)
+    await page.goto(`/properties/${id}/charges`)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Charges', exact: true }),
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    await expect(
+      page.getByRole('button', { name: 'Change: Maintenance charge' }),
+    ).toBeVisible()
+    await expect(table(page)).toBeVisible()
+  })
+
+  test('A one-off month in the table', async ({ page }) => {
+    await withCharges(page)
+    await setOneOffCharge(page, {
+      charge: 'Maintenance charge',
+      month: 'November',
+      year: lastYear,
+      amount: '0',
+      note: 'Vastikevapaa kuukausi',
+    })
+    await chooseLastYear(page)
+    const rows = table(page).getByRole('row')
+    await expect(rows).toHaveCount(6)
+    await expect(rows.nth(2).getByRole('cell')).toHaveText([
+      '€0.00',
+      '€86.00',
+      '€86.00',
+    ])
+    await expect(rows.nth(3)).toContainText('One-off month, usually €214.00')
+    await expect(rows.nth(3)).toContainText('Vastikevapaa kuukausi')
+  })
+
+  test('Choosing a year of the charges keeps the focus', async ({ page }) => {
+    await withCharges(page)
+    const button = page.getByRole('button', {
+      name: String(lastYear),
+      exact: true,
+    })
+    await button.press('Enter')
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await expect(page).toHaveURL(new RegExp(`year=${String(lastYear)}$`))
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(button).toBeFocused()
+  })
+
+  test('Changing a charge returns to the year shown', async ({ page }) => {
+    await withCharges(page)
+    await chooseLastYear(page)
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await setAmount(
+      page,
+      'Maintenance charge',
+      '220',
+      `01/12/${String(lastYear)}`,
+    )
+    // December, its change, November, October, the heading and the sums.
+    await expect(table(page).getByRole('row')).toHaveCount(6)
+    await expect(table(page)).toContainText('€220.00')
+    await expectYear(page, lastYear)
+
+    for (const opener of [
+      'Add a one-off month',
+      'Set: Treatment by the housing company',
+      'Change: Putkiremontti',
+      'Add financing charge',
+    ]) {
+      await page.getByRole('button', { name: opener, exact: true }).click()
+      await closeForm(page)
+      await expectYear(page, lastYear)
+    }
+  })
+
+  test('No charges on a wide screen', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/charges`)
+    await expect(
+      page.getByRole('button', { name: 'Set: Maintenance charge' }),
+    ).toBeVisible()
+    await expect(table(page)).toHaveCount(0)
+    await expect(page.getByText('No charges set')).toBeHidden()
+    // Alone, the amounts aren't squeezed into the column beside a table.
+    const card = page.getByRole('region', {
+      name: 'Maintenance charge',
+      exact: true,
+    })
+    expect((await box(card)).width).toBeGreaterThan(600)
+  })
+})
+
+test.describe('The usage charges and their months on one page on wide screens', () => {
+  const lastYear = new Date().getFullYear() - 1
+  const table = (page: Page) =>
+    page.getByRole('region', { name: 'Usage charges by month' })
+  const add = (page: Page) =>
+    page.getByRole('link', { name: 'Add a usage charge' })
+
+  test('The usage charges and the months side by side', async ({
+    page,
+  }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    const from = `01/10/${String(lastYear)}`
+    await addUsageCharge(page, id, { kind: 'Water charge', amount: '22', from })
+    await addUsageCharge(page, id, {
+      kind: 'Parking space',
+      amount: '15',
+      from,
+    })
+    await openUsageCharges(page, id)
+    await page
+      .getByRole('button', { name: String(lastYear), exact: true })
+      .click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/usage-charges\\?year=${String(lastYear)}$`),
+    )
+    const rows = table(page).getByRole('row')
+    await expect(rows).toHaveCount(5)
+    // Two charges of the same start are in no set order.
+    const water =
+      (await rows.first().getByRole('columnheader').nth(2).textContent()) ===
+      'Water charge'
+    const inOrder = (a: string, b: string) => (water ? [a, b] : [b, a])
+    for (const [i, month] of ['December', 'November', 'October'].entries()) {
+      await expect(rows.nth(i + 1).getByRole('rowheader')).toHaveText(
+        `${month}Vacant`,
+      )
+      await expect(rows.nth(i + 1).getByRole('cell')).toHaveText([
+        '1',
+        ...inOrder('€22.00', '€15.00'),
+        '€37.00',
+      ])
+    }
+    await expect(rows.last().getByRole('cell')).toHaveText([
+      '',
+      ...inOrder('€66.00', '€45.00'),
+      '€111.00',
+    ])
+    // At the top, and not in a bar at the bottom.
+    await expect(add(page)).toHaveCount(1)
+    await expect(
+      page.locator('header').and(page.locator(':has(h1)')),
+    ).toContainText('Add a usage charge')
+    await expect(
+      page.getByRole('link', { name: 'Change the usage charge: Water charge' }),
+    ).toBeVisible()
+    await fits(table(page))
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'usage charges, laptop')
+  })
+
+  test('Choosing a year of the usage charges keeps the focus', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: `01/10/${String(lastYear)}`,
+    })
+    await openUsageCharges(page, id)
+    const button = page.getByRole('button', {
+      name: String(lastYear),
+      exact: true,
+    })
+    await button.press('Enter')
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await expect(page).toHaveURL(new RegExp(`year=${String(lastYear)}$`))
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(button).toBeFocused()
+  })
+
+  test('Changing a usage charge returns to the year shown', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: `01/10/${String(lastYear)}`,
+    })
+    await openUsageCharges(page, id)
+    await page
+      .getByRole('button', { name: String(lastYear), exact: true })
+      .click()
+    await expect(table(page).getByRole('row')).toHaveCount(5)
+    await page
+      .getByRole('link', { name: 'Change the usage charge: Water charge' })
+      .click()
+    await waitForHydration(page)
+    await page.getByRole('textbox', { name: /amount/i }).fill('25')
+    await page
+      .getByRole('textbox', { name: 'Valid from' })
+      .fill(`01/12/${String(lastYear)}`)
+    await page.getByRole('button', { name: /^Save/ }).click()
+    await expect(table(page).getByRole('row')).toHaveCount(6)
+    await expect(table(page)).toContainText('€25.00')
+    await expectYear(page, lastYear)
+
+    for (const opener of [
+      add(page),
+      page.getByRole('link', { name: 'Add a one-off month' }),
+    ]) {
+      await opener.click()
+      await closeForm(page)
+      await expectYear(page, lastYear)
+    }
+  })
+
+  test('No usage charges on a wide screen', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await page.goto(`/properties/${id}/usage-charges/months`)
+    const none = page
+      .getByText('The flat has no usage charges.')
+      .filter({ visible: true })
+    await expect(none).toHaveCount(1)
+    await expect(add(page)).toBeVisible()
+    await expect(table(page)).toHaveCount(0)
+    // Alone, the content isn't squeezed into the column beside a table.
+    expect((await box(none)).width).toBeGreaterThan(600)
+  })
+})
+
+/** Four flats, the second with a tenant from today. */
+async function fourFlatsOneLet(page: Page) {
+  await fourFlatCards(page)
+  const id = await flatId(page, 'Koivupolku 7 A 4')
+  const today = new Date()
+  const start = [today.getDate(), today.getMonth() + 1]
+    .map((n) => String(n).padStart(2, '0'))
+    .concat(String(today.getFullYear()))
+    .join('/')
+  await addTenant(page, id, { ...aino, contractMade: start, start })
+  await page.goto('/')
+  await waitForHydration(page)
+}
+
+test.describe('The flats list on wide screens', () => {
+  const summary = (page: Page) => page.getByRole('region', { name: / rent$/ })
+
+  test("The month's rent beside the flats", async ({ page }, testInfo) => {
+    await fourFlatsOneLet(page)
+    const [a, b, c] = await Promise.all(
+      FOUR_FLATS.slice(0, 3).map((address) => box(card(page, address))),
+    )
+    const rent = await box(summary(page))
+
+    expect(b.y).toBe(a.y)
+    expect(c.y).toBeGreaterThan(a.y)
+    expect(rent.y).toBe(a.y)
+    expect(rent.x).toBeGreaterThanOrEqual(b.x + b.width)
+    await noSideScroll(page)
+    await checkAccessibility(page, testInfo, 'flats list with rent, laptop')
+  })
+
+  test('Adding a flat from beside the title', async ({ page }) => {
+    await fourFlatCards(page)
+    // The one beside the title is the only one: the header with the logo and
+    // its own link isn't shown.
+    await expect(page.locator('header')).toBeHidden()
+    await expect(page.getByRole('link', { name: 'Add flat' })).toHaveCount(1)
+    const add = page.getByRole('main').getByRole('link', { name: 'Add flat' })
+    const title = await box(page.getByRole('heading', { level: 1 }))
+    const button = await box(add)
+    expect(button.x).toBeGreaterThan(title.x + title.width)
+    expect(button.y).toBeLessThan(title.y + title.height)
+    await add.click()
+    await expect(page).toHaveURL(/\/properties\/new$/)
+  })
+})
+
+test.describe('The flat details page in two columns on wide screens', () => {
+  test('The rent and the latest entries side by side', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+
+    const at = (name: string | RegExp) =>
+      box(page.getByRole('region', { name, exact: true }))
+    const flat = await at('Kuusikuja 3 B 12')
+    const rent = await at(/ rent$/)
+    const latest = await at('Latest entries')
+    const documents = await at('Documents')
+    expect(rent.y).toBeGreaterThanOrEqual(flat.y + flat.height)
+    expect(rent.x).toBe(flat.x)
+    expect(latest.x).toBeGreaterThanOrEqual(rent.x + rent.width)
+    expect(latest.y).toBe(rent.y)
+    expect(latest.x + latest.width).toBe(flat.x + flat.width)
+    expect(documents.x).toBe(latest.x)
+    expect(documents.y).toBeGreaterThanOrEqual(latest.y + latest.height)
+    await noSideScroll(page)
   })
 })

@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getUsageCharges } from '#/features/usage-charges/functions'
 import { UsageChargeExceptionForm } from '#/features/usage-charges/UsageChargeExceptionForm'
+import { yearParam } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 const search = z.object({
@@ -23,8 +24,8 @@ const search = z.object({
     .catch(undefined),
   /** Opened from the income and costs page: it returns there. */
   from: z.literal('ledger').optional().catch(undefined),
-  /** The income and costs page's year, to return to. */
-  year: z.number().int().min(2000).max(2100).optional().catch(undefined),
+  /** The year shown on the page the form was opened from, to return to. */
+  year: yearParam,
 })
 
 export const Route = createFileRoute(
@@ -84,6 +85,7 @@ function UsageChargeExceptionRoute() {
       : router.navigate({
           to: '/properties/$propertyId/usage-charges',
           params: { propertyId },
+          search: { year },
         })
   return (
     <UsageChargeExceptionForm

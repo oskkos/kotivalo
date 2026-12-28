@@ -50,7 +50,9 @@ test.describe('The usage charges page', () => {
   test('A flat without usage charges', async ({ page }) => {
     const id = await ownerWithFlat(page)
     await openUsageCharges(page, id)
-    await expect(page.getByText('The flat has no usage charges.')).toBeVisible()
+    await expect(
+      page.getByText('The flat has no usage charges.').first(),
+    ).toBeVisible()
     await expect(
       page.getByRole('link', { name: 'Add a usage charge' }),
     ).toBeVisible()
@@ -74,7 +76,9 @@ test.describe('The usage charges page', () => {
       note: 'Sauna kiinni',
     })
     await openUsageCharges(jussi, id)
-    await expect(jussi.getByText('Sauna', { exact: true })).toBeVisible()
+    await expect(
+      jussi.getByRole('list', { name: 'Usage charges' }),
+    ).toContainText('Sauna')
     const card = jussi.getByRole('region', { name: 'One-off months' })
     await expect(card).toContainText('March 2026')
     await expect(card).toContainText('Sauna kiinni')
@@ -336,7 +340,9 @@ test.describe('Undoing the latest usage charge change', () => {
       .getByRole('button', { name: 'Undo change' })
       .click()
     await expect(page).toHaveURL(/\/usage-charges$/)
-    await expect(page.getByText('The flat has no usage charges.')).toBeVisible()
+    await expect(
+      page.getByText('The flat has no usage charges.').first(),
+    ).toBeVisible()
   })
 })
 
@@ -581,5 +587,41 @@ test.describe('Removing a one-off usage charge', () => {
         .getByRole('listitem')
         .filter({ hasText: 'March' }),
     ).toContainText('Water charge 2 × €22.00')
+  })
+})
+
+test.describe('The usage charges and their months on one page on wide screens', () => {
+  test('A phone has the usage charges and the months apart', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addUsageCharge(page, id, {
+      kind: 'Water charge',
+      amount: '22',
+      from: `01/10/${String(new Date().getFullYear() - 1)}`,
+    })
+    const months = page.getByRole('list', { name: 'Months' })
+    const charges = page.getByRole('list', {
+      name: 'Usage charges',
+      exact: true,
+    })
+    const title = (name: string) =>
+      page.getByRole('heading', { level: 1, name, exact: true })
+    const add = page.getByRole('link', { name: 'Add a usage charge' })
+    await openUsageCharges(page, id)
+    await expect(title('Usage charges')).toBeVisible()
+    await expect(charges).toBeVisible()
+    await expect(add).toHaveCount(1)
+    await expect(months).toBeHidden()
+
+    await page.goto(`/properties/${id}/usage-charges/months`)
+    await expect(title('Usage charges by month')).toBeVisible()
+    await expect(title('Usage charges')).toBeHidden()
+    await expect(months).toBeVisible()
+    await expect(charges).toBeHidden()
+    await expect(
+      page.getByRole('region', { name: 'Usage charges by month' }),
+    ).toBeHidden()
+    await expect(add).toBeHidden()
   })
 })

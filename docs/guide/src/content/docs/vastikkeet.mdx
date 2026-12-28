@@ -32,6 +32,9 @@ requirements:
     name: 'Charges are recorded as monthly periods'
     hash: '7052f01c7e32'
   - spec: recurring-amounts
+    name: 'The charges and their months on one page on wide screens'
+    hash: '82215409359d'
+  - spec: recurring-amounts
     name: 'The charge amounts page'
     hash: '8fcbb7b26e19'
   - spec: recurring-amounts
@@ -143,6 +146,8 @@ Asunnon tietojen kohta <Ui key="charges_title" /> näyttää vastikkeet vuosi ke
 - kuukauden, jona asunnolla ei ollut vuokrasuhdetta yhtenäkään päivänä, merkintä <Ui key="vacant_month_mark" />. Sivu kertoo, mitä merkintä tarkoittaa. Summat ovat koko asunnon, joten merkintä ei riipu kenenkään osuudesta.
 
 <Shot id="charges-year" alt="Vastikkeet kuukausittain -sivu" />
+
+Leveällä näytöllä, kuten tietokoneella, vastikkeet ja niiden kuukaudet ovat samalla sivulla: summat vasemmalla ja vuoden kuukaudet oikealla taulukkona, jossa on sarake jokaiselle vastikkeelle ja kuukauden summalle. Alimmalla rivillä ovat kuukaudet yhteensä. Summat pysyvät näkyvissä, kun valitset toisen vuoden.
 
 <Shot
   id="charges-one-off"

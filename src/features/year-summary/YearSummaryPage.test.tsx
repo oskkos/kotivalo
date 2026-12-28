@@ -37,6 +37,13 @@ const card = (over: Partial<FlatCard> = {}): FlatCard => ({
   share: 5000,
   income: 489500,
   costs: 225500,
+  rows: {
+    '2.1': 489500,
+    '2.2': 141900,
+    '2.3': 0,
+    '2.4': 67100,
+    '2.5': 16500,
+  },
   checks: [],
   owners: [],
   ...over,
@@ -60,6 +67,7 @@ function renderPage(v: YearSummaryView, onYear = vi.fn(), onPerson = vi.fn()) {
       view={v}
       onYear={onYear}
       onPerson={onPerson}
+      onFlat={vi.fn()}
       bottomNav={null}
     />,
   )
@@ -165,7 +173,9 @@ describe('The year summary page', () => {
         ],
       }),
     )
-    expect(screen.getByText('Improvement before letting')).toBeVisible()
+    expect(
+      within(flatLinks()[0]).getByText('Improvement before letting'),
+    ).toBeVisible()
     expect(
       screen.queryByText('Housing company and Business ID missing'),
     ).toBeNull()
@@ -174,9 +184,11 @@ describe('The year summary page', () => {
       'Vacant 3 months',
       'Housing company details missing',
     ]) {
-      expect(screen.getByText(text)).toBeVisible()
+      expect(within(flatLinks()[0]).getByText(text)).toBeVisible()
     }
-    expect(screen.getByText(/^Share changed 0?1\/0?7$/)).toBeVisible()
+    expect(
+      within(flatLinks()[0]).getByText(/^Share changed 0?1\/0?7$/),
+    ).toBeVisible()
   })
 
   test('shows a chip for each share change', () => {
@@ -197,7 +209,9 @@ describe('The year summary page', () => {
         ],
       }),
     )
-    expect(screen.getAllByText(/^Share changed/)).toHaveLength(2)
+    expect(within(flatLinks()[0]).getAllByText(/^Share changed/)).toHaveLength(
+      2,
+    )
   })
 
   test('names the flats not included and what the figures leave out', () => {
@@ -253,7 +267,9 @@ describe('The year summary page', () => {
         ],
       }),
     )
-    expect(screen.getByText('Housing company details missing')).toBeVisible()
+    expect(
+      within(flatLinks()[0]).getByText('Housing company details missing'),
+    ).toBeVisible()
     expect(
       screen.queryByText('Housing company and Business ID missing'),
     ).toBeNull()
@@ -272,9 +288,13 @@ describe('The year summary page', () => {
       }),
     )
     expect(
-      screen.getByText('As Oy Kuusikuja 3 · Business ID missing'),
+      within(flatLinks()[0]).getByText(
+        'As Oy Kuusikuja 3 · Business ID missing',
+      ),
     ).toBeVisible()
-    expect(screen.getByText('Housing company details missing')).toBeVisible()
+    expect(
+      within(flatLinks()[0]).getByText('Housing company details missing'),
+    ).toBeVisible()
   })
 
   test('A user without flats is offered to add one', () => {
@@ -318,7 +338,7 @@ describe('Choosing whose figures', () => {
     expect(screen.getByText('Share: Mikko Virtanen · 1 flat')).toBeVisible()
     expect(screen.getByText('Shared flats only')).toBeVisible()
     expect(screen.getByText(/may have other rental flats/)).toBeVisible()
-    expect(screen.getByText('Share 50%')).toBeVisible()
+    expect(within(flatLinks()[0]).getByText('Share 50%')).toBeVisible()
     expect(
       screen.getByText(
         'Not included: Koivupolku 7 A 4, because Mikko Virtanen had no ownership share in it in 2025.',
@@ -348,7 +368,9 @@ describe('Choosing whose figures', () => {
     )
     expect(screen.getByText('Whole flats · 1 flat')).toBeVisible()
     expect(screen.getByText(/are not reported as such/)).toBeVisible()
-    expect(screen.getByText('Annika 50% · Mikko Virtanen 50%')).toBeVisible()
+    expect(
+      within(flatLinks()[0]).getByText('Annika 50% · Mikko Virtanen 50%'),
+    ).toBeVisible()
     expect(flatLinks()[0]).toHaveAttribute(
       'href',
       '/year-summary/kuusikuja?year=2025&person=whole',
@@ -521,6 +543,7 @@ describe('What to remember on the tax return', () => {
         view={view({ holder: MIKKO, people: [{ ...MIKKO, flats: 1 }] })}
         onYear={vi.fn()}
         onPerson={vi.fn()}
+        onFlat={vi.fn()}
         bottomNav={null}
       />,
     )
@@ -542,5 +565,52 @@ describe('What to remember on the tax return', () => {
         /income generation loan \(tulonhankkimislaina\)/,
       ),
     ).toBeVisible()
+  })
+})
+
+describe('The year summary as a table on wide screens', () => {
+  // jsdom has a narrow window, so the table is hidden there.
+  const hidden = { hidden: true }
+  const cells = (row: HTMLElement) =>
+    within(row)
+      .getAllByRole('cell', hidden)
+      .map((cell) => cell.textContent)
+
+  test('the rows, the result and the totals in address order', () => {
+    renderPage(
+      view({
+        flats: [
+          card(),
+          card({
+            propertyId: 'hallilantie',
+            streetAddress: 'Hallilantie 12 B 8',
+            income: 100000,
+            costs: 10000,
+            rows: { '2.1': 100000, '2.2': 0, '2.3': 10000, '2.4': 0, '2.5': 0 },
+          }),
+        ],
+      }),
+    )
+    const [, first, second, total] = within(
+      screen.getByLabelText('Flats in one table'),
+    ).getAllByRole('row', hidden)
+    expect(first).toHaveTextContent('Hallilantie 12 B 8')
+    expect(second).toHaveTextContent('Kuusikuja 3 B 12')
+    expect(cells(second)).toEqual([
+      '€4,895.00',
+      '€1,419.00',
+      '€0.00',
+      '€671.00',
+      '€165.00',
+      '€2,640.00',
+    ])
+    expect(cells(total)).toEqual([
+      '€5,895.00',
+      '€1,419.00',
+      '€100.00',
+      '€671.00',
+      '€165.00',
+      '€3,540.00',
+    ])
   })
 })

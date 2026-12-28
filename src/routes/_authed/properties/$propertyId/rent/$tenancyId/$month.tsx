@@ -9,7 +9,8 @@ import Link from '@mui/material/Link'
 import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getRentMonth } from '#/features/rent-payments/functions'
-import { RentMonthPage } from '#/features/rent-payments/RentMonthPage'
+import { RentMonthDetails } from '#/features/rent-payments/RentMonthDetails'
+import { RentPaymentsPage } from '#/features/rent-payments/RentPaymentsPage'
 import { MONTH } from '#/features/rent-payments/schemas'
 import { m } from '#/paraglide/messages.js'
 
@@ -57,23 +58,34 @@ function RentMonthRoute() {
   const { propertyId, tenancyId, month } = Route.useParams()
   const { year } = Route.useSearch()
   const router = useRouter()
-  return (
-    <RentMonthPage
+  const monthYear = Number(month.slice(0, 4))
+  const toList = (chosen: number, resetScroll = true) => {
+    void router.navigate({
+      to: '/properties/$propertyId/rent',
+      params: { propertyId },
+      search: { year: chosen },
+      resetScroll,
+    })
+  }
+  const onBack = () => {
+    if (year === undefined) {
+      void router.navigate({
+        to: '/properties/$propertyId',
+        params: { propertyId },
+      })
+      return
+    }
+    toList(year)
+  }
+  const details = (
+    <RentMonthDetails
       view={view}
       propertyId={propertyId}
       address={view.property.streetAddress}
       backTo={year === undefined ? 'flat' : 'payments'}
-      onBack={() => {
-        void (year === undefined
-          ? router.navigate({
-              to: '/properties/$propertyId',
-              params: { propertyId },
-            })
-          : router.navigate({
-              to: '/properties/$propertyId/rent',
-              params: { propertyId },
-              search: { year },
-            }))
+      onBack={onBack}
+      onClose={() => {
+        toList(monthYear, false)
       }}
       onChanged={() => router.invalidate()}
       exceptionAdd={
@@ -105,6 +117,29 @@ function RentMonthRoute() {
             )
           : undefined
       }
+    />
+  )
+  return (
+    <RentPaymentsPage
+      // The flat's payments, which wide screens show beside the month.
+      view={{ ...view, payments: view.allPayments }}
+      propertyId={propertyId}
+      address={view.property.streetAddress}
+      year={monthYear}
+      onBack={onBack}
+      onYear={(chosen) => {
+        toList(chosen)
+      }}
+      onMonth={(chosen) => {
+        void router.navigate({
+          to: '/properties/$propertyId/rent/$tenancyId/$month',
+          params: { propertyId, ...chosen },
+          search: { year: monthYear },
+          resetScroll: false,
+        })
+      }}
+      onChanged={() => router.invalidate()}
+      selected={{ tenancyId, month, details }}
     />
   )
 }

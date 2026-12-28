@@ -1,13 +1,16 @@
 // A flat's rent payments by year (Design canvas: Vuokranmaksut; openspec:
 // rent-payments, "The rent payments page"): the rent received in the year by
 // payment date, the months with their statuses, newest first, and a warning
-// for the months not fully paid.
+// for the months not fully paid. From 1200 px the months are a table, with the
+// year's figures and the chosen month beside it ("The rent payments as a table
+// on wide screens").
 import Box from '@mui/material/Box'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { createLink } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { DetailsPanel } from '#/components/DetailsPanel'
 import { YearChoice } from '#/components/YearChoice'
 import { monthOf } from '#/features/recurring-amounts/periods'
 import type { TenancyWithPeriods } from '#/features/properties/property-data.server'
@@ -22,13 +25,15 @@ import Button from '@mui/material/Button'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
-import { statusText } from './labels'
+import { shortStatus } from './labels'
 import { MarkYearPaidDialog } from './MarkYearPaidDialog'
 import type { RentPayment } from './rent-payment.repository.server'
+import { RentTable, type ChosenMonth } from './RentTable'
 import {
   MAX_MONTHS_TO_MARK,
   monthsNotFullyPaid,
   monthsToMark,
+  rentMonth,
   rentMonths,
   tenancyMonths,
   type RentMonth,
@@ -54,6 +59,9 @@ interface Props {
   year: number | undefined
   onBack: () => void
   onYear: (year: number) => void
+  onMonth: (chosen: ChosenMonth) => void
+  /** The month open beside the table, or alone below 1200 px. */
+  selected?: ChosenMonth & { details: ReactNode }
   /** The flat's data changed: read it again. */
   onChanged: () => Promise<void>
 }
@@ -117,23 +125,6 @@ export function rentYears(
   return years
 }
 
-/** The short status a row of the list shows. */
-function shortStatus(row: RentMonth): string {
-  switch (row.status.kind) {
-    case 'paid':
-      return m.rent_short_paid()
-    case 'partly_paid':
-      return m.rent_short_partly_paid()
-    case 'late':
-      return m.rent_short_late()
-    case 'due':
-    case 'nothing_to_pay':
-      return statusText(row.status)
-    case 'rent_not_set':
-      return m.rent_short_rent_not_set()
-  }
-}
-
 /** The line under a row's month. */
 function rowDetail(row: RentMonth): string {
   const { status } = row
@@ -173,19 +164,32 @@ export function monthList(rows: readonly RentMonth[]): string {
 export function RentPaymentsPage(props: Props) {
   const { view } = props
   const [marking, setMarking] = useState(false)
-  const years = rentYears(view.tenancies, view.payments, view.today)
+  const { selected } = props
   const currentYear = Number(view.today.slice(0, 4))
-  const year = props.year ?? currentYear
+  // A year ahead has only the month that is open, so closing it returns here.
+  const asked = props.year ?? currentYear
+  const year = props.selected ? asked : Math.min(asked, currentYear)
+  const past = rentYears(view.tenancies, view.payments, view.today)
+  // A month still ahead can be open by its address: it has its year and row.
+  const years = selected && !past.includes(year) ? [year, ...past] : past
   const data = {
     tenancies: view.tenancies,
     payments: view.payments,
     today: view.today,
   }
-  const rows = rentMonths({
+  const listed = rentMonths({
     ...data,
     from: `${String(year)}-01`,
-    to: year === currentYear ? monthOf(view.today) : `${String(year)}-12`,
+    to: year >= currentYear ? monthOf(view.today) : `${String(year)}-12`,
   })
+  const ahead =
+    selected && selected.month > monthOf(view.today)
+      ? view.tenancies.find((tenancy) => tenancy.id === selected.tenancyId)
+      : undefined
+  const rows =
+    selected && ahead
+      ? [rentMonth(ahead, selected.month, data), ...listed]
+      : listed
   const received = view.payments
     .filter((p) => p.paidOn.startsWith(`${String(year)}-`))
     .reduce((sum, p) => sum + p.amount, 0)
@@ -195,17 +199,50 @@ export function RentPaymentsPage(props: Props) {
   const toMark = monthsToMark({ ...data, year })
   const showTenant = new Set(rows.map((row) => row.tenancy.id)).size > 1
 
-  return (
-    <Page width="page">
-      <FlatPageHeader
-        title={m.rent_payments_title()}
-        line={props.address}
-        backLabel={m.amounts_back()}
-        onBack={props.onBack}
+  // A month's payments take the list's place below `lg`.
+  const listOnly = {
+    display: { xs: selected ? 'none' : 'flex', lg: 'flex' },
+    flexDirection: 'column',
+    gap: 1.5,
+    minWidth: 0,
+  } as const
+  const yearChoice =
+    years.length === 0 ? null : (
+      <YearChoice
+        label={m.rent_payments_year()}
+        years={years}
+        year={year}
+        onYear={props.onYear}
       />
-      <Stack
+    )
+
+  return (
+    <Page width="wide">
+      <Box sx={{ display: { xs: selected ? 'none' : 'block', lg: 'block' } }}>
+        <FlatPageHeader
+          title={m.rent_payments_title()}
+          line={props.address}
+          backLabel={m.amounts_back()}
+          onBack={props.onBack}
+          wideActions={yearChoice}
+        />
+      </Box>
+      <Box
         component="main"
-        sx={{ flex: 1, gap: 1.5, px: 2.5, pt: 1.25, pb: 3 }}
+        sx={{
+          flex: 1,
+          display: { xs: 'flex', lg: 'grid' },
+          flexDirection: 'column',
+          gridTemplateColumns: {
+            lg: 'minmax(0, 1fr) 320px',
+            xl: 'minmax(0, 1fr) 420px',
+          },
+          columnGap: 2.5,
+          rowGap: 1.5,
+          px: { xs: selected ? 0 : 2.5, lg: 2.5 },
+          pt: { xs: selected ? 0 : 1.25, lg: 1.25 },
+          pb: { xs: selected ? 0 : 3, lg: 3 },
+        }}
       >
         {years.length === 0 ? (
           <Typography
@@ -215,134 +252,199 @@ export function RentPaymentsPage(props: Props) {
               py: 3,
               textAlign: 'center',
               fontWeight: 800,
+              gridColumn: '1 / -1',
             }}
           >
             {m.rent_payments_empty()}
           </Typography>
         ) : (
           <>
-            <YearChoice
-              label={m.rent_payments_year()}
-              years={years}
-              year={year}
-              onYear={props.onYear}
-            />
-            <Stack
-              component="section"
-              aria-labelledby="received-title"
-              sx={{ ...card, px: 2, py: 1.75, gap: 0.5 }}
+            {/* As tall as the table, so what is in it stays in view beside a
+                long one. Below `lg` neither box is there. */}
+            <Box
+              sx={{
+                display: { xs: 'contents', lg: 'block' },
+                gridColumn: 2,
+                gridRow: 1,
+                minWidth: 0,
+              }}
             >
-              <Typography
-                id="received-title"
-                component="h2"
-                variant="body2"
-                sx={{ fontWeight: 800, color: 'text.secondary' }}
-              >
-                {m.rent_payments_received({ year: String(year) })}
-              </Typography>
-              <Typography sx={{ fontSize: 26, fontWeight: 900 }}>
-                {formatMoney(received)}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {m.rent_payments_received_note()}
-              </Typography>
-            </Stack>
-            {unpaid.length > 0 ? (
-              <Stack
-                role="note"
-                direction="row"
-                sx={{
-                  gap: 1.25,
-                  alignItems: 'flex-start',
-                  bgcolor: roles.tint.yellow,
-                  borderRadius: `${String(radii.tile)}px`,
-                  px: 1.75,
-                  py: 1.5,
-                }}
-              >
-                <Box sx={{ display: 'flex', flexShrink: 0, mt: 0.25 }}>
-                  <Icon path={ALERT} size={20} />
-                </Box>
-                <Typography sx={{ fontSize: 13, fontWeight: 800 }}>
-                  {m.rent_payments_unpaid({
-                    count: unpaid.length,
-                    months: monthList(unpaid),
-                  })}
-                </Typography>
-              </Stack>
-            ) : null}
-            {view.canRecord && toMark.length >= 2 ? (
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  setMarking(true)
-                }}
-                sx={{ alignSelf: 'flex-start', minHeight: 44 }}
-              >
-                {m.rent_payments_mark_year({ year: String(year) })}
-              </Button>
-            ) : null}
-            {rows.length > 0 ? (
+              {/* Its own for each month, so that another month opens from its
+                  top and not where this one was scrolled to. */}
               <Box
-                component="ul"
-                aria-label={m.rent_payments_months()}
+                key={
+                  selected ? `${selected.tenancyId}-${selected.month}` : 'none'
+                }
                 sx={{
-                  ...card,
-                  m: 0,
-                  p: 0,
-                  listStyle: 'none',
-                  overflow: 'hidden',
+                  display: { xs: 'contents', lg: 'flex' },
+                  flexDirection: 'column',
+                  gap: 1.5,
+                  position: { lg: 'sticky' },
+                  top: { lg: 16 },
+                  // No taller than the window, or a long month would have no
+                  // room to stay in view.
+                  maxHeight: { lg: 'calc(100dvh - 32px)' },
+                  overflowY: { lg: 'auto' },
                 }}
               >
-                {rows.map((row, i) => (
+                {/* The chosen month above the year's figures, so recording a
+                    payment needs no scrolling on a laptop. The box is as tall
+                    as the panel, which then never slides over the figures. */}
+                {selected ? (
                   <Box
-                    key={`${row.month}-${row.tenancy.id}`}
-                    component="li"
                     sx={{
-                      borderTop:
-                        i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
+                      flex: { xs: 1, lg: 'none' },
+                      display: 'flex',
+                      flexDirection: 'column',
+                      minWidth: 0,
                     }}
                   >
-                    <RowLink
-                      to="/properties/$propertyId/rent/$tenancyId/$month"
-                      params={{
-                        propertyId: props.propertyId,
-                        tenancyId: row.tenancy.id,
-                        month: row.month,
-                      }}
-                      search={{ year }}
-                      underline="none"
+                    <DetailsPanel>{selected.details}</DetailsPanel>
+                  </Box>
+                ) : null}
+                <Stack sx={listOnly}>
+                  <Box sx={{ display: { lg: 'none' } }}>{yearChoice}</Box>
+                  <Stack
+                    component="section"
+                    aria-labelledby="received-title"
+                    sx={{ ...card, px: 2, py: 1.75, gap: 0.5 }}
+                  >
+                    <Typography
+                      id="received-title"
+                      component="h2"
+                      variant="body2"
+                      sx={{ fontWeight: 800, color: 'text.secondary' }}
+                    >
+                      {m.rent_payments_received({ year: String(year) })}
+                    </Typography>
+                    <Typography sx={{ fontSize: 26, fontWeight: 900 }}>
+                      {formatMoney(received)}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {m.rent_payments_received_note()}
+                    </Typography>
+                  </Stack>
+                  {unpaid.length > 0 ? (
+                    <Stack
+                      role="note"
+                      direction="row"
                       sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.5,
-                        minHeight: 60,
-                        pl: 2,
-                        pr: 1.5,
-                        py: 0.75,
-                        color: 'text.primary',
+                        gap: 1.25,
+                        alignItems: 'flex-start',
+                        bgcolor: roles.tint.yellow,
+                        borderRadius: `${String(radii.tile)}px`,
+                        px: 1.75,
+                        py: 1.5,
                       }}
                     >
-                      <Stack sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
-                          {formatMonthName(row.month)}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {showTenant
-                            ? `${row.tenancy.tenantName} · ${rowDetail(row)}`
-                            : rowDetail(row)}
-                        </Typography>
-                      </Stack>
-                      <StatusChip status={row.status} text={shortStatus(row)} />
-                      <Icon path={NEXT} size={18} />
-                    </RowLink>
-                  </Box>
-                ))}
+                      <Box sx={{ display: 'flex', flexShrink: 0, mt: 0.25 }}>
+                        <Icon path={ALERT} size={20} />
+                      </Box>
+                      <Typography sx={{ fontSize: 13, fontWeight: 800 }}>
+                        {m.rent_payments_unpaid({
+                          count: unpaid.length,
+                          months: monthList(unpaid),
+                        })}
+                      </Typography>
+                    </Stack>
+                  ) : null}
+                  {view.canRecord && toMark.length >= 2 ? (
+                    <Button
+                      variant="outlined"
+                      onClick={() => {
+                        setMarking(true)
+                      }}
+                      sx={{ alignSelf: 'flex-start', minHeight: 44 }}
+                    >
+                      {m.rent_payments_mark_year({ year: String(year) })}
+                    </Button>
+                  ) : null}
+                </Stack>
               </Box>
+            </Box>
+            {rows.length > 0 ? (
+              <Stack
+                sx={{
+                  ...listOnly,
+                  gridColumn: 1,
+                  gridRow: 1,
+                  alignSelf: { lg: 'start' },
+                }}
+              >
+                <RentTable
+                  propertyId={props.propertyId}
+                  year={year}
+                  rows={rows}
+                  payments={view.payments}
+                  showTenant={showTenant}
+                  selected={selected}
+                  onMonth={props.onMonth}
+                />
+                <Box
+                  component="ul"
+                  aria-label={m.rent_payments_months()}
+                  sx={{
+                    ...card,
+                    m: 0,
+                    p: 0,
+                    listStyle: 'none',
+                    overflow: 'hidden',
+                    display: { lg: 'none' },
+                  }}
+                >
+                  {rows.map((row, i) => (
+                    <Box
+                      key={`${row.month}-${row.tenancy.id}`}
+                      component="li"
+                      sx={{
+                        borderTop:
+                          i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
+                      }}
+                    >
+                      <RowLink
+                        to="/properties/$propertyId/rent/$tenancyId/$month"
+                        params={{
+                          propertyId: props.propertyId,
+                          tenancyId: row.tenancy.id,
+                          month: row.month,
+                        }}
+                        search={{ year }}
+                        underline="none"
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1.5,
+                          minHeight: 60,
+                          pl: 2,
+                          pr: 1.5,
+                          py: 0.75,
+                          color: 'text.primary',
+                        }}
+                      >
+                        <Stack sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
+                            {formatMonthName(row.month)}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {showTenant
+                              ? `${row.tenancy.tenantName} · ${rowDetail(row)}`
+                              : rowDetail(row)}
+                          </Typography>
+                        </Stack>
+                        <StatusChip
+                          status={row.status}
+                          text={shortStatus(row)}
+                        />
+                        <Icon path={NEXT} size={18} />
+                      </RowLink>
+                    </Box>
+                  ))}
+                </Box>
+              </Stack>
             ) : null}
           </>
         )}
-      </Stack>
+      </Box>
       {marking ? (
         <MarkYearPaidDialog
           propertyId={props.propertyId}

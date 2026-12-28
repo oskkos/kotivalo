@@ -229,3 +229,24 @@ test.describe('The charges page', () => {
     )
   })
 })
+
+test.describe('The charges and their months on one page on wide screens', () => {
+  test('A phone has the amounts and the months apart', async ({ page }) => {
+    const id = await flatWithCharges(page)
+    const maintenance = page.getByRole('button', {
+      name: 'Change: Maintenance charge',
+    })
+    const table = page.getByRole('region', { name: 'Charges by month' })
+    await openAmounts(page, id)
+    await expect(maintenance).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Months' })).toBeHidden()
+
+    await openCharges(page, id)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Charges by month' }),
+    ).toBeVisible()
+    await expect(months(page).first()).toBeVisible()
+    await expect(table).toBeHidden()
+    await expect(maintenance).toBeHidden()
+  })
+})

@@ -5,6 +5,7 @@ import {
   openRentMonth,
   openRentPayments,
   recordPayment,
+  rentTable,
 } from './support/rent-payments'
 import { checkAccessibility } from './support/axe'
 import { accepted, coOwned, ownerWithFlat } from './support/sharing'
@@ -41,7 +42,9 @@ test.describe('Recording a rent payment', () => {
     await openRentMonth(page, id, tenancy, '2026-01')
 
     await recordPayment(page, { amount: '500', paidOn: '04/01/2026' })
-    await expect(page.getByText('Partly paid')).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: "The month's rent" }),
+    ).toContainText('Partly paid')
 
     await page.getByRole('button', { name: 'Add rent payment' }).click()
     const dialog = page.getByRole('dialog', { name: 'January rent paid' })
@@ -146,7 +149,9 @@ test.describe("The month's rent payments page", () => {
     )
     await dialog.getByRole('button', { name: 'Save' }).click()
     await expect(dialog).toBeHidden()
-    await expect(page.getByText('Paid', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: "The month's rent" }),
+    ).toContainText('Outstanding€0.00')
   })
 
   test("A discount set from the month's payments page", async ({ page }) => {
@@ -195,8 +200,8 @@ test.describe("The month's rent payments page", () => {
     ).toBeVisible()
     await expect(jussi.getByText('Kuusikuja 3 B 12 · Aino Koski')).toBeVisible()
     await expect(jussi.getByText('Due 05/01/2026')).toBeVisible()
-    await expect(jussi.getByText('Partly paid')).toBeVisible()
     const summary = jussi.getByRole('region', { name: "The month's rent" })
+    await expect(summary).toContainText('Partly paid')
     await expect(summary).toContainText('€890.00')
     await expect(summary).toContainText('€500.00')
     await expect(summary).toContainText('€390.00')
@@ -391,6 +396,32 @@ test.describe('The rent payments page', () => {
     await expect(
       page.getByText('Rent payments are recorded once the flat has a tenant.'),
     ).toBeVisible()
+  })
+})
+
+test.describe('The rent payments as a table on wide screens', () => {
+  test('A phone has the list and the month apart', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      ...aino,
+      contractMade: `01/09/${lastYear}`,
+      start: `01/10/${lastYear}`,
+    })
+    await openRentPayments(page, id, lastYear)
+    const months = page.getByRole('list', { name: 'Months' })
+    await expect(months).toBeVisible()
+    await expect(rentTable(page)).toBeHidden()
+
+    await months.getByRole('link').filter({ hasText: 'November' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'November rent' }),
+    ).toBeVisible()
+    await expect(months).toBeHidden()
+    await expect(rentTable(page)).toBeHidden()
+    await expect(
+      page.getByRole('button', { name: 'Back to rent payments' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Close' })).toBeHidden()
   })
 })
 

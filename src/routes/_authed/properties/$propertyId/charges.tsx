@@ -1,16 +1,19 @@
 import { createFileRoute, notFound, useRouter } from '@tanstack/react-router'
-import { z } from 'zod'
 import { NotFoundView } from '#/components/NotFoundView'
 import { getProperty } from '#/features/properties/functions'
-import { ChargesPage } from '#/features/recurring-amounts/ChargesPage'
+import {
+  ChargesPage,
+  chargesPageView,
+} from '#/features/recurring-amounts/ChargesPage'
 import { getChargesByMonth } from '#/features/recurring-amounts/functions'
+import { ChargeAmounts } from '#/features/recurring-amounts/RecurringAmountsPage'
+import { useAmountActions } from '#/features/recurring-amounts/use-amount-actions'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute('/_authed/properties/$propertyId/charges')(
   {
-    validateSearch: z.object({
-      year: z.number().int().min(2000).max(2100).optional(),
-    }),
+    validateSearch: yearSearch,
     loader: async ({ params }) => {
       const [view, property] = await Promise.all([
         getChargesByMonth({ data: { propertyId: params.propertyId } }),
@@ -39,23 +42,14 @@ function ChargesRoute() {
   const { year } = Route.useSearch()
   const { propertyId } = Route.useParams()
   const router = useRouter()
+  const actions = useAmountActions(propertyId, year)
   return (
     <ChargesPage
-      view={{
-        role: view.role,
-        canRecord: view.canRecord,
-        today: view.today,
-        amounts: {
-          maintenance: view.amounts.maintenance_charge,
-          financing: view.financingCharges,
-          exceptions: view.exceptions,
-        },
-        treatments: view.treatments,
-        tenancies: view.tenancies,
-      }}
+      view={chargesPageView(view)}
       propertyId={propertyId}
       address={address}
       year={year}
+      amounts={<ChargeAmounts view={view} {...actions} />}
       onBack={() => {
         void router.navigate({
           to: '/properties/$propertyId',
@@ -67,6 +61,7 @@ function ChargesRoute() {
           to: '/properties/$propertyId/charges',
           params: { propertyId },
           search: { year: chosen },
+          resetScroll: false,
         })
       }}
     />

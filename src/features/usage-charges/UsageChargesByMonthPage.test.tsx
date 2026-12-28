@@ -212,6 +212,63 @@ describe('The usage charges by month page', () => {
   })
 })
 
+describe('The usage charges and their months on one page on wide screens', () => {
+  // Shown by CSS from 1200 px, so the table is hidden here.
+  const tableRows = () =>
+    within(screen.getByLabelText('Usage charges by month'))
+      .getAllByRole('row', { hidden: true })
+      .map((row) => row.textContent)
+
+  test('the occupants, a column for each charge and the sums', () => {
+    setup([water, parking])
+    const rows = tableRows()
+    expect(rows[0]).toBe('MonthOccupantsWater chargeParking spaceTotal')
+    expect(rows[1]).toBe('November2€44.00€15.00€59.00')
+    const september = rows.indexOf('September2€44.00€15.00€59.00')
+    expect(rows[september + 1]).toBe('Water charge changed, was €22.00')
+    // The parking space starts in February.
+    expect(rows.at(-2)).toBe('January1€22.00–€22.00')
+    expect(rows.at(-1)).toBe('All months€308.00€150.00€458.00')
+  })
+
+  test('no occupants column without a per-occupant charge', () => {
+    setup([parking])
+    expect(tableRows()[0]).toBe('MonthParking spaceTotal')
+  })
+
+  test('a one-off month of 0 keeps its occupants, with its marks under it', () => {
+    setup([
+      {
+        ...water,
+        exceptions: [{ id: 'e', month: '2026-10', amount: 0, note: 'Credit' }],
+      },
+    ])
+    const rows = tableRows()
+    const october = rows.indexOf('October2€0.00€0.00')
+    expect(rows[october + 1]).toContain('One-off month, usually €44.00')
+    expect(rows[october + 1]).toContain('Credit')
+    expect(rows.at(-1)).toBe('All months€264.00€264.00')
+  })
+
+  test('an ended charge has a dash in its column, not an amount', () => {
+    setup([
+      water,
+      {
+        ...parking,
+        periods: [
+          { validFrom: '2026-01-01', validTo: '2026-09-30', value: 1500 },
+          { validFrom: '2026-10-01', validTo: null, value: 0 },
+        ],
+      },
+    ])
+    const rows = tableRows()
+    expect(rows[1]).toBe('November2€44.00–€44.00')
+    expect(rows[2]).toBe('October2€44.00–€44.00')
+    expect(rows[3]).toContain('Parking space ended')
+    expect(rows[4]).toBe('September2€44.00€15.00€59.00')
+  })
+})
+
 describe('Vacant months by month', () => {
   test('Vacant months by month', () => {
     const two = (validFrom: string, validTo: string | null) => ({

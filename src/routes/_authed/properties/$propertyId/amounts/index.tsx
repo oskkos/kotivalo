@@ -1,17 +1,23 @@
 import { createFileRoute, notFound, useRouter } from '@tanstack/react-router'
 import { NotFoundView } from '#/components/NotFoundView'
+import {
+  ChargeMonths,
+  chargesPageView,
+} from '#/features/recurring-amounts/ChargesPage'
 import { getProperty } from '#/features/properties/functions'
-import { getRecurringAmounts } from '#/features/recurring-amounts/functions'
-import { kindSlug } from '#/features/recurring-amounts/labels'
+import { getChargesByMonth } from '#/features/recurring-amounts/functions'
 import { RecurringAmountsPage } from '#/features/recurring-amounts/RecurringAmountsPage'
+import { useAmountActions } from '#/features/recurring-amounts/use-amount-actions'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/amounts/',
 )({
+  validateSearch: yearSearch,
   loader: async ({ params }) => {
     const [view, property] = await Promise.all([
-      getRecurringAmounts({ data: { propertyId: params.propertyId } }),
+      getChargesByMonth({ data: { propertyId: params.propertyId } }),
       getProperty({ data: { id: params.propertyId } }),
     ])
     if (!view.ok || !property.ok) {
@@ -33,54 +39,33 @@ export const Route = createFileRoute(
 
 function RecurringAmountsRoute() {
   const { view, address } = Route.useLoaderData()
+  const { year } = Route.useSearch()
   const { propertyId } = Route.useParams()
   const router = useRouter()
+  const actions = useAmountActions(propertyId, year)
   return (
     <RecurringAmountsPage
       view={view}
       address={address}
+      {...actions}
+      months={
+        <ChargeMonths
+          view={chargesPageView(view)}
+          propertyId={propertyId}
+          year={year}
+          onYear={(chosen) => {
+            void router.navigate({
+              to: '/properties/$propertyId/amounts',
+              params: { propertyId },
+              search: { year: chosen },
+              resetScroll: false,
+            })
+          }}
+        />
+      }
       onBack={() => {
         void router.navigate({
           to: '/properties/$propertyId',
-          params: { propertyId },
-        })
-      }}
-      onEdit={(what) => {
-        if (what === 'treatment') {
-          void router.navigate({
-            to: '/properties/$propertyId/amounts/treatment',
-            params: { propertyId },
-          })
-        } else {
-          void router.navigate({
-            to: '/properties/$propertyId/amounts/$kind',
-            params: { propertyId, kind: kindSlug(what) },
-          })
-        }
-      }}
-      onEditCharge={(chargeId) => {
-        void router.navigate({
-          to: '/properties/$propertyId/amounts/financing/$chargeId',
-          params: { propertyId, chargeId },
-        })
-      }}
-      onAddException={() => {
-        void router.navigate({
-          to: '/properties/$propertyId/amounts/one-off',
-          params: { propertyId },
-          search: {},
-        })
-      }}
-      onEditException={(charge, month) => {
-        void router.navigate({
-          to: '/properties/$propertyId/amounts/one-off',
-          params: { propertyId },
-          search: { charge, month },
-        })
-      }}
-      onAddCharge={() => {
-        void router.navigate({
-          to: '/properties/$propertyId/amounts/financing/new',
           params: { propertyId },
         })
       }}

@@ -454,3 +454,25 @@ test.describe('Recording a rent payment', () => {
     ).toBeVisible()
   })
 })
+
+test.describe('The flat details page in two columns on wide screens', () => {
+  test('A phone has the sections in one column', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, ainoDueFirst)
+    await page.goto(`/properties/${id}`)
+    await waitForHydration(page)
+
+    const at = async (name: string) => {
+      const b = await page
+        .getByRole('region', { name, exact: true })
+        .boundingBox()
+      return b ?? { x: 0, y: 0, width: 0, height: 0 }
+    }
+    const rent = await at(`${monthName} rent`)
+    const usage = await at('Usage charges')
+    const latest = await at('Latest entries')
+    expect(latest.y).toBeGreaterThanOrEqual(usage.y + usage.height)
+    expect(latest.x).toBe(rent.x)
+    expect(latest.width).toBe(rent.width)
+  })
+})

@@ -12,11 +12,14 @@ import {
 } from '#/features/recurring-amounts/AmountForm'
 import { getRecurringAmounts } from '#/features/recurring-amounts/functions'
 import { kindFromSlug } from '#/features/recurring-amounts/labels'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/amounts/$kind',
 )({
+  // The year shown on the page the form was opened from, to return to.
+  validateSearch: yearSearch,
   loader: async ({ params }) => {
     const kind = kindFromSlug(params.kind)
     if (!kind) {
@@ -67,11 +70,13 @@ export const Route = createFileRoute(
 function AmountFormRoute() {
   const { kind, view, address } = Route.useLoaderData()
   const { propertyId } = Route.useParams()
+  const { year } = Route.useSearch()
   const router = useRouter()
   const toPage = () =>
     router.navigate({
       to: '/properties/$propertyId/amounts',
       params: { propertyId },
+      search: { year },
     })
   return (
     <AmountForm

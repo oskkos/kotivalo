@@ -1,7 +1,8 @@
 // An item's details beside its list from 1200 px, and the whole page without
 // the list below it (openspec: transactions, "An entry's details beside the
 // entries on wide screens"; documents, "A document beside the documents on
-// wide screens"). The item's route renders its list's page with this in it.
+// wide screens"; rent-payments, "The rent payments as a table on wide
+// screens"). The item's route renders its list's page with this in it.
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
@@ -61,9 +62,13 @@ function Icon(props: { path: string }) {
 /** The panel's title, with a back button on a phone and a close button beside the list. */
 export function DetailsHeader(props: {
   title: string
+  /** Under the title, such as the tenant. */
+  line?: string
   backLabel: string
   closeLabel: string
   onBack: () => void
+  /** Closes the panel; the list beside it stays where it is scrolled. */
+  onClose: () => void
 }) {
   return (
     <Box
@@ -84,27 +89,44 @@ export function DetailsHeader(props: {
       >
         <Icon path={BACK} />
       </IconButton>
-      <Typography
-        id={TITLE_ID}
-        variant="h3"
-        component="h1"
+      <Stack
         sx={{
-          fontSize: 18,
-          textAlign: { xs: 'center', lg: 'left' },
+          alignItems: { xs: 'center', lg: 'flex-start' },
           pl: { lg: 1 },
           minWidth: 0,
-          // A long name is cut on a phone and wraps in the panel.
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: { xs: 'nowrap', lg: 'normal' },
-          overflowWrap: 'anywhere',
         }}
       >
-        {props.title}
-      </Typography>
+        <Typography
+          id={TITLE_ID}
+          variant="h3"
+          component="h1"
+          sx={{
+            maxWidth: '100%',
+            fontSize: 18,
+            textAlign: { xs: 'center', lg: 'left' },
+            // A long name is cut on a phone and wraps in the panel.
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: { xs: 'nowrap', lg: 'normal' },
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {props.title}
+        </Typography>
+        {props.line === undefined ? null : (
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            noWrap
+            sx={{ maxWidth: '100%' }}
+          >
+            {props.line}
+          </Typography>
+        )}
+      </Stack>
       <IconButton
         aria-label={props.closeLabel}
-        onClick={props.onBack}
+        onClick={props.onClose}
         sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
       >
         <Icon path={CLOSE} />

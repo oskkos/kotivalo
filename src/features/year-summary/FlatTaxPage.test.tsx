@@ -94,6 +94,13 @@ const view = (
   holder: { kind: 'own' },
   owners: [],
   former: false,
+  flats: [
+    {
+      propertyId: 'kuusikuja',
+      streetAddress: 'Kuusikuja 3 B 12',
+      share: 5000,
+    },
+  ],
   flat: f,
 })
 
@@ -1095,5 +1102,23 @@ describe('Ten-year deduction of an improvement', () => {
     expect(
       screen.queryByRole('link', { name: '20/04/2025 · Improvement' }),
     ).toBeNull()
+  })
+})
+
+describe('The form 7H page on wide screens', () => {
+  test('another flat starts with its rows closed', async () => {
+    const first = view(withBreakdown({ '2.1': rentRow }))
+    const { rerender } = render(<FlatTaxPage view={first} />)
+    const toggle = () =>
+      within(rowOf('2.1')).getByRole('button', { name: /Gross rental income/ })
+    await userEvent.click(toggle())
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+
+    rerender(
+      <FlatTaxPage
+        view={{ ...first, property: { ...first.property, id: 'rantatie' } }}
+      />,
+    )
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
   })
 })

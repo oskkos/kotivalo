@@ -501,6 +501,71 @@ async function coOwn(
   return id
 }
 
+describe('The year summary as a table on wide screens', () => {
+  test("a card's rows are the form 7H page's", async () => {
+    const view = await loadYearSummary(deps(), 2025)
+    expect(view.flats).toHaveLength(2)
+    for (const { propertyId, rows, income, costs } of view.flats) {
+      const page = await loadFlatYear(deps(), propertyId, 2025)
+      const of = page.ok ? page.flat?.rows : undefined
+      expect(rows).toEqual({
+        '2.1': of?.['2.1'].cents,
+        '2.2': of?.['2.2'].cents,
+        '2.3': of?.['2.3'].cents,
+        '2.4': of?.['2.4'].cents,
+        '2.5': of?.['2.5'].cents,
+      })
+      expect(rows['2.1']).toBe(income)
+      expect(rows['2.2'] + rows['2.3'] + rows['2.4'] + rows['2.5']).toBe(costs)
+    }
+  })
+})
+
+describe('The form 7H page on wide screens', () => {
+  const flatsOf = async (
+    userId: string,
+    propertyId: string,
+    year: number,
+    person?: string,
+  ) => {
+    const page = await loadFlatYear(deps(userId), propertyId, year, person)
+    return page.ok
+      ? page.flats
+          .map((flat) => `${flat.streetAddress}: ${String(flat.share)}`)
+          .sort()
+      : undefined
+  }
+
+  test("the flats are the summary's, with the person's share", async () => {
+    const koivupolku = await coOwn(
+      'Koivupolku 7 A 4',
+      'mikko',
+      '2025-01-01',
+      '2025-07-01',
+    )
+    expect(await flatsOf('annika', kuusikuja, 2025)).toEqual([
+      'Koivupolku 7 A 4: 10000',
+      'Kuusikuja 3 B 12: 5000',
+      'Rantatie 15 C 21: 10000',
+    ])
+    expect(await flatsOf('annika', kuusikuja, 2025, 'jussi')).toEqual([
+      'Kuusikuja 3 B 12: 5000',
+    ])
+    expect(await flatsOf('annika', rantatie, 2025, 'whole')).toHaveLength(3)
+    // Only Kuusikuja had an owner in 2024.
+    expect(await flatsOf('annika', rantatie, 2024)).toEqual([
+      'Kuusikuja 3 B 12: 5000',
+    ])
+    // A former owner has the flat of their period, for their own share.
+    expect(await flatsOf('mikko', koivupolku, 2025, 'whole')).toEqual([
+      'Koivupolku 7 A 4: 5000',
+    ])
+    expect(await flatsOf('jussi', kuusikuja, 2025, 'whole')).toEqual([
+      'Kuusikuja 3 B 12: 10000',
+    ])
+  })
+})
+
 describe('Choosing whose figures', () => {
   test("The sheet lists the year's owners", async () => {
     const koivupolku = await coOwn(

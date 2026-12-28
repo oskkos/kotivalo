@@ -100,12 +100,16 @@ test('A one-off month of a charge', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: ui('amounts_title'), exact: true }),
   ).toBeVisible()
-  await expect(page.getByText('Vastikevapaa kuukausi')).toBeVisible()
+  await expect(
+    page.getByText('Vastikevapaa kuukausi').filter({ visible: true }),
+  ).toBeVisible()
   await shot(page, 'one-off-months-card', { fullPage: true })
 
   await page.goto(`/properties/${id}/charges?year=${String(LAST_YEAR)}`)
   await waitForHydration(page)
-  await expect(page.getByText('Vastikevapaa kuukausi')).toBeVisible()
+  await expect(
+    page.getByText('Vastikevapaa kuukausi').filter({ visible: true }),
+  ).toBeVisible()
   await shot(page, 'charges-one-off', { fullPage: true })
 
   // The flat goes, so it doesn't show on the other pages.

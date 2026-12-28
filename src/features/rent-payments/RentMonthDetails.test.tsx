@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { TenancyPeriods } from '#/features/tenancies/month'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import { RecordPaymentDialog } from './RecordPaymentDialog'
-import { RentMonthPage, type RentMonthView } from './RentMonthPage'
+import { RentMonthDetails, type RentMonthView } from './RentMonthDetails'
 
 // jsdom's browser language is English, so the page is in English.
 const recordRentPayment =
@@ -84,11 +84,12 @@ const twoOccupants = [{ validFrom: '2025-03-01', validTo: null, value: 2 }]
 function renderPage(v = view()) {
   const onChanged = vi.fn(() => Promise.resolve())
   render(
-    <RentMonthPage
+    <RentMonthDetails
       view={v}
       propertyId="flat"
       address="Kuusikuja 3 B 12"
       onBack={vi.fn()}
+      onClose={vi.fn()}
       onChanged={onChanged}
       exceptionAdd={
         v.role === 'owner' ? (

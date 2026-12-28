@@ -15,11 +15,14 @@ import { occupantsOn } from '#/features/usage-charges/months'
 import { undoRemovalText } from '#/features/usage-charges/undo-text'
 import { UsageChargeForm } from '#/features/usage-charges/UsageChargeForm'
 import { formatDate, formatMoney } from '#/lib/format'
+import { yearSearch } from '#/lib/year-search'
 import { m } from '#/paraglide/messages.js'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/usage-charges/$usageChargeId',
 )({
+  // The year shown on the page the form was opened from, to return to.
+  validateSearch: yearSearch,
   loader: async ({ params }) => {
     const view = await getUsageCharges({
       data: { propertyId: params.propertyId },
@@ -58,6 +61,7 @@ export const Route = createFileRoute(
 function UsageChargeRoute() {
   const view = Route.useLoaderData()
   const { propertyId, usageChargeId } = Route.useParams()
+  const { year } = Route.useSearch()
   const router = useRouter()
   const [undoing, setUndoing] = useState(false)
   const charge = view.charges.find((c) => c.id === usageChargeId)
@@ -65,6 +69,7 @@ function UsageChargeRoute() {
     router.navigate({
       to: '/properties/$propertyId/usage-charges',
       params: { propertyId },
+      search: { year },
     })
   if (!charge) {
     return null
