@@ -18,6 +18,7 @@ import { createDemoAuth } from './demo-auth.server'
 import { demoTag, isDemo } from './demo.server'
 import { readOnlyBucket, readOnlyD1 } from './read-only.server'
 import { createSeal } from './seal.server'
+import { withSharedSession } from './shared-session.server'
 import { createR2Storage } from './storage.server'
 import { createRequestLogger } from './version.server'
 
@@ -39,7 +40,8 @@ export interface RequestContext {
   log: Logger
   /**
    * Sign-in and sessions for the current request; see
-   * src/server/auth/auth.ts. Created on first use.
+   * src/server/auth/auth.ts. Created on first use. A GET request reads the
+   * session once, however many contexts ask for it (shared-session.server.ts).
    */
   readonly auth: Auth
   /**
@@ -101,7 +103,10 @@ export function getRequestContext(): RequestContext {
     },
     log,
     get auth() {
-      auth ??= createRequestAuth(requestDb(), log)
+      auth ??= withSharedSession(
+        createRequestAuth(requestDb(), log),
+        getRequest(),
+      )
       return auth
     },
     get billing() {

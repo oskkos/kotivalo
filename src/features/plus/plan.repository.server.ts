@@ -60,6 +60,19 @@ export function planRepository(db: Db) {
      * whether they have Plus.
      */
     async standing(userId: string): Promise<PlanStanding> {
+      return (await this.plusAndStanding(userId)).standing
+    },
+
+    /** The standing with whether the user has Plus, as data for a page. */
+    async summary(userId: string): Promise<PlanSummary> {
+      const { plus, standing } = await this.plusAndStanding(userId)
+      return planSummary(plus, standing)
+    },
+
+    /** Whether the user has Plus and the standing it gives, Plus read once. */
+    async plusAndStanding(
+      userId: string,
+    ): Promise<{ plus: boolean; standing: PlanStanding }> {
       const [rows, plus] = await Promise.all([
         db
           .select({
@@ -76,7 +89,7 @@ export function planRepository(db: Db) {
           .where(eq(propertyAccess.userId, userId)),
         this.hasPlus(userId),
       ])
-      return planStanding({
+      const standing = planStanding({
         hasPlus: plus,
         flats: rows.map((row) => ({
           id: row.id,
@@ -88,15 +101,7 @@ export function planRepository(db: Db) {
           ownersRecord: Boolean(row.ownersRecord),
         })),
       })
-    },
-
-    /** The standing with whether the user has Plus, as data for a page. */
-    async summary(userId: string): Promise<PlanSummary> {
-      const [plus, standing] = await Promise.all([
-        this.hasPlus(userId),
-        this.standing(userId),
-      ])
-      return planSummary(plus, standing)
+      return { plus, standing }
     },
 
     /**
