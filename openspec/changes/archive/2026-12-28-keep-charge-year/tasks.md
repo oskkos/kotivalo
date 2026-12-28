@@ -4,4 +4,4 @@
 - [x] 1.3 The guide's hashes and `docs/agents/current-state.md`
 
 ## 2. Archive
-- [ ] 2.1 Review, then `openspec archive keep-charge-year`
+- [x] 2.1 Review, then `openspec archive keep-charge-year`
