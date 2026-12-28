@@ -31,4 +31,6 @@ export async function chooseHolder(page: Page, name: string | RegExp) {
   await holderButton(page).click()
   await page.getByRole('dialog').getByRole('radio', { name }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  // The button names the holder once their figures have loaded.
+  await expect(holderButton(page)).toHaveAccessibleName(name)
 }
