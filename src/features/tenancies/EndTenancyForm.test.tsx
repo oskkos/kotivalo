@@ -193,7 +193,7 @@ describe('cancel ending dialog', () => {
     )
     expect(
       screen.getByText(
-        'Aino Koski stays on as the tenant, and the tenancy is open-ended again.',
+        'The tenancy (Aino Koski) continues and is open-ended again.',
       ),
     ).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Cancel the ending' }))
@@ -226,7 +226,7 @@ describe('cancel ending dialog', () => {
     )
     expect(
       screen.getByText(
-        'Mikko Lehtinen stays on as the tenant, and the tenancy ends again when the fixed term ends on 31/12/2027.',
+        'The tenancy (Mikko Lehtinen) continues and ends again when the fixed term ends on 31/12/2027.',
       ),
     ).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Cancel the ending' }))
