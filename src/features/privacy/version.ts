@@ -7,7 +7,7 @@
 export const TERMS_VERSION = 6
 
 /** When the current terms of use took effect (ISO date). */
-export const TERMS_DATE = '2026-12-26'
+export const TERMS_DATE = '2026-12-29'
 
 /** When the privacy notice was last updated (ISO date). */
-export const PRIVACY_DATE = '2026-12-27'
+export const PRIVACY_DATE = '2026-12-29'

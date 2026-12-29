@@ -12,7 +12,7 @@ Last reviewed: 2026-12-18.
 ## Who
 
 - **Controller** (art. 30(1)), for the users' own data: Oskari Kosonen, a
-  private person, who runs Kotivalo. Contact: `tuki@kotivalo.app` /
+  sole trader (business ID 3675431-4), who runs Kotivalo. Contact: `tuki@kotivalo.app` /
   `support@kotivalo.app`.
 - **Processor** (art. 30(2)), for the data a user records about other people,
   such as tenants: the same person, on behalf of each user. The processor

@@ -16,7 +16,7 @@ export const privacySv: LegalDocument = {
       heading: 'Personuppgiftsansvarig',
       blocks: [
         p(
-          'Kotivalo drivs av Oskari Kosonen som privatperson. Frågor och begäranden om dataskydd: ',
+          'Kotivalo drivs av Oskari Kosonen (FO-nummer 3675431-4). Frågor och begäranden om dataskydd: ',
           support,
           '.',
         ),

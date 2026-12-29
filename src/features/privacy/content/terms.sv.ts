@@ -10,7 +10,7 @@ export const termsSv: LegalDocument = {
       heading: 'Tjänsten',
       blocks: [
         p(
-          'Kotivalo är ett hjälpmedel för hyresvärdar för att följa bostäder, hyresförhållanden, inkomster och utgifter. Tjänsten drivs av Oskari Kosonen (',
+          'Kotivalo är ett hjälpmedel för hyresvärdar för att följa bostäder, hyresförhållanden, inkomster och utgifter. Tjänsten drivs av Oskari Kosonen (FO-nummer 3675431-4, ',
           support,
           '). Tjänsten har en gratisversion och det mer omfattande Kotivalo Plus.',
         ),
