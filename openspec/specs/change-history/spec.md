@@ -106,7 +106,7 @@ Everyone with access SHALL see the same changes, their own included.
 ### Requirement: How a change reads
 Each change SHALL show:
 - what changed, by its kind, e.g. *Kirjaus lisätty* for an added entry and *Vuokranmaksu poistettu* for a deleted rent payment
-- for an entry, a rent payment, a document, a tenancy and a usage charge that still exists, its current details: an entry's category and amount, a rent payment's month and amount, the year of a year's rent marked as paid, a document's title, a tenancy's tenant's name, and a usage charge's name
+- for an entry, a rent payment, a document, a tenancy and a usage charge that still exists, its current details: an entry's category and amount, a rent payment's month and amount, the year of a year's rent marked as paid, a document's title, a tenancy's tenants' first names ("How a tenancy's tenants are named"), and a usage charge's name
 - the person who made it by display name, *Sinä* for the viewer, and *Poistettu käyttäjä* for a deleted account ("A deleted user appears as Poistettu käyttäjä")
 - the day and the time in Finland
 
@@ -136,7 +136,7 @@ The details SHALL be read from the data when the change is shown, so a change sh
 
 #### Scenario: A set rent account reads with the tenant
 - **WHEN** Annika set the rent account of `Aino Koski`'s tenancy, and Jussi opens the details page of `Kuusikuja 3 B 12`
-- **THEN** the change reads *Saajan tili tallennettu* with `Aino Koski` and Annika, and selecting it opens the Tenancy page
+- **THEN** the change reads *Saajan tili tallennettu* with `Aino` and Annika, and selecting it opens the Tenancy page
 
 #### Scenario: A change of an ended tenancy opens its page
 - **WHEN** Annika added a water fee to `Aino Koski`'s ended tenancy, and Jussi opens the details page of `Kuusikuja 3 B 12`
@@ -149,6 +149,10 @@ The details SHALL be read from the data when the change is shown, so a change sh
 #### Scenario: A change of the building info opens nothing
 - **WHEN** Jussi added a contact to `Kuusikuja 3 B 12`, and Annika opens its details page
 - **THEN** the change reads *Talon yhteystieto lisätty* with Jussi and the time, without the contact's name, and doesn't open anything
+
+#### Scenario: A change of a tenancy with two tenants
+- **WHEN** Annika corrected the tenancy of `Aino Koski` and `Mikko Lehtinen`, and Jussi, whose language is Finnish, opens the change history
+- **THEN** the change is listed once, with `Aino ja Mikko`
 
 ### Requirement: The change history page
 The change history page, *Muutoshistoria*, SHALL list a flat's changes of the last 90 days ("The change history is kept 90 days"), newest first, each as in "How a change reads": the 50 newest, and *Näytä lisää* loading the next 50 while there are more. Its back link SHALL return to the flat details page. Everyone with access to the flat SHALL be able to open it while Plus covers the flat. A user without access, or on a flat Plus doesn't cover, SHALL see that the page was not found.

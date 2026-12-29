@@ -42,11 +42,11 @@ Within a kind, items SHALL be ordered by their date (the deadline, the oldest du
 - **THEN** the deposit of `Koivupolku 7 A 4` is listed before the rent of `Kuusikuja 3 B 12`
 
 ### Requirement: A deposit not returned needs attention
-A tenancy with a deposit above 0, whose last rent day is today or earlier and whose return isn't recorded, SHALL be an item, as the Tenancy page's card *Vakuus palauttamatta* ("The deposit return reminder"). The item SHALL show the tenant and the return deadline, the last rent day plus 14 days, also once the deadline has passed. It SHALL open the deposit return page of the tenancy, and SHALL go once the return is recorded.
+A tenancy with a deposit above 0, whose last rent day is today or earlier and whose return isn't recorded, SHALL be an item, as the Tenancy page's card *Vakuus palauttamatta* ("The deposit return reminder"). The item SHALL show the tenants' first names ("How a tenancy's tenants are named") and the return deadline, the last rent day plus 14 days, also once the deadline has passed. It SHALL open the deposit return page of the tenancy, and SHALL go once the return is recorded.
 
 #### Scenario: A deposit after the tenancy ended
 - **WHEN** `Mikko Lehtinen`'s tenancy of `Koivupolku 7 A 4` with a deposit of 178000 cents ended on `2026-12-31`, no return is recorded, and today is `2027-01-05`
-- **THEN** the list has an item for `Koivupolku 7 A 4` with `Mikko Lehtinen` and the deadline `14.1.2027`, and selecting it opens the tenancy's deposit return page
+- **THEN** the list has an item for `Koivupolku 7 A 4` with `Mikko` and the deadline `14.1.2027`, and selecting it opens the tenancy's deposit return page
 
 #### Scenario: A deposit past its deadline stays
 - **WHEN** the same return is still not recorded on `2027-01-20`
@@ -57,11 +57,11 @@ A tenancy with a deposit above 0, whose last rent day is today or earlier and wh
 - **THEN** the list of `2027-01-08` has no deposit item for him
 
 ### Requirement: Unpaid rent needs attention
-A tenancy's month SHALL count as unpaid when its rent status is late or partly paid ("The rent status of a month") on a day after its due date, for the months from January of the previous year to the current month: the years whose tax figures are still open. All the unpaid months of one tenancy SHALL be one item, showing the tenant, the number of months and the sum missing. Its title SHALL cover a partly paid month too: in Finnish that rent is missing, "Vuokraa puuttuu", not that the month's rent is unpaid; in Swedish "Obetald hyra" and in English "Rent outstanding", which mean any rent not yet paid. An item of one month SHALL open that month's payments page; an item of several months SHALL open the flat's rent payments page for the year of the oldest of them. The item SHALL go once every month of it is paid.
+A tenancy's month SHALL count as unpaid when its rent status is late or partly paid ("The rent status of a month") on a day after its due date, for the months from January of the previous year to the current month: the years whose tax figures are still open. All the unpaid months of one tenancy SHALL be one item, showing the tenants' first names ("How a tenancy's tenants are named"), the number of months and the sum missing. Its title SHALL cover a partly paid month too: in Finnish that rent is missing, "Vuokraa puuttuu", not that the month's rent is unpaid; in Swedish "Obetald hyra" and in English "Rent outstanding", which mean any rent not yet paid. An item of one month SHALL open that month's payments page; an item of several months SHALL open the flat's rent payments page for the year of the oldest of them. The item SHALL go once every month of it is paid.
 
 #### Scenario: One unpaid month
 - **WHEN** `Aino Koski`'s tenancy of `Kuusikuja 3 B 12` has a rent of 89000 cents due on the 5th, nothing is paid for January 2027, and today is `2027-01-06`
-- **THEN** the list has an item "Vuokraa puuttuu" for `Kuusikuja 3 B 12` with `Aino Koski`, 1 month and `890,00 €` missing, and selecting it opens the payments page of January 2027
+- **THEN** the list has an item "Vuokraa puuttuu" for `Kuusikuja 3 B 12` with `Aino`, 1 month and `890,00 €` missing, and selecting it opens the payments page of January 2027
 
 #### Scenario: Nothing on the due date itself
 - **WHEN** nothing is paid for January 2027 on `2027-01-05`, the due date
@@ -76,7 +76,7 @@ A tenancy's month SHALL count as unpaid when its rent status is late or partly p
 - **THEN** the list has no rent item for `Kuusikuja 3 B 12`
 
 ### Requirement: A tenancy ending needs attention
-A tenancy whose last rent day is from today to 14 days ahead SHALL be an item, when the flat has no tenancy starting after it: a fixed-term tenancy's end date or the last rent day of a tenancy that has been ended. The item SHALL show the tenant and the last rent day, and SHALL open the Tenancy page. It SHALL go when a next tenancy is added or the day after the last rent day.
+A tenancy whose last rent day is from today to 14 days ahead SHALL be an item, when the flat has no tenancy starting after it: a fixed-term tenancy's end date or the last rent day of a tenancy that has been ended. The item SHALL show the tenants' first names ("How a tenancy's tenants are named") and the last rent day, and SHALL open the Tenancy page. It SHALL go when a next tenancy is added or the day after the last rent day.
 
 #### Scenario: Fourteen days before the last rent day
 - **WHEN** `Mikko Lehtinen`'s fixed-term tenancy of `Koivupolku 7 A 4` ends on `2027-03-31`, and the flat has no later tenancy
@@ -168,11 +168,11 @@ In a window narrower than 1200 px, the flats list SHALL show, under this month's
 - **THEN** the flats list shows no attention row
 
 ### Requirement: A contract not made needs attention
-A running tenancy whose contract isn't made ("Marking a tenancy's contract made") SHALL be an item from the day after its start until its last day. Its title SHALL be *Sopimus tekemättä*. The item SHALL show the tenant and the start date, and SHALL open the Tenancy page. It SHALL go once the contract is marked made or corrected to made, when the tenancy is removed, or the day after its last day. A tenancy that hasn't started SHALL NOT be an item: the flats list and the Tenancy page already show its contract not made.
+A running tenancy whose contract isn't made ("Marking a tenancy's contract made") SHALL be an item from the day after its start until its last day. Its title SHALL be *Sopimus tekemättä*. The item SHALL show the tenants' first names ("How a tenancy's tenants are named") and the start date, and SHALL open the Tenancy page. It SHALL go once the contract is marked made or corrected to made, when the tenancy is removed, or the day after its last day. A tenancy that hasn't started SHALL NOT be an item: the flats list and the Tenancy page already show its contract not made.
 
 #### Scenario: The day after the start
 - **WHEN** `Sara Niemi`'s tenancy of `Koivupolku 7 A 4` starts on `2027-02-01` with its contract not made
-- **THEN** the list of `2027-02-01` has no contract item, and the list of `2027-02-02` has one *Sopimus tekemättä* with `Sara Niemi` and `1.2.2027` that opens the Tenancy page
+- **THEN** the list of `2027-02-01` has no contract item, and the list of `2027-02-02` has one *Sopimus tekemättä* with `Sara` and `1.2.2027` that opens the Tenancy page
 
 #### Scenario: A contract marked made has no item
 - **WHEN** Annika marks `Sara Niemi`'s contract made on `2027-02-05`
