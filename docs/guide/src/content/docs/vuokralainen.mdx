@@ -9,7 +9,10 @@ requirements:
     hash: '5355ef05467d'
   - spec: tenancies
     name: 'Adding a tenant'
-    hash: 'dc3faf386eda'
+    hash: '0fd5ca1ea404'
+  - spec: documents
+    name: 'Attaching the lease on the new tenant form'
+    hash: '98eb8a5396e2'
   - spec: tenancies
     name: 'The rent of a new tenancy'
     hash: 'dbbc7dcf5067'
@@ -109,7 +112,8 @@ Omistaja voi tehdä sivulla samat muutokset kuin nykyiselle vuokrasuhteelle: kor
 4. Anna alkupäivä ja <Ui key="tenancy_contract_made" />. Sopimuspäivä on oletuksena alkupäivä, ja se ratkaisee vuokranantajan irtisanomisajan.
 5. Anna <Ui key="tenancy_form_rent" /> ja <Ui key="tenancy_due_day" />.
 6. Anna <Ui key="tenancy_form_occupants" /> (oletus 1) ja halutessasi <Ui key="tenancy_form_deposit" />.
-7. Valitse <Ui key="tenancy_form_save_new" />.
+7. Halutessasi liitä allekirjoitettu vuokrasopimus kohdassa <Ui key="tenancy_form_lease" />.
+8. Valitse <Ui key="tenancy_form_save_new" />.
 
 <Shot id="tenant-form" alt="Uuden vuokralaisen lomake" />
 
@@ -118,6 +122,10 @@ Vuokra kysytään aina. Kenttä ehdottaa edellisen vuokrasuhteen viimeisintä vu
 Vuokrasuhde voi alkaa mikä päivä tahansa, mutta ei ennen asunnon omistuksen alkua, eivätkä saman asunnon vuokrasuhteet saa olla päällekkäin. Toistaiseksi voimassa oleva vuokrasuhde jatkuu, kunnes se päätetään. Siksi uuden vuokralaisen voi lisätä vasta, kun edellinen vuokrasuhde on päätetty.
 
 Jos asunnolla ei ole koskaan ollut hoito- eikä rahoitusvastiketta, vuokrasuhteen sivun yläreunassa näkyy tallennuksen jälkeen kerran kortti <Ui key="tenancy_charges_next_title" />. Sen valinnat <Ui key="tenancy_charges_next_amounts" /> ja <Ui key="tenancy_charges_next_usage" /> avaavat vastikkeet- ja käyttömaksut-sivun. Kortti näkyy vain heti tallennuksen jälkeen, ei sivua uudelleen avatessa.
+
+Vuokrasopimuksen voi liittää jo lomakkeella. Kohta on lomakkeen viimeinen ja valinnainen, ja se varoittaa, että vuokrasopimuksessa on yleensä vuokralaisen henkilötunnus. Tallennus tallentaa ensin vuokrasuhteen ja sitten sopimuksen asunnon dokumentiksi, jonka laji on <Ui key="documents_kind_lease" />. Sopimus liitetään uuteen vuokrasuhteeseen, ja sen nimeksi tulee vuokrasopimus ja vuokralaisen nimi. Sopimuksen päivä on sopimuspäivä. Jos tiedostoa ei voi käyttää, tallennus pysähtyy ennen kuin mitään on tallennettu, ja syy näkyy kentän alla. Vuokrasuhteen korjauslomakkeella ei ole tätä kohtaa: tallennetulle vuokrasuhteelle sopimus lisätään kortilla <Ui key="lease_card_title" />.
+
+Jos vuokrasuhde tallentuu mutta sopimusta ei voi tallentaa, esimerkiksi koska tallennustila on täynnä, vuokrasuhde säilyy. Vuokrasuhteen sivun yläreunassa näkyy kerran ilmoitus <Ui key="tenancy_lease_not_saved_title" /> syineen, ja sopimuksen voi lisätä kortilta <Ui key="lease_card_title" />. Ilmoitus näkyy vain heti tallennuksen jälkeen, ei sivua uudelleen avatessa.
 
 ### Aiempi vuokrasuhde
 

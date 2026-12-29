@@ -26,11 +26,11 @@
 
 ## 3. The user guide
 
-- [ ] 3.1 With the `generate-user-guides` skill:
+- [x] 3.1 With the `generate-user-guides` skill:
   - `vuokralainen.mdx` and its `sv/` and `en/` pages: the *Vuokrasopimus* section of the new tenant form, the notice of a lease not saved, and the new hash of "Adding a tenant"
   - `dokumentit.mdx` and its `sv/` and `en/` pages: that a lease can also be attached on the new tenant form, citing "Attaching the lease on the new tenant form"
-- [ ] 3.2 Run `pnpm guide:check`. Capture `vuokralainen` only if its capture script changes
-- [ ] 3.3 Commit `docs(guide): attaching the lease on the new tenant form`
+- [x] 3.2 Run `pnpm guide:check`. Capture `vuokralainen` only if its capture script changes
+- [x] 3.3 Commit `docs(guide): attaching the lease on the new tenant form`
 
 ## 4. Review and archive
 
