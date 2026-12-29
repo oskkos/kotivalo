@@ -558,3 +558,81 @@ describe("Marking a year's rent as paid", () => {
     expect(dialog.getByRole('checkbox', { name: /March/ })).not.toBeChecked()
   })
 })
+
+describe("How a tenancy's tenants are named", () => {
+  const ainoFor = (
+    id: string,
+    name: string,
+    validFrom: string,
+    validTo: string | null,
+  ) => ({
+    ...aino,
+    id,
+    tenants: [tenantNamed(name)],
+    validFrom,
+    validTo,
+    rent: [{ validFrom, validTo: null, value: 89000 }],
+    rentExceptions: [],
+    occupants: [],
+    fees: [],
+  })
+  /** One Aino moved out in the middle of February and another moved in. */
+  const twoAinos: RentPaymentsPageView = {
+    today: '2026-03-20',
+    canRecord: true,
+    tenancies: [
+      ainoFor('t2', 'Aino Virtanen', '2026-02-15', null),
+      ainoFor('t1', 'Aino Koski', '2025-10-01', '2026-02-14'),
+    ],
+    payments: [],
+  }
+
+  function renderTwoAinos() {
+    render(
+      <RentPaymentsPage
+        view={twoAinos}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={2026}
+        onBack={vi.fn()}
+        onMonth={vi.fn()}
+        onYear={vi.fn()}
+        onChanged={vi.fn()}
+      />,
+    )
+  }
+
+  test('Consecutive tenants with the same first name', () => {
+    renderTwoAinos()
+    const february = (rows: HTMLElement[]) =>
+      rows.filter((row) => row.textContent.includes('February'))
+    const listed = february(
+      within(screen.getByRole('list', { name: 'Months' })).getAllByRole(
+        'listitem',
+      ),
+    )
+    // Shown by CSS from 1200 px, so it is hidden here.
+    const inTable = february(
+      within(
+        screen.getByLabelText('Rent payments by month in one table'),
+      ).getAllByRole('row', { hidden: true }),
+    )
+    for (const rows of [listed, inTable]) {
+      expect(rows).toHaveLength(2)
+      expect(rows[0]).toHaveTextContent('Aino Virtanen')
+      expect(rows[1]).toHaveTextContent('Aino Koski')
+    }
+  })
+
+  test('marking the year as paid gives both full names', async () => {
+    renderTwoAinos()
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Mark rent for 2026 as paid' }))
+    expect(
+      within(screen.getByRole('dialog'))
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Aino Koski', 'Aino Virtanen'])
+  })
+})

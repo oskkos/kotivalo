@@ -99,16 +99,3 @@ describe('tenantLabels', () => {
     ).toEqual({ a: 'Aino Koski', b: 'aino Virtanen', c: 'Mikko' })
   })
 })
-
-describe("How a tenancy's tenants are named", () => {
-  test('Consecutive tenants with the same first name', () => {
-    const labels = tenantLabels(
-      [
-        { id: 't1', tenants: [{ firstName: 'Aino', lastName: 'Koski' }] },
-        { id: 't2', tenants: [{ firstName: 'Aino', lastName: 'Virtanen' }] },
-      ],
-      'fi',
-    )
-    expect(labels).toEqual({ t1: 'Aino Koski', t2: 'Aino Virtanen' })
-  })
-})
