@@ -176,6 +176,7 @@ const RECORDED_TABLES = [
   'tenancy_rents',
   'tenancy_rent_exceptions',
   'tenancy_occupants',
+  'tenancy_tenants',
   'tenant_fees',
   'tenant_fee_amounts',
   'recurring_amounts',

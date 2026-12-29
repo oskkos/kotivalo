@@ -1,18 +1,18 @@
 ## 1. The tenants in the data model
 
-- [ ] 1.1 `src/lib/tenant-names.ts` (decision 4): the `Tenant` type, `fullName`, `tenantNames`, `tenantFirstNames` and `splitName`, with unit tests: the three languages, equal first names in different case, no last name, and names with several spaces
-- [ ] 1.2 `src/server/db/schema.ts`: `tenancyTenants` (decision 1). `pnpm db:generate`, then add the backfill to the migration (decision 5) and commit it
-- [ ] 1.3 `features/tenancies/tenant.repository.server.ts` (decision 2): the columns, the grouping of joined rows with the fallback to the old columns, and `tenantsFor` in chunks
-- [ ] 1.4 `tenancy.repository.server.ts`:
+- [x] 1.1 `src/lib/tenant-names.ts` (decision 4): the `Tenant` type, `fullName`, `tenantNames`, `tenantFirstNames` and `splitName`, with unit tests: the three languages, equal first names in different case, no last name, and names with several spaces
+- [x] 1.2 `src/server/db/schema.ts`: `tenancyTenants` (decision 1). `pnpm db:generate`, then add the backfill to the migration (decision 5) and commit it
+- [x] 1.3 `features/tenancies/tenant.repository.server.ts` (decision 2): the columns, the grouping of joined rows with the fallback to the old columns, and `tenantsFor` in chunks
+- [x] 1.4 `tenancy.repository.server.ts`:
   - `forProperties`, `currentFor` and `get` join and return `tenants`, beside `tenantName`, `tenantPhone` and `tenantEmail` until group 4
   - `createWithRent`, `create` and `update` write the tenants' rows (decision 3), from the one name for now
-- [ ] 1.5 Workers tests:
+- [x] 1.5 Workers tests:
   - `tenancy-tenants-migration.server.test.ts`, under "Existing tenancies get their tenant": all four scenarios, and `splitName` dividing the same names as the migration
   - the repository: several tenants in order, two tenancies of one flat not mixed, a refused correction with an unchanged start changes no tenant
   - `tenancy_tenants` in `CHILD_TABLES` and `fill` of `property.repository.server.test.ts`, and in `RECORDED_TABLES` of `read-only.server.test.ts`
   - `src/routes/index.server.test.ts` still makes 33 queries
-- [ ] 1.6 Docs: `CONCEPT.md` (the data model's tables), `docs/agents/current-state.md`, and the table in the `codeNotes` of `tenant` in `i18n/terms.json` with a `term-critic` review
-- [ ] 1.7 `pnpm check:changed`, then commit `feat(tenancies): store a tenancy's tenants in a table of their own`
+- [x] 1.6 Docs: `CONCEPT.md` (the data model's tables), `docs/agents/current-state.md`, and the table in the `codeNotes` of `tenant` in `i18n/terms.json` with a `term-critic` review
+- [x] 1.7 `pnpm check:changed`, then commit `feat(tenancies): store a tenancy's tenants in a table of their own`
 
 ## 2. First names in the everyday views
 

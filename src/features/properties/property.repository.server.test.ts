@@ -225,6 +225,8 @@ describe('propertyRepository', () => {
         'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
       tenancy_occupants:
         'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
+      tenancy_tenants:
+        'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
       tenant_fees: 'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
       tenant_fee_amounts:
         'tenant_fee_id IN (SELECT id FROM tenant_fees WHERE tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
@@ -332,6 +334,11 @@ describe('propertyRepository', () => {
       await exec(
         `INSERT INTO tenancy_occupants (id, tenancy_id, persons, valid_from) VALUES (?, ?, 2, '2025-03-01')`,
         `to-${id}`,
+        `t-${id}`,
+      )
+      await exec(
+        `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name) VALUES (?, ?, 0, 'Aino')`,
+        `tt-${id}`,
         `t-${id}`,
       )
       await exec(

@@ -27,6 +27,7 @@ const sara: Tenancy & TenancyPeriods = {
   tenantName: 'Sara Niemi',
   tenantPhone: null,
   tenantEmail: null,
+  tenants: [{ firstName: 'Sara', lastName: 'Niemi', phone: null, email: null }],
   contractType: 'open_ended',
   contractMade: null,
   validFrom: '2027-02-01',

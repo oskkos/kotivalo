@@ -16,6 +16,9 @@ function tenancy(overrides: Partial<TenancyForTest> = {}): TenancyForTest {
     tenantName: 'Mikko Lehtinen',
     tenantPhone: null,
     tenantEmail: null,
+    tenants: [
+      { firstName: 'Mikko', lastName: 'Lehtinen', phone: null, email: null },
+    ],
     contractType: 'open_ended',
     contractMade: '2026-12-01',
     validFrom: '2027-01-01',

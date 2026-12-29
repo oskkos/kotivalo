@@ -894,6 +894,32 @@ export const tenancyOccupants = sqliteTable(
 )
 
 /**
+ * The tenants of a tenancy (openspec: tenancies, "The tenants of a
+ * tenancy"), in the order they were added: `position` 0 is the first. The
+ * same for the whole tenancy, so a tenant has no dates. They are a third
+ * party's personal data: never logged. `tenancies.tenant_name`,
+ * `tenant_phone` and `tenant_email` still hold the first tenant's details
+ * until a later change drops them (openspec: add-several-tenants).
+ */
+export const tenancyTenants = sqliteTable(
+  'tenancy_tenants',
+  {
+    id: id(),
+    tenancyId: text('tenancy_id')
+      .notNull()
+      .references(() => tenancies.id, { onDelete: 'cascade' }),
+    position: integer('position', { mode: 'number' }).notNull(),
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name'),
+    phone: text('phone'),
+    email: text('email'),
+  },
+  (t) => [
+    uniqueIndex('tenancy_tenants_position_idx').on(t.tenancyId, t.position),
+  ],
+)
+
+/**
  * A fee the tenant pays the owner on top of the rent (openspec: tenancies,
  * "Tenant fees"). Not linked to the usage charges. Amounts are periods in
  * tenant_fee_amounts inside the tenancy.
