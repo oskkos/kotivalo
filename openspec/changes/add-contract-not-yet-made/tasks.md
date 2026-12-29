@@ -50,25 +50,25 @@
 
 ## 3. The choice on the tenant forms
 
-- [ ] 3.1 `TenancyForm.tsx` (decision 4):
+- [x] 3.1 `TenancyForm.tsx` (decision 4):
   - the `ChoiceField` *Onko sopimus tehty?* (`contractState`) above *Sopimus tehty*, following the start with `stateEditedRef` until chosen when adding, showing the tenancy's state when correcting
   - *Sopimus tehty* and its hint hidden under *Ei vielä*
   - the *Vuokrasopimus* section rendered and sent only under *On tehty*
   - the ending section's `entered` with `contractMade: null` under *Ei vielä*
-- [ ] 3.2 `features/tenancies/lease.ts`: move `storeLease` out of `TenancyForm.tsx` into a shared helper that sends `addDocument` with the lease's name and date (decision 5); the form uses it
-- [ ] 3.3 Messages:
+- [x] 3.2 `features/tenancies/store-lease.tsx` (not `lease.ts`: the layers let only UI files call a server function): move `storeLease` out of `TenancyForm.tsx` into a shared helper that sends `addDocument` with the lease's name and date (decision 5); the form uses it
+- [x] 3.3 Messages:
   - in `fi.json`: `tenancy_form_contract_state` "Onko sopimus tehty?", `tenancy_form_contract_not_made` "Ei vielä" and `tenancy_form_contract_made` "On tehty"
   - `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the message diff
-- [ ] 3.4 `e2e/support/tenancies.ts`: `addTenant` selects *On tehty* before filling `contractMade` when one is given; update `e2e/support/README.md`. Read the existing specs that add a tenant with a start after today and no `contractMade`, and change any assertion on *Sopimus tehty*
-- [ ] 3.5 Component tests in `TenancyForm.test.tsx`:
+- [x] 3.4 `e2e/support/tenancies.ts`: `addTenant` selects *On tehty* before filling `contractMade` when one is given; update `e2e/support/README.md`. Read the existing specs that add a tenant with a start after today and no `contractMade`, and change any assertion on *Sopimus tehty*
+- [x] 3.5 Component tests in `TenancyForm.test.tsx`:
   - under "Adding a tenant": "Contract made defaults to the start date", "A coming tenancy defaults to a contract not made", "Today's start defaults to a contract made" and "The owner's choice stays when the start changes"
   - under "Attaching the lease on the new tenant form": "No lease section for a contract not made" and "A lease chosen before Ei vielä is not stored"
   - under "Correcting a tenancy": "The correction form shows the contract not made"
-- [ ] 3.6 Playwright in `e2e/tenancies.spec.ts`:
+- [x] 3.6 Playwright in `e2e/tenancies.spec.ts`:
   - "Adding a tenant before the contract is made", asserting the row *Ei vielä*; the chip comes in group 4, so it is asserted there
   - "Undoing a contract marked made by mistake", starting from a tenancy added with *On tehty* and corrected to *Ei vielä*
-- [ ] 3.7 Docs: `CONCEPT.md` §3, the *New tenant* row (the choice); `docs/agents/current-state.md` (the choice and its defaults)
-- [ ] 3.8 Run `e2e/tenancies.spec.ts` and `e2e/documents.spec.ts` locally, then `pnpm check:changed`, then commit `feat(tenancies): ask whether the contract is made on the tenant forms`
+- [x] 3.7 Docs: `CONCEPT.md` §3, the *New tenant* row (the choice); `docs/agents/current-state.md` (the choice and its defaults)
+- [x] 3.8 Run `e2e/tenancies.spec.ts` and `e2e/documents.spec.ts` locally, then `pnpm check:changed`, then commit `feat(tenancies): ask whether the contract is made on the tenant forms`
 
 ## 4. Showing a contract not made and marking it made
 

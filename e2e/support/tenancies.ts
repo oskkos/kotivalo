@@ -17,8 +17,13 @@ export interface TenantDetails {
   termEnd?: string
   /** As typed (dd/mm/yyyy). */
   start: string
-  /** As typed; the form's default (the start) otherwise. */
+  /**
+   * As typed, with the choice set to *Made*. Without it, and without a
+   * `lease`, the form's defaults stand: not made for a start after today.
+   */
   contractMade?: string
+  /** Chooses *Not yet*, whatever the start. */
+  contractNotMade?: boolean
   /** As typed; the suggested rent otherwise, or 890 € without one. */
   rent?: string
   dueDay?: string
@@ -62,6 +67,12 @@ export async function fillTenant(
   await page.getByRole('textbox', { name: 'Starts' }).fill(tenant.start)
   if (tenant.termEnd !== undefined) {
     await page.getByRole('textbox', { name: 'Ends' }).fill(tenant.termEnd)
+  }
+  if (tenant.contractNotMade) {
+    await page.getByRole('button', { name: 'Not yet', exact: true }).click()
+  } else if (tenant.contractMade !== undefined || tenant.lease !== undefined) {
+    // A coming tenancy defaults to not made, and the lease needs it made.
+    await page.getByRole('button', { name: 'Made', exact: true }).click()
   }
   if (tenant.contractMade !== undefined) {
     await page
