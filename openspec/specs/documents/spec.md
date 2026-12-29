@@ -300,7 +300,7 @@ The new tenant form ("Adding a tenant") SHALL end with an optional section *Vuok
 - the warning that a lease usually holds the tenant's personal identity code ("A note on personal identity codes in documents")
 - the file button of "Document files"
 
-The form for correcting a tenancy ("Correcting a tenancy") SHALL NOT have the section.
+The section SHALL be shown only while the form's *Onko sopimus tehty?* is *On tehty*: with *Ei vielä* there is no signed lease yet, and a file chosen before switching to *Ei vielä* SHALL NOT be stored. The lease of a contract not made is attached when the contract is marked made ("Marking a tenancy's contract made"). The form for correcting a tenancy ("Correcting a tenancy") SHALL NOT have the section.
 
 With a file chosen, saving SHALL first store the tenancy as without one. It SHALL then store the lease as a document of the kind *Vuokrasopimus* naming the new tenancy ("A lease's tenancy"), named *Vuokrasopimus* followed by the tenant's name, cut to 100 characters, and dated on the day the contract was made. The file SHALL be prepared and checked as in "Document files". A file the browser can't use SHALL be shown under the field with its reason, and nothing SHALL be stored. Whoever may add the tenant SHALL be able to attach the lease.
 
@@ -333,6 +333,14 @@ When the tenancy is stored but the lease isn't, for example because the storage 
 #### Scenario: The lease's name is cut to 100 characters
 - **WHEN** the tenant's name is 95 characters long
 - **THEN** the lease's name is its first 100 characters: *Vuokrasopimus*, a space and the first 86 characters of the name
+
+#### Scenario: No lease section for a contract not made
+- **WHEN** Annika chooses *Ei vielä* in the new tenant form
+- **THEN** the form has no *Vuokrasopimus* section
+
+#### Scenario: A lease chosen before Ei vielä is not stored
+- **WHEN** Annika chooses `vuokrasopimus_sara.pdf` in *Vuokrasopimus*, then chooses *Ei vielä* and saves `Sara Niemi`
+- **THEN** the tenancy is stored with its contract not made, and the flat has no document
 
 #### Scenario: Correcting a tenancy has no lease section
 - **WHEN** Annika opens *Muokkaa* on `Aino Koski`'s tenancy

@@ -4,7 +4,7 @@
 A flat's tenancies as periods: adding a tenant with the contract date that decides the landlord's notice period and the tenancy's first rent, each tenancy's own rent as periods (changed, corrected and undone by owners, kept inside the tenancy) and a one-off rent for a single month, its occupants and its tenant fees (*maksut vuokran lisäksi*: water, parking, sauna or other, fixed or per occupant) as periods inside the tenancy, the new tenant form asking for the occupants and offering the previous tenancy's fees, a note on what to store of the tenant's contact details, the Tenancy page opened from the flat details page with the occupants, the rent card and the fees card, statuses, ending an open-ended tenancy by notice, agreement or another legal ground with the notice periods of the Act on Residential Leases (CONCEPT.md §4.2), ending a fixed term early, cancelling an ending, correcting a tenancy and removing one that hasn't started (owners only). The deposit and its return are in deposits, the lease card on the Tenancy page in documents, rent payments in rent-payments, and tenancy ending email reminders in reminders.
 ## Requirements
 ### Requirement: Adding a tenant
-An owner of a flat SHALL be able to add a tenant to it from the Tenancy page: the tenant's name, an optional phone number and email address, the contract type (open-ended or fixed-term), the date the contract was made, the start date, the end date for a fixed-term contract, the monthly rent and the due day. *Contract made* SHALL default to the start date. When the start is before today, the owner SHALL be able to record the tenancy's ending in the same form: who gave notice, the notice date and the last rent day, under the rules of "Ending a tenancy" and "Ending a fixed-term tenancy early", with the same reasons. The tenancy SHALL record the user who added it. The owner SHALL be able to attach the signed lease in the same form ("Attaching the lease on the new tenant form"). After saving, the owner SHALL land on the Tenancy page, which shows the new tenancy. A member SHALL NOT be able to add a tenant.
+An owner of a flat SHALL be able to add a tenant to it from the Tenancy page: the tenant's name, an optional phone number and email address, the contract type (open-ended or fixed-term), whether the contract is made, the start date, the end date for a fixed-term contract, the monthly rent and the due day. The form SHALL ask *Onko sopimus tehty?* with the choices *Ei vielä* and *On tehty*. *Ei vielä* SHALL ask for no date, and the tenancy SHALL be stored with its contract not made ("Marking a tenancy's contract made"). *On tehty* SHALL ask for *Sopimus tehty*, the date the contract was made, which SHALL default to the start date. Until the owner chooses, the choice SHALL be *Ei vielä* while the start entered is after today and *On tehty* otherwise, also before a start is entered. Changing *Sopimus tehty* or choosing a file for the lease SHALL count as choosing *On tehty*. When the start is before today, the owner SHALL be able to record the tenancy's ending in the same form: who gave notice, the notice date and the last rent day, under the rules of "Ending a tenancy" and "Ending a fixed-term tenancy early", with the same reasons. The tenancy SHALL record the user who added it. The owner SHALL be able to attach the signed lease in the same form ("Attaching the lease on the new tenant form"). After saving, the owner SHALL land on the Tenancy page, which shows the new tenancy. A member SHALL NOT be able to add a tenant.
 
 #### Scenario: Adding an open-ended tenancy
 - **WHEN** today is `2026-11-22`, and Annika, owner of `Kuusikuja 3 B 12` since `2025-03-01` with no tenancy, adds `Aino Koski`, open-ended, contract made `12.2.2025`, starting `1.3.2025`, rent `890`, due day `5`
@@ -15,8 +15,28 @@ An owner of a flat SHALL be able to add a tenant to it from the Tenancy page: th
 - **THEN** the Tenancy page shows `Mikko Lehtinen` with "Alkaa 1.1.2027" and the term `1.1.2027–31.12.2027`
 
 #### Scenario: Contract made defaults to the start date
-- **WHEN** an owner enters the start date `15.3.2027` in the new tenant form and leaves *Contract made* untouched
-- **THEN** *Contract made* shows `15.3.2027`
+- **WHEN** today is `2026-12-29`, and an owner enters the start date `1.12.2026` in the new tenant form and leaves the choice and *Sopimus tehty* untouched
+- **THEN** the choice is *On tehty*, and *Sopimus tehty* shows `1.12.2026`
+
+#### Scenario: A coming tenancy defaults to a contract not made
+- **WHEN** today is `2026-12-29`, and an owner enters the start date `1.2.2027` in the new tenant form and leaves the choice untouched
+- **THEN** the choice is *Ei vielä*, and the form shows no *Sopimus tehty*
+
+#### Scenario: Today's start defaults to a contract made
+- **WHEN** today is `2026-12-29`, and an owner enters the start date `29.12.2026` and leaves the choice untouched
+- **THEN** the choice is *On tehty*, and *Sopimus tehty* shows `29.12.2026`
+
+#### Scenario: The owner's choice stays when the start changes
+- **WHEN** today is `2026-12-29`, and an owner chooses *On tehty*, enters `20.12.2026` as *Sopimus tehty* and then the start date `1.2.2027`
+- **THEN** the choice is still *On tehty*, and *Sopimus tehty* shows `20.12.2026`
+
+#### Scenario: A typed contract date or a lease keeps the contract made
+- **WHEN** today is `2026-11-22`, and an owner enters the start date `1.11.2026`, changes *Sopimus tehty* to `20.10.2026` or chooses a file for the lease without touching the choice, and then changes the start to `1.2.2027`
+- **THEN** the choice is still *On tehty*, and the date or the file is still in the form
+
+#### Scenario: Adding a tenant before the contract is made
+- **WHEN** today is `2026-12-29`, `Koivupolku 7 A 4` has no tenancy, and Annika adds `Sara Niemi`, open-ended from `1.2.2027`, with *Ei vielä*, rent `780` and due day `1`
+- **THEN** the Tenancy page shows `Sara Niemi` with "Alkaa 1.2.2027" and *Sopimus tekemättä*, and *Sopimus tehty* reads *Ei vielä*
 
 #### Scenario: Adding an earlier tenancy with its ending
 - **WHEN** today is `2026-11-22`, the flat's tenancy of `Aino Koski` runs open-ended from `2025-03-01`, and Annika adds `Pekka Virtanen`, open-ended from `1.6.2023`, with the tenant's notice on `20.1.2025` and the last rent day `28.2.2025`
@@ -35,7 +55,7 @@ An owner of a flat SHALL be able to add a tenant to it from the Tenancy page: th
 - **THEN** it is refused with the reason `sharing_owner_only`, and nothing is stored
 
 ### Requirement: Tenancy dates and details
-A tenancy SHALL start and end on any day. The tenancies of a flat SHALL NOT overlap (`tenancy_overlaps`); a tenancy without an end runs indefinitely, so no tenancy can be added after it. An earlier tenancy MAY be added afterwards, before the others, to record the history: a fixed-term one with its term, and an open-ended one with its ending (see "Adding a tenant"), whose last rent day is then its end for the overlap. A tenancy SHALL NOT start before the start of the flat's first ownership period (`tenancy_start_before_ownership`). *Contract made* SHALL NOT be in the future (`tenancy_contract_made_in_future`). A fixed-term tenancy SHALL have an end date after its start (`tenancy_end_before_start`); an open-ended one SHALL have none until it is ended. The name SHALL NOT be empty (`tenant_name_required`) and SHALL be at most 100 characters (`tenant_name_too_long`); the phone number SHALL be at most 30 characters (`tenant_phone_too_long`); the email address, when given, SHALL be valid (`email_invalid`). The due day SHALL be a whole number from 1 to 31 (`tenancy_due_day_invalid`), and in a month with fewer days it SHALL be the month's last day.
+A tenancy SHALL start and end on any day. The tenancies of a flat SHALL NOT overlap (`tenancy_overlaps`); a tenancy without an end runs indefinitely, so no tenancy can be added after it. An earlier tenancy MAY be added afterwards, before the others, to record the history: a fixed-term one with its term, and an open-ended one with its ending (see "Adding a tenant"), whose last rent day is then its end for the overlap. A tenancy SHALL NOT start before the start of the flat's first ownership period (`tenancy_start_before_ownership`). *Contract made* SHALL NOT be in the future (`tenancy_contract_made_in_future`). A contract not made SHALL have no date, and SHALL NOT limit the start: a tenancy MAY start on any day before or after today with its contract not made. A fixed-term tenancy SHALL have an end date after its start (`tenancy_end_before_start`); an open-ended one SHALL have none until it is ended. The name SHALL NOT be empty (`tenant_name_required`) and SHALL be at most 100 characters (`tenant_name_too_long`); the phone number SHALL be at most 30 characters (`tenant_phone_too_long`); the email address, when given, SHALL be valid (`email_invalid`). The due day SHALL be a whole number from 1 to 31 (`tenancy_due_day_invalid`), and in a month with fewer days it SHALL be the month's last day.
 
 **No Playwright test:** these are server-side rules and pure date calculations; Vitest covers them, and "Adding a tenant" and "Ending a tenancy" show reasons in the browser.
 
@@ -66,6 +86,14 @@ A tenancy SHALL start and end on any day. The tenancies of a flat SHALL NOT over
 #### Scenario: Contract made in the future is refused
 - **WHEN** today is `2026-11-22`, and an owner adds a tenancy with the contract made `30.11.2026`
 - **THEN** it is refused with the reason `tenancy_contract_made_in_future`
+
+#### Scenario: A contract not made needs no date
+- **WHEN** today is `2026-12-29`, and an owner sends a tenancy starting `2027-02-01` with its contract not made and no date to the server
+- **THEN** it is stored with its contract not made and no contract made date
+
+#### Scenario: A started tenancy can have its contract not made
+- **WHEN** today is `2026-12-29`, and an owner adds a tenancy starting `2026-12-01` with its contract not made
+- **THEN** it is stored with its contract not made
 
 #### Scenario: A fixed term ending before it starts is refused
 - **WHEN** an owner adds a fixed-term tenancy from `1.1.2027` to `31.12.2026`
@@ -103,7 +131,7 @@ The new tenant form SHALL always ask for the rent, also for an earlier tenancy, 
 - **THEN** `Pekka Virtanen`'s tenancy has 82000 cents from `2023-06-01`, and `Aino Koski`'s rent is unchanged
 
 ### Requirement: The tenancy page
-Everyone with access to a flat SHALL be able to open its Tenancy page from the tenancy card on the flat's details page, or from *Aiemmat vuokrasuhteet* on it when the flat is vacant ("The flat details page"). The page SHALL show the current tenancy (the one running today, or else the next one to start): the tenant's name, its status, call and email links for the phone and email given, the contract type, contract made, the start, the end or last rent day and the due day; for notice given, who gave notice and when; and the occupants in effect today, or the first ones when the tenancy starts later, with the next upcoming change and when the latest change started. Below it, a rent card SHALL show the tenancy's rent ("The rent of a tenancy") in effect today, or its first rent when the tenancy starts later, with its start date, or that it is not set; the next upcoming change; the rent periods, newest first, when there are more than one (one period is the rent and start date already shown); when this month has a one-off rent ("A one-off rent for a month"), this month's rent with its note; and the tenancy's one-off months, newest first, each with the month, the one-off rent, the usual rent (the rent periods') and the note. Owners SHALL see *Muuta* on the rent card ("Changing a tenancy's rent"), *Poikkeava kuukausi* ("A one-off rent for a month") and, when the rent has more than one period, *Peru viimeisin muutos* ("Undoing a tenancy's rent change"), and for owners each one-off month SHALL open its form. Below the rent card, a fees card titled *Maksut vuokran lisäksi* SHALL list the tenancy's fees that are not ended, each with its kind or description, its amount this month or its first amount when it starts later, for a per-occupant fee the amount per occupant and the occupants, its start date and the next upcoming change; the ended fees after them; that there are none when the tenancy has none; and the month's total the tenant pays, the rent (this month's one-off rent when it has one) and the fees. Owners SHALL see *Muuta* on the occupants row ("Changing the occupants"), *Lisää maksu* ("Adding a tenant fee") and each fee's *Muuta* ("Changing a tenant fee"). The flat's other tenancies (earlier ones, and one to come after the current one) SHALL be listed below, newest first, with their dates, status and latest rent. When the flat has no current tenancy, the page SHALL say that it is vacant, when the last tenancy ended if there was one, and offer to add a tenant. Owners SHALL see the buttons to add, edit, end and cancel, and to correct a recorded ending ("Correcting an ending"); members SHALL NOT. For everyone with access, each of the other tenancies SHALL open its own page ("The page of another tenancy"). The page SHALL offer owners to add an earlier tenancy. Ending SHALL NOT be offered for a tenancy that hasn't started.
+Everyone with access to a flat SHALL be able to open its Tenancy page from the tenancy card on the flat's details page, or from *Aiemmat vuokrasuhteet* on it when the flat is vacant ("The flat details page"). The page SHALL show the current tenancy (the one running today, or else the next one to start): the tenant's name, its status, call and email links for the phone and email given, the contract type, contract made, the start, the end or last rent day and the due day; for notice given, who gave notice and when; and the occupants in effect today, or the first ones when the tenancy starts later, with the next upcoming change and when the latest change started. Below it, a rent card SHALL show the tenancy's rent ("The rent of a tenancy") in effect today, or its first rent when the tenancy starts later, with its start date, or that it is not set; the next upcoming change; the rent periods, newest first, when there are more than one (one period is the rent and start date already shown); when this month has a one-off rent ("A one-off rent for a month"), this month's rent with its note; and the tenancy's one-off months, newest first, each with the month, the one-off rent, the usual rent (the rent periods') and the note. Owners SHALL see *Muuta* on the rent card ("Changing a tenancy's rent"), *Poikkeava kuukausi* ("A one-off rent for a month") and, when the rent has more than one period, *Peru viimeisin muutos* ("Undoing a tenancy's rent change"), and for owners each one-off month SHALL open its form. Below the rent card, a fees card titled *Maksut vuokran lisäksi* SHALL list the tenancy's fees that are not ended, each with its kind or description, its amount this month or its first amount when it starts later, for a per-occupant fee the amount per occupant and the occupants, its start date and the next upcoming change; the ended fees after them; that there are none when the tenancy has none; and the month's total the tenant pays, the rent (this month's one-off rent when it has one) and the fees. Owners SHALL see *Muuta* on the occupants row ("Changing the occupants"), *Lisää maksu* ("Adding a tenant fee") and each fee's *Muuta* ("Changing a tenant fee"). The flat's other tenancies (earlier ones, and one to come after the current one) SHALL be listed below, newest first, with their dates, status and latest rent. A tenancy whose contract isn't made ("Marking a tenancy's contract made") SHALL show *Sopimus tekemättä* beside its status, both as the current tenancy and in the list of other tenancies, and its *Sopimus tehty* SHALL read *Ei vielä*; the page of another tenancy ("The page of another tenancy") SHALL show it the same way. When the flat has no current tenancy, the page SHALL say that it is vacant, when the last tenancy ended if there was one, and offer to add a tenant. Owners SHALL see the buttons to add, edit, end and cancel, and to correct a recorded ending ("Correcting an ending"); members SHALL NOT. For everyone with access, each of the other tenancies SHALL open its own page ("The page of another tenancy"). The page SHALL offer owners to add an earlier tenancy. Ending SHALL NOT be offered for a tenancy that hasn't started.
 
 #### Scenario: Opening the tenancy page from the details page
 - **WHEN** Annika opens the details page of `Kuusikuja 3 B 12`, where `Aino Koski` lives, and selects its tenancy card
@@ -132,6 +160,14 @@ Everyone with access to a flat SHALL be able to open its Tenancy page from the t
 #### Scenario: Other tenancies show their latest rent
 - **WHEN** the flat lists `Pekka Virtanen`'s ended tenancy, whose rent was 82000 cents
 - **THEN** his row shows `820,00 €/kk`
+
+#### Scenario: A coming tenancy's contract not made is shown in the list
+- **WHEN** today is `2026-12-29`, `Aino Koski`'s tenancy has the tenant's notice with the last rent day `2027-01-31`, and `Sara Niemi`'s tenancy from `2027-02-01` has its contract not made
+- **THEN** the Tenancy page shows `Aino Koski` without *Sopimus tekemättä*, and `Sara Niemi`'s row under the other tenancies shows *Sopimus tekemättä*
+
+#### Scenario: A contract made shows its date
+- **WHEN** `Aino Koski`'s contract was made on `2025-02-12`
+- **THEN** the Tenancy page shows *Sopimus tehty* `12.2.2025` and no *Sopimus tekemättä*
 
 #### Scenario: A vacant flat offers to add a tenant
 - **WHEN** today is `2027-01-10`, the flat's only tenancy ended on `2026-12-31`, and Annika opens the Tenancy page
@@ -171,7 +207,7 @@ A tenancy's status on a given day SHALL be: *Starts* (with the start date) befor
 - **THEN** on `2027-06-01` it is *Ends 31.12.2027*, and on `2028-01-01` *Ended*
 
 ### Requirement: Notice periods
-The earliest last rent day SHALL be calculated from the notice date, who gave notice and the tenancy, by CONCEPT.md §4.2: the notice period runs from the last day of the month in which notice was given, and the last rent day is the last day of the month the period ends in. The tenant's notice period SHALL be 1 month. The landlord's SHALL be, for a contract made before `2026-10-01`, 6 months if the tenancy has lasted at least 1 year on the notice date and otherwise 3; and for a contract made on or after `2026-10-01`, 4 months if it has lasted at least 2 years and otherwise 3. An agreed ending, a court's permission and another legal ground SHALL have no notice period.
+The earliest last rent day SHALL be calculated from the notice date, who gave notice and the tenancy, by CONCEPT.md §4.2: the notice period runs from the last day of the month in which notice was given, and the last rent day is the last day of the month the period ends in. The tenant's notice period SHALL be 1 month. The landlord's SHALL be, for a contract made before `2026-10-01`, 6 months if the tenancy has lasted at least 1 year on the notice date and otherwise 3; and for a contract made on or after `2026-10-01`, 4 months if it has lasted at least 2 years and otherwise 3. A contract not made ("Marking a tenancy's contract made") SHALL count as made on or after `2026-10-01`: it can only be made from now on. An agreed ending, a court's permission and another legal ground SHALL have no notice period. The landlord's hint in the ending form SHALL give the date the contract was made, or for a contract not made say that the rule for contracts made from `1.10.2026` applies.
 
 **No Playwright test:** a pure calculation; Vitest covers it, and "Ending a tenancy" shows the suggested date in the browser.
 
@@ -194,6 +230,14 @@ The earliest last rent day SHALL be calculated from the notice date, who gave no
 #### Scenario: Landlord's notice under a newer contract after two years
 - **WHEN** the contract was made on `2026-10-01`, the tenancy started on `2026-10-01`, and the landlord gives notice on `2028-11-10`
 - **THEN** the notice period is 4 months, and the earliest last rent day is `2029-03-31`
+
+#### Scenario: Landlord's notice under a contract not made
+- **WHEN** the contract isn't made, the tenancy started on `2025-03-01`, and the landlord gives notice on `2026-11-22`
+- **THEN** the notice period is 3 months, as for a newer contract within two years, and the earliest last rent day is `2027-02-28`
+
+#### Scenario: The ending form's hint for a contract not made
+- **WHEN** the same tenancy's contract isn't made, and Annika chooses the landlord's notice on `22.11.2026` in its ending form
+- **THEN** the hint says that the rule for contracts made from `1.10.2026` applies, the notice period is 3 months and the earliest last rent day is `28.2.2027`
 
 ### Requirement: Ending a tenancy
 An owner SHALL be able to end an open-ended tenancy that hasn't been ended: who gave notice (the tenant, the landlord, by agreement, or another legal ground such as rescission or an estate's notice), the date notice was received and the last rent day. The last rent day SHALL default to the earliest date from "Notice periods", and the form SHALL explain the period. The notice date SHALL NOT be in the future (`tenancy_notice_in_future`) or before the tenancy's start (`tenancy_notice_before_start`), and the last rent day SHALL NOT be before the notice date (`tenancy_end_before_notice`). For the tenant's notice, an agreed ending and another legal ground, any last rent day on or after the notice date SHALL be accepted: the contract may shorten the tenant's period or count it from mid-month, and the app doesn't check the other grounds. For the landlord's notice a last rent day before the earliest date SHALL be refused with the reason `tenancy_end_before_notice_period`. A tenancy already ended SHALL be refused with the reason `tenancy_already_ending`. A member SHALL NOT be able to end a tenancy.
@@ -257,7 +301,7 @@ An owner SHALL be able to cancel the ending of a tenancy before its last rent da
 - **THEN** cancelling the ending succeeds, and the tenancy ends on `2027-12-31` again
 
 ### Requirement: Correcting a tenancy
-An owner SHALL be able to correct a tenancy's details: the name, phone, email, contract type, contract made, start, the fixed term's end and the due day, with the same checks as adding against the flat's other tenancies. When an ending is recorded, the corrected tenancy SHALL still fit it under the rules of "Ending a tenancy" and "Ending a fixed-term tenancy early", or the correction SHALL be refused with the reason `tenancy_correction_conflicts_ending`. The recorded ending itself SHALL be corrected separately ("Correcting an ending"). The correction SHALL change the tenancy in place, without a history. The rent SHALL NOT be changed in this form; the form SHALL offer owners *Muuta vuokraa*, which opens the tenancy's rent form ("Changing a tenancy's rent") and returns to the tenancy's page ("The page of another tenancy"), so every tenancy's rent can be changed, not only the current one's. A corrected start moves the first rent period with it ("Rent changes stay inside their tenancy"). A member SHALL NOT be able to correct a tenancy.
+An owner SHALL be able to correct a tenancy's details: the name, phone, email, contract type, whether the contract is made and the date it was made, start, the fixed term's end and the due day, with the same checks as adding against the flat's other tenancies. When an ending is recorded, the corrected tenancy SHALL still fit it under the rules of "Ending a tenancy" and "Ending a fixed-term tenancy early", or the correction SHALL be refused with the reason `tenancy_correction_conflicts_ending`. The recorded ending itself SHALL be corrected separately ("Correcting an ending"). The correction SHALL change the tenancy in place, without a history. The rent SHALL NOT be changed in this form; the form SHALL offer owners *Muuta vuokraa*, which opens the tenancy's rent form ("Changing a tenancy's rent") and returns to the tenancy's page ("The page of another tenancy"), so every tenancy's rent can be changed, not only the current one's. A corrected start moves the first rent period with it ("Rent changes stay inside their tenancy"). The form SHALL have the same choice *Onko sopimus tehty?* as "Adding a tenant", showing the tenancy's own state and not following the start. Choosing *Ei vielä* SHALL store the contract as not made and drop its date, which undoes a contract marked made by mistake ("Marking a tenancy's contract made"); choosing *On tehty* SHALL need the date. A member SHALL NOT be able to correct a tenancy.
 
 #### Scenario: Correcting the tenant's phone number
 - **WHEN** Annika corrects the phone number of `Aino Koski` to `040 765 4321`
@@ -274,6 +318,14 @@ An owner SHALL be able to correct a tenancy's details: the name, phone, email, c
 #### Scenario: A correction must fit a recorded ending
 - **WHEN** `Aino Koski`'s open-ended tenancy has the tenant's notice with the last rent day `2026-12-31`, and an owner corrects it to fixed-term ending `30.11.2026`
 - **THEN** it is refused with the reason `tenancy_correction_conflicts_ending`, and the tenancy is unchanged
+
+#### Scenario: Undoing a contract marked made by mistake
+- **WHEN** Annika marked `Sara Niemi`'s contract made on `2027-01-10` by mistake, opens *Muokkaa* on her tenancy, chooses *Ei vielä* and saves
+- **THEN** `Sara Niemi`'s page shows *Sopimus tekemättä*, and *Sopimus tehty* reads *Ei vielä*
+
+#### Scenario: The correction form shows the contract not made
+- **WHEN** `Sara Niemi`'s contract isn't made, and Annika opens *Muokkaa* on her tenancy
+- **THEN** the choice is *Ei vielä*, and the form shows no *Sopimus tehty*
 
 #### Scenario: A member can't correct a tenancy
 - **WHEN** Jussi, a member, sends a correction to the server
@@ -872,4 +924,63 @@ In a window 1200 px or wider, the Tenancy page ("The tenancy page") and the page
 #### Scenario: The tenancy page on a phone
 - **WHEN** Annika opens the Tenancy page in a window of 390 × 844 px
 - **THEN** the rent card is below the tenant's details, and *Muokkaa* is in the details card
+
+### Requirement: Marking a tenancy's contract made
+A tenancy MAY be stored before its contract is made ("Adding a tenant"); its contract is then *not made* until it is marked made. A contract not made SHALL change nothing else: the tenancy SHALL have its start date, its rent, payments, reminders, rent invoices and the year summary SHALL work as for any tenancy, and the landlord's notice period SHALL follow "Notice periods".
+
+On the tenancy's page ("The page of another tenancy"), whoever may correct the tenancy ("Correcting a tenancy") SHALL see *Merkitse sopimus tehdyksi* on a tenancy whose contract isn't made. It SHALL open a dialog *Merkitse sopimus tehdyksi* with:
+- *Sopimus tehty*, the date the contract was made, today by default, which SHALL NOT be in the future (`tenancy_contract_made_in_future`)
+- an optional file for the signed lease: the file button of "Document files" and the warning that a lease usually holds the tenant's personal identity code ("A note on personal identity codes in documents")
+- the buttons *Merkitse tehdyksi* and *Peru*
+
+Saving SHALL store the date as the contract made date and end the contract's state of not made. With a file chosen, it SHALL then store the lease as on the new tenant form ("Attaching the lease on the new tenant form"): a document of the kind *Vuokrasopimus* naming the tenancy, named *Vuokrasopimus* followed by the tenant's name and dated on the contract made date. A file the browser can't use SHALL be shown under the field with its reason, and nothing SHALL be stored. When the mark is stored but the lease isn't, the mark SHALL stay, and the tenancy's page SHALL show at its top, once, that the contract was marked made but the lease wasn't saved, with the reason, and that the lease can be added from the *Vuokrasopimus* card. A tenancy whose contract is already made SHALL be refused with the reason `tenancy_contract_already_made`, for example when another owner marked it meanwhile. When an ending is recorded, it SHALL still fit the tenancy with the contract made date under the rules of "Ending a tenancy" and "Ending a fixed-term tenancy early", or the mark SHALL be refused with the reason `tenancy_correction_conflicts_ending`, as a correction is. Marking SHALL be logged as `tenancy.contract_made` with the flat's and the tenancy's ids, and recorded as a change of the flat ("Recording a flat's changes"). A contract marked made by mistake is undone in the correction form ("Correcting a tenancy").
+
+#### Scenario: Marking the contract made
+- **WHEN** today is `2027-01-10`, `Sara Niemi`'s tenancy of `Koivupolku 7 A 4` from `2027-02-01` has its contract not made, and Annika selects *Merkitse sopimus tehdyksi*, keeps `10.1.2027` and selects *Merkitse tehdyksi*
+- **THEN** the Tenancy page shows *Sopimus tehty* `10.1.2027` and no *Sopimus tekemättä*
+
+#### Scenario: Marking the contract made with the signed lease
+- **WHEN** Annika marks `Sara Niemi`'s contract made on `10.1.2027` with `vuokrasopimus_sara.pdf` chosen
+- **THEN** the *Vuokrasopimus* card shows `Vuokrasopimus Sara Niemi`, `10.1.2027` and PDF
+
+#### Scenario: The contract can't be marked made in the future
+- **WHEN** today is `2027-01-10`, and Annika marks `Sara Niemi`'s contract made on `11.1.2027`
+- **THEN** the dialog shows the reason `tenancy_contract_made_in_future` under *Sopimus tehty*, and the contract stays not made
+
+#### Scenario: A file that can't be used stops the mark
+- **WHEN** Annika chooses `sopimus.docx` in the dialog and selects *Merkitse tehdyksi*
+- **THEN** the field says that the document must be a JPEG, PNG or WebP image or a PDF, the contract stays not made, and no document is stored
+
+#### Scenario: The mark stays when the lease isn't stored
+- **WHEN** Annika's storage quota is full, and she marks `Sara Niemi`'s contract made with `vuokrasopimus_sara.pdf`
+- **THEN** the page shows *Sopimus tehty* `10.1.2027`, and at its top that the lease wasn't saved because the storage is full, and the *Vuokrasopimus* card lists no lease
+
+#### Scenario: A contract already made can't be marked again
+- **WHEN** Pekka marked `Sara Niemi`'s contract made, and Annika's dialog, opened before that, sends the mark to the server
+- **THEN** it is refused with the reason `tenancy_contract_already_made`, and the contract made date stays Pekka's
+
+#### Scenario: The contract made date must fit a recorded ending
+- **WHEN** today is `2026-11-22`, `Aino Koski`'s tenancy from `2025-03-01` has its contract not made and the landlord's notice given on `2026-11-22` with the last rent day `2027-02-28`, and Annika marks the contract made on `12.2.2025`
+- **THEN** it is refused with the reason `tenancy_correction_conflicts_ending`, because the landlord's notice period would be 6 months, and the contract stays not made
+
+#### Scenario: A contract made has no mark
+- **WHEN** `Aino Koski`'s contract was made on `2025-02-12`, and Annika opens the Tenancy page
+- **THEN** the page shows no *Merkitse sopimus tehdyksi*
+
+#### Scenario: A member can't mark a contract made
+- **WHEN** Jussi, a member of the flat, opens `Sara Niemi`'s page and sends the mark to the server
+- **THEN** the page shows him *Sopimus tekemättä* without *Merkitse sopimus tehdyksi*, the mark is refused with the reason `sharing_owner_only`, and the contract stays not made
+
+#### Scenario: Marking is logged
+- **WHEN** Annika marks `Sara Niemi`'s contract made
+- **THEN** `tenancy.contract_made` is logged at `info` with the flat's and the tenancy's ids, and without the date or the tenant's name
+
+### Requirement: Existing tenancies have their contract made
+The tenancies stored before contracts could be not made SHALL count as made on their stored contract made date, with nothing for the user to do.
+
+**No Playwright test:** a one-time database migration; a Workers test applies it to data stored in the previous schema.
+
+#### Scenario: A tenancy from before keeps its date
+- **WHEN** `Aino Koski`'s tenancy was stored with the contract made `2025-02-12` before the migration
+- **THEN** after it her contract is made on `2025-02-12`
 
