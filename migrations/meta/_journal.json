@@ -281,6 +281,13 @@
       "when": 1798577132775,
       "tag": "0039_pink_leader",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1798588043488,
+      "tag": "0040_perpetual_switch",
+      "breakpoints": true
     }
   ]
 }

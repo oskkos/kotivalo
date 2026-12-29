@@ -49,12 +49,8 @@ import {
   type Period,
 } from '#/features/recurring-amounts/periods'
 import type { TenancyPeriods } from './month'
-import {
-  groupTenants,
-  legacyTenantColumns,
-  tenantColumns,
-} from './tenant.repository.server'
-import { fullName, type Tenant } from '#/lib/tenant-names'
+import { groupTenants, tenantColumns } from './tenant.repository.server'
+import type { Tenant } from '#/lib/tenant-names'
 import {
   applyPeriodChange,
   atomicBatch,
@@ -261,18 +257,6 @@ function placeholderFor(fields: TenancyFields, now: Date): IsoDate {
   return fields.contractMade ?? isoDateInFinland(now)
 }
 
-/**
- * The old columns of `tenancies`, still written with the first tenant's
- * details so that the previous version can read them after a rollback.
- */
-function firstTenantColumns({ tenants: [first] }: TenancyFields) {
-  return {
-    tenantName: fullName(first),
-    tenantPhone: first.phone,
-    tenantEmail: first.email,
-  }
-}
-
 const columns = {
   id: tenancies.id,
   propertyId: tenancies.propertyId,
@@ -297,7 +281,6 @@ export function tenancyRepository(db: Db) {
       .select({
         tenancy: columns,
         tenant: tenantColumns,
-        legacy: legacyTenantColumns,
       })
       .from(tenancies)
       .leftJoin(tenancyTenants, eq(tenancyTenants.tenancyId, tenancies.id))
@@ -442,7 +425,6 @@ export function tenancyRepository(db: Db) {
     const id = crypto.randomUUID()
     // The last day: a recorded ending's, else the fixed term's end.
     const validTo = ending?.lastDay ?? fields.termEnd
-    const first = firstTenantColumns(fields)
     const statement = db
       .insert(tenancies)
       .select(
@@ -450,13 +432,6 @@ export function tenancyRepository(db: Db) {
           .select({
             id: sql<string>`${id}`.as('id'),
             propertyId: properties.id,
-            tenantName: sql<string>`${first.tenantName}`.as('tenant_name'),
-            tenantPhone: sql<string | null>`${first.tenantPhone}`.as(
-              'tenant_phone',
-            ),
-            tenantEmail: sql<string | null>`${first.tenantEmail}`.as(
-              'tenant_email',
-            ),
             contractType: sql<ContractType>`${fields.contractType}`.as(
               'contract_type',
             ),
@@ -1422,7 +1397,6 @@ export function tenancyRepository(db: Db) {
         .update(tenancies)
         .set({
           ...details,
-          ...firstTenantColumns(fields),
           contractMade: placeholderFor(fields, now),
           contractPending: fields.contractMade === null,
           validTo: change.validTo,

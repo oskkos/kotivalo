@@ -75,7 +75,7 @@ beforeEach(async () => {
   await addFlat('satamakatu', 'Satamakatu 2 C 5')
   await runAll([
     `INSERT INTO property_access (property_id, user_id, role, created_at) VALUES ('koivukatu', 'annika', 'owner', ${String(NOW)})`,
-    `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES ('aino', 'koivukatu', 'Aino Koski', 'open_ended', '2025-03-15', '2025-04-01', 5, 'annika', ${String(NOW)}, ${String(NOW)})`,
+    `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES ('aino', 'koivukatu', 'open_ended', '2025-03-15', '2025-04-01', 5, 'annika', ${String(NOW)}, ${String(NOW)})`,
   ])
   seed = await dumpDatabase()
 })

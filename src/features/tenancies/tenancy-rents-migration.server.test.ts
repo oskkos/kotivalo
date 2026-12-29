@@ -65,9 +65,14 @@ async function storeTenancy(
 ): Promise<string> {
   const id = crypto.randomUUID()
   await env.DB.prepare(
-    "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at) VALUES (?, ?, ?, 'open_ended', ?, ?, ?, 5, 'annika', ?, ?)",
+    "INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'open_ended', ?, ?, ?, 5, 'annika', ?, ?)",
   )
-    .bind(id, flat, name, from, from, to, now.getTime(), now.getTime())
+    .bind(id, flat, from, from, to, now.getTime(), now.getTime())
+    .run()
+  await env.DB.prepare(
+    'INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name) VALUES (?, ?, 0, ?)',
+  )
+    .bind(crypto.randomUUID(), id, name)
     .run()
   return id
 }

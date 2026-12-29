@@ -30,8 +30,8 @@ export async function flatWithTenant(ownerId: string, flatId: string) {
       "INSERT INTO ownership_periods (id, property_id, user_id, share, valid_from) VALUES (?, ?, ?, 10000, '2020-01-01')",
     ).bind(`op-${flatId}`, flatId, ownerId),
     env.DB.prepare(
-      `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
-       VALUES (?, ?, 'Mikko Lehtinen', 'open_ended', '2026-12-01', '2027-01-01', 5, ?, 0, 0)`,
+      `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
+       VALUES (?, ?, 'open_ended', '2026-12-01', '2027-01-01', 5, ?, 0, 0)`,
     ).bind(`t-${flatId}`, flatId, ownerId),
     env.DB.prepare(
       "INSERT INTO tenancy_rents (id, tenancy_id, amount, valid_from) VALUES (?, ?, 89000, '2027-01-01')",

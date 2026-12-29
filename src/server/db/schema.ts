@@ -575,9 +575,6 @@ export const tenancies = sqliteTable(
     propertyId: text('property_id')
       .notNull()
       .references(() => properties.id, { onDelete: 'cascade' }),
-    tenantName: text('tenant_name').notNull(),
-    tenantPhone: text('tenant_phone'),
-    tenantEmail: text('tenant_email'),
     contractType: text('contract_type', { enum: CONTRACT_TYPES }).notNull(),
     /**
      * Decides the landlord's notice period (CONCEPT.md §4.2). While
@@ -897,9 +894,7 @@ export const tenancyOccupants = sqliteTable(
  * The tenants of a tenancy (openspec: tenancies, "The tenants of a
  * tenancy"), in the order they were added: `position` 0 is the first. The
  * same for the whole tenancy, so a tenant has no dates. They are a third
- * party's personal data: never logged. `tenancies.tenant_name`,
- * `tenant_phone` and `tenant_email` still hold the first tenant's details
- * until a later change drops them (openspec: add-several-tenants).
+ * party's personal data: never logged.
  */
 export const tenancyTenants = sqliteTable(
   'tenancy_tenants',

@@ -40,10 +40,16 @@ async function addEntry(id: string, propertyId: string) {
 
 async function addTenancy(id: string, propertyId: string) {
   await exec(
-    `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
-     VALUES (?, ?, 'Aino Koski', 'indefinite', '2026-12-01', '2027-01-01', 5, 'anna', 0, 0)`,
+    `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
+     VALUES (?, ?, 'indefinite', '2026-12-01', '2027-01-01', 5, 'anna', 0, 0)`,
     id,
     propertyId,
+  )
+  await exec(
+    `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name)
+     VALUES (?, ?, 0, 'Aino', 'Koski')`,
+    `tt-${id}`,
+    id,
   )
 }
 
@@ -53,6 +59,7 @@ beforeEach(async () => {
     'rent_payments',
     'deposit_returns',
     'transactions',
+    'tenancy_tenants',
     'tenancies',
     'property_access',
     'properties',
@@ -162,7 +169,7 @@ describe('How a change reads', () => {
   test('A change of a tenancy with two tenants', async () => {
     await addTenancy('t1', 'flat')
     await exec(
-      `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name) VALUES ('a', 't1', 0, 'Aino', 'Koski'), ('b', 't1', 1, 'Mikko', 'Lehtinen')`,
+      `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name) VALUES ('b', 't1', 1, 'Mikko', 'Lehtinen')`,
     )
     await repository.record(change('tenancy.updated', 't1', 2))
     await repository.record(change('tenancy.created', 't1', 1))
@@ -194,8 +201,8 @@ describe('How a change reads', () => {
     await addTenancy('t1', 'flat')
     await addFlat('other', 'anna')
     await exec(
-      `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
-       VALUES ('t2', 'other', 'Eero', 'indefinite', '2026-12-01', '2027-01-01', 5, 'anna', 0, 0)`,
+      `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
+       VALUES ('t2', 'other', 'indefinite', '2026-12-01', '2027-01-01', 5, 'anna', 0, 0)`,
     )
     for (const [id, tenancyId] of [
       ['p1', 't1'],

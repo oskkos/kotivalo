@@ -139,7 +139,7 @@ describe('Getting the charges', () => {
 describe('The charges page read', () => {
   const addTenancy = (id: string, from: string, to: string | null) =>
     env.DB.prepare(
-      "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'Aino Koski', 'open_ended', ?, ?, ?, 5, 'annika', ?, ?)",
+      "INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'open_ended', ?, ?, ?, 5, 'annika', ?, ?)",
     )
       .bind(id, flat, from, from, to, now.getTime(), now.getTime())
       .run()
