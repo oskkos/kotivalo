@@ -209,6 +209,7 @@ export function TenancyForm(props: Props) {
   // user edits them.
   const madeEditedRef = useRef(editing !== undefined)
   const stateEditedRef = useRef(editing !== undefined)
+  const madeAtFocusRef = useRef('')
   const rentEditedRef = useRef(false)
   // An earlier tenancy's ending (adding only, a start before today).
   const [ended, setEnded] = useState(false)
@@ -625,8 +626,12 @@ export function TenancyForm(props: Props) {
                   onChange: () => {
                     clear('contractMade')()
                   },
-                  onBlur: () => {
+                  onBlur: ({ value }) => {
                     madeEditedRef.current = true
+                    // A date typed here says the contract is made.
+                    if (value !== madeAtFocusRef.current) {
+                      stateEditedRef.current = true
+                    }
                   },
                 }}
               >
@@ -638,6 +643,7 @@ export function TenancyForm(props: Props) {
                     placeholder={m.date_placeholder()}
                     onFocus={() => {
                       madeEditedRef.current = true
+                      madeAtFocusRef.current = field.state.value
                     }}
                   />
                 )}
@@ -873,6 +879,8 @@ export function TenancyForm(props: Props) {
               submitting={submitting}
               onChoose={(chosen) => {
                 setLease(chosen)
+                // A signed lease says the contract is made.
+                stateEditedRef.current = true
                 clear('lease')()
               }}
               onRemove={() => {
