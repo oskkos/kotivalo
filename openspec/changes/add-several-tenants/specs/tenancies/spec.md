@@ -41,7 +41,7 @@ Where a page, an email, a document or a requirement names a tenancy's tenant, it
 These SHALL name the tenants by their first names only:
 - the cards of the flats list ("Listing flats") and the tenancy card on the flat details page ("The flat details page")
 - the attention items ("What needs attention")
-- the rent payments page, the month's payments page, and the dialogs opened from them
+- the rent payments page, the month's payments page, and the dialogs opened from them, and the dialog opened from the flat details page to record a payment
 - the income and costs page ("The income and costs page")
 - the change history ("How a change reads")
 - the reminder emails ("The daily reminder email")
