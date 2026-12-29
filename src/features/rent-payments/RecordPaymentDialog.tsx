@@ -34,6 +34,8 @@ const DATE_REASONS: readonly string[] = [
 export interface RecordPaymentDialogProps {
   propertyId: string
   tenancy: { id: string; tenants: Tenant[] }
+  /** The tenancy's name on the page below; the first names if not given. */
+  tenantName?: string
   /** `YYYY-MM`. */
   month: string
   /** Cents still missing; undefined when no rent is set. */
@@ -116,7 +118,7 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
         <DialogContent>
           <Stack sx={{ gap: 2, pt: 0.5 }}>
             <Typography variant="body2" color="text.secondary">
-              {tenantFirstNames(props.tenancy.tenants)}
+              {props.tenantName ?? tenantFirstNames(props.tenancy.tenants)}
             </Typography>
             <form.Field
               name="amount"

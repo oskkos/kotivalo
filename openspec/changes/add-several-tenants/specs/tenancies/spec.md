@@ -50,7 +50,7 @@ Everywhere else the full names SHALL be shown: on the Tenancy page and the page 
 
 First names SHALL NOT be used where they don't tell the tenants apart:
 - when two tenants of a tenancy have the same first name, that tenancy SHALL be named by full names everywhere
-- when two tenancies shown on a flat's rent payments page, in the confirmation of marking a year as paid or on the income and costs page would read the same by first names, both SHALL be named by full names there
+- when two tenancies shown on a flat's rent payments page, in the confirmation of marking a year as paid or on the income and costs page would read the same by first names, both SHALL be named by full names there; the month's payments page, also when it is shown beside the rent payments page, and the dialog opened from it to record a payment SHALL name the tenancy as the rent payments page of the month's year does
 
 #### Scenario: A couple on the flats list
 - **WHEN** `Kuusikuja 3 B 12` is let to `Aino Koski` and `Mikko Lehtinen`, and Annika, whose language is Finnish, opens `/`

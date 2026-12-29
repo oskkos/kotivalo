@@ -69,7 +69,7 @@ Both writes stay logged and recorded as `tenancy.created` and `tenancy.updated`,
 - `tenantLabels(tenancies, locale)`: names by tenancy id for a view of one flat's tenancies: first names, or full names for the tenancies whose first names read the same
 - `splitName(name)`: a stored name divided at its first space, for decision 5
 
-Emails and PDFs pass their own locale. The rent payments page, the confirmation of marking a year as paid and the income and costs page use `tenantLabels` with the tenancies they show. The other views of first names use `tenantFirstNames`: the flats list has the address beside the name, and a change in the history opens its tenancy.
+Emails and PDFs pass their own locale. The rent payments page, the confirmation of marking a year as paid and the income and costs page use `tenantLabels` with the tenancies they show, and the rent payments page passes its label to the open month and its payment dialog. The other views of first names use `tenantFirstNames`: the flats list has the address beside the name, and a change in the history opens its tenancy.
 
 - **Alternative: one name field, with its first word as the first name.** "Koski Aino" would read "Koski", with no way to correct it. Two fields cost one more field to fill in and are always right.
 

@@ -87,6 +87,7 @@ function renderPage(v = view()) {
       view={v}
       propertyId="flat"
       address="Kuusikuja 3 B 12"
+      tenantName="Aino"
       onBack={vi.fn()}
       onClose={vi.fn()}
       onChanged={onChanged}

@@ -18,7 +18,7 @@
 
 - [x] 2.1 `tenantLabels` in `src/lib/tenant-names.ts` with unit tests
 - [x] 2.2 `tenantFirstNames` on the flats list (`FlatStatusChip.tsx`), the flat details page (`TenancyCard.tsx`) and the attention items (`items.ts`, `labels.ts`)
-- [x] 2.3 `tenantLabels` on the rent payments page (`RentPaymentsPage.tsx`, `RentTable.tsx`), in `MarkYearPaidDialog.tsx` and on the income and costs page (`LedgerPage.tsx`, `row-name.ts`); `tenantFirstNames` in `RentMonthDetails.tsx` and `RecordPaymentDialog.tsx`
+- [x] 2.3 `tenantLabels` on the rent payments page (`RentPaymentsPage.tsx`, `RentTable.tsx`), in `MarkYearPaidDialog.tsx` and on the income and costs page (`LedgerPage.tsx`, `row-name.ts`); `RentMonthDetails.tsx` and its `RecordPaymentDialog.tsx` get the page's label, and the dialog on the flat details page uses `tenantFirstNames`
 - [x] 2.4 The change history: `tenantsFor` after the paged query (decision 2), and `ChangeList.tsx` with first names
 - [x] 2.5 The reminder emails: `digest.ts` with the recipient's language
 - [x] 2.6 Tests:

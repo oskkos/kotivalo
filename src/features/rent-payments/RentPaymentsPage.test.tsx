@@ -9,6 +9,7 @@ import {
   type RentPaymentsPageView,
 } from './RentPaymentsPage'
 import { tenantNamed } from '#/test/tenants'
+import { RentMonthDetails } from './RentMonthDetails'
 
 const markYearPaid = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 vi.mock('./functions', () => ({
@@ -149,7 +150,7 @@ describe('The rent payments as a table on wide screens', () => {
         onMonth={vi.fn()}
         onYear={vi.fn()}
         onChanged={vi.fn()}
-        selected={{ tenancyId: 't1', month: '2025-10', details: null }}
+        selected={{ tenancyId: 't1', month: '2025-10', details: () => null }}
       />,
     )
     const october = within(
@@ -177,7 +178,7 @@ describe('The rent payments as a table on wide screens', () => {
         onMonth={vi.fn()}
         onYear={vi.fn()}
         onChanged={vi.fn()}
-        selected={{ tenancyId: 't1', month: '2027-01', details: null }}
+        selected={{ tenancyId: 't1', month: '2027-01', details: () => null }}
       />,
     )
     const [year] = screen.getAllByRole('button', {
@@ -622,6 +623,52 @@ describe("How a tenancy's tenants are named", () => {
       expect(rows[0]).toHaveTextContent('Aino Virtanen')
       expect(rows[1]).toHaveTextContent('Aino Koski')
     }
+  })
+
+  test('the open month and its payment dialog give the full name', async () => {
+    const [virtanen] = twoAinos.tenancies
+    render(
+      <RentPaymentsPage
+        view={twoAinos}
+        propertyId="flat"
+        address="Kuusikuja 3 B 12"
+        year={2026}
+        onBack={vi.fn()}
+        onMonth={vi.fn()}
+        onYear={vi.fn()}
+        onChanged={vi.fn()}
+        selected={{
+          tenancyId: 't2',
+          month: '2026-02',
+          details: (tenantName) => (
+            <RentMonthDetails
+              view={{
+                role: 'owner',
+                recording: false,
+                canRecord: true,
+                today: twoAinos.today,
+                tenancy: virtanen,
+                month: '2026-02',
+                payments: [],
+              }}
+              propertyId="flat"
+              address="Kuusikuja 3 B 12"
+              tenantName={tenantName}
+              onBack={vi.fn()}
+              onClose={vi.fn()}
+              onChanged={vi.fn()}
+            />
+          ),
+        }}
+      />,
+    )
+    expect(screen.getByText('Kuusikuja 3 B 12 · Aino Virtanen')).toBeVisible()
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Add rent payment' }))
+    expect(
+      within(screen.getByRole('dialog')).getByText('Aino Virtanen'),
+    ).toBeVisible()
   })
 
   test('marking the year as paid gives both full names', async () => {

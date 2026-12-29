@@ -15,7 +15,6 @@ import { useState, type ReactNode } from 'react'
 import type { TenancyWithPeriods } from '#/features/properties/property-data.server'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
-import { tenantFirstNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
@@ -48,6 +47,8 @@ interface Props {
   view: RentMonthView
   propertyId: string
   address: string
+  /** The tenancy's name on the rent payments page (`tenantLabels`). */
+  tenantName: string
   /** Where Back leads: the flat, or the rent payments page it came from. */
   backTo?: 'flat' | 'payments'
   onBack: () => void
@@ -142,7 +143,7 @@ export function RentMonthDetails(props: Props) {
     <>
       <DetailsHeader
         title={rentMonthTitle(view.month)}
-        line={`${props.address} · ${tenantFirstNames(view.tenancy.tenants)}`}
+        line={`${props.address} · ${props.tenantName}`}
         backLabel={
           props.backTo === 'payments'
             ? m.rent_month_back_to_payments()
@@ -418,6 +419,7 @@ export function RentMonthDetails(props: Props) {
         <RecordPaymentDialog
           propertyId={props.propertyId}
           tenancy={view.tenancy}
+          tenantName={props.tenantName}
           month={view.month}
           missing={row.missing}
           withFees={row.parts.length > 1}
