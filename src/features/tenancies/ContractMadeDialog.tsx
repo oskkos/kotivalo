@@ -29,6 +29,7 @@ import { m } from '#/paraglide/messages.js'
 import { markContractMade } from './functions'
 import { storeLease } from './store-lease'
 import type { Tenancy } from './tenancy.repository.server'
+import { tenantNames } from '#/lib/tenant-names'
 
 const DATE_REASONS: readonly string[] = [
   'date_invalid',
@@ -37,7 +38,7 @@ const DATE_REASONS: readonly string[] = [
 
 interface Props {
   propertyId: string
-  tenancy: Pick<Tenancy, 'id' | 'tenantName'>
+  tenancy: Pick<Tenancy, 'id' | 'tenants'>
   today: IsoDate
   open: boolean
   onClose: () => void
@@ -81,7 +82,7 @@ export function ContractMadeDialog(props: Props) {
               propertyId: props.propertyId,
               file: prepared,
               tenancyId: props.tenancy.id,
-              tenantName: props.tenancy.tenantName,
+              tenantName: tenantNames(props.tenancy.tenants),
               date: value.contractMade,
             })
           : undefined

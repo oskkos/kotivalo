@@ -11,6 +11,7 @@ import {
   itemization,
   monthText,
   partiesBlock,
+  payerShortText,
   payerText,
   periodText,
   rentFileName,
@@ -54,7 +55,11 @@ function slipOf(
       value: groupIban(data.payee.iban),
     },
     payee: { label: text(m.rent_pdf_payee, locale), value: data.payee.holder },
-    payer: { label: text(m.rent_pdf_payer, locale), value: payerText(data) },
+    payer: {
+      label: text(m.rent_pdf_payer, locale),
+      value: payerText(data, locale),
+    },
+    payerShort: payerShortText(data, locale),
     reference: {
       label: text(m.rent_pdf_reference, locale),
       value: groupReference(data.reference),

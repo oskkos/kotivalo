@@ -391,7 +391,7 @@ describe('Downloading a rent invoice', () => {
     }
     expect(data).toMatchObject({
       today: '2027-01-10',
-      tenantName: 'Aino Koski',
+      tenants: [{ firstName: 'Aino', lastName: 'Koski' }],
       address: {
         streetAddress: 'Kuusikuja 3 B 12',
         postcode: '00100',

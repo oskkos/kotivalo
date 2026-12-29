@@ -32,19 +32,19 @@
 
 ## 3. Full names in documents, tax figures and the export
 
-- [ ] 3.1 The rest of the readers take `tenants` and show `tenantNames`: the tenancy's cards, forms and dialogs, the deposit return, the documents (`findDetails` with the join), the lease's name (`lease.ts`, `store-lease.tsx`) and the year summary with its breakdown and PDF
-- [ ] 3.2 The Tenancy page and the page of another tenancy: every tenant with their own call and email links, each link's accessible name naming its tenant
-- [ ] 3.3 The rent invoice (decision 7): every name in the upper part, and the payer of the credit transfer part chosen by measuring
-- [ ] 3.4 Form 7H (decision 8): "Several" for a tenancy with several tenants
-- [ ] 3.5 The data export: `vuokralaiset.csv` with its name and description in the read-me, and the phone and email columns out of the tenancies' file
-- [ ] 3.6 Messages in `fi.json` (the shortened payer "{name} ym.", the links' names, the export's file and columns), `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the diff
-- [ ] 3.7 Tests:
+- [x] 3.1 The rest of the readers take `tenants` and show `tenantNames`: the tenancy's cards, forms and dialogs, the deposit return, the documents (`findDetails` with the join), the lease's name (`lease.ts`, `store-lease.tsx`) and the year summary with its breakdown and PDF
+- [x] 3.2 The Tenancy page and the page of another tenancy: every tenant with their own call and email links, each link's accessible name naming its tenant
+- [x] 3.3 The rent invoice (decision 7): every name in the upper part, and the payer of the credit transfer part chosen by measuring
+- [x] 3.4 Form 7H (decision 8): "Several" for a tenancy with several tenants
+- [x] 3.5 The data export: `vuokralaiset.csv` with its name and description in the read-me, and the phone and email columns out of the tenancies' file
+- [x] 3.6 Messages in `fi.json` (the shortened payer "{name} ym.", the links' names, the export's file and columns), `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the diff
+- [x] 3.7 Tests:
   - component, under "The tenancy page": "Each tenant has their own contact links"; under "How a tenancy's tenants are named": "Full names in the list of other tenancies"
   - unit, in the rent invoice's tests: "Two payers fit on the credit transfer part" and "Payers that don't fit are shortened", with jsPDF's own measuring
   - unit, in `summary.test.ts` and the PDF's tests: "Two tenants in the year's only tenancy"
   - Workers and unit, in the export's tests: "Every tenant is in the data export"
-- [ ] 3.8 Docs: `docs/privacy/record-of-processing.md` (each tenant's name and contact details; reminders usually with first names), `CONCEPT.md` §4 (form 7H) if its wording needs it, and `docs/agents/current-state.md`
-- [ ] 3.9 `pnpm check:changed`, then commit `feat(tenancies): show every tenant in documents, tax figures and the export`
+- [x] 3.8 Docs: `docs/privacy/record-of-processing.md` (each tenant's name and contact details; reminders usually with first names), `CONCEPT.md` §4 (form 7H) if its wording needs it, and `docs/agents/current-state.md`
+- [x] 3.9 `pnpm check:changed`, then commit `feat(tenancies): show every tenant in documents, tax figures and the export`
 
 ## 4. Several tenants on the forms
 

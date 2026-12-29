@@ -20,7 +20,7 @@ import {
   type PaymentOfMonth,
 } from '#/features/rent-payments/status'
 import type { FeeOfTenancy } from '#/features/tenancies/fees'
-import { fullName, tenantNames, type Tenant } from '#/lib/tenant-names'
+import { fullName, tenantNames, type TenantName } from '#/lib/tenant-names'
 import { vacantMonth } from '#/features/tenancies/vacancy'
 import { CATEGORIES, type SummaryRow } from '#/features/transactions/categories'
 import { deductionOf } from '#/features/transactions/deduction'
@@ -107,7 +107,7 @@ export type ItemSource =
       kind: 'payment'
       tenancyId: string
       month: Month
-      tenants: readonly Tenant[] | null
+      tenants: readonly TenantName[] | null
       fromDeposit: boolean
     }
   | {
@@ -130,7 +130,7 @@ export type ItemSource =
   | {
       kind: 'deposit_damage'
       tenancyId: string
-      tenants: readonly Tenant[] | null
+      tenants: readonly TenantName[] | null
     }
 
 /**
@@ -171,7 +171,7 @@ export interface SummaryEntry {
 /** A tenancy as the summary reads it. */
 export interface SummaryTenancy {
   id: string
-  tenants: Tenant[]
+  tenants: TenantName[]
   validFrom: IsoDate
   /** The last day; null while an open-ended tenancy runs. */
   validTo: IsoDate | null

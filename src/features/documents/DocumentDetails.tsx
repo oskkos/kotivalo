@@ -23,6 +23,7 @@ import { DeleteDocumentDialog } from './DeleteDocumentDialog'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { Icon } from './DocumentsPage'
 import { categoryLabel, documentUrl, kindLabel } from './kinds'
+import { tenantNames } from '#/lib/tenant-names'
 
 interface Props {
   document: Details
@@ -213,10 +214,12 @@ export function DocumentDetails(props: Props) {
             />
           ) : null}
           <Row label={m.documents_date()} value={formatDate(document.date)} />
-          {document.kind === 'lease' && document.tenantName ? (
+          {document.kind === 'lease' && document.tenants ? (
             <Row
               label={m.documents_tenancy()}
-              value={m.documents_tenancy_of({ name: document.tenantName })}
+              value={m.documents_tenancy_of({
+                name: tenantNames(document.tenants),
+              })}
             />
           ) : null}
           <Row

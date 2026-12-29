@@ -14,6 +14,9 @@ export interface Tenant {
   email: string | null
 }
 
+/** What names a tenant: a view that needs no contact details takes only this. */
+export type TenantName = Pick<Tenant, 'firstName' | 'lastName'>
+
 /** The first name and the last name, or the first name alone. */
 export function fullName(
   tenant: Pick<Tenant, 'firstName' | 'lastName'>,

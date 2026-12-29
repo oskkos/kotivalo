@@ -5,7 +5,7 @@
 import { nextMonth, type Month } from '#/features/recurring-amounts/periods'
 import type { TransactionCategory } from '#/server/db/schema'
 import type { IsoDate } from '#/lib/dates'
-import type { Tenant } from '#/lib/tenant-names'
+import type { TenantName } from '#/lib/tenant-names'
 import {
   PART_ORDER,
   ROW_NUMBERS,
@@ -24,7 +24,7 @@ export type BreakdownLine =
       date: IsoDate
       month: Month
       tenancyId: string
-      tenants: readonly Tenant[] | null
+      tenants: readonly TenantName[] | null
       fromDeposit: boolean
       cents: number
     }
@@ -56,7 +56,7 @@ export type BreakdownLine =
       kind: 'deposit_damage'
       date: IsoDate
       tenancyId: string
-      tenants: readonly Tenant[] | null
+      tenants: readonly TenantName[] | null
       cents: number
     }
 

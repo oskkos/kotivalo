@@ -23,6 +23,7 @@ import type {
   ExportTenancy,
 } from './export-data'
 import type { ImprovementDeduction } from '#/server/db/schema'
+import { tenantNames } from '#/lib/tenant-names'
 
 type Locale = CsvLocale
 
@@ -245,6 +246,7 @@ const SHEETS = [
   'flats',
   'ownership',
   'tenancies',
+  'tenants',
   'rents',
   'occupants',
   'tenant_fees',
@@ -269,6 +271,7 @@ function fileName(key: SheetKey | 'read_me', locale: Locale): string {
     flats: m.data_export_file_flats({}, opts(locale)),
     ownership: m.data_export_file_ownership({}, opts(locale)),
     tenancies: m.data_export_file_tenancies({}, opts(locale)),
+    tenants: m.data_export_file_tenants({}, opts(locale)),
     rents: m.data_export_file_rents({}, opts(locale)),
     occupants: m.data_export_file_occupants({}, opts(locale)),
     tenant_fees: m.data_export_file_tenant_fees({}, opts(locale)),
@@ -296,6 +299,7 @@ function aboutText(key: SheetKey, locale: Locale): string {
     flats: m.data_export_about_flats({}, opts(locale)),
     ownership: m.data_export_about_ownership({}, opts(locale)),
     tenancies: m.data_export_about_tenancies({}, opts(locale)),
+    tenants: m.data_export_about_tenants({}, opts(locale)),
     rents: m.data_export_about_rents({}, opts(locale)),
     occupants: m.data_export_about_occupants({}, opts(locale)),
     tenant_fees: m.data_export_about_tenant_fees({}, opts(locale)),
@@ -326,8 +330,14 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
     data.tenancies.map((t) => [t.id, t]),
   )
   const flat = (propertyId: string): CsvCell => flatName.get(propertyId) ?? null
-  const tenant = (tenancyId: string): CsvCell =>
-    tenancyOf.get(tenancyId)?.tenantName ?? null
+  const tenantText = (tenancyId: string): string => {
+    const tenants = tenancyOf.get(tenancyId)?.tenants
+    return tenants === undefined ? '' : tenantNames(tenants, locale)
+  }
+  const tenant = (tenancyId: string): CsvCell => {
+    const tenants = tenancyOf.get(tenancyId)?.tenants
+    return tenants === undefined ? null : tenantNames(tenants, locale)
+  }
   const day = (instant: string) => isoDateInFinland(new Date(instant))
   const e = (cents: number) => euros(cents, locale)
   const h = (...headings: Heading[]) => headings.map((heading) => heading())
@@ -474,8 +484,6 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
       h(
         col.flat,
         col.tenant,
-        () => m.data_export_col_phone({}, opts(locale)),
-        () => m.data_export_col_email({}, opts(locale)),
         () => m.data_export_col_contract_type({}, opts(locale)),
         () => m.data_export_col_contract_made({}, opts(locale)),
         col.from,
@@ -491,9 +499,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
       ),
       data.tenancies.map((t) => [
         flat(t.propertyId),
-        t.tenantName,
-        t.tenantPhone,
-        t.tenantEmail,
+        tenantNames(t.tenants, locale),
         CONTRACT_TEXT[t.contractType](locale),
         t.contractMade,
         t.validFrom,
@@ -507,6 +513,28 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         t.rentAccountHolder,
         t.reference,
       ]),
+      locale,
+    ),
+
+    tenants: csvTable(
+      h(
+        col.flat,
+        col.from,
+        () => m.data_export_col_first_name({}, opts(locale)),
+        () => m.data_export_col_last_name({}, opts(locale)),
+        () => m.data_export_col_phone({}, opts(locale)),
+        () => m.data_export_col_email({}, opts(locale)),
+      ),
+      data.tenancies.flatMap((t) =>
+        t.tenants.map((tenant) => [
+          flat(t.propertyId),
+          t.validFrom,
+          tenant.firstName,
+          tenant.lastName,
+          tenant.phone,
+          tenant.email,
+        ]),
+      ),
       locale,
     ),
 
@@ -666,7 +694,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
       data.monthExceptions.map((x) => [
         flat(x.propertyId),
         x.kind === 'rent'
-          ? `${m.data_export_col_rent({}, opts(locale))}: ${tenancyOf.get(x.tenancyId ?? '')?.tenantName ?? ''}`
+          ? `${m.data_export_col_rent({}, opts(locale))}: ${tenantText(x.tenancyId ?? '')}`
           : x.kind === 'maintenance'
             ? m.data_export_charge_maintenance({}, opts(locale))
             : x.kind === 'usage_charge'

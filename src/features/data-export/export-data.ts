@@ -19,6 +19,7 @@ import type {
   TransactionCategory,
   TransactionType,
 } from '#/server/db/schema'
+import type { Tenant } from '#/lib/tenant-names'
 
 /** How the user is tied to a flat in the export. */
 export type ExportRole = 'owner' | 'member' | 'member_recording' | 'former'
@@ -95,9 +96,8 @@ export interface ExportOwnership {
 export interface ExportTenancy {
   id: string
   propertyId: string
-  tenantName: string
-  tenantPhone: string | null
-  tenantEmail: string | null
+  /** The tenants in order. */
+  tenants: Tenant[]
   contractType: ContractType
   /** Null for a contract not made: the cell is left empty. */
   contractMade: IsoDate | null

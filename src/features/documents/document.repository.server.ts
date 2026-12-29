@@ -18,6 +18,8 @@ import { fitsStorageQuota, quotaAllows } from '#/server/db/storage-usage'
 import { personName } from '#/server/db/person-name'
 import { mayRecord } from '#/server/db/plan'
 import { type Db } from '#/server/platform/db.server'
+import { tenantRepository } from '#/features/tenancies/tenant.repository.server'
+import type { Tenant } from '#/lib/tenant-names'
 
 export interface DocumentFields {
   kind: DocumentKind
@@ -51,7 +53,8 @@ export interface DocumentDetails extends DocumentRow {
   propertyId: string
   tenancyId: string | null
   /** The tenant of the lease's tenancy. */
-  tenantName: string | null
+  /** The tenants of the lease's tenancy; null for a document without one. */
+  tenants: Tenant[] | null
   filename: string
   uploadedBy: { id: string; name: string | null }
   createdAt: Date
@@ -320,11 +323,9 @@ export function documentRepository(db: Db) {
         .select({
           document: propertyDocuments,
           uploaderName: personName(),
-          tenantName: tenancies.tenantName,
         })
         .from(propertyDocuments)
         .innerJoin(user, eq(user.id, propertyDocuments.uploadedBy))
-        .leftJoin(tenancies, eq(tenancies.id, propertyDocuments.tenancyId))
         .where(eq(propertyDocuments.id, documentId))
         .get()
       if (!row) {
@@ -341,7 +342,12 @@ export function documentRepository(db: Db) {
         contentType: document.contentType,
         size: document.size,
         tenancyId: document.tenancyId,
-        tenantName: row.tenantName,
+        tenants:
+          document.tenancyId === null
+            ? null
+            : ((await tenantRepository(db).tenantsFor([document.tenancyId]))[
+                document.tenancyId
+              ] ?? null),
         filename: document.filename,
         uploadedBy: { id: document.uploadedBy, name: row.uploaderName },
         createdAt: document.createdAt,

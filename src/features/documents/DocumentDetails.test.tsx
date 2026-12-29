@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { DocumentDetails as Details } from './document.repository.server'
 import { DocumentDetails } from './DocumentDetails'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English, so the page is in English. The page
 // imports an icon from the documents page, which uses router links.
@@ -29,7 +30,7 @@ const statement: Details = {
   contentType: 'application/pdf',
   size: 3_400_000,
   tenancyId: null,
-  tenantName: null,
+  tenants: null,
   filename: 'tilinpaatos_2025.pdf',
   uploadedBy: { id: 'annika', name: 'Annika' },
   createdAt: new Date(Date.UTC(2026, 4, 2, 10)),
@@ -97,7 +98,11 @@ describe('Document details', () => {
   })
 
   test('a lease shows its tenancy', () => {
-    setup({ kind: 'lease', tenancyId: 't1', tenantName: 'Aino Koski' })
+    setup({
+      kind: 'lease',
+      tenancyId: 't1',
+      tenants: [tenantNamed('Aino Koski')],
+    })
     expect(screen.getByText('Tenancy: Aino Koski')).toBeInTheDocument()
   })
 

@@ -283,7 +283,10 @@ export async function getRentInvoiceData(
   return {
     ok: true,
     today,
-    tenantName: tenancy.tenantName,
+    tenants: tenancy.tenants.map(({ firstName, lastName }) => ({
+      firstName,
+      lastName,
+    })),
     address: {
       streetAddress: property.streetAddress,
       postcode: property.postcode,

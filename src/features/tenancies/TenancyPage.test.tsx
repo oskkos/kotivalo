@@ -8,6 +8,7 @@ import type {
 import type { FeeOfTenancy } from './fees'
 import type { Tenancy } from './tenancy.repository.server'
 import { TenancyPage, type TenancyPageView } from './TenancyPage'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English, so the page is in English.
 
@@ -122,10 +123,12 @@ describe('tenancy page', () => {
     expect(screen.getByRole('heading', { name: 'Aino Koski' })).toBeVisible()
     expect(screen.getByText('Active')).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'Call: 040 123 4567' }),
+      screen.getByRole('link', { name: 'Call: Aino Koski, 040 123 4567' }),
     ).toHaveAttribute('href', 'tel:0401234567')
     expect(
-      screen.getByRole('link', { name: 'Send an email: aino@example.com' }),
+      screen.getByRole('link', {
+        name: 'Send an email: Aino Koski, aino@example.com',
+      }),
     ).toHaveAttribute('href', 'mailto:aino@example.com')
     expect(screen.getByText('Open-ended')).toBeVisible()
     expect(screen.getByText('12/02/2025')).toBeVisible()
@@ -189,7 +192,14 @@ describe('tenancy page', () => {
   })
 
   test('a tenancy without phone or email has no contact links', () => {
-    setup({ tenancies: [{ ...aino, tenantPhone: null, tenantEmail: null }] })
+    setup({
+      tenancies: [
+        {
+          ...aino,
+          tenants: [{ ...aino.tenants[0], phone: null, email: null }],
+        },
+      ],
+    })
     const tenant = screen.getByRole('region', { name: 'Aino Koski' })
     expect(within(tenant).queryByRole('link')).toBeNull()
   })
@@ -282,6 +292,41 @@ describe('The tenancy page', () => {
     })
     const others = screen.getByRole('region', { name: 'Other tenancies' })
     expect(others).toHaveTextContent('€820.00/month')
+  })
+
+  test('Each tenant has their own contact links', () => {
+    const couple: Tenancy = {
+      ...aino,
+      tenants: [
+        {
+          firstName: 'Aino',
+          lastName: 'Koski',
+          phone: '040 123 4567',
+          email: null,
+        },
+        {
+          firstName: 'Mikko',
+          lastName: 'Lehtinen',
+          phone: '050 765 4321',
+          email: 'mikko@example.com',
+        },
+      ],
+    }
+    setup({ tenancies: [couple] })
+    expect(
+      screen.getByRole('link', { name: 'Call: Aino Koski, 040 123 4567' }),
+    ).toHaveAttribute('href', 'tel:0401234567')
+    expect(
+      screen.getByRole('link', { name: 'Call: Mikko Lehtinen, 050 765 4321' }),
+    ).toHaveAttribute('href', 'tel:0507654321')
+    expect(
+      screen.getByRole('link', {
+        name: 'Send an email: Mikko Lehtinen, mikko@example.com',
+      }),
+    ).toHaveAttribute('href', 'mailto:mikko@example.com')
+    expect(
+      screen.getAllByRole('link', { name: /^Send an email/ }),
+    ).toHaveLength(1)
   })
 
   test('The rent card with a one-off month', () => {
@@ -576,6 +621,7 @@ describe('The deposit on the tenancy page', () => {
       ...aino,
       id: 't2',
       tenantName: 'Mikko Lehtinen',
+      tenants: [tenantNamed('Mikko Lehtinen')],
       validFrom: '2027-01-05',
     }
     render(
@@ -739,6 +785,7 @@ describe('The deposit return reminder', () => {
       ...aino,
       id: 't2',
       tenantName: 'Mikko Lehtinen',
+      tenants: [tenantNamed('Mikko Lehtinen')],
       validFrom: '2027-01-05',
     }
     reminder({ today: '2027-01-20', tenancies: [mikko, ended] })
@@ -762,6 +809,7 @@ describe('The deposit return reminder', () => {
       ...aino,
       id: 't2',
       tenantName: 'Mikko Lehtinen',
+      tenants: [tenantNamed('Mikko Lehtinen')],
       validFrom: '2027-01-05',
     }
     reminder({
@@ -784,5 +832,17 @@ describe('The deposit return reminder', () => {
       screen.getByRole('region', { name: 'Deposit not returned' }),
     ).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Record the return' })).toBeNull()
+  })
+})
+
+describe("How a tenancy's tenants are named", () => {
+  test('Full names in the list of other tenancies', () => {
+    const couple: Tenancy = {
+      ...mikko,
+      tenants: [tenantNamed('Aino Koski'), tenantNamed('Mikko Lehtinen')],
+    }
+    setup({ tenancies: [aino, couple] })
+    const others = screen.getByRole('region', { name: 'Other tenancies' })
+    expect(others).toHaveTextContent('Aino Koski and Mikko Lehtinen')
   })
 })

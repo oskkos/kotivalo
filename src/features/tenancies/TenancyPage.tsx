@@ -24,6 +24,7 @@ import { TenancyHeader } from './TenancyHeader'
 import { currentTenancy, flatStatus, tenancyStatus } from './status'
 import type { Tenancy } from './tenancy.repository.server'
 import { Page } from '#/components/Page'
+import { tenantNames } from '#/lib/tenant-names'
 
 export interface TenancyPageView {
   role: 'owner' | 'member'
@@ -125,7 +126,7 @@ export function TenancyPage(props: Props) {
         {pending.map((tenancy) => (
           <PendingReturnCard
             key={tenancy.id}
-            tenantName={tenancy.tenantName}
+            tenantName={tenantNames(tenancy.tenants)}
             deposit={tenancy.deposit ?? 0}
             lastRentDay={tenancy.validTo ?? view.today}
             action={owner ? props.returnAction?.(tenancy) : undefined}
@@ -170,7 +171,7 @@ export function TenancyPage(props: Props) {
                   >
                     <Stack sx={{ flex: 1, minWidth: 0 }}>
                       <Typography sx={{ fontSize: 14, fontWeight: 900 }}>
-                        {tenancy.tenantName}
+                        {tenantNames(tenancy.tenants)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
                         {m.tenancy_other_line({

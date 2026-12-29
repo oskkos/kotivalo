@@ -295,7 +295,10 @@ describe("A lease's tenancy", () => {
     const result = await getDocument(deps('annika'), flat, id)
     expect(result).toMatchObject({
       ok: true,
-      document: { tenancyId: 'aino', tenantName: 'Aino Koski' },
+      document: {
+        tenancyId: 'aino',
+        tenants: [expect.objectContaining({ firstName: 'Aino' })],
+      },
     })
   })
 

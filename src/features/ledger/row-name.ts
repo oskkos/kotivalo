@@ -5,7 +5,7 @@ import { categoryLabel } from '#/features/transactions/labels'
 import { chargeName } from '#/lib/charge-labels'
 import type { ChargeKind } from '#/lib/charges'
 import { formatMonthName } from '#/lib/format'
-import { tenantLabels, type Tenant } from '#/lib/tenant-names'
+import { tenantLabels, type TenantName } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import type { Ledger, LedgerRow } from './ledger'
 
@@ -15,7 +15,7 @@ import type { Ledger, LedgerRow } from './ledger'
  * "How a tenancy's tenants are named").
  */
 export function ledgerLabels(ledger: Ledger): Record<string, string> {
-  const byTenancy = new Map<string, readonly Tenant[]>()
+  const byTenancy = new Map<string, readonly TenantName[]>()
   for (const month of ledger.months) {
     for (const { source } of month.rows) {
       if (

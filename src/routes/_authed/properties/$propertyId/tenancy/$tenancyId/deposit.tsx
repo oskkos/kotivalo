@@ -12,6 +12,7 @@ import { DepositReturnForm } from '#/features/deposits/DepositReturnForm'
 import { getDepositReturn } from '#/features/deposits/functions'
 import { tenancyPageLink } from '#/features/tenancies/page-link'
 import { m } from '#/paraglide/messages.js'
+import { tenantNames } from '#/lib/tenant-names'
 
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/tenancy/$tenancyId/deposit',
@@ -76,7 +77,7 @@ function DepositReturnRoute() {
       propertyId={propertyId}
       tenancyId={tenancy.id}
       address={property.streetAddress}
-      tenantName={tenancy.tenantName}
+      tenantName={tenantNames(tenancy.tenants)}
       deposit={deposit}
       lastRentDay={lastRentDay}
       today={today}

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { CancelEndingDialog } from './CancelEndingDialog'
 import { EndTenancyForm } from './EndTenancyForm'
 import type { Tenancy } from './tenancy.repository.server'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English, so the form is in English.
 const endTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
@@ -38,6 +39,7 @@ const aino: Tenancy = {
 const fixedTerm: Tenancy = {
   ...aino,
   tenantName: 'Mikko Lehtinen',
+  tenants: [tenantNamed('Mikko Lehtinen')],
   contractType: 'fixed_term',
   contractMade: '2026-11-20',
   validFrom: '2027-01-01',

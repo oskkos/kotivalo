@@ -41,6 +41,7 @@ const SHEETS = [
   'asunnot.csv',
   'omistus.csv',
   'vuokrasuhteet.csv',
+  'vuokralaiset.csv',
   'vuokrat.csv',
   'asukkaat.csv',
   'maksut-vuokran-lisaksi.csv',

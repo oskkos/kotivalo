@@ -38,6 +38,7 @@ import type {
   DocumentRepository,
   DocumentRow,
 } from './document.repository.server'
+import { tenantNames } from '#/lib/tenant-names'
 
 export interface DocumentDeps {
   /** The signed-in user. */
@@ -200,7 +201,7 @@ async function tenancyChoices(
     : all
   return ordered.map((tenancy) => ({
     id: tenancy.id,
-    tenantName: tenancy.tenantName,
+    tenantName: tenantNames(tenancy.tenants),
     validFrom: tenancy.validFrom,
     validTo: tenancy.validTo,
   }))
