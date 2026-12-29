@@ -1,0 +1,1 @@
+ALTER TABLE `tenancies` ADD `contract_pending` integer DEFAULT false NOT NULL;

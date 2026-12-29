@@ -28,7 +28,7 @@ export function overlaps(a: Span, b: Span): boolean {
 export function validateTenancyDates(
   tenancy: {
     contractType: ContractType
-    contractMade: IsoDate
+    contractMade: IsoDate | null
     validFrom: IsoDate
     termEnd: IsoDate | null
     /** The last day after this save: the term's end, or a recorded ending. */
@@ -41,7 +41,7 @@ export function validateTenancyDates(
     others: readonly { validFrom: IsoDate; validTo: IsoDate | null }[]
   },
 ): TenancyDateProblem | undefined {
-  if (tenancy.contractMade > limits.today) {
+  if (tenancy.contractMade !== null && tenancy.contractMade > limits.today) {
     return 'tenancy_contract_made_in_future'
   }
   if (

@@ -8,7 +8,10 @@ const limits = {
   others: [],
 }
 
-const openEnded = (validFrom: string, contractMade = validFrom) => ({
+const openEnded = (
+  validFrom: string,
+  contractMade: string | null = validFrom,
+) => ({
   contractType: 'open_ended' as const,
   contractMade,
   validFrom,
@@ -73,6 +76,38 @@ describe('Tenancy dates and details', () => {
     ).toBe('tenancy_contract_made_in_future')
   })
 
+  test('A contract not made needs no date', () => {
+    expect(
+      validateTenancyDates(openEnded('2027-02-01', null), limits),
+    ).toBeUndefined()
+    const typed = {
+      tenantName: 'Sara Niemi',
+      tenantPhone: '',
+      tenantEmail: '',
+      contractType: 'open_ended',
+      contractState: 'not_made',
+      contractMade: '30.12.2099',
+      validFrom: '1.2.2027',
+      termEnd: '',
+      dueDay: '1',
+    }
+    // Any date sent with it is ignored; a contract made needs its date.
+    expect(tenancyFields.parse(typed).contractMade).toBeNull()
+    expect(
+      tenancyFields.safeParse({
+        ...typed,
+        contractState: 'made',
+        contractMade: '',
+      }).error?.issues[0]?.message,
+    ).toBe('date_invalid')
+  })
+
+  test('A started tenancy can have its contract not made', () => {
+    expect(
+      validateTenancyDates(openEnded('2026-11-01', null), limits),
+    ).toBeUndefined()
+  })
+
   test('A fixed term ending before it starts is refused', () => {
     expect(
       validateTenancyDates(fixedTerm('2027-01-01', '2026-12-31'), limits),
@@ -85,6 +120,7 @@ describe('Tenancy dates and details', () => {
       tenantPhone: '',
       tenantEmail: '',
       contractType: 'open_ended',
+      contractState: 'made',
       contractMade: '12.2.2025',
       validFrom: '1.3.2025',
       termEnd: '',
@@ -109,6 +145,7 @@ describe('tenancy details', () => {
       tenantPhone: ' ',
       tenantEmail: '',
       contractType: 'open_ended',
+      contractState: 'made',
       contractMade: '12.2.2025',
       validFrom: '1.3.2025',
       termEnd: '31.12.2025',
@@ -125,6 +162,7 @@ describe('tenancy details', () => {
     const fixed = tenancyFields.safeParse({
       ...parsed,
       contractType: 'fixed_term',
+      contractState: 'made',
       contractMade: '12.2.2025',
       validFrom: '1.3.2025',
       tenantPhone: '',
@@ -144,6 +182,7 @@ describe('tenancy details', () => {
       tenantPhone: '0'.repeat(31),
       tenantEmail: '',
       contractType: 'open_ended',
+      contractState: 'made',
       contractMade: '12.2.2025',
       validFrom: '1.3.2025',
       termEnd: '',

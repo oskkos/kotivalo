@@ -160,6 +160,7 @@ describe('tenancy form', () => {
         tenantEmail: '',
         contractType: 'fixed_term',
         contractMade: '01/01/2027',
+        contractState: 'made',
         validFrom: '01/01/2027',
         termEnd: '31/12/2027',
         rent: '910',
@@ -240,6 +241,7 @@ describe('tenancy form', () => {
         tenancyId: 't1',
         tenantPhone: '040 765 4321',
         contractMade: '12/02/2025',
+        contractState: 'made',
       }) as unknown,
     })
   })

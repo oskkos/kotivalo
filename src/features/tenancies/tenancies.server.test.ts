@@ -356,6 +356,29 @@ describe('Tenancy dates and details', () => {
     ).toEqual({ ok: false, reason: 'tenancy_contract_made_in_future' })
   })
 
+  test('A contract not made needs no date', async () => {
+    const id = await addId({
+      ...aino,
+      validFrom: '2027-02-01',
+      contractMade: null,
+    })
+    expect((await view()).tenancies.find((t) => t.id === id)).toMatchObject({
+      validFrom: '2027-02-01',
+      contractMade: null,
+    })
+  })
+
+  test('A started tenancy can have its contract not made', async () => {
+    const id = await addId({
+      ...aino,
+      validFrom: '2026-11-01',
+      contractMade: null,
+    })
+    expect(
+      (await view()).tenancies.find((t) => t.id === id)?.contractMade,
+    ).toBeNull()
+  })
+
   test('A fixed term ending before it starts is refused', async () => {
     expect(await add(fixedTerm('2027-01-01', '2026-12-31'))).toEqual({
       ok: false,
@@ -696,6 +719,29 @@ describe('Correcting a tenancy', () => {
       }),
     ).toEqual({ ok: true })
     expect((await view()).tenancies[0]?.tenantPhone).toBe('040 765 4321')
+  })
+
+  test('Undoing a contract marked made by mistake', async () => {
+    const id = await addId({ ...aino, validFrom: '2026-12-01' })
+    expect(
+      await updateTenancy(deps(), flat, id, {
+        ...aino,
+        validFrom: '2026-12-01',
+        contractMade: null,
+      }),
+    ).toEqual({ ok: true })
+    expect(
+      (await view()).tenancies.find((t) => t.id === id)?.contractMade,
+    ).toBeNull()
+    // And back: the date is stored again.
+    await updateTenancy(deps(), flat, id, {
+      ...aino,
+      validFrom: '2026-12-01',
+      contractMade: '2026-11-20',
+    })
+    expect(
+      (await view()).tenancies.find((t) => t.id === id)?.contractMade,
+    ).toBe('2026-11-20')
   })
 
   test("A correction can't make tenancies overlap", async () => {

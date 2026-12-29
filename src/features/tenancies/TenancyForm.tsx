@@ -58,6 +58,7 @@ import {
   typedTenantEmail,
   typedTenantName,
   typedTenantPhone,
+  type ContractState,
 } from './schemas'
 import type { Tenancy } from './tenancy.repository.server'
 import { Page } from '#/components/Page'
@@ -241,13 +242,21 @@ export function TenancyForm(props: Props) {
     }
   }
 
+  const initialContractState: ContractState =
+    editing?.contractMade === null ? 'not_made' : 'made'
+
   const form = useForm({
     defaultValues: {
       tenantName: editing?.tenantName ?? '',
       tenantPhone: editing?.tenantPhone ?? '',
       tenantEmail: editing?.tenantEmail ?? '',
       contractType: editing?.contractType ?? 'open_ended',
-      contractMade: editing ? formatDate(editing.contractMade) : '',
+      // The choice itself comes with the form's UI; until then a new tenancy
+      // is made, and a correction keeps its state.
+      contractState: initialContractState,
+      contractMade: editing?.contractMade
+        ? formatDate(editing.contractMade)
+        : '',
       validFrom: editing ? formatDate(editing.validFrom) : '',
       termEnd: editing?.termEnd ? formatDate(editing.termEnd) : '',
       rent: editing ? '' : suggestion('9999-12-31'),
