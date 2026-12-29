@@ -1,6 +1,6 @@
 // Adding a tenant and correcting a tenancy (Design canvas: Uusi vuokralainen,
-// · virheet): the tenant, the contract type, contract made (following the
-// start until edited), the start, a fixed term's end, the rent (new tenants
+// · virheet): the tenant, the contract type, whether the contract is made and
+// its date (both following the start until edited), the start, a fixed term's end, the rent (new tenants
 // only, suggested from the previous tenancy's latest rent) and the due day
 // (openspec: tenancies, "Adding a tenant", "The rent of a new tenancy",
 // "Correcting a tenancy"), and the signed lease attached when adding a tenant
@@ -19,7 +19,6 @@ import { ReasonAlert } from '#/components/ReasonAlert'
 import { FileField } from '#/components/form/FileField'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { TextField } from '#/components/form/TextField'
-import { addDocument } from '#/features/documents/functions'
 import { typedDate } from '#/features/ownership/schemas'
 import { typedAmount } from '#/features/recurring-amounts/schemas'
 import { clientLog } from '#/lib/client-log'
@@ -46,7 +45,7 @@ import {
   waysFor,
 } from './ending'
 import { contractShortLabel } from './labels'
-import { leaseName } from './lease'
+import { storeLease } from './store-lease'
 import { offeredFees } from './fees'
 import type { TenancyPeriods } from './month'
 import { suggestedRent } from './rent'
@@ -206,8 +205,10 @@ export function TenancyForm(props: Props) {
   const [reasons, setReasons] = useState<Partial<Record<Field, FieldReason>>>(
     {},
   )
-  // Contract made and the rent follow the start until the user edits them.
+  // Contract made, whether it is made and the rent follow the start until the
+  // user edits them.
   const madeEditedRef = useRef(editing !== undefined)
+  const stateEditedRef = useRef(editing !== undefined)
   const rentEditedRef = useRef(false)
   // An earlier tenancy's ending (adding only, a start before today).
   const [ended, setEnded] = useState(false)
@@ -218,30 +219,6 @@ export function TenancyForm(props: Props) {
   // The signed lease to store with a new tenancy (adding only).
   const [lease, setLease] = useState<File>()
 
-  /** Stores the lease of a tenancy just saved; why it wasn't, if it wasn't. */
-  async function storeLease(
-    file: File,
-    tenancyId: string,
-    tenantName: string,
-    date: string,
-  ): Promise<string | undefined> {
-    const data = new FormData()
-    data.set('propertyId', props.propertyId)
-    data.set('kind', 'lease')
-    data.set('category', '')
-    data.set('name', leaseName(tenantName))
-    data.set('date', date)
-    data.set('tenancyId', tenancyId)
-    data.set('file', file)
-    try {
-      const result = await addDocument({ data })
-      return result.ok ? undefined : result.reason
-    } catch (error) {
-      clientLog.error('document.save_failed', {}, error)
-      return failureReason(error)
-    }
-  }
-
   const initialContractState: ContractState =
     editing?.contractMade === null ? 'not_made' : 'made'
 
@@ -251,8 +228,6 @@ export function TenancyForm(props: Props) {
       tenantPhone: editing?.tenantPhone ?? '',
       tenantEmail: editing?.tenantEmail ?? '',
       contractType: editing?.contractType ?? 'open_ended',
-      // The choice itself comes with the form's UI; until then a new tenancy
-      // is made, and a correction keeps its state.
       contractState: initialContractState,
       contractMade: editing?.contractMade
         ? formatDate(editing.contractMade)
@@ -278,7 +253,8 @@ export function TenancyForm(props: Props) {
       // The lease is prepared first: a file that can't be used stops the save
       // before anything is stored.
       let prepared: File | undefined
-      if (!editing && lease) {
+      // A lease is stored only for a contract made: not made, there is none yet.
+      if (!editing && lease && fields.contractState === 'made') {
         try {
           prepared = await prepareUpload(lease)
         } catch (error) {
@@ -331,12 +307,13 @@ export function TenancyForm(props: Props) {
           const leaseNotSaved =
             prepared === undefined || tenancyId === undefined
               ? undefined
-              : await storeLease(
-                  prepared,
+              : await storeLease({
+                  propertyId: props.propertyId,
+                  file: prepared,
                   tenancyId,
-                  fields.tenantName,
-                  fields.contractMade || fields.validFrom,
-                )
+                  tenantName: fields.tenantName,
+                  date: fields.contractMade || fields.validFrom,
+                })
           await props.onSaved(leaseNotSaved)
           return
         }
@@ -397,6 +374,7 @@ export function TenancyForm(props: Props) {
                   : 1),
             0,
           )
+  const contractState = useSelector(form.store, (s) => s.values.contractState)
   const contractMade = useSelector(form.store, (s) =>
     parseFiDate(s.values.contractMade),
   )
@@ -416,7 +394,8 @@ export function TenancyForm(props: Props) {
       ? undefined
       : {
           contractType,
-          contractMade: contractMade ?? start,
+          contractMade:
+            contractState === 'not_made' ? null : (contractMade ?? start),
           validFrom: start,
           termEnd: contractType === 'fixed_term' ? (termEnd ?? null) : null,
         }
@@ -567,6 +546,17 @@ export function TenancyForm(props: Props) {
                   form.setFieldValue('contractMade', value)
                 }
                 const start = parseFiDate(value)
+                // A coming tenancy's contract is usually still to be made.
+                if (!stateEditedRef.current) {
+                  form.setFieldValue(
+                    'contractState',
+                    start !== undefined &&
+                      props.today !== undefined &&
+                      start > props.today
+                      ? 'not_made'
+                      : 'made',
+                  )
+                }
                 if (!editing && !rentEditedRef.current && start !== undefined) {
                   form.setFieldValue('rent', suggestion(start))
                 }
@@ -604,32 +594,63 @@ export function TenancyForm(props: Props) {
             </form.Field>
           ) : null}
           <form.Field
-            name="contractMade"
-            validators={{ onChange: typedDate }}
+            name="contractState"
             listeners={{
-              onChange: () => {
-                clear('contractMade')()
-              },
+              // Only a click blurs the choice: the start's own changes don't.
               onBlur: () => {
-                madeEditedRef.current = true
+                stateEditedRef.current = true
               },
             }}
           >
             {(field) => (
-              <TextField
+              <ChoiceField
                 field={field}
-                reason={reasons.contractMade}
-                label={m.tenancy_contract_made()}
-                placeholder={m.date_placeholder()}
-                onFocus={() => {
-                  madeEditedRef.current = true
-                }}
+                label={m.tenancy_form_contract_state()}
+                choices={(['not_made', 'made'] as const).map((value) => ({
+                  value,
+                  label:
+                    value === 'made'
+                      ? m.tenancy_form_contract_made()
+                      : m.tenancy_form_contract_not_made(),
+                }))}
               />
             )}
           </form.Field>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: -0.75 }}>
-            {m.tenancy_form_made_hint()}
-          </Typography>
+          {contractState === 'made' ? (
+            <>
+              <form.Field
+                name="contractMade"
+                validators={{ onChange: typedDate }}
+                listeners={{
+                  onChange: () => {
+                    clear('contractMade')()
+                  },
+                  onBlur: () => {
+                    madeEditedRef.current = true
+                  },
+                }}
+              >
+                {(field) => (
+                  <TextField
+                    field={field}
+                    reason={reasons.contractMade}
+                    label={m.tenancy_contract_made()}
+                    placeholder={m.date_placeholder()}
+                    onFocus={() => {
+                      madeEditedRef.current = true
+                    }}
+                  />
+                )}
+              </form.Field>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mt: -0.75 }}
+              >
+                {m.tenancy_form_made_hint()}
+              </Typography>
+            </>
+          ) : null}
           <Box sx={pair}>
             {askRent ? (
               <form.Field
@@ -839,7 +860,7 @@ export function TenancyForm(props: Props) {
             ) : null}
           </Section>
         ) : null}
-        {editing ? null : (
+        {editing || contractState !== 'made' ? null : (
           <Section title={m.tenancy_form_lease()}>
             <Typography variant="body2" color="text.secondary">
               {m.tenancy_form_lease_note()}

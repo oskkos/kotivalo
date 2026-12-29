@@ -66,6 +66,21 @@ test.describe('Adding a tenant', () => {
     await expect(page.getByText(`31/12/${nextYear}`)).toBeVisible()
   })
 
+  test('Adding a tenant before the contract is made', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      name: 'Sara Niemi',
+      start: `01/02/${nextYear}`,
+      rent: '780',
+      dueDay: '1',
+    })
+    await expect(
+      page.getByRole('heading', { name: 'Sara Niemi' }),
+    ).toBeVisible()
+    await expect(page.getByText(`Starts 01/02/${nextYear}`)).toBeVisible()
+    await expect(page.getByText('Not yet', { exact: true })).toBeVisible()
+  })
+
   test('a fixed-term tenancy can be followed by the next tenant', async ({
     page,
   }) => {
@@ -623,6 +638,23 @@ test.describe('Correcting a tenancy', () => {
     ).toBeVisible()
   })
 
+  test('Undoing a contract marked made by mistake', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, {
+      name: 'Sara Niemi',
+      start: new Date().toLocaleDateString('en-GB'),
+      rent: '780',
+      dueDay: '1',
+    })
+    await expect(page.getByText('Not yet', { exact: true })).toBeHidden()
+    await page.getByRole('link', { name: 'Edit the tenancy' }).click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Not yet', exact: true }).click()
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(page.getByText('Not yet', { exact: true })).toBeVisible()
+  })
+
   test("Changing an earlier tenancy's rent from its correction form", async ({
     page,
   }) => {
@@ -1107,6 +1139,8 @@ test.describe('Occupants and fees of a new tenancy', () => {
     ).not.toBeChecked()
     await page.getByRole('textbox', { name: 'Name' }).fill('Mikko Lehtinen')
     const today = new Date()
+    // A start after today defaults to a contract not made.
+    await page.getByRole('button', { name: 'Made', exact: true }).click()
     await page
       .getByRole('textbox', { name: 'Contract made' })
       .fill(

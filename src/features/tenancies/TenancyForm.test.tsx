@@ -70,6 +70,8 @@ function setup(
 }
 
 const box = (name: string) => screen.getByRole('textbox', { name })
+const pressed = (name: string) =>
+  screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
 
 beforeEach(() => {
   createTenancy.mockReset()
@@ -80,8 +82,53 @@ beforeEach(() => {
 describe('Adding a tenant', () => {
   test('Contract made defaults to the start date', async () => {
     const { user } = setup()
-    await user.type(box('Starts'), '15/03/2027')
-    expect(box('Contract made')).toHaveValue('15/03/2027')
+    await user.type(box('Starts'), '01/11/2026')
+    expect(pressed('Made')).toBe(true)
+    expect(box('Contract made')).toHaveValue('01/11/2026')
+  })
+
+  test('A coming tenancy defaults to a contract not made', async () => {
+    const { user } = setup()
+    await user.type(box('Starts'), '01/02/2027')
+    expect(pressed('Not yet')).toBe(true)
+    expect(screen.queryByRole('textbox', { name: 'Contract made' })).toBeNull()
+  })
+
+  test("Today's start defaults to a contract made", async () => {
+    const { user } = setup()
+    await user.type(box('Starts'), '22/11/2026')
+    expect(pressed('Made')).toBe(true)
+    expect(box('Contract made')).toHaveValue('22/11/2026')
+  })
+
+  test("The owner's choice stays when the start changes", async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Made' }))
+    await user.type(box('Contract made'), '20/11/2026')
+    await user.type(box('Starts'), '01/02/2027')
+    expect(pressed('Made')).toBe(true)
+    expect(box('Contract made')).toHaveValue('20/11/2026')
+  })
+})
+
+describe('Correcting a tenancy', () => {
+  test('The correction form shows the contract not made', () => {
+    setup({ ...aino, contractMade: null })
+    expect(pressed('Not yet')).toBe(true)
+    expect(screen.queryByRole('textbox', { name: 'Contract made' })).toBeNull()
+  })
+
+  test('The correction form shows the contract made and its date', () => {
+    setup(aino)
+    expect(pressed('Made')).toBe(true)
+    expect(box('Contract made')).toHaveValue('12/02/2025')
+  })
+
+  test("The correction form doesn't follow the start", async () => {
+    const { user } = setup({ ...aino, contractMade: null })
+    await user.clear(box('Starts'))
+    await user.type(box('Starts'), '01/11/2025')
+    expect(pressed('Not yet')).toBe(true)
   })
 })
 
@@ -144,6 +191,7 @@ describe('tenancy form', () => {
     await user.click(screen.getByRole('button', { name: 'Fixed-term' }))
     await user.type(box('Starts'), '01/01/2027')
     await user.type(box('Ends'), '31/12/2027')
+    await user.click(screen.getByRole('button', { name: 'Made' }))
     await user.type(box('Monthly rent (€)'), '910')
     await user.clear(box('Occupants'))
     await user.type(box('Occupants'), '2')
@@ -594,6 +642,36 @@ describe('Attaching the lease on the new tenant form', () => {
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalledWith('unexpected')
     })
+  })
+
+  test('No lease section for a contract not made', async () => {
+    const { user } = setup()
+    expect(screen.getByRole('heading', { name: 'Lease' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Not yet' }))
+    expect(screen.queryByRole('heading', { name: 'Lease' })).toBeNull()
+  })
+
+  test('A lease chosen before Ei vielä is not stored', async () => {
+    createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
+    const { user, onSaved } = setup()
+    await user.type(box('Name'), 'Sara Niemi')
+    await user.type(box('Starts'), '01/02/2027')
+    await user.click(screen.getByRole('button', { name: 'Made' }))
+    await user.upload(
+      screen.getByLabelText('Take a photo or choose a file'),
+      pdf(),
+    )
+    await user.click(screen.getByRole('button', { name: 'Not yet' }))
+    await user.type(box('Monthly rent (€)'), '780')
+    await user.type(box('Due day'), '1')
+    await user.click(screen.getByRole('button', { name: 'Save tenant' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith(undefined)
+    })
+    expect(createTenancy).toHaveBeenCalledWith({
+      data: expect.objectContaining({ contractState: 'not_made' }) as unknown,
+    })
+    expect(addDocument).not.toHaveBeenCalled()
   })
 
   test('Correcting a tenancy has no lease section', () => {
