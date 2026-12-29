@@ -16,19 +16,19 @@
 
 ## 2. First names in the everyday views
 
-- [ ] 2.1 `tenantLabels` in `src/lib/tenant-names.ts` with unit tests
-- [ ] 2.2 `tenantFirstNames` on the flats list (`FlatStatusChip.tsx`), the flat details page (`TenancyCard.tsx`) and the attention items (`items.ts`, `labels.ts`)
-- [ ] 2.3 `tenantLabels` on the rent payments page (`RentPaymentsPage.tsx`, `RentTable.tsx`), in `MarkYearPaidDialog.tsx` and on the income and costs page (`LedgerPage.tsx`, `row-name.ts`); `tenantFirstNames` in `RentMonthDetails.tsx` and `RecordPaymentDialog.tsx`
-- [ ] 2.4 The change history: `tenantsFor` after the paged query (decision 2), and `ChangeList.tsx` with first names
-- [ ] 2.5 The reminder emails: `digest.ts` with the recipient's language
-- [ ] 2.6 Tests:
+- [x] 2.1 `tenantLabels` in `src/lib/tenant-names.ts` with unit tests
+- [x] 2.2 `tenantFirstNames` on the flats list (`FlatStatusChip.tsx`), the flat details page (`TenancyCard.tsx`) and the attention items (`items.ts`, `labels.ts`)
+- [x] 2.3 `tenantLabels` on the rent payments page (`RentPaymentsPage.tsx`, `RentTable.tsx`), in `MarkYearPaidDialog.tsx` and on the income and costs page (`LedgerPage.tsx`, `row-name.ts`); `tenantFirstNames` in `RentMonthDetails.tsx` and `RecordPaymentDialog.tsx`
+- [x] 2.4 The change history: `tenantsFor` after the paged query (decision 2), and `ChangeList.tsx` with first names
+- [x] 2.5 The reminder emails: `digest.ts` with the recipient's language
+- [x] 2.6 Tests:
   - component and unit, under "How a tenancy's tenants are named": "Two tenants with the same first name", "Consecutive tenants with the same first name" and "A tenant without a last name"
   - Workers, in the reminders' tests: "A reminder names the tenants in the recipient's language"
   - Workers, in the change history's tests: "A change of a tenancy with two tenants", with a page limit that two joined rows would break
   - the expectations of the existing tests that name a tenant in these views
-- [ ] 2.7 Playwright: change the expectations of the specs that look for a full name in these views, and run those specs locally
-- [ ] 2.8 Docs: `docs/agents/current-state.md` (where first and full names are used)
-- [ ] 2.9 `pnpm check:changed`, then commit `feat(tenancies): name tenants by first name in everyday views`
+- [x] 2.7 Playwright: change the expectations of the specs that look for a full name in these views, and run those specs locally
+- [x] 2.8 Docs: `docs/agents/current-state.md` (where first and full names are used)
+- [x] 2.9 `pnpm check:changed`, then commit `feat(tenancies): name tenants by first name in everyday views`
 
 ## 3. Full names in documents, tax figures and the export
 

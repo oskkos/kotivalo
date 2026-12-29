@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { ChangeList } from './ChangeList'
 import type { ChangeKind } from './kinds'
 import type { ChangeView } from './view'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English. Links render as plain anchors; the
 // router isn't under test here.
@@ -91,7 +92,7 @@ describe('How a change reads', () => {
         kind: 'tenancy.ended',
         details: {
           type: 'tenancy',
-          tenantName: 'Aino Koski',
+          tenants: [tenantNamed('Aino Koski')],
           depositReturned: false,
         },
       },
@@ -106,7 +107,7 @@ describe('How a change reads', () => {
       '/properties/$propertyId/rent/$tenancyId/$month',
     )
     expect(tenancy).toHaveTextContent('Tenancy ending saved')
-    expect(tenancy).toHaveTextContent('Aino Koski')
+    expect(tenancy).toHaveTextContent('Aino')
   })
 
   test("A year's rent marked as paid reads with the year and opens it", () => {

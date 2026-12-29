@@ -17,6 +17,7 @@ import { typedDate } from '#/features/ownership/schemas'
 import { clientLog } from '#/lib/client-log'
 import { formatAmountInput, formatDate, formatMoney } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
+import { tenantFirstNames, type Tenant } from '#/lib/tenant-names'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { recordRentPayment } from './functions'
@@ -32,7 +33,7 @@ const DATE_REASONS: readonly string[] = [
 
 export interface RecordPaymentDialogProps {
   propertyId: string
-  tenancy: { id: string; tenantName: string }
+  tenancy: { id: string; tenants: Tenant[] }
   /** `YYYY-MM`. */
   month: string
   /** Cents still missing; undefined when no rent is set. */
@@ -115,7 +116,7 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
         <DialogContent>
           <Stack sx={{ gap: 2, pt: 0.5 }}>
             <Typography variant="body2" color="text.secondary">
-              {props.tenancy.tenantName}
+              {tenantFirstNames(props.tenancy.tenants)}
             </Typography>
             <form.Field
               name="amount"

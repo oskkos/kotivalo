@@ -12,6 +12,7 @@ import {
   type SummaryPayment,
   type SummaryTenancy,
 } from './summary'
+import { tenantNamed } from '#/test/tenants'
 
 const TODAY = '2027-11-25'
 const ANNIKA: Holder = { kind: 'owner', userId: 'annika' }
@@ -34,7 +35,7 @@ const amount = (
 
 const tenancy: SummaryTenancy = {
   id: 't',
-  tenantName: 'Aino Virtanen',
+  tenants: [tenantNamed('Aino Virtanen')],
   validFrom: '2025-01-01',
   validTo: null,
   dueDay: 5,
@@ -133,7 +134,7 @@ describe('The breakdown of a form 7H row', () => {
                 date: '2026-02-03',
                 month: '2026-01',
                 tenancyId: 't',
-                tenantName: 'Aino Virtanen',
+                tenants: [tenantNamed('Aino Virtanen')],
                 fromDeposit: false,
                 cents: 89000,
               },
@@ -454,7 +455,7 @@ describe('The breakdown of a form 7H row', () => {
               kind: 'deposit_damage',
               date: '2027-03-01',
               tenancyId: 't',
-              tenantName: 'Aino Virtanen',
+              tenants: [tenantNamed('Aino Virtanen')],
               cents: 20000,
             },
           ],

@@ -121,7 +121,7 @@ test.describe('The flat details page', () => {
     await setOccupants(page, '2', start)
     await openDetails(page, id)
     await expect(rentCard(page)).toContainText('€949.00')
-    const tenancy = page.getByRole('link', { name: /Aino Koski/ })
+    const tenancy = page.getByRole('link', { name: /Aino/ })
     await expect(tenancy).toContainText('€890.00/month')
     await expect(tenancy).toContainText('+ fees €59.00')
   })
@@ -225,9 +225,9 @@ test.describe('The flat details page', () => {
     })
     await openDetails(page, id)
     await expect(rentCard(page)).toContainText(`Starts 01/01/${next}`)
-    await expect(
-      page.getByRole('link', { name: /Mikko Lehtinen/ }),
-    ).toContainText('€910.00/month')
+    await expect(page.getByRole('link', { name: /Mikko/ })).toContainText(
+      '€910.00/month',
+    )
     await expect(
       rentCard(page).getByRole('button', { name: 'Mark as paid' }),
     ).toHaveCount(0)
@@ -243,7 +243,7 @@ test.describe('The flat details page', () => {
     await openDetails(page, id)
     const amounts = page.getByRole('region', { name: 'Charges', exact: true })
     await expect(amounts).not.toContainText('€890.00')
-    await expect(page.getByRole('link', { name: /Aino Koski/ })).toContainText(
+    await expect(page.getByRole('link', { name: /Aino/ })).toContainText(
       '€890.00/month',
     )
     await expect(amounts).toContainText('€214.00')

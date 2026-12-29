@@ -19,6 +19,7 @@ import type { TenancyWithPeriods } from '#/features/properties/property-data.ser
 import { clientLog } from '#/lib/client-log'
 import { formatMoney, formatMonthName } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
+import { tenantLabels } from '#/lib/tenant-names'
 import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
@@ -52,6 +53,7 @@ export function MarkYearPaidDialog(props: MarkYearPaidDialogProps) {
     ...new Map(props.rows.map((r) => [r.tenancy.id, r.tenancy])),
   ]
   const grouped = tenancies.length > 1
+  const labels = tenantLabels(tenancies.map(([, tenancy]) => tenancy))
 
   const save = async () => {
     setAlert(undefined)
@@ -167,14 +169,14 @@ export function MarkYearPaidDialog(props: MarkYearPaidDialogProps) {
             </Typography>
           ) : null}
           {grouped
-            ? tenancies.map(([id, tenancy]) => (
+            ? tenancies.map(([id]) => (
                 <Stack key={id} component="section" sx={{ gap: 0.25 }}>
                   <Typography
                     id={`mark-year-${id}`}
                     component="h3"
                     sx={{ fontSize: 15, fontWeight: 900 }}
                   >
-                    {tenancy.tenantName}
+                    {labels[id]}
                   </Typography>
                   {monthRows(
                     props.rows.filter((r) => r.tenancy.id === id),

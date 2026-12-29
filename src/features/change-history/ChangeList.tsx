@@ -10,6 +10,7 @@ import { categoryLabel } from '#/features/transactions/labels'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDayTime, formatMoney, formatMonth } from '#/lib/format'
 import { personName } from '#/lib/person-name'
+import { tenantFirstNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
@@ -43,7 +44,7 @@ export function detailsText(details: ChangeDetails | null): string | null {
     case 'document':
       return details.name
     case 'tenancy':
-      return details.tenantName
+      return tenantFirstNames(details.tenants)
     case 'usage_charge':
       return chargeName({
         kind: details.chargeKind,

@@ -198,7 +198,7 @@ test.describe("The month's rent payments page", () => {
     await expect(
       jussi.getByRole('heading', { name: 'January rent' }),
     ).toBeVisible()
-    await expect(jussi.getByText('Kuusikuja 3 B 12 · Aino Koski')).toBeVisible()
+    await expect(jussi.getByText('Kuusikuja 3 B 12 · Aino')).toBeVisible()
     await expect(jussi.getByText('Due 05/01/2026')).toBeVisible()
     const summary = jussi.getByRole('region', { name: "The month's rent" })
     await expect(summary).toContainText('Partly paid')
@@ -385,8 +385,8 @@ test.describe('The rent payments page', () => {
       .getByRole('listitem')
       .filter({ hasText: 'October' })
     await expect(october).toHaveCount(2)
-    await expect(october.nth(0)).toContainText('Aino Koski')
-    await expect(october.nth(1)).toContainText('Pekka Virtanen')
+    await expect(october.nth(0)).toContainText('Aino')
+    await expect(october.nth(1)).toContainText('Pekka')
   })
 
   test('A flat without tenancies', async ({ page }) => {

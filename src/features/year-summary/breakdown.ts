@@ -5,6 +5,7 @@
 import { nextMonth, type Month } from '#/features/recurring-amounts/periods'
 import type { TransactionCategory } from '#/server/db/schema'
 import type { IsoDate } from '#/lib/dates'
+import type { Tenant } from '#/lib/tenant-names'
 import {
   PART_ORDER,
   ROW_NUMBERS,
@@ -23,7 +24,7 @@ export type BreakdownLine =
       date: IsoDate
       month: Month
       tenancyId: string
-      tenantName: string | null
+      tenants: readonly Tenant[] | null
       fromDeposit: boolean
       cents: number
     }
@@ -55,7 +56,7 @@ export type BreakdownLine =
       kind: 'deposit_damage'
       date: IsoDate
       tenancyId: string
-      tenantName: string | null
+      tenants: readonly Tenant[] | null
       cents: number
     }
 
@@ -164,7 +165,7 @@ function lineOf(item: Item): BreakdownLine[] {
           date: item.date,
           month: source.month,
           tenancyId: source.tenancyId,
-          tenantName: source.tenantName,
+          tenants: source.tenants,
           fromDeposit: source.fromDeposit,
           cents: item.cents,
         },
@@ -187,7 +188,7 @@ function lineOf(item: Item): BreakdownLine[] {
           kind: 'deposit_damage',
           date: item.date,
           tenancyId: source.tenancyId,
-          tenantName: source.tenantName,
+          tenants: source.tenants,
           cents: item.cents,
         },
       ]

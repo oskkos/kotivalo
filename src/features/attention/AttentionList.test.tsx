@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { AttentionList } from './AttentionList'
 import { AttentionRow } from './AttentionRow'
 import type { AttentionItem } from './items'
+import { tenantNamed } from '#/test/tenants'
 
 const navigate = vi.hoisted(() => vi.fn())
 
@@ -28,7 +29,7 @@ const rent: AttentionItem = {
   propertyId: 'kuusikuja',
   streetAddress: 'Kuusikuja 3 B 12',
   tenancyId: 't1',
-  tenantName: 'Aino Koski',
+  tenants: [tenantNamed('Aino Koski')],
   months: ['2026-12'],
   missing: 89000,
   dueDate: '2026-12-05',
@@ -39,7 +40,7 @@ const deposit: AttentionItem = {
   propertyId: 'koivupolku',
   streetAddress: 'Koivupolku 7 A 4',
   tenancyId: 't2',
-  tenantName: 'Mikko Lehtinen',
+  tenants: [tenantNamed('Mikko Lehtinen')],
   lastRentDay: '2026-12-31',
   deadline: '2027-01-14',
 }
@@ -69,9 +70,9 @@ describe('The list of what needs attention', () => {
     ])
     expect(links[0]).toHaveTextContent('Koivupolku 7 A 4')
     expect(links[0]).toHaveTextContent('Deposit not returned')
-    expect(links[0]).toHaveTextContent('Mikko Lehtinen · deadline 14/01/2027')
+    expect(links[0]).toHaveTextContent('Mikko · deadline 14/01/2027')
     expect(links[1]).toHaveTextContent('Rent outstanding')
-    expect(links[1]).toHaveTextContent('Aino Koski · €890.00 missing (1 month)')
+    expect(links[1]).toHaveTextContent('Aino · €890.00 missing (1 month)')
   })
 
   test('names the missing housing company details in a sentence', () => {

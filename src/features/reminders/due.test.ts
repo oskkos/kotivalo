@@ -4,6 +4,7 @@ import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import type { TenancyPeriods } from '#/features/tenancies/month'
 import { remindersDue, type DueFlat, type DueInput, type Reminder } from './due'
 import type { Recipient, SentReminder } from './reminder.repository.server'
+import { tenantNamed } from '#/test/tenants'
 
 const FLAT = 'koivupolku'
 
@@ -172,7 +173,7 @@ describe('The rent late email reminder', () => {
         details: {
           kind: 'rent_late',
           tenancyId: 't1',
-          tenantName: 'Mikko Lehtinen',
+          tenants: [tenantNamed('Mikko Lehtinen')],
           month: '2027-01',
           missing: 89000,
           dueDate: '2027-01-05',
@@ -243,7 +244,7 @@ describe('The tenancy ending email reminder', () => {
         details: {
           kind: 'tenancy_ending',
           tenancyId: 't1',
-          tenantName: 'Mikko Lehtinen',
+          tenants: [tenantNamed('Mikko Lehtinen')],
           lastRentDay: '2027-03-31',
         },
       }),
@@ -329,7 +330,7 @@ describe('The deposit return email reminder', () => {
         details: {
           kind: 'deposit_return',
           tenancyId: 't1',
-          tenantName: 'Mikko Lehtinen',
+          tenants: [tenantNamed('Mikko Lehtinen')],
           deposit: 178000,
           deadline: '2027-04-14',
         },

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import type { ChangeRow } from './change'
 import type { ChangeKind } from './kinds'
 import { changeLink, changeView } from './view'
+import { tenantNamed } from '#/test/tenants'
 
 const base: ChangeRow = {
   id: 'c1',
@@ -96,7 +97,10 @@ describe('How a change reads', () => {
   })
 
   test('Marking a contract made is recorded', () => {
-    const tenancy = { tenantName: 'Sara Niemi', depositReturned: false }
+    const tenancy = {
+      tenants: [tenantNamed('Sara Niemi')],
+      depositReturned: false,
+    }
     const view = changeView(
       { ...base, kind: 'tenancy.contract_made', subjectId: 't1', tenancy },
       'bertta',
@@ -121,7 +125,10 @@ describe('How a change reads', () => {
   })
 
   test('each subject links to its page while it exists', () => {
-    const tenancy = { tenantName: 'Aino Koski', depositReturned: true }
+    const tenancy = {
+      tenants: [tenantNamed('Aino Koski')],
+      depositReturned: true,
+    }
     expect(
       changeLink(
         changeView(
@@ -199,7 +206,10 @@ describe('How a change reads', () => {
               ...base,
               kind,
               subjectId: 't1',
-              tenancy: { tenantName: 'Aino Koski', depositReturned: false },
+              tenancy: {
+                tenants: [tenantNamed('Aino Koski')],
+                depositReturned: false,
+              },
             },
             'a',
           ),

@@ -16,6 +16,7 @@ import { createDb, type Db } from '#/server/platform/db.server'
 import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { getAttention, type AttentionDeps } from './attention.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 22 November 2026 at noon in Finland.
@@ -136,7 +137,7 @@ describe('What needs attention', () => {
     expect(view.items).toMatchObject([
       {
         kind: 'rent_unpaid',
-        tenantName: 'Aino Koski',
+        tenants: [tenantNamed('Aino Koski')],
         months: ['2026-10', '2026-11'],
         missing: 178000,
       },

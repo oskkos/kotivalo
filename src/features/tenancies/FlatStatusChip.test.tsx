@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { FlatStatusChip } from './FlatStatusChip'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English, so the chip is in English.
 
@@ -10,13 +11,13 @@ describe('flat status chip', () => {
       <FlatStatusChip
         status={{
           kind: 'let',
-          tenantName: 'Aino Koski',
+          tenants: [tenantNamed('Aino Koski')],
           contractPending: false,
         }}
       />,
     )
     expect(screen.getByText('Let')).toBeVisible()
-    expect(screen.getByText('Aino Koski')).toBeVisible()
+    expect(screen.getByText('Aino')).toBeVisible()
   })
 
   test('notice given shows the last day without the year', () => {
@@ -24,7 +25,7 @@ describe('flat status chip', () => {
       <FlatStatusChip
         status={{
           kind: 'notice_given',
-          tenantName: 'Aino Koski',
+          tenants: [tenantNamed('Aino Koski')],
           on: '2026-12-31',
           contractPending: false,
         }}
@@ -74,11 +75,34 @@ describe('Listing flats', () => {
       <FlatStatusChip
         status={{
           kind: 'let',
-          tenantName: 'Aino Koski',
+          tenants: [tenantNamed('Aino Koski')],
           contractPending: false,
         }}
       />,
     )
     expect(screen.queryByText('Contract not made')).toBeNull()
+  })
+})
+
+describe("How a tenancy's tenants are named", () => {
+  const let_ = (...names: string[]) => ({
+    kind: 'let' as const,
+    tenants: names.map((name) => tenantNamed(name)),
+    contractPending: false,
+  })
+
+  test('A couple on the flats list', () => {
+    render(<FlatStatusChip status={let_('Aino Koski', 'Mikko Lehtinen')} />)
+    expect(screen.getByText('Aino and Mikko')).toBeVisible()
+  })
+
+  test('Two tenants with the same first name', () => {
+    render(<FlatStatusChip status={let_('Matti Koski', 'Matti Laine')} />)
+    expect(screen.getByText('Matti Koski and Matti Laine')).toBeVisible()
+  })
+
+  test('A tenant without a last name', () => {
+    render(<FlatStatusChip status={let_('Aino')} />)
+    expect(screen.getByText('Aino')).toBeVisible()
   })
 })

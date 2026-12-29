@@ -175,7 +175,7 @@ test.describe('Pointing to the charges after adding a tenant', () => {
     await expect(chargesCard(page)).toHaveCount(0)
 
     await page.goto(`/properties/${id}`)
-    await page.getByRole('link', { name: /Aino Koski/ }).click()
+    await page.getByRole('link', { name: /Aino/ }).click()
     await expect(
       page.getByRole('heading', { name: 'Aino Koski' }),
     ).toBeVisible()
@@ -279,7 +279,7 @@ test.describe('The tenancy page', () => {
     await addTenant(page, id, aino)
     await page.goto(`/properties/${id}`)
     await waitForHydration(page)
-    await page.getByRole('link', { name: /Tenancy.*Aino Koski/ }).click()
+    await page.getByRole('link', { name: /Tenancy.*Aino/ }).click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
     await expect(
       page.getByRole('heading', { name: 'Aino Koski' }),
@@ -795,7 +795,7 @@ test.describe('Listing flats', () => {
     await expect(kuusikujaCard).toContainText(
       `Notice given · ends ${endOfNextMonth().slice(0, 5)}`,
     )
-    await expect(kuusikujaCard).toContainText('Aino Koski')
+    await expect(kuusikujaCard).toContainText('Aino')
     await expect(card(page, 'Koivupolku 7 A 4')).toContainText('Vacant')
   })
 

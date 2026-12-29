@@ -24,8 +24,8 @@ import type {
   RowMark,
 } from './ledger'
 import type { LedgerView } from './ledger.server'
+import { ledgerLabels, rowName } from './row-name'
 import { MonthTable } from './MonthTable'
-import { rowName } from './row-name'
 
 type OkView = Extract<LedgerView, { ok: true }>
 
@@ -57,7 +57,7 @@ const markText: Record<RowMark, () => string> = {
   acquisition_cost: () => m.transactions_deduction_acquisition_cost(),
 }
 
-function detailOf(row: LedgerRow): string {
+function detailOf(row: LedgerRow, labels: Record<string, string>): string {
   const { source } = row
   const parts: (string | null)[] = []
   switch (source.kind) {
@@ -72,7 +72,10 @@ function detailOf(row: LedgerRow): string {
       parts.push(formatDate(row.date), source.note)
       break
     case 'deposit_damage':
-      parts.push(formatDate(row.date), source.tenantName)
+      parts.push(
+        formatDate(row.date),
+        source.tenants === null ? null : labels[source.tenancyId],
+      )
       break
     case 'month':
       if (source.oneOff) {
@@ -311,6 +314,7 @@ function MonthCard(props: {
   month: LedgerMonth
   propertyId: string
   canSetOneOff: boolean
+  labels: Record<string, string>
   /** The month shown beside the table from `lg`; the others are hidden there. */
   chosen: boolean
 }) {
@@ -341,8 +345,8 @@ function MonthCard(props: {
         {month.rows.map((row) => (
           <Line
             key={row.key}
-            name={rowName(row)}
-            detail={detailOf(row)}
+            name={rowName(row, props.labels)}
+            detail={detailOf(row, props.labels)}
             tags={[
               ...(row.computed ? [m.ledger_computed()] : []),
               ...(row.mark === null ? [] : [markText[row.mark]()]),
@@ -405,6 +409,7 @@ function TenthLines(props: {
 export function LedgerPage(props: Props) {
   const { view } = props
   const { ledger } = view
+  const labels = ledgerLabels(ledger)
   // The month beside the table: the one in the address, or the newest.
   const chosen = (
     ledger.months.find((month) => month.month === props.month) ??
@@ -592,6 +597,7 @@ export function LedgerPage(props: Props) {
                 month={month}
                 propertyId={propertyId}
                 canSetOneOff={view.canSetOneOff}
+                labels={labels}
                 chosen={month.month === chosen}
               />
             ))}

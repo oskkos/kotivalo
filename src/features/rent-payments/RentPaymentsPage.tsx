@@ -22,6 +22,7 @@ import {
   formatMonthName,
 } from '#/lib/format'
 import Button from '@mui/material/Button'
+import { tenantLabels } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
@@ -198,6 +199,9 @@ export function RentPaymentsPage(props: Props) {
   )
   const toMark = monthsToMark({ ...data, year })
   const showTenant = new Set(rows.map((row) => row.tenancy.id)).size > 1
+  const labels = tenantLabels([
+    ...new Map(rows.map((row) => [row.tenancy.id, row.tenancy])).values(),
+  ])
 
   // A month's payments take the list's place below `lg`.
   const listOnly = {
@@ -377,6 +381,7 @@ export function RentPaymentsPage(props: Props) {
                   rows={rows}
                   payments={view.payments}
                   showTenant={showTenant}
+                  labels={labels}
                   selected={selected}
                   onMonth={props.onMonth}
                 />
@@ -427,7 +432,7 @@ export function RentPaymentsPage(props: Props) {
                           </Typography>
                           <Typography variant="body2" color="text.secondary">
                             {showTenant
-                              ? `${row.tenancy.tenantName} · ${rowDetail(row)}`
+                              ? `${labels[row.tenancy.id]} · ${rowDetail(row)}`
                               : rowDetail(row)}
                           </Typography>
                         </Stack>

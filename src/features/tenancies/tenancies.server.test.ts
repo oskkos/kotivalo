@@ -1091,7 +1091,9 @@ describe('tenancy statuses on the flats list', () => {
     expect(await listTenancyStatuses(deps())).toEqual({
       [flat]: {
         kind: 'notice_given',
-        tenantName: 'Aino Koski',
+        tenants: [
+          expect.objectContaining({ firstName: 'Aino', lastName: 'Koski' }),
+        ],
         on: '2026-12-31',
         contractPending: false,
       },
@@ -1123,7 +1125,9 @@ describe('Listing flats', () => {
     await endTenancy(deps(), flat, id, tenantNotice)
     await addId(sara)
     expect((await listTenancyStatuses(deps()))[flat]).toMatchObject({
-      tenantName: 'Aino Koski',
+      tenants: [
+        expect.objectContaining({ firstName: 'Aino', lastName: 'Koski' }),
+      ],
       contractPending: false,
     })
   })
@@ -1132,7 +1136,9 @@ describe('Listing flats', () => {
     await addId({ ...sara, validFrom: '2026-11-01' })
     expect((await listTenancyStatuses(deps()))[flat]).toEqual({
       kind: 'let',
-      tenantName: 'Sara Niemi',
+      tenants: [
+        expect.objectContaining({ firstName: 'Sara', lastName: 'Niemi' }),
+      ],
       contractPending: true,
     })
   })

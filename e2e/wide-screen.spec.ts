@@ -821,7 +821,7 @@ test.describe('The income and costs page as a table on wide screens', () => {
       'aria-current',
       'true',
     )
-    await expect(ledgerMonth(page, 'March')).toContainText('Aino Koski')
+    await expect(ledgerMonth(page, 'March')).toContainText('Aino')
     await expect(ledgerMonth(page, 'December')).toHaveCount(0)
 
     // A click anywhere on the row chooses it too.
@@ -2102,10 +2102,10 @@ test.describe('The rent payments as a table on wide screens', () => {
     })
     await expect(
       table.getByRole('row').filter({ hasText: 'Marraskuu' }),
-    ).toContainText('Mikko Lehtinen')
+    ).toContainText('Mikko')
     await expect(
       table.getByRole('row').filter({ hasText: 'Syyskuu' }),
-    ).toContainText('Aino Koski')
+    ).toContainText('Aino')
     await expectWhole(table)
     await noSideScroll(page)
   })

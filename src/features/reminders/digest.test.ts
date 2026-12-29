@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { reminderEmail } from './digest'
 import type { Reminder } from './due'
+import { tenantNamed } from '#/test/tenants'
 
 const appUrl = 'https://kotivalo.example'
 
@@ -14,7 +15,7 @@ const rentLate: Reminder = {
   details: {
     kind: 'rent_late',
     tenancyId: 't1',
-    tenantName: 'Mikko Lehtinen',
+    tenants: [tenantNamed('Mikko Lehtinen')],
     month: '2027-01',
     missing: 39000,
     dueDate: '2027-01-05',
@@ -31,7 +32,7 @@ const ending: Reminder = {
   details: {
     kind: 'tenancy_ending',
     tenancyId: 't2',
-    tenantName: 'Aino Koski',
+    tenants: [tenantNamed('Aino Koski')],
     lastRentDay: '2027-03-31',
   },
 }
@@ -46,7 +47,7 @@ const deposit: Reminder = {
   details: {
     kind: 'deposit_return',
     tenancyId: 't1',
-    tenantName: 'Mikko Lehtinen',
+    tenants: [tenantNamed('Mikko Lehtinen')],
     deposit: 178000,
     deadline: '2027-04-14',
   },
@@ -74,10 +75,10 @@ describe('The daily reminder email', () => {
     expect(email.to).toBe('annika@example.com')
     expect(email.subject).toBe('Kotivalo: 2 muistutusta')
     expect(plain(email.text)).toContain(
-      'Koivupolku 7 A 4\n- Mikko Lehtinen: vuokraa puuttuu 390,00 € (tammikuu 2027). Eräpäivä oli 5.1.2027.\n  Avaa kuukauden vuokra: https://kotivalo.example/properties/koivupolku/rent/t1/2027-01',
+      'Koivupolku 7 A 4\n- Mikko: vuokraa puuttuu 390,00 € (tammikuu 2027). Eräpäivä oli 5.1.2027.\n  Avaa kuukauden vuokra: https://kotivalo.example/properties/koivupolku/rent/t1/2027-01',
     )
     expect(plain(email.text)).toContain(
-      'Kuusikuja 3 B 12\n- Aino Koski: vuokrasuhteen viimeinen vuokrapäivä on 31.3.2027.\n  Avaa vuokrasuhde: https://kotivalo.example/properties/kuusikuja/tenancy',
+      'Kuusikuja 3 B 12\n- Aino: vuokrasuhteen viimeinen vuokrapäivä on 31.3.2027.\n  Avaa vuokrasuhde: https://kotivalo.example/properties/kuusikuja/tenancy',
     )
   })
 
@@ -129,7 +130,7 @@ describe('The daily reminder email', () => {
   test('marks a repeat', () => {
     const email = reminderEmail(annika, [{ ...rentLate, repeat: true }], appUrl)
 
-    expect(plain(email.text)).toContain('Toinen muistutus: Mikko Lehtinen')
+    expect(plain(email.text)).toContain('Toinen muistutus: Mikko')
   })
 
   test('has no other user’s data and no email address in the text', () => {
@@ -137,5 +138,26 @@ describe('The daily reminder email', () => {
 
     expect(plain(email.text)).not.toContain('annika@example.com')
     expect(plain(email.text)).not.toContain('jussi')
+  })
+
+  test("A reminder names the tenants in the recipient's language", () => {
+    const couple: Reminder = {
+      ...rentLate,
+      details: {
+        ...(rentLate.details as Extract<
+          Reminder['details'],
+          { kind: 'rent_late' }
+        >),
+        tenants: [tenantNamed('Aino Koski'), tenantNamed('Mikko Lehtinen')],
+      },
+    }
+    const email = reminderEmail(
+      { email: 'annika@example.com', locale: 'sv' },
+      [couple],
+      appUrl,
+    )
+    expect(email.text).toContain('Aino och Mikko')
+    expect(email.text).not.toContain('Koski')
+    expect(email.text).not.toContain('Lehtinen')
   })
 })

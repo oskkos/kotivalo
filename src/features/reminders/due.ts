@@ -4,6 +4,7 @@
 // shared step applies the recipients' rule, the windows and the records of
 // what was already sent (design.md, decisions 1 and 2).
 import { addDays, type IsoDate } from '#/lib/dates'
+import type { Tenant } from '#/lib/tenant-names'
 import { returnDeadline, pendingReturns } from '#/features/deposits/deposit'
 import type { Period } from '#/features/ownership/periods'
 import { monthOf } from '#/features/recurring-amounts/periods'
@@ -50,7 +51,7 @@ export interface SentReminder {
 
 /** A tenancy with its periods, as the reminders read it. */
 export type DueTenancy = TenancyWithAmounts & {
-  tenantName: string
+  tenants: Tenant[]
   deposit?: number | null
 }
 
@@ -59,7 +60,7 @@ export type ReminderDetails =
   | {
       kind: 'rent_late'
       tenancyId: string
-      tenantName: string
+      tenants: Tenant[]
       /** `YYYY-MM`. */
       month: string
       /** Cents still missing. */
@@ -69,13 +70,13 @@ export type ReminderDetails =
   | {
       kind: 'tenancy_ending'
       tenancyId: string
-      tenantName: string
+      tenants: Tenant[]
       lastRentDay: IsoDate
     }
   | {
       kind: 'deposit_return'
       tenancyId: string
-      tenantName: string
+      tenants: Tenant[]
       /** Cents. */
       deposit: number
       deadline: IsoDate
@@ -162,7 +163,7 @@ export function rentLate(flat: DueFlat, today: IsoDate): Situation[] {
       details: {
         kind: 'rent_late',
         tenancyId: row.tenancy.id,
-        tenantName: row.tenancy.tenantName,
+        tenants: row.tenancy.tenants,
         month: row.month,
         missing: row.missing ?? 0,
         dueDate: row.dueDate,
@@ -185,7 +186,7 @@ export function tenancyEnding(flat: DueFlat): Situation[] {
             details: {
               kind: 'tenancy_ending' as const,
               tenancyId: tenancy.id,
-              tenantName: tenancy.tenantName,
+              tenants: tenancy.tenants,
               lastRentDay: tenancy.validTo,
             },
           },
@@ -211,7 +212,7 @@ export function depositReturn(flat: DueFlat, today: IsoDate): Situation[] {
           details: {
             kind: 'deposit_return' as const,
             tenancyId: tenancy.id,
-            tenantName: tenancy.tenantName,
+            tenants: tenancy.tenants,
             deposit: tenancy.deposit ?? 0,
             deadline: returnDeadline(lastRentDay),
           },

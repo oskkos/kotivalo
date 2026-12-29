@@ -4,6 +4,7 @@
 // because a test runner is slower than a Worker's own isolate.
 import { describe, expect, test } from 'vitest'
 import { remindersDue, type DueFlat, type Recipient } from './due'
+import { tenantNamed } from '#/test/tenants'
 
 function flat(n: number): DueFlat {
   const id = `t${String(n)}`
@@ -16,7 +17,7 @@ function flat(n: number): DueFlat {
           validFrom: '2026-06-01',
           validTo: null,
           dueDay: 5,
-          tenantName: 'Mikko Lehtinen',
+          tenants: [tenantNamed('Mikko Lehtinen')],
           deposit: 178000,
           rent: [{ validFrom: '2026-06-01', validTo: null, value: 89000 }],
           rentExceptions: [],

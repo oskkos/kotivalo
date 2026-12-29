@@ -35,6 +35,8 @@ interface Props {
   payments: readonly RentPayment[]
   /** Name the tenant: the year has several. */
   showTenant: boolean
+  /** The tenancies' names by id (`tenantLabels`). */
+  labels: Record<string, string>
   /** The month open beside the table. */
   selected?: ChosenMonth
   onMonth: (chosen: ChosenMonth) => void
@@ -137,7 +139,7 @@ export function RentTable(props: Props) {
                         color="text.secondary"
                         sx={{ overflowWrap: 'anywhere' }}
                       >
-                        {row.tenancy.tenantName}
+                        {props.labels[row.tenancy.id]}
                       </Typography>
                     ) : null}
                   </CurrentLink>

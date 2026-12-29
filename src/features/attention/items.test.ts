@@ -8,6 +8,7 @@ import {
   type AttentionItem,
   type AttentionTenancy,
 } from './items'
+import { tenantNamed } from '#/test/tenants'
 
 const CHARGES: ChargePeriods = {
   maintenance: [{ validFrom: '2026-01-01', validTo: null, value: 25000 }],
@@ -30,7 +31,7 @@ const COMPANY = {
 function tenancy(overrides: Partial<AttentionTenancy> = {}): AttentionTenancy {
   return {
     id: 't1',
-    tenantName: 'Aino Koski',
+    tenants: [tenantNamed('Aino Koski')],
     contractMade: '2026-11-20',
     validFrom: '2026-12-01',
     validTo: null,
@@ -145,7 +146,7 @@ describe('What needs attention', () => {
       tenancies: [
         tenancy({
           id: 't2',
-          tenantName: 'Mikko Lehtinen',
+          tenants: [tenantNamed('Mikko Lehtinen')],
           validTo: '2026-12-31',
           deposit: 178000,
         }),
@@ -171,7 +172,7 @@ describe('A deposit not returned needs attention', () => {
       tenancies: [
         tenancy({
           id: 't2',
-          tenantName: 'Mikko Lehtinen',
+          tenants: [tenantNamed('Mikko Lehtinen')],
           validTo: '2026-12-31',
           deposit: 178000,
         }),
@@ -185,7 +186,7 @@ describe('A deposit not returned needs attention', () => {
     expect(item).toMatchObject({
       kind: 'deposit_return',
       propertyId: 'koivupolku',
-      tenantName: 'Mikko Lehtinen',
+      tenants: [tenantNamed('Mikko Lehtinen')],
       deadline: '2027-01-14',
     })
     expect(attentionPath(item)).toBe(
@@ -222,7 +223,7 @@ describe('Unpaid rent needs attention', () => {
     const [item] = items([january()], '2027-01-06')
     expect(item).toMatchObject({
       kind: 'rent_unpaid',
-      tenantName: 'Aino Koski',
+      tenants: [tenantNamed('Aino Koski')],
       months: ['2027-01'],
       missing: 89000,
     })
@@ -275,7 +276,7 @@ describe('A tenancy ending needs attention', () => {
       tenancies: [
         tenancy({
           id: 't2',
-          tenantName: 'Mikko Lehtinen',
+          tenants: [tenantNamed('Mikko Lehtinen')],
           validFrom: '2027-01-01',
           validTo: '2027-03-31',
           rent: [{ validFrom: '2027-01-01', validTo: null, value: 89000 }],
@@ -300,7 +301,7 @@ describe('A tenancy ending needs attention', () => {
   test('A next tenant is already added', () => {
     const next = tenancy({
       id: 't3',
-      tenantName: 'Sara Niemi',
+      tenants: [tenantNamed('Sara Niemi')],
       validFrom: '2027-04-01',
     })
     expect(items([fixedTerm([next])], '2027-03-20')).toEqual([])
@@ -324,7 +325,7 @@ describe('A contract not made needs attention', () => {
       tenancies: [
         tenancy({
           id: `t-${id}`,
-          tenantName: 'Sara Niemi',
+          tenants: [tenantNamed('Sara Niemi')],
           contractMade: null,
           validFrom: '2027-02-01',
           rent: [],
@@ -342,7 +343,7 @@ describe('A contract not made needs attention', () => {
     const list = contracts([koivupolku()], '2027-02-02')
     expect(list).toHaveLength(1)
     expect(list[0]).toMatchObject({
-      tenantName: 'Sara Niemi',
+      tenants: [tenantNamed('Sara Niemi')],
       start: '2027-02-01',
     })
     expect(attentionPath(list[0])).toBe('/properties/koivupolku/tenancy')

@@ -15,6 +15,7 @@ import {
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
+import { fullName, tenantFirstNames } from '#/lib/tenant-names'
 import { roles } from '#/theme/roles'
 import type { FeeOfTenancy } from './fees'
 import { contractShortLabel } from './labels'
@@ -102,7 +103,7 @@ export function TenancyCard(props: {
           flexShrink: 0,
         }}
       >
-        {tenancy ? initials(tenancy.tenantName) : ''}
+        {tenancy ? initials(fullName(tenancy.tenants[0])) : ''}
       </Box>
       <Stack sx={{ flex: 1, minWidth: 0 }}>
         <Typography
@@ -112,7 +113,9 @@ export function TenancyCard(props: {
           {m.tenancy_title()}
         </Typography>
         <Typography sx={{ fontSize: 16, fontWeight: 900 }}>
-          {tenancy ? tenancy.tenantName : m.tenancy_card_vacant()}
+          {tenancy
+            ? tenantFirstNames(tenancy.tenants)
+            : m.tenancy_card_vacant()}
         </Typography>
         {tenancy ? (
           <Typography variant="body2" color="text.secondary">

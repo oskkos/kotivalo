@@ -8,6 +8,7 @@ import {
   rentYears,
   type RentPaymentsPageView,
 } from './RentPaymentsPage'
+import { tenantNamed } from '#/test/tenants'
 
 const markYearPaid = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 vi.mock('./functions', () => ({
@@ -123,7 +124,7 @@ describe('The rent payments as a table on wide screens', () => {
       screen.getByRole('region', { name: 'Rent received in 2025' }),
     ).toHaveTextContent('€890.00')
     // One tenant all year: the name isn't given.
-    expect(table.queryByText('Aino Koski')).toBeNull()
+    expect(table.queryByText('Aino')).toBeNull()
   })
 
   test('names the tenants of a shared month and marks the open one', () => {
@@ -137,6 +138,7 @@ describe('The rent payments as a table on wide screens', () => {
               ...current,
               id: 't2',
               tenantName: 'Liisa Lahti',
+              tenants: [tenantNamed('Liisa Lahti')],
               validFrom: '2025-10-16',
             },
             { ...current, validFrom: '2025-09-01', validTo: '2025-10-15' },
@@ -158,8 +160,8 @@ describe('The rent payments as a table on wide screens', () => {
       .getAllByRole('row', { hidden: true })
       .filter((row) => row.textContent.includes('October'))
     expect(october).toHaveLength(2)
-    expect(october[0]).toHaveTextContent('Liisa Lahti')
-    expect(october[1]).toHaveTextContent('Aino Koski')
+    expect(october[0]).toHaveTextContent('Liisa')
+    expect(october[1]).toHaveTextContent('Aino')
     const link = (row: HTMLElement) =>
       within(row).getByRole('link', { hidden: true })
     expect(link(october[0])).not.toHaveAttribute('aria-current')
@@ -283,6 +285,7 @@ describe("Marking a year's rent as paid", () => {
     ...aino,
     id,
     tenantName: name,
+    tenants: [tenantNamed(name)],
     validFrom: from,
     validTo: to,
     rent: [{ validFrom: from, validTo: null, value: 70000 }],
@@ -391,14 +394,14 @@ describe("Marking a year's rent as paid", () => {
     const headings = dialog
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent)
-    expect(headings).toEqual(['Aino Koski', 'Liisa Lahti'])
+    expect(headings).toEqual(['Aino', 'Liisa'])
 
     const listed = (tenant: string) =>
       within(dialog.getByRole('list', { name: tenant }))
         .getAllByRole('listitem')
         .map((item) => item.textContent)
     // June by days: 15 of its 30 days for both.
-    expect(listed('Aino Koski')).toEqual([
+    expect(listed('Aino')).toEqual([
       'January€700.00',
       'February€700.00',
       'March€700.00',
@@ -406,7 +409,7 @@ describe("Marking a year's rent as paid", () => {
       'May€700.00',
       'June€350.00',
     ])
-    expect(listed('Liisa Lahti')).toEqual([
+    expect(listed('Liisa')).toEqual([
       'June€350.00',
       'July€700.00',
       'August€700.00',

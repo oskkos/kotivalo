@@ -6,6 +6,7 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { formatDayMonth } from '#/lib/format'
+import { tenantFirstNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { ContractNotMadeChip } from './ContractNotMadeChip'
@@ -55,7 +56,7 @@ export function FlatStatusChip(props: { status: CardTenancyStatus }) {
           color="text.secondary"
           sx={{ fontWeight: 800 }}
         >
-          {status.tenantName}
+          {tenantFirstNames(status.tenants)}
         </Typography>
       )}
     </Stack>

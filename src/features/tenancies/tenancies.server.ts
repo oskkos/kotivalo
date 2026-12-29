@@ -49,6 +49,7 @@ import { MAX_CHARGE_DESCRIPTION } from '#/lib/charge-fields'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
 import { offeredFees, type FeeOfTenancy } from './fees'
 import { MAX_OCCUPANTS } from './schemas'
+import type { Tenant } from '#/lib/tenant-names'
 import { usualRent } from './month'
 import { currentTenancy, flatStatus } from './status'
 import type {
@@ -1312,8 +1313,8 @@ export async function undoTenantFee(
  * flat's next one, isn't made.
  */
 export type CardTenancyStatus = { contractPending: boolean } & (
-  | { kind: 'let'; tenantName: string }
-  | { kind: 'notice_given'; tenantName: string; on: IsoDate }
+  | { kind: 'let'; tenants: Tenant[] }
+  | { kind: 'notice_given'; tenants: Tenant[]; on: IsoDate }
   | { kind: 'vacant'; nextStart: IsoDate | null }
 )
 
@@ -1345,13 +1346,13 @@ export async function listTenancyStatuses(
         : status.kind === 'let'
           ? {
               kind: 'let',
-              tenantName: status.tenancy.tenantName,
+              tenants: status.tenancy.tenants,
               contractPending,
             }
           : {
               kind: 'notice_given',
               contractPending,
-              tenantName: status.tenancy.tenantName,
+              tenants: status.tenancy.tenants,
               on: status.on,
             }
   }

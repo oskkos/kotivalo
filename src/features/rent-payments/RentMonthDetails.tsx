@@ -15,6 +15,7 @@ import { useState, type ReactNode } from 'react'
 import type { TenancyWithPeriods } from '#/features/properties/property-data.server'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
+import { tenantFirstNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
@@ -141,7 +142,7 @@ export function RentMonthDetails(props: Props) {
     <>
       <DetailsHeader
         title={rentMonthTitle(view.month)}
-        line={`${props.address} · ${view.tenancy.tenantName}`}
+        line={`${props.address} · ${tenantFirstNames(view.tenancy.tenants)}`}
         backLabel={
           props.backTo === 'payments'
             ? m.rent_month_back_to_payments()

@@ -18,11 +18,11 @@ import { TOUCH_TARGET } from '#/theme/theme'
 import { radii } from '#/theme/tokens'
 import type { Ledger } from './ledger'
 import { monthTable, type MonthColumn } from './month-table'
-import { rowName } from './row-name'
+import { ledgerLabels, rowName } from './row-name'
 
-function heading(column: MonthColumn): string {
+function heading(column: MonthColumn, labels: Record<string, string>): string {
   if ('row' in column) {
-    return rowName(column.row)
+    return rowName(column.row, labels)
   }
   switch (column.key) {
     case 'rent':
@@ -55,6 +55,7 @@ export function MonthTable(props: {
   onMonth: (month: string) => void
 }) {
   const { columns, rows, totals } = monthTable(props.ledger)
+  const labels = ledgerLabels(props.ledger)
   const amount = (cents: number | null) =>
     cents === null ? '–' : formatMoney(cents)
   return (
@@ -100,7 +101,7 @@ export function MonthTable(props: {
                 // A long name wraps instead of widening its column.
                 sx={{ maxWidth: 130, '&&': { whiteSpace: 'normal' } }}
               >
-                {heading(column)}
+                {heading(column, labels)}
               </TableCell>
             ))}
           </TableRow>

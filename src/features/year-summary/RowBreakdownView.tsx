@@ -15,6 +15,7 @@ import {
   formatMoney,
   formatShare,
 } from '#/lib/format'
+import { tenantNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import type {
@@ -57,7 +58,7 @@ function lineText(line: BreakdownLine, year: number): string {
       return [
         formatDate(line.date),
         monthText(line.month, year),
-        line.tenantName,
+        line.tenants === null ? null : tenantNames(line.tenants),
         line.fromDeposit ? m.rent_month_from_deposit() : null,
       ]
         .filter((part) => part !== null)
@@ -86,7 +87,10 @@ function lineText(line: BreakdownLine, year: number): string {
         .filter((part) => part !== null && part !== '')
         .join(dot)
     case 'deposit_damage':
-      return [formatDate(line.date), line.tenantName]
+      return [
+        formatDate(line.date),
+        line.tenants === null ? null : tenantNames(line.tenants),
+      ]
         .filter((part) => part !== null)
         .join(dot)
   }

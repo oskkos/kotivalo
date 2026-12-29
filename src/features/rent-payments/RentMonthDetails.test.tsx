@@ -169,7 +169,7 @@ describe("The month's rent payments page", () => {
   test("The month's payments", () => {
     renderPage()
     expect(screen.getByRole('heading', { name: 'November rent' })).toBeVisible()
-    expect(screen.getByText('Kuusikuja 3 B 12 · Aino Koski')).toBeVisible()
+    expect(screen.getByText('Kuusikuja 3 B 12 · Aino')).toBeVisible()
     expect(screen.getByText('Due 05/11/2026')).toBeVisible()
     expect(screen.getByText('Partly paid')).toBeVisible()
     const summary = screen.getByRole('region', { name: "The month's rent" })

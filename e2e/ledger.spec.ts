@@ -39,7 +39,7 @@ test.describe('The income and costs page', () => {
     await openLedger(page, id, lastYear)
 
     const march = ledgerMonth(page, 'March')
-    await expect(march).toContainText('Aino Koski')
+    await expect(march).toContainText('Aino')
     await expect(march).toContainText(`Maintenance charge`)
     await expect(march).toContainText('Calculated')
     await expect(march).toContainText(`Income${money(89000)}`)
@@ -66,7 +66,7 @@ test.describe('The income and costs page', () => {
     // Jussi is a member: the rows open their pages, not the one-off forms.
     await openLedger(jussi, id, lastYear)
     await ledgerMonth(jussi, 'March')
-      .getByRole('link', { name: /Aino Koski/ })
+      .getByRole('link', { name: /Aino/ })
       .click()
     await expect(jussi).toHaveURL(
       `/properties/${id}/rent/${tenancy}/${String(lastYear)}-03`,
