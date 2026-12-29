@@ -9,16 +9,19 @@ requirements:
     hash: '5355ef05467d'
   - spec: tenancies
     name: 'Adding a tenant'
-    hash: '0fd5ca1ea404'
+    hash: '7f14ba7e8bc8'
+  - spec: tenancies
+    name: "Marking a tenancy's contract made"
+    hash: 'c92e0497e6c6'
   - spec: documents
     name: 'Attaching the lease on the new tenant form'
-    hash: '98eb8a5396e2'
+    hash: 'f1ad3ef84255'
   - spec: tenancies
     name: 'The rent of a new tenancy'
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: '17b90ba8b586'
+    hash: '1ef560cd93ee'
   - spec: tenancies
     name: 'The page of another tenancy'
     hash: 'fca6f1b270ab'
@@ -88,6 +91,8 @@ Hyresförhållandet berättar vem som bor i bostaden, sedan när och till vilken
 - hyresgarantin (se [Hyresgaranti](/sv/vakuus/)) och hyresavtalet
 - bostadens andra hyresförhållanden med det senaste först, med datum, status och sista hyra. En rad öppnar hyresförhållandets egen sida
 
+Om hyresförhållandets avtal inte har ingåtts än står det <Ui key="tenancy_contract_not_made" /> bredvid statusen, också på raderna för de andra hyresförhållandena och på deras egna sidor, och vid avtalsdagen står det <Ui key="tenancy_contract_not_made_value" />.
+
 <Shot id="tenancy-page" alt="Hyresförhållandets sida" />
 
 Hyresförhållandets status är före starten _börjar_, för ett tidsbestämt _upphör_, från uppsägningen till den sista hyresdagen _uppsagt_ och annars _gäller_. Efter den sista dagen har hyresförhållandet _upphört_. I bostadslistan är bostaden uthyrd, uppsagd eller ledig, och för en ledig bostad syns när nästa hyresförhållande börjar.
@@ -109,10 +114,10 @@ En ägare kan göra samma ändringar på sidan som för det nuvarande hyresförh
 1. Välj <Ui key="tenancy_add" /> eller <Ui key="tenancy_add_next" />.
 2. Ange hyresgästens <Ui key="tenancy_form_name" /> och om du vill <Ui key="tenancy_form_phone" /> och <Ui key="tenancy_form_email" />. De är inte obligatoriska: formuläret påminner om att de bara bör sparas om du använder dem. Samma påminnelse finns i formuläret för att rätta hyresförhållandet.
 3. Välj avtalstyp: <Ui key="tenancy_contract_open_ended" /> eller <Ui key="tenancy_contract_fixed_term" />. För ett tidsbestämt avtal anges också slutdagen.
-4. Ange startdagen och <Ui key="tenancy_contract_made" />. Avtalsdagen är som standard startdagen, och den avgör hyresvärdens uppsägningstid.
+4. Ange startdagen och svara på frågan <Ui key="tenancy_form_contract_state" /> Om avtalet har ingåtts, ange avtalsdagen under <Ui key="tenancy_contract_made" />: den är som standard startdagen, och den avgör hyresvärdens uppsägningstid. Om avtalet inte har ingåtts än, välj <Ui key="tenancy_form_contract_not_made" />, så frågar formuläret inte efter någon dag. Valet är från början <Ui key="tenancy_form_contract_not_made" /> när startdagen är i framtiden och annars <Ui key="tenancy_form_contract_made" />.
 5. Ange <Ui key="tenancy_form_rent" /> och <Ui key="tenancy_due_day" />.
 6. Ange <Ui key="tenancy_form_occupants" /> (standard 1) och om du vill <Ui key="tenancy_form_deposit" />.
-7. Bifoga om du vill det undertecknade hyresavtalet under <Ui key="tenancy_form_lease" />.
+7. Om avtalet har ingåtts kan du bifoga det undertecknade hyresavtalet under <Ui key="tenancy_form_lease" />.
 8. Välj <Ui key="tenancy_form_save_new" />.
 
 <Shot id="tenant-form" alt="Formuläret för en ny hyresgäst" />
@@ -123,9 +128,22 @@ Ett hyresförhållande kan börja vilken dag som helst, men inte före den dag d
 
 Om bostaden aldrig har haft något skötselvederlag eller finansieringsvederlag syns efter att du sparat en gång kortet <Ui key="tenancy_charges_next_title" /> högst upp på hyresförhållandets sida. Valen <Ui key="tenancy_charges_next_amounts" /> och <Ui key="tenancy_charges_next_usage" /> öppnar sidan med vederlagen och sidan med bruksavgifterna. Kortet syns bara genast efter att du sparat, inte när du öppnar sidan på nytt.
 
-Hyresavtalet kan bifogas redan i formuläret. Avsnittet är det sista i formuläret och är valfritt, och det varnar för att ett hyresavtal vanligen innehåller hyresgästens personbeteckning. När du sparar sparas först hyresförhållandet och sedan avtalet som ett dokument av slaget <Ui key="documents_kind_lease" /> i bostaden. Avtalet kopplas till det nya hyresförhållandet och får namnet hyresavtal och hyresgästens namn. Avtalets dag är avtalsdagen. Om filen inte kan användas stannar sparandet innan något har sparats, och orsaken visas under fältet. Formuläret för att rätta hyresförhållandet har inte det här avsnittet: för ett sparat hyresförhållande läggs avtalet till på kortet <Ui key="lease_card_title" />.
+Hyresavtalet kan bifogas redan i formuläret. Avsnittet är det sista i formuläret och är valfritt, och det visas bara när avtalet har ingåtts. Det varnar för att ett hyresavtal vanligen innehåller hyresgästens personbeteckning. När du sparar sparas först hyresförhållandet och sedan avtalet som ett dokument av slaget <Ui key="documents_kind_lease" /> i bostaden. Avtalet kopplas till det nya hyresförhållandet och får namnet hyresavtal och hyresgästens namn. Avtalets dag är avtalsdagen. Om filen inte kan användas stannar sparandet innan något har sparats, och orsaken visas under fältet. Formuläret för att rätta hyresförhållandet har inte det här avsnittet: för ett sparat hyresförhållande läggs avtalet till på kortet <Ui key="lease_card_title" />.
 
 Om hyresförhållandet sparas men avtalet inte kan sparas, till exempel för att lagringsutrymmet är fullt, blir hyresförhållandet kvar. Högst upp på hyresförhållandets sida visas en gång meddelandet <Ui key="tenancy_lease_not_saved_title" /> med orsaken, och avtalet kan läggas till från kortet <Ui key="lease_card_title" />. Meddelandet syns bara genast efter att du sparat, inte när du öppnar sidan på nytt.
+
+### När avtalet inte har ingåtts än
+
+Ett hyresförhållande kan sparas innan avtalet har ingåtts. Hyresvärdens uppsägningstid räknas då som för ett avtal som ingåtts 1.10.2026 eller senare. I övrigt påverkar det ingenting: hyran, hyresbetalningarna, påminnelserna, hyresfakturorna och årssammandraget fungerar som för andra hyresförhållanden. När avtalet har ingåtts markerar du det:
+
+1. Välj <Ui key="tenancy_contract_mark" /> på hyresförhållandets sida. Knappen visas för dem som kan rätta hyresförhållandets uppgifter.
+2. Kontrollera avtalsdagen under <Ui key="tenancy_contract_made" />. Den är som standard dagens datum och kan inte vara i framtiden.
+3. Bifoga om du vill det undertecknade hyresavtalet. Dialogrutan varnar för att det vanligen innehåller hyresgästens personbeteckning.
+4. Välj <Ui key="tenancy_contract_mark_save" />.
+
+Avtalet sparas som ett dokument i bostaden på samma sätt som i formuläret för en ny hyresgäst. Om filen inte kan användas sparas ingenting, och orsaken visas under fältet. Om markeringen sparas men filen inte kan sparas blir markeringen kvar, och högst upp på sidan visas en gång meddelandet <Ui key="tenancy_lease_not_saved_title" /> med orsaken. Avtalet kan då läggas till från kortet <Ui key="lease_card_title" />.
+
+Om du av misstag markerade avtalet som ingånget, välj <Ui key="tenancy_edit" /> och ändra svaret på frågan <Ui key="tenancy_form_contract_state" /> till <Ui key="tenancy_form_contract_not_made" />. Avtalsdagen tas bort.
 
 ### Ett tidigare hyresförhållande
 

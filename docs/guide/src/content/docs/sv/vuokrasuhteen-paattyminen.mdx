@@ -6,10 +6,10 @@ sidebar:
 requirements:
   - spec: tenancies
     name: 'Tenancy dates and details'
-    hash: '8d2fac425f55'
+    hash: '0db0c052db16'
   - spec: tenancies
     name: 'Notice periods'
-    hash: 'a16a4ce41e5c'
+    hash: '26e2b09a0290'
   - spec: tenancies
     name: 'Ending a tenancy'
     hash: '22c6fa75ba6d'
@@ -21,7 +21,7 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: '13ef88f14236'
+    hash: '61b5c6e6a730'
   - spec: tenancies
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
@@ -58,8 +58,9 @@ Bostaden visas som uppsagd fram till den sista hyresdagen. Om hyresförhållande
 Uppsägningstiden räknas från den sista dagen i den månad då uppsägningen gjordes. Den sista hyresdagen är den sista dagen i den månad då tiden går ut.
 
 - **Hyresgästen:** 1 månad.
-- **Hyresvärden, avtalet ingått före 1.10.2026:** 6 månader om hyresförhållandet på uppsägningsdagen har varat i minst ett år, annars 3 månader.
-- **Hyresvärden, avtalet ingått 1.10.2026 eller senare:** 4 månader om hyresförhållandet har varat i minst två år, annars 3 månader.
+- **Hyresvärden, avtalet ingånget före 1.10.2026:** 6 månader om hyresförhållandet på uppsägningsdagen har varat i minst ett år, annars 3 månader.
+- **Hyresvärden, avtalet ingånget 1.10.2026 eller senare:** 4 månader om hyresförhållandet har varat i minst två år, annars 3 månader.
+- **Hyresvärden, avtalet har inte ingåtts än:** samma tider som för ett avtal som ingåtts 1.10.2026 eller senare.
 - **Avtalat upphörande, domstolens tillstånd eller annan grund:** appen räknar inte ut någon uppsägningstid, så ange den sista hyresdagen själv.
 
 Vid hyresvärdens uppsägning avvisas en sista hyresdag före den tidigaste dagen. I andra fall godtas vilken dag som helst från uppsägningsdagen, eftersom avtalet kan förkorta hyresgästens uppsägningstid, och Kotivalo inte kontrollerar andra grunder.
@@ -86,7 +87,7 @@ Om den rättade sista hyresdagen är i dag eller senare gäller hyresförhållan
 
 ## Rätta hyresförhållandets uppgifter
 
-Välj <Ui key="tenancy_edit" /> på hyresförhållandets sida. Du kan rätta namn, telefon, e-post, avtalstyp, avtalsdag, startdag, den bestämda tidens slut och förfallodag. Ett annat hyresförhållandes rättelseformulär öppnas med <Ui key="tenancy_edit" /> på dess egen sida, som dess rad öppnar.
+Välj <Ui key="tenancy_edit" /> på hyresförhållandets sida. Du kan rätta namn, telefon, e-post, avtalstyp, avtalsdag, startdag, den bestämda tidens slut och förfallodag. Du kan också ändra svaret på frågan <Ui key="tenancy_form_contract_state" /> Med <Ui key="tenancy_form_contract_not_made" /> tas avtalsdagen bort, och <Ui key="tenancy_form_contract_made" /> behöver den. Ett annat hyresförhållandes rättelseformulär öppnas med <Ui key="tenancy_edit" /> på dess egen sida, som dess rad öppnar.
 
 <Shot id="tenancy-edit" alt="Formuläret för att ändra hyresförhållandet" />
 

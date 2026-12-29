@@ -6,10 +6,10 @@ sidebar:
 requirements:
   - spec: tenancies
     name: 'Tenancy dates and details'
-    hash: '8d2fac425f55'
+    hash: '0db0c052db16'
   - spec: tenancies
     name: 'Notice periods'
-    hash: 'a16a4ce41e5c'
+    hash: '26e2b09a0290'
   - spec: tenancies
     name: 'Ending a tenancy'
     hash: '22c6fa75ba6d'
@@ -21,7 +21,7 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: '13ef88f14236'
+    hash: '61b5c6e6a730'
   - spec: tenancies
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
@@ -60,6 +60,7 @@ Irtisanomisaika lasketaan sen kuukauden viimeisestä päivästä, jona irtisanom
 - **Vuokralainen:** 1 kuukausi.
 - **Vuokranantaja, sopimus tehty ennen 1.10.2026:** 6 kuukautta, jos vuokrasuhde on irtisanomispäivänä kestänyt vähintään vuoden, muuten 3 kuukautta.
 - **Vuokranantaja, sopimus tehty 1.10.2026 tai myöhemmin:** 4 kuukautta, jos vuokrasuhde on kestänyt vähintään kaksi vuotta, muuten 3 kuukautta.
+- **Vuokranantaja, sopimusta ei ole vielä tehty:** samat ajat kuin 1.10.2026 tai myöhemmin tehdyllä sopimuksella.
 - **Sovittu päättyminen, tuomioistuimen lupa tai muu peruste:** sovellus ei laske irtisanomisaikaa, joten anna viimeinen vuokrapäivä itse.
 
 Vuokranantajan irtisanomisessa aikaisinta päivää aiempi viimeinen vuokrapäivä hylätään. Muissa tapauksissa mikä tahansa päivä irtisanomispäivästä alkaen hyväksytään, koska sopimus voi lyhentää vuokralaisen irtisanomisaikaa, eikä Kotivalo tarkista muita perusteita.
@@ -86,7 +87,7 @@ Jos korjattu viimeinen vuokrapäivä on tänään tai myöhemmin, vuokrasuhde on
 
 ## Korjaa vuokrasuhteen tietoja
 
-Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata nimen, puhelimen, sähköpostin, sopimustyypin, sopimuspäivän, alkupäivän, määräajan päättymisen ja eräpäivän. Muun vuokrasuhteen korjauslomake avautuu painikkeella <Ui key="tenancy_edit" /> sen omalla sivulla, jonka sen rivi avaa.
+Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata nimen, puhelimen, sähköpostin, sopimustyypin, sopimuspäivän, alkupäivän, määräajan päättymisen ja eräpäivän. Voit myös vaihtaa vastauksen kysymykseen <Ui key="tenancy_form_contract_state" /> Valinta <Ui key="tenancy_form_contract_not_made" /> poistaa sopimuspäivän, ja <Ui key="tenancy_form_contract_made" /> tarvitsee sen. Muun vuokrasuhteen korjauslomake avautuu painikkeella <Ui key="tenancy_edit" /> sen omalla sivulla, jonka sen rivi avaa.
 
 <Shot id="tenancy-edit" alt="Vuokrasuhteen muokkauslomake" />
 

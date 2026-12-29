@@ -6,10 +6,10 @@ sidebar:
 requirements:
   - spec: tenancies
     name: 'Tenancy dates and details'
-    hash: '8d2fac425f55'
+    hash: '0db0c052db16'
   - spec: tenancies
     name: 'Notice periods'
-    hash: 'a16a4ce41e5c'
+    hash: '26e2b09a0290'
   - spec: tenancies
     name: 'Ending a tenancy'
     hash: '22c6fa75ba6d'
@@ -21,7 +21,7 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: '13ef88f14236'
+    hash: '61b5c6e6a730'
   - spec: tenancies
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
@@ -60,6 +60,7 @@ The notice period is counted from the last day of the month in which notice was 
 - **The tenant:** 1 month.
 - **The landlord, contract made before 1 October 2026:** 6 months if the tenancy had lasted at least a year on the day of the notice, otherwise 3 months.
 - **The landlord, contract made on 1 October 2026 or later:** 4 months if the tenancy has lasted at least two years, otherwise 3 months.
+- **The landlord, contract not made yet:** the same periods as for a contract made on 1 October 2026 or later.
 - **An agreed ending, a court's permission or another ground:** the app doesn't calculate a notice period, so enter the last day of the tenancy yourself.
 
 When the landlord gives notice, a last day before the earliest day is refused. Otherwise any day from the day of the notice on is accepted, because a contract can shorten the tenant's notice period, and Kotivalo doesn't check other grounds.
@@ -86,7 +87,7 @@ If the corrected last day of the tenancy is today or later, the tenancy is activ
 
 ## Correct the tenancy's details
 
-Choose <Ui key="tenancy_edit" /> on the tenancy page. You can correct the name, phone, email, contract type, contract date, start day, the end of the fixed term and the due day. Another tenancy's correction form opens with <Ui key="tenancy_edit" /> on its own page, which its row opens.
+Choose <Ui key="tenancy_edit" /> on the tenancy page. You can correct the name, phone, email, contract type, contract date, start day, the end of the fixed term and the due day. You can also change the answer to the question <Ui key="tenancy_form_contract_state" /> The choice <Ui key="tenancy_form_contract_not_made" /> removes the contract date, and <Ui key="tenancy_form_contract_made" /> needs it. Another tenancy's correction form opens with <Ui key="tenancy_edit" /> on its own page, which its row opens.
 
 <Shot id="tenancy-edit" alt="The form for editing a tenancy" />
 

@@ -20,6 +20,11 @@
     "reason": "A one-time data migration done at deploy; correcting the occupants is described on Vuokralainen."
   },
   {
+    "spec": "tenancies",
+    "name": "Existing tenancies have their contract made",
+    "reason": "A one-time data migration done at deploy; a user has nothing to do."
+  },
+  {
     "spec": "user-guide",
     "name": "Guide pages cite their requirements",
     "reason": "How the guide itself is written and checked; it describes the guide's machinery, not the app."
@@ -343,5 +348,10 @@
     "spec": "public-demo",
     "name": "The demo starts over every night",
     "reason": "The deploy workflow; that the data is renewed every night is told on Aloitus."
+  },
+  {
+    "spec": "data-export",
+    "name": "A contract not made in the data export",
+    "reason": "An empty cell in one column of the exported file; a user has nothing to do about it."
   }
 ]

@@ -12,7 +12,7 @@ requirements:
     hash: '07f81f56f3f8'
   - spec: properties
     name: 'Listing flats'
-    hash: 'a78ff6a41bb2'
+    hash: '4c209e7e597c'
   - spec: properties
     name: 'First run without flats'
     hash: '1deee72e88df'
@@ -51,7 +51,7 @@ requirements:
     hash: 'b6b1ebf9df34'
   - spec: attention
     name: 'What needs attention'
-    hash: '4414468904be'
+    hash: '2ccc93655b43'
   - spec: attention
     name: 'A deposit not returned needs attention'
     hash: 'a19edd01fe71'
@@ -61,6 +61,9 @@ requirements:
   - spec: attention
     name: 'A tenancy ending needs attention'
     hash: 'c166b330b48d'
+  - spec: attention
+    name: 'A contract not made needs attention'
+    hash: 'b2b0eb319e35'
   - spec: attention
     name: 'Missing flat details need attention'
     hash: '30d6dce480c1'
@@ -106,7 +109,7 @@ Asunnot ovat Kotivalon perusta: jokaiselle asunnolle kirjataan vuokralaiset, vas
 
 Alapalkin kohta <Ui key="properties_title" /> avaa asuntolistan. Lista näyttää kaikki asunnot, joihin sinulla on pääsy ja joita et ole arkistoinut, katuosoitteen mukaan aakkosjärjestyksessä. Listan alussa on tämän kuun vuokrayhteenveto ja asuntojen määrä.
 
-Jokaisessa kortissa näkyvät katuosoite, kaupunki, huoneluku ja pinta-ala, nykyiset omistajat osuuksineen (sinä itse nimellä "Sinä") sekä vuokrasuhteen tila: vuokrattu vuokralaisen nimellä, irtisanottu viimeisine vuokrapäivineen tai tyhjillään. Kortissa on myös tämän kuun vuokran tila. Jos asunto on jaettu sinulle, kortissa lukee sen. Kortti avaa asunnon tiedot.
+Jokaisessa kortissa näkyvät katuosoite, kaupunki, huoneluku ja pinta-ala, nykyiset omistajat osuuksineen (sinä itse nimellä "Sinä") sekä vuokrasuhteen tila: vuokrattu vuokralaisen nimellä, irtisanottu viimeisine vuokrapäivineen tai tyhjillään. Jos nykyisen vuokrasuhteen, tai tyhjillään olevan asunnon seuraavan vuokrasuhteen, sopimusta ei ole vielä tehty, tilan vieressä lukee <Ui key="tenancy_contract_not_made" />. Kortissa on myös tämän kuun vuokran tila. Jos asunto on jaettu sinulle, kortissa lukee sen. Kortti avaa asunnon tiedot.
 
 <Shot id="flat-list" alt="Asuntolista kahdella asunnolla" />
 
@@ -125,6 +128,7 @@ Listalla voi olla:
 - vakuus palauttamatta: viimeinen vuokrapäivä on tullut, eikä palautusta ole kirjattu. Kohta näyttää vuokralaisen ja palautuksen määräajan, myös sen jälkeen, kun määräaika on mennyt
 - vuokraa puuttuu: yhden vuokrasuhteen kuukaudet, joiden vuokra on maksamatta tai vain osittain maksettu, ovat yksi kohta, jossa näkyvät kuukausien määrä ja puuttuva summa. Kuukaudet lasketaan edellisen vuoden alusta, ja kuukausi lasketaan eräpäivän jälkeen
 - vuokrasuhde päättyy: viimeinen vuokrapäivä on enintään 14 päivän päässä eikä asunnolle ole lisätty seuraavaa vuokrasuhdetta
+- sopimus tekemättä: vuokrasuhde on alkanut, mutta sen sopimusta ei ole merkitty tehdyksi. Kohta näyttää vuokralaisen ja alkupäivän ja avaa vuokrasuhteen sivun. Se tulee listalle alkupäivän jälkeisenä päivänä ja poistuu viimeistään vuokrasuhteen päätyttyä
 - vastikkeita ei ole lisätty, rahoitusvastikkeen käsittely puuttuu tai taloyhtiön tiedot puuttuvat: lomakkeen 7H luvut tarvitsevat ne. Käsittelyn kohta nimeää kuukaudet, joilta se puuttuu, esimerkiksi "Tammikuu–kesäkuu 2026", ja avaa käsittelylomakkeen niin, että alkupäivänä on ensimmäinen niistä
 
 Jokainen kohta nimeää asunnon katuosoitteella ja avaa sivun, jolla asia hoidetaan. Kohta poistuu itsestään, kun asia on hoidettu tai päivä on ohi. Sitä ei voi piilottaa. Tyhjillään oleva asunto ei ole oma kohtansa, eikä lista näy ollenkaan, kun mikään ei vaadi huomiota.
