@@ -37,7 +37,7 @@
 - [x] 3.3 The rent invoice (decision 7): every name in the upper part, and the payer of the credit transfer part chosen by measuring
 - [x] 3.4 Form 7H (decision 8): "Several" for a tenancy with several tenants
 - [x] 3.5 The data export: `vuokralaiset.csv` with its name and description in the read-me, and the phone and email columns out of the tenancies' file
-- [x] 3.6 Messages in `fi.json` (the shortened payer "{name} ym.", the links' names, the export's file and columns), `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the diff
+- [x] 3.6 Messages in `fi.json` (the shortened payer "{name} ja muut", the links' names, the export's file and columns), `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the diff
 - [x] 3.7 Tests:
   - component, under "The tenancy page": "Each tenant has their own contact links"; under "How a tenancy's tenants are named": "Full names in the list of other tenancies"
   - unit, in the rent invoice's tests: "Two payers fit on the credit transfer part" and "Payers that don't fit are shortened", with jsPDF's own measuring

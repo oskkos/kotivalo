@@ -210,7 +210,12 @@ export const createTenancyInput = tenancyFields.and(
 )
 
 export const updateTenancyInput = tenancyFields.and(
-  z.object({ propertyId: id, tenancyId: id }),
+  z.object({
+    propertyId: id,
+    tenancyId: id,
+    /** The tenancy's version when the form was opened. */
+    version: z.number().int(),
+  }),
 )
 
 export const endTenancyInput = endingFields.extend({

@@ -235,6 +235,8 @@ export async function getTenancy(
       property: Property
       today: IsoDate
       tenancy: Tenancy
+      /** The tenancy's version, sent back with a correction. */
+      version: number
       /** The tenancy's rent periods, oldest first. */
       rents: readonly Period<number>[]
       /** The tenancy's one-off rent months, oldest first. */
@@ -252,6 +254,8 @@ export async function getTenancy(
   | typeof notFound
   | typeof tenancyNotFound
 > {
+  // Before the tenancy itself (`versionOf`).
+  const version = await deps.tenancies.versionOf(tenancyId)
   const [access, property, tenancies, start] = await Promise.all([
     deps.sharing.recordingAccess(deps.userId, propertyId),
     deps.properties.findForUser(deps.userId, propertyId),
@@ -263,7 +267,7 @@ export async function getTenancy(
   }
   const { role, recording, canRecord } = access
   const tenancy = tenancies.find((t) => t.id === tenancyId)
-  if (!tenancy) {
+  if (!tenancy || version === undefined) {
     return tenancyNotFound
   }
   const [[periods], depositReturn] = await Promise.all([
@@ -278,6 +282,7 @@ export async function getTenancy(
     property,
     today: today(deps),
     tenancy,
+    version,
     depositReturn,
     rents: periods.rent,
     rentExceptions: periods.rentExceptions,
@@ -396,13 +401,20 @@ export async function createTenancy(
   })
 }
 
+/**
+ * Corrects a tenancy's details (openspec: "Correcting a tenancy"). `readVersion`
+ * is the version the form was opened on: a tenancy changed since is refused,
+ * because the correction replaces its whole list of tenants.
+ */
 export async function updateTenancy(
   deps: TenancyDeps,
   propertyId: string,
   tenancyId: string,
   fields: TenancyFields,
+  readVersion?: number,
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
   return recordOnFlat(deps, propertyId, async () => {
+    const version = await deps.tenancies.versionOf(tenancyId)
     const [start, tenancies] = await Promise.all([
       ownershipStart(deps, propertyId),
       deps.tenancies.forProperty(propertyId),
@@ -410,6 +422,9 @@ export async function updateTenancy(
     const existing = tenancies.find((t) => t.id === tenancyId)
     if (!existing || start === undefined) {
       return tenancyNotFound
+    }
+    if (readVersion !== undefined && readVersion !== version) {
+      return fail('tenancy_changed')
     }
     // An ending already recorded keeps its last day; otherwise the term's.
     const validTo =
@@ -476,6 +491,7 @@ export async function updateTenancy(
       {
         validTo,
         expectedValidTo: existing.validTo,
+        expectedVersion: version,
         firstRent: inside.moves.rent,
         firstOccupants: inside.moves.occupants,
         firstFees: inside.moves.fees,
@@ -484,9 +500,10 @@ export async function updateTenancy(
     )
     if (!updated) {
       // A payment recorded meanwhile is the likelier cause than a removal.
-      const [now, oneOffs] = await Promise.all([
+      const [now, oneOffs, versionNow] = await Promise.all([
         deps.tenancies.paymentMonths(tenancyId),
         deps.tenancies.rentExceptionsFor([tenancyId]),
+        deps.tenancies.versionOf(tenancyId),
       ])
       return missed(
         paymentsOutside(now, fields.validFrom, validTo)
@@ -497,7 +514,9 @@ export async function updateTenancy(
                 validTo,
               )
             ? fail('tenancy_rent_exception_outside')
-            : tenancyNotFound,
+            : versionNow !== undefined && versionNow !== version
+              ? fail('tenancy_changed')
+              : tenancyNotFound,
       )
     }
     await recordChange(deps, 'tenancy.updated', {

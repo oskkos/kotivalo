@@ -866,6 +866,64 @@ describe('Correcting a tenancy', () => {
     expect((await view()).tenancies[0]?.tenants[0].phone).toBe('040 765 4321')
   })
 
+  test('A tenant added meanwhile is not lost', async () => {
+    const id = await addId(aino)
+    const opened = await getTenancy(deps(), flat, id)
+    if (!opened.ok) {
+      throw new Error(opened.reason)
+    }
+    const couple = [aino.tenants[0], tenantNamed('Mikko Lehtinen')]
+    const later = { ...deps(), now: () => new Date(now.getTime() + 60_000) }
+    expect(
+      await updateTenancy(
+        later,
+        flat,
+        id,
+        { ...aino, tenants: couple },
+        opened.version,
+      ),
+    ).toEqual({ ok: true })
+    expect(
+      await updateTenancy(
+        later,
+        flat,
+        id,
+        { ...aino, dueDay: 10 },
+        opened.version,
+      ),
+    ).toEqual({ ok: false, reason: 'tenancy_changed' })
+    const [kept] = (await view()).tenancies
+    expect(kept.tenants.map((t) => t.firstName)).toEqual(['Aino', 'Mikko'])
+    expect(kept.dueDay).toBe(5)
+  })
+
+  test('the correcting write itself keeps a tenant added meanwhile', async () => {
+    const id = await addId(aino)
+    const repo = tenancyRepository(db)
+    const version = await repo.versionOf(id)
+    const couple = [aino.tenants[0], tenantNamed('Mikko Lehtinen')]
+    const unchanged = { validTo: null, expectedValidTo: null }
+    await repo.update(
+      'annika',
+      flat,
+      id,
+      { ...aino, tenants: couple },
+      unchanged,
+      new Date(now.getTime() + 60_000),
+    )
+    expect(
+      await repo.update(
+        'annika',
+        flat,
+        id,
+        { ...aino, dueDay: 10 },
+        { ...unchanged, expectedVersion: version },
+        new Date(now.getTime() + 120_000),
+      ),
+    ).toBe(false)
+    expect((await repo.get(id))?.tenants).toHaveLength(2)
+  })
+
   test('Undoing a contract marked made by mistake', async () => {
     const id = await addId({ ...aino, validFrom: '2026-12-01' })
     expect(

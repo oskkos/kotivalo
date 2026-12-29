@@ -21,7 +21,7 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: '6725e8782132'
+    hash: '67b58d8dcf15'
   - spec: tenancies
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
@@ -94,6 +94,8 @@ Välj <Ui key="tenancy_edit" /> på hyresförhållandets sida. Du kan rätta hyr
 Om två personer har skrivits in i ett och samma namn, dela namnet: låt den första hyresgästen ha sitt eget namn och lägg till den andra med <Ui key="tenancy_form_add_second_tenant" />.
 
 När det finns flera hyresgäster har var och en knappen <Ui key="tenancy_remove_confirm" />. Använd den bara om hyresgästen har lagts till av misstag. Låt en hyresgäst som har flyttat ut stå kvar i listan, eftersom namnet annars försvinner också från tidigare månader.
+
+Rättelsen sparas inte om någon annan har ändrat hyresförhållandet efter att du öppnade formuläret. Ladda då om sidan och gör rättelsen på nytt.
 
 En rättelse ändrar uppgifterna på plats utan historik. Samma kontroller gäller som när du lägger till. Om ett upphörande har registrerats måste det rättade hyresförhållandet passa ihop med det. Själva upphörandet rättas separat (se ovan). Hyran ändras inte i det här formuläret: <Ui key="tenancy_form_change_rent" /> öppnar hyresformuläret, som återvänder till hyresförhållandets sida, så hyran kan ändras för vilket hyresförhållande som helst. En rättad startdag flyttar med sig starten för den första hyran.
 

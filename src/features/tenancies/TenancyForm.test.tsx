@@ -60,6 +60,7 @@ function setup(
       propertyId="flat"
       address="Kuusikuja 3 B 12"
       editing={editing}
+      version={editing ? 1735689600000 : undefined}
       tenancies={tenancies.map((t) => ({
         ...t,
         rent: tenancyRents[t.id] ?? [],
@@ -314,6 +315,14 @@ describe('tenancy form', () => {
     expect(createTenancy).not.toHaveBeenCalled()
   })
 
+  test('a correction of a tenancy changed meanwhile says so', async () => {
+    updateTenancy.mockResolvedValue({ ok: false, reason: 'tenancy_changed' })
+    const { user, onSaved } = setup(aino)
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('The tenancy has changed')).toBeVisible()
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
   test('correcting starts from the tenancy and has no rent', async () => {
     updateTenancy.mockResolvedValue({ ok: true })
     const { user, onSaved } = setup(aino)
@@ -333,6 +342,7 @@ describe('tenancy form', () => {
     expect(updateTenancy).toHaveBeenCalledWith({
       data: expect.objectContaining({
         tenancyId: 't1',
+        version: 1735689600000,
         tenants: [
           {
             firstName: 'Aino',

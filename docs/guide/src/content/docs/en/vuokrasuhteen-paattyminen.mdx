@@ -21,7 +21,7 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: '6725e8782132'
+    hash: '67b58d8dcf15'
   - spec: tenancies
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
@@ -94,6 +94,8 @@ Choose <Ui key="tenancy_edit" /> on the tenancy page. You can correct the tenant
 If two people were saved under one name, split it: keep the first tenant's own name and add the other with <Ui key="tenancy_form_add_second_tenant" />.
 
 When there are several tenants, each has the button <Ui key="tenancy_remove_confirm" />. Use it only if the tenant was added by mistake. Keep a tenant who has moved out on the list, because removing them also takes their name from the earlier months.
+
+If someone else has changed the tenancy since you opened the form, the correction isn't saved. Reload the page then and make the correction again.
 
 A correction changes the details in place with no history. The same checks apply as when adding. If an ending has been recorded, the corrected tenancy must fit it. The ending itself is corrected separately (see above). The rent is not changed in this form: <Ui key="tenancy_form_change_rent" /> opens the rent form, which returns to the tenancy's page, so the rent of any tenancy can be changed. A corrected start day moves the start of the first rent with it.
 

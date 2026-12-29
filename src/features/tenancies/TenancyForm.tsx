@@ -76,6 +76,8 @@ interface Props {
   address: string
   /** Correcting: the tenancy. Adding: none. */
   editing?: Tenancy
+  /** Correcting: the tenancy's version as read with it. */
+  version?: number
   /**
    * Adding: the flat's tenancies, newest first, with their periods: the
    * previous one's rent is suggested and its fees offered.
@@ -247,6 +249,8 @@ export function TenancyForm(props: Props) {
 
   const form = useForm({
     defaultValues: {
+      // Among the values, so that it is always the version they were read at.
+      version: props.version ?? 0,
       tenants: editing?.tenants.map(typedTenant) ?? [EMPTY_TENANT],
       contractType: editing?.contractType ?? 'open_ended',
       contractState: initialContractState,
@@ -266,7 +270,7 @@ export function TenancyForm(props: Props) {
     onSubmit: async ({ value }) => {
       setAlert(undefined)
       setReasons({})
-      const { rent, occupants, noticeDate, lastDay, ...fields } = value
+      const { rent, occupants, noticeDate, lastDay, version, ...fields } = value
       const start = parseFiDate(fields.validFrom)
       // As the form shows it: the ending for a start before today.
       const withEnding =
@@ -294,6 +298,7 @@ export function TenancyForm(props: Props) {
               data: {
                 propertyId: props.propertyId,
                 tenancyId: editing.id,
+                version,
                 ...fields,
               },
             })

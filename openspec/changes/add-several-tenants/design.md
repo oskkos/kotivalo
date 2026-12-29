@@ -58,6 +58,8 @@ The change history can't join: two tenants would double a row and break `limit`.
 
 Deleting and inserting gives the tenants new ids on every correction. When something refers to a tenant, the write has to keep the ids; until then it would be unused code.
 
+A correction replaces the whole list, so a form opened before a co-owner added a tenant would delete that tenant with their contact details. The form therefore sends the tenancy's version as it read it, its `updated_at`, and the write applies only at that version; otherwise the reason is `tenancy_changed`. Every write to the tenancy's row moves the version, also an ending, a contract marked made and the invoice's account. The rent, the occupants and the fees have rows of their own and don't. The version is read before the tenancy, so a change between the two reads refuses a correction instead of letting it through.
+
 Both writes stay logged and recorded as `tenancy.created` and `tenancy.updated`, with ids only.
 
 ### 4. Names: one pure module, composed where shown
@@ -91,7 +93,7 @@ A chosen lease is named with all the full names, joined in the user's language a
 
 ### 7. The rent invoice's payer
 
-The document model gives the credit transfer part both forms, all the names and the first with *ym.*. The renderer picks by measuring: all the names when they take one line of the payer's box at its font, about 50 characters. The choice is a pure function that takes the measuring as a parameter, so Vitest can test it, and one test renders with jsPDF's own measuring. One tenant's long name wraps as today.
+The document model gives the credit transfer part both forms, all the names and the first with *ja muut*. The renderer picks by measuring: all the names when they take one line of the payer's box at its font, about 50 characters. The choice is a pure function that takes the measuring as a parameter, so Vitest can test it, and one test renders with jsPDF's own measuring. One tenant's long name wraps as today.
 
 - **Alternative: a limit in characters.** Widths of letters differ, so it would shorten names that fit or let some run over.
 
