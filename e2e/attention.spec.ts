@@ -150,6 +150,39 @@ test.describe('A tenancy ending needs attention', () => {
   })
 })
 
+test.describe('A contract not made needs attention', () => {
+  test('The day after the start', async ({ page }) => {
+    await plusOwner(page, 'huomio')
+    const started = await completeFlat(page, 'Koivupolku 7 A 4')
+    const starting = await completeFlat(page, 'Kuusikuja 3 B 12')
+    for (const [id, start] of [
+      [started, typedIn(-1)],
+      [starting, typedIn(0)],
+    ] as const) {
+      await addTenant(page, id, {
+        name: 'Sara Niemi',
+        start,
+        contractNotMade: true,
+        dueDay: '28',
+      })
+    }
+    await page.goto('/')
+    await waitForHydration(page)
+
+    await openAttention(page)
+    const contracts = attentionDialog(page).getByRole('link', {
+      name: /Contract not made/,
+    })
+    await expect(contracts).toHaveCount(1)
+    await expect(contracts).toContainText('Koivupolku 7 A 4')
+    await expect(contracts).toContainText(
+      `Sara Niemi · tenancy started ${typedIn(-1)}`,
+    )
+    await contracts.click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${started}/tenancy$`))
+  })
+})
+
 test.describe('Missing flat details need attention', () => {
   test('A new flat without charges', async ({ page }) => {
     await signIn(page, uniqueEmail('huomio'))

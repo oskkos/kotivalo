@@ -33,6 +33,8 @@ export type HousingDetail = 'name' | 'business_id' | 'apartment_number'
 /** A tenancy with its periods, as the list reads it. */
 export type AttentionTenancy = TenancyWithAmounts & {
   tenantName: string
+  /** Null while the contract isn't made. */
+  contractMade: IsoDate | null
   deposit?: number | null
 }
 
@@ -70,6 +72,7 @@ export const ATTENTION_KINDS = [
   'deposit_return',
   'rent_unpaid',
   'tenancy_ending',
+  'contract_not_made',
   'charges_missing',
   'treatment_not_set',
   'housing_details_missing',
@@ -108,6 +111,13 @@ export type AttentionItem = Named &
         tenantName: string
         lastRentDay: IsoDate
       }
+    | {
+        kind: 'contract_not_made'
+        tenancyId: string
+        tenantName: string
+        /** The tenancy's first day. */
+        start: IsoDate
+      }
     | { kind: 'charges_missing' }
     | {
         kind: 'treatment_not_set'
@@ -126,6 +136,8 @@ function dateOf(item: AttentionItem): string {
       return item.dueDate
     case 'tenancy_ending':
       return item.lastRentDay
+    case 'contract_not_made':
+      return item.start
     case 'charges_missing':
     case 'treatment_not_set':
     case 'housing_details_missing':
@@ -216,6 +228,25 @@ function endingItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
   })
 }
 
+/** From the day after the start until the last day of the tenancy. */
+function contractItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
+  return flat.tenancies
+    .filter(
+      ({ contractMade, validFrom, validTo }) =>
+        contractMade === null &&
+        validFrom < today &&
+        (validTo === null || today <= validTo),
+    )
+    .map((tenancy) => ({
+      kind: 'contract_not_made' as const,
+      propertyId: flat.id,
+      streetAddress: flat.streetAddress,
+      tenancyId: tenancy.id,
+      tenantName: tenancy.tenantName,
+      start: tenancy.validFrom,
+    }))
+}
+
 /**
  * The months from the first one to today that have a financing charge and no
  * treatment, oldest first. A month before the ownership can't be given a
@@ -279,6 +310,7 @@ export function attentionItems(input: AttentionInput): AttentionItem[] {
       ...depositItems(flat, today),
       ...rentItems(flat, today),
       ...endingItems(flat, today),
+      ...contractItems(flat, today),
       ...detailItems(flat, today),
     ])
   const collator = new Intl.Collator(input.locale, { numeric: true })
@@ -347,6 +379,7 @@ export function attentionPath(item: AttentionItem): string {
         ? `${flat}/rent/${item.tenancyId}/${item.months[0]}`
         : `${flat}/rent?year=${item.months[0].slice(0, 4)}`
     case 'tenancy_ending':
+    case 'contract_not_made':
       return `${flat}/tenancy`
     case 'charges_missing':
       return `${flat}/amounts`

@@ -31,6 +31,7 @@ function tenancy(overrides: Partial<AttentionTenancy> = {}): AttentionTenancy {
   return {
     id: 't1',
     tenantName: 'Aino Koski',
+    contractMade: '2026-11-20',
     validFrom: '2026-12-01',
     validTo: null,
     dueDay: 5,
@@ -307,6 +308,87 @@ describe('A tenancy ending needs attention', () => {
 
   test('The day after the last rent day', () => {
     expect(items([fixedTerm()], '2027-04-01')).toEqual([])
+  })
+})
+
+describe('A contract not made needs attention', () => {
+  /** A tenancy whose contract isn't made; its rent isn't due in the tests. */
+  const pending = (
+    id: string,
+    streetAddress: string,
+    overrides: Partial<AttentionTenancy> = {},
+  ) =>
+    flat({
+      id,
+      streetAddress,
+      tenancies: [
+        tenancy({
+          id: `t-${id}`,
+          tenantName: 'Sara Niemi',
+          contractMade: null,
+          validFrom: '2027-02-01',
+          rent: [],
+          ...overrides,
+        }),
+      ],
+    })
+  const koivupolku = (overrides: Partial<AttentionTenancy> = {}) =>
+    pending('koivupolku', 'Koivupolku 7 A 4', overrides)
+  const contracts = (flats: AttentionFlat[], today: string) =>
+    items(flats, today).filter((item) => item.kind === 'contract_not_made')
+
+  test('The day after the start', () => {
+    expect(contracts([koivupolku()], '2027-02-01')).toEqual([])
+    const list = contracts([koivupolku()], '2027-02-02')
+    expect(list).toHaveLength(1)
+    expect(list[0]).toMatchObject({
+      tenantName: 'Sara Niemi',
+      start: '2027-02-01',
+    })
+    expect(attentionPath(list[0])).toBe('/properties/koivupolku/tenancy')
+  })
+
+  test('A contract marked made has no item', () => {
+    expect(
+      contracts([koivupolku({ contractMade: '2027-02-05' })], '2027-02-05'),
+    ).toEqual([])
+  })
+
+  test('An ended tenancy has no contract item', () => {
+    const ended = koivupolku({ validTo: '2027-05-31' })
+    expect(contracts([ended], '2027-05-31')).toHaveLength(1)
+    expect(contracts([ended], '2027-06-01')).toEqual([])
+  })
+
+  test('Contract items are ordered by their start', () => {
+    expect(
+      kindsOf(
+        contracts(
+          [
+            koivupolku(),
+            pending('kuusikuja', 'Kuusikuja 3 B 12', {
+              validFrom: '2027-01-15',
+            }),
+          ],
+          '2027-03-01',
+        ),
+      ),
+    ).toEqual(['contract_not_made:kuusikuja', 'contract_not_made:koivupolku'])
+  })
+
+  test('comes after a tenancy ending and before missing details', () => {
+    const list = items(
+      [
+        noChargesFlat('rantatie', 'Rantatie 15 C 21'),
+        koivupolku({ validTo: '2027-03-31' }),
+      ],
+      '2027-03-20',
+    )
+    expect(list.map((item) => item.kind)).toEqual([
+      'tenancy_ending',
+      'contract_not_made',
+      'charges_missing',
+    ])
   })
 })
 

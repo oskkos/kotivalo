@@ -248,6 +248,7 @@
   "amounts_upcoming": "From {date}: {amount}",
   "app_tagline": "Light for a landlord's everyday work",
   "attention_charges_missing": "No charges added",
+  "attention_contract_text": "{name} · tenancy started {date}",
   "attention_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
