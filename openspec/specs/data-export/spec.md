@@ -22,7 +22,8 @@ A signed-in user SHALL be able to download their data from the account page: the
 The export SHALL hold every flat the user has access to, archived ones included, with all of its data:
 - the flat's details and the user's role, a member's with whether they have recording rights (*Jäsen, saa kirjata* in Finnish)
 - the ownership periods of every owner, each owner by display name
-- the tenancies with their tenant details, rent account (IBAN and holder) and reference number on a flat Plus covers (left out otherwise, as in the app), rents, one-off rents, occupants and tenant fees
+- the tenancies with their tenants' full names together, rent account (IBAN and holder) and reference number on a flat Plus covers (left out otherwise, as in the app), rents, one-off rents, occupants and tenant fees
+- the tenancies' tenants (`vuokralaiset.csv` in Finnish), a row for each in their order, with the flat, the tenancy's start, the first name, the last name, the phone number and the email address; the file SHALL be in the export with only its header when there are none
 - the rent payments, the deposit returns and the entries, an improvement with its deduction choice
 - the charges with their one-off amounts, the financing charge treatment and the usage charges with their one-off amounts
 - the documents
@@ -106,6 +107,10 @@ A file of the user's own changes (`muutokset.csv` in Finnish, "Recording a flat'
 #### Scenario: The building's contacts and notes are included
 - **WHEN** `Kuusikuja 3 B 12` has the maintenance company `Tampereen Talohuolto` with the on-call number `0400 123 456` and the note `Vuoro lauantaisin klo 18` in *Sauna*, and `Annika` downloads her data
 - **THEN** `talon-yhteystiedot.csv` has a row with the flat, *Huoltoyhtiö*, `Tampereen Talohuolto` and `0400 123 456`, and `talon-muistiinpanot.csv` a row with the flat, *Sauna* and `Vuoro lauantaisin klo 18`
+
+#### Scenario: Every tenant is in the data export
+- **WHEN** `Annika`'s flat `Kuusikuja 3 B 12` has a tenancy from `2025-03-01` with `Aino Koski`, phone `040 123 4567`, and `Mikko Lehtinen`, email `mikko@example.com`, and she downloads her data in Finnish
+- **THEN** `vuokralaiset.csv` has a row for each with the flat, `2025-03-01`, their names and their own phone or email, and the tenancy's row in the tenancies' file has `Aino Koski ja Mikko Lehtinen`
 
 ### Requirement: Receipts and documents in the data export
 Each receipt and each document of the exported flats SHALL be in the ZIP as its own file under a folder per flat: `kuitit/<street address>/<date> <file name>` and `dokumentit/<street address>/<date> <file name>` in Finnish (`kvitton` and `dokument` in Swedish, `receipts` and `documents` in English). Two files with the same path SHALL be told apart with ` (2)`, ` (3)` and so on. The entries and documents spreadsheets SHALL name each row's file by its path in the ZIP. The files SHALL be fetched through the same access check as when they are opened in the app. A file the server no longer serves, which it answers with 404 or 403, SHALL be left out and listed in the text file, the export SHALL still be saved, and the notice after saving SHALL say how many files are missing.

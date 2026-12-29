@@ -83,8 +83,8 @@
 
 ## 6. Review and archive
 
-- [ ] 6.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 6.1 Push, read CI (`gh pr checks`) and fix every failure in one go
 - [x] 6.2 Read `pnpm check:traceability`'s report for this change: its missing scenario tests are reported only as pending
 - [x] 6.3 Run the `pr-review` skill and handle its findings
 - [x] 6.4 Name the later change that drops the old columns ("Migration Plan") in the PR's description
-- [ ] 6.5 `openspec archive add-several-tenants` as the PR's last commit, `docs(openspec): archive add-several-tenants`
+- [x] 6.5 `openspec archive add-several-tenants` as the PR's last commit, `docs(openspec): archive add-several-tenants`
