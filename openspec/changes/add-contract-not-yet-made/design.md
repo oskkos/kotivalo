@@ -60,7 +60,7 @@ The repository maps `(contract_made, contract_pending)` to one field, `contractM
 ### 4. The form: a choice that follows the start until chosen
 
 `TenancyForm.tsx` gets a `ChoiceField` *Onko sopimus tehty?* with *Ei vielä* and *On tehty*, above *Sopimus tehty*.
-- **Defaults, adding:** `stateEditedRef` works as `madeEditedRef` does. Until the user picks, the start's listener sets the choice to `not_made` for a start after `props.today` and `made` otherwise. Before any start is entered, it is `made`.
+- **Defaults, adding:** `stateEditedRef` works as `madeEditedRef` does. Until the user picks, changes *Sopimus tehty* or chooses a lease, the start's listener sets the choice to `not_made` for a start after `props.today` and `made` otherwise. Before any start is entered, it is `made`.
 - **Defaults, correcting:** the choice shows the tenancy's own state, and `stateEditedRef` starts as `true`.
 - **With *Ei vielä*:**
   - *Sopimus tehty* and its hint are not rendered, and the value typed there is kept for a switch back.
