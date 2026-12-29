@@ -4,6 +4,7 @@ import { createDb } from '#/server/platform/db.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { changeRepository } from './change.repository.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 const repository = changeRepository(db)
@@ -125,7 +126,7 @@ describe('How a change reads', () => {
     ])
     expect(rows[0]).toMatchObject({ entry: null, tenancy: null })
     expect(rows[1]?.tenancy).toEqual({
-      tenantName: 'Aino Koski',
+      tenants: [tenantNamed('Aino Koski')],
       depositReturned: false,
     })
     expect(rows[2]?.entry).toBeNull()
@@ -146,16 +147,37 @@ describe('How a change reads', () => {
 
     const [recorded] = await repository.latest('flat', { limit: 10 })
     expect(recorded.tenancy).toEqual({
-      tenantName: 'Aino Koski',
+      tenants: [tenantNamed('Aino Koski')],
       depositReturned: true,
     })
 
     await exec(`DELETE FROM deposit_returns WHERE id = 'r1'`)
     const [afterDelete] = await repository.latest('flat', { limit: 10 })
     expect(afterDelete.tenancy).toEqual({
-      tenantName: 'Aino Koski',
+      tenants: [tenantNamed('Aino Koski')],
       depositReturned: false,
     })
+  })
+
+  test('A change of a tenancy with two tenants', async () => {
+    await addTenancy('t1', 'flat')
+    await exec(
+      `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name) VALUES ('a', 't1', 0, 'Aino', 'Koski'), ('b', 't1', 1, 'Mikko', 'Lehtinen')`,
+    )
+    await repository.record(change('tenancy.updated', 't1', 2))
+    await repository.record(change('tenancy.created', 't1', 1))
+    // A page of one row: two joined rows would have filled it with one change.
+    const page = await repository.latest('flat', { limit: 1 })
+    expect(page).toHaveLength(1)
+    expect(page[0].tenancy?.tenants.map((t) => t.firstName)).toEqual([
+      'Aino',
+      'Mikko',
+    ])
+    const all = await repository.latest('flat', { limit: 10 })
+    expect(all.map((row) => row.kind)).toEqual([
+      'tenancy.updated',
+      'tenancy.created',
+    ])
   })
 
   test("a subject of another flat is not this flat's", async () => {

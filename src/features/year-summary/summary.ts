@@ -20,6 +20,7 @@ import {
   type PaymentOfMonth,
 } from '#/features/rent-payments/status'
 import type { FeeOfTenancy } from '#/features/tenancies/fees'
+import { fullName, tenantNames, type Tenant } from '#/lib/tenant-names'
 import { vacantMonth } from '#/features/tenancies/vacancy'
 import { CATEGORIES, type SummaryRow } from '#/features/transactions/categories'
 import { deductionOf } from '#/features/transactions/deduction'
@@ -106,7 +107,7 @@ export type ItemSource =
       kind: 'payment'
       tenancyId: string
       month: Month
-      tenantName: string | null
+      tenants: readonly Tenant[] | null
       fromDeposit: boolean
     }
   | {
@@ -126,7 +127,11 @@ export type ItemSource =
       /** Set when the month has a one-off charge or usage charge (its note). */
       oneOff?: { note: string | null }
     }
-  | { kind: 'deposit_damage'; tenancyId: string; tenantName: string | null }
+  | {
+      kind: 'deposit_damage'
+      tenancyId: string
+      tenants: readonly Tenant[] | null
+    }
 
 /**
  * One amount a part is counted from, in full, with the holder's share on the
@@ -166,7 +171,7 @@ export interface SummaryEntry {
 /** A tenancy as the summary reads it. */
 export interface SummaryTenancy {
   id: string
-  tenantName: string
+  tenants: Tenant[]
   validFrom: IsoDate
   /** The last day; null while an open-ended tenancy runs. */
   validTo: IsoDate | null
@@ -401,7 +406,7 @@ function collect(
     ) {
       return null
     }
-    return tenancy.tenantName
+    return tenancy.tenants
   }
   const add = (
     list: Item[],
@@ -426,7 +431,7 @@ function collect(
         kind: 'payment',
         tenancyId: payment.tenancyId,
         month: payment.month,
-        tenantName: tenantOf(payment.tenancyId),
+        tenants: tenantOf(payment.tenancyId),
         fromDeposit: payment.fromDeposit === true,
       })
     }
@@ -469,7 +474,7 @@ function collect(
         {
           kind: 'deposit_damage',
           tenancyId: depositReturn.tenancyId,
-          tenantName: tenantOf(depositReturn.tenancyId),
+          tenants: tenantOf(depositReturn.tenancyId),
         },
       )
     }
@@ -743,18 +748,19 @@ function flatDetails(
           const from = t.validFrom > span.from ? t.validFrom : span.from
           const to =
             t.validTo !== null && t.validTo < span.to ? t.validTo : span.to
-          return from <= to ? [{ id: t.id, name: t.tenantName, from, to }] : []
+          return from <= to ? [{ id: t.id, tenants: t.tenants, from, to }] : []
         }),
       )
       .sort((a, b) => a.from.localeCompare(b.from))
     const tenants = new Set(pieces.map((piece) => piece.id))
     const only = tenants.size === 1 ? pieces[0] : undefined
+    const several = tenants.size > 1 || (only?.tenants.length ?? 0) > 1
     return {
       ...input.housingCompany,
-      tenant: only
-        ? { kind: 'one', name: only.name }
-        : tenants.size > 1
-          ? { kind: 'several' }
+      tenant: several
+        ? { kind: 'several' }
+        : only
+          ? { kind: 'one', name: fullName(only.tenants[0]) }
           : { kind: 'none' },
       period:
         pieces.length > 0
@@ -766,18 +772,23 @@ function flatDetails(
               ),
             }
           : null,
-      tenancies: pieces.map(({ name, from, to }) => ({ name, from, to })),
+      tenancies: pieces.map(({ tenants, from, to }) => ({
+        name: tenantNames(tenants),
+        from,
+        to,
+      })),
       share,
     }
   }
   const only = ran.length === 1 ? ran[0] : undefined
   return {
     ...input.housingCompany,
-    tenant: only
-      ? { kind: 'one', name: only.tenantName }
-      : ran.length > 1
+    tenant:
+      ran.length > 1 || (only?.tenants.length ?? 0) > 1
         ? { kind: 'several' }
-        : { kind: 'none' },
+        : only
+          ? { kind: 'one', name: fullName(only.tenants[0]) }
+          : { kind: 'none' },
     period: only
       ? {
           from: only.validFrom > first ? only.validFrom : first,
@@ -789,7 +800,7 @@ function flatDetails(
     tenancies: [...ran]
       .sort((a, b) => a.validFrom.localeCompare(b.validFrom))
       .map((t) => ({
-        name: t.tenantName,
+        name: tenantNames(t.tenants),
         from: t.validFrom > first ? t.validFrom : first,
         to: t.validTo !== null && t.validTo < last ? t.validTo : last,
       })),

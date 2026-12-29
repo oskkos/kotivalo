@@ -83,7 +83,7 @@ test.describe("The rent status on a flat's card", () => {
     await openList(page)
     const flat = card(page, kuusikuja.streetAddress)
     await expect(flat).toContainText('Let')
-    await expect(flat).toContainText('Aino Koski')
+    await expect(flat).toContainText('Aino')
     await expect(flat).toContainText(firstDay ? /Due/ : /\d+ days? late/)
   })
 })

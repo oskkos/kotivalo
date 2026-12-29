@@ -8,6 +8,7 @@ import { FlatTaxPage } from './FlatTaxPage'
 import type { BreakdownLine, RowBreakdown } from './breakdown'
 import type { Row, RowNumber } from './summary'
 import type { FlatYearPage, FlatYearView } from './view'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English. Links render as plain anchors; the
 // router isn't under test here.
@@ -667,7 +668,7 @@ const payment = {
   date: '2026-02-03',
   month: '2026-01',
   tenancyId: 'aino',
-  tenantName: 'Aino Virtanen',
+  tenants: [tenantNamed('Aino Virtanen')],
   fromDeposit: false,
   cents: 89000,
 } as const
@@ -841,7 +842,7 @@ describe('The breakdown of a form 7H row', () => {
       kind: 'deposit_damage',
       date: '2027-03-01',
       tenancyId: 'aino',
-      tenantName: 'Aino Virtanen',
+      tenants: [tenantNamed('Aino Virtanen')],
       cents: 20000,
     } as const
     const damageRow = (

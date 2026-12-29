@@ -12,6 +12,8 @@ import {
   type SummaryEntry,
   type SummaryTenancy,
 } from './summary'
+import { tenantNames } from '#/lib/tenant-names'
+import { tenantNamed } from '#/test/tenants'
 
 const TODAY = '2026-11-25'
 
@@ -51,7 +53,7 @@ const input = (over: Partial<FlatYearInput> = {}): FlatYearInput => ({
 
 const tenancy = (over: Partial<SummaryTenancy> = {}): SummaryTenancy => ({
   id: 't',
-  tenantName: 'Aino Koski',
+  tenants: [tenantNamed('Aino Koski')],
   validFrom: '2025-01-01',
   validTo: null,
   dueDay: 5,
@@ -563,7 +565,10 @@ describe('Flat details for form 7H', () => {
   test('One tenancy for part of the year', () => {
     const data = input({
       tenancies: [
-        tenancy({ tenantName: 'Mikko Laine', validTo: '2025-09-30' }),
+        tenancy({
+          tenants: [tenantNamed('Mikko Laine')],
+          validTo: '2025-09-30',
+        }),
       ],
     })
     expect(year(data).details).toMatchObject({
@@ -578,7 +583,7 @@ describe('Flat details for form 7H', () => {
         tenancy({ id: 'a', validTo: '2025-05-31' }),
         tenancy({
           id: 'b',
-          tenantName: 'Mikko Laine',
+          tenants: [tenantNamed('Mikko Laine')],
           validFrom: '2025-06-15',
         }),
       ],
@@ -609,12 +614,12 @@ describe('Flat details for form 7H', () => {
       tenancies: [
         tenancy({
           id: 'b',
-          tenantName: 'Pekka Laine',
+          tenants: [tenantNamed('Pekka Laine')],
           validFrom: '2025-10-01',
         }),
         tenancy({
           id: 'a',
-          tenantName: 'Aino Koski',
+          tenants: [tenantNamed('Aino Koski')],
           validFrom: '2024-03-15',
           validTo: '2025-08-31',
         }),
@@ -629,7 +634,11 @@ describe('Flat details for form 7H', () => {
   test('A tenancy starting after today is not listed', () => {
     const data = input({
       tenancies: [
-        tenancy({ id: 'a', tenantName: 'Aino Koski', validFrom: '2026-01-01' }),
+        tenancy({
+          id: 'a',
+          tenants: [tenantNamed('Aino Koski')],
+          validFrom: '2026-01-01',
+        }),
         tenancy({ id: 'b', validFrom: '2026-12-01' }),
       ],
     })
@@ -959,7 +968,7 @@ describe('Checks in the year summary', () => {
         tenancy({ id: 'a', validTo: '2025-06-14' }),
         tenancy({
           id: 'b',
-          tenantName: 'Mikko Laine',
+          tenants: [tenantNamed('Mikko Laine')],
           validFrom: '2025-06-15',
         }),
       ],
@@ -1046,13 +1055,13 @@ describe("Tenants in a former owner's period", () => {
   )
   const aino = tenancy({
     id: 'a',
-    tenantName: 'Aino Koski',
+    tenants: [tenantNamed('Aino Koski')],
     validFrom: '2024-03-15',
     validTo: '2025-08-31',
   })
   const pekka = tenancy({
     id: 'b',
-    tenantName: 'Pekka Laine',
+    tenants: [tenantNamed('Pekka Laine')],
     validFrom: '2025-10-01',
   })
 
@@ -1090,10 +1099,14 @@ describe("Tenants in a former owner's period", () => {
     const data = input({
       ownership: soldMidYear,
       tenancies: [
-        tenancy({ id: 'a', tenantName: 'Aino Koski', validTo: '2025-03-31' }),
+        tenancy({
+          id: 'a',
+          tenants: [tenantNamed('Aino Koski')],
+          validTo: '2025-03-31',
+        }),
         tenancy({
           id: 'b',
-          tenantName: 'Pekka Laine',
+          tenants: [tenantNamed('Pekka Laine')],
           validFrom: '2025-04-15',
         }),
       ],
@@ -1152,7 +1165,9 @@ describe("Tenants in a former owner's period", () => {
     })
     const tenants = (options: { ownDaysOnly?: boolean }) =>
       flatItems(data, ANNIKA, 2025, TODAY, options).items.flatMap((item) =>
-        item.source.kind === 'payment' ? [item.source.tenantName] : [],
+        item.source.kind === 'payment'
+          ? [item.source.tenants && tenantNames(item.source.tenants)]
+          : [],
       )
     // The payment counts, but a tenancy after the sale isn't named.
     expect(tenants({ ownDaysOnly: true })).toEqual(['Aino Koski', null])

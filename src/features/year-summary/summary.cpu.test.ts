@@ -9,6 +9,7 @@ import { fastestCpuMs } from '#/test/cpu-time'
 import type { Period as ValuePeriod } from '#/features/recurring-amounts/periods'
 import { rowBreakdown } from './breakdown'
 import { flatItems, flatYear, type FlatYearInput } from './summary'
+import { tenantNamed } from '#/test/tenants'
 
 const amount = (value: number, validFrom: string): ValuePeriod<number> => ({
   validFrom,
@@ -50,7 +51,7 @@ const flat = (n: number): FlatYearInput => ({
   tenancies: [
     {
       id: 'a',
-      tenantName: 'Aino Koski',
+      tenants: [tenantNamed('Aino Koski')],
       validFrom: '2025-01-01',
       validTo: '2025-12-31',
       dueDay: 5,
@@ -69,7 +70,7 @@ const flat = (n: number): FlatYearInput => ({
     },
     {
       id: 'b',
-      tenantName: 'Mikko Laine',
+      tenants: [tenantNamed('Mikko Laine')],
       validFrom: '2026-01-01',
       validTo: null,
       dueDay: 5,

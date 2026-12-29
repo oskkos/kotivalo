@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { Ledger, LedgerMonth, LedgerRow } from './ledger'
 import { monthTable } from './month-table'
+import { tenantNamed } from '#/test/tenants'
 
 let sequence = 0
 const row = (over: Partial<LedgerRow>): LedgerRow => ({
@@ -25,7 +26,7 @@ const payment = (cents: number) =>
       kind: 'payment',
       tenancyId: 't',
       month: '2025-03',
-      tenantName: 'Aino Koski',
+      tenants: [tenantNamed('Aino Koski')],
       fromDeposit: false,
     },
   })
@@ -160,7 +161,7 @@ describe('The income and costs page as a table on wide screens', () => {
             source: {
               kind: 'deposit_damage',
               tenancyId: 't',
-              tenantName: null,
+              tenants: null,
             },
           }),
         ]),

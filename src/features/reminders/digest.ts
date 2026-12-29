@@ -2,6 +2,7 @@
 // email"): one email a user, their reminders grouped by flat, in the
 // language stored on the account. Pure: the run sends what this builds.
 import { formatDate, formatMoney, formatMonth } from '#/lib/format'
+import { tenantFirstNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import type { Locale } from '#/paraglide/runtime.js'
 import type { EmailMessage } from '#/server/email/email'
@@ -43,7 +44,7 @@ function item(
     case 'rent_late':
       text = m.reminder_email_rent_late(
         {
-          name: details.tenantName,
+          name: tenantFirstNames(details.tenants, locale),
           amount: formatMoney(details.missing, locale),
           month: monthText(details.month, locale),
           date: formatDate(details.dueDate, locale),
@@ -55,7 +56,7 @@ function item(
     case 'tenancy_ending':
       text = m.reminder_email_tenancy_ending(
         {
-          name: details.tenantName,
+          name: tenantFirstNames(details.tenants, locale),
           date: formatDate(details.lastRentDay, locale),
         },
         options,
@@ -65,7 +66,7 @@ function item(
     case 'deposit_return':
       text = m.reminder_email_deposit_return(
         {
-          name: details.tenantName,
+          name: tenantFirstNames(details.tenants, locale),
           amount: formatMoney(details.deposit, locale),
           deadline: formatDate(details.deadline, locale),
         },

@@ -69,3 +69,35 @@ export function splitName(name: string): {
     lastName: lastName === '' ? null : lastName,
   }
 }
+
+/**
+ * Names by tenancy id for a view that lists several tenancies of a flat:
+ * the first names, or the full names for the tenancies whose first names
+ * would read the same as another's (compared without case).
+ */
+export function tenantLabels(
+  tenancies: readonly {
+    id: string
+    tenants: readonly Pick<Tenant, 'firstName' | 'lastName'>[]
+  }[],
+  locale?: Locale,
+): Record<string, string> {
+  const short = tenancies.map((tenancy) => ({
+    id: tenancy.id,
+    tenants: tenancy.tenants,
+    text: tenantFirstNames(tenancy.tenants, locale),
+  }))
+  const counts = new Map<string, number>()
+  for (const { text } of short) {
+    const key = text.toLowerCase()
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return Object.fromEntries(
+    short.map(({ id, tenants, text }) => [
+      id,
+      (counts.get(text.toLowerCase()) ?? 0) > 1
+        ? tenantNames(tenants, locale)
+        : text,
+    ]),
+  )
+}

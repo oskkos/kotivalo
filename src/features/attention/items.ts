@@ -4,6 +4,7 @@
 // use (`rentMonths`, `pendingReturns`, `neverHadCharges`, `chargeMonth`), so
 // an item and the page it opens can't disagree (design.md, decision 2).
 import { addDays, addMonths, type IsoDate } from '#/lib/dates'
+import type { Tenant } from '#/lib/tenant-names'
 import { pendingReturns, returnDeadline } from '#/features/deposits/deposit'
 import { canRecordIn, type FlatStanding } from '#/features/plus/standing'
 import {
@@ -32,7 +33,7 @@ export type HousingDetail = 'name' | 'business_id' | 'apartment_number'
 
 /** A tenancy with its periods, as the list reads it. */
 export type AttentionTenancy = TenancyWithAmounts & {
-  tenantName: string
+  tenants: Tenant[]
   /** Null while the contract isn't made. */
   contractMade: IsoDate | null
   deposit?: number | null
@@ -90,14 +91,14 @@ export type AttentionItem = Named &
     | {
         kind: 'deposit_return'
         tenancyId: string
-        tenantName: string
+        tenants: Tenant[]
         lastRentDay: IsoDate
         deadline: IsoDate
       }
     | {
         kind: 'rent_unpaid'
         tenancyId: string
-        tenantName: string
+        tenants: Tenant[]
         /** The unpaid months, oldest first. */
         months: Month[]
         /** Cents missing in all of them. */
@@ -108,13 +109,13 @@ export type AttentionItem = Named &
     | {
         kind: 'tenancy_ending'
         tenancyId: string
-        tenantName: string
+        tenants: Tenant[]
         lastRentDay: IsoDate
       }
     | {
         kind: 'contract_not_made'
         tenancyId: string
-        tenantName: string
+        tenants: Tenant[]
         /** The tenancy's first day. */
         start: IsoDate
       }
@@ -162,7 +163,7 @@ function depositItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
           propertyId: flat.id,
           streetAddress: flat.streetAddress,
           tenancyId: tenancy.id,
-          tenantName: tenancy.tenantName,
+          tenants: tenancy.tenants,
           lastRentDay: tenancy.validTo,
           deadline: returnDeadline(tenancy.validTo),
         },
@@ -197,7 +198,7 @@ function rentItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
     propertyId: flat.id,
     streetAddress: flat.streetAddress,
     tenancyId: rows[0].tenancy.id,
-    tenantName: rows[0].tenancy.tenantName,
+    tenants: rows[0].tenancy.tenants,
     months: rows.map((row) => row.month),
     missing: rows.reduce((sum, row) => sum + (row.missing ?? 0), 0),
     dueDate: rows[0].dueDate,
@@ -221,7 +222,7 @@ function endingItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
         propertyId: flat.id,
         streetAddress: flat.streetAddress,
         tenancyId: tenancy.id,
-        tenantName: tenancy.tenantName,
+        tenants: tenancy.tenants,
         lastRentDay: last,
       },
     ]
@@ -242,7 +243,7 @@ function contractItems(flat: AttentionFlat, today: IsoDate): AttentionItem[] {
       propertyId: flat.id,
       streetAddress: flat.streetAddress,
       tenancyId: tenancy.id,
-      tenantName: tenancy.tenantName,
+      tenants: tenancy.tenants,
       start: tenancy.validFrom,
     }))
 }

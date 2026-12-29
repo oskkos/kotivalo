@@ -7,6 +7,7 @@ import {
   type SummaryTenancy,
 } from '#/features/year-summary/summary'
 import { ledgerOfYear, type Ledger } from './ledger'
+import { tenantNamed } from '#/test/tenants'
 
 const TODAY = '2026-11-24'
 const WHOLE = { kind: 'whole' } as const
@@ -19,7 +20,7 @@ const amount = (
 
 const tenancy = (over: Partial<SummaryTenancy> = {}): SummaryTenancy => ({
   id: 't',
-  tenantName: 'Aino Koski',
+  tenants: [tenantNamed('Aino Koski')],
   validFrom: '2025-03-01',
   validTo: null,
   dueDay: 5,

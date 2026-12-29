@@ -88,7 +88,7 @@ test.describe('A deposit not returned needs attention', () => {
       name: /Deposit not returned/,
     })
     await expect(item).toContainText('Koivupolku 7 A 4')
-    await expect(item).toContainText('Aino Koski')
+    await expect(item).toContainText('Aino')
     await item.click()
     await expect(page).toHaveURL(
       new RegExp(`/properties/${id}/tenancy/[^/]+/deposit$`),
@@ -109,7 +109,7 @@ test.describe('Unpaid rent needs attention', () => {
     const item = attentionDialog(page).getByRole('link', {
       name: /Rent outstanding/,
     })
-    await expect(item).toContainText('Aino Koski')
+    await expect(item).toContainText('Aino')
     await expect(item).toContainText('outstanding')
     await item.click()
     await expect(page).toHaveURL(
@@ -176,7 +176,7 @@ test.describe('A contract not made needs attention', () => {
     await expect(contracts).toHaveCount(1)
     await expect(contracts).toContainText('Koivupolku 7 A 4')
     await expect(contracts).toContainText(
-      `Sara Niemi · tenancy started ${typedIn(-1)}`,
+      `Sara · tenancy started ${typedIn(-1)}`,
     )
     await contracts.click()
     await expect(page).toHaveURL(new RegExp(`/properties/${started}/tenancy$`))

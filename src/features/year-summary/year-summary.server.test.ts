@@ -21,6 +21,7 @@ import {
   type YearSummaryDeps,
 } from './year-summary.server'
 import { yearEstimate } from './estimate'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 25 November 2026 at noon in Finland.
@@ -310,7 +311,7 @@ describe('The breakdown of a form 7H row', () => {
       expect.objectContaining({
         kind: 'payment',
         month: '2025-04',
-        tenantName: 'Aino Koski',
+        tenants: [tenantNamed('Aino Koski')],
         fromDeposit: false,
         cents: 89000,
       }),
@@ -950,8 +951,11 @@ describe("A former owner's year summary", () => {
       }
       const lines = view.flat.breakdown['2.1'][0].groups.flatMap((g) => g.lines)
       expect(lines).toEqual([
-        expect.objectContaining({ month: '2025-04', tenantName: 'Aino Koski' }),
-        expect.objectContaining({ month: '2025-07', tenantName: null }),
+        expect.objectContaining({
+          month: '2025-04',
+          tenants: [tenantNamed('Aino Koski')],
+        }),
+        expect.objectContaining({ month: '2025-07', tenants: null }),
       ])
       expect(JSON.stringify(view)).not.toContain('Pekka')
     })
@@ -990,7 +994,7 @@ describe("A former owner's year summary", () => {
           kind: 'payment',
           date: '2025-04-04',
           month: '2025-04',
-          tenantName: 'Aino Koski',
+          tenants: [tenantNamed('Aino Koski')],
         }),
       ])
       // Only the own period's items: the maintenance charge of January to June.

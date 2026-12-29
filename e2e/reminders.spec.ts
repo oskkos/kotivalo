@@ -112,7 +112,7 @@ test.describe('The daily reminder email', () => {
     const [message] = await reminderEmails(page.request, email)
     expect(message.subject).toBe('Kotivalo: 1 reminder')
     expect(message.text).toContain('Koivupolku 7 A 4')
-    expect(message.text).toContain('Aino Koski')
+    expect(message.text).toContain('Aino')
 
     const paths = linkPaths(message.text)
     const month = paths.find((path) =>

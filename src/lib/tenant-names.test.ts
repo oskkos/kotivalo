@@ -3,6 +3,7 @@ import {
   fullName,
   splitName,
   tenantFirstNames,
+  tenantLabels,
   tenantNames,
 } from './tenant-names'
 
@@ -68,5 +69,46 @@ describe('splitName', () => {
       firstName: 'Aino',
       lastName: 'ja Mikko Koski',
     })
+  })
+})
+
+describe('tenantLabels', () => {
+  test('names tenancies by first names', () => {
+    expect(
+      tenantLabels(
+        [
+          { id: 'a', tenants: [aino] },
+          { id: 'b', tenants: [mikko] },
+        ],
+        'fi',
+      ),
+    ).toEqual({ a: 'Aino', b: 'Mikko' })
+  })
+
+  test('uses full names for tenancies whose first names read the same', () => {
+    const virtanen = { firstName: 'aino', lastName: 'Virtanen' }
+    expect(
+      tenantLabels(
+        [
+          { id: 'a', tenants: [aino] },
+          { id: 'b', tenants: [virtanen] },
+          { id: 'c', tenants: [mikko] },
+        ],
+        'fi',
+      ),
+    ).toEqual({ a: 'Aino Koski', b: 'aino Virtanen', c: 'Mikko' })
+  })
+})
+
+describe("How a tenancy's tenants are named", () => {
+  test('Consecutive tenants with the same first name', () => {
+    const labels = tenantLabels(
+      [
+        { id: 't1', tenants: [{ firstName: 'Aino', lastName: 'Koski' }] },
+        { id: 't2', tenants: [{ firstName: 'Aino', lastName: 'Virtanen' }] },
+      ],
+      'fi',
+    )
+    expect(labels).toEqual({ t1: 'Aino Koski', t2: 'Aino Virtanen' })
   })
 })

@@ -6,6 +6,7 @@ import {
   formatMonthRange,
   monthRuns,
 } from '#/lib/format'
+import { tenantFirstNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import type { AttentionKind, AttentionItem, HousingDetail } from './items'
 
@@ -41,23 +42,23 @@ export function attentionText(item: AttentionItem): string {
   switch (item.kind) {
     case 'deposit_return':
       return m.attention_deposit_text({
-        name: item.tenantName,
+        name: tenantFirstNames(item.tenants),
         date: formatDate(item.deadline),
       })
     case 'rent_unpaid':
       return m.attention_rent_text({
-        name: item.tenantName,
+        name: tenantFirstNames(item.tenants),
         amount: formatMoney(item.missing),
         count: item.months.length,
       })
     case 'tenancy_ending':
       return m.attention_ending_text({
-        name: item.tenantName,
+        name: tenantFirstNames(item.tenants),
         date: formatDate(item.lastRentDay),
       })
     case 'contract_not_made':
       return m.attention_contract_text({
-        name: item.tenantName,
+        name: tenantFirstNames(item.tenants),
         date: formatDate(item.start),
       })
     case 'charges_missing':

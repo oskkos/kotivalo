@@ -106,7 +106,7 @@ async function loadInputs(
         ownership: ownership[flat.id] ?? [],
         tenancies: tenancies.map((t) => ({
           id: t.id,
-          tenantName: t.tenantName,
+          tenants: t.tenants,
           validFrom: t.validFrom,
           validTo: t.validTo,
           dueDay: t.dueDay,

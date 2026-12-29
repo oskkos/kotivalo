@@ -11,6 +11,7 @@ import {
 import { LedgerPage } from './LedgerPage'
 import { ledgerOfYear } from './ledger'
 import type { LedgerView } from './ledger.server'
+import { tenantNamed } from '#/test/tenants'
 
 // Links render as plain anchors with their target filled in; the router
 // isn't under test here.
@@ -81,7 +82,7 @@ const data: FlatYearInput = {
   tenancies: [
     {
       id: 't',
-      tenantName: 'Aino Koski',
+      tenants: [tenantNamed('Aino Koski')],
       validFrom: '2025-03-01',
       validTo: null,
       dueDay: 5,
@@ -174,7 +175,7 @@ describe('income and costs page', () => {
     expect(march).toHaveTextContent('Income€890.00')
     expect(march).toHaveTextContent('Costs€214.00')
     expect(march).toHaveTextContent('Net result€676.00')
-    expect(within(march).getByText('Aino Koski')).toBeInTheDocument()
+    expect(within(march).getByText('Aino')).toBeInTheDocument()
     const charge = within(march).getByText('Maintenance charge').closest('li')
     expect(charge).toHaveTextContent('Calculated')
     expect(charge).toHaveTextContent('€214.00')
@@ -234,7 +235,7 @@ describe('income and costs page', () => {
     renderPage()
     const href = (name: string, within_: HTMLElement) =>
       within(within_).getByText(name).closest('a')?.getAttribute('href')
-    expect(href('Aino Koski', monthCard('March'))).toBe(
+    expect(href('Aino', monthCard('March'))).toBe(
       '/properties/flat/rent/t/2025-03',
     )
     expect(href('Insurance', monthCard('May'))).toBe(
@@ -275,7 +276,7 @@ describe('income and costs page', () => {
     expect(href('Water charge')).toBe(
       '/properties/flat/usage-charges/one-off?charge=w&month=2025-03&from=ledger&year=2025',
     )
-    expect(href('Aino Koski')).toBe('/properties/flat/rent/t/2025-03')
+    expect(href('Aino')).toBe('/properties/flat/rent/t/2025-03')
   })
 
   test("a member's usage charge row opens the usage charges by month page", () => {

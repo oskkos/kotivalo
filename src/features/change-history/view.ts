@@ -2,6 +2,7 @@
 // reads"): the person, the details of its subject as the data is now, and
 // the page it links to. Pure: the texts come from messages in the components.
 import type { ChargeKind } from '#/lib/charges'
+import type { Tenant } from '#/lib/tenant-names'
 import type {
   DocumentKind,
   TransactionCategory,
@@ -22,7 +23,7 @@ export type ChangeDetails =
   /** A year's rent marked as paid: the year, not the one payment's amount. */
   | { type: 'payment_year'; year: number }
   | { type: 'document'; name: string; documentKind: DocumentKind }
-  | { type: 'tenancy'; tenantName: string; depositReturned: boolean }
+  | { type: 'tenancy'; tenants: Tenant[]; depositReturned: boolean }
   | { type: 'usage_charge'; chargeKind: ChargeKind; description: string | null }
 
 export interface ChangeView {
@@ -74,7 +75,7 @@ function detailsOf(row: ChangeRow): ChangeDetails | null {
   if (row.tenancy) {
     return {
       type: 'tenancy',
-      tenantName: row.tenancy.tenantName,
+      tenants: row.tenancy.tenants,
       depositReturned: row.tenancy.depositReturned,
     }
   }

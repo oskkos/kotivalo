@@ -18,6 +18,7 @@ import {
   user,
 } from '#/server/db/schema'
 import type { Db } from '#/server/platform/db.server'
+import { tenantRepository } from '#/features/tenancies/tenant.repository.server'
 import type { ChangeRow } from './change'
 
 export type { ChangeRow }
@@ -83,7 +84,7 @@ export function changeRepository(db: Db) {
     ): Promise<ChangeRow[]> {
       const paymentTenancy = alias(tenancies, 'payment_tenancy')
       const { before, since } = options
-      return db
+      const rows = await db
         .select({
           id: propertyChanges.id,
           kind: propertyChanges.kind,
@@ -107,7 +108,7 @@ export function changeRepository(db: Db) {
           },
           paymentTenancyId: paymentTenancy.id,
           depositReturnId: depositReturns.id,
-          tenancy: { tenantName: tenancies.tenantName },
+          tenancy: { id: tenancies.id },
           usageCharge: {
             kind: usageCharges.kind,
             description: usageCharges.description,
@@ -169,20 +170,23 @@ export function changeRepository(db: Db) {
         )
         .orderBy(desc(propertyChanges.createdAt), desc(propertyChanges.id))
         .limit(options.limit)
-        .then((rows) =>
-          rows.map(({ paymentTenancyId, depositReturnId, ...row }) => ({
-            ...row,
-            // A payment counts only when its tenancy is in this flat.
-            payment: paymentTenancyId === null ? null : row.payment,
-            tenancy:
-              row.tenancy === null
-                ? null
-                : {
-                    tenantName: row.tenancy.tenantName,
-                    depositReturned: depositReturnId !== null,
-                  },
-          })),
-        )
+      // The tenants are read apart: a join would repeat a row for each of a
+      // tenancy's tenants and break the page's limit.
+      const tenants = await tenantRepository(db).tenantsFor(
+        rows.flatMap((row) => (row.tenancy === null ? [] : [row.tenancy.id])),
+      )
+      return rows.map(({ paymentTenancyId, depositReturnId, ...row }) => ({
+        ...row,
+        // A payment counts only when its tenancy is in this flat.
+        payment: paymentTenancyId === null ? null : row.payment,
+        tenancy:
+          row.tenancy === null
+            ? null
+            : {
+                tenants: tenants[row.tenancy.id] ?? [],
+                depositReturned: depositReturnId !== null,
+              },
+      }))
     },
 
     /** The changes the user made, newest first, with the flat's address. */

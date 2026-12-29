@@ -262,7 +262,7 @@ describe('The flat details page', () => {
         name: 'Breakdown of the rent and fees',
       }),
     ).toBeNull()
-    const tenancy = screen.getByRole('link', { name: /Aino Koski/ })
+    const tenancy = screen.getByRole('link', { name: /Aino/ })
     expect(tenancy).toHaveTextContent('€890.00/month')
     expect(tenancy).toHaveTextContent('+ fees €59.00')
     expect(tenancy).toHaveTextContent('2 occupants')
@@ -341,7 +341,7 @@ describe('The flat details page', () => {
         ],
       }),
     )
-    const card = screen.getByRole('link', { name: /Aino Koski/ })
+    const card = screen.getByRole('link', { name: /Aino/ })
     expect(card).toHaveTextContent('€890.00/month')
     expect(card).toHaveTextContent('From 01/03/2027: €920.00')
   })

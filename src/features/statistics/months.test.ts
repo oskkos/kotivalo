@@ -14,6 +14,7 @@ import {
   type FlatStatisticsInput,
   type MonthFigures,
 } from './months'
+import { tenantNamed } from '#/test/tenants'
 
 const TODAY = '2027-03-15'
 const ANNIKA = { kind: 'owner', userId: 'annika' } as const
@@ -49,7 +50,7 @@ const input = (
 
 const tenancy = (over: Partial<SummaryTenancy> = {}): SummaryTenancy => ({
   id: 't',
-  tenantName: 'Aino Koski',
+  tenants: [tenantNamed('Aino Koski')],
   validFrom: '2020-01-01',
   validTo: null,
   dueDay: 5,
