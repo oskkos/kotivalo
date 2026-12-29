@@ -34,7 +34,7 @@
 
 ## 4. Review and archive
 
-- [ ] 4.1 Push, read CI (`gh pr checks`) and fix every failure in one go
-- [ ] 4.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
-- [ ] 4.3 Run the `pr-review` skill and handle its findings
-- [ ] 4.4 `openspec archive attach-lease-on-new-tenant` as the PR's last commit, `docs(openspec): archive attach-lease-on-new-tenant`
+- [x] 4.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 4.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
+- [x] 4.3 Run the `pr-review` skill and handle its findings
+- [x] 4.4 `openspec archive attach-lease-on-new-tenant` as the PR's last commit, `docs(openspec): archive attach-lease-on-new-tenant`
