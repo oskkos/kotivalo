@@ -69,17 +69,17 @@
 
 ## 5. The user guide and the screenshots
 
-- [ ] 5.1 With the `generate-user-guides` skill, in Finnish, Swedish and English:
+- [x] 5.1 With the `generate-user-guides` skill, in Finnish, Swedish and English:
   - `vuokralainen.mdx`: several tenants, first and last names, and where each is shown; a citation of "The tenants of a tenancy" and "How a tenancy's tenants are named"
   - `vuokrasuhteen-paattyminen.mdx`: correcting the tenants, dividing a name that holds two people, and when not to remove a tenant
   - `vuokralasku.mdx`: how several payers are shown
   - the form 7H page: "Useita" for a tenancy with several tenants
   - `aloitus.mdx`: the tenants' file in the data export
   - new hashes on the other pages that cite a changed requirement
-- [ ] 5.2 "Existing tenancies get their tenant" in `docs/guide/not-in-guide.json` with its reason, unless a page cites it
-- [ ] 5.3 `pnpm guide:check`. Capture a page only if its capture script changed, with a fresh `GUIDE_DEMO_TAG`
-- [ ] 5.4 `pnpm screenshots:generate` with the same tag, look at the PNGs and commit those that changed
-- [ ] 5.5 Commit `docs(guide): several tenants in a tenancy`
+- [x] 5.2 "Existing tenancies get their tenant" in `docs/guide/not-in-guide.json` with its reason, unless a page cites it
+- [x] 5.3 `pnpm guide:check`. Capture a page only if its capture script changed, with a fresh `GUIDE_DEMO_TAG`
+- [x] 5.4 `pnpm screenshots:generate` with the same tag, look at the PNGs and commit those that changed
+- [x] 5.5 Commit `docs(guide): several tenants in a tenancy`
 
 ## 6. Review and archive
 

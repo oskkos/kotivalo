@@ -9,7 +9,13 @@ requirements:
     hash: '5355ef05467d'
   - spec: tenancies
     name: 'Adding a tenant'
-    hash: 'de57be9eb241'
+    hash: 'afafca8f47d2'
+  - spec: tenancies
+    name: 'The tenants of a tenancy'
+    hash: 'bddec490df60'
+  - spec: tenancies
+    name: "How a tenancy's tenants are named"
+    hash: 'ee2ea4cdb691'
   - spec: tenancies
     name: "Marking a tenancy's contract made"
     hash: '9dbd6831f7f6'
@@ -21,7 +27,7 @@ requirements:
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: '1ef560cd93ee'
+    hash: 'bce79f8272b3'
   - spec: tenancies
     name: 'The page of another tenancy'
     hash: 'fca6f1b270ab'
@@ -60,7 +66,7 @@ requirements:
     hash: '86fbf5c364b6'
   - spec: tenancies
     name: 'Occupants and fees of a new tenancy'
-    hash: 'd461f55d2a92'
+    hash: '79dc3f4ee27a'
   - spec: tenancies
     name: 'Tenancy statuses'
     hash: 'fe7e4e04760c'
@@ -84,7 +90,7 @@ Vuokrasuhde kertoo, kuka asunnossa asuu, mistä lähtien ja millä vuokralla. Vu
 
 Avaa asunnon tiedoista vuokrasuhteen kortti, tai vapaan asunnon kohdalta <Ui key="tenancy_earlier_link" />. Sivu näyttää nykyisen vuokrasuhteen (tänään voimassa olevan tai seuraavaksi alkavan):
 
-- vuokralaisen nimen, tilan sekä soitto- ja sähköpostilinkit, sopimustyypin, sopimuspäivän, alkupäivän, päättymis- tai viimeisen vuokrapäivän ja eräpäivän. Irtisanotusta vuokrasuhteesta näkyy myös, kuka irtisanoi ja milloin
+- vuokralaisen tai vuokralaisten koko nimet, kullekin omat soitto- ja sähköpostilinkit, vuokrasuhteen tilan, sopimustyypin, sopimuspäivän, alkupäivän, päättymis- tai viimeisen vuokrapäivän ja eräpäivän. Irtisanotusta vuokrasuhteesta näkyy myös, kuka irtisanoi ja milloin
 - asukasmäärän
 - vuokrakortin: tämänhetkisen vuokran, tulevan muutoksen ja vuokrajaksot uusimmasta alkaen, jos vuokraa on muutettu, sekä vuokran poikkeavat kuukaudet. Jos tällä kuulla on poikkeava vuokra, kortti näyttää tämän kuun vuokran huomautuksineen
 - kortin <Ui key="tenancy_fees_title" /> ja summan, jonka vuokralainen maksaa kuukaudessa yhteensä (tämän kuun poikkeava vuokra mukaan lukien)
@@ -112,11 +118,11 @@ Omistaja voi tehdä sivulla samat muutokset kuin nykyiselle vuokrasuhteelle: kor
 ## Lisää vuokralainen
 
 1. Valitse <Ui key="tenancy_add" /> tai <Ui key="tenancy_add_next" />.
-2. Anna vuokralaisen <Ui key="tenancy_form_name" /> sekä halutessasi <Ui key="tenancy_form_phone" /> ja <Ui key="tenancy_form_email" />. Ne eivät ole pakollisia: lomake muistuttaa, että ne kannattaa tallentaa vain, jos käytät niitä. Sama muistutus on vuokrasuhteen korjauslomakkeella.
+2. Anna vuokralaisen <Ui key="tenancy_form_first_name" /> sekä halutessasi <Ui key="tenancy_form_last_name" />, <Ui key="tenancy_form_phone" /> ja <Ui key="tenancy_form_email" />. Vain etunimi on pakollinen. Jos vuokralaisia on useita, lisää heidät painikkeella <Ui key="tenancy_form_add_second_tenant" />. Puhelimesta ja sähköpostista lomake muistuttaa, että ne kannattaa tallentaa vain, jos käytät niitä. Sama muistutus on vuokrasuhteen korjauslomakkeella.
 3. Valitse sopimustyyppi: <Ui key="tenancy_contract_open_ended" /> tai <Ui key="tenancy_contract_fixed_term" />. Määräaikaiselle annetaan myös päättymispäivä.
 4. Anna alkupäivä ja vastaa kysymykseen <Ui key="tenancy_form_contract_state" /> Jos sopimus on tehty, anna <Ui key="tenancy_contract_made" />: se on oletuksena alkupäivä, ja se ratkaisee vuokranantajan irtisanomisajan. Jos sopimusta ei ole vielä tehty, valitse <Ui key="tenancy_form_contract_not_made" />, niin päivää ei kysytä. Valinta on valmiiksi <Ui key="tenancy_form_contract_not_made" />, kun alkupäivä on tulevaisuudessa, ja muuten <Ui key="tenancy_form_contract_made" />.
 5. Anna <Ui key="tenancy_form_rent" /> ja <Ui key="tenancy_due_day" />.
-6. Anna <Ui key="tenancy_form_occupants" /> (oletus 1) ja halutessasi <Ui key="tenancy_form_deposit" />.
+6. Anna <Ui key="tenancy_form_occupants" /> (oletus on vuokralaisten määrä, kunnes muutat sitä) ja halutessasi <Ui key="tenancy_form_deposit" />.
 7. Jos sopimus on tehty, voit liittää allekirjoitetun vuokrasopimuksen kohdassa <Ui key="tenancy_form_lease" />.
 8. Valitse <Ui key="tenancy_form_save_new" />.
 
@@ -128,9 +134,15 @@ Vuokrasuhde voi alkaa mikä päivä tahansa, mutta ei ennen asunnon omistuksen a
 
 Jos asunnolla ei ole koskaan ollut hoito- eikä rahoitusvastiketta, vuokrasuhteen sivun yläreunassa näkyy tallennuksen jälkeen kerran kortti <Ui key="tenancy_charges_next_title" />. Sen valinnat <Ui key="tenancy_charges_next_amounts" /> ja <Ui key="tenancy_charges_next_usage" /> avaavat vastikkeet- ja käyttömaksut-sivun. Kortti näkyy vain heti tallennuksen jälkeen, ei sivua uudelleen avatessa.
 
-Vuokrasopimuksen voi liittää jo lomakkeella. Kohta on lomakkeen viimeinen ja valinnainen, ja se näkyy vain, kun sopimus on tehty. Se varoittaa, että vuokrasopimuksessa on yleensä vuokralaisen henkilötunnus. Tallennus tallentaa ensin vuokrasuhteen ja sitten sopimuksen asunnon dokumentiksi, jonka laji on <Ui key="documents_kind_lease" />. Sopimus liitetään uuteen vuokrasuhteeseen, ja sen nimeksi tulee vuokrasopimus ja vuokralaisen nimi. Sopimuksen päivä on sopimuspäivä. Jos tiedostoa ei voi käyttää, tallennus pysähtyy ennen kuin mitään on tallennettu, ja syy näkyy kentän alla. Vuokrasuhteen korjauslomakkeella ei ole tätä kohtaa: tallennetulle vuokrasuhteelle sopimus lisätään kortilla <Ui key="lease_card_title" />.
+Vuokrasopimuksen voi liittää jo lomakkeella. Kohta on lomakkeen viimeinen ja valinnainen, ja se näkyy vain, kun sopimus on tehty. Se varoittaa, että vuokrasopimuksessa on yleensä vuokralaisen henkilötunnus. Tallennus tallentaa ensin vuokrasuhteen ja sitten sopimuksen asunnon dokumentiksi, jonka laji on <Ui key="documents_kind_lease" />. Sopimus liitetään uuteen vuokrasuhteeseen, ja sen nimeksi tulee vuokrasopimus ja vuokralaisten nimet. Sopimuksen päivä on sopimuspäivä. Jos tiedostoa ei voi käyttää, tallennus pysähtyy ennen kuin mitään on tallennettu, ja syy näkyy kentän alla. Vuokrasuhteen korjauslomakkeella ei ole tätä kohtaa: tallennetulle vuokrasuhteelle sopimus lisätään kortilla <Ui key="lease_card_title" />.
 
 Jos vuokrasuhde tallentuu mutta sopimusta ei voi tallentaa, esimerkiksi koska tallennustila on täynnä, vuokrasuhde säilyy. Vuokrasuhteen sivun yläreunassa näkyy kerran ilmoitus <Ui key="tenancy_lease_not_saved_title" /> syineen, ja sopimuksen voi lisätä kortilta <Ui key="lease_card_title" />. Ilmoitus näkyy vain heti tallennuksen jälkeen, ei sivua uudelleen avatessa.
+
+### Useampi vuokralainen
+
+Vuokrasuhteella voi olla yhdestä kuuteen vuokralaista, esimerkiksi pariskunta. Toisen lisäät painikkeella <Ui key="tenancy_form_add_second_tenant" /> ja seuraavat painikkeella <Ui key="tenancy_form_add_another_tenant" />. Jokaisella on oma nimensä, puhelimensa ja sähköpostinsa. Vuokralaiset ovat samat koko vuokrasuhteen ajan. Asukasmäärä on erillinen tieto, koska asunnossa voi asua muitakin kuin vuokralaisia.
+
+Asuntolista, asunnon tiedot, huomiota vaativat asiat, vuokranmaksut, tulot ja kulut kuukausittain, muutoshistoria ja muistutukset näyttävät vuokralaisista vain etunimet. Muualla, kuten vuokrasuhteen sivulla, vuokralaskulla, dokumenteissa, vuosiyhteenvedossa ja ladatuissa tiedoissa, näkyvät koko nimet. Jos etunimet eivät riitä erottamaan vuokralaisia, myös edellä mainitut näkymät käyttävät koko nimiä.
 
 ### Kun sopimus on vielä tekemättä
 

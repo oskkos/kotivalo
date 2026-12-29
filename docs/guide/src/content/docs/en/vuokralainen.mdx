@@ -9,7 +9,13 @@ requirements:
     hash: '5355ef05467d'
   - spec: tenancies
     name: 'Adding a tenant'
-    hash: 'de57be9eb241'
+    hash: 'afafca8f47d2'
+  - spec: tenancies
+    name: 'The tenants of a tenancy'
+    hash: 'bddec490df60'
+  - spec: tenancies
+    name: "How a tenancy's tenants are named"
+    hash: 'ee2ea4cdb691'
   - spec: tenancies
     name: "Marking a tenancy's contract made"
     hash: '9dbd6831f7f6'
@@ -21,7 +27,7 @@ requirements:
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: '1ef560cd93ee'
+    hash: 'bce79f8272b3'
   - spec: tenancies
     name: 'The page of another tenancy'
     hash: 'fca6f1b270ab'
@@ -60,7 +66,7 @@ requirements:
     hash: '86fbf5c364b6'
   - spec: tenancies
     name: 'Occupants and fees of a new tenancy'
-    hash: 'd461f55d2a92'
+    hash: '79dc3f4ee27a'
   - spec: tenancies
     name: 'Tenancy statuses'
     hash: 'fe7e4e04760c'
@@ -84,7 +90,7 @@ A tenancy shows who lives in the flat, since when and at what rent. A tenancy ha
 
 Open the tenancy's card on the flat details page, or <Ui key="tenancy_earlier_link" /> for a vacant flat. The page shows the current tenancy (the one in force today, or the one starting next):
 
-- the tenant's name, the status, and links for calling and emailing, the contract type, the contract date, the start day, the end day or last day of the tenancy and the due day. When notice has been given, it also shows who gave notice and when
+- the full name of the tenant or tenants, each with links of their own for calling and emailing, the tenancy's status, the contract type, the contract date, the start day, the end day or last day of the tenancy and the due day. When notice has been given, it also shows who gave notice and when
 - the number of occupants
 - the rent card: the current rent, an upcoming change and, if the rent has changed, the rent periods, the latest first, and the rent's one-off months. If this month has a one-off rent, the card shows this month's rent with its note
 - the card <Ui key="tenancy_fees_title" /> and the amount the tenant pays a month in total (this month's one-off rent included)
@@ -112,11 +118,11 @@ An owner can make the same changes on the page as for the current tenancy: corre
 ## Add a tenant
 
 1. Choose <Ui key="tenancy_add" /> or <Ui key="tenancy_add_next" />.
-2. Give the tenant's <Ui key="tenancy_form_name" /> and, if you like, <Ui key="tenancy_form_phone" /> and <Ui key="tenancy_form_email" />. They are not required: the form reminds you to store them only if you use them. The tenancy's correction form has the same reminder.
+2. Give the tenant's <Ui key="tenancy_form_first_name" /> and, if you like, <Ui key="tenancy_form_last_name" />, <Ui key="tenancy_form_phone" /> and <Ui key="tenancy_form_email" />. Only the first name is required. If there are several tenants, add them with <Ui key="tenancy_form_add_second_tenant" />. The form reminds you to store a phone and an email only if you use them. The tenancy's correction form has the same reminder.
 3. Choose the contract type: <Ui key="tenancy_contract_open_ended" /> or <Ui key="tenancy_contract_fixed_term" />. A fixed-term one also needs its end day.
 4. Give the start day and answer the question <Ui key="tenancy_form_contract_state" /> If the contract is made, give <Ui key="tenancy_contract_made" />: it is the start day by default, and it decides the landlord's notice period. If the contract isn't made yet, choose <Ui key="tenancy_form_contract_not_made" />, and no date is asked for. The choice is <Ui key="tenancy_form_contract_not_made" /> to begin with when the start day is in the future, and <Ui key="tenancy_form_contract_made" /> otherwise.
 5. Give <Ui key="tenancy_form_rent" /> and <Ui key="tenancy_due_day" />.
-6. Give <Ui key="tenancy_form_occupants" /> (1 by default) and, if you like, <Ui key="tenancy_form_deposit" />.
+6. Give <Ui key="tenancy_form_occupants" /> (the number of tenants by default, until you change it) and, if you like, <Ui key="tenancy_form_deposit" />.
 7. If the contract is made, you can attach the signed lease under <Ui key="tenancy_form_lease" />.
 8. Choose <Ui key="tenancy_form_save_new" />.
 
@@ -128,9 +134,15 @@ A tenancy can start on any day, but not before the start of the flat's ownership
 
 When the flat has never had a maintenance charge or a financing charge, the card <Ui key="tenancy_charges_next_title" /> shows once at the top of the tenancy page after you save. Its choices <Ui key="tenancy_charges_next_amounts" /> and <Ui key="tenancy_charges_next_usage" /> open the charges page and the usage charges page. The card shows only right after saving, not when you open the page again.
 
-The lease can be attached already on the form. The section is the form's last and is optional, and it shows only when the contract is made. It warns that a lease usually contains the tenant's personal identity code. Saving first stores the tenancy and then the lease as a document of the kind <Ui key="documents_kind_lease" /> in the flat's documents. The lease is linked to the new tenancy and named lease followed by the tenant's name. The lease's date is the contract date. If the file can't be used, saving stops before anything is stored, and the reason shows under the field. The form for correcting a tenancy doesn't have this section: for a saved tenancy, the lease is added on the card <Ui key="lease_card_title" />.
+The lease can be attached already on the form. The section is the form's last and is optional, and it shows only when the contract is made. It warns that a lease usually contains the tenant's personal identity code. Saving first stores the tenancy and then the lease as a document of the kind <Ui key="documents_kind_lease" /> in the flat's documents. The lease is linked to the new tenancy and named lease followed by the tenants' names. The lease's date is the contract date. If the file can't be used, saving stops before anything is stored, and the reason shows under the field. The form for correcting a tenancy doesn't have this section: for a saved tenancy, the lease is added on the card <Ui key="lease_card_title" />.
 
 If the tenancy is stored but the lease can't be, for example because the storage is full, the tenancy stays. The notice <Ui key="tenancy_lease_not_saved_title" /> with its reason shows once at the top of the tenancy page, and the lease can be added from the card <Ui key="lease_card_title" />. The notice shows only right after saving, not when you open the page again.
+
+### Several tenants
+
+A tenancy can have from one to six tenants, for example a couple. Add the second with <Ui key="tenancy_form_add_second_tenant" /> and the next ones with <Ui key="tenancy_form_add_another_tenant" />. Each has their own name, phone and email. The tenants are the same for the whole tenancy. The number of occupants is separate, because people other than the tenants can live in the flat too.
+
+The flats list, the flat's details, the things that need attention, the rent payments, the income and costs by month, the change history and the reminders show only the tenants' first names. Elsewhere, such as on the tenancy page, the rent invoice, the documents, the year summary and the downloaded data, the full names show. If the first names don't tell the tenants apart, the views above use the full names too.
 
 ### When the contract isn't made yet
 

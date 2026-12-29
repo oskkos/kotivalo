@@ -29,7 +29,7 @@ requirements:
     hash: 'e6e414448bff'
   - spec: rent-invoices
     name: 'The credit transfer part of a rent invoice'
-    hash: 'a2f22a5c7389'
+    hash: '9e8f987b7e76'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '0aaa851ed0b4'
@@ -84,6 +84,8 @@ Each page has the payee, the payer and the flat’s address, and the reference n
 ## The credit transfer part and the barcode
 
 At the foot of each page is a credit transfer part: the payee’s account, the payee, the payer, the reference number, the due date and the amount, with the bank barcode and, on one line below it, the virtual barcode’s digits. It resembles the banks’ credit transfer form but doesn’t follow its measures.
+
+If there are several tenants, the upper part of the page has everyone’s name. The credit transfer part’s payer has all the names too, if they fit on one line. Otherwise it has the first tenant’s name and _and others_.
 
 The barcode of a page of one month carries the month’s due date, so it can be paid as a one-off payment. On a page of several months the due date is `000000`, and the payer’s bank lets the payer choose the dates. That makes a recurring payment for the tenant: the tenant scans the barcode with their banking app and sets the payment’s dates from the page’s list of due dates.
 

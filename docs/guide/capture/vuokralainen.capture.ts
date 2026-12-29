@@ -43,8 +43,11 @@ test('The new tenant form', async ({ page }) => {
   await page.goto(`/properties/${id}/tenancy/new`)
   await waitForHydration(page)
   await page
-    .getByRole('textbox', { name: ui('tenancy_form_name') })
-    .fill('Laura Esimerkki')
+    .getByRole('textbox', { name: ui('tenancy_form_first_name') })
+    .fill('Laura')
+  await page
+    .getByRole('textbox', { name: ui('tenancy_form_last_name') })
+    .fill('Esimerkki')
   await page
     .getByRole('textbox', { name: ui('tenancy_form_phone') })
     .fill('040 555 0101')
@@ -64,8 +67,11 @@ test('A one-off rent for a month', async ({ page }) => {
   await page.goto(`/properties/${id}/tenancy/new`)
   await waitForHydration(page)
   await page
-    .getByRole('textbox', { name: ui('tenancy_form_name') })
-    .fill('Aino Koski')
+    .getByRole('textbox', { name: ui('tenancy_form_first_name') })
+    .fill('Aino')
+  await page
+    .getByRole('textbox', { name: ui('tenancy_form_last_name') })
+    .fill('Koski')
   await page
     .getByRole('textbox', { name: ui('tenancy_form_start') })
     .fill(typedDate(LAST_YEAR, 1, 1))

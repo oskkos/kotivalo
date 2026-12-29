@@ -29,7 +29,7 @@ requirements:
     hash: 'e6e414448bff'
   - spec: rent-invoices
     name: 'The credit transfer part of a rent invoice'
-    hash: 'a2f22a5c7389'
+    hash: '9e8f987b7e76'
   - spec: rent-invoices
     name: 'The language of a rent invoice'
     hash: '0aaa851ed0b4'
@@ -87,6 +87,8 @@ Varje sida har betalningsmottagaren, betalaren och bostadens adress samt referen
 ## Girodelen och streckkoden
 
 Längst ner på varje sida finns en girodel: mottagarens konto, betalningsmottagaren, betalaren, referensnumret, förfallodagen och beloppet samt bankstreckkoden och under den, på en rad, den virtuella streckkodens siffror. Delen liknar bankernas girblankett men följer inte dess mått.
+
+Om det finns flera hyresgäster står allas namn i sidans övre del. Också i girodelen är alla namn betalare om de ryms på en rad. Annars står där den första hyresgästens namn och _m.fl._
 
 Streckkoden på en sida för en månad har månadens förfallodag, så den kan betalas som en engångsbetalning. På en sida för flera månader är förfallodagen `000000`, och betalarens bank låter betalaren välja dagarna själv. Så får hyresgästen en återkommande betalning: hyresgästen skannar streckkoden med sin bankapp och sätter betalningens dagar enligt sidans lista över förfallodagar.
 
