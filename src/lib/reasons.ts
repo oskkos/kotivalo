@@ -186,6 +186,8 @@ export type AlertReason =
   | 'rent_payment_not_found'
   /** A year's months to mark changed since they were shown; the list is read again. */
   | 'rent_payments_changed'
+  /** The tenancy changed since its correction form was opened. */
+  | 'tenancy_changed'
   /** The amounts changed since they were read; the page reloads them. */
   | 'amount_changed'
   /** A paper's reading changed since its summary was opened for correcting. */
@@ -659,6 +661,10 @@ const texts: Record<Reason, () => ReasonText> = {
   amount_changed: () => ({
     title: m.reason_amount_changed_title(),
     text: m.reason_amount_changed(),
+  }),
+  tenancy_changed: () => ({
+    title: m.reason_tenancy_changed_title(),
+    text: m.reason_tenancy_changed(),
   }),
   paper_changed: () => ({
     title: m.reason_paper_changed_title(),

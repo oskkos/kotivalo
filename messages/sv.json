@@ -1651,6 +1651,8 @@
   "reason_tenancy_already_ending_title": "Upphörandet har redan registrerats",
   "reason_tenancy_cancel_later_tenancy": "Bostaden har ett senare hyresförhållande, så det här hyresförhållandets upphörande kan inte ångras.",
   "reason_tenancy_cancel_later_tenancy_title": "Upphörandet kan inte ångras",
+  "reason_tenancy_changed": "Hyresförhållandets uppgifter har ändrats efter att du öppnade formuläret. Rättelsen sparades inte. Ladda om sidan och gör rättelsen på nytt.",
+  "reason_tenancy_changed_title": "Hyresförhållandet har ändrats",
   "reason_tenancy_contract_already_made": "Hyresförhållandets avtal har redan markerats som ingånget, till exempel av en annan ägare. Ladda om sidan för att se det.",
   "reason_tenancy_contract_already_made_title": "Avtalet har redan markerats som ingånget",
   "reason_tenancy_contract_made_in_future": "Dagen då avtalet ingicks kan inte vara i framtiden.",

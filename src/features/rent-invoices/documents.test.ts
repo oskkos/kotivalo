@@ -362,7 +362,7 @@ describe('The credit transfer part of a rent invoice', () => {
       'Aino Koski, Mikko Lehtinen, Maria-Elisabeth Lindström-Virtanen ja Pekka Virtanen',
     )
     expect(slip.payer.value).toContain('Pekka Virtanen')
-    expect(drawn).toBe('Aino Koski ym.\nKuusikuja 3 B 12\n00100 Helsinki')
+    expect(drawn).toBe('Aino Koski ja muut\nKuusikuja 3 B 12\n00100 Helsinki')
   })
 
   test('one tenant has nothing to shorten', () => {

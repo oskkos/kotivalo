@@ -23,6 +23,8 @@ const ButtonLink = createLink(Button)
 export const Route = createFileRoute(
   '/_authed/properties/$propertyId/tenancy/$tenancyId/edit',
 )({
+  // The form starts from the stored values, never from an earlier visit's.
+  gcTime: 0,
   loader: async ({ params }) => {
     const result = await getTenancy({
       data: { propertyId: params.propertyId, tenancyId: params.tenancyId },
@@ -55,7 +57,7 @@ export const Route = createFileRoute(
 })
 
 function EditTenancyRoute() {
-  const { tenancy, others, property, today, rents, depositReturn } =
+  const { tenancy, version, others, property, today, rents, depositReturn } =
     Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
@@ -83,6 +85,7 @@ function EditTenancyRoute() {
         propertyId={propertyId}
         address={property.streetAddress}
         editing={tenancy}
+        version={version}
         startRent={rents.at(0)?.value}
         onSaved={async () => {
           await router.invalidate()

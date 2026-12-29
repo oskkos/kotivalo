@@ -1245,6 +1245,19 @@ export function tenancyRepository(db: Db) {
       }
     },
 
+    /**
+     * When the tenancy was last changed, in epoch milliseconds: its version,
+     * which a correction must have been made on. Read it before the tenancy,
+     * so that a change between the reads refuses the correction.
+     */
+    async versionOf(tenancyId: string): Promise<number | undefined> {
+      const rows = await db
+        .select({ updatedAt: tenancies.updatedAt })
+        .from(tenancies)
+        .where(eq(tenancies.id, tenancyId))
+      return rows[0]?.updatedAt.getTime()
+    },
+
     /** A tenancy, or null. */
     async get(tenancyId: string): Promise<Tenancy | null> {
       const rows = await selectWithTenants()
@@ -1356,7 +1369,9 @@ export function tenancyRepository(db: Db) {
     /**
      * Corrects a tenancy in place. `validTo` is its last day after the
      * correction, and the write applies only while the stored last day is
-     * still `expectedValidTo`, so an ending recorded meanwhile isn't lost.
+     * still `expectedValidTo`, so an ending recorded meanwhile isn't lost, and
+     * while the tenancy is at `expectedVersion`, so a tenant added meanwhile
+     * isn't either: the whole list of tenants is replaced.
      */
     async update(
       actorId: string,
@@ -1366,6 +1381,8 @@ export function tenancyRepository(db: Db) {
       change: {
         validTo: IsoDate | null
         expectedValidTo: IsoDate | null
+        /** The version (`versionOf`) the correction was made on. */
+        expectedVersion?: number
         /** The first rent period's move with a corrected start, or none. */
         firstRent?: { from: IsoDate; to: IsoDate } | null
         /** The first occupants period's move with a corrected start. */
@@ -1393,6 +1410,9 @@ export function tenancyRepository(db: Db) {
         change.expectedValidTo === null
           ? isNull(tenancies.validTo)
           : eq(tenancies.validTo, change.expectedValidTo),
+        change.expectedVersion === undefined
+          ? undefined
+          : eq(tenancies.updatedAt, new Date(change.expectedVersion)),
         noOverlap(propertyId, fields.validFrom, change.validTo, tenancyId),
         paymentsInside(fields.validFrom, change.validTo),
         rentExceptionsInside(fields.validFrom, change.validTo),

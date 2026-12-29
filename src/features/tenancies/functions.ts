@@ -116,8 +116,8 @@ export const createTenancy = createServerFn({ method: 'POST' })
 export const updateTenancy = createServerFn({ method: 'POST' })
   .validator(updateTenancyInput)
   .handler(async ({ data }) => {
-    const { propertyId, tenancyId, ...fields } = data
-    return update(await tenancyDeps(), propertyId, tenancyId, fields)
+    const { propertyId, tenancyId, version, ...fields } = data
+    return update(await tenancyDeps(), propertyId, tenancyId, fields, version)
   })
 
 export const endTenancy = createServerFn({ method: 'POST' })

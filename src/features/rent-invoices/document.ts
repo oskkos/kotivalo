@@ -37,7 +37,7 @@ export interface SlipBlock {
   payee: SlipField
   payer: SlipField
   /**
-   * The payer with the first tenant's name and *ym.* in place of every name,
+   * The payer with the first tenant's name and *ja muut* in place of every name,
    * for when the names don't fit on one line; null with one tenant.
    */
   payerShort: string | null
@@ -217,7 +217,7 @@ export function payerText(data: RentInvoiceData, locale: Locale): string {
 }
 
 /**
- * The first tenant's full name and *ym.*, and the flat's address; null with
+ * The first tenant's full name and *ja muut*, and the flat's address; null with
  * one tenant, whose long name wraps instead.
  */
 export function payerShortText(
