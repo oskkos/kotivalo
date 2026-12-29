@@ -868,6 +868,47 @@ describe('What the data export contains', () => {
     expect(jussiData.flats.length).toBeGreaterThan(3)
     expect(many.counter.queries).toBe(one.counter.queries)
   })
+
+  test('Every tenant is in the data export', async () => {
+    const id = await tenancyRepository(db).createWithRent(
+      'annika',
+      kuusikuja,
+      {
+        ...aino,
+        tenants: [{ ...aino.tenants[0], phone: '040 123 4567', email: null }],
+      },
+      89000,
+      now,
+    )
+    if (id.outcome !== 'created') {
+      throw new Error('expected a tenancy')
+    }
+    await env.DB.prepare(
+      "INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name, email) VALUES ('second', ?, 1, 'Mikko', 'Lehtinen', 'mikko@example.com')",
+    )
+      .bind(id.id)
+      .run()
+
+    const sheets = exportFiles(await loadExportData(deps()), 'fi')
+    const text = (name: string) =>
+      (sheets.find((s) => s.name === name)?.text ?? '').replace('\ufeff', '')
+    const rows = text('vuokralaiset.csv')
+      .split('\r\n')
+      .filter(Boolean)
+      .map((row) => row.split(';'))
+    expect(rows.slice(1)).toEqual([
+      ['Kuusikuja 3 B 12', '2025-03-15', 'Aino', 'Koski', '040 123 4567', ''],
+      [
+        'Kuusikuja 3 B 12',
+        '2025-03-15',
+        'Mikko',
+        'Lehtinen',
+        '',
+        'mikko@example.com',
+      ],
+    ])
+    expect(text('vuokrasuhteet.csv')).toContain('Aino Koski ja Mikko Lehtinen')
+  })
 })
 
 /** Data on the former flat that must stay out of Annika's export. */
@@ -1017,48 +1058,5 @@ describe('A contract not made in the data export', () => {
     // The fourth column is Sopimus tehty.
     expect(rows.find((row) => row[1] === 'Sara Niemi')?.[3]).toBe('')
     expect(rows.find((row) => row[1] === 'Aino Koski')?.[3]).toBe('2025-03-15')
-  })
-})
-
-describe('What the data export contains: the tenants', () => {
-  test('Every tenant is in the data export', async () => {
-    const id = await tenancyRepository(db).createWithRent(
-      'annika',
-      kuusikuja,
-      {
-        ...aino,
-        tenants: [{ ...aino.tenants[0], phone: '040 123 4567', email: null }],
-      },
-      89000,
-      now,
-    )
-    if (id.outcome !== 'created') {
-      throw new Error('expected a tenancy')
-    }
-    await env.DB.prepare(
-      "INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name, email) VALUES ('second', ?, 1, 'Mikko', 'Lehtinen', 'mikko@example.com')",
-    )
-      .bind(id.id)
-      .run()
-
-    const sheets = exportFiles(await loadExportData(deps()), 'fi')
-    const text = (name: string) =>
-      (sheets.find((s) => s.name === name)?.text ?? '').replace('\ufeff', '')
-    const rows = text('vuokralaiset.csv')
-      .split('\r\n')
-      .filter(Boolean)
-      .map((row) => row.split(';'))
-    expect(rows.slice(1)).toEqual([
-      ['Kuusikuja 3 B 12', '2025-03-15', 'Aino', 'Koski', '040 123 4567', ''],
-      [
-        'Kuusikuja 3 B 12',
-        '2025-03-15',
-        'Mikko',
-        'Lehtinen',
-        '',
-        'mikko@example.com',
-      ],
-    ])
-    expect(text('vuokrasuhteet.csv')).toContain('Aino Koski ja Mikko Lehtinen')
   })
 })

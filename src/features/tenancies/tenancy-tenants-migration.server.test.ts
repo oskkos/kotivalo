@@ -91,7 +91,7 @@ describe('Existing tenancies get their tenant', () => {
     expect(give).toHaveLength(1)
   })
 
-  test('An existing tenancy’s name is divided', async () => {
+  test("An existing tenancy's name is divided", async () => {
     const id = await storeTenancy('Aino Maria Koski', '040 123 4567')
     await migrate()
     const { results } = await env.DB.prepare(
