@@ -24,6 +24,7 @@ import {
   type DepositDeps,
   type ReturnInputFields,
 } from './deposits.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 15 January 2027 at noon in Finland.
@@ -48,9 +49,8 @@ function deps(userId = 'annika'): DepositDeps {
 }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: '2026-09-12',
   validFrom: '2026-10-01',

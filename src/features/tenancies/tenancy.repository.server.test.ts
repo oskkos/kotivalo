@@ -9,6 +9,8 @@ import {
   tenancyRepository,
   type TenancyFields,
 } from './tenancy.repository.server'
+import { tenantNamed } from '#/test/tenants'
+import { tenantNames } from '#/lib/tenant-names'
 
 const anId = expect.any(String) as string
 
@@ -28,9 +30,14 @@ const details = {
 }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: '040 123 4567',
-  tenantEmail: 'aino@example.com',
+  tenants: [
+    {
+      ...tenantNamed('Aino Koski'),
+      phone: '040 123 4567',
+      email: 'aino@example.com',
+    },
+  ],
+
   contractType: 'open_ended',
   contractMade: '2025-02-12',
   validFrom: '2025-03-01',
@@ -40,7 +47,7 @@ const aino: TenancyFields = {
 
 const fixed = (from: string, to: string): TenancyFields => ({
   ...aino,
-  tenantName: 'Mikko Lehtinen',
+  tenants: [tenantNamed('Mikko Lehtinen')],
   contractType: 'fixed_term',
   contractMade: from,
   validFrom: from,
@@ -79,7 +86,7 @@ describe('The tenancy repository', () => {
     await repo.create('annika', flat, aino, now)
     await repo.create('annika', other, aino, now)
     const list = await repo.forProperty(flat)
-    expect(list.map((t) => t.tenantName)).toEqual([
+    expect(list.map((t) => tenantNames(t.tenants))).toEqual([
       'Aino Koski',
       'Mikko Lehtinen',
     ])
@@ -87,7 +94,7 @@ describe('The tenancy repository', () => {
       validTo: null,
       noticeGivenBy: null,
       dueDay: 5,
-      tenantEmail: 'aino@example.com',
+      tenants: [{ email: 'aino@example.com' }],
     })
     expect(list[1]?.validTo).toBe('2025-02-28')
   })
@@ -164,7 +171,7 @@ describe('The tenancy repository', () => {
         'matti',
         flat,
         tenancyId,
-        { ...aino, tenantPhone: '040 765 4321' },
+        { ...aino, tenants: [{ ...aino.tenants[0], phone: '040 765 4321' }] },
         { validTo: null, expectedValidTo: null },
         now,
       ),
@@ -182,7 +189,7 @@ describe('The tenancy repository', () => {
         now,
       ),
     ).toBe(false)
-    expect((await repo.get(tenancyId))?.tenantPhone).toBe('040 123 4567')
+    expect((await repo.get(tenancyId))?.tenants[0].phone).toBe('040 123 4567')
   })
 
   test('an update that would overlap writes nothing', async () => {
@@ -203,12 +210,12 @@ describe('The tenancy repository', () => {
         'annika',
         flat,
         id,
-        { ...aino, tenantPhone: '040 765 4321' },
+        { ...aino, tenants: [{ ...aino.tenants[0], phone: '040 765 4321' }] },
         { validTo: null, expectedValidTo: null },
         now,
       ),
     ).toBe(true)
-    expect((await repo.get(id))?.tenantPhone).toBe('040 765 4321')
+    expect((await repo.get(id))?.tenants[0].phone).toBe('040 765 4321')
   })
 
   test('ending and cancelling set and restore the last day', async () => {
@@ -325,7 +332,7 @@ describe('The tenancy repository', () => {
     await repo.create('annika', flat, aino, now)
     const pekka = {
       ...aino,
-      tenantName: 'Pekka Virtanen',
+      tenants: [tenantNamed('Pekka Virtanen')],
       validFrom: '2023-06-01',
     }
     // Without the ending it runs indefinitely and overlaps Aino's.
@@ -349,7 +356,7 @@ describe('The tenancy repository', () => {
     )
     expect(added.outcome).toBe('created')
     expect((await repo.forProperty(flat))[1]).toMatchObject({
-      tenantName: 'Pekka Virtanen',
+      tenants: [tenantNamed('Pekka Virtanen')],
       validTo: '2025-02-28',
       noticeGivenBy: 'tenant',
       noticeDate: '2025-01-20',
@@ -539,7 +546,7 @@ describe("a tenancy's tenants", () => {
         'annika',
         flat,
         id,
-        { ...aino, tenantName: 'Aino Virtanen' },
+        { ...aino, tenants: [tenantNamed('Aino Virtanen')] },
         { validTo: null, expectedValidTo: null },
         now,
       ),
@@ -558,7 +565,7 @@ describe("a tenancy's tenants", () => {
         'annika',
         flat,
         id,
-        { ...aino, tenantName: 'Aino Virtanen' },
+        { ...aino, tenants: [tenantNamed('Aino Virtanen')] },
         { validTo: null, expectedValidTo: '2030-01-01' },
         now,
       ),
@@ -569,7 +576,7 @@ describe("a tenancy's tenants", () => {
         'matti',
         flat,
         id,
-        { ...aino, tenantName: 'Matti Virtanen' },
+        { ...aino, tenants: [tenantNamed('Matti Virtanen')] },
         { validTo: null, expectedValidTo: null },
         now,
       ),

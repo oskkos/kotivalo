@@ -6,6 +6,7 @@ import { propertyRepository } from '#/features/properties/property.repository.se
 import { createDb } from '#/server/platform/db.server'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { tenancyRepository } from './tenancy.repository.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 const repo = tenancyRepository(db)
@@ -53,9 +54,8 @@ beforeEach(async () => {
       'annika',
       flat,
       {
-        tenantName: 'Aino Koski',
-        tenantPhone: null,
-        tenantEmail: null,
+        tenants: [tenantNamed('Aino Koski')],
+
         contractType: 'open_ended',
         contractMade: '2025-02-12',
         validFrom: '2025-03-01',

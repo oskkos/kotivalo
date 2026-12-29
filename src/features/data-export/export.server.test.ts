@@ -24,6 +24,7 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { exportFiles } from './export-files'
 import { buildingInfoRepository } from '#/features/building-info/building-info.repository.server'
 import { loadExportData, type ExportDeps } from './export.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 30 November 2026 at noon in Finland.
@@ -76,9 +77,8 @@ const details = (streetAddress: string) => ({
 })
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'fixed_term',
   contractMade: '2025-03-15',
   validFrom: '2025-03-15',
@@ -997,7 +997,7 @@ describe('A contract not made in the data export', () => {
       kuusikuja,
       {
         ...aino,
-        tenantName: 'Sara Niemi',
+        tenants: [tenantNamed('Sara Niemi')],
         contractType: 'open_ended',
         contractMade: null,
         validFrom: '2027-02-01',
@@ -1025,7 +1025,10 @@ describe('What the data export contains: the tenants', () => {
     const id = await tenancyRepository(db).createWithRent(
       'annika',
       kuusikuja,
-      { ...aino, tenantPhone: '040 123 4567', tenantEmail: null },
+      {
+        ...aino,
+        tenants: [{ ...aino.tenants[0], phone: '040 123 4567', email: null }],
+      },
       89000,
       now,
     )

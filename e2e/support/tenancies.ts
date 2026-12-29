@@ -1,6 +1,6 @@
 // Tenancies from Playwright, through the app's own form. The app is in
 // English (the tests' language).
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { waitForHydration } from './sign-in'
 
 /**
@@ -9,10 +9,16 @@ import { waitForHydration } from './sign-in'
  */
 export const TENANCY_PAGE = /\/tenancy(\/(?!new$)[^/]+)?$/
 
-export interface TenantDetails {
+/** One tenant: the name is divided into first and last at its first space. */
+export interface TenantPerson {
   name: string
   phone?: string
   email?: string
+}
+
+export interface TenantDetails extends TenantPerson {
+  /** The tenancy's other tenants, added after the first. */
+  others?: TenantPerson[]
   /** Fixed-term when given, as typed. */
   termEnd?: string
   /** As typed (dd/mm/yyyy). */
@@ -46,6 +52,29 @@ export interface TenantDetails {
   }
 }
 
+async function fillPerson(group: Locator, person: TenantPerson) {
+  const [first = '', ...rest] = person.name.split(' ')
+  await group.getByRole('textbox', { name: 'First name' }).fill(first)
+  await group.getByRole('textbox', { name: 'Last name' }).fill(rest.join(' '))
+  if (person.phone !== undefined) {
+    await group.getByRole('textbox', { name: 'Phone' }).fill(person.phone)
+  }
+  if (person.email !== undefined) {
+    await group.getByRole('textbox', { name: 'Email' }).fill(person.email)
+  }
+}
+
+/** Adds one more tenant on the open new tenant or correction form. */
+export async function addPerson(page: Page, person: TenantPerson) {
+  await page
+    .getByRole('button', { name: /^Add (a second|another) tenant$/ })
+    .click()
+  await fillPerson(
+    page.getByRole('group', { name: /^Tenant \d$/ }).last(),
+    person,
+  )
+}
+
 /** Fills in the new tenant form without saving it. */
 export async function fillTenant(
   page: Page,
@@ -54,12 +83,12 @@ export async function fillTenant(
 ) {
   await page.goto(`/properties/${flatId}/tenancy/new`)
   await waitForHydration(page)
-  await page.getByRole('textbox', { name: 'Name' }).fill(tenant.name)
-  if (tenant.phone !== undefined) {
-    await page.getByRole('textbox', { name: 'Phone' }).fill(tenant.phone)
-  }
-  if (tenant.email !== undefined) {
-    await page.getByRole('textbox', { name: 'Email' }).fill(tenant.email)
+  await fillPerson(
+    page.getByRole('group', { name: 'Tenant', exact: true }),
+    tenant,
+  )
+  for (const other of tenant.others ?? []) {
+    await addPerson(page, other)
   }
   if (tenant.termEnd !== undefined) {
     await page.getByRole('button', { name: 'Fixed-term' }).click()

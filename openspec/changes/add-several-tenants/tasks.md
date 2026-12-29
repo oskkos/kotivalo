@@ -48,24 +48,24 @@
 
 ## 4. Several tenants on the forms
 
-- [ ] 4.1 `schemas.ts`: `tenants` in `tenancyFields`, from one to `MAX_TENANTS`, in place of the three fields, with the full name at most 100 characters. `src/lib/reasons.ts`: `tenants_too_many`
-- [ ] 4.2 `createTenancy` and `updateTenancy` pass the list on. `tenantName`, `tenantPhone` and `tenantEmail` leave `Tenancy` and `TenancyFields`; only the repository still writes the old columns
-- [ ] 4.3 `TenantFields.tsx` and `TenancyForm.tsx` (decision 6): adding and removing tenants, the note on removing in the correction form, the reasons by tenant, and the occupants that follow the number of tenants
-- [ ] 4.4 Messages in `fi.json` (*Etunimi*, *Sukunimi*, *Lisää toinen vuokralainen*, *Lisää vielä yksi vuokralainen*, the group and remove button names, the note, the reason), `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the diff
-- [ ] 4.5 `e2e/support/tenancies.ts`: `addTenant` divides `name` at its first space and takes more tenants; update `e2e/support/README.md`
-- [ ] 4.6 Component tests in `TenancyForm.test.tsx`:
+- [x] 4.1 `schemas.ts`: `tenants` in `tenancyFields`, from one to `MAX_TENANTS`, in place of the three fields, with the full name at most 100 characters. `src/lib/reasons.ts`: `tenants_too_many`
+- [x] 4.2 `createTenancy` and `updateTenancy` pass the list on. `tenantName`, `tenantPhone` and `tenantEmail` leave `Tenancy` and `TenancyFields`; only the repository still writes the old columns
+- [x] 4.3 `TenantFields.tsx` and `TenancyForm.tsx` (decision 6): adding and removing tenants, the note on removing in the correction form, the reasons by tenant, and the occupants that follow the number of tenants
+- [x] 4.4 Messages in `fi.json` (*Etunimi*, *Sukunimi*, *Lisää toinen vuokralainen*, *Lisää vielä yksi vuokralainen*, the group and remove button names, the note, the reason), `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the diff
+- [x] 4.5 `e2e/support/tenancies.ts`: `addTenant` divides `name` at its first space and takes more tenants; update `e2e/support/README.md`
+- [x] 4.6 Component tests in `TenancyForm.test.tsx`:
   - under "The tenants of a tenancy": "The only tenant can't be removed" and the form's half of "At most six tenants"
   - under "Occupants and fees of a new tenancy": "The occupants follow the number of tenants" and "The owner's number of occupants stays"
-- [ ] 4.7 Workers tests in `tenancies.server.test.ts`:
+- [x] 4.7 Workers tests in `tenancies.server.test.ts`:
   - under "The tenants of a tenancy": "A tenancy without a tenant is refused", "A refused correction keeps the tenants" and the server's half of "At most six tenants"
   - under "Tenancy dates and details": "Invalid tenant details are refused" and "A second tenant's details are checked"
   - under "Occupants and fees of a new tenancy": "Correcting the tenants keeps the occupants"
-- [ ] 4.8 Playwright in `e2e/tenancies.spec.ts`:
+- [x] 4.8 Playwright in `e2e/tenancies.spec.ts`:
   - under "The tenants of a tenancy": "Adding a couple as tenants", "Adding a second tenant to an existing tenancy" and "Removing a tenant added by mistake"
   - under "How a tenancy's tenants are named": "A couple on the flats list"
   - the axe scan of the form with two tenants
-- [ ] 4.9 Docs: `CONCEPT.md` §3 (the *New tenant* row) and `docs/agents/current-state.md`
-- [ ] 4.10 Run the Playwright specs this group edits locally, then `pnpm check:changed`, then commit `feat(tenancies): add several tenants to a tenancy`
+- [x] 4.9 Docs: `CONCEPT.md` §3 (the *New tenant* row) and `docs/agents/current-state.md`
+- [x] 4.10 Run the Playwright specs this group edits locally, then `pnpm check:changed`, then commit `feat(tenancies): add several tenants to a tenancy`
 
 ## 5. The user guide and the screenshots
 

@@ -14,6 +14,7 @@ import { fastestCpuMs } from '#/test/cpu-time'
 import type { Period as ValuePeriod } from '#/features/recurring-amounts/periods'
 import { flatStatistics, type FlatStatisticsInput } from './months'
 import { rentAndCharges, type TrendInput } from './trend'
+import { tenantNamed } from '#/test/tenants'
 
 const amount = (value: number, validFrom: string): ValuePeriod<number> => ({
   validFrom,
@@ -48,7 +49,7 @@ const flat = (): FlatStatisticsInput & TrendInput => ({
   ],
   tenancies: Array.from({ length: 5 }, (_, i) => ({
     id: `t${String(i)}`,
-    tenantName: 'Aino Koski',
+    tenants: [tenantNamed('Aino Koski')],
     validFrom: `${String(2018 + i * 2)}-01-01`,
     validTo: i === 4 ? null : `${String(2019 + i * 2)}-11-30`,
     dueDay: 5,

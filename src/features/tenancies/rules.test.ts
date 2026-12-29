@@ -81,9 +81,7 @@ describe('Tenancy dates and details', () => {
       validateTenancyDates(openEnded('2027-02-01', null), limits),
     ).toBeUndefined()
     const typed = {
-      tenantName: 'Sara Niemi',
-      tenantPhone: '',
-      tenantEmail: '',
+      tenants: [{ firstName: 'Sara', lastName: 'Niemi', phone: '', email: '' }],
       contractType: 'open_ended',
       contractState: 'not_made',
       contractMade: '30.12.2099',
@@ -116,9 +114,7 @@ describe('Tenancy dates and details', () => {
 
   test('Invalid tenant details are refused', () => {
     const typed = {
-      tenantName: 'Aino Koski',
-      tenantPhone: '',
-      tenantEmail: '',
+      tenants: [{ firstName: 'Aino', lastName: 'Koski', phone: '', email: '' }],
       contractType: 'open_ended',
       contractState: 'made',
       contractMade: '12.2.2025',
@@ -131,8 +127,12 @@ describe('Tenancy dates and details', () => {
         .safeParse({ ...typed, ...changes })
         .error?.issues.map((issue) => issue.message)
     expect(reasons({})).toBeUndefined()
-    expect(reasons({ tenantName: '  ' })).toEqual(['tenant_name_required'])
-    expect(reasons({ tenantEmail: 'aino@' })).toEqual(['email_invalid'])
+    expect(
+      reasons({ tenants: [{ ...typed.tenants[0], firstName: '  ' }] }),
+    ).toEqual(['tenant_name_required'])
+    expect(
+      reasons({ tenants: [{ ...typed.tenants[0], email: 'aino@' }] }),
+    ).toEqual(['email_invalid'])
     expect(reasons({ dueDay: '0' })).toEqual(['tenancy_due_day_invalid'])
     expect(reasons({ dueDay: '32' })).toEqual(['tenancy_due_day_invalid'])
   })
@@ -141,9 +141,9 @@ describe('Tenancy dates and details', () => {
 describe('tenancy details', () => {
   test('empty contact details become null, and a term only for a fixed term', () => {
     const parsed = tenancyFields.parse({
-      tenantName: ' Aino Koski ',
-      tenantPhone: ' ',
-      tenantEmail: '',
+      tenants: [
+        { firstName: ' Aino', lastName: 'Koski ', phone: ' ', email: '' },
+      ],
       contractType: 'open_ended',
       contractState: 'made',
       contractMade: '12.2.2025',
@@ -152,9 +152,9 @@ describe('tenancy details', () => {
       dueDay: '5',
     })
     expect(parsed).toMatchObject({
-      tenantName: 'Aino Koski',
-      tenantPhone: null,
-      tenantEmail: null,
+      tenants: [
+        { firstName: 'Aino', lastName: 'Koski', phone: null, email: null },
+      ],
       validFrom: '2025-03-01',
       termEnd: null,
       dueDay: 5,
@@ -165,8 +165,7 @@ describe('tenancy details', () => {
       contractState: 'made',
       contractMade: '12.2.2025',
       validFrom: '1.3.2025',
-      tenantPhone: '',
-      tenantEmail: '',
+      tenants: [{ firstName: 'Aino', lastName: '', phone: '', email: '' }],
       termEnd: '',
       dueDay: '5',
       deposit: '',
@@ -178,9 +177,20 @@ describe('tenancy details', () => {
 
   test('a name over 100 characters and a phone over 30 are refused', () => {
     const result = tenancyFields.safeParse({
-      tenantName: 'a'.repeat(101),
-      tenantPhone: '0'.repeat(31),
-      tenantEmail: '',
+      tenants: [
+        {
+          firstName: 'a'.repeat(50),
+          lastName: 'b'.repeat(50),
+          phone: '0'.repeat(30),
+          email: '',
+        },
+        {
+          firstName: 'a'.repeat(101),
+          lastName: '',
+          phone: '0'.repeat(31),
+          email: '',
+        },
+      ],
       contractType: 'open_ended',
       contractState: 'made',
       contractMade: '12.2.2025',
@@ -188,9 +198,15 @@ describe('tenancy details', () => {
       termEnd: '',
       dueDay: '5',
     })
-    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
-      'tenant_name_too_long',
-      'tenant_phone_too_long',
+    expect(
+      result.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.message,
+      ]),
+    ).toEqual([
+      ['tenants.0.lastName', 'tenant_name_too_long'],
+      ['tenants.1.firstName', 'tenant_name_too_long'],
+      ['tenants.1.phone', 'tenant_phone_too_long'],
     ])
   })
 })

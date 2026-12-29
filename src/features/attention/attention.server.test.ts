@@ -52,9 +52,8 @@ function countingDb() {
 }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: '2026-10-01',
   validFrom: '2026-10-01',

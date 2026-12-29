@@ -5,6 +5,7 @@ import type { FlatDetails } from './details.server'
 import type { TenancyWithPeriods } from './property-data.server'
 import { FlatDetailsPage } from './FlatDetailsPage'
 import { restoreProperty } from './functions'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English. Links render as plain anchors; the
 // router isn't under test here.
@@ -39,9 +40,7 @@ vi.mock('./functions', () => ({
 const aino: TenancyWithPeriods = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+
   tenants: [{ firstName: 'Aino', lastName: 'Koski', phone: null, email: null }],
   contractType: 'open_ended',
   contractMade: '2025-02-12',
@@ -446,7 +445,7 @@ describe('Months not fully paid', () => {
     const pekka: TenancyWithPeriods = {
       ...aino,
       id: 't0',
-      tenantName: 'Pekka Virtanen',
+      tenants: [tenantNamed('Pekka Virtanen')],
       validFrom: '2024-01-01',
       validTo: '2026-11-10',
       noticeGivenBy: 'tenant',

@@ -89,6 +89,7 @@ import { createR2Storage } from '#/server/platform/storage.server'
 import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { grantPlus, removePlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 15 January 2027 at noon in Finland.
@@ -199,9 +200,8 @@ async function snapshot() {
 }
 
 let tenant = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null as string | null,
-  tenantEmail: null as string | null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended' as const,
   contractMade: '2025-02-12',
   termEnd: null as string | null,
@@ -246,9 +246,8 @@ beforeEach(async () => {
   koivupolku = await add('Koivupolku 7 A 4')
   await add('Kuusikuja 3 B 12')
   tenant = {
-    tenantName: 'Aino Koski',
-    tenantPhone: null,
-    tenantEmail: null,
+    tenants: [tenantNamed('Aino Koski')],
+
     contractType: 'open_ended' as const,
     contractMade: '2025-02-12',
     termEnd: null,
@@ -389,7 +388,7 @@ const writes: [string, () => Promise<{ ok: boolean }>][] = [
     () =>
       updateTenancy(deps(), koivupolku, tenancy, {
         ...tenant,
-        tenantName: 'Aino Virta',
+        tenants: [tenantNamed('Aino Virta')],
         validFrom: '2026-01-01',
       }),
   ],
@@ -1032,7 +1031,11 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
         'annika',
         koivupolku,
         tenancy,
-        { ...tenant, tenantName: 'Aino Virta', validFrom: '2026-01-01' },
+        {
+          ...tenant,
+          tenants: [tenantNamed('Aino Virta')],
+          validFrom: '2026-01-01',
+        },
         { validTo: null, expectedValidTo: null },
         now,
       ),

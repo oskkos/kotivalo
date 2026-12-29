@@ -11,6 +11,7 @@ import {
 import { chargeFields } from '#/lib/charge-fields'
 import { parseDecimal } from '#/lib/decimal'
 import type { FieldReason } from '#/lib/reasons'
+import { fullName, MAX_TENANTS } from '#/lib/tenant-names'
 import { CONTRACT_TYPES, NOTICE_GIVERS } from '#/server/db/schema'
 
 /** Whether a tenancy's contract is made (openspec: "Marking a tenancy's contract made"). */
@@ -20,7 +21,7 @@ export type ContractState = (typeof CONTRACT_STATES)[number]
 const id = z.string().min(1).max(64)
 const reason = (code: FieldReason) => ({ error: code })
 
-/** The longest tenant name and phone number, in characters. */
+/** The longest full name and phone number of a tenant, in characters. */
 export const MAX_TENANT_NAME = 100
 export const MAX_TENANT_PHONE = 30
 
@@ -32,11 +33,13 @@ const optional = (max: number, code: FieldReason) =>
     .max(max, reason(code))
     .transform((text) => (text === '' ? null : text))
 
-export const typedTenantName = z
+export const typedFirstName = z
   .string(reason('tenant_name_required'))
   .trim()
   .min(1, reason('tenant_name_required'))
   .max(MAX_TENANT_NAME, reason('tenant_name_too_long'))
+
+export const typedLastName = optional(MAX_TENANT_NAME, 'tenant_name_too_long')
 
 export const typedTenantPhone = optional(
   MAX_TENANT_PHONE,
@@ -58,6 +61,42 @@ export const typedTenantEmail = z
     }
     return text
   })
+
+/**
+ * Whether a last name makes the full name too long; the first name alone is
+ * checked by its own schema.
+ */
+export function tenantNameTooLong(firstName: string, lastName: string) {
+  return (
+    lastName.trim() !== '' &&
+    fullName({ firstName: firstName.trim(), lastName: lastName.trim() })
+      .length > MAX_TENANT_NAME
+  )
+}
+
+/** A tenant as typed; a too long full name is told on the last name. */
+const typedTenantFields = z
+  .object({
+    firstName: typedFirstName,
+    lastName: typedLastName,
+    phone: typedTenantPhone,
+    email: typedTenantEmail,
+  })
+  .superRefine((tenant, context) => {
+    if (tenantNameTooLong(tenant.firstName, tenant.lastName ?? '')) {
+      context.addIssue({
+        code: 'custom',
+        path: ['lastName'],
+        message: 'tenant_name_too_long' satisfies FieldReason,
+      })
+    }
+  })
+
+/** A tenancy's tenants in order (openspec: "The tenants of a tenancy"). */
+const typedTenants = z
+  .array(typedTenantFields, reason('tenant_name_required'))
+  .min(1, reason('tenant_name_required'))
+  .max(MAX_TENANTS, reason('tenants_too_many'))
 
 /** A due day as typed: a whole number from 1 to 31. */
 export const typedDueDay = z
@@ -94,9 +133,7 @@ export const typedDeposit = z
 /** A tenancy's details as typed; the term's end only for a fixed term. */
 export const tenancyFields = z
   .object({
-    tenantName: typedTenantName,
-    tenantPhone: typedTenantPhone,
-    tenantEmail: typedTenantEmail,
+    tenants: typedTenants,
     contractType: z.enum(CONTRACT_TYPES),
     /** Whether the contract is made; `contractMade` is then its date. */
     contractState: z.enum(CONTRACT_STATES),

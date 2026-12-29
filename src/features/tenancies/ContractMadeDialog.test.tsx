@@ -24,9 +24,7 @@ vi.mock('@tanstack/react-router', async (original) => ({
 const sara: Tenancy & TenancyPeriods = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Sara Niemi',
-  tenantPhone: null,
-  tenantEmail: null,
+
   tenants: [{ firstName: 'Sara', lastName: 'Niemi', phone: null, email: null }],
   contractType: 'open_ended',
   contractMade: null,

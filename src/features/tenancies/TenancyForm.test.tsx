@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Period } from '#/features/recurring-amounts/periods'
 import type { FeeOfTenancy } from './fees'
 import type { Tenancy } from './tenancy.repository.server'
 import { previousTenancy, TenancyForm } from './TenancyForm'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English, so the form is in English.
 const createTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
@@ -21,9 +22,6 @@ vi.mock('./functions', () => ({
 const aino: Tenancy = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Aino Koski',
-  tenantPhone: '040 123 4567',
-  tenantEmail: null,
   tenants: [
     {
       firstName: 'Aino',
@@ -195,7 +193,8 @@ describe('The rent of a new tenancy', () => {
 
   test('The rent is required', async () => {
     const { user } = setup()
-    await user.type(box('Name'), 'Mikko Lehtinen')
+    await user.type(box('First name'), 'Mikko')
+    await user.type(box('Last name'), 'Lehtinen')
     await user.type(box('Starts'), '01/01/2027')
     await user.type(box('Due day'), '5')
     await user.click(screen.getByRole('button', { name: 'Save tenant' }))
@@ -211,7 +210,7 @@ describe('The rent of a new tenancy', () => {
     const pekka: Tenancy = {
       ...aino,
       id: 't0',
-      tenantName: 'Pekka Virtanen',
+      tenants: [tenantNamed('Pekka Virtanen')],
       validFrom: '2023-06-01',
       validTo: '2025-02-28',
     }
@@ -228,7 +227,8 @@ describe('tenancy form', () => {
   test('saves a new tenant and sends the fields as typed', async () => {
     createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
     const { user, onSaved } = setup()
-    await user.type(box('Name'), 'Mikko Lehtinen')
+    await user.type(box('First name'), 'Mikko')
+    await user.type(box('Last name'), 'Lehtinen')
     await user.click(screen.getByRole('button', { name: 'Fixed-term' }))
     await user.type(box('Starts'), '01/01/2027')
     await user.type(box('Ends'), '31/12/2027')
@@ -244,9 +244,9 @@ describe('tenancy form', () => {
     expect(createTenancy).toHaveBeenCalledWith({
       data: {
         propertyId: 'flat',
-        tenantName: 'Mikko Lehtinen',
-        tenantPhone: '',
-        tenantEmail: '',
+        tenants: [
+          { firstName: 'Mikko', lastName: 'Lehtinen', phone: '', email: '' },
+        ],
         contractType: 'fixed_term',
         contractMade: '01/01/2027',
         contractState: 'made',
@@ -269,7 +269,8 @@ describe('tenancy form', () => {
   test("the server's reason for the occupants shows under the field", async () => {
     createTenancy.mockResolvedValue({ ok: false, reason: 'occupants_invalid' })
     const { user } = setup()
-    await user.type(box('Name'), 'Mikko Lehtinen')
+    await user.type(box('First name'), 'Mikko')
+    await user.type(box('Last name'), 'Lehtinen')
     await user.type(box('Starts'), '01/12/2026')
     await user.type(box('Monthly rent (€)'), '890')
     await user.type(box('Due day'), '5')
@@ -291,7 +292,8 @@ describe('tenancy form', () => {
   test("a server's field reason shows under its field", async () => {
     createTenancy.mockResolvedValue({ ok: false, reason: 'tenancy_overlaps' })
     const { user } = setup()
-    await user.type(box('Name'), 'Mikko Lehtinen')
+    await user.type(box('First name'), 'Mikko')
+    await user.type(box('Last name'), 'Lehtinen')
     await user.type(box('Starts'), '01/12/2026')
     await user.type(box('Monthly rent (€)'), '890')
     await user.type(box('Due day'), '5')
@@ -306,7 +308,9 @@ describe('tenancy form', () => {
   test('an empty name is refused before sending', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('button', { name: 'Save tenant' }))
-    expect(await screen.findByText("Enter the tenant's name.")).toBeVisible()
+    expect(
+      await screen.findByText("Enter the tenant's first name."),
+    ).toBeVisible()
     expect(createTenancy).not.toHaveBeenCalled()
   })
 
@@ -314,7 +318,8 @@ describe('tenancy form', () => {
     updateTenancy.mockResolvedValue({ ok: true })
     const { user, onSaved } = setup(aino)
     expect(screen.getByRole('heading', { name: 'Edit tenancy' })).toBeVisible()
-    expect(box('Name')).toHaveValue('Aino Koski')
+    expect(box('First name')).toHaveValue('Aino')
+    expect(box('Last name')).toHaveValue('Koski')
     expect(box('Contract made')).toHaveValue('12/02/2025')
     expect(
       screen.queryByRole('textbox', { name: 'Monthly rent (€)' }),
@@ -328,7 +333,14 @@ describe('tenancy form', () => {
     expect(updateTenancy).toHaveBeenCalledWith({
       data: expect.objectContaining({
         tenancyId: 't1',
-        tenantPhone: '040 765 4321',
+        tenants: [
+          {
+            firstName: 'Aino',
+            lastName: 'Koski',
+            phone: '040 765 4321',
+            email: '',
+          },
+        ],
         contractMade: '12/02/2025',
         contractState: 'made',
       }) as unknown,
@@ -345,7 +357,7 @@ describe('the previous tenancy in the new tenant form', () => {
   const mikko: Tenancy = {
     ...aino,
     id: 't2',
-    tenantName: 'Mikko Lehtinen',
+    tenants: [tenantNamed('Mikko Lehtinen')],
     contractType: 'fixed_term',
     validFrom: '2027-01-01',
     termEnd: '2027-06-30',
@@ -356,17 +368,17 @@ describe('the previous tenancy in the new tenant form', () => {
   const today = '2026-11-22'
 
   test('is the latest tenancy ending before the start entered', () => {
-    expect(previousTenancy(flat, '2027-07-01', today)?.tenantName).toBe(
-      'Mikko Lehtinen',
-    )
-    expect(previousTenancy(flat, '2027-01-01', today)?.tenantName).toBe(
-      'Aino Koski',
-    )
+    expect(
+      previousTenancy(flat, '2027-07-01', today)?.tenants[0].firstName,
+    ).toBe('Mikko')
+    expect(
+      previousTenancy(flat, '2027-01-01', today)?.tenants[0].firstName,
+    ).toBe('Aino')
   })
 
   test('is the latest tenancy before a start is entered', () => {
-    expect(previousTenancy(flat, undefined, today)?.tenantName).toBe(
-      'Mikko Lehtinen',
+    expect(previousTenancy(flat, undefined, today)?.tenants[0].firstName).toBe(
+      'Mikko',
     )
   })
 
@@ -384,7 +396,8 @@ describe('an earlier tenancy in the new tenant form', () => {
     expect(
       screen.queryByRole('checkbox', { name: /Notice has already been given/ }),
     ).toBeNull()
-    await user.type(box('Name'), 'Pekka Virtanen')
+    await user.type(box('First name'), 'Pekka')
+    await user.type(box('Last name'), 'Virtanen')
     await user.type(box('Starts'), '01/06/2023')
     await user.type(box('Monthly rent (€)'), '850')
     await user.type(box('Due day'), '5')
@@ -416,7 +429,8 @@ describe('an earlier tenancy in the new tenant form', () => {
       reason: 'tenancy_end_before_notice_period',
     })
     const { user } = setup(undefined, [])
-    await user.type(box('Name'), 'Pekka Virtanen')
+    await user.type(box('First name'), 'Pekka')
+    await user.type(box('Last name'), 'Virtanen')
     await user.type(box('Starts'), '01/06/2023')
     await user.type(box('Monthly rent (€)'), '850')
     await user.type(box('Due day'), '5')
@@ -476,7 +490,8 @@ describe('Occupants and fees of a new tenancy', () => {
   test('A checked fee is copied to the new tenancy', async () => {
     createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
     const { user, onSaved } = setup(undefined, [ending], ainoRents, fees)
-    await user.type(box('Name'), 'Mikko Lehtinen')
+    await user.type(box('First name'), 'Mikko')
+    await user.type(box('Last name'), 'Lehtinen')
     await user.type(box('Starts'), '01/01/2027')
     await user.clear(box('Monthly rent (€)'))
     await user.type(box('Monthly rent (€)'), '890')
@@ -493,6 +508,28 @@ describe('Occupants and fees of a new tenancy', () => {
       copyFeeIds: ['water'],
       occupants: '1',
     })
+  })
+
+  test('The occupants follow the number of tenants', async () => {
+    const { user } = setup()
+    await user.click(
+      screen.getByRole('button', { name: 'Add a second tenant' }),
+    )
+    expect(box('Occupants')).toHaveValue('2')
+    // Only visiting the field is not a choice.
+    await user.click(box('Occupants'))
+    await user.click(screen.getByRole('button', { name: 'Remove tenant 2' }))
+    expect(box('Occupants')).toHaveValue('1')
+  })
+
+  test("The owner's number of occupants stays", async () => {
+    const { user } = setup()
+    await user.clear(box('Occupants'))
+    await user.type(box('Occupants'), '3')
+    await user.click(
+      screen.getByRole('button', { name: 'Add a second tenant' }),
+    )
+    expect(box('Occupants')).toHaveValue('3')
   })
 
   test('No fees are offered for the first tenancy', () => {
@@ -540,7 +577,8 @@ describe("A tenancy's deposit", () => {
 
   test('An invalid deposit is refused', async () => {
     const { user } = setup()
-    await user.type(box('Name'), 'Mikko Lehtinen')
+    await user.type(box('First name'), 'Mikko')
+    await user.type(box('Last name'), 'Lehtinen')
     await user.type(box('Starts'), '01/01/2027')
     await user.type(box('Monthly rent (€)'), '890')
     await user.type(box('Due day'), '5')
@@ -553,7 +591,8 @@ describe("A tenancy's deposit", () => {
   test('the deposit is sent as typed', async () => {
     createTenancy.mockResolvedValue({ ok: true, tenancyId: 't9' })
     const { user } = setup()
-    await user.type(box('Name'), 'Mikko Lehtinen')
+    await user.type(box('First name'), 'Mikko')
+    await user.type(box('Last name'), 'Lehtinen')
     await user.type(box('Starts'), '01/01/2027')
     await user.type(box('Monthly rent (€)'), '890')
     await user.type(box('Due day'), '5')
@@ -578,7 +617,8 @@ describe('Attaching the lease on the new tenant form', () => {
     user: ReturnType<typeof userEvent.setup>,
     file?: File,
   ) {
-    await user.type(box('Name'), 'Aino Koski')
+    await user.type(box('First name'), 'Aino')
+    await user.type(box('Last name'), 'Koski')
     await user.type(box('Starts'), '01/03/2025')
     await user.clear(box('Contract made'))
     await user.type(box('Contract made'), '12/02/2025')
@@ -621,7 +661,8 @@ describe('Attaching the lease on the new tenant form', () => {
     createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
     addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
     const { user, onSaved } = setup()
-    await user.type(box('Name'), 'Aino Koski')
+    await user.type(box('First name'), 'Aino')
+    await user.type(box('Last name'), 'Koski')
     await user.type(box('Starts'), '01/03/2025')
     await user.type(box('Monthly rent (€)'), '890')
     await user.type(box('Due day'), '5')
@@ -695,7 +736,8 @@ describe('Attaching the lease on the new tenant form', () => {
   test('A lease chosen before Ei vielä is not stored', async () => {
     createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
     const { user, onSaved } = setup()
-    await user.type(box('Name'), 'Sara Niemi')
+    await user.type(box('First name'), 'Sara')
+    await user.type(box('Last name'), 'Niemi')
     await user.type(box('Starts'), '01/02/2027')
     await user.click(screen.getByRole('button', { name: 'Made' }))
     await user.upload(
@@ -718,5 +760,97 @@ describe('Attaching the lease on the new tenant form', () => {
   test('Correcting a tenancy has no lease section', () => {
     setup(aino)
     expect(screen.queryByRole('heading', { name: 'Lease' })).toBeNull()
+  })
+})
+
+describe('The tenants of a tenancy', () => {
+  const removeNote = /Remove a tenant only if they were added by mistake/
+  const couple: Tenancy = {
+    ...aino,
+    tenants: [tenantNamed('Aino Koski'), tenantNamed('Mikko Lehtinen')],
+  }
+  const group = (name: string) => within(screen.getByRole('group', { name }))
+
+  test("The only tenant can't be removed", () => {
+    setup(aino)
+    expect(screen.getByRole('group', { name: 'Tenant' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()
+    expect(screen.queryByText(removeNote)).toBeNull()
+  })
+
+  test('At most six tenants', async () => {
+    const { user } = setup()
+    await user.click(
+      screen.getByRole('button', { name: 'Add a second tenant' }),
+    )
+    for (let n = 3; n <= 6; n++) {
+      await user.click(
+        screen.getByRole('button', { name: 'Add another tenant' }),
+      )
+    }
+    expect(screen.getByRole('group', { name: 'Tenant 6' })).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: /^Add (a second|another) tenant$/ }),
+    ).toBeNull()
+  })
+
+  test('the fields of an added tenant take the focus', async () => {
+    const { user } = setup()
+    await user.click(
+      screen.getByRole('button', { name: 'Add a second tenant' }),
+    )
+    expect(
+      group('Tenant 2').getByRole('textbox', { name: 'First name' }),
+    ).toHaveFocus()
+  })
+
+  test('removing the first tenant makes the next one the first', async () => {
+    updateTenancy.mockResolvedValue({ ok: true })
+    const { user, onSaved } = setup(couple)
+    expect(screen.getByText(removeNote)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Remove tenant 1' }))
+    expect(box('First name')).toHaveValue('Mikko')
+    expect(screen.queryByText(removeNote)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled()
+    })
+    expect(updateTenancy).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        tenants: [
+          { firstName: 'Mikko', lastName: 'Lehtinen', phone: '', email: '' },
+        ],
+      }) as unknown,
+    })
+  })
+
+  test('a reason shows on the tenant it is about', async () => {
+    const { user } = setup(couple)
+    const second = group('Tenant 2')
+    await user.clear(second.getByRole('textbox', { name: 'First name' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(
+      await second.findByText("Enter the tenant's first name."),
+    ).toBeVisible()
+    expect(
+      group('Tenant 1').queryByText("Enter the tenant's first name."),
+    ).toBeNull()
+    expect(updateTenancy).not.toHaveBeenCalled()
+  })
+
+  test('a too long full name is told under the last name', async () => {
+    const { user } = setup({
+      ...aino,
+      tenants: [tenantNamed(`${'a'.repeat(60)} ${'b'.repeat(40)}`)],
+    })
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(
+      await screen.findByText(
+        'The name is too long. Use at most 100 characters.',
+      ),
+    ).toBeVisible()
+    expect(box('Last name')).toBeInvalid()
+    expect(box('First name')).toBeValid()
+    expect(updateTenancy).not.toHaveBeenCalled()
   })
 })

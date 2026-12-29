@@ -54,12 +54,21 @@ import {
   typedDeposit,
   typedDueDay,
   typedOccupants,
+  tenantNameTooLong,
+  typedFirstName,
+  typedLastName,
   typedTenantEmail,
-  typedTenantName,
   typedTenantPhone,
   type ContractState,
 } from './schemas'
 import type { Tenancy } from './tenancy.repository.server'
+import {
+  EMPTY_TENANT,
+  TenantFields,
+  typedTenant,
+  type TypedTenant,
+} from './TenantFields'
+import { tenantNames } from '#/lib/tenant-names'
 import { Page } from '#/components/Page'
 
 interface Props {
@@ -94,9 +103,6 @@ interface Props {
 }
 
 type Field =
-  | 'tenantName'
-  | 'tenantPhone'
-  | 'tenantEmail'
   | 'contractMade'
   | 'validFrom'
   | 'termEnd'
@@ -110,10 +116,6 @@ type Field =
 
 /** The field a server's reason belongs under; others are alerts. */
 const FIELD_OF_TENANCY: Partial<Record<FieldReason, Field>> = {
-  tenant_name_required: 'tenantName',
-  tenant_name_too_long: 'tenantName',
-  tenant_phone_too_long: 'tenantPhone',
-  email_invalid: 'tenantEmail',
   tenancy_contract_made_in_future: 'contractMade',
   tenancy_overlaps: 'validFrom',
   tenancy_start_before_ownership: 'validFrom',
@@ -182,6 +184,22 @@ function Section(props: { title: string; children: ReactNode }) {
   )
 }
 
+/** The form's name for a field of the tenant at `index`. */
+function tenantField<Name extends keyof TypedTenant>(
+  index: number,
+  name: Name,
+) {
+  return `tenants[${String(index)}].${name}` as `tenants[${number}].${Name}`
+}
+
+/** How each field of a tenant is checked. */
+const TENANT_SCHEMAS = {
+  firstName: typedFirstName,
+  lastName: typedLastName,
+  phone: typedTenantPhone,
+  email: typedTenantEmail,
+}
+
 const pair = {
   display: 'grid',
   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
@@ -211,6 +229,10 @@ export function TenancyForm(props: Props) {
   const stateEditedRef = useRef(editing !== undefined)
   const madeAtFocusRef = useRef('')
   const rentEditedRef = useRef(false)
+  // The occupants follow the number of tenants until the user edits them
+  // (openspec: "Occupants and fees of a new tenancy").
+  const occupantsEditedRef = useRef(false)
+  const occupantsAtFocusRef = useRef('')
   // An earlier tenancy's ending (adding only, a start before today).
   const [ended, setEnded] = useState(false)
   // The previous tenancy's fees to continue (adding only), by id.
@@ -225,9 +247,7 @@ export function TenancyForm(props: Props) {
 
   const form = useForm({
     defaultValues: {
-      tenantName: editing?.tenantName ?? '',
-      tenantPhone: editing?.tenantPhone ?? '',
-      tenantEmail: editing?.tenantEmail ?? '',
+      tenants: editing?.tenants.map(typedTenant) ?? [EMPTY_TENANT],
       contractType: editing?.contractType ?? 'open_ended',
       contractState: initialContractState,
       contractMade: editing?.contractMade
@@ -312,7 +332,12 @@ export function TenancyForm(props: Props) {
                   propertyId: props.propertyId,
                   file: prepared,
                   tenancyId,
-                  tenantName: fields.tenantName,
+                  tenantName: tenantNames(
+                    fields.tenants.map((tenant) => ({
+                      firstName: tenant.firstName.trim(),
+                      lastName: tenant.lastName.trim(),
+                    })),
+                  ),
                   date: fields.contractMade || fields.validFrom,
                 })
           await props.onSaved(leaseNotSaved)
@@ -333,6 +358,12 @@ export function TenancyForm(props: Props) {
 
   const submitting = useSelector(form.store, (s) => s.isSubmitting)
   const contractType = useSelector(form.store, (s) => s.values.contractType)
+  const tenantCount = useSelector(form.store, (s) => s.values.tenants.length)
+  const occupantsFollow = (tenants: number) => {
+    if (!occupantsEditedRef.current) {
+      form.setFieldValue('occupants', String(tenants))
+    }
+  }
   const start = useSelector(form.store, (s) => parseFiDate(s.values.validFrom))
   const previous = previousTenancy(props.tenancies ?? [], start, props.today)
   // The previous tenancy's fees, offered unchecked; before a start is entered,
@@ -466,62 +497,51 @@ export function TenancyForm(props: Props) {
             }}
           >
             {m.tenancy_form_previous({
-              name: previous.tenantName,
+              name: tenantNames(previous.tenants),
               date: formatDate(previous.validTo),
             })}
           </Box>
         ) : null}
-        <Section title={m.tenancy_form_tenant()}>
-          <form.Field
-            name="tenantName"
-            validators={{ onChange: typedTenantName }}
-            listeners={{ onChange: clear('tenantName') }}
-          >
-            {(field) => (
-              <TextField
-                field={field}
-                reason={reasons.tenantName}
-                label={m.tenancy_form_name()}
-                autoComplete="off"
-              />
-            )}
-          </form.Field>
-          <Box sx={pair}>
+        <TenantFields
+          count={tenantCount}
+          correcting={editing !== undefined}
+          disabled={submitting}
+          onAdd={() => {
+            form.pushFieldValue('tenants', EMPTY_TENANT)
+            occupantsFollow(tenantCount + 1)
+          }}
+          onRemove={(index) => {
+            void form.removeFieldValue('tenants', index)
+            occupantsFollow(tenantCount - 1)
+          }}
+          renderField={(index, name, children) => (
             <form.Field
-              name="tenantPhone"
-              validators={{ onChange: typedTenantPhone }}
-              listeners={{ onChange: clear('tenantPhone') }}
+              name={tenantField(index, name)}
+              validators={{
+                // The full name's length depends on both names.
+                onChangeListenTo:
+                  name === 'lastName'
+                    ? [tenantField(index, 'firstName')]
+                    : undefined,
+                onChange: ({ value }: { value: string }) => {
+                  const result = TENANT_SCHEMAS[name].safeParse(value)
+                  if (!result.success) {
+                    return result.error.issues[0].message
+                  }
+                  return name === 'lastName' &&
+                    tenantNameTooLong(
+                      form.getFieldValue(tenantField(index, 'firstName')),
+                      value,
+                    )
+                    ? ('tenant_name_too_long' satisfies FieldReason)
+                    : undefined
+                },
+              }}
             >
-              {(field) => (
-                <TextField
-                  field={field}
-                  reason={reasons.tenantPhone}
-                  label={m.tenancy_form_phone()}
-                  type="tel"
-                  autoComplete="off"
-                />
-              )}
+              {children}
             </form.Field>
-            <form.Field
-              name="tenantEmail"
-              validators={{ onChange: typedTenantEmail }}
-              listeners={{ onChange: clear('tenantEmail') }}
-            >
-              {(field) => (
-                <TextField
-                  field={field}
-                  reason={reasons.tenantEmail}
-                  label={m.tenancy_form_email()}
-                  type="email"
-                  autoComplete="off"
-                />
-              )}
-            </form.Field>
-          </Box>
-          <Typography variant="body2" color="text.secondary">
-            {m.tenancy_form_contact_note()}
-          </Typography>
-        </Section>
+          )}
+        />
         <Section title={m.tenancy_contract()}>
           <form.Field name="contractType">
             {(field) => (
@@ -685,7 +705,14 @@ export function TenancyForm(props: Props) {
               <form.Field
                 name="occupants"
                 validators={{ onChange: typedOccupants }}
-                listeners={{ onChange: clear('occupants') }}
+                listeners={{
+                  onChange: clear('occupants'),
+                  onBlur: ({ value }) => {
+                    if (value !== occupantsAtFocusRef.current) {
+                      occupantsEditedRef.current = true
+                    }
+                  },
+                }}
               >
                 {(field) => (
                   <TextField
@@ -693,6 +720,9 @@ export function TenancyForm(props: Props) {
                     reason={reasons.occupants}
                     label={m.tenancy_form_occupants()}
                     slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+                    onFocus={() => {
+                      occupantsAtFocusRef.current = field.state.value
+                    }}
                   />
                 )}
               </form.Field>

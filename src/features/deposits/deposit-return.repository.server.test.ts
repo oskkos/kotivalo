@@ -10,6 +10,7 @@ import { createDb } from '#/server/platform/db.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import { depositReturnRepository } from './deposit-return.repository.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 const repo = depositReturnRepository(db)
@@ -29,9 +30,8 @@ const details = {
 }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'fixed_term',
   contractMade: '2025-03-15',
   validFrom: '2025-03-15',

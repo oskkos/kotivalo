@@ -30,6 +30,7 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { emailSchema } from '#/features/authentication/schemas'
 import { sharingRepository } from './sharing.repository.server'
 import { inviteToProperty, type SharingDeps } from './sharing.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 15 January 2027 at noon in Finland.
@@ -115,9 +116,8 @@ beforeEach(async () => {
     'annika',
     flat,
     {
-      tenantName: 'Aino Koski',
-      tenantPhone: null,
-      tenantEmail: null,
+      tenants: [tenantNamed('Aino Koski')],
+
       contractType: 'open_ended',
       contractMade: '2025-02-12',
       termEnd: null,

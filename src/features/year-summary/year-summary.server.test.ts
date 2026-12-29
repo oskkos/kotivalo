@@ -21,6 +21,7 @@ import {
   type YearSummaryDeps,
 } from './year-summary.server'
 import { yearEstimate } from './estimate'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 25 November 2026 at noon in Finland.
@@ -69,9 +70,8 @@ const details = (streetAddress: string) => ({
 })
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'fixed_term',
   contractMade: '2025-03-15',
   validFrom: '2025-03-15',
@@ -922,7 +922,7 @@ describe("A former owner's year summary", () => {
         kuusikuja,
         {
           ...aino,
-          tenantName: 'Pekka Laine',
+          tenants: [tenantNamed('Pekka Laine')],
           contractMade: '2025-06-01',
           validFrom: '2025-07-01',
           termEnd: '2026-06-30',

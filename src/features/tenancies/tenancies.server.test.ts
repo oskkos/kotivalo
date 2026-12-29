@@ -42,6 +42,8 @@ import {
   tenancyRepository,
   type TenancyFields,
 } from './tenancy.repository.server'
+import { tenantNamed } from '#/test/tenants'
+import { createTenancyInput } from './schemas'
 
 const db = createDb(env.DB)
 // 22 November 2026 at noon in Finland, unless a test moves it.
@@ -68,9 +70,14 @@ function deps(userId = 'annika'): TenancyDeps {
 }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: '040 123 4567',
-  tenantEmail: 'aino@example.com',
+  tenants: [
+    {
+      ...tenantNamed('Aino Koski'),
+      phone: '040 123 4567',
+      email: 'aino@example.com',
+    },
+  ],
+
   contractType: 'open_ended',
   contractMade: '2025-02-12',
   validFrom: '2025-03-01',
@@ -80,9 +87,8 @@ const aino: TenancyFields = {
 
 const fixedTerm = (validFrom: string, termEnd: string): TenancyFields => ({
   ...aino,
-  tenantName: 'Mikko Lehtinen',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Mikko Lehtinen')],
+
   contractType: 'fixed_term',
   contractMade: '2026-11-20',
   validFrom,
@@ -137,7 +143,7 @@ async function flatOwnedSince(since: string) {
 
 const pekka: TenancyFields = {
   ...aino,
-  tenantName: 'Pekka Virtanen',
+  tenants: [tenantNamed('Pekka Virtanen')],
   contractMade: '2023-05-15',
   validFrom: '2023-06-01',
 }
@@ -196,7 +202,7 @@ describe('Adding a tenant', () => {
     expect(seen.tenancies).toEqual([
       expect.objectContaining({
         id,
-        tenantName: 'Aino Koski',
+        tenants: aino.tenants,
         contractType: 'open_ended',
         contractMade: '2025-02-12',
         validFrom: '2025-03-01',
@@ -230,7 +236,7 @@ describe('Adding a tenant', () => {
       }),
     ).toMatchObject({ ok: true })
     expect((await view()).tenancies[1]).toMatchObject({
-      tenantName: 'Pekka Virtanen',
+      tenants: [tenantNamed('Pekka Virtanen')],
       validTo: '2025-02-28',
       noticeGivenBy: 'tenant',
       noticeDate: '2025-01-20',
@@ -277,7 +283,145 @@ describe('Adding a tenant', () => {
   })
 })
 
+const typedAino = {
+  firstName: 'Aino',
+  lastName: 'Koski',
+  phone: '040 123 4567',
+  email: 'aino@example.com',
+}
+const typedMikko = {
+  firstName: 'Mikko',
+  lastName: 'Lehtinen',
+  phone: '',
+  email: '',
+}
+
+/** Sends a new tenancy as the form does: the schema first, then the server. */
+async function send(changes: Record<string, unknown>) {
+  const parsed = createTenancyInput.safeParse({
+    propertyId: flat,
+    tenants: [typedAino],
+    contractType: 'open_ended',
+    contractState: 'made',
+    contractMade: '12.2.2025',
+    validFrom: '1.3.2025',
+    termEnd: '',
+    dueDay: '5',
+    rent: '890',
+    occupants: '1',
+    ...changes,
+  })
+  if (!parsed.success) {
+    return {
+      ok: false,
+      refused: parsed.error.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        reason: issue.message,
+      })),
+    }
+  }
+  const { propertyId, rent, occupants, ...fields } = parsed.data
+  return createTenancy(deps(), propertyId, fields, rent, occupants)
+}
+
+const storedTenants = async () =>
+  (
+    await env.DB.prepare('SELECT count(*) AS n FROM tenancy_tenants').first<{
+      n: number
+    }>()
+  )?.n
+
+describe('The tenants of a tenancy', () => {
+  test('the tenants are stored in order with their own details', async () => {
+    expect(
+      await send({
+        tenants: [
+          typedAino,
+          { ...typedMikko, email: 'mikko@example.com' },
+          { firstName: ' Sara ', lastName: ' ', phone: '', email: '' },
+        ],
+      }),
+    ).toMatchObject({ ok: true })
+    expect((await view()).tenancies[0]?.tenants).toEqual([
+      typedAino,
+      {
+        firstName: 'Mikko',
+        lastName: 'Lehtinen',
+        phone: null,
+        email: 'mikko@example.com',
+      },
+      { firstName: 'Sara', lastName: null, phone: null, email: null },
+    ])
+  })
+
+  test('A tenancy without a tenant is refused', async () => {
+    expect(await send({ tenants: [] })).toEqual({
+      ok: false,
+      refused: [{ path: 'tenants', reason: 'tenant_name_required' }],
+    })
+    expect((await view()).tenancies).toEqual([])
+    expect(await storedTenants()).toBe(0)
+  })
+
+  test('At most six tenants', async () => {
+    const tenants = Array.from({ length: 7 }, () => typedMikko)
+    expect(await send({ tenants })).toEqual({
+      ok: false,
+      refused: [{ path: 'tenants', reason: 'tenants_too_many' }],
+    })
+    expect((await view()).tenancies).toEqual([])
+    expect(await send({ tenants: tenants.slice(1) })).toMatchObject({
+      ok: true,
+    })
+    expect((await view()).tenancies[0]?.tenants).toHaveLength(6)
+  })
+
+  test('A refused correction keeps the tenants', async () => {
+    await addId(fixedTerm('2025-03-01', '2025-12-31'))
+    const started = { ...aino, validFrom: '2026-01-01' }
+    const id = await addId(started)
+    expect(
+      await updateTenancy(deps(), flat, id, {
+        ...started,
+        tenants: [...aino.tenants, tenantNamed('Mikko Lehtinen')],
+        validFrom: '2025-12-15',
+      }),
+    ).toEqual({ ok: false, reason: 'tenancy_overlaps' })
+    expect((await view()).tenancies.find((t) => t.id === id)?.tenants).toEqual(
+      aino.tenants,
+    )
+  })
+})
+
 describe('Tenancy dates and details', () => {
+  test('Invalid tenant details are refused', async () => {
+    expect(
+      await send({ tenants: [{ ...typedAino, firstName: ' ' }] }),
+    ).toMatchObject({ refused: [{ reason: 'tenant_name_required' }] })
+    expect(
+      await send({ tenants: [{ ...typedAino, email: 'aino@' }] }),
+    ).toMatchObject({ refused: [{ reason: 'email_invalid' }] })
+    for (const dueDay of ['0', '32']) {
+      expect(await send({ dueDay })).toMatchObject({
+        refused: [{ reason: 'tenancy_due_day_invalid' }],
+      })
+    }
+    expect((await view()).tenancies).toEqual([])
+  })
+
+  test("A second tenant's details are checked", async () => {
+    expect(
+      await send({ tenants: [typedAino, { ...typedMikko, firstName: '' }] }),
+    ).toEqual({
+      ok: false,
+      refused: [
+        { path: 'tenants.1.firstName', reason: 'tenant_name_required' },
+      ],
+    })
+    expect((await view()).tenancies).toEqual([])
+    expect(await storedTenants()).toBe(0)
+  })
+
   test('A tenancy overlapping the previous one is refused', async () => {
     const id = await addId(aino)
     await endTenancy(deps(), flat, id, tenantNotice)
@@ -716,10 +860,10 @@ describe('Correcting a tenancy', () => {
     expect(
       await updateTenancy(deps(), flat, id, {
         ...aino,
-        tenantPhone: '040 765 4321',
+        tenants: [{ ...aino.tenants[0], phone: '040 765 4321' }],
       }),
     ).toEqual({ ok: true })
-    expect((await view()).tenancies[0]?.tenantPhone).toBe('040 765 4321')
+    expect((await view()).tenancies[0]?.tenants[0].phone).toBe('040 765 4321')
   })
 
   test('Undoing a contract marked made by mistake', async () => {
@@ -807,7 +951,7 @@ describe('Correcting a tenancy', () => {
     expect(
       await updateTenancy(deps('jussi'), flat, id, {
         ...aino,
-        tenantPhone: '040 765 4321',
+        tenants: [{ ...aino.tenants[0], phone: '040 765 4321' }],
       }),
     ).toEqual({ ok: false, reason: 'sharing_owner_only' })
   })
@@ -817,9 +961,12 @@ describe('correcting a tenancy', () => {
   test('a correction keeps a recorded ending', async () => {
     const id = await addId(aino)
     await endTenancy(deps(), flat, id, tenantNotice)
-    await updateTenancy(deps(), flat, id, { ...aino, tenantName: 'Aino Kivi' })
+    await updateTenancy(deps(), flat, id, {
+      ...aino,
+      tenants: [tenantNamed('Aino Kivi')],
+    })
     expect((await view()).tenancies[0]).toMatchObject({
-      tenantName: 'Aino Kivi',
+      tenants: [tenantNamed('Aino Kivi')],
       validTo: '2026-12-31',
       noticeGivenBy: 'tenant',
     })
@@ -844,7 +991,7 @@ describe('correcting a tenancy', () => {
     expect(
       await updateTenancy(deps(), flat, id, {
         ...renewed,
-        tenantName: 'Aino Kivi',
+        tenants: [tenantNamed('Aino Kivi')],
       }),
     ).toEqual({ ok: true })
   })
@@ -941,7 +1088,7 @@ describe("Marking a tenancy's contract made", () => {
   // Today is 2026-11-22; Sara's tenancy is a coming one.
   const sara: TenancyFields = {
     ...aino,
-    tenantName: 'Sara Niemi',
+    tenants: [tenantNamed('Sara Niemi')],
     contractMade: null,
     validFrom: '2027-02-01',
   }
@@ -1043,7 +1190,7 @@ describe('tenancy logging', () => {
     const id = await addId(aino)
     await updateTenancy(deps(), flat, id, {
       ...aino,
-      tenantPhone: '040 765 4321',
+      tenants: [{ ...aino.tenants[0], phone: '040 765 4321' }],
     })
     await endTenancy(deps(), flat, id, tenantNotice)
     await cancelTenancyEnding(deps(), flat, id)
@@ -1106,7 +1253,7 @@ describe('tenancy statuses on the flats list', () => {
 describe('Listing flats', () => {
   const sara: TenancyFields = {
     ...aino,
-    tenantName: 'Sara Niemi',
+    tenants: [tenantNamed('Sara Niemi')],
     contractMade: null,
     validFrom: '2027-02-01',
   }
@@ -1521,6 +1668,20 @@ describe('Occupants and fees of a new tenancy', () => {
     }
     expect(await occupantsOf(result.tenancyId)).toEqual([
       { validFrom: '2023-06-01', validTo: null, value: 3 },
+    ])
+  })
+
+  test('Correcting the tenants keeps the occupants', async () => {
+    const id = await addId(aino)
+    expect(
+      await updateTenancy(deps(), flat, id, {
+        ...aino,
+        tenants: [...aino.tenants, tenantNamed('Mikko Lehtinen')],
+      }),
+    ).toEqual({ ok: true })
+    expect((await view()).tenancies[0]?.tenants).toHaveLength(2)
+    expect(await occupantsOf(id)).toEqual([
+      { validFrom: '2025-03-01', validTo: null, value: 1 },
     ])
   })
 

@@ -47,7 +47,7 @@ test.describe("A tenancy's deposit", () => {
     const id = await ownerWithFlat(page)
     await page.goto(`/properties/${id}/tenancy/new`)
     await waitForHydration(page)
-    await page.getByRole('textbox', { name: 'Name' }).fill('Aino Koski')
+    await page.getByRole('textbox', { name: 'First name' }).fill('Aino')
     await page.getByRole('textbox', { name: 'Starts' }).fill('01/03/2025')
     await page.getByRole('textbox', { name: 'Monthly rent (€)' }).fill('890')
     await page.getByRole('textbox', { name: 'Due day' }).fill('5')

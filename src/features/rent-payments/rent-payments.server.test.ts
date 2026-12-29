@@ -25,6 +25,7 @@ import {
   recordRentPayment,
   type RentPaymentDeps,
 } from './rent-payments.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 22 November 2026 at noon in Finland.
@@ -48,9 +49,8 @@ function deps(userId = 'annika'): RentPaymentDeps {
 }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: '2025-02-12',
   validFrom: '2025-03-01',
@@ -207,7 +207,7 @@ describe('The rent payment views', () => {
       today: '2026-11-22',
       tenancies: [
         {
-          tenantName: 'Aino Koski',
+          tenants: [tenantNamed('Aino Koski')],
           rent: [{ validFrom: '2025-03-01', validTo: null, value: 89000 }],
         },
       ],
@@ -329,7 +329,7 @@ describe("This month's rent across the user's flats", () => {
         flat,
         {
           ...aino,
-          tenantName,
+          tenants: [tenantNamed(tenantName)],
           contractType: 'fixed_term',
           contractMade: from,
           validFrom: from,

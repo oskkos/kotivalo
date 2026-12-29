@@ -23,6 +23,7 @@ import {
   tenancyRepository,
   type TenancyFields,
 } from './tenancy.repository.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 let now = new Date(Date.UTC(2026, 10, 22, 10, 0, 0))
@@ -46,9 +47,8 @@ function deps(userId = 'annika'): TenancyDeps {
 }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: '2025-02-12',
   validFrom: '2025-03-01',
@@ -59,7 +59,7 @@ const aino: TenancyFields = {
 
 const mikko: TenancyFields = {
   ...aino,
-  tenantName: 'Mikko Lehtinen',
+  tenants: [tenantNamed('Mikko Lehtinen')],
   contractType: 'fixed_term',
   contractMade: '2026-11-20',
   validFrom: '2027-01-01',

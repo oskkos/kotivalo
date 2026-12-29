@@ -54,7 +54,7 @@ import {
   legacyTenantColumns,
   tenantColumns,
 } from './tenant.repository.server'
-import { splitName, type Tenant } from '#/lib/tenant-names'
+import { fullName, type Tenant } from '#/lib/tenant-names'
 import {
   applyPeriodChange,
   atomicBatch,
@@ -88,9 +88,8 @@ export interface RentExceptionWrite {
 
 /** What an owner enters for a tenancy. */
 export interface TenancyFields {
-  tenantName: string
-  tenantPhone: string | null
-  tenantEmail: string | null
+  /** The tenants in order; never empty (openspec: tenancies). */
+  tenants: Tenant[]
   contractType: ContractType
   /** The day the contract was made; null while it isn't made yet. */
   contractMade: IsoDate | null
@@ -110,8 +109,6 @@ export interface Tenancy extends TenancyFields {
   validTo: IsoDate | null
   noticeGivenBy: NoticeGiver | null
   noticeDate: IsoDate | null
-  /** The tenants in order; never empty (openspec: tenancies). */
-  tenants: Tenant[]
 }
 
 /** How a tenancy is ended. */
@@ -264,12 +261,21 @@ function placeholderFor(fields: TenancyFields, now: Date): IsoDate {
   return fields.contractMade ?? isoDateInFinland(now)
 }
 
+/**
+ * The old columns of `tenancies`, still written with the first tenant's
+ * details so that the previous version can read them after a rollback.
+ */
+function firstTenantColumns({ tenants: [first] }: TenancyFields) {
+  return {
+    tenantName: fullName(first),
+    tenantPhone: first.phone,
+    tenantEmail: first.email,
+  }
+}
+
 const columns = {
   id: tenancies.id,
   propertyId: tenancies.propertyId,
-  tenantName: tenancies.tenantName,
-  tenantPhone: tenancies.tenantPhone,
-  tenantEmail: tenancies.tenantEmail,
   contractType: tenancies.contractType,
   // A contract not made reads as no date: the stored one is a placeholder.
   contractMade: sql<IsoDate | null>`case when ${tenancies.contractPending} then null else ${tenancies.contractMade} end`,
@@ -295,15 +301,6 @@ export function tenancyRepository(db: Db) {
       })
       .from(tenancies)
       .leftJoin(tenancyTenants, eq(tenancyTenants.tenancyId, tenancies.id))
-
-  /** The tenants a write stores for `fields`: the one name until group 4. */
-  const tenantsOf = (fields: TenancyFields): Tenant[] => [
-    {
-      ...splitName(fields.tenantName),
-      phone: fields.tenantPhone,
-      email: fields.tenantEmail,
-    },
-  ]
 
   /**
    * An insert of the tenancy's tenants, one statement each, under the same
@@ -445,6 +442,7 @@ export function tenancyRepository(db: Db) {
     const id = crypto.randomUUID()
     // The last day: a recorded ending's, else the fixed term's end.
     const validTo = ending?.lastDay ?? fields.termEnd
+    const first = firstTenantColumns(fields)
     const statement = db
       .insert(tenancies)
       .select(
@@ -452,11 +450,11 @@ export function tenancyRepository(db: Db) {
           .select({
             id: sql<string>`${id}`.as('id'),
             propertyId: properties.id,
-            tenantName: sql<string>`${fields.tenantName}`.as('tenant_name'),
-            tenantPhone: sql<string | null>`${fields.tenantPhone}`.as(
+            tenantName: sql<string>`${first.tenantName}`.as('tenant_name'),
+            tenantPhone: sql<string | null>`${first.tenantPhone}`.as(
               'tenant_phone',
             ),
-            tenantEmail: sql<string | null>`${fields.tenantEmail}`.as(
+            tenantEmail: sql<string | null>`${first.tenantEmail}`.as(
               'tenant_email',
             ),
             contractType: sql<ContractType>`${fields.contractType}`.as(
@@ -1302,7 +1300,7 @@ export function tenancyRepository(db: Db) {
       )
       const [inserted] = await atomically(db, [
         statement,
-        ...tenantInserts(id, tenantsOf(fields), undefined),
+        ...tenantInserts(id, fields.tenants, undefined),
         ...rentChange({
           actorId,
           propertyId,
@@ -1350,7 +1348,7 @@ export function tenancyRepository(db: Db) {
       )
       const [inserted] = await atomically(db, [
         statement,
-        ...tenantInserts(id, tenantsOf(fields), undefined),
+        ...tenantInserts(id, fields.tenants, undefined),
       ])
       return inserted[0]?.id ?? null
     },
@@ -1399,10 +1397,12 @@ export function tenancyRepository(db: Db) {
         paymentsInside(fields.validFrom, change.validTo),
         rentExceptionsInside(fields.validFrom, change.validTo),
       )
+      const { tenants, ...details } = fields
       const tenancyUpdate = db
         .update(tenancies)
         .set({
-          ...fields,
+          ...details,
+          ...firstTenantColumns(fields),
           contractMade: placeholderFor(fields, now),
           contractPending: fields.contractMade === null,
           validTo: change.validTo,
@@ -1422,7 +1422,7 @@ export function tenancyRepository(db: Db) {
             ),
           ),
         ),
-        ...tenantInserts(tenancyId, tenantsOf(fields), conditions),
+        ...tenantInserts(tenancyId, tenants, conditions),
         tenancyUpdate,
         // Only once the tenancy has its new start, i.e. the update applied.
         ...(move

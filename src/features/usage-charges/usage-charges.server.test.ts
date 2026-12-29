@@ -22,6 +22,7 @@ import {
   undoUsageCharge,
   type UsageChargeDeps,
 } from './usage-charges.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 24, 10, 0, 0))
@@ -366,9 +367,8 @@ async function addTenancyOfTwo() {
     'annika',
     flat,
     {
-      tenantName: 'Aino Koski',
-      tenantPhone: null,
-      tenantEmail: null,
+      tenants: [tenantNamed('Aino Koski')],
+
       contractType: 'open_ended',
       contractMade: '2025-02-01',
       validFrom: '2025-03-01',

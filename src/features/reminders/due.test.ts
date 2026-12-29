@@ -14,9 +14,7 @@ function tenancy(overrides: Partial<TenancyForTest> = {}): TenancyForTest {
   return {
     id: 't1',
     propertyId: FLAT,
-    tenantName: 'Mikko Lehtinen',
-    tenantPhone: null,
-    tenantEmail: null,
+
     tenants: [
       { firstName: 'Mikko', lastName: 'Lehtinen', phone: null, email: null },
     ],

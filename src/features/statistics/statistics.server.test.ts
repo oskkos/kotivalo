@@ -19,6 +19,7 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { INDEX } from './breakdown'
 import { statisticsDeps } from './deps.server'
 import { loadStatistics, type StatisticsDeps } from './statistics.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 15 March 2027 at noon in Finland.
@@ -65,9 +66,8 @@ const details = (streetAddress: string) => ({
 })
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: '2026-01-01',
   validFrom: '2026-01-01',
