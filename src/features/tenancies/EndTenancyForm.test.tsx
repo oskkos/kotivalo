@@ -116,15 +116,6 @@ describe('end tenancy form', () => {
     )
   })
 
-  test("The ending form's hint for a contract not made", async () => {
-    const { user } = setup({ ...aino, contractMade: null })
-    await user.click(screen.getByRole('button', { name: 'Landlord' }))
-    expect(lastDay()).toHaveValue('28/02/2027')
-    expect(screen.getByRole('status')).toHaveTextContent(
-      "The contract hasn't been made yet, so the rule for contracts made from 1 October 2026 applies. Given how long the tenancy had lasted on the notice date, the landlord's notice period is 3 months: 28/02/2027 at the earliest.",
-    )
-  })
-
   test("the landlord's limit shows under the last day", async () => {
     endTenancy.mockResolvedValue({
       ok: false,
@@ -327,5 +318,16 @@ describe('correcting an ending', () => {
     await waitFor(() => {
       expect(lastDay()).toHaveAttribute('aria-invalid', 'true')
     })
+  })
+})
+
+describe('Notice periods', () => {
+  test("The ending form's hint for a contract not made", async () => {
+    const { user } = setup({ ...aino, contractMade: null })
+    await user.click(screen.getByRole('button', { name: 'Landlord' }))
+    expect(lastDay()).toHaveValue('28/02/2027')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      "The contract hasn't been made yet, so the rule for contracts made from 1 October 2026 applies. Given how long the tenancy had lasted on the notice date, the landlord's notice period is 3 months: 28/02/2027 at the earliest.",
+    )
   })
 })

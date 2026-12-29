@@ -246,41 +246,6 @@ describe('What the data export contains', () => {
     expect(rows[1]).toContain(';FI2112345600000785;Annika Laine;482039152')
   })
 
-  test('A contract not made has no date in the export', async () => {
-    await tenancyRepository(db).createWithRent(
-      'annika',
-      kuusikuja,
-      aino,
-      89000,
-      now,
-    )
-    await tenancyRepository(db).createWithRent(
-      'annika',
-      kuusikuja,
-      {
-        ...aino,
-        tenantName: 'Sara Niemi',
-        contractType: 'open_ended',
-        contractMade: null,
-        validFrom: '2027-02-01',
-        termEnd: null,
-      },
-      78000,
-      now,
-    )
-
-    const sheets = exportFiles(await loadExportData(deps()), 'fi')
-    const rows = (
-      sheets.find((s) => s.name === 'vuokrasuhteet.csv')?.text ?? ''
-    )
-      .split('\r\n')
-      .filter(Boolean)
-      .map((row) => row.split(';'))
-    // The sixth column is Sopimus tehty.
-    expect(rows.find((row) => row[1] === 'Sara Niemi')?.[5]).toBe('')
-    expect(rows.find((row) => row[1] === 'Aino Koski')?.[5]).toBe('2025-03-15')
-  })
-
   test('A rent account without Plus is left out', async () => {
     const created = await tenancyRepository(db).createWithRent(
       'annika',
@@ -1013,5 +978,42 @@ describe('Plus granted for a limited time', () => {
     const value = (heading: string) => values[headings.indexOf(heading)]
     expect(value('Kotivalo Plus')).toBe('Kyllä')
     expect(value('Plus päättyy')).toBe('2027-02-10')
+  })
+})
+
+describe('A contract not made in the data export', () => {
+  test('A contract not made has no date in the export', async () => {
+    await tenancyRepository(db).createWithRent(
+      'annika',
+      kuusikuja,
+      aino,
+      89000,
+      now,
+    )
+    await tenancyRepository(db).createWithRent(
+      'annika',
+      kuusikuja,
+      {
+        ...aino,
+        tenantName: 'Sara Niemi',
+        contractType: 'open_ended',
+        contractMade: null,
+        validFrom: '2027-02-01',
+        termEnd: null,
+      },
+      78000,
+      now,
+    )
+
+    const sheets = exportFiles(await loadExportData(deps()), 'fi')
+    const rows = (
+      sheets.find((s) => s.name === 'vuokrasuhteet.csv')?.text ?? ''
+    )
+      .split('\r\n')
+      .filter(Boolean)
+      .map((row) => row.split(';'))
+    // The sixth column is Sopimus tehty.
+    expect(rows.find((row) => row[1] === 'Sara Niemi')?.[5]).toBe('')
+    expect(rows.find((row) => row[1] === 'Aino Koski')?.[5]).toBe('2025-03-15')
   })
 })
