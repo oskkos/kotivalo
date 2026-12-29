@@ -25,6 +25,8 @@ export function attentionKindTitle(kind: AttentionKind): string {
       return m.attention_rent_title()
     case 'tenancy_ending':
       return m.attention_ending_title()
+    case 'contract_not_made':
+      return m.tenancy_contract_not_made()
     case 'charges_missing':
       return m.attention_charges_missing()
     case 'treatment_not_set':
@@ -52,6 +54,11 @@ export function attentionText(item: AttentionItem): string {
       return m.attention_ending_text({
         name: item.tenantName,
         date: formatDate(item.lastRentDay),
+      })
+    case 'contract_not_made':
+      return m.attention_contract_text({
+        name: item.tenantName,
+        date: formatDate(item.start),
       })
     case 'charges_missing':
       return m.attention_for_7h()

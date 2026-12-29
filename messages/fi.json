@@ -248,6 +248,7 @@
   "amounts_upcoming": "{date} alkaen {amount}",
   "app_tagline": "Valoa vuokranantajan arkeen",
   "attention_charges_missing": "Vastikkeita ei ole lisätty",
+  "attention_contract_text": "{name} · vuokrasuhde alkoi {date}",
   "attention_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

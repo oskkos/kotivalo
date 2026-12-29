@@ -102,12 +102,12 @@
 
 ## 5. The attention item
 
-- [ ] 5.1 `features/attention/items.ts`: the kind `contract_not_made` after `tenancy_ending`, its pure rule, and `dateOf` by the start (decision 7). `AttentionTenancy` and the list's query get `contractMade`
-- [ ] 5.2 `labels.ts` and the list's link to the Tenancy page; messages in fi (*Sopimus tekemättä* with the tenant and the start), and sv and en with the `translate` skill, then a `term-critic` review
-- [ ] 5.3 Unit tests in `items.test.ts`, under "A contract not made needs attention": "The day after the start", "A contract marked made has no item", "An ended tenancy has no contract item" and "Contract items are ordered by their start"; and the order of kinds under "What needs attention"
-- [ ] 5.4 Playwright in the attention spec: "The day after the start", with a tenancy added with *Ei vielä* starting before today, whose item opens the Tenancy page
-- [ ] 5.5 Docs: `docs/agents/current-state.md` (the new kind)
-- [ ] 5.6 Run the attention spec locally, then `pnpm check:changed`, then commit `feat(attention): a contract not made needs attention`
+- [x] 5.1 `features/attention/items.ts`: the kind `contract_not_made` after `tenancy_ending`, its pure rule, and `dateOf` by the start (decision 7). `AttentionTenancy` and the list's query get `contractMade`
+- [x] 5.2 `labels.ts` and the list's link to the Tenancy page; messages in fi (*Sopimus tekemättä* with the tenant and the start), and sv and en with the `translate` skill, then a `term-critic` review
+- [x] 5.3 Unit tests in `items.test.ts`, under "A contract not made needs attention": "The day after the start", "A contract marked made has no item", "An ended tenancy has no contract item" and "Contract items are ordered by their start"; and the order of kinds under "What needs attention"
+- [x] 5.4 Playwright in the attention spec: "The day after the start", with a tenancy added with *Ei vielä* starting before today, whose item opens the Tenancy page
+- [x] 5.5 Docs: `docs/agents/current-state.md` (the new kind)
+- [x] 5.6 Run the attention spec locally, then `pnpm check:changed`, then commit `feat(attention): a contract not made needs attention`
 
 ## 6. The user guide
 
