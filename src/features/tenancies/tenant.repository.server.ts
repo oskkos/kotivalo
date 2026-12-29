@@ -1,10 +1,9 @@
 // The tenants of tenancies (openspec: tenancies, "The tenants of a tenancy").
 // A read of tenancies left joins `tenancy_tenants` and groups the rows with
 // `groupTenants`, so it makes no more queries than before. A tenancy without
-// rows (stored by the previous version after the migration) reads as one
-// tenant from the old columns, divided as the migration divides them.
+// rows would read with no tenants, and stays listed.
 import { asc, eq, inArray } from 'drizzle-orm'
-import { splitName, type Tenant } from '#/lib/tenant-names'
+import type { Tenant } from '#/lib/tenant-names'
 import { inChunks } from '#/server/db/chunks'
 import { tenancies, tenancyTenants } from '#/server/db/schema'
 import type { Db } from '#/server/platform/db.server'
@@ -15,13 +14,6 @@ export const tenantColumns = {
   lastName: tenancyTenants.lastName,
   phone: tenancyTenants.phone,
   email: tenancyTenants.email,
-}
-
-/** The old columns of `tenancies`, the first tenant until they are dropped. */
-export const legacyTenantColumns = {
-  name: tenancies.tenantName,
-  phone: tenancies.tenantPhone,
-  email: tenancies.tenantEmail,
 }
 
 interface TenantRow {
@@ -35,7 +27,6 @@ interface TenantRow {
 export interface JoinedTenantRow<T> {
   tenancy: T & { id: string }
   tenant: TenantRow | null
-  legacy: { name: string; phone: string | null; email: string | null }
 }
 
 /**
@@ -46,7 +37,7 @@ export function groupTenants<T extends { id: string }>(
   rows: readonly JoinedTenantRow<T>[],
 ): (T & { tenants: Tenant[] })[] {
   const byId = new Map<string, T & { tenants: Tenant[] }>()
-  for (const { tenancy, tenant, legacy } of rows) {
+  for (const { tenancy, tenant } of rows) {
     let grouped = byId.get(tenancy.id)
     if (grouped === undefined) {
       grouped = { ...tenancy, tenants: [] }
@@ -58,15 +49,6 @@ export function groupTenants<T extends { id: string }>(
         lastName: tenant.lastName,
         phone: tenant.phone,
         email: tenant.email,
-      })
-    }
-    // Rows of a tenancy are all or none: a tenancy without any has one row
-    // with no tenant, and then reads from the old columns.
-    if (tenant?.firstName == null && grouped.tenants.length === 0) {
-      grouped.tenants.push({
-        ...splitName(legacy.name),
-        phone: legacy.phone,
-        email: legacy.email,
       })
     }
   }
@@ -88,7 +70,6 @@ export function tenantRepository(db: Db) {
           .select({
             tenancy: { id: tenancies.id },
             tenant: tenantColumns,
-            legacy: legacyTenantColumns,
           })
           .from(tenancies)
           .leftJoin(tenancyTenants, eq(tenancyTenants.tenancyId, tenancies.id))

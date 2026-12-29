@@ -154,6 +154,7 @@ beforeEach(async () => {
     'receipts',
     'transactions',
     'tenancy_rents',
+    'tenancy_tenants',
     'tenancies',
     'ownership_periods',
     'property_invitations',
@@ -191,11 +192,16 @@ beforeEach(async () => {
     flat,
   )
   await exec(
-    `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
-     VALUES ('aino', ?, 'Aino Koski', 'open_ended', '2025-02-01', '2025-03-01', 5, 'annika', 0, 0),
-            ('toinen', ?, 'Mikko Lehtinen', 'open_ended', '2025-02-01', '2025-03-01', 5, 'annika', 0, 0)`,
+    `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
+     VALUES ('aino', ?, 'open_ended', '2025-02-01', '2025-03-01', 5, 'annika', 0, 0),
+            ('toinen', ?, 'open_ended', '2025-02-01', '2025-03-01', 5, 'annika', 0, 0)`,
     flat,
     other,
+  )
+  await exec(
+    `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name)
+     VALUES ('tt-aino', 'aino', 0, 'Aino', 'Koski'),
+            ('tt-toinen', 'toinen', 0, 'Mikko', 'Lehtinen')`,
   )
 })
 
@@ -317,9 +323,13 @@ describe("A lease's tenancy", () => {
 
   test('the owner’s options list the current tenancy first', async () => {
     await exec(
-      `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at)
-       VALUES ('vanha', ?, 'Vanha Vuokralainen', 'open_ended', '2020-01-01', '2020-02-01', '2021-01-31', 5, 'annika', 0, 0)`,
+      `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at)
+       VALUES ('vanha', ?, 'open_ended', '2020-01-01', '2020-02-01', '2021-01-31', 5, 'annika', 0, 0)`,
       flat,
+    )
+    await exec(
+      `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name)
+       VALUES ('tt-vanha', 'vanha', 0, 'Vanha', 'Vuokralainen')`,
     )
     await exec(
       "UPDATE tenancies SET valid_from = '2021-03-01' WHERE id = 'aino'",

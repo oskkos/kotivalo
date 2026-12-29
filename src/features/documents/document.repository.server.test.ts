@@ -49,10 +49,16 @@ async function addFlat(id: string) {
 
 async function addTenancy(id: string, propertyId: string) {
   await exec(
-    `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
-     VALUES (?, ?, 'Aino Koski', 'open_ended', '2025-02-01', '2025-03-01', 5, 'annika', 0, 0)`,
+    `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
+     VALUES (?, ?, 'open_ended', '2025-02-01', '2025-03-01', 5, 'annika', 0, 0)`,
     id,
     propertyId,
+  )
+  await exec(
+    `INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name)
+     VALUES (?, ?, 0, 'Aino', 'Koski')`,
+    `tt-${id}`,
+    id,
   )
 }
 
@@ -76,6 +82,7 @@ beforeEach(async () => {
   await emptyTables(
     'property_documents',
     'tenancy_rents',
+    'tenancy_tenants',
     'tenancies',
     'property_access',
     'properties',

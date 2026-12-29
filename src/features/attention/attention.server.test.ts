@@ -235,7 +235,7 @@ describe('Loading what needs attention', () => {
           "INSERT INTO property_access (property_id, user_id, role, created_at) VALUES (?, 'annika', 'owner', 0)",
         ).bind(id),
         env.DB.prepare(
-          "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'Aino Koski', 'open_ended', '2026-10-01', '2026-10-01', 5, 'annika', 0, 0)",
+          "INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'open_ended', '2026-10-01', '2026-10-01', 5, 'annika', 0, 0)",
         ).bind(`tenancy-${id}`, id),
         env.DB.prepare(
           "INSERT INTO tenancy_rents (id, tenancy_id, amount, valid_from) VALUES (?, ?, 89000, '2026-10-01')",

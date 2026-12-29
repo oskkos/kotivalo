@@ -421,7 +421,7 @@ describe('Loading the year summary', () => {
       const to = `${from.slice(0, 8)}28`
       return [
         env.DB.prepare(
-          "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'Aino Koski', 'open_ended', ?, ?, ?, 5, 'annika', ?, ?)",
+          "INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, valid_to, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'open_ended', ?, ?, ?, 5, 'annika', ?, ?)",
         ).bind(id, rantatie, from, from, to, now.getTime(), now.getTime()),
         env.DB.prepare(
           'INSERT INTO tenancy_rents (id, tenancy_id, amount, valid_from, valid_to) VALUES (?, ?, 89000, ?, ?)',
@@ -963,9 +963,6 @@ describe("A former owner's year summary", () => {
       await jussiSells()
       await env.DB.prepare(
         "UPDATE tenancy_tenants SET phone = '040 999 8877', email = 'aino.secret@example.com'",
-      ).run()
-      await env.DB.prepare(
-        "UPDATE tenancies SET tenant_phone = '040 999 8877', tenant_email = 'aino.secret@example.com'",
       ).run()
       const view = await loadFlatYear(deps('jussi'), kuusikuja, 2025)
       expect(view.ok).toBe(true)

@@ -51,7 +51,7 @@ describe('Existing tenancies have their contract made', () => {
     const id = crypto.randomUUID()
     // The previous schema's insert: no `contract_pending`.
     await env.DB.prepare(
-      "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'Aino Koski', 'open_ended', '2025-02-12', '2025-03-01', 5, 'annika', ?, ?)",
+      "INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES (?, ?, 'open_ended', '2025-02-12', '2025-03-01', 5, 'annika', ?, ?)",
     )
       .bind(id, flat, now.getTime(), now.getTime())
       .run()

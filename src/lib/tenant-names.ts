@@ -53,27 +53,6 @@ export function tenantFirstNames(
 }
 
 /**
- * A name stored in one piece, divided at its first space: the part before it
- * is the first name and the rest the last name. The migration of
- * `tenancy_tenants` divides the same way.
- */
-export function splitName(name: string): {
-  firstName: string
-  lastName: string | null
-} {
-  const trimmed = name.trim()
-  const space = trimmed.indexOf(' ')
-  if (space === -1) {
-    return { firstName: trimmed, lastName: null }
-  }
-  const lastName = trimmed.slice(space + 1).trim()
-  return {
-    firstName: trimmed.slice(0, space),
-    lastName: lastName === '' ? null : lastName,
-  }
-}
-
-/**
  * Names by tenancy id for a view that lists several tenancies of a flat:
  * the first names, or the full names for the tenancies whose first names
  * would read the same as another's (compared without case).

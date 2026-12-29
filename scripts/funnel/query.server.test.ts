@@ -57,10 +57,9 @@ async function access(userId: string, propertyId: string, created: number) {
 
 async function tenancy(id: string, propertyId: string, by: string) {
   await run(
-    'INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
     id,
     propertyId,
-    'Aino Koski',
     'open_ended',
     '2025-02-12',
     '2025-03-01',

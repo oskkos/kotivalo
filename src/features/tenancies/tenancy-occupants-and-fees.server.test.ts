@@ -171,7 +171,7 @@ describe("a tenancy's fee writes", () => {
 
   test('another tenancy in the database does not multiply the fee', async () => {
     await env.DB.prepare(
-      "INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES ('t2', ?, 'Mikko', 'open_ended', '2020-01-01', '2020-01-01', 5, 'annika', 0, 0)",
+      "INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at) VALUES ('t2', ?, 'open_ended', '2020-01-01', '2020-01-01', 5, 'annika', 0, 0)",
     )
       .bind(flatId)
       .run()

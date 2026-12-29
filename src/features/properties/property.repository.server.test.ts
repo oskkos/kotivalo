@@ -315,8 +315,8 @@ describe('propertyRepository', () => {
         `uc-${id}`,
       )
       await exec(
-        `INSERT INTO tenancies (id, property_id, tenant_name, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
-         VALUES (?, ?, 'Aino Koski', 'indefinite', '2025-02-01', '2025-03-01', 5, ?, 0, 0)`,
+        `INSERT INTO tenancies (id, property_id, contract_type, contract_made, valid_from, due_day, created_by, created_at, updated_at)
+         VALUES (?, ?, 'indefinite', '2025-02-01', '2025-03-01', 5, ?, 0, 0)`,
         `t-${id}`,
         id,
         userId,
