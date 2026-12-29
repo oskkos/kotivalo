@@ -342,3 +342,37 @@ describe('The income and costs page as a table on wide screens', () => {
     expect(chosen()).toEqual(['December'])
   })
 })
+
+describe("How a tenancy's tenants are named", () => {
+  test('two tenancies with the same first name are given by full names', () => {
+    const [koski] = data.tenancies
+    renderPage(
+      viewOf(
+        {},
+        {
+          ...data,
+          tenancies: [
+            { ...koski, validTo: '2025-04-14' },
+            {
+              ...koski,
+              id: 't2',
+              tenants: [tenantNamed('Aino Virtanen')],
+              validFrom: '2025-04-15',
+            },
+          ],
+          payments: [
+            ...data.payments,
+            {
+              tenancyId: 't2',
+              month: '2025-05',
+              amount: 89000,
+              paidOn: '2025-05-03',
+            },
+          ],
+        },
+      ),
+    )
+    expect(within(monthCard('March')).getByText('Aino Koski')).toBeVisible()
+    expect(within(monthCard('May')).getByText('Aino Virtanen')).toBeVisible()
+  })
+})
