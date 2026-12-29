@@ -13,6 +13,7 @@ import {
   addTenantFeeInput,
   createTenancyInput,
   endTenancyInput,
+  markContractMadeInput,
   propertyRefInput,
   removeRentExceptionInput,
   setRentExceptionInput,
@@ -34,6 +35,7 @@ import {
   getTenancy as getOne,
   getTenancyPage as getPage,
   listTenancyStatuses as listStatuses,
+  markContractMade as markMade,
   removeTenancy as remove,
   removeTenancyRentException as removeRentException,
   setTenancyRentException as setRentException,
@@ -132,6 +134,17 @@ export const correctTenancyEnding = createServerFn({ method: 'POST' })
     const { propertyId, tenancyId, ...ending } = data
     return correctEnding(await tenancyDeps(), propertyId, tenancyId, ending)
   })
+
+export const markContractMade = createServerFn({ method: 'POST' })
+  .validator(markContractMadeInput)
+  .handler(async ({ data }) =>
+    markMade(
+      await tenancyDeps(),
+      data.propertyId,
+      data.tenancyId,
+      data.contractMade,
+    ),
+  )
 
 export const cancelTenancyEnding = createServerFn({ method: 'POST' })
   .validator(tenancyRefInput)

@@ -31,22 +31,22 @@
 
 ## 2. Marking a contract made on the server
 
-- [ ] 2.1 `tenancies.server.ts`: `markContractMade(deps, propertyId, tenancyId, date)` behind `recordOnFlat`, with the same recording check as `updateTenancy`:
+- [x] 2.1 `tenancies.server.ts`: `markContractMade(deps, propertyId, tenancyId, date)` behind `recordOnFlat`, with the same recording check as `updateTenancy`:
   - refuses a future date (`tenancy_contract_made_in_future`)
   - runs the repository's guarded update
   - explains a miss with `tenancy_not_found` or `tenancy_contract_already_made`
   - calls `recordChange(deps, 'tenancy.contract_made', …)` (decision 5)
-- [ ] 2.2 `functions.ts`: the POST server function `markContractMade` with its Zod input in `schemas.ts`
-- [ ] 2.3 `src/lib/reasons.ts`: `tenancy_contract_already_made` as an `AlertReason`, with its messages (`reason_…` and `reason_…_title`) in fi, and sv and en with the `translate` skill
-- [ ] 2.4 The change history (decision 8): the kind `tenancy.contract_made` read as *Sopimus merkitty tehdyksi* with the tenancy as its record, and its label in `muutokset.csv`; messages in fi, and sv and en with the `translate` skill
-- [ ] 2.5 Workers tests, in `tenancies.server.test.ts`, under "Marking a tenancy's contract made":
+- [x] 2.2 `functions.ts`: the POST server function `markContractMade` with its Zod input in `schemas.ts`
+- [x] 2.3 `src/lib/reasons.ts`: `tenancy_contract_already_made` as an `AlertReason`, with its messages (`reason_…` and `reason_…_title`) in fi, and sv and en with the `translate` skill
+- [x] 2.4 The change history (decision 8): the kind `tenancy.contract_made` read as *Sopimus merkitty tehdyksi* with the tenancy as its record, and its label in `muutokset.csv`; messages in fi, and sv and en with the `translate` skill
+- [x] 2.5 Workers tests, in `tenancies.server.test.ts`, under "Marking a tenancy's contract made":
   - the mark, with the stored date
   - "The contract can't be marked made in the future"
   - "A contract already made can't be marked again"
   - the member's refusal (server half of "A member can't mark a contract made")
   - "Marking is logged" with `createCaptureLogger()`
-- [ ] 2.6 Workers test, in the change history's tests: "Marking a contract made is recorded", with how it reads
-- [ ] 2.7 `term-critic` review of the message diff of 2.3 and 2.4; `pnpm check:changed`, then commit `feat(tenancies): mark a tenancy's contract made`
+- [x] 2.6 Workers test, in the change history's tests: "Marking a contract made is recorded", with how it reads
+- [x] 2.7 `term-critic` review of the message diff of 2.3 and 2.4; `pnpm check:changed`, then commit `feat(tenancies): mark a tenancy's contract made`
 
 ## 3. The choice on the tenant forms
 

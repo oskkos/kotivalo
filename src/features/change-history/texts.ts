@@ -52,6 +52,8 @@ export const changeText: Record<
   'tenancy.created': (options) => m.change_tenancy_created({}, options),
   'tenancy.updated': (options) => m.change_tenancy_updated({}, options),
   'tenancy.ended': (options) => m.change_tenancy_ended({}, options),
+  'tenancy.contract_made': (options) =>
+    m.change_tenancy_contract_made({}, options),
   'tenancy.ending_cancelled': (options) =>
     m.change_tenancy_ending_cancelled({}, options),
   'tenancy.ending_corrected': (options) =>
