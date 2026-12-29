@@ -108,6 +108,24 @@ describe('How a change reads', () => {
     )
     expect(tenancy).toHaveTextContent('Tenancy ending saved')
     expect(tenancy).toHaveTextContent('Aino')
+    expect(tenancy).not.toHaveTextContent('Koski')
+  })
+
+  test('A change of a tenancy with two tenants', () => {
+    renderList({
+      ...base,
+      kind: 'tenancy.updated',
+      details: {
+        type: 'tenancy',
+        tenants: [tenantNamed('Aino Koski'), tenantNamed('Mikko Lehtinen')],
+        depositReturned: false,
+      },
+    })
+
+    const item = screen.getByRole('listitem')
+    expect(within(item).getByText('Aino and Mikko')).toBeVisible()
+    expect(item).not.toHaveTextContent('Koski')
+    expect(item).not.toHaveTextContent('Lehtinen')
   })
 
   test("A year's rent marked as paid reads with the year and opens it", () => {
