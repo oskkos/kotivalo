@@ -60,11 +60,16 @@ function OtherTenancyRoute() {
     occupants: view.occupants,
     fees: view.fees,
   }
-  const { actions, dialogs } = useTenancyActions(propertyId, [withPeriods])
+  const { actions, dialogs, notice } = useTenancyActions(
+    propertyId,
+    [withPeriods],
+    view.today,
+  )
   return (
     <>
       <OtherTenancyPage
         {...actions}
+        top={notice}
         role={view.role}
         recording={view.recording}
         canRecord={view.canRecord}

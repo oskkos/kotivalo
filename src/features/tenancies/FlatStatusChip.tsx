@@ -1,12 +1,14 @@
 // A flat's tenancy status on its card on the flats list (Design canvas:
 // Asunnot · vuokrasuhteen tila): Let, Notice given or Vacant, with the
-// tenant's name (openspec: properties, "Listing flats").
+// tenant's name, and whether that tenancy's contract is still to be made
+// (openspec: properties, "Listing flats").
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { formatDayMonth } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
+import { ContractNotMadeChip } from './ContractNotMadeChip'
 import type { CardTenancyStatus } from './tenancies.server'
 
 export function FlatStatusChip(props: { status: CardTenancyStatus }) {
@@ -45,6 +47,7 @@ export function FlatStatusChip(props: { status: CardTenancyStatus }) {
       >
         {text}
       </Box>
+      {status.contractPending ? <ContractNotMadeChip /> : null}
       {status.kind === 'vacant' ? null : (
         <Typography
           variant="caption"

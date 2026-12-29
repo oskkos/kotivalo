@@ -13,6 +13,7 @@ import type { Period } from '#/features/recurring-amounts/periods'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
+import { ContractNotMadeChip } from './ContractNotMadeChip'
 import { contractLabel, datesLabel, statusLabel } from './labels'
 import { depositStatus, pendingReturns } from '#/features/deposits/deposit'
 import { PendingReturnCard } from '#/features/deposits/PendingReturnCard'
@@ -181,13 +182,16 @@ export function TenancyPage(props: Props) {
                         {statusLine(tenancy)}
                       </Typography>
                     </Stack>
-                    <Stack sx={{ alignItems: 'flex-end' }}>
+                    <Stack sx={{ alignItems: 'flex-end', py: 0.75, gap: 0.25 }}>
                       <Typography
                         variant="body2"
                         sx={{ fontWeight: 800, color: 'text.secondary' }}
                       >
                         {statusLabel(tenancyStatus(tenancy, view.today))}
                       </Typography>
+                      {tenancy.contractMade === null ? (
+                        <ContractNotMadeChip />
+                      ) : null}
                       {latestRent(tenancy.rent) === undefined ? null : (
                         <Typography sx={{ fontSize: 13, fontWeight: 900 }}>
                           {m.amounts_per_month({

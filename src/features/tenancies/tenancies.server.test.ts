@@ -1066,10 +1066,48 @@ describe('tenancy statuses on the flats list', () => {
         kind: 'notice_given',
         tenantName: 'Aino Koski',
         on: '2026-12-31',
+        contractPending: false,
       },
-      [other]: { kind: 'vacant', nextStart: null },
+      [other]: { kind: 'vacant', nextStart: null, contractPending: false },
     })
     expect(await listTenancyStatuses(deps('liisa'))).toEqual({})
+  })
+})
+
+describe('Listing flats', () => {
+  const sara: TenancyFields = {
+    ...aino,
+    tenantName: 'Sara Niemi',
+    contractMade: null,
+    validFrom: '2027-02-01',
+  }
+
+  test('The card shows a contract not made', async () => {
+    await addId(sara)
+    expect((await listTenancyStatuses(deps()))[flat]).toEqual({
+      kind: 'vacant',
+      nextStart: '2027-02-01',
+      contractPending: true,
+    })
+  })
+
+  test("A next tenancy's contract not made isn't on a let flat's card", async () => {
+    const id = await addId(aino)
+    await endTenancy(deps(), flat, id, tenantNotice)
+    await addId(sara)
+    expect((await listTenancyStatuses(deps()))[flat]).toMatchObject({
+      tenantName: 'Aino Koski',
+      contractPending: false,
+    })
+  })
+
+  test("a running tenancy's contract not made is on its card", async () => {
+    await addId({ ...sara, validFrom: '2026-11-01' })
+    expect((await listTenancyStatuses(deps()))[flat]).toEqual({
+      kind: 'let',
+      tenantName: 'Sara Niemi',
+      contractPending: true,
+    })
   })
 })
 

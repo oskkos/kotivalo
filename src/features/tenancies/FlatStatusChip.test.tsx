@@ -7,7 +7,13 @@ import { FlatStatusChip } from './FlatStatusChip'
 describe('flat status chip', () => {
   test('a let flat shows its tenant', () => {
     render(
-      <FlatStatusChip status={{ kind: 'let', tenantName: 'Aino Koski' }} />,
+      <FlatStatusChip
+        status={{
+          kind: 'let',
+          tenantName: 'Aino Koski',
+          contractPending: false,
+        }}
+      />,
     )
     expect(screen.getByText('Let')).toBeVisible()
     expect(screen.getByText('Aino Koski')).toBeVisible()
@@ -20,6 +26,7 @@ describe('flat status chip', () => {
           kind: 'notice_given',
           tenantName: 'Aino Koski',
           on: '2026-12-31',
+          contractPending: false,
         }}
       />,
     )
@@ -28,13 +35,50 @@ describe('flat status chip', () => {
 
   test('a vacant flat, with and without a tenant to come', () => {
     const { unmount } = render(
-      <FlatStatusChip status={{ kind: 'vacant', nextStart: null }} />,
+      <FlatStatusChip
+        status={{ kind: 'vacant', nextStart: null, contractPending: false }}
+      />,
     )
     expect(screen.getByText('Vacant')).toBeVisible()
     unmount()
     render(
-      <FlatStatusChip status={{ kind: 'vacant', nextStart: '2027-01-01' }} />,
+      <FlatStatusChip
+        status={{
+          kind: 'vacant',
+          nextStart: '2027-01-01',
+          contractPending: false,
+        }}
+      />,
     )
     expect(screen.getByText('Vacant · new tenant from 01/01')).toBeVisible()
+  })
+})
+
+describe('Listing flats', () => {
+  test('The card shows a contract not made', () => {
+    render(
+      <FlatStatusChip
+        status={{
+          kind: 'vacant',
+          nextStart: '2027-02-01',
+          contractPending: true,
+        }}
+      />,
+    )
+    expect(screen.getByText('Vacant · new tenant from 01/02')).toBeVisible()
+    expect(screen.getByText('Contract not made')).toBeVisible()
+  })
+
+  test("A next tenancy's contract not made isn't on a let flat's card", () => {
+    render(
+      <FlatStatusChip
+        status={{
+          kind: 'let',
+          tenantName: 'Aino Koski',
+          contractPending: false,
+        }}
+      />,
+    )
+    expect(screen.queryByText('Contract not made')).toBeNull()
   })
 })

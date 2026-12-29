@@ -48,13 +48,15 @@ function setup(
   tenancy: Tenancy,
   periods: TenancyPeriods,
   today = '2027-01-10',
+  canRecord = false,
 ) {
   render(
     <TenancyCards
       tenancy={{ ...tenancy, ...periods }}
       today={today}
       leases={[]}
-      canRecord={false}
+      canRecord={canRecord}
+      contractMark={() => <button type="button">Mark it</button>}
     />,
   )
 }
@@ -117,5 +119,40 @@ describe('The page of another tenancy', () => {
       fees: [],
     })
     expect(screen.getByText('Rent for the final month €700.00')).toBeVisible()
+  })
+})
+
+const noPeriods: TenancyPeriods = {
+  rent: [],
+  rentExceptions: [],
+  occupants: [],
+  fees: [],
+}
+
+describe('The tenancy page', () => {
+  test('A contract made shows its date', () => {
+    setup(base, noPeriods)
+    expect(screen.getByText('12/02/2024')).toBeVisible()
+    expect(screen.queryByText('Contract not made')).toBeNull()
+  })
+})
+
+describe("Marking a tenancy's contract made", () => {
+  test('A contract made has no mark', () => {
+    setup(base, noPeriods, undefined, true)
+    expect(screen.queryByRole('button', { name: 'Mark it' })).toBeNull()
+  })
+
+  test('a contract not made shows it and offers the mark to an owner', () => {
+    setup({ ...base, contractMade: null }, noPeriods, undefined, true)
+    expect(screen.getByText('Contract not made')).toBeVisible()
+    expect(screen.getByText('Not yet')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Mark it' })).toBeVisible()
+  })
+
+  test("A member can't mark a contract made", () => {
+    setup({ ...base, contractMade: null }, noPeriods)
+    expect(screen.getByText('Contract not made')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Mark it' })).toBeNull()
   })
 })
