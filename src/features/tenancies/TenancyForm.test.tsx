@@ -109,6 +109,39 @@ describe('Adding a tenant', () => {
     expect(pressed('Made')).toBe(true)
     expect(box('Contract made')).toHaveValue('20/11/2026')
   })
+
+  test('A typed contract date or a lease keeps the contract made', async () => {
+    const { user } = setup()
+    await user.type(box('Starts'), '01/11/2026')
+    await user.clear(box('Contract made'))
+    await user.type(box('Contract made'), '20/10/2026')
+    await user.clear(box('Starts'))
+    await user.type(box('Starts'), '01/02/2027')
+    expect(pressed('Made')).toBe(true)
+    expect(box('Contract made')).toHaveValue('20/10/2026')
+  })
+
+  test('a chosen lease keeps the contract made when the start changes', async () => {
+    const { user } = setup()
+    await user.type(box('Starts'), '01/11/2026')
+    await user.upload(
+      screen.getByLabelText('Take a photo or choose a file'),
+      new File(['%PDF-1.4'], 'sopimus.pdf', { type: 'application/pdf' }),
+    )
+    await user.clear(box('Starts'))
+    await user.type(box('Starts'), '01/02/2027')
+    expect(pressed('Made')).toBe(true)
+    expect(screen.getByText('sopimus.pdf')).toBeVisible()
+  })
+
+  test('only visiting the contract date is not a choice', async () => {
+    const { user } = setup()
+    await user.type(box('Starts'), '01/11/2026')
+    await user.click(box('Contract made'))
+    await user.clear(box('Starts'))
+    await user.type(box('Starts'), '01/02/2027')
+    expect(pressed('Not yet')).toBe(true)
+  })
 })
 
 describe('Correcting a tenancy', () => {
