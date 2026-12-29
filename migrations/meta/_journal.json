@@ -274,6 +274,13 @@
       "when": 1798568858129,
       "tag": "0038_outstanding_maddog",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1798577132775,
+      "tag": "0039_pink_leader",
+      "breakpoints": true
     }
   ]
 }

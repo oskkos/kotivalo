@@ -2800,6 +2800,7 @@
   },
   "tenant": {
     "code": "tenant",
+    "codeNotes": "Table `tenancy_tenants`: a tenancy's tenants in order (`position`), each with `first_name`, `last_name`, `phone` and `email`; from one to six per tenancy. `tenancies.tenant_name`, `tenant_phone` and `tenant_email` still hold the first tenant's details until a later change drops them.",
     "definition": "A person who rents a flat.",
     "fi": {
       "term": "vuokralainen",

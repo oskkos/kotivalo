@@ -38,6 +38,7 @@ const aino: Tenancy = {
   tenantName: 'Aino Koski',
   tenantPhone: null,
   tenantEmail: null,
+  tenants: [{ firstName: 'Aino', lastName: 'Koski', phone: null, email: null }],
   contractType: 'open_ended',
   contractMade: '2025-09-01',
   validFrom: '2025-10-01',

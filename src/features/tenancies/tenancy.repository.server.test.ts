@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { propertyRepository } from '#/features/properties/property.repository.server'
+import { fullName } from '#/lib/tenant-names'
 import { createDb } from '#/server/platform/db.server'
 import { grantPlus } from '#/test/plus'
 import { addTestUser, emptyTables } from '#/test/users.server'
@@ -470,6 +471,124 @@ describe('The tenancy repository', () => {
       .run()
     expect(await repo.removeMistaken('annika', flat, id ?? '')).toBe(true)
     expect(await repo.rentsFor([id ?? ''])).toEqual({})
+  })
+})
+
+describe("a tenancy's tenants", () => {
+  async function addTenantRow(
+    tenancyId: string,
+    position: number,
+    firstName: string,
+    lastName: string | null,
+  ) {
+    await env.DB.prepare(
+      'INSERT INTO tenancy_tenants (id, tenancy_id, position, first_name, last_name) VALUES (?, ?, ?, ?, ?)',
+    )
+      .bind(crypto.randomUUID(), tenancyId, position, firstName, lastName)
+      .run()
+  }
+
+  test('a tenancy is stored with its tenant, divided from the one name', async () => {
+    const id = (await repo.create('annika', flat, aino, now)) ?? ''
+    expect((await repo.get(id))?.tenants).toEqual([
+      {
+        firstName: 'Aino',
+        lastName: 'Koski',
+        phone: '040 123 4567',
+        email: 'aino@example.com',
+      },
+    ])
+  })
+
+  test('several tenants are read in order, whatever the order stored', async () => {
+    const id = (await repo.create('annika', flat, aino, now)) ?? ''
+    await addTenantRow(id, 2, 'Sara', null)
+    await addTenantRow(id, 1, 'Mikko', 'Lehtinen')
+    const names = (await repo.get(id))?.tenants.map((t) => t.firstName)
+    expect(names).toEqual(['Aino', 'Mikko', 'Sara'])
+    expect((await repo.forProperty(flat))[0].tenants).toHaveLength(3)
+    expect(
+      (await repo.currentFor([flat], '2026-01-01'))[0].tenants,
+    ).toHaveLength(3)
+  })
+
+  test('the tenants of two tenancies of one flat are not mixed', async () => {
+    const earlier =
+      (await repo.create(
+        'annika',
+        flat,
+        fixed('2023-06-01', '2025-02-28'),
+        now,
+      )) ?? ''
+    const later = (await repo.create('annika', flat, aino, now)) ?? ''
+    await addTenantRow(earlier, 1, 'Pekka', null)
+    const tenancies = await repo.forProperty(flat)
+    expect(tenancies.map((t) => t.id)).toEqual([later, earlier])
+    expect(tenancies[0].tenants.map((t) => t.firstName)).toEqual(['Aino'])
+    expect(tenancies[1].tenants.map((t) => t.firstName)).toEqual([
+      'Mikko',
+      'Pekka',
+    ])
+  })
+
+  test('a correction replaces the tenants', async () => {
+    const id = (await repo.create('annika', flat, aino, now)) ?? ''
+    await addTenantRow(id, 1, 'Mikko', 'Lehtinen')
+    expect(
+      await repo.update(
+        'annika',
+        flat,
+        id,
+        { ...aino, tenantName: 'Aino Virtanen' },
+        { validTo: null, expectedValidTo: null },
+        now,
+      ),
+    ).toBe(true)
+    expect((await repo.get(id))?.tenants.map((t) => fullName(t))).toEqual([
+      'Aino Virtanen',
+    ])
+  })
+
+  test('a refused correction with an unchanged start changes no tenant', async () => {
+    const id = (await repo.create('annika', flat, aino, now)) ?? ''
+    await addTenantRow(id, 1, 'Mikko', 'Lehtinen')
+    // The stored last day is not the expected one, so nothing applies.
+    expect(
+      await repo.update(
+        'annika',
+        flat,
+        id,
+        { ...aino, tenantName: 'Aino Virtanen' },
+        { validTo: null, expectedValidTo: '2030-01-01' },
+        now,
+      ),
+    ).toBe(false)
+    // A member's correction is refused too.
+    expect(
+      await repo.update(
+        'matti',
+        flat,
+        id,
+        { ...aino, tenantName: 'Matti Virtanen' },
+        { validTo: null, expectedValidTo: null },
+        now,
+      ),
+    ).toBe(false)
+    expect((await repo.get(id))?.tenants.map((t) => fullName(t))).toEqual([
+      'Aino Koski',
+      'Mikko Lehtinen',
+    ])
+  })
+
+  test('a refused tenancy stores no tenant', async () => {
+    await repo.create('annika', flat, aino, now)
+    expect(
+      await repo.create('annika', flat, fixed('2026-01-01', '2026-06-30'), now),
+    ).toBeNull()
+    const { results } = await env.DB.prepare(
+      'SELECT 1 FROM tenancy_tenants',
+    ).all()
+    expect(results).toHaveLength(1)
   })
 })
 

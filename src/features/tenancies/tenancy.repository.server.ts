@@ -34,6 +34,7 @@ import {
   tenancyOccupants,
   tenancyRentExceptions,
   tenancyRents,
+  tenancyTenants,
   tenantFeeAmounts,
   tenantFees,
   type ChargeBasis,
@@ -48,6 +49,12 @@ import {
   type Period,
 } from '#/features/recurring-amounts/periods'
 import type { TenancyPeriods } from './month'
+import {
+  groupTenants,
+  legacyTenantColumns,
+  tenantColumns,
+} from './tenant.repository.server'
+import { splitName, type Tenant } from '#/lib/tenant-names'
 import {
   applyPeriodChange,
   atomicBatch,
@@ -103,6 +110,8 @@ export interface Tenancy extends TenancyFields {
   validTo: IsoDate | null
   noticeGivenBy: NoticeGiver | null
   noticeDate: IsoDate | null
+  /** The tenants in order; never empty (openspec: tenancies). */
+  tenants: Tenant[]
 }
 
 /** How a tenancy is ended. */
@@ -275,6 +284,53 @@ const columns = {
 
 export function tenancyRepository(db: Db) {
   const other = alias(tenancies, 'other_tenancy')
+
+  /** The tenancies' columns joined with their tenants, in the tenants' order. */
+  const selectWithTenants = () =>
+    db
+      .select({
+        tenancy: columns,
+        tenant: tenantColumns,
+        legacy: legacyTenantColumns,
+      })
+      .from(tenancies)
+      .leftJoin(tenancyTenants, eq(tenancyTenants.tenancyId, tenancies.id))
+
+  /** The tenants a write stores for `fields`: the one name until group 4. */
+  const tenantsOf = (fields: TenancyFields): Tenant[] => [
+    {
+      ...splitName(fields.tenantName),
+      phone: fields.tenantPhone,
+      email: fields.tenantEmail,
+    },
+  ]
+
+  /**
+   * An insert of the tenancy's tenants, one statement each, under the same
+   * condition as the tenancy's own write: the row goes in only if the
+   * condition holds (a refused tenancy has no tenants either).
+   */
+  const tenantInserts = (
+    tenancyId: string,
+    tenants: readonly Tenant[],
+    condition: SQL | undefined,
+  ) =>
+    tenants.map((tenant, position) =>
+      db.insert(tenancyTenants).select(
+        db
+          .select({
+            id: sql<string>`${crypto.randomUUID()}`.as('id'),
+            tenancyId: tenancies.id,
+            position: sql<number>`${position}`.as('position'),
+            firstName: sql<string>`${tenant.firstName}`.as('first_name'),
+            lastName: sql<string | null>`${tenant.lastName}`.as('last_name'),
+            phone: sql<string | null>`${tenant.phone}`.as('phone'),
+            email: sql<string | null>`${tenant.email}`.as('email'),
+          })
+          .from(tenancies)
+          .where(and(eq(tenancies.id, tenancyId), condition)),
+      ),
+    )
 
   /**
    * The actor may record on the flat: an owner within their plan (openspec:
@@ -617,13 +673,12 @@ export function tenancyRepository(db: Db) {
 
     /** The tenancies of the flats, each flat's newest first. */
     async forProperties(propertyIds: string[]): Promise<Tenancy[]> {
-      return inChunks(propertyIds, (chunk) =>
-        db
-          .select(columns)
-          .from(tenancies)
+      const rows = await inChunks(propertyIds, (chunk) =>
+        selectWithTenants()
           .where(inArray(tenancies.propertyId, chunk))
-          .orderBy(desc(tenancies.validFrom)),
+          .orderBy(desc(tenancies.validFrom), asc(tenancyTenants.position)),
       )
+      return groupTenants(rows)
     },
 
     /**
@@ -1194,12 +1249,10 @@ export function tenancyRepository(db: Db) {
 
     /** A tenancy, or null. */
     async get(tenancyId: string): Promise<Tenancy | null> {
-      const row = await db
-        .select(columns)
-        .from(tenancies)
+      const rows = await selectWithTenants()
         .where(eq(tenancies.id, tenancyId))
-        .get()
-      return row ?? null
+        .orderBy(asc(tenancyTenants.position))
+      return groupTenants(rows)[0] ?? null
     },
 
     /**
@@ -1210,16 +1263,15 @@ export function tenancyRepository(db: Db) {
       if (propertyIds.length === 0) {
         return []
       }
-      return db
-        .select(columns)
-        .from(tenancies)
+      const rows = await selectWithTenants()
         .where(
           and(
             inArray(tenancies.propertyId, propertyIds),
             or(isNull(tenancies.validTo), gte(tenancies.validTo, on)),
           ),
         )
-        .orderBy(asc(tenancies.validFrom))
+        .orderBy(asc(tenancies.validFrom), asc(tenancyTenants.position))
+      return groupTenants(rows)
     },
 
     /**
@@ -1250,6 +1302,7 @@ export function tenancyRepository(db: Db) {
       )
       const [inserted] = await atomically(db, [
         statement,
+        ...tenantInserts(id, tenantsOf(fields), undefined),
         ...rentChange({
           actorId,
           propertyId,
@@ -1289,8 +1342,16 @@ export function tenancyRepository(db: Db) {
       fields: TenancyFields,
       now: Date,
     ): Promise<string | null> {
-      const { statement } = createStatement(actorId, propertyId, fields, now)
-      const [inserted] = await atomically(db, [statement])
+      const { id, statement } = createStatement(
+        actorId,
+        propertyId,
+        fields,
+        now,
+      )
+      const [inserted] = await atomically(db, [
+        statement,
+        ...tenantInserts(id, tenantsOf(fields), undefined),
+      ])
       return inserted[0]?.id ?? null
     },
 
@@ -1327,33 +1388,42 @@ export function tenancyRepository(db: Db) {
             and(eq(other.id, tenancyId), eq(other.validFrom, fields.validFrom)),
           ),
       )
-      const [updated] = await atomically(db, [
-        db
-          .update(tenancies)
-          .set({
-            ...fields,
-            contractMade: placeholderFor(fields, now),
-            contractPending: fields.contractMade === null,
-            validTo: change.validTo,
-            updatedAt: now,
-          })
-          .where(
-            and(
-              ownTenancy(actorId, propertyId, tenancyId),
-              change.expectedValidTo === null
-                ? isNull(tenancies.validTo)
-                : eq(tenancies.validTo, change.expectedValidTo),
-              noOverlap(
-                propertyId,
-                fields.validFrom,
-                change.validTo,
-                tenancyId,
-              ),
-              paymentsInside(fields.validFrom, change.validTo),
-              rentExceptionsInside(fields.validFrom, change.validTo),
+      // What the update needs; the tenants' statements carry it too, so all
+      // apply or none.
+      const conditions = and(
+        ownTenancy(actorId, propertyId, tenancyId),
+        change.expectedValidTo === null
+          ? isNull(tenancies.validTo)
+          : eq(tenancies.validTo, change.expectedValidTo),
+        noOverlap(propertyId, fields.validFrom, change.validTo, tenancyId),
+        paymentsInside(fields.validFrom, change.validTo),
+        rentExceptionsInside(fields.validFrom, change.validTo),
+      )
+      const tenancyUpdate = db
+        .update(tenancies)
+        .set({
+          ...fields,
+          contractMade: placeholderFor(fields, now),
+          contractPending: fields.contractMade === null,
+          validTo: change.validTo,
+          updatedAt: now,
+        })
+        .where(conditions)
+        .returning({ id: tenancies.id })
+      const outcome = await atomicBatch(db, [
+        db.delete(tenancyTenants).where(
+          and(
+            eq(tenancyTenants.tenancyId, tenancyId),
+            exists(
+              db
+                .select({ one: sql`1` })
+                .from(tenancies)
+                .where(and(eq(tenancies.id, tenancyId), conditions)),
             ),
-          )
-          .returning({ id: tenancies.id }),
+          ),
+        ),
+        ...tenantInserts(tenancyId, tenantsOf(fields), conditions),
+        tenancyUpdate,
         // Only once the tenancy has its new start, i.e. the update applied.
         ...(move
           ? [
@@ -1406,7 +1476,7 @@ export function tenancyRepository(db: Db) {
             ),
         ),
       ])
-      return updated.length > 0
+      return outcome.applied(tenancyUpdate)
     },
 
     /**

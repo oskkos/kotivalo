@@ -21,6 +21,9 @@ const pekka: Tenancy = {
   tenantName: 'Pekka Virtanen',
   tenantPhone: null,
   tenantEmail: null,
+  tenants: [
+    { firstName: 'Pekka', lastName: 'Virtanen', phone: null, email: null },
+  ],
   contractType: 'open_ended',
   contractMade: '2023-05-15',
   validFrom: '2023-06-01',

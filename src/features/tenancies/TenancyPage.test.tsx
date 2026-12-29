@@ -17,6 +17,14 @@ const aino: Tenancy = {
   tenantName: 'Aino Koski',
   tenantPhone: '040 123 4567',
   tenantEmail: 'aino@example.com',
+  tenants: [
+    {
+      firstName: 'Aino',
+      lastName: 'Koski',
+      phone: '040 123 4567',
+      email: 'aino@example.com',
+    },
+  ],
   contractType: 'open_ended',
   contractMade: '2025-02-12',
   validFrom: '2025-03-01',
@@ -33,6 +41,9 @@ const mikko: Tenancy = {
   tenantName: 'Mikko Lehtinen',
   tenantPhone: null,
   tenantEmail: null,
+  tenants: [
+    { firstName: 'Mikko', lastName: 'Lehtinen', phone: null, email: null },
+  ],
   contractType: 'fixed_term',
   contractMade: '2023-05-20',
   validFrom: '2023-06-01',
