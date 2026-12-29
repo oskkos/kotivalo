@@ -122,7 +122,7 @@
 
 ## 7. Review and archive
 
-- [ ] 7.1 Push, read CI (`gh pr checks`) and fix every failure in one go
-- [ ] 7.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
-- [ ] 7.3 Run the `pr-review` skill and handle its findings
-- [ ] 7.4 `openspec archive add-contract-not-yet-made` as the PR's last commit, `docs(openspec): archive add-contract-not-yet-made`
+- [x] 7.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 7.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
+- [x] 7.3 Run the `pr-review` skill and handle its findings
+- [x] 7.4 `openspec archive add-contract-not-yet-made` as the PR's last commit, `docs(openspec): archive add-contract-not-yet-made`

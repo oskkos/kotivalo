@@ -15,7 +15,7 @@ The changes recorded SHALL be every change to the flat's shared data:
 - documents: added, corrected and deleted
 - charge invoices: a charge invoice's suggested changes accepted ("Accepting a charge invoice's changes"), which is one change however many charges it changes, with the document as its record
 - the maintenance charge and each financing charge: an amount set, corrected or undone, a one-off month set or removed, a financing charge added, renamed or removed, and the financing charge treatment set or undone
-- tenancies: a tenant added, the tenancy corrected, ended, its ending corrected ("Correcting an ending") or cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed; its rent account set ("Setting a tenancy's rent account")
+- tenancies: a tenant added, the tenancy corrected, ended, its ending corrected ("Correcting an ending") or cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed; its rent account set ("Setting a tenancy's rent account"); its contract marked made ("Marking a tenancy's contract made"), while a contract made or not made in the correction form is a correction of the tenancy
 - usage charges: added, an amount set or corrected, a change undone, a one-off month set or removed, or the charge removed
 - the flat: added, and its details corrected
 - the building info: a contact added, changed or removed, and the notes changed ("Notes about the building"), which is one change however many notes it changes
@@ -61,6 +61,10 @@ The change SHALL be recorded after it succeeded, and SHALL NOT be undone when re
 #### Scenario: A corrected ending is recorded
 - **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and corrects the last rent day of `Aino Koski`'s ended tenancy
 - **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `tenancy.ending_corrected` and the tenancy's id, and without the dates
+
+#### Scenario: Marking a contract made is recorded
+- **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and marks the contract of `Sara Niemi`'s tenancy made
+- **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `tenancy.contract_made` and the tenancy's id, and without the date; it reads *Sopimus merkitty tehdyksi* with `Sara Niemi` and opens her tenancy's page
 
 #### Scenario: A one-off usage charge is recorded
 - **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and sets a one-off amount for March 2026 of its water usage charge with the note `Hyvitys`
