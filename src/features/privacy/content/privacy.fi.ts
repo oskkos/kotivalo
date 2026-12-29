@@ -16,7 +16,7 @@ export const privacyFi: LegalDocument = {
       heading: 'Rekisterinpitäjä',
       blocks: [
         p(
-          'Kotivaloa ylläpitää Oskari Kosonen yksityishenkilönä. Tietosuojaa koskevat kysymykset ja pyynnöt: ',
+          'Kotivaloa ylläpitää Oskari Kosonen (Y-tunnus 3675431-4). Tietosuojaa koskevat kysymykset ja pyynnöt: ',
           support,
           '.',
         ),

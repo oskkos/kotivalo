@@ -10,7 +10,7 @@ export const termsEn: LegalDocument = {
       heading: 'The service',
       blocks: [
         p(
-          'Kotivalo is an aid for landlords to keep track of flats, tenancies, income and expenses. The service is run by Oskari Kosonen (',
+          'Kotivalo is an aid for landlords to keep track of flats, tenancies, income and expenses. The service is run by Oskari Kosonen (business ID 3675431-4, ',
           support,
           '). The service has a free version and the fuller Kotivalo Plus.',
         ),

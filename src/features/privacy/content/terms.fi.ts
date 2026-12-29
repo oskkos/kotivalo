@@ -10,7 +10,7 @@ export const termsFi: LegalDocument = {
       heading: 'Palvelu',
       blocks: [
         p(
-          'Kotivalo on vuokranantajan apuväline asuntojen, vuokrasuhteiden, tulojen ja menojen seurantaan. Palvelua ylläpitää Oskari Kosonen (',
+          'Kotivalo on vuokranantajan apuväline asuntojen, vuokrasuhteiden, tulojen ja menojen seurantaan. Palvelua ylläpitää Oskari Kosonen (Y-tunnus 3675431-4, ',
           support,
           '). Palvelussa on maksuton ilmaisversio ja laajempi Kotivalo Plus.',
         ),

@@ -16,7 +16,7 @@ export const privacyEn: LegalDocument = {
       heading: 'Controller',
       blocks: [
         p(
-          'Kotivalo is run by Oskari Kosonen as a private person. Questions and requests about data protection: ',
+          'Kotivalo is run by Oskari Kosonen (business ID 3675431-4). Questions and requests about data protection: ',
           support,
           '.',
         ),
