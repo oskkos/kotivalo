@@ -54,7 +54,11 @@ function TenancyRoute() {
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const [cancelling, setCancelling] = useState<Tenancy>()
-  const { actions, dialogs } = useTenancyActions(propertyId, view.tenancies)
+  const { actions, dialogs, notice } = useTenancyActions(
+    propertyId,
+    view.tenancies,
+    view.today,
+  )
   const { chargesNext, leaseNotSaved } = useArrival()
   return (
     <>
@@ -63,6 +67,7 @@ function TenancyRoute() {
         view={view}
         top={
           <>
+            {notice}
             {leaseNotSaved === undefined ? null : (
               <LeaseNotSavedAlert reason={leaseNotSaved} />
             )}

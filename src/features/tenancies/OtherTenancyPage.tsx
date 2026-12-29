@@ -4,6 +4,7 @@
 // the actions; members get none.
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import type { ReactNode } from 'react'
 import { Page } from '#/components/Page'
 import { recordingNote } from '#/features/plus/recording-note'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
@@ -26,6 +27,8 @@ interface Props extends Omit<TenancyCardActions, 'rentInvoice'> {
     damageKept: number
   }
   onBack: () => void
+  /** Shown at the top of the page: a lease that wasn't saved. */
+  top?: ReactNode
 }
 
 export function OtherTenancyPage(props: Props) {
@@ -40,6 +43,7 @@ export function OtherTenancyPage(props: Props) {
         }
       />
       <Stack component="main" sx={{ gap: 1.75, px: 2.5, pt: 1.25, pb: 3 }}>
+        {props.top}
         <TenancyCards {...props} />
         {note ? (
           <Typography variant="body2" color="text.secondary">

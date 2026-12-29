@@ -89,7 +89,7 @@ On submit, as on the new tenant form (#364, decisions 2 and 4):
 
 `storeLease` moves from `TenancyForm.tsx` into a shared helper in `features/tenancies/lease.ts`, so the form and the dialog send the same document.
 
-**A lease that isn't stored:** the dialog still closes and the router is invalidated. The page holds the reason in its own state, cleared on the next save and gone on reload, and shows `LeaseNotSavedAlert` at its top. The alert gets a variant title and text for a marked contract (`tenancy_contract_marked_lease_not_saved_title` and `tenancy_contract_marked_lease_not_saved`). No history state is needed, as the page doesn't change.
+**A lease that isn't stored:** the dialog still closes and the router is invalidated. The page holds the reason in its own state, cleared on the next save and gone on reload, and shows `LeaseNotSavedAlert` at its top. The alert keeps its title and gets a variant text for a marked contract (`tenancy_contract_marked_lease_not_saved`). No history state is needed, as the page doesn't change.
 
 **Where the button sits:** `useTenancyActions` gets a `contractMade` action, the button and its dialog. `TenancyCards`' current-tenancy card renders it under the rows, so the Tenancy page and the page of another tenancy both get it. Members don't get the actions, as today.
 

@@ -72,33 +72,33 @@
 
 ## 4. Showing a contract not made and marking it made
 
-- [ ] 4.1 `TenancyCards.tsx` (decision 6):
+- [x] 4.1 `TenancyCards.tsx` (decision 6):
   - the chip *Sopimus tekemättä* beside the current tenancy's status
   - the same chip on the other tenancies' rows
   - the action slot for the mark under the current card's rows
-- [ ] 4.2 `ContractMadeDialog.tsx` (decision 5):
+- [x] 4.2 `ContractMadeDialog.tsx` (decision 5):
   - the date, today by default
   - the warning and `FileField`
   - *Merkitse tehdyksi* and *Peru*
   - `prepareUpload()` first, then `markContractMade`, then the shared lease helper
   - reasons under the date and the file, or as an alert
-- [ ] 4.3 `tenancy-actions.tsx`: the `contractMade` action and its dialog. The Tenancy page and the page of another tenancy hold a lease that wasn't saved in their state and show `LeaseNotSavedAlert` with the marked-contract variant
-- [ ] 4.4 The flats list: `CardTenancyStatus.contractPending` in `listTenancyStatuses`, and the chip in `FlatStatusChip.tsx`
-- [ ] 4.5 Messages:
-  - in `fi.json`: `tenancy_contract_not_made` "Sopimus tekemättä", `tenancy_contract_mark` "Merkitse sopimus tehdyksi", `tenancy_contract_mark_save` "Merkitse tehdyksi", `tenancy_contract_marked_lease_not_saved_title` and `tenancy_contract_marked_lease_not_saved`
+- [x] 4.3 `tenancy-actions.tsx`: the `contractMade` action and its dialog. The Tenancy page and the page of another tenancy hold a lease that wasn't saved in their state and show `LeaseNotSavedAlert` with the marked-contract variant
+- [x] 4.4 The flats list: `CardTenancyStatus.contractPending` in `listTenancyStatuses`, and the chip in `FlatStatusChip.tsx`
+- [x] 4.5 Messages:
+  - in `fi.json`: `tenancy_contract_not_made` "Sopimus tekemättä", `tenancy_contract_mark` "Merkitse sopimus tehdyksi", `tenancy_contract_mark_save` "Merkitse tehdyksi", and `tenancy_contract_marked_lease_not_saved` (the title is `tenancy_lease_not_saved_title`)
   - `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the message diff
   - if the chip's tint is new on a surface, its text pair goes in `theme.test.ts`
-- [ ] 4.6 Component tests:
+- [x] 4.6 Component tests:
   - `TenancyCards.test.tsx`: "A coming tenancy's contract not made is shown in the list", "A contract made shows its date" and "A contract made has no mark"
   - `FlatStatusChip.test.tsx`: "The card shows a contract not made" and "A next tenancy's contract not made isn't on a let flat's card" (the latter with `listTenancyStatuses` in a Workers test)
   - the dialog's test: "A file that can't be used stops the mark" and "The mark stays when the lease isn't stored" (with `storage_quota_full`)
-- [ ] 4.7 Playwright:
+- [x] 4.7 Playwright:
   - in `e2e/tenancies.spec.ts`, under "Marking a tenancy's contract made": "Marking the contract made", "Marking the contract made with the signed lease" and "A member can't mark a contract made"
   - the chip in "Adding a tenant before the contract is made"
   - in the flats list's spec, under "Listing flats": "The card shows a contract not made"
   - the full quota can't be reached in a browser, so its scenario is covered in Vitest (4.6)
-- [ ] 4.8 Docs: `docs/agents/current-state.md` (the chip, the dialog, the action and the flats list's status)
-- [ ] 4.9 Run the Playwright specs this group edits locally, then `pnpm check:changed`, then commit `feat(tenancies): show a contract not made and mark it made`
+- [x] 4.8 Docs: `docs/agents/current-state.md` (the chip, the dialog, the action and the flats list's status)
+- [x] 4.9 Run the Playwright specs this group edits locally, then `pnpm check:changed`, then commit `feat(tenancies): show a contract not made and mark it made`
 
 ## 5. The attention item
 

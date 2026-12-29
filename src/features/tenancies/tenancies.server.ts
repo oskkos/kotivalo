@@ -1287,11 +1287,16 @@ export async function undoTenantFee(
   })
 }
 
-/** A flat's tenancy status for its card on the flats list. */
-export type CardTenancyStatus =
+/**
+ * A flat's tenancy status for its card on the flats list. `contractPending`:
+ * the contract of the tenancy the card is about, the running one or a vacant
+ * flat's next one, isn't made.
+ */
+export type CardTenancyStatus = { contractPending: boolean } & (
   | { kind: 'let'; tenantName: string }
   | { kind: 'notice_given'; tenantName: string; on: IsoDate }
   | { kind: 'vacant'; nextStart: IsoDate | null }
+)
 
 /** The tenancy status of each of the user's flats, in one query. */
 export async function listTenancyStatuses(
@@ -1309,13 +1314,24 @@ export async function listTenancyStatuses(
       tenancies.filter((t) => t.propertyId === flat.id),
       day,
     )
+    const shown = status.kind === 'vacant' ? status.next : status.tenancy
+    const contractPending = shown?.contractMade === null
     statuses[flat.id] =
       status.kind === 'vacant'
-        ? { kind: 'vacant', nextStart: status.next?.validFrom ?? null }
+        ? {
+            kind: 'vacant',
+            nextStart: status.next?.validFrom ?? null,
+            contractPending,
+          }
         : status.kind === 'let'
-          ? { kind: 'let', tenantName: status.tenancy.tenantName }
+          ? {
+              kind: 'let',
+              tenantName: status.tenancy.tenantName,
+              contractPending,
+            }
           : {
               kind: 'notice_given',
+              contractPending,
               tenantName: status.tenancy.tenantName,
               on: status.on,
             }

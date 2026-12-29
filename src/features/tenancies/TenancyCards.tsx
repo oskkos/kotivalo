@@ -15,6 +15,7 @@ import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
 import { depositStatus } from '#/features/deposits/deposit'
+import { ContractNotMadeChip } from './ContractNotMadeChip'
 import { DepositCard } from './DepositCard'
 import { depositStatusText } from './deposit-status-text'
 import { FeesCard } from './FeesCard'
@@ -38,6 +39,8 @@ interface DepositReturnFields {
 export interface TenancyCardActions {
   /** The actions in the details card. */
   currentActions?: (tenancy: Tenancy) => ReactNode
+  /** Marking the contract made, in the details card while it isn't. */
+  contractMark?: (tenancy: Tenancy) => ReactNode
   /** The rent invoice card below the fees card (openspec: rent-invoices). */
   rentInvoice?: (tenancy: Tenancy) => ReactNode
   /** The link to change the tenancy's rent. */
@@ -122,7 +125,6 @@ function Chip(props: { tone: 'green' | 'yellow' | 'lavender'; text: string }) {
     <Box
       component="span"
       sx={{
-        alignSelf: 'flex-start',
         bgcolor: bg,
         borderRadius: 999,
         px: 1.25,
@@ -173,6 +175,7 @@ function Rows(props: { rows: [string, string][] }) {
 function Current(props: {
   tenancy: Tenancy
   today: string
+  contractMark?: ReactNode
   actions?: ReactNode
 }) {
   const { tenancy } = props
@@ -239,7 +242,13 @@ function Current(props: {
           >
             {tenancy.tenantName}
           </Typography>
-          <Chip tone={tone} text={statusLabel(status)} />
+          <Stack
+            direction="row"
+            sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.75 }}
+          >
+            <Chip tone={tone} text={statusLabel(status)} />
+            {tenancy.contractMade === null ? <ContractNotMadeChip /> : null}
+          </Stack>
         </Stack>
       </Stack>
       {tenancy.tenantPhone !== null || tenancy.tenantEmail !== null ? (
@@ -271,6 +280,7 @@ function Current(props: {
         </Box>
       ) : null}
       <Rows rows={rows} />
+      {props.contractMark}
       {/* From `lg` they are at the top of the page. */}
       {props.actions ? (
         <Stack sx={{ display: { lg: 'none' }, gap: 1 }}>{props.actions}</Stack>
@@ -317,6 +327,11 @@ export function TenancyCards(
       <Current
         tenancy={tenancy}
         today={today}
+        contractMark={
+          owner && tenancy.contractMade === null
+            ? props.contractMark?.(tenancy)
+            : undefined
+        }
         actions={owner ? props.currentActions?.(tenancy) : undefined}
       />
       <OccupantsCard

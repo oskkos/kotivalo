@@ -14,7 +14,7 @@ A tenancy can only be saved with the day its lease was made, which can't be in t
   - The other tenancies listed on the Tenancy page show it too, as a coming tenancy usually sits there while the current tenant serves their notice.
   - The flat's card on the flats list shows it for the tenancy the card is about: the running one, or the next one of a vacant flat.
 - **Marking it made:** on a tenancy whose lease isn't made, owners see *Merkitse sopimus tehdyksi*. It opens a dialog with the date (today by default, not in the future) and an optional file for the signed lease. The lease is stored as on the new tenant form, dated on that day.
-- **Attention:** from the day after its start, a running tenancy whose lease isn't marked made is an item on the attention card and row, *Vuokrasopimus tekemättä*, until it is marked made or the tenancy ends.
+- **Attention:** from the day after its start, a running tenancy whose lease isn't marked made is an item on the attention card and row, *Sopimus tekemättä*, until it is marked made or the tenancy ends.
 - **Notice periods:** a lease not made counts as made on or after `2026-10-01`, so the landlord's notice follows the newer rule. The ending form's hint says so.
 - **Nothing else changes:** the start date is always required, and the rent, payments, reminders, rent invoices and the year summary work as for any tenancy.
 - **Change history:** marking made is a change of its own, *Sopimus merkitty tehdyksi*. A choice changed in the correction form is a correction, as now.

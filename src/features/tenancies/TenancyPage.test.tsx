@@ -332,6 +332,35 @@ describe('The tenancy page', () => {
     expect(within(card).queryByRole('link')).toBeNull()
     expect(within(card).queryByRole('button')).toBeNull()
   })
+
+  test("A coming tenancy's contract not made is shown in the list", () => {
+    setup({
+      today: '2026-12-29',
+      tenancies: [
+        {
+          ...aino,
+          id: 't2',
+          tenantName: 'Sara Niemi',
+          contractMade: null,
+          validFrom: '2027-02-01',
+        },
+        {
+          ...aino,
+          validTo: '2027-01-31',
+          noticeGivenBy: 'tenant',
+          noticeDate: '2026-12-20',
+        },
+      ],
+    })
+    expect(screen.getByRole('heading', { name: 'Aino Koski' })).toBeVisible()
+    // Once, and in the list: not on the current tenancy.
+    expect(screen.getAllByText('Contract not made')).toHaveLength(1)
+    expect(
+      within(screen.getByRole('region', { name: 'Other tenancies' })).getByText(
+        'Contract not made',
+      ),
+    ).toBeVisible()
+  })
 })
 
 describe('the occupants on the tenancy page', () => {

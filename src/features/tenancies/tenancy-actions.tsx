@@ -1,5 +1,5 @@
 // The links and dialogs that change a tenancy's rent, occupants, fees, deposit
-// and lease, shared by the Tenancy page and the page of another tenancy
+// and lease, and mark its contract made, shared by the Tenancy page and the page of another tenancy
 // (openspec: tenancies, "The tenancy page"). A route calls the hook, passes
 // `actions` to the cards and renders `dialogs` beside the page.
 import Button from '@mui/material/Button'
@@ -10,7 +10,11 @@ import { UndoDialog } from '#/features/recurring-amounts/UndoDialog'
 import { chargeName } from '#/lib/charge-labels'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
+import type { IsoDate } from '#/lib/dates'
+import type { Reason } from '#/lib/reasons'
+import { ContractMadeDialog } from './ContractMadeDialog'
 import { undoTenancyOccupants, undoTenancyRent } from './functions'
+import { LeaseNotSavedAlert } from './LeaseNotSavedAlert'
 import type { TenancyPeriods } from './month'
 import { OccupantsDialog } from './OccupantsDialog'
 import type { TenancyCardActions } from './TenancyCards'
@@ -23,16 +27,25 @@ type Actions = Omit<TenancyCardActions, 'currentActions' | 'rentInvoice'>
 
 /**
  * The actions of the cards and the dialogs they open. `tenancies` are the ones
- * the page shows with their periods, for the undo dialogs' texts.
+ * the page shows with their periods, for the undo dialogs' texts. `notice`
+ * goes at the top of the page: why the lease of a contract just marked made
+ * wasn't stored.
  */
 export function useTenancyActions(
   propertyId: string,
   tenancies: readonly (Tenancy & TenancyPeriods)[],
-): { actions: Actions; dialogs: ReactNode } {
+  today: IsoDate,
+): { actions: Actions; dialogs: ReactNode; notice: ReactNode } {
   const router = useRouter()
   const [undoingRent, setUndoingRent] = useState<Tenancy>()
   const [changingOccupants, setChangingOccupants] = useState<Tenancy>()
   const [undoingOccupants, setUndoingOccupants] = useState<Tenancy>()
+  const [marking, setMarking] = useState<Tenancy>()
+  // Kept only in the page's state, so a reload doesn't show it again.
+  const [leaseNotSaved, setLeaseNotSaved] = useState<{
+    tenancyId: string
+    reason: Reason
+  }>()
   const periodsOf = (tenancy: Tenancy | undefined) =>
     tenancies.find((t) => t.id === tenancy?.id)
   const undoPeriods = periodsOf(undoingOccupants)?.occupants ?? []
@@ -42,6 +55,16 @@ export function useTenancyActions(
   const latestRent = undoRents.at(-1)
   const previousRent = undoRents.at(-2)
   const actions: Actions = {
+    contractMark: (tenancy) => (
+      <Button
+        onClick={() => {
+          setMarking(tenancy)
+        }}
+        sx={{ minHeight: 48 }}
+      >
+        {m.tenancy_contract_mark()}
+      </Button>
+    ),
     rentChange: (tenancy) => (
       <ButtonLink
         to="/properties/$propertyId/tenancy/$tenancyId/rent"
@@ -146,6 +169,26 @@ export function useTenancyActions(
   }
   const dialogs = (
     <>
+      {marking ? (
+        <ContractMadeDialog
+          open
+          propertyId={propertyId}
+          tenancy={marking}
+          today={today}
+          onClose={() => {
+            setMarking(undefined)
+          }}
+          onDone={async (reason) => {
+            setMarking(undefined)
+            setLeaseNotSaved(
+              reason === undefined
+                ? undefined
+                : { tenancyId: marking.id, reason },
+            )
+            await router.invalidate()
+          }}
+        />
+      ) : null}
       {changingOccupants ? (
         <OccupantsDialog
           open
@@ -212,5 +255,10 @@ export function useTenancyActions(
       ) : null}
     </>
   )
-  return { actions, dialogs }
+  const notice =
+    leaseNotSaved !== undefined &&
+    tenancies.some((t) => t.id === leaseNotSaved.tenancyId) ? (
+      <LeaseNotSavedAlert reason={leaseNotSaved.reason} marked />
+    ) : null
+  return { actions, dialogs, notice }
 }

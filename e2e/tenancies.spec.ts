@@ -15,6 +15,7 @@ import {
   openDepositReturn,
   recordDepositReturn,
 } from './support/deposits'
+import { pdfFile } from './support/documents'
 import { flatWithRent, monthAgo } from './support/statistics'
 import {
   addFee,
@@ -35,6 +36,14 @@ const monthName = (index: number) =>
   new Intl.DateTimeFormat('en-FI', { month: 'long', timeZone: 'UTC' }).format(
     new Date(Date.UTC(2026, index, 1)),
   )
+
+/** A coming tenant: the contract defaults to not made. */
+const sara = {
+  name: 'Sara Niemi',
+  start: `01/02/${nextYear}`,
+  rent: '780',
+  dueDay: '1',
+}
 
 test.describe('Adding a tenant', () => {
   test('Adding an open-ended tenancy', async ({ page }) => {
@@ -68,16 +77,12 @@ test.describe('Adding a tenant', () => {
 
   test('Adding a tenant before the contract is made', async ({ page }) => {
     const id = await ownerWithFlat(page)
-    await addTenant(page, id, {
-      name: 'Sara Niemi',
-      start: `01/02/${nextYear}`,
-      rent: '780',
-      dueDay: '1',
-    })
+    await addTenant(page, id, sara)
     await expect(
       page.getByRole('heading', { name: 'Sara Niemi' }),
     ).toBeVisible()
     await expect(page.getByText(`Starts 01/02/${nextYear}`)).toBeVisible()
+    await expect(page.getByText('Contract not made')).toBeVisible()
     await expect(page.getByText('Not yet', { exact: true })).toBeVisible()
   })
 
@@ -792,6 +797,72 @@ test.describe('Listing flats', () => {
     )
     await expect(kuusikujaCard).toContainText('Aino Koski')
     await expect(card(page, 'Koivupolku 7 A 4')).toContainText('Vacant')
+  })
+
+  test('The card shows a contract not made', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, sara)
+    await page.goto('/')
+    await expect(card(page, 'Kuusikuja')).toContainText(
+      'Vacant · new tenant from 01/02',
+    )
+    await expect(card(page, 'Kuusikuja')).toContainText('Contract not made')
+  })
+})
+
+test.describe("Marking a tenancy's contract made", () => {
+  const today = new Date().toLocaleDateString('en-GB', {
+    timeZone: 'Europe/Helsinki',
+  })
+
+  test('Marking the contract made', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, sara)
+    await waitForHydration(page)
+    await page
+      .getByRole('button', { name: 'Mark the contract as made' })
+      .click()
+    const dialog = page.getByRole('dialog')
+    await expect(
+      dialog.getByRole('textbox', { name: 'Contract made' }),
+    ).toHaveValue(today)
+    await checkAccessibility(page, testInfo, 'contract made dialog')
+    await dialog.getByRole('button', { name: 'Mark as made' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByText(today, { exact: true })).toBeVisible()
+    await expect(page.getByText('Contract not made')).toBeHidden()
+    await expect(
+      page.getByRole('button', { name: 'Mark the contract as made' }),
+    ).toBeHidden()
+  })
+
+  test('Marking the contract made with the signed lease', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, sara)
+    await waitForHydration(page)
+    await page
+      .getByRole('button', { name: 'Mark the contract as made' })
+      .click()
+    const dialog = page.getByRole('dialog')
+    await dialog
+      .getByLabel('Take a photo or choose a file')
+      .setInputFiles(pdfFile('vuokrasopimus_sara.pdf'))
+    await dialog.getByRole('button', { name: 'Mark as made' }).click()
+    await expect(dialog).toBeHidden()
+    const lease = page.getByRole('region', { name: 'Lease', exact: true })
+    await expect(lease).toContainText('Lease Sara Niemi')
+    await expect(lease).toContainText(`${today} · PDF`)
+  })
+
+  test("A member can't mark a contract made", async ({ page, browser }) => {
+    const { id, jussi } = await accepted(page, browser)
+    await addTenant(page, id, sara)
+    await jussi.goto(`/properties/${id}/tenancy`)
+    await waitForHydration(jussi)
+    await expect(jussi.getByText('Contract not made')).toBeVisible()
+    await expect(
+      jussi.getByRole('button', { name: 'Mark the contract as made' }),
+    ).toHaveCount(0)
   })
 })
 
