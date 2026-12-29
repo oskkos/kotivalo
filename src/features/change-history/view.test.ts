@@ -95,6 +95,21 @@ describe('How a change reads', () => {
     })
   })
 
+  test('Marking a contract made is recorded', () => {
+    const tenancy = { tenantName: 'Sara Niemi', depositReturned: false }
+    const view = changeView(
+      { ...base, kind: 'tenancy.contract_made', subjectId: 't1', tenancy },
+      'bertta',
+    )
+
+    expect(view).toMatchObject({ kind: 'tenancy.contract_made' })
+    expect(view.details).toMatchObject({ type: 'tenancy' })
+    expect(changeLink(view, 'flat')).toEqual({
+      to: '/properties/$propertyId/tenancy/$tenancyId',
+      params: { propertyId: 'flat', tenancyId: 't1' },
+    })
+  })
+
   test("A year's rent marked as paid shows only its kind once the payment is deleted", () => {
     const view = changeView(
       { ...base, kind: 'rent_payment.year_recorded', subjectId: 'p1' },

@@ -25,6 +25,7 @@ import {
   getTenancy,
   getTenancyPage,
   listTenancyStatuses,
+  markContractMade,
   removeTenancy,
   removeTenancyRentException,
   setTenancyOccupants,
@@ -933,6 +934,80 @@ describe('The page of another tenancy', () => {
       ok: false,
       reason: 'tenancy_not_found',
     })
+  })
+})
+
+describe("Marking a tenancy's contract made", () => {
+  // Today is 2026-11-22; Sara's tenancy is a coming one.
+  const sara: TenancyFields = {
+    ...aino,
+    tenantName: 'Sara Niemi',
+    contractMade: null,
+    validFrom: '2027-02-01',
+  }
+
+  test('Marking the contract made', async () => {
+    const id = await addId(sara)
+    expect(await markContractMade(deps(), flat, id, '2026-11-20')).toEqual({
+      ok: true,
+    })
+    expect(
+      (await view()).tenancies.find((t) => t.id === id)?.contractMade,
+    ).toBe('2026-11-20')
+  })
+
+  test("The contract can't be marked made in the future", async () => {
+    const id = await addId(sara)
+    expect(await markContractMade(deps(), flat, id, '2026-11-23')).toEqual({
+      ok: false,
+      reason: 'tenancy_contract_made_in_future',
+    })
+    expect(
+      (await view()).tenancies.find((t) => t.id === id)?.contractMade,
+    ).toBeNull()
+  })
+
+  test("A contract already made can't be marked again", async () => {
+    const id = await addId(sara)
+    await markContractMade(deps(), flat, id, '2026-11-20')
+    expect(await markContractMade(deps(), flat, id, '2026-11-21')).toEqual({
+      ok: false,
+      reason: 'tenancy_contract_already_made',
+    })
+    expect(
+      (await view()).tenancies.find((t) => t.id === id)?.contractMade,
+    ).toBe('2026-11-20')
+  })
+
+  test("A member can't mark a contract made", async () => {
+    const id = await addId(sara)
+    expect(
+      await markContractMade(deps('jussi'), flat, id, '2026-11-20'),
+    ).toEqual({ ok: false, reason: 'sharing_owner_only' })
+    expect(
+      (await view()).tenancies.find((t) => t.id === id)?.contractMade,
+    ).toBeNull()
+  })
+
+  test("another flat's tenancy is not found", async () => {
+    const id = await addId(sara)
+    expect(
+      await markContractMade(deps(), flat, 'no-such-tenancy', '2026-11-20'),
+    ).toEqual({ ok: false, reason: 'tenancy_not_found' })
+    expect(id).not.toBe('')
+  })
+
+  test('Marking is logged', async () => {
+    const id = await addId(sara)
+    capture.lines.length = 0
+    await markContractMade(deps(), flat, id, '2026-11-20')
+    expect(capture.lines.map((line) => line.event)).toEqual([
+      'tenancy.contract_made',
+    ])
+    expect(capture.lines[0]).toMatchObject({ propertyId: flat, tenancyId: id })
+    const text = JSON.stringify(capture.lines)
+    expect(text).not.toContain('2026-11-20')
+    expect(text).not.toContain('Sara')
   })
 })
 
@@ -2437,6 +2512,20 @@ describe("Recording a flat's changes", () => {
     )
     expect(line).toMatchObject({ tenancyId: id })
     expect(JSON.stringify(line)).not.toContain('2026-12-15')
+  })
+
+  test('Marking a contract made is recorded', async () => {
+    const id = await addId({ ...aino, contractMade: null })
+    expect(await markContractMade(deps(), flat, id, '2026-11-20')).toEqual({
+      ok: true,
+    })
+    expect((await recordedChanges(flat)).at(-1)).toEqual([
+      'tenancy.contract_made',
+      id,
+      'annika',
+    ])
+    const line = capture.lines.find((l) => l.event === 'tenancy.contract_made')
+    expect(JSON.stringify(line)).not.toContain('2026-11-20')
   })
 
   test('a tenant added, its rent changed and its ending are recorded with the tenancy as subject', async () => {

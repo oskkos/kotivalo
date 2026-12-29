@@ -508,6 +508,50 @@ export async function updateTenancy(
   })
 }
 
+/**
+ * Marks a tenancy's contract made on `date` (openspec: "Marking a tenancy's
+ * contract made"). The write applies only while the contract is not made, so
+ * a mark made meanwhile by another owner is refused, not overwritten.
+ */
+export async function markContractMade(
+  deps: TenancyDeps,
+  propertyId: string,
+  tenancyId: string,
+  date: IsoDate,
+): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
+  return recordOnFlat(deps, propertyId, async () => {
+    const existing = await deps.tenancies.get(tenancyId)
+    if (existing?.propertyId !== propertyId) {
+      return tenancyNotFound
+    }
+    if (date > today(deps)) {
+      return fail('tenancy_contract_made_in_future')
+    }
+    const marked = await deps.tenancies.markContractMade(
+      deps.userId,
+      propertyId,
+      tenancyId,
+      date,
+      deps.now(),
+    )
+    if (!marked) {
+      return missed(async () => {
+        const now = await deps.tenancies.get(tenancyId)
+        if (now?.propertyId !== propertyId) {
+          return tenancyNotFound
+        }
+        return fail('tenancy_contract_already_made')
+      })
+    }
+    await recordChange(deps, 'tenancy.contract_made', {
+      subjectId: tenancyId,
+      propertyId,
+      tenancyId,
+    })
+    return { ok: true as const }
+  })
+}
+
 interface EndingInput {
   noticeGivenBy: NoticeGiver
   noticeDate: IsoDate

@@ -161,6 +161,7 @@ export type AlertReason =
   | 'building_contact_not_found'
   | 'tenancy_not_found'
   | 'tenancy_already_ending'
+  | 'tenancy_contract_already_made'
   | 'tenancy_not_ending'
   | 'tenancy_already_ended'
   | 'tenancy_cancel_later_tenancy'
@@ -564,6 +565,10 @@ const texts: Record<Reason, () => ReasonText> = {
   tenancy_not_found: () => ({
     title: m.reason_tenancy_not_found_title(),
     text: m.reason_tenancy_not_found(),
+  }),
+  tenancy_contract_already_made: () => ({
+    title: m.reason_tenancy_contract_already_made_title(),
+    text: m.reason_tenancy_contract_already_made(),
   }),
   tenancy_already_ending: () => ({
     title: m.reason_tenancy_already_ending_title(),

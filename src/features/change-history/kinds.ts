@@ -74,6 +74,7 @@ export const CHANGE_KINDS = {
   'tenancy.created': tenancy,
   'tenancy.updated': tenancy,
   'tenancy.ended': tenancy,
+  'tenancy.contract_made': tenancy,
   'tenancy.ending_cancelled': tenancy,
   'tenancy.ending_corrected': tenancy,
   'tenancy.removed': tenancy,

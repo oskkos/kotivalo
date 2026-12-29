@@ -183,6 +183,11 @@ export const endTenancyInput = endingFields.extend({
 
 export const tenancyRefInput = z.object({ propertyId: id, tenancyId: id })
 
+/** The day a tenancy's contract was made (openspec: "Marking a tenancy's contract made"). */
+export const markContractMadeInput = tenancyRefInput.extend({
+  contractMade: typedDate,
+})
+
 /** A tenancy's new rent from a date (openspec: "Changing a tenancy's rent"). */
 export const setTenancyRentInput = tenancyRefInput.extend({
   amount: typedAmount,
