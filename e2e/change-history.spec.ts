@@ -295,6 +295,7 @@ test.describe('How a change reads', () => {
       .getByRole('listitem')
       .filter({ hasText: "Payee's account saved" })
     await expect(item).toContainText('Aino')
+    await expect(item).not.toContainText('Koski')
     await expect(item).toContainText('You')
     await item.getByRole('link').click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
