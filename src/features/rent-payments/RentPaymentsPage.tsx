@@ -62,7 +62,10 @@ interface Props {
   onYear: (year: number) => void
   onMonth: (chosen: ChosenMonth) => void
   /** The month open beside the table, or alone below 1200 px. */
-  selected?: ChosenMonth & { details: ReactNode }
+  selected?: ChosenMonth & {
+    /** The month's details, given the tenancy's name on this page. */
+    details: (tenantName: string) => ReactNode
+  }
   /** The flat's data changed: read it again. */
   onChanged: () => Promise<void>
 }
@@ -303,7 +306,9 @@ export function RentPaymentsPage(props: Props) {
                       minWidth: 0,
                     }}
                   >
-                    <DetailsPanel>{selected.details}</DetailsPanel>
+                    <DetailsPanel>
+                      {selected.details(labels[selected.tenancyId])}
+                    </DetailsPanel>
                   </Box>
                 ) : null}
                 <Stack sx={listOnly}>

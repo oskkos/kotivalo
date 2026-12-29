@@ -77,11 +77,12 @@ function RentMonthRoute() {
     }
     toList(year)
   }
-  const details = (
+  const details = (tenantName: string) => (
     <RentMonthDetails
       view={view}
       propertyId={propertyId}
       address={view.property.streetAddress}
+      tenantName={tenantName}
       backTo={year === undefined ? 'flat' : 'payments'}
       onBack={onBack}
       onClose={() => {
