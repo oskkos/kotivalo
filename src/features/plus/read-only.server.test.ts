@@ -1447,6 +1447,7 @@ const notRecording = [
   'tenancies.feesFor',
   'tenancies.paymentMonths',
   'tenancies.get',
+  'tenancies.versionOf',
   'tenancies.rentAccount',
   'tenancies.rentAccountsFor',
   'tenancies.latestRentAccount',
