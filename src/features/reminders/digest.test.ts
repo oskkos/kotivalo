@@ -139,7 +139,9 @@ describe('The daily reminder email', () => {
     expect(plain(email.text)).not.toContain('annika@example.com')
     expect(plain(email.text)).not.toContain('jussi')
   })
+})
 
+describe("How a tenancy's tenants are named", () => {
   test("A reminder names the tenants in the recipient's language", () => {
     const couple: Reminder = {
       ...rentLate,
