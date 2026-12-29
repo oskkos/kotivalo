@@ -1,7 +1,7 @@
 ## 1. CONCEPT.md: reading a lease with AI is no longer planned
 
-- [ ] 1.1 `CONCEPT.md` §4, "Receipt reading is part of Plus": "Other AI features (#133, #134)" becomes "(#133)", since #134 no longer reads the lease (proposal, Why)
-- [ ] 1.2 Commit `docs(concept): drop reading the lease from the planned AI features`
+- [x] 1.1 `CONCEPT.md` §4, "Receipt reading is part of Plus": "Other AI features (#133, #134)" becomes "(#133)", since #134 no longer reads the lease (proposal, Why)
+- [x] 1.2 Commit `docs(concept): drop reading the lease from the planned AI features`
 
 ## 2. The lease on the new tenant form
 
