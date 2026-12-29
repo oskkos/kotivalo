@@ -17,6 +17,7 @@ import type { AlertReason } from '#/lib/reasons'
 import { m } from '#/paraglide/messages.js'
 import { cancelTenancyEnding } from './functions'
 import type { Tenancy } from './tenancy.repository.server'
+import { tenantNames } from '#/lib/tenant-names'
 
 export function CancelEndingDialog(props: {
   propertyId: string
@@ -65,9 +66,9 @@ export function CancelEndingDialog(props: {
         <Stack sx={{ gap: 1.5 }}>
           <DialogContentText>
             {tenancy.termEnd === null
-              ? m.tenancy_cancel_open({ name: tenancy.tenantName })
+              ? m.tenancy_cancel_open({ name: tenantNames(tenancy.tenants) })
               : m.tenancy_cancel_fixed({
-                  name: tenancy.tenantName,
+                  name: tenantNames(tenancy.tenants),
                   date: formatDate(tenancy.termEnd),
                 })}
           </DialogContentText>

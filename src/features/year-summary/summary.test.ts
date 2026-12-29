@@ -594,6 +594,30 @@ describe('Flat details for form 7H', () => {
     })
   })
 
+  test("Two tenants in the year's only tenancy", () => {
+    const data = input({
+      tenancies: [
+        tenancy({
+          tenants: [tenantNamed('Aino Koski'), tenantNamed('Mikko Lehtinen')],
+          validTo: '2025-09-30',
+        }),
+      ],
+    })
+    const { details } = year(data)
+    expect(details).toMatchObject({
+      tenant: { kind: 'several' },
+      period: { from: '2025-01-01', to: '2025-09-30' },
+    })
+    // The PDF's list of tenancies still names everyone.
+    expect(details.tenancies).toEqual([
+      {
+        name: 'Aino Koski ja Mikko Lehtinen',
+        from: '2025-01-01',
+        to: '2025-09-30',
+      },
+    ])
+  })
+
   test('No tenancy in the year', () => {
     const data = input({ tenancies: [tenancy({ validFrom: '2026-02-01' })] })
     expect(year(data).details).toMatchObject({

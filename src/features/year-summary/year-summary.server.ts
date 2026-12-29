@@ -106,7 +106,12 @@ async function loadInputs(
         ownership: ownership[flat.id] ?? [],
         tenancies: tenancies.map((t) => ({
           id: t.id,
-          tenants: t.tenants,
+          // Names only: the summary also reaches a former owner, who has no
+          // right to a tenant's phone or email.
+          tenants: t.tenants.map(({ firstName, lastName }) => ({
+            firstName,
+            lastName,
+          })),
           validFrom: t.validFrom,
           validTo: t.validTo,
           dueDay: t.dueDay,

@@ -4,6 +4,7 @@
 import type { IsoDate } from '#/lib/dates'
 import type { ProratedDays } from '#/features/rent-payments/status'
 import type { ChargeKind } from '#/server/db/schema'
+import type { TenantName } from '#/lib/tenant-names'
 
 /** A part of a month's rent, without a one-off rent's note (it isn't printed). */
 export type InvoicePart =
@@ -42,7 +43,8 @@ export interface RentInvoiceData {
   ok: true
   /** Today in Finland. */
   today: IsoDate
-  tenantName: string
+  /** The tenants' names, in order; no contact details are drawn. */
+  tenants: TenantName[]
   address: { streetAddress: string; postcode: string; city: string }
   payee: { iban: string; holder: string }
   /** The creditor reference, digits. */

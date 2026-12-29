@@ -372,7 +372,7 @@ test.describe('The tenancy page', () => {
       jussi.getByRole('heading', { name: 'Aino Koski' }),
     ).toBeVisible()
     await expect(
-      jussi.getByRole('link', { name: 'Call: 040 123 4567' }),
+      jussi.getByRole('link', { name: 'Call: Aino Koski, 040 123 4567' }),
     ).toBeVisible()
     await expect(
       jussi.getByRole('link', { name: 'Edit the tenancy' }),
@@ -639,7 +639,7 @@ test.describe('Correcting a tenancy', () => {
     await page.getByRole('button', { name: 'Save changes' }).click()
     await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
     await expect(
-      page.getByRole('link', { name: 'Call: 040 765 4321' }),
+      page.getByRole('link', { name: 'Call: Aino Koski, 040 765 4321' }),
     ).toBeVisible()
   })
 

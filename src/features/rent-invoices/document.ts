@@ -17,6 +17,7 @@ import type { ChargeKind } from '#/server/db/schema'
 import { groupIban } from './iban'
 import type { InvoiceMonth, InvoicePart, RentInvoiceData } from './invoice-data'
 import type { ProratedDays } from '#/features/rent-payments/status'
+import { fullName, tenantNames } from '#/lib/tenant-names'
 
 /** A labelled value of the credit transfer part. */
 export interface SlipField {
@@ -35,6 +36,11 @@ export interface SlipBlock {
   account: SlipField
   payee: SlipField
   payer: SlipField
+  /**
+   * The payer with the first tenant's name and *ym.* in place of every name,
+   * for when the names don't fit on one line; null with one tenant.
+   */
+  payerShort: string | null
   reference: SlipField
   due: SlipField
   amount: SlipField
@@ -185,7 +191,7 @@ export function partiesBlock(
       label: m.rent_pdf_account({}, { locale }),
       value: groupIban(data.payee.iban),
     },
-    { label: m.rent_pdf_payer({}, { locale }), value: payerText(data) },
+    { label: m.rent_pdf_payer({}, { locale }), value: payerText(data, locale) },
   ]
   if (dueDates.length > 0) {
     rows.push({
@@ -199,10 +205,49 @@ export function partiesBlock(
   return { kind: 'pairs', rows }
 }
 
-/** The payer's name and the flat's address, a line each. */
-export function payerText(data: RentInvoiceData): string {
+/** The flat's address as lines, below the payer's names. */
+function addressLines(data: RentInvoiceData): string {
   const { address } = data
-  return `${data.tenantName}\n${address.streetAddress}\n${address.postcode} ${address.city}`
+  return `${address.streetAddress}\n${address.postcode} ${address.city}`
+}
+
+/** Every tenant's full name, and the flat's address, a line each. */
+export function payerText(data: RentInvoiceData, locale: Locale): string {
+  return `${tenantNames(data.tenants, locale)}\n${addressLines(data)}`
+}
+
+/**
+ * The first tenant's full name and *ym.*, and the flat's address; null with
+ * one tenant, whose long name wraps instead.
+ */
+export function payerShortText(
+  data: RentInvoiceData,
+  locale: Locale,
+): string | null {
+  if (data.tenants.length < 2) {
+    return null
+  }
+  const name = m.rent_pdf_payer_others(
+    { name: fullName(data.tenants[0]) },
+    { locale },
+  )
+  return `${name}\n${addressLines(data)}`
+}
+
+/**
+ * The payer to draw in the credit transfer part: every name when the names
+ * take one line of the box (`width`, as `measure` measures a text at the box's
+ * font), otherwise the shortened one. Pure, so the measuring is a parameter.
+ */
+export function fittingPayer(
+  slip: Pick<SlipBlock, 'payer' | 'payerShort'>,
+  width: number,
+  measure: (text: string) => number,
+): string {
+  const [names = ''] = slip.payer.value.split('\n')
+  return slip.payerShort !== null && measure(names) > width
+    ? slip.payerShort
+    : slip.payer.value
 }
 
 /**

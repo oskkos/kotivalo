@@ -7,6 +7,7 @@ import {
   readMe,
   safeName,
 } from './export-files'
+import { tenantNamed } from '#/test/tenants'
 
 const empty: ExportData = {
   exportedAt: '2026-11-30T21:30:00.000Z',
@@ -83,6 +84,7 @@ describe('The export files', () => {
       'asunnot.csv',
       'omistus.csv',
       'vuokrasuhteet.csv',
+      'vuokralaiset.csv',
       'vuokrat.csv',
       'asukkaat.csv',
       'maksut-vuokran-lisaksi.csv',
@@ -175,9 +177,7 @@ describe('The export files', () => {
         {
           id: 't1',
           propertyId: flat.id,
-          tenantName: 'Aino Koski',
-          tenantPhone: null,
-          tenantEmail: null,
+          tenants: [tenantNamed('Aino Koski')],
           contractType: 'open_ended',
           contractMade: '2025-02-12',
           validFrom: '2025-03-01',
@@ -294,13 +294,68 @@ describe('The export files', () => {
     ])
   })
 
+  test('Every tenant is in the data export', () => {
+    const sheets = exportFiles(
+      {
+        ...empty,
+        flats: [flat],
+        tenancies: [
+          {
+            id: 't1',
+            propertyId: flat.id,
+            tenants: [
+              {
+                firstName: 'Aino',
+                lastName: 'Koski',
+                phone: '040 123 4567',
+                email: null,
+              },
+              {
+                firstName: 'Mikko',
+                lastName: 'Lehtinen',
+                phone: null,
+                email: 'mikko@example.com',
+              },
+            ],
+            contractType: 'open_ended',
+            contractMade: '2025-02-12',
+            validFrom: '2025-03-01',
+            termEnd: null,
+            dueDay: 5,
+            deposit: null,
+            validTo: null,
+            noticeGivenBy: null,
+            noticeDate: null,
+            rentAccountIban: null,
+            rentAccountHolder: null,
+            reference: null,
+          },
+        ],
+      },
+      'fi',
+    )
+    const text = (name: string) =>
+      sheets.find((s) => s.name === name)?.text ?? ''
+    const tenants = text('vuokralaiset.csv')
+      .replace('\ufeff', '')
+      .split('\r\n')
+      .filter(Boolean)
+    expect(tenants).toEqual([
+      'Asunto;Alkaa;Etunimi;Sukunimi;Puhelin;Sähköposti',
+      'Kuusikuja 3 B 12;2025-03-01;Aino;Koski;040 123 4567;',
+      'Kuusikuja 3 B 12;2025-03-01;Mikko;Lehtinen;;mikko@example.com',
+    ])
+    const tenancies = text('vuokrasuhteet.csv')
+    expect(tenancies).toContain('Aino Koski ja Mikko Lehtinen')
+    expect(tenancies).not.toContain('040 123 4567')
+    expect(tenancies).not.toContain('mikko@example.com')
+  })
+
   test("a tenancy's rent account and reference are columns of its row", () => {
     const base = {
       id: 't1',
       propertyId: flat.id,
-      tenantName: 'Aino Koski',
-      tenantPhone: null,
-      tenantEmail: null,
+      tenants: [tenantNamed('Aino Koski')],
       contractType: 'open_ended' as const,
       contractMade: '2025-02-12',
       validFrom: '2025-03-01',

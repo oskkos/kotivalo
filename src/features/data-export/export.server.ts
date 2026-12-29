@@ -204,9 +204,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       .map((t) => ({
         id: t.id,
         propertyId: t.propertyId,
-        tenantName: t.tenantName,
-        tenantPhone: t.tenantPhone,
-        tenantEmail: t.tenantEmail,
+        tenants: t.tenants,
         contractType: t.contractType,
         contractMade: t.contractMade,
         validFrom: t.validFrom,

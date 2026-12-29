@@ -41,6 +41,7 @@ import {
 import { usualRent } from './month'
 import { shownDay } from './status'
 import type { Tenancy } from './tenancy.repository.server'
+import { tenantNames } from '#/lib/tenant-names'
 
 interface Props {
   propertyId: string
@@ -179,7 +180,7 @@ export function RentExceptionForm(props: Props) {
             {m.month_exception_title()}
           </Typography>
           <Typography variant="body2" color="text.secondary" noWrap>
-            {`${props.address} · ${tenancy.tenantName}`}
+            {`${props.address} · ${tenantNames(tenancy.tenants)}`}
           </Typography>
         </Stack>
       </Box>

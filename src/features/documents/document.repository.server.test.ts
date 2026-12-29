@@ -138,7 +138,9 @@ describe('documentRepository', () => {
     )
     expect(await repository.findDetails(id ?? '')).toMatchObject({
       tenancyId: 'aino',
-      tenantName: 'Aino Koski',
+      tenants: [
+        expect.objectContaining({ firstName: 'Aino', lastName: 'Koski' }),
+      ],
     })
   })
 
@@ -271,7 +273,7 @@ describe('documentRepository', () => {
       expect(await repository.findDetails(id)).toMatchObject({
         kind: 'lease',
         tenancyId: null,
-        tenantName: null,
+        tenants: null,
       })
     })
   })

@@ -1,13 +1,16 @@
 import { describe, expect, test } from 'vitest'
+import { jsPDF } from 'jspdf'
+import { WIDTH } from '#/components/pdf/sheet'
 import { code128c } from './barcode'
-import type { RentPage, RentPdf } from './document'
+import { fittingPayer, type RentPage, type RentPdf } from './document'
 import type { InvoiceMonth, InvoicePart, RentInvoiceData } from './invoice-data'
 import { invoiceDocument as makeInvoice } from './invoice-document'
+import { tenantNamed } from '#/test/tenants'
 
 const aino = (months: InvoiceMonth[]): RentInvoiceData => ({
   ok: true,
   today: '2027-01-10',
-  tenantName: 'Aino Koski',
+  tenants: [tenantNamed('Aino Koski')],
   address: {
     streetAddress: 'Kuusikuja 3 B 12',
     postcode: '00100',
@@ -308,6 +311,73 @@ describe('The credit transfer part of a rent invoice', () => {
 
     expect(nbsp(slip.amount.value)).toBe('949,00 €')
     expect(slip.due.value).toBe('Eräpäivät yllä')
+  })
+
+  const couple: RentInvoiceData = {
+    ...aino([february]),
+    tenants: [tenantNamed('Aino Koski'), tenantNamed('Mikko Lehtinen')],
+  }
+  const four: RentInvoiceData = {
+    ...aino([february]),
+    tenants: [
+      tenantNamed('Aino Koski'),
+      tenantNamed('Mikko Lehtinen'),
+      tenantNamed('Maria-Elisabeth Lindström-Virtanen'),
+      tenantNamed('Pekka Virtanen'),
+    ],
+  }
+  // The payer's box inner width and font in `rent-render.ts`.
+  const inner = WIDTH - WIDTH * 0.4 - 8 - 8
+  const measure = (text: string) => {
+    const pdf = new jsPDF({ unit: 'pt', format: 'a4' })
+    pdf.setFont('helvetica', 'bold')
+    pdf.setFontSize(9.5)
+    return pdf.getTextWidth(text)
+  }
+  const payerIn = (data: RentInvoiceData) => {
+    const document = invoiceDocument(data, one, 'fi')
+    const slip = slipOf(document.pages[0])
+    return {
+      slip,
+      upper: pageLines(document.pages[0]).find((line) =>
+        line.startsWith('Maksaja:'),
+      ),
+      drawn: fittingPayer(slip, inner, measure),
+    }
+  }
+
+  test('Two payers fit on the credit transfer part', () => {
+    const { upper, drawn } = payerIn(couple)
+    expect(upper).toBe(
+      'Maksaja: Aino Koski ja Mikko Lehtinen\nKuusikuja 3 B 12\n00100 Helsinki',
+    )
+    expect(drawn).toBe(
+      'Aino Koski ja Mikko Lehtinen\nKuusikuja 3 B 12\n00100 Helsinki',
+    )
+  })
+
+  test("Payers that don't fit are shortened", () => {
+    const { upper, drawn, slip } = payerIn(four)
+    expect(upper).toContain(
+      'Aino Koski, Mikko Lehtinen, Maria-Elisabeth Lindström-Virtanen ja Pekka Virtanen',
+    )
+    expect(slip.payer.value).toContain('Pekka Virtanen')
+    expect(drawn).toBe('Aino Koski ym.\nKuusikuja 3 B 12\n00100 Helsinki')
+  })
+
+  test('one tenant has nothing to shorten', () => {
+    const { slip } = payerIn(aino([february]))
+    expect(slip.payerShort).toBeNull()
+    expect(fittingPayer(slip, 1, measure)).toBe(slip.payer.value)
+  })
+
+  test('the shortened payer follows the PDF’s language', () => {
+    const slip = slipOf(invoiceDocument(four, one, 'sv').pages[0])
+    expect(slip.payerShort).toBe(
+      'Aino Koski m.fl.\nKuusikuja 3 B 12\n00100 Helsinki',
+    )
+    const english = slipOf(invoiceDocument(four, one, 'en').pages[0])
+    expect(english.payerShort).toContain('Aino Koski and others')
   })
 })
 

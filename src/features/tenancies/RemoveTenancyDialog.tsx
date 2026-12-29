@@ -18,6 +18,7 @@ import { m } from '#/paraglide/messages.js'
 import { removeTenancy } from './functions'
 import { datesLabel } from './labels'
 import type { Tenancy } from './tenancy.repository.server'
+import { tenantNames } from '#/lib/tenant-names'
 
 export function RemoveTenancyDialog(props: {
   propertyId: string
@@ -67,7 +68,7 @@ export function RemoveTenancyDialog(props: {
         <Stack sx={{ gap: 1.5 }}>
           <DialogContentText>
             {m.tenancy_remove_text({
-              name: tenancy.tenantName,
+              name: tenantNames(tenancy.tenants),
               dates: datesLabel(tenancy.validFrom, tenancy.validTo),
             })}
           </DialogContentText>

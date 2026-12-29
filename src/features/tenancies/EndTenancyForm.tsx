@@ -37,6 +37,7 @@ import {
 } from './ending'
 import type { Tenancy } from './tenancy.repository.server'
 import { Page } from '#/components/Page'
+import { tenantNames } from '#/lib/tenant-names'
 
 interface Props {
   propertyId: string
@@ -197,7 +198,7 @@ export function EndTenancyForm(props: Props) {
         sx={{ flex: 1, gap: 2, px: 2.5, pt: 1.25, pb: 2.5 }}
       >
         <Typography sx={{ fontSize: 16, fontWeight: 900 }}>
-          {tenancy.tenantName}
+          {tenantNames(tenancy.tenants)}
         </Typography>
         {fixed && tenancy.termEnd !== null ? (
           <Box

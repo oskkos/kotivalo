@@ -11,6 +11,7 @@ import type { ReactNode } from 'react'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
 import type { MonthException } from '#/features/recurring-amounts/periods'
 import { formatDate } from '#/lib/format'
+import { fullName, tenantNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
 import { radii } from '#/theme/tokens'
 import { roles } from '#/theme/roles'
@@ -233,14 +234,14 @@ function Current(props: {
       sx={{ ...card, gap: 1.25, px: 2, py: 1.75 }}
     >
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5 }}>
-        <Avatar name={tenancy.tenantName} />
+        <Avatar name={fullName(tenancy.tenants[0])} />
         <Stack sx={{ flex: 1, minWidth: 0, gap: 0.5 }}>
           <Typography
             id="tenant-name"
             component="h2"
             sx={{ fontSize: 18, fontWeight: 900 }}
           >
-            {tenancy.tenantName}
+            {tenantNames(tenancy.tenants)}
           </Typography>
           <Stack
             direction="row"
@@ -251,34 +252,52 @@ function Current(props: {
           </Stack>
         </Stack>
       </Stack>
-      {tenancy.tenantPhone !== null || tenancy.tenantEmail !== null ? (
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(0, 1fr))',
-            gap: 1,
-          }}
-        >
-          {tenancy.tenantPhone !== null ? (
-            <Link
-              href={`tel:${tenancy.tenantPhone.replace(/\s/g, '')}`}
-              aria-label={m.tenancy_call({ phone: tenancy.tenantPhone })}
-              sx={contact}
+      {tenancy.tenants.map((tenant) =>
+        tenant.phone !== null || tenant.email !== null ? (
+          <Stack
+            key={`${tenant.firstName}-${tenant.lastName ?? ''}-${tenant.phone ?? ''}-${tenant.email ?? ''}`}
+            sx={{ gap: 0.5 }}
+          >
+            {tenancy.tenants.length > 1 ? (
+              <Typography variant="body2" color="text.secondary">
+                {fullName(tenant)}
+              </Typography>
+            ) : null}
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(0, 1fr))',
+                gap: 1,
+              }}
             >
-              {tenancy.tenantPhone}
-            </Link>
-          ) : null}
-          {tenancy.tenantEmail !== null ? (
-            <Link
-              href={`mailto:${tenancy.tenantEmail}`}
-              aria-label={m.tenancy_email_label({ email: tenancy.tenantEmail })}
-              sx={contact}
-            >
-              {m.tenancy_email()}
-            </Link>
-          ) : null}
-        </Box>
-      ) : null}
+              {tenant.phone !== null ? (
+                <Link
+                  href={`tel:${tenant.phone.replace(/\s/g, '')}`}
+                  aria-label={m.tenancy_call({
+                    name: fullName(tenant),
+                    phone: tenant.phone,
+                  })}
+                  sx={contact}
+                >
+                  {tenant.phone}
+                </Link>
+              ) : null}
+              {tenant.email !== null ? (
+                <Link
+                  href={`mailto:${tenant.email}`}
+                  aria-label={m.tenancy_email_label({
+                    name: fullName(tenant),
+                    email: tenant.email,
+                  })}
+                  sx={contact}
+                >
+                  {m.tenancy_email()}
+                </Link>
+              ) : null}
+            </Box>
+          </Stack>
+        ) : null,
+      )}
       <Rows rows={rows} />
       {props.contractMark}
       {/* From `lg` they are at the top of the page. */}

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { DocumentDetails } from './document.repository.server'
 import { DocumentForm } from './DocumentForm'
 import { handOver, takeHandedOver } from './handoff'
+import { tenantNamed } from '#/test/tenants'
 
 // The tests' language is English, so the form is in English. jsdom has
 // no image decoding, so the file is a PDF, which is sent as it is.
@@ -193,7 +194,7 @@ describe('Editing a document', () => {
     contentType: 'application/pdf',
     size: 1000,
     tenancyId: 't1',
-    tenantName: 'Aino Koski',
+    tenants: [tenantNamed('Aino Koski')],
     filename: 'a.pdf',
     uploadedBy: { id: 'annika', name: 'Annika' },
     createdAt: new Date(0),
@@ -463,7 +464,7 @@ describe("A housing company paper's category", () => {
       contentType: 'application/pdf',
       size: 1000,
       tenancyId: null,
-      tenantName: null,
+      tenants: null,
       filename: 'k.pdf',
       uploadedBy: { id: 'annika', name: 'Annika' },
       createdAt: new Date(0),

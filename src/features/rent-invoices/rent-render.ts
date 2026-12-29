@@ -18,7 +18,13 @@ import {
   type RenderOptions,
 } from '#/components/pdf/sheet'
 import { pdfText } from '#/components/pdf/pdf-text'
-import type { RentPdf, RentPdfBlock, SlipBlock, SlipField } from './document'
+import {
+  fittingPayer,
+  type RentPdf,
+  type RentPdfBlock,
+  type SlipBlock,
+  type SlipField,
+} from './document'
 
 const PT_PER_MM = 72 / 25.4
 const MODULE = 0.3 * PT_PER_MM
@@ -118,7 +124,13 @@ class RentPainter extends Sheet {
     const y = top + 12
     this.box(MARGIN, y, left, 30, slip.account)
     this.box(MARGIN, y + 36, left, 30, slip.payee)
-    this.box(MARGIN, y + 72, left, 54, slip.payer)
+    this.box(MARGIN, y + 72, left, 54, {
+      label: slip.payer.label,
+      value: fittingPayer(slip, left - 8, (text) => {
+        this.style(9.5, 'bold', TEXT)
+        return this.pdf.getTextWidth(pdfText(text))
+      }),
+    })
     this.box(rightX, y, right, 30, slip.reference)
     this.box(rightX, y + 36, right / 2 - 3, 30, slip.due)
     this.box(rightX + right / 2 + 3, y + 36, right / 2 - 3, 30, slip.amount)

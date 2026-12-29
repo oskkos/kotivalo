@@ -21,7 +21,6 @@ import {
   type YearSummaryDeps,
 } from './year-summary.server'
 import { yearEstimate } from './estimate'
-import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 25 November 2026 at noon in Finland.
@@ -311,7 +310,7 @@ describe('The breakdown of a form 7H row', () => {
       expect.objectContaining({
         kind: 'payment',
         month: '2025-04',
-        tenants: [tenantNamed('Aino Koski')],
+        tenants: [{ firstName: 'Aino', lastName: 'Koski' }],
         fromDeposit: false,
         cents: 89000,
       }),
@@ -953,11 +952,26 @@ describe("A former owner's year summary", () => {
       expect(lines).toEqual([
         expect.objectContaining({
           month: '2025-04',
-          tenants: [tenantNamed('Aino Koski')],
+          tenants: [{ firstName: 'Aino', lastName: 'Koski' }],
         }),
         expect.objectContaining({ month: '2025-07', tenants: null }),
       ])
       expect(JSON.stringify(view)).not.toContain('Pekka')
+    })
+
+    test("A former owner's year summary has no tenant's contact details", async () => {
+      await jussiSells()
+      await env.DB.prepare(
+        "UPDATE tenancy_tenants SET phone = '040 999 8877', email = 'aino.secret@example.com'",
+      ).run()
+      await env.DB.prepare(
+        "UPDATE tenancies SET tenant_phone = '040 999 8877', tenant_email = 'aino.secret@example.com'",
+      ).run()
+      const view = await loadFlatYear(deps('jussi'), kuusikuja, 2025)
+      expect(view.ok).toBe(true)
+      const text = JSON.stringify(view)
+      expect(text).not.toContain('040 999 8877')
+      expect(text).not.toContain('aino.secret@example.com')
     })
 
     test("A former owner's breakdown has no links", async () => {
@@ -994,7 +1008,7 @@ describe("A former owner's year summary", () => {
           kind: 'payment',
           date: '2025-04-04',
           month: '2025-04',
-          tenants: [tenantNamed('Aino Koski')],
+          tenants: [{ firstName: 'Aino', lastName: 'Koski' }],
         }),
       ])
       // Only the own period's items: the maintenance charge of January to June.
