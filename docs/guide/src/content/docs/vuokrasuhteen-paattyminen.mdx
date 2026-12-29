@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: tenancies
     name: 'Tenancy dates and details'
-    hash: '0db0c052db16'
+    hash: 'bd6e7025c46d'
   - spec: tenancies
     name: 'Notice periods'
     hash: '26e2b09a0290'
@@ -21,7 +21,7 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: '61b5c6e6a730'
+    hash: '6725e8782132'
   - spec: tenancies
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
@@ -87,9 +87,13 @@ Jos korjattu viimeinen vuokrapäivä on tänään tai myöhemmin, vuokrasuhde on
 
 ## Korjaa vuokrasuhteen tietoja
 
-Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata nimen, puhelimen, sähköpostin, sopimustyypin, sopimuspäivän, alkupäivän, määräajan päättymisen ja eräpäivän. Voit myös vaihtaa vastauksen kysymykseen <Ui key="tenancy_form_contract_state" /> Valinta <Ui key="tenancy_form_contract_not_made" /> poistaa sopimuspäivän, ja <Ui key="tenancy_form_contract_made" /> tarvitsee sen. Muun vuokrasuhteen korjauslomake avautuu painikkeella <Ui key="tenancy_edit" /> sen omalla sivulla, jonka sen rivi avaa.
+Valitse vuokrasuhteen sivulta <Ui key="tenancy_edit" />. Voit korjata vuokralaisten nimet, puhelimet ja sähköpostit, lisätä ja poistaa vuokralaisen sekä korjata sopimustyypin, sopimuspäivän, alkupäivän, määräajan päättymisen ja eräpäivän. Voit myös vaihtaa vastauksen kysymykseen <Ui key="tenancy_form_contract_state" /> Valinta <Ui key="tenancy_form_contract_not_made" /> poistaa sopimuspäivän, ja <Ui key="tenancy_form_contract_made" /> tarvitsee sen. Muun vuokrasuhteen korjauslomake avautuu painikkeella <Ui key="tenancy_edit" /> sen omalla sivulla, jonka sen rivi avaa.
 
 <Shot id="tenancy-edit" alt="Vuokrasuhteen muokkauslomake" />
+
+Jos yhteen nimeen on kirjattu kaksi ihmistä, jaa nimi: jätä ensimmäiselle vuokralaiselle hänen oma nimensä ja lisää toinen painikkeella <Ui key="tenancy_form_add_second_tenant" />.
+
+Kun vuokralaisia on useita, jokaisen kohdalla on painike <Ui key="tenancy_remove_confirm" />. Käytä sitä vain, jos vuokralainen on lisätty erehdyksessä. Jätä pois muuttanut vuokralainen listalle, koska poistaminen vie hänen nimensä myös aiemmilta kuukausilta.
 
 Korjaus muuttaa tiedot paikallaan ilman historiaa. Samat tarkistukset pätevät kuin lisätessä. Jos päättyminen on kirjattu, korjatun vuokrasuhteen pitää sopia siihen. Itse päättymistä korjataan erikseen (katso yllä). Vuokraa ei muuteta tässä lomakkeessa: <Ui key="tenancy_form_change_rent" /> avaa vuokralomakkeen, joka palaa vuokrasuhteen sivulle, joten minkä tahansa vuokrasuhteen vuokran voi muuttaa. Korjattu alkupäivä siirtää ensimmäisen vuokran alkua mukanaan.
 

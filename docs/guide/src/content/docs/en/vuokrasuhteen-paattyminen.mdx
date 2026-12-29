@@ -6,7 +6,7 @@ sidebar:
 requirements:
   - spec: tenancies
     name: 'Tenancy dates and details'
-    hash: '0db0c052db16'
+    hash: 'bd6e7025c46d'
   - spec: tenancies
     name: 'Notice periods'
     hash: '26e2b09a0290'
@@ -21,7 +21,7 @@ requirements:
     hash: 'd497b913bd21'
   - spec: tenancies
     name: 'Correcting a tenancy'
-    hash: '61b5c6e6a730'
+    hash: '6725e8782132'
   - spec: tenancies
     name: 'Correcting an ending'
     hash: '1bc4a2fb8783'
@@ -87,9 +87,13 @@ If the corrected last day of the tenancy is today or later, the tenancy is activ
 
 ## Correct the tenancy's details
 
-Choose <Ui key="tenancy_edit" /> on the tenancy page. You can correct the name, phone, email, contract type, contract date, start day, the end of the fixed term and the due day. You can also change the answer to the question <Ui key="tenancy_form_contract_state" /> The choice <Ui key="tenancy_form_contract_not_made" /> removes the contract date, and <Ui key="tenancy_form_contract_made" /> needs it. Another tenancy's correction form opens with <Ui key="tenancy_edit" /> on its own page, which its row opens.
+Choose <Ui key="tenancy_edit" /> on the tenancy page. You can correct the tenants' names, phones and emails, add and remove a tenant, and correct the contract type, contract date, start day, the end of the fixed term and the due day. You can also change the answer to the question <Ui key="tenancy_form_contract_state" /> The choice <Ui key="tenancy_form_contract_not_made" /> removes the contract date, and <Ui key="tenancy_form_contract_made" /> needs it. Another tenancy's correction form opens with <Ui key="tenancy_edit" /> on its own page, which its row opens.
 
 <Shot id="tenancy-edit" alt="The form for editing a tenancy" />
+
+If two people were stored in one name, divide it: leave the first tenant their own name and add the other with <Ui key="tenancy_form_add_second_tenant" />.
+
+When there are several tenants, each has the button <Ui key="tenancy_remove_confirm" />. Use it only if the tenant was added by mistake. Keep a tenant who has moved out on the list, because removing them also takes their name from the earlier months.
 
 A correction changes the details in place with no history. The same checks apply as when adding. If an ending has been recorded, the corrected tenancy must fit it. The ending itself is corrected separately (see above). The rent is not changed in this form: <Ui key="tenancy_form_change_rent" /> opens the rent form, which returns to the tenancy's page, so the rent of any tenancy can be changed. A corrected start day moves the start of the first rent with it.
 

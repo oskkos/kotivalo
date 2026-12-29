@@ -16,6 +16,11 @@
   },
   {
     "spec": "tenancies",
+    "name": "Existing tenancies get their tenant",
+    "reason": "A one-time data migration done at deploy; dividing a name that holds two people is described on Vuokrasuhteen päättyminen."
+  },
+  {
+    "spec": "tenancies",
     "name": "Existing tenancies get one occupant",
     "reason": "A one-time data migration done at deploy; correcting the occupants is described on Vuokralainen."
   },
