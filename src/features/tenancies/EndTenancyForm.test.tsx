@@ -327,7 +327,7 @@ describe('Notice periods', () => {
     await user.click(screen.getByRole('button', { name: 'Landlord' }))
     expect(lastDay()).toHaveValue('28/02/2027')
     expect(screen.getByRole('status')).toHaveTextContent(
-      "The contract hasn't been made yet, so the rule for contracts made from 1 October 2026 applies. Given how long the tenancy had lasted on the notice date, the landlord's notice period is 3 months: 28/02/2027 at the earliest.",
+      "The contract hasn't been marked as made, so the notice period follows the rule for contracts made from 1 October 2026. Given how long the tenancy had lasted on the notice date, the landlord's notice period is 3 months: 28/02/2027 at the earliest.",
     )
   })
 })
