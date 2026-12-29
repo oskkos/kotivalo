@@ -527,6 +527,25 @@ export async function markContractMade(
     if (date > today(deps)) {
       return fail('tenancy_contract_made_in_future')
     }
+    // The date decides the landlord's notice period, so a recorded ending must
+    // still fit it, as in a correction. A made contract is refused below.
+    if (
+      existing.contractMade === null &&
+      existing.noticeGivenBy !== null &&
+      existing.noticeDate !== null &&
+      existing.validTo !== null &&
+      validateEnding(
+        { ...existing, contractMade: date },
+        {
+          noticeGivenBy: existing.noticeGivenBy,
+          noticeDate: existing.noticeDate,
+          lastDay: existing.validTo,
+        },
+        today(deps),
+      )
+    ) {
+      return fail('tenancy_correction_conflicts_ending')
+    }
     const marked = await deps.tenancies.markContractMade(
       deps.userId,
       propertyId,

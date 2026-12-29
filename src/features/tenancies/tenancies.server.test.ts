@@ -979,6 +979,33 @@ describe("Marking a tenancy's contract made", () => {
     ).toBe('2026-11-20')
   })
 
+  test('The contract made date must fit a recorded ending', async () => {
+    const running = { ...aino, contractMade: null }
+    const id = await addId(running)
+    // Not made counts as made from 2026-10-01 on, under two years: 3 months.
+    expect(
+      await endTenancy(deps(), flat, id, {
+        noticeGivenBy: 'landlord',
+        noticeDate: '2026-11-22',
+        lastDay: '2027-02-28',
+      }),
+    ).toEqual({ ok: true })
+    // Made before 2026-10-01 and over a year: 6 months.
+    expect(await markContractMade(deps(), flat, id, '2025-02-12')).toEqual({
+      ok: false,
+      reason: 'tenancy_correction_conflicts_ending',
+    })
+    expect((await view()).tenancies[0].contractMade).toBeNull()
+    expect(await markContractMade(deps(), flat, id, '2026-11-20')).toEqual({
+      ok: true,
+    })
+    // Already made says so, also with a date that wouldn't fit.
+    expect(await markContractMade(deps(), flat, id, '2025-02-12')).toEqual({
+      ok: false,
+      reason: 'tenancy_contract_already_made',
+    })
+  })
+
   test("A member can't mark a contract made", async () => {
     const id = await addId(sara)
     expect(
