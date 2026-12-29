@@ -3,7 +3,9 @@
 // start until edited), the start, a fixed term's end, the rent (new tenants
 // only, suggested from the previous tenancy's latest rent) and the due day
 // (openspec: tenancies, "Adding a tenant", "The rent of a new tenancy",
-// "Correcting a tenancy").
+// "Correcting a tenancy"), and the signed lease attached when adding a tenant
+// (openspec: documents, "Attaching the lease on the new tenant form").
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
@@ -14,8 +16,10 @@ import Typography from '@mui/material/Typography'
 import { useForm, useSelector } from '@tanstack/react-form'
 import { useRef, useState, type ReactNode } from 'react'
 import { ReasonAlert } from '#/components/ReasonAlert'
+import { FileField } from '#/components/form/FileField'
 import { ChoiceField } from '#/components/form/ChoiceField'
 import { TextField } from '#/components/form/TextField'
+import { addDocument } from '#/features/documents/functions'
 import { typedDate } from '#/features/ownership/schemas'
 import { typedAmount } from '#/features/recurring-amounts/schemas'
 import { clientLog } from '#/lib/client-log'
@@ -25,6 +29,7 @@ import { parseDecimal } from '#/lib/decimal'
 import { formatAmountInput, formatDate, formatMoney } from '#/lib/format'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason, FieldReason } from '#/lib/reasons'
+import { ImageProblem, prepareUpload } from '#/lib/resize-image'
 import { m } from '#/paraglide/messages.js'
 import type { NoticeGiver } from '#/server/db/schema'
 import { radii } from '#/theme/tokens'
@@ -41,6 +46,7 @@ import {
   waysFor,
 } from './ending'
 import { contractShortLabel } from './labels'
+import { leaseName } from './lease'
 import { offeredFees } from './fees'
 import type { TenancyPeriods } from './month'
 import { suggestedRent } from './rent'
@@ -70,7 +76,11 @@ interface Props {
   startRent?: number
   /** Adding: today in Finland. */
   today?: IsoDate
-  onSaved: () => Promise<void>
+  /**
+   * Adding with a lease: why the lease wasn't stored, when the tenancy was
+   * (the Tenancy page says so).
+   */
+  onSaved: (leaseNotSaved?: string) => Promise<void>
   onClose: () => void
   /** Correcting a tenancy that hasn't started: opens the removal dialog. */
   onRemove?: () => void
@@ -96,6 +106,7 @@ type Field =
   | 'dueDay'
   | 'noticeDate'
   | 'lastDay'
+  | 'lease'
 
 /** The field a server's reason belongs under; others are alerts. */
 const FIELD_OF_TENANCY: Partial<Record<FieldReason, Field>> = {
@@ -203,6 +214,32 @@ export function TenancyForm(props: Props) {
   const [copied, setCopied] = useState<readonly string[]>([])
   const [by, setBy] = useState<NoticeGiver>('tenant')
   const lastDayEditedRef = useRef(false)
+  // The signed lease to store with a new tenancy (adding only).
+  const [lease, setLease] = useState<File>()
+
+  /** Stores the lease of a tenancy just saved; why it wasn't, if it wasn't. */
+  async function storeLease(
+    file: File,
+    tenancyId: string,
+    tenantName: string,
+    date: string,
+  ): Promise<string | undefined> {
+    const data = new FormData()
+    data.set('propertyId', props.propertyId)
+    data.set('kind', 'lease')
+    data.set('category', '')
+    data.set('name', leaseName(tenantName))
+    data.set('date', date)
+    data.set('tenancyId', tenancyId)
+    data.set('file', file)
+    try {
+      const result = await addDocument({ data })
+      return result.ok ? undefined : result.reason
+    } catch (error) {
+      clientLog.error('document.save_failed', {}, error)
+      return failureReason(error)
+    }
+  }
 
   const form = useForm({
     defaultValues: {
@@ -229,6 +266,22 @@ export function TenancyForm(props: Props) {
       // As the form shows it: the ending for a start before today.
       const withEnding =
         ended && start !== undefined && start < (props.today ?? start)
+      // The lease is prepared first: a file that can't be used stops the save
+      // before anything is stored.
+      let prepared: File | undefined
+      if (!editing && lease) {
+        try {
+          prepared = await prepareUpload(lease)
+        } catch (error) {
+          if (error instanceof ImageProblem) {
+            setReasons({ lease: `document_${error.problem}` })
+            return
+          }
+          clientLog.error('tenancy.save_failed', {}, error)
+          setAlert(failureReason(error))
+          return
+        }
+      }
       try {
         const result = editing
           ? await updateTenancy({
@@ -261,7 +314,21 @@ export function TenancyForm(props: Props) {
               },
             })
         if (result.ok) {
-          await props.onSaved()
+          // Only a new tenancy's result names its id.
+          const tenancyId =
+            'tenancyId' in result && typeof result.tenancyId === 'string'
+              ? result.tenancyId
+              : undefined
+          const leaseNotSaved =
+            prepared === undefined || tenancyId === undefined
+              ? undefined
+              : await storeLease(
+                  prepared,
+                  tenancyId,
+                  fields.tenantName,
+                  fields.contractMade || fields.validFrom,
+                )
+          await props.onSaved(leaseNotSaved)
           return
         }
         const field = FIELD_OF[result.reason as FieldReason]
@@ -277,6 +344,7 @@ export function TenancyForm(props: Props) {
     },
   })
 
+  const submitting = useSelector(form.store, (s) => s.isSubmitting)
   const contractType = useSelector(form.store, (s) => s.values.contractType)
   const start = useSelector(form.store, (s) => parseFiDate(s.values.validFrom))
   const previous = previousTenancy(props.tenancies ?? [], start, props.today)
@@ -762,6 +830,34 @@ export function TenancyForm(props: Props) {
             ) : null}
           </Section>
         ) : null}
+        {editing ? null : (
+          <Section title={m.tenancy_form_lease()}>
+            <Typography variant="body2" color="text.secondary">
+              {m.tenancy_form_lease_note()}
+            </Typography>
+            <Alert severity="warning">{m.documents_lease_warning()}</Alert>
+            <FileField
+              title={m.documents_file()}
+              file={lease}
+              reason={reasons.lease}
+              submitting={submitting}
+              onChoose={(chosen) => {
+                setLease(chosen)
+                clear('lease')()
+              }}
+              onRemove={() => {
+                setLease(undefined)
+              }}
+              labels={{
+                attach: m.documents_attach(),
+                hint: m.documents_attach_hint(),
+                saving: m.documents_saving(),
+                remove: m.documents_remove_file(),
+                replace: m.documents_attach(),
+              }}
+            />
+          </Section>
+        )}
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
         {editing && props.onRemove ? (
           <Button

@@ -9,6 +9,10 @@ import { previousTenancy, TenancyForm } from './TenancyForm'
 // The tests' language is English, so the form is in English.
 const createTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
 const updateTenancy = vi.fn<(input: { data: unknown }) => Promise<unknown>>()
+const addDocument = vi.fn<(input: { data: FormData }) => Promise<unknown>>()
+vi.mock('#/features/documents/functions', () => ({
+  addDocument: (input: { data: FormData }) => addDocument(input),
+}))
 vi.mock('./functions', () => ({
   createTenancy: (input: { data: unknown }) => createTenancy(input),
   updateTenancy: (input: { data: unknown }) => updateTenancy(input),
@@ -70,6 +74,7 @@ const box = (name: string) => screen.getByRole('textbox', { name })
 beforeEach(() => {
   createTenancy.mockReset()
   updateTenancy.mockReset()
+  addDocument.mockReset()
 })
 
 describe('Adding a tenant', () => {
@@ -468,5 +473,129 @@ describe("A tenancy's deposit", () => {
         data: expect.objectContaining({ deposit: '1780' }) as unknown,
       })
     })
+  })
+})
+
+describe('Attaching the lease on the new tenant form', () => {
+  const pdf = () =>
+    new File(['%PDF-1.4'], 'vuokrasopimus_aino.pdf', {
+      type: 'application/pdf',
+    })
+
+  /** Fills in the required fields of a new tenant and chooses the file. */
+  async function fillAino(
+    user: ReturnType<typeof userEvent.setup>,
+    file?: File,
+  ) {
+    await user.type(box('Name'), 'Aino Koski')
+    await user.type(box('Starts'), '01/03/2025')
+    await user.clear(box('Contract made'))
+    await user.type(box('Contract made'), '12/02/2025')
+    await user.type(box('Monthly rent (€)'), '890')
+    await user.type(box('Due day'), '5')
+    if (file) {
+      // The file input's accept list would drop a file of another type.
+      await userEvent
+        .setup({ applyAccept: false })
+        .upload(screen.getByLabelText('Take a photo or choose a file'), file)
+    }
+    await user.click(screen.getByRole('button', { name: 'Save tenant' }))
+  }
+
+  test('The lease section warns about the personal identity code', () => {
+    setup()
+    expect(screen.getByRole('heading', { name: 'Lease' })).toBeVisible()
+    expect(screen.getByText(/usually contains the tenant/i)).toBeVisible()
+  })
+
+  test('Attaching the lease to a new tenant', async () => {
+    createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup()
+    await fillAino(user, pdf())
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith(undefined)
+    })
+    expect(addDocument).toHaveBeenCalledTimes(1)
+    const data = addDocument.mock.calls[0]?.[0].data
+    expect(data.get('propertyId')).toBe('flat')
+    expect(data.get('kind')).toBe('lease')
+    expect(data.get('tenancyId')).toBe('t2')
+    expect(data.get('name')).toBe('Lease Aino Koski')
+    expect(data.get('date')).toBe('12/02/2025')
+    expect((data.get('file') as File).name).toBe('vuokrasopimus_aino.pdf')
+  })
+
+  test('The lease is dated on the start when contract made is untouched', async () => {
+    createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
+    addDocument.mockResolvedValue({ ok: true, documentId: 'd1' })
+    const { user, onSaved } = setup()
+    await user.type(box('Name'), 'Aino Koski')
+    await user.type(box('Starts'), '01/03/2025')
+    await user.type(box('Monthly rent (€)'), '890')
+    await user.type(box('Due day'), '5')
+    await user.upload(
+      screen.getByLabelText('Take a photo or choose a file'),
+      pdf(),
+    )
+    await user.click(screen.getByRole('button', { name: 'Save tenant' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled()
+    })
+    expect(addDocument.mock.calls[0]?.[0].data.get('date')).toBe('01/03/2025')
+  })
+
+  test('A new tenant without a lease', async () => {
+    createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
+    const { user, onSaved } = setup()
+    await fillAino(user)
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith(undefined)
+    })
+    expect(addDocument).not.toHaveBeenCalled()
+  })
+
+  test("A file that can't be used stops the save", async () => {
+    const { user, onSaved } = setup()
+    await fillAino(
+      user,
+      new File(['x'], 'sopimus.docx', {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      }),
+    )
+    expect(
+      await screen.findByText(
+        /must be an image \(JPEG, PNG or WebP\) or a PDF/,
+      ),
+    ).toBeVisible()
+    expect(createTenancy).not.toHaveBeenCalled()
+    expect(addDocument).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
+  test("The tenancy stays when the lease isn't stored", async () => {
+    createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
+    addDocument.mockResolvedValue({ ok: false, reason: 'storage_quota_full' })
+    const { user, onSaved } = setup()
+    await fillAino(user, pdf())
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('storage_quota_full')
+    })
+    expect(createTenancy).toHaveBeenCalledTimes(1)
+  })
+
+  test('A lease that failed with an error is reported as a failure, not lost', async () => {
+    createTenancy.mockResolvedValue({ ok: true, tenancyId: 't2' })
+    addDocument.mockRejectedValue(new Error('boom'))
+    const { user, onSaved } = setup()
+    await fillAino(user, pdf())
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledWith('unexpected')
+    })
+  })
+
+  test('Correcting a tenancy has no lease section', () => {
+    setup(aino)
+    expect(screen.queryByRole('heading', { name: 'Lease' })).toBeNull()
   })
 })

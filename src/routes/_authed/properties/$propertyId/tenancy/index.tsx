@@ -4,12 +4,9 @@ import {
   createFileRoute,
   createLink,
   notFound,
-  useHydrated,
-  useLocation,
-  useNavigate,
   useRouter,
 } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NotFoundView } from '#/components/NotFoundView'
 import { RentInvoiceSection } from '#/features/rent-invoices/RentInvoiceSection'
 import { getRentInvoiceCard } from '#/features/rent-invoices/functions'
@@ -17,6 +14,8 @@ import { getTenancies } from '#/features/tenancies/functions'
 import { useTenancyActions } from '#/features/tenancies/tenancy-actions'
 import { CancelEndingDialog } from '#/features/tenancies/CancelEndingDialog'
 import { ChargesNextCard } from '#/features/tenancies/ChargesNextCard'
+import { useArrival } from '#/features/tenancies/arrival'
+import { LeaseNotSavedAlert } from '#/features/tenancies/LeaseNotSavedAlert'
 import { tenancyStatus } from '#/features/tenancies/status'
 import type { Tenancy } from '#/features/tenancies/tenancy.repository.server'
 import { TenancyPage } from '#/features/tenancies/TenancyPage'
@@ -50,48 +49,27 @@ export const Route = createFileRoute(
 const ButtonLink = createLink(Button)
 const TextLink = createLink(Link)
 
-/**
- * Whether the user arrived by saving a new tenant (history state, not the
- * URL): taken once when the page mounts and cleared from the history entry, so
- * that a reload or a return doesn't show the pointer again.
- */
-function useChargesNext(): boolean {
-  const navigate = useNavigate()
-  const fromHistory = useLocation({
-    select: (location) =>
-      (location.state as { tenantAdded?: unknown }).tenantAdded === true,
-  })
-  const hydrated = useHydrated()
-  const [shown] = useState(fromHistory && hydrated)
-  useEffect(() => {
-    if (!fromHistory) {
-      return
-    }
-    void navigate({
-      to: '.',
-      replace: true,
-      state: (previous) => ({ ...previous, tenantAdded: undefined }),
-    })
-  }, [fromHistory, navigate])
-  return shown
-}
-
 function TenancyRoute() {
   const view = Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const [cancelling, setCancelling] = useState<Tenancy>()
   const { actions, dialogs } = useTenancyActions(propertyId, view.tenancies)
-  const chargesNext = useChargesNext()
+  const { chargesNext, leaseNotSaved } = useArrival()
   return (
     <>
       <TenancyPage
         {...actions}
         view={view}
         top={
-          chargesNext && view.neverHadCharges && view.canRecord ? (
-            <ChargesNextCard propertyId={propertyId} />
-          ) : null
+          <>
+            {leaseNotSaved === undefined ? null : (
+              <LeaseNotSavedAlert reason={leaseNotSaved} />
+            )}
+            {chargesNext && view.neverHadCharges && view.canRecord ? (
+              <ChargesNextCard propertyId={propertyId} />
+            ) : null}
+          </>
         }
         address={view.property.streetAddress}
         onBack={() => {

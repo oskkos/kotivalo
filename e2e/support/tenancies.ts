@@ -28,6 +28,8 @@ export interface TenantDetails {
   deposit?: string
   /** The previous tenancy's fees to continue, by their checkbox's name. */
   keepFees?: (string | RegExp)[]
+  /** The signed lease attached in the same form. */
+  lease?: { name: string; mimeType: string; buffer: Buffer }
   /** An earlier tenancy's ending, recorded in the same form. */
   ending?: {
     /** The way's button, e.g. 'Tenant'; the first way otherwise. */
@@ -39,8 +41,8 @@ export interface TenantDetails {
   }
 }
 
-/** Adds a tenant through the form and lands on the Tenancy page. */
-export async function addTenant(
+/** Fills in the new tenant form without saving it. */
+export async function fillTenant(
   page: Page,
   flatId: string,
   tenant: TenantDetails,
@@ -102,6 +104,20 @@ export async function addTenant(
         .fill(lastDay)
     }
   }
+  if (tenant.lease !== undefined) {
+    await page
+      .getByLabel('Take a photo or choose a file')
+      .setInputFiles(tenant.lease)
+  }
+}
+
+/** Adds a tenant through the form and lands on the Tenancy page. */
+export async function addTenant(
+  page: Page,
+  flatId: string,
+  tenant: TenantDetails,
+) {
+  await fillTenant(page, flatId, tenant)
   await page.getByRole('button', { name: 'Save tenant' }).click()
   await expect(page).toHaveURL(new RegExp(`/properties/${flatId}/tenancy$`))
 }
