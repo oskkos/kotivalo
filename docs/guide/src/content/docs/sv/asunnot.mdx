@@ -12,7 +12,7 @@ requirements:
     hash: '07f81f56f3f8'
   - spec: properties
     name: 'Listing flats'
-    hash: 'a78ff6a41bb2'
+    hash: '4c209e7e597c'
   - spec: properties
     name: 'First run without flats'
     hash: '1deee72e88df'
@@ -51,7 +51,7 @@ requirements:
     hash: 'b6b1ebf9df34'
   - spec: attention
     name: 'What needs attention'
-    hash: '4414468904be'
+    hash: '2ccc93655b43'
   - spec: attention
     name: 'A deposit not returned needs attention'
     hash: 'a19edd01fe71'
@@ -61,6 +61,9 @@ requirements:
   - spec: attention
     name: 'A tenancy ending needs attention'
     hash: 'c166b330b48d'
+  - spec: attention
+    name: 'A contract not made needs attention'
+    hash: 'b2b0eb319e35'
   - spec: attention
     name: 'Missing flat details need attention'
     hash: '30d6dce480c1'
@@ -109,7 +112,7 @@ visar alla bostäder som du har åtkomst till och som du inte har arkiverat, i
 alfabetisk ordning efter gatuadress. Överst i listan finns en sammanfattning av
 månadens hyror och antalet bostäder.
 
-Varje kort visar gatuadress, ort, antal rum och yta, de nuvarande ägarna med sina andelar (du själv som "Du") och hyresförhållandets status: uthyrd med hyresgästens namn, uppsagd med den sista hyresdagen eller ledig. Kortet visar också statusen för månadens hyra. Om bostaden har delats med dig står det på kortet. Kortet öppnar bostadens uppgifter.
+Varje kort visar gatuadress, ort, antal rum och yta, de nuvarande ägarna med sina andelar (du själv som "Du") och hyresförhållandets status: uthyrd med hyresgästens namn, uppsagd med den sista hyresdagen eller ledig. Om avtalet för det nuvarande hyresförhållandet, eller för en ledig bostads nästa hyresförhållande, inte har ingåtts än står det <Ui key="tenancy_contract_not_made" /> bredvid statusen. Kortet visar också statusen för månadens hyra. Om bostaden har delats med dig står det på kortet. Kortet öppnar bostadens uppgifter.
 
 <Shot id="flat-list" alt="Bostadslistan med två bostäder" />
 
@@ -128,6 +131,7 @@ Listan kan innehålla:
 - hyresgaranti inte återbetald: sista hyresdagen har kommit och ingen återbetalning är registrerad. Posten visar hyresgästen och återbetalningens frist, också efter att fristen har gått ut
 - obetald hyra: månaderna i ett hyresförhållande vars hyra är obetald eller bara delvis betald är en post med antalet månader och beloppet som saknas. Månaderna räknas från början av föregående år, och en månad räknas efter förfallodagen
 - hyresförhållandet upphör: sista hyresdagen är högst 14 dagar bort och bostaden har inget följande hyresförhållande
+- avtalet inte ingånget: hyresförhållandet har börjat, men avtalet har inte markerats som ingånget. Posten visar hyresgästen och startdagen och öppnar hyresförhållandets sida. Den kommer med dagen efter startdagen och försvinner senast när hyresförhållandet har upphört
 - inga vederlag har lagts till, finansieringsvederlagets behandling saknas eller husbolagets uppgifter saknas: siffrorna till blankett 7H behöver dem. Posten om behandlingen nämner månaderna som saknar den, till exempel "Januari–juni 2026", och öppnar formuläret med den första av dem som startdag
 
 Varje post nämner bostaden med gatuadressen och öppnar sidan där saken sköts. Posten försvinner av sig själv när saken är skött eller dagen har gått. Den kan inte döljas. En tom bostad är ingen egen post, och listan syns inte alls när inget kräver uppmärksamhet.

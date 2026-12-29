@@ -9,16 +9,19 @@ requirements:
     hash: '5355ef05467d'
   - spec: tenancies
     name: 'Adding a tenant'
-    hash: '0fd5ca1ea404'
+    hash: '7f14ba7e8bc8'
+  - spec: tenancies
+    name: "Marking a tenancy's contract made"
+    hash: 'c92e0497e6c6'
   - spec: documents
     name: 'Attaching the lease on the new tenant form'
-    hash: '98eb8a5396e2'
+    hash: 'f1ad3ef84255'
   - spec: tenancies
     name: 'The rent of a new tenancy'
     hash: 'dbbc7dcf5067'
   - spec: tenancies
     name: 'The tenancy page'
-    hash: '17b90ba8b586'
+    hash: '1ef560cd93ee'
   - spec: tenancies
     name: 'The page of another tenancy'
     hash: 'fca6f1b270ab'
@@ -88,6 +91,8 @@ Open the tenancy's card on the flat details page, or <Ui key="tenancy_earlier_li
 - the deposit (see [Deposit](/en/vakuus/)) and the lease
 - the flat's other tenancies, the latest first, with their dates, statuses and last rents. A row opens the tenancy's own page
 
+If a tenancy's contract isn't made yet, <Ui key="tenancy_contract_not_made" /> shows beside its status, also on the other tenancies' rows and on their own pages, and the contract date reads <Ui key="tenancy_contract_not_made_value" />.
+
 <Shot id="tenancy-page" alt="The tenancy page" />
 
 A tenancy's status is _starts_ before its start, _ends_ for a fixed-term one, _notice given_ from the notice to the last day of the tenancy, and _active_ otherwise. After the last day the tenancy has _ended_. On the flats list the flat is let, notice given or vacant, and a vacant flat shows when the next tenancy starts.
@@ -109,10 +114,10 @@ An owner can make the same changes on the page as for the current tenancy: corre
 1. Choose <Ui key="tenancy_add" /> or <Ui key="tenancy_add_next" />.
 2. Give the tenant's <Ui key="tenancy_form_name" /> and, if you like, <Ui key="tenancy_form_phone" /> and <Ui key="tenancy_form_email" />. They are not required: the form reminds you to store them only if you use them. The tenancy's correction form has the same reminder.
 3. Choose the contract type: <Ui key="tenancy_contract_open_ended" /> or <Ui key="tenancy_contract_fixed_term" />. A fixed-term one also needs its end day.
-4. Give the start day and <Ui key="tenancy_contract_made" />. The contract date is the start day by default, and it decides the landlord's notice period.
+4. Give the start day and answer the question <Ui key="tenancy_form_contract_state" /> If the contract is made, give <Ui key="tenancy_contract_made" />: it is the start day by default, and it decides the landlord's notice period. If the contract isn't made yet, choose <Ui key="tenancy_form_contract_not_made" />, and no date is asked for. The choice is <Ui key="tenancy_form_contract_not_made" /> to begin with when the start day is in the future, and <Ui key="tenancy_form_contract_made" /> otherwise.
 5. Give <Ui key="tenancy_form_rent" /> and <Ui key="tenancy_due_day" />.
 6. Give <Ui key="tenancy_form_occupants" /> (1 by default) and, if you like, <Ui key="tenancy_form_deposit" />.
-7. If you like, attach the signed lease under <Ui key="tenancy_form_lease" />.
+7. If the contract is made, you can attach the signed lease under <Ui key="tenancy_form_lease" />.
 8. Choose <Ui key="tenancy_form_save_new" />.
 
 <Shot id="tenant-form" alt="The new tenant form" />
@@ -123,9 +128,22 @@ A tenancy can start on any day, but not before the start of the flat's ownership
 
 When the flat has never had a maintenance charge or a financing charge, the card <Ui key="tenancy_charges_next_title" /> shows once at the top of the tenancy page after you save. Its choices <Ui key="tenancy_charges_next_amounts" /> and <Ui key="tenancy_charges_next_usage" /> open the charges page and the usage charges page. The card shows only right after saving, not when you open the page again.
 
-The lease can be attached already on the form. The section is the form's last and is optional, and it warns that a lease usually contains the tenant's personal identity code. Saving first stores the tenancy and then the lease as a document of the kind <Ui key="documents_kind_lease" /> in the flat's documents. The lease is linked to the new tenancy and named lease followed by the tenant's name. The lease's date is the contract date. If the file can't be used, saving stops before anything is stored, and the reason shows under the field. The form for correcting a tenancy doesn't have this section: for a saved tenancy, the lease is added on the card <Ui key="lease_card_title" />.
+The lease can be attached already on the form. The section is the form's last and is optional, and it shows only when the contract is made. It warns that a lease usually contains the tenant's personal identity code. Saving first stores the tenancy and then the lease as a document of the kind <Ui key="documents_kind_lease" /> in the flat's documents. The lease is linked to the new tenancy and named lease followed by the tenant's name. The lease's date is the contract date. If the file can't be used, saving stops before anything is stored, and the reason shows under the field. The form for correcting a tenancy doesn't have this section: for a saved tenancy, the lease is added on the card <Ui key="lease_card_title" />.
 
 If the tenancy is stored but the lease can't be, for example because the storage is full, the tenancy stays. The notice <Ui key="tenancy_lease_not_saved_title" /> with its reason shows once at the top of the tenancy page, and the lease can be added from the card <Ui key="lease_card_title" />. The notice shows only right after saving, not when you open the page again.
+
+### When the contract isn't made yet
+
+A tenancy can be saved before its contract is made. The landlord's notice period is then worked out as for a contract made on 1 October 2026 or later. Otherwise it makes no difference: the rent, the rent payments, the reminders, the rent invoices and the year summary work as for any other tenancy. When the contract is made, mark it:
+
+1. Choose <Ui key="tenancy_contract_mark" /> on the tenancy page. The button shows for those who can correct the tenancy's details.
+2. Check <Ui key="tenancy_contract_made" />. It is today by default and can't be in the future.
+3. If you like, attach the signed lease. The dialog warns that it usually contains the tenant's personal identity code.
+4. Choose <Ui key="tenancy_contract_mark_save" />.
+
+The lease is stored as a document of the flat, as on the new tenant form. If the file can't be used, nothing is stored, and the reason shows under the field. If the mark is stored but the file can't be, the mark stays, and the notice <Ui key="tenancy_lease_not_saved_title" /> with its reason shows once at the top of the page. The lease can then be added from the card <Ui key="lease_card_title" />.
+
+If you marked the contract as made by mistake, choose <Ui key="tenancy_edit" /> and, under <Ui key="tenancy_form_contract_state" />, change the answer to <Ui key="tenancy_form_contract_not_made" />. The contract date is removed.
 
 ### An earlier tenancy
 

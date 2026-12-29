@@ -111,14 +111,14 @@
 
 ## 6. The user guide
 
-- [ ] 6.1 With the `generate-user-guides` skill:
+- [x] 6.1 With the `generate-user-guides` skill:
   - `vuokralainen.mdx` and its `sv/` and `en/` pages: the choice *Onko sopimus tehty?*, *Sopimus tekemättä*, *Merkitse sopimus tehdyksi* with the lease, and undoing it with *Muokkaa*; new hashes of "Adding a tenant", "The tenancy page" and "Correcting a tenancy", and a citation of "Marking a tenancy's contract made"
   - `asunnot.mdx` and its pages: the card's chip and the attention item
   - `vuokrasuhteen-paattyminen.mdx` and its pages: the notice rule for a contract not made
   - `dokumentit.mdx` and its pages: the lease attached when marking the contract made
-- [ ] 6.2 List "Existing tenancies have their contract made" and "A contract not made in the data export" in `docs/guide/not-in-guide.json` with their reasons, unless a page cites them
-- [ ] 6.3 Run `pnpm guide:check`. Capture a page only if its capture script changed, with a fresh `GUIDE_DEMO_TAG`
-- [ ] 6.4 Commit `docs(guide): a tenancy whose contract is not made yet`
+- [x] 6.2 List "Existing tenancies have their contract made" and "A contract not made in the data export" in `docs/guide/not-in-guide.json` with their reasons, unless a page cites them
+- [x] 6.3 Run `pnpm guide:check`. Capture a page only if its capture script changed, with a fresh `GUIDE_DEMO_TAG`
+- [x] 6.4 Commit `docs(guide): a tenancy whose contract is not made yet`
 
 ## 7. Review and archive
 
