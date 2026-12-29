@@ -53,6 +53,7 @@ import {
   cancelTenancyEnding,
   createTenancy,
   endTenancy,
+  markContractMade,
   removeTenancy,
   removeTenancyRentException,
   setTenancyOccupants,
@@ -401,6 +402,10 @@ const writes: [string, () => Promise<{ ok: boolean }>][] = [
       }),
   ],
   ['a cancelled ending', () => cancelTenancyEnding(deps(), koivupolku, ended)],
+  [
+    'a contract marked made',
+    () => markContractMade(deps(), koivupolku, tenancy, '2027-01-10'),
+  ],
   ['a removed tenancy', () => removeTenancy(deps(), koivupolku, tenancy)],
   [
     'a rent change',
@@ -723,7 +728,8 @@ const repos = {
 /**
  * With Plus, one row of each kind that a write can change or remove; then
  * Plus ends, and both flats are read-only again. Kuusikuja gets an ended
- * fixed-term tenancy with nothing after it and one that hasn't started.
+ * fixed-term tenancy with nothing after it and one that hasn't started, with
+ * its contract not made.
  */
 async function readOnlyRows() {
   const { tenancies, amounts, usage, deposits } = repos
@@ -837,7 +843,11 @@ async function readOnlyRows() {
     )?.id ?? ''
   const tenancyOn = async (
     validFrom: string,
-    fields: { contractType?: 'open_ended' | 'fixed_term'; termEnd?: string },
+    fields: {
+      contractType?: 'open_ended' | 'fixed_term'
+      termEnd?: string
+      contractMade?: null
+    },
     ending?: { noticeGivenBy: 'tenant'; noticeDate: string; lastDay: string },
   ) => {
     const result = await tenancies.createWithRent(
@@ -859,7 +869,8 @@ async function readOnlyRows() {
       lastDay: '2025-12-31',
     },
   )
-  const future = await tenancyOn('2027-06-01', {})
+  // Its contract isn't made, so that marking it would change it.
+  const future = await tenancyOn('2027-06-01', { contractMade: null })
   await removePlus('annika')
   return {
     returnId,
@@ -1022,6 +1033,17 @@ const repositoryWrites: [string, (rows: Rows) => Promise<unknown>][] = [
         tenancy,
         { ...tenant, tenantName: 'Aino Virta', validFrom: '2026-01-01' },
         { validTo: null, expectedValidTo: null },
+        now,
+      ),
+  ],
+  [
+    'tenancies.markContractMade',
+    (rows) =>
+      repos.tenancies.markContractMade(
+        'annika',
+        rows.kuusikuja,
+        rows.future,
+        '2027-01-10',
         now,
       ),
   ],
