@@ -39,19 +39,26 @@ export const Route = createFileRoute(
   ),
 })
 
-/** The history state the Tenancy page reads once (`useChargesNext`). */
-const TENANT_ADDED: Record<string, boolean> = { tenantAdded: true }
+/**
+ * The history state the Tenancy page reads once (`useArrival`): the tenant was
+ * added, and why the lease attached on the form wasn't stored, if it wasn't.
+ */
+const tenantAdded = (leaseNotSaved?: string): Record<string, unknown> => ({
+  tenantAdded: true,
+  ...(leaseNotSaved === undefined ? {} : { leaseNotSaved }),
+})
 
 function NewTenancyRoute() {
   const options = Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
-  const toPage = (tenantAdded = false) =>
+  const toPage = (saved = false, leaseNotSaved?: string) =>
     router.navigate({
       to: '/properties/$propertyId/tenancy',
       params: { propertyId },
-      // Read once by the Tenancy page, for the pointer to the charges.
-      state: tenantAdded ? TENANT_ADDED : undefined,
+      // Read once by the Tenancy page, for the pointer to the charges and
+      // the notice of a lease that wasn't stored.
+      state: saved ? tenantAdded(leaseNotSaved) : undefined,
     })
   return (
     <TenancyForm
@@ -59,9 +66,9 @@ function NewTenancyRoute() {
       address={options.property.streetAddress}
       tenancies={options.tenancies}
       today={options.today}
-      onSaved={async () => {
+      onSaved={async (leaseNotSaved) => {
         await router.invalidate()
-        await toPage(true)
+        await toPage(true, leaseNotSaved)
       }}
       onClose={() => {
         void toPage()

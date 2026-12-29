@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { accepted, ownerWithFlat } from './support/sharing'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
-import { addTenant, aino } from './support/tenancies'
+import { addTenant, aino, fillTenant } from './support/tenancies'
 import { jpegPhoto } from './support/transactions'
 import {
   addDocument,
@@ -751,5 +751,76 @@ test.describe("A document's file on the page on wide screens", () => {
     // Opening the file by hand comes after anything the page fetched itself.
     expect((await page.request.get(`/api/documents/${id}`)).status()).toBe(200)
     expect(requested).not.toContain(`/api/documents/${id}`)
+  })
+})
+
+test.describe('Attaching the lease on the new tenant form', () => {
+  test('Attaching the lease to a new tenant', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addTenant(page, flat, {
+      ...aino,
+      lease: pdfFile('vuokrasopimus_aino.pdf'),
+    })
+
+    const card = page.getByRole('region', { name: 'Lease', exact: true })
+    await expect(card).toContainText('Lease Aino Koski')
+    await expect(card).toContainText('12/02/2025 · PDF')
+
+    await openDocuments(page, flat)
+    const group = page.getByRole('region', { name: 'Leases' })
+    await expect(group.getByText('Lease Aino Koski')).toBeVisible()
+  })
+
+  test('A new tenant without a lease', async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await addTenant(page, flat, aino)
+
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Lease', exact: true }),
+    ).toContainText("can be kept with the flat's documents")
+    await openDocuments(page, flat)
+    await expect(page.getByText('No documents yet')).toBeVisible()
+  })
+
+  test('The lease section warns about the personal identity code', async ({
+    page,
+  }) => {
+    const flat = await ownerWithFlat(page)
+    await page.goto(`/properties/${flat}/tenancy/new`)
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('heading', { name: 'Lease', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page
+        .getByRole('alert')
+        .filter({ hasText: /usually contains the tenant's personal identity/ }),
+    ).toBeVisible()
+  })
+
+  test("A file that can't be used stops the save", async ({ page }) => {
+    const flat = await ownerWithFlat(page)
+    await fillTenant(page, flat, {
+      ...aino,
+      lease: {
+        name: 'sopimus.pdf',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('tämä on tekstiä'),
+      },
+    })
+    await page.getByRole('button', { name: 'Save tenant' }).click()
+
+    await expect(page.getByText(/must be an image/)).toBeVisible()
+    await expect(page).toHaveURL(/tenancy\/new$/)
+
+    await page.goto(`/properties/${flat}/tenancy`)
+    await waitForHydration(page)
+    await expect(page.getByRole('heading', { name: 'Aino Koski' })).toBeHidden()
+    await openDocuments(page, flat)
+    await expect(page.getByText('No documents yet')).toBeVisible()
   })
 })
