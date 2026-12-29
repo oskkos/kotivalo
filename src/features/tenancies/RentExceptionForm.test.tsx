@@ -25,9 +25,7 @@ afterEach(() => {
 const aino: Tenancy = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+
   tenants: [{ firstName: 'Aino', lastName: 'Koski', phone: null, email: null }],
   contractType: 'open_ended',
   contractMade: '2026-02-12',

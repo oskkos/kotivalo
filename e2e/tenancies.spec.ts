@@ -19,9 +19,11 @@ import { pdfFile } from './support/documents'
 import { flatWithRent, monthAgo } from './support/statistics'
 import {
   addFee,
+  addPerson,
   addTenant,
   aino,
   changeRent,
+  fillTenant,
   openFee,
   setOccupants,
   setOneOffRent,
@@ -336,8 +338,11 @@ test.describe('The tenancy page', () => {
     await expect(page).toHaveURL(
       new RegExp(`/properties/${id}/tenancy/[^/]+/edit$`),
     )
-    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
-      'Pekka Virtanen',
+    await expect(page.getByRole('textbox', { name: 'First name' })).toHaveValue(
+      'Pekka',
+    )
+    await expect(page.getByRole('textbox', { name: 'Last name' })).toHaveValue(
+      'Virtanen',
     )
   })
 
@@ -1208,7 +1213,8 @@ test.describe('Occupants and fees of a new tenancy', () => {
     await expect(
       page.getByRole('checkbox', { name: 'Parking space · €15.00' }),
     ).not.toBeChecked()
-    await page.getByRole('textbox', { name: 'Name' }).fill('Mikko Lehtinen')
+    await page.getByRole('textbox', { name: 'First name' }).fill('Mikko')
+    await page.getByRole('textbox', { name: 'Last name' }).fill('Lehtinen')
     const today = new Date()
     // A start after today defaults to a contract not made.
     await page.getByRole('button', { name: 'Made', exact: true }).click()
@@ -1237,6 +1243,76 @@ test.describe('Occupants and fees of a new tenancy', () => {
         .getByRole('region', { name: 'Occupants' })
         .getByText('2', { exact: true }),
     ).toBeVisible()
+  })
+})
+
+const mikko = { name: 'Mikko Lehtinen', email: 'mikko@example.com' }
+const couple = {
+  name: 'Aino Koski',
+  phone: '040 123 4567',
+  start: '01/03/2025',
+  others: [mikko],
+}
+
+test.describe('The tenants of a tenancy', () => {
+  test('Adding a couple as tenants', async ({ page }, testInfo) => {
+    const id = await ownerWithFlat(page)
+    await fillTenant(page, id, couple)
+    await checkAccessibility(page, testInfo, 'new tenant form, two tenants')
+    await page.getByRole('button', { name: 'Save tenant' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski and Mikko Lehtinen' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Call: Aino Koski, 040 123 4567' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', {
+        name: 'Send an email: Mikko Lehtinen, mikko@example.com',
+      }),
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: /^Call: / })).toHaveCount(1)
+  })
+
+  test('Adding a second tenant to an existing tenancy', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await page.getByRole('link', { name: 'Edit the tenancy' }).click()
+    await waitForHydration(page)
+    await addPerson(page, mikko)
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(
+      page.getByRole('heading', { name: 'Aino Koski and Mikko Lehtinen' }),
+    ).toBeVisible()
+  })
+
+  test('Removing a tenant added by mistake', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, couple)
+    await page.getByRole('link', { name: 'Edit the tenancy' }).click()
+    await waitForHydration(page)
+    await expect(
+      page.getByText(/Keep a tenant who has moved out on the list/),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Remove tenant 1' }).click()
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page).toHaveURL(new RegExp(`/properties/${id}/tenancy$`))
+    await expect(
+      page.getByRole('heading', { name: 'Mikko Lehtinen', exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText('Aino')).toHaveCount(0)
+  })
+})
+
+test.describe("How a tenancy's tenants are named", () => {
+  test('A couple on the flats list', async ({ page }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, couple)
+    await page.goto('/')
+    await expect(card(page, 'Kuusikuja 3 B 12')).toContainText('Aino and Mikko')
+    await expect(card(page, 'Kuusikuja 3 B 12')).not.toContainText('Koski')
   })
 })
 

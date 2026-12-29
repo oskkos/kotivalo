@@ -15,9 +15,7 @@ import { tenantNamed } from '#/test/tenants'
 const aino: Tenancy = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Aino Koski',
-  tenantPhone: '040 123 4567',
-  tenantEmail: 'aino@example.com',
+
   tenants: [
     {
       firstName: 'Aino',
@@ -39,9 +37,7 @@ const aino: Tenancy = {
 const mikko: Tenancy = {
   ...aino,
   id: 't0',
-  tenantName: 'Mikko Lehtinen',
-  tenantPhone: null,
-  tenantEmail: null,
+
   tenants: [
     { firstName: 'Mikko', lastName: 'Lehtinen', phone: null, email: null },
   ],
@@ -396,7 +392,7 @@ describe('The tenancy page', () => {
         {
           ...aino,
           id: 't2',
-          tenantName: 'Sara Niemi',
+          tenants: [tenantNamed('Sara Niemi')],
           contractMade: null,
           validFrom: '2027-02-01',
         },
@@ -620,7 +616,7 @@ describe('The deposit on the tenancy page', () => {
     const mikko: Tenancy = {
       ...aino,
       id: 't2',
-      tenantName: 'Mikko Lehtinen',
+
       tenants: [tenantNamed('Mikko Lehtinen')],
       validFrom: '2027-01-05',
     }
@@ -784,7 +780,7 @@ describe('The deposit return reminder', () => {
     const mikko: Tenancy = {
       ...aino,
       id: 't2',
-      tenantName: 'Mikko Lehtinen',
+
       tenants: [tenantNamed('Mikko Lehtinen')],
       validFrom: '2027-01-05',
     }
@@ -808,7 +804,7 @@ describe('The deposit return reminder', () => {
     const mikko: Tenancy = {
       ...aino,
       id: 't2',
-      tenantName: 'Mikko Lehtinen',
+
       tenants: [tenantNamed('Mikko Lehtinen')],
       validFrom: '2027-01-05',
     }

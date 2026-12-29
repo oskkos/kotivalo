@@ -14,6 +14,7 @@ import { createDb } from '#/server/platform/db.server'
 import { setTestRequest } from '#/test/tanstack-start-server'
 import { emptyTables } from '#/test/users.server'
 import { Route } from './index'
+import { tenantNamed } from '#/test/tenants'
 
 // Outside a build a server function has no server to call: run its handler.
 vi.mock('@tanstack/react-start', async (importOriginal) => {
@@ -87,9 +88,8 @@ async function letFlat(): Promise<{ userId: string; cookie: string }> {
       actorId,
       propertyId,
       {
-        tenantName: 'Aino Koski',
-        tenantPhone: null,
-        tenantEmail: null,
+        tenants: [tenantNamed('Aino Koski')],
+
         contractType: 'open_ended',
         contractMade: '2025-01-01',
         validFrom: '2025-01-01',

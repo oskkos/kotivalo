@@ -21,6 +21,7 @@ import {
   withTenancyPeriods,
   type PropertyDataDeps,
 } from './property-data.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 25, 10, 0, 0))
@@ -49,9 +50,8 @@ function countingDb() {
 }
 
 const tenant = (validFrom: string, validTo: string | null): TenancyFields => ({
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: validFrom,
   validFrom,

@@ -19,6 +19,8 @@ import { addTestUser, emptyTables } from '#/test/users.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { getFlatDetails, type FlatDetailsDeps } from './details.server'
 import { propertyRepository } from './property.repository.server'
+import { tenantNamed } from '#/test/tenants'
+import { tenantNames } from '#/lib/tenant-names'
 
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 22, 10, 0, 0))
@@ -126,9 +128,8 @@ describe('The flat details page', () => {
       'annika',
       flat,
       {
-        tenantName: 'Aino Koski',
-        tenantPhone: null,
-        tenantEmail: null,
+        tenants: [tenantNamed('Aino Koski')],
+
         contractType: 'open_ended',
         contractMade: '2025-02-12',
         validFrom: '2025-03-01',
@@ -157,9 +158,9 @@ describe('The flat details page', () => {
       today: '2026-11-22',
       capitalised: 3 * 8000,
     })
-    expect(result.ok && result.tenancies.map((t) => t.tenantName)).toEqual([
-      'Aino Koski',
-    ])
+    expect(
+      result.ok && result.tenancies.map((t) => tenantNames(t.tenants)),
+    ).toEqual(['Aino Koski'])
     expect(result.ok && result.payments.map((p) => p.amount)).toEqual([89000])
     expect(result.ok && result.financingCharges).toHaveLength(1)
   })

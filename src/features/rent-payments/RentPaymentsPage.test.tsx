@@ -36,9 +36,7 @@ vi.mock('@tanstack/react-router', () => ({
 const aino: Tenancy = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+
   tenants: [{ firstName: 'Aino', lastName: 'Koski', phone: null, email: null }],
   contractType: 'open_ended',
   contractMade: '2025-09-01',
@@ -137,7 +135,7 @@ describe('The rent payments as a table on wide screens', () => {
             {
               ...current,
               id: 't2',
-              tenantName: 'Liisa Lahti',
+
               tenants: [tenantNamed('Liisa Lahti')],
               validFrom: '2025-10-16',
             },
@@ -284,7 +282,7 @@ describe("Marking a year's rent as paid", () => {
   const late = (id: string, from: string, to: string | null, name: string) => ({
     ...aino,
     id,
-    tenantName: name,
+
     tenants: [tenantNamed(name)],
     validFrom: from,
     validTo: to,

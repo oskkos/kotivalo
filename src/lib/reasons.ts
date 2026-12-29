@@ -75,6 +75,7 @@ export type FieldReason =
   | 'tenant_name_required'
   | 'tenant_name_too_long'
   | 'tenant_phone_too_long'
+  | 'tenants_too_many'
   | 'tenancy_overlaps'
   | 'tenancy_start_before_ownership'
   | 'tenancy_contract_made_in_future'
@@ -389,6 +390,7 @@ const texts: Record<Reason, () => ReasonText> = {
   tenant_name_required: () => ({ text: m.reason_tenant_name_required() }),
   tenant_name_too_long: () => ({ text: m.reason_tenant_name_too_long() }),
   tenant_phone_too_long: () => ({ text: m.reason_tenant_phone_too_long() }),
+  tenants_too_many: () => ({ text: m.reason_tenants_too_many() }),
   tenancy_overlaps: () => ({ text: m.reason_tenancy_overlaps() }),
   tenancy_start_before_ownership: () => ({
     text: m.reason_tenancy_start_before_ownership(),

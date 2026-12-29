@@ -19,6 +19,7 @@ import {
   setRentAccount,
   type RentInvoiceDeps,
 } from './rent-invoices.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 const now = new Date(Date.UTC(2027, 0, 10, 10, 0, 0))
@@ -47,9 +48,8 @@ function deps(userId = 'annika'): RentInvoiceDeps {
 const ACCOUNT = { iban: 'FI2112345600000785', holder: 'Annika Laine' }
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: '2026-01-10',
   validFrom: '2026-02-01',
@@ -58,7 +58,7 @@ const aino: TenancyFields = {
 }
 const pekka: TenancyFields = {
   ...aino,
-  tenantName: 'Pekka Virtanen',
+  tenants: [tenantNamed('Pekka Virtanen')],
   contractMade: '2024-01-10',
   validFrom: '2024-02-01',
 }
@@ -277,7 +277,7 @@ describe('Rent invoices come with Kotivalo Plus', () => {
   test('The server refuses a flat without Plus', async () => {
     const tenancyId = await addTenancy(
       rantatie,
-      { ...aino, tenantName: 'Liisa Niemi' },
+      { ...aino, tenants: [tenantNamed('Liisa Niemi')] },
       70000,
       1,
       'pekka',
@@ -432,7 +432,7 @@ describe('Downloading a rent invoice', () => {
       otherFlat,
       {
         ...aino,
-        tenantName: 'Sari Mäki',
+        tenants: [tenantNamed('Sari Mäki')],
         contractMade: '2027-01-20',
         validFrom: '2027-02-16',
       },
@@ -479,7 +479,7 @@ describe('Downloading a rent invoice', () => {
       otherFlat,
       {
         ...aino,
-        tenantName: 'Mikko Lehtinen',
+        tenants: [tenantNamed('Mikko Lehtinen')],
         contractType: 'fixed_term',
         contractMade: '2026-08-20',
         validFrom: '2026-09-01',

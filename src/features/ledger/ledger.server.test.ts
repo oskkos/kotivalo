@@ -20,6 +20,7 @@ import {
   type LedgerDeps,
   type LedgerView,
 } from './ledger.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 // 24 November 2026 at noon in Finland.
@@ -125,9 +126,8 @@ beforeEach(async () => {
       'annika',
       flat,
       {
-        tenantName: 'Aino Koski',
-        tenantPhone: null,
-        tenantEmail: null,
+        tenants: [tenantNamed('Aino Koski')],
+
         contractType: 'fixed_term',
         contractMade: '2025-03-01',
         validFrom: '2025-03-01',

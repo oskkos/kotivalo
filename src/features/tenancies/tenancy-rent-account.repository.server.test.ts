@@ -8,15 +8,15 @@ import {
   tenancyRepository,
   type TenancyFields,
 } from './tenancy.repository.server'
+import { tenantNamed } from '#/test/tenants'
 
 const db = createDb(env.DB)
 const repo = tenancyRepository(db)
 const now = new Date(Date.UTC(2026, 11, 18, 12, 0, 0))
 
 const aino: TenancyFields = {
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+  tenants: [tenantNamed('Aino Koski')],
+
   contractType: 'open_ended',
   contractMade: '2026-01-10',
   validFrom: '2026-02-01',
@@ -25,7 +25,7 @@ const aino: TenancyFields = {
 }
 const pekka: TenancyFields = {
   ...aino,
-  tenantName: 'Pekka Virtanen',
+  tenants: [tenantNamed('Pekka Virtanen')],
   contractMade: '2024-01-10',
   validFrom: '2024-02-01',
 }

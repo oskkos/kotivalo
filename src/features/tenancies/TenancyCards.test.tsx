@@ -10,9 +10,7 @@ import type { Tenancy } from './tenancy.repository.server'
 const base: Tenancy = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Aino Koski',
-  tenantPhone: null,
-  tenantEmail: null,
+
   tenants: [{ firstName: 'Aino', lastName: 'Koski', phone: null, email: null }],
   contractType: 'open_ended',
   contractMade: '2024-02-12',

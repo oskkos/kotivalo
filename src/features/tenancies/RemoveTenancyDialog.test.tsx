@@ -18,9 +18,7 @@ afterEach(() => {
 const pekka: Tenancy = {
   id: 't1',
   propertyId: 'flat',
-  tenantName: 'Pekka Virtanen',
-  tenantPhone: null,
-  tenantEmail: null,
+
   tenants: [
     { firstName: 'Pekka', lastName: 'Virtanen', phone: null, email: null },
   ],
