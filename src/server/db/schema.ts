@@ -579,8 +579,17 @@ export const tenancies = sqliteTable(
     tenantPhone: text('tenant_phone'),
     tenantEmail: text('tenant_email'),
     contractType: text('contract_type', { enum: CONTRACT_TYPES }).notNull(),
-    /** Decides the landlord's notice period (CONCEPT.md §4.2). */
+    /**
+     * Decides the landlord's notice period (CONCEPT.md §4.2). While
+     * `contract_pending` is set it holds a placeholder (the day the state was
+     * stored) that no one is shown: only the tenancy repository reads it, and
+     * it reads as no date (openspec: add-contract-not-yet-made).
+     */
     contractMade: isoDate('contract_made').notNull(),
+    /** The contract isn't made yet; existing rows are made (default false). */
+    contractPending: integer('contract_pending', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     ...validity(),
     /** A fixed term's end; null for an open-ended tenancy. */
     termEnd: isoDate('term_end'),

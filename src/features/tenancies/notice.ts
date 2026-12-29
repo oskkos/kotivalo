@@ -15,7 +15,8 @@ export const LANDLORD_RULE_CHANGE: IsoDate = '2026-10-01'
 /** What the notice period depends on. */
 export interface NoticeTenancy {
   contractType: ContractType
-  contractMade: IsoDate
+  /** The day the contract was made; null while it isn't made yet. */
+  contractMade: IsoDate | null
   validFrom: IsoDate
   termEnd: IsoDate | null
 }
@@ -36,7 +37,9 @@ export function noticePeriodMonths(
   if (by !== 'landlord') {
     return 0
   }
-  const older = tenancy.contractMade < LANDLORD_RULE_CHANGE
+  // A contract not made can only be made from now on: the newer rule.
+  const older =
+    tenancy.contractMade !== null && tenancy.contractMade < LANDLORD_RULE_CHANGE
   const years = older ? 1 : 2
   const lasted = addYears(tenancy.validFrom, years) <= noticeDate
   if (!lasted) {

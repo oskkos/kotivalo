@@ -99,7 +99,8 @@ export interface ExportTenancy {
   tenantPhone: string | null
   tenantEmail: string | null
   contractType: ContractType
-  contractMade: IsoDate
+  /** Null for a contract not made: the cell is left empty. */
+  contractMade: IsoDate | null
   validFrom: IsoDate
   termEnd: IsoDate | null
   dueDay: number

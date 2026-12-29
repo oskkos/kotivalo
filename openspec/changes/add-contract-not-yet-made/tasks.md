@@ -1,33 +1,33 @@
 ## 1. A contract not made in the data model
 
-- [ ] 1.1 `src/server/db/schema.ts`: `contractPending: integer('contract_pending', { mode: 'boolean' }).notNull().default(false)` on `tenancies`, with a comment that `contract_made` then holds a placeholder no one is shown (design.md, decision 1). `pnpm db:generate`, and commit the migration: a single `ALTER TABLE … ADD`
-- [ ] 1.2 `tenancy.repository.server.ts`:
+- [x] 1.1 `src/server/db/schema.ts`: `contractPending: integer('contract_pending', { mode: 'boolean' }).notNull().default(false)` on `tenancies`, with a comment that `contract_made` then holds a placeholder no one is shown (design.md, decision 1). `pnpm db:generate`, and commit the migration: a single `ALTER TABLE … ADD`
+- [x] 1.2 `tenancy.repository.server.ts`:
   - reads map `(contract_made, contract_pending)` to `contractMade: IsoDate | null`
   - `createWithRent`'s insert-select and the update write the flag and, for `null`, today in Finland as the placeholder
   - a new `markContractMade(tenancyId, propertyId, date, now)`: the guarded `UPDATE … WHERE contract_pending = 1 RETURNING id` (decision 5)
-- [ ] 1.3 `Tenancy`, `NoticeTenancy`, the rules' input and the export's data: `contractMade: IsoDate | null` (decision 2)
+- [x] 1.3 `Tenancy`, `NoticeTenancy`, the rules' input and the export's data: `contractMade: IsoDate | null` (decision 2)
   - `notice.ts`: a contract not made counts as newer
   - `rules.ts`: the future check applies only to a date
   - every reader that the type change shows handles `null`
-- [ ] 1.4 `schemas.ts`: `contractState` in `tenancyFields`, transformed to `contractMade: IsoDate | null` (decision 3); `createTenancy` and `updateTenancy` pass it through
-- [ ] 1.5 Readers:
+- [x] 1.4 `schemas.ts`: `contractState` in `tenancyFields`, transformed to `contractMade: IsoDate | null` (decision 3); `createTenancy` and `updateTenancy` pass it through
+- [x] 1.5 Readers:
   - `TenancyCards.tsx`'s row reads *Ei vielä* (`tenancy_contract_not_made_value`)
   - `ending.tsx`'s landlord hint uses `tenancy_end_hint_landlord_not_made` for `null`
   - the data export writes an empty *Sopimus tehty*
-- [ ] 1.6 Messages:
+- [x] 1.6 Messages:
   - in `fi.json`: `tenancy_contract_not_made_value` "Ei vielä" and `tenancy_end_hint_landlord_not_made`
   - `sv.json` and `en.json` with the `translate` skill, then a `term-critic` review of the message diff
-- [ ] 1.7 Tests:
+- [x] 1.7 Tests:
   - unit, in `notice.test.ts`: "Landlord's notice under a contract not made"
   - unit, in `rules.test.ts` and `schemas.test.ts`, under "Tenancy dates and details": "A contract not made needs no date" and "A started tenancy can have its contract not made", with the schema's transform
   - Workers: the repository's mapping and placeholder, and "A tenancy from before keeps its date" (a row inserted without the column, as the previous schema did)
   - Workers, in `tenancies.server.test.ts`: the two scenarios above through `createTenancy`, and a correction to not made
   - Workers, in `export.server.test.ts`: "A contract not made has no date in the export"
   - component, in `EndTenancyForm.test.tsx`: "The ending form's hint for a contract not made"
-- [ ] 1.8 Docs:
+- [x] 1.8 Docs:
   - `CONCEPT.md`: §4.2's line on *Contract made* (a contract not made counts as newer) and the `tenancies` row of the data model (`contract_pending`)
   - `docs/agents/current-state.md`: the column, the placeholder and the domain's `null`
-- [ ] 1.9 `pnpm check:changed`, then commit `feat(tenancies): store a tenancy whose contract is not made yet`
+- [x] 1.9 `pnpm check:changed`, then commit `feat(tenancies): store a tenancy whose contract is not made yet`
 
 ## 2. Marking a contract made on the server
 

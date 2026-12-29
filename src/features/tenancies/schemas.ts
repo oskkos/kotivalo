@@ -13,6 +13,10 @@ import { parseDecimal } from '#/lib/decimal'
 import type { FieldReason } from '#/lib/reasons'
 import { CONTRACT_TYPES, NOTICE_GIVERS } from '#/server/db/schema'
 
+/** Whether a tenancy's contract is made (openspec: "Marking a tenancy's contract made"). */
+export const CONTRACT_STATES = ['made', 'not_made'] as const
+export type ContractState = (typeof CONTRACT_STATES)[number]
+
 const id = z.string().min(1).max(64)
 const reason = (code: FieldReason) => ({ error: code })
 
@@ -94,15 +98,32 @@ export const tenancyFields = z
     tenantPhone: typedTenantPhone,
     tenantEmail: typedTenantEmail,
     contractType: z.enum(CONTRACT_TYPES),
-    contractMade: typedDate,
+    /** Whether the contract is made; `contractMade` is then its date. */
+    contractState: z.enum(CONTRACT_STATES),
+    contractMade: z.string().trim(),
     validFrom: typedDate,
     termEnd: z.string().trim(),
     dueDay: typedDueDay,
     deposit: typedDeposit.prefault(''),
   })
-  .transform((fields, context) => {
+  .transform((input, context) => {
+    // A contract not made has no date: any date sent with it is ignored.
+    const { contractState, ...fields } = input
+    let contractMade: string | null = null
+    if (contractState === 'made') {
+      const made = typedDate.safeParse(fields.contractMade)
+      if (!made.success) {
+        context.addIssue({
+          code: 'custom',
+          path: ['contractMade'],
+          message: 'date_invalid' satisfies FieldReason,
+        })
+        return z.NEVER
+      }
+      contractMade = made.data
+    }
     if (fields.contractType === 'open_ended') {
-      return { ...fields, termEnd: null }
+      return { ...fields, contractMade, termEnd: null }
     }
     const termEnd = typedDate.safeParse(fields.termEnd)
     if (!termEnd.success) {
@@ -113,7 +134,7 @@ export const tenancyFields = z
       })
       return z.NEVER
     }
-    return { ...fields, termEnd: termEnd.data }
+    return { ...fields, contractMade, termEnd: termEnd.data }
   })
 
 /** How a tenancy ended, or how notice was given: the end form's fields. */

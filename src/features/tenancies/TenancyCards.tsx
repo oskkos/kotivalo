@@ -185,7 +185,12 @@ function Current(props: {
         : 'yellow'
   const rows: [string, string][] = [
     [m.tenancy_contract(), contractLabel[tenancy.contractType]()],
-    [m.tenancy_contract_made(), formatDate(tenancy.contractMade)],
+    [
+      m.tenancy_contract_made(),
+      tenancy.contractMade === null
+        ? m.tenancy_contract_not_made_value()
+        : formatDate(tenancy.contractMade),
+    ],
     [m.tenancy_start(), formatDate(tenancy.validFrom)],
   ]
   if (tenancy.noticeGivenBy !== null && tenancy.validTo !== null) {

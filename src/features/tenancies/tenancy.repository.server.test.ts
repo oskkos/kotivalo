@@ -91,6 +91,46 @@ describe('The tenancy repository', () => {
     expect(list[1]?.validTo).toBe('2025-02-28')
   })
 
+  test('a contract not made reads as no date, and the stored placeholder is never read', async () => {
+    const id = await repo.create(
+      'annika',
+      flat,
+      { ...aino, contractMade: null },
+      now,
+    )
+    expect(id).not.toBeNull()
+    expect((await repo.get(id ?? ''))?.contractMade).toBeNull()
+    expect((await repo.forProperty(flat))[0]?.contractMade).toBeNull()
+    // The placeholder is the day it was stored, in Finland.
+    const row = await env.DB.prepare(
+      'SELECT contract_made AS made, contract_pending AS pending FROM tenancies WHERE id = ?',
+    )
+      .bind(id)
+      .first()
+    expect(row).toEqual({ made: '2026-11-22', pending: 1 })
+  })
+
+  test('marking a contract made applies once, and only for someone who may record', async () => {
+    const id =
+      (await repo.create(
+        'annika',
+        flat,
+        { ...aino, contractMade: null },
+        now,
+      )) ?? ''
+    expect(
+      await repo.markContractMade('matti', flat, id, '2026-11-20', now),
+    ).toBe(false)
+    expect(
+      await repo.markContractMade('annika', flat, id, '2026-11-20', now),
+    ).toBe(true)
+    expect((await repo.get(id))?.contractMade).toBe('2026-11-20')
+    expect(
+      await repo.markContractMade('annika', flat, id, '2026-11-21', now),
+    ).toBe(false)
+    expect((await repo.get(id))?.contractMade).toBe('2026-11-20')
+  })
+
   test('an overlapping insert writes nothing, also against an earlier tenancy', async () => {
     await repo.create('annika', flat, fixed('2025-01-01', '2025-12-31'), now)
     expect(

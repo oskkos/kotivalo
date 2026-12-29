@@ -23,7 +23,7 @@ import {
 } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import { alias } from 'drizzle-orm/sqlite-core'
-import { dayBefore, type IsoDate } from '#/lib/dates'
+import { dayBefore, isoDateInFinland, type IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import {
   depositReturns,
@@ -85,7 +85,8 @@ export interface TenancyFields {
   tenantPhone: string | null
   tenantEmail: string | null
   contractType: ContractType
-  contractMade: IsoDate
+  /** The day the contract was made; null while it isn't made yet. */
+  contractMade: IsoDate | null
   /** The start. */
   validFrom: IsoDate
   /** A fixed term's end; null for an open-ended tenancy. */
@@ -246,6 +247,14 @@ function isReferenceTaken(error: unknown): boolean {
   return false
 }
 
+/**
+ * The value of `contract_made` to store: the date, or for a contract not made
+ * the day the state was stored, which nothing reads (see the column).
+ */
+function placeholderFor(fields: TenancyFields, now: Date): IsoDate {
+  return fields.contractMade ?? isoDateInFinland(now)
+}
+
 const columns = {
   id: tenancies.id,
   propertyId: tenancies.propertyId,
@@ -253,7 +262,8 @@ const columns = {
   tenantPhone: tenancies.tenantPhone,
   tenantEmail: tenancies.tenantEmail,
   contractType: tenancies.contractType,
-  contractMade: tenancies.contractMade,
+  // A contract not made reads as no date: the stored one is a placeholder.
+  contractMade: sql<IsoDate | null>`case when ${tenancies.contractPending} then null else ${tenancies.contractMade} end`,
   validFrom: tenancies.validFrom,
   validTo: tenancies.validTo,
   termEnd: tenancies.termEnd,
@@ -396,8 +406,11 @@ export function tenancyRepository(db: Db) {
             contractType: sql<ContractType>`${fields.contractType}`.as(
               'contract_type',
             ),
-            contractMade: sql<string>`${fields.contractMade}`.as(
+            contractMade: sql<string>`${placeholderFor(fields, now)}`.as(
               'contract_made',
+            ),
+            contractPending: sql<boolean>`${fields.contractMade === null}`.as(
+              'contract_pending',
             ),
             validFrom: sql<string>`${fields.validFrom}`.as('valid_from'),
             validTo: sql<string | null>`${validTo}`.as('valid_to'),
@@ -1317,7 +1330,13 @@ export function tenancyRepository(db: Db) {
       const [updated] = await atomically(db, [
         db
           .update(tenancies)
-          .set({ ...fields, validTo: change.validTo, updatedAt: now })
+          .set({
+            ...fields,
+            contractMade: placeholderFor(fields, now),
+            contractPending: fields.contractMade === null,
+            validTo: change.validTo,
+            updatedAt: now,
+          })
           .where(
             and(
               ownTenancy(actorId, propertyId, tenancyId),
@@ -1386,6 +1405,33 @@ export function tenancyRepository(db: Db) {
               ),
             ),
         ),
+      ])
+      return updated.length > 0
+    },
+
+    /**
+     * Marks a tenancy's contract made on `date`. False when the actor may not
+     * record on the flat, the tenancy isn't the flat's, or its contract is
+     * already made (the write applies only while it is not made).
+     */
+    async markContractMade(
+      actorId: string,
+      propertyId: string,
+      tenancyId: string,
+      date: IsoDate,
+      now: Date,
+    ): Promise<boolean> {
+      const [updated] = await atomically(db, [
+        db
+          .update(tenancies)
+          .set({ contractMade: date, contractPending: false, updatedAt: now })
+          .where(
+            and(
+              ownTenancy(actorId, propertyId, tenancyId),
+              eq(tenancies.contractPending, true),
+            ),
+          )
+          .returning({ id: tenancies.id }),
       ])
       return updated.length > 0
     },

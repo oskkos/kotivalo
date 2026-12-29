@@ -6,7 +6,10 @@ import {
   type NoticeTenancy,
 } from './notice'
 
-const openEnded = (contractMade: string, validFrom: string): NoticeTenancy => ({
+const openEnded = (
+  contractMade: string | null,
+  validFrom: string,
+): NoticeTenancy => ({
   contractType: 'open_ended',
   contractMade,
   validFrom,
@@ -53,6 +56,14 @@ describe('Notice periods', () => {
     expect(noticePeriodMonths('landlord', tenancy, '2028-11-10')).toBe(4)
     expect(earliestLastDay('landlord', tenancy, '2028-11-10')).toBe(
       '2029-03-31',
+    )
+  })
+
+  test("Landlord's notice under a contract not made", () => {
+    const tenancy = openEnded(null, '2025-03-01')
+    expect(noticePeriodMonths('landlord', tenancy, '2026-11-22')).toBe(3)
+    expect(earliestLastDay('landlord', tenancy, '2026-11-22')).toBe(
+      '2027-02-28',
     )
   })
 })

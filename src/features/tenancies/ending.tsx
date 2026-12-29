@@ -83,11 +83,15 @@ export function hintFor(
     case 'landlord': {
       const date = noticeDate ?? tenancy.validFrom
       const earliest = formatDate(earliestLastDay(by, tenancy, date))
-      return by === 'tenant'
-        ? m.tenancy_end_hint_tenant({ date: earliest })
+      if (by === 'tenant') {
+        return m.tenancy_end_hint_tenant({ date: earliest })
+      }
+      const months = String(noticePeriodMonths(by, tenancy, date))
+      return tenancy.contractMade === null
+        ? m.tenancy_end_hint_landlord_not_made({ months, date: earliest })
         : m.tenancy_end_hint_landlord({
             made: formatDate(tenancy.contractMade),
-            months: String(noticePeriodMonths(by, tenancy, date)),
+            months,
             date: earliest,
           })
     }
