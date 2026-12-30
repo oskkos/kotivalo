@@ -87,6 +87,7 @@ export const SIDEBAR: SidebarGroup[] = [
     label: { fi: 'Vuokralaiset', sv: 'Hyresgäster', en: 'Tenants' },
     items: [
       'vuokralainen',
+      'vuokrankorotus',
       'vuokrasuhteen-paattyminen',
       'vakuus',
       'vuokranmaksut',

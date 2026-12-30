@@ -78,7 +78,7 @@ requirements:
     hash: '9668b3c4fefa'
   - spec: tenancies
     name: "A tenancy's cards in two columns on wide screens"
-    hash: '0a85d8c0850a'
+    hash: '1c1d9bb534a0'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -93,6 +93,7 @@ Open the tenancy's card on the flat details page, or <Ui key="tenancy_earlier_li
 - the full name of the tenant or tenants, each with links of their own for calling and emailing, the tenancy's status, the contract type, the contract date, the start day, the end day or last day of the tenancy and the due day. When notice has been given, it also shows who gave notice and when
 - the number of occupants
 - the rent card: the current rent, an upcoming change and, if the rent has changed, the rent periods, the latest first, and the rent's one-off months. If this month has a one-off rent, the card shows this month's rent with its note
+- the card <Ui key="rent_increase_title" /> with the lease's rent increase terms (see [Rent increase](/en/vuokrankorotus/))
 - the card <Ui key="tenancy_fees_title" /> and the amount the tenant pays a month in total (this month's one-off rent included)
 - the deposit (see [Deposit](/en/vakuus/)) and the lease
 - the flat's other tenancies, the latest first, with their dates, statuses and last rents. A row opens the tenancy's own page
@@ -105,7 +106,7 @@ A tenancy's status is _starts_ before its start, _ends_ for a fixed-term one, _n
 
 If the flat has no current tenancy, the page says that the flat is vacant and when the previous tenancy ended. Only owners see the buttons for adding, editing and ending, and the button <Ui key="tenancy_ending_edit" />, which corrects a recorded ending (see [When a tenancy ends](/en/vuokrasuhteen-paattyminen/)).
 
-On a computer's wide screen the cards of the tenancy page are in two columns: the tenant's details, the occupants and the lease on the left, and the rent, the fees and the deposit on the right. The buttons, such as <Ui key="tenancy_edit" /> and <Ui key="tenancy_end_title" />, are then at the top of the page.
+On a computer's wide screen the cards of the tenancy page are in two columns: the tenant's details, the occupants and the lease on the left, and the rent, the rent increase terms, the fees and the deposit on the right. The buttons, such as <Ui key="tenancy_edit" /> and <Ui key="tenancy_end_title" />, are then at the top of the page.
 
 ## Other tenancies
 
@@ -171,7 +172,7 @@ The first rent applies from the tenancy's start day, and later changes from the 
 
 <Shot id="rent-change-form" alt="The form for changing the rent" />
 
-The form shows the current rent and the change in euros and per cent. If you give a rent period's own start day, that period's amount is corrected. That way the first rent is corrected by giving the tenancy's start day.
+The form shows the current rent and the change in euros and per cent. If the tenancy has rent increase terms, the form can also suggest a new rent (see [Rent increase](/en/vuokrankorotus/)). If you give a rent period's own start day, that period's amount is corrected. That way the first rent is corrected by giving the tenancy's start day.
 
 <Ui key="amounts_undo" /> on the rent card removes the latest change after a
 confirmation. The first rent can't be undone, because a tenancy always has a

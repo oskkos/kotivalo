@@ -9,6 +9,7 @@ import {
   setAmount,
   setTreatment,
 } from '../../../e2e/support/amounts'
+import { setIncreaseTerms } from '../../../e2e/support/rent-increases'
 import {
   currentTenancyId,
   openRentMonth,
@@ -95,6 +96,16 @@ export async function fillInDemoData(
     occupants: '1',
   })
   await changeRent(page, '910', typed(THIS_YEAR, 1, 1))
+  // Index terms with a reference month old enough that the suggestion has both
+  // options with the fixed index figures.
+  await setIncreaseTerms(page, {
+    reviewMonth: 'January',
+    firstYear: String(THIS_YEAR + 1),
+    method: 'Index',
+    month: 'February',
+    year: '2023',
+    rent: '890',
+  })
   await addFee(page, {
     kind: 'Parking space',
     amount: '25',

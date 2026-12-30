@@ -78,7 +78,7 @@ requirements:
     hash: '9668b3c4fefa'
   - spec: tenancies
     name: "A tenancy's cards in two columns on wide screens"
-    hash: '0a85d8c0850a'
+    hash: '1c1d9bb534a0'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -93,6 +93,7 @@ Hyresförhållandet berättar vem som bor i bostaden, sedan när och till vilken
 - hyresgästens eller hyresgästernas fullständiga namn, var och en med egna länkar för att ringa och skicka e-post, hyresförhållandets status, avtalstyp, avtalsdag, startdag, slutdag eller sista hyresdag och förfallodag. För ett uppsagt hyresförhållande syns också vem som sade upp det och när
 - antalet boende
 - hyreskortet: den nuvarande hyran, en kommande ändring och hyresperioderna med den senaste först om hyran har ändrats samt hyrans avvikande månader. Om den här månaden har en avvikande hyra visar kortet den här månadens hyra med anmärkningen
+- kortet <Ui key="rent_increase_title" /> med hyresavtalets höjningsvillkor (se [Hyreshöjning](/sv/vuokrankorotus/))
 - kortet <Ui key="tenancy_fees_title" /> och beloppet som hyresgästen betalar per månad sammanlagt (inklusive den här månadens avvikande hyra)
 - hyresgarantin (se [Hyresgaranti](/sv/vakuus/)) och hyresavtalet
 - bostadens andra hyresförhållanden med det senaste först, med datum, status och sista hyra. En rad öppnar hyresförhållandets egen sida
@@ -105,7 +106,7 @@ Hyresförhållandets status är före starten _börjar_, för ett tidsbestämt _
 
 Om bostaden inte har något nuvarande hyresförhållande berättar sidan att bostaden är ledig och när det föregående hyresförhållandet upphörde. Bara ägare ser knapparna för att lägga till, ändra och avsluta samt knappen <Ui key="tenancy_ending_edit" />, som rättar ett registrerat upphörande (se [När ett hyresförhållande upphör](/sv/vuokrasuhteen-paattyminen/)).
 
-På en dators breda skärm är korten på hyresförhållandets sida i två spalter: hyresgästens uppgifter, antalet boende och hyresavtalet till vänster, hyran, avgifterna och hyresgarantin till höger. Knapparna, till exempel <Ui key="tenancy_edit" /> och <Ui key="tenancy_end_title" />, finns då högst upp på sidan.
+På en dators breda skärm är korten på hyresförhållandets sida i två spalter: hyresgästens uppgifter, antalet boende och hyresavtalet till vänster, hyran, höjningsvillkoren, avgifterna och hyresgarantin till höger. Knapparna, till exempel <Ui key="tenancy_edit" /> och <Ui key="tenancy_end_title" />, finns då högst upp på sidan.
 
 ## Andra hyresförhållanden
 
@@ -171,7 +172,7 @@ Den första hyran gäller från hyresförhållandets startdag, och senare ändri
 
 <Shot id="rent-change-form" alt="Formuläret för att ändra hyran" />
 
-Formuläret visar den nuvarande hyran och ändringen i euro och procent. Om du anger startdagen för en av hyresperioderna rättas den periodens belopp. Så rättar du den första hyran genom att ange hyresförhållandets startdag.
+Formuläret visar den nuvarande hyran och ändringen i euro och procent. Om höjningsvillkor har sparats för hyresförhållandet kan formuläret också föreslå en ny hyra (se [Hyreshöjning](/sv/vuokrankorotus/)). Om du anger startdagen för en av hyresperioderna rättas den periodens belopp. Så rättar du den första hyran genom att ange hyresförhållandets startdag.
 
 <Ui key="amounts_undo" /> på hyreskortet tar bort den senaste ändringen efter en
 bekräftelse. Den första hyran kan inte ångras, eftersom ett hyresförhållande

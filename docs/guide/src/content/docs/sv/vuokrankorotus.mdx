@@ -1,0 +1,111 @@
+---
+title: Hyreshöjning
+description: Hyresavtalets höjningsvillkor och förslaget till ny hyra.
+sidebar:
+  order: 11
+requirements:
+  - spec: rent-increases
+    name: 'The rent increase card on the tenancy page'
+    hash: 'dbafa268f7f7'
+  - spec: rent-increases
+    name: 'Setting rent increase terms'
+    hash: 'd2d718599aba'
+  - spec: rent-increases
+    name: 'The next review date'
+    hash: '9c555440d9f4'
+  - spec: rent-increases
+    name: 'The suggested rent from the index'
+    hash: '4b253cd45410'
+  - spec: rent-increases
+    name: 'The suggested rent from a percentage'
+    hash: 'd61dd6b9636e'
+  - spec: rent-increases
+    name: 'The suggestion in the rent form'
+    hash: '5d37e2e45b81'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+I hyresavtalet kommer man ofta överens om när och hur hyran får höjas. När du sparar index- eller procentvillkor i Kotivalo föreslår formuläret <Ui key="tenancy_form_change_rent" /> en ny hyra och visar hur den har räknats ut. Kotivalo höjer inte hyran själv: du bestämmer beloppet och sparar det.
+
+## Kortet för hyreshöjning
+
+På hyresförhållandets sida finns kortet <Ui key="rent_increase_title" /> under hyreskortet. Det syns för alla som har åtkomst till bostaden. Kortet visar:
+
+- när hyran justeras varje år, och det första justeringsåret om det ännu inte har kommit
+- höjningssättet och dess uppgifter
+- nästa justeringsdag (<Ui key="rent_increase_next" />), om det finns en
+
+Nästa justering är den första dagen i nästa justeringsmånad, tidigast det första justeringsåret. Om hyran redan ändras den dagen är justeringen ett år senare. Ett hyresförhållande som har upphört har ingen, och dagen visas inte om hyresförhållandet upphör före den.
+
+<Shot
+  id="rent-increase-card"
+  alt="Kortet Hyreshöjning på hyresförhållandets sida"
+/>
+
+Om inga höjningsvillkor har sparats säger kortet det. Knapparna syns för dem som kan registrera i bostaden.
+
+## Spara höjningsvillkoren
+
+1. Välj <Ui key="rent_increase_add" /> på kortet. Sparade villkor ändrar du med <Ui key="tenancy_edit" />.
+2. Välj <Ui key="rent_increase_review_month" /> och ange <Ui key="rent_increase_first_year" />. Standard är hyresförhållandets startmånad och året efter starten.
+3. Välj <Ui key="rent_increase_method" />:
+   - <Ui key="rent_increase_method_index" />: hyran följer
+     levnadskostnadsindexet. Ange <Ui key="rent_increase_reference_month" />,
+     <Ui key="rent_increase_point_figure" /> och
+     <Ui key="rent_increase_reference_rent" />.
+   - <Ui key="rent_increase_method_percentage" />: hyran stiger med samma
+     procent varje år. Ange <Ui key="rent_increase_percentage_label" />.
+   - <Ui key="rent_increase_method_other" />: villkoren är av något annat slag.
+     Kotivalo räknar inte ut någon ny hyra enligt dem.
+4. Välj <Ui key="rent_increase_save" />.
+
+<Shot
+  id="rent-increase-terms-form"
+  alt="Formuläret för höjningsvillkor när höjningssättet är index"
+/>
+
+### Indexvillkor
+
+Kotivalo använder Statistikcentralens index <Ui key="rent_increase_series" />. När du väljer jämförelsemånad fyller formuläret i månadens indextal och jämförelsehyran. Jämförelsehyran är hyran den första dagen i jämförelsemånaden eller, om hyresförhållandet började senare, dess första hyra. Du kan ändra båda.
+
+Om hyresavtalet har ett annat indextal än Statistikcentralen skriver du avtalets tal. Formuläret visar då också Statistikcentralens tal, men sparar det du angav.
+
+<Shot
+  id="rent-increase-figure-differs"
+  alt="Formuläret för höjningsvillkor när indextalet avviker från Statistikcentralens"
+/>
+
+Om indextalen inte kan hämtas säger formuläret det, och du skriver indextalet själv.
+
+### Ta bort höjningsvillkoren
+
+Öppna villkoren med <Ui key="tenancy_edit" />, välj <Ui key="rent_increase_remove" /> och bekräfta. Hyran och dess ändringar finns kvar.
+
+## Förslaget till ny hyra
+
+Välj <Ui key="amounts_change" /> på hyreskortet. Om hyresförhållandet har index- eller procentvillkor finns förslaget ovanför beloppet i formuläret. Formuläret fyller i det valda beloppet och nästa justering som dag, om det finns en.
+
+<Shot
+  id="rent-suggestion"
+  alt="Formuläret för att ändra hyran med ett förslag till ny hyra"
+/>
+
+Indexvillkor kan ge två alternativ, som vart och ett visar beloppet, ändringen i procent och uträkningen:
+
+- <Ui key="rent_suggestion_latest_year" />: den nuvarande hyran ändrad med
+  indexets förändring under det senaste året. Om den föregående höjningen
+  sparades med indexförslaget och dess indextal är nyare än indextalet för ett
+  år sedan, görs jämförelsen med det nyare talet. Detta är standard.
+- <Ui key="rent_suggestion_whole_change" />: jämförelsehyran ändrad med indexets
+  hela förändring sedan jämförelsemånaden. Det är den övre gränsen enligt
+  hyresavtalet.
+
+Bara ett belopp som är högre än den nuvarande hyran föreslås. Om det senaste årets förändring skulle överskrida den övre gränsen finns bara <Ui key="rent_suggestion_whole_change" />. Om inget av dem höjer hyran säger formuläret att indexet inte ger utrymme för en höjning.
+
+Med procentvillkor är förslaget den nuvarande hyran höjd med den procent som anges i villkoren.
+
+Om en kommande hyresändring redan har sparats räknas förslaget ut från den och inte från den hyra som gäller nu.
+
+Du kan alltid ange ett annat belopp: välj <Ui key="rent_suggestion_other" /> eller ändra beloppet. Förslaget ändrar inte vad formuläret godkänner. Om indextalen inte kan hämtas säger formuläret det, och du anger beloppet själv. Hur du ändrar hyran beskrivs på sidan [Hyresgäst](/sv/vuokralainen/).

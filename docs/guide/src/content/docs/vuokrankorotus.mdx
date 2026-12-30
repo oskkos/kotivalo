@@ -1,0 +1,108 @@
+---
+title: Vuokrankorotus
+description: Vuokrasopimuksen korotusehto ja ehdotus uudesta vuokrasta.
+sidebar:
+  order: 11
+requirements:
+  - spec: rent-increases
+    name: 'The rent increase card on the tenancy page'
+    hash: 'dbafa268f7f7'
+  - spec: rent-increases
+    name: 'Setting rent increase terms'
+    hash: 'd2d718599aba'
+  - spec: rent-increases
+    name: 'The next review date'
+    hash: '9c555440d9f4'
+  - spec: rent-increases
+    name: 'The suggested rent from the index'
+    hash: '4b253cd45410'
+  - spec: rent-increases
+    name: 'The suggested rent from a percentage'
+    hash: 'd61dd6b9636e'
+  - spec: rent-increases
+    name: 'The suggestion in the rent form'
+    hash: '5d37e2e45b81'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+
+Vuokrasopimuksessa sovitaan usein, milloin ja miten vuokraa voi korottaa. Kun tallennat indeksi- tai prosenttiehdon Kotivaloon, lomake <Ui key="tenancy_form_change_rent" /> ehdottaa uutta vuokraa ja näyttää, miten se on laskettu. Kotivalo ei korota vuokraa itse: päätät summan ja tallennat sen.
+
+## Vuokrankorotuksen kortti
+
+Vuokrasuhteen sivulla on vuokrakortin alla kortti <Ui key="rent_increase_title" />. Sen näkevät kaikki, joilla on pääsy asuntoon. Kortti näyttää:
+
+- milloin vuokra tarkistetaan vuosittain, ja ensimmäisen tarkistusvuoden, jos se on vasta tulossa
+- korotustavan ja sen tiedot
+- seuraavan tarkistuspäivän (<Ui key="rent_increase_next" />), jos sellainen on
+
+Seuraava tarkistus on seuraavan tarkistuskuukauden ensimmäinen päivä, aikaisintaan ensimmäisenä tarkistusvuonna. Jos vuokra jo muuttuu sinä päivänä, tarkistus on vuotta myöhemmin. Päättyneellä vuokrasuhteella sitä ei ole, eikä päivää näytetä, jos vuokrasuhde päättyy ennen sitä.
+
+<Shot id="rent-increase-card" alt="Vuokrasuhteen sivun kortti Vuokrankorotus" />
+
+Jos korotusehtoa ei ole tallennettu, kortti kertoo sen. Painikkeet näkevät ne, jotka voivat kirjata asunnolle.
+
+## Tallenna korotusehto
+
+1. Valitse kortista <Ui key="rent_increase_add" />. Tallennettua ehtoa muutat painikkeella <Ui key="tenancy_edit" />.
+2. Valitse <Ui key="rent_increase_review_month" /> ja anna <Ui key="rent_increase_first_year" />. Oletus on vuokrasuhteen alkukuukausi ja alkua seuraava vuosi.
+3. Valitse <Ui key="rent_increase_method" />:
+   - <Ui key="rent_increase_method_index" />: vuokra seuraa
+     elinkustannusindeksiä. Anna <Ui key="rent_increase_reference_month" />,
+     <Ui key="rent_increase_point_figure" /> ja
+     <Ui key="rent_increase_reference_rent" />.
+   - <Ui key="rent_increase_method_percentage" />: vuokra nousee vuosittain
+     saman prosentin verran. Anna <Ui key="rent_increase_percentage_label" />.
+   - <Ui key="rent_increase_method_other" />: ehto on jokin muu. Kotivalo ei
+     laske siitä uutta vuokraa.
+4. Valitse <Ui key="rent_increase_save" />.
+
+<Shot
+  id="rent-increase-terms-form"
+  alt="Korotusehdon lomake, kun korotustapa on indeksi"
+/>
+
+### Indeksiehto
+
+Kotivalo käyttää Tilastokeskuksen indeksiä <Ui key="rent_increase_series" />. Kun valitset vertailukuukauden, lomake täyttää sen pisteluvun ja vertailuvuokran. Vertailuvuokra on vertailukuukauden ensimmäisen päivän vuokra tai, jos vuokrasuhde alkoi myöhemmin, sen ensimmäinen vuokra. Voit muuttaa molempia.
+
+Jos vuokrasopimuksessa on eri pisteluku kuin Tilastokeskuksella, kirjoita sopimuksen luku. Lomake näyttää silloin myös Tilastokeskuksen luvun, mutta tallentaa sen, jonka annoit.
+
+<Shot
+  id="rent-increase-figure-differs"
+  alt="Korotusehdon lomake, kun pisteluku poikkeaa Tilastokeskuksen luvusta"
+/>
+
+Jos pistelukuja ei saada haettua, lomake kertoo sen, ja kirjoitat pisteluvun itse.
+
+### Poista korotusehto
+
+Avaa ehto painikkeella <Ui key="tenancy_edit" />, valitse <Ui key="rent_increase_remove" /> ja vahvista. Vuokra ja sen muutokset säilyvät.
+
+## Ehdotus uudesta vuokrasta
+
+Valitse vuokrakortista <Ui key="amounts_change" />. Jos vuokrasuhteella on indeksi- tai prosenttiehto, ehdotus on lomakkeen summan yläpuolella. Lomake täyttää valitun summan ja päiväksi seuraavan tarkistuksen, jos sellainen on.
+
+<Shot
+  id="rent-suggestion"
+  alt="Vuokran muutoslomake, jossa on ehdotus uudesta vuokrasta"
+/>
+
+Indeksiehdosta voi olla kaksi vaihtoehtoa, joista kumpikin näyttää summan, muutoksen prosentteina ja laskukaavan:
+
+- <Ui key="rent_suggestion_latest_year" />: nykyinen vuokra muutettuna indeksin
+  viimeisimmän vuoden muutoksella. Jos edellinen korotus on tallennettu
+  indeksiehdotuksen kanssa ja sen pisteluku on uudempi kuin vuoden takainen,
+  verrataan siihen. Tämä on oletus.
+- <Ui key="rent_suggestion_whole_change" />: vertailuvuokra muutettuna koko
+  indeksin muutoksella vertailukuukaudesta lähtien. Se on vuokrasopimuksen
+  mukainen yläraja.
+
+Vain nykyistä vuokraa suurempi summa ehdotetaan. Jos viimeisimmän vuoden muutos ylittäisi ylärajan, tarjolla on vain <Ui key="rent_suggestion_whole_change" />. Jos kumpikaan ei nosta vuokraa, lomake kertoo, ettei indeksi anna varaa korotukseen.
+
+Prosenttiehdosta ehdotus on nykyinen vuokra korotettuna ehdon prosentilla.
+
+Jos tuleva vuokran muutos on jo tallennettu, ehdotus lasketaan siitä eikä tämänhetkisestä vuokrasta.
+
+Voit aina antaa muun summan: valitse <Ui key="rent_suggestion_other" /> tai muuta summaa. Ehdotus ei muuta sitä, mitä lomake hyväksyy. Jos pistelukuja ei saada haettua, lomake kertoo sen, ja annat summan itse. Vuokran muuttamisesta kerrotaan sivulla [Vuokralainen](/vuokralainen/).
