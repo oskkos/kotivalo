@@ -2032,7 +2032,8 @@
     "notes": "Not stored in Kotivalo: the form 7H page says to fill it in on MyTax."
   },
   "point_figure": {
-    "code": "pointFigure",
+    "code": "figure",
+    "codeNotes": "index_figures.figure; the lease's own is rent_increase_terms.reference_figure",
     "definition": "A month's figure in an index series: the price level of that month relative to the base month, which is 100.",
     "fi": {
       "term": "pisteluku",
@@ -2356,7 +2357,7 @@
       "match": ["reference months?"],
       "status": "proposed"
     },
-    "notes": "The app's own concept; proposals for a fluent speaker to check. Statistics Finland calls the later point vertailujankohta and the base perusajankohta, so the form explains the word under the field."
+    "notes": "The app's own concept; proposals for a fluent speaker to check. Statistics Finland uses the same words for the opposite, later point in all three languages (vertailujankohta, jämförelsetidpunkt, reference period) and calls the earlier one the base (perusajankohta, bastidpunkt, base period), so the form explains the word under the field."
   },
   "reference_number": {
     "code": "reference",
@@ -2521,7 +2522,7 @@
     },
     "sv": {
       "term": "hyreshöjning",
-      "match": ["hyreshöjning\\p{L}*"],
+      "match": ["hyreshöjning\\p{L}*", "höjning\\p{L}* av hyra\\p{L}*"],
       "status": "verified",
       "sources": [
         {
