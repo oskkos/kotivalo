@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
 import type { Period } from '#/features/recurring-amounts/periods'
+import type { RentIncreaseTerms } from '#/features/rent-increases/terms'
 import { formatDate, formatMoney } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
@@ -40,6 +41,8 @@ export interface TenancyPageView {
   tenancies: readonly (Tenancy & TenancyPeriods)[]
   /** The leases naming the current tenancy, newest first. */
   leases?: readonly DocumentRow[]
+  /** The current tenancy's rent increase terms, if stored. */
+  increaseTerms?: RentIncreaseTerms | null
   /** Each tenancy's deposit return, if recorded. */
   depositReturns?: Partial<
     Record<string, { returnedOn: string; rentKept: number; damageKept: number }>
@@ -138,6 +141,7 @@ export function TenancyPage(props: Props) {
             tenancy={current}
             today={view.today}
             leases={view.leases ?? []}
+            increaseTerms={view.increaseTerms ?? null}
             canRecord={owner}
           />
         ) : (

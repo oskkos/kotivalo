@@ -1,4 +1,5 @@
 import { changeRepository } from '#/features/change-history/change.repository.server'
+import { rentIncreaseTermsRepository } from '#/features/rent-increases/terms.repository.server'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { documentRepository } from '#/features/documents/document.repository.server'
@@ -45,6 +46,7 @@ function deps(userId = 'annika'): TenancyDeps {
     log: createCaptureLogger().log,
     changes: changeRepository(db),
     notify: ignoreChangeNotifications,
+    increaseTerms: rentIncreaseTermsRepository(db),
     indexFigures: () => Promise.resolve(indexFigures),
     now: () => now,
   }

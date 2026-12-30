@@ -81,6 +81,7 @@ import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdDepositRouteImport }
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdEditRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/edit'
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdEndRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/end'
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdEndingRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/ending'
+import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/increase'
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/one-off'
 import { Route as AuthedPropertiesPropertyIdTenancyTenancyIdRentRouteImport } from './routes/_authed/properties/$propertyId/tenancy/$tenancyId/rent'
 import { Route as AuthedPropertiesPropertyIdTransactionsTransactionIdIndexRouteImport } from './routes/_authed/properties/$propertyId/transactions/$transactionId/index'
@@ -485,6 +486,12 @@ const AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute =
     path: '/tenancy/$tenancyId/ending',
     getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
   } as any)
+const AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute =
+  AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRouteImport.update({
+    id: '/tenancy/$tenancyId/increase',
+    path: '/tenancy/$tenancyId/increase',
+    getParentRoute: () => AuthedPropertiesPropertyIdRouteRoute,
+  } as any)
 const AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute =
   AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRouteImport.update({
     id: '/tenancy/$tenancyId/one-off',
@@ -592,6 +599,7 @@ export interface FileRoutesByFullPath {
   '/properties/$propertyId/tenancy/$tenancyId/edit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
   '/properties/$propertyId/tenancy/$tenancyId/end': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute
   '/properties/$propertyId/tenancy/$tenancyId/ending': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute
+  '/properties/$propertyId/tenancy/$tenancyId/increase': typeof AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute
   '/properties/$propertyId/tenancy/$tenancyId/one-off': typeof AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute
   '/properties/$propertyId/tenancy/$tenancyId/rent': typeof AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute
   '/properties/$propertyId/transactions/$transactionId/edit': typeof AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute
@@ -670,6 +678,7 @@ export interface FileRoutesByTo {
   '/properties/$propertyId/tenancy/$tenancyId/edit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
   '/properties/$propertyId/tenancy/$tenancyId/end': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute
   '/properties/$propertyId/tenancy/$tenancyId/ending': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute
+  '/properties/$propertyId/tenancy/$tenancyId/increase': typeof AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute
   '/properties/$propertyId/tenancy/$tenancyId/one-off': typeof AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute
   '/properties/$propertyId/tenancy/$tenancyId/rent': typeof AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute
   '/properties/$propertyId/transactions/$transactionId/edit': typeof AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute
@@ -751,6 +760,7 @@ export interface FileRoutesById {
   '/_authed/properties/$propertyId/tenancy/$tenancyId/edit': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
   '/_authed/properties/$propertyId/tenancy/$tenancyId/end': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute
   '/_authed/properties/$propertyId/tenancy/$tenancyId/ending': typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute
+  '/_authed/properties/$propertyId/tenancy/$tenancyId/increase': typeof AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute
   '/_authed/properties/$propertyId/tenancy/$tenancyId/one-off': typeof AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute
   '/_authed/properties/$propertyId/tenancy/$tenancyId/rent': typeof AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute
   '/_authed/properties/$propertyId/transactions/$transactionId/edit': typeof AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute
@@ -832,6 +842,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/tenancy/$tenancyId/edit'
     | '/properties/$propertyId/tenancy/$tenancyId/end'
     | '/properties/$propertyId/tenancy/$tenancyId/ending'
+    | '/properties/$propertyId/tenancy/$tenancyId/increase'
     | '/properties/$propertyId/tenancy/$tenancyId/one-off'
     | '/properties/$propertyId/tenancy/$tenancyId/rent'
     | '/properties/$propertyId/transactions/$transactionId/edit'
@@ -910,6 +921,7 @@ export interface FileRouteTypes {
     | '/properties/$propertyId/tenancy/$tenancyId/edit'
     | '/properties/$propertyId/tenancy/$tenancyId/end'
     | '/properties/$propertyId/tenancy/$tenancyId/ending'
+    | '/properties/$propertyId/tenancy/$tenancyId/increase'
     | '/properties/$propertyId/tenancy/$tenancyId/one-off'
     | '/properties/$propertyId/tenancy/$tenancyId/rent'
     | '/properties/$propertyId/transactions/$transactionId/edit'
@@ -990,6 +1002,7 @@ export interface FileRouteTypes {
     | '/_authed/properties/$propertyId/tenancy/$tenancyId/edit'
     | '/_authed/properties/$propertyId/tenancy/$tenancyId/end'
     | '/_authed/properties/$propertyId/tenancy/$tenancyId/ending'
+    | '/_authed/properties/$propertyId/tenancy/$tenancyId/increase'
     | '/_authed/properties/$propertyId/tenancy/$tenancyId/one-off'
     | '/_authed/properties/$propertyId/tenancy/$tenancyId/rent'
     | '/_authed/properties/$propertyId/transactions/$transactionId/edit'
@@ -1530,6 +1543,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndingRouteImport
       parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
     }
+    '/_authed/properties/$propertyId/tenancy/$tenancyId/increase': {
+      id: '/_authed/properties/$propertyId/tenancy/$tenancyId/increase'
+      path: '/tenancy/$tenancyId/increase'
+      fullPath: '/properties/$propertyId/tenancy/$tenancyId/increase'
+      preLoaderRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRouteImport
+      parentRoute: typeof AuthedPropertiesPropertyIdRouteRoute
+    }
     '/_authed/properties/$propertyId/tenancy/$tenancyId/one-off': {
       id: '/_authed/properties/$propertyId/tenancy/$tenancyId/one-off'
       path: '/tenancy/$tenancyId/one-off'
@@ -1610,6 +1630,7 @@ interface AuthedPropertiesPropertyIdRouteRouteChildren {
   AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEditRoute
   AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute
   AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute
+  AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute
   AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute
   AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute: typeof AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute
   AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute: typeof AuthedPropertiesPropertyIdTransactionsTransactionIdEditRoute
@@ -1688,6 +1709,8 @@ const AuthedPropertiesPropertyIdRouteRouteChildren: AuthedPropertiesPropertyIdRo
       AuthedPropertiesPropertyIdTenancyTenancyIdEndRoute,
     AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute:
       AuthedPropertiesPropertyIdTenancyTenancyIdEndingRoute,
+    AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute:
+      AuthedPropertiesPropertyIdTenancyTenancyIdIncreaseRoute,
     AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute:
       AuthedPropertiesPropertyIdTenancyTenancyIdOneOffRoute,
     AuthedPropertiesPropertyIdTenancyTenancyIdRentRoute:

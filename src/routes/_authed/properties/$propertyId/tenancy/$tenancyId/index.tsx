@@ -77,6 +77,7 @@ function OtherTenancyRoute() {
         address={view.property.streetAddress}
         tenancy={withPeriods}
         leases={view.leases}
+        increaseTerms={view.increaseTerms}
         depositReturn={view.depositReturn}
         onBack={() => {
           void router.navigate({

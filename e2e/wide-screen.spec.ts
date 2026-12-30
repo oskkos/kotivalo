@@ -1,3 +1,4 @@
+import { rentIncreaseCard, setIncreaseTerms } from './support/rent-increases'
 import {
   expect,
   test,
@@ -1646,6 +1647,22 @@ test.describe("A tenancy's cards in two columns on wide screens", () => {
       expect((await box(action)).x).toBeGreaterThanOrEqual(right)
     }
     await noSideScroll(page)
+  })
+
+  test('The rent increase card under the rent card on a laptop', async ({
+    page,
+  }) => {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, aino)
+    await setIncreaseTerms(page, { method: 'Percentage', percentage: '3' })
+    await page.goto(`/properties/${id}/tenancy`)
+
+    const rent = await box(rentCard(page))
+    const increase = await box(rentIncreaseCard(page))
+    expect(Math.abs(increase.x - rent.x)).toBeLessThanOrEqual(1)
+    const gap = increase.y - (rent.y + rent.height)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThanOrEqual(24)
   })
 
   test('A vacant flat in a laptop window', async ({ page }) => {

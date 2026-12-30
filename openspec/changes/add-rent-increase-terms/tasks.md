@@ -62,18 +62,18 @@
 
 ## 5. The card and the terms form
 
-- [ ] 5.1 `features/rent-increases/RentIncreaseCard.tsx` and its place in `TenancyCards.tsx`, below the rent card, in the right column from `lg`, on the Tenancy page and the page of another tenancy (decision 7)
-- [ ] 5.2 `features/rent-increases/RentIncreaseTermsForm.tsx`: the review month, the first year, the method, and the index's or the percentage's fields; the figure and the reference rent following the reference month until edited; Statistics Finland's figure beside a differing one; the figures-unavailable text; *Tallenna korotusehto*; *Poista korotusehto* with its confirmation
-- [ ] 5.3 The route `tenancy/$tenancyId/increase` (loader: `getTenancy` and `getRentIncrease`, redirecting those who can't record to the tenancy's page) and its `form` entry in `flat-pages.ts`
-- [ ] 5.4 Messages in fi (the card, the form, the series' name, "Lähde: Tilastokeskus"), and sv and en with the `translate` skill, then a `term-critic` review of the diff
-- [ ] 5.5 `e2e/support/`: a helper to set rent increase terms through the form, listed in `support/README.md`
-- [ ] 5.6 Component tests: `RentIncreaseCard.test.tsx` ("The card with a percentage" and "An ended tenancy shows its terms without a next review", which need dates a browser test can't fix) and `RentIncreaseTermsForm.test.tsx` (the defaults and the prefill following the reference month)
-- [ ] 5.7 Playwright, `e2e/rent-increases.spec.ts`:
+- [x] 5.1 `features/rent-increases/RentIncreaseCard.tsx` and its place in `TenancyCards.tsx`, below the rent card, in the right column from `lg`, on the Tenancy page and the page of another tenancy (decision 7)
+- [x] 5.2 `features/rent-increases/RentIncreaseTermsForm.tsx`: the review month, the first year, the method, and the index's or the percentage's fields; the figure and the reference rent following the reference month until edited; Statistics Finland's figure beside a differing one; the figures-unavailable text; *Tallenna korotusehto*; *Poista korotusehto* with its confirmation
+- [x] 5.3 The route `tenancy/$tenancyId/increase` (loader: `getTenancy` and `getRentIncrease`, redirecting those who can't record to the tenancy's page) and its `form` entry in `flat-pages.ts`
+- [x] 5.4 Messages in fi (the card, the form, the series' name, "Lähde: Tilastokeskus"), and sv and en with the `translate` skill, then a `term-critic` review of the diff
+- [x] 5.5 `e2e/support/`: a helper to set rent increase terms through the form, listed in `support/README.md`
+- [x] 5.6 Component tests: `RentIncreaseCard.test.tsx` ("The card with a percentage" and "An ended tenancy shows its terms without a next review", which need dates a browser test can't fix) and `RentIncreaseTermsForm.test.tsx` (the defaults and the prefill following the reference month)
+- [x] 5.7 Playwright, `e2e/rent-increases.spec.ts`:
   - under "The rent increase card on the tenancy page": "The card with index terms", "The card without terms", "A member with recording rights edits the terms" and "A member without recording rights only sees"
   - under "Setting rent increase terms": "Adding index terms", "A lease figure that differs from the statistics", "The figures can't be read" (with `x-test-index: fail`) and "Removing the terms"
   - `e2e/wide-screen.spec.ts`: "The rent increase card under the rent card on a laptop"
-- [ ] 5.8 Docs: `CONCEPT.md` §3, the screens table (the card and the form); `docs/agents/current-state.md`
-- [ ] 5.9 Run `e2e/rent-increases.spec.ts` and `e2e/wide-screen.spec.ts` locally, then `pnpm check:changed`, then commit `feat(rent-increases): show and set a tenancy's rent increase terms`
+- [x] 5.8 Docs: `CONCEPT.md` §3, the screens table (the card and the form); `docs/agents/current-state.md`
+- [x] 5.9 Run `e2e/rent-increases.spec.ts` and `e2e/wide-screen.spec.ts` locally, then `pnpm check:changed`, then commit `feat(rent-increases): show and set a tenancy's rent increase terms`
 
 ## 6. The suggestion in the rent form
 

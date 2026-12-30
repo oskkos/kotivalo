@@ -81,6 +81,7 @@ const PLACE: Record<FlatRouteId, FlatPageKey | 'none' | 'form'> = {
   '/_authed/properties/$propertyId/tenancy/$tenancyId/ending': 'form',
   '/_authed/properties/$propertyId/tenancy/$tenancyId/deposit': 'form',
   '/_authed/properties/$propertyId/tenancy/$tenancyId/rent': 'form',
+  '/_authed/properties/$propertyId/tenancy/$tenancyId/increase': 'form',
   '/_authed/properties/$propertyId/tenancy/$tenancyId/one-off': 'form',
   '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/new': 'form',
   '/_authed/properties/$propertyId/tenancy/$tenancyId/fees/$feeId': 'form',

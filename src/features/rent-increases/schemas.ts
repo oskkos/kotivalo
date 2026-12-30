@@ -50,11 +50,6 @@ export const emptyTypedTerms: TypedTerms = {
   referenceRent: '',
 }
 
-/**
- * The terms input of a tenancy of a flat, checked against `today` (a date in
- * Finland): the reference month may not be after the current month. The
- * result is what the repository stores.
- */
 /** What a form sends for a tenancy's terms. */
 export interface TermsInput {
   propertyId: string
@@ -62,6 +57,11 @@ export interface TermsInput {
   terms: TypedTerms
 }
 
+/**
+ * The terms input of a tenancy of a flat, checked against `today` (a date in
+ * Finland): the reference month may not be after the current month. The
+ * result is what the repository stores.
+ */
 export function rentIncreaseTermsInput(today: IsoDate) {
   const thisMonth = today.slice(0, 7)
   return z

@@ -54,6 +54,7 @@ function setup(
       tenancy={{ ...tenancy, ...periods }}
       today={today}
       leases={[]}
+      increaseTerms={null}
       canRecord={canRecord}
       contractMark={() => <button type="button">Mark it</button>}
     />,

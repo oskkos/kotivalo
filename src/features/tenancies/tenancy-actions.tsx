@@ -75,6 +75,17 @@ export function useTenancyActions(
         {m.amounts_change()}
       </ButtonLink>
     ),
+    increaseEdit: (tenancy, stored) => (
+      <ButtonLink
+        to="/properties/$propertyId/tenancy/$tenancyId/increase"
+        params={{ propertyId, tenancyId: tenancy.id }}
+        variant="outlined"
+        aria-label={stored ? m.rent_increase_edit_label() : undefined}
+        sx={{ alignSelf: 'flex-start', minHeight: 44, px: 2 }}
+      >
+        {stored ? m.tenancy_edit() : m.rent_increase_add()}
+      </ButtonLink>
+    ),
     exceptionAdd: (tenancy) => (
       <ButtonLink
         to="/properties/$propertyId/tenancy/$tenancyId/one-off"
