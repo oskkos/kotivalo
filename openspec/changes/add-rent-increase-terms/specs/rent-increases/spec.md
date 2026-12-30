@@ -128,7 +128,8 @@ Adding SHALL default to the review month of the tenancy's start month and the ye
 ### Requirement: Cost-of-living index figures
 Kotivalo SHALL read the monthly point figures of the cost-of-living index (1951:10=100) from Statistics Finland's open data, and SHALL keep them so that a form doesn't wait on Statistics Finland every time:
 - A month's figure is published on the 14th of the next month. When the latest figure kept is older than the latest month whose figure should be published by today, Kotivalo SHALL read the figures again when a form needs them, at most once an hour.
-- A failure to read them SHALL leave the figures kept as they are, and SHALL be logged at `warn` as `rent_increase.index_fetch_failed`; an answer of an unexpected shape SHALL be logged at `error` as `rent_increase.index_response_invalid`. Reading them SHALL be logged at `info` as `rent_increase.index_fetched` with the latest month.
+- A failure to read them SHALL leave the figures kept as they are, and SHALL be logged at `warn` as `rent_increase.index_fetch_failed`; an answer of an unexpected shape SHALL be logged at `error` as `rent_increase.index_response_invalid`. Reading and keeping them SHALL be logged at `info` as `rent_increase.index_fetched` with the latest month.
+- When the figures were read but keeping them fails, the form SHALL still get the figures read, and the failure SHALL be logged at `error` as `rent_increase.index_save_failed`.
 - No personal data SHALL be sent to Statistics Finland.
 - Wherever Kotivalo shows a figure it SHALL show the source as "Lähde: Tilastokeskus".
 
@@ -153,6 +154,10 @@ Kotivalo SHALL read the monthly point figures of the cost-of-living index (1951:
 #### Scenario: An answer of an unexpected shape
 - **WHEN** Statistics Finland answers with JSON that has no months
 - **THEN** nothing is kept from it, and `rent_increase.index_response_invalid` is logged at `error`
+
+#### Scenario: Figures that can't be kept are still used
+- **WHEN** today is `2027-01-14`, the figures kept end with `2026-11`, Statistics Finland has published `2026-12`, and saving the figures read fails
+- **THEN** the form gets the figures up to `2026-12`, and `rent_increase.index_save_failed` is logged at `error`
 
 ### Requirement: The suggested rent from the index
 For a tenancy with index terms, the suggestion SHALL be computed from the latest figure kept (the latest month) and the rent of the tenancy's latest rent period (the current rent), rounded to the cent, halves up:

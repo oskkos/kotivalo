@@ -1,7 +1,7 @@
 // The cost-of-living index's monthly point figures kept in D1 (openspec:
 // rent-increases, "Cost-of-living index figures"). Public statistics, not a
 // flat's data: no access check, no cascade.
-import { asc, desc, eq, sql } from 'drizzle-orm'
+import { asc, desc, eq, sql, type SQL } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import { indexFigures, type IndexSeries } from '#/server/db/schema'
 import {
@@ -17,10 +17,16 @@ export interface KeptIndexFigure {
 }
 
 /**
- * Rows in one statement: three bound parameters each, under D1's limit of
- * 100 per statement.
+ * Rows in one statement: two bound parameters each, within D1's limit of 100
+ * per statement. As many as fit, because the first read keeps about 900
+ * months, and each statement counts against D1's 50 queries an invocation.
  */
-const ROWS_PER_STATEMENT = 30
+const ROWS_PER_STATEMENT = 50
+
+/** The series as text in the statement, not a bound parameter of each row. */
+const SERIES_SQL: Record<IndexSeries, SQL> = {
+  cost_of_living_1951: sql`'cost_of_living_1951'`,
+}
 
 export function indexFigureRepository(db: Db) {
   return {
@@ -58,9 +64,11 @@ export function indexFigureRepository(db: Db) {
           db
             .insert(indexFigures)
             .values(
-              figures
-                .slice(i, i + ROWS_PER_STATEMENT)
-                .map((f) => ({ series, month: f.month, figure: f.figure })),
+              figures.slice(i, i + ROWS_PER_STATEMENT).map((f) => ({
+                series: SERIES_SQL[series],
+                month: f.month,
+                figure: f.figure,
+              })),
             )
             .onConflictDoUpdate({
               target: [indexFigures.series, indexFigures.month],
