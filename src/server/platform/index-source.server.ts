@@ -90,9 +90,21 @@ export function createStatfinSource(options: {
           `Statistics Finland responded ${String(response.status)}`,
         )
       }
+      // Read before it is parsed: the timeout covers the body too, and an
+      // answer that was cut off says nothing about its shape.
+      let body: string
+      try {
+        body = await response.text()
+      } catch (cause) {
+        throw new IndexError(
+          'unavailable',
+          "Could not read Statistics Finland's answer",
+          { cause },
+        )
+      }
       let answer: unknown
       try {
-        answer = await response.json()
+        answer = JSON.parse(body)
       } catch (cause) {
         throw new IndexError(
           'invalid',
