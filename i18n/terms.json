@@ -635,6 +635,47 @@
     },
     "notes": "No source was found for any of the compounds. In Swedish an avi about housing costs is often the payment slip, so vederlagsavi may be read as the invoice; meddelande om vederlag is the alternative for a Finland-Swedish speaker to decide. In English, charge notice may recall a parking fine."
   },
+  "cost_of_living_index": {
+    "code": "costOfLivingIndex",
+    "codeNotes": "The series cost_of_living_1951 (1951:10=100) in index_figures",
+    "definition": "The index of consumer prices Statistics Finland publishes monthly (1951:10 = 100), which leases often tie the rent to.",
+    "fi": {
+      "term": "elinkustannusindeksi",
+      "match": ["elinkustannusindeks\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tilastokeskus",
+          "url": "https://pxdata.stat.fi/PxWeb/api/v1/fi/StatFin/khi/11xl.px",
+          "quote": "Elinkustannusindeksi (1951:10=100) muuttujina Kuukausi ja Tiedot"
+        }
+      ]
+    },
+    "sv": {
+      "term": "levnadskostnadsindex",
+      "match": ["levnadskostnadsindex\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tilastokeskus",
+          "url": "https://stat.fi/sv/statistik/khi",
+          "quote": "I samband med statistiken publiceras levnadskostnadsindexets indextal samt det harmoniserade konsumentprisindexet"
+        }
+      ]
+    },
+    "en": {
+      "term": "cost-of-living index",
+      "match": ["cost[-‑ ]of[-‑ ]living index\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tilastokeskus",
+          "url": "https://stat.fi/en/statistics/khi",
+          "quote": "The point figures of the Cost-of-living Index and the Harmonised Index of Consumer Prices are published in connection with the statistics."
+        }
+      ]
+    }
+  },
   "deductible": {
     "definition": "An expense that can be subtracted from rental income in taxation.",
     "showOriginal": true,
@@ -1990,6 +2031,47 @@
     },
     "notes": "Not stored in Kotivalo: the form 7H page says to fill it in on MyTax."
   },
+  "point_figure": {
+    "code": "pointFigure",
+    "definition": "A month's figure in an index series: the price level of that month relative to the base month, which is 100.",
+    "fi": {
+      "term": "pisteluku",
+      "match": ["pistelu[kv]\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tilastokeskus",
+          "url": "https://stat.fi/fi/tilasto/khi",
+          "quote": "Pisteluku on hintaindekseissä käytetty muutossuure, joka kertoo vertailujankohdan hinnan, keskihinnan tai indeksin suhteessa perusajankohdan hintaan"
+        }
+      ]
+    },
+    "sv": {
+      "term": "indextal",
+      "match": ["indextal\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tilastokeskus",
+          "url": "https://stat.fi/sv/statistik/khi",
+          "quote": "publiceras levnadskostnadsindexets indextal"
+        }
+      ]
+    },
+    "en": {
+      "term": "point figure",
+      "match": ["point figures?"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "tilastokeskus",
+          "url": "https://stat.fi/en/statistics/khi",
+          "quote": "The point figures of the Cost-of-living Index and the Harmonised Index of Consumer Prices are published"
+        }
+      ]
+    },
+    "notes": "Finnish pisteluku has the stem pistelu- (pisteluvun, pistelukua), so the pattern allows pistelu followed by k or v."
+  },
   "principal": {
     "code": "principal",
     "codeNotes": "Part of a loan payment; not deductible",
@@ -2256,6 +2338,26 @@
       "status": "proposed"
     }
   },
+  "reference_month": {
+    "code": "referenceMonth",
+    "definition": "The month whose index figure the lease compares later figures with.",
+    "fi": {
+      "term": "vertailukuukausi",
+      "match": ["vertailukuuk\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "jämförelsemånad",
+      "match": ["jämförelsemånad\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "reference month",
+      "match": ["reference months?"],
+      "status": "proposed"
+    },
+    "notes": "The app's own concept; proposals for a fluent speaker to check."
+  },
   "reference_number": {
     "code": "reference",
     "codeNotes": "Column `tenancies.reference`: a Finnish creditor reference of 9 digits (8 random digits and a check digit), unique across the app and never changed. The international RF form is computed, not stored.",
@@ -2377,6 +2479,61 @@
       ]
     }
   },
+  "rent_increase": {
+    "code": "rentIncrease",
+    "definition": "A raise of the rent during a tenancy, under the lease's terms, notified to the tenant in writing.",
+    "fi": {
+      "term": "vuokrankorotus",
+      "match": ["vuokran ?korotu\\p{L}*"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://www.finlex.fi/fi/lainsaadanto/1995/481",
+          "quote": "ilmoittamalla kirjallisesti vuokralaiselleen vuokran korotus, uusi vuokra ja korotuksen voimaantulo"
+        }
+      ]
+    },
+    "sv": {
+      "term": "hyreshöjning",
+      "match": ["hyreshöjning\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://www.finlex.fi/sv/lagstiftning/1995/481",
+          "quote": "Hyreshöjningen träder i kraft tidigast en månad efter ingången av den hyresbetalningsperiod som följer närmast på den hyresbetalningsperiod då meddelandet lämnades och höjningen får inte tas ut retroaktivt."
+        }
+      ]
+    },
+    "en": {
+      "term": "rent increase",
+      "match": ["rent increases?"],
+      "status": "proposed"
+    },
+    "notes": "Swedish is the word of the Finnish Act on Residential Leases (481/1995). The Finnish text of the Act writes the noun as two words, vuokran korotus; the compound vuokrankorotus is the usual one-word form, so it is derived. The English word was not found on a page opened in this session and is a proposal."
+  },
+  "rent_increase_terms": {
+    "code": "rentIncreaseTerms",
+    "codeNotes": "The table rent_increase_terms",
+    "definition": "What a tenancy's lease says about rent increases: the review month, the first year and how the new rent is worked out.",
+    "fi": {
+      "term": "korotusehto",
+      "match": ["korotusehd\\p{L}*", "korotusehto\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "höjningsvillkor",
+      "match": ["höjningsvillkor\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "rent increase terms",
+      "match": ["rent increase terms?"],
+      "status": "proposed"
+    },
+    "notes": "The app's own compound; all three words are proposals for a fluent speaker to check. The Act speaks of the ground on which the rent may be raised (grund enligt vilken hyran får höjas)."
+  },
   "rent_invoice": {
     "code": "rentInvoice",
     "definition": "A PDF the landlord gives the tenant for one month's rent: the payee, the account, the due date, the parts of the rent, the reference and the barcodes. Made on download, never stored.",
@@ -2484,6 +2641,26 @@
         }
       ]
     }
+  },
+  "review_month": {
+    "code": "reviewMonth",
+    "definition": "The month in which a lease allows the rent to be reviewed each year; an increase takes effect on its first day.",
+    "fi": {
+      "term": "tarkistuskuukausi",
+      "match": ["tarkistuskuuk\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "granskningsmånad",
+      "match": ["granskningsmånad\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "review month",
+      "match": ["review months?"],
+      "status": "proposed"
+    },
+    "notes": "The app's own concept; proposals for a fluent speaker to check."
   },
   "share": {
     "code": "share",

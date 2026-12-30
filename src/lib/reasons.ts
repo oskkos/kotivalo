@@ -91,6 +91,11 @@ export type FieldReason =
   | 'rent_payment_date_in_future'
   | 'occupants_invalid'
   | 'deposit_amount_invalid'
+  /** Rent increase terms (openspec: rent-increases). */
+  | 'increase_first_year_invalid'
+  | 'increase_reference_month_invalid'
+  | 'increase_figure_invalid'
+  | 'increase_percentage_invalid'
   | 'deposit_below_kept'
   | 'deposit_return_before_end'
   | 'deposit_return_date_in_future'
@@ -357,6 +362,18 @@ const texts: Record<Reason, () => ReasonText> = {
   document_too_large: () => ({ text: m.reason_document_too_large() }),
   document_unreadable: () => ({ text: m.reason_document_unreadable() }),
   deposit_amount_invalid: () => ({ text: m.reason_deposit_amount_invalid() }),
+  increase_first_year_invalid: () => ({
+    text: m.reason_increase_first_year_invalid(),
+  }),
+  increase_reference_month_invalid: () => ({
+    text: m.reason_increase_reference_month_invalid(),
+  }),
+  increase_figure_invalid: () => ({
+    text: m.reason_increase_figure_invalid(),
+  }),
+  increase_percentage_invalid: () => ({
+    text: m.reason_increase_percentage_invalid(),
+  }),
   deposit_below_kept: () => ({ text: m.reason_deposit_below_kept() }),
   deposit_return_before_end: () => ({
     text: m.reason_deposit_return_before_end(),

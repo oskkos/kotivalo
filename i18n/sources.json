@@ -90,6 +90,13 @@
     "authority": "authoritative",
     "useFor": "Data protection terms in Finnish, Finland-Swedish and English: the privacy notice, controller, data subject."
   },
+  "tilastokeskus": {
+    "name": "Statistics Finland (Tilastokeskus): the cost-of-living index statistics and open data",
+    "url": "https://stat.fi/",
+    "languages": ["fi", "sv", "en"],
+    "authority": "authoritative",
+    "useFor": "The words of the cost-of-living index and its point figures in the statistics' own pages and its PxWeb table 11xl, in Finnish, Swedish and English."
+  },
   "valter": {
     "name": "Valter, the Finnish Government's term bank",
     "url": "https://valtioneuvosto.fi/kaannos-ja-kielipalvelut/sanastot",
