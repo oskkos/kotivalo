@@ -33,7 +33,11 @@ import {
   ownerWithFlat,
 } from './support/sharing'
 import { waitForHydration } from './support/sign-in'
-import { addFinancingCharge, openAmounts } from './support/amounts'
+import {
+  addFinancingCharge,
+  openAmounts,
+  setTreatment,
+} from './support/amounts'
 import { jpegPhoto } from './support/transactions'
 import { openUsageCharges } from './support/usage-charges'
 
@@ -983,6 +987,51 @@ test.describe('The financing charge treatment from a document', () => {
     await expect(part.getByRole('link')).toHaveCount(0)
   })
 
+  test('A start date before the first period', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+
+    await addChargeNotice(page, id, 'charge_notice_capitalised', {
+      label: INCOME,
+      from: '01/07/2027',
+    })
+
+    const part = treatmentPart(page)
+    await expect(
+      part.getByText('No treatment is set for the flat on 01/01/2027.'),
+    ).toBeVisible()
+    await expect(
+      part.getByText(`The flat's latest treatment: ${INCOME} from 01/07/2027`),
+    ).toBeVisible()
+    await expect(
+      part.getByRole('link', { name: 'Set the treatment' }),
+    ).toBeVisible()
+  })
+
+  test('A start date between two periods is not offered', async ({ page }) => {
+    const id = await chargeInvoiceFlat(page)
+    await openAmounts(page, id)
+    await setTreatment(page, INCOME, '01/01/2026')
+
+    await addChargeNotice(page, id, 'charge_notice_capitalised', {
+      label: RESERVE,
+      from: '01/01/2028',
+    })
+
+    const part = treatmentPart(page)
+    await expect(
+      part.getByText(`Flat: ${INCOME} from 01/01/2026`),
+    ).toBeVisible()
+    await expect(
+      part.getByText(`The flat's latest treatment: ${RESERVE} from 01/01/2028`),
+    ).toBeVisible()
+    await expect(
+      part.getByText(
+        "The flat's treatment on 01/01/2027 differs from the document. The history can be changed only before 01/01/2026 or from 01/01/2028 onwards.",
+      ),
+    ).toBeVisible()
+    await expect(part.getByRole('link')).toHaveCount(0)
+  })
+
   test('A capitalised treatment is suggested', async ({ page }) => {
     const id = await chargeInvoiceFlat(page)
 
@@ -1088,6 +1137,39 @@ test.describe('Setting the treatment a document suggests', () => {
     await expect(
       page.getByText('Financing charge treatment changed').first(),
     ).toBeVisible()
+  })
+
+  test('Saving a date before the first period leaves nothing to offer', async ({
+    page,
+  }) => {
+    const id = await chargeInvoiceFlat(page)
+    const documentId = await addChargeNotice(
+      page,
+      id,
+      'charge_notice_capitalised',
+      { label: INCOME, from: '01/07/2027' },
+    )
+    await treatmentPart(page)
+      .getByRole('link', { name: 'Set the treatment' })
+      .click()
+    await waitForHydration(page)
+
+    await page.getByRole('button', { name: 'Save treatment' }).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/properties/${id}/documents/${documentId}$`),
+    )
+    const part = treatmentPart(page)
+    await expect(
+      part.getByText(`Flat: ${RESERVE} from 01/01/2027`),
+    ).toBeVisible()
+    await expect(
+      part.getByText(`The flat's latest treatment: ${INCOME} from 01/07/2027`),
+    ).toBeVisible()
+    await expect(
+      part.getByText("The flat's treatment matches the document."),
+    ).toBeVisible()
+    await expect(part.getByRole('link')).toHaveCount(0)
   })
 
   test('A start date from the document fills in the month', async ({
