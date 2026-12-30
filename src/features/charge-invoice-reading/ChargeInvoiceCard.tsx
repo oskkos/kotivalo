@@ -414,7 +414,7 @@ function TreatmentPart(props: {
               treatment: treatmentLabel[compared.value](),
               date: formatDate(compared.validFrom),
             })
-          : comparedOn === null
+          : comparedOn === null || latest === undefined
             ? m.charge_invoice_treatment_flat_none()
             : m.charge_invoice_treatment_flat_none_on({
                 date: formatDate(comparedOn),

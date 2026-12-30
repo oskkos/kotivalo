@@ -903,6 +903,15 @@ describe('The financing charge treatment from a document', () => {
     ).toBeVisible()
   })
 
+  test('a start date on a flat without a treatment names no date', () => {
+    setup(withTreatment(stated({ from: '2027-01-01' })))
+
+    expect(screen.getByText('No treatment is set for the flat.')).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Set the treatment' }),
+    ).toBeVisible()
+  })
+
   test("The flat's treatment matches the document", () => {
     setup(
       withTreatment(stated(), [
