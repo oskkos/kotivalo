@@ -10,7 +10,7 @@ import {
 import { ignoreChangeNotifications } from '#/test/change-notifications'
 import { createDb } from '#/server/platform/db.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
-import { grantPlus } from '#/test/plus'
+import { grantPlus, removePlus } from '#/test/plus'
 import { tenantNamed } from '#/test/tenants'
 import { addTestUser, emptyTables } from '#/test/users.server'
 import {
@@ -191,6 +191,16 @@ describe('Setting rent increase terms', () => {
       reason: 'tenancy_not_found',
     })
     expect(await termsOf(otherTenancy)).toBeUndefined()
+  })
+
+  test('a read-only flat refuses the terms', async () => {
+    // Two flats without Plus: the free tier covers one.
+    await removePlus('annika')
+    const refused = await Promise.all([
+      setRentIncreaseTerms(deps(), flat, tenancy, indexTerms),
+      setRentIncreaseTerms(deps(), other, otherTenancy, indexTerms),
+    ])
+    expect(refused).toContainEqual({ ok: false, reason: 'flat_read_only' })
   })
 
   test('a stranger finds no flat', async () => {

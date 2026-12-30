@@ -48,6 +48,8 @@ import { MAX_AMOUNT } from '#/features/recurring-amounts/schemas'
 import { MAX_CHARGE_DESCRIPTION } from '#/lib/charge-fields'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
 import { offeredFees, type FeeOfTenancy } from './fees'
+import type { RentIncreaseTerms } from '#/features/rent-increases/terms'
+import type { RentIncreaseTermsRepository } from '#/features/rent-increases/terms.repository.server'
 import type { MonthFigure } from '#/features/rent-increases/suggestion'
 import { MAX_OCCUPANTS } from './schemas'
 import type { Tenant } from '#/lib/tenant-names'
@@ -75,6 +77,8 @@ export interface TenancyDeps {
   changes: ChangeRepository
   /** Tells the others of a recorded change (openspec: change-notifications). */
   notify: ChangeNotifier
+  /** What the leases say about rent increases, for the card. */
+  increaseTerms: Pick<RentIncreaseTermsRepository, 'forTenancies'>
   /** The cost-of-living index's figures, for "The index figure an increase used". */
   indexFigures: () => Promise<readonly MonthFigure[]>
   now: () => Date
@@ -164,6 +168,8 @@ export async function getTenancies(
       depositReturns: Partial<Record<string, DepositReturn>>
       /** The flat has never had a maintenance or financing charge. */
       neverHadCharges: boolean
+      /** The current tenancy's rent increase terms. */
+      increaseTerms: RentIncreaseTerms | null
     } & TenancyView)
   | typeof notFound
 > {
@@ -172,15 +178,17 @@ export async function getTenancies(
     return notFound
   }
   const current = currentTenancy(view.tenancies, view.today)
-  const [leases, returns, charges] = await Promise.all([
+  const [leases, returns, charges, terms] = await Promise.all([
     current ? deps.documents.leasesOfTenancy(current.id) : [],
     deps.depositReturns.forTenancies(view.tenancies.map((t) => t.id)),
     deps.amounts.forProperty(propertyId),
+    deps.increaseTerms.forTenancies(current ? [current.id] : []),
   ])
   return {
     ok: true,
     ...view,
     leases,
+    increaseTerms: current ? (terms[current.id] ?? null) : null,
     depositReturns: Object.fromEntries(returns.map((r) => [r.tenancyId, r])),
     neverHadCharges: neverHadCharges({
       maintenance: charges.amounts.maintenance_charge,
@@ -310,12 +318,20 @@ export async function getTenancyPage(
   if (!result.ok) {
     return result
   }
-  const leases = await deps.documents.leasesOfTenancy(tenancyId)
+  const [leases, terms] = await Promise.all([
+    deps.documents.leasesOfTenancy(tenancyId),
+    deps.increaseTerms.forTenancies([tenancyId]),
+  ])
   const current = currentTenancy(
     [result.tenancy, ...result.others],
     result.today,
   )
-  return { ...result, leases, isCurrent: current?.id === tenancyId }
+  return {
+    ...result,
+    leases,
+    increaseTerms: terms[tenancyId] ?? null,
+    isCurrent: current?.id === tenancyId,
+  }
 }
 
 export async function createTenancy(

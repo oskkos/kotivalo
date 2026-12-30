@@ -7,7 +7,11 @@ import {
   recordChange,
   type ChangeNotifier,
 } from '#/features/change-history/record.server'
-import { missed, recordOnFlat } from '#/features/plus/recording.server'
+import {
+  missed,
+  recordOnFlat,
+  type RecordingRefusal,
+} from '#/features/plus/recording.server'
 import type { SharingRepository } from '#/features/sharing/sharing.repository.server'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { addYears, isoDateInFinland, type IsoDate } from '#/lib/dates'
@@ -124,18 +128,13 @@ function formFigures(
   }
 }
 
-interface Refusal {
-  ok: false
-  reason: string
-}
-
 /** Adds a tenancy's terms or replaces the ones it has. */
 export async function setRentIncreaseTerms(
   deps: RentIncreaseDeps,
   propertyId: string,
   tenancyId: string,
   terms: TermsWrite,
-): Promise<{ ok: true } | Refusal> {
+): Promise<{ ok: true } | RecordingRefusal | typeof tenancyNotFound> {
   return recordOnFlat(deps, propertyId, async () => {
     const tenancy = await deps.tenancies.get(tenancyId)
     if (tenancy?.propertyId !== propertyId) {
@@ -167,7 +166,7 @@ export async function removeRentIncreaseTerms(
   deps: RentIncreaseDeps,
   propertyId: string,
   tenancyId: string,
-): Promise<{ ok: true } | Refusal> {
+): Promise<{ ok: true } | RecordingRefusal | typeof tenancyNotFound> {
   return recordOnFlat(deps, propertyId, async () => {
     const tenancy = await deps.tenancies.get(tenancyId)
     if (tenancy?.propertyId !== propertyId) {

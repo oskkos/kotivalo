@@ -2356,7 +2356,7 @@
       "match": ["reference months?"],
       "status": "proposed"
     },
-    "notes": "The app's own concept; proposals for a fluent speaker to check."
+    "notes": "The app's own concept; proposals for a fluent speaker to check. Statistics Finland calls the later point vertailujankohta and the base perusajankohta, so the form explains the word under the field."
   },
   "reference_number": {
     "code": "reference",
@@ -2392,6 +2392,26 @@
       ]
     },
     "notes": "The Swedish word is the common one in Finnish banks' Swedish, but no Swedish source was opened (the Finance Finland guide has no Swedish text and the pages of OP and Nordea did not use it in a page that could be opened): it needs a fluent speaker."
+  },
+  "reference_rent": {
+    "code": "referenceRent",
+    "definition": "The rent that is multiplied by the index's change since the reference month to work out the new rent.",
+    "fi": {
+      "term": "vertailuvuokra",
+      "match": ["vertailuvuokr\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "jämförelsehyra",
+      "match": ["jämförelsehyr\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "reference rent",
+      "match": ["reference rents?"],
+      "status": "proposed"
+    },
+    "notes": "The app's own concept; proposals for a fluent speaker to check, with reference_month."
   },
   "refund": {
     "code": "refund",
@@ -2485,8 +2505,13 @@
     "fi": {
       "term": "vuokrankorotus",
       "match": ["vuokran ?korotu\\p{L}*"],
-      "status": "derived",
+      "status": "verified",
       "sources": [
+        {
+          "source": "tilastokeskus",
+          "url": "https://stat.fi/fi/palvelut/laskurit/vuokrantarkistuslaskuri",
+          "quote": "Vuokrasopimuksessa voi olla vuokrankorotuksesta myös muita ehtoja."
+        },
         {
           "source": "finlex",
           "url": "https://www.finlex.fi/fi/lainsaadanto/1995/481",
@@ -2511,7 +2536,7 @@
       "match": ["rent increases?"],
       "status": "proposed"
     },
-    "notes": "Swedish is the word of the Finnish Act on Residential Leases (481/1995). The Finnish text of the Act writes the noun as two words, vuokran korotus; the compound vuokrankorotus is the usual one-word form, so it is derived. The English word was not found on a page opened in this session and is a proposal."
+    "notes": "Swedish is the word of the Finnish Act on Residential Leases (481/1995). The Act writes the Finnish noun as two words, vuokran korotus; Statistics Finland's rent calculator uses the compound. The English word was not found on a page opened in this session and is a proposal."
   },
   "rent_increase_terms": {
     "code": "rentIncreaseTerms",
@@ -2648,19 +2673,34 @@
     "fi": {
       "term": "tarkistuskuukausi",
       "match": ["tarkistuskuuk\\p{L}*"],
-      "status": "proposed"
+      "status": "derived",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://www.finlex.fi/fi/lainsaadanto/1995/481",
+          "quote": "Valtioneuvoston suositukset vuokran tarkistamisesta"
+        }
+      ]
     },
     "sv": {
-      "term": "granskningsmånad",
-      "match": ["granskningsmånad\\p{L}*"],
-      "status": "proposed"
+      "term": "justeringsmånad",
+      "match": ["justeringsmånad\\p{L}*"],
+      "avoid": ["granskningsmånad\\p{L}*"],
+      "status": "derived",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://www.finlex.fi/sv/lagstiftning/1995/481",
+          "quote": "Statsrådets rekommendationer om justering av hyra"
+        }
+      ]
     },
     "en": {
       "term": "review month",
       "match": ["review months?"],
       "status": "proposed"
     },
-    "notes": "The app's own concept; proposals for a fluent speaker to check."
+    "notes": "The app's own compound, from the word the Finnish Act on Residential Leases (481/1995) uses for reviewing a rent: tarkistaminen, justering. Swedish granskning means an inspection and is avoided. The English is a proposal."
   },
   "share": {
     "code": "share",

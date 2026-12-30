@@ -50,6 +50,7 @@ import {
 } from './tenancies.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import { rentIncreaseTermsRepository } from '#/features/rent-increases/terms.repository.server'
 import { figuresDeps } from '#/features/rent-increases/figures-deps.server'
 import { figuresFor } from '#/features/rent-increases/index-figures.server'
 import { tenancyRepository } from './tenancy.repository.server'
@@ -76,6 +77,7 @@ async function tenancyDeps(): Promise<TenancyDeps> {
     log: context.log,
     changes: changeRepository(context.db),
     notify: changeNotifier(context),
+    increaseTerms: rentIncreaseTermsRepository(context.db),
     indexFigures: () => figuresFor(figuresDeps(context)),
     now: () => new Date(),
   }

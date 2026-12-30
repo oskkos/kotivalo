@@ -8,6 +8,7 @@ import type { ReactNode } from 'react'
 import { Page } from '#/components/Page'
 import { recordingNote } from '#/features/plus/recording-note'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
+import type { RentIncreaseTerms } from '#/features/rent-increases/terms'
 import type { TenancyPeriods } from './month'
 import { TenancyCards, type TenancyCardActions } from './TenancyCards'
 import { TenancyHeader } from './TenancyHeader'
@@ -21,6 +22,7 @@ interface Props extends Omit<TenancyCardActions, 'rentInvoice'> {
   address: string
   tenancy: Tenancy & TenancyPeriods
   leases: readonly DocumentRow[]
+  increaseTerms: RentIncreaseTerms | null
   depositReturn?: {
     returnedOn: string
     rentKept: number

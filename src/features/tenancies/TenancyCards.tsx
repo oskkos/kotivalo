@@ -10,6 +10,8 @@ import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
 import type { DocumentRow } from '#/features/documents/document.repository.server'
 import type { MonthException } from '#/features/recurring-amounts/periods'
+import { RentIncreaseCard } from '#/features/rent-increases/RentIncreaseCard'
+import type { RentIncreaseTerms } from '#/features/rent-increases/terms'
 import { formatDate } from '#/lib/format'
 import { fullName, tenantNames } from '#/lib/tenant-names'
 import { m } from '#/paraglide/messages.js'
@@ -44,6 +46,8 @@ export interface TenancyCardActions {
   contractMark?: (tenancy: Tenancy) => ReactNode
   /** The rent invoice card below the fees card (openspec: rent-invoices). */
   rentInvoice?: (tenancy: Tenancy) => ReactNode
+  /** The link that adds or edits the tenancy's rent increase terms. */
+  increaseEdit?: (tenancy: Tenancy, stored: boolean) => ReactNode
   /** The link to change the tenancy's rent. */
   rentChange?: (tenancy: Tenancy) => ReactNode
   /** The link to add a one-off month to the tenancy's rent. */
@@ -314,6 +318,8 @@ export function TenancyCards(
     today: string
     /** The leases naming the tenancy, newest first. */
     leases: readonly DocumentRow[]
+    /** The tenancy's rent increase terms, if stored. */
+    increaseTerms: RentIncreaseTerms | null
     /** The tenancy's deposit return, if recorded. */
     depositReturn?: DepositReturnFields
     /** The user may record on the flat: an owner or a member with the right. */
@@ -385,6 +391,17 @@ export function TenancyCards(
           onUndo={
             owner && props.onUndoRent
               ? () => props.onUndoRent?.(tenancy)
+              : undefined
+          }
+        />
+        <RentIncreaseCard
+          tenancy={tenancy}
+          terms={props.increaseTerms}
+          rents={tenancy.rent}
+          today={today}
+          action={
+            owner
+              ? props.increaseEdit?.(tenancy, props.increaseTerms !== null)
               : undefined
           }
         />

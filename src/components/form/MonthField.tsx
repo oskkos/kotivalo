@@ -19,6 +19,8 @@ interface Props {
   firstYear: number
   /** The current year: the last year offered is the one after it. */
   currentYear: number
+  /** The last year offered, when a coming month can't be chosen. */
+  lastYear?: number
   /** An error from outside the form's validators, e.g. a server's. */
   reason?: Reason | undefined
 }
@@ -32,6 +34,7 @@ export function MonthField({
   label,
   firstYear,
   currentYear,
+  lastYear = currentYear + 1,
   reason,
 }: Props) {
   const errors = useSelector(field.store, (s): unknown[] => s.meta.errors)
@@ -50,7 +53,7 @@ export function MonthField({
   const month = text.slice(5, 7)
   // A year already chosen stays in the list, so a stored month is never lost.
   const first = Math.min(firstYear, year === '' ? firstYear : Number(year))
-  const last = Math.max(currentYear + 1, year === '' ? 0 : Number(year))
+  const last = Math.max(lastYear, year === '' ? 0 : Number(year))
   const years = Array.from({ length: last - first + 1 }, (_, i) =>
     String(first + i),
   )
