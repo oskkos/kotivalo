@@ -48,6 +48,7 @@ import { MAX_AMOUNT } from '#/features/recurring-amounts/schemas'
 import { MAX_CHARGE_DESCRIPTION } from '#/lib/charge-fields'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
 import { offeredFees, type FeeOfTenancy } from './fees'
+import type { MonthFigure } from '#/features/rent-increases/suggestion'
 import { MAX_OCCUPANTS } from './schemas'
 import type { Tenant } from '#/lib/tenant-names'
 import { usualRent } from './month'
@@ -74,6 +75,8 @@ export interface TenancyDeps {
   changes: ChangeRepository
   /** Tells the others of a recorded change (openspec: change-notifications). */
   notify: ChangeNotifier
+  /** The cost-of-living index's figures, for "The index figure an increase used". */
+  indexFigures: () => Promise<readonly MonthFigure[]>
   now: () => Date
 }
 
@@ -876,7 +879,7 @@ export async function setTenancyRent(
   deps: TenancyDeps,
   propertyId: string,
   tenancyId: string,
-  change: { amount: number; from: IsoDate },
+  change: { amount: number; from: IsoDate; indexMonth?: string | undefined },
 ): Promise<{ ok: true } | Failure<FieldReason | AlertReason>> {
   return recordOnFlat(deps, propertyId, async () => {
     const tenancy = await deps.tenancies.get(tenancyId)
@@ -892,6 +895,11 @@ export async function setTenancyRent(
     if (problem) {
       return fail(problem)
     }
+    const fills = fillsBeforeFirst(change.from, firstStart)
+    const index =
+      change.indexMonth === undefined || corrects || fills
+        ? undefined
+        : await indexUsed(deps, `${change.indexMonth}-01`)
     const set = await deps.tenancies.setRent({
       actorId: deps.userId,
       propertyId,
@@ -900,7 +908,8 @@ export async function setTenancyRent(
       from: change.from,
       latestStart: latestStart ?? null,
       corrects,
-      ...(fillsBeforeFirst(change.from, firstStart) && { firstStart }),
+      ...(fills && { firstStart }),
+      ...(index && { index }),
     })
     if (!set) {
       return missed(changedMeanwhile)
@@ -912,6 +921,17 @@ export async function setTenancyRent(
     )
     return { ok: true as const }
   })
+}
+
+/**
+ * The kept figure of the month the suggestion used, or none when it isn't
+ * kept: the rent is then saved without one.
+ */
+async function indexUsed(
+  deps: TenancyDeps,
+  month: IsoDate,
+): Promise<{ month: IsoDate; figure: number } | undefined> {
+  return (await deps.indexFigures()).find((f) => f.month === month)
 }
 
 /**

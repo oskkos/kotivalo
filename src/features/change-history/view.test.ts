@@ -114,6 +114,30 @@ describe('How a change reads', () => {
     })
   })
 
+  test('Rent increase terms are recorded', () => {
+    const tenancy = {
+      tenants: [tenantNamed('Aino Koski')],
+      depositReturned: false,
+    }
+    for (const kind of [
+      'rent_increase.terms_added',
+      'rent_increase.terms_edited',
+      'rent_increase.terms_removed',
+    ] as const) {
+      const view = changeView(
+        { ...base, kind, subjectId: 't1', tenancy },
+        'bertta',
+      )
+
+      expect(view).toMatchObject({ kind })
+      expect(view.details).toMatchObject({ type: 'tenancy' })
+      expect(changeLink(view, 'flat')).toEqual({
+        to: '/properties/$propertyId/tenancy/$tenancyId',
+        params: { propertyId: 'flat', tenancyId: 't1' },
+      })
+    }
+  })
+
   test("A year's rent marked as paid shows only its kind once the payment is deleted", () => {
     const view = changeView(
       { ...base, kind: 'rent_payment.year_recorded', subjectId: 'p1' },

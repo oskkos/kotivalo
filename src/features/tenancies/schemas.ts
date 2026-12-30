@@ -234,6 +234,12 @@ export const markContractMadeInput = tenancyRefInput.extend({
 export const setTenancyRentInput = tenancyRefInput.extend({
   amount: typedAmount,
   from: typedDate,
+  /**
+   * The latest index month (`YYYY-MM`) the form's suggestion used, when it
+   * showed one (openspec: rent-increases, "The index figure an increase
+   * used"). The server looks the figure up; the browser never sends it.
+   */
+  indexMonth: typedMonth.optional(),
 })
 
 /** A tenancy's one-off rent for a month (openspec: "A one-off rent for a month"). */

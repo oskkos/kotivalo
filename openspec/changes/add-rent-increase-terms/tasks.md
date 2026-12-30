@@ -47,18 +47,18 @@
 
 - [x] 4.1 Terms in the term bank with the `translate` skill: the rent increase, the rent increase terms, the cost-of-living index, the review month, the reference month and the point figure, then a `term-critic` review of the diff
 - [x] 4.2 `src/lib/reasons.ts`: `increase_first_year_invalid`, `increase_reference_month_invalid`, `increase_figure_invalid` and `increase_percentage_invalid` as `FieldReason`s, with their messages in fi, and sv and en with the `translate` skill
-- [ ] 4.3 `features/rent-increases/rent-increases.server.ts` and `functions.ts` (decision 6): `getRentIncrease` (GET), `setRentIncreaseTerms` and `removeRentIncreaseTerms` (POST, `recordOnFlat`, `recordChange` with `rent_increase.terms_added`, `rent_increase.terms_edited` and `rent_increase.terms_removed`)
-- [ ] 4.4 `tenancies.server.ts` and `functions.ts`: `setTenancyRent` takes `indexMonth`, looks the figure up through `figuresFor` and stores it on a new period only
-- [ ] 4.5 The change history (decision 8): the three kinds with the tenancy as their record, read as *Korotusehto lisätty*, *Korotusehtoa muokattu* and *Korotusehto poistettu*, and their labels in `muutokset.csv`; messages in fi, and sv and en with the `translate` skill
-- [ ] 4.6 The data export: the terms' columns in `vuokrasuhteet.csv` and the index columns in `vuokrat.csv`, with their headers in fi, sv and en
-- [ ] 4.7 Workers tests:
+- [x] 4.3 `features/rent-increases/rent-increases.server.ts` and `functions.ts` (decision 6): `getRentIncrease` (GET), `setRentIncreaseTerms` and `removeRentIncreaseTerms` (POST, `recordOnFlat`, `recordChange` with `rent_increase.terms_added`, `rent_increase.terms_edited` and `rent_increase.terms_removed`)
+- [x] 4.4 `tenancies.server.ts` and `functions.ts`: `setTenancyRent` takes `indexMonth`, looks the figure up through `figuresFor` and stores it on a new period only
+- [x] 4.5 The change history (decision 8): the three kinds with the tenancy as their record, read as *Korotusehto lisätty*, *Korotusehtoa muokattu* and *Korotusehto poistettu*, and their labels in `muutokset.csv`; messages in fi, and sv and en with the `translate` skill
+- [x] 4.6 The data export: the terms' columns in `vuokrasuhteet.csv` and the index columns in `vuokrat.csv`, with their headers in fi, sv and en
+- [x] 4.7 Workers tests:
   - `rent-increases.server.test.ts`, under "Setting rent increase terms": the server half of "Adding index terms" and "Removing the terms", "A member without recording rights can't set terms", "Another flat's tenancy is not found for terms" and "Setting terms is logged"; `getRentIncrease` with figures and with `unavailable`
   - under "A tenancy's rent increase terms": the server's refusals of the schema's reasons, and "The terms go with the tenancy" for a removed tenancy
   - `tenancies.server.test.ts`, under "The index figure an increase used": "A raise from the suggestion stores its figure", "A correction stores no figure" and "Undoing removes the figure"
   - the change history's tests: "Rent increase terms are recorded", with how it reads
   - `export.server.test.ts`, under "Rent increase terms in the data export": the three scenarios
-- [ ] 4.8 Docs: `docs/privacy/record-of-processing.md`, the tenancy data line names the increase terms; `docs/agents/current-state.md` (the functions, the kinds, the export's columns)
-- [ ] 4.9 `term-critic` review of the message diff of 4.2, 4.5 and 4.6; `pnpm check:changed`, then commit `feat(rent-increases): set rent increase terms on the server`
+- [x] 4.8 Docs: `docs/privacy/record-of-processing.md`, the tenancy data line names the increase terms; `docs/agents/current-state.md` (the functions, the kinds, the export's columns)
+- [x] 4.9 `term-critic` review of the message diff of 4.2, 4.5 and 4.6; `pnpm check:changed`, then commit `feat(rent-increases): set rent increase terms on the server`
 
 ## 5. The card and the terms form
 

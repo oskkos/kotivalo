@@ -52,6 +52,12 @@ const CONTRACT_TEXT = {
   fixed_term: (l: Locale) => m.tenancy_contract_fixed_term({}, opts(l)),
 }
 
+const METHOD_TEXT = {
+  index: (l: Locale) => m.rent_increase_method_index({}, opts(l)),
+  percentage: (l: Locale) => m.rent_increase_method_percentage({}, opts(l)),
+  other: (l: Locale) => m.rent_increase_method_other({}, opts(l)),
+}
+
 const NOTICE_TEXT = {
   tenant: (l: Locale) => m.tenancy_by_tenant({}, opts(l)),
   landlord: (l: Locale) => m.tenancy_by_landlord({}, opts(l)),
@@ -340,6 +346,19 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
   }
   const day = (instant: string) => isoDateInFinland(new Date(instant))
   const e = (cents: number) => euros(cents, locale)
+  /** A tenancy's increase terms in the seven columns after the reference number. */
+  const increaseCells = (terms: ExportTenancy['increaseTerms']): CsvCell[] =>
+    terms === null
+      ? [null, null, null, null, null, null, null]
+      : [
+          count(terms.reviewMonth),
+          count(terms.firstYear),
+          METHOD_TEXT[terms.method](locale),
+          terms.percentage === null ? null : percent(terms.percentage, locale),
+          terms.referenceMonth?.slice(0, 7) ?? null,
+          terms.referenceFigure === null ? null : count(terms.referenceFigure),
+          terms.referenceRent === null ? null : e(terms.referenceRent),
+        ]
   const h = (...headings: Heading[]) => headings.map((heading) => heading())
   const col = {
     flat: () => m.data_export_col_flat({}, opts(locale)),
@@ -496,6 +515,13 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         () => m.data_export_col_rent_account({}, opts(locale)),
         () => m.data_export_col_rent_account_holder({}, opts(locale)),
         () => m.data_export_col_reference({}, opts(locale)),
+        () => m.data_export_col_review_month({}, opts(locale)),
+        () => m.data_export_col_first_year({}, opts(locale)),
+        () => m.data_export_col_increase_method({}, opts(locale)),
+        () => m.data_export_col_increase_percentage({}, opts(locale)),
+        () => m.data_export_col_reference_month({}, opts(locale)),
+        () => m.data_export_col_point_figure({}, opts(locale)),
+        () => m.data_export_col_reference_rent({}, opts(locale)),
       ),
       data.tenancies.map((t) => [
         flat(t.propertyId),
@@ -512,6 +538,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         t.rentAccountIban,
         t.rentAccountHolder,
         t.reference,
+        ...increaseCells(t.increaseTerms),
       ]),
       locale,
     ),
@@ -539,8 +566,14 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
     ),
 
     rents: csvTable(
-      h(col.flat, col.tenant, col.from, col.to, () =>
-        m.data_export_col_rent({}, opts(locale)),
+      h(
+        col.flat,
+        col.tenant,
+        col.from,
+        col.to,
+        () => m.data_export_col_rent({}, opts(locale)),
+        () => m.data_export_col_index_month({}, opts(locale)),
+        () => m.data_export_col_point_figure({}, opts(locale)),
       ),
       data.rents.map((r) => [
         flat(tenancyOf.get(r.tenancyId)?.propertyId ?? ''),
@@ -548,6 +581,8 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         r.validFrom,
         r.validTo,
         e(r.value),
+        r.indexMonth?.slice(0, 7) ?? null,
+        r.indexFigure === null ? null : count(r.indexFigure),
       ]),
       locale,
     ),

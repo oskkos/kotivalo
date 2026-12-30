@@ -50,6 +50,8 @@ import {
 } from './tenancies.server'
 import { documentRepository } from '#/features/documents/document.repository.server'
 import { depositReturnRepository } from '#/features/deposits/deposit-return.repository.server'
+import { figuresDeps } from '#/features/rent-increases/figures-deps.server'
+import { figuresFor } from '#/features/rent-increases/index-figures.server'
 import { tenancyRepository } from './tenancy.repository.server'
 
 /**
@@ -74,6 +76,7 @@ async function tenancyDeps(): Promise<TenancyDeps> {
     log: context.log,
     changes: changeRepository(context.db),
     notify: changeNotifier(context),
+    indexFigures: () => figuresFor(figuresDeps(context)),
     now: () => new Date(),
   }
 }
@@ -165,8 +168,12 @@ export const listTenancyStatuses = createServerFn({ method: 'GET' }).handler(
 export const setTenancyRent = createServerFn({ method: 'POST' })
   .validator(setTenancyRentInput)
   .handler(async ({ data }) => {
-    const { propertyId, tenancyId, amount, from } = data
-    return setRent(await tenancyDeps(), propertyId, tenancyId, { amount, from })
+    const { propertyId, tenancyId, amount, from, indexMonth } = data
+    return setRent(await tenancyDeps(), propertyId, tenancyId, {
+      amount,
+      from,
+      indexMonth,
+    })
   })
 
 export const undoTenancyRent = createServerFn({ method: 'POST' })

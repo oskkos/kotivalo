@@ -22,6 +22,8 @@ const db = createDb(env.DB)
 const now = new Date(Date.UTC(2026, 10, 22, 10, 0, 0))
 let flat = ''
 
+const indexFigures: { month: string; figure: number }[] = []
+
 const deps = (userId = 'annika'): TenancyDeps => ({
   userId,
   tenancies: tenancyRepository(db),
@@ -34,6 +36,7 @@ const deps = (userId = 'annika'): TenancyDeps => ({
   log: createCaptureLogger().log,
   changes: changeRepository(db),
   notify: ignoreChangeNotifications,
+  indexFigures: () => Promise.resolve(indexFigures),
   now: () => now,
 })
 

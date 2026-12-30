@@ -65,6 +65,7 @@ import {
   undoTenantFee,
   updateTenancy,
 } from '#/features/tenancies/tenancies.server'
+import { rentIncreaseTermsRepository } from '#/features/rent-increases/terms.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import {
@@ -117,6 +118,7 @@ function deps(userId = 'annika') {
     users: userRepository(db),
     collation: 'fi-FI',
     tenancies: tenancyRepository(db),
+    increaseTerms: rentIncreaseTermsRepository(db),
     properties: propertyRepository(db),
     ownership: ownershipRepository(db),
     sharing: sharingRepository(db),
@@ -124,6 +126,7 @@ function deps(userId = 'annika') {
     log: capture.log,
     changes: changeRepository(db),
     notify: ignoreChangeNotifications,
+    indexFigures: () => Promise.resolve([]),
     now: () => now,
   }
 }

@@ -27,6 +27,8 @@ import {
 } from '#/features/properties/property-data.server'
 import type { RecurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import type { RentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
+import type { RentIncreaseTerms } from '#/features/rent-increases/terms'
+import type { RentIncreaseTermsRepository } from '#/features/rent-increases/terms.repository.server'
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { deductionOf } from '#/features/transactions/deduction'
 import type { TransactionRepository } from '#/features/transactions/transaction.repository.server'
@@ -48,6 +50,7 @@ export interface ExportDeps {
   properties: PropertyRepository
   ownership: OwnershipRepository
   tenancies: TenancyRepository
+  increaseTerms: Pick<RentIncreaseTermsRepository, 'forTenancies'>
   payments: RentPaymentRepository
   depositReturns: DepositReturnRepository
   transactions: TransactionRepository
@@ -63,6 +66,24 @@ export interface ExportDeps {
   plans: Pick<PlanRepository, 'plusPeriod'>
   subscriptions: Pick<BillingRepository, 'findByUser'>
   now: () => Date
+}
+
+/** The terms as the export holds them, without their tenancy's id. */
+function termsOf(
+  terms: RentIncreaseTerms | undefined,
+): Omit<RentIncreaseTerms, 'tenancyId'> | null {
+  if (terms === undefined) {
+    return null
+  }
+  return {
+    reviewMonth: terms.reviewMonth,
+    firstYear: terms.firstYear,
+    method: terms.method,
+    percentage: terms.percentage,
+    referenceMonth: terms.referenceMonth,
+    referenceFigure: terms.referenceFigure,
+    referenceRent: terms.referenceRent,
+  }
 }
 
 const flatDetails = (flat: Property) => ({
@@ -124,9 +145,10 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
   const tenancies = ids
     .flatMap((id) => flatData[id].tenancies)
     .sort((a, b) => b.validFrom.localeCompare(a.validFrom))
-  const accounts = await deps.tenancies.rentAccountsFor(
-    tenancies.map((t) => t.id),
-  )
+  const [accounts, increaseTerms] = await Promise.all([
+    deps.tenancies.rentAccountsFor(tenancies.map((t) => t.id)),
+    deps.increaseTerms.forTenancies(tenancies.map((t) => t.id)),
+  ])
   const payments = ids.flatMap((id) => flatData[id].payments)
 
   const flats: ExportFlat[] = [
@@ -217,9 +239,17 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
         reference: accounts[t.id]?.reference ?? null,
         noticeGivenBy: t.noticeGivenBy,
         noticeDate: t.noticeDate,
+        increaseTerms: termsOf(increaseTerms[t.id]),
       })),
     rents: tenancies.flatMap((t) =>
-      t.rent.map((p) => ({ tenancyId: t.id, ...p })),
+      t.rent.map((p) => ({
+        tenancyId: t.id,
+        validFrom: p.validFrom,
+        validTo: p.validTo,
+        value: p.value,
+        indexMonth: p.indexMonth ?? null,
+        indexFigure: p.indexFigure ?? null,
+      })),
     ),
     occupants: tenancies.flatMap((t) =>
       t.occupants.map((p) => ({ tenancyId: t.id, ...p })),

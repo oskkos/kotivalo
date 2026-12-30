@@ -13,6 +13,7 @@ import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
+import { rentIncreaseTermsRepository } from '#/features/rent-increases/terms.repository.server'
 import { tenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { transactionRepository } from '#/features/transactions/transaction.repository.server'
 import { usageChargeRepository } from '#/features/usage-charges/usage-charge.repository.server'
@@ -41,6 +42,7 @@ export const getExportData = createServerFn({ method: 'GET' }).handler(
       properties: propertyRepository(db),
       ownership: ownershipRepository(db),
       tenancies: tenancyRepository(db),
+      increaseTerms: rentIncreaseTermsRepository(db),
       payments: rentPaymentRepository(db),
       depositReturns: depositReturnRepository(db),
       transactions: transactionRepository(db),

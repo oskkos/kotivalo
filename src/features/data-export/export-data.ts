@@ -3,6 +3,7 @@
 // `document.id`) and the people shown by display name, never by email
 // address. Every table is a flat list of rows; `export-files.ts` turns them
 // into the spreadsheets in the browser.
+import type { RentIncreaseTerms } from '#/features/rent-increases/terms'
 import type { PlusInterval } from '#/lib/plus-price'
 import type { IsoDate } from '#/lib/dates'
 import type {
@@ -116,6 +117,8 @@ export interface ExportTenancy {
   rentAccountHolder: string | null
   /** The tenancy's reference number, 9 digits; null until one is drawn. */
   reference: string | null
+  /** What the lease says about rent increases; null without terms. */
+  increaseTerms: Omit<RentIncreaseTerms, 'tenancyId'> | null
 }
 
 /** One period of a value inside a tenancy: its rent, or its occupants. */
@@ -125,6 +128,12 @@ export interface ExportTenancyPeriod {
   validTo: IsoDate | null
   /** Cents for a rent, a head count for occupants. */
   value: number
+}
+
+/** A rent period, with the index figure its increase used (if it stored one). */
+export interface ExportRent extends ExportTenancyPeriod {
+  indexMonth: IsoDate | null
+  indexFigure: number | null
 }
 
 export interface ExportTenantFee extends ExportTenancyPeriod {
@@ -274,7 +283,7 @@ export interface ExportData {
   flats: ExportFlat[]
   ownership: ExportOwnership[]
   tenancies: ExportTenancy[]
-  rents: ExportTenancyPeriod[]
+  rents: ExportRent[]
   occupants: ExportTenancyPeriod[]
   tenantFees: ExportTenantFee[]
   rentPayments: ExportRentPayment[]

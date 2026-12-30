@@ -11,6 +11,7 @@ import { billingRepository } from '#/features/plus-subscription/billing.reposito
 import { planRepository } from '#/features/plus/plan.repository.server'
 import { propertyRepository } from '#/features/properties/property.repository.server'
 import { recurringAmountRepository } from '#/features/recurring-amounts/recurring-amount.repository.server'
+import { rentIncreaseTermsRepository } from '#/features/rent-increases/terms.repository.server'
 import { rentPaymentRepository } from '#/features/rent-payments/rent-payment.repository.server'
 import {
   tenancyRepository,
@@ -41,6 +42,7 @@ function deps(userId = 'annika', database = db): ExportDeps {
     properties: propertyRepository(database),
     ownership: ownershipRepository(database),
     tenancies: tenancyRepository(database),
+    increaseTerms: rentIncreaseTermsRepository(database),
     payments: rentPaymentRepository(database),
     depositReturns: depositReturnRepository(database),
     transactions: transactionRepository(database),
@@ -1058,5 +1060,72 @@ describe('A contract not made in the data export', () => {
     // The fourth column is Sopimus tehty.
     expect(rows.find((row) => row[1] === 'Sara Niemi')?.[3]).toBe('')
     expect(rows.find((row) => row[1] === 'Aino Koski')?.[3]).toBe('2025-03-15')
+  })
+})
+
+describe('Rent increase terms in the data export', () => {
+  const rows = async (file: string) =>
+    (
+      exportFiles(await loadExportData(deps()), 'fi').find(
+        (s) => s.name === file,
+      )?.text ?? ''
+    )
+      .split('\r\n')
+      .filter(Boolean)
+
+  async function addAino(fields: TenancyFields = aino) {
+    const created = await tenancyRepository(db).createWithRent(
+      'annika',
+      kuusikuja,
+      fields,
+      90000,
+      now,
+    )
+    return created.outcome === 'created' ? created.id : ''
+  }
+
+  test('Index terms in the export', async () => {
+    const id = await addAino()
+    await rentIncreaseTermsRepository(db).upsert(
+      'annika',
+      kuusikuja,
+      id,
+      {
+        reviewMonth: 1,
+        firstYear: 2028,
+        method: 'index',
+        percentage: null,
+        referenceMonth: '2023-12-01',
+        referenceFigure: 2316,
+        referenceRent: 90000,
+      },
+      now,
+    )
+    const lines = await rows('vuokrasuhteet.csv')
+    expect(lines[0]).toContain('Tarkistuskuukausi')
+    expect(lines[1]).toContain(';1;2028;Indeksi;;2023-12;2316;900,00')
+  })
+
+  test('A tenancy without terms in the export', async () => {
+    await addAino()
+    const lines = await rows('vuokrasuhteet.csv')
+    expect(lines[1]?.endsWith(';;;;;;;')).toBe(true)
+  })
+
+  test("A rent's index figure in the export", async () => {
+    const id = await addAino()
+    await tenancyRepository(db).setRent({
+      actorId: 'annika',
+      propertyId: kuusikuja,
+      tenancyId: id,
+      amount: 95000,
+      from: '2026-12-01',
+      latestStart: aino.validFrom,
+      index: { month: '2026-11-01', figure: 2409 },
+    })
+    const lines = await rows('vuokrat.csv')
+    expect(lines).toHaveLength(3)
+    expect(lines[1]).toMatch(/;;$/)
+    expect(lines[2]).toContain(';2026-11;2409')
   })
 })
