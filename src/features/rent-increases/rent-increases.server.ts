@@ -16,8 +16,8 @@ import type { SharingRepository } from '#/features/sharing/sharing.repository.se
 import type { TenancyRepository } from '#/features/tenancies/tenancy.repository.server'
 import { addYears, isoDateInFinland, type IsoDate } from '#/lib/dates'
 import type { Logger } from '#/server/log/log'
+import type { FormFigures } from './form-suggestion'
 import type { KeptIndexFigure } from './index-figure.repository.server'
-import type { MonthFigure } from './suggestion'
 import type { RentIncreaseTerms, TermsWrite } from './terms'
 import type { RentIncreaseTermsRepository } from './terms.repository.server'
 
@@ -42,21 +42,6 @@ const tenancyNotFound = { ok: false, reason: 'tenancy_not_found' } as const
 /** How many figures a form asks for. */
 export type FiguresAsked = 'none' | 'recent' | 'all'
 
-/** The index figures a form needs, or that they could not be read. */
-export type FormFigures =
-  | { state: 'unavailable' }
-  | {
-      state: 'ready'
-      /** The latest month kept. */
-      latest: MonthFigure
-      /** The month a year before the latest, when kept. */
-      yearEarlier: MonthFigure | null
-      /** What the latest rent period's increase used, when it stored it. */
-      previous: MonthFigure | null
-      /** Every month kept, for the terms form (`'all'` only). */
-      all: MonthFigure[] | null
-    }
-
 export async function getRentIncrease(
   deps: RentIncreaseDeps,
   propertyId: string,
@@ -70,7 +55,7 @@ export async function getRentIncrease(
       /** Today in Finland. */
       today: IsoDate
       terms: RentIncreaseTerms | null
-      /** Null when none were asked for. */
+      /** Null when none were asked for or the terms need none. */
       figures: FormFigures | null
     }
   | typeof notFound
@@ -88,19 +73,23 @@ export async function getRentIncrease(
     deps.terms.forTenancies([tenancyId]),
     deps.tenancies.rentsFor([tenancyId]),
   ])
+  // The rent form needs figures only for index terms: nothing is read for the
+  // other tenancies.
+  const needed =
+    asked === 'all' ||
+    (asked === 'recent' && terms[tenancyId]?.method === 'index')
   return {
     ok: true,
     canRecord: access.canRecord,
     today: isoDateInFinland(deps.now()),
     terms: terms[tenancyId] ?? null,
-    figures:
-      asked === 'none'
-        ? null
-        : formFigures(
-            await deps.indexFigures(),
-            rents[tenancyId]?.at(-1),
-            asked === 'all',
-          ),
+    figures: !needed
+      ? null
+      : formFigures(
+          await deps.indexFigures(),
+          rents[tenancyId]?.at(-1),
+          asked === 'all',
+        ),
   }
 }
 

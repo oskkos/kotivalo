@@ -1991,6 +1991,17 @@
   "rent_status_paid": "Paid {date}",
   "rent_status_partly_paid": "Partly paid",
   "rent_status_rent_not_set": "Rent not set",
+  "rent_suggestion_formula": "{rent} × {latest} ({latestMonth}) / {base} ({baseMonth})",
+  "rent_suggestion_latest_month": "Month of the latest point figure: {month}.",
+  "rent_suggestion_latest_year": "Latest year",
+  "rent_suggestion_limit": "The upper limit under the lease",
+  "rent_suggestion_no_room": "The index gives no room for a rent increase.",
+  "rent_suggestion_note": "The suggestion is worked out from the saved rent increase terms. You decide the amount.",
+  "rent_suggestion_other": "Other amount",
+  "rent_suggestion_percentage": "Percentage increase",
+  "rent_suggestion_title": "Suggestion based on the rent increase terms",
+  "rent_suggestion_unavailable": "The index's point figures couldn't be read, so no new rent can be suggested.",
+  "rent_suggestion_whole_change": "Whole change",
   "rent_summary_late": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

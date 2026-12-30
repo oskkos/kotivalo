@@ -5,6 +5,7 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { NotFoundView } from '#/components/NotFoundView'
+import { getRentIncrease } from '#/features/rent-increases/functions'
 import { getTenancy } from '#/features/tenancies/functions'
 import { TenancyRentForm } from '#/features/tenancies/TenancyRentForm'
 import { tenancyPageLink } from '#/features/tenancies/page-link'
@@ -14,10 +15,12 @@ export const Route = createFileRoute(
   '/_authed/properties/$propertyId/tenancy/$tenancyId/rent',
 )({
   loader: async ({ params }) => {
-    const result = await getTenancy({
-      data: { propertyId: params.propertyId, tenancyId: params.tenancyId },
-    })
-    if (!result.ok) {
+    const ids = { propertyId: params.propertyId, tenancyId: params.tenancyId }
+    const [result, increase] = await Promise.all([
+      getTenancy({ data: ids }),
+      getRentIncrease({ data: { ...ids, figures: 'recent' } }),
+    ])
+    if (!result.ok || !increase.ok) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's not-found signal
       throw notFound()
     }
@@ -31,7 +34,7 @@ export const Route = createFileRoute(
         ),
       )
     }
-    return result
+    return { ...result, terms: increase.terms, figures: increase.figures }
   },
   head: () => ({
     meta: [
@@ -53,7 +56,8 @@ export const Route = createFileRoute(
 })
 
 function TenancyRentRoute() {
-  const { tenancy, others, rents, property, today } = Route.useLoaderData()
+  const { tenancy, others, rents, property, today, terms, figures } =
+    Route.useLoaderData()
   const { propertyId } = Route.useParams()
   const router = useRouter()
   const toPage = () =>
@@ -64,6 +68,8 @@ function TenancyRentRoute() {
       address={property.streetAddress}
       tenancy={tenancy}
       rents={rents}
+      terms={terms}
+      figures={figures}
       today={today}
       onDone={async () => {
         await router.invalidate()
