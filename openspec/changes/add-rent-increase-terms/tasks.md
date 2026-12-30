@@ -87,11 +87,11 @@
 
 ## 7. The user guide
 
-- [ ] 7.1 With the `generate-user-guides` skill, a new page `vuokrankorotus.mdx` and its `sv/` and `en/` pages, with a capture script: the card, the terms form with the index, the figure that differs, and the suggestion in *Muuta vuokraa*; citations of "The rent increase card on the tenancy page", "Setting rent increase terms" and "The suggestion in the rent form"; a link from `vuokralainen.mdx` and its pages
-- [ ] 7.2 The guide's demo data (`docs/guide/capture/demo-data.ts`): index terms on one demo tenancy
-- [ ] 7.3 List the requirements no page cites ("A tenancy's rent increase terms", "The next review date", "Cost-of-living index figures", "The suggested rent from the index", "The suggested rent from a percentage", "The index figure an increase used", "Rent increase terms in the data export") in `docs/guide/not-in-guide.json` with their reasons, unless a page cites them
-- [ ] 7.4 Run `pnpm guide:check`, and capture the new page with a fresh `GUIDE_DEMO_TAG`
-- [ ] 7.5 Commit `docs(guide): rent increase terms and the suggested rent`
+- [x] 7.1 With the `generate-user-guides` skill, a new page `vuokrankorotus.mdx` and its `sv/` and `en/` pages, with a capture script: the card, the terms form with the index, the figure that differs, and the suggestion in *Muuta vuokraa*; citations of "The rent increase card on the tenancy page", "Setting rent increase terms" and "The suggestion in the rent form"; a link from `vuokralainen.mdx` and its pages
+- [x] 7.2 The guide's demo data (`docs/guide/capture/demo-data.ts`): index terms on one demo tenancy
+- [x] 7.3 List the requirements no page cites ("A tenancy's rent increase terms", "The next review date", "Cost-of-living index figures", "The suggested rent from the index", "The suggested rent from a percentage", "The index figure an increase used", "Rent increase terms in the data export") in `docs/guide/not-in-guide.json` with their reasons, unless a page cites them
+- [x] 7.4 Run `pnpm guide:check`, and capture the new page with a fresh `GUIDE_DEMO_TAG`
+- [x] 7.5 Commit `docs(guide): rent increase terms and the suggested rent`
 
 ## 8. Review and archive
 

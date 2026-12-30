@@ -353,5 +353,25 @@
     "spec": "data-export",
     "name": "A contract not made in the data export",
     "reason": "An empty cell in one column of the exported file; a user has nothing to do about it."
+  },
+  {
+    "spec": "rent-increases",
+    "name": "A tenancy's rent increase terms",
+    "reason": "The stored terms and their limits; how to save them is told on Vuokrankorotus."
+  },
+  {
+    "spec": "rent-increases",
+    "name": "Cost-of-living index figures",
+    "reason": "How and when the figures are read and kept; what a user sees of them is told on Vuokrankorotus."
+  },
+  {
+    "spec": "rent-increases",
+    "name": "The index figure an increase used",
+    "reason": "What is stored with the rent; its effect on the suggestion is told on Vuokrankorotus."
+  },
+  {
+    "spec": "data-export",
+    "name": "Rent increase terms in the data export",
+    "reason": "Columns of the exported files; a user has nothing to do about them."
   }
 ]

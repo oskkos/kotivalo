@@ -78,7 +78,7 @@ requirements:
     hash: '9668b3c4fefa'
   - spec: tenancies
     name: "A tenancy's cards in two columns on wide screens"
-    hash: '0a85d8c0850a'
+    hash: '1c1d9bb534a0'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -93,6 +93,7 @@ Avaa asunnon tiedoista vuokrasuhteen kortti, tai vapaan asunnon kohdalta <Ui key
 - vuokralaisen tai vuokralaisten koko nimet, kullekin omat soitto- ja sähköpostilinkit, vuokrasuhteen tilan, sopimustyypin, sopimuspäivän, alkupäivän, päättymis- tai viimeisen vuokrapäivän ja eräpäivän. Irtisanotusta vuokrasuhteesta näkyy myös, kuka irtisanoi ja milloin
 - asukasmäärän
 - vuokrakortin: tämänhetkisen vuokran, tulevan muutoksen ja vuokrajaksot uusimmasta alkaen, jos vuokraa on muutettu, sekä vuokran poikkeavat kuukaudet. Jos tällä kuulla on poikkeava vuokra, kortti näyttää tämän kuun vuokran huomautuksineen
+- kortin <Ui key="rent_increase_title" />, jossa on vuokrasopimuksen korotusehto (katso [Vuokrankorotus](/vuokrankorotus/))
 - kortin <Ui key="tenancy_fees_title" /> ja summan, jonka vuokralainen maksaa kuukaudessa yhteensä (tämän kuun poikkeava vuokra mukaan lukien)
 - vakuuden (katso [Vakuus](/vakuus/)) ja vuokrasopimuksen
 - asunnon muut vuokrasuhteet uusimmasta alkaen päivineen, tiloineen ja viimeisine vuokrineen. Rivi avaa vuokrasuhteen oman sivun
@@ -105,7 +106,7 @@ Vuokrasuhteen tila on ennen alkua _alkaa_, määräaikaisella _päättyy_, irtis
 
 Jos asunnolla ei ole nykyistä vuokrasuhdetta, sivu kertoo asunnon olevan vapaa ja milloin edellinen vuokrasuhde päättyi. Vain omistajat näkevät lisäys-, muokkaus- ja päätöspainikkeet sekä painikkeen <Ui key="tenancy_ending_edit" />, jolla kirjattua päättymistä korjataan (katso [Vuokrasuhteen päättyminen](/vuokrasuhteen-paattyminen/)).
 
-Tietokoneen leveällä näytöllä vuokrasuhteen sivun kortit ovat kahdessa palstassa: vuokralaisen tiedot, asukasmäärä ja vuokrasopimus vasemmalla, vuokra, maksut ja vakuus oikealla. Painikkeet, kuten <Ui key="tenancy_edit" /> ja <Ui key="tenancy_end_title" />, ovat silloin sivun yläreunassa.
+Tietokoneen leveällä näytöllä vuokrasuhteen sivun kortit ovat kahdessa palstassa: vuokralaisen tiedot, asukasmäärä ja vuokrasopimus vasemmalla, vuokra, korotusehto, maksut ja vakuus oikealla. Painikkeet, kuten <Ui key="tenancy_edit" /> ja <Ui key="tenancy_end_title" />, ovat silloin sivun yläreunassa.
 
 ## Muut vuokrasuhteet
 
@@ -171,7 +172,7 @@ Ensimmäinen vuokra on voimassa vuokrasuhteen alkupäivästä, ja myöhemmät mu
 
 <Shot id="rent-change-form" alt="Vuokran muutoslomake" />
 
-Lomake näyttää nykyisen vuokran ja muutoksen euroina ja prosentteina. Jos annat jonkin vuokrajakson oman alkupäivän, sen jakson summa korjataan. Näin ensimmäinen vuokra korjataan antamalla päiväksi vuokrasuhteen alkupäivä.
+Lomake näyttää nykyisen vuokran ja muutoksen euroina ja prosentteina. Jos vuokrasuhteelle on tallennettu korotusehto, lomake voi myös ehdottaa uutta vuokraa (katso [Vuokrankorotus](/vuokrankorotus/)). Jos annat jonkin vuokrajakson oman alkupäivän, sen jakson summa korjataan. Näin ensimmäinen vuokra korjataan antamalla päiväksi vuokrasuhteen alkupäivä.
 
 Vuokrakortin <Ui key="amounts_undo" /> poistaa viimeisimmän muutoksen vahvistuksen jälkeen. Ensimmäistä vuokraa ei voi perua, koska vuokrasuhteella on aina vuokra.
 

@@ -1,0 +1,111 @@
+---
+title: Rent increase
+description: The lease's rent increase terms and the suggested new rent.
+sidebar:
+  order: 11
+requirements:
+  - spec: rent-increases
+    name: 'The rent increase card on the tenancy page'
+    hash: 'dbafa268f7f7'
+  - spec: rent-increases
+    name: 'Setting rent increase terms'
+    hash: 'd2d718599aba'
+  - spec: rent-increases
+    name: 'The next review date'
+    hash: '9c555440d9f4'
+  - spec: rent-increases
+    name: 'The suggested rent from the index'
+    hash: '4b253cd45410'
+  - spec: rent-increases
+    name: 'The suggested rent from a percentage'
+    hash: 'd61dd6b9636e'
+  - spec: rent-increases
+    name: 'The suggestion in the rent form'
+    hash: '5d37e2e45b81'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+
+A lease often says when and how the rent can be raised. When you save index or percentage terms in Kotivalo, the form <Ui key="tenancy_form_change_rent" /> suggests a new rent and shows how it was worked out. Kotivalo doesn't raise the rent itself: you decide the amount and save it.
+
+## The rent increase card
+
+The tenancy's page has the card <Ui key="rent_increase_title" /> below the rent card. Everyone with access to the flat sees it. The card shows:
+
+- when the rent is reviewed each year, and the first review year if it is still to come
+- the increase method and its details
+- the next review date (<Ui key="rent_increase_next" />), if there is one
+
+The next review is the first day of the next review month, in the first review year at the earliest. If the rent already changes on that day, the review is a year later. An ended tenancy has none, and the date isn't shown if the tenancy ends before it.
+
+<Shot
+  id="rent-increase-card"
+  alt="The card Rent increase on the tenancy's page"
+/>
+
+If no rent increase terms have been saved, the card says so. The buttons are shown to those who can record on the flat.
+
+## Save the rent increase terms
+
+1. Choose <Ui key="rent_increase_add" /> on the card. To change saved terms, choose <Ui key="tenancy_edit" />.
+2. Choose the <Ui key="rent_increase_review_month" /> and give the <Ui key="rent_increase_first_year" />. The defaults are the month the tenancy started and the year after it started.
+3. Choose the <Ui key="rent_increase_method" />:
+   - <Ui key="rent_increase_method_index" />: the rent follows the
+     cost-of-living index. Give the <Ui key="rent_increase_reference_month" />,
+     the <Ui key="rent_increase_point_figure" /> and the
+     <Ui key="rent_increase_reference_rent" />.
+   - <Ui key="rent_increase_method_percentage" />: the rent goes up by the same
+     percentage each year. Give the <Ui key="rent_increase_percentage_label" />.
+   - <Ui key="rent_increase_method_other" />: the terms are something else.
+     Kotivalo doesn't work out a new rent from them.
+4. Choose <Ui key="rent_increase_save" />.
+
+<Shot
+  id="rent-increase-terms-form"
+  alt="The rent increase terms form when the method is the index"
+/>
+
+### Index terms
+
+Kotivalo uses Statistics Finland's index <Ui key="rent_increase_series" />. When you choose the reference month, the form fills in its point figure and the reference rent. The reference rent is the rent on the first day of the reference month or, if the tenancy started later, its first rent. You can change both.
+
+If the lease has a different point figure from Statistics Finland's, type the lease's figure. The form then shows Statistics Finland's figure too, but saves the one you gave.
+
+<Shot
+  id="rent-increase-figure-differs"
+  alt="The rent increase terms form when the point figure differs from Statistics Finland's"
+/>
+
+If the point figures can't be read, the form says so, and you type the point figure yourself.
+
+### Remove the rent increase terms
+
+Open the terms with <Ui key="tenancy_edit" />, choose <Ui key="rent_increase_remove" /> and confirm. The rent and its changes stay.
+
+## The suggested new rent
+
+Choose <Ui key="amounts_change" /> on the rent card. If the tenancy has index or percentage terms, the suggestion is above the amount in the form. The form fills in the chosen amount, and the next review as the date if there is one.
+
+<Shot
+  id="rent-suggestion"
+  alt="The rent change form with a suggested new rent"
+/>
+
+Index terms can give two options, each showing the amount, the change in per cent and the calculation:
+
+- <Ui key="rent_suggestion_latest_year" />: the current rent adjusted by the
+  index's change over the latest year. If the previous increase was saved with
+  the index suggestion and its point figure is newer than the one from a year
+  ago, that figure is used for the comparison instead. This is the default.
+- <Ui key="rent_suggestion_whole_change" />: the reference rent adjusted by the
+  whole change in the index since the reference month. It is the upper limit
+  under the lease.
+
+Only an amount above the current rent is suggested. If the latest year's change would go over the upper limit, only <Ui key="rent_suggestion_whole_change" /> is offered. If neither raises the rent, the form says that the index gives no room for an increase.
+
+With percentage terms, the suggestion is the current rent raised by the percentage in the terms.
+
+If an upcoming rent change has already been saved, the suggestion is worked out from it and not from the rent in force now.
+
+You can always give another amount: choose <Ui key="rent_suggestion_other" /> or change the amount. The suggestion doesn't change what the form accepts. If the point figures can't be read, the form says so, and you give the amount yourself. Changing the rent is described on the page [Tenant](/en/vuokralainen/).
