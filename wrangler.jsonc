@@ -75,6 +75,12 @@
     // CI), "mistral" reads with Mistral's EU endpoint, "off" offers no AI.
     // The secret MISTRAL_API_KEY is never here.
     "AI_PROVIDER": "capture",
+    // The cost-of-living index's figures for rent increases
+    // (platform/index-source.server.ts; openspec: rent-increases): "fixed"
+    // is a committed table of real figures and calls nothing (local runs,
+    // tests, CI and the open demo), "statfin" reads Statistics Finland's
+    // open data. No secret.
+    "INDEX_SOURCE": "fixed",
     // The lowest log level written (src/server/log/log.ts).
     "LOG_LEVEL": "debug",
   },
@@ -157,6 +163,7 @@
         // Receipt reading with Mistral OCR on the EU endpoint; "off" turns
         // every AI service off (README, "Receipt reading").
         "AI_PROVIDER": "mistral",
+        "INDEX_SOURCE": "statfin",
         // Debug lines would use up the free plan's daily log events.
         "LOG_LEVEL": "info",
       },
@@ -222,6 +229,7 @@
         "STRIPE_PRODUCT_ID": "prod_VrfM0JcrECKUfZ",
         // Real readings, so a phone can try them before production.
         "AI_PROVIDER": "mistral",
+        "INDEX_SOURCE": "statfin",
         // Cloudflare Access (platform/access.server.ts). Public identifiers,
         // not secrets: the team, and the application staging.kotivalo.app in it.
         "ACCESS_TEAM_DOMAIN": "steep-thunder-47ad.cloudflareaccess.com",
@@ -283,6 +291,7 @@
         "STRIPE_PRODUCT_ID": "",
         // Stored readings are shown; there is no AI provider.
         "AI_PROVIDER": "stored",
+        "INDEX_SOURCE": "fixed",
         "LOG_LEVEL": "info",
       },
     },

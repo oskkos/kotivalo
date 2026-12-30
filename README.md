@@ -349,6 +349,15 @@ The tax help (openspec: tax-help) answers from the Tax Administration's guidance
 - **Updating:** `pnpm tax-guidance` rewrites `text.json`. Read the diff, correct the ready answers that the tests of their quotes now fail on, rerun the evaluation and merge.
 - **Evaluating:** `pnpm tax-help:evaluate` runs the questions of `scripts/tax-help/questions.ts` through the feature's own code with the real models, and prints each one's picked sections, quotes and answer for a person to read. It costs about $0.01 a question, so it prints the estimate and runs only with `EVAL_CONFIRM=yes` (`EVAL_RUNS=3` runs each question three times, `EVAL_ONLY=jaakaappi-900,mokki` some of them, and `EVAL_PARALLEL`, 8 by default, how many at once; `MISTRAL_API_KEY` in the environment). Run it when a prompt, a model, the section descriptions or the guidance changes, and read every answer.
 
+## Index figures
+
+The suggested rent in _Muuta vuokraa_ (openspec: rent-increases) uses the cost-of-living index (1951:10=100), whose monthly point figures Kotivalo reads from Statistics Finland's open data: the table 11xl of the PxWeb API, `https://pxdata.stat.fi/PxWeb/api/v1/fi/StatFin/khi/11xl.px`, from `platform/index-source.server.ts`. The data is licensed CC BY 4.0, so wherever a figure is shown it says "Lähde: Tilastokeskus". No personal data is sent: the request names only the table and the months.
+
+- **Settings:** `INDEX_SOURCE` in `wrangler.jsonc`: `statfin` (production and staging) or `fixed` (local runs, tests, CI and the open demo: a committed table of real figures in `src/server/index-figures/fixed-figures.ts`, no network). No secret.
+- **Keeping:** the figures are kept in D1 (`index_figures`). A month is published on the 14th of the next month; when the latest month kept is older than the one that should be out, the next form that needs the figures reads them again, at most once an hour. Statistics Finland allows 30 calls in 60 seconds, so this stays far under.
+- **The fixed table** ends at November 2026. Add the later months by reading the table again (the query is in `queryFor()` of the adapter) when a local run or the demo should show them; nothing in production reads it.
+- **Alerts:** `rent_increase.index_fetch_failed` (`warn`) is a call that failed or timed out; the forms use the figures kept and the owner types the lease's figure. `rent_increase.index_response_invalid` (`error`, so the monitor opens an alert issue) is an answer of an unexpected shape: Statistics Finland may have changed the table. Read `json-stat.ts` and the answer, and fix the parser; until then the forms keep working with the figures kept.
+
 ## Receipt reading
 
 Reading a receipt or invoice into a new expense (Kotivalo Plus; openspec: receipt-reading) sends the file to Mistral AI's OCR on the EU endpoint `https://api.eu.mistral.ai`, from `platform/ai.server.ts`. The code never uses Mistral's Files API, batch jobs or a preview model, which the organization's zero data retention doesn't cover.

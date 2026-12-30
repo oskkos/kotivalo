@@ -5,6 +5,7 @@ import type { Auth } from '#/server/auth/auth'
 import type { Billing } from '#/server/billing/billing'
 import type { SendEmail } from '#/server/email/email'
 import type { FileStorage } from '#/server/files/storage'
+import type { IndexSource } from '#/server/index-figures/index-figures'
 import type { Logger } from '#/server/log/log'
 import type { SendPush } from '#/server/push/message'
 import type { Seal } from '#/server/seal/seal'
@@ -12,6 +13,7 @@ import { createAi } from './ai.server'
 import { createAuth } from './auth.server'
 import { createBilling } from './billing.server'
 import { createDb, type Db } from './db.server'
+import { createIndexSource } from './index-source.server'
 import { createSendEmail, testHooksOpen } from './mailer.server'
 import { createSendPush } from './push.server'
 import { createDemoAuth } from './demo-auth.server'
@@ -56,6 +58,13 @@ export interface RequestContext {
    */
   readonly ai: Ai | undefined
   /**
+   * The cost-of-living index's figures, created on first use; see
+   * src/server/index-figures/index-figures.ts. Only the `fixed` source obeys
+   * the test header `x-test-index: fail`, and only where the test hooks are
+   * open.
+   */
+  readonly indexSource: IndexSource
+  /**
    * Text only this server can have made, signed with a key derived from
    * `BETTER_AUTH_SECRET`; created on first use. See src/server/seal/seal.ts.
    */
@@ -85,6 +94,7 @@ export function getRequestContext(): RequestContext {
   let auth: Auth | undefined
   let billing: { provider: Billing | undefined } | undefined
   let ai: { provider: Ai | undefined } | undefined
+  let indexSource: IndexSource | undefined
   let seal: Seal | undefined
   return {
     get db() {
@@ -129,6 +139,14 @@ export function getRequestContext(): RequestContext {
         ),
       }
       return ai.provider
+    },
+    get indexSource() {
+      indexSource ??= createIndexSource(env, {
+        failing:
+          testHooksOpen(env) &&
+          getRequest().headers.get('x-test-index') === 'fail',
+      })
+      return indexSource
     },
     get seal() {
       seal ??= createSeal(requireSecret(env.BETTER_AUTH_SECRET))

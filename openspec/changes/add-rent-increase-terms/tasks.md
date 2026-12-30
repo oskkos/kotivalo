@@ -18,19 +18,19 @@
 
 ## 2. Index figures from Statistics Finland
 
-- [ ] 2.1 `src/server/index-figures/index-figures.ts`: `IndexSource`, `IndexFigure`, `IndexError` (`unavailable`, `invalid`) and the series `cost_of_living_1951` (decision 4)
-- [ ] 2.2 `src/server/index-figures/json-stat.ts`: parse a JSON-stat2 answer to `IndexFigure[]`; no months or a non-integer figure is `invalid`
-- [ ] 2.3 `src/server/index-figures/fixed-figures.ts`: the real figures 2015-01 to 2026-11 read from the API once, with the source, the table and CC BY 4.0 in a comment
-- [ ] 2.4 `platform/index-source.server.ts`: `statfin` (`STATFIN_URL`, `POST`, 5 s timeout, no retry, `top` or all months) and `fixed` (honouring `x-test-index: fail` only where `testHooksOpen()`), chosen by `INDEX_SOURCE`; `indexSource` in the request context (`context.server.ts`)
-- [ ] 2.5 `wrangler.jsonc`: `INDEX_SOURCE` at the top level (`fixed`), in `env.production` and `env.staging` (`statfin`) and in `env.demo` (`fixed`); `pnpm cf-typegen`; `src/wrangler-config.test.ts` checks production and the demo
-- [ ] 2.6 `features/rent-increases/index-figures.server.ts`: `figuresFor(deps, today)` with the publication rule, the hourly `consumeLimit`, the upsert, and the log lines `rent_increase.index_fetched`, `rent_increase.index_fetch_failed` and `rent_increase.index_response_invalid`; the `fixed` source is read without the cache (decision 5). The three events in `NOT_RECORDED` with their reason
-- [ ] 2.7 Tests:
+- [x] 2.1 `src/server/index-figures/index-figures.ts`: `IndexSource`, `IndexFigure`, `IndexError` (`unavailable`, `invalid`) and the series `cost_of_living_1951` (decision 4)
+- [x] 2.2 `src/server/index-figures/json-stat.ts`: parse a JSON-stat2 answer to `IndexFigure[]`; no months or a non-integer figure is `invalid`
+- [x] 2.3 `src/server/index-figures/fixed-figures.ts`: the real figures 2015-01 to 2026-11 read from the API once, with the source, the table and CC BY 4.0 in a comment
+- [x] 2.4 `platform/index-source.server.ts`: `statfin` (`STATFIN_URL`, `POST`, 5 s timeout, no retry, `top` or all months) and `fixed` (honouring `x-test-index: fail` only where `testHooksOpen()`), chosen by `INDEX_SOURCE`; `indexSource` in the request context (`context.server.ts`)
+- [x] 2.5 `wrangler.jsonc`: `INDEX_SOURCE` at the top level (`fixed`), in `env.production` and `env.staging` (`statfin`) and in `env.demo` (`fixed`); `pnpm cf-typegen`; `src/wrangler-config.test.ts` checks production and the demo
+- [x] 2.6 `features/rent-increases/index-figures.server.ts`: `figuresFor(deps, today)` with the publication rule, the hourly `consumeLimit`, the upsert, and the log lines `rent_increase.index_fetched`, `rent_increase.index_fetch_failed` and `rent_increase.index_response_invalid`; the `fixed` source is read without the cache (decision 5). The three events in `NOT_RECORDED` with their reason
+- [x] 2.7 Tests:
   - unit, `json-stat.test.ts`: an answer from the API (saved as a fixture), no months, a decimal figure
   - unit: the latest month that should be published by a date (13th and 14th of a month, January)
   - Workers, `index-figures.server.test.ts`, under "Cost-of-living index figures", with a fake source: "Figures kept are used", "A new month is read once published", "A late publication is not asked for again within the hour", "A failure keeps the figures" and "An answer of an unexpected shape", asserting the log lines with `createCaptureLogger()`
   - Workers, `index-source.server.test.ts`: `statfin` with an injected `fetch` (the request's body and URL, a timeout, a 5xx), `fixed` and its test header
-- [ ] 2.8 Docs: CLAUDE.md, the platform list (index figures behind `IndexSource`, `INDEX_SOURCE`, the test header); `docs/agents/current-state.md`; README, a short section "Index figures" (the source, the licence, what an `invalid` alert means)
-- [ ] 2.9 `pnpm check:changed`, then commit `feat(rent-increases): read cost-of-living index figures from Statistics Finland`
+- [x] 2.8 Docs: CLAUDE.md, the platform list (index figures behind `IndexSource`, `INDEX_SOURCE`, the test header); `docs/agents/current-state.md`; README, a short section "Index figures" (the source, the licence, what an `invalid` alert means)
+- [x] 2.9 `pnpm check:changed`, then commit `feat(rent-increases): read cost-of-living index figures from Statistics Finland`
 
 ## 3. The calculation and the terms' schema
 
