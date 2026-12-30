@@ -288,6 +288,13 @@
       "when": 1798588043488,
       "tag": "0040_perpetual_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1798624417238,
+      "tag": "0041_loving_black_bird",
+      "breakpoints": true
     }
   ]
 }

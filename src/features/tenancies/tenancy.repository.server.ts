@@ -48,7 +48,7 @@ import {
   type MonthException,
   type Period,
 } from '#/features/recurring-amounts/periods'
-import type { TenancyPeriods } from './month'
+import type { RentPeriod, TenancyPeriods } from './month'
 import { groupTenants, tenantColumns } from './tenant.repository.server'
 import type { Tenant } from '#/lib/tenant-names'
 import {
@@ -136,6 +136,13 @@ export interface RentWrite {
    * fills the months up to it instead of changing the latest period.
    */
   firstStart?: IsoDate
+  /**
+   * The month (its first day) and figure of the cost-of-living index the
+   * increase used, stored with a new period (openspec: rent-increases, "The
+   * index figure an increase used"). A correction and a period filled in
+   * before the first one store none.
+   */
+  index?: { month: IsoDate; figure: number }
 }
 
 /** An occupants write's expectation: the latest period's start as read. */
@@ -588,6 +595,15 @@ export function tenancyRepository(db: Db) {
       latestStart: write.latestStart,
       corrects: write.corrects,
       onlyIf,
+      extra:
+        write.index === undefined
+          ? undefined
+          : {
+              indexMonth: sql<string>`${write.index.month}`.as('index_month'),
+              indexFigure: sql<number>`${write.index.figure}`.as(
+                'index_figure',
+              ),
+            },
     })
   }
 
@@ -613,6 +629,8 @@ export function tenancyRepository(db: Db) {
             amount: sql<number>`${amount}`.as('amount'),
             validFrom: sql<string>`${from}`.as('valid_from'),
             validTo: sql<string>`${dayBefore(firstStart)}`.as('valid_to'),
+            indexMonth: sql<null>`null`.as('index_month'),
+            indexFigure: sql<null>`null`.as('index_figure'),
           })
           .from(tenancies)
           .where(
@@ -824,7 +842,7 @@ export function tenancyRepository(db: Db) {
      */
     async rentsFor(
       tenancyIds: string[],
-    ): Promise<Partial<Record<string, Period<number>[]>>> {
+    ): Promise<Partial<Record<string, RentPeriod[]>>> {
       if (tenancyIds.length === 0) {
         return {}
       }
@@ -835,12 +853,15 @@ export function tenancyRepository(db: Db) {
           .where(inArray(tenancyRents.tenancyId, chunk))
           .orderBy(asc(tenancyRents.validFrom)),
       )
-      const rents: Partial<Record<string, Period<number>[]>> = {}
+      const rents: Partial<Record<string, RentPeriod[]>> = {}
       for (const row of rows) {
         ;(rents[row.tenancyId] ??= []).push({
           validFrom: row.validFrom,
           validTo: row.validTo,
           value: row.amount,
+          ...(row.indexMonth !== null && row.indexFigure !== null
+            ? { indexMonth: row.indexMonth, indexFigure: row.indexFigure }
+            : {}),
         })
       }
       return rents

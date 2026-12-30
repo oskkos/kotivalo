@@ -73,6 +73,12 @@ export interface PeriodSequence {
    * a parent that goes with its only period is the caller's statement.
    */
   firstRemovable?: boolean
+  /**
+   * The columns a table has after `valid_to`, as the inserted row gets them
+   * (null for a period that is not the result of an increase), in the table's
+   * column order. A write's `extra` replaces them.
+   */
+  after?: Record<string, SQL.Aliased>
 }
 
 /** A write's expectation of the sequence and its new value. */
@@ -89,6 +95,8 @@ export interface PeriodWrite {
   corrects?: boolean
   /** Another condition every statement carries. */
   onlyIf?: SQL
+  /** The new period's columns after `valid_to`, in place of the sequence's. */
+  extra?: Record<string, SQL.Aliased>
 }
 
 /** A write's expectation for a period that starts before the first one. */
@@ -190,6 +198,7 @@ export function periodWrite(
           [sequence.valueKey]: sql`${value}`.as('value'),
           validFrom: sql<string>`${from}`.as('valid_from'),
           validTo: sql<null>`null`.as('valid_to'),
+          ...(write.extra ?? sequence.after),
         })
         .from(sequence.parent.table)
         .where(ready) as never,
@@ -266,6 +275,7 @@ export function periodStartEarlier(
           [sequence.valueKey]: sql`${value}`.as('value'),
           validFrom: sql<string>`${from}`.as('valid_from'),
           validTo: sql<string>`${dayBefore(firstStart)}`.as('valid_to'),
+          ...sequence.after,
         })
         .from(sequence.parent.table)
         .where(
@@ -360,7 +370,7 @@ function ofParent(
   return (
     parentId: string,
     owned: RecordingGuard,
-    options: Pick<PeriodSequence, 'correctsAnyPeriod'> = {},
+    options: Pick<PeriodSequence, 'correctsAnyPeriod' | 'after'> = {},
   ): PeriodSequence => ({
     table,
     validFrom: columns.validFrom,
@@ -390,7 +400,13 @@ export const tenancyRentSequence = (tenancyId: string, owned: RecordingGuard) =>
     },
     { parent: 'tenancyId', value: 'amount' },
     { table: tenancies, id: tenancies.id },
-  )(tenancyId, owned, { correctsAnyPeriod: true })
+  )(tenancyId, owned, {
+    correctsAnyPeriod: true,
+    after: {
+      indexMonth: sql<null>`null`.as('index_month'),
+      indexFigure: sql<null>`null`.as('index_figure'),
+    },
+  })
 
 /** A tenancy's occupants. */
 export const occupantsSequence = ofParent(

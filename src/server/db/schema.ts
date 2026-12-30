@@ -656,8 +656,83 @@ export const tenancyRents = sqliteTable(
     /** Per month, in cents. */
     amount: cents('amount').notNull(),
     ...validity(),
+    /**
+     * The month (its first day) and the cost-of-living index figure the
+     * increase that started this period used (openspec: rent-increases, "The
+     * index figure an increase used"); null for any other period.
+     */
+    indexMonth: isoDate('index_month'),
+    indexFigure: integer('index_figure', { mode: 'number' }),
   },
   (t) => [index('tenancy_rents_tenancy_idx').on(t.tenancyId, t.validFrom)],
+)
+
+/** How a tenancy's rent increase is worked out (openspec: rent-increases). */
+export const INCREASE_METHODS = ['index', 'percentage', 'other'] as const
+export type IncreaseMethod = (typeof INCREASE_METHODS)[number]
+
+/**
+ * What a tenancy's lease says about rent increases (openspec:
+ * rent-increases, "A tenancy's rent increase terms"), one row per tenancy.
+ * The terms are a record of the lease, not a value in force over time:
+ * editing overwrites the row, and no stored rent changes with it. The values
+ * of the other methods are null.
+ */
+export const rentIncreaseTerms = sqliteTable(
+  'rent_increase_terms',
+  {
+    id: id(),
+    tenancyId: text('tenancy_id')
+      .notNull()
+      .unique()
+      .references(() => tenancies.id, { onDelete: 'cascade' }),
+    /** 1–12: an increase takes effect on the month's first day. */
+    reviewMonth: integer('review_month', { mode: 'number' }).notNull(),
+    /** The first year the terms apply. */
+    firstYear: integer('first_year', { mode: 'number' }).notNull(),
+    method: text('method', { enum: INCREASE_METHODS }).notNull(),
+    /** A percentage a year; only for `percentage`. */
+    percentage: basisPoints('percentage'),
+    /** The lease's reference month (its first day); only for `index`. */
+    referenceMonth: isoDate('reference_month'),
+    /** The index's point figure in the reference month; only for `index`. */
+    referenceFigure: integer('reference_figure', { mode: 'number' }),
+    /** The rent the increase is counted from, in cents; only for `index`. */
+    referenceRent: cents('reference_rent'),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id),
+    createdAt: instant('created_at').notNull(),
+    updatedAt: instant('updated_at').notNull(),
+  },
+  (t) => [
+    check(
+      'rent_increase_terms_method_values',
+      sql`(${t.method} = 'index' and ${t.referenceMonth} is not null and ${t.referenceFigure} is not null and ${t.referenceRent} is not null and ${t.percentage} is null)
+        or (${t.method} = 'percentage' and ${t.percentage} is not null and ${t.referenceMonth} is null and ${t.referenceFigure} is null and ${t.referenceRent} is null)
+        or (${t.method} = 'other' and ${t.percentage} is null and ${t.referenceMonth} is null and ${t.referenceFigure} is null and ${t.referenceRent} is null)`,
+    ),
+  ],
+)
+
+/** The series of index figures kept (openspec: rent-increases). */
+export const INDEX_SERIES = ['cost_of_living_1951'] as const
+export type IndexSeries = (typeof INDEX_SERIES)[number]
+
+/**
+ * The monthly point figures read from Statistics Finland (openspec:
+ * rent-increases, "Cost-of-living index figures"), kept so that a form
+ * doesn't wait on the service. Public statistics, not a flat's data: no
+ * cascade, not exported. `month` is the month's first day.
+ */
+export const indexFigures = sqliteTable(
+  'index_figures',
+  {
+    series: text('series', { enum: INDEX_SERIES }).notNull(),
+    month: isoDate('month').notNull(),
+    figure: integer('figure', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.series, t.month] })],
 )
 
 /**
