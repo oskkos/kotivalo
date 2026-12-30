@@ -34,19 +34,19 @@
 
 ## 3. The calculation and the terms' schema
 
-- [ ] 3.1 `features/rent-increases/suggestion.ts`: `indexSuggestion` and `percentageSuggestion` with the formula parts, rounding in integers (decision 3)
-- [ ] 3.2 `features/rent-increases/next-review.ts`: `nextReviewDate(terms, tenancy, rentStarts, today)`
-- [ ] 3.3 `features/rent-increases/schemas.ts`: the terms' Zod schema with the reason codes, the percentage through `parseDecimal` to basis points, the reference rent to cents, the reference month as `YYYY-MM` to the month's first day, and the values of the other methods dropped
-- [ ] 3.4 Unit tests:
+- [x] 3.1 `features/rent-increases/suggestion.ts`: `indexSuggestion` and `percentageSuggestion` with the formula parts, rounding in integers (decision 3)
+- [x] 3.2 `features/rent-increases/next-review.ts`: `nextReviewDate(terms, tenancy, rentStarts, today)`
+- [x] 3.3 `features/rent-increases/schemas.ts`: the terms' Zod schema with the reason codes, the percentage through `parseDecimal` to basis points, the reference rent to cents, the reference month as `YYYY-MM` to the month's first day, and the values of the other methods dropped
+- [x] 3.4 Unit tests:
   - `suggestion.test.ts`, under "The suggested rent from the index": the five scenarios; under "The suggested rent from a percentage": "Three percent"; and the bound on exact integer rounding
   - `next-review.test.ts`, under "The next review date": the four scenarios
   - `schemas.test.ts`, under "A tenancy's rent increase terms": "A percentage over 20 is refused", "A reference month in the future is refused", "A point figure with decimals is refused", and the first year's limits
-- [ ] 3.5 `pnpm check:changed`, then commit `feat(rent-increases): compute the suggested rent and the next review`
+- [x] 3.5 `pnpm check:changed`, then commit `feat(rent-increases): compute the suggested rent and the next review`
 
 ## 4. Server functions, the change history and the data export
 
-- [ ] 4.1 Terms in the term bank with the `translate` skill: the rent increase, the rent increase terms, the cost-of-living index, the review month, the reference month and the point figure, then a `term-critic` review of the diff
-- [ ] 4.2 `src/lib/reasons.ts`: `increase_first_year_invalid`, `increase_reference_month_invalid`, `increase_figure_invalid` and `increase_percentage_invalid` as `FieldReason`s, with their messages in fi, and sv and en with the `translate` skill
+- [x] 4.1 Terms in the term bank with the `translate` skill: the rent increase, the rent increase terms, the cost-of-living index, the review month, the reference month and the point figure, then a `term-critic` review of the diff
+- [x] 4.2 `src/lib/reasons.ts`: `increase_first_year_invalid`, `increase_reference_month_invalid`, `increase_figure_invalid` and `increase_percentage_invalid` as `FieldReason`s, with their messages in fi, and sv and en with the `translate` skill
 - [ ] 4.3 `features/rent-increases/rent-increases.server.ts` and `functions.ts` (decision 6): `getRentIncrease` (GET), `setRentIncreaseTerms` and `removeRentIncreaseTerms` (POST, `recordOnFlat`, `recordChange` with `rent_increase.terms_added`, `rent_increase.terms_edited` and `rent_increase.terms_removed`)
 - [ ] 4.4 `tenancies.server.ts` and `functions.ts`: `setTenancyRent` takes `indexMonth`, looks the figure up through `figuresFor` and stores it on a new period only
 - [ ] 4.5 The change history (decision 8): the three kinds with the tenancy as their record, read as *Korotusehto lisätty*, *Korotusehtoa muokattu* and *Korotusehto poistettu*, and their labels in `muutokset.csv`; messages in fi, and sv and en with the `translate` skill

@@ -5,34 +5,11 @@
 // flat, so a role lost between the read and the write changes nothing. The
 // server checks the same rules first to give the reason.
 import { and, eq, exists, inArray, sql } from 'drizzle-orm'
-import type { IsoDate } from '#/lib/dates'
 import { inChunks } from '#/server/db/chunks'
 import { mayRecord } from '#/server/db/plan'
-import {
-  rentIncreaseTerms,
-  tenancies,
-  type IncreaseMethod,
-} from '#/server/db/schema'
+import { rentIncreaseTerms, tenancies } from '#/server/db/schema'
 import { atomically, type Db } from '#/server/platform/db.server'
-
-/** What a tenancy's lease says about rent increases. */
-export interface RentIncreaseTerms {
-  tenancyId: string
-  /** 1–12. */
-  reviewMonth: number
-  firstYear: number
-  method: IncreaseMethod
-  /** Basis points a year; only for `percentage`. */
-  percentage: number | null
-  /** The month's first day; only for `index`. */
-  referenceMonth: IsoDate | null
-  /** The point figure of the reference month; only for `index`. */
-  referenceFigure: number | null
-  /** Cents; only for `index`. */
-  referenceRent: number | null
-}
-
-export type TermsWrite = Omit<RentIncreaseTerms, 'tenancyId'>
+import type { RentIncreaseTerms, TermsWrite } from './terms'
 
 /** Whether a write added the terms or edited the ones there were. */
 export type TermsOutcome = 'added' | 'edited'

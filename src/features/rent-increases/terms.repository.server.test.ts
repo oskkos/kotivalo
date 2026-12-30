@@ -9,10 +9,8 @@ import { createDb } from '#/server/platform/db.server'
 import { grantPlus } from '#/test/plus'
 import { tenantNamed } from '#/test/tenants'
 import { addTestUser, emptyTables } from '#/test/users.server'
-import {
-  rentIncreaseTermsRepository,
-  type TermsWrite,
-} from './terms.repository.server'
+import type { TermsWrite } from './terms'
+import { rentIncreaseTermsRepository } from './terms.repository.server'
 
 const db = createDb(env.DB)
 const repo = rentIncreaseTermsRepository(db)
