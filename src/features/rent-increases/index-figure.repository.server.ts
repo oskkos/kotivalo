@@ -1,7 +1,7 @@
 // The cost-of-living index's monthly point figures kept in D1 (openspec:
 // rent-increases, "Cost-of-living index figures"). Public statistics, not a
 // flat's data: no access check, no cascade.
-import { asc, desc, eq, sql, type SQL } from 'drizzle-orm'
+import { asc, eq, sql, type SQL } from 'drizzle-orm'
 import type { IsoDate } from '#/lib/dates'
 import { indexFigures, type IndexSeries } from '#/server/db/schema'
 import {
@@ -37,17 +37,6 @@ export function indexFigureRepository(db: Db) {
         .from(indexFigures)
         .where(eq(indexFigures.series, series))
         .orderBy(asc(indexFigures.month))
-    },
-
-    /** The latest month kept for the series, if any. */
-    async latest(series: IndexSeries): Promise<KeptIndexFigure | undefined> {
-      const [row] = await db
-        .select({ month: indexFigures.month, figure: indexFigures.figure })
-        .from(indexFigures)
-        .where(eq(indexFigures.series, series))
-        .orderBy(desc(indexFigures.month))
-        .limit(1)
-      return row
     },
 
     /**

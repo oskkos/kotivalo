@@ -19,7 +19,7 @@ beforeEach(async () => {
 })
 
 describe('The index figures kept', () => {
-  test('are read oldest first, and the latest on its own', async () => {
+  test('are read oldest first', async () => {
     await repo.upsert('cost_of_living_1951', [
       { month: '2026-11-01', figure: 2409 },
       { month: '2026-10-01', figure: 2404 },
@@ -27,14 +27,9 @@ describe('The index figures kept', () => {
     expect((await repo.all('cost_of_living_1951')).map((f) => f.month)).toEqual(
       ['2026-10-01', '2026-11-01'],
     )
-    expect(await repo.latest('cost_of_living_1951')).toEqual({
-      month: '2026-11-01',
-      figure: 2409,
-    })
   })
 
-  test('nothing kept has no latest month', async () => {
-    expect(await repo.latest('cost_of_living_1951')).toBeUndefined()
+  test('nothing kept gives no months', async () => {
     expect(await repo.all('cost_of_living_1951')).toEqual([])
   })
 
