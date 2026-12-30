@@ -27,6 +27,12 @@ export const STATFIN_URL =
 /** A call that takes longer is given up and not retried. */
 export const STATFIN_TIMEOUT_MS = 5_000
 
+/**
+ * What a moved table or a renamed variable answers: it doesn't pass by
+ * itself, so it is an error to look at and not a failed call.
+ */
+const TABLE_CHANGED: ReadonlySet<number> = new Set([400, 404, 410])
+
 /** Statistics Finland's variable and value for the point figure. */
 const POINT_FIGURE = 'khi-pisteluku'
 
@@ -86,7 +92,7 @@ export function createStatfinSource(options: {
       }
       if (!response.ok) {
         throw new IndexError(
-          'unavailable',
+          TABLE_CHANGED.has(response.status) ? 'invalid' : 'unavailable',
           `Statistics Finland responded ${String(response.status)}`,
         )
       }

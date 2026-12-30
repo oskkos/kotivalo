@@ -7,6 +7,7 @@ import {
 } from '#/server/index-figures/index-figures'
 import { createDb } from '#/server/platform/db.server'
 import { consumeLimit } from '#/server/platform/limits.server'
+import { createStatfinSource } from '#/server/platform/index-source.server'
 import { createCaptureLogger } from '#/server/platform/logger.server'
 import { emptyTables } from '#/test/users.server'
 import { indexFigureRepository } from './index-figure.repository.server'
@@ -92,7 +93,7 @@ describe('Cost-of-living index figures', () => {
       figure('2026-11', 2410),
       figure('2026-12', 2415),
     ])
-    expect(await repository.latest('cost_of_living_1951')).toEqual(
+    expect((await repository.all('cost_of_living_1951')).at(-1)).toEqual(
       figure('2026-12', 2415),
     )
     expect(capture.lines.at(-1)).toMatchObject({
@@ -141,6 +142,21 @@ describe('Cost-of-living index figures', () => {
     answer = new IndexError('invalid', 'no months')
     expect(await figuresFor(deps())).toEqual([])
     expect(await repository.all('cost_of_living_1951')).toEqual([])
+    expect(capture.lines.at(-1)).toMatchObject({
+      level: 'error',
+      event: 'rent_increase.index_response_invalid',
+    })
+  })
+
+  test('The table is no longer found', async () => {
+    await repository.upsert('cost_of_living_1951', [figure('2026-11', 2409)])
+    on(1, 14)
+    const source = createStatfinSource({
+      fetch: () => Promise.resolve(new Response('', { status: 404 })),
+    })
+    expect(await figuresFor({ ...deps(), source })).toEqual([
+      figure('2026-11', 2409),
+    ])
     expect(capture.lines.at(-1)).toMatchObject({
       level: 'error',
       event: 'rent_increase.index_response_invalid',

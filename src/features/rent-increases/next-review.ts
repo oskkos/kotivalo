@@ -10,9 +10,10 @@ export interface ReviewTerms {
 
 /**
  * The first day of the review month in the first year that is the terms'
- * first year or later, is after `today`, and has no rent period starting on
- * it (`rentStarts`). None when the tenancy's last day (`validTo`, null while
- * it runs) is before that date.
+ * first year or later, and is after both `today` and the start of the
+ * tenancy's latest rent period (`rentStarts`): the rent form accepts no
+ * earlier date, and the first rent starts with the tenancy. None when the
+ * tenancy's last day (`validTo`, null while it runs) is before that date.
  */
 export function nextReviewDate(
   terms: ReviewTerms,
@@ -20,18 +21,10 @@ export function nextReviewDate(
   rentStarts: readonly IsoDate[],
   today: IsoDate,
 ): IsoDate | undefined {
-  const month = String(terms.reviewMonth).padStart(2, '0')
-  let year = Math.max(terms.firstYear, Number(today.slice(0, 4)))
-  // A rent period starts on a date at most once, so the search ends within
-  // the number of periods and a year or two.
-  for (let step = 0; step <= rentStarts.length + 2; step += 1, year += 1) {
-    const date = `${String(year)}-${month}-01`
-    if (tenancy.validTo !== null && date > tenancy.validTo) {
-      return undefined
-    }
-    if (date > today && !rentStarts.includes(date)) {
-      return date
-    }
-  }
-  return undefined
+  const after = rentStarts.reduce((a, b) => (a > b ? a : b), today)
+  const inYear = (year: number): IsoDate =>
+    `${String(year)}-${String(terms.reviewMonth).padStart(2, '0')}-01`
+  const year = Math.max(terms.firstYear, Number(after.slice(0, 4)))
+  const date = inYear(year) > after ? inYear(year) : inYear(year + 1)
+  return tenancy.validTo !== null && date > tenancy.validTo ? undefined : date
 }

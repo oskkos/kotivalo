@@ -99,7 +99,7 @@ Reasons: `increase_first_year_invalid`, `increase_reference_month_invalid`, `inc
 
 ## Risks / Trade-offs
 
-- [Statistics Finland changes the API or the table] → `invalid` answers log `error`, which raises an alert through the monitor; the forms keep working with the kept figures and the typed reference figure.
+- [Statistics Finland changes the API or the table] → `invalid` answers (an unexpected shape, or 400, 404 and 410, which a moved table or a renamed variable gives) log `error`, which raises an alert through the monitor; the forms keep working with the kept figures and the typed reference figure.
 - [Cloudflare's outgoing addresses are shared, so the API's per-address limit may already be used by others] → at most one call an hour from Kotivalo, and a refused call is a `warn` and the kept figures.
 - [The suggestion is read as legal advice] → the form says the suggestion follows the terms as entered, and the amount is always the owner's to choose. The texts are checked with the `translate` skill and the term critic, and the lease's own terms stay the owner's.
 - [The latest-year default gives less than the lease allows] → the whole change is always shown beside it as the upper limit, so the owner sees what they leave unasked.

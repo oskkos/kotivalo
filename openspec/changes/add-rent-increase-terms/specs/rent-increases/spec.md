@@ -39,7 +39,7 @@ The terms SHALL be facts the owner enters. Kotivalo SHALL NOT write an increase 
 - **THEN** its terms are deleted with it
 
 ### Requirement: The next review date
-The next review date of a tenancy with rent increase terms SHALL be the first day of the review month in the first year that is the terms' first year or later, that is after today, and on which no rent period of the tenancy starts. A tenancy whose last day is before that date SHALL have no next review date.
+The next review date of a tenancy with rent increase terms SHALL be the first day of the review month in the first year that is the terms' first year or later, and that is after both today and the start of the tenancy's latest rent period, so that the form *Muuta vuokraa* accepts the date ("Changing a tenancy's rent"). A tenancy whose last day is before that date SHALL have no next review date.
 
 **No Playwright test:** a pure calculation; Vitest covers it, and the browser tests of the card and the suggestion show its result.
 
@@ -53,6 +53,14 @@ The next review date of a tenancy with rent increase terms SHALL be the first da
 
 #### Scenario: A rent already changed on the review date
 - **WHEN** today is `2026-12-10`, the terms are the review month 1 and the first year 2027, and the tenancy's rent changes on `2027-01-01`
+- **THEN** the next review date is `2028-01-01`
+
+#### Scenario: A later rent change is already saved
+- **WHEN** today is `2026-12-30`, the terms are the review month 1 and the first year 2027, and the tenancy's rent changes on `2027-03-01`
+- **THEN** the next review date is `2028-01-01`
+
+#### Scenario: A tenancy that has not started
+- **WHEN** today is `2026-12-30`, the terms are the review month 1 and the first year 2027, and the tenancy and its first rent start on `2027-06-01`
 - **THEN** the next review date is `2028-01-01`
 
 #### Scenario: A tenancy that ends before the review has none
@@ -128,7 +136,7 @@ Adding SHALL default to the review month of the tenancy's start month and the ye
 ### Requirement: Cost-of-living index figures
 Kotivalo SHALL read the monthly point figures of the cost-of-living index (1951:10=100) from Statistics Finland's open data, and SHALL keep them so that a form doesn't wait on Statistics Finland every time:
 - A month's figure is published on the 14th of the next month. When the latest figure kept is older than the latest month whose figure should be published by today, Kotivalo SHALL read the figures again when a form needs them, at most once an hour.
-- A failure to read them SHALL leave the figures kept as they are, and SHALL be logged at `warn` as `rent_increase.index_fetch_failed`; an answer of an unexpected shape SHALL be logged at `error` as `rent_increase.index_response_invalid`. Reading and keeping them SHALL be logged at `info` as `rent_increase.index_fetched` with the latest month.
+- A failure to read them SHALL leave the figures kept as they are, and SHALL be logged at `warn` as `rent_increase.index_fetch_failed`; an answer of an unexpected shape, or one that says the table or the query is not known (400, 404, 410), SHALL be logged at `error` as `rent_increase.index_response_invalid`. Reading and keeping them SHALL be logged at `info` as `rent_increase.index_fetched` with the latest month.
 - When the figures were read but keeping them fails, the form SHALL still get the figures read, and the failure SHALL be logged at `error` as `rent_increase.index_save_failed`.
 - No personal data SHALL be sent to Statistics Finland.
 - Wherever Kotivalo shows a figure it SHALL show the source as "Lähde: Tilastokeskus".
@@ -150,6 +158,10 @@ Kotivalo SHALL read the monthly point figures of the cost-of-living index (1951:
 #### Scenario: A failure keeps the figures
 - **WHEN** the figures kept end with `2026-11`, and reading new ones fails
 - **THEN** the forms get the figures up to `2026-11`, and `rent_increase.index_fetch_failed` is logged at `warn`
+
+#### Scenario: The table is no longer found
+- **WHEN** Statistics Finland answers 404
+- **THEN** the forms get the figures kept, and `rent_increase.index_response_invalid` is logged at `error`
 
 #### Scenario: An answer of an unexpected shape
 - **WHEN** Statistics Finland answers with JSON that has no months
@@ -231,7 +243,7 @@ The latest year SHALL be chosen by default when offered, and otherwise the whole
 - **THEN** the form says that the index gives no room for an increase, and shows no amount to choose
 
 ### Requirement: The index figure an increase used
-When a new rent is saved in the form *Muuta vuokraa* while it shows the index suggestion, the new rent period SHALL store the latest month and figure the suggestion used, whichever option or amount was saved. A rent saved without the index suggestion, a correction of an existing period's start ("Changing a tenancy's rent") and a one-off rent SHALL store none. Undoing the change ("Undoing a tenancy's rent change") SHALL delete the figure with the period.
+When a new rent is saved in the form *Muuta vuokraa* while it shows the index suggestion, the new rent period SHALL store the latest month and figure the suggestion used, whichever option or amount was saved. A rent saved without the index suggestion, a correction of an existing period's start ("Changing a tenancy's rent") and a one-off rent SHALL store none. A correction SHALL keep the figure the period already stores. Undoing the change ("Undoing a tenancy's rent change") SHALL delete the figure with the period.
 
 **No Playwright test:** what is stored is seen only through the next suggestion; Vitest covers it with the server function and the repository.
 
@@ -242,6 +254,10 @@ When a new rent is saved in the form *Muuta vuokraa* while it shows the index su
 #### Scenario: A correction stores no figure
 - **WHEN** a tenancy's latest period starts on `2026-03-01`, and Annika sets `900` from `1.3.2026` with the index suggestion shown
 - **THEN** the period from `2026-03-01` is 90000 cents and stores no index figure
+
+#### Scenario: A correction keeps the figure already stored
+- **WHEN** the latest period from `2027-01-01` stores the index month `2026-11` and the figure 2409, and Annika sets `940` from `1.1.2027`
+- **THEN** the period from `2027-01-01` is 94000 cents and still stores `2026-11` and 2409
 
 #### Scenario: Undoing removes the figure
 - **WHEN** the latest period from `2027-01-01` stores the figure 2409, and Annika undoes the latest rent change
