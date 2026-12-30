@@ -70,12 +70,22 @@ describe('The Statistics Finland source', () => {
     })
   })
 
-  test('a server error is unavailable', async () => {
-    const { fetcher } = fakeFetch(() => json({}, 503))
+  test.each([429, 500, 503])('a %i is unavailable', async (status) => {
+    const { fetcher } = fakeFetch(() => json({}, status))
     await expect(
       createStatfinSource({ fetch: fetcher }).read('cost_of_living_1951'),
     ).rejects.toMatchObject({ failure: 'unavailable' })
   })
+
+  test.each([400, 404, 410])(
+    'a %i says the table or the query changed',
+    async (status) => {
+      const { fetcher } = fakeFetch(() => json({}, status))
+      await expect(
+        createStatfinSource({ fetch: fetcher }).read('cost_of_living_1951'),
+      ).rejects.toMatchObject({ failure: 'invalid' })
+    },
+  )
 
   test('a connection that fails is unavailable', async () => {
     const { fetcher } = fakeFetch(() => Promise.reject(new TypeError('fail')))

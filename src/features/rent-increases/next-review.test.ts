@@ -37,6 +37,28 @@ describe('The next review date', () => {
     ).toBe('2028-01-01')
   })
 
+  test('A later rent change is already saved', () => {
+    expect(
+      nextReviewDate(
+        { reviewMonth: 1, firstYear: 2027 },
+        running,
+        ['2024-01-01', '2027-03-01'],
+        '2026-12-30',
+      ),
+    ).toBe('2028-01-01')
+  })
+
+  test('A tenancy that has not started', () => {
+    expect(
+      nextReviewDate(
+        { reviewMonth: 1, firstYear: 2027 },
+        running,
+        ['2027-06-01'],
+        '2026-12-30',
+      ),
+    ).toBe('2028-01-01')
+  })
+
   test('A tenancy that ends before the review has none', () => {
     expect(
       nextReviewDate(

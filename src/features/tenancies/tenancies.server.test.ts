@@ -3233,6 +3233,26 @@ describe('The index figure an increase used', () => {
     expect(latest?.indexFigure).toBeUndefined()
   })
 
+  test('A correction keeps the figure already stored', async () => {
+    const id = await addId(aino, 90000)
+    await setTenancyRent(deps(), flat, id, {
+      amount: 95000,
+      from: '2027-01-01',
+      indexMonth: '2026-11',
+    })
+    await setTenancyRent(deps(), flat, id, {
+      amount: 94000,
+      from: '2027-01-01',
+      indexMonth: '2026-10',
+    })
+    expect((await tenancyRents(id)).at(-1)).toMatchObject({
+      validFrom: '2027-01-01',
+      value: 94000,
+      indexMonth: '2026-11-01',
+      indexFigure: 2409,
+    })
+  })
+
   test('a rent saved without the suggestion stores none', async () => {
     const id = await addId(aino, 90000)
     await setTenancyRent(deps(), flat, id, {
