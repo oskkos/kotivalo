@@ -125,6 +125,7 @@ export function RentIncreaseCard(props: Props) {
                 alignItems: 'center',
                 gap: 1.5,
                 minHeight: 40,
+                py: 0.75,
                 borderTop: i === 0 ? 'none' : `1px solid ${roles.line.divider}`,
               }}
             >
