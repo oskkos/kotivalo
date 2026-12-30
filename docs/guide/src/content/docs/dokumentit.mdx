@@ -69,10 +69,10 @@ requirements:
     hash: '65c6ad827249'
   - spec: charge-invoice-reading
     name: 'The financing charge treatment from a document'
-    hash: '7bfac58c0e7d'
+    hash: '792fa1d391fe'
   - spec: charge-invoice-reading
     name: 'Setting the treatment a document suggests'
-    hash: '9dd0f85b9f29'
+    hash: 'c181b53e2215'
   - spec: documents
     name: "A housing company paper's category"
     hash: '4475523bd87f'
@@ -212,10 +212,12 @@ Valitse <Ui key="charge_invoice_accept" />. Muutokset tallentuvat kerralla uusin
 
 ### Rahoitusvastikkeen käsittely dokumentista
 
-Kun luettu dokumentti kertoo, miten taloyhtiö käsittelee rahoitusvastikkeet, kortissa on osa <Ui key="charge_invoice_treatment_title" />. Se näyttää dokumentin lauseen sanasta sanaan, dokumentin mukaisen käsittelyn ja asunnon viimeisimmän käsittelyn alkupäivineen tai sen, ettei käsittelyä ole asetettu. Osa on myös vastikeilmoituksella ja muulla luetulla dokumentilla, ja se on erillään vastikkeiden ehdotuksesta: <Ui key="charge_invoice_accept" /> ei aseta käsittelyä.
+Kun luettu dokumentti kertoo, miten taloyhtiö käsittelee rahoitusvastikkeet, kortissa on osa <Ui key="charge_invoice_treatment_title" />. Se näyttää dokumentin lauseen sanasta sanaan, dokumentin mukaisen käsittelyn ja asunnon käsittelyn alkupäivineen tai sen, ettei käsittelyä ole asetettu. Jos dokumentti kertoo, mistä alkaen käsittely on voimassa, osa vertaa sitä asunnon käsittelyyn sen kuukauden alussa, ja jos asunnolla on myöhemmin alkava toinen käsittely, osa näyttää senkin. Jos dokumentti ei kerro alkupäivää, osa vertaa asunnon viimeisimpään käsittelyyn. Osa on myös vastikeilmoituksella ja muulla luetulla dokumentilla, ja se on erillään vastikkeiden ehdotuksesta: <Ui key="charge_invoice_accept" /> ei aseta käsittelyä.
 
-- Jos yhtiökokous on päättänyt käsittelystä ja se poikkeaa asunnon käsittelystä, osassa on <Ui key="charge_invoice_treatment_set" />, tai <Ui key="charge_invoice_treatment_change" />, kun asunnolla on jo käsittely.
-- Jos asunnon käsittely on sama, osa kertoo sen.
+- Jos yhtiökokous on päättänyt käsittelystä ja asunnolla ei ole käsittelyä dokumentin kuukautena, osassa on <Ui key="charge_invoice_treatment_set" />. Se täyttää myös kuukaudet ennen asunnon ensimmäistä käsittelyä.
+- Jos käsittely poikkeaa asunnon viimeisimmästä käsittelystä, osassa on <Ui key="charge_invoice_treatment_change" />.
+- Jos käsittely poikkeaa asunnon käsittelystä dokumentin kuukautena, mutta asunnolla on myöhemmin alkava toinen käsittely, osa kertoo sen eikä tarjoa painiketta: historiaa voi muuttaa vain ennen sen ensimmäistä päivää tai viimeisimmästä päivästä alkaen, ja osa nimeää molemmat päivät.
+- Jos asunnon käsittely dokumentin kuukautena on sama, osa kertoo sen, vaikka myöhemmin alkaisi toinen käsittely.
 - Jos dokumentti vain ehdottaa käsittelyä tai siitä ei selviä, onko se päätetty, osa kertoo sen eikä tarjoa painiketta. Aseta käsittely vasta, kun yhtiökokous on päättänyt siitä.
 
 <Shot

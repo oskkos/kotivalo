@@ -11,8 +11,8 @@
 
 ## 2. User guide
 
-- [ ] 2.1 `docs/guide/src/content/docs/dokumentit.mdx` and its `sv/` and `en/` pages: the part compares on the document's month when it gives one, shows the latest treatment too, and offers no button for a date between two changes; new hashes from `pnpm guide:hash charge-invoice-reading` (the `generate-user-guides` skill)
-- [ ] 2.2 `pnpm guide:check`, commit `docs(guide): a document's treatment compared on its own date`
+- [x] 2.1 `docs/guide/src/content/docs/dokumentit.mdx` and its `sv/` and `en/` pages: the part compares on the document's month when it gives one, shows the latest treatment too, and offers no button for a date between two changes; new hashes from `pnpm guide:hash charge-invoice-reading` (the `generate-user-guides` skill)
+- [x] 2.2 `pnpm guide:check`, commit `docs(guide): a document's treatment compared on its own date`
 
 ## 3. Review and archive
 
