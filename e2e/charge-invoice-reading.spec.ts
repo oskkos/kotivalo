@@ -997,7 +997,7 @@ test.describe('The financing charge treatment from a document', () => {
 
     const part = treatmentPart(page)
     await expect(
-      part.getByText('No treatment is set for the flat on 01/01/2027.'),
+      part.getByText('No treatment applies to the flat on 01/01/2027.'),
     ).toBeVisible()
     await expect(
       part.getByText(`The flat's latest treatment: ${INCOME} from 01/07/2027`),
@@ -1026,7 +1026,7 @@ test.describe('The financing charge treatment from a document', () => {
     ).toBeVisible()
     await expect(
       part.getByText(
-        "The flat's treatment on 01/01/2027 differs from the document. The history can be changed only before 01/01/2026 or from 01/01/2028 onwards.",
+        "The flat's treatment on 01/01/2027 differs from the document. The treatment history can be changed only before 01/01/2026 or from 01/01/2028 onwards.",
       ),
     ).toBeVisible()
     await expect(part.getByRole('link')).toHaveCount(0)
