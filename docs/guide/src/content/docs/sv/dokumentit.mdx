@@ -69,10 +69,10 @@ requirements:
     hash: '65c6ad827249'
   - spec: charge-invoice-reading
     name: 'The financing charge treatment from a document'
-    hash: '7bfac58c0e7d'
+    hash: '792fa1d391fe'
   - spec: charge-invoice-reading
     name: 'Setting the treatment a document suggests'
-    hash: '9dd0f85b9f29'
+    hash: 'c181b53e2215'
   - spec: documents
     name: "A housing company paper's category"
     hash: '4475523bd87f'
@@ -212,10 +212,12 @@ Välj <Ui key="charge_invoice_accept" />. Ändringarna sparas på en gång som n
 
 ### Behandlingen av finansieringsvederlaget från dokumentet
 
-När ett läst dokument säger hur husbolaget behandlar finansieringsvederlagen har kortet delen <Ui key="charge_invoice_treatment_title" />. Den visar dokumentets mening ord för ord, behandlingen enligt dokumentet och bostadens senaste behandling med startdag, eller att ingen behandling är angiven. Delen finns också på en vederlagsavi och annat läst dokument, och den är skild från förslagen om vederlag: <Ui key="charge_invoice_accept" /> anger inte behandlingen.
+När ett läst dokument säger hur husbolaget behandlar finansieringsvederlagen har kortet delen <Ui key="charge_invoice_treatment_title" />. Den visar dokumentets mening ord för ord, behandlingen enligt dokumentet och bostadens behandling med startdag, eller att ingen behandling är angiven. Om dokumentet säger från vilken dag behandlingen gäller jämför delen med bostadens behandling i början av den månaden, och om bostaden har en annan behandling som börjar senare visar delen också den. Om dokumentet inte anger någon startdag jämför delen med bostadens senaste behandling. Delen finns också på en vederlagsavi och annat läst dokument, och den är skild från förslagen om vederlag: <Ui key="charge_invoice_accept" /> anger inte behandlingen.
 
-- Om bolagsstämman har beslutat om behandlingen och den skiljer sig från bostadens har delen <Ui key="charge_invoice_treatment_set" />, eller <Ui key="charge_invoice_treatment_change" /> när bostaden redan har en behandling.
-- Om bostadens behandling är densamma säger delen det.
+- Om bolagsstämman har beslutat om behandlingen och bostaden inte har någon behandling den månad dokumentet anger har delen <Ui key="charge_invoice_treatment_set" />. Den fyller också i månaderna före bostadens första behandling.
+- Om behandlingen skiljer sig från bostadens senaste behandling har delen <Ui key="charge_invoice_treatment_change" />.
+- Om behandlingen skiljer sig från bostadens behandling den månad dokumentet anger, men bostaden har en annan behandling som börjar senare, säger delen det och erbjuder ingen knapp: historiken kan ändras bara före sin första dag eller från och med den senaste, och delen nämner båda dagarna.
+- Om bostadens behandling den månad dokumentet anger är densamma säger delen det, även om en annan behandling börjar senare.
 - Om dokumentet bara föreslår behandlingen, eller inte säger om den är beslutad, säger delen det och erbjuder ingen knapp. Ange behandlingen först när bolagsstämman har beslutat om den.
 
 <Shot
