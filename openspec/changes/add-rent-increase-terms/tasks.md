@@ -95,7 +95,7 @@
 
 ## 8. Review and archive
 
-- [ ] 8.1 Push, read CI (`gh pr checks`) and fix every failure in one go
-- [ ] 8.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
-- [ ] 8.3 Run the `pr-review` skill and handle its findings
+- [x] 8.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 8.2 Before archiving, read `pnpm check:traceability`'s report for this change: it lists the change's missing scenario tests only as pending
+- [x] 8.3 Run the `pr-review` skill and handle its findings
 - [ ] 8.4 `openspec archive add-rent-increase-terms` as the PR's last commit, `docs(openspec): archive add-rent-increase-terms`

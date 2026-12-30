@@ -101,6 +101,7 @@ Reasons: `increase_first_year_invalid`, `increase_reference_month_invalid`, `inc
 
 - [Statistics Finland changes the API or the table] → `invalid` answers (an unexpected shape, or 400, 404 and 410, which a moved table or a renamed variable gives) log `error`, which raises an alert through the monitor; the forms keep working with the kept figures and the typed reference figure.
 - [Cloudflare's outgoing addresses are shared, so the API's per-address limit may already be used by others] → at most one call an hour from Kotivalo, and a refused call is a `warn` and the kept figures.
+- [A figure read but not kept, because the write to D1 failed] → a rent saved from that suggestion within the hour stores no index figure, and the next suggestion compares with the month a year earlier. Accepted: it takes two rare things at once, the failed write logs `error`, and a figure sent by the browser is never trusted.
 - [The suggestion is read as legal advice] → the form says the suggestion follows the terms as entered, and the amount is always the owner's to choose. The texts are checked with the `translate` skill and the term critic, and the lease's own terms stay the owner's.
 - [The latest-year default gives less than the lease allows] → the whole change is always shown beside it as the upper limit, so the owner sees what they leave unasked.
 - [A figure revised more than 24 months back stays as kept] → the reference figure is the owner's own anyway; the latest year compares recent months, which are re-read.
