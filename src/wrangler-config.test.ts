@@ -86,6 +86,24 @@ describe('Where AI processing happens', () => {
   })
 })
 
+describe('Where the index figures come from', () => {
+  // The fixed table is a committed copy that ages: production and staging
+  // read Statistics Finland, and only local runs, tests, CI and the open demo
+  // use the table, which makes no outside call.
+  test('Production and staging read Statistics Finland', () => {
+    const { production, staging } = wranglerConfig().env
+    expect(production.vars.INDEX_SOURCE).toBe('statfin')
+    expect(staging.vars.INDEX_SOURCE).toBe('statfin')
+    expect(production.vars).not.toHaveProperty('STATFIN_URL')
+  })
+
+  test('Local runs and the demo use the fixed figures', () => {
+    const { vars, env } = wranglerConfig()
+    expect(vars.INDEX_SOURCE).toBe('fixed')
+    expect(env.demo.vars.INDEX_SOURCE).toBe('fixed')
+  })
+})
+
 describe('Secrets in production', () => {
   // `wrangler deploy` refuses a deploy when a required secret isn't set.
   // Without the list it deploys fine and the feature breaks silently.
@@ -312,6 +330,7 @@ describe('The demo shares nothing with production', () => {
       PUSH_TRANSPORT: 'off',
       PAYMENTS: 'off',
       AI_PROVIDER: 'stored',
+      INDEX_SOURCE: 'fixed',
     })
     expect(demo.ratelimits?.[0]).toMatchObject({
       name: 'DEMO_LIMIT',
