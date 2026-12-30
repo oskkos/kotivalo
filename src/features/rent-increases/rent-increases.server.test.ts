@@ -231,14 +231,29 @@ describe('Setting rent increase terms', () => {
       expect(JSON.stringify(line)).not.toMatch(/2316|90000|2028/)
     }
   })
+})
 
-  test('the changes are recorded in the change history', async () => {
+describe("Recording a flat's changes", () => {
+  test('Rent increase terms are recorded', async () => {
     await setRentIncreaseTerms(deps(), flat, tenancy, indexTerms)
     const { results } = await env.DB.prepare(
-      "SELECT kind, subject_id FROM property_changes WHERE kind LIKE 'rent_increase.%'",
+      "SELECT * FROM property_changes WHERE kind LIKE 'rent_increase.%'",
     ).all()
-    expect(results).toEqual([
-      { kind: 'rent_increase.terms_added', subject_id: tenancy },
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject({
+      property_id: flat,
+      actor_id: 'annika',
+      kind: 'rent_increase.terms_added',
+      subject_id: tenancy,
+    })
+    // The kind, the ids and the time, never the terms.
+    expect(Object.keys(results[0] ?? {}).sort()).toEqual([
+      'actor_id',
+      'created_at',
+      'id',
+      'kind',
+      'property_id',
+      'subject_id',
     ])
   })
 })
