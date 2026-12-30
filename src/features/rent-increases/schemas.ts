@@ -55,6 +55,13 @@ export const emptyTypedTerms: TypedTerms = {
  * Finland): the reference month may not be after the current month. The
  * result is what the repository stores.
  */
+/** What a form sends for a tenancy's terms. */
+export interface TermsInput {
+  propertyId: string
+  tenancyId: string
+  terms: TypedTerms
+}
+
 export function rentIncreaseTermsInput(today: IsoDate) {
   const thisMonth = today.slice(0, 7)
   return z
@@ -124,6 +131,13 @@ export function rentIncreaseTermsInput(today: IsoDate) {
       return { propertyId: input.propertyId, tenancyId: input.tenancyId, write }
     })
 }
+
+/** How many index figures a form asks for with the terms. */
+export const getRentIncreaseInput = z.object({
+  propertyId: id,
+  tenancyId: id,
+  figures: z.enum(['none', 'recent', 'all']),
+})
 
 export const removeRentIncreaseTermsInput = z.object({
   propertyId: id,

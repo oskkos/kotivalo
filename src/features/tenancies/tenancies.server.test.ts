@@ -52,6 +52,9 @@ let flat = ''
 
 let capture = createCaptureLogger()
 
+/** The index figures kept, for a test that saves a rent from the suggestion. */
+let indexFigures: { month: string; figure: number }[] = []
+
 function deps(userId = 'annika'): TenancyDeps {
   return {
     userId,
@@ -65,6 +68,7 @@ function deps(userId = 'annika'): TenancyDeps {
     log: capture.log,
     changes: changeRepository(db),
     notify: ignoreChangeNotifications,
+    indexFigures: () => Promise.resolve(indexFigures),
     now: () => now,
   }
 }
@@ -3185,5 +3189,83 @@ describe('Pointing to the charges after adding a tenant', () => {
       from: '2025-03-01',
     })
     expect((await view()).neverHadCharges).toBe(false)
+  })
+})
+
+describe('The index figure an increase used', () => {
+  const kept = [
+    { month: '2026-10-01', figure: 2412 },
+    { month: '2026-11-01', figure: 2409 },
+  ]
+
+  beforeEach(() => {
+    indexFigures = kept
+  })
+
+  test('A raise from the suggestion stores its figure', async () => {
+    const id = await addId(aino, 90000)
+    expect(
+      await setTenancyRent(deps(), flat, id, {
+        amount: 95000,
+        from: '2027-01-01',
+        indexMonth: '2026-11',
+      }),
+    ).toEqual({ ok: true })
+    expect((await tenancyRents(id)).at(-1)).toMatchObject({
+      validFrom: '2027-01-01',
+      value: 95000,
+      indexMonth: '2026-11-01',
+      indexFigure: 2409,
+    })
+  })
+
+  test('A correction stores no figure', async () => {
+    const id = await addId({ ...aino, validFrom: '2026-03-01' }, 85000)
+    await setTenancyRent(deps(), flat, id, {
+      amount: 90000,
+      from: '2026-03-01',
+      indexMonth: '2026-11',
+    })
+    const latest = (await tenancyRents(id)).at(-1)
+    expect(latest).toMatchObject({ validFrom: '2026-03-01', value: 90000 })
+    expect(latest?.indexFigure).toBeUndefined()
+  })
+
+  test('a rent saved without the suggestion stores none', async () => {
+    const id = await addId(aino, 90000)
+    await setTenancyRent(deps(), flat, id, {
+      amount: 95000,
+      from: '2027-01-01',
+    })
+    expect((await tenancyRents(id)).at(-1)?.indexMonth).toBeUndefined()
+  })
+
+  test('a month that is not kept stores none', async () => {
+    const id = await addId(aino, 90000)
+    await setTenancyRent(deps(), flat, id, {
+      amount: 95000,
+      from: '2027-01-01',
+      indexMonth: '2030-01',
+    })
+    expect((await tenancyRents(id)).at(-1)?.indexMonth).toBeUndefined()
+  })
+
+  test('Undoing removes the figure', async () => {
+    const id = await addId(aino, 90000)
+    await setTenancyRent(deps(), flat, id, {
+      amount: 95000,
+      from: '2027-01-01',
+      indexMonth: '2026-11',
+    })
+    expect(await undoTenancyRent(deps(), flat, id)).toEqual({ ok: true })
+    const rents = await tenancyRents(id)
+    expect(rents).toHaveLength(1)
+    expect(rents[0]?.indexMonth).toBeUndefined()
+    const { results } = await env.DB.prepare(
+      'SELECT index_month FROM tenancy_rents WHERE tenancy_id = ? AND index_month IS NOT NULL',
+    )
+      .bind(id)
+      .all()
+    expect(results).toEqual([])
   })
 })

@@ -78,6 +78,12 @@ export const changeText: Record<
   'tenancy.fee_added': (options) => m.change_tenancy_fee_added({}, options),
   'tenancy.rent_account_set': (options) =>
     m.change_tenancy_rent_account_set({}, options),
+  'rent_increase.terms_added': (options) =>
+    m.change_rent_increase_terms_added({}, options),
+  'rent_increase.terms_edited': (options) =>
+    m.change_rent_increase_terms_edited({}, options),
+  'rent_increase.terms_removed': (options) =>
+    m.change_rent_increase_terms_removed({}, options),
   'tenancy.fee_amount_set': (options) =>
     m.change_tenancy_fee_amount_set({}, options),
   'tenancy.fee_amount_corrected': (options) =>

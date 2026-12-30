@@ -190,6 +190,7 @@ describe('The export files', () => {
           rentAccountIban: null,
           rentAccountHolder: null,
           reference: null,
+          increaseTerms: null,
         },
       ],
       monthExceptions: [
@@ -329,6 +330,7 @@ describe('The export files', () => {
             rentAccountIban: null,
             rentAccountHolder: null,
             reference: null,
+            increaseTerms: null,
           },
         ],
       },
@@ -368,6 +370,7 @@ describe('The export files', () => {
       rentAccountIban: 'FI2112345600000785',
       rentAccountHolder: 'Annika Laine',
       reference: '482039152',
+      increaseTerms: null,
     }
     const sheets = exportFiles(
       {

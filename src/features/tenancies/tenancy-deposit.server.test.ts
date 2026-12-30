@@ -29,6 +29,9 @@ const db = createDb(env.DB)
 let now = new Date(Date.UTC(2026, 10, 22, 10, 0, 0))
 let flat = ''
 
+/** The index figures kept, for a test that saves a rent from the suggestion. */
+const indexFigures: { month: string; figure: number }[] = []
+
 function deps(userId = 'annika'): TenancyDeps {
   return {
     userId,
@@ -42,6 +45,7 @@ function deps(userId = 'annika'): TenancyDeps {
     log: createCaptureLogger().log,
     changes: changeRepository(db),
     notify: ignoreChangeNotifications,
+    indexFigures: () => Promise.resolve(indexFigures),
     now: () => now,
   }
 }
