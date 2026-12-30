@@ -1,20 +1,20 @@
 ## 1. The terms, the figures and the figure an increase used in the data model
 
-- [ ] 1.1 `src/server/db/schema.ts` (design.md, decisions 1, 2 and 5):
+- [x] 1.1 `src/server/db/schema.ts` (design.md, decisions 1, 2 and 5):
   - `rentIncreaseTerms` (`rent_increase_terms`) with the `CHECK` that the values match the method
   - `indexFigures` (`index_figures`), primary key `(series, month)`
   - `indexMonth` and `indexFigure` on `tenancyRents`, nullable
   - `pnpm db:generate`, and commit the migration: two `CREATE TABLE` and two `ALTER TABLE … ADD`
-- [ ] 1.2 `features/rent-increases/terms.repository.server.ts`: `rentIncreaseTermsRepository(db)` with `forTenancies(ids)`, `upsert(terms)` returning whether it added or edited, and `remove(tenancyId)`
-- [ ] 1.3 `features/rent-increases/index-figure.repository.server.ts`: `indexFigureRepository(db)` with `all(series)`, `latest(series)` and `upsert(series, figures)`, chunked under D1's bound parameter limit through `atomically()`
-- [ ] 1.4 `tenancy.repository.server.ts`: the rent periods read `indexMonth` and `indexFigure`, and `setRent` writes them for a new period when given; a correction writes none
-- [ ] 1.5 Workers tests:
+- [x] 1.2 `features/rent-increases/terms.repository.server.ts`: `rentIncreaseTermsRepository(db)` with `forTenancies(ids)`, `upsert(terms)` returning whether it added or edited, and `remove(tenancyId)`
+- [x] 1.3 `features/rent-increases/index-figure.repository.server.ts`: `indexFigureRepository(db)` with `all(series)`, `latest(series)` and `upsert(series, figures)`, chunked under D1's bound parameter limit through `atomically()`
+- [x] 1.4 `tenancy.repository.server.ts`: the rent periods read `indexMonth` and `indexFigure`, and `setRent` writes them for a new period when given; a correction writes none
+- [x] 1.5 Workers tests:
   - `terms.repository.server.test.ts`: under "A tenancy's rent increase terms", "Index terms are stored" and "Percentage terms keep no index values" at the repository level, and the `CHECK` refusing a half-written row
   - `index-figure.repository.server.test.ts`: upsert replaces a month's figure, and more rows than one statement takes
   - `tenancy.repository.server.test.ts`: a new period with the index figure, a correction without one
   - `property.repository.server.test.ts`: `rent_increase_terms` in `CHILD_TABLES` and `fill` ("The terms go with the tenancy" for the flat's deletion); the tenancy removal test of `tenancies.server.test.ts` gets terms too
-- [ ] 1.6 Docs: `CONCEPT.md`, the data model (the two tables and the two columns); `docs/agents/current-state.md` (the tables and the repositories)
-- [ ] 1.7 `pnpm check:changed`, then commit `feat(rent-increases): store rent increase terms and index figures`
+- [x] 1.6 Docs: `CONCEPT.md`, the data model (the two tables and the two columns); `docs/agents/current-state.md` (the tables and the repositories)
+- [x] 1.7 `pnpm check:changed`, then commit `feat(rent-increases): store rent increase terms and index figures`
 
 ## 2. Index figures from Statistics Finland
 

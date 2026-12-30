@@ -647,9 +647,18 @@ describe('Removing a tenancy added by mistake', () => {
   test('Removing a tenancy whose tenant withdrew', async () => {
     const id = await addId(fixedTerm('2027-01-01', '2027-12-31'), 91000)
     expect(await tenancyRents(id)).toHaveLength(1)
+    await env.DB.prepare(
+      `INSERT INTO rent_increase_terms (id, tenancy_id, review_month, first_year, method, percentage, created_by, created_at, updated_at)
+       VALUES ('terms', ?, 1, 2028, 'percentage', 300, 'annika', 0, 0)`,
+    )
+      .bind(id)
+      .run()
     expect(await removeTenancy(deps(), flat, id)).toEqual({ ok: true })
     expect((await view()).tenancies).toEqual([])
     expect(await tenancyRents(id)).toEqual([])
+    expect(
+      (await env.DB.prepare('SELECT 1 FROM rent_increase_terms').all()).results,
+    ).toEqual([])
     expect(capture.lines.at(-1)).toMatchObject({
       event: 'tenancy.removed',
       tenancyId: id,

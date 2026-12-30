@@ -234,6 +234,8 @@ describe('propertyRepository', () => {
         'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
       deposit_returns:
         'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
+      rent_increase_terms:
+        'tenancy_id IN (SELECT id FROM tenancies WHERE property_id',
       transactions: 'property_id',
       receipts:
         'transaction_id IN (SELECT id FROM transactions WHERE property_id',
@@ -355,6 +357,13 @@ describe('propertyRepository', () => {
         `INSERT INTO rent_payments (id, tenancy_id, month, amount, paid_on, created_by, created_at)
          VALUES (?, ?, '2025-03', 89000, '2025-03-05', ?, 0)`,
         `rp-${id}`,
+        `t-${id}`,
+        userId,
+      )
+      await exec(
+        `INSERT INTO rent_increase_terms (id, tenancy_id, review_month, first_year, method, percentage, created_by, created_at, updated_at)
+         VALUES (?, ?, 1, 2026, 'percentage', 300, ?, 0, 0)`,
+        `rit-${id}`,
         `t-${id}`,
         userId,
       )

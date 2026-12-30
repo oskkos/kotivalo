@@ -733,6 +733,102 @@ describe("a tenancy's rent writes", () => {
   })
 })
 
+describe('The index figure an increase used', () => {
+  let id = ''
+  const write = () => ({ actorId: 'annika', propertyId: flat, tenancyId: id })
+
+  beforeEach(async () => {
+    id = (await repo.create('annika', flat, aino, now)) ?? ''
+    await repo.setRent({
+      ...write(),
+      amount: 89000,
+      from: '2025-03-01',
+      latestStart: null,
+    })
+  })
+
+  test('A raise from the suggestion stores its figure', async () => {
+    expect(
+      await repo.setRent({
+        ...write(),
+        amount: 95000,
+        from: '2027-01-01',
+        latestStart: '2025-03-01',
+        index: { month: '2026-11-01', figure: 2409 },
+      }),
+    ).toBe(true)
+    expect((await repo.rentsFor([id]))[id]).toEqual([
+      { validFrom: '2025-03-01', validTo: '2026-12-31', value: 89000 },
+      {
+        validFrom: '2027-01-01',
+        validTo: null,
+        value: 95000,
+        indexMonth: '2026-11-01',
+        indexFigure: 2409,
+      },
+    ])
+  })
+
+  test('A correction stores no figure', async () => {
+    expect(
+      await repo.setRent({
+        ...write(),
+        amount: 90000,
+        from: '2025-03-01',
+        latestStart: '2025-03-01',
+        corrects: true,
+        index: { month: '2026-11-01', figure: 2409 },
+      }),
+    ).toBe(true)
+    expect((await repo.rentsFor([id]))[id]).toEqual([
+      { validFrom: '2025-03-01', validTo: null, value: 90000 },
+    ])
+  })
+
+  test('Undoing removes the figure', async () => {
+    await repo.setRent({
+      ...write(),
+      amount: 95000,
+      from: '2027-01-01',
+      latestStart: '2025-03-01',
+      index: { month: '2026-11-01', figure: 2409 },
+    })
+    expect(
+      await repo.undoLatestRent({
+        ...write(),
+        latestStart: '2027-01-01',
+        previousStart: '2025-03-01',
+      }),
+    ).toBe(true)
+    expect((await repo.rentsFor([id]))[id]).toEqual([
+      { validFrom: '2025-03-01', validTo: null, value: 89000 },
+    ])
+    const rows = await env.DB.prepare(
+      'SELECT index_month, index_figure FROM tenancy_rents WHERE tenancy_id = ?',
+    )
+      .bind(id)
+      .all()
+    expect(rows.results).toEqual([{ index_month: null, index_figure: null }])
+  })
+
+  test('A period filled in before the first one stores none', async () => {
+    expect(
+      await repo.setRent({
+        ...write(),
+        amount: 85000,
+        from: '2025-01-01',
+        latestStart: '2025-03-01',
+        firstStart: '2025-03-01',
+      }),
+    ).toBe(true)
+    expect((await repo.rentsFor([id]))[id]?.[0]).toEqual({
+      validFrom: '2025-01-01',
+      validTo: '2025-02-28',
+      value: 85000,
+    })
+  })
+})
+
 describe('A one-off rent for a month', () => {
   let id = ''
   const write = () => ({ actorId: 'annika', propertyId: flat, tenancyId: id })
