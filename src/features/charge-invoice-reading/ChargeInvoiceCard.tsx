@@ -370,9 +370,17 @@ function TreatmentPart(props: {
   treatment: TreatmentSuggestion
 }) {
   const { treatment } = props
-  const { latest, status } = treatment
+  const { compared, comparedOn, historyFrom, latest, status } = treatment
   const line = {
     same: m.charge_invoice_treatment_same(),
+    between:
+      comparedOn === null || historyFrom === null || latest === undefined
+        ? undefined
+        : m.charge_invoice_treatment_between({
+            date: formatDate(comparedOn),
+            first: formatDate(historyFrom),
+            latest: formatDate(latest.validFrom),
+          }),
     proposed: m.charge_invoice_treatment_proposed(),
     undecided: m.charge_invoice_treatment_undecided(),
     set: undefined,
@@ -401,13 +409,25 @@ function TreatmentPart(props: {
         })}
       </Typography>
       <Typography variant="body2" sx={{ fontWeight: 700 }}>
-        {latest
+        {compared
           ? m.charge_invoice_treatment_flat({
-              treatment: treatmentLabel[latest.value](),
-              date: formatDate(latest.validFrom),
+              treatment: treatmentLabel[compared.value](),
+              date: formatDate(compared.validFrom),
             })
-          : m.charge_invoice_treatment_flat_none()}
+          : comparedOn === null
+            ? m.charge_invoice_treatment_flat_none()
+            : m.charge_invoice_treatment_flat_none_on({
+                date: formatDate(comparedOn),
+              })}
       </Typography>
+      {latest && compared !== latest ? (
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          {m.charge_invoice_treatment_flat_latest({
+            treatment: treatmentLabel[latest.value](),
+            date: formatDate(latest.validFrom),
+          })}
+        </Typography>
+      ) : null}
       {line === undefined ? null : (
         <Typography variant="body2" color="text.secondary">
           {line}

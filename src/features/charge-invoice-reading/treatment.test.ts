@@ -36,6 +36,9 @@ describe('The financing charge treatment from a document', () => {
       treatment: 'income_recognised',
       sentence: SENTENCE,
       latest: capitalised('2025-01-01'),
+      compared: capitalised('2025-01-01'),
+      comparedOn: null,
+      historyFrom: '2025-01-01',
       status: 'change',
       month: null,
     })
@@ -54,7 +57,7 @@ describe('The financing charge treatment from a document', () => {
     ).toMatchObject({ status: 'same', month: null })
   })
 
-  test('The latest period is the one compared', () => {
+  test('Without a start date the latest period is compared', () => {
     const suggestion = treatmentSuggestion(
       document(),
       flat([income('2025-01-01', '2026-12-31'), capitalised('2027-01-01')]),
@@ -63,7 +66,85 @@ describe('The financing charge treatment from a document', () => {
     expect(suggestion).toMatchObject({
       status: 'change',
       latest: capitalised('2027-01-01'),
+      compared: capitalised('2027-01-01'),
+      comparedOn: null,
     })
+  })
+
+  test('A start date in the latest period is compared with it', () => {
+    expect(
+      treatmentSuggestion(
+        document({ from: '2026-07-15' }),
+        flat([capitalised('2025-01-01')]),
+      ),
+    ).toMatchObject({
+      status: 'change',
+      compared: capitalised('2025-01-01'),
+      comparedOn: '2026-07-01',
+      month: '2026-07-01',
+    })
+  })
+
+  test('A start date matching an earlier period', () => {
+    expect(
+      treatmentSuggestion(
+        document({ from: '2026-01-01' }),
+        flat([income('2026-01-01', '2026-06-30'), capitalised('2026-07-01')]),
+      ),
+    ).toMatchObject({
+      status: 'same',
+      compared: income('2026-01-01', '2026-06-30'),
+      latest: capitalised('2026-07-01'),
+      month: null,
+    })
+  })
+
+  test('A start date before the first period', () => {
+    expect(
+      treatmentSuggestion(
+        document({ value: 'capitalised', from: '2027-01-01' }),
+        flat([income('2027-07-01')]),
+      ),
+    ).toMatchObject({
+      status: 'set',
+      compared: undefined,
+      comparedOn: '2027-01-01',
+      latest: income('2027-07-01'),
+      month: '2027-01-01',
+    })
+  })
+
+  test('A start date between two periods is not offered', () => {
+    expect(
+      treatmentSuggestion(
+        document({ value: 'capitalised', from: '2027-01-01' }),
+        flat([income('2026-01-01', '2027-12-31'), capitalised('2028-01-01')]),
+      ),
+    ).toMatchObject({
+      status: 'between',
+      compared: income('2026-01-01', '2027-12-31'),
+      latest: capitalised('2028-01-01'),
+      historyFrom: '2026-01-01',
+      month: null,
+    })
+  })
+
+  test('A start date between two periods that matches', () => {
+    expect(
+      treatmentSuggestion(
+        document({ value: 'capitalised', from: '2027-01-01' }),
+        flat([capitalised('2026-01-01', '2027-12-31'), income('2028-01-01')]),
+      ),
+    ).toMatchObject({ status: 'same', month: null })
+  })
+
+  test('a day in a gap between periods has no period and is set', () => {
+    expect(
+      treatmentSuggestion(
+        document({ from: '2027-01-01' }),
+        flat([capitalised('2026-01-01', '2026-12-31'), income('2028-01-01')]),
+      ),
+    ).toMatchObject({ status: 'set', compared: undefined })
   })
 
   test('the latest period is found whatever the order given', () => {

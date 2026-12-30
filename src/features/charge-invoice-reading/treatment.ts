@@ -3,21 +3,28 @@
 // design decision 3). Pure: the stored treatment and the flat's treatment
 // periods in, a status for the card and the month the treatment form is
 // opened on. Computed on every view, never stored.
-import { monthOf, type Period } from '#/features/recurring-amounts/periods'
+import {
+  monthOf,
+  periodOn,
+  type Period,
+} from '#/features/recurring-amounts/periods'
 import type { IsoDate } from '#/lib/dates'
 import type { FinancingTreatment } from '#/server/db/schema'
 import type { StoredTreatment } from './stored-reading'
 
 /**
  * What the card does with the treatment:
- * - `set`: decided, and the flat has none: offer to set it
- * - `change`: decided, and the flat's latest period differs: offer to change it
- * - `same`: decided, and it is the flat's latest treatment
+ * - `set`: decided, and the flat has none on the compared day: offer to set it
+ * - `change`: decided, and the latest period, which the day is in, differs:
+ *   offer to change it
+ * - `same`: decided, and it is the flat's treatment on the compared day
+ * - `between`: decided, and an earlier period that is not the latest differs:
+ *   the form refuses a date there, so the card offers nothing
  * - `proposed`: only proposed by the board: shown, not offered
  * - `undecided`: the document doesn't say whether it is decided: shown, not offered
  */
 export type TreatmentStatus =
-  'set' | 'change' | 'same' | 'proposed' | 'undecided'
+  'set' | 'change' | 'same' | 'between' | 'proposed' | 'undecided'
 
 export interface TreatmentSuggestion {
   /** What the document says. */
@@ -26,6 +33,19 @@ export interface TreatmentSuggestion {
   sentence: string
   /** The flat's latest treatment period, whether in effect or starting later. */
   latest: Period<FinancingTreatment> | undefined
+  /**
+   * The period the document is compared with: the one in effect on
+   * `comparedOn` when the document gives a start date (undefined when none
+   * is), the latest period otherwise.
+   */
+  compared: Period<FinancingTreatment> | undefined
+  /**
+   * The day compared on: the first of the month the form opens on. Null when
+   * the document gives no start date, so the latest period is compared.
+   */
+  comparedOn: IsoDate | null
+  /** The start of the flat's first treatment period: the history's first date. */
+  historyFrom: IsoDate | null
   status: TreatmentStatus
   /**
    * The first day of the month the form opens on, for `set` and `change`: the
@@ -44,6 +64,7 @@ export interface FlatTreatments {
 
 function statusOf(
   treatment: StoredTreatment,
+  compared: Period<FinancingTreatment> | undefined,
   latest: Period<FinancingTreatment> | undefined,
 ): TreatmentStatus {
   if (treatment.decided === 'proposed') {
@@ -52,10 +73,13 @@ function statusOf(
   if (treatment.decided === 'unknown') {
     return 'undecided'
   }
-  if (latest === undefined) {
+  if (compared === undefined) {
     return 'set'
   }
-  return latest.value === treatment.value ? 'same' : 'change'
+  if (compared.value === treatment.value) {
+    return 'same'
+  }
+  return compared === latest ? 'change' : 'between'
 }
 
 /** The first of the month of `from`, or of the ownership's first month when later. */
@@ -73,19 +97,23 @@ export function treatmentSuggestion(
   if (treatment === null) {
     return undefined
   }
-  const latest = [...flat.treatments]
-    .sort((a, b) => a.validFrom.localeCompare(b.validFrom))
-    .at(-1)
-  const status = statusOf(treatment, latest)
+  const periods = [...flat.treatments].sort((a, b) =>
+    a.validFrom.localeCompare(b.validFrom),
+  )
+  const latest = periods.at(-1)
+  const comparedOn =
+    treatment.from === null ? null : formMonth(treatment.from, flat.ownedFrom)
+  const compared = comparedOn === null ? latest : periodOn(periods, comparedOn)
+  const status = statusOf(treatment, compared, latest)
   const offered = status === 'set' || status === 'change'
   return {
     treatment: treatment.value,
     sentence: treatment.sentence,
     latest,
+    compared,
+    comparedOn,
+    historyFrom: periods[0]?.validFrom ?? null,
     status,
-    month:
-      offered && treatment.from !== null
-        ? formMonth(treatment.from, flat.ownedFrom)
-        : null,
+    month: offered ? comparedOn : null,
   }
 }

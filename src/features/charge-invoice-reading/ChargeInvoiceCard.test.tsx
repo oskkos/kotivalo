@@ -862,12 +862,13 @@ describe('The financing charge treatment from a document', () => {
     document: StoredTreatment | null,
     treatments: {
       validFrom: string
+      validTo?: string
       value: 'income_recognised' | 'capitalised'
     }[] = [],
   ) =>
     read({
       treatment: treatmentSuggestion(document, {
-        treatments: treatments.map((t) => ({ ...t, validTo: null })),
+        treatments: treatments.map((t) => ({ validTo: null, ...t })),
         ownedFrom: '2025-01-01',
       }),
     })
@@ -911,6 +912,80 @@ describe('The financing charge treatment from a document', () => {
 
     expect(
       screen.getByText("The flat's treatment matches the document."),
+    ).toBeVisible()
+    expect(screen.queryByRole('link', { name: /treatment/ })).toBeNull()
+  })
+
+  test('A start date matching an earlier period', () => {
+    setup(
+      withTreatment(stated({ from: '2026-01-01' }), [
+        {
+          validFrom: '2026-01-01',
+          validTo: '2026-06-30',
+          value: 'income_recognised',
+        },
+        { validFrom: '2026-07-01', value: 'capitalised' },
+      ]),
+    )
+
+    expect(
+      screen.getByText('Flat: Recorded as revenue from 01/01/2026'),
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        "The flat's latest treatment: Placed in reserve from 01/07/2026",
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByText("The flat's treatment matches the document."),
+    ).toBeVisible()
+    expect(screen.queryByRole('link', { name: /treatment/ })).toBeNull()
+  })
+
+  test('A start date before the first period', () => {
+    setup(
+      withTreatment(stated({ value: 'capitalised', from: '2027-01-01' }), [
+        { validFrom: '2027-07-01', value: 'income_recognised' },
+      ]),
+    )
+
+    expect(
+      screen.getByText('No treatment is set for the flat on 01/01/2027.'),
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        "The flat's latest treatment: Recorded as revenue from 01/07/2027",
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Set the treatment' }),
+    ).toBeVisible()
+  })
+
+  test('A start date between two periods is not offered', () => {
+    setup(
+      withTreatment(stated({ value: 'capitalised', from: '2027-01-01' }), [
+        {
+          validFrom: '2026-01-01',
+          validTo: '2027-12-31',
+          value: 'income_recognised',
+        },
+        { validFrom: '2028-01-01', value: 'capitalised' },
+      ]),
+    )
+
+    expect(
+      screen.getByText('Flat: Recorded as revenue from 01/01/2026'),
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        "The flat's latest treatment: Placed in reserve from 01/01/2028",
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        "The flat's treatment on 01/01/2027 differs from the document. The history can be changed only before 01/01/2026 or from 01/01/2028 onwards.",
+      ),
     ).toBeVisible()
     expect(screen.queryByRole('link', { name: /treatment/ })).toBeNull()
   })
