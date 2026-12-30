@@ -1042,6 +1042,9 @@ test.describe('The financing charge treatment from a document', () => {
       part.getByText(`According to the document: ${RESERVE}`),
     ).toBeVisible()
     await expect(
+      part.getByText('No treatment is set for the flat.'),
+    ).toBeVisible()
+    await expect(
       part.getByRole('link', { name: 'Set the treatment' }),
     ).toBeVisible()
   })
