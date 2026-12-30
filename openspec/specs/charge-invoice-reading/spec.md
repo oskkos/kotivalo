@@ -485,16 +485,24 @@ A project fee and an extra maintenance charge SHALL have no choice. Saving SHALL
 - **THEN** the *Vastikkeet* page still shows the maintenance charge `214,00 €/kk`, and the card suggests `230,00 €`
 
 ### Requirement: The financing charge treatment from a document
-When a document's reading states a treatment ("What a charge invoice reading holds"), the card SHALL show the part *Rahoitusvastikkeen käsittely* with the sentence in quotation marks, the treatment the document gives (*Tuloutettu* or *Rahastoitu*), and the flat's latest treatment period ("The financing charge treatment") with its start date, or that none is set. It SHALL say, with the latest period as the flat's treatment:
-- decided, and the flat has no treatment or a different one: *Aseta käsittely* when none is set, *Muuta käsittely* otherwise ("Setting the treatment a document suggests")
-- decided, and the flat's treatment is the same: that the flat's treatment matches the document, with no button
+When a document's reading states a treatment ("What a charge invoice reading holds"), the card SHALL show the part *Rahoitusvastikkeen käsittely* with the sentence in quotation marks and the treatment the document gives (*Tuloutettu* or *Rahastoitu*), and compare it with one of the flat's treatment periods ("The financing charge treatment"):
+- when the reading gives a start date: the period in effect on the first day of the month the treatment form would open with ("Setting the treatment a document suggests"), or none when that day is before the flat's first period
+- when it gives none: the flat's latest period, whether in effect or starting later
+
+The part SHALL show the compared period's treatment with its start date, or that the flat has no treatment set: on that month, when the reading gives a start date and the flat has a treatment from a later date, otherwise without a month. When the compared period is not the flat's latest one, the part SHALL also show the latest period's treatment with its start date.
+
+It SHALL say:
+- decided, and no period is compared: *Aseta käsittely* ("Setting the treatment a document suggests")
+- decided, the compared period's treatment differs, and it is the latest period: *Muuta käsittely*
+- decided, the compared period's treatment differs, and it is not the latest period: that the flat's treatment on that month differs from the document, and that the treatment history can be changed only before its first period's start date or from its latest period's start date onwards, naming both dates, with no button, because the treatment form refuses a date between them with the reason `treatment_date_between_changes`
+- decided, and the compared period's treatment is the same: that the flat's treatment matches the document, with no button
 - only proposed: that the document only proposes the treatment, and that it is set once the general meeting has decided it, with no button
 - the document doesn't say whether it was decided: that, with no button
 
 The treatment SHALL be suggested on its own, never with the charges: *Hyväksy muutokset* SHALL NOT set it, and the charges' one-step accept SHALL NOT depend on it. When the reading states no treatment, the card SHALL have no such part.
 
 #### Scenario: A decided treatment differs from the flat's
-- **WHEN** `Koivupolku 7 A 4` has the treatment capitalised from `2025-01-01`, and the reading of `Yhtiökokoustiedote 2026` states income-recognised, decided, with its sentence
+- **WHEN** `Koivupolku 7 A 4` has the treatment capitalised from `2025-01-01`, and the reading of `Yhtiökokoustiedote 2026` states income-recognised, decided, with its sentence and no start date
 - **THEN** the part shows the sentence, *Tuloutettu*, the flat's *Rahastoitu* from `1.1.2025`, and *Muuta käsittely*
 
 #### Scenario: A decided treatment on a flat without one
@@ -505,9 +513,29 @@ The treatment SHALL be suggested on its own, never with the charges: *Hyväksy m
 - **WHEN** the flat's treatment is income-recognised from `2026-01-01`, and the reading states income-recognised, decided
 - **THEN** the part says that the flat's treatment matches the document, with no button
 
-#### Scenario: The latest period is the one compared
-- **WHEN** today is `2026-12-25`, the flat's treatment is income-recognised from `2025-01-01` and capitalised from `2027-01-01`, and the reading states income-recognised, decided
+#### Scenario: Without a start date the latest period is compared
+- **WHEN** today is `2026-12-25`, the flat's treatment is income-recognised from `2025-01-01` and capitalised from `2027-01-01`, and the reading states income-recognised, decided, with no start date
 - **THEN** the part shows the flat's *Rahastoitu* from `1.1.2027`, and *Muuta käsittely*
+
+#### Scenario: A start date in the latest period is compared with it
+- **WHEN** the flat's treatment is capitalised from `2025-01-01`, Annika's first ownership period starts on `2025-01-01`, and the reading states income-recognised, decided, from `2026-07-15`
+- **THEN** the part shows the flat's *Rahastoitu* from `1.1.2025`, and *Muuta käsittely*
+
+#### Scenario: A start date matching an earlier period
+- **WHEN** the flat's treatment is income-recognised from `2026-01-01` and capitalised from `2026-07-01`, Annika's first ownership period starts on `2025-01-01`, and the reading states income-recognised, decided, from `2026-01-01`
+- **THEN** the part shows the flat's *Tuloutettu* from `1.1.2026` and its latest *Rahastoitu* from `1.7.2026`, and says that the flat's treatment matches the document, with no button
+
+#### Scenario: A start date before the first period
+- **WHEN** the flat's treatment is income-recognised from `2027-07-01`, Annika's first ownership period starts on `2025-01-01`, and the reading states capitalised, decided, from `2027-01-01`
+- **THEN** the part says that the flat has no treatment set on `1.1.2027`, shows its latest *Tuloutettu* from `1.7.2027`, and shows *Aseta käsittely*
+
+#### Scenario: A start date between two periods is not offered
+- **WHEN** the flat's treatment is income-recognised from `2026-01-01` and capitalised from `2028-01-01`, Annika's first ownership period starts on `2025-01-01`, and the reading states capitalised, decided, from `2027-01-01`
+- **THEN** the part shows the flat's *Tuloutettu* from `1.1.2026` and its latest *Rahastoitu* from `1.1.2028`, says that the flat's treatment on `1.1.2027` differs from the document and that the history can be changed only before `1.1.2026` or from `1.1.2028` onwards, with no button
+
+#### Scenario: A start date between two periods that matches
+- **WHEN** the flat's treatment is capitalised from `2026-01-01` and income-recognised from `2028-01-01`, Annika's first ownership period starts on `2025-01-01`, and the reading states capitalised, decided, from `2027-01-01`
+- **THEN** the part shows the flat's *Rahastoitu* from `1.1.2026` and its latest *Tuloutettu* from `1.1.2028`, and says that the flat's treatment matches the document, with no button
 
 #### Scenario: A capitalised treatment is suggested
 - **WHEN** the flat has no treatment, and the reading states capitalised, decided
@@ -545,6 +573,10 @@ The values SHALL come in the form's address. A treatment or month the form doesn
 #### Scenario: Saving returns to the document
 - **WHEN** Annika chooses `1.1.2026` on that form and selects *Tallenna käsittely*
 - **THEN** the document's details page opens, the part says that the flat's treatment matches the document, and the change history has *Rahoitusvastikkeen käsittely muutettu*
+
+#### Scenario: Saving a date before the first period leaves nothing to offer
+- **WHEN** the flat's treatment is income-recognised from `2027-07-01`, the reading states capitalised, decided, from `2027-01-01`, and Annika selects *Aseta käsittely* and *Tallenna käsittely* without changing the form
+- **THEN** the document's details page opens, and the part shows the flat's *Rahastoitu* from `1.1.2027` and its latest *Tuloutettu* from `1.7.2027`, says that the flat's treatment matches the document, and has no button
 
 #### Scenario: A start date from the document fills in the month
 - **WHEN** the reading states income-recognised, decided, from `2026-07-15`, and Annika's first ownership period starts on `2025-03-01`

@@ -16,6 +16,6 @@
 
 ## 3. Review and archive
 
-- [ ] 3.1 After the last push, read CI's result (`gh pr checks`) and fix every failure in one push
-- [ ] 3.2 Run the `pr-review` skill and handle its findings
-- [ ] 3.3 `openspec archive treatment-on-document-date` as the PR's last commit (`docs(openspec): archive treatment-on-document-date`)
+- [x] 3.1 After the last push, read CI's result (`gh pr checks`) and fix every failure in one push
+- [x] 3.2 Run the `pr-review` skill and handle its findings
+- [x] 3.3 `openspec archive treatment-on-document-date` as the PR's last commit (`docs(openspec): archive treatment-on-document-date`)
