@@ -32,6 +32,7 @@ vi.mock('#/features/rent-invoices/functions', () => ({}))
 vi.mock('#/features/ledger/functions', () => ({}))
 vi.mock('#/features/staging/functions', () => ({}))
 vi.mock('#/features/tax-help/functions', () => ({}))
+vi.mock('#/features/rent-increases/functions', () => ({}))
 
 describe('Router', () => {
   test('registers the year summary behind the signed-in layout', () => {
