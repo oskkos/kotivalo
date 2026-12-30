@@ -15,7 +15,7 @@ The changes recorded SHALL be every change to the flat's shared data:
 - documents: added, corrected and deleted
 - charge invoices: a charge invoice's suggested changes accepted ("Accepting a charge invoice's changes"), which is one change however many charges it changes, with the document as its record
 - the maintenance charge and each financing charge: an amount set, corrected or undone, a one-off month set or removed, a financing charge added, renamed or removed, and the financing charge treatment set or undone
-- tenancies: a tenant added, the tenancy corrected, ended, its ending corrected ("Correcting an ending") or cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed; its rent account set ("Setting a tenancy's rent account"); its contract marked made ("Marking a tenancy's contract made"), while a contract made or not made in the correction form is a correction of the tenancy
+- tenancies: a tenant added, the tenancy corrected, ended, its ending corrected ("Correcting an ending") or cancelled, and a tenancy removed; its rent changed, corrected or undone, a one-off rent set or removed; its occupants changed, corrected or undone; a tenant fee added, its amount set or corrected, its change undone, or the fee removed; its rent account set ("Setting a tenancy's rent account"); its contract marked made ("Marking a tenancy's contract made"), while a contract made or not made in the correction form is a correction of the tenancy; its rent increase terms added, edited or removed ("Setting rent increase terms")
 - usage charges: added, an amount set or corrected, a change undone, a one-off month set or removed, or the charge removed
 - the flat: added, and its details corrected
 - the building info: a contact added, changed or removed, and the notes changed ("Notes about the building"), which is one change however many notes it changes
@@ -81,6 +81,10 @@ The change SHALL be recorded after it succeeded, and SHALL NOT be undone when re
 #### Scenario: A changed contact is recorded
 - **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and changes the on-call number of its maintenance company
 - **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person and the kind `building_info.contact_changed`, and without the name or the number
+
+#### Scenario: Rent increase terms are recorded
+- **WHEN** Annika has Plus, owns `Kuusikuja 3 B 12`, and adds rent increase terms to `Aino Koski`'s tenancy
+- **THEN** a change is recorded for `Kuusikuja 3 B 12` with Annika as the person, the kind `rent_increase.terms_added` and the tenancy's id, and without the terms; it reads *Korotusehto lisätty* with `Aino` and opens her tenancy's page
 
 ### Requirement: The latest changes on the flat details page
 On a flat Plus covers, the flat details page ("The flat details page") SHALL show the section *Viimeisimmät muutokset* below *Dokumentit*, to everyone with access to the flat, members with a 0 % share included. It SHALL show the five latest changes ("Recording a flat's changes"), newest first, each as in "How a change reads", and *Näytä kaikki* opening the change history page ("The change history page"). When the flat has no changes in the last 90 days, it SHALL say so.
