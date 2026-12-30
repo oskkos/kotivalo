@@ -950,7 +950,7 @@ describe('The financing charge treatment from a document', () => {
     )
 
     expect(
-      screen.getByText('No treatment is set for the flat on 01/01/2027.'),
+      screen.getByText('No treatment applies to the flat on 01/01/2027.'),
     ).toBeVisible()
     expect(
       screen.getByText(
@@ -984,7 +984,7 @@ describe('The financing charge treatment from a document', () => {
     ).toBeVisible()
     expect(
       screen.getByText(
-        "The flat's treatment on 01/01/2027 differs from the document. The history can be changed only before 01/01/2026 or from 01/01/2028 onwards.",
+        "The flat's treatment on 01/01/2027 differs from the document. The treatment history can be changed only before 01/01/2026 or from 01/01/2028 onwards.",
       ),
     ).toBeVisible()
     expect(screen.queryByRole('link', { name: /treatment/ })).toBeNull()

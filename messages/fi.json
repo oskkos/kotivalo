@@ -506,7 +506,7 @@
   "charge_invoice_title": "Luettu tekoälyllä",
   "charge_invoice_title_unread": "Tekoälyluku",
   "charge_invoice_too_large": "Tiedosto on liian suuri luettavaksi. Aseta vastikkeet itse Vastikkeet- ja Käyttömaksut-sivuilla.",
-  "charge_invoice_treatment_between": "Asunnon käsittely päivänä {date} poikkeaa dokumentista. Historiaa voi muuttaa vain ennen päivää {first} tai {latest} alkaen.",
+  "charge_invoice_treatment_between": "Asunnon käsittely päivänä {date} poikkeaa dokumentista. Käsittelyn historiaa voi muuttaa vain ennen päivää {first} tai päivästä {latest} alkaen.",
   "charge_invoice_treatment_change": "Muuta käsittely",
   "charge_invoice_treatment_document": "Dokumentin mukaan: {treatment}",
   "charge_invoice_treatment_flat": "Asunnolla: {treatment} {date} alkaen",
