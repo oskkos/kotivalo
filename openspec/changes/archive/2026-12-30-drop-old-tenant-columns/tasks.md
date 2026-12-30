@@ -12,7 +12,7 @@
 
 ## 2. Review and archive
 
-- [ ] 2.1 Push, read CI (`gh pr checks`) and fix every failure in one go
-- [ ] 2.2 Run the `pr-review` skill and handle its findings
-- [ ] 2.3 The PR's description says that the app fails to read tenancies during the deploy, when to merge, and what to do if the new version fails (design.md, "Risks")
-- [ ] 2.4 `openspec archive drop-old-tenant-columns` as the PR's last commit, `docs(openspec): archive drop-old-tenant-columns`
+- [x] 2.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 2.2 Run the `pr-review` skill and handle its findings
+- [x] 2.3 The PR's description says that the app fails to read tenancies during the deploy, when to merge, and what to do if the new version fails (design.md, "Risks")
+- [x] 2.4 `openspec archive drop-old-tenant-columns` as the PR's last commit, `docs(openspec): archive drop-old-tenant-columns`
