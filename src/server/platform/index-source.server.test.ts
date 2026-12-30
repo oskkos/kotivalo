@@ -101,6 +101,28 @@ describe('The Statistics Finland source', () => {
     ).rejects.toMatchObject({ failure: 'unavailable' })
   })
 
+  test('an answer cut off while it is read is unavailable', async () => {
+    // The status arrived, then the body never ends: the signal ends the wait.
+    const stalled: typeof fetch = (_url, init) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode('{"version":'))
+              init?.signal?.addEventListener('abort', () => {
+                controller.error(new DOMException('timed out', 'TimeoutError'))
+              })
+            },
+          }),
+        ),
+      )
+    await expect(
+      createStatfinSource({ fetch: stalled, timeoutMs: 20 }).read(
+        'cost_of_living_1951',
+      ),
+    ).rejects.toMatchObject({ failure: 'unavailable' })
+  })
+
   test('an answer that is not JSON or has no months is invalid', async () => {
     const html = fakeFetch(() => Promise.resolve(new Response('<html>')))
     await expect(
