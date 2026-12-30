@@ -19,10 +19,23 @@ import {
   type Period,
 } from '#/features/recurring-amounts/periods'
 import { typedAmount } from '#/features/recurring-amounts/schemas'
+import {
+  formSuggestion,
+  type FormFigures,
+  type FormSuggestion,
+} from '#/features/rent-increases/form-suggestion'
+import { nextReviewDate } from '#/features/rent-increases/next-review'
+import {
+  RentSuggestion,
+  type SuggestionChoice,
+} from '#/features/rent-increases/RentSuggestion'
+import type { RentIncreaseTerms } from '#/features/rent-increases/terms'
 import { clientLog } from '#/lib/client-log'
 import { parseFiDate } from '#/lib/dates'
 import { parseDecimal } from '#/lib/decimal'
 import {
+  formatAmountInput,
+  formatDate,
   formatMoney,
   formatMoneyChange,
   formatPercentChange,
@@ -43,6 +56,9 @@ interface Props {
   tenancy: Tenancy
   /** The tenancy's rent periods, oldest first. */
   rents: readonly Period<number>[]
+  /** The tenancy's rent increase terms and the figures they need. */
+  terms: RentIncreaseTerms | null
+  figures: FormFigures | null
   today: string
   onDone: () => Promise<void>
   onClose: () => void
@@ -55,6 +71,19 @@ const DATE_REASONS: readonly string[] = [
   'rent_date_before_tenancy',
   'rent_date_after_tenancy',
 ]
+
+/** The option chosen when the form opens: the latest year when offered. */
+function firstOption(
+  suggestion: FormSuggestion | null,
+): { choice: SuggestionChoice; amount: number } | undefined {
+  if (suggestion?.kind === 'index') {
+    const [first] = suggestion.options
+    return { choice: first.kind, amount: first.amount }
+  }
+  return suggestion?.kind === 'percentage'
+    ? { choice: 'percentage', amount: suggestion.amount }
+    : undefined
+}
 
 function CloseIcon() {
   return (
@@ -83,8 +112,34 @@ export function TenancyRentForm(props: Props) {
   const [amountReason, setAmountReason] = useState<FieldReason>()
   const [dateReason, setDateReason] = useState<FieldReason>()
 
+  // What the terms suggest, chosen from the start: the form opens filled in
+  // (openspec: rent-increases, "The suggestion in the rent form").
+  const suggestion = formSuggestion(
+    props.terms,
+    props.figures,
+    rents.at(-1)?.value,
+  )
+  const suggested = firstOption(suggestion)
+  const [choice, setChoice] = useState<SuggestionChoice>(
+    suggested?.choice ?? 'other',
+  )
+  const review =
+    props.terms === null
+      ? undefined
+      : nextReviewDate(
+          props.terms,
+          tenancy,
+          rents.map((rent) => rent.validFrom),
+          props.today,
+        )
+  const reviewText = review === undefined ? '' : formatDate(review)
+
   const form = useForm({
-    defaultValues: { amount: '', from: '' },
+    defaultValues: {
+      amount:
+        suggested === undefined ? '' : formatAmountInput(suggested.amount),
+      from: suggested === undefined ? '' : reviewText,
+    },
     onSubmit: async ({ value }) => {
       setAlert(undefined)
       setAmountReason(undefined)
@@ -96,6 +151,9 @@ export function TenancyRentForm(props: Props) {
             tenancyId: tenancy.id,
             amount: value.amount,
             from: value.from,
+            ...(suggestion?.kind === 'index' && {
+              indexMonth: suggestion.latestMonth.slice(0, 7),
+            }),
           },
         })
         if (result.ok) {
@@ -189,6 +247,22 @@ export function TenancyRentForm(props: Props) {
             </Typography>
           </Box>
         ) : null}
+        {suggestion === null ? null : (
+          <RentSuggestion
+            suggestion={suggestion}
+            choice={choice}
+            onChoose={(chosen, amount) => {
+              setChoice(chosen)
+              form.setFieldValue(
+                'amount',
+                amount === undefined ? '' : formatAmountInput(amount),
+              )
+              if (amount !== undefined && form.state.values.from === '') {
+                form.setFieldValue('from', reviewText)
+              }
+            }}
+          />
+        )}
         <form.Field
           name="amount"
           validators={{ onChange: typedAmount }}
@@ -203,7 +277,15 @@ export function TenancyRentForm(props: Props) {
               field={field}
               reason={amountReason}
               label={current ? m.amounts_form_new() : m.amounts_form_amount()}
-              slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+              slotProps={{
+                htmlInput: {
+                  inputMode: 'decimal',
+                  // Typing, not a choice filling the field in.
+                  onInput: () => {
+                    setChoice('other')
+                  },
+                },
+              }}
             />
           )}
         </form.Field>

@@ -1991,6 +1991,17 @@
   "rent_status_paid": "Betald {date}",
   "rent_status_partly_paid": "Delvis betald",
   "rent_status_rent_not_set": "Hyran är inte angiven",
+  "rent_suggestion_formula": "{rent} × {latest} ({latestMonth}) / {base} ({baseMonth})",
+  "rent_suggestion_latest_month": "Månad för det senaste indextalet: {month}.",
+  "rent_suggestion_latest_year": "Senaste året",
+  "rent_suggestion_limit": "Övre gräns enligt hyresavtalet",
+  "rent_suggestion_no_room": "Indexet ger inget utrymme för en hyreshöjning.",
+  "rent_suggestion_note": "Förslaget är uträknat enligt de sparade höjningsvillkoren. Du bestämmer själv beloppet.",
+  "rent_suggestion_other": "Annat belopp",
+  "rent_suggestion_percentage": "Procentuell höjning",
+  "rent_suggestion_title": "Förslag enligt höjningsvillkoren",
+  "rent_suggestion_unavailable": "Indextalen kunde inte hämtas, så det går inte att föreslå en ny hyra.",
+  "rent_suggestion_whole_change": "Hela förändringen",
   "rent_summary_late": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

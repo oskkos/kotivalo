@@ -1991,6 +1991,17 @@
   "rent_status_paid": "Maksettu {date}",
   "rent_status_partly_paid": "Osittain maksettu",
   "rent_status_rent_not_set": "Vuokraa ei asetettu",
+  "rent_suggestion_formula": "{rent} × {latest} ({latestMonth}) / {base} ({baseMonth})",
+  "rent_suggestion_latest_month": "Uusimman pisteluvun kuukausi: {month}.",
+  "rent_suggestion_latest_year": "Viimeisin vuosi",
+  "rent_suggestion_limit": "Vuokrasopimuksen mukainen yläraja",
+  "rent_suggestion_no_room": "Indeksi ei anna varaa vuokrankorotukseen.",
+  "rent_suggestion_note": "Ehdotus on laskettu tallennetun korotusehdon mukaan. Päätät summan itse.",
+  "rent_suggestion_other": "Muu summa",
+  "rent_suggestion_percentage": "Prosenttikorotus",
+  "rent_suggestion_title": "Ehdotus korotusehdon mukaan",
+  "rent_suggestion_unavailable": "Indeksin pistelukuja ei saatu haettua, joten uutta vuokraa ei voida ehdottaa.",
+  "rent_suggestion_whole_change": "Koko muutos",
   "rent_summary_late": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

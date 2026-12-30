@@ -284,13 +284,31 @@ describe('Reading the terms and the figures', () => {
     expect(result).toMatchObject({ figures: { state: 'ready', all: kept } })
   })
 
+  test('no figures are read without index terms', async () => {
+    let reads = 0
+    const counting = {
+      ...deps(),
+      indexFigures: () => {
+        reads += 1
+        return Promise.resolve(kept)
+      },
+    }
+    await setRentIncreaseTerms(deps(), flat, tenancy, percentageTerms)
+    expect(
+      await getRentIncrease(counting, flat, tenancy, 'recent'),
+    ).toMatchObject({ ok: true, figures: null })
+    expect(reads).toBe(0)
+  })
+
   test('figures that could not be read', async () => {
+    await setRentIncreaseTerms(deps(), flat, tenancy, indexTerms)
     expect(
       await getRentIncrease(deps(), flat, tenancy, 'recent'),
     ).toMatchObject({ ok: true, figures: { state: 'unavailable' } })
   })
 
   test('the figure the latest increase used', async () => {
+    await setRentIncreaseTerms(deps(), flat, tenancy, indexTerms)
     figures = kept
     await env.DB.prepare(
       "UPDATE tenancy_rents SET index_month = '2026-05-01', index_figure = 2390 WHERE tenancy_id = ?",

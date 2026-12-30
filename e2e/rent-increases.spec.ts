@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import {
   cardValue,
@@ -11,6 +11,7 @@ import {
   type IncreaseTerms,
 } from './support/rent-increases'
 import { accepted, grantRecording, ownerWithFlat } from './support/sharing'
+import { waitForHydration } from './support/sign-in'
 import { addTenant, aino as tenant } from './support/tenancies'
 
 // The tests' language is English, so the app is in English. The index figures
@@ -180,5 +181,90 @@ test.describe('Setting rent increase terms', () => {
         'No rent increase terms have been added.',
       ),
     ).toBeVisible()
+  })
+})
+
+test.describe('The suggestion in the rent form', () => {
+  // The next January: the review is ahead whenever the test runs.
+  const nextYear = String(new Date().getFullYear() + 1)
+  const amount = (page: Page) =>
+    page.getByRole('textbox', { name: 'New amount (€/month)' })
+  const option = (page: Page, name: RegExp) => page.getByRole('radio', { name })
+
+  /** A tenancy with the rent and the terms, on the form _Change rent_. */
+  async function openRentForm(page: Page, rent: string, terms: IncreaseTerms) {
+    const id = await ownerWithFlat(page)
+    await addTenant(page, id, { ...aino, rent })
+    await setIncreaseTerms(page, terms)
+    await page
+      .getByRole('region', { name: 'Rent', exact: true })
+      .getByRole('link', { name: 'Change' })
+      .click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Change rent' }),
+    ).toBeVisible()
+    await waitForHydration(page)
+  }
+  const terms: IncreaseTerms = {
+    method: 'Index',
+    firstYear: nextYear,
+    month: 'December',
+    year: '2023',
+    rent: '900',
+  }
+
+  test('The index suggestion fills in the form', async ({ page }, testInfo) => {
+    await openRentForm(page, '900', terms)
+
+    await expect(
+      option(page, /^Latest year: €929\.32 \(\+3\.3%\)/),
+    ).toBeChecked()
+    await expect(
+      option(
+        page,
+        /^Whole change: €936\.14 \(\+4%\) ?The upper limit under the lease/,
+      ),
+    ).not.toBeChecked()
+    await expect(
+      page.getByText(
+        /Source: Statistics Finland\. Month of the latest point figure: November 2026\./,
+      ),
+    ).toBeVisible()
+    await expect(amount(page)).toHaveValue('929.32')
+    await expect(page.getByRole('textbox', { name: 'Valid from' })).toHaveValue(
+      `01/01/${nextYear}`,
+    )
+    await checkAccessibility(page, testInfo, 'rent form with a suggestion')
+
+    await page.getByRole('button', { name: 'Save change' }).click()
+    await expect(
+      page
+        .getByRole('region', { name: 'Rent', exact: true })
+        .getByText(`From 01/01/${nextYear}: €929.32/month`),
+    ).toBeVisible()
+  })
+
+  test('Choosing the whole change', async ({ page }) => {
+    await openRentForm(page, '900', terms)
+    await option(page, /^Whole change/).check()
+
+    await expect(amount(page)).toHaveValue('936.14')
+  })
+
+  test('The percentage suggestion', async ({ page }) => {
+    await openRentForm(page, '920', { method: 'Percentage', percentage: '3' })
+
+    await expect(option(page, /€947\.60 \(\+3%\)/)).toBeChecked()
+    await expect(amount(page)).toHaveValue('947.60')
+  })
+
+  test('No room for an increase is said', async ({ page }) => {
+    await openRentForm(page, '950', terms)
+
+    await expect(
+      page.getByText('The index gives no room for a rent increase.'),
+    ).toBeVisible()
+    await expect(page.getByRole('radio')).toHaveCount(0)
+    await expect(amount(page)).toHaveValue('')
   })
 })

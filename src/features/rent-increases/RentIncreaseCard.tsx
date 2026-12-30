@@ -11,13 +11,12 @@ import {
   formatDate,
   formatDayMonth,
   formatMoney,
-  formatMonth,
   formatShare,
 } from '#/lib/format'
 import { m } from '#/paraglide/messages.js'
-import { getLocale } from '#/paraglide/runtime.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
+import { monthInLine } from './labels'
 import { nextReviewDate } from './next-review'
 import type { RentIncreaseTerms } from './terms'
 
@@ -29,12 +28,6 @@ interface Props {
   today: IsoDate
   /** Those who may record: the link to the form. */
   action?: ReactNode
-}
-
-/** A month inside a line, e.g. "joulukuu 2023": English keeps its capital. */
-function monthInLine(month: IsoDate): string {
-  const text = formatMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)))
-  return getLocale() === 'en' ? text : text.toLocaleLowerCase()
 }
 
 function methodRows(terms: RentIncreaseTerms): [string, string][] {

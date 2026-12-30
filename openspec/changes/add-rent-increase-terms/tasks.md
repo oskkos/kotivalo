@@ -77,13 +77,13 @@
 
 ## 6. The suggestion in the rent form
 
-- [ ] 6.1 The rent form's route loads `getRentIncrease`, and `TenancyRentForm.tsx` renders `RentSuggestion.tsx` above the amount: the options, their amounts, percents and formulas, the upper limit's mark, the source and the latest month, the note that the owner decides, the no-room text and the figures-unavailable text (decision 7)
-- [ ] 6.2 Choosing an option fills the amount and an empty date with the next review date; editing the amount chooses *Muu summa*; saving sends `indexMonth` while the index suggestion is shown
-- [ ] 6.3 Messages in fi, and sv and en with the `translate` skill, then a `term-critic` review of the diff
-- [ ] 6.4 Component tests in `TenancyRentForm.test.tsx`, under "The suggestion in the rent form": "Typing another amount", "Other terms show no suggestion" and the default when only the whole change is offered
-- [ ] 6.5 Playwright in `e2e/rent-increases.spec.ts`, under "The suggestion in the rent form": "The index suggestion fills in the form", "Choosing the whole change", "The percentage suggestion" and "No room for an increase is said"
-- [ ] 6.6 Docs: `CONCEPT.md` §3, the *Change rent / charge* row (the suggestion); `docs/agents/current-state.md`
-- [ ] 6.7 Run `e2e/rent-increases.spec.ts` and `e2e/tenancies.spec.ts` locally, then `pnpm check:changed`, then commit `feat(rent-increases): suggest the new rent in the rent form`
+- [x] 6.1 The rent form's route loads `getRentIncrease`, and `TenancyRentForm.tsx` renders `RentSuggestion.tsx` above the amount: the options, their amounts, percents and formulas, the upper limit's mark, the source and the latest month, the note that the owner decides, the no-room text and the figures-unavailable text (decision 7)
+- [x] 6.2 Choosing an option fills the amount and an empty date with the next review date; editing the amount chooses *Muu summa*; saving sends `indexMonth` while the index suggestion is shown
+- [x] 6.3 Messages in fi, and sv and en with the `translate` skill, then a `term-critic` review of the diff
+- [x] 6.4 Component tests in `TenancyRentForm.test.tsx`, under "The suggestion in the rent form": "Typing another amount", "Other terms show no suggestion" and the default when only the whole change is offered
+- [x] 6.5 Playwright in `e2e/rent-increases.spec.ts`, under "The suggestion in the rent form": "The index suggestion fills in the form", "Choosing the whole change", "The percentage suggestion" and "No room for an increase is said"
+- [x] 6.6 Docs: `CONCEPT.md` §3, the *Change rent / charge* row (the suggestion); `docs/agents/current-state.md`
+- [x] 6.7 Run `e2e/rent-increases.spec.ts` and `e2e/tenancies.spec.ts` locally, then `pnpm check:changed`, then commit `feat(rent-increases): suggest the new rent in the rent form`
 
 ## 7. The user guide
 
