@@ -114,7 +114,7 @@ describe('How a change reads', () => {
     })
   })
 
-  test('Rent increase terms are recorded', () => {
+  test('changed rent increase terms open the tenancy', () => {
     const tenancy = {
       tenants: [tenantNamed('Aino Koski')],
       depositReturned: false,
