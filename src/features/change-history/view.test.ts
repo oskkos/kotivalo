@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { ChangeRow } from './change'
 import type { ChangeKind } from './kinds'
+import { changeText } from './texts'
 import { changeLink, changeView } from './view'
 import { tenantNamed } from '#/test/tenants'
 
@@ -119,10 +120,10 @@ describe('How a change reads', () => {
       tenants: [tenantNamed('Aino Koski')],
       depositReturned: false,
     }
-    for (const kind of [
-      'rent_increase.terms_added',
-      'rent_increase.terms_edited',
-      'rent_increase.terms_removed',
+    for (const [kind, text] of [
+      ['rent_increase.terms_added', 'Korotusehto lisätty'],
+      ['rent_increase.terms_edited', 'Korotusehtoa muokattu'],
+      ['rent_increase.terms_removed', 'Korotusehto poistettu'],
     ] as const) {
       const view = changeView(
         { ...base, kind, subjectId: 't1', tenancy },
@@ -130,7 +131,11 @@ describe('How a change reads', () => {
       )
 
       expect(view).toMatchObject({ kind })
-      expect(view.details).toMatchObject({ type: 'tenancy' })
+      expect(changeText[kind]({ locale: 'fi' })).toBe(text)
+      expect(view.details).toMatchObject({
+        type: 'tenancy',
+        tenants: tenancy.tenants,
+      })
       expect(changeLink(view, 'flat')).toEqual({
         to: '/properties/$propertyId/tenancy/$tenancyId',
         params: { propertyId: 'flat', tenancyId: 't1' },

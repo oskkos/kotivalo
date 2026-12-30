@@ -19,7 +19,6 @@ import type { IsoDate } from '#/lib/dates'
 import type { ChargeBasis, ChargeKind } from '#/server/db/schema'
 import type { FeeOfTenancy } from './fees'
 
-/** A tenancy's periods, each oldest first. */
 /**
  * A rent period. One that an increase started with the index suggestion also
  * has the month and the figure the increase used (openspec: rent-increases,
@@ -30,6 +29,7 @@ export interface RentPeriod extends Period<number> {
   indexFigure?: number
 }
 
+/** A tenancy's periods, each oldest first. */
 export interface TenancyPeriods {
   rent: readonly RentPeriod[]
   /**
