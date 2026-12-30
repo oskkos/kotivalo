@@ -67,8 +67,8 @@ The var goes in all four places of `wrangler.jsonc`, and `src/wrangler-config.te
 
 `features/rent-increases/index-figures.server.ts`, `figuresFor(deps, today)`:
 1. Read the kept figures of the series.
-2. If the latest kept month is older than the latest month that should be published by today (the month before last before the 14th, last month from the 14th), and `consumeLimit(db, 'index:cost_of_living_1951', { windowSeconds: 3600, max: 1 })` allows, read from the source: all months when nothing is kept, otherwise the latest 24, so a revision of a recent month is picked up. Upsert them with `atomically()`, a chunk of rows a statement under D1's bound parameter limit.
-3. A source failure keeps the kept figures (`warn`, or `error` for `invalid`, spec "Cost-of-living index figures").
+2. If the latest kept month is older than the latest month that should be published by today (the month before last before the 14th, last month from the 14th), and `consumeLimit(db, 'index:cost_of_living_1951', { windowSeconds: 3600, max: 1 })` allows, read from the source: all months when nothing is kept, otherwise the latest 24, so a revision of a recent month is picked up. Upsert them with `atomically()`, 50 rows a statement (D1's bound parameter limit, with the series as text): the first read of about 900 months is 19 statements, so the page load stays under D1's 50 queries an invocation.
+3. A source failure keeps the kept figures (`warn`, or `error` for `invalid`, spec "Cost-of-living index figures"). A failed save is logged on its own (`rent_increase.index_save_failed`, `error`), and the form still gets the figures read.
 
 Only the `statfin` source is cached; the `fixed` source is read directly, so tests don't depend on the cache's state and the read-only demo never writes.
 
@@ -95,7 +95,7 @@ Reasons: `increase_first_year_invalid`, `increase_reference_month_invalid`, `inc
 
 ### 8. Logging and the change history
 
-`rent_increase.terms_added`, `rent_increase.terms_edited` and `rent_increase.terms_removed` go through `recordChange` with the tenancy as the record, read as *Korotusehto lisätty*, *Korotusehtoa muokattu* and *Korotusehto poistettu* with the tenants' first names, opening the tenancy's page. `rent_increase.index_fetched` (`info`, the latest month), `rent_increase.index_fetch_failed` (`warn`, the failure) and `rent_increase.index_response_invalid` (`error`) are not changes of a flat and go in `NOT_RECORDED` with that reason.
+`rent_increase.terms_added`, `rent_increase.terms_edited` and `rent_increase.terms_removed` go through `recordChange` with the tenancy as the record, read as *Korotusehto lisätty*, *Korotusehtoa muokattu* and *Korotusehto poistettu* with the tenants' first names, opening the tenancy's page. `rent_increase.index_fetched` (`info`, the latest month), `rent_increase.index_fetch_failed` (`warn`, the failure), `rent_increase.index_response_invalid` (`error`) and `rent_increase.index_save_failed` (`error`) are not changes of a flat and go in `NOT_RECORDED` with that reason.
 
 ## Risks / Trade-offs
 

@@ -147,6 +147,28 @@ describe('Cost-of-living index figures', () => {
     })
   })
 
+  test("Figures that can't be kept are still used", async () => {
+    await repository.upsert('cost_of_living_1951', [figure('2026-11', 2409)])
+    answer = [figure('2026-11', 2410), figure('2026-12', 2415)]
+    on(1, 14)
+    const failing: FiguresDeps = {
+      ...deps(),
+      figures: {
+        all: (series) => repository.all(series),
+        upsert: () => Promise.reject(new Error('D1 is down')),
+      },
+    }
+    expect(await figuresFor(failing)).toEqual(answer)
+    expect(await repository.all('cost_of_living_1951')).toEqual([
+      figure('2026-11', 2409),
+    ])
+    expect(capture.lines).toHaveLength(1)
+    expect(capture.lines[0]).toMatchObject({
+      level: 'error',
+      event: 'rent_increase.index_save_failed',
+    })
+  })
+
   test('A source that keeps nothing is read every time and writes nothing', async () => {
     answer = [figure('2026-11', 2409)]
     await figuresFor(deps(false))
