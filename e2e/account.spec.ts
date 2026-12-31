@@ -55,6 +55,20 @@ test.describe('The account page', () => {
     await expect(page).toHaveURL('/')
   })
 
+  test('What is new comes before the Plus card', async ({ page }) => {
+    await signIn(page, uniqueEmail('uutta'), 'Annika')
+    await openAccount(page)
+
+    const main = page.getByRole('main')
+    const top = async (locator: ReturnType<typeof page.getByRole>) =>
+      (await locator.boundingBox())?.y ?? 0
+    const change = await top(main.getByRole('button', { name: 'Muuta nimeä' }))
+    const row = await top(main.getByRole('link', { name: /^Mitä uutta/ }))
+    const card = await top(main.getByRole('region', { name: 'Ilmaisversio' }))
+    expect(change).toBeLessThan(row)
+    expect(row).toBeLessThan(card)
+  })
+
   test('Opening the email change from the account page', async ({ page }) => {
     await signIn(page, uniqueEmail('osoite'), 'Annika')
     await openAccount(page)

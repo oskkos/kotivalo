@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { ReactNode } from 'react'
 import { SideNav } from '#/components/SideNav'
+import { NewsContext } from '#/components/use-news'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 
 // The account's appearance wins over this device's (spec: "Choosing the
@@ -14,9 +15,12 @@ import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
 // hides it below.
 export function SignedInFrame({
   colorScheme,
+  hasNews,
   children,
 }: {
   colorScheme: ColorScheme
+  /** Something new for the dot on Account. */
+  hasNews: boolean
   children: ReactNode
 }) {
   const pathname = useLocation({ select: (location) => location.pathname })
@@ -28,9 +32,11 @@ export function SignedInFrame({
     return children
   }
   return (
-    <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
-      <SideNav pathname={pathname} />
-      <Box sx={{ flex: 1, minWidth: 0 }}>{children}</Box>
-    </Box>
+    <NewsContext value={hasNews}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+        <SideNav pathname={pathname} />
+        <Box sx={{ flex: 1, minWidth: 0 }}>{children}</Box>
+      </Box>
+    </NewsContext>
   )
 }

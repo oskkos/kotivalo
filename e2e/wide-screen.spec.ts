@@ -44,6 +44,7 @@ import {
   chargeInvoiceFlat,
   expectCardRead,
 } from './support/charge-invoices'
+import { BACK, newsName, openWhatsNew, setNewsSeen } from './support/whats-new'
 import { addUsageCharge, openUsageCharges } from './support/usage-charges'
 import {
   addDocument,
@@ -497,6 +498,32 @@ test.describe('The side navigation on wide screens', () => {
     await waitForHydration(page)
 
     await expect(sideNav(page)).toHaveCount(0)
+  })
+})
+
+test.describe('What is new on wide screens', () => {
+  test('What is new is under Account', async ({ page }) => {
+    await signIn(page, uniqueEmail('wide-news'), 'Annika')
+    await openWhatsNew(page)
+
+    const nav = sideNav(page)
+    await expect(nav.getByRole('link', { name: 'Account' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(page.getByRole('link', { name: BACK })).toBeVisible()
+  })
+
+  test('The dot in the side navigation', async ({ page }) => {
+    const email = uniqueEmail('wide-dot')
+    await signIn(page, email, 'Annika')
+    await setNewsSeen(page.request, email)
+    await page.goto('/')
+    await waitForHydration(page)
+
+    await expect(
+      sideNav(page).getByRole('link', { name: newsName('Account', 'new') }),
+    ).toBeVisible()
   })
 })
 

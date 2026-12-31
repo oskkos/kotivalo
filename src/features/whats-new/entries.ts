@@ -116,3 +116,6 @@ export const ENTRIES = [
 ] as const satisfies readonly Entry[]
 
 export type EntryId = (typeof ENTRIES)[number]['id']
+
+/** An entry that has its texts. */
+export type ListedEntry = Entry & { id: EntryId }

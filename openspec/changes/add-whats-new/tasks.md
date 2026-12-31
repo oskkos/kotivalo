@@ -19,12 +19,12 @@
 
 ## 3. The page, the row and the dot
 
-- [ ] 3.1 The dot in `components/` with its context, given by `SignedInFrame` (decisions 4 and 7), in `BottomNav` and `SideNav` with the accessible name; its contrast in `theme.test.ts`
-- [ ] 3.2 `WhatsNewPage.tsx` and the route `_authed/account_.whats-new.tsx`: months, big entries, improvements, the Plus mark, the guide's links, the back button; marking as seen on opening; `sectionFor`
-- [ ] 3.3 `WhatsNewRow.tsx` on the account page between the profile and the *Kotivalo Plus* card
-- [ ] 3.4 Component tests: the row with an improvement as the newest entry, a month without improvements, the Plus mark's name
-- [ ] 3.5 Playwright `e2e/whats-new.spec.ts` (mobile) with a helper `e2e/support/whats-new.ts` listed in its `README.md`: the page, the row, the dot and its clearing, a new account without a dot, the demo; the side navigation's scenarios in `e2e/wide-screen.spec.ts`; the account page's new scenario; the axe scan of the page
-- [ ] 3.6 `docs/agents/current-state.md`; the added and edited Playwright specs locally, `pnpm check:changed`, commit `feat(whats-new): a page of what is new, with a dot on the account`
+- [x] 3.1 The dot in `components/` with its context, given by `SignedInFrame` (decisions 4 and 7), in `BottomNav` and `SideNav` with the accessible name; its contrast in `theme.test.ts`
+- [x] 3.2 `WhatsNewPage.tsx` and the route `_authed/account_.whats-new.tsx`: months, big entries, improvements, the Plus mark, the guide's links, the back button; marking as seen on opening; `sectionFor`
+- [x] 3.3 `WhatsNewRow.tsx` on the account page between the profile and the *Kotivalo Plus* card
+- [x] 3.4 Component tests: the row with an improvement as the newest entry, a month without improvements, the Plus mark's name
+- [x] 3.5 Playwright `e2e/whats-new.spec.ts` (mobile) with a helper `e2e/support/whats-new.ts` listed in its `README.md`: the page, the row, the dot and its clearing, a new account without a dot, the demo; the side navigation's scenarios in `e2e/wide-screen.spec.ts`; the account page's new scenario; the axe scan of the page
+- [x] 3.6 `docs/agents/current-state.md`; the added and edited Playwright specs locally, `pnpm check:changed`, commit `feat(whats-new): a page of what is new, with a dot on the account`
 
 ## 4. Every proposal says what is new
 

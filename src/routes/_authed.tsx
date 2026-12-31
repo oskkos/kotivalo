@@ -21,7 +21,7 @@ export const Route = createFileRoute('/_authed')({
 function AuthedLayout() {
   const { user } = Route.useRouteContext()
   return (
-    <SignedInFrame colorScheme={user.colorScheme}>
+    <SignedInFrame colorScheme={user.colorScheme} hasNews={user.hasNews}>
       <Outlet />
     </SignedInFrame>
   )

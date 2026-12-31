@@ -15,6 +15,7 @@ import {
 import { SubscriptionPanel } from '#/features/plus-subscription/SubscriptionPanel'
 import { useReturnFromProvider } from '#/features/plus-subscription/use-provider-page'
 import { PlusCard } from '#/features/plus/PlusCard'
+import { WhatsNewRow } from '#/features/whats-new/WhatsNewRow'
 import { redirectToAccountInDemo } from '../-demo-entry'
 import { m } from '#/paraglide/messages.js'
 import { useApplyColorScheme } from '#/theme/use-color-scheme-choice'
@@ -66,6 +67,7 @@ function AccountRoute() {
         locale={user.locale}
         colorScheme={user.colorScheme}
         bottomNav={<BottomNav current="account" />}
+        whatsNewRow={<WhatsNewRow />}
         plusCard={
           <PlusCard status={planStatus}>
             {unread ? <ReasonAlert reason="subscription_unread" /> : null}

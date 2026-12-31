@@ -98,7 +98,7 @@ function HomeRoute() {
     return <FrontPage />
   }
   return (
-    <SignedInFrame colorScheme={user.colorScheme}>
+    <SignedInFrame colorScheme={user.colorScheme} hasNews={user.hasNews}>
       <FlatsList data={data} />
     </SignedInFrame>
   )

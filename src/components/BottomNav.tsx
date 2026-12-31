@@ -18,6 +18,8 @@ import {
   TaxesIcon,
   type NavPage,
 } from './nav-items'
+import { NewsText, WithNewsDot } from './NewsDot'
+import { useHasNews } from './use-news'
 
 export type { NavPage }
 
@@ -26,6 +28,8 @@ function Tab(props: {
   current: boolean
   label: string
   icon: React.ReactNode
+  /** Shows the dot for what is new. */
+  news?: boolean
 }) {
   return (
     <ButtonBase
@@ -41,18 +45,20 @@ function Tab(props: {
         fontFamily: 'inherit',
       }}
     >
-      {props.icon}
+      <WithNewsDot news={props.news ?? false}>{props.icon}</WithNewsDot>
       <Typography
         component="span"
         sx={{ fontSize: 12, fontWeight: props.current ? 900 : 800 }}
       >
         {props.label}
+        {props.news ? <NewsText /> : null}
       </Typography>
     </ButtonBase>
   )
 }
 
 export function BottomNav({ current }: { current: NavPage }) {
+  const news = useHasNews()
   return (
     <Box
       component="nav"
@@ -111,6 +117,7 @@ export function BottomNav({ current }: { current: NavPage }) {
           current={current === 'account'}
           label={m.account_title()}
           icon={<AccountIcon />}
+          news={news}
         />
       </Box>
     </Box>
