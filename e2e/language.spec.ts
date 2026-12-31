@@ -7,7 +7,7 @@ import { NOTHING_SAVED } from './support/language'
 const TAGLINE = {
   fi: 'Valoa vuokranantajan arkeen',
   sv: 'Ljus i hyresvärdens vardag',
-  en: "Light for a landlord's everyday work",
+  en: "Light for a landlord's everyday life",
 }
 
 async function expectLanguage(page: Page, locale: keyof typeof TAGLINE) {

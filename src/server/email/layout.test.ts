@@ -73,7 +73,7 @@ describe('renderEmail', () => {
     [
       'en',
       "If the button doesn't work",
-      "Light for a landlord's everyday work",
+      "Light for a landlord's everyday life",
     ],
   ] as const)(
     'uses the %s messages for the shared parts',

@@ -246,7 +246,7 @@
   "amounts_undo_text": "The previous amount, {amount} from {date}, applies again.",
   "amounts_undo_title": "Undo the amount from {date}?",
   "amounts_upcoming": "From {date}: {amount}",
-  "app_tagline": "Light for a landlord's everyday work",
+  "app_tagline": "Light for a landlord's everyday life",
   "attention_charges_missing": "No charges added",
   "attention_contract_text": "{name} · tenancy started {date}",
   "attention_count": [
@@ -990,7 +990,7 @@
   "front_page_shot_summary_alt": "The year summary and an owner's form 7H figures",
   "front_page_shots_title": "What Kotivalo looks like",
   "front_page_sign_in": "Sign in",
-  "front_page_title": "Kotivalo – Light for a landlord's everyday work",
+  "front_page_title": "Kotivalo – Light for a landlord's everyday life",
   "install_app_button": "Install Kotivalo",
   "install_app_button_computer": "Install on this computer",
   "install_app_installed": "You're using Kotivalo as an app.",
