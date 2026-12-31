@@ -32,6 +32,7 @@
     "guide:build": "pnpm --filter kotivalo-guide build",
     "guide:capture": "playwright test --config docs/guide/playwright.config.ts",
     "guide:check": "node scripts/check-guide.ts",
+    "news:check": "node scripts/check-news.ts",
     "demo:fill": "playwright test --config docs/guide/playwright.demo.config.ts",
     "guide:hash": "node scripts/guide-hash.ts",
     "tax-guidance": "node scripts/tax-guidance.ts",

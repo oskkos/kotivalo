@@ -122,6 +122,8 @@ jobs:
       - run: pnpm check:traceability
       # The user guide's pages against the specs (docs/guide); files only.
       - run: pnpm guide:check
+      # What every proposal says is new against the app's list; files only.
+      - run: pnpm news:check
 
   # Playwright in four shards, each on its own machine with its own server
   # and local D1, so the run takes about a quarter of the time. Playwright

@@ -28,11 +28,11 @@
 
 ## 4. Every proposal says what is new
 
-- [ ] 4.1 `scripts/news/check.ts`: reading the section and `checkNews()`; `scripts/check-news.ts`; `pnpm news:check` in `package.json` (decision 8)
-- [ ] 4.2 Vitest `scripts/news/check.test.ts`: every scenario of "Every proposal says what is new"
-- [ ] 4.3 `pnpm news:check` in the `traceability` job of `.github/workflows/ci.yml`
-- [ ] 4.4 `openspec/config.yaml`: the section in `rules.proposal`, the entry with its translations on top of the list in `rules.tasks`; CLAUDE.md: the command, and the rule beside the user guide's under "Commits within a change"; `.claude/agents/pr-reviewer.md`: compare the section's size and text with what the pull request does
-- [ ] 4.5 `pnpm check:changed`, `pnpm news:check`, commit `ci(whats-new): check that every proposal says what is new`
+- [x] 4.1 `scripts/news/check.ts`: reading the section and `checkNews()`; `scripts/check-news.ts`; `pnpm news:check` in `package.json` (decision 8)
+- [x] 4.2 Vitest `scripts/news/check.test.ts`: every scenario of "Every proposal says what is new"
+- [x] 4.3 `pnpm news:check` in the `traceability` job of `.github/workflows/ci.yml`
+- [x] 4.4 `openspec/config.yaml`: the section in `rules.proposal`, the entry with its translations on top of the list in `rules.tasks`; CLAUDE.md: the command, and the rule beside the user guide's under "Commits within a change"; `.claude/agents/pr-reviewer.md`: compare the section's size and text with what the pull request does
+- [x] 4.5 `pnpm check:changed`, `pnpm news:check`, commit `ci(whats-new): check that every proposal says what is new`
 
 ## 5. The user guide
 
