@@ -7,9 +7,12 @@ import {
   setColorSchemeCookie,
   syncColorSchemeCookie,
 } from '#/features/account/color-scheme-cookie.server'
+import { planRepository } from '#/features/plus/plan.repository.server'
 import { TERMS_VERSION } from '#/features/privacy/version'
+import { hasNews } from '#/features/whats-new/whats-new.server'
 import { getLocale } from '#/paraglide/runtime.js'
 import { getRequestContext } from '#/server/platform/context.server'
+import { isDemo } from '#/server/platform/demo.server'
 import { consumeLimit } from '#/server/platform/limits.server'
 import { setDisplayName as setName } from './display-name.server'
 import { setLocaleCookie } from './locale-cookie.server'
@@ -81,7 +84,8 @@ export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
     if (!session) {
       return null
     }
-    const { email, name, locale, colorScheme, termsVersion } = session.user
+    const { id, email, name, locale, colorScheme, termsVersion, whatsNewSeen } =
+      session.user
     const localeReset = getLocale() !== locale
     if (localeReset) {
       setLocaleCookie(locale)
@@ -94,6 +98,12 @@ export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
       localeReset,
       colorScheme,
       termsAccepted: termsVersion === TERMS_VERSION,
+      // The demo can't save that the page was opened, so it has no dot.
+      hasNews:
+        !isDemo() &&
+        (await hasNews(whatsNewSeen, () =>
+          planRepository(getRequestContext().db).usesPlus(id),
+        )),
     }
   },
 )

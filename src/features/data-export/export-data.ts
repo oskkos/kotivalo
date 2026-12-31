@@ -38,6 +38,8 @@ export interface ExportAccount {
   termsVersion: number | null
   /** When they were accepted, an instant (ISO 8601); null if never. */
   termsAcceptedAt: string | null
+  /** The id of the newest entry of what is new seen; null if none. */
+  whatsNewSeen: string | null
   /** When the user got Kotivalo Plus, an instant; null without Plus. */
   plusSince: string | null
   /** When a Plus granted for a limited time ends, an instant; null for others. */

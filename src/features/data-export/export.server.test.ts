@@ -218,6 +218,22 @@ beforeEach(async () => {
   })
 })
 
+describe('What is new in the data export', () => {
+  test('The seen entry in the export', async () => {
+    const none = await loadExportData(deps())
+    expect(none.account.whatsNewSeen).toBeNull()
+
+    await userRepository(db).setWhatsNewSeen('annika', 'rent-increase', now)
+    const data = await loadExportData(deps())
+
+    expect(data.account.whatsNewSeen).toBe('rent-increase')
+    const account = exportFiles(data, 'fi')[0]
+    const [heading = '', row = ''] = account.text.split('\r\n')
+    const column = heading.split(';').indexOf('Viimeksi nähty uutuus')
+    expect(row.split(';')[column]).toBe('rent-increase')
+  })
+})
+
 describe('What the data export contains', () => {
   test("A tenancy's rent account and reference are included", async () => {
     const created = await tenancyRepository(db).createWithRent(
@@ -835,6 +851,7 @@ describe('What the data export contains', () => {
       createdAt: '2026-11-19T00:00:00.000Z',
       termsVersion: null,
       termsAcceptedAt: null,
+      whatsNewSeen: null,
       plusSince: '2026-11-19T00:00:00.000Z',
       plusEndsAt: null,
       subscription: null,

@@ -22,6 +22,8 @@ export interface AuthUser {
   colorScheme: ColorScheme
   /** The version of the terms of use the user accepted; null if none. */
   termsVersion: number | null
+  /** The newest entry of what is new the user has seen; null if none. */
+  whatsNewSeen: string | null
 }
 
 export interface AuthSession {

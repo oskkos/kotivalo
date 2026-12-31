@@ -75,6 +75,14 @@ test.describe('The privacy notice', () => {
     await expect(page.getByText(/lukitusnäytöllä/)).toBeVisible()
   })
 
+  test('The privacy notice names what is new', async ({ page }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(/minkä sovelluksen uutuuksista olet viimeksi nähnyt/),
+    ).toBeVisible()
+  })
+
   test('The privacy notice names the receipt reading', async ({ page }) => {
     await page.goto('/privacy')
 

@@ -206,6 +206,7 @@ export async function loadExportData(deps: ExportDeps): Promise<ExportData> {
       createdAt: account.createdAt.toISOString(),
       termsVersion: account.termsVersion,
       termsAcceptedAt: account.termsAcceptedAt?.toISOString() ?? null,
+      whatsNewSeen: account.whatsNewSeen,
       plusSince: plusPeriod?.since.toISOString() ?? null,
       plusEndsAt: plusPeriod?.endsAt?.toISOString() ?? null,
       subscription: billing ? exportSubscription(billing) : null,

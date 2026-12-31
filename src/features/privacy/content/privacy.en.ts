@@ -27,7 +27,7 @@ export const privacyEn: LegalDocument = {
       blocks: [
         p(
           strong('User account.'),
-          ' Your email address, the name you give yourself, your language and appearance, and when the account was created. You sign in with the email address, and your name is shown to the people you share a flat with. Basis: providing the service to you under the terms of use (contract).',
+          ' Your email address, the name you give yourself, your language and appearance, and when the account was created. You sign in with the email address, and your name is shown to the people you share a flat with. We also store which of the app’s news you have seen last, so that Kotivalo knows whether there is something new for you. Basis: providing the service to you under the terms of use (contract).',
         ),
         p(
           strong('Signing in.'),

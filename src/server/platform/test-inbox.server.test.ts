@@ -15,6 +15,7 @@ import {
   testPlusResponse,
   testRemindersResponse,
   testTermsVersionResponse,
+  testWhatsNewResponse,
 } from './test-inbox.server'
 import { testPushResponse } from './test-push.server'
 
@@ -318,5 +319,43 @@ describe('The test hooks are open only where no email is sent', () => {
     expect(
       demoTag({ ...off, APP_ENVIRONMENT: 'production' }, headers),
     ).toBeUndefined()
+  })
+})
+
+describe('Test hook for what is new', () => {
+  const capture = { EMAIL_TRANSPORT: 'capture' }
+  const post = (query: string) =>
+    new Request(`http://localhost:3000/api/test/whats-new?${query}`, {
+      method: 'POST',
+    })
+  const seen = () =>
+    env.DB.prepare("SELECT whats_new_seen FROM user WHERE id = 'anna'")
+      .first<{ whats_new_seen: string | null }>()
+      .then((row) => row?.whats_new_seen)
+
+  beforeEach(async () => {
+    await emptyTables('user')
+    await addTestUser('anna')
+  })
+
+  test('sets and clears what the account has seen', async () => {
+    await testWhatsNewResponse(
+      post('email=anna@example.com&seen=ledger'),
+      capture,
+    )
+    expect(await seen()).toBe('ledger')
+
+    await testWhatsNewResponse(post('email=anna@example.com'), capture)
+    expect(await seen()).toBeNull()
+  })
+
+  test('is not there where email is sent', async () => {
+    const response = await testWhatsNewResponse(
+      post('email=anna@example.com&seen=ledger'),
+      { EMAIL_TRANSPORT: 'resend' },
+    )
+
+    expect(response.status).toBe(404)
+    expect(await seen()).toBeNull()
   })
 })

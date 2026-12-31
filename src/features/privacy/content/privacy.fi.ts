@@ -27,7 +27,7 @@ export const privacyFi: LegalDocument = {
       blocks: [
         p(
           strong('Käyttäjätili.'),
-          ' Sähköpostiosoitteesi, nimi jonka annat itsellesi, kieli ja ulkoasuvalinta sekä tilin luontiaika. Sähköpostiosoitteella kirjaudut sisään, ja nimesi näkyy niille, joiden kanssa jaat asunnon. Peruste: käyttöehtojen mukaisen palvelun tarjoaminen sinulle (sopimus).',
+          ' Sähköpostiosoitteesi, nimi jonka annat itsellesi, kieli ja ulkoasuvalinta sekä tilin luontiaika. Sähköpostiosoitteella kirjaudut sisään, ja nimesi näkyy niille, joiden kanssa jaat asunnon. Lisäksi tallennetaan, minkä sovelluksen uutuuksista olet viimeksi nähnyt, jotta Kotivalo tietää, onko sinulle jotain uutta. Peruste: käyttöehtojen mukaisen palvelun tarjoaminen sinulle (sopimus).',
         ),
         p(
           strong('Kirjautuminen.'),

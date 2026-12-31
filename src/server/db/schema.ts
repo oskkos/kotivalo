@@ -56,6 +56,11 @@ export const user = sqliteTable('user', {
     .notNull()
     .default(true),
   /**
+   * The id of the newest entry of what is new the user has seen (openspec:
+   * whats-new); null before they have seen any.
+   */
+  whatsNewSeen: text('whats_new_seen'),
+  /**
    * When the user deleted their account. The row stays, anonymised, because
    * other people's records refer to it; null for a live account.
    */

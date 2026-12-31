@@ -136,6 +136,11 @@ export function createAuth(options: AuthOptions): Auth {
           required: false,
           input: false,
         },
+        whatsNewSeen: {
+          type: 'string',
+          required: false,
+          input: false,
+        },
       },
     },
     databaseHooks: {
@@ -197,6 +202,7 @@ export function createAuth(options: AuthOptions): Auth {
     locale?: unknown
     colorScheme?: unknown
     termsVersion?: unknown
+    whatsNewSeen?: unknown
   }): AuthUser => ({
     id: u.id,
     email: u.email,
@@ -204,6 +210,7 @@ export function createAuth(options: AuthOptions): Auth {
     locale: toLocale(u.locale),
     colorScheme: toColorScheme(u.colorScheme),
     termsVersion: typeof u.termsVersion === 'number' ? u.termsVersion : null,
+    whatsNewSeen: typeof u.whatsNewSeen === 'string' ? u.whatsNewSeen : null,
   })
 
   /** Checks a code of an address that has an account, without using it up. */

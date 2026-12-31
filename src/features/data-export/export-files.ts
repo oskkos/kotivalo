@@ -384,6 +384,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
         () => m.data_export_col_created({}, opts(locale)),
         () => m.data_export_col_terms_version({}, opts(locale)),
         () => m.data_export_col_terms_accepted({}, opts(locale)),
+        () => m.data_export_col_whats_new_seen({}, opts(locale)),
         () => m.data_export_col_plus({}, opts(locale)),
         () => m.data_export_col_plus_since({}, opts(locale)),
         () => m.data_export_col_plus_granted_until({}, opts(locale)),
@@ -409,6 +410,7 @@ export function exportFiles(data: ExportData, locale: Locale): ExportSheet[] {
           data.account.termsAcceptedAt === null
             ? ''
             : day(data.account.termsAcceptedAt),
+          data.account.whatsNewSeen ?? '',
           data.account.plusSince === null
             ? m.data_export_no({}, opts(locale))
             : m.data_export_yes({}, opts(locale)),

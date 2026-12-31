@@ -45,6 +45,7 @@ import { Route as ApiTestPlusRouteImport } from './routes/api/test/plus'
 import { Route as ApiTestPushRouteImport } from './routes/api/test/push'
 import { Route as ApiTestRemindersRouteImport } from './routes/api/test/reminders'
 import { Route as ApiTestTermsVersionRouteImport } from './routes/api/test/terms-version'
+import { Route as ApiTestWhatsNewRouteImport } from './routes/api/test/whats-new'
 import { Route as AuthedPropertiesPropertyIdIndexRouteImport } from './routes/_authed/properties/$propertyId/index'
 import { Route as AuthedPropertiesPropertyIdChangesRouteImport } from './routes/_authed/properties/$propertyId/changes'
 import { Route as AuthedPropertiesPropertyIdChargesRouteImport } from './routes/_authed/properties/$propertyId/charges'
@@ -268,6 +269,11 @@ const ApiTestRemindersRoute = ApiTestRemindersRouteImport.update({
 const ApiTestTermsVersionRoute = ApiTestTermsVersionRouteImport.update({
   id: '/api/test/terms-version',
   path: '/api/test/terms-version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTestWhatsNewRoute = ApiTestWhatsNewRouteImport.update({
+  id: '/api/test/whats-new',
+  path: '/api/test/whats-new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedPropertiesPropertyIdIndexRoute =
@@ -564,6 +570,7 @@ export interface FileRoutesByFullPath {
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
+  '/api/test/whats-new': typeof ApiTestWhatsNewRoute
   '/year-summary/': typeof AuthedYearSummaryIndexRoute
   '/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
@@ -643,6 +650,7 @@ export interface FileRoutesByTo {
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
+  '/api/test/whats-new': typeof ApiTestWhatsNewRoute
   '/year-summary': typeof AuthedYearSummaryIndexRoute
   '/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
@@ -725,6 +733,7 @@ export interface FileRoutesById {
   '/api/test/push': typeof ApiTestPushRoute
   '/api/test/reminders': typeof ApiTestRemindersRoute
   '/api/test/terms-version': typeof ApiTestTermsVersionRoute
+  '/api/test/whats-new': typeof ApiTestWhatsNewRoute
   '/_authed/year-summary/': typeof AuthedYearSummaryIndexRoute
   '/_authed/properties/$propertyId/changes': typeof AuthedPropertiesPropertyIdChangesRoute
   '/_authed/properties/$propertyId/charges': typeof AuthedPropertiesPropertyIdChargesRoute
@@ -807,6 +816,7 @@ export interface FileRouteTypes {
     | '/api/test/push'
     | '/api/test/reminders'
     | '/api/test/terms-version'
+    | '/api/test/whats-new'
     | '/year-summary/'
     | '/properties/$propertyId/changes'
     | '/properties/$propertyId/charges'
@@ -886,6 +896,7 @@ export interface FileRouteTypes {
     | '/api/test/push'
     | '/api/test/reminders'
     | '/api/test/terms-version'
+    | '/api/test/whats-new'
     | '/year-summary'
     | '/properties/$propertyId/changes'
     | '/properties/$propertyId/charges'
@@ -967,6 +978,7 @@ export interface FileRouteTypes {
     | '/api/test/push'
     | '/api/test/reminders'
     | '/api/test/terms-version'
+    | '/api/test/whats-new'
     | '/_authed/year-summary/'
     | '/_authed/properties/$propertyId/changes'
     | '/_authed/properties/$propertyId/charges'
@@ -1035,6 +1047,7 @@ export interface RootRouteChildren {
   ApiTestPushRoute: typeof ApiTestPushRoute
   ApiTestRemindersRoute: typeof ApiTestRemindersRoute
   ApiTestTermsVersionRoute: typeof ApiTestTermsVersionRoute
+  ApiTestWhatsNewRoute: typeof ApiTestWhatsNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1289,6 +1302,13 @@ declare module '@tanstack/react-router' {
       path: '/api/test/terms-version'
       fullPath: '/api/test/terms-version'
       preLoaderRoute: typeof ApiTestTermsVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/test/whats-new': {
+      id: '/api/test/whats-new'
+      path: '/api/test/whats-new'
+      fullPath: '/api/test/whats-new'
+      preLoaderRoute: typeof ApiTestWhatsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/properties/$propertyId/': {
@@ -1796,6 +1816,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTestPushRoute: ApiTestPushRoute,
   ApiTestRemindersRoute: ApiTestRemindersRoute,
   ApiTestTermsVersionRoute: ApiTestTermsVersionRoute,
+  ApiTestWhatsNewRoute: ApiTestWhatsNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

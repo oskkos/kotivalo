@@ -664,6 +664,7 @@
   "data_export_col_turned_on": "Turned on (date)",
   "data_export_col_type": "Type",
   "data_export_col_website": "Website",
+  "data_export_col_whats_new_seen": "Latest news item seen",
   "data_export_failed": "Your data could not be downloaded.",
   "data_export_file_account": "account",
   "data_export_file_building_contacts": "building contacts",
