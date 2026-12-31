@@ -108,7 +108,7 @@ December 2026, newest first. The Finnish texts to approve; Swedish and English f
 - [Everything gets the size `big`] → the proposal's reader sees it before anything is built; the reviewer agent questions it.
 - [Two open pull requests both add an entry on top] → a merge conflict in one list, solved by keeping both with the later one on top.
 - [An entry goes live and its deploy is rolled back] → the entry goes with it. A user who saw it has an id the older release doesn't know, so there everything counts as unseen until the feature is back. Harmless and short.
-- [A Playwright test that depends on the real list breaks when entries change] → the tests of the rule use lists of their own in Vitest; Playwright sets what is seen through the test hook and expects only that some big entry for everyone exists.
+- [A Playwright test that depends on the real list breaks when entries change] → the tests of the rule use lists of their own in Vitest; Playwright sets what is seen through the test hook and picks its entries from the list by what they are, never by name. It needs a big entry for everyone, a big Plus entry and a month with both a big entry and an improvement.
 
 ## Migration Plan
 

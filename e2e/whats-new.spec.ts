@@ -3,9 +3,24 @@ import { checkAccessibility } from './support/axe'
 import { demoPeople, enterAs, playDemo } from './support/demo'
 import { FINNISH, SWEDISH } from './support/language'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
-import { newsName, openWhatsNew, setNewsSeen } from './support/whats-new'
+import {
+  NEWS,
+  newestNews,
+  newsName,
+  newsText,
+  openWhatsNew,
+  setNewsSeen,
+} from './support/whats-new'
+import type { Entry } from '../src/features/whats-new/entries'
+import { formatMonth } from '../src/lib/format'
 
 test.use(FINNISH)
+
+type Big = Extract<Entry, { size: 'big' }>
+
+// The entries change with every feature, so the tests pick theirs from the
+// list by what they need, never by name.
+const isBig = (entry: Entry): entry is Big => entry.size === 'big'
 
 const bottomNav = (page: Page) =>
   page.getByRole('navigation', { name: 'Päänavigaatio' })
@@ -37,16 +52,32 @@ test.describe('The page of what is new', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Mitä uutta' }),
     ).toBeVisible()
-    const month = page.getByRole('region', { name: 'Joulukuu 2026' })
-    const entry = month.getByRole('article', {
-      name: 'Ehdotus vuokrankorotuksesta',
+    // The newest month with both a big entry and an improvement.
+    const improvement = newestNews(
+      (entry): entry is Entry =>
+        !isBig(entry) &&
+        NEWS.some((other) => isBig(other) && other.month === entry.month),
+    )
+    const big = newestNews(
+      (entry): entry is Big =>
+        isBig(entry) && entry.month === improvement.month,
+    )
+    const [year, number] = big.month.split('-').map(Number)
+    const month = page.getByRole('region', {
+      name: formatMonth(year, number, 'fi'),
     })
-    await expect(entry).toContainText('Sinä päätät summan.')
+    const entry = month.getByRole('article', {
+      name: newsText(big, 'title', 'fi'),
+      exact: true,
+    })
+    await expect(entry).toContainText(newsText(big, 'text', 'fi'))
     await expect(
       month.getByRole('heading', { level: 3, name: 'Myös parannettu' }),
     ).toBeVisible()
     await expect(
-      month.getByRole('listitem').filter({ hasText: 'Muutoshistoria' }),
+      month
+        .getByRole('listitem')
+        .filter({ hasText: newsText(improvement, 'text', 'fi') }),
     ).toBeVisible()
     await checkAccessibility(page, testInfo, "what's new")
   })
@@ -67,12 +98,16 @@ test.describe('The page of what is new', () => {
       await signIn(page, uniqueEmail('guide'), 'Annika')
       await openWhatsNew(page)
 
+      const big = newestNews(isBig)
       const link = page
-        .getByRole('article', { name: 'Förslag till hyreshöjning' })
+        .getByRole('article', {
+          name: newsText(big, 'title', 'sv'),
+          exact: true,
+        })
         .getByRole('link')
       await expect(link).toHaveAttribute(
         'href',
-        'https://ohje.kotivalo.app/sv/vuokrankorotus/',
+        `https://ohje.kotivalo.app/sv/${big.guide}/`,
       )
       await expect(link).toHaveAttribute('target', '_blank')
     })
@@ -84,9 +119,13 @@ test.describe('The Plus mark in the app', () => {
     await signIn(page, uniqueEmail('pekka'), 'Pekka')
     await openWhatsNew(page)
 
+    const plus = newestNews((entry): entry is Big => isBig(entry) && entry.plus)
     await expect(
       page
-        .getByRole('article', { name: 'Tilasto' })
+        .getByRole('article', {
+          name: newsText(plus, 'title', 'fi'),
+          exact: true,
+        })
         .getByRole('img', { name: 'Kotivalo Plus' }),
     ).toBeVisible()
   })
@@ -98,7 +137,9 @@ test.describe('What is new on the account page', () => {
   }, testInfo) => {
     await signInUnseen(page, 'rivi')
     await account(page).or(accountWithDot(page)).click()
-    await expect(row(page)).toContainText('Ehdotus vuokrankorotuksesta')
+    await expect(row(page)).toContainText(
+      newsText(newestNews(isBig), 'title', 'fi'),
+    )
     await checkAccessibility(page, testInfo, 'account with the dot')
 
     await row(page).click()
