@@ -34,7 +34,8 @@ Correctness first, then the project's rules. Order by how much a finding would h
    - Each data change logs one `info` event `<capability>.<what_happened>` with ids only; `error` only for things someone must look at.
    - Theme slots, not hex values; touch targets at least 44 px.
 5. **Tests.** Every scenario has a test named after it inside `describe('<Requirement>')`; every requirement has a Playwright test or a recorded `**No Playwright test:**` reason; CI checks that the names match. Do the tests actually assert the scenario, or would they pass with the feature broken? Run a test (`pnpm test <file>`) only to settle a doubt about a finding: the implementer and CI have run them. Read CI's result with `gh pr checks <n>` and report failures; don't wait for a run in progress.
-6. **Commits.** Each commit matches one `## N.` group of `tasks.md`, uses Conventional Commits, and typechecks, lints and passes the tests of what it touches (nothing used before it is added). CI runs on the PR's tip only. Commits after the archive commit are fine.
+6. **What's new.** The proposal's section `## What's new` against what the pull request does: is the size right (`big` is a new feature a landlord would go and try and lights every user's dot, `improvement` a change worth a line, `none` needs a real reason), does the text say what the app does, is `plus` right in the entry, and is a new entry on top of the list? `pnpm news:check` only compares the texts.
+7. **Commits.** Each commit matches one `## N.` group of `tasks.md`, uses Conventional Commits, and typechecks, lints and passes the tests of what it touches (nothing used before it is added). CI runs on the PR's tip only. Commits after the archive commit are fine.
 
 Don't report style that ESLint or Prettier would catch, matters of taste, or things the specs decided on purpose. If you think a spec decision itself is wrong, report it once as a `question`.
 

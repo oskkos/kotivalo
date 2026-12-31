@@ -42,6 +42,7 @@ rules:
   proposal:
     - List the tables the change adds or alters. Tables land in the change of the feature that needs them, with their migration and repository.
     - Name the UI screens touched and point to the matching Design canvas screen, or say there is none.
+    - "Add a section `## What's new`, approved with the proposal, with a line `**Size:**` that is `big`, `improvement` or `none: <reason>`. For `big` also `**Entry:**` (the entry's id), `**Title:**` and `**Text:**` in Finnish (one or two sentences); for `improvement` `**Entry:**` and `**Text:**` (one line). `big` lights the dot on the account for every user who can use the feature, so it is for a new feature a landlord would go and try."
   specs:
     - Name each requirement uniquely across all specs; tests match it by name with test.describe('<Requirement>').
     - Every scenario gets a test named test('<Scenario>') inside that describe (Vitest or Playwright).
@@ -55,6 +56,7 @@ rules:
     - Domain calculations are pure functions in lib/ or the feature folder, with no database access.
   tasks:
     - Each `## N.` group is one commit, ordered schema and migration, platform and server code, shared patterns, server functions with Workers tests, UI with Playwright tests, turning the behaviour on, archive. Every group typechecks, lints and passes the tests of what it touches (`pnpm check:changed`, once per group; CI runs on the PR's tip), and aims for under about 500 changed lines (not counting migrations, lockfiles, generated files); the size is for planning, not for splitting groups during implementation. A dependency and its docs land in the group that first uses them.
+    - "When the proposal's size is `big` or `improvement`, the group that turns the behaviour on adds the entry on top of `ENTRIES` (`src/features/whats-new/entries.ts`), also after a rebase, with its `whats_new_<id>_*` messages in Finnish (as approved in the proposal), Swedish and English and its line in `texts.ts`."
     - Include the schema change, `pnpm db:generate` and the committed migration, the repository with Workers tests, and the Finnish, Swedish and English messages.
     - Log each data change at info once it succeeded (`<capability>.<what_happened>`, ids not values) and each failure at its level, with tests asserting the events (CLAUDE.md, Logging).
     - A scheduled job logs a completion line at info on every run, also when it had nothing to do, and gets an entry in the monitor's `JOBS` (`scripts/monitor/checks.ts`, README "Alerts").
