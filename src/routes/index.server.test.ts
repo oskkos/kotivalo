@@ -28,6 +28,15 @@ vi.mock('@tanstack/react-start', async (importOriginal) => {
   }
 })
 
+// A list of its own: the real one has a big entry for everyone on top, so it
+// can't have only a Plus feature unseen, the one case that asks the database.
+vi.mock('#/features/whats-new/entries', () => ({
+  ENTRIES: [
+    { id: 'plus', month: '2027-01', size: 'big', plus: true, guide: 'tilasto' },
+    { id: 'old', month: '2026-12', size: 'improvement', plus: false },
+  ],
+}))
+
 const DAY = 24 * 60 * 60 * 1000
 /** Left free on the page, for the next feature that adds a query to it. */
 const HEADROOM = 10
@@ -185,6 +194,17 @@ describe('The D1 queries of loading the flats list', () => {
     await env.DB.prepare('UPDATE session SET expires_at = ?')
       .bind(now.getTime() + 28 * DAY)
       .run()
+    const { data, counter } = await loadPage(cookie)
+
+    expect(data).not.toBeNull()
+    expect(counter.queries).toBeLessThanOrEqual(
+      D1_FREE_QUERIES_PER_INVOCATION - HEADROOM,
+    )
+  })
+
+  test('also when only a Plus entry of what is new is unseen', async () => {
+    const { cookie } = await letFlat()
+    await env.DB.prepare("UPDATE user SET whats_new_seen = 'old'").run()
     const { data, counter } = await loadPage(cookie)
 
     expect(data).not.toBeNull()

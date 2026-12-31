@@ -20,6 +20,7 @@ const sessionOf = (id: string): AuthSession => ({
     locale: 'fi',
     colorScheme: 'system',
     termsVersion: 1,
+    whatsNewSeen: null,
   },
   expiresAt: new Date(0),
 })

@@ -2,6 +2,7 @@
 // the rest of the user table (openspec: authentication).
 import { and, eq, gte, inArray, lt, ne, or } from 'drizzle-orm'
 import { TERMS_VERSION } from '#/features/privacy/version'
+import { ENTRIES } from '#/features/whats-new/entries'
 import type { ColorScheme } from '#/lib/color-scheme'
 import type { Locale } from '#/paraglide/runtime.js'
 import {
@@ -27,6 +28,7 @@ export interface AccountDetails {
   createdAt: Date
   termsVersion: number | null
   termsAcceptedAt: Date | null
+  whatsNewSeen: string | null
 }
 
 /**
@@ -50,6 +52,7 @@ export function userRepository(db: Db) {
           createdAt: user.createdAt,
           termsVersion: user.termsVersion,
           termsAcceptedAt: user.termsAcceptedAt,
+          whatsNewSeen: user.whatsNewSeen,
         })
         .from(user)
         .where(eq(user.id, userId))
@@ -64,8 +67,8 @@ export function userRepository(db: Db) {
      *   to their address, their codes, sessions, `account` rows and the
      *   record of reminders sent to them
      * - empties the name, replaces the address with one that can't receive
-     *   mail, clears the picture and the verified mark, and sets
-     *   `deleted_at`
+     *   mail, clears the picture, the verified mark and the seen entry of
+     *   what is new, and sets `deleted_at`
      * Ownership periods and what the user recorded stay.
      */
     anonymiseStatements(
@@ -115,6 +118,7 @@ export function userRepository(db: Db) {
             email: `deleted-${userId}@deleted.invalid`,
             image: null,
             emailVerified: false,
+            whatsNewSeen: null,
             deletedAt: now,
             updatedAt: now,
           })
@@ -151,9 +155,10 @@ export function userRepository(db: Db) {
 
     /**
      * The first name, saved on the welcome page, is also accepting the
-     * current terms of use, so both are written in one `UPDATE`. It writes
-     * only while the stored name is still empty; `false` when it wasn't,
-     * and nothing was written.
+     * current terms of use, so both are written in one `UPDATE`, with the
+     * newest entry of what is new as seen: a new user has nothing new. It
+     * writes only while the stored name is still empty; `false` when it
+     * wasn't, and nothing was written.
      */
     async setFirstName(
       userId: string,
@@ -166,6 +171,7 @@ export function userRepository(db: Db) {
           name,
           termsVersion: TERMS_VERSION,
           termsAcceptedAt: now,
+          whatsNewSeen: ENTRIES[0].id,
           updatedAt: now,
         })
         .where(and(eq(user.id, userId), eq(user.name, '')))
@@ -190,6 +196,18 @@ export function userRepository(db: Db) {
       await db
         .update(user)
         .set({ termsVersion: version, termsAcceptedAt: now, updatedAt: now })
+        .where(eq(user.id, userId))
+    },
+
+    /** Stores the newest entry of what is new the user has seen. */
+    async setWhatsNewSeen(
+      userId: string,
+      id: string,
+      now: Date,
+    ): Promise<void> {
+      await db
+        .update(user)
+        .set({ whatsNewSeen: id, updatedAt: now })
         .where(eq(user.id, userId))
     },
 

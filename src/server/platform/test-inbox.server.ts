@@ -135,6 +135,29 @@ export async function testPlusResponse(
   return new Response(null, { status: 204 })
 }
 
+/**
+ * POST /api/test/whats-new?email=<address>&seen=<id>: sets the newest entry of
+ * what is new that account has seen (none without `seen`), so Playwright can
+ * play a user who has or hasn't seen the news. Open only with the test hooks.
+ */
+export async function testWhatsNewResponse(
+  request: Request,
+  mailerEnv: EmailTransportEnv = env,
+): Promise<Response> {
+  if (!testHooksOpen(mailerEnv)) {
+    return new Response('Not found', { status: 404 })
+  }
+  const params = new URL(request.url).searchParams
+  const email = params.get('email')?.toLowerCase()
+  if (!email) {
+    return new Response('Missing email', { status: 400 })
+  }
+  await env.DB.prepare('UPDATE user SET whats_new_seen = ? WHERE email = ?')
+    .bind(params.get('seen'), email)
+    .run()
+  return new Response(null, { status: 204 })
+}
+
 /** What the reminders hook runs: the day and the one account. */
 export interface TestRemindersRun {
   today: string

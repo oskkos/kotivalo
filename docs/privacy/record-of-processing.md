@@ -7,7 +7,7 @@ use (`terms.*.ts`): a new kind of personal data changes all three.
 Not legal advice. Check against the Finnish Data Protection Ombudsman's
 guidance (tietosuoja.fi) before opening the app to people outside the team.
 
-Last reviewed: 2026-12-18.
+Last reviewed: 2027-01-01.
 
 ## Who
 
@@ -24,16 +24,16 @@ Last reviewed: 2026-12-18.
 
 ### 1.1 User accounts
 
-|               |                                                                                                                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Purpose       | Signing in, and showing a user's name to the people they share a flat with                                                                                                                                          |
-| Legal basis   | Contract (art. 6(1)(b)): providing the service under the terms of use                                                                                                                                               |
-| Data subjects | Users                                                                                                                                                                                                               |
-| Data          | Email address (the user can change it, 1.2), display name, language, appearance, whether email reminders are on (`reminder_emails`, on by default), account creation time, accepted terms version and time (`user`) |
-| Recipients    | Co-owners and members of the user's flats see the name. Subprocessors: Cloudflare (hosting), Resend (email)                                                                                                         |
-| Transfers     | Resend: USA, under the EU–US Data Privacy Framework, the 2021 SCCs as a fallback                                                                                                                                    |
-| Retention     | Until the user deletes the account. Deletion keeps the row anonymised (no name, `deleted-<id>@deleted.invalid`, `deleted_at`), because other people's records refer to it. Backups: 30 days                         |
-| Security      | See "Security measures"                                                                                                                                                                                             |
+|               |                                                                                                                                                                                                                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose       | Signing in, and showing a user's name to the people they share a flat with                                                                                                                                                                                                                           |
+| Legal basis   | Contract (art. 6(1)(b)): providing the service under the terms of use                                                                                                                                                                                                                                |
+| Data subjects | Users                                                                                                                                                                                                                                                                                                |
+| Data          | Email address (the user can change it, 1.2), display name, language, appearance, whether email reminders are on (`reminder_emails`, on by default), account creation time, accepted terms version and time, the newest entry of what is new in the app the user has seen (`whats_new_seen`) (`user`) |
+| Recipients    | Co-owners and members of the user's flats see the name. Subprocessors: Cloudflare (hosting), Resend (email)                                                                                                                                                                                          |
+| Transfers     | Resend: USA, under the EU–US Data Privacy Framework, the 2021 SCCs as a fallback                                                                                                                                                                                                                     |
+| Retention     | Until the user deletes the account. Deletion keeps the row anonymised (no name, `deleted-<id>@deleted.invalid`, `deleted_at`), because other people's records refer to it. Backups: 30 days                                                                                                          |
+| Security      | See "Security measures"                                                                                                                                                                                                                                                                              |
 
 ### 1.2 Signing in and sessions
 

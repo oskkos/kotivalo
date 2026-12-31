@@ -40,6 +40,7 @@ export function createDemoAuth(options: {
           name: user.name,
           // Accepted when the data was filled in, with the deployed code.
           termsVersion: user.termsVersion,
+          whatsNewSeen: user.whatsNewSeen,
         })
         .from(user)
         .where(eq(user.email, demoEmail(role, options.tag)))

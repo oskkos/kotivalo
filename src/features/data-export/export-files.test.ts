@@ -19,6 +19,7 @@ const empty: ExportData = {
     createdAt: '2025-01-15T10:00:00.000Z',
     termsVersion: null,
     termsAcceptedAt: null,
+    whatsNewSeen: null,
     plusSince: null,
     plusEndsAt: null,
     subscription: null,

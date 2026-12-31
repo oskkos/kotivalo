@@ -8,14 +8,14 @@
 
 ## 2. What the user has seen
 
-- [ ] 2.1 `whats_new_seen` on `user` in `schema.ts`, `pnpm db:generate`, the migration committed; the field in `platform/auth.server.ts`, `demo-auth.server.ts` and `AuthUser`
-- [ ] 2.2 `user.repository.server.ts`: `setFirstName` stores the newest entry, `anonymiseStatements` clears it, `setWhatsNewSeen`; `planRepository.usesPlus(userId)` in one query
-- [ ] 2.3 `whats-new.server.ts` and `functions.ts`: `markWhatsNewSeen`, checking the session, only forward, logging `whats_new.seen` (decision 5); `hasNews` in `getSignedInUser`, false in the demo (decision 4); the `vi.mock` for the new functions in `src/router.test.ts`
-- [ ] 2.4 The account file of the data export has the entry (`data-export`, "What is new in the data export")
-- [ ] 2.5 The privacy notice in three languages with `PRIVACY_DATE`, and `docs/privacy/record-of-processing.md`
-- [ ] 2.6 The test hook `POST /api/test/whats-new?email=…&seen=…` in `test-inbox.server.ts` with its route, 404 when the hooks are closed; CLAUDE.md's list of hooks
-- [ ] 2.7 Workers tests: the scenarios of "Opening the page marks what is new as seen" and "A new account has nothing new" on the server, the Plus and covered flat cases, the demo, the deletion, the export, the hook; the query count of `/` in `src/routes/index.server.test.ts` with only a Plus entry unseen
-- [ ] 2.8 `docs/agents/current-state.md`; `pnpm check:changed`, commit `feat(whats-new): keep what the user has seen`
+- [x] 2.1 `whats_new_seen` on `user` in `schema.ts`, `pnpm db:generate`, the migration committed; the field in `platform/auth.server.ts`, `demo-auth.server.ts` and `AuthUser`
+- [x] 2.2 `user.repository.server.ts`: `setFirstName` stores the newest entry, `anonymiseStatements` clears it, `setWhatsNewSeen`; `planRepository.usesPlus(userId)` in one query
+- [x] 2.3 `whats-new.server.ts` and `functions.ts`: `markWhatsNewSeen`, checking the session, only forward, logging `whats_new.seen` (decision 5); `hasNews` in `getSignedInUser`, false in the demo (decision 4); the `vi.mock` for the new functions in `src/router.test.ts`
+- [x] 2.4 The account file of the data export has the entry (`data-export`, "What is new in the data export")
+- [x] 2.5 The privacy notice in three languages with `PRIVACY_DATE`, and `docs/privacy/record-of-processing.md`
+- [x] 2.6 The test hook `POST /api/test/whats-new?email=…&seen=…` in `test-inbox.server.ts` with its route, 404 when the hooks are closed; CLAUDE.md's list of hooks
+- [x] 2.7 Workers tests: the scenarios of "Opening the page marks what is new as seen" and "A new account has nothing new" on the server, the Plus and covered flat cases, the demo, the deletion, the export, the hook; the query count of `/` in `src/routes/index.server.test.ts` with only a Plus entry unseen
+- [x] 2.8 `docs/agents/current-state.md`; `pnpm check:changed`, commit `feat(whats-new): keep what the user has seen`
 
 ## 3. The page, the row and the dot
 

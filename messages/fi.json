@@ -664,6 +664,7 @@
   "data_export_col_turned_on": "Käyttöönottopäivä",
   "data_export_col_type": "Tyyppi",
   "data_export_col_website": "Verkkosivu",
+  "data_export_col_whats_new_seen": "Viimeksi nähty uutuus",
   "data_export_failed": "Tietojen lataus ei onnistunut.",
   "data_export_file_account": "tili",
   "data_export_file_building_contacts": "talon-yhteystiedot",

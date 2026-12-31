@@ -27,7 +27,7 @@ export const privacySv: LegalDocument = {
       blocks: [
         p(
           strong('Användarkonto.'),
-          ' Din e-postadress, det namn du ger dig själv, språk och utseende samt när kontot skapades. Du loggar in med e-postadressen, och ditt namn syns för dem som du delar en bostad med. Grund: att tillhandahålla tjänsten enligt användarvillkoren (avtal).',
+          ' Din e-postadress, det namn du ger dig själv, språk och utseende samt när kontot skapades. Du loggar in med e-postadressen, och ditt namn syns för dem som du delar en bostad med. Dessutom sparas vilken av appens nyheter du senast har sett, så att Kotivalo vet om det finns något nytt för dig. Grund: att tillhandahålla tjänsten enligt användarvillkoren (avtal).',
         ),
         p(
           strong('Inloggning.'),

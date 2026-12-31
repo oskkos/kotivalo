@@ -1,10 +1,11 @@
 // A user's plan: whether they hold Kotivalo Plus, which flats they may record
 // on, and the state the pages show (openspec: plus). The writes' own rule is
 // `mayRecord` in `server/db/plan.ts`; this reads the same rule for pages.
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, exists, sql } from 'drizzle-orm'
 import {
   countsToward,
   covered,
+  hasPlus,
   mayRecord,
   mustChoose,
   someOwnerMayRecord,
@@ -13,6 +14,7 @@ import {
   plusSubscriptions,
   properties,
   propertyAccess,
+  user,
 } from '#/server/db/schema'
 import { usageOf } from '#/server/db/storage-usage'
 import type { Db } from '#/server/platform/db.server'
@@ -38,6 +40,32 @@ export function planRepository(db: Db) {
         .where(eq(plusSubscriptions.userId, userId))
         .get()
       return row !== undefined
+    },
+
+    /**
+     * Whether the user can use a Plus feature somewhere: they have Plus, or
+     * access to a flat someone's Plus covers. One query.
+     */
+    async usesPlus(userId: string): Promise<boolean> {
+      const coveredFlat = exists(
+        db
+          .select({ one: sql`1` })
+          .from(propertyAccess)
+          .where(
+            and(
+              eq(propertyAccess.userId, userId),
+              covered(db, propertyAccess.propertyId),
+            ),
+          ),
+      )
+      const row = await db
+        .select({
+          uses: sql<number>`(${hasPlus(db, userId)} or ${coveredFlat})`,
+        })
+        .from(user)
+        .where(eq(user.id, userId))
+        .get()
+      return Boolean(row?.uses)
     },
 
     /** When the user got Plus and when a grant ends, or null without Plus. */
