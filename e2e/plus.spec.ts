@@ -368,7 +368,7 @@ test.describe('Read-only and covered flats in the app', () => {
   test('The entries page of a read-only flat', async ({ page }) => {
     const id = await readOnlyKoivupolku(page)
 
-    await page.goto(`/properties/${id}/transactions`)
+    await page.goto(`/properties/${id}/transactions?year=2026`)
     await waitForHydration(page)
 
     await expect(

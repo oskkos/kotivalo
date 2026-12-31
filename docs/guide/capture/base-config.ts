@@ -6,6 +6,11 @@ import { join } from 'node:path'
 import type { PlaywrightTestConfig } from '@playwright/test'
 import { ENGLISH } from '../../../e2e/support/language.ts'
 
+// The app shows dates in Finnish time, and the demo data counts its months and
+// years with `new Date()`: on Finnish time too, as in playwright.config.ts. The
+// workers inherit this from the runner.
+process.env.TZ = 'Europe/Helsinki'
+
 const PORT = 4173
 export const baseURL = `http://localhost:${String(PORT)}`
 export const ROOT = join(import.meta.dirname, '../../..')
