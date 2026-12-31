@@ -53,10 +53,13 @@ export function WithNewsDot({
   news: boolean
   children: ReactNode
 }) {
+  if (!news) {
+    return children
+  }
   return (
     <Box component="span" sx={{ position: 'relative', display: 'flex' }}>
       {children}
-      {news ? <NewsDot /> : null}
+      <NewsDot />
     </Box>
   )
 }
