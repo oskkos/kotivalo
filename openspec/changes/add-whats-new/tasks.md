@@ -1,10 +1,10 @@
 ## 1. The entries and the rule for the dot
 
-- [ ] 1.1 `src/features/whats-new/entries.ts`: the type and `ENTRIES` with December 2026 from design.md, decision 9, without imports; compare each text with the app before writing it
-- [ ] 1.2 The Finnish messages of the entries and the page (`whats_new_*`), then Swedish and English with the `translate` skill; `texts.ts` with the message functions by id
-- [ ] 1.3 `src/features/whats-new/news.ts`: `unseenBig(entries, seen)`, `isNewer(entries, id, seen)` and the entries grouped by month (decisions 3 and 4)
-- [ ] 1.4 Vitest: "The entries of what is new" against the messages and the guide's files, "The months are in order", and the scenarios of "The dot for what is new" that need no database, each with a list of its own
-- [ ] 1.5 `pnpm check:changed`, commit `feat(whats-new): the entries and what counts as unseen`
+- [x] 1.1 `src/features/whats-new/entries.ts`: the type and `ENTRIES` with December 2026 from design.md, decision 9, without imports; compare each text with the app before writing it
+- [x] 1.2 The Finnish messages of the entries and the page (`whats_new_*`), then Swedish and English with the `translate` skill; `texts.ts` with the message functions by id
+- [x] 1.3 `src/features/whats-new/news.ts`: `unseenBig(entries, seen)`, `isNewer(entries, id, seen)` and the entries grouped by month (decisions 3 and 4)
+- [x] 1.4 Vitest: "The entries of what is new" against the messages and the guide's files, "The months are in order", and the scenarios of "The dot for what is new" that need no database, each with a list of its own
+- [x] 1.5 `pnpm check:changed`, commit `feat(whats-new): the entries and what counts as unseen`
 
 ## 2. What the user has seen
 
