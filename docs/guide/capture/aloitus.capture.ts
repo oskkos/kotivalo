@@ -68,6 +68,13 @@ test.describe('The account page', () => {
     await shot(page, 'account-change-name')
   })
 
+  test('The page of what is new', async ({ page }) => {
+    await page.goto('/account/whats-new')
+    await waitForHydration(page)
+    await expect(page.getByRole('article').first()).toBeVisible()
+    await shot(page, 'whats-new')
+  })
+
   // Never requests a code or deletes: the demo accounts stay.
   test('The page for deleting the account', async ({ page }) => {
     await page.goto('/account/delete')

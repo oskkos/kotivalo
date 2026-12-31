@@ -57,7 +57,7 @@ requirements:
     hash: 'c80375fed88d'
   - spec: account
     name: 'The account page'
-    hash: 'd83887bfc7d7'
+    hash: '8575a53f3fa5'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
@@ -157,6 +157,21 @@ requirements:
   - spec: account-email
     name: 'Limiting email change codes'
     hash: 'd11a8411cb76'
+  - spec: whats-new
+    name: 'The page of what is new'
+    hash: 'e6b3864c73bb'
+  - spec: whats-new
+    name: 'What is new on the account page'
+    hash: '3e25254bf7b1'
+  - spec: whats-new
+    name: 'The dot for what is new'
+    hash: '7e6824a89cea'
+  - spec: whats-new
+    name: 'Opening the page marks what is new as seen'
+    hash: '1b1826d6210e'
+  - spec: whats-new
+    name: 'A new account has nothing new'
+    hash: 'ce165215a004'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -217,12 +232,20 @@ När du har loggat in kan du byta språk på kontosidan. Valet sparas genast, oc
 
 ## Konto
 
-Kontosidan öppnas från <Ui key="account_title" /> i den nedre raden. Den visar ditt namn, din e-postadress med valet <Ui key="account_email_change_link" /> under, ett kort med din prenumeration och hur mycket lagringsutrymme du använder, valet av språk, valet av utseende, avsnittet <Ui key="reminder_section_title" /> (se [Påminnelser](/sv/muistutukset/)), avsnittet <Ui key="install_app_title" /> (se [Installera Kotivalo på telefonen](/sv/asenna-kotivalo/)), avsnittet <Ui key="data_export_title" />, avsnittet <Ui key="account_support_title" />, avsnittet <Ui key="account_delete_title" /> och knappen <Ui key="sign_out" />.
+Kontosidan öppnas från <Ui key="account_title" /> i den nedre raden. Den visar ditt namn, din e-postadress med valet <Ui key="account_email_change_link" /> under, raden <Ui key="whats_new_title" />, ett kort med din prenumeration och hur mycket lagringsutrymme du använder, valet av språk, valet av utseende, avsnittet <Ui key="reminder_section_title" /> (se [Påminnelser](/sv/muistutukset/)), avsnittet <Ui key="install_app_title" /> (se [Installera Kotivalo på telefonen](/sv/asenna-kotivalo/)), avsnittet <Ui key="data_export_title" />, avsnittet <Ui key="account_support_title" />, avsnittet <Ui key="account_delete_title" /> och knappen <Ui key="sign_out" />.
 
 <Plus /> Kortet visar om du har Kotivalo Plus eller gratisversionen och hur
 mycket lagringsutrymme du använder.
 
 <Shot id="account" alt="Kontosidan" />
+
+### Nyheter
+
+Raden <Ui key="whats_new_title" /> på kontosidan visar rubriken för den senaste stora nyheten och öppnar en sida där nyheterna står månadsvis, den nyaste först. En stor nyhet har en rubrik, en kort beskrivning och länken <Ui key="whats_new_guide_link" />, som öppnar anvisningen om den i en ny flik. Månadens mindre förbättringar står efter dem under rubriken <Ui key="whats_new_improvements" />. En nyhet som ingår i Kotivalo Plus har Plus-märket, och alla ser samma nyheter. Pilen på sidan för tillbaka till kontosidan.
+
+<Shot id="whats-new" alt="Sidan Nyheter" />
+
+När det kommer en stor nyhet som du kan använda visas en gul prick vid <Ui key="account_title" /> i den nedre raden eller i sidofältet och på raden <Ui key="whats_new_title" />. En nyhet som ingår i Plus tänder pricken bara om du har Plus eller har åtkomst till en bostad som någons Plus täcker. Mindre förbättringar tänder den inte. Pricken försvinner när du öppnar sidan, även på dina andra enheter när du laddar en sida på dem. Ett nytt konto har ingen prick, och det har inte heller den öppna demon.
 
 ### Byta namn
 

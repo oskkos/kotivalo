@@ -57,7 +57,7 @@ requirements:
     hash: 'c80375fed88d'
   - spec: account
     name: 'The account page'
-    hash: 'd83887bfc7d7'
+    hash: '8575a53f3fa5'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
@@ -157,6 +157,21 @@ requirements:
   - spec: account-email
     name: 'Limiting email change codes'
     hash: 'd11a8411cb76'
+  - spec: whats-new
+    name: 'The page of what is new'
+    hash: 'e6b3864c73bb'
+  - spec: whats-new
+    name: 'What is new on the account page'
+    hash: '3e25254bf7b1'
+  - spec: whats-new
+    name: 'The dot for what is new'
+    hash: '7e6824a89cea'
+  - spec: whats-new
+    name: 'Opening the page marks what is new as seen'
+    hash: '1b1826d6210e'
+  - spec: whats-new
+    name: 'A new account has nothing new'
+    hash: 'ce165215a004'
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -220,12 +235,20 @@ Once you have signed in, you can change the language on the account page. The ch
 
 ## Account
 
-The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address with the choice <Ui key="account_email_change_link" /> under it, a card with your subscription and how much storage you use, the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Reminders](/en/muistutukset/)), the section <Ui key="install_app_title" /> (see [Install Kotivalo on your phone](/en/asenna-kotivalo/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
+The account page opens from <Ui key="account_title" /> in the bottom bar. It shows your name, your email address with the choice <Ui key="account_email_change_link" /> under it, the row <Ui key="whats_new_title" />, a card with your subscription and how much storage you use, the choice of language, the choice of appearance, the section <Ui key="reminder_section_title" /> (see [Reminders](/en/muistutukset/)), the section <Ui key="install_app_title" /> (see [Install Kotivalo on your phone](/en/asenna-kotivalo/)), the section <Ui key="data_export_title" />, the section <Ui key="account_support_title" />, the section <Ui key="account_delete_title" /> and the button <Ui key="sign_out" />.
 
 <Plus /> The card shows whether you have Kotivalo Plus or the free version, and
 how much storage you use.
 
 <Shot id="account" alt="The account page" />
+
+### What's new
+
+The row <Ui key="whats_new_title" /> on the account page shows the title of the newest big piece of news and opens a page that lists the news by month, the newest first. A big one has a title, a short description and the link <Ui key="whats_new_guide_link" />, which opens the guide page about it in a new tab. The month's smaller improvements follow under <Ui key="whats_new_improvements" />. News of a Kotivalo Plus feature has the Plus mark, and everyone sees the same news. The arrow on the page takes you back to the account page.
+
+<Shot id="whats-new" alt="The What's new page" />
+
+When there is big news about something you can use, a yellow dot shows on <Ui key="account_title" /> in the bottom bar or the side navigation and on the row <Ui key="whats_new_title" />. News of a Plus feature lights the dot only if you have Plus or access to a flat that someone's Plus covers. Smaller improvements don't light it. The dot goes away when you open the page, also on your other devices when you load a page on them. A new account has no dot, and neither does the open demo.
 
 ### Changing your name
 

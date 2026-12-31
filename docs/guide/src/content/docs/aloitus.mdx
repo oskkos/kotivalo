@@ -57,7 +57,7 @@ requirements:
     hash: 'c80375fed88d'
   - spec: account
     name: 'The account page'
-    hash: 'd83887bfc7d7'
+    hash: '8575a53f3fa5'
   - spec: account
     name: 'Changing the display name'
     hash: '96a2cfd8abc3'
@@ -157,6 +157,21 @@ requirements:
   - spec: account-email
     name: 'Limiting email change codes'
     hash: 'd11a8411cb76'
+  - spec: whats-new
+    name: 'The page of what is new'
+    hash: 'e6b3864c73bb'
+  - spec: whats-new
+    name: 'What is new on the account page'
+    hash: '3e25254bf7b1'
+  - spec: whats-new
+    name: 'The dot for what is new'
+    hash: '7e6824a89cea'
+  - spec: whats-new
+    name: 'Opening the page marks what is new as seen'
+    hash: '1b1826d6210e'
+  - spec: whats-new
+    name: 'A new account has nothing new'
+    hash: 'ce165215a004'
 ---
 
 import Ui from '../../components/Ui.astro'
@@ -223,12 +238,20 @@ Kun olet kirjautunut, kielen voi vaihtaa tilisivulta. Valinta tallentuu heti, ja
 
 ## Tili
 
-Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi ja sen alla valinnan <Ui key="account_email_change_link" />, kortin, joka kertoo tilauksesi ja tallennustilan käytön, kielen valinnan, ulkoasun valinnan, osion <Ui key="reminder_section_title" /> (katso [Muistutukset](/muistutukset/)), osion <Ui key="install_app_title" /> (katso [Asenna Kotivalo puhelimeen](/asenna-kotivalo/)), osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" />, osion <Ui key="account_delete_title" /> ja painikkeen <Ui key="sign_out" />.
+Tilisivu avautuu alapalkin kohdasta <Ui key="account_title" />. Se näyttää nimesi, sähköpostiosoitteesi ja sen alla valinnan <Ui key="account_email_change_link" />, rivin <Ui key="whats_new_title" />, kortin, joka kertoo tilauksesi ja tallennustilan käytön, kielen valinnan, ulkoasun valinnan, osion <Ui key="reminder_section_title" /> (katso [Muistutukset](/muistutukset/)), osion <Ui key="install_app_title" /> (katso [Asenna Kotivalo puhelimeen](/asenna-kotivalo/)), osion <Ui key="data_export_title" />, osion <Ui key="account_support_title" />, osion <Ui key="account_delete_title" /> ja painikkeen <Ui key="sign_out" />.
 
 <Plus /> Tilauskortti kertoo, onko sinulla Kotivalo Plus vai ilmaisversio, ja
 kuinka paljon tallennustilaa käytät.
 
 <Shot id="account" alt="Tilisivu" />
+
+### Mitä uutta
+
+Tilisivun rivi <Ui key="whats_new_title" /> näyttää uusimman ison uutuuden otsikon ja avaa sivun, jolla uutuudet ovat uusimmasta alkaen kuukausittain. Isosta uutuudesta on otsikko, lyhyt kuvaus ja linkki <Ui key="whats_new_guide_link" />, joka avaa sitä koskevan ohjesivun uuteen välilehteen. Kuukauden pienemmät parannukset ovat sen alla otsikon <Ui key="whats_new_improvements" /> alla. Kotivalo Plussaan kuuluvan uutuuden kohdalla on Plus-merkki, ja kaikki näkevät samat uutuudet. Sivun nuoli vie takaisin tilisivulle.
+
+<Shot id="whats-new" alt="Mitä uutta -sivu" />
+
+Kun tulee iso uutuus, jota voit käyttää, alapalkin tai sivupalkin kohdassa <Ui key="account_title" /> ja rivillä <Ui key="whats_new_title" /> näkyy keltainen piste. Plussaan kuuluva uutuus sytyttää pisteen vain, jos sinulla on Plus tai pääsy asuntoon, jonka jonkun Plus kattaa. Pienemmät parannukset eivät sytytä sitä. Piste katoaa, kun avaat sivun, myös muilta laitteiltasi, kun lataat niillä sivun uudelleen. Uudella tilillä pistettä ei ole, eikä avoimessa demossa.
 
 ### Nimen vaihtaminen
 

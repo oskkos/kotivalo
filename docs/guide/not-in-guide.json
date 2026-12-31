@@ -373,5 +373,20 @@
     "spec": "data-export",
     "name": "Rent increase terms in the data export",
     "reason": "Columns of the exported files; a user has nothing to do about them."
+  },
+  {
+    "spec": "whats-new",
+    "name": "The entries of what is new",
+    "reason": "How the list of news is kept in the code; the page that shows it is described on Aloitus."
+  },
+  {
+    "spec": "whats-new",
+    "name": "Every proposal says what is new",
+    "reason": "A check of the development process in CI; no user action."
+  },
+  {
+    "spec": "data-export",
+    "name": "What is new in the data export",
+    "reason": "The account file of the export has the id of the newest news seen; Aloitus describes the export, and there is nothing to do with it."
   }
 ]
