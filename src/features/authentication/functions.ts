@@ -98,6 +98,7 @@ export const getSignedInUser = createServerFn({ method: 'GET' }).handler(
       localeReset,
       colorScheme,
       termsAccepted: termsVersion === TERMS_VERSION,
+      whatsNewSeen,
       // The demo can't save that the page was opened, so it has no dot.
       hasNews:
         !isDemo() &&

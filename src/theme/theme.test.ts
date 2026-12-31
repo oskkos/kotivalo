@@ -48,6 +48,19 @@ describe('Light text pairs', () => {
   })
 })
 
+// The dot for what is new: yellow is too faint alone, so its ring carries the
+// contrast against what the navigations and the account page's row are on.
+describe("The dot for what is new's ring", () => {
+  test.each([
+    ['white', colors.plum, colors.white],
+    ['the current item of the side navigation', colors.plum, colors.lavender],
+    ['dark paper', darkColors.text, darkColors.paper],
+    ['the dark current item', darkColors.text, darkColors.lavenderTint],
+  ])('is at least 3:1 on %s', (_name, ring, surface) => {
+    expect(getContrastRatio(ring, surface)).toBeGreaterThanOrEqual(3)
+  })
+})
+
 describe('Theme touch targets', () => {
   test('buttons and icon buttons are at least 44 px high', () => {
     const { components } = themeFor('fi')

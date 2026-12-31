@@ -14,6 +14,11 @@ export function guideUrl(locale: Locale): string {
   return `${GUIDE_ORIGIN}${GUIDE_PATH[locale]}`
 }
 
+/** A guide page by its name, the same in every language. */
+export function guidePageUrl(locale: Locale, page: string): string {
+  return `${guideUrl(locale)}${page}/`
+}
+
 /** The guide page on installing Kotivalo, in the user's language. */
 export function installGuideUrl(locale: Locale): string {
   return `${guideUrl(locale)}asenna-kotivalo/`

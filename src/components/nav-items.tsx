@@ -20,7 +20,7 @@ export function sectionFor(pathname: string): NavSection {
   if (pathname === '/statistics') {
     return 'statistics'
   }
-  if (pathname === '/account') {
+  if (pathname === '/account' || pathname === '/account/whats-new') {
     return 'account'
   }
   return 'flats'

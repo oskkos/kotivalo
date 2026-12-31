@@ -46,7 +46,9 @@ interface Props {
   colorScheme: ColorScheme
   /** The bottom navigation bar. */
   bottomNav?: ReactNode
-  /** The Kotivalo Plus card, below the profile. */
+  /** The row that opens what is new, below the profile. */
+  whatsNewRow?: ReactNode
+  /** The Kotivalo Plus card, below that row. */
   plusCard?: ReactNode
   /** The stored switch for email reminders. */
   reminderEmails: boolean
@@ -417,6 +419,7 @@ export function AccountPage(props: Props) {
             {m.account_change_name()}
           </Button>
         </Stack>
+        {props.whatsNewRow}
         {props.plusCard}
         <LanguageChoice
           current={props.locale}

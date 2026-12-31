@@ -79,3 +79,11 @@ export const TEXTS: Record<BigId, EntryTexts & { title: () => string }> &
     text: () => m.whats_new_one_off_months_text(),
   },
 }
+
+/** An entry's texts; only a big entry has a title. */
+export function textsOf(id: EntryId): {
+  title?: () => string
+  text: () => string
+} {
+  return TEXTS[id]
+}

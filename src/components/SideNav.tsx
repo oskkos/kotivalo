@@ -21,12 +21,16 @@ import {
   StatisticsIcon,
   TaxesIcon,
 } from './nav-items'
+import { NewsText, WithNewsDot } from './NewsDot'
+import { useHasNews } from './use-news'
 
 function Item(props: {
   to: '/' | '/statistics' | '/year-summary' | '/account'
   current: boolean
   label: string
   icon: React.ReactNode
+  /** Shows the dot for what is new. */
+  news?: boolean
 }) {
   return (
     <ButtonBase
@@ -44,12 +48,13 @@ function Item(props: {
         fontFamily: 'inherit',
       }}
     >
-      {props.icon}
+      <WithNewsDot news={props.news ?? false}>{props.icon}</WithNewsDot>
       <Typography
         component="span"
         sx={{ fontSize: 12, fontWeight: props.current ? 900 : 800 }}
       >
         {props.label}
+        {props.news ? <NewsText /> : null}
       </Typography>
     </ButtonBase>
   )
@@ -57,6 +62,7 @@ function Item(props: {
 
 export function SideNav({ pathname }: { pathname: string }) {
   const section = sectionFor(pathname)
+  const news = useHasNews()
   return (
     <Box
       component="nav"
@@ -126,6 +132,7 @@ export function SideNav({ pathname }: { pathname: string }) {
         current={section === 'account'}
         label={m.account_title()}
         icon={<AccountIcon />}
+        news={news}
       />
     </Box>
   )
