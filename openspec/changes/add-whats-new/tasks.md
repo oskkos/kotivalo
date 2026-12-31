@@ -36,9 +36,9 @@
 
 ## 5. The user guide
 
-- [ ] 5.1 With the `generate-user-guides` skill: a part on *Mitä uutta* in `aloitus.mdx` and its `sv/` and `en/` pages, with a screenshot; the changed hashes of the `account`, `navigation`, `plus` and `privacy` requirements on the pages that cite them; "The entries of what is new", "Every proposal says what is new" and "What is new in the data export" in `not-in-guide.json` with reasons
-- [ ] 5.2 `pnpm guide:check`; capture `aloitus` locally with a fresh `GUIDE_DEMO_TAG` and look at the three languages
-- [ ] 5.3 Commit `docs(guide): what is new in the app`
+- [x] 5.1 With the `generate-user-guides` skill: a part on *Mitä uutta* in `aloitus.mdx` and its `sv/` and `en/` pages, with a screenshot; the changed hashes of the `account`, `navigation`, `plus` and `privacy` requirements on the pages that cite them; "The entries of what is new", "Every proposal says what is new" and "What is new in the data export" in `not-in-guide.json` with reasons
+- [x] 5.2 `pnpm guide:check`; capture `aloitus` locally with a fresh `GUIDE_DEMO_TAG` and look at the three languages
+- [x] 5.3 Commit `docs(guide): what is new in the app`
 
 ## 6. Review and archive
 
