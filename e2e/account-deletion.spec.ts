@@ -236,7 +236,7 @@ test.describe('A deleted user appears as Poistettu käyttäjä', () => {
     })
     await deleteAccount(page, email)
 
-    await jussi.goto(`/properties/${id}/transactions`)
+    await jussi.goto(`/properties/${id}/transactions?year=2026`)
     await waitForHydration(jussi)
     await jussi.getByRole('listitem').getByRole('link').click()
 

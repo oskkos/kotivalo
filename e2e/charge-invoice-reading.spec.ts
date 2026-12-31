@@ -756,9 +756,8 @@ test.describe("Accepting a charge invoice's changes", () => {
     ).toHaveCount(0)
 
     await openAmounts(page, id)
-    await expect(
-      page.getByText(/From 01\/01\/2027: €228\.00\/month/).first(),
-    ).toBeVisible()
+    await expect(page.getByText('€228.00/month')).toBeVisible()
+    await expect(page.getByText('From 01/01/2027').first()).toBeVisible()
     await openUsageCharges(page, id)
     await expect(page.getByText('Tietoliikenne').first()).toBeVisible()
   })

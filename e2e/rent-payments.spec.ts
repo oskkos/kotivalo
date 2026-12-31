@@ -351,7 +351,8 @@ test.describe('The rent payments page', () => {
     await addTenant(page, id, fromOctober)
     const tenancy = await currentTenancyId(page, id)
     await openRentMonth(page, id, tenancy, `${lastYear}-12`)
-    await recordPayment(page, { paidOn: `02/01/${String(thisYear)}` })
+    // 1 January is never in the future.
+    await recordPayment(page, { paidOn: `01/01/${String(thisYear)}` })
 
     await page.goto(`/properties/${id}/rent?year=${String(thisYear)}`)
     await waitForHydration(page)
