@@ -173,4 +173,6 @@ export const NOT_FLAT_CAPABILITIES = [
   'change_notifications',
   'privacy',
   'reminders',
+  // What the user has seen of the app's news.
+  'whats_new',
 ] as const
