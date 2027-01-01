@@ -204,6 +204,31 @@ describe('Plus follows the paid subscription', () => {
   })
 })
 
+describe('billingRepository.markRefundFailed', () => {
+  test('empties the refund of a withdrawn purchase and keeps the notice', async () => {
+    await billing.sync('annika', reading(subscription(), 0), now)
+    await billing.claimWithdrawal('annika', 'sub_1', now)
+    await billing.markRefunded('annika', 'sub_1', now)
+
+    await billing.markRefundFailed('sub_1')
+
+    expect(await billing.findByUser('annika')).toMatchObject({
+      withdrawnAt: now,
+      refundedAt: null,
+    })
+  })
+
+  test('leaves a purchase with no withdrawal, and other purchases, as they are', async () => {
+    await billing.sync('annika', reading(subscription(), 0), now)
+    await billing.markRefunded('annika', 'sub_1', now)
+
+    await billing.markRefundFailed('sub_1')
+    await billing.markRefundFailed('sub_other')
+
+    expect((await billing.findByUser('annika'))?.refundedAt).toEqual(now)
+  })
+})
+
 describe('billingRepository.claimWithdrawal', () => {
   test('records the notice once under two parallel calls', async () => {
     await billing.sync('annika', reading(subscription(), 0), now)

@@ -35,6 +35,14 @@ export interface ProviderSubscription {
   endsAt: Date | null
 }
 
+/** A refund the provider has accepted; it can still fail afterwards. */
+export interface ProviderRefund {
+  /** The provider's status, e.g. `succeeded`, `failed` or `canceled`. */
+  status: string
+  /** The subscription it was made for; none for one made by hand there. */
+  subscriptionId: string | undefined
+}
+
 /** A page of the provider's own that the user is sent to. */
 export interface ProviderPage {
   url: string
@@ -69,12 +77,18 @@ export interface PortalRequest {
  * Why a signed event was not accepted:
  * - `invalid_signature`: missing, malformed, wrong secret or too old.
  * - `malformed`: the signature is fine but the body isn't an event.
- * - `no_customer`: an event that isn't about a customer; nothing to read.
+ * - `no_subject`: an event about neither a refund nor a customer; nothing to
+ *   read.
  */
-export type EventRefusal = 'invalid_signature' | 'malformed' | 'no_customer'
+export type EventRefusal = 'invalid_signature' | 'malformed' | 'no_subject'
+
+/** What a signed event says to read from the provider, and nothing else. */
+export type EventSubject =
+  | { kind: 'customer'; customerId: string }
+  | { kind: 'refund'; refundId: string }
 
 export type EventResult =
-  { ok: true; customerId: string } | { ok: false; reason: EventRefusal }
+  { ok: true; subject: EventSubject } | { ok: false; reason: EventRefusal }
 
 export interface Billing {
   /** A customer for the user, once: the same user gets the same customer. */
@@ -101,14 +115,16 @@ export interface Billing {
    * refund fails.
    */
   refundAndEnd(subscriptionId: string): Promise<void>
+  /** Reads a refund by its id. */
+  refund(refundId: string): Promise<ProviderRefund>
   /** Ends the subscription at once without a refund. */
   endNow(subscriptionId: string): Promise<void>
   /**
-   * Checks a webhook's signature and says whose customer the event is about.
-   * Nothing else of the event is trusted: the state is read with
-   * `subscriptions()`.
+   * Checks a webhook's signature and says what the event is about: a refund,
+   * or a customer. Nothing else of the event is trusted: the state is read
+   * with `refund()` or `subscriptions()`.
    */
-  customerOfEvent(
+  subjectOfEvent(
     rawBody: string,
     signature: string | null,
   ): Promise<EventResult>

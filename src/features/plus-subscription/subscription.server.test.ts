@@ -680,3 +680,89 @@ describe('Withdrawing from the purchase', () => {
     expect(await plans.hasPlus('annika')).toBe(true)
   })
 })
+
+describe('A refund that fails later', () => {
+  /** Annika has bought, withdrawn and been refunded; returns the refund's id. */
+  async function refunded(): Promise<string> {
+    await pay()
+    await deliver()
+    await withdrawPurchase(deps, 'Annika')
+    lines.length = 0
+    const refund = fakeProvider.refundOf(subscriptionId())
+    if (!refund) {
+      throw new Error('Nothing was refunded')
+    }
+    return refund.id
+  }
+
+  /** A signed event about the refund reaches the webhook. */
+  async function deliverRefund(refundId: string): Promise<number> {
+    const { body, signature } = await fakeProvider.refundEventFor(refundId)
+    const response = await webhookResponse(
+      new Request('https://app.test/api/stripe/webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': signature },
+        body,
+      }),
+      { ...deps, billing: createFakeBilling() },
+    )
+    return response.status
+  }
+
+  const row = () => subscriptions.findByUser('annika')
+  const alerts = () => lines.filter((line) => line.level === 'error')
+
+  test('A refund fails after it was accepted', async () => {
+    const refundId = await refunded()
+    expect((await row())?.refundedAt).not.toBeNull()
+    fakeProvider.failRefund(refundId)
+
+    expect(await deliverRefund(refundId)).toBe(200)
+
+    expect((await row())?.refundedAt).toBeNull()
+    expect((await row())?.withdrawnAt).not.toBeNull()
+    expect(alerts()).toMatchObject([{ event: 'plus.refund_failed', refundId }])
+    expect(await plans.hasPlus('annika')).toBe(false)
+  })
+
+  test('A refund that goes through changes nothing', async () => {
+    const refundId = await refunded()
+
+    expect(await deliverRefund(refundId)).toBe(200)
+
+    expect((await row())?.refundedAt).not.toBeNull()
+    expect(alerts()).toEqual([])
+  })
+
+  test('A refund fails after the account was deleted', async () => {
+    const refundId = await refunded()
+    fakeProvider.failRefund(refundId)
+    await emptyTables('plus_billing', 'plus_subscriptions', 'user')
+
+    expect(await deliverRefund(refundId)).toBe(200)
+
+    expect(alerts()).toMatchObject([{ event: 'plus.refund_failed', refundId }])
+  })
+
+  test("The failed refund can't be read", async () => {
+    const refundId = await refunded()
+    fakeProvider.failRefund(refundId)
+    fakeProvider.fail('unavailable')
+
+    expect(await deliverRefund(refundId)).toBe(500)
+
+    expect((await row())?.refundedAt).not.toBeNull()
+    expect(alerts()).toMatchObject([{ event: 'plus.payment_provider_failed' }])
+  })
+
+  test('The same failure twice', async () => {
+    const refundId = await refunded()
+    fakeProvider.failRefund(refundId)
+
+    expect(await deliverRefund(refundId)).toBe(200)
+    expect(await deliverRefund(refundId)).toBe(200)
+
+    expect((await row())?.refundedAt).toBeNull()
+    expect((await row())?.withdrawnAt).not.toBeNull()
+  })
+})
