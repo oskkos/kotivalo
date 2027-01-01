@@ -12,7 +12,7 @@ import {
   type ProviderSubscription,
   type SubscriptionStatus,
 } from '#/server/billing/billing'
-import { customerOfSignedEvent } from '#/server/billing/event'
+import { subjectOfSignedEvent } from '#/server/billing/event'
 import { signEvent } from '#/server/billing/signature'
 
 /** The fake's webhook secret: public, for local runs and tests only. */
@@ -50,6 +50,13 @@ interface FakeSubscription extends ProviderSubscription {
   refunded: number
 }
 
+interface FakeRefund {
+  id: string
+  subscriptionId: string
+  status: 'succeeded' | 'failed' | 'canceled'
+}
+
+const refunds = new Map<string, FakeRefund>()
 const customers = new Map<string, FakeCustomer>()
 const sessions = new Map<string, FakeSession>()
 const portals = new Map<string, FakePortal>()
@@ -205,10 +212,26 @@ export function createFakeBilling(): Billing {
           throw new BillingError('rejected', 'No such subscription')
         }
         // Refunds what was paid once, however many times it is called.
+        if (subscription.refunded === 0 && subscription.paid > 0) {
+          const id = nextId('re')
+          refunds.set(id, { id, subscriptionId, status: 'succeeded' })
+        }
         subscription.refunded = subscription.paid
         if (subscription.status !== 'canceled') {
           subscription.status = 'canceled'
           subscription.endsAt = currentTime()
+        }
+      }),
+
+    refund: (refundId) =>
+      run(() => {
+        const refund = refunds.get(refundId)
+        if (!refund) {
+          throw new BillingError('rejected', 'No such refund')
+        }
+        return {
+          status: refund.status,
+          subscriptionId: refund.subscriptionId,
         }
       }),
 
@@ -221,8 +244,8 @@ export function createFakeBilling(): Billing {
         }
       }),
 
-    customerOfEvent: (rawBody, signature) =>
-      customerOfSignedEvent({
+    subjectOfEvent: (rawBody, signature) =>
+      subjectOfSignedEvent({
         rawBody,
         signature,
         secret: FAKE_WEBHOOK_SECRET,
@@ -300,6 +323,7 @@ export const fakeProvider = {
     sessions.clear()
     portals.clear()
     subscriptions.clear()
+    refunds.clear()
     failure = undefined
     clock = undefined
   },
@@ -335,24 +359,54 @@ export const fakeProvider = {
       fakeCheckout.pay(session.id, outcome)
     }
   },
-  /** An event about the customer, signed as the provider signs it. */
-  async eventFor(
-    customerId: string,
-    options: { secret?: string; at?: Date } = {},
-  ): Promise<{ body: string; signature: string }> {
-    const body = JSON.stringify({
-      id: nextId('evt'),
-      type: 'customer.subscription.updated',
-      data: { object: { object: 'subscription', customer: customerId } },
-    })
-    const at = options.at ?? currentTime()
-    return {
-      body,
-      signature: await signEvent(
-        body,
-        options.secret ?? FAKE_WEBHOOK_SECRET,
-        Math.floor(at.getTime() / 1000),
-      ),
+  /** The refund made for the subscription. */
+  refundOf: (subscriptionId: string): FakeRefund | undefined =>
+    [...refunds.values()].find(
+      (refund) => refund.subscriptionId === subscriptionId,
+    ),
+  /** An accepted refund fails afterwards, as a bank can make it. */
+  failRefund(refundId: string): void {
+    const refund = refunds.get(refundId)
+    if (refund) {
+      refund.status = 'failed'
     }
   },
+  /** An event about the customer, signed as the provider signs it. */
+  eventFor(customerId: string, options: EventOptions = {}) {
+    return signedEvent(
+      'customer.subscription.updated',
+      { object: 'subscription', customer: customerId },
+      options,
+    )
+  },
+  /** An event about a refund, signed as the provider signs it. */
+  refundEventFor(refundId: string, options: EventOptions = {}) {
+    return signedEvent(
+      'refund.failed',
+      { object: 'refund', id: refundId },
+      options,
+    )
+  },
+}
+
+interface EventOptions {
+  secret?: string
+  at?: Date
+}
+
+async function signedEvent(
+  type: string,
+  object: Record<string, string>,
+  options: EventOptions,
+): Promise<{ body: string; signature: string }> {
+  const body = JSON.stringify({ id: nextId('evt'), type, data: { object } })
+  const at = options.at ?? currentTime()
+  return {
+    body,
+    signature: await signEvent(
+      body,
+      options.secret ?? FAKE_WEBHOOK_SECRET,
+      Math.floor(at.getTime() / 1000),
+    ),
+  }
 }

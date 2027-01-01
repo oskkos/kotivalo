@@ -303,6 +303,23 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
 
 `plus.withdrawal_email_failed` means that only the confirmation email is missing: write to the user with the purchase and the date and time of `withdrawn_at`.
 
+### A refund that failed later
+
+Stripe can report a refund as failed days after it accepted it (a closed card or account). `plus.refund_failed` in the logs (and its alert issue) has the `refundId`. The purchase no longer counts as refunded, and the user is still owed the money, also when they have deleted the account since:
+
+1. Open the refund by its id in the Stripe Dashboard. Its metadata has the `subscription_id`, and its payment the user's email address.
+2. Pay the amount back in another way, a bank transfer: write to the user and ask for their account number.
+3. Record it, if the account still exists:
+
+```sh
+pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
+  "UPDATE plus_billing SET refunded_at = unixepoch() * 1000 WHERE subscription_id = '<subscription id>' AND withdrawn_at IS NOT NULL AND refunded_at IS NULL"
+```
+
+### The webhook's events
+
+The endpoint is `https://kotivalo.app/api/stripe/webhook`, subscribed to `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `refund.updated` and `refund.failed`. Without the refund events a late failure goes unseen.
+
 ### Webhooks on your own machine
 
 To try events against Stripe's test mode locally, put the settings from `.dev.vars.example` in `.dev.vars` and forward events:

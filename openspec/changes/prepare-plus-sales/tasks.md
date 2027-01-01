@@ -11,10 +11,10 @@ The PR is a draft until group 5. Selling stays closed in production throughout (
 
 ## 2. A refund that fails later
 
-- [ ] 2.1 `subjectOfEvent()` in place of `customerOfEvent()`: a customer, or the id of a refund (design decision 3). `refundAndEnd()` puts the subscription's id in the refund's metadata. `billing.refund(refundId)` in the Stripe adapter, tested with an injected `fetch`, and in the fake, with a way to make a refund fail later and to sign an event about it.
-- [ ] 2.2 `markRefundFailed(subscriptionId)` in the billing repository: empties `refunded_at` only where a withdrawal is recorded. Workers tests.
-- [ ] 2.3 The webhook reads the refund, logs `plus.refund_failed` as an error with the refund's id, and answers 500 when it can't be read. Workers tests for the five scenarios, with the log lines asserted.
-- [ ] 2.4 README: "A refund that failed later" beside "Finishing a failed refund" (pay in another way, write to the user, record it), and the list of events the webhook subscribes to, with `refund.updated` and `refund.failed`. `docs/agents/current-state.md`. `docs/guide/not-in-guide.json`: the new requirement, with the reason that nothing of it shows in the app.
+- [x] 2.1 `subjectOfEvent()` in place of `customerOfEvent()`: a customer, or the id of a refund (design decision 3). `refundAndEnd()` puts the subscription's id in the refund's metadata. `billing.refund(refundId)` in the Stripe adapter, tested with an injected `fetch`, and in the fake, with a way to make a refund fail later and to sign an event about it.
+- [x] 2.2 `markRefundFailed(subscriptionId)` in the billing repository: empties `refunded_at` only where a withdrawal is recorded. Workers tests.
+- [x] 2.3 The webhook reads the refund, logs `plus.refund_failed` as an error with the refund's id, and answers 500 when it can't be read. Workers tests for the five scenarios, with the log lines asserted.
+- [x] 2.4 README: "A refund that failed later" beside "Finishing a failed refund" (pay in another way, write to the user, record it), and the list of events the webhook subscribes to, with `refund.updated` and `refund.failed`. `docs/agents/current-state.md`. `docs/guide/not-in-guide.json`: the new requirement, with the reason that nothing of it shows in the app.
 
 ## 3. The seller and the order confirmation
 

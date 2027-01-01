@@ -1,5 +1,5 @@
 // Reading a payment provider's webhook event: check the signature, then say
-// whose customer it is about and nothing else. The state is never taken from
+// which refund or whose customer it is about and nothing else. The state is never taken from
 // the event: it is read from the provider (openspec: plus-subscription,
 // design decision 5).
 import { z } from 'zod'
@@ -16,7 +16,7 @@ const eventSchema = z.object({
   }),
 })
 
-export async function customerOfSignedEvent(options: {
+export async function subjectOfSignedEvent(options: {
   rawBody: string
   signature: string | null
   /** Without a secret every event is refused. */
@@ -43,6 +43,9 @@ export async function customerOfSignedEvent(options: {
     return { ok: false, reason: 'malformed' }
   }
   const object = event.data.data.object
+  if (object.object === 'refund' && object.id) {
+    return { ok: true, subject: { kind: 'refund', refundId: object.id } }
+  }
   let customer: string | undefined
   if (object.object === 'customer') {
     customer = object.id
@@ -52,6 +55,6 @@ export async function customerOfSignedEvent(options: {
     customer = object.customer?.id
   }
   return customer
-    ? { ok: true, customerId: customer }
-    : { ok: false, reason: 'no_customer' }
+    ? { ok: true, subject: { kind: 'customer', customerId: customer } }
+    : { ok: false, reason: 'no_subject' }
 }

@@ -17,7 +17,7 @@ import {
   type BillingFailure,
   type ProviderSubscription,
 } from '#/server/billing/billing'
-import { customerOfSignedEvent } from '#/server/billing/event'
+import { subjectOfSignedEvent } from '#/server/billing/event'
 import { createFakeBilling } from './billing-fake.server'
 
 const STRIPE_URL = 'https://api.stripe.com/v1'
@@ -77,7 +77,10 @@ const listOf = <T extends z.ZodType>(item: T) =>
   z.object({ data: z.array(item) })
 
 const idOnly = z.object({ id: z.string() })
-const refundSchema = z.object({ status: z.string().nullish() })
+const refundSchema = z.object({
+  status: z.string().nullish(),
+  metadata: z.record(z.string(), z.string()).nullish(),
+})
 const checkoutSession = z.object({ id: z.string(), created: z.number() })
 const newCheckout = checkoutSession.extend({ url: z.string().nullable() })
 const urlOnly = z.object({ url: z.string().nullable() })
@@ -392,7 +395,11 @@ export function createStripeBilling(options: {
             refundSchema,
             'POST',
             '/refunds',
-            { payment_intent: paymentIntent },
+            {
+              payment_intent: paymentIntent,
+              // Ties a refund that fails later to its purchase.
+              'metadata[subscription_id]': subscriptionId,
+            },
             `withdraw-${subscriptionId}-${paymentIntent}`,
           )
         } catch (error) {
@@ -412,10 +419,22 @@ export function createStripeBilling(options: {
       await endNow(subscriptionId)
     },
 
+    async refund(refundId) {
+      const refund = await call(
+        refundSchema,
+        'GET',
+        `/refunds/${encodeURIComponent(refundId)}`,
+      )
+      return {
+        status: refund.status ?? 'unknown',
+        subscriptionId: refund.metadata?.subscription_id,
+      }
+    },
+
     endNow,
 
-    customerOfEvent: (rawBody, signature) =>
-      customerOfSignedEvent({
+    subjectOfEvent: (rawBody, signature) =>
+      subjectOfSignedEvent({
         rawBody,
         signature,
         secret: options.webhookSecret,

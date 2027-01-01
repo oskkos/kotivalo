@@ -197,6 +197,22 @@ export function billingRepository(db: Db) {
     },
 
     /**
+     * A refund that failed after it was accepted: the withdrawn purchase no
+     * longer counts as refunded. Its notice stays.
+     */
+    async markRefundFailed(subscriptionId: string): Promise<void> {
+      await db
+        .update(plusBilling)
+        .set({ refundedAt: null })
+        .where(
+          and(
+            eq(plusBilling.subscriptionId, subscriptionId),
+            isNotNull(plusBilling.withdrawnAt),
+          ),
+        )
+    },
+
+    /**
      * Claims the order confirmation of a subscription: true for the one call
      * that may send it (design decision 8). A claim left unfinished for
      * `CONFIRMATION_CLAIM_MS` can be taken over.

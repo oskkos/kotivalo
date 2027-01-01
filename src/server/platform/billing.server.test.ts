@@ -450,6 +450,7 @@ describe('createStripeBilling requests', () => {
     ])
     expect(calls[0].url.searchParams.get('subscription')).toBe('sub_1')
     expect(calls[2].body.get('payment_intent')).toBe('pi_1')
+    expect(calls[2].body.get('metadata[subscription_id]')).toBe('sub_1')
     expect(calls[2].headers.get('Idempotency-Key')).toBe('withdraw-sub_1-pi_1')
     expect(calls[4].body.get('prorate')).toBe('false')
   })
@@ -512,6 +513,32 @@ describe('createStripeBilling requests', () => {
       expect(calls.some((call) => call.method === 'DELETE')).toBe(false)
     },
   )
+
+  test('reads a refund by its id, with the purchase it was made for', async () => {
+    const { billing, calls } = billingWith(
+      json({
+        id: 're_1',
+        status: 'failed',
+        metadata: { subscription_id: 'sub_1' },
+      }),
+    )
+
+    expect(await billing.refund('re_1')).toEqual({
+      status: 'failed',
+      subscriptionId: 'sub_1',
+    })
+    expect(calls[0].method).toBe('GET')
+    expect(calls[0].url.pathname).toBe('/v1/refunds/re_1')
+  })
+
+  test('a refund made by hand names no purchase', async () => {
+    const { billing } = billingWith(json({ status: 'failed', metadata: {} }))
+
+    expect(await billing.refund('re_1')).toEqual({
+      status: 'failed',
+      subscriptionId: undefined,
+    })
+  })
 
   test('ending a subscription that has ended asks for nothing more', async () => {
     const { billing, calls } = billingWith(
@@ -598,32 +625,38 @@ describe('createStripeBilling events', () => {
 
   async function check(body: string, secret = 'whsec_fixture') {
     const { billing } = billingWith()
-    return billing.customerOfEvent(body, await signEvent(body, secret, seconds))
+    return billing.subjectOfEvent(body, await signEvent(body, secret, seconds))
   }
 
   test('names the customer of a subscription event', async () => {
     expect(
       await check(event({ object: 'subscription', customer: 'cus_1' })),
-    ).toEqual({ ok: true, customerId: 'cus_1' })
+    ).toEqual({ ok: true, subject: { kind: 'customer', customerId: 'cus_1' } })
   })
 
   test('names the customer of an invoice event with an expanded customer', async () => {
     expect(
       await check(event({ object: 'invoice', customer: { id: 'cus_2' } })),
-    ).toEqual({ ok: true, customerId: 'cus_2' })
+    ).toEqual({ ok: true, subject: { kind: 'customer', customerId: 'cus_2' } })
   })
 
   test('names the customer of an event about a customer', async () => {
     expect(await check(event({ object: 'customer', id: 'cus_3' }))).toEqual({
       ok: true,
-      customerId: 'cus_3',
+      subject: { kind: 'customer', customerId: 'cus_3' },
     })
+  })
+
+  test('names the refund of an event about a refund', async () => {
+    expect(
+      await check(event({ object: 'refund', id: 're_1', customer: 'cus_1' })),
+    ).toEqual({ ok: true, subject: { kind: 'refund', refundId: 're_1' } })
   })
 
   test('has nothing to read in an event with no customer', async () => {
     expect(await check(event({ object: 'product' }))).toEqual({
       ok: false,
-      reason: 'no_customer',
+      reason: 'no_subject',
     })
   })
 
@@ -649,7 +682,7 @@ describe('createStripeBilling events', () => {
     const body = event({ object: 'subscription', customer: 'cus_1' })
 
     expect(
-      await billing.customerOfEvent(
+      await billing.subjectOfEvent(
         body,
         await signEvent(body, 'whsec_fixture', seconds),
       ),

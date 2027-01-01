@@ -236,6 +236,11 @@
   },
   {
     "spec": "plus-subscription",
+    "name": "A refund that fails later",
+    "reason": "What the server does with the payment provider's events; nothing of it shows in the app."
+  },
+  {
+    "spec": "plus-subscription",
     "name": "Where Kotivalo Plus is sold",
     "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
   },

@@ -186,11 +186,11 @@ describe('the fake provider', () => {
       secret: 'whsec_other',
     })
 
-    expect(await billing.customerOfEvent(body, signature)).toEqual({
+    expect(await billing.subjectOfEvent(body, signature)).toEqual({
       ok: true,
-      customerId,
+      subject: { kind: 'customer', customerId },
     })
-    expect(await billing.customerOfEvent(wrong.body, wrong.signature)).toEqual({
+    expect(await billing.subjectOfEvent(wrong.body, wrong.signature)).toEqual({
       ok: false,
       reason: 'invalid_signature',
     })
