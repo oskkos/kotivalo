@@ -5,11 +5,14 @@ import type { ReactNode } from 'react'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 
-/** Out of sight, still read by a screen reader. */
+/**
+ * Out of sight, still read by a screen reader. The sizes are strings: in `sx`
+ * the number 1 is 100 %, which would reach below the bottom bar.
+ */
 const visuallyHidden = {
   position: 'absolute',
-  width: 1,
-  height: 1,
+  width: '1px',
+  height: '1px',
   m: '-1px',
   overflow: 'hidden',
   clipPath: 'inset(50%)',
